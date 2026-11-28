@@ -207,6 +207,29 @@ describe("the draw tool on a mounted map", () => {
     );
   });
 
+  it("draws the selected shape's handle over the map, larger while a mouse is over it", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await drawAPoint(mounted);
+    const handle = await testId(mounted.element, "draw-handle");
+    expect(handle.getAttribute("data-hovered")).toBe("false");
+    expect(
+      (await testId(mounted.element, "draw-shape")).getAttribute(
+        "data-selected",
+      ),
+    ).toBe("true");
+    await vi.waitFor(() =>
+      expect(mounted.adapter().editHandles()).not.toHaveLength(0),
+    );
+    mounted.adapter().simulatePointerMove({ lat: 5, lng: 5 });
+    await vi.waitFor(() =>
+      expect(
+        mounted.element
+          .querySelector('[data-testid="draw-handle"]')
+          ?.getAttribute("data-hovered"),
+      ).toBe("true"),
+    );
+  });
+
   it("takes the draw keys on the map region, and keeps the tool open when Escape drops the shape", async () => {
     const mounted = await drawnMap({ tools: ["draw"] });
     await startDrawing(mounted);
