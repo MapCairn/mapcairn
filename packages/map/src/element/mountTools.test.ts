@@ -601,14 +601,15 @@ describe("keyboard help on a mounted map", () => {
     expect(help).not.toMatch(/\bI: /);
   });
 
-  it("lists no P key beside the Map options pin card", async () => {
+  it("lists the P key with Map options, which holds the pin, and still no identify key", async () => {
     const element = await mounted(["map-options", "settings"]);
     const region = element.querySelector('[aria-roledescription="map"]');
     const help = element.ownerDocument.getElementById(
       region?.getAttribute("aria-describedby") ?? "",
     )?.textContent;
     expect(help).toContain("Arrow keys");
-    expect(help).not.toMatch(/\bP: /);
+    expect(help).toMatch(/\bP: /);
+    expect(help).not.toMatch(/\bI: /);
   });
 
   it("lists no pin, identify or drawing key in Help", async () => {

@@ -331,8 +331,15 @@ export function createElementClass(
         return;
       }
       this.#remount = false;
+      // What the page wrote while a map was showing is a later change, so it
+      // moves the new map too, which may start where the old one was saved.
+      const written = this.#handle === undefined ? {} : this.#pending;
       this.#unmount();
       this.#mount();
+      // Only with a map: a move scheduled without one would draw it again.
+      if (this.#handle !== undefined) {
+        this.#moveTo(written);
+      }
     }
 
     #options(): MapCairnOptions {

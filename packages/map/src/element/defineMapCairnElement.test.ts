@@ -238,6 +238,94 @@ describe("the whole of services", () => {
   });
 });
 
+describe("services that are not the whole of Services", () => {
+  const REQUIRED = [
+    "createMapAdapter",
+    "search",
+    "location",
+    "settings",
+    "clipboard",
+    "fileSaver",
+    "url",
+    "theme",
+    "messages",
+    "preferences",
+    "layers",
+    "layerSource",
+  ] as const;
+
+  async function refused(
+    services: Services,
+    give: (element: MapCairnMapElement) => void = () => {},
+  ): Promise<MountMapError[]> {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const element = make();
+    const errors = errorsOf(element);
+    element.services = services;
+    give(element);
+    document.body.append(element);
+    await settle();
+    expect(element.map).toBeUndefined();
+    expect(element.hasAttribute("data-mapcairn")).toBe(false);
+    return errors;
+  }
+
+  it.each(REQUIRED)(
+    "without %s is a MountMapError that names it, and no map",
+    async (name) => {
+      const given = hostServices();
+      const errors = await refused({ ...given, [name]: undefined });
+      expect(errors.map((error) => [error.kind, error.message])).toEqual([
+        [
+          "invalid-option",
+          `services is missing ${name}. Pass the whole of Services, with each required member as a property of the object itself.`,
+        ],
+      ]);
+      expect(given.fakes.maps).toHaveLength(0);
+    },
+  );
+
+  it("names every member that is missing, one a prototype holds included", async () => {
+    const { search, url, ...rest } = hostServices();
+    const inherited = Object.assign(
+      Object.create({ search }),
+      rest,
+    ) as Services;
+    const errors = await refused(inherited);
+    expect(errors[0]?.message).toContain("services is missing search, url.");
+    expect(url).toBeDefined();
+  });
+
+  it("is refused before the page's layers are asked for", async () => {
+    const load = vi.fn(() => Promise.resolve([SAMPLE_TILE_LAYER]));
+    await refused({ ...hostServices(), url: undefined as never }, (element) => {
+      element.setAttribute("tools", "map-options");
+      element.layers = load;
+    });
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("needs no optional member", async () => {
+    const element = make();
+    const {
+      suggestions,
+      routing,
+      fileOpener,
+      basemaps,
+      languages,
+      selection,
+      featureQuery,
+      ...required
+    } = hostServices();
+    const errors = errorsOf(element);
+    element.services = required;
+    document.body.append(element);
+    await settle();
+    await element.map?.ready;
+    expect(errors).toEqual([]);
+  });
+});
+
 describe("the same thing given as plain data and in services", () => {
   const AFRIKAANS = { tag: "af", label: "Afrikaans", messages: {} };
 

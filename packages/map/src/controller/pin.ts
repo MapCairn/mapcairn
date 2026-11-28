@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  announcePinCleared,
+  announcePinDropped,
+  clearPin,
+  dropPin,
+  type LatLng,
+  type Message,
+} from "@mapcairn/core";
+import type { Surfaces } from "./surfaces";
+
+/**
+ * The pin on one map. A dropped pin opens its place in the sheet, unless a
+ * tool that takes the map's taps keeps the surface to itself.
+ */
+export function createPin(
+  surfaces: Surfaces,
+  announce: (message: Message) => void,
+) {
+  let position: LatLng | null = null;
+  let focusRequest = 0;
+  return {
+    drop: (at: LatLng): void => {
+      position = at;
+      surfaces.dispatch(dropPin());
+      if (surfaces.current().surface === "pin") {
+        surfaces.openPanelAtHalf();
+        focusRequest += 1;
+      }
+      announce(announcePinDropped(at));
+    },
+    clear: (): void => {
+      position = null;
+      if (surfaces.current().surface === "pin") {
+        surfaces.closeExplicitly(clearPin());
+      } else {
+        surfaces.dispatch(clearPin());
+      }
+      announce(announcePinCleared());
+    },
+    view: () => ({ pin: position, pinFocusRequest: focusRequest }),
+  };
+}

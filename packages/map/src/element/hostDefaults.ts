@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { emptyLayerCatalogue, type Services } from "@mapcairn/core";
 import type { MapDefaults } from "./defaults";
+import { requireServices } from "./requireServices";
 
 /**
  * The defaults of `@mapcairn/map`'s own definition, which has no adapter or
@@ -14,6 +15,7 @@ import type { MapDefaults } from "./defaults";
 export const HOST_DEFAULTS: MapDefaults = {
   definition: "defineMapCairnElement from @mapcairn/map",
   waitsForServices: true,
+  checkProvided: requireServices,
   offeredBy: ({ basemaps, layers, languages }) => ({
     basemaps,
     // A host with no layers of its own supplies this one.
@@ -29,7 +31,7 @@ export const HOST_DEFAULTS: MapDefaults = {
     language,
   }) => {
     const services: Services = {
-      ...(provided as Services),
+      ...requireServices(provided),
       basemaps,
       layers,
       ...(languages === undefined ? {} : { languages }),

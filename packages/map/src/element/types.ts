@@ -27,18 +27,24 @@ export interface MountLanguage {
 }
 
 /**
- * Everything `mountMapCairn` takes besides the element and the defaults. Every
- * option is optional.
+ * What a map is mounted with, besides its element. Every option is optional.
  */
 export interface MapCairnOptions {
-  /** The starting view. A view of the whole world when left out. */
+  /**
+   * The view to start on when neither the shared link `services.url` reads nor
+   * a saved `lastView` has one. A view of the whole world when left out.
+   */
   readonly view?: ViewState;
   /**
    * The basemaps offered, as plain definitions. When left out, those the
    * services offer, or else the SDK's built-in basemaps.
    */
   readonly basemaps?: readonly BasemapDefinition[];
-  /** The id of the basemap to start on. The default of the basemaps, for the theme, when left out. */
+  /**
+   * The id of the basemap to start on when neither the shared link nor the
+   * saved choice names one on offer. The default of the basemaps, for the
+   * theme, when left out. A later change always applies.
+   */
   readonly basemap?: string;
   /**
    * The layers a person can turn on, as plain definitions or a function that

@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { blurSearch, openSearch, resolveTheme } from "@mapcairn/core";
+import { createBasemapChoice } from "./basemapChoice";
+import { createLinkAndSavedView } from "./linkAndSavedView";
+import { createMeasuring } from "./measuring";
+import { createPin } from "./pin";
+import { createReaderLink } from "./readerLink";
+import { createStore } from "./store";
+import { createSurfaces } from "./surfaces";
+import type {
+  MapController,
+  MapControllerOptions,
+  MapControllerState,
+} from "./types";
+
+/**
+ * Builds one map's {@link MapController}. It reads the shared link and the
+ * saved choices once for where to start, writing nothing, and follows the
+ * settings and the theme until it is disposed. Each map has its own.
+ */
+export function createMapController({
+  services,
+  basemaps,
+  pageView,
+  pageBasemapId,
+  centre,
+}: MapControllerOptions): MapController {
+  const { url, settings, theme } = services;
+  const link = url.read();
+  const initialView = link.view ?? settings.get().lastView ?? pageView;
+
+  const surfaces = createSurfaces();
+  const readerLink = createReaderLink();
+  const pin = createPin(surfaces, readerLink.reader.announce);
+  const measuring = createMeasuring(surfaces, readerLink.reader.measurement);
+  const choice = createBasemapChoice({
+    basemaps,
+    settings,
+    theme: () => resolveTheme(settings.get().theme, theme.getSystemTheme()),
+    linked: link.basemapId,
+    page: pageBasemapId,
+  });
+  const saved = createLinkAndSavedView({
+    url,
+    settings,
+    view: initialView,
+    basemapId: choice.settled(),
+    layers: link.layers,
+  });
+  const store = createStore(
+    (): MapControllerState => ({
+      ...surfaces.view(),
+      ...pin.view(),
+      basemapId: choice.shown(),
+    }),
+  );
+
+  /** Brings everything in step after a change, here or in the services. */
+  const sync = (): void => {
+    measuring.discardIfLeft();
+    choice.followTheme();
+    saved.basemapShown(choice.settled());
+    store.refresh();
+  };
+  const andSync =
+    <Arguments extends unknown[]>(change: (...given: Arguments) => void) =>
+    (...given: Arguments): void => {
+      change(...given);
+      sync();
+    };
+  const releases = [settings.subscribe(sync), theme.subscribe(sync)];
+
+  return {
+    initialView,
+    linkedLayers: link.layers,
+    getState: store.getState,
+    subscribe: store.subscribe,
+    connect: readerLink.connect,
+
+    toggleMapOptions: andSync(surfaces.toggleMapOptions),
+    toggleSettings: andSync(surfaces.toggleSettings),
+    closeSheet: andSync(() => surfaces.closeExplicitly()),
+    escape: andSync(surfaces.escape),
+    setDetent: andSync(surfaces.setDetent),
+    setSheetModal: andSync(surfaces.setModal),
+    searchFocused: andSync(() => surfaces.dispatch(openSearch())),
+    searchBlurred: andSync(() => surfaces.dispatch(blurSearch())),
+    takeFocusReturn: surfaces.takeFocusReturn,
+
+    dropPin: andSync(pin.drop),
+    dropPinAtCentre: andSync(() => {
+      const at = centre();
+      if (at !== null) {
+        pin.drop(at);
+      }
+    }),
+    clearPin: andSync(pin.clear),
+
+    toggleMeasure: andSync(measuring.toggle),
+    finishMeasure: andSync(measuring.finish),
+    addPointAtCentre: () => measuring.addPoint(centre()),
+    mapClick: measuring.addPoint,
+
+    chooseBasemap: andSync(choice.choose),
+    basemapApplied: andSync(choice.applied),
+    setPageBasemap: andSync(choice.setByPage),
+
+    viewChanged: saved.viewChanged,
+    layersChanged: saved.layersChanged,
+
+    dispose: () => {
+      for (const release of releases.splice(0)) {
+        release();
+      }
+      saved.dispose();
+    },
+  };
+}
