@@ -218,7 +218,7 @@ describe("a name that gains @internal after the last release", () => {
 
   const RELEASED = mapSource(block("Released"));
 
-  it("is left out when the released report of its entry point lacks the name", () => {
+  it("is left out when no released report exports the name", () => {
     expect(
       names(
         mapSource(block("Released"), block("MapDefaults")),
@@ -253,19 +253,106 @@ describe("a name that gains @internal after the last release", () => {
     ).toEqual(["Released:gained-internal"]);
   });
 
-  it("is judged against its own entry point, not another that released the name", () => {
+  /** The names reported when `MapDefaults` is tagged against a release. */
+  function taggedAgainst(released: Source): string[] {
+    return names(
+      mapSource(block("MapDefaults")),
+      mapSource(block("MapDefaults", true)),
+      released,
+    );
+  }
+
+  it("counts a name another package's released report exports, since the umbrella re-exports it", () => {
     const released = sourceOf({
       [MAP]: report(block("Released")),
       [CORE]: report(block("MapDefaults")),
     });
-    expect(
-      names(
-        mapSource(block("MapDefaults")),
-        mapSource(block("MapDefaults", true)),
-        released,
-      ),
-    ).toEqual([]);
+    expect(taggedAgainst(released)).toEqual(["MapDefaults:gained-internal"]);
   });
+
+  it("counts the name when another package's listed released report cannot be read", () => {
+    const listed = sourceOf({
+      [MAP]: report(block("Released")),
+      [CORE]: report(block("Other")),
+    });
+    const released: Source = {
+      list: listed.list,
+      read: (file) => (file === CORE ? null : listed.read(file)),
+    };
+    expect(taggedAgainst(released)).toEqual(["MapDefaults:gained-internal"]);
+  });
+
+  it.each([
+    ["is empty", ""],
+    ["has no ts fence", "## API Report File"],
+    ["is cut off before its closing fence", "```ts\n\nexport const a: 1;\n"],
+  ])("counts the name when a released report %s", (_, text) => {
+    const released = sourceOf({
+      [MAP]: report(block("Released")),
+      [CORE]: text,
+    });
+    expect(taggedAgainst(released)).toEqual(["MapDefaults:gained-internal"]);
+  });
+
+  it("is left out when a released report is whole but exports no names", () => {
+    const released = sourceOf({
+      [MAP]: report(block("Released")),
+      [CORE]: report('export * from "@mapcairn/core";'),
+    });
+    expect(taggedAgainst(released)).toEqual([]);
+  });
+
+  it.each([
+    [
+      "alias",
+      aliasBlock(["added", "released"]),
+      aliasBlock(["added"], true),
+      aliasBlock(["released"]),
+    ],
+    [
+      "declared name",
+      "// @public\nexport const released: string;\nexport { released as added }",
+      "// @internal\nconst released_2: string;\nexport { released_2 as added }",
+      "// @public\nexport const released: string;",
+    ],
+  ])(
+    "counts a released %s that the same change drops from the block",
+    (_, before, after, released) => {
+      expect(
+        names(mapSource(before), mapSource(after), mapSource(released)),
+      ).toEqual(["added:gained-internal"]);
+    },
+  );
+
+  /** A source whose reports can be read once and not again. */
+  function readableOnce(source: Source): Source {
+    const seen = new Set<string>();
+    return {
+      list: source.list,
+      read: (file) => {
+        if (seen.has(file)) {
+          return null;
+        }
+        seen.add(file);
+        return source.read(file);
+      },
+    };
+  }
+
+  it.each(["before", "after"])(
+    "counts the name when its %s entry cannot be found again",
+    (side) => {
+      const before = mapSource(block("MapDefaults"));
+      const after = mapSource(block("MapDefaults", true));
+      expect(
+        names(
+          side === "before" ? readableOnce(before) : before,
+          side === "after" ? readableOnce(after) : after,
+          RELEASED,
+        ),
+      ).toEqual(["MapDefaults:gained-internal"]);
+    },
+  );
 
   it("is left out when the released report only mentions the name in another declaration", () => {
     const released = mapSource(block("Released", false, "MapDefaults"));
