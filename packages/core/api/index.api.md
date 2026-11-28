@@ -522,6 +522,11 @@ export function computeEndStackMaxHeight(input: {
 export function computeScaleBar(input: ScaleBarInput): ScaleBar;
 
 // @public
+export interface ConfigurableMessageStore extends MessageStore {
+    setServices(services: MessageStoreServices): void;
+}
+
+// @public
 export interface ControlBase {
     readonly description?: DefinitionText;
     readonly enabledWhen?: ControlCondition;
@@ -590,7 +595,7 @@ export interface CreateMessageCatalogueOptions {
 }
 
 // @public
-export function createMessageStore(services: MessageStoreServices): MessageStore;
+export function createMessageStore(services: MessageStoreServices): ConfigurableMessageStore;
 
 // @public
 export function createNamedRegistry<T>(entries: Iterable<readonly [string, T]>): NamedRegistry<T>;
@@ -2846,7 +2851,6 @@ export interface MessageStore {
     getInitialState(): MessageStoreState;
     getState(): MessageStoreState;
     retry(): void;
-    setServices(services: MessageStoreServices): void;
     subscribe(listener: () => void): () => void;
 }
 

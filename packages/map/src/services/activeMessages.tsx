@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  type ConfigurableMessageStore,
   createMessageStore,
   type MessageCatalogue,
   type MessageStore,
@@ -73,7 +74,9 @@ export function ActiveMessagesProvider({
   readonly children: ReactNode;
 }) {
   const { messages, languages, settings, preferences } = services;
-  const [store] = useState(() => createMessageStore(services));
+  const [store] = useState<ConfigurableMessageStore>(() =>
+    createMessageStore(services),
+  );
   useEffect(() => {
     store.setServices({ messages, languages, settings, preferences });
   }, [store, messages, languages, settings, preferences]);

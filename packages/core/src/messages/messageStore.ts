@@ -50,6 +50,14 @@ export interface MessageStore {
    * does nothing when none has failed or while that load is under way.
    */
   retry(): void;
+}
+
+/**
+ * A {@link MessageStore} that can also be given other services, as
+ * {@link createMessageStore} returns it. Whoever built the store keeps this
+ * type; whatever only reads it takes a {@link MessageStore}.
+ */
+export interface ConfigurableMessageStore extends MessageStore {
   /**
    * Reads other services from now on. The catalogue on screen stays until
    * theirs has loaded; with no `languages`, it is their `messages` at once.
@@ -158,7 +166,7 @@ function sameServices(a: MessageStoreServices, b: MessageStoreServices) {
 }
 
 /**
- * Builds the {@link MessageStore} for `services`, so a language loads once
+ * Builds the message store for `services`, so a language loads once
  * however many parts of a page read it.
  *
  * @remarks Without `Services.languages` the catalogue is `Services.messages`,
@@ -180,10 +188,13 @@ function sameServices(a: MessageStoreServices, b: MessageStoreServices) {
  *   {@link MessageStoreState.failed}, and the language is requested again the
  *   next time the setting or the browser's languages change, even to the same
  *   tag, or when {@link MessageStore.retry} is called.
+ *
+ *   A listener that throws stops the listeners after it, and its error leaves
+ *   the call that changed the state. A load it was being told about still runs.
  */
 export function createMessageStore(
   services: MessageStoreServices,
-): MessageStore {
+): ConfigurableMessageStore {
   let current = pickServices(services);
   let initial = stateOf(current.messages);
   let state = initial;
@@ -203,12 +214,8 @@ export function createMessageStore(
     }
   }
 
-  function startLoad(inputs: LanguageInputs): void {
-    const request = { ...inputs, failed: false };
-    requested = request;
-    const { tag, languages } = inputs;
-    const failed = state.failed === tag ? tag : null;
-    publish(stateOf(state.messages, failed, failed !== null));
+  function load(request: LanguageRequest): void {
+    const { tag, languages } = request;
     const succeed = (catalogue: MessageCatalogue) => {
       if (requested === request) {
         publish(stateOf(catalogue));
@@ -233,6 +240,21 @@ export function createMessageStore(
       return;
     }
     succeed(loaded);
+  }
+
+  function startLoad(inputs: LanguageInputs): void {
+    const request = { ...inputs, failed: false };
+    requested = request;
+    const failed = state.failed === inputs.tag ? inputs.tag : null;
+    try {
+      publish(stateOf(state.messages, failed, failed !== null));
+    } finally {
+      // A listener may have asked for something else; one that threw must not
+      // leave this request waiting for a load that never starts.
+      if (requested === request) {
+        load(request);
+      }
+    }
   }
 
   /** Brings the state in step with the services, when what it reads has changed. */
@@ -272,6 +294,8 @@ export function createMessageStore(
   }
 
   function connect(): void {
+    // A listener told of new services may already have connected to them.
+    release();
     const { languages, settings, preferences } = current;
     if (languages === undefined) {
       return;

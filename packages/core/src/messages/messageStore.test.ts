@@ -507,6 +507,47 @@ describe("createMessageStore when a load fails", () => {
   });
 });
 
+describe("createMessageStore while it announces a load", () => {
+  it("still loads, and lets the error out, when a listener throws", async () => {
+    const { load, recover } = failingThenWorking();
+    const { store, listen, loadsOf } = setup({ load, language: "af" });
+    listen();
+    await settle();
+    recover();
+    const stop = store.subscribe(() => {
+      throw new Error("the listener's own");
+    });
+
+    expect(() => store.retry()).toThrow("the listener's own");
+    stop();
+    await settle();
+
+    expect(loadsOf("af")).toBe(2);
+    expect(failure(store)).toBe("ok");
+    expect(spoken(store)).toBe("af");
+  });
+
+  it("starts no load for a language that a listener moved on from", async () => {
+    const { store, choose, listen, loadsOf } = setup({
+      load: alwaysOffline,
+      language: "af",
+    });
+    listen();
+    await settle();
+    store.subscribe(() => {
+      if (store.getState().retrying) {
+        choose("en-GB");
+      }
+    });
+
+    store.retry();
+
+    expect(loadsOf("af")).toBe(1);
+    expect(failure(store)).toBe("ok");
+    expect(spoken(store)).toBe("en-GB");
+  });
+});
+
 describe("createMessageStore's subscriptions", () => {
   it("follows the services once however many listen, and releases them with the last listener", () => {
     const { services, preferences, listen } = setup();
@@ -640,6 +681,105 @@ describe("createMessageStore given other services", () => {
     expect(store.getState().messages).toBe(other);
     expect(store.getInitialState().messages).toBe(other);
     expect(preferences.listeners.size).toBe(0);
+  });
+
+  it("keeps the catalogue when given them with nobody listening, and loads the new one on resubscription", () => {
+    const { store, services, listen } = setup({ language: "af" });
+    listen().stop();
+    const replacement = new FakeMessageCatalogue({ language: "af" });
+    const load = vi.fn(() => replacement);
+
+    store.setServices({
+      ...services,
+      languages: createLanguageCatalogue(OFFERED, "en-GB", load),
+    });
+
+    expect(store.getState().messages).toBe(AFRIKAANS);
+    expect(load).not.toHaveBeenCalled();
+    listen();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(store.getState().messages).toBe(replacement);
+  });
+
+  it("keeps a failure for another preferences store, and asks a new language catalogue again", async () => {
+    const { store, services, listen, loader } = setup({
+      load: alwaysOffline,
+      language: "af",
+    });
+    listen();
+    await settle();
+
+    store.setServices({ ...services, preferences: scriptedPreferences([]) });
+    expect(loader).toHaveBeenCalledTimes(1);
+    expect(failure(store)).toBe("af");
+
+    const next = defer();
+    store.setServices({
+      ...services,
+      languages: createLanguageCatalogue(OFFERED, "en-GB", () => next.promise),
+    });
+    expect(failure(store)).toBe("af retrying");
+    next.resolve(AFRIKAANS);
+    await settle();
+    expect(failure(store)).toBe("ok");
+    expect(spoken(store)).toBe("af");
+  });
+
+  it("leaves no subscription behind when a listener gives it languages while it is told they are gone", () => {
+    const { store, services, preferences } = setup();
+    let held = 0;
+    const counted =
+      <T>(subscribe: (listener: T) => () => void) =>
+      (listener: T) => {
+        const stop = subscribe(listener);
+        held += 1;
+        return () => {
+          held -= 1;
+          stop();
+        };
+      };
+    const subscribeSettings = services.settings.subscribe.bind(
+      services.settings,
+    );
+    vi.spyOn(services.settings, "subscribe").mockImplementation(
+      counted(subscribeSettings),
+    );
+    const subscribePreferences = preferences.subscribe;
+    preferences.subscribe = counted(subscribePreferences);
+    let restore = false;
+    const stop = store.subscribe(() => {
+      if (restore) {
+        restore = false;
+        store.setServices(services);
+      }
+    });
+
+    restore = true;
+    store.setServices({
+      ...services,
+      messages: new FakeMessageCatalogue({ language: "en-GB" }),
+      languages: undefined,
+    });
+    expect(held).toBe(2);
+    stop();
+
+    expect(held).toBe(0);
+    expect(preferences.listeners.size).toBe(0);
+  });
+
+  it("ignores a change from a settings store that still tells it after releasing it", () => {
+    const { store, services, loader } = setup();
+    const other = new FakeMessageCatalogue({ language: "en-GB" });
+    // Subscribed first, so it releases the store during the same notification.
+    services.settings.subscribe(() => {
+      store.setServices({ ...services, messages: other, languages: undefined });
+    });
+    store.subscribe(() => {});
+
+    services.settings.set({ language: "af" });
+
+    expect(store.getState().messages).toBe(other);
+    expect(loader).not.toHaveBeenCalled();
   });
 
   it("stays idle when given them before its first subscription", () => {
