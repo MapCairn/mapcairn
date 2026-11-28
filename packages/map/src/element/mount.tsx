@@ -91,6 +91,8 @@ export function mountMapCairn(
   const offered = defaults.offeredBy(provided);
   const valid = validateOptions(options, offered);
   defaults.checkProvided?.(provided);
+  const standIns: ReadonlySet<keyof Services> =
+    defaults.standIns?.(provided) ?? new Set();
 
   const listeners: Listeners = {
     viewchange: new Set(),
@@ -143,8 +145,6 @@ export function mountMapCairn(
     element.removeAttribute(MARKER);
   };
 
-  const standIns: ReadonlySet<keyof Services> =
-    defaults.standIns?.(provided) ?? new Set();
   const draw = () => {
     const adopterSetDirection = element.hasAttribute("dir");
     warnAboutLabels(element, valid.label);
