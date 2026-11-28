@@ -438,15 +438,381 @@ describe("a name that gains @internal after the last release", () => {
     ).toEqual(["MapDefaults:gained-internal"]);
   });
 
-  it("still judges any other change to a name the release lacks", () => {
+  it("leaves out any other change to a name the release lacks too", () => {
     expect(
       names(
         mapSource(block("Changed", false, "a"), block("Removed")),
         mapSource(block("Changed", false, "b")),
         RELEASED,
       ),
-    ).toEqual(["Changed:changed", "Removed:removed"]);
+    ).toEqual([]);
   });
+});
+
+describe("a likely breaking change of any kind", () => {
+  const MAP = "packages/map/api/index.api.md";
+  const SDK = "packages/sdk/api/index.api.md";
+
+  function mapSource(...blocks: string[]): Source {
+    return sourceOf({ [MAP]: report(...blocks) });
+  }
+
+  function names(before: Source, after: Source, released: Source | null) {
+    return breakingApiChanges(before, after, released).map(
+      (change: { name: string; kind: string }) =>
+        `${change.name}:${change.kind}`,
+    );
+  }
+
+  /** A source whose reports can be read once and not again. */
+  function readableOnce(source: Source): Source {
+    const seen = new Set<string>();
+    return {
+      list: source.list,
+      read: (file) => {
+        if (seen.has(file)) {
+          return null;
+        }
+        seen.add(file);
+        return source.read(file);
+      },
+    };
+  }
+
+  const object = (name: string, ...members: string[]) =>
+    `// @public\nexport interface ${name} {\n${members
+      .map((member) => `    ${member};`)
+      .join("\n")}\n}`;
+  const union = (name: string, ...members: string[]) =>
+    `// @public\nexport type ${name} = ${members
+      .map((member) => `"${member}"`)
+      .join(" | ")};`;
+  const enumeration = (name: string, ...members: string[]) =>
+    `// @public (undocumented)\nexport enum ${name} {\n${members
+      .map((member, index) => `    ${member} = ${index}`)
+      .join(",\n")}\n}`;
+
+  const OTHER = object("Other", "readonly a?: string");
+
+  /** Each kind: the declaration `name` before and after, null once it is gone. */
+  const KINDS: [string, (name: string) => [string, string | null]][] = [
+    [
+      "union-member-added",
+      (name) => [union(name, "a", "b"), union(name, "a", "b", "c")],
+    ],
+    [
+      "union-member-removed",
+      (name) => [union(name, "a", "b", "c"), union(name, "a", "b")],
+    ],
+    [
+      "enum-member-added",
+      (name) => [enumeration(name, "A"), enumeration(name, "A", "B")],
+    ],
+    [
+      "required-member-added",
+      (name) => [
+        object(name, "readonly a?: string"),
+        object(name, "readonly a?: string", "readonly b: string"),
+      ],
+    ],
+    [
+      "changed",
+      (name) => [
+        object(name, "readonly a?: string"),
+        object(name, "readonly b?: string"),
+      ],
+    ],
+    ["removed", (name) => [object(name, "readonly a?: string"), null]],
+    [
+      "gained-internal",
+      (name) => [
+        object(name, "readonly a?: string"),
+        object(name, "readonly a?: string").replace("@public", "@internal"),
+      ],
+    ],
+  ];
+
+  describe.each(KINDS)("%s", (kind, change) => {
+    const [old, next] = change("Changing");
+    const base = () => mapSource(OTHER, old);
+    const head = () => mapSource(OTHER, ...(next === null ? [] : [next]));
+    const RELEASED_WITHOUT_IT = mapSource(OTHER);
+    const found = [`Changing:${kind}`];
+
+    it("is left out when the declaration was never released", () => {
+      expect(names(base(), head(), RELEASED_WITHOUT_IT)).toEqual([]);
+    });
+
+    it("counts when the release has the declaration", () => {
+      expect(names(base(), head(), mapSource(OTHER, old))).toEqual(found);
+    });
+
+    it("counts when another package's release has the name", () => {
+      const released = sourceOf({
+        [MAP]: report(OTHER),
+        [CORE]: report(old),
+      });
+      expect(names(base(), head(), released)).toEqual(found);
+    });
+
+    it("counts without a release to compare with", () => {
+      expect(names(base(), head(), null)).toEqual(found);
+    });
+
+    it("counts when a released report is not whole", () => {
+      const released = sourceOf({
+        [MAP]: report(OTHER),
+        [CORE]: "```ts\n\nexport const a: 1;\n",
+      });
+      expect(names(base(), head(), released)).toEqual(found);
+    });
+
+    it("counts when its declaration before cannot be found", () => {
+      expect(names(readableOnce(base()), head(), RELEASED_WITHOUT_IT)).toEqual(
+        found,
+      );
+    });
+
+    it.runIf(next !== null)(
+      "counts when its declaration after cannot be found",
+      () => {
+        expect(
+          names(base(), readableOnce(head()), RELEASED_WITHOUT_IT),
+        ).toEqual(found);
+      },
+    );
+  });
+
+  it("lets an unmarked pull request widen a union that was never released", () => {
+    const code = runApiBreakingCheck({
+      author: "someone",
+      labels: [],
+      title: "feat(map): add draw to the element",
+      body: "",
+      before: mapSource(union("MapTool", "pin", "measure")),
+      after: mapSource(union("MapTool", "pin", "measure", "draw")),
+      released: mapSource(OTHER),
+      log: () => undefined,
+      summarise: () => undefined,
+    });
+    expect(code).toBe(0);
+  });
+
+  it("counts the removal of a released name that is renamed", () => {
+    expect(
+      names(
+        mapSource(object("Old", "readonly a?: string")),
+        mapSource(object("New", "readonly a?: string")),
+        mapSource(object("Old", "readonly a?: string")),
+      ),
+    ).toEqual(["Old:removed"]);
+  });
+
+  it("leaves out a rename of a name that was never released", () => {
+    expect(
+      names(
+        mapSource(object("Old", "readonly a?: string")),
+        mapSource(object("New", "readonly a?: string")),
+        mapSource(OTHER),
+      ),
+    ).toEqual([]);
+  });
+
+  it("counts a released declaration that moves to another package", () => {
+    const moved = object("Moved", "readonly a?: string");
+    const before = sourceOf({ [CORE]: report(moved), [MAP]: report(OTHER) });
+    const after = sourceOf({
+      [CORE]: report(OTHER),
+      [MAP]: report(OTHER, moved),
+    });
+    expect(names(before, after, before)).toEqual(["Moved:removed"]);
+  });
+
+  it("counts a removed block that a later alias released", () => {
+    const aliases = [
+      "// @public",
+      "const shared_2: string;",
+      "export { shared_2 as added }",
+      "export { shared_2 as released }",
+    ].join("\n");
+    const released = mapSource(
+      "// @public\nconst shared_2: string;\nexport { shared_2 as released }",
+    );
+    expect(names(mapSource(aliases), mapSource(OTHER), released)).toEqual([
+      "added:removed",
+    ]);
+  });
+
+  it.each([
+    [
+      "gains a union member",
+      union("Released", "a", "b"),
+      '// @public\nexport type Released = "a" | "b" | Unreleased;',
+      "union-member-added",
+    ],
+    [
+      "takes it as a member's type",
+      object("Released", "readonly a: string"),
+      object("Released", "readonly a: Unreleased"),
+      "changed",
+    ],
+  ])(
+    "counts a released declaration that %s of an unreleased type",
+    (_, old, next, kind) => {
+      expect(
+        names(
+          mapSource(old),
+          mapSource(next, union("Unreleased", "x", "y")),
+          mapSource(old),
+        ),
+      ).toEqual([`Released:${kind}`]);
+    },
+  );
+
+  const WIDENED: [string, string, string] = [
+    "Hidden",
+    union("Hidden", "a", "b"),
+    union("Hidden", "a", "b", "c"),
+  ];
+
+  /** The names reported when `Hidden`, exported since the release, is widened. */
+  function widenedAgainst(released: Source): string[] {
+    const [, old, next] = WIDENED;
+    return names(mapSource(old), mapSource(next), released);
+  }
+
+  const warning = (symbol: string) =>
+    `(ae-forgotten-export) The symbol "${symbol}" needs to be exported by the entry point index.d.ts`;
+
+  it.each([
+    [
+      "above a declaration",
+      `// Warning: ${warning("Hidden")}\n//\n// @public\nexport type Released = Hidden;`,
+    ],
+    [
+      "above a member",
+      `// @public\nexport interface Released {\n    // Warning: ${warning("Hidden")}\n    readonly a?: Hidden;\n}`,
+    ],
+    [
+      "at the foot of the report",
+      `// Warnings were encountered during analysis:\n//\n// dist/index.d.ts:3:5 - ${warning("Hidden")}`,
+    ],
+    [
+      "with the number API Extractor adds to a name",
+      `// Warning: ${warning("Hidden_2")}\n//\n// @public\nexport type Released = Hidden_2;`,
+    ],
+  ])(
+    "counts a type the release used without exporting it, warned %s",
+    (_, released) => {
+      expect(widenedAgainst(mapSource(released))).toEqual([
+        "Hidden:union-member-added",
+      ]);
+    },
+  );
+
+  it("counts every change when a forgotten export warning cannot be read", () => {
+    const released = mapSource(
+      "// Warning: (ae-forgotten-export) Hidden is not exported\n//\n// @public\nexport type Released = Hidden;",
+    );
+    expect(widenedAgainst(released)).toEqual(["Hidden:union-member-added"]);
+  });
+
+  it("counts a type the release used without exporting it, exported later under aliases", () => {
+    const released = mapSource(
+      `// Warning: ${warning("Hidden")}\n//\n// @public\nexport type Released = Hidden;`,
+    );
+    const aliased = (type: string) =>
+      [
+        "// @public",
+        `type Hidden = ${type};`,
+        "export { Hidden as One }",
+        "export { Hidden as Two }",
+      ].join("\n");
+    expect(
+      names(
+        mapSource(aliased('"a" | "b"')),
+        mapSource(aliased('"a"')),
+        released,
+      ),
+    ).toEqual(["One:changed"]);
+  });
+
+  it.each([
+    ["by its own name", "        accent,\n        Hidden"],
+    ["under another name", "        accent,\n        inner as Hidden"],
+    ["from a local name", "        accent,\n        Hidden as inner"],
+  ])(
+    "counts a type the release reached only through a namespace, %s",
+    (_, members) => {
+      const released = mapSource(
+        `// @public (undocumented)\nexport namespace tokenValues {\n    export {\n${members}\n    }\n}`,
+      );
+      expect(widenedAgainst(released)).toEqual(["Hidden:union-member-added"]);
+    },
+  );
+
+  it.each([
+    ["a star export from outside the SDK", 'export * from "geojson";'],
+    ["a namespace star export", 'export * as other from "@mapcairn/core";'],
+    ["several names in one export", "export { one, Hidden }"],
+    ["a default export", "export default one;"],
+  ])("counts every change when a released report has %s", (_, line) => {
+    expect(widenedAgainst(mapSource(OTHER, line))).toEqual([
+      "Hidden:union-member-added",
+    ]);
+  });
+
+  it("counts the removal of a star export, which names nothing to look up", () => {
+    const star = 'export * from "@mapcairn/core";';
+    const kept = "export { ScaleBar }";
+    const before = sourceOf({ [SDK]: report(kept, star) });
+    const after = sourceOf({ [SDK]: report(kept) });
+    expect(names(before, after, before)).toEqual([`${star}:removed`]);
+  });
+
+  it.each([
+    [
+      "export of several names",
+      "export { one, two }",
+      null,
+      "export { one, two }:removed",
+    ],
+    [
+      "block that holds a star export beside a name",
+      'export { one }\nexport * from "@mapcairn/core";',
+      "export { one }",
+      "export { one }:changed",
+    ],
+    [
+      "module augmentation",
+      'declare module "react" {\n    interface A {\n        a: string;\n    }\n}',
+      'declare module "react" {\n    interface A {\n        b: string;\n    }\n}',
+      'declare module "react" {:changed',
+    ],
+    [
+      "block of imports",
+      "import type { A } from '@mapcairn/core';\nimport type { B } from '@mapcairn/core';",
+      "import type { A } from '@mapcairn/core';",
+      "import type { A } from '@mapcairn/core';:changed",
+    ],
+    [
+      "part of a declaration that a blank line splits off",
+      "    readonly a: string;\n}",
+      "    readonly a: number;\n}",
+      "readonly a: string;:removed",
+    ],
+  ])(
+    "counts a change to a %s, since its name cannot be told",
+    (_, old, next, expected) => {
+      expect(
+        names(
+          mapSource(OTHER, old),
+          mapSource(OTHER, ...(next === null ? [] : [next])),
+          mapSource(OTHER),
+        ),
+      ).toContain(expected);
+    },
+  );
 });
 
 describe("isMarkedBreaking", () => {
