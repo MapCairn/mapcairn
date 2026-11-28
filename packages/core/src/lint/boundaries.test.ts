@@ -226,6 +226,10 @@ describe("dependency-cruiser boundaries", () => {
       'import { helper } from "./elementTestHarness";\nexport const y = helper;\n',
     "packages/map/src/element/badUsesSupport.ts":
       'import { helper } from "./elementTestHarness";\nexport const y = helper;\n',
+    "packages/map/src/controller/controllerTestHarness.ts":
+      "export const helper = 1;\n",
+    "packages/map/src/controller/badUsesHarness.ts":
+      'import { helper } from "./controllerTestHarness";\nexport const y = helper;\n',
 
     // the SDK never depends on an example.
     "packages/map/src/ui/badExample.ts":
@@ -307,6 +311,10 @@ describe("dependency-cruiser boundaries", () => {
     [
       "map-test-support-for-tests-only",
       "packages/map/src/element/badUsesSupport.ts",
+    ],
+    [
+      "map-test-support-for-tests-only",
+      "packages/map/src/controller/badUsesHarness.ts",
     ],
     [
       "adapters-are-imported-by-composition-only",

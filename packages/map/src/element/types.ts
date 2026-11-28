@@ -43,7 +43,8 @@ export interface MapCairnOptions {
   /**
    * The id of the basemap to start on when neither the shared link nor the
    * saved choice names one on offer. The default of the basemaps, for the
-   * theme, when left out. A later change always applies.
+   * theme, when left out. A later change applies to the map that is showing,
+   * over the link and the saved choice, until the person picks another.
    */
   readonly basemap?: string;
   /**

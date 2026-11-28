@@ -124,6 +124,8 @@ export function createElementClass(
     #asked: ViewState | undefined;
     #upgradedView: ViewState | undefined;
     #pending: ViewParts = {};
+    /** A basemap written to a showing map and not yet given to it. */
+    #pendingBasemap: string | undefined;
     #scheduled = false;
     #remount = false;
 
@@ -245,7 +247,11 @@ export function createElementClass(
       } else if (DRAWING_ATTRIBUTES.includes(name)) {
         this.#dataChanged();
       } else if (this.#handle !== undefined) {
-        this.#report(() => this.#updateFromAttribute(name, value));
+        if (name === "basemap") {
+          this.#writeBasemap(value ?? undefined);
+        } else {
+          this.#report(() => this.#updateTheme(value));
+        }
       }
     }
 
@@ -260,17 +266,31 @@ export function createElementClass(
       });
     }
 
-    #updateFromAttribute(name: string, value: string | null) {
-      if (name === "theme") {
-        const theme = (value ?? drawing.themeWhenRemoved) as
-          | ThemeChoice
-          | undefined;
-        if (theme !== undefined) {
-          this.#handle?.update({ theme });
-        }
-      } else if (value !== null) {
-        this.#handle?.update({ basemap: value });
+    #updateTheme(value: string | null) {
+      const theme = (value ?? drawing.themeWhenRemoved) as
+        | ThemeChoice
+        | undefined;
+      if (theme !== undefined) {
+        this.#handle?.update({ theme });
       }
+    }
+
+    /**
+     * Keeps a basemap for the next microtask. The same tick may also give the
+     * list that offers it, so it is checked by the map that tick leaves.
+     */
+    #writeBasemap(id: string | undefined) {
+      this.#pendingBasemap = id;
+      this.#schedule();
+    }
+
+    #applyBasemap(handle: MapHandle) {
+      const basemap = this.#pendingBasemap;
+      if (basemap === undefined) {
+        return;
+      }
+      this.#pendingBasemap = undefined;
+      this.#report(() => handle.update({ basemap }));
     }
 
     /** Keeps a change of view for the next microtask, so changes written in one tick are one move. */
@@ -327,18 +347,29 @@ export function createElementClass(
         return;
       }
       if (this.#handle !== undefined && !this.#remount) {
+        this.#applyBasemap(this.#handle);
         this.#applyPending(this.#handle);
         return;
       }
       this.#remount = false;
-      // What the page wrote while a map was showing is a later change, so it
-      // moves the new map too, which may start where the old one was saved.
-      const written = this.#handle === undefined ? {} : this.#pending;
+      this.#redraw();
+    }
+
+    /**
+     * Draws the map, again when one is showing. What the page wrote while it
+     * showed is a later change, so it applies to the new map too, which may
+     * start on the basemap and the view the link or the settings hold.
+     */
+    #redraw() {
+      const showing = this.#handle !== undefined;
+      const view = showing ? this.#pending : {};
+      const basemap = showing ? this.#pendingBasemap : undefined;
       this.#unmount();
       this.#mount();
-      // Only with a map: a move scheduled without one would draw it again.
+      // Only with a map: a change scheduled without one would draw it again.
       if (this.#handle !== undefined) {
-        this.#moveTo(written);
+        this.#writeBasemap(basemap);
+        this.#moveTo(view);
       }
     }
 
@@ -392,6 +423,7 @@ export function createElementClass(
       this.#report(() => {
         this.#handle = drawing.mount(this, this.#options());
         this.#pending = {};
+        this.#pendingBasemap = undefined;
         this.#asked = this.#handle.getView();
         this.#forward(this.#handle);
       });

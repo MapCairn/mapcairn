@@ -1,44 +1,41 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { Trash } from "@phosphor-icons/react";
-import type { Ref } from "react";
+import { type Ref, useContext, useImperativeHandle } from "react";
+import { PinSectionFocus } from "../panels/PinSection/pinSectionFocus";
 import { useMessages } from "../services";
 import { Button } from "../ui/Button";
 
-const PIN_SECTION = '[data-testid="sheet-section-pin"]';
-
-/** Focuses the Pin section's heading, from any element inside the section. */
-export function focusPinHeading(inside: Element | null): void {
-  inside
-    ?.closest(PIN_SECTION)
-    ?.querySelector<HTMLElement>("h3")
-    ?.focus({ preventScroll: true });
+/** What the chrome can ask of a drawn {@link ClearPin}. */
+export interface ClearPinHandle {
+  /** Moves focus to the heading of the Pin section that holds the button. */
+  readonly focusSection: () => void;
 }
 
 /** Props for {@link ClearPin}. */
 export interface ClearPinProps {
   readonly onClear: () => void;
-  /** Receives the button's wrapper, which is inside the Pin section. */
-  readonly ref: Ref<HTMLDivElement>;
+  readonly ref: Ref<ClearPinHandle>;
 }
 
 /**
- * The button that removes a mounted map's pin. It goes with the pin, so focus
- * moves to Drop pin first, which stays while the sheet does.
+ * The button that removes a mounted map's pin, drawn inside the Pin section.
+ * It goes with the pin, so focus moves to the section's heading first, which
+ * stays while the sheet does.
  */
 export function ClearPin({ onClear, ref }: ClearPinProps) {
   const { t } = useMessages();
+  const focusSection = useContext(PinSectionFocus);
+  useImperativeHandle(ref, () => ({ focusSection }), [focusSection]);
   return (
-    <div ref={ref}>
+    // The wrapper keeps the button at its own width in the section's column.
+    <div>
       <Button
         variant="quiet"
         icon={Trash}
         data-testid="pin-clear"
-        onClick={(event) => {
-          event.currentTarget
-            .closest(PIN_SECTION)
-            ?.querySelector<HTMLElement>('[data-testid="drop-pin-button"]')
-            ?.focus();
+        onClick={() => {
+          focusSection();
           onClear();
         }}
       >

@@ -2,7 +2,11 @@
 // Copyright MapCairn contributors
 import { announcePinCleared, announcePinDropped } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { CENTRE, recordingReader, testController } from "./testController";
+import {
+  CENTRE,
+  recordingReader,
+  testController,
+} from "./controllerTestHarness";
 
 const PLACE = { lat: -34, lng: 18.5 };
 
@@ -19,6 +23,13 @@ describe("the pin", () => {
       pinFocusRequest: 1,
     });
     expect(reader.said).toEqual([announcePinDropped(PLACE)]);
+  });
+
+  it("asks for focus again when another is dropped over it", () => {
+    const { controller } = testController();
+    controller.dropPin(PLACE);
+    controller.dropPin(CENTRE);
+    expect(controller.getState().pinFocusRequest).toBe(2);
   });
 
   it("is dropped at the centre of the map", () => {

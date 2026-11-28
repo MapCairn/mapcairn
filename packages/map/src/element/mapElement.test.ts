@@ -374,6 +374,7 @@ describe("attributes that change after the map is drawn", () => {
   it("changes the basemap and the theme, and treats a removed theme as the system's", async () => {
     const { element, handle } = await drawn({ theme: "dark" });
     element.setAttribute("basemap", "osm");
+    await settle();
     expect(handle.update).toHaveBeenLastCalledWith({ basemap: "osm" });
     element.setAttribute("theme", "light");
     expect(handle.update).toHaveBeenLastCalledWith({ theme: "light" });
@@ -384,6 +385,12 @@ describe("attributes that change after the map is drawn", () => {
   it("leaves a removed basemap as it is", async () => {
     const { element, handle } = await drawn({ basemap: "dark" });
     element.removeAttribute("basemap");
+    await settle();
+    expect(handle.update).not.toHaveBeenCalled();
+    // Nor one written and removed again within a tick.
+    element.setAttribute("basemap", "osm");
+    element.removeAttribute("basemap");
+    await settle();
     expect(handle.update).not.toHaveBeenCalled();
   });
 
@@ -455,6 +462,7 @@ describe("attributes that change after the map is drawn", () => {
     const seen = vi.fn();
     element.addEventListener("mapcairn-error", seen);
     element.setAttribute("basemap", "nowhere");
+    await settle();
     expect(seen).toHaveBeenCalledTimes(1);
   });
 });

@@ -121,6 +121,7 @@ export function mountMapCairn(
     theme: options.theme,
     language: valid.languages.initial,
   });
+  const tap = createAdapterTap(valid.view);
   const controller = createMapController({
     services: built.services,
     basemaps: valid.basemaps,
@@ -128,57 +129,73 @@ export function mountMapCairn(
     pageBasemapId: valid.basemapId,
     centre: () => tap.mountedAdapter()?.getView().center ?? null,
   });
-  const tap = createAdapterTap(controller.initialView);
+  tap.rememberView(controller.initialView);
   const services = {
     ...built.services,
     createMapAdapter: tap.wrap(built.services.createMapAdapter),
   };
+  const letGo = () => {
+    controller.dispose();
+    layers.dispose();
+    built.dispose();
+    element.removeAttribute(MARKER);
+  };
 
-  const adopterSetDirection = element.hasAttribute("dir");
-  warnAboutLabels(element, valid.label);
-  element.setAttribute(
-    MARKER,
-    valid.label === undefined ? "unlabelled" : "labelled",
-  );
+  const draw = () => {
+    const adopterSetDirection = element.hasAttribute("dir");
+    warnAboutLabels(element, valid.label);
+    element.setAttribute(
+      MARKER,
+      valid.label === undefined ? "unlabelled" : "labelled",
+    );
+    const root = createRoot(element, {
+      identifierPrefix: nextIdentifierPrefix(),
+    });
+    root.render(
+      <ServicesProvider services={services}>
+        <LiveRegionProvider>
+          <TooltipProvider>
+            <ContainerLanguage
+              element={element}
+              writeDirection={!adopterSetDirection}
+            />
+            <MountedMap
+              controller={controller}
+              basemaps={valid.basemaps}
+              tools={valid.tools}
+              hasLayers={layers.present}
+              label={valid.label}
+              onViewChange={(view: ViewState) => {
+                tap.rememberView(view);
+                controller.viewChanged(view);
+                emit("viewchange", view);
+              }}
+              onClick={(position) => emit("click", position)}
+              onFeatureTap={(featureTap) => emit("featuretap", featureTap)}
+              onEngineError={(error: MapEngineError) => {
+                // A no-op once the engine's own mount has settled `ready`.
+                tap.fail(error);
+                emit("error", error);
+              }}
+            />
+          </TooltipProvider>
+        </LiveRegionProvider>
+      </ServicesProvider>,
+    );
+    // After `createRoot`, which listens on the same element, so a control
+    // that used Escape itself has already said so.
+    return { root, stopEscape: closeOnEscape(element, controller) };
+  };
+  const drawOrLetGo = () => {
+    try {
+      return draw();
+    } catch (error) {
+      letGo();
+      throw error;
+    }
+  };
+  const { root, stopEscape } = drawOrLetGo();
   let destroyed = false;
-  const root = createRoot(element, {
-    identifierPrefix: nextIdentifierPrefix(),
-  });
-
-  root.render(
-    <ServicesProvider services={services}>
-      <LiveRegionProvider>
-        <TooltipProvider>
-          <ContainerLanguage
-            element={element}
-            writeDirection={!adopterSetDirection}
-          />
-          <MountedMap
-            controller={controller}
-            basemaps={valid.basemaps}
-            tools={valid.tools}
-            hasLayers={layers.present}
-            label={valid.label}
-            onViewChange={(view: ViewState) => {
-              tap.rememberView(view);
-              controller.viewChanged(view);
-              emit("viewchange", view);
-            }}
-            onClick={(position) => emit("click", position)}
-            onFeatureTap={(featureTap) => emit("featuretap", featureTap)}
-            onEngineError={(error: MapEngineError) => {
-              // A no-op once the engine's own mount has settled `ready`.
-              tap.fail(error);
-              emit("error", error);
-            }}
-          />
-        </TooltipProvider>
-      </LiveRegionProvider>
-    </ServicesProvider>,
-  );
-  // After `createRoot`, which listens on the same element, so a control that
-  // used Escape itself has already said so.
-  const stopEscape = closeOnEscape(element, controller);
 
   return {
     ready: tap.ready,
@@ -229,14 +246,11 @@ export function mountMapCairn(
       destroyed = true;
       stopEscape();
       root.unmount();
-      controller.dispose();
-      layers.dispose();
-      built.dispose();
+      letGo();
       tap.release();
       for (const set of Object.values(listeners)) {
         set.clear();
       }
-      element.removeAttribute(MARKER);
       element.replaceChildren();
     },
   };

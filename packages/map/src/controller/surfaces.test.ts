@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { testController } from "./testController";
+import { testController } from "./controllerTestHarness";
 
 describe("surfaces", () => {
   it("starts with nothing open", () => {

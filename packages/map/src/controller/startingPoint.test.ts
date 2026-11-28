@@ -7,8 +7,8 @@ import {
   type ViewState,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PAGE_VIEW, testController } from "./controllerTestHarness";
 import { SAVE_VIEW_DELAY_MS } from "./linkAndSavedView";
-import { PAGE_VIEW, testController } from "./testController";
 
 const LINKED: ViewState = {
   center: { lat: -26.2041, lng: 28.0473 },
@@ -142,6 +142,53 @@ describe("the basemap choice", () => {
     const { controller, services } = testController();
     controller.chooseBasemap("bright");
     expect(services.settings.get().basemapId).toBe("bright");
+  });
+
+  it("is shown and written over the shared link's once picked and loaded", () => {
+    const { controller, services } = testController({
+      link: { basemapId: "positron" },
+    });
+    controller.chooseBasemap("liberty");
+    controller.basemapApplied(basemap("liberty"));
+    expect(controller.getState().basemapId).toBe("liberty");
+    expect(services.fakes.url.writes.at(-1)).toMatchObject({
+      basemapId: "liberty",
+    });
+  });
+
+  it("keeps the link's basemap through a change of another setting", () => {
+    const { controller, services } = testController({
+      link: { basemapId: "positron" },
+    });
+    services.settings.set({ units: "imperial" });
+    expect(controller.getState().basemapId).toBe("positron");
+  });
+
+  it("is not saved by being picked again while it loads", () => {
+    const { controller, services } = testController();
+    controller.chooseBasemap("positron");
+    controller.chooseBasemap("positron");
+    expect(services.settings.get().basemapId).toBeNull();
+  });
+
+  it("is the last of two picked while the first loads", () => {
+    const { controller, services } = testController();
+    controller.chooseBasemap("positron");
+    controller.chooseBasemap("liberty");
+    controller.basemapApplied(basemap("positron"));
+    expect(services.settings.get().basemapId).toBeNull();
+    controller.basemapApplied(basemap("liberty"));
+    expect(services.settings.get().basemapId).toBe("liberty");
+  });
+
+  it("gives way to a change by the page while it loads", () => {
+    const { controller, services } = testController();
+    controller.chooseBasemap("positron");
+    controller.setPageBasemap("dark");
+    expect(controller.getState().basemapId).toBe("dark");
+    controller.basemapApplied(basemap("positron"));
+    expect(services.settings.get().basemapId).toBeNull();
+    expect(controller.getState().basemapId).toBe("dark");
   });
 
   it("is not saved by a report about another basemap", () => {

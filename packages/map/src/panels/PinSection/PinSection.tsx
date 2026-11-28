@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { MapPin } from "@phosphor-icons/react";
-import type { ReactNode, Ref } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { useMessages } from "../../services";
 import { Button } from "../../ui/Button";
 import { type HeadingLevel, Section } from "../Section";
 import { prose } from "../Section/Section.css";
+import { PinSectionFocus } from "./pinSectionFocus";
 
 /** Props for {@link PinSection}. */
 export interface PinSectionProps {
@@ -34,11 +41,16 @@ export function PinSection({
   headingRef,
 }: PinSectionProps) {
   const { t } = useMessages();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useImperativeHandle(headingRef, () => heading.current as HTMLHeadingElement);
+  const focusHeading = useCallback(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <Section
       title={t("panels.pin.title", {})}
       headingLevel={headingLevel}
-      headingRef={headingRef}
+      headingRef={heading}
       data-testid="sheet-section-pin"
     >
       <Button
@@ -54,7 +66,9 @@ export function PinSection({
           {t("panels.pin.note", {})}
         </p>
       ) : null}
-      {children}
+      <PinSectionFocus.Provider value={focusHeading}>
+        {children}
+      </PinSectionFocus.Provider>
     </Section>
   );
 }

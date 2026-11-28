@@ -41,10 +41,13 @@ export interface MapCairnMapEventMap {
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
  * map that is showing. `label`, `language` and `tools`, and each of `services`,
  * `basemaps`, `layers` and `languages`, draw the map again when they change,
- * which resets what the map alone holds, such as a measurement and the pin. It
- * reads the link and the saved choices in `services` again, and keeps its view.
- * A new object with the same data is not a change, but keep objects the same
- * from one render to the next where you can. Load the element before the page sets an object on it, because
+ * which resets what the map alone holds, such as a measurement and the pin. A
+ * view or a `basemap` written in the same tick applies to the new map. For the
+ * rest it reads the link and the saved choices in `services` again, so a `url`
+ * that delays its writes can start it on the view and the basemap the link
+ * last held, even over an earlier change by the page. A new object with the
+ * same data is not a change, but keep objects the same from one render to the
+ * next where you can. Load the element before the page sets an object on it, because
  * an element that is not defined yet takes an object as text.
  */
 export interface MapCairnMapElement extends HTMLElement {

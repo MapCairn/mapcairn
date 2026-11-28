@@ -30,7 +30,7 @@ import {
   type UseMeasure,
 } from "../tools";
 import { StatusMessage, useAnnounce } from "../ui";
-import { ClearPin, focusPinHeading } from "./ClearPin";
+import { ClearPin, type ClearPinHandle } from "./ClearPin";
 import { mountedShortcuts } from "./mountedShortcuts";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
@@ -81,7 +81,7 @@ function ChromeSlots({
   const sheetId = useId();
   const restoreFocus = useFocusReturn();
   const announce = useAnnounce();
-  const pinActions = useRef<HTMLDivElement>(null);
+  const pinActions = useRef<ClearPinHandle>(null);
   const state = useSyncExternalStore(
     controller.subscribe,
     controller.getState,
@@ -112,7 +112,7 @@ function ChromeSlots({
   // after the sheet's own, so it wins over the sheet's title.
   useEffect(() => {
     if (pinFocusRequest > 0) {
-      focusPinHeading(pinActions.current);
+      pinActions.current?.focusSection();
     }
   }, [pinFocusRequest]);
 

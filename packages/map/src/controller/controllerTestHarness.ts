@@ -9,6 +9,7 @@ import {
   type UrlStateValue,
   type ViewState,
 } from "@mapcairn/core";
+import { onTestFinished } from "vitest";
 import { createMapController } from "./createMapController";
 import type { MapController, MapReader } from "./types";
 
@@ -82,6 +83,8 @@ export function testController({
     pageBasemapId: pageBasemapId ?? null,
     centre,
   });
+  // So no test leaves a view waiting to be saved on a timer.
+  onTestFinished(() => controller.dispose());
   const reader = recordingReader();
   controller.connect(reader);
   return { controller, services, reader };
