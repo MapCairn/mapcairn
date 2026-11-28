@@ -106,7 +106,7 @@ export interface MapHandleEvents {
   readonly viewchange: ViewState;
   /** The map was clicked or tapped at this position. */
   readonly click: LatLng;
-  /** A point, shape or line of a layer was tapped. Not emitted while the measure tool is on. */
+  /** A point, shape or line of a layer was tapped. Not emitted while the measure, draw or directions tool is on. */
   readonly featuretap: MapFeatureTap;
   /**
    * The engine failed (`MapEngineError`), or the layers a page gave cannot all

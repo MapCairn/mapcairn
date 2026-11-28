@@ -304,6 +304,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "panels.shapes.downloadWkt": [],
   "panels.shapes.copyLink": [],
   "panels.shapes.storageNote": [],
+  "panels.shapes.storageNoteWithoutLink": [],
   "panels.help.title": [],
   "panels.help.tourHeading": [],
   "panels.help.tourDescription": [],

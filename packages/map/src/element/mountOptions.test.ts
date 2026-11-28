@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   FakeLayerSource,
+  FakeRoutingProvider,
   type LayerFeature,
   type MapFeatureTap,
   SAMPLE_FEED_LAYER,
@@ -232,6 +233,8 @@ describe("a map with every tool", () => {
     "search",
     "map-options",
     "measure",
+    "directions",
+    "draw",
     "settings",
     "locate",
   ] as const;
@@ -248,6 +251,7 @@ describe("a map with every tool", () => {
         watch: () => () => {},
       },
       layerSource: source,
+      routing: new FakeRoutingProvider(),
     },
   });
 

@@ -25,34 +25,28 @@ import {
   CaretUp,
   Crosshair,
   Footprints,
-  MagnifyingGlass,
   MapPin,
   Path,
   Trash,
   Warning,
   X,
 } from "@phosphor-icons/react";
-import {
-  type ReactNode,
-  type SyntheticEvent,
-  useEffect,
-  useId,
-  useRef,
-} from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 import {
   useFormatMessage,
   useMessages,
   usePreferences,
   useSettings,
 } from "../../services";
+import { useAnyStandIn } from "../../services/standIns";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
 import { IconButton } from "../../ui/IconButton";
 import { fillSlots, Isolate } from "../../ui/Isolate";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { VisuallyHidden } from "../../ui/VisuallyHidden";
-import { MIN_SEARCH_LENGTH, useSearch } from "../SearchPill/useSearch";
 import * as styles from "./Directions.css";
+import { PlaceSearch } from "./PlaceSearch";
 import type { DirectionsOutcome, UseDirections } from "./useDirections";
 import { useFreeCentre } from "./useFreeCentre";
 
@@ -221,14 +215,13 @@ export function DirectionsPanel({
   const messages = useMessages();
   const { t } = messages;
   const { reducedMotion } = usePreferences();
-  const search = useSearch({ getBias });
+  const hasPlaceSearch = !useAnyStandIn("search");
   const centre = useFreeCentre();
   const stopsHeading = useRef<HTMLHeadingElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const Heading = `h${headingLevel}` as const;
   const stopsId = useId();
   const routeId = useId();
-  const searchId = useId();
   const areaId = useId();
   const { state, stops, mode } = directions;
   const busy = state.status === "loading";
@@ -254,17 +247,10 @@ export function DirectionsPanel({
     }
   };
 
-  const submitSearch = (event: SyntheticEvent) => {
-    event.preventDefault();
-    search.submit();
-  };
-
   const remove = (id: string) => {
     directions.removeStop(id);
     stopsHeading.current?.focus();
   };
-
-  const results = search.state.status === "results" ? search.state.results : [];
 
   return (
     <div className={styles.panel} data-testid="directions-panel">
@@ -401,86 +387,13 @@ export function DirectionsPanel({
         ) : null}
       </section>
 
-      <section className={styles.group} aria-labelledby={searchId}>
-        <Heading id={searchId} className={styles.groupHeading}>
-          {t("tools.directions.searchHeading", {})}
-        </Heading>
-        <form
-          aria-label={t("tools.directions.searchForm", {})}
-          className={styles.group}
-          onSubmit={submitSearch}
-        >
-          <div className={styles.searchRow}>
-            <input
-              className={styles.searchInput}
-              type="text"
-              aria-label={t("tools.directions.searchInput", {})}
-              placeholder={t("tools.directions.searchPlaceholder", {})}
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              enterKeyHint="search"
-              value={search.query}
-              data-testid="directions-search-input"
-              onChange={(event) => search.setQuery(event.target.value)}
-            />
-            <Button
-              variant="secondary"
-              type="submit"
-              icon={MagnifyingGlass}
-              disabled={search.query.trim().length < MIN_SEARCH_LENGTH || full}
-              busy={search.state.status === "loading"}
-              data-testid="directions-search-submit"
-            >
-              {t("tools.search.label", {})}
-            </Button>
-          </div>
-          {search.state.status === "empty" ? (
-            <p className={styles.hint}>
-              {t("tools.search.nothingMatched", {})}
-            </p>
-          ) : null}
-          {search.state.status === "error" ? (
-            <p className={styles.statusLine}>
-              <Icon icon={Warning} className={styles.errorIcon} />
-              <span>{t("tools.search.unavailable", {})}</span>
-              <Button variant="quiet" onClick={search.retry}>
-                {t("tools.search.retry", {})}
-              </Button>
-            </p>
-          ) : null}
-          {results.length > 0 ? (
-            <ul
-              className={styles.resultList}
-              aria-label={t("tools.directions.placesFound", {})}
-              data-testid="directions-search-results"
-            >
-              {results.map((place) => (
-                <li key={place.id}>
-                  <Button
-                    variant="quiet"
-                    data-testid="directions-search-result"
-                    disabled={full}
-                    onClick={() => {
-                      directions.addStop(place.centre, place.label);
-                      search.clear();
-                    }}
-                  >
-                    {t("tools.directions.addPlace", {
-                      place: place.secondaryLabel
-                        ? t("common.commaJoined", {
-                            first: place.label,
-                            second: place.secondaryLabel,
-                          })
-                        : place.label,
-                    })}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </form>
-      </section>
+      {hasPlaceSearch ? (
+        <PlaceSearch
+          directions={directions}
+          getBias={getBias}
+          headingLevel={headingLevel}
+        />
+      ) : null}
 
       <section className={styles.group} aria-labelledby={areaId}>
         <Heading id={areaId} className={styles.groupHeading}>

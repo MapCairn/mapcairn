@@ -381,11 +381,23 @@ function statusText(
  *   vertex many times is announced once, {@link DRAW_ANNOUNCE_DELAY_MS} after
  *   it settles, and a refusal is announced assertively.
  */
-export function useDraw({
-  units,
-  active,
-  getAdapter,
-}: UseDrawOptions): UseDraw {
+export function useDraw(options: UseDrawOptions): UseDraw {
+  const url = useUrlState();
+  return useDrawOver(options, () => url.read().shapes);
+}
+
+/**
+ * {@link useDraw} over the shapes its caller read from the shared link, for a
+ * mounted map: its controller reads the link once, and a map with no draw tool
+ * loads no shape and says nothing about one. The package's entry point does not
+ * export it.
+ *
+ * @param linkedShapes - Returns the text the link carries, if any. Read once.
+ */
+export function useDrawOver(
+  { units, active, getAdapter }: UseDrawOptions,
+  linkedShapes: () => string | undefined,
+): UseDraw {
   const announce = useAnnounce();
   const announceRef = useLatestRef(announce);
   const messages = useMessages();
@@ -396,7 +408,7 @@ export function useDraw({
   const url = useUrlState();
   const reducer = useMemo(() => createDrawReducer(messages), [messages]);
   const [state, dispatch] = useReducer(reducer, undefined, () =>
-    initialState(url.read().shapes, reducer),
+    initialState(linkedShapes(), reducer),
   );
   const stateRef = useLatestRef(state);
   const getAdapterRef = useLatestRef(getAdapter);

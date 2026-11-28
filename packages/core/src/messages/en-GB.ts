@@ -372,6 +372,8 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.shapes.copyLink": "Copy link with shapes",
   "panels.shapes.storageNote":
     "Shapes stay in this browser and are not saved. Files are made and read on your device, and nothing is uploaded. A link with shapes holds them in its address, so anyone you send it to can see them.",
+  "panels.shapes.storageNoteWithoutLink":
+    "Shapes stay in this browser and are not saved. Files are made and read on your device, and nothing is uploaded.",
   "panels.help.title": "Help",
   "panels.help.tourHeading": "Tour",
   "panels.help.tourDescription":

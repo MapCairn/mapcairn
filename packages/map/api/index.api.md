@@ -944,6 +944,7 @@ export interface MapDefaults {
     readonly checkProvided?: (provided: Partial<Services>) => void;
     readonly definition: string;
     offeredBy(provided: Partial<Services>): Partial<Pick<Services, "basemaps" | "layers" | "languages">>;
+    readonly standIns?: (provided: Partial<Services>) => ReadonlySet<keyof Services>;
     readonly themeWhenRemoved?: ThemeChoice;
     readonly waitsForServices: boolean;
 }
@@ -1031,7 +1032,7 @@ export interface MapServicesInput {
 }
 
 // @public
-export type MapTool = "search" | "map-options" | "measure" | "locate" | "settings";
+export type MapTool = "search" | "map-options" | "measure" | "directions" | "draw" | "locate" | "settings";
 
 // @public
 export interface MapUpdate {
@@ -1692,7 +1693,7 @@ export interface UseDraw {
 }
 
 // @public
-export function useDraw(input: UseDrawOptions): UseDraw;
+export function useDraw(options: UseDrawOptions): UseDraw;
 
 // @public
 export interface UseDrawOptions {

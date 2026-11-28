@@ -2,7 +2,9 @@
 // Copyright MapCairn contributors
 import { blurSearch, openSearch, resolveTheme } from "@mapcairn/core";
 import { createBasemapChoice } from "./basemapChoice";
+import { createDrawing } from "./drawing";
 import { createLinkAndSavedView } from "./linkAndSavedView";
+import { createMapTaps } from "./mapTaps";
 import { createMeasuring } from "./measuring";
 import { createPin } from "./pin";
 import { createReaderLink } from "./readerLink";
@@ -34,6 +36,8 @@ export function createMapController({
   const readerLink = createReaderLink();
   const pin = createPin(surfaces, readerLink.reader.announce);
   const measuring = createMeasuring(surfaces, readerLink.reader.measurement);
+  const drawing = createDrawing(surfaces, readerLink.reader.drawing);
+  const taps = createMapTaps(readerLink.reader);
   const choice = createBasemapChoice({
     basemaps,
     settings,
@@ -53,12 +57,14 @@ export function createMapController({
       ...surfaces.view(),
       ...pin.view(),
       basemapId: choice.shown(),
+      takesTaps: taps.takes(surfaces.current().surface),
     }),
   );
 
   /** Brings everything in step after a change, here or in the services. */
   const sync = (): void => {
     measuring.discardIfLeft();
+    drawing.discardIfLeft();
     choice.followTheme();
     saved.basemapShown(choice.settled());
     store.refresh();
@@ -74,6 +80,7 @@ export function createMapController({
   return {
     initialView,
     linkedLayers: link.layers,
+    linkedShapes: link.shapes,
     getState: store.getState,
     subscribe: store.subscribe,
     connect: readerLink.connect,
@@ -100,7 +107,13 @@ export function createMapController({
     toggleMeasure: andSync(measuring.toggle),
     finishMeasure: andSync(measuring.finish),
     addPointAtCentre: () => measuring.addPoint(centre()),
-    mapClick: measuring.addPoint,
+
+    toggleDraw: andSync(drawing.toggle),
+    finishDraw: andSync(drawing.finish),
+    openShapes: andSync(drawing.openShapes),
+    toggleDirections: andSync(surfaces.toggleDirections),
+
+    mapClick: (event) => taps.tap(surfaces.current().surface, event),
 
     chooseBasemap: andSync(choice.choose),
     basemapApplied: andSync(choice.applied),

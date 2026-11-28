@@ -5,6 +5,7 @@ import {
   createFakeServices,
   type FakeServices,
   type LatLng,
+  type MapClickEvent,
   type Message,
   type UrlStateValue,
   type ViewState,
@@ -23,20 +24,49 @@ export const PAGE_VIEW: ViewState = {
 /** Where the live map is centred in these tests. */
 export const CENTRE: LatLng = { lat: -33.9, lng: 18.4 };
 
+/** A click on the map at a place, as the engine reports one. */
+export function clickAt(latlng: LatLng): MapClickEvent {
+  return { latlng, point: { x: 1, y: 2 } };
+}
+
 /** A reader that records what the controller tells it. */
 export interface RecordingReader extends MapReader {
   readonly said: Message[];
   readonly points: LatLng[];
   cleared: number;
+  /** The clicks the drawing was given. */
+  readonly drawn: Pick<MapClickEvent, "latlng" | "point">[];
+  /** How many times an unfinished shape was dropped. */
+  discarded: number;
+  /** The stops directions were given, with whatever else came with them. */
+  readonly stops: unknown[][];
 }
 
 export function recordingReader(): RecordingReader {
   const said: Message[] = [];
   const points: LatLng[] = [];
+  const drawn: Pick<MapClickEvent, "latlng" | "point">[] = [];
+  const stops: unknown[][] = [];
   const reader: RecordingReader = {
     said,
     points,
     cleared: 0,
+    drawn,
+    discarded: 0,
+    stops,
+    drawing: {
+      onMapClick: (event) => {
+        drawn.push(event);
+      },
+      discardDraft: () => {
+        reader.discarded += 1;
+      },
+    },
+    directions: {
+      addStop: (...given: unknown[]) => {
+        stops.push(given);
+      },
+    },
     announce: (message) => {
       said.push(message);
     },

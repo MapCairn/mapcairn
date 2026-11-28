@@ -15,7 +15,19 @@ const search = {
   reverse: async () => null,
 };
 const location = { supportsWatch: false, locate: () => new Promise(() => {}) };
+const routing = {
+  route: () => new Promise(() => {}),
+  reachableArea: () => new Promise(() => {}),
+};
 mountMap(document.getElementById("map"), {
-  tools: ["search", "map-options", "measure", "locate", "settings"],
-  services: { search, location },
+  tools: [
+    "search",
+    "map-options",
+    "measure",
+    "directions",
+    "draw",
+    "locate",
+    "settings",
+  ],
+  services: { search, location, routing },
 });

@@ -4,6 +4,7 @@ import { announcePinCleared, announcePinDropped } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import {
   CENTRE,
+  clickAt,
   recordingReader,
   testController,
 } from "./controllerTestHarness";
@@ -121,10 +122,10 @@ describe("the pin", () => {
 describe("measuring", () => {
   it("adds points from map clicks and from the centre only while measuring", () => {
     const { controller, reader } = testController();
-    controller.mapClick(PLACE);
+    controller.mapClick(clickAt(PLACE));
     expect(reader.points).toEqual([]);
     controller.toggleMeasure();
-    controller.mapClick(PLACE);
+    controller.mapClick(clickAt(PLACE));
     controller.addPointAtCentre();
     expect(reader.points).toEqual([PLACE, CENTRE]);
   });
@@ -137,7 +138,7 @@ describe("measuring", () => {
   ])("loses the measurement on %s", (_name, end) => {
     const { controller, reader } = testController();
     controller.toggleMeasure();
-    controller.mapClick(PLACE);
+    controller.mapClick(clickAt(PLACE));
     controller[end]();
     expect(controller.getState().measuring).toBe(false);
     expect(reader.points).toEqual([]);
@@ -149,7 +150,7 @@ describe("measuring", () => {
     (open) => {
       const { controller, reader } = testController();
       controller.toggleMeasure();
-      controller.mapClick(PLACE);
+      controller.mapClick(clickAt(PLACE));
       controller[open]();
       expect(controller.getState()).toMatchObject({
         measuring: false,
@@ -166,7 +167,7 @@ describe("measuring", () => {
   it("returns to the measurement when Measure is pressed with the sheet open", () => {
     const { controller, reader } = testController();
     controller.toggleMeasure();
-    controller.mapClick(PLACE);
+    controller.mapClick(clickAt(PLACE));
     controller.toggleSettings();
     controller.toggleMeasure();
     expect(controller.getState()).toMatchObject({
@@ -180,7 +181,7 @@ describe("measuring", () => {
   it("loses the measurement when the sheet over it gives way to another tool", () => {
     const { controller, reader } = testController();
     controller.toggleMeasure();
-    controller.mapClick(PLACE);
+    controller.mapClick(clickAt(PLACE));
     controller.toggleSettings();
     controller.searchFocused();
     expect(reader.points).toEqual([]);

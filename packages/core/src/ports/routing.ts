@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LatLng } from "./geometry";
+import type { DefinitionText } from "./messages";
 
 /** How the traveller moves, which decides the roads and the speed. */
 export type TravelMode = "drive" | "walk" | "cycle";
@@ -93,6 +94,22 @@ export interface ReachableAreaResult {
 }
 
 /**
+ * A credit a routing service asks for while a route or travel-time area it
+ * found is shown, such as its data source, its own name or a link its usage
+ * terms require.
+ */
+export interface RoutingCredit {
+  /**
+   * The words of the credit: a message key or a host text, read in the active
+   * language, or a plain string shown as written. The same words as a basemap's
+   * or a layer's credit are listed once.
+   */
+  readonly text: DefinitionText;
+  /** An `https` link to the provider, its data or its terms. */
+  readonly url?: string;
+}
+
+/**
  * Finds routes and travel-time areas. Implementations reject with a
  * `RoutingError` (`network`, `invalid`, `no-route`, `rate-limited`,
  * `unsupported`, or `aborted` when the signal fires first). The ui treats
@@ -105,6 +122,14 @@ export interface ReachableAreaResult {
  * a host that supplies none gets no routing, and the ui must cope.
  */
 export interface RoutingProvider {
+  /**
+   * The credits the map lists while a route or area from this provider is
+   * drawn. Read each time the credits are drawn. Leave it out when the host
+   * lists them itself or the service asks for none. In releases after
+   * `0.2.0`, the interface `<mapcairn-map>` draws reads it; an app that lays
+   * out its own `Attribution` passes the credits there.
+   */
+  readonly credits?: readonly RoutingCredit[];
   /**
    * Finds the route through `stops` in order. Rejects with `invalid` for
    * fewer than two stops or a position that is not on the globe, `no-route`

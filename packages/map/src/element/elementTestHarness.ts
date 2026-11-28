@@ -64,6 +64,9 @@ export function testDefaults({
           ? {}
           : { suggestions: provided.suggestions }),
         location: provided.location ?? new FakeLocationProvider(),
+        ...(provided.routing === undefined
+          ? {}
+          : { routing: provided.routing }),
         settings: new MemorySettingsStore({
           persistent: false,
           initial: { theme: theme ?? "system", language },

@@ -4,7 +4,8 @@ import type { MapReader } from "./types";
 
 /**
  * The reader connected to a controller, as one object that stays the same:
- * what is said or measured while none is connected goes nowhere.
+ * what is said, measured, drawn or given as a stop while none is connected
+ * goes nowhere.
  */
 export function createReaderLink() {
   let connected: MapReader | undefined;
@@ -13,6 +14,13 @@ export function createReaderLink() {
     measurement: {
       addPoint: (point) => connected?.measurement.addPoint(point),
       clear: () => connected?.measurement.clear(),
+    },
+    drawing: {
+      onMapClick: (event) => connected?.drawing.onMapClick(event),
+      discardDraft: () => connected?.drawing.discardDraft(),
+    },
+    directions: {
+      addStop: (position) => connected?.directions.addStop(position),
     },
   };
   return {

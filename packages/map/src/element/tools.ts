@@ -7,14 +7,19 @@ import { MountMapError } from "./MountMapError";
  * The optional tools a page can add to the map: `"search"` (a search box,
  * which needs `services.search`), `"map-options"` (the sheet with the
  * basemaps, a pin and saving the map as an image, and the layers when `layers`
- * is given), `"measure"`, `"locate"` (Locate me, which needs
- * `services.location`) and `"settings"`. Zoom, the compass, the credits and the
- * scale are always there.
+ * is given), `"measure"`, `"directions"` (routes and travel-time areas, which
+ * needs `services.routing`), `"draw"` (drawing shapes, which needs no
+ * provider), `"locate"` (Locate me, which needs `services.location`) and
+ * `"settings"`. Zoom, the compass, the credits and the scale are always there.
+ * `"directions"` and `"draw"` are in releases after `0.2.0`, not in `0.2.0` or
+ * any earlier release.
  */
 export type MapTool =
   | "search"
   | "map-options"
   | "measure"
+  | "directions"
+  | "draw"
   | "locate"
   | "settings";
 
@@ -23,6 +28,8 @@ export const MAP_TOOLS: readonly MapTool[] = [
   "search",
   "map-options",
   "measure",
+  "directions",
+  "draw",
   "locate",
   "settings",
 ];
@@ -35,6 +42,7 @@ interface ProviderNeed {
 
 const PROVIDER_NEEDS: Readonly<Partial<Record<MapTool, ProviderNeed>>> = {
   search: { service: "search", noun: "search" },
+  directions: { service: "routing", noun: "routing" },
   locate: { service: "location", noun: "location" },
 };
 

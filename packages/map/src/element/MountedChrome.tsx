@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { BasemapCatalogue, SearchResult } from "@mapcairn/core";
+import type {
+  BasemapCatalogue,
+  MessageKey,
+  SearchResult,
+} from "@mapcairn/core";
 import {
   type ReactNode,
   useEffect,
@@ -18,23 +22,48 @@ import {
   Sheet,
   useFocusReturn,
 } from "../chrome";
-import type { MapController } from "../controller/types";
+import type { SheetGroup } from "../controller/surfaces";
+import type { MapController, MapControllerState } from "../controller/types";
 import { useMap } from "../host";
 import type { DataLayers } from "../layers";
-import { SheetContent } from "../panels";
-import { useMessages, useSettings } from "../services";
+import { ShapesSection, SheetContent } from "../panels";
+import { content as sheetContent } from "../panels/SheetContent/SheetContent.css";
+import { useMessages, useRoutingProvider, useSettings } from "../services";
 import {
+  DirectionsPanel,
+  DrawToolbar,
   MeasureToolbar,
   SearchPill,
+  type UseDirections,
+  type UseDraw,
   type UseLocate,
   type UseMeasure,
 } from "../tools";
 import { StatusMessage, useAnnounce } from "../ui";
 import { ClearPin, type ClearPinHandle } from "./ClearPin";
 import { mountedShortcuts } from "./mountedShortcuts";
+import { routeCredits } from "./routeCredits";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
 import { useShowFix } from "./useShowFix";
+
+/** The sheet's title, by what it holds. */
+const SHEET_TITLES = {
+  "map-options": "app.sheetTitle.mapOptions",
+  settings: "app.sheetTitle.settings",
+  directions: "app.sheetTitle.directions",
+} as const satisfies Readonly<Record<SheetGroup, MessageKey>>;
+
+/**
+ * The title of the sheet. Without the Map options tool the Map options group
+ * is the draw tool's Shapes section alone, which takes the name of the button
+ * that opens it, so the title and the section's heading are not one name twice.
+ */
+function sheetTitleKey(group: SheetGroup, hasMapOptions: boolean) {
+  return group === "map-options" && !hasMapOptions
+    ? ("tools.draw.shapesAndExport" as const)
+    : SHEET_TITLES[group];
+}
 
 /** What the chrome of one mounted map reads and changes. */
 export interface MountedChromeProps {
@@ -47,6 +76,8 @@ export interface MountedChromeProps {
   readonly hasLayers: boolean;
   readonly layers: DataLayers;
   readonly measure: UseMeasure;
+  readonly draw: UseDraw;
+  readonly directions: UseDirections;
   readonly locate: UseLocate;
 }
 
@@ -73,11 +104,15 @@ function ChromeSlots({
   hasLayers,
   layers,
   measure,
+  draw,
+  directions,
   locate,
 }: MountedChromeProps) {
   const map = useMap();
   const { settings } = useSettings();
-  const { t } = useMessages();
+  const messages = useMessages();
+  const { t } = messages;
+  const routing = useRoutingProvider();
   const sheetId = useId();
   const restoreFocus = useFocusReturn();
   const announce = useAnnounce();
@@ -87,15 +122,27 @@ function ChromeSlots({
     controller.getState,
     controller.getState,
   );
-  const { measuring, basemapId, pinFocusRequest } = state;
+  const { measuring, drawing, basemapId, pinFocusRequest } = state;
   const hasMapOptions = tools.has("map-options");
-  const hasSheet = hasMapOptions || tools.has("settings");
+  const hasSheet =
+    hasMapOptions ||
+    tools.has("settings") ||
+    tools.has("directions") ||
+    tools.has("draw");
   const { addPoint, clear } = measure;
+  const { onMapClick, discardDraft } = draw;
+  const { addStop } = directions;
 
   // Here, inside the map, what is announced names the map by its label.
   useLayoutEffect(
-    () => controller.connect({ announce, measurement: { addPoint, clear } }),
-    [controller, announce, addPoint, clear],
+    () =>
+      controller.connect({
+        announce,
+        measurement: { addPoint, clear },
+        drawing: { onMapClick, discardDraft },
+        directions: { addStop },
+      }),
+    [controller, announce, addPoint, clear, onMapClick, discardDraft, addStop],
   );
   useShowFix(tools.has("locate") ? locate.fix : null);
 
@@ -122,11 +169,44 @@ function ChromeSlots({
     }
   };
   const sheetTitle = () => {
-    const title =
-      state.sheetGroup === "settings"
-        ? t("app.sheetTitle.settings", {})
-        : t("app.sheetTitle.mapOptions", {});
+    const title = t(sheetTitleKey(state.sheetGroup, hasMapOptions), {});
     return map.label ? `${title} (${map.label})` : title;
+  };
+  const credits = directions.result
+    ? routeCredits(routing?.credits, messages, layers.credits)
+    : layers.credits;
+  const sheetBody = (shown: MapControllerState) => {
+    if (shown.directionsOpen) {
+      return <DirectionsPanel directions={directions} pin={shown.pin} />;
+    }
+    if (shown.sheetGroup === "map-options" && !hasMapOptions) {
+      return (
+        <div className={sheetContent} data-testid="sheet-content">
+          <ShapesSection draw={draw} />
+        </div>
+      );
+    }
+    return (
+      <SheetContent
+        section={shown.sheetSection}
+        basemapId={basemapId}
+        onBasemapChange={controller.chooseBasemap}
+        hasPin={shown.pin !== null}
+        onDropPin={controller.dropPinAtCentre}
+        pinCard={
+          shown.pin ? (
+            <ClearPin ref={pinActions} onClear={controller.clearPin} />
+          ) : undefined
+        }
+        layers={hasLayers ? layers : undefined}
+        draw={tools.has("draw") ? draw : undefined}
+        intro=""
+        privacyHref=""
+        privacyNote={null}
+        hasSearch={tools.has("search")}
+        shortcuts={mountedShortcuts(tools)}
+      />
+    );
   };
 
   return (
@@ -159,6 +239,17 @@ function ChromeSlots({
           onMeasure={
             tools.has("measure") ? controller.toggleMeasure : undefined
           }
+          directions={
+            tools.has("directions")
+              ? {
+                  active: state.directionsOpen,
+                  controls: sheetId,
+                  onToggle: controller.toggleDirections,
+                }
+              : undefined
+          }
+          drawing={drawing}
+          onDraw={tools.has("draw") ? controller.toggleDraw : undefined}
           locating={locate.state === "locating"}
           onLocate={tools.has("locate") ? locate.locate : undefined}
           canZoomIn={map.canZoomIn}
@@ -171,11 +262,11 @@ function ChromeSlots({
       bottomEnd={
         <Attribution
           basemap={basemaps.resolve(basemapId)}
-          layerCredits={layers.credits}
+          layerCredits={credits}
         />
       }
       bottomCentre={
-        locate.state === "error" || measuring ? (
+        locate.state === "error" || measuring || drawing ? (
           <>
             {locate.state === "error" ? (
               <StatusMessage
@@ -194,6 +285,13 @@ function ChromeSlots({
                 measure={measure}
                 onAddPointAtCentre={controller.addPointAtCentre}
                 onDone={controller.finishMeasure}
+              />
+            ) : null}
+            {drawing ? (
+              <DrawToolbar
+                draw={draw}
+                onDone={controller.finishDraw}
+                onOpenShapes={controller.openShapes}
               />
             ) : null}
           </>
@@ -217,26 +315,7 @@ function ChromeSlots({
               }
             }}
           >
-            {state.sheetOpen ? (
-              <SheetContent
-                section={state.sheetSection}
-                basemapId={basemapId}
-                onBasemapChange={controller.chooseBasemap}
-                hasPin={state.pin !== null}
-                onDropPin={controller.dropPinAtCentre}
-                pinCard={
-                  state.pin ? (
-                    <ClearPin ref={pinActions} onClear={controller.clearPin} />
-                  ) : undefined
-                }
-                layers={hasLayers ? layers : undefined}
-                intro=""
-                privacyHref=""
-                privacyNote={null}
-                hasSearch={tools.has("search")}
-                shortcuts={mountedShortcuts(tools)}
-              />
-            ) : null}
+            {state.sheetOpen ? sheetBody(state) : null}
           </Sheet>
         ) : undefined
       }

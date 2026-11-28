@@ -382,6 +382,8 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "panels.shapes.copyLink": "Kopieer skakel met vorms",
   "panels.shapes.storageNote":
     "Vorms bly in hierdie blaaier en word nie gestoor nie. Lêers word op jou toestel gemaak en gelees, en niks word opgelaai nie. 'n Skakel met vorms hou hulle in sy adres, so enigiemand vir wie jy dit stuur, kan hulle sien.",
+  "panels.shapes.storageNoteWithoutLink":
+    "Vorms bly in hierdie blaaier en word nie gestoor nie. Lêers word op jou toestel gemaak en gelees, en niks word opgelaai nie.",
   "panels.help.title": "Hulp",
   "panels.help.tourHeading": "Toer",
   "panels.help.tourDescription":
