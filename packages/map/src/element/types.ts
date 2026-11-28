@@ -69,7 +69,13 @@ export interface MapCairnOptions {
   readonly label?: string;
   /** The tools to add. None when left out: zoom, the compass, the credits and the scale are always there. */
   readonly tools?: readonly MapTool[];
-  /** The services, whole or in part, that the definition's defaults build on. */
+  /**
+   * The services, whole or in part, that the definition's defaults build on,
+   * as a plain object. What the defaults say these offer as a catalogue cannot
+   * also be given as `basemaps`, `layers` or `languages`. For `map`'s own
+   * definition they must be the whole of `Services`, and of layer catalogues
+   * only `emptyLayerCatalogue` itself counts as none.
+   */
   readonly services?: Partial<Services>;
 }
 

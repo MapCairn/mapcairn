@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+/**
+ * The bundle declares its element, event map and option types itself, beside
+ * `@mapcairn/map`'s. These hold the two in step. They differ on purpose in
+ * `services`, where the bundle takes a page's providers only, and so in the
+ * `this` of the element's listeners. The assertions are of types, so
+ * `npm run typecheck` is what fails when they drift.
+ */
+import type { Services } from "@mapcairn/core";
+import type * as map from "@mapcairn/map";
+import { describe, expectTypeOf, it } from "vitest";
+import type * as browser from "./index";
+
+/** The element's properties that both declare alike. */
+type SharedProperty = "basemaps" | "layers" | "languages" | "view" | "map";
+
+/** What a page of the bundle may write as `services`. */
+type Provider = "search" | "suggestions" | "location" | "layerSource";
+
+describe("the types the bundle declares beside map's", () => {
+  it("name the same events with the same details", () => {
+    expectTypeOf<browser.MapCairnMapEventMap>().toEqualTypeOf<map.MapCairnMapEventMap>();
+  });
+
+  it("have the same options, apart from what services takes", () => {
+    expectTypeOf<keyof browser.MountMapOptions>().toEqualTypeOf<
+      keyof map.MapCairnOptions
+    >();
+    expectTypeOf<Omit<browser.MountMapOptions, "services">>().toEqualTypeOf<
+      Omit<map.MapCairnOptions, "services">
+    >();
+  });
+
+  it("give the element the same members, apart from what services takes", () => {
+    expectTypeOf<keyof browser.MapCairnMapElement>().toEqualTypeOf<
+      keyof map.MapCairnMapElement
+    >();
+    expectTypeOf<
+      Pick<browser.MapCairnMapElement, SharedProperty>
+    >().toEqualTypeOf<Pick<map.MapCairnMapElement, SharedProperty>>();
+  });
+
+  it("take as providers a part of Services, member for member", () => {
+    expectTypeOf<browser.MountServices>().toEqualTypeOf<
+      Pick<Partial<Services>, Provider>
+    >();
+  });
+});

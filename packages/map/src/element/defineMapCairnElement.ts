@@ -38,6 +38,7 @@ export function defineMapCairnElement(
   return defineElement(name, {
     definition: defaults.definition,
     waitsForServices: defaults.waitsForServices,
+    themeWhenRemoved: defaults.themeWhenRemoved,
     mount: (element, options) => mountMapCairn(element, options, defaults),
   });
 }

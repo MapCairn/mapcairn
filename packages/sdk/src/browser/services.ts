@@ -35,6 +35,8 @@ export function bundleDefaults(
   return {
     definition: "defineMapElement from @mapcairn/sdk/browser",
     waitsForServices: false,
+    // The map follows the device again.
+    themeWhenRemoved: "system",
     // A page of the bundle writes providers only, never a catalogue.
     offeredBy: () => ({}),
     buildServices: ({

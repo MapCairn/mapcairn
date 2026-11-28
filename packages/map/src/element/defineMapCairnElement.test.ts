@@ -188,15 +188,53 @@ describe("the whole of services", () => {
     });
   });
 
-  it("refuses a language its catalogue does not offer", async () => {
+  it("keeps what the settings hold when the theme attribute is removed", async () => {
+    const element = make({ theme: "dark" });
+    const services = hostServices();
+    element.services = services;
+    document.body.append(element);
+    await settle();
+    await element.map?.ready;
+    services.settings.set({ theme: "light" });
+    const write = vi.spyOn(services.fakes.settings, "set");
+    element.removeAttribute("theme");
+    await settle();
+    expect(services.settings.get().theme).toBe("light");
+    expect(write).not.toHaveBeenCalled();
+    // Nor does a map drawn again write one, with the attribute gone.
+    element.setAttribute("label", "Again");
+    await settle();
+    await element.map?.ready;
+    expect(services.settings.get().theme).toBe("light");
+  });
+
+  it("lets a theme attribute win over the settings each time it draws the map again", async () => {
+    const element = make({ theme: "dark" });
+    const services = hostServices();
+    element.services = services;
+    document.body.append(element);
+    await settle();
+    await element.map?.ready;
+    services.settings.set({ theme: "light" });
+    expect(services.settings.get().theme).toBe("light");
+    element.setAttribute("label", "Again");
+    await settle();
+    await element.map?.ready;
+    expect(services.fakes.maps).toHaveLength(2);
+    expect(services.settings.get().theme).toBe("dark");
+  });
+
+  it("refuses a language its catalogue does not offer, and says where to add one", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const element = make({ language: "fr" });
     const errors = errorsOf(element);
     element.services = hostServices({ languages: languageCatalogue() });
     document.body.append(element);
     await settle();
-    expect(errors[0]?.message).toContain('language "fr" is not offered');
-    expect(errors[0]?.message).toContain("en-GB, af");
+    // Advice to add it to `languages` would lead to "given twice".
+    expect(errors[0]?.message).toBe(
+      'language "fr" is not offered. Use one of: en-GB, af, or add it to services.languages.',
+    );
   });
 });
 

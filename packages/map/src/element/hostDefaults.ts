@@ -6,9 +6,10 @@ import type { MapDefaults } from "./defaults";
 /**
  * The defaults of `@mapcairn/map`'s own definition, which has no adapter or
  * browser service to add: the page's `services` is the whole of `Services`.
- * A theme or a language the page wrote on the element is written to its
- * settings; otherwise they are left as the host has them. Nothing is disposed,
- * because everything is the host's.
+ * A theme or a language the page wrote on the element wins: it is written to
+ * the settings on every draw and redraw. Otherwise they are left as the host
+ * has them, also when the `theme` attribute is removed, so there is no
+ * `themeWhenRemoved`. Nothing is disposed, because everything is the host's.
  */
 export const HOST_DEFAULTS: MapDefaults = {
   definition: "defineMapCairnElement from @mapcairn/map",

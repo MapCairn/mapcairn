@@ -80,7 +80,8 @@ export function mountMapCairn(
       "This element already holds a map. Call destroy() on its handle first.",
     );
   }
-  const provided = options.services ?? {};
+  // Read with care: the options are not checked until the line after next.
+  const provided = options?.services ?? {};
   const offered = defaults.offeredBy(provided);
   const valid = validateOptions(options, offered);
 

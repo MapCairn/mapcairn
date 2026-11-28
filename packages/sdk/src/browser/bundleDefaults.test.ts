@@ -13,7 +13,9 @@ import {
   type Services,
   samplePoint,
 } from "@mapcairn/core";
+import { defineMapCairnElement } from "@mapcairn/map";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { bundleDefaults } from "./services";
 import {
   button,
   container,
@@ -145,6 +147,28 @@ describe("a map on the bundle's defaults", () => {
       expect(element.getAttribute("data-theme")).toBe("dark"),
     );
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+  });
+
+  it("follows the device again when the element's theme attribute is removed", async () => {
+    defineMapCairnElement(
+      "test-bundle-theme",
+      bundleDefaults(harness().dependencies.createMapAdapter),
+    );
+    const element = document.createElement("test-bundle-theme");
+    element.getBoundingClientRect = () =>
+      ({ height: 300, width: 400 }) as DOMRect;
+    element.setAttribute("theme", "dark");
+    document.body.append(element);
+    await vi.waitFor(() =>
+      expect(element.getAttribute("data-theme")).toBe("dark"),
+    );
+    element.removeAttribute("theme");
+    // The device of the test's browser is light.
+    await vi.waitFor(() =>
+      expect(element.getAttribute("data-theme")).toBe("light"),
+    );
+    element.remove();
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
   it("leaves no listener on the document or the window, and no timer", async () => {

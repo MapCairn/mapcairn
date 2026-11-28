@@ -148,8 +148,10 @@ export function buildLanguages(
     ? catalogue.languages.map(({ tag }) => tag)
     : [ENGLISH_TAG, ...offered.map(({ tag }) => tag)];
   if (language !== undefined && !tags.includes(language)) {
+    // With a catalogue from the services, plain `languages` would give it twice.
+    const place = catalogue ? "services.languages" : "languages";
     invalid(
-      `language "${language}" is not offered. Use one of: ${tags.join(", ")}, or add it to languages.`,
+      `language "${language}" is not offered. Use one of: ${tags.join(", ")}, or add it to ${place}.`,
     );
   }
   const initial = language ?? null;

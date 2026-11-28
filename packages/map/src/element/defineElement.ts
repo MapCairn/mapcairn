@@ -4,6 +4,7 @@ import {
   createElementClass,
   DEFINITION_MARKER,
   ELEMENT_MARKER,
+  SERVICES_ELEMENT_MARKER,
 } from "./createElementClass";
 import type { ElementDrawing, MapCairnMapElementClass } from "./elementTypes";
 import { MountMapError } from "./MountMapError";
@@ -39,7 +40,10 @@ function sameDefinition(
   name: string,
   { definition }: ElementDrawing,
 ): MapCairnMapElementClass {
-  if (!Reflect.has(existing, ELEMENT_MARKER)) {
+  const marked = [ELEMENT_MARKER, SERVICES_ELEMENT_MARKER].some((marker) =>
+    Reflect.has(existing, marker),
+  );
+  if (!marked) {
     throw new MountMapError(
       "invalid-option",
       `"${name}" is already used by another element. Pass a different name to ${definition}, for example "my-map".`,

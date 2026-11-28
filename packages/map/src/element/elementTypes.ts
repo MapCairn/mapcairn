@@ -6,6 +6,7 @@ import type {
   MapEngineError,
   MapFeatureTap,
   Services,
+  ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
 import type { MountMapError } from "./MountMapError";
@@ -47,13 +48,28 @@ export interface MapCairnMapEventMap {
  * an element that is not defined yet takes an object as text.
  */
 export interface MapCairnMapElement extends HTMLElement {
-  /** Everything the interface uses from outside itself. The element draws once it is set. Setting it draws the map again. */
+  /**
+   * Everything the interface uses from outside itself, as a complete, plain
+   * object: each member is a property of the object itself, because the element
+   * copies it. The element draws once it is set. Setting it draws the map again.
+   */
   services: Services | undefined;
-  /** The basemaps offered, as plain definitions. Leave it unset when `services` has `basemaps`. Setting it draws the map again. */
+  /**
+   * The basemaps offered, as plain definitions. They are given once: leave
+   * this unset when `services` has `basemaps`. Setting it draws the map again.
+   */
   basemaps: readonly BasemapDefinition[] | undefined;
-  /** The layers a person can turn on, as definitions or a function that loads them. Setting it draws the map again. */
+  /**
+   * The layers a person can turn on, as definitions or a function that loads
+   * them. They are given once: leave this unset unless `services.layers` is
+   * `emptyLayerCatalogue` itself, as any other catalogue counts as given, an
+   * empty one included. Setting it draws the map again.
+   */
   layers: MapCairnOptions["layers"];
-  /** Languages to offer besides English. Setting it draws the map again. */
+  /**
+   * Languages to offer besides English. They are given once: leave this unset
+   * when `services` has `languages`. Setting it draws the map again.
+   */
   languages: readonly MountLanguage[] | undefined;
   /**
    * The view the map shows, or the one it last showed. Setting it moves the
@@ -105,5 +121,7 @@ export interface ElementDrawing {
   readonly definition: string;
   /** Whether the element draws nothing until its `services` is set. */
   readonly waitsForServices: boolean;
+  /** See `MapDefaults.themeWhenRemoved`. */
+  readonly themeWhenRemoved?: ThemeChoice | undefined;
   readonly mount: ElementMount;
 }

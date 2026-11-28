@@ -42,8 +42,19 @@ const DRAWING_ATTRIBUTES = ["label", "language", "tools"];
 /** The attributes that change a map that is showing. */
 const LIVE_ATTRIBUTES = ["basemap", "theme"];
 
-/** What marks a class as this element's, so a second copy of the SDK on a page can tell it from another element's. */
+/**
+ * What marks a class as this element's, so a second copy of the SDK on a page
+ * can tell it from another element's. `0.2.0` knows this mark only, and takes
+ * a class that has it for its own: it draws with defaults and no `services`.
+ */
 export const ELEMENT_MARKER = "mapcairnMapElement";
+
+/**
+ * The mark of a class that waits for `services`. It is another than
+ * {@link ELEMENT_MARKER}, so a `0.2.0` bundle that finds the name taken by one
+ * says so, instead of leaving its page's tags empty.
+ */
+export const SERVICES_ELEMENT_MARKER = "mapcairnServicesElement";
 
 /** Where a class of this element says which definition made it. */
 export const DEFINITION_MARKER = "mapcairnDefinition";
@@ -96,7 +107,6 @@ export function createElementClass(
   drawing: ElementDrawing,
 ): MapCairnMapElementClass {
   class MapCairnMap extends HTMLElement implements MapCairnMapElement {
-    static readonly mapcairnMapElement = true;
     static readonly mapcairnDefinition = drawing.definition;
     static readonly observedAttributes = [
       ...Object.keys(VIEW_ATTRIBUTES),
@@ -252,7 +262,12 @@ export function createElementClass(
 
     #updateFromAttribute(name: string, value: string | null) {
       if (name === "theme") {
-        this.#handle?.update({ theme: (value ?? "system") as ThemeChoice });
+        const theme = (value ?? drawing.themeWhenRemoved) as
+          | ThemeChoice
+          | undefined;
+        if (theme !== undefined) {
+          this.#handle?.update({ theme });
+        }
       } else if (value !== null) {
         this.#handle?.update({ basemap: value });
       }
@@ -433,5 +448,10 @@ export function createElementClass(
       }
     }
   }
+  Object.defineProperty(
+    MapCairnMap,
+    drawing.waitsForServices ? SERVICES_ELEMENT_MARKER : ELEMENT_MARKER,
+    { value: true },
+  );
   return MapCairnMap;
 }

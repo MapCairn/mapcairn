@@ -47,6 +47,12 @@ export interface MapDefaults {
   /** Whether the element draws nothing until its `services` is set. */
   readonly waitsForServices: boolean;
   /**
+   * The theme choice written to the settings when the element's `theme`
+   * attribute is removed from a map that is showing. Nothing is written when
+   * left out, so settings that are the host's keep what they hold.
+   */
+  readonly themeWhenRemoved?: ThemeChoice;
+  /**
    * The catalogues the page's services already offer. The page may not give
    * one of these again as plain data.
    */

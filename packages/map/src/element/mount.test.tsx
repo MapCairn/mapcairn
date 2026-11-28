@@ -456,11 +456,22 @@ describe("options that are not usable", () => {
     expect(() => mountOn(container(), harness(), options)).toThrow(message);
   });
 
-  it("an options value that is not an object", () => {
-    expect(() => mountOn(container(), harness(), 4 as never)).toThrow(
-      /options must be an object/,
-    );
-  });
+  it.each([4, null, undefined])(
+    "an options value that is not an object: %s",
+    (options) => {
+      let thrown: unknown;
+      try {
+        // Not `mountOn`, whose default would stand in for `undefined`.
+        mount(container(), options as never, harness().dependencies);
+      } catch (error) {
+        thrown = error;
+      }
+      expect(thrown).toBeInstanceOf(MountMapError);
+      expect((thrown as MountMapError).message).toBe(
+        "The options must be an object, or left out.",
+      );
+    },
+  );
 
   it("basemaps that name an id twice, or none", () => {
     const one = { ...BASEMAPS[0], id: "same" };

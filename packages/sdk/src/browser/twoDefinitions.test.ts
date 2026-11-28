@@ -43,6 +43,21 @@ describe("registering both definitions on one page", () => {
     expectBothNamed(message, "test-bundle-first");
   });
 
+  it("keeps the 0.2.0 mark off the map package's element, so a 0.2.0 bundle that comes second says the name is taken", () => {
+    defineMapCairnElement("test-map-before-earlier");
+    const registered = customElements.get("test-map-before-earlier");
+    // What 0.2.0's `defineElement` asks of a class that has the name: with this
+    // mark it takes the class for its own and says nothing, and its tags stay
+    // empty, because the element waits for `services`. Without it, it throws.
+    expect(Reflect.has(registered as object, "mapcairnMapElement")).toBe(false);
+  });
+
+  it("keeps the 0.2.0 mark on the bundle's element, so two releases of it do not throw", () => {
+    defineMapElement("test-bundle-before-earlier");
+    const registered = customElements.get("test-bundle-before-earlier");
+    expect(Reflect.has(registered as object, "mapcairnMapElement")).toBe(true);
+  });
+
   it("reads an element of an earlier bundle, which says nothing about its definition, as the bundle's", () => {
     // The class of a 0.2.0 bundle carries this mark and no other.
     class Earlier extends HTMLElement {
