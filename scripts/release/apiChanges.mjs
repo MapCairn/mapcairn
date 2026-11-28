@@ -76,8 +76,9 @@ const EXPORT_LINE = /^export\s*\{\s*(?:[\w$]+\s+as\s+)?([\w$]+)\s*\}/;
 
 /**
  * Every name a report entry may be exported under: the entry's own, and the one
- * on each of its `export { ... }` lines. A declaration exported under several
- * names is one block, which `parseReport` names after the first alias only.
+ * on each of its exported declaration lines and `export { ... }` lines. A
+ * declaration exported under several names is one block, which `parseReport`
+ * names after the first alias only.
  *
  * @param {ReportEntry} entry
  * @returns {string[]}
@@ -85,7 +86,9 @@ const EXPORT_LINE = /^export\s*\{\s*(?:[\w$]+\s+as\s+)?([\w$]+)\s*\}/;
 export function entryNames(entry) {
   return [
     entry.name,
-    ...entry.lines.flatMap((line) => EXPORT_LINE.exec(line)?.[1] ?? []),
+    ...entry.lines.flatMap(
+      (line) => (DECLARATION.exec(line) ?? EXPORT_LINE.exec(line))?.[1] ?? [],
+    ),
   ];
 }
 

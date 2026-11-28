@@ -298,6 +298,18 @@ describe("a name that gains @internal after the last release", () => {
     ).toEqual(["added:gained-internal"]);
   });
 
+  it("counts a declared name the release exported, when its block later gained an alias", () => {
+    const withAlias = (internal: boolean) =>
+      `// ${internal ? "@internal" : "@public"}\nexport const declared: string;\nexport { declared as added }`;
+    expect(
+      names(
+        mapSource(withAlias(false)),
+        mapSource(withAlias(true)),
+        mapSource("// @public\nexport const declared: string;"),
+      ),
+    ).toEqual(["added:gained-internal"]);
+  });
+
   it("counts a name that is a later alias in the released block", () => {
     expect(
       names(
