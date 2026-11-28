@@ -12,6 +12,8 @@ import type {
  * What a map has to work with when it builds its services: its element, what
  * the page gave, and the catalogues settled from the page's plain data and
  * from what its services already offer.
+ *
+ * @internal
  */
 export interface MapServicesInput {
   /** The element that holds the map. */
@@ -35,7 +37,10 @@ export interface MapServicesInput {
  * gives: how its services are built, and what the definition is called.
  * `@mapcairn/map` imports no adapter and no browser service, so a caller with
  * defaults of its own passes them to `defineMapCairnElement` and
- * `mountMapCairn`.
+ * `mountMapCairn`. It is for `@mapcairn/sdk/browser`, and not supported
+ * outside it.
+ *
+ * @internal
  */
 export interface MapDefaults {
   /**
@@ -52,6 +57,12 @@ export interface MapDefaults {
    * left out, so settings that are the host's keep what they hold.
    */
   readonly themeWhenRemoved?: ThemeChoice;
+  /**
+   * Refuses services the definition cannot draw on, with a `MountMapError`,
+   * before anything is built or loaded. Left out when any part of them will
+   * do.
+   */
+  readonly checkProvided?: (provided: Partial<Services>) => void;
   /**
    * The catalogues the page's services already offer. The page may not give
    * one of these again as plain data.

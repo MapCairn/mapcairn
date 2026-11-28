@@ -55,7 +55,7 @@ describe("the browser entry on a server", () => {
     expect(thrown).toBeInstanceOf(MountMapError);
     expect((thrown as MountMapError).kind).toBe("server");
     expect((thrown as MountMapError).message).toBe(
-      "mountMap needs a browser. Call it from code that runs in the page, not on the server.",
+      "A map needs a browser. Draw it from code that runs in the page, not on the server.",
     );
     expect(createMapAdapter).not.toHaveBeenCalled();
   });

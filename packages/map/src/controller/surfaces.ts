@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  closeSurface,
+  initialSurfaceState,
+  isSettingsSection,
+  openSheet,
+  pressEscape,
+  type SheetDetent,
+  type SheetSection,
+  type SurfaceAction,
+  type SurfaceState,
+  setDetent,
+  surfaceReducer,
+} from "@mapcairn/core";
+import { createFocusReturn } from "./focusReturn";
+
+/** Which of the sheet's two groups of sections it holds, or last held. */
+export type SheetGroup = "map-options" | "settings";
+
+/** What the open surface means for the interface. */
+export interface SurfacesView {
+  /** The surface state of `core`'s reducer. */
+  readonly surface: SurfaceState;
+  /** The sheet is shown: over its own sections, or for a pin. */
+  readonly sheetOpen: boolean;
+  /** The section the sheet shows. `"pin"` while a dropped pin opened it. */
+  readonly sheetSection: SheetSection;
+  /** The group of sections the sheet holds. It stays while the sheet closes, for its title. */
+  readonly sheetGroup: SheetGroup;
+  readonly sheetDetent: SheetDetent;
+  /** The open sheet is modal, so the rest of the chrome is inert. */
+  readonly sheetModal: boolean;
+  /** The Map options sheet is the open surface. False for a pin and for Settings. */
+  readonly mapOptionsOpen: boolean;
+  /** The Settings sheet is the open surface. */
+  readonly settingsOpen: boolean;
+  /** Measuring is the open surface, so a click on the map adds a point. */
+  readonly measuring: boolean;
+}
+
+/**
+ * The one open surface over a map, from `core`'s `surfaceReducer`, with the
+ * sheet's detent and modality and where focus returns.
+ */
+export function createSurfaces() {
+  const focus = createFocusReturn();
+  let surface = initialSurfaceState;
+  /** The detent of the sheet while a pin, not a sheet surface, holds it open. */
+  let panelDetent: SheetDetent = "half";
+  let modal = false;
+  let group: SheetGroup = "map-options";
+
+  const dispatch = (action: SurfaceAction): void => {
+    surface = surfaceReducer(surface, action);
+    if (surface.surface === "sheet" || surface.surface === "pin") {
+      group = isSettingsSection(surface.sheetSection)
+        ? "settings"
+        : "map-options";
+    }
+  };
+  const closeExplicitly = (action: SurfaceAction = closeSurface()): void => {
+    focus.expect(surface);
+    dispatch(action);
+  };
+  const toggleSheet = (wanted: SheetGroup, section: SheetSection): void => {
+    if (surface.surface === "sheet" && group === wanted) {
+      closeExplicitly();
+    } else {
+      dispatch(openSheet(section));
+    }
+  };
+
+  return {
+    dispatch,
+    closeExplicitly,
+    current: (): SurfaceState => surface,
+    toggleMapOptions: () => toggleSheet("map-options", "basemap"),
+    toggleSettings: () => toggleSheet("settings", "settings"),
+    escape: () => closeExplicitly(pressEscape()),
+    openPanelAtHalf: () => {
+      panelDetent = "half";
+    },
+    setDetent: (detent: SheetDetent) => {
+      if (surface.surface === "sheet") {
+        dispatch(setDetent(detent));
+      } else {
+        panelDetent = detent;
+      }
+    },
+    setModal: (value: boolean) => {
+      modal = value;
+    },
+    takeFocusReturn: () => focus.take(surface),
+    view: (): SurfacesView => {
+      const kind = surface.surface;
+      const sheetOpen = kind === "sheet" || kind === "pin";
+      const ownSheet = kind === "sheet";
+      return {
+        surface,
+        sheetOpen,
+        sheetSection:
+          kind === "pin" ? "pin" : (surface.sheetSection ?? "basemap"),
+        sheetGroup: group,
+        sheetDetent: ownSheet ? surface.sheetDetent : panelDetent,
+        // The sheet reports `false` after it has closed, too late for the
+        // focus return of that same change, so it is worked out here.
+        sheetModal: modal && sheetOpen,
+        mapOptionsOpen: ownSheet && group === "map-options",
+        settingsOpen: ownSheet && group === "settings",
+        measuring: kind === "measure",
+      };
+    },
+  };
+}
+
+/** The surfaces of one map. */
+export type Surfaces = ReturnType<typeof createSurfaces>;

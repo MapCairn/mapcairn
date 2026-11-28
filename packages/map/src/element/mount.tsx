@@ -6,10 +6,12 @@ import {
   type ViewState,
 } from "@mapcairn/core";
 import { createRoot } from "react-dom/client";
+import { createMapController } from "../controller/createMapController";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider, TooltipProvider } from "../ui";
 import { createAdapterTap } from "./adapterTap";
 import { ContainerLanguage } from "./ContainerLanguage";
+import { closeOnEscape } from "./closeOnEscape";
 import type { MapDefaults } from "./defaults";
 import { nextIdentifierPrefix } from "./identifiers";
 import { buildLayers } from "./layers";
@@ -53,9 +55,11 @@ function warnAboutLabels(
  * Draws a map in `element`, on the services `defaults` builds from what the
  * page gave, and returns the handle to move, change and remove it. A caller
  * that has defaults of its own for the ports builds its mount function over
- * this. The element needs a height in CSS.
+ * this. The element needs a height in CSS. It is for `@mapcairn/sdk/browser`,
+ * and not supported outside it.
  *
  * @throws MountMapError for a call that cannot work.
+ * @internal
  */
 export function mountMapCairn(
   element: HTMLElement,
@@ -65,13 +69,13 @@ export function mountMapCairn(
   if (typeof document === "undefined") {
     throw new MountMapError(
       "server",
-      "mountMap needs a browser. Call it from code that runs in the page, not on the server.",
+      "A map needs a browser. Draw it from code that runs in the page, not on the server.",
     );
   }
   if (!(element instanceof HTMLElement)) {
     throw new MountMapError(
       "invalid-option",
-      'mountMap needs an element to draw the map in, for example document.getElementById("map").',
+      'A map needs an element to be drawn in, for example document.getElementById("map").',
     );
   }
   if (element.hasAttribute(MARKER)) {
@@ -84,6 +88,7 @@ export function mountMapCairn(
   const provided = options?.services ?? {};
   const offered = defaults.offeredBy(provided);
   const valid = validateOptions(options, offered);
+  defaults.checkProvided?.(provided);
 
   const listeners: Listeners = {
     viewchange: new Set(),
@@ -105,7 +110,6 @@ export function mountMapCairn(
     report: (problem) => emit("error", problem),
   });
 
-  const tap = createAdapterTap(valid.view);
   const built = defaults.buildServices({
     element,
     provided,
@@ -117,24 +121,36 @@ export function mountMapCairn(
     theme: options.theme,
     language: valid.languages.initial,
   });
+  const tap = createAdapterTap(valid.view);
+  const controller = createMapController({
+    services: built.services,
+    basemaps: valid.basemaps,
+    pageView: valid.view,
+    pageBasemapId: valid.basemapId,
+    centre: () => tap.mountedAdapter()?.getView().center ?? null,
+  });
+  tap.rememberView(controller.initialView);
   const services = {
     ...built.services,
     createMapAdapter: tap.wrap(built.services.createMapAdapter),
   };
-
-  const adopterSetDirection = element.hasAttribute("dir");
-  warnAboutLabels(element, valid.label);
-  element.setAttribute(
-    MARKER,
-    valid.label === undefined ? "unlabelled" : "labelled",
-  );
-  let basemapId = valid.basemapId;
-  let destroyed = false;
-  const root = createRoot(element, {
-    identifierPrefix: nextIdentifierPrefix(),
-  });
+  const letGo = () => {
+    controller.dispose();
+    layers.dispose();
+    built.dispose();
+    element.removeAttribute(MARKER);
+  };
 
   const draw = () => {
+    const adopterSetDirection = element.hasAttribute("dir");
+    warnAboutLabels(element, valid.label);
+    element.setAttribute(
+      MARKER,
+      valid.label === undefined ? "unlabelled" : "labelled",
+    );
+    const root = createRoot(element, {
+      identifierPrefix: nextIdentifierPrefix(),
+    });
     root.render(
       <ServicesProvider services={services}>
         <LiveRegionProvider>
@@ -144,18 +160,14 @@ export function mountMapCairn(
               writeDirection={!adopterSetDirection}
             />
             <MountedMap
+              controller={controller}
               basemaps={valid.basemaps}
-              basemapId={basemapId}
-              onBasemapChange={(id: string) => {
-                basemapId = id;
-                draw();
-              }}
               tools={valid.tools}
               hasLayers={layers.present}
               label={valid.label}
-              initialView={valid.view}
               onViewChange={(view: ViewState) => {
                 tap.rememberView(view);
+                controller.viewChanged(view);
                 emit("viewchange", view);
               }}
               onClick={(position) => emit("click", position)}
@@ -170,8 +182,20 @@ export function mountMapCairn(
         </LiveRegionProvider>
       </ServicesProvider>,
     );
+    // After `createRoot`, which listens on the same element, so a control
+    // that used Escape itself has already said so.
+    return { root, stopEscape: closeOnEscape(element, controller) };
   };
-  draw();
+  const drawOrLetGo = () => {
+    try {
+      return draw();
+    } catch (error) {
+      letGo();
+      throw error;
+    }
+  };
+  const { root, stopEscape } = drawOrLetGo();
+  let destroyed = false;
 
   return {
     ready: tap.ready,
@@ -201,9 +225,8 @@ export function mountMapCairn(
       if (update.theme !== undefined) {
         services.settings.set({ theme: update.theme });
       }
-      if (update.basemap !== undefined && update.basemap !== basemapId) {
-        basemapId = update.basemap;
-        draw();
+      if (update.basemap !== undefined) {
+        controller.setPageBasemap(update.basemap);
       }
     },
     on: (type, listener) => {
@@ -221,14 +244,13 @@ export function mountMapCairn(
         return;
       }
       destroyed = true;
+      stopEscape();
       root.unmount();
-      layers.dispose();
-      built.dispose();
+      letGo();
       tap.release();
       for (const set of Object.values(listeners)) {
         set.clear();
       }
-      element.removeAttribute(MARKER);
       element.replaceChildren();
     },
   };

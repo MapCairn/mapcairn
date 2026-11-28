@@ -112,12 +112,14 @@ module.exports = {
       name: "map-test-support-for-tests-only",
       severity: "error",
       comment:
-        "The element's shared test helpers import the test runner, which must never reach the published package, so only a test file may import them.",
+        "The element's and the controller's shared test helpers import the test runner, which must never reach the published package, so only a test file may import them.",
       from: {
         path: "^packages/map/src",
-        pathNot: "\\.test\\.tsx?$|/elementTestHarness\\.ts$",
+        pathNot: "\\.test\\.tsx?$|/(element|controller)TestHarness\\.ts$",
       },
-      to: { path: "^packages/map/src/element/elementTestHarness\\.ts$" },
+      to: {
+        path: "^packages/map/src/(element/element|controller/controller)TestHarness\\.ts$",
+      },
     },
     {
       name: "adapter-package-imported-by-composition-only",

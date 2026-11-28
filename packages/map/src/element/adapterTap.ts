@@ -111,7 +111,7 @@ export function createAdapterTap(initialView: ViewState): AdapterTap {
       settle.reject(
         new MountMapError(
           "destroyed",
-          "The map was destroyed before it was ready. Call mountMap again if you still need a map.",
+          "The map was destroyed before it was ready. Draw it again if you still need a map.",
         ),
       );
       if (adapter !== undefined) {

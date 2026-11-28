@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type {
-  BasemapCatalogue,
-  LatLng,
-  SearchResult,
-  SheetDetent,
-} from "@mapcairn/core";
+import type { BasemapCatalogue, SearchResult } from "@mapcairn/core";
 import {
-  type Dispatch,
   type ReactNode,
-  type SetStateAction,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import {
   Attribution,
@@ -24,6 +18,7 @@ import {
   Sheet,
   useFocusReturn,
 } from "../chrome";
+import type { MapController } from "../controller/types";
 import { useMap } from "../host";
 import type { DataLayers } from "../layers";
 import { SheetContent } from "../panels";
@@ -34,51 +29,32 @@ import {
   type UseLocate,
   type UseMeasure,
 } from "../tools";
-import { StatusMessage } from "../ui";
+import { StatusMessage, useAnnounce } from "../ui";
+import { ClearPin, type ClearPinHandle } from "./ClearPin";
+import { mountedShortcuts } from "./mountedShortcuts";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
 import { useShowFix } from "./useShowFix";
-
-/**
- * The keys a mounted map does not have: it wires no pin, identify or drawing,
- * so the hidden instructions and Help leave those lines out.
- */
-export const MOUNTED_SHORTCUTS = {
-  pin: false,
-  identify: false,
-  drawing: false,
-} as const;
-
-/** Which group of sections the sheet holds, or null while it is closed. */
-export type OpenSheet = "map-options" | "settings" | null;
 
 /** What the chrome of one mounted map reads and changes. */
 export interface MountedChromeProps {
   /** The map region, from `MapView`'s `chrome` render prop. */
   readonly background: ReactNode;
+  readonly controller: MapController;
   readonly basemaps: BasemapCatalogue;
-  readonly basemapId: string;
-  readonly onBasemapChange: (id: string) => void;
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers, for the sheet's layers section. */
   readonly hasLayers: boolean;
   readonly layers: DataLayers;
   readonly measure: UseMeasure;
-  readonly measuring: boolean;
-  readonly setMeasuring: (measuring: boolean) => void;
   readonly locate: UseLocate;
-  readonly pin: LatLng | null;
-  readonly setPin: (pin: LatLng | null) => void;
-  /** The open sheet group, held by the map so Escape on the map can close it. */
-  readonly open: OpenSheet;
-  readonly setOpen: Dispatch<SetStateAction<OpenSheet>>;
 }
 
 /**
  * Everything floating over one mounted map, laid out by `MapChrome`: the
  * always-present zoom, compass, credits and scale, and what the tools add. The
- * focus registry sits here so closing the sheet returns focus to the button
- * that opened it.
+ * focus registry sits here, and focus is moved here: the controller only says
+ * which control it goes back to.
  */
 export function MountedChrome(props: MountedChromeProps) {
   const map = useMap();
@@ -91,50 +67,55 @@ export function MountedChrome(props: MountedChromeProps) {
 
 function ChromeSlots({
   background,
+  controller,
   basemaps,
-  basemapId,
-  onBasemapChange,
   tools,
   hasLayers,
   layers,
   measure,
-  measuring,
-  setMeasuring,
   locate,
-  pin,
-  setPin,
-  open,
-  setOpen,
 }: MountedChromeProps) {
   const map = useMap();
   const { settings } = useSettings();
   const { t } = useMessages();
   const sheetId = useId();
-  const [detent, setDetent] = useState<SheetDetent>("half");
-  const [modal, setModal] = useState(false);
   const restoreFocus = useFocusReturn();
-  const opener = useRef<Exclude<OpenSheet, null>>("map-options");
-  const wasMeasuring = useRef(false);
+  const announce = useAnnounce();
+  const pinActions = useRef<ClearPinHandle>(null);
+  const state = useSyncExternalStore(
+    controller.subscribe,
+    controller.getState,
+    controller.getState,
+  );
+  const { measuring, basemapId, pinFocusRequest } = state;
   const hasMapOptions = tools.has("map-options");
   const hasSheet = hasMapOptions || tools.has("settings");
+  const { addPoint, clear } = measure;
 
+  // Here, inside the map, what is announced names the map by its label.
+  useLayoutEffect(
+    () => controller.connect({ announce, measurement: { addPoint, clear } }),
+    [controller, announce, addPoint, clear],
+  );
   useShowFix(tools.has("locate") ? locate.fix : null);
-  // Done, or pressing Measure again, returns focus to Measure once the toolbar is gone.
-  useEffect(() => {
-    if (wasMeasuring.current && !measuring) {
-      restoreFocus("measure");
-    }
-    wasMeasuring.current = measuring;
-  }, [measuring, restoreFocus]);
 
-  const toggle = (sheet: Exclude<OpenSheet, null>) => {
-    opener.current = sheet;
-    setOpen((current) => (current === sheet ? null : sheet));
+  const returnFocus = () => {
+    const back = controller.takeFocusReturn();
+    if (back) {
+      restoreFocus(back.target);
+    }
   };
-  const closeMeasure = () => {
-    measure.clear();
-    setMeasuring(false);
-  };
+  // Focus goes back to the opener once an explicitly closed surface is gone.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the surface is the trigger; the controller says whether focus moves.
+  useEffect(returnFocus, [state.surface.surface]);
+  // A newly dropped pin takes focus to its section. This parent effect runs
+  // after the sheet's own, so it wins over the sheet's title.
+  useEffect(() => {
+    if (pinFocusRequest > 0) {
+      pinActions.current?.focusSection();
+    }
+  }, [pinFocusRequest]);
+
   const showPick = (result: SearchResult) => {
     if (map.adapter) {
       showResult(map.adapter, result);
@@ -142,7 +123,7 @@ function ChromeSlots({
   };
   const sheetTitle = () => {
     const title =
-      open === "settings"
+      state.sheetGroup === "settings"
         ? t("app.sheetTitle.settings", {})
         : t("app.sheetTitle.mapOptions", {});
     return map.label ? `${title} (${map.label})` : title;
@@ -151,28 +132,32 @@ function ChromeSlots({
   return (
     <MapChrome
       background={background}
-      modal={modal}
+      modal={state.sheetModal}
       mainLandmark={false}
       topStart={
-        tools.has("search") ? <SearchPill onSelect={showPick} /> : undefined
+        tools.has("search") ? (
+          <SearchPill
+            onSelect={showPick}
+            onFocus={controller.searchFocused}
+            onBlur={controller.searchBlurred}
+          />
+        ) : undefined
       }
       endStack={
         <EndStack
           bearing={map.view.bearing}
           onResetBearing={() => map.adapter?.resetBearing()}
-          mapOptionsOpen={open === "map-options"}
+          mapOptionsOpen={state.mapOptionsOpen}
           mapOptionsControls={sheetId}
-          onMapOptions={hasMapOptions ? () => toggle("map-options") : undefined}
-          settingsOpen={open === "settings"}
+          onMapOptions={hasMapOptions ? controller.toggleMapOptions : undefined}
+          settingsOpen={state.settingsOpen}
           settingsControls={sheetId}
           onSettings={
-            tools.has("settings") ? () => toggle("settings") : undefined
+            tools.has("settings") ? controller.toggleSettings : undefined
           }
           measuring={measuring}
           onMeasure={
-            tools.has("measure")
-              ? () => (measuring ? closeMeasure() : setMeasuring(true))
-              : undefined
+            tools.has("measure") ? controller.toggleMeasure : undefined
           }
           locating={locate.state === "locating"}
           onLocate={tools.has("locate") ? locate.locate : undefined}
@@ -207,8 +192,8 @@ function ChromeSlots({
             {measuring ? (
               <MeasureToolbar
                 measure={measure}
-                onAddPointAtCentre={() => measure.addPoint(map.view.center)}
-                onDone={closeMeasure}
+                onAddPointAtCentre={controller.addPointAtCentre}
+                onDone={controller.finishMeasure}
               />
             ) : null}
           </>
@@ -218,27 +203,38 @@ function ChromeSlots({
         hasSheet ? (
           <Sheet
             id={sheetId}
-            open={open !== null}
+            open={state.sheetOpen}
             title={sheetTitle()}
-            detent={detent}
-            onDetentChange={setDetent}
-            onModalChange={setModal}
-            onClose={() => setOpen(null)}
-            restoreFocus={() => restoreFocus(opener.current)}
+            detent={state.sheetDetent}
+            onDetentChange={controller.setDetent}
+            onModalChange={controller.setSheetModal}
+            onClose={controller.closeSheet}
+            restoreFocus={() => {
+              // A resumed measure toolbar takes focus as it mounts, so the
+              // effect above puts it back on Measure once that has happened.
+              if (!controller.getState().measuring) {
+                returnFocus();
+              }
+            }}
           >
-            {open ? (
+            {state.sheetOpen ? (
               <SheetContent
-                section={open === "settings" ? "settings" : undefined}
+                section={state.sheetSection}
                 basemapId={basemapId}
-                onBasemapChange={onBasemapChange}
-                hasPin={pin !== null}
-                onDropPin={() => setPin(map.view.center)}
+                onBasemapChange={controller.chooseBasemap}
+                hasPin={state.pin !== null}
+                onDropPin={controller.dropPinAtCentre}
+                pinCard={
+                  state.pin ? (
+                    <ClearPin ref={pinActions} onClear={controller.clearPin} />
+                  ) : undefined
+                }
                 layers={hasLayers ? layers : undefined}
                 intro=""
                 privacyHref=""
                 privacyNote={null}
                 hasSearch={tools.has("search")}
-                shortcuts={MOUNTED_SHORTCUTS}
+                shortcuts={mountedShortcuts(tools)}
               />
             ) : null}
           </Sheet>

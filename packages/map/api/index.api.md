@@ -935,12 +935,13 @@ export interface MapDataLayersProps {
     readonly onFeatureTap?: (tap: MapFeatureTap) => void;
 }
 
-// @public
+// @internal
 export interface MapDefaults {
     buildServices(input: MapServicesInput): {
         readonly services: Services;
         readonly dispose: () => void;
     };
+    readonly checkProvided?: (provided: Partial<Services>) => void;
     readonly definition: string;
     offeredBy(provided: Partial<Services>): Partial<Pick<Services, "basemaps" | "layers" | "languages">>;
     readonly themeWhenRemoved?: ThemeChoice;
@@ -1018,7 +1019,7 @@ export interface MapReadoutProps extends ScaleBarProps, Pick<CursorCoordinatesPr
     readonly showZoom?: boolean;
 }
 
-// @public
+// @internal
 export interface MapServicesInput {
     readonly basemaps: BasemapCatalogue;
     readonly element: HTMLElement;
@@ -1130,7 +1131,7 @@ export interface MountLanguage {
     readonly tag: string;
 }
 
-// @public
+// @internal
 export function mountMapCairn(element: HTMLElement, options: MapCairnOptions, defaults: MapDefaults): MapHandle;
 
 // @public

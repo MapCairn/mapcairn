@@ -488,7 +488,11 @@ describe("the sheet", () => {
         return found as HTMLElement;
       });
       content.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
       );
       await vi.waitFor(() => expect(document.activeElement).toBe(opener));
       handle.destroy();
@@ -601,14 +605,15 @@ describe("keyboard help on a mounted map", () => {
     expect(help).not.toMatch(/\bI: /);
   });
 
-  it("lists no P key beside the Map options pin card", async () => {
+  it("lists the P key with Map options, which holds the pin, and still no identify key", async () => {
     const element = await mounted(["map-options", "settings"]);
     const region = element.querySelector('[aria-roledescription="map"]');
     const help = element.ownerDocument.getElementById(
       region?.getAttribute("aria-describedby") ?? "",
     )?.textContent;
     expect(help).toContain("Arrow keys");
-    expect(help).not.toMatch(/\bP: /);
+    expect(help).toMatch(/\bP: /);
+    expect(help).not.toMatch(/\bI: /);
   });
 
   it("lists no pin, identify or drawing key in Help", async () => {
@@ -633,11 +638,13 @@ describe("keyboard help on a mounted map", () => {
 
 describe("Escape on the map region", () => {
   function escapeOn(element: HTMLElement): void {
-    element
-      .querySelector('[aria-roledescription="map"]')
-      ?.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-      );
+    element.querySelector('[aria-roledescription="map"]')?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
   }
 
   async function expanded(opener: HTMLElement, value: "true" | "false") {
