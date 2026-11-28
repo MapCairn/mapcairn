@@ -77,8 +77,9 @@ export function parseReport(report) {
 const EXPORT_LINE = /^export\s*\{\s*([\w$]+)(?:\s+as\s+([\w$]+))?\s*\}/;
 /** A line that starts an export at the top level of a report. */
 const TOP_LEVEL_EXPORT = /^export\b/;
-/** A star export of an SDK package, whose names that package's reports list. */
-const SDK_STAR_EXPORT = /^export\s+\*\s+from\s+["']@mapcairn\//;
+/** A star export of a MapCairn package or one of its subpaths, capturing the package. */
+const SDK_STAR_EXPORT =
+  /^export\s+\*\s+from\s+["']@mapcairn\/([^/"']+)(?:\/[^"']*)?["']/;
 /** The header of a namespace. */
 const NAMESPACE_HEADER = /^(?:export\s+)?(?:declare\s+)?namespace\s/;
 /** A warning that names a type an entry point uses and does not export. */
@@ -131,17 +132,19 @@ export function declaredNames(entry) {
  * export, each type a warning says it uses without exporting (the report does
  * not print that type, so the warning is its only trace) and every word in a
  * namespace, which can list types the report declares nowhere else. A star
- * export of an SDK package adds none, since that package's reports list them.
- * A type that only such a hidden type uses is named nowhere, so it is not
- * found.
+ * export of a package whose reports the caller reads adds none, since those
+ * list them. A type that only such a hidden type uses is named nowhere, so it
+ * is not found.
  *
  * @param {string} report
+ * @param {ReadonlySet<string>} readPackages The packages whose reports the
+ *   caller reads, by folder name (`core` for `@mapcairn/core`).
  * @returns {string[] | null} Null when the names are not all known: the report
  *   does not hold its whole `ts` block (an empty or cut-off one reads as one
  *   with no exports), or has a forgotten export warning or a form of export
- *   not read here.
+ *   not read here, which includes a star export of any other package.
  */
-export function reachableNames(report) {
+export function reachableNames(report, readPackages) {
   if (!REPORT_FENCE.test(report)) {
     return null;
   }
@@ -156,7 +159,11 @@ export function reachableNames(report) {
   ]);
   for (const { lines } of parseReport(report).values()) {
     for (const line of lines) {
-      if (!TOP_LEVEL_EXPORT.test(line) || SDK_STAR_EXPORT.test(line)) {
+      const starred = SDK_STAR_EXPORT.exec(line)?.[1];
+      if (
+        !TOP_LEVEL_EXPORT.test(line) ||
+        (starred !== undefined && readPackages.has(starred))
+      ) {
         continue;
       }
       const exported = exportLineNames(line);

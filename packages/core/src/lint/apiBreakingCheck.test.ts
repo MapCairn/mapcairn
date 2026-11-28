@@ -756,6 +756,18 @@ describe("a likely breaking change of any kind", () => {
     ["a namespace star export", 'export * as other from "@mapcairn/core";'],
     ["several names in one export", "export { one, Hidden }"],
     ["a default export", "export default one;"],
+    [
+      "a star export of a package that is not read",
+      'export * from "@mapcairn/gone";',
+    ],
+    [
+      "a star export of a subpath of a package that is not read",
+      'export * from "@mapcairn/gone/contracts";',
+    ],
+    [
+      "a star export of a package with no report at the tag",
+      'export * from "@mapcairn/core";',
+    ],
   ])("counts every change when a released report has %s", (_, line) => {
     expect(widenedAgainst(mapSource(OTHER, line))).toEqual([
       "Hidden:union-member-added",

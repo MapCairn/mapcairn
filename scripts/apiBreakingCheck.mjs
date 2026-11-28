@@ -60,9 +60,13 @@ const SIDES_HOLDING = { removed: ["before"] };
  * released, since none of its names, on any side of the change that holds it,
  * is one that any released report of any package gives hosts (see
  * `reachableNames`). All packages count because a name reaches hosts through
- * the umbrella too, whose reports mostly hold `export *`. Only the changed
- * declaration is judged: a released one that starts to use an unreleased type
- * has a change of its own. A change counts whenever this cannot be told.
+ * the umbrella too, whose reports mostly hold `export *`. A change counts
+ * whenever this cannot be told.
+ *
+ * Only the changed declaration is judged: a released one that starts to use an
+ * unreleased type has a change of its own, counted when that is likely
+ * breaking. Later changes to that type are not counted, because it was never
+ * released, so the reviewer checks them.
  *
  * @param {import("./release/apiChanges.mjs").ReportSource} before
  * @param {import("./release/apiChanges.mjs").ReportSource} after
@@ -115,13 +119,17 @@ function existsInRelease(released, change) {
  * @returns {Set<string> | null} Null when a listed report cannot be read or its names are not all known.
  */
 function releasedNames(released) {
+  const packages = SDK_PACKAGES.map((name) => {
+    const folder = `packages/${name}/api`;
+    return { name, folder, files: released.list(folder) };
+  }).filter(({ files }) => files.length > 0);
+  const read = new Set(packages.map(({ name }) => name));
   /** @type {Set<string>} */
   const names = new Set();
-  for (const name of SDK_PACKAGES) {
-    const folder = `packages/${name}/api`;
-    for (const file of released.list(folder)) {
+  for (const { folder, files } of packages) {
+    for (const file of files) {
       const report = released.read(`${folder}/${file}`);
-      const reachable = report === null ? null : reachableNames(report);
+      const reachable = report === null ? null : reachableNames(report, read);
       if (reachable === null) {
         return null;
       }
