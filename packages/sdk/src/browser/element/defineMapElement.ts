@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { mountMap } from "../mountMap";
-import { defineElement } from "./defineElement";
+import { defineMapCairnElement } from "@mapcairn/map";
+import { BUNDLE_DEFAULTS } from "../mountMap";
 import type { MapCairnMapElementClass } from "./types";
 
 /**
@@ -24,5 +24,8 @@ import type { MapCairnMapElementClass } from "./types";
 export function defineMapElement(
   name = "mapcairn-map",
 ): MapCairnMapElementClass | undefined {
-  return defineElement(name, mountMap);
+  // The same class, typed with what this element takes: providers as `services`.
+  return defineMapCairnElement(name, BUNDLE_DEFAULTS) as
+    | MapCairnMapElementClass
+    | undefined;
 }

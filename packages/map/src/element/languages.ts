@@ -135,6 +135,7 @@ function messagesFor(language: MountLanguage): MessageCatalogue {
 export function buildLanguages(
   languages: unknown,
   language: string | undefined,
+  catalogue?: LanguageCatalogue,
 ): BuiltLanguages {
   if (languages !== undefined && !Array.isArray(languages)) {
     invalid(
@@ -143,15 +144,19 @@ export function buildLanguages(
   }
   const offered = (languages ?? []).map(assertLanguage);
   assertDistinctTags(offered);
-  const tags = [ENGLISH_TAG, ...offered.map(({ tag }) => tag)];
+  const tags = catalogue
+    ? catalogue.languages.map(({ tag }) => tag)
+    : [ENGLISH_TAG, ...offered.map(({ tag }) => tag)];
   if (language !== undefined && !tags.includes(language)) {
+    // With a catalogue from the services, plain `languages` would give it twice.
+    const place = catalogue ? "services.languages" : "languages";
     invalid(
-      `language "${language}" is not offered. Use one of: ${tags.join(", ")}, or add it to languages.`,
+      `language "${language}" is not offered. Use one of: ${tags.join(", ")}, or add it to ${place}.`,
     );
   }
   const initial = language ?? null;
   if (offered.length === 0) {
-    return { catalogue: undefined, initial };
+    return { catalogue, initial };
   }
   const english = createMessageCatalogue(
     ENGLISH_TAG,

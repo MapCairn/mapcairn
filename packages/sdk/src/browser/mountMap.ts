@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
+import { mountMapCairn } from "@mapcairn/map";
 import { embeddedWorkerUrl } from "./embeddedWorker";
-import { mount } from "./mount";
+import { bundleDefaults } from "./services";
 import type { MapHandle, MountMapOptions } from "./types";
+
+/** The bundle's defaults with the MapLibre adapter, which `mountMap` and the element draw with. */
+export const BUNDLE_DEFAULTS = bundleDefaults(() =>
+  createMapLibreMapAdapter({ loadWorkerUrl: embeddedWorkerUrl }),
+);
 
 /**
  * Draws a map in `element` and returns the handle to move, change and remove
@@ -26,8 +32,5 @@ export function mountMap(
   element: HTMLElement,
   options: MountMapOptions = {},
 ): MapHandle {
-  return mount(element, options, {
-    createMapAdapter: () =>
-      createMapLibreMapAdapter({ loadWorkerUrl: embeddedWorkerUrl }),
-  });
+  return mountMapCairn(element, options, BUNDLE_DEFAULTS);
 }

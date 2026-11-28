@@ -1,0 +1,580 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+/**
+ * What the bundle's own defaults add to the map `@mapcairn/map` draws: its
+ * services and stand-ins, its theme source, its file saver and what they let
+ * go of when a map is destroyed.
+ */
+import {
+  FakeLayerSource,
+  type LayerFeature,
+  SAMPLE_FEED_LAYER,
+  SAMPLE_TILE_LAYER,
+  type Services,
+  samplePoint,
+} from "@mapcairn/core";
+import { defineMapCairnElement } from "@mapcairn/map";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { bundleDefaults } from "./services";
+import {
+  button,
+  container,
+  destroyMounted,
+  drawn,
+  harness,
+  mount,
+  mountOn,
+  remember,
+} from "./testSupport";
+
+afterEach(destroyMounted);
+
+const FEATURE: LayerFeature = samplePoint("a", { value: 3, kind: "keep" });
+const SAVEABLE = { ...SAMPLE_FEED_LAYER, saveFeatures: true as const };
+
+function sourceWithFeatures(): FakeLayerSource {
+  const source = new FakeLayerSource();
+  source.setFeatures(SAMPLE_FEED_LAYER.id, [FEATURE]);
+  return source;
+}
+
+async function openMapOptions(element: HTMLElement): Promise<void> {
+  (await button(element, "Map options")).click();
+  await vi.waitFor(() =>
+    expect(
+      element.querySelector('[data-testid="sheet-content"]'),
+    ).not.toBeNull(),
+  );
+}
+
+function layerSwitch(element: HTMLElement, id: string): Promise<HTMLElement> {
+  return vi.waitFor(() => {
+    const found = element.querySelector<HTMLElement>(
+      `[data-testid="layer-${id}"] [role="switch"]`,
+    );
+    expect(found).not.toBeNull();
+    return found as HTMLElement;
+  });
+}
+
+const failing = (calls: string[]) => {
+  return <T extends object>(name: string): T =>
+    new Proxy({} as T, {
+      get: (_target, property) => {
+        calls.push(`${name}.${String(property)}`);
+        return () => {
+          throw new Error(`${name}.${String(property)} was called`);
+        };
+      },
+    });
+};
+
+/** Records what is added to and removed from a target. */
+function trackListeners() {
+  const added: string[] = [];
+  const removed: string[] = [];
+  const track = (target: EventTarget, name: string) => {
+    const add = target.addEventListener.bind(target);
+    const remove = target.removeEventListener.bind(target);
+    vi.spyOn(target, "addEventListener").mockImplementation(
+      (
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) => {
+        added.push(`${name}:${type}`);
+        add(type, listener, options);
+      },
+    );
+    vi.spyOn(target, "removeEventListener").mockImplementation(
+      (
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) => {
+        removed.push(`${name}:${type}`);
+        remove(type, listener, options);
+      },
+    );
+  };
+  track(document, "document");
+  track(window, "window");
+  return {
+    /** Fails for a kind of listener that was added and never removed. */
+    expectAllRemoved() {
+      // React DOM listens for `selectionchange` once for each document and
+      // never lets go of it, whichever roots come and go. That is one listener
+      // for the page, not one for each map, and nothing of this package's.
+      const kept = new Set(["document:selectionchange"]);
+      for (const entry of new Set(added)) {
+        if (!kept.has(entry)) {
+          expect(removed, entry).toContain(entry);
+        }
+      }
+    },
+  };
+}
+
+describe("a map on the bundle's defaults", () => {
+  it("starts on a view of the world and writes the theme and the marker on its element only", async () => {
+    const element = container();
+    const handle = mountOn(element, harness());
+    await drawn(handle);
+    expect(handle.getView().zoom).toBeLessThan(4);
+    expect(element.getAttribute("data-theme")).toBe("light");
+    expect(element.hasAttribute("data-mapcairn")).toBe(true);
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+  });
+
+  it("removes the theme it wrote, with the rest, when it is destroyed", async () => {
+    const element = container();
+    element.className = "page-class";
+    const handle = mountOn(element, harness());
+    await drawn(handle);
+    handle.destroy();
+    expect(element.childNodes).toHaveLength(0);
+    expect(element.hasAttribute("data-theme")).toBe(false);
+    expect(element.hasAttribute("data-mapcairn")).toBe(false);
+    expect(element.className).toBe("page-class");
+  });
+
+  it("switches the theme on its element", async () => {
+    const element = container();
+    const handle = mountOn(element, harness(), { theme: "light" });
+    await drawn(handle);
+    handle.update({ theme: "dark" });
+    await vi.waitFor(() =>
+      expect(element.getAttribute("data-theme")).toBe("dark"),
+    );
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+  });
+
+  it("follows the device again when the element's theme attribute is removed", async () => {
+    defineMapCairnElement(
+      "test-bundle-theme",
+      bundleDefaults(harness().dependencies.createMapAdapter),
+    );
+    const element = document.createElement("test-bundle-theme");
+    element.getBoundingClientRect = () =>
+      ({ height: 300, width: 400 }) as DOMRect;
+    element.setAttribute("theme", "dark");
+    document.body.append(element);
+    await vi.waitFor(() =>
+      expect(element.getAttribute("data-theme")).toBe("dark"),
+    );
+    element.removeAttribute("theme");
+    // The device of the test's browser is light.
+    await vi.waitFor(() =>
+      expect(element.getAttribute("data-theme")).toBe("light"),
+    );
+    element.remove();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  it("leaves no listener on the document or the window, and no timer", async () => {
+    const listeners = trackListeners();
+    vi.useFakeTimers();
+    try {
+      const handle = mount(container(), {}, harness().dependencies);
+      await vi.advanceTimersByTimeAsync(0);
+      handle.destroy();
+      await vi.advanceTimersByTimeAsync(0);
+      listeners.expectAllRemoved();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("the services it builds", () => {
+  it("hands every stand-in the interface never calls an object that fails on any call", async () => {
+    const calls: string[] = [];
+    const stand = failing(calls);
+    const tools = harness();
+    const handle = mount(
+      container(),
+      {},
+      {
+        ...tools.dependencies,
+        decorateServices: (services: Services): Services => ({
+          ...services,
+          clipboard: stand("clipboard"),
+          fileSaver: stand("fileSaver"),
+          layerSource: stand("layerSource"),
+          location: stand("location"),
+          search: stand("search"),
+        }),
+      },
+    );
+    remember(handle);
+    await drawn(handle);
+    expect(calls).toEqual([]);
+  });
+
+  it("passes the page's own providers through", async () => {
+    const search = { search: vi.fn() };
+    const suggestions = { suggest: vi.fn() };
+    let seen: Services | undefined;
+    const tools = harness();
+    const handle = mount(
+      container(),
+      {
+        services: {
+          search: search as never,
+          suggestions: suggestions as never,
+        },
+      },
+      {
+        ...tools.dependencies,
+        decorateServices: (services: Services) => {
+          seen = services;
+          return services;
+        },
+      },
+    );
+    remember(handle);
+    await drawn(handle);
+    expect(seen?.search).toBe(search);
+    expect(seen?.suggestions).toBe(suggestions);
+  });
+
+  it("takes the four providers a page may write, and nothing else a page's script slips in", async () => {
+    const slipped = { writeText: vi.fn() };
+    let seen: Services | undefined;
+    const handle = mount(
+      container(),
+      { services: { clipboard: slipped } as never },
+      {
+        ...harness().dependencies,
+        decorateServices: (services: Services) => {
+          seen = services;
+          return services;
+        },
+      },
+    );
+    remember(handle);
+    await drawn(handle);
+    expect(seen?.clipboard).toBeDefined();
+    expect(seen?.clipboard).not.toBe(slipped);
+  });
+});
+
+/** A `matchMedia` whose dark query the test flips, and whose listeners it can see. */
+function stubColourScheme(initial: "light" | "dark") {
+  let dark = initial === "dark";
+  const lists: {
+    query: string;
+    added: EventListenerOrEventListenerObject[];
+    removed: EventListenerOrEventListenerObject[];
+    listeners: Set<EventListenerOrEventListenerObject>;
+  }[] = [];
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) => {
+    const entry = {
+      query,
+      added: [] as EventListenerOrEventListenerObject[],
+      removed: [] as EventListenerOrEventListenerObject[],
+      listeners: new Set<EventListenerOrEventListenerObject>(),
+    };
+    lists.push(entry);
+    return {
+      media: query,
+      get matches() {
+        return query.includes("dark") && dark;
+      },
+      addEventListener: (
+        _type: string,
+        listener: EventListenerOrEventListenerObject,
+      ) => {
+        entry.added.push(listener);
+        entry.listeners.add(listener);
+      },
+      removeEventListener: (
+        _type: string,
+        listener: EventListenerOrEventListenerObject,
+      ) => {
+        entry.removed.push(listener);
+        entry.listeners.delete(listener);
+      },
+    } as unknown as MediaQueryList;
+  });
+  return {
+    lists,
+    setDark(next: boolean) {
+      dark = next;
+      for (const entry of lists) {
+        for (const listener of [...entry.listeners]) {
+          (listener as EventListener)(new Event("change"));
+        }
+      }
+    },
+  };
+}
+
+describe("the theme", () => {
+  it("follows the device's colour scheme by default, and its changes", async () => {
+    const scheme = stubColourScheme("dark");
+    const element = container();
+    const handle = mountOn(element, harness());
+    await drawn(handle);
+    expect(element.getAttribute("data-theme")).toBe("dark");
+    scheme.setDark(false);
+    await vi.waitFor(() =>
+      expect(element.getAttribute("data-theme")).toBe("light"),
+    );
+    scheme.setDark(true);
+    await vi.waitFor(() =>
+      expect(element.getAttribute("data-theme")).toBe("dark"),
+    );
+  });
+
+  it("does not follow the device when the page chose a theme", async () => {
+    const scheme = stubColourScheme("dark");
+    const element = container();
+    const handle = mountOn(element, harness(), { theme: "light" });
+    await drawn(handle);
+    scheme.setDark(true);
+    expect(element.getAttribute("data-theme")).toBe("light");
+  });
+
+  it("stops listening for the device's colour scheme when the map is destroyed", async () => {
+    const scheme = stubColourScheme("light");
+    const handle = mountOn(container(), harness());
+    await drawn(handle);
+    const dark = scheme.lists.filter((entry) =>
+      entry.query.includes("color-scheme"),
+    );
+    expect(dark.length).toBeGreaterThan(0);
+    expect(dark.some((entry) => entry.added.length > 0)).toBe(true);
+    handle.destroy();
+    for (const entry of dark) {
+      expect(entry.removed).toEqual(entry.added);
+      expect(entry.listeners.size).toBe(0);
+    }
+  });
+
+  it("is each map's own: one map's choice reaches no other", async () => {
+    stubColourScheme("light");
+    const first = container();
+    const second = container();
+    const a = mountOn(first, harness(), { theme: "light", label: "A" });
+    await drawn(a);
+    const b = mountOn(second, harness(), { theme: "dark", label: "B" });
+    await drawn(b);
+    expect(first.getAttribute("data-theme")).toBe("light");
+    expect(second.getAttribute("data-theme")).toBe("dark");
+    a.update({ theme: "dark" });
+    await vi.waitFor(() =>
+      expect(first.getAttribute("data-theme")).toBe("dark"),
+    );
+    b.update({ theme: "light" });
+    await vi.waitFor(() =>
+      expect(second.getAttribute("data-theme")).toBe("light"),
+    );
+    expect(first.getAttribute("data-theme")).toBe("dark");
+  });
+});
+
+const ALL_TOOLS = [
+  "search",
+  "map-options",
+  "measure",
+  "settings",
+  "locate",
+] as const;
+
+const everything = (source: FakeLayerSource) => ({
+  tools: ALL_TOOLS,
+  layers: [SAMPLE_TILE_LAYER, SAMPLE_FEED_LAYER],
+  services: {
+    search: {
+      search: () => Promise.resolve([]),
+      reverse: () => Promise.resolve(null),
+    },
+    location: {
+      locate: () => Promise.reject(new Error("no")),
+      watch: () => () => {},
+    },
+    layerSource: source,
+  },
+});
+
+async function useEveryTool(element: HTMLElement): Promise<void> {
+  await openMapOptions(element);
+  (await layerSwitch(element, SAMPLE_TILE_LAYER.id)).click();
+  await vi.waitFor(() =>
+    expect(
+      element.querySelector(
+        `[data-testid="layer-${SAMPLE_TILE_LAYER.id}"] [aria-checked="true"]`,
+      ),
+    ).not.toBeNull(),
+  );
+  (await button(element, "Close")).click();
+  (await button(element, "Settings")).click();
+  await vi.waitFor(() =>
+    expect(
+      element.querySelector(
+        '[data-testid="sheet-section-settings"], [data-testid="settings-privacy-note"]',
+      ),
+    ).not.toBeNull(),
+  );
+  (await button(element, "Measure distance and area")).click();
+  await vi.waitFor(() =>
+    expect(
+      element.querySelector('[data-testid="measure-toolbar"]'),
+    ).not.toBeNull(),
+  );
+  (await button(element, "Locate me")).click();
+  await vi.waitFor(() =>
+    expect(
+      [...element.querySelectorAll('[role="alert"]')]
+        .map((node) => node.textContent)
+        .join(" "),
+    ).toContain("location is not available"),
+  );
+}
+
+describe("a map with every tool on the bundle's defaults", () => {
+  it("loads features through the page's layer source, and saves them through the package's own saver", async () => {
+    const source = sourceWithFeatures();
+    const tools = harness();
+    const element = container();
+    const clicks: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicks.push(this.download);
+    });
+    await drawn(
+      mountOn(element, tools, {
+        tools: ["map-options"],
+        layers: [SAVEABLE],
+        services: { layerSource: source },
+      }),
+    );
+    const createObjectURL = vi
+      .spyOn(URL, "createObjectURL")
+      .mockReturnValue("blob:test/1");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    await openMapOptions(element);
+    (await layerSwitch(element, SAVEABLE.id)).click();
+    await vi.waitFor(() => expect(source.requests).toHaveLength(1));
+    expect(source.requests[0]?.definition.id).toBe(SAVEABLE.id);
+    expect(source.requests[0]?.url).toBe(
+      "https://sample.test/feed/big_day.json",
+    );
+    const save = await vi.waitFor(() => {
+      const found = element.querySelector<HTMLElement>(
+        `[data-testid="layer-save-geojson-${SAVEABLE.id}"]`,
+      );
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    save.click();
+    await vi.waitFor(() => expect(clicks).toHaveLength(1));
+    expect(clicks[0]).toMatch(/\.geojson$/);
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    const file = createObjectURL.mock.calls[0]?.[0] as Blob;
+    expect(file.type).toBe("application/geo+json");
+    expect(await file.text()).toContain('"a"');
+  });
+
+  it("calls no port the page did not give while the tools are drawn and used, with the page's providers absent", async () => {
+    const calls: string[] = [];
+    const stand = failing(calls);
+    const tools = harness();
+    const element = container();
+    const handle = remember(
+      mount(
+        element,
+        { tools: ALL_TOOLS, layers: [SAMPLE_TILE_LAYER] },
+        {
+          ...tools.dependencies,
+          decorateServices: (services: Services): Services => ({
+            ...services,
+            clipboard: stand("clipboard"),
+            fileOpener: stand("fileOpener"),
+            fileSaver: stand("fileSaver"),
+            layerSource: stand("layerSource"),
+            location: stand("location"),
+            search: stand("search"),
+          }),
+        },
+      ),
+    );
+    await drawn(handle);
+    await openMapOptions(element);
+    (await layerSwitch(element, SAMPLE_TILE_LAYER.id)).click();
+    (await button(element, "Close")).click();
+    (await button(element, "Settings")).click();
+    (await button(element, "Measure distance and area")).click();
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="measure-toolbar"]'),
+      ).not.toBeNull(),
+    );
+    expect(element.querySelector('[role="search"]')).toBeNull();
+    expect(element.querySelector('button[aria-label="Locate me"]')).toBeNull();
+    expect(calls).toEqual([]);
+  });
+
+  it("calls no port the tools do not use when the page's providers are given", async () => {
+    const calls: string[] = [];
+    const stand = failing(calls);
+    const tools = harness();
+    const element = container();
+    const handle = remember(
+      mount(element, everything(sourceWithFeatures()) as never, {
+        ...tools.dependencies,
+        decorateServices: (services: Services): Services => ({
+          ...services,
+          clipboard: stand("clipboard"),
+          fileOpener: stand("fileOpener"),
+          fileSaver: stand("fileSaver"),
+        }),
+      }),
+    );
+    await drawn(handle);
+    await useEveryTool(element);
+    expect(calls).toEqual([]);
+  });
+
+  it("leaves no listener and no timer after every tool has been used and the map is destroyed", async () => {
+    const listeners = trackListeners();
+    const source = sourceWithFeatures();
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:test/1");
+    const revoke = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    vi.useFakeTimers();
+    try {
+      const element = container();
+      const options = everything(source);
+      const handle = mountOn(element, harness(), {
+        ...options,
+        layers: [SAVEABLE],
+      } as never);
+      await vi.advanceTimersByTimeAsync(0);
+      (await button(element, "Map options")).click();
+      await vi.advanceTimersByTimeAsync(0);
+      (await layerSwitch(element, SAVEABLE.id)).click();
+      await vi.advanceTimersByTimeAsync(0);
+      const save = element.querySelector<HTMLElement>(
+        `[data-testid="layer-save-geojson-${SAVEABLE.id}"]`,
+      );
+      expect(save).not.toBeNull();
+      save?.click();
+      await vi.advanceTimersByTimeAsync(0);
+      (await button(element, "Measure distance and area")).click();
+      await vi.advanceTimersByTimeAsync(0);
+      handle.destroy();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(revoke).toHaveBeenCalledWith("blob:test/1");
+      listeners.expectAllRemoved();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

@@ -7,17 +7,17 @@ import {
   type Services,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MountMapError } from "./MountMapError";
-import { mount } from "./mount";
 import {
   button,
   container,
   destroyMounted,
   drawn,
   harness,
+  mount,
   mountOn,
   remember,
-} from "./testSupport";
+} from "./elementTestHarness";
+import { MountMapError } from "./MountMapError";
 
 afterEach(destroyMounted);
 
@@ -58,13 +58,13 @@ describe("mount with no options", () => {
     expect(element.querySelector("main")).toBeNull();
   });
 
-  it("starts on a view of the world and writes the theme and the marker on its element only", async () => {
+  it("starts on a view of the world and marks its element, writing no theme of its own", async () => {
     const element = container();
     const handle = mountOn(element, harness());
     await drawn(handle);
     expect(handle.getView().zoom).toBeLessThan(4);
-    expect(element.getAttribute("data-theme")).toBe("light");
     expect(element.hasAttribute("data-mapcairn")).toBe(true);
+    expect(element.hasAttribute("data-theme")).toBe(false);
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
   });
 });
@@ -129,7 +129,6 @@ describe("destroy", () => {
     await drawn(handle);
     handle.destroy();
     expect(element.childNodes).toHaveLength(0);
-    expect(element.hasAttribute("data-theme")).toBe(false);
     expect(element.hasAttribute("data-mapcairn")).toBe(false);
     expect(element.className).toBe("page-class");
     expect(tools.adapters[0]?.destroyed).toBe(true);
@@ -264,15 +263,23 @@ describe("the handle", () => {
     expect(handle.getView().center).toEqual({ lat: 51, lng: -0.1 });
   });
 
-  it("switches the theme on its element", async () => {
-    const element = container();
-    const handle = mountOn(element, harness(), { theme: "light" });
+  it("writes a changed theme to the settings the defaults made", async () => {
+    let seen: Services | undefined;
+    const handle = mount(
+      container(),
+      { theme: "light" },
+      {
+        ...harness().dependencies,
+        decorateServices: (services: Services) => {
+          seen = services;
+          return services;
+        },
+      },
+    );
+    remember(handle);
     await drawn(handle);
     handle.update({ theme: "dark" });
-    await vi.waitFor(() =>
-      expect(element.getAttribute("data-theme")).toBe("dark"),
-    );
-    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+    expect(seen?.settings.get().theme).toBe("dark");
   });
 
   it("starts on the basemap it is given, and switches", async () => {
@@ -396,62 +403,6 @@ describe("what it refuses, and says how to fix", () => {
   });
 });
 
-describe("the services it builds", () => {
-  it("hands every stand-in the interface never calls an object that fails on any call", async () => {
-    const calls: string[] = [];
-    const tools = harness();
-    const handle = mount(
-      container(),
-      {},
-      {
-        ...tools.dependencies,
-        decorateServices: (services: Services): Services => {
-          const failing = <T extends object>(name: string): T =>
-            new Proxy({} as T, {
-              get: (_target, property) => {
-                calls.push(`${name}.${String(property)}`);
-                return () => {
-                  throw new Error(`${name}.${String(property)} was called`);
-                };
-              },
-            });
-          return {
-            ...services,
-            clipboard: failing("clipboard"),
-            fileSaver: failing("fileSaver"),
-            layerSource: failing("layerSource"),
-            location: failing("location"),
-            search: failing("search"),
-          };
-        },
-      },
-    );
-    remember(handle);
-    await drawn(handle);
-    expect(calls).toEqual([]);
-  });
-
-  it("passes the page's own providers through", async () => {
-    const search = { search: vi.fn() };
-    let seen: Services | undefined;
-    const tools = harness();
-    const handle = mount(
-      container(),
-      { services: { search: search as never } },
-      {
-        ...tools.dependencies,
-        decorateServices: (services: Services) => {
-          seen = services;
-          return services;
-        },
-      },
-    );
-    remember(handle);
-    await drawn(handle);
-    expect(seen?.search).toBe(search);
-  });
-});
-
 describe("the controls", () => {
   it("zoom the map through the adapter", async () => {
     const tools = harness();
@@ -505,11 +456,22 @@ describe("options that are not usable", () => {
     expect(() => mountOn(container(), harness(), options)).toThrow(message);
   });
 
-  it("an options value that is not an object", () => {
-    expect(() => mountOn(container(), harness(), 4 as never)).toThrow(
-      /options must be an object/,
-    );
-  });
+  it.each([4, null, undefined])(
+    "an options value that is not an object: %s",
+    (options) => {
+      let thrown: unknown;
+      try {
+        // Not `mountOn`, whose default would stand in for `undefined`.
+        mount(container(), options as never, harness().dependencies);
+      } catch (error) {
+        thrown = error;
+      }
+      expect(thrown).toBeInstanceOf(MountMapError);
+      expect((thrown as MountMapError).message).toBe(
+        "The options must be an object, or left out.",
+      );
+    },
+  );
 
   it("basemaps that name an id twice, or none", () => {
     const one = { ...BASEMAPS[0], id: "same" };
@@ -528,27 +490,6 @@ describe("options that are not usable", () => {
   });
 });
 
-describe("the suggestion provider", () => {
-  it("passes through to the services", async () => {
-    let seen: Services | undefined;
-    const suggestions = { suggest: vi.fn() };
-    const handle = mount(
-      container(),
-      { services: { suggestions: suggestions as never } },
-      {
-        ...harness().dependencies,
-        decorateServices: (services: Services) => {
-          seen = services;
-          return services;
-        },
-      },
-    );
-    remember(handle);
-    await drawn(handle);
-    expect(seen?.suggestions).toBe(suggestions);
-  });
-});
-
 describe("after a destroy that came before the engine", () => {
   it("moves nothing for a move asked for first", async () => {
     const tools = harness();
@@ -557,121 +498,6 @@ describe("after a destroy that came before the engine", () => {
     handle.destroy();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(handle.getView().zoom).toBeLessThan(4);
-  });
-});
-
-/** A `matchMedia` whose dark query the test flips, and whose listeners it can see. */
-function stubColourScheme(initial: "light" | "dark") {
-  let dark = initial === "dark";
-  const lists: {
-    query: string;
-    added: EventListenerOrEventListenerObject[];
-    removed: EventListenerOrEventListenerObject[];
-    listeners: Set<EventListenerOrEventListenerObject>;
-  }[] = [];
-  vi.spyOn(window, "matchMedia").mockImplementation((query: string) => {
-    const entry = {
-      query,
-      added: [] as EventListenerOrEventListenerObject[],
-      removed: [] as EventListenerOrEventListenerObject[],
-      listeners: new Set<EventListenerOrEventListenerObject>(),
-    };
-    lists.push(entry);
-    return {
-      media: query,
-      get matches() {
-        return query.includes("dark") && dark;
-      },
-      addEventListener: (
-        _type: string,
-        listener: EventListenerOrEventListenerObject,
-      ) => {
-        entry.added.push(listener);
-        entry.listeners.add(listener);
-      },
-      removeEventListener: (
-        _type: string,
-        listener: EventListenerOrEventListenerObject,
-      ) => {
-        entry.removed.push(listener);
-        entry.listeners.delete(listener);
-      },
-    } as unknown as MediaQueryList;
-  });
-  return {
-    lists,
-    setDark(next: boolean) {
-      dark = next;
-      for (const entry of lists) {
-        for (const listener of [...entry.listeners]) {
-          (listener as EventListener)(new Event("change"));
-        }
-      }
-    },
-  };
-}
-
-describe("the theme", () => {
-  it("follows the device's colour scheme by default, and its changes", async () => {
-    const scheme = stubColourScheme("dark");
-    const element = container();
-    const handle = mountOn(element, harness());
-    await drawn(handle);
-    expect(element.getAttribute("data-theme")).toBe("dark");
-    scheme.setDark(false);
-    await vi.waitFor(() =>
-      expect(element.getAttribute("data-theme")).toBe("light"),
-    );
-    scheme.setDark(true);
-    await vi.waitFor(() =>
-      expect(element.getAttribute("data-theme")).toBe("dark"),
-    );
-  });
-
-  it("does not follow the device when the page chose a theme", async () => {
-    const scheme = stubColourScheme("dark");
-    const element = container();
-    const handle = mountOn(element, harness(), { theme: "light" });
-    await drawn(handle);
-    scheme.setDark(true);
-    expect(element.getAttribute("data-theme")).toBe("light");
-  });
-
-  it("stops listening for the device's colour scheme when the map is destroyed", async () => {
-    const scheme = stubColourScheme("light");
-    const handle = mountOn(container(), harness());
-    await drawn(handle);
-    const dark = scheme.lists.filter((entry) =>
-      entry.query.includes("color-scheme"),
-    );
-    expect(dark.length).toBeGreaterThan(0);
-    expect(dark.some((entry) => entry.added.length > 0)).toBe(true);
-    handle.destroy();
-    for (const entry of dark) {
-      expect(entry.removed).toEqual(entry.added);
-      expect(entry.listeners.size).toBe(0);
-    }
-  });
-
-  it("is each map's own: one map's choice reaches no other", async () => {
-    stubColourScheme("light");
-    const first = container();
-    const second = container();
-    const a = mountOn(first, harness(), { theme: "light", label: "A" });
-    await drawn(a);
-    const b = mountOn(second, harness(), { theme: "dark", label: "B" });
-    await drawn(b);
-    expect(first.getAttribute("data-theme")).toBe("light");
-    expect(second.getAttribute("data-theme")).toBe("dark");
-    a.update({ theme: "dark" });
-    await vi.waitFor(() =>
-      expect(first.getAttribute("data-theme")).toBe("dark"),
-    );
-    b.update({ theme: "light" });
-    await vi.waitFor(() =>
-      expect(second.getAttribute("data-theme")).toBe("light"),
-    );
-    expect(first.getAttribute("data-theme")).toBe("dark");
   });
 });
 

@@ -7,7 +7,7 @@ import type {
   MapFeatureTap,
   ViewState,
 } from "@mapcairn/core";
-import type { MountMapError } from "../MountMapError";
+import type { MountMapError } from "@mapcairn/map";
 import type {
   MapHandle,
   MountLanguage,
@@ -20,6 +20,8 @@ import type {
  * bubbles, with what happened in `detail`. They carry
  * a prefix because a bare `click` is the browser's own.
  */
+// Declared here too, and not re-exported from `map`: the JSX entry names it,
+// and the build would point that import at the root, which exports `map`'s.
 export interface MapCairnMapEventMap {
   /** The map stopped moving: `detail` is the view it now shows. */
   "mapcairn-view-change": CustomEvent<ViewState>;
@@ -95,9 +97,3 @@ export interface MapCairnMapElement extends HTMLElement {
 
 /** The class `defineMapElement` registers. */
 export type MapCairnMapElementClass = new () => MapCairnMapElement;
-
-/** How the element draws its map: `mountMap`, or a stand-in in a test. */
-export type ElementMount = (
-  element: HTMLElement,
-  options: MountMapOptions,
-) => MapHandle;

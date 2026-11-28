@@ -1,22 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { ThemeChoice, ViewState } from "@mapcairn/core";
-import { MountMapError } from "../MountMapError";
-import type { MapTool } from "../tools";
+import type { Services, ThemeChoice, ViewState } from "@mapcairn/core";
 import type {
-  MapEvents,
-  MapHandle,
-  MountLanguage,
-  MountMapOptions,
-  MountServices,
-} from "../types";
-import { WORLD_VIEW } from "../validate";
-import { samePlainData, sameServices } from "./equality";
-import type {
-  ElementMount,
+  ElementDrawing,
   MapCairnMapElement,
   MapCairnMapElementClass,
+} from "./elementTypes";
+import { samePlainData, sameServices } from "./equality";
+import { MountMapError } from "./MountMapError";
+import type { MapTool } from "./tools";
+import type {
+  MapCairnOptions,
+  MapHandle,
+  MapHandleEvents,
+  MountLanguage,
 } from "./types";
+import { WORLD_VIEW } from "./validate";
 
 /** What each map event is called on the element. */
 const EVENT_NAMES = {
@@ -24,7 +23,7 @@ const EVENT_NAMES = {
   click: "mapcairn-click",
   featuretap: "mapcairn-feature-tap",
   error: "mapcairn-error",
-} as const satisfies Record<keyof MapEvents, string>;
+} as const satisfies Record<keyof MapHandleEvents, string>;
 
 /** The view attributes, and the part of a view each one sets. */
 const VIEW_ATTRIBUTES = {
@@ -43,8 +42,22 @@ const DRAWING_ATTRIBUTES = ["label", "language", "tools"];
 /** The attributes that change a map that is showing. */
 const LIVE_ATTRIBUTES = ["basemap", "theme"];
 
-/** What marks a class as this element's, so a second copy of the SDK on a page can tell it from another element's. */
+/**
+ * What marks a class as this element's, so a second copy of the SDK on a page
+ * can tell it from another element's. `0.2.0` knows this mark only, and takes
+ * a class that has it for its own: it draws with defaults and no `services`.
+ */
 export const ELEMENT_MARKER = "mapcairnMapElement";
+
+/**
+ * The mark of a class that waits for `services`. It is another than
+ * {@link ELEMENT_MARKER}, so a `0.2.0` bundle that finds the name taken by one
+ * says so, instead of leaving its page's tags empty.
+ */
+export const SERVICES_ELEMENT_MARKER = "mapcairnServicesElement";
+
+/** Where a class of this element says which definition made it. */
+export const DEFINITION_MARKER = "mapcairnDefinition";
 
 type ViewAttribute = keyof typeof VIEW_ATTRIBUTES;
 
@@ -87,23 +100,23 @@ function viewAttributeValue(name: ViewAttribute, value: string): number {
 }
 
 /**
- * Makes the class of the `<mapcairn-map>` element over a function that draws a
- * map. It needs a browser: it is only called where `HTMLElement` exists.
+ * Makes the class of the `<mapcairn-map>` element over how a definition draws
+ * a map. It needs a browser: it is only called where `HTMLElement` exists.
  */
 export function createElementClass(
-  mountMap: ElementMount,
+  drawing: ElementDrawing,
 ): MapCairnMapElementClass {
   class MapCairnMap extends HTMLElement implements MapCairnMapElement {
-    static readonly mapcairnMapElement = true;
+    static readonly mapcairnDefinition = drawing.definition;
     static readonly observedAttributes = [
       ...Object.keys(VIEW_ATTRIBUTES),
       ...LIVE_ATTRIBUTES,
       ...DRAWING_ATTRIBUTES,
     ];
 
-    #services: MountServices | undefined;
-    #basemaps: MountMapOptions["basemaps"];
-    #layers: MountMapOptions["layers"];
+    #services: Services | undefined;
+    #basemaps: MapCairnOptions["basemaps"];
+    #layers: MapCairnOptions["layers"];
     #languages: readonly MountLanguage[] | undefined;
     #handle: MapHandle | undefined;
     #lastView: ViewState | undefined;
@@ -249,7 +262,12 @@ export function createElementClass(
 
     #updateFromAttribute(name: string, value: string | null) {
       if (name === "theme") {
-        this.#handle?.update({ theme: (value ?? "system") as ThemeChoice });
+        const theme = (value ?? drawing.themeWhenRemoved) as
+          | ThemeChoice
+          | undefined;
+        if (theme !== undefined) {
+          this.#handle?.update({ theme });
+        }
       } else if (value !== null) {
         this.#handle?.update({ basemap: value });
       }
@@ -298,8 +316,13 @@ export function createElementClass(
       });
     }
 
+    /** Whether the definition has a map drawn only from `services`, and there are none. */
+    #lacksServices() {
+      return drawing.waitsForServices && !this.#services;
+    }
+
     #sync() {
-      if (!this.isConnected) {
+      if (!this.isConnected || this.#lacksServices()) {
         this.#unmount();
         return;
       }
@@ -312,9 +335,9 @@ export function createElementClass(
       this.#mount();
     }
 
-    #options(): MountMapOptions {
+    #options(): MapCairnOptions {
       const options: {
-        -readonly [K in keyof MountMapOptions]: MountMapOptions[K];
+        -readonly [K in keyof MapCairnOptions]: MapCairnOptions[K];
       } = {};
       const attribute = (name: string) => this.getAttribute(name) ?? undefined;
       const tools = attribute("tools");
@@ -360,7 +383,7 @@ export function createElementClass(
 
     #mount() {
       this.#report(() => {
-        this.#handle = mountMap(this, this.#options());
+        this.#handle = drawing.mount(this, this.#options());
         this.#pending = {};
         this.#asked = this.#handle.getView();
         this.#forward(this.#handle);
@@ -368,7 +391,7 @@ export function createElementClass(
     }
 
     #forward(handle: MapHandle) {
-      const send = <K extends keyof MapEvents>(type: K) =>
+      const send = <K extends keyof MapHandleEvents>(type: K) =>
         handle.on(type, (detail) => {
           if (type === "viewchange") {
             this.#asked = detail as ViewState;
@@ -384,7 +407,9 @@ export function createElementClass(
             }),
           );
         });
-      for (const type of Object.keys(EVENT_NAMES) as (keyof MapEvents)[]) {
+      for (const type of Object.keys(
+        EVENT_NAMES,
+      ) as (keyof MapHandleEvents)[]) {
         send(type);
       }
     }
@@ -423,5 +448,10 @@ export function createElementClass(
       }
     }
   }
+  Object.defineProperty(
+    MapCairnMap,
+    drawing.waitsForServices ? SERVICES_ELEMENT_MARKER : ELEMENT_MARKER,
+    { value: true },
+  );
   return MapCairnMap;
 }

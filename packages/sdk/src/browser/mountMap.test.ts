@@ -25,6 +25,13 @@ function container(): HTMLElement {
 }
 
 describe("mountMap", () => {
+  it("refuses options of null with the error that says what to pass", () => {
+    expect(() => mountMap(container(), null as never)).toThrow(
+      "The options must be an object, or left out.",
+    );
+    expect(adapterFactory).not.toHaveBeenCalled();
+  });
+
   it("starts the engine's worker from one blob made from the bundle's own copy, for every map on the page", async () => {
     const createObjectURL = vi
       .spyOn(URL, "createObjectURL")

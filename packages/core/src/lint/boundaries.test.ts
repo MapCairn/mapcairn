@@ -219,6 +219,14 @@ describe("dependency-cruiser boundaries", () => {
     "examples/demo/src/badAdapterDeep.ts":
       'import { helper } from "../../../packages/adapter-maplibre/src/goodCore";\nexport const x = helper;\n',
 
+    // map's shared test helpers import the test runner, so only tests use them.
+    "packages/map/src/element/elementTestHarness.ts":
+      "export const helper = 1;\n",
+    "packages/map/src/element/goodUsesSupport.test.ts":
+      'import { helper } from "./elementTestHarness";\nexport const y = helper;\n',
+    "packages/map/src/element/badUsesSupport.ts":
+      'import { helper } from "./elementTestHarness";\nexport const y = helper;\n',
+
     // the SDK never depends on an example.
     "packages/map/src/ui/badExample.ts":
       'import { ui } from "../../../../examples/demo/src/badDeep";\nexport const x = ui;\n',
@@ -296,6 +304,10 @@ describe("dependency-cruiser boundaries", () => {
     ["ports-are-types-only", "packages/core/src/ports/badValue.ts"],
     ["ports-import-no-packages", "packages/core/src/ports/badNpm.ts"],
     ["map-has-no-web-dependency", "packages/map/src/ui/badAdapter.ts"],
+    [
+      "map-test-support-for-tests-only",
+      "packages/map/src/element/badUsesSupport.ts",
+    ],
     [
       "adapters-are-imported-by-composition-only",
       "packages/map/src/ui/badAdapter.ts",

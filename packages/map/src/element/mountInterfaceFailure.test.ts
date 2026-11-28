@@ -2,14 +2,17 @@
 // Copyright MapCairn contributors
 import { EN_GB_CATALOGUE, MapEngineError } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineElement } from "./element/defineElement";
-import { mount } from "./mount";
-import { container, destroyMounted, harness, mountOn } from "./testSupport";
+import { defineElement } from "./defineElement";
+import {
+  container,
+  destroyMounted,
+  harness,
+  mount,
+  mountOn,
+} from "./elementTestHarness";
 
-// The part of the interface that is fetched apart has failed to load here. The
-// module is named by path, not imported, so this package compiles only its own
-// sources.
-vi.mock("../../../map/src/lit/privateElements", () => {
+// The part of the interface that is fetched apart has failed to load here.
+vi.mock("../lit/privateElements", () => {
   const failed = { status: "failed" };
   return {
     privateElements: {
@@ -48,9 +51,11 @@ describe("a mounted map whose interface cannot be loaded", () => {
   it("sends mapcairn-error once from the element", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const tools = harness();
-    defineElement("failing-interface-map", (given, options) =>
-      mount(given, options, tools.dependencies),
-    );
+    defineElement("failing-interface-map", {
+      definition: "a test",
+      waitsForServices: false,
+      mount: (given, options) => mount(given, options, tools.dependencies),
+    });
     const element = document.createElement("failing-interface-map");
     element.getBoundingClientRect = () =>
       ({ height: 300, width: 400 }) as DOMRect;

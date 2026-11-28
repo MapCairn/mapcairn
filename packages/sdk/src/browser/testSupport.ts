@@ -4,10 +4,20 @@ import {
   createFakeMapAdapterFactory,
   type FakeMapAdapter,
   type MapAdapterFactory,
+  type Services,
 } from "@mapcairn/core";
+import { mountMapCairn } from "@mapcairn/map";
 import { expect, vi } from "vitest";
-import { type MountDependencies, mount } from "./mount";
+import { bundleDefaults } from "./services";
 import type { MapHandle, MountMapOptions } from "./types";
+
+/** What {@link mount} draws a map with besides the bundle's defaults. */
+export interface MountDependencies {
+  /** The factory of the map adapter. */
+  readonly createMapAdapter: MapAdapterFactory;
+  /** Replaces the services before the interface sees them. */
+  readonly decorateServices?: (services: Services) => Services;
+}
 
 /** What a test gets from {@link harness}: the dependencies and what they made. */
 export interface Harness {
@@ -15,14 +25,31 @@ export interface Harness {
   readonly adapters: FakeMapAdapter[];
 }
 
-/** Dependencies for `mount` that draw with the fake engine and record what they make. */
+/** `mountMap` over an engine the test gives, which it can also look at the services of. */
+export function mount(
+  element: HTMLElement,
+  options: MountMapOptions,
+  { createMapAdapter, decorateServices }: MountDependencies,
+): MapHandle {
+  const defaults = bundleDefaults(createMapAdapter);
+  return mountMapCairn(element, options, {
+    ...defaults,
+    buildServices: (input) => {
+      const built = defaults.buildServices(input);
+      return {
+        ...built,
+        services: decorateServices?.(built.services) ?? built.services,
+      };
+    },
+  });
+}
+
+/** Dependencies for {@link mount} that draw with the fake engine and record what they make. */
 export function harness(
   factory?: (onCreate: (adapter: FakeMapAdapter) => void) => MapAdapterFactory,
 ): Harness {
   const adapters: FakeMapAdapter[] = [];
   const onCreate = (adapter: FakeMapAdapter) => {
-    vi.spyOn(adapter, "mount");
-    vi.spyOn(adapter, "setBasemap");
     adapters.push(adapter);
   };
   return {
@@ -57,9 +84,7 @@ export function mountOn(
   tools: Harness,
   options: MountMapOptions = {},
 ): MapHandle {
-  const handle = mount(element, options, tools.dependencies);
-  mounted.push(handle);
-  return handle;
+  return remember(mount(element, options, tools.dependencies));
 }
 
 /** Remembers a handle made some other way. */

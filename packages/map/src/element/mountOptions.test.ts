@@ -10,22 +10,21 @@ import {
   samplePoint,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MountMapError } from "./MountMapError";
-import { mount } from "./mount";
 import {
   button,
   container,
   destroyMounted,
   drawn,
   harness,
+  mount,
   mountOn,
   remember,
-} from "./testSupport";
+} from "./elementTestHarness";
+import { MountMapError } from "./MountMapError";
 
 afterEach(destroyMounted);
 
 const FEATURE: LayerFeature = samplePoint("a", { value: 3, kind: "keep" });
-const SAVEABLE = { ...SAMPLE_FEED_LAYER, saveFeatures: true as const };
 
 function sourceWithFeatures(): FakeLayerSource {
   const source = new FakeLayerSource();
@@ -131,50 +130,6 @@ describe("layers", () => {
     expect(element.hasAttribute("data-mapcairn")).toBe(false);
   });
 
-  it("load their features through the page's layer source, and save them through the package's own saver", async () => {
-    const source = sourceWithFeatures();
-    const tools = harness();
-    const element = container();
-    const clicks: string[] = [];
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      clicks.push(this.download);
-    });
-    await drawn(
-      mountOn(element, tools, {
-        tools: ["map-options"],
-        layers: [SAVEABLE],
-        services: { layerSource: source },
-      }),
-    );
-    const createObjectURL = vi
-      .spyOn(URL, "createObjectURL")
-      .mockReturnValue("blob:test/1");
-    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
-    await openMapOptions(element);
-    (await layerSwitch(element, SAVEABLE.id)).click();
-    await vi.waitFor(() => expect(source.requests).toHaveLength(1));
-    expect(source.requests[0]?.definition.id).toBe(SAVEABLE.id);
-    expect(source.requests[0]?.url).toBe(
-      "https://sample.test/feed/big_day.json",
-    );
-    const save = await vi.waitFor(() => {
-      const found = element.querySelector<HTMLElement>(
-        `[data-testid="layer-save-geojson-${SAVEABLE.id}"]`,
-      );
-      expect(found).not.toBeNull();
-      return found as HTMLElement;
-    });
-    save.click();
-    await vi.waitFor(() => expect(clicks).toHaveLength(1));
-    expect(clicks[0]).toMatch(/\.geojson$/);
-    expect(createObjectURL).toHaveBeenCalledTimes(1);
-    const file = createObjectURL.mock.calls[0]?.[0] as Blob;
-    expect(file.type).toBe("application/geo+json");
-    expect(await file.text()).toContain('"a"');
-  });
-
   it("report a tap on a feature as a featuretap event, and not while measuring", async () => {
     const source = sourceWithFeatures();
     const tools = harness();
@@ -272,18 +227,6 @@ describe("languages", () => {
   });
 });
 
-const failing = (calls: string[]) => {
-  return <T extends object>(name: string): T =>
-    new Proxy({} as T, {
-      get: (_target, property) => {
-        calls.push(`${name}.${String(property)}`);
-        return () => {
-          throw new Error(`${name}.${String(property)} was called`);
-        };
-      },
-    });
-};
-
 describe("a map with every tool", () => {
   const ALL_TOOLS = [
     "search",
@@ -306,101 +249,6 @@ describe("a map with every tool", () => {
       },
       layerSource: source,
     },
-  });
-
-  async function useEveryTool(element: HTMLElement): Promise<void> {
-    await openMapOptions(element);
-    (await layerSwitch(element, SAMPLE_TILE_LAYER.id)).click();
-    await vi.waitFor(() =>
-      expect(
-        element.querySelector(
-          `[data-testid="layer-${SAMPLE_TILE_LAYER.id}"] [aria-checked="true"]`,
-        ),
-      ).not.toBeNull(),
-    );
-    (await button(element, "Close")).click();
-    (await button(element, "Settings")).click();
-    await vi.waitFor(() =>
-      expect(
-        element.querySelector(
-          '[data-testid="sheet-section-settings"], [data-testid="settings-privacy-note"]',
-        ),
-      ).not.toBeNull(),
-    );
-    (await button(element, "Measure distance and area")).click();
-    await vi.waitFor(() =>
-      expect(
-        element.querySelector('[data-testid="measure-toolbar"]'),
-      ).not.toBeNull(),
-    );
-    (await button(element, "Locate me")).click();
-    await vi.waitFor(() =>
-      expect(
-        [...element.querySelectorAll('[role="alert"]')]
-          .map((node) => node.textContent)
-          .join(" "),
-      ).toContain("location is not available"),
-    );
-  }
-
-  it("calls no port the page did not give while the tools are drawn and used, with the page's providers absent", async () => {
-    const calls: string[] = [];
-    const stand = failing(calls);
-    const tools = harness();
-    const element = container();
-    const handle = remember(
-      mount(
-        element,
-        { tools: ALL_TOOLS, layers: [SAMPLE_TILE_LAYER] },
-        {
-          ...tools.dependencies,
-          decorateServices: (services: Services): Services => ({
-            ...services,
-            clipboard: stand("clipboard"),
-            fileOpener: stand("fileOpener"),
-            fileSaver: stand("fileSaver"),
-            layerSource: stand("layerSource"),
-            location: stand("location"),
-            search: stand("search"),
-          }),
-        },
-      ),
-    );
-    await drawn(handle);
-    await openMapOptions(element);
-    (await layerSwitch(element, SAMPLE_TILE_LAYER.id)).click();
-    (await button(element, "Close")).click();
-    (await button(element, "Settings")).click();
-    (await button(element, "Measure distance and area")).click();
-    await vi.waitFor(() =>
-      expect(
-        element.querySelector('[data-testid="measure-toolbar"]'),
-      ).not.toBeNull(),
-    );
-    expect(element.querySelector('[role="search"]')).toBeNull();
-    expect(element.querySelector('button[aria-label="Locate me"]')).toBeNull();
-    expect(calls).toEqual([]);
-  });
-
-  it("calls no port the tools do not use when the page's providers are given", async () => {
-    const calls: string[] = [];
-    const stand = failing(calls);
-    const tools = harness();
-    const element = container();
-    const handle = remember(
-      mount(element, everything(sourceWithFeatures()) as never, {
-        ...tools.dependencies,
-        decorateServices: (services: Services): Services => ({
-          ...services,
-          clipboard: stand("clipboard"),
-          fileOpener: stand("fileOpener"),
-          fileSaver: stand("fileSaver"),
-        }),
-      }),
-    );
-    await drawn(handle);
-    await useEveryTool(element);
-    expect(calls).toEqual([]);
   });
 
   it("keeps two maps' tools apart", async () => {
@@ -426,77 +274,6 @@ describe("a map with every tool", () => {
     expect(second.querySelector('[data-testid="sheet-content"]')).toBeNull();
     const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it("leaves no listener and no timer after every tool has been used and the map is destroyed", async () => {
-    const added: string[] = [];
-    const removed: string[] = [];
-    const track = (target: EventTarget, name: string) => {
-      const add = target.addEventListener.bind(target);
-      const remove = target.removeEventListener.bind(target);
-      vi.spyOn(target, "addEventListener").mockImplementation(
-        (
-          type: string,
-          listener: EventListenerOrEventListenerObject | null,
-          options?: boolean | AddEventListenerOptions,
-        ) => {
-          added.push(`${name}:${type}`);
-          add(type, listener, options);
-        },
-      );
-      vi.spyOn(target, "removeEventListener").mockImplementation(
-        (
-          type: string,
-          listener: EventListenerOrEventListenerObject | null,
-          options?: boolean | AddEventListenerOptions,
-        ) => {
-          removed.push(`${name}:${type}`);
-          remove(type, listener, options);
-        },
-      );
-    };
-    track(document, "document");
-    track(window, "window");
-    const source = sourceWithFeatures();
-    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:test/1");
-    const revoke = vi
-      .spyOn(URL, "revokeObjectURL")
-      .mockImplementation(() => {});
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-    vi.useFakeTimers();
-    try {
-      const element = container();
-      const options = everything(source);
-      const handle = mountOn(element, harness(), {
-        ...options,
-        layers: [SAVEABLE],
-      } as never);
-      await vi.advanceTimersByTimeAsync(0);
-      (await button(element, "Map options")).click();
-      await vi.advanceTimersByTimeAsync(0);
-      (await layerSwitch(element, SAVEABLE.id)).click();
-      await vi.advanceTimersByTimeAsync(0);
-      const save = element.querySelector<HTMLElement>(
-        `[data-testid="layer-save-geojson-${SAVEABLE.id}"]`,
-      );
-      expect(save).not.toBeNull();
-      save?.click();
-      await vi.advanceTimersByTimeAsync(0);
-      (await button(element, "Measure distance and area")).click();
-      await vi.advanceTimersByTimeAsync(0);
-      handle.destroy();
-      await vi.advanceTimersByTimeAsync(0);
-      expect(revoke).toHaveBeenCalledWith("blob:test/1");
-      const kept = new Set(["document:selectionchange"]);
-      for (const entry of new Set(added)) {
-        if (!kept.has(entry)) {
-          expect(removed, entry).toContain(entry);
-        }
-      }
-      expect(vi.getTimerCount()).toBe(0);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it("leaves nothing behind when it is destroyed with the sheet open", async () => {

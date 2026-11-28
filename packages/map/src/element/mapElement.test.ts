@@ -1,16 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { SAMPLE_TILE_LAYER, type SearchProvider } from "@mapcairn/core";
+import {
+  SAMPLE_TILE_LAYER,
+  type SearchProvider,
+  type Services,
+} from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MountMapError } from "../MountMapError";
-import { mount } from "../mount";
-import { harness } from "../testSupport";
-import type { MapHandle, MountMapOptions } from "../types";
 import { createElementClass } from "./createElementClass";
-import { defineElement } from "./defineElement";
-import type { MapCairnMapElement } from "./types";
+import { defineElement as defineDrawing } from "./defineElement";
+import { harness, mount } from "./elementTestHarness";
+import type { ElementMount, MapCairnMapElement } from "./elementTypes";
+import { MountMapError } from "./MountMapError";
+import type { MapHandle, MapCairnOptions as MountMapOptions } from "./types";
 
 let names = 0;
+
+/** A few providers as `services`, which a definition with defaults of its own takes. */
+const some = (providers: Partial<Services>) => providers as Services;
+
+/** A definition that draws at once over `mountFn`, as one with defaults of its own does. */
+const drawing = (mountFn: ElementMount) => ({
+  definition: "a test",
+  waitsForServices: false,
+  themeWhenRemoved: "system" as const,
+  mount: mountFn,
+});
+
+const defineElement = (name: string, mountFn: ElementMount) =>
+  defineDrawing(name, drawing(mountFn));
 
 /** What a test can see of the element it made. */
 interface Setup {
@@ -119,7 +136,7 @@ describe("an element that exists before it is defined", () => {
       ({ height: 300, width: 400 }) as DOMRect;
     element.setAttribute("tools", "search");
     element.setAttribute("label", "Depots");
-    element.services = { search };
+    element.services = some({ search });
     element.layers = [];
     document.body.append(element);
     await settle();
@@ -154,10 +171,12 @@ describe("an element upgraded with a view set before it was defined", () => {
     document.body.append(element);
     const tools = harness();
     const options: MountMapOptions[] = [];
-    const Base = createElementClass((host, given) => {
-      options.push(given);
-      return mount(host, given, tools.dependencies);
-    });
+    const Base = createElementClass(
+      drawing((host, given) => {
+        options.push(given);
+        return mount(host, given, tools.dependencies);
+      }),
+    );
     // A browser reports each attribute the element has to the upgraded element,
     // after its constructor and before it connects. The test DOM does not, so
     // this class does it, in that order.
@@ -589,7 +608,7 @@ describe("data properties", () => {
   it("mount once with everything set before or in the tick of connecting", async () => {
     const test = setup();
     const element = make(test, { tools: "search" });
-    element.services = { search };
+    element.services = some({ search });
     document.body.append(element);
     element.layers = [];
     element.basemaps = undefined;
@@ -612,7 +631,7 @@ describe("data properties", () => {
     await element.map?.ready;
     element.map?.setView({ zoom: 6 }, { animate: false });
     await vi.waitFor(() => expect(element.view?.zoom).toBe(6));
-    element.services = { search };
+    element.services = some({ search });
     element.layers = [];
     element.languages = [];
     await settle();
@@ -642,7 +661,7 @@ describe("data properties", () => {
     document.body.append(element);
     await settle();
     expect(element.map).toBeUndefined();
-    element.services = { search };
+    element.services = some({ search });
     await settle();
     expect(element.map).toBe(stub);
     expect(mountFn).toHaveBeenCalledTimes(2);
@@ -651,7 +670,7 @@ describe("data properties", () => {
   it("do not mount an element that is not in the page", async () => {
     const test = setup();
     const element = make(test);
-    element.services = { search };
+    element.services = some({ search });
     await settle();
     expect(test.mountFn).not.toHaveBeenCalled();
   });
@@ -659,12 +678,12 @@ describe("data properties", () => {
   it("do nothing when an equal value is built again, so a render that makes new objects does not draw the map again", async () => {
     const test = setup();
     const element = make(test);
-    element.services = { search };
+    element.services = some({ search });
     element.layers = [{ ...SAMPLE_TILE_LAYER }];
     element.languages = [{ tag: "af", label: "Afrikaans", messages: {} }];
     document.body.append(element);
     await settle();
-    element.services = { search };
+    element.services = some({ search });
     element.layers = [{ ...SAMPLE_TILE_LAYER }];
     element.languages = [{ tag: "af", label: "Afrikaans", messages: {} }];
     await settle();
@@ -677,7 +696,7 @@ describe("data properties", () => {
   it("do nothing when the same value is set again, so a re-render does not draw the map again", async () => {
     const test = setup();
     const element = make(test);
-    const services = { search };
+    const services = some({ search });
     const layers: MountMapOptions["layers"] = [];
     element.services = services;
     element.layers = layers;
@@ -692,7 +711,7 @@ describe("data properties", () => {
   it("read back what was set", () => {
     const test = setup();
     const element = make(test);
-    element.services = { search };
+    element.services = some({ search });
     element.layers = [];
     element.basemaps = [];
     element.languages = [];

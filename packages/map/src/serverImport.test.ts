@@ -29,9 +29,11 @@ const WORKER_CONDITIONS = ["workerd", "worker", "browser"];
 /** Server code that renders what a host's server would, and says it did. */
 const SERVER_ENTRY = `
 import { createFakeServices } from "@mapcairn/core";
-import { LiveRegionProvider, SegmentedControl, ServicesProvider } from "@mapcairn/map";
+import { defineMapCairnElement, LiveRegionProvider, SegmentedControl, ServicesProvider } from "@mapcairn/map";
 import { createElement as element } from "react";
 import { renderToString } from "react-dom/server.edge";
+
+const defined = typeof defineMapCairnElement();
 
 const html = renderToString(
   element(ServicesProvider, { services: createFakeServices() },
@@ -43,7 +45,7 @@ const html = renderToString(
         onValueChange: () => undefined,
       }))),
 );
-process.stdout.write(JSON.stringify({ html, element: typeof HTMLElement }));
+process.stdout.write(JSON.stringify({ html, defined, element: typeof HTMLElement }));
 `;
 
 /** Runs a module in a fresh Node process, where there is no `HTMLElement`. */
@@ -112,6 +114,8 @@ describe("importing the built package on a server", () => {
       expect(run.stderr).toBe("");
       const rendered = JSON.parse(run.stdout);
       expect(rendered.element).toBe("undefined");
+      // The element's definition does nothing where there is no browser.
+      expect(rendered.defined).toBe("undefined");
       // The announcer's regions are in the server's markup, empty, before any
       // script runs: the product page announces into them with none of ours.
       expect(rendered.html).toMatch(

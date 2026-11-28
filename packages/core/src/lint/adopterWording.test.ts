@@ -187,11 +187,18 @@ function adopterPages(): string[] {
   return [...readmes, ...site];
 }
 
-/** The browser route's source, whose strings include its errors and warnings. */
+/**
+ * The browser route's source, whose strings include its errors and warnings:
+ * the bundle's own folder, and the element it draws, in `map`.
+ */
 function browserSources(): string[] {
-  return repositoryFiles("packages/sdk/src/browser").filter(
-    (file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$|testSupport/.test(file),
-  );
+  return ["packages/sdk/src/browser", "packages/map/src/element"]
+    .flatMap((folder) => repositoryFiles(folder))
+    .filter(
+      (file) =>
+        /\.tsx?$/.test(file) &&
+        !/\.test\.tsx?$|testSupport|TestHarness/.test(file),
+    );
 }
 
 function read(file: string): string {
@@ -297,7 +304,8 @@ describe("what an adopter reads", () => {
     expect(pages).toContain("sites/docs/docs/get-started.md");
     expect(pages).toContain("sites/docs/docs/guides/extending.md");
     expect(pages.some((page) => page.includes("/generated/"))).toBe(false);
-    expect(browserSources()).toContain("packages/sdk/src/browser/mount.tsx");
+    expect(browserSources()).toContain("packages/sdk/src/browser/mountMap.ts");
+    expect(browserSources()).toContain("packages/map/src/element/mount.tsx");
   });
 
   it("names no internal of the SDK in a page or a README", () => {

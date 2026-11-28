@@ -63,6 +63,8 @@ The adapter is at its subpath only. The root never imports it or `maplibre-gl`, 
 
 The `data-mapcairn` attribute on the element is for the SDK's own bookkeeping and is not public. A new message key shows in this entry's report as well as in `core`'s. No source maps ship for these files.
 
+In releases after `0.2.0`, not in `0.2.0` or any earlier release, `@mapcairn/map` (and so the umbrella's root and `./map`) has a definition of the same element, `defineMapCairnElement`, which draws once `services` is set to the whole of `Services` ([its README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element)). The element rows above cover it too, except that it writes no `data-theme` of its own: your theme source decides. Its `MapCairnMapElement` and option types are not the ones `./browser` exports, whose `services` is only the providers, and it adds no `mapcairn-map` entry to `HTMLElementTagNameMap`. A page registers an element name through one of the two definitions; the other throws.
+
 ## What is checked before a release
 
 The tarballs hold only built files (no source, tests or data), every file an `exports` or `types` entry names is there, and each package stays under a size ceiling. The packages publish ES modules only (`"type": "module"`, no CommonJS build), so TypeScript resolves them with `node16`, `nodenext` or `bundler` resolution, not `node10`. The checks run `publint` and `@arethetypeswrong/cli` (`attw`) over the tarballs. `attw` runs with `--profile esm-only`, the one deliberate exception: it leaves out `node10` (which does not read `exports`) and `node16-cjs` (`node16` from a CommonJS file, which cannot `require` an ES module), and no other rule is ignored.
