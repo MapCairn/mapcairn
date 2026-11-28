@@ -22,6 +22,9 @@ const DECLARATION =
 const NAMED_EXPORT = /^export\s*\{\s*[\w$]+\s+as\s+([\w$]+)\s*\}/;
 const TAG = /^\/\/\s*@(public|beta|internal|alpha)\b/;
 
+/** The fenced `ts` block of an API Extractor report, opened and closed. */
+const REPORT_FENCE = /```ts\r?\n([\s\S]*?)\r?\n```/;
+
 /**
  * The text of the fenced `ts` block an API Extractor report holds.
  *
@@ -29,8 +32,19 @@ const TAG = /^\/\/\s*@(public|beta|internal|alpha)\b/;
  * @returns {string}
  */
 function reportBody(report) {
-  const match = /```ts\r?\n([\s\S]*?)\r?\n```/.exec(report);
-  return match === null ? "" : match[1];
+  return REPORT_FENCE.exec(report)?.[1] ?? "";
+}
+
+/**
+ * Whether a report holds its whole fenced `ts` block. An empty or cut-off
+ * report does not, although `parseReport` reads it as one with no exports, as
+ * it reads a whole report that exports no names.
+ *
+ * @param {string} report
+ * @returns {boolean}
+ */
+export function hasReportBody(report) {
+  return REPORT_FENCE.test(report);
 }
 
 /**
@@ -69,6 +83,27 @@ export function parseReport(report) {
     });
   }
   return entries;
+}
+
+/** A line that exports a name declared or imported elsewhere, with or without an alias. */
+const EXPORT_LINE = /^export\s*\{\s*(?:[\w$]+\s+as\s+)?([\w$]+)\s*\}/;
+
+/**
+ * Every name a report entry may be exported under: the entry's own, and the one
+ * on each of its exported declaration lines and `export { ... }` lines. A
+ * declaration exported under several names is one block, which `parseReport`
+ * names after the first alias only.
+ *
+ * @param {ReportEntry} entry
+ * @returns {string[]}
+ */
+export function entryNames(entry) {
+  return [
+    entry.name,
+    ...entry.lines.flatMap(
+      (line) => (DECLARATION.exec(line) ?? EXPORT_LINE.exec(line))?.[1] ?? [],
+    ),
+  ];
 }
 
 /**
