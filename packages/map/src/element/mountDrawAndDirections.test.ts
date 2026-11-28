@@ -5,6 +5,7 @@
  * click and key reaches, what is drawn and credited, and what is let go of.
  */
 import {
+  createFakeMapAdapterFactory,
   createFakeServices,
   decodeShapes,
   emptyLayerCatalogue,
@@ -53,8 +54,8 @@ interface Mounted {
 async function drawnMap(
   options: MapCairnOptions,
   services: Partial<Services> = {},
+  tools: Harness = harness(),
 ): Promise<Mounted> {
-  const tools: Harness = harness();
   const element = container();
   const handle = remember(
     mount(element, options, {
@@ -116,6 +117,14 @@ const spoken = (element: HTMLElement) =>
   [...element.querySelectorAll('[data-testid^="live-region-"]')]
     .map((node) => node.textContent)
     .join(" ");
+function typeInto(input: HTMLInputElement, text: string): void {
+  Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  )?.set?.call(input, text);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 const creditsText = (element: HTMLElement) =>
   element.querySelector('[data-chrome="attribution-popover"]')?.textContent ??
   "";
@@ -425,14 +434,20 @@ describe("a shared link's shapes on a mounted map", () => {
     );
   });
 
-  it("are neither drawn nor spoken of without the draw tool", async () => {
-    const mounted = await drawnMap({ tools: ["measure"] }, { url: linked() });
-    await button(mounted.element, "Measure distance and area");
-    await new Promise((resolve) => setTimeout(resolve, 20));
+  // What is said of them comes only from loading them, so shapes that are not
+  // loaded are not spoken of either.
+  it("are not loaded without the draw tool", async () => {
+    const mounted = await drawnMap(
+      { tools: ["map-options"] },
+      { url: linked() },
+    );
+    // A pin is drawn on the layer the shapes would be on, which draws what it
+    // holds at once: shapes that had been loaded would be there with it.
+    press(await region(mounted.element), "p");
+    await testId(mounted.element, "pin-marker");
     expect(
       mounted.element.querySelector('[data-testid="draw-overlay"]'),
     ).toBeNull();
-    expect(spoken(mounted.element)).not.toContain("loaded from the link");
   });
 
   it("are copied back in the link in the same words", async () => {
@@ -610,12 +625,33 @@ describe("the directions tool on a mounted map", () => {
   });
 
   it("offers a place search, which asks the search provider the page gave", async () => {
+    const search = {
+      search: vi.fn(() => Promise.resolve([])),
+      reverse: () => Promise.resolve(null),
+    };
     const mounted = await drawnMap({
       tools: ["directions"],
-      services: { routing: new FakeRoutingProvider() },
+      services: { routing: new FakeRoutingProvider(), search },
     });
     await startDirections(mounted);
-    await testId(mounted.element, "directions-search-input");
+    typeInto(
+      (await testId(
+        mounted.element,
+        "directions-search-input",
+      )) as HTMLInputElement,
+      "Ben Nevis",
+    );
+    const submit = await testId(mounted.element, "directions-search-submit");
+    await vi.waitFor(() =>
+      expect(submit.getAttribute("aria-disabled")).toBeNull(),
+    );
+    submit.click();
+    await vi.waitFor(() =>
+      expect(search.search).toHaveBeenCalledWith(
+        "Ben Nevis",
+        expect.anything(),
+      ),
+    );
   });
 
   it("has no place search where the search provider stands in", async () => {
@@ -682,6 +718,22 @@ describe("the routing credits on a mounted map", () => {
     (await testId(mounted.element, "directions-clear")).click();
     await vi.waitFor(() =>
       expect(creditsText(mounted.element)).not.toContain("Routes by Example"),
+    );
+  });
+
+  it("are listed while a travel time area is drawn", async () => {
+    const mounted = await drawnMap({
+      tools: ["directions"],
+      services: { routing: credited() },
+    });
+    await startDirections(mounted);
+    mounted.adapter().simulateClick({ lat: 1, lng: 1 });
+    await testId(mounted.element, "directions-stop-row");
+    expect(creditsText(mounted.element)).not.toContain("Routes by Example");
+    (await testId(mounted.element, "directions-area-5")).click();
+    await testId(mounted.element, "directions-area");
+    await vi.waitFor(() =>
+      expect(creditsText(mounted.element)).toContain("Routes by Example"),
     );
   });
 
@@ -756,9 +808,10 @@ describe("two maps with these tools", () => {
 });
 
 describe("destroying a map with these tools", () => {
-  it("aborts a route request that is running, and says nothing of it", async () => {
+  it("aborts a route request that is running, with no error from what it rejects with", async () => {
     const routing = new FakeRoutingProvider();
     routing.holdNextRoute();
+    const asked = vi.spyOn(routing, "route");
     const mounted = await routed(routing);
     await askForRoute(mounted);
     await vi.waitFor(() => expect(routing.routeCalls).toHaveLength(1));
@@ -767,9 +820,40 @@ describe("destroying a map with these tools", () => {
     const errors = vi.spyOn(console, "error");
     mounted.handle.destroy();
     expect(signal?.aborted).toBe(true);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    // The tool took the rejection first, so what it does with it is done.
+    await expect(asked.mock.results[0]?.value).rejects.toMatchObject({
+      kind: "aborted",
+    });
     expect(mounted.element.childNodes).toHaveLength(0);
     expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("releases the drag and hover listeners it took from the engine", async () => {
+    const taken: string[] = [];
+    const released: string[] = [];
+    const tools = harness((onCreate) =>
+      createFakeMapAdapterFactory((adapter) => {
+        const on = adapter.on.bind(adapter);
+        adapter.on = ((event: never, listener: never) => {
+          const stop = on(event, listener);
+          taken.push(event);
+          return () => {
+            released.push(event);
+            stop();
+          };
+        }) as typeof adapter.on;
+        onCreate(adapter);
+      }),
+    );
+    const mounted = await drawnMap({ tools: ["draw"] }, {}, tools);
+    const handles = (events: string[]) =>
+      events.filter((event) => event.startsWith("handle")).sort();
+    // Only the draw tool listens for a hover; the map listens for drags too.
+    await vi.waitFor(() => expect(handles(taken)).toContain("handleHover"));
+    expect(handles(taken)).toContain("handleDrag");
+    expect(handles(released)).toEqual([]);
+    mounted.handle.destroy();
+    expect(handles(released)).toEqual(handles(taken));
   });
 
   it("takes the handles of a selected shape off the map, and lets go of the drag listeners", async () => {

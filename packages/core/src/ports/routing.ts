@@ -105,7 +105,11 @@ export interface RoutingCredit {
    * or a layer's credit are listed once.
    */
   readonly text: DefinitionText;
-  /** An `https` link to the provider, its data or its terms. */
+  /**
+   * A link to the provider, its data or its terms: an `http` or `https`
+   * address, `https` where the provider has one. With any other address the
+   * words are shown with no link.
+   */
   readonly url?: string;
 }
 

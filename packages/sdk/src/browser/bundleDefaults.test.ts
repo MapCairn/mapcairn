@@ -7,8 +7,10 @@
  */
 import {
   FakeLayerSource,
+  FakeLocationProvider,
   type FakeMapAdapter,
   FakeRoutingProvider,
+  FakeSearchProvider,
   type LayerFeature,
   SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
@@ -239,6 +241,29 @@ describe("the services it builds", () => {
     await drawn(handle);
     expect(seen?.search).toBe(search);
     expect(seen?.suggestions).toBe(suggestions);
+  });
+
+  it("names every port it fills with a stand-in, so none is offered", () => {
+    const { standIns } = bundleDefaults(
+      harness().dependencies.createMapAdapter,
+    );
+    const named = (provided: Partial<Services>) =>
+      [...(standIns?.(provided) ?? [])].sort();
+    expect(named({})).toEqual([
+      "clipboard",
+      "layerSource",
+      "location",
+      "search",
+      "url",
+    ]);
+    expect(
+      named({
+        search: new FakeSearchProvider(),
+        location: new FakeLocationProvider(),
+        layerSource: new FakeLayerSource(),
+        routing: new FakeRoutingProvider(),
+      }),
+    ).toEqual(["clipboard", "url"]);
   });
 
   it("has no routing provider of its own, and passes the page's through", async () => {
@@ -610,21 +635,38 @@ describe("a map with every tool on the bundle's defaults", () => {
   });
 
   it("offers a place search in directions when the page gave a search provider, with no search tool", async () => {
+    const search = {
+      search: vi.fn(() => Promise.resolve([])),
+      reverse: () => Promise.resolve(null),
+    };
     const element = container();
     await drawn(
       mountOn(element, harness(), {
         tools: ["directions"],
-        services: {
-          routing: new FakeRoutingProvider(),
-          search: {
-            search: () => Promise.resolve([]),
-            reverse: () => Promise.resolve(null),
-          },
-        },
+        services: { routing: new FakeRoutingProvider(), search },
       }),
     );
     (await button(element, "Directions")).click();
-    await one(element, "directions-search-input");
+    const input = (await one(
+      element,
+      "directions-search-input",
+    )) as HTMLInputElement;
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )?.set?.call(input, "Ben Nevis");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const submit = await one(element, "directions-search-submit");
+    await vi.waitFor(() =>
+      expect(submit.getAttribute("aria-disabled")).toBeNull(),
+    );
+    submit.click();
+    await vi.waitFor(() =>
+      expect(search.search).toHaveBeenCalledWith(
+        "Ben Nevis",
+        expect.anything(),
+      ),
+    );
   });
 
   it("calls no port the tools do not use when the page's providers are given", async () => {

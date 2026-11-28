@@ -64,7 +64,7 @@ export const BUNDLE_CEILINGS = {
 
 /**
  * The share of a bundle ceiling that is used before the check warns that the
- * headroom is thin: under 3% of the ceiling left (776,000 bytes of 800,000).
+ * headroom is thin: under 3% of the ceiling left (805,100 bytes of 830,000).
  * `docs/guides/releasing.md` says what a change that crosses it does.
  */
 export const HEADROOM_WARNING_SHARE = 0.97;
