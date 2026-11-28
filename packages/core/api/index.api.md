@@ -522,6 +522,11 @@ export function computeEndStackMaxHeight(input: {
 export function computeScaleBar(input: ScaleBarInput): ScaleBar;
 
 // @public
+export interface ConfigurableMessageStore extends MessageStore {
+    setServices(services: MessageStoreServices): void;
+}
+
+// @public
 export interface ControlBase {
     readonly description?: DefinitionText;
     readonly enabledWhen?: ControlCondition;
@@ -588,6 +593,9 @@ export interface CreateMessageCatalogueOptions {
     readonly layerTemplates?: Readonly<Record<string, string>>;
     readonly numberingSystem?: string;
 }
+
+// @public
+export function createMessageStore(services: MessageStoreServices): ConfigurableMessageStore;
 
 // @public
 export function createNamedRegistry<T>(entries: Iterable<readonly [string, T]>): NamedRegistry<T>;
@@ -2837,6 +2845,24 @@ export type MessageParams = {
 
 // @public
 export type MessagePart = string | Message | HostText;
+
+// @public
+export interface MessageStore {
+    getInitialState(): MessageStoreState;
+    getState(): MessageStoreState;
+    retry(): void;
+    subscribe(listener: () => void): () => void;
+}
+
+// @public
+export type MessageStoreServices = Pick<Services, "messages" | "languages" | "settings" | "preferences">;
+
+// @public
+export interface MessageStoreState {
+    readonly failed: string | null;
+    readonly messages: MessageCatalogue;
+    readonly retrying: boolean;
+}
 
 // @public
 export type MessageValue = string | number | Date | readonly string[];
