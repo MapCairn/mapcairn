@@ -44,10 +44,8 @@ export function createBasemapChoice({
   const resolve = (id: string | null): string =>
     resolveBasemapFor(basemaps, id, theme()).id;
   /** The basemap without a pick still loading: what the link is written with. */
-  const settled = (): string => {
-    const requested = pageChange ?? link ?? settings.get().basemapId;
-    return resolve(offered(requested) ? (requested ?? null) : page);
-  };
+  const settled = (): string =>
+    resolve([pageChange, link, settings.get().basemapId].find(offered) ?? page);
   const shown = (): string =>
     pending === undefined ? settled() : resolve(pending);
   const save = (id: string): void => {

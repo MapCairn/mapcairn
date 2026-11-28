@@ -93,13 +93,20 @@ describe("where a map starts", () => {
     expect(services.settings.get().basemapId).toBe("maptoolkit-dark");
   });
 
-  it("does not fall back to the saved choice under a link that names no offered basemap, as the host does not", () => {
-    const { controller } = testController({
-      services: withSettings({ basemapId: "positron" }),
-      link: { basemapId: "retired-basemap" },
-    });
-    expect(controller.getState().basemapId).toBe("bright");
-  });
+  it.each([
+    ["no basemap from the page", undefined],
+    ["one from the page", "dark"],
+  ])(
+    "takes the saved choice under a link that names no offered basemap, with %s",
+    (_name, page) => {
+      const { controller } = testController({
+        services: withSettings({ basemapId: "positron" }),
+        link: { basemapId: "retired-basemap" },
+        ...(page === undefined ? {} : { pageBasemapId: page }),
+      });
+      expect(controller.getState().basemapId).toBe("positron");
+    },
+  );
 
   it("hands on the layers the link names", () => {
     const layers = { enabled: ["a"], controls: { a: { mode: "dots" } } };
