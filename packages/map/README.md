@@ -123,13 +123,17 @@ This section describes releases after `0.2.0`; it is not in `0.2.0` or any earli
 
 It takes the attributes `latitude`, `longitude`, `zoom`, `bearing`, `basemap`, `theme`, `label`, `language` and `tools`, and the properties `services`, `basemaps`, `layers`, `languages` and `view`. It sends `mapcairn-view-change`, `mapcairn-click`, `mapcairn-feature-tap` and `mapcairn-error`, and `map` is its handle once it is drawn. `tools` names which of search, Map options, measure, Locate me and Settings it shows, and it shows none of them when left out.
 
-`services` must be a complete, plain object: every required member of `Services`, each as a property of the object itself. The element copies it, so a member that comes from a class's prototype is lost, and nothing checks that a member is missing.
+`services` must be a complete, plain object: every required member of `Services`, each as a property of the object itself. The element copies it, so a member that comes from a class's prototype is lost. A required member that is missing draws no map and sends a `mapcairn-error` carrying a `MountMapError` that names it. What a member holds is not checked.
+
+**What the map reads and writes.** The view and the basemap are each settled on their own, in this order: the link `services.url` reads, then what `services.settings` saved (`lastView` and `basemapId`), then what you wrote on the element, then the default. So the `latitude`, `longitude`, `zoom`, `bearing` and `basemap` you write are where a first visit starts; a later change to any of them still moves the map or changes its basemap. As the map moves, and as the basemap or the layers change, it replaces the link through `services.url.write`, with the view, the basemap and the layers. Without the Map options tool no layer is shown, and the layers a link names are left out of it. It saves `lastView` after a second of quiet, and at once when the map is destroyed, and it saves `basemapId` when a person picks a basemap that then loads. A change of basemap you make is not saved. Two maps given the same `url` and `settings` write to the same link and settings, so give each its own. A change that draws the map again reads the link again, so a `url` that delays its writes, as one over the address bar may, can start the redrawn map where the link last was.
+
+**One surface at a time.** The sheet, the measure tool and the search box take turns. A sheet opened while you measure hides the measure toolbar and keeps the points, and closing it goes back to measuring. Escape anywhere in the element closes what is open, one step at a time, and focus goes back to the button that opened it. With the Map options tool, a pin can be dropped with the button there, the P key, a long press or a right-click, and cleared with Clear pin. The pin has no card with its coordinates, Copy or an address lookup yet.
 
 **An attribute wins.** A `theme` or `language` attribute is written to `services.settings` every time the element draws the map or draws it again, and when it changes. So it replaces what your settings store had saved, and what a person chose in Settings is replaced at the next redraw. Leave the attribute out to let the settings decide. Removing the `theme` or `language` attribute writes nothing: the settings keep what they hold.
 
 **Give each thing once.** The catalogues in `services` are used as they are, and the same one cannot also be plain data. With `layers` and a catalogue in `services.layers`, `basemaps` and `services.basemaps`, or `languages` and `services.languages`, the element draws no map and sends a `mapcairn-error` carrying a `MountMapError` that says which to remove. For layers, only `emptyLayerCatalogue` itself counts as no catalogue. An empty catalogue of your own counts as given, and so does the one `createFakeServices` makes, so pass `emptyLayerCatalogue` as `services.layers` to use plain `layers`. `basemaps` and `languages` count as given whenever `services` has them.
 
-`@mapcairn/sdk/browser` has the other definition, `defineMapElement`, which draws with defaults of its own and takes only your providers as `services`. A page uses one of the two: registering one element name through both throws a `MountMapError` that names them. A caller with its own defaults for the ports passes them (`MapDefaults`) to `defineMapCairnElement`, or to `mountMapCairn` to draw into an element with no custom element.
+`@mapcairn/sdk/browser` has the other definition, `defineMapElement`, which draws with defaults of its own and takes only your providers as `services`. A page uses one of the two: registering one element name through both throws a `MountMapError` that names them. The `defaults` parameter of `defineMapCairnElement`, `mountMapCairn`, `MapDefaults` and `MapServicesInput` are internal, for `@mapcairn/sdk/browser`, and are not supported outside it.
 
 ## Loading the map in a chunk of its own
 
@@ -161,7 +165,7 @@ A bundler that splits on dynamic imports, such as Vite, then writes `App.tsx` an
 
 Everything comes from `@mapcairn/map`. In outline:
 
-- **The map element** (in releases after `0.2.0`, not in `0.2.0` or any earlier release): `defineMapCairnElement`, `mountMapCairn`, `MountMapError` and their types.
+- **The map element** (in releases after `0.2.0`, not in `0.2.0` or any earlier release): `defineMapCairnElement`, `MountMapError` and their types.
 - **Services:** `ServicesProvider` and a hook for each service.
 - **Map host:** `MapView`, which mounts the adapter and wires its events, and `useMap`.
 - **Chrome:** `MapChrome`, which owns the position of every control floating over the map, and the controls that fill its slots.
