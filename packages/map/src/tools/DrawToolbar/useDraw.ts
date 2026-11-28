@@ -381,9 +381,9 @@ function statusText(
  *   vertex many times is announced once, {@link DRAW_ANNOUNCE_DELAY_MS} after
  *   it settles, and a refusal is announced assertively.
  */
-export function useDraw(options: UseDrawOptions): UseDraw {
+export function useDraw(input: UseDrawOptions): UseDraw {
   const url = useUrlState();
-  return useDrawOver(options, () => url.read().shapes);
+  return useDrawOver(input, () => url.read().shapes);
 }
 
 /**

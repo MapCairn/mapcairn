@@ -1693,7 +1693,7 @@ export interface UseDraw {
 }
 
 // @public
-export function useDraw(options: UseDrawOptions): UseDraw;
+export function useDraw(input: UseDrawOptions): UseDraw;
 
 // @public
 export interface UseDrawOptions {
