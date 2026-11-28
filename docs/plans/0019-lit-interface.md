@@ -102,7 +102,7 @@ Each step is one pull request or a short run of them, with the build green.
 17. **Chrome and map host** in Lit. The controller loses its React reader.
 18. **Remove React** from `map` and `sdk`: dependencies, peers, build plugins, the bundle's React, size ceilings, lint domains and `ARCHITECTURE.md`. The last pull request deletes this plan and its entry.
 
-The framework checks (#676: Svelte first, then the rest, and plain JavaScript), the getting-started pages (#678) and the English messages for a page with no build (#1010) follow step 12. They and step 18 finish before the release (#913).
+The plain TypeScript check (#676: one project built from the packed tarballs, with no framework), the getting-started pages (#678) and the English messages for a page with no build (#1010) follow step 12. They and step 18 finish before the release (#913). Documentation describes a standard custom element, tested with React and plain JavaScript, and does not claim that other frameworks are tested; projects for them are not planned.
 
 ## Documents to update
 
