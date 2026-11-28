@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { emptyLayerCatalogue, type Services } from "@mapcairn/core";
+import type { MapDefaults } from "./defaults";
+
+/**
+ * The defaults of `@mapcairn/map`'s own definition, which has no adapter or
+ * browser service to add: the page's `services` is the whole of `Services`.
+ * A theme or a language the page wrote on the element is written to its
+ * settings; otherwise they are left as the host has them. Nothing is disposed,
+ * because everything is the host's.
+ */
+export const HOST_DEFAULTS: MapDefaults = {
+  definition: "defineMapCairnElement from @mapcairn/map",
+  waitsForServices: true,
+  offeredBy: ({ basemaps, layers, languages }) => ({
+    basemaps,
+    // A host with no layers of its own supplies this one.
+    layers: layers === emptyLayerCatalogue ? undefined : layers,
+    languages,
+  }),
+  buildServices: ({
+    provided,
+    basemaps,
+    layers,
+    languages,
+    theme,
+    language,
+  }) => {
+    const services: Services = {
+      ...(provided as Services),
+      basemaps,
+      layers,
+      ...(languages === undefined ? {} : { languages }),
+    };
+    if (theme !== undefined) {
+      services.settings.set({ theme });
+    }
+    if (language !== null) {
+      services.settings.set({ language });
+    }
+    return { services, dispose: () => {} };
+  },
+};

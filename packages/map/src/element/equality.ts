@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { MountServices } from "../types";
+import type { Services } from "@mapcairn/core";
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null) {
@@ -43,8 +43,8 @@ export function samePlainData(a: unknown, b: unknown): boolean {
  * compared by identity and never by its contents.
  */
 export function sameServices(
-  a: MountServices | undefined,
-  b: MountServices | undefined,
+  a: Partial<Services> | undefined,
+  b: Partial<Services> | undefined,
 ): boolean {
   if (a === b) {
     return true;
@@ -52,7 +52,7 @@ export function sameServices(
   if (a === undefined || b === undefined) {
     return false;
   }
-  const keys = Object.keys(a) as (keyof MountServices)[];
+  const keys = Object.keys(a) as (keyof Services)[];
   return (
     keys.length === Object.keys(b).length &&
     keys.every((key) => Object.hasOwn(b, key) && a[key] === b[key])

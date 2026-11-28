@@ -9,7 +9,6 @@ import {
   type SearchResult,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MountMapError } from "./MountMapError";
 import {
   button,
   container,
@@ -17,7 +16,8 @@ import {
   drawn,
   harness,
   mountOn,
-} from "./testSupport";
+} from "./elementTestHarness";
+import { MountMapError } from "./MountMapError";
 
 afterEach(destroyMounted);
 

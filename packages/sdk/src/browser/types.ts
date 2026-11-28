@@ -2,20 +2,23 @@
 // Copyright MapCairn contributors
 import type {
   BasemapDefinition,
-  LatLng,
   LayerDefinition,
   LayerSource,
   LocationProvider,
-  MapEngineError,
-  MapFeatureTap,
-  MessageKey,
   SearchProvider,
   SuggestionProvider,
   ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
-import type { MountMapError } from "./MountMapError";
-import type { MapTool } from "./tools";
+import type { MapTool, MountLanguage } from "@mapcairn/map";
+
+export type {
+  MapHandle,
+  MapHandleEvents as MapEvents,
+  MapUpdate,
+  MountLanguage,
+  SetViewOptions,
+} from "@mapcairn/map";
 
 /**
  * The providers a page writes itself. Each is optional. A tool that needs one
@@ -33,18 +36,6 @@ export interface MountServices {
    * answers a tap on a layer that identifies. Needed by such layers only.
    */
   readonly layerSource?: LayerSource;
-}
-
-/** A language a page adds to English, as plain data. */
-export interface MountLanguage {
-  /** A language tag such as `"af"`. Each language has its own, and `"en-GB"` is taken by English. */
-  readonly tag: string;
-  /** The language's name, in that language. It is what the language switcher shows. */
-  readonly label: string;
-  /** The reading direction, when it is not the one the tag implies. */
-  readonly direction?: "ltr" | "rtl";
-  /** The text, by message key. A key left out reads in English. */
-  readonly messages: Partial<Record<MessageKey, string>>;
 }
 
 /** Everything `mountMap` takes. Every option is optional. */
@@ -83,54 +74,4 @@ export interface MountMapOptions {
   readonly tools?: readonly MapTool[];
   /** The providers the page writes. */
   readonly services?: MountServices;
-}
-
-/** Options for {@link MapHandle.setView}. */
-export interface SetViewOptions {
-  /** Whether the map moves smoothly. True when left out, unless the person asks for reduced motion. */
-  readonly animate?: boolean;
-}
-
-/** What {@link MapHandle.update} can change after the map is mounted. */
-export interface MapUpdate {
-  /** The id of a basemap in the catalogue. */
-  readonly basemap?: string;
-  /** The theme choice. */
-  readonly theme?: ThemeChoice;
-}
-
-/** What a map reports, by event name. Payloads are plain data. */
-export interface MapEvents {
-  /** The map stopped moving: the view it now shows. */
-  readonly viewchange: ViewState;
-  /** The map was clicked or tapped at this position. */
-  readonly click: LatLng;
-  /** A point, shape or line of a layer was tapped. Not emitted while the measure tool is on. */
-  readonly featuretap: MapFeatureTap;
-  /**
-   * The engine failed (`MapEngineError`), or the layers a page gave cannot all
-   * be used (`MountMapError`): the function that loads them failed (kind
-   * `layers-unavailable`), or a layer it returned was left out because it is
-   * not valid or needs `services.layerSource` (kind `invalid-option`).
-   */
-  readonly error: MapEngineError | MountMapError;
-}
-
-/** The map `mountMap` made. */
-export interface MapHandle {
-  /** Resolves when the engine is drawing. Rejects with a `MapEngineError` when it cannot start, or a `MountMapError` of kind `destroyed`. */
-  readonly ready: Promise<void>;
-  /** The view the map shows, or last showed after `destroy()`. */
-  getView(): ViewState;
-  /** Moves the map. Does nothing after `destroy()`. */
-  setView(view: Partial<ViewState>, options?: SetViewOptions): void;
-  /** Changes the basemap or the theme. Does nothing after `destroy()`. */
-  update(update: MapUpdate): void;
-  /** Listens for an event and returns the function that stops listening. */
-  on<K extends keyof MapEvents>(
-    type: K,
-    listener: (event: MapEvents[K]) => void,
-  ): () => void;
-  /** Removes the map and everything it added to the page. Safe to call again. */
-  destroy(): void;
 }

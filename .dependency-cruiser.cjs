@@ -109,6 +109,17 @@ module.exports = {
       to: { path: "^packages/(web|sdk|adapter-maplibre)/src" },
     },
     {
+      name: "map-test-support-for-tests-only",
+      severity: "error",
+      comment:
+        "The element's shared test helpers import the test runner, which must never reach the published package, so only a test file may import them.",
+      from: {
+        path: "^packages/map/src",
+        pathNot: "\\.test\\.tsx?$|/elementTestHarness\\.ts$",
+      },
+      to: { path: "^packages/map/src/element/elementTestHarness\\.ts$" },
+    },
+    {
       name: "adapter-package-imported-by-composition-only",
       severity: "error",
       comment:

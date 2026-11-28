@@ -2,26 +2,20 @@
 // Copyright MapCairn contributors
 import {
   emptyLayerCatalogue,
-  type MapAdapterFactory,
   type MapEngineError,
-  MemorySettingsStore,
-  type Services,
   type ViewState,
 } from "@mapcairn/core";
-import {
-  LiveRegionProvider,
-  ServicesProvider,
-  TooltipProvider,
-} from "@mapcairn/map";
 import { createRoot } from "react-dom/client";
+import { ServicesProvider } from "../services";
+import { LiveRegionProvider, TooltipProvider } from "../ui";
 import { createAdapterTap } from "./adapterTap";
 import { ContainerLanguage } from "./ContainerLanguage";
+import type { MapDefaults } from "./defaults";
 import { nextIdentifierPrefix } from "./identifiers";
 import { buildLayers } from "./layers";
 import { MountedMap } from "./MountedMap";
 import { MountMapError } from "./MountMapError";
-import { buildServices } from "./services";
-import type { MapEvents, MapHandle, MountMapOptions } from "./types";
+import type { MapCairnOptions, MapHandle, MapHandleEvents } from "./types";
 import {
   assertBasemap,
   assertPartialView,
@@ -31,17 +25,10 @@ import {
 
 /** The attribute that marks an element that holds a map, and says whether the map has a label. */
 const MARKER = "data-mapcairn";
-const THEME_ATTRIBUTE_NAME = "data-theme";
 
-/** What `mount` needs from outside, so a test can give it a fake engine. */
-export interface MountDependencies {
-  /** The factory of the map adapter. */
-  readonly createMapAdapter: MapAdapterFactory;
-  /** For tests: replaces the services before the interface sees them. */
-  readonly decorateServices?: (services: Services) => Services;
-}
-
-type Listeners = { [K in keyof MapEvents]: Set<(event: MapEvents[K]) => void> };
+type Listeners = {
+  [K in keyof MapHandleEvents]: Set<(event: MapHandleEvents[K]) => void>;
+};
 
 function warnAboutLabels(
   element: HTMLElement,
@@ -63,15 +50,17 @@ function warnAboutLabels(
 }
 
 /**
- * Mounts a map into `element` with the services and the engine `dependencies`
- * name. `mountMap` is this with the real ones.
+ * Draws a map in `element`, on the services `defaults` builds from what the
+ * page gave, and returns the handle to move, change and remove it. A caller
+ * that has defaults of its own for the ports builds its mount function over
+ * this. The element needs a height in CSS.
  *
  * @throws MountMapError for a call that cannot work.
  */
-export function mount(
+export function mountMapCairn(
   element: HTMLElement,
-  options: MountMapOptions,
-  dependencies: MountDependencies,
+  options: MapCairnOptions,
+  defaults: MapDefaults,
 ): MapHandle {
   if (typeof document === "undefined") {
     throw new MountMapError(
@@ -91,7 +80,9 @@ export function mount(
       "This element already holds a map. Call destroy() on its handle first.",
     );
   }
-  const valid = validateOptions(options);
+  const provided = options.services ?? {};
+  const offered = defaults.offeredBy(provided);
+  const valid = validateOptions(options, offered);
 
   const listeners: Listeners = {
     viewchange: new Set(),
@@ -99,34 +90,36 @@ export function mount(
     featuretap: new Set(),
     error: new Set(),
   };
-  const emit = <K extends keyof MapEvents>(type: K, event: MapEvents[K]) => {
+  function emit<K extends keyof MapHandleEvents>(
+    type: K,
+    event: MapHandleEvents[K],
+  ): void {
     for (const listener of [...listeners[type]]) {
       listener(event);
     }
-  };
+  }
   const layers = buildLayers(options.layers, {
-    layerSource: options.services?.layerSource,
+    layerSource: provided.layerSource,
+    offered: offered.layers,
     report: (problem) => emit("error", problem),
   });
 
   const tap = createAdapterTap(valid.view);
-  const settings = new MemorySettingsStore({
-    persistent: false,
-    initial: { theme: valid.theme, language: valid.languages.initial },
-  });
-  const built = buildServices({
+  const built = defaults.buildServices({
     element,
+    provided,
     basemaps: valid.basemaps,
-    settings,
-    createMapAdapter: tap.wrap(dependencies.createMapAdapter),
-    provided: options.services ?? {},
     layers: valid.tools.has("map-options")
       ? layers.catalogue
       : emptyLayerCatalogue,
     languages: valid.languages.catalogue,
+    theme: options.theme,
+    language: valid.languages.initial,
   });
-  const services =
-    dependencies.decorateServices?.(built.services) ?? built.services;
+  const services = {
+    ...built.services,
+    createMapAdapter: tap.wrap(built.services.createMapAdapter),
+  };
 
   const adopterSetDirection = element.hasAttribute("dir");
   warnAboutLabels(element, valid.label);
@@ -205,7 +198,7 @@ export function mount(
         assertTheme(update.theme);
       }
       if (update.theme !== undefined) {
-        settings.set({ theme: update.theme });
+        services.settings.set({ theme: update.theme });
       }
       if (update.basemap !== undefined && update.basemap !== basemapId) {
         basemapId = update.basemap;
@@ -234,7 +227,6 @@ export function mount(
       for (const set of Object.values(listeners)) {
         set.clear();
       }
-      element.removeAttribute(THEME_ATTRIBUTE_NAME);
       element.removeAttribute(MARKER);
       element.replaceChildren();
     },

@@ -19,6 +19,8 @@ import { MountMapError } from "./MountMapError";
 export interface LayersInput {
   /** The page's layer source, when it wrote one. */
   readonly layerSource: LayerSource | undefined;
+  /** The catalogue the page's services offer, when they offer one. */
+  readonly offered?: LayerCatalogue | undefined;
   /** Hands the mount a problem found after the map is drawing. */
   readonly report: (error: MountMapError) => void;
 }
@@ -172,9 +174,10 @@ function buildRuntime(
  */
 export function buildLayers(layers: unknown, input: LayersInput): BuiltLayers {
   if (layers === undefined) {
+    // A catalogue the services offer is the host's, so the map never disposes it.
     return {
-      catalogue: emptyLayerCatalogue,
-      present: false,
+      catalogue: input.offered ?? emptyLayerCatalogue,
+      present: input.offered !== undefined,
       dispose: () => {},
     };
   }

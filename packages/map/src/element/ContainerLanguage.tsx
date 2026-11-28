@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { languageDirection } from "@mapcairn/core";
-import { useLanguages, useMessages } from "@mapcairn/map";
 import { useEffect } from "react";
+import { useLanguages, useMessages } from "../services";
 
 /** What {@link ContainerLanguage} needs from the mount. */
 export interface ContainerLanguageProps {

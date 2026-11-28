@@ -73,6 +73,7 @@ import { MapVectorTiles } from '@mapcairn/core';
 import type { MarkerShape } from '@mapcairn/core';
 import { Message } from '@mapcairn/core';
 import { MessageCatalogue } from '@mapcairn/core';
+import type { MessageKey } from '@mapcairn/core';
 import { MouseEvent as MouseEvent_2 } from 'react';
 import type { MouseEventHandler } from 'react';
 import { PaletteSlot } from '@mapcairn/core';
@@ -380,6 +381,9 @@ export interface DataLayerState {
     readonly sortId: string;
     readonly status: LayerStatus;
 }
+
+// @public
+export function defineMapCairnElement(name?: string, defaults?: MapDefaults): MapCairnMapElementClass | undefined;
 
 // @public
 export interface DetailState {
@@ -834,6 +838,45 @@ export type LocateState = "idle" | "locating" | "found" | "error";
 export const LONG_PRESS_DELAY_MS = 500;
 
 // @public
+export interface MapCairnMapElement extends HTMLElement {
+    addEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;
+    addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+    basemaps: readonly BasemapDefinition[] | undefined;
+    languages: readonly MountLanguage[] | undefined;
+    layers: MapCairnOptions["layers"];
+    readonly map: MapHandle | undefined;
+    removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
+    removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    services: Services | undefined;
+    view: ViewState | undefined;
+}
+
+// @public
+export type MapCairnMapElementClass = new () => MapCairnMapElement;
+
+// @public
+export interface MapCairnMapEventMap {
+    "mapcairn-click": CustomEvent<LatLng>;
+    "mapcairn-error": CustomEvent<MapEngineError | MountMapError>;
+    "mapcairn-feature-tap": CustomEvent<MapFeatureTap>;
+    "mapcairn-view-change": CustomEvent<ViewState>;
+}
+
+// @public
+export interface MapCairnOptions {
+    readonly basemap?: string;
+    readonly basemaps?: readonly BasemapDefinition[];
+    readonly label?: string;
+    readonly language?: string;
+    readonly languages?: readonly MountLanguage[];
+    readonly layers?: readonly LayerDefinition[] | (() => Promise<readonly LayerDefinition[]>);
+    readonly services?: Partial<Services>;
+    readonly theme?: ThemeChoice;
+    readonly tools?: readonly MapTool[];
+    readonly view?: ViewState;
+}
+
+// @public
 export function MapChrome(input: MapChromeProps): JSX.Element;
 
 // @public
@@ -893,11 +936,40 @@ export interface MapDataLayersProps {
 }
 
 // @public
+export interface MapDefaults {
+    buildServices(input: MapServicesInput): {
+        readonly services: Services;
+        readonly dispose: () => void;
+    };
+    readonly definition: string;
+    offeredBy(provided: Partial<Services>): Partial<Pick<Services, "basemaps" | "layers" | "languages">>;
+    readonly waitsForServices: boolean;
+}
+
+// @public
 export function MapDirections(input: MapDirectionsProps): null;
 
 // @public
 export interface MapDirectionsProps {
     readonly result: DirectionsOutcome | null;
+}
+
+// @public
+export interface MapHandle {
+    destroy(): void;
+    getView(): ViewState;
+    on<K extends keyof MapHandleEvents>(type: K, listener: (event: MapHandleEvents[K]) => void): () => void;
+    readonly ready: Promise<void>;
+    setView(view: Partial<ViewState>, options?: SetViewOptions): void;
+    update(update: MapUpdate): void;
+}
+
+// @public
+export interface MapHandleEvents {
+    readonly click: LatLng;
+    readonly error: MapEngineError | MountMapError;
+    readonly featuretap: MapFeatureTap;
+    readonly viewchange: ViewState;
 }
 
 // @public
@@ -943,6 +1015,26 @@ export function MapReadout(input: MapReadoutProps): JSX.Element;
 export interface MapReadoutProps extends ScaleBarProps, Pick<CursorCoordinatesProps, "latlng"> {
     readonly onCursorLeave?: () => void;
     readonly showZoom?: boolean;
+}
+
+// @public
+export interface MapServicesInput {
+    readonly basemaps: BasemapCatalogue;
+    readonly element: HTMLElement;
+    readonly language: string | null;
+    readonly languages: LanguageCatalogue | undefined;
+    readonly layers: LayerCatalogue;
+    readonly provided: Partial<Services>;
+    readonly theme: ThemeChoice | undefined;
+}
+
+// @public
+export type MapTool = "search" | "map-options" | "measure" | "locate" | "settings";
+
+// @public
+export interface MapUpdate {
+    readonly basemap?: string;
+    readonly theme?: ThemeChoice;
 }
 
 // @public
@@ -1028,6 +1120,26 @@ export const MIN_SEARCH_LENGTH = 2;
 
 // @public
 export const MIN_SUGGEST_LENGTH = 3;
+
+// @public
+export interface MountLanguage {
+    readonly direction?: "ltr" | "rtl";
+    readonly label: string;
+    readonly messages: Partial<Record<MessageKey, string>>;
+    readonly tag: string;
+}
+
+// @public
+export function mountMapCairn(element: HTMLElement, options: MapCairnOptions, defaults: MapDefaults): MapHandle;
+
+// @public
+export class MountMapError extends Error {
+    constructor(kind: MountMapErrorKind, message: string);
+    readonly kind: MountMapErrorKind;
+}
+
+// @public
+export type MountMapErrorKind = "server" | "element-in-use" | "invalid-option" | "layers-unavailable" | "destroyed";
 
 // @internal
 export function nextHeadingLevel(level: HeadingLevel): HeadingLevel;
@@ -1231,6 +1343,11 @@ export interface SettingsSectionProps {
     readonly headingRef?: Ref<HTMLHeadingElement>;
     readonly privacyHref?: string;
     readonly privacyNote?: ReactNode;
+}
+
+// @public
+export interface SetViewOptions {
+    readonly animate?: boolean;
 }
 
 // @public

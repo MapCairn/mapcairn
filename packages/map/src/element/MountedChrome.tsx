@@ -7,25 +7,6 @@ import type {
   SheetDetent,
 } from "@mapcairn/core";
 import {
-  Attribution,
-  type DataLayers,
-  EndStack,
-  FocusRegistryProvider,
-  MapChrome,
-  MapReadout,
-  MeasureToolbar,
-  SearchPill,
-  Sheet,
-  SheetContent,
-  StatusMessage,
-  type UseLocate,
-  type UseMeasure,
-  useFocusReturn,
-  useMap,
-  useMessages,
-  useSettings,
-} from "@mapcairn/map";
-import {
   type Dispatch,
   type ReactNode,
   type SetStateAction,
@@ -34,6 +15,26 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  Attribution,
+  EndStack,
+  FocusRegistryProvider,
+  MapChrome,
+  MapReadout,
+  Sheet,
+  useFocusReturn,
+} from "../chrome";
+import { useMap } from "../host";
+import type { DataLayers } from "../layers";
+import { SheetContent } from "../panels";
+import { useMessages, useSettings } from "../services";
+import {
+  MeasureToolbar,
+  SearchPill,
+  type UseLocate,
+  type UseMeasure,
+} from "../tools";
+import { StatusMessage } from "../ui";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
 import { useShowFix } from "./useShowFix";

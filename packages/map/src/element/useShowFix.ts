@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { boundsAroundPoint, type LocationFix } from "@mapcairn/core";
-import { useMap } from "@mapcairn/map";
 import { useEffect } from "react";
+import { useMap } from "../host";
 
 /** The closest zoom a location fix is fitted to. */
 const LOCATE_ZOOM = 15;

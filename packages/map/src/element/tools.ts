@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import type { Services } from "@mapcairn/core";
 import { MountMapError } from "./MountMapError";
-import type { MountServices } from "./types";
 
 /**
  * The optional tools `mountMap` can add to the map: `"search"` (a search box,
@@ -29,7 +29,7 @@ export const MAP_TOOLS: readonly MapTool[] = [
 
 /** The provider a tool cannot work without, as the page names it and as a person reads it. */
 interface ProviderNeed {
-  readonly service: keyof MountServices;
+  readonly service: keyof Services;
   readonly noun: string;
 }
 
@@ -68,7 +68,7 @@ function assertToolsNamed(tools: unknown): asserts tools is readonly unknown[] {
  */
 function withProviders(
   tools: ReadonlySet<MapTool>,
-  provided: MountServices,
+  provided: Partial<Services>,
 ): ReadonlySet<MapTool> {
   const working = new Set(tools);
   for (const tool of tools) {
@@ -93,7 +93,7 @@ function withProviders(
  */
 export function validateTools(
   tools: unknown,
-  provided: MountServices,
+  provided: Partial<Services>,
 ): ReadonlySet<MapTool> {
   if (tools === undefined) {
     return new Set();

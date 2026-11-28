@@ -7,10 +7,11 @@ import {
   type ThemeChoice,
   type ViewState,
 } from "@mapcairn/core";
+import type { MapDefaults } from "./defaults";
 import { type BuiltLanguages, buildLanguages } from "./languages";
 import { MountMapError } from "./MountMapError";
 import { type MapTool, validateTools } from "./tools";
-import type { MountMapOptions } from "./types";
+import type { MapCairnOptions } from "./types";
 
 /** The view of the whole world a map starts on when it is given none. */
 export const WORLD_VIEW: ViewState = Object.freeze({
@@ -24,12 +25,11 @@ const MAX_LATITUDE = 90;
 const MAX_LONGITUDE = 360;
 const FULL_TURN = 360;
 
-/** What `mountMap` works from once its options are known to be usable. */
+/** What a mount works from once its options are known to be usable. */
 export interface ValidOptions {
   readonly view: ViewState;
   readonly basemaps: BasemapCatalogue;
   readonly basemapId: string | null;
-  readonly theme: ThemeChoice;
   readonly label: string | undefined;
   readonly tools: ReadonlySet<MapTool>;
   readonly languages: BuiltLanguages;
@@ -119,9 +119,12 @@ export function assertBasemap(catalogue: BasemapCatalogue, id: unknown): void {
   }
 }
 
-function catalogueFor(basemaps: MountMapOptions["basemaps"]): BasemapCatalogue {
+function catalogueFor(
+  basemaps: MapCairnOptions["basemaps"],
+  offered: BasemapCatalogue | undefined,
+): BasemapCatalogue {
   if (basemaps === undefined) {
-    return BUILT_IN_BASEMAP_CATALOGUE;
+    return offered ?? BUILT_IN_BASEMAP_CATALOGUE;
   }
   try {
     return createBasemapCatalogue(basemaps);
@@ -132,23 +135,51 @@ function catalogueFor(basemaps: MountMapOptions["basemaps"]): BasemapCatalogue {
   }
 }
 
+/** How a page stops its services from offering each catalogue. */
+const WITHOUT_CATALOGUE = {
+  basemaps: "leave services.basemaps out",
+  layers: "pass emptyLayerCatalogue as services.layers",
+  languages: "leave services.languages out",
+} as const;
+
+/**
+ * Throws a `MountMapError` when the page gives as plain data what its services
+ * already offer as a catalogue, because neither can be chosen for it.
+ */
+function assertGivenOnce(
+  options: MapCairnOptions,
+  offered: ReturnType<MapDefaults["offeredBy"]>,
+): void {
+  for (const [name, without] of Object.entries(WITHOUT_CATALOGUE)) {
+    const option = name as keyof typeof WITHOUT_CATALOGUE;
+    if (options[option] !== undefined && offered[option] !== undefined) {
+      invalid(
+        `${option} is given twice: as plain data and as a catalogue in services.${option}. Remove ${option}, or ${without}.`,
+      );
+    }
+  }
+}
+
 /**
  * Checks the options and fills in what was left out.
  *
  * @throws MountMapError naming the option and how to fix it.
  */
-export function validateOptions(options: MountMapOptions): ValidOptions {
+export function validateOptions(
+  options: MapCairnOptions,
+  offered: ReturnType<MapDefaults["offeredBy"]> = {},
+): ValidOptions {
   if (typeof options !== "object" || options === null) {
     invalid("The options must be an object, or left out.");
   }
+  assertGivenOnce(options, offered);
   const view = options.view ?? WORLD_VIEW;
   assertView(view, "view");
-  const theme = options.theme ?? "system";
-  assertTheme(theme);
+  assertTheme(options.theme ?? "system");
   if (options.label !== undefined && typeof options.label !== "string") {
     invalid("label must be text.");
   }
-  const basemaps = catalogueFor(options.basemaps);
+  const basemaps = catalogueFor(options.basemaps, offered.basemaps);
   if (options.basemap !== undefined) {
     assertBasemap(basemaps, options.basemap);
   }
@@ -156,9 +187,12 @@ export function validateOptions(options: MountMapOptions): ValidOptions {
     view,
     basemaps,
     basemapId: options.basemap ?? null,
-    theme,
     label: options.label === "" ? undefined : options.label,
     tools: validateTools(options.tools, options.services ?? {}),
-    languages: buildLanguages(options.languages, options.language),
+    languages: buildLanguages(
+      options.languages,
+      options.language,
+      offered.languages,
+    ),
   };
 }

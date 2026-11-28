@@ -8,20 +8,17 @@ import {
   resolveBasemapFor,
   type ViewState,
 } from "@mapcairn/core";
+import { useState } from "react";
 import {
   AccuracyCircle,
-  MapDataLayers,
   MapOverlayLayer,
   MapView,
   MeasureOverlay,
   PinMarker,
-  useDataLayers,
-  useLocate,
-  useMeasure,
-  useSettings,
-  useTheme,
-} from "@mapcairn/map";
-import { useState } from "react";
+} from "../host";
+import { MapDataLayers, useDataLayers } from "../layers";
+import { useSettings, useTheme } from "../services";
+import { useLocate, useMeasure } from "../tools";
 import {
   MOUNTED_SHORTCUTS,
   MountedChrome,

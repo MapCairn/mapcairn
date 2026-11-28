@@ -1,9 +1,9 @@
 // @vitest-environment node
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import { MountMapError, mountMapCairn } from "@mapcairn/map";
 import { describe, expect, it, vi } from "vitest";
-import { MountMapError } from "./MountMapError";
-import { mount } from "./mount";
+import { bundleDefaults } from "./services";
 
 /**
  * Imports the entry, which needs the built SDK packages for their stylesheets,
@@ -48,7 +48,7 @@ describe("the browser entry on a server", () => {
     const createMapAdapter = vi.fn();
     let thrown: unknown;
     try {
-      mount({} as never, {}, { createMapAdapter });
+      mountMapCairn({} as never, {}, bundleDefaults(createMapAdapter));
     } catch (error) {
       thrown = error;
     }
