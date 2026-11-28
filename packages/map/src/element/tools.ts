@@ -4,7 +4,7 @@ import type { Services } from "@mapcairn/core";
 import { MountMapError } from "./MountMapError";
 
 /**
- * The optional tools `mountMap` can add to the map: `"search"` (a search box,
+ * The optional tools a page can add to the map: `"search"` (a search box,
  * which needs `services.search`), `"map-options"` (the sheet with the
  * basemaps, a pin and saving the map as an image, and the layers when `layers`
  * is given), `"measure"`, `"locate"` (Locate me, which needs

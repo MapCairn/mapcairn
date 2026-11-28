@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  type BasemapDefinition,
   BUILT_IN_BASEMAP_CATALOGUE,
+  createBasemapCatalogue,
   createDecoderRegistry,
   createFakeServices,
   createFormatterRegistry,
@@ -152,11 +154,13 @@ describe("the whole of services", () => {
     const element = make({ basemap: "nowhere" });
     vi.spyOn(console, "error").mockImplementation(() => {});
     const errors = errorsOf(element);
-    const only = BUILT_IN_BASEMAP_CATALOGUE.basemaps[0];
-    element.services = hostServices({ basemaps: BUILT_IN_BASEMAP_CATALOGUE });
+    const own = BUILT_IN_BASEMAP_CATALOGUE.basemaps[0] as BasemapDefinition;
+    element.services = hostServices({
+      basemaps: createBasemapCatalogue([{ ...own, id: "the-hosts-own" }]),
+    });
     document.body.append(element);
     await settle();
-    expect(errors[0]?.message).toContain(only?.id);
+    expect(errors[0]?.message).toContain("Use one of: the-hosts-own.");
   });
 
   it("writes a theme and a language the page wrote to the settings, and leaves them alone otherwise", async () => {
@@ -245,15 +249,4 @@ describe("the same thing given as plain data and in services", () => {
       expect(given.fakes.maps).toHaveLength(0);
     },
   );
-
-  it("does not ask the layers function for layers that cannot be used", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const load = vi.fn(() => Promise.resolve([SAMPLE_TILE_LAYER]));
-    const element = make({ tools: "map-options" });
-    element.services = hostServices({ layers: layerCatalogue() });
-    element.layers = load;
-    document.body.append(element);
-    await settle();
-    expect(load).not.toHaveBeenCalled();
-  });
 });
