@@ -71,6 +71,24 @@ export function parseReport(report) {
   return entries;
 }
 
+/** A line that exports a name declared or imported elsewhere, with or without an alias. */
+const EXPORT_LINE = /^export\s*\{\s*(?:[\w$]+\s+as\s+)?([\w$]+)\s*\}/;
+
+/**
+ * Every name a report entry may be exported under: the entry's own, and the one
+ * on each of its `export { ... }` lines. A declaration exported under several
+ * names is one block, which `parseReport` names after the first alias only.
+ *
+ * @param {ReportEntry} entry
+ * @returns {string[]}
+ */
+export function entryNames(entry) {
+  return [
+    entry.name,
+    ...entry.lines.flatMap((line) => EXPORT_LINE.exec(line)?.[1] ?? []),
+  ];
+}
+
 /**
  * Splits a union at its top-level bars, so a bar inside brackets, braces,
  * parentheses or generics stays in its member, and so does anything inside a
