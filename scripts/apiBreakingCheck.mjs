@@ -18,7 +18,12 @@
 import { appendFileSync } from "node:fs";
 import { isEntryPoint } from "./entryPoint.mjs";
 import { skipReason } from "./prBodyCheck.mjs";
-import { compareApiReports } from "./release/apiChanges.mjs";
+import {
+  compareApiReports,
+  entryNames,
+  hasReportBody,
+  parseReport,
+} from "./release/apiChanges.mjs";
 import { tagReports } from "./release/plan.mjs";
 import { releaseTags } from "./release/semver.mjs";
 import { git } from "./release/tools.mjs";
@@ -35,9 +40,16 @@ import { SDK_PACKAGES } from "./sdkPackages.mjs";
 export const SEVERITY = "error";
 
 /**
- * The likely-breaking changes between two sets of API reports. An entry point
- * that the last release does not have cannot break anyone, so a change in it
- * is left out when `released` says what the last release held.
+ * The likely-breaking changes between two sets of API reports. When `released`
+ * says what the last release held, two kinds of change are left out because
+ * they cannot break anyone: any change in an entry point the release does not
+ * have, and a `gained-internal` change to a declaration none of whose names,
+ * before or after the change, any released report of any package exports. All
+ * packages count because a name reaches hosts through the umbrella too, whose
+ * reports mostly hold `export *`. Names are read with the report parser, so a
+ * mention inside another declaration does not count. Every other likely
+ * breaking change to a released entry point counts, whether or not its name
+ * was released.
  *
  * @param {import("./release/apiChanges.mjs").ReportSource} before
  * @param {import("./release/apiChanges.mjs").ReportSource} after
@@ -48,8 +60,22 @@ export function breakingApiChanges(before, after, released = null) {
   return compareApiReports(before, after).filter(
     (change) =>
       change.likelyBreaking &&
-      (released === null || existsInRelease(released, change)),
+      (released === null ||
+        (existsInRelease(released, change) &&
+          (change.kind !== "gained-internal" ||
+            mayBeReleased(released, [before, after], change)))),
   );
+}
+
+/**
+ * Where the report of the entry point a change is in lives.
+ *
+ * @param {{ package: string, entry: string }} change
+ * @returns {{ folder: string, file: string }}
+ */
+function reportOf({ package: name, entry }) {
+  const folder = `packages/${name.replace("@mapcairn/", "")}/api`;
+  return { folder, file: `${entry}.api.md` };
 }
 
 /**
@@ -59,9 +85,71 @@ export function breakingApiChanges(before, after, released = null) {
  * @param {{ package: string, entry: string }} change
  * @returns {boolean}
  */
-function existsInRelease(released, { package: name, entry }) {
-  const folder = `packages/${name.replace("@mapcairn/", "")}/api`;
-  return released.list(folder).includes(`${entry}.api.md`);
+function existsInRelease(released, change) {
+  const { folder, file } = reportOf(change);
+  return released.list(folder).includes(file);
+}
+
+/**
+ * Every name that any released report of any SDK package exports.
+ *
+ * @param {import("./release/apiChanges.mjs").ReportSource} released
+ * @returns {Set<string> | null} Null when a listed report cannot be read or does not hold its whole `ts` block, so the names are not all known.
+ */
+function releasedNames(released) {
+  /** @type {Set<string>} */
+  const names = new Set();
+  for (const name of SDK_PACKAGES) {
+    const folder = `packages/${name}/api`;
+    for (const file of released.list(folder)) {
+      const report = released.read(`${folder}/${file}`);
+      if (report === null || !hasReportBody(report)) {
+        return null;
+      }
+      for (const entry of parseReport(report).values()) {
+        for (const exported of entryNames(entry)) {
+          names.add(exported);
+        }
+      }
+    }
+  }
+  return names;
+}
+
+/**
+ * The names of the declaration a change is in, as one set of reports holds it.
+ *
+ * @param {import("./release/apiChanges.mjs").ReportSource} reports
+ * @param {{ package: string, entry: string, name: string }} change
+ * @returns {string[] | null} Null when the declaration cannot be found.
+ */
+function declarationNames(reports, change) {
+  const { folder, file } = reportOf(change);
+  const report = reports.read(`${folder}/${file}`) ?? "";
+  const declaration = parseReport(report).get(change.name);
+  return declaration === undefined ? null : entryNames(declaration);
+}
+
+/**
+ * Whether the changed declaration may have been released: a released report
+ * exports one of its names from before or after the change. It also counts as
+ * released when that cannot be told, because a released report is not whole or
+ * the declaration cannot be found, so a read fault never hides a change.
+ *
+ * @param {import("./release/apiChanges.mjs").ReportSource} released
+ * @param {import("./release/apiChanges.mjs").ReportSource[]} sides The reports before and after the change.
+ * @param {{ package: string, entry: string, name: string }} change
+ * @returns {boolean}
+ */
+function mayBeReleased(released, sides, change) {
+  const exported = releasedNames(released);
+  if (exported === null) {
+    return true;
+  }
+  return sides.some((reports) => {
+    const names = declarationNames(reports, change);
+    return names === null || names.some((name) => exported.has(name));
+  });
 }
 
 /**

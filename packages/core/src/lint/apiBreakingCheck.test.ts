@@ -189,6 +189,266 @@ describe("an entry point the last release does not have", () => {
   });
 });
 
+describe("a name that gains @internal after the last release", () => {
+  const MAP = "packages/map/api/index.api.md";
+
+  /** An interface block, tagged @internal or left public. */
+  function block(name: string, internal = false, member = "a"): string {
+    const tag = internal ? "// @internal" : "// @public";
+    return `${tag}\nexport interface ${name} {\n    readonly ${member}?: string;\n}`;
+  }
+
+  /** One declaration exported under each of the given names. */
+  function aliasBlock(aliases: string[], internal = false): string {
+    const tag = internal ? "// @internal" : "// @public";
+    const exports = aliases.map((alias) => `export { shared_2 as ${alias} }`);
+    return [tag, "const shared_2: string;", ...exports].join("\n");
+  }
+
+  function mapSource(...blocks: string[]): Source {
+    return sourceOf({ [MAP]: report(...blocks) });
+  }
+
+  function names(before: Source, after: Source, released: Source | null) {
+    return breakingApiChanges(before, after, released).map(
+      (change: { name: string; kind: string }) =>
+        `${change.name}:${change.kind}`,
+    );
+  }
+
+  const RELEASED = mapSource(block("Released"));
+
+  it("is left out when no released report exports the name", () => {
+    expect(
+      names(
+        mapSource(block("Released"), block("MapDefaults")),
+        mapSource(block("Released"), block("MapDefaults", true)),
+        RELEASED,
+      ),
+    ).toEqual([]);
+  });
+
+  it("lets an unmarked pull request pass", () => {
+    const code = runApiBreakingCheck({
+      author: "someone",
+      labels: [],
+      title: "refactor(map): tag the element defaults",
+      body: "",
+      before: mapSource(block("MapDefaults")),
+      after: mapSource(block("MapDefaults", true)),
+      released: RELEASED,
+      log: () => undefined,
+      summarise: () => undefined,
+    });
+    expect(code).toBe(0);
+  });
+
+  it("reports only the released name when a released and an unreleased one are tagged together", () => {
+    expect(
+      names(
+        mapSource(block("Released"), block("MapDefaults")),
+        mapSource(block("Released", true), block("MapDefaults", true)),
+        RELEASED,
+      ),
+    ).toEqual(["Released:gained-internal"]);
+  });
+
+  /** The names reported when `MapDefaults` is tagged against a release. */
+  function taggedAgainst(released: Source): string[] {
+    return names(
+      mapSource(block("MapDefaults")),
+      mapSource(block("MapDefaults", true)),
+      released,
+    );
+  }
+
+  it("counts a name another package's released report exports, since the umbrella re-exports it", () => {
+    const released = sourceOf({
+      [MAP]: report(block("Released")),
+      [CORE]: report(block("MapDefaults")),
+    });
+    expect(taggedAgainst(released)).toEqual(["MapDefaults:gained-internal"]);
+  });
+
+  it("counts the name when another package's listed released report cannot be read", () => {
+    const listed = sourceOf({
+      [MAP]: report(block("Released")),
+      [CORE]: report(block("Other")),
+    });
+    const released: Source = {
+      list: listed.list,
+      read: (file) => (file === CORE ? null : listed.read(file)),
+    };
+    expect(taggedAgainst(released)).toEqual(["MapDefaults:gained-internal"]);
+  });
+
+  it.each([
+    ["is empty", ""],
+    ["has no ts fence", "## API Report File"],
+    ["is cut off before its closing fence", "```ts\n\nexport const a: 1;\n"],
+  ])("counts the name when a released report %s", (_, text) => {
+    const released = sourceOf({
+      [MAP]: report(block("Released")),
+      [CORE]: text,
+    });
+    expect(taggedAgainst(released)).toEqual(["MapDefaults:gained-internal"]);
+  });
+
+  it("is left out when a released report is whole but exports no names", () => {
+    const released = sourceOf({
+      [MAP]: report(block("Released")),
+      [CORE]: report('export * from "@mapcairn/core";'),
+    });
+    expect(taggedAgainst(released)).toEqual([]);
+  });
+
+  it.each([
+    [
+      "alias",
+      aliasBlock(["added", "released"]),
+      aliasBlock(["added"], true),
+      aliasBlock(["released"]),
+    ],
+    [
+      "declared name",
+      "// @public\nexport const released: string;\nexport { released as added }",
+      "// @internal\nconst released_2: string;\nexport { released_2 as added }",
+      "// @public\nexport const released: string;",
+    ],
+  ])(
+    "counts a released %s that the same change drops from the block",
+    (_, before, after, released) => {
+      expect(
+        names(mapSource(before), mapSource(after), mapSource(released)),
+      ).toEqual(["added:gained-internal"]);
+    },
+  );
+
+  /** A source whose reports can be read once and not again. */
+  function readableOnce(source: Source): Source {
+    const seen = new Set<string>();
+    return {
+      list: source.list,
+      read: (file) => {
+        if (seen.has(file)) {
+          return null;
+        }
+        seen.add(file);
+        return source.read(file);
+      },
+    };
+  }
+
+  it.each(["before", "after"])(
+    "counts the name when its %s entry cannot be found again",
+    (side) => {
+      const before = mapSource(block("MapDefaults"));
+      const after = mapSource(block("MapDefaults", true));
+      expect(
+        names(
+          side === "before" ? readableOnce(before) : before,
+          side === "after" ? readableOnce(after) : after,
+          RELEASED,
+        ),
+      ).toEqual(["MapDefaults:gained-internal"]);
+    },
+  );
+
+  it("is left out when the released report only mentions the name in another declaration", () => {
+    const released = mapSource(block("Released", false, "MapDefaults"));
+    expect(
+      names(
+        mapSource(block("MapDefaults")),
+        mapSource(block("MapDefaults", true)),
+        released,
+      ),
+    ).toEqual([]);
+  });
+
+  it("counts a name the release exported through an alias", () => {
+    expect(
+      names(
+        mapSource(block("blur")),
+        mapSource(block("blur", true)),
+        mapSource(aliasBlock(["blur"])),
+      ),
+    ).toEqual(["blur:gained-internal"]);
+  });
+
+  it("counts a declaration the release exported under a later alias of the same block", () => {
+    expect(
+      names(
+        mapSource(aliasBlock(["added", "released"])),
+        mapSource(aliasBlock(["added", "released"], true)),
+        mapSource(aliasBlock(["released"])),
+      ),
+    ).toEqual(["added:gained-internal"]);
+  });
+
+  it("counts a declared name the release exported, when its block later gained an alias", () => {
+    const withAlias = (internal: boolean) =>
+      `// ${internal ? "@internal" : "@public"}\nexport const declared: string;\nexport { declared as added }`;
+    expect(
+      names(
+        mapSource(withAlias(false)),
+        mapSource(withAlias(true)),
+        mapSource("// @public\nexport const declared: string;"),
+      ),
+    ).toEqual(["added:gained-internal"]);
+  });
+
+  it("counts a name that is a later alias in the released block", () => {
+    expect(
+      names(
+        mapSource(block("later")),
+        mapSource(block("later", true)),
+        mapSource(aliasBlock(["first", "later"])),
+      ),
+    ).toEqual(["later:gained-internal"]);
+  });
+
+  it("counts a name the release re-exported from another package", () => {
+    expect(
+      names(
+        mapSource(block("ScaleBar")),
+        mapSource(block("ScaleBar", true)),
+        mapSource("export { ScaleBar }"),
+      ),
+    ).toEqual(["ScaleBar:gained-internal"]);
+  });
+
+  it("counts the name when a listed released report cannot be read", () => {
+    const unreadable: Source = { list: RELEASED.list, read: () => null };
+    expect(
+      names(
+        mapSource(block("MapDefaults")),
+        mapSource(block("MapDefaults", true)),
+        unreadable,
+      ),
+    ).toEqual(["MapDefaults:gained-internal"]);
+  });
+
+  it("counts it when there is no release to compare with", () => {
+    expect(
+      names(
+        mapSource(block("MapDefaults")),
+        mapSource(block("MapDefaults", true)),
+        null,
+      ),
+    ).toEqual(["MapDefaults:gained-internal"]);
+  });
+
+  it("still judges any other change to a name the release lacks", () => {
+    expect(
+      names(
+        mapSource(block("Changed", false, "a"), block("Removed")),
+        mapSource(block("Changed", false, "b")),
+        RELEASED,
+      ),
+    ).toEqual(["Changed:changed", "Removed:removed"]);
+  });
+});
+
 describe("isMarkedBreaking", () => {
   it("accepts a ! after the type, with or without a scope", () => {
     expect(isMarkedBreaking("refactor!: remove a field", "")).toBe(true);
