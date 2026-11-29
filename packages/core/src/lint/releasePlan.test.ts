@@ -637,6 +637,43 @@ describe("repositorySources on a git repository", () => {
     ).toContain("@mapcairn/legacy");
   });
 
+  it.each([
+    ["a space", "my package"],
+    ["a quote", 'say "hi"'],
+    ["non-ASCII characters", "pakket-é"],
+    ["a capital letter", "Legacy"],
+  ])(
+    "fails closed on a package folder name with %s at the tag",
+    (_label, folder) => {
+      const root = repository();
+      write(root, `packages/${folder}/api/index.api.md`, REPORT_BEFORE);
+      git(root, "add", "-A");
+      git(root, "commit", "-q", "-m", "feat(core): odd folder (#4)");
+      git(root, "tag", "v0.4.0");
+      const reports = repositorySources(root).reports("v0.4.0");
+      expect(() => reports.packages()).toThrow(/not a package name/);
+    },
+  );
+
+  it("fails closed, with no empty list, when the tag's packages cannot be listed", () => {
+    const root = repository();
+    const blob = git(root, "rev-parse", "HEAD:docs/a.md");
+    git(root, "tag", "v0.5.0", blob);
+    const reports = repositorySources(root).reports("v0.5.0");
+    expect(() => reports.packages()).toThrow(/could not be read/);
+  });
+
+  it("does not take a file under packages as a package", () => {
+    const root = repository();
+    write(root, "packages/README.md", "x");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "docs: readme (#5)");
+    git(root, "tag", "v0.6.0");
+    expect(repositorySources(root).reports("v0.6.0").packages()).toEqual([
+      "core",
+    ]);
+  });
+
   it("asks gh once for the merged pull requests and keys them by merge commit", () => {
     const calls: string[][] = [];
     const gh = (args: string[]) => {

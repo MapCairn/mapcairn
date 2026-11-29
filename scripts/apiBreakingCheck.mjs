@@ -282,14 +282,10 @@ export function escapeAnnotation(text) {
  * @param {string} tag
  * @param {string} root
  * @returns {import("./release/apiChanges.mjs").ReportSource}
- * @throws {Error} When git cannot list a folder at the tag, or the tag holds no API report at all, so the tag is no baseline.
+ * @throws {Error} When git cannot list the packages or a folder at the tag, a package folder has a name `tagReports` does not accept, or the tag holds no API report at all, so the tag is no baseline.
  */
 export function releasedReports(tag, root) {
   const reports = tagReports(tag, root);
-  const folders = git(["ls-tree", "--name-only", tag, "packages/"], root);
-  if (!folders.ok) {
-    throw new Error(`The API reports at ${tag} could not be read.`);
-  }
   /** @type {Map<string, string[]>} */
   const files = new Map();
   for (const name of reportedPackages(reports)) {
