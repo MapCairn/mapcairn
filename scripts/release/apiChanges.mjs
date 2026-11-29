@@ -36,18 +36,6 @@ function reportBody(report) {
 }
 
 /**
- * Whether a report holds its whole fenced `ts` block. An empty or cut-off
- * report does not, although `parseReport` reads it as one with no exports, as
- * it reads a whole report that exports no names.
- *
- * @param {string} report
- * @returns {boolean}
- */
-export function hasReportBody(report) {
-  return REPORT_FENCE.test(report);
-}
-
-/**
  * Splits a report into its exported entries. Blocks that share a name (the
  * overloads of a function, declarations that merge) are joined into one entry.
  * API Extractor separates the
@@ -85,25 +73,110 @@ export function parseReport(report) {
   return entries;
 }
 
-/** A line that exports a name declared or imported elsewhere, with or without an alias. */
-const EXPORT_LINE = /^export\s*\{\s*(?:[\w$]+\s+as\s+)?([\w$]+)\s*\}/;
+/** A line that exports one name declared or imported elsewhere, with or without an alias. */
+const EXPORT_LINE = /^export\s*\{\s*([\w$]+)(?:\s+as\s+([\w$]+))?\s*\}/;
+/** A line that starts an export at the top level of a report. */
+const TOP_LEVEL_EXPORT = /^export\b/;
+/** A star export of a MapCairn package or one of its subpaths, capturing the package. */
+const SDK_STAR_EXPORT =
+  /^export\s+\*\s+from\s+["']@mapcairn\/([^/"']+)(?:\/[^"']*)?["']/;
+/** The header of a namespace. */
+const NAMESPACE_HEADER = /^(?:export\s+)?(?:declare\s+)?namespace\s/;
+/** A warning that names a type an entry point uses and does not export. */
+const FORGOTTEN_EXPORT =
+  /\(ae-forgotten-export\) The symbol "([^"]+)" needs to be exported/g;
+/** The id of that warning, wherever a report prints it. */
+const FORGOTTEN_EXPORT_ID = /ae-forgotten-export/g;
+/** The number API Extractor adds to a name that is already taken. */
+const TAKEN_NAME_SUFFIX = /_\d+$/;
 
 /**
- * Every name a report entry may be exported under: the entry's own, and the one
- * on each of its exported declaration lines and `export { ... }` lines. A
- * declaration exported under several names is one block, which `parseReport`
- * names after the first alias only.
+ * The names on a line that exports: the declared one, or the local name and
+ * the alias of an `export { ... }` line.
+ *
+ * @param {string} line
+ * @returns {string[] | null} Null for any other form of export.
+ */
+function exportLineNames(line) {
+  const declared = DECLARATION.exec(line);
+  if (declared !== null) {
+    return [declared[1]];
+  }
+  const listed = EXPORT_LINE.exec(line);
+  return listed === null ? null : listed.slice(1).filter(Boolean);
+}
+
+/**
+ * Every name the declaration in a report entry goes by. A declaration exported
+ * under several names is one block, which `parseReport` names after the first
+ * alias only.
  *
  * @param {ReportEntry} entry
- * @returns {string[]}
+ * @returns {string[] | null} Null when the names cannot all be told: the entry
+ *   exports nothing by name (a block of imports, a module augmentation, part
+ *   of a split declaration), or holds a form of export not read here, such as
+ *   a star export.
  */
-export function entryNames(entry) {
-  return [
-    entry.name,
-    ...entry.lines.flatMap(
-      (line) => (DECLARATION.exec(line) ?? EXPORT_LINE.exec(line))?.[1] ?? [],
-    ),
-  ];
+export function declaredNames(entry) {
+  const found = entry.lines
+    .filter((line) => TOP_LEVEL_EXPORT.test(line))
+    .map(exportLineNames);
+  if (found.length === 0 || found.includes(null)) {
+    return null;
+  }
+  return found.flatMap((names) => names ?? []);
+}
+
+/**
+ * Every name through which a report may have given a host a declaration: each
+ * export, each type a warning says it uses without exporting (the report does
+ * not print that type, so the warning is its only trace) and every word in a
+ * namespace, which can list types the report declares nowhere else. A star
+ * export of a package whose reports the caller reads adds none, since those
+ * list them. A type that only such a hidden type uses is named nowhere, so it
+ * is not found.
+ *
+ * @param {string} report
+ * @param {ReadonlySet<string>} readPackages The packages whose reports the
+ *   caller reads, by folder name (`core` for `@mapcairn/core`).
+ * @returns {string[] | null} Null when the names are not all known: the report
+ *   does not hold its whole `ts` block (an empty or cut-off one reads as one
+ *   with no exports), or has a forgotten export warning or a form of export
+ *   not read here, which includes a star export of any other package.
+ */
+export function reachableNames(report, readPackages) {
+  if (!REPORT_FENCE.test(report)) {
+    return null;
+  }
+  const body = reportBody(report);
+  const warned = [...body.matchAll(FORGOTTEN_EXPORT)];
+  if (warned.length !== (body.match(FORGOTTEN_EXPORT_ID) ?? []).length) {
+    return null;
+  }
+  const names = warned.flatMap(([, name]) => [
+    name,
+    name.replace(TAKEN_NAME_SUFFIX, ""),
+  ]);
+  for (const { lines } of parseReport(report).values()) {
+    for (const line of lines) {
+      const starred = SDK_STAR_EXPORT.exec(line)?.[1];
+      if (
+        !TOP_LEVEL_EXPORT.test(line) ||
+        (starred !== undefined && readPackages.has(starred))
+      ) {
+        continue;
+      }
+      const exported = exportLineNames(line);
+      if (exported === null) {
+        return null;
+      }
+      names.push(...exported);
+    }
+    if (lines.some((line) => NAMESPACE_HEADER.test(line))) {
+      names.push(...(lines.join(" ").match(/[\w$]+/g) ?? []));
+    }
+  }
+  return names;
 }
 
 /**
