@@ -8,6 +8,7 @@ import type {
   LayersUrlState,
   MapClickEvent,
   MapEngineError,
+  MapEngineErrorReason,
   Message,
   PixelPoint,
   Services,
@@ -42,14 +43,28 @@ export interface MapControllerOptions {
 export type ConnectionNoticeKind = "offline" | "online";
 
 /**
- * A status banner that shows in the bottom centre: the error for a failed
- * Locate me, the connection notice, the message about a basemap, or the tile
- * error.
+ * A status banner that shows in the bottom centre: the notice for a map that
+ * cannot run, the error for a failed Locate me, the connection notice, the
+ * message about a basemap, or the tile error.
  */
-export type BannerKind = "locate" | "connection" | "basemap" | "tile";
+export type BannerKind =
+  | "engine"
+  | "locate"
+  | "connection"
+  | "basemap"
+  | "tile";
+
+/** What the engine notice says: the map could not start, or it stopped working. */
+export type EngineNoticeKind = "failed" | "stopped";
 
 /** The status banners the controller decides, for the interface that draws them. */
 export interface BannersView {
+  /**
+   * The engine notice to show, or null. A reload might fix it, so it is for a
+   * map that failed to load or stopped; no WebGL, a failed interface load and a
+   * failed image export are said elsewhere.
+   */
+  readonly engine: EngineNoticeKind | null;
   /** The connection notice to show, or null when there is none. */
   readonly connection: ConnectionNoticeKind | null;
   /** The tile error is to be shown: one is reported, it is not dismissed and no connection notice says the same. */
@@ -319,6 +334,10 @@ export interface MapController {
   readonly dismissTileError: () => void;
   /** The location hook says whether Locate me has failed, so its error is shown until it is dismissed there. */
   readonly locateErrorChanged: (failed: boolean) => void;
+  /** The map says why it cannot run, or null when it can. */
+  readonly engineErrorChanged: (reason: MapEngineErrorReason | null) => void;
+  /** Hides the engine notice until the next failure. */
+  readonly dismissEngineError: () => void;
 
   /** Saves a view still waiting to be saved and lets go of the services. */
   readonly dispose: () => void;

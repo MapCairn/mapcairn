@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { DevicePreferences } from "@mapcairn/core";
-import type { BannerKind, BannersView, ConnectionNoticeKind } from "./types";
+import type { DevicePreferences, MapEngineErrorReason } from "@mapcairn/core";
+import type {
+  BannerKind,
+  BannersView,
+  ConnectionNoticeKind,
+  EngineNoticeKind,
+} from "./types";
 
 /**
  * How long the browser's online signal must hold before the person is told it
@@ -13,6 +18,7 @@ export const CONNECTION_SETTLE_MS = 1500;
 
 /** The banners in the order that decides a tie: ones raised together lead in this order. */
 const BANNER_PRIORITY: readonly BannerKind[] = [
+  "engine",
   "locate",
   "connection",
   "basemap",
@@ -23,7 +29,8 @@ const BANNER_PRIORITY: readonly BannerKind[] = [
  * The one banner to show: the most recently raised of those that have
  * something to say (`raised` is a count, 0 for none), so a stale banner never
  * hides a current one. Banners raised together lead in the order locate,
- * connection, basemap, tile.
+ * connection, basemap, tile, and the notice for a map that cannot run leads
+ * them all.
  */
 export function leadingBanner(
   raised: Readonly<Record<BannerKind, number>>,
@@ -36,6 +43,15 @@ export function leadingBanner(
   }
   return lead;
 }
+
+/**
+ * The notice each reason for a map that cannot run is said by. A reason left
+ * out is said elsewhere: no WebGL and a failed load of the interface each draw
+ * their own notice in the map's place, and a failed image export is not the
+ * map's failure.
+ */
+const ENGINE_NOTICES: Partial<Record<MapEngineErrorReason, EngineNoticeKind>> =
+  { "load-failed": "failed", stopped: "stopped" };
 
 /** What the status banners are built over. */
 export interface BannersOptions {
@@ -68,9 +84,12 @@ export function createBanners({ preferences, changed }: BannersOptions) {
   let tileDismissed = false;
   let locateFailed = false;
   let basemapFailed = false;
+  let engine: EngineNoticeKind | null = null;
+  let engineDismissed = false;
   let view: BannersView | undefined;
   /** When each banner was raised, as a count; 0 while it has nothing to say. */
   const raised: Record<BannerKind, number> = {
+    engine: 0,
     locate: 0,
     connection: 0,
     basemap: 0,
@@ -81,6 +100,7 @@ export function createBanners({ preferences, changed }: BannersOptions) {
   /** Stamps the banners that have just come up, all with one count, and clears the ones that went. */
   const observe = (): void => {
     const present: Record<BannerKind, boolean> = {
+      engine: engine !== null && !engineDismissed,
       locate: locateFailed,
       connection: notice !== null,
       basemap: basemapFailed,
@@ -137,6 +157,19 @@ export function createBanners({ preferences, changed }: BannersOptions) {
       locateFailed = failed;
       observe();
     },
+    engineErrorChanged: (reason: MapEngineErrorReason | null): void => {
+      const next = reason === null ? null : (ENGINE_NOTICES[reason] ?? null);
+      // A dismissal is for the failure it named, so another kind, or none, ends it.
+      if (next !== engine) {
+        engineDismissed = false;
+      }
+      engine = next;
+      observe();
+    },
+    dismissEngineError: (): void => {
+      engineDismissed = true;
+      observe();
+    },
     /** The controller's own basemap failure is shown or gone. */
     basemapFailureChanged: (failed: boolean): void => {
       basemapFailed = failed;
@@ -153,10 +186,12 @@ export function createBanners({ preferences, changed }: BannersOptions) {
       const next = {
         connection: notice,
         tileError: tileFailed && !tileDismissed && notice === null,
+        engine: engineDismissed ? null : engine,
       };
       if (
         view?.connection !== next.connection ||
-        view.tileError !== next.tileError
+        view.tileError !== next.tileError ||
+        view.engine !== next.engine
       ) {
         view = next;
       }

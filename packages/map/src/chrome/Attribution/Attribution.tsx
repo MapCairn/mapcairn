@@ -490,7 +490,7 @@ export function Attribution({
         <ul className={styles.list}>
           {entries.map((entry) => (
             <li key={entry.text}>
-              {entry.href ? (
+              {entry.href && isWebAddress(entry.href) ? (
                 <a href={entry.href} rel="noopener" className={styles.link}>
                   {entry.text}
                 </a>

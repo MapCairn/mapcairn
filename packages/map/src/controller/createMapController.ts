@@ -211,6 +211,8 @@ export function createMapController({
     tileErrorChanged: andSync(banners.tileErrorChanged),
     dismissTileError: andSync(banners.dismissTileError),
     locateErrorChanged: andSync(banners.locateErrorChanged),
+    engineErrorChanged: andSync(banners.engineErrorChanged),
+    dismissEngineError: andSync(banners.dismissEngineError),
 
     dispose: () => {
       for (const release of releases.splice(0)) {

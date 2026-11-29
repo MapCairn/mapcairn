@@ -27,6 +27,80 @@ export interface MountLanguage {
 }
 
 /**
+ * A link a page gives the map: where it goes and what it is called. A link
+ * whose address the part that draws it does not accept is a `MountMapError`
+ * that names the property, and is left out again where it is drawn: the link
+ * out of the About block (`about.link`) takes an absolute `http` or `https`
+ * address only, and `about.homeLink` and `creditsLink` also take a path on the
+ * page's own site (`/about`). Neither takes `javascript:`, `data:`, another
+ * scheme or `//other.example`. A link needs an address and a name, so an empty
+ * one is an error. In releases after `0.2.0`, not in `0.2.0` or any earlier
+ * release.
+ */
+export interface MountLink {
+  /** An `http` or `https` address, or, where the link allows it, a path on the page's site. */
+  readonly href: string;
+  /** A name that says where the link goes, not "click here". A message key, or text as written. It is read in the map's language and is not marked with a `lang` of its own. */
+  readonly label: string;
+}
+
+/**
+ * The About block a page adds to Help: a heading, a line of text and up to two
+ * links. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+ */
+export interface MountAbout {
+  /** The block's heading. A message key, or text as written. It is a heading, so an empty one is an error. */
+  readonly heading: string;
+  /** What the page says about itself, as plain text. */
+  readonly text: string;
+  /** A link out, opened in a new tab. */
+  readonly link: MountLink;
+  /** A link to the page's own page about the site, opened in the same tab and shown first. */
+  readonly homeLink?: MountLink;
+}
+
+/**
+ * Notes a page words for what it knows and the map does not: which service
+ * answers a request and what is sent to it. Each is a message key, or text as
+ * written, and a note left out keeps the map's neutral default. Text is read in
+ * the map's language and is not marked with a `lang` of its own, so give it in
+ * that language. In releases after `0.2.0`, not in `0.2.0` or any earlier
+ * release.
+ */
+export interface MountNotes {
+  /** The privacy statement under Privacy in Settings. Leave it and `privacyHref` out and Settings has no Privacy part. */
+  readonly privacy?: string;
+  /** The note under the buttons of the directions panel. */
+  readonly routing?: string;
+  /** The note under "Look up address" on the pin card. */
+  readonly pinLookup?: string;
+}
+
+/**
+ * What a page says when its map cannot run, and what it offers to do about
+ * it. The map has no words of its own for this notice, so it draws one only
+ * when the page gives these, and it never reloads, because what a reload would
+ * reload is the page's to decide. A map on a device with no WebGL, or whose
+ * interface could not load, is said in the map's place and not here. In
+ * releases after `0.2.0`, not in `0.2.0` or any earlier release.
+ */
+export interface MountEngineNotice {
+  /** Said when the map could not start. A message key, or text as written. It cannot be empty. */
+  readonly failed: string;
+  /** Said when the map stopped working after it had started. It cannot be empty. */
+  readonly stopped: string;
+  /**
+   * The name of a button, such as "Reload the page". Pressing it sends the
+   * `noticeaction` event (`mapcairn-notice-action` on the element) and nothing
+   * else: what it does, such as reloading the page, is the page's to decide,
+   * so a page that gives `action` must listen for the event, or the button does
+   * nothing. An empty or blank text, or leaving it out, means no action: the notice has
+   * only Dismiss.
+   */
+  readonly action?: string;
+}
+
+/**
  * What a map is mounted with, besides its element. Every option is optional.
  */
 export interface MapCairnOptions {
@@ -85,6 +159,21 @@ export interface MapCairnOptions {
    * releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   readonly regionId?: string;
+  /** Notes in the page's words. See {@link MountNotes}. Setting them draws the map again. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  readonly notes?: MountNotes;
+  /**
+   * Where the privacy policy is, shown as a link under Privacy in Settings: a
+   * path on the page's site (`/privacy`) or an `http` or `https` address. Any
+   * other address (`javascript:`, `data:`, `//other.example`) is a
+   * `MountMapError` naming this option. No link when left out or empty. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  readonly privacyHref?: string;
+  /** The About block in Help. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  readonly about?: MountAbout;
+  /** A link to the page's own About page, listed after the map credits. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  readonly creditsLink?: MountLink;
+  /** The notice for a map that cannot run. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  readonly engineNotice?: MountEngineNotice;
   /**
    * Whether the map is wrapped in the page's `main` landmark. False when left
    * out, because a page has one `main` landmark and usually has its own. In
@@ -130,6 +219,25 @@ export interface MapHandleEvents {
    * not valid or needs `services.layerSource` (kind `invalid-option`).
    */
   readonly error: MapEngineError | MountMapError;
+  /**
+   * The button of a notice the page worded was pressed: today the action of
+   * `engineNotice`. What it does is the page's to decide. In releases after
+   * `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  readonly noticeaction: NoticeAction;
+}
+
+/**
+ * Which notice's button was pressed. In releases after `0.2.0`, not in `0.2.0`
+ * or any earlier release.
+ */
+export interface NoticeAction {
+  /**
+   * The notice. The known value is `"engine"`, the notice for a map that could
+   * not start or stopped. Other kinds may be added, so a listener needs a
+   * default for a value it does not know.
+   */
+  readonly notice: string;
 }
 
 /** A map that was drawn in an element. */

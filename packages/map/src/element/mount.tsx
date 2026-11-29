@@ -112,6 +112,7 @@ export function mountMapCairn(
     click: new Set(),
     featuretap: new Set(),
     error: new Set(),
+    noticeaction: new Set(),
   };
   function emit<K extends keyof MapHandleEvents>(
     type: K,
@@ -186,6 +187,10 @@ export function mountMapCairn(
                 regionId={valid.regionId}
                 mainLandmark={valid.mainLandmark}
                 brand={slots.brand}
+                content={options}
+                onNoticeAction={() =>
+                  emit("noticeaction", { notice: "engine" })
+                }
                 getAdapter={() => tap.mountedAdapter() ?? null}
                 onViewChange={(view: ViewState) => {
                   tap.rememberView(view);

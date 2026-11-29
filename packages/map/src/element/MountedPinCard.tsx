@@ -16,6 +16,8 @@ export interface MountedPinCardProps {
   /** Where the pin is. */
   readonly position: LatLng;
   readonly onClear: () => void;
+  /** The page's note on what the address lookup sends, in place of the default. */
+  readonly lookupNote?: string;
   readonly ref: Ref<PinCardHandle>;
 }
 
@@ -28,6 +30,7 @@ export interface MountedPinCardProps {
 export function MountedPinCard({
   position,
   onClear,
+  lookupNote,
   ref,
 }: MountedPinCardProps) {
   const focusSection = useContext(PinSectionFocus);
@@ -36,6 +39,7 @@ export function MountedPinCard({
     <PinCard
       position={position}
       headingLevel={4}
+      lookupNote={lookupNote}
       onClear={() => {
         focusSection();
         onClear();

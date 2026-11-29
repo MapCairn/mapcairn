@@ -15,6 +15,11 @@ export type {
   MapHandle,
   MapHandleEvents,
   MapUpdate,
+  MountAbout,
+  MountEngineNotice,
   MountLanguage,
+  MountLink,
+  MountNotes,
+  NoticeAction,
   SetViewOptions,
 } from "./types";

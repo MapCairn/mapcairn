@@ -160,7 +160,7 @@ describe("the tile error", () => {
     const { controller, go } = setup();
     controller.tileErrorChanged(true);
     go(false);
-    expect(controller.getState().banners).toEqual({
+    expect(controller.getState().banners).toMatchObject({
       connection: "offline",
       tileError: false,
     });
@@ -242,25 +242,29 @@ describe("which banner leads", () => {
     expect(leading(controller)).toBe("tile");
   });
 
-  it("ranks banners raised together as locate, connection, basemap, tile", () => {
+  it("ranks banners raised together as engine, locate, connection, basemap, tile", () => {
+    const none = { engine: 0, locate: 0, connection: 0, basemap: 0, tile: 0 };
     expect(
-      leadingBanner({ locate: 1, connection: 1, basemap: 1, tile: 1 }),
+      leadingBanner({
+        engine: 1,
+        locate: 1,
+        connection: 1,
+        basemap: 1,
+        tile: 1,
+      }),
+    ).toBe("engine");
+    expect(
+      leadingBanner({ ...none, locate: 1, connection: 1, basemap: 1, tile: 1 }),
     ).toBe("locate");
-    expect(
-      leadingBanner({ locate: 0, connection: 1, basemap: 1, tile: 1 }),
-    ).toBe("connection");
-    expect(
-      leadingBanner({ locate: 0, connection: 0, basemap: 1, tile: 1 }),
-    ).toBe("basemap");
-    expect(
-      leadingBanner({ locate: 0, connection: 0, basemap: 0, tile: 1 }),
-    ).toBe("tile");
-    expect(
-      leadingBanner({ locate: 1, connection: 2, basemap: 0, tile: 0 }),
-    ).toBe("connection");
-    expect(
-      leadingBanner({ locate: 0, connection: 0, basemap: 0, tile: 0 }),
-    ).toBeNull();
+    expect(leadingBanner({ ...none, connection: 1, basemap: 1, tile: 1 })).toBe(
+      "connection",
+    );
+    expect(leadingBanner({ ...none, basemap: 1, tile: 1 })).toBe("basemap");
+    expect(leadingBanner({ ...none, tile: 1 })).toBe("tile");
+    expect(leadingBanner({ ...none, locate: 1, connection: 2 })).toBe(
+      "connection",
+    );
+    expect(leadingBanner(none)).toBeNull();
   });
 });
 
@@ -304,5 +308,70 @@ describe("a basemap reported unavailable while the device is offline", () => {
     controller.basemapUnavailable(basemap("bright"), new Set(["bright"]));
     expect(controller.getState().basemapFailure?.id).toBe("bright");
     expect(controller.getState().basemapId).toBe("osm");
+  });
+});
+
+describe("the engine error", () => {
+  const engine = (controller: ReturnType<typeof setup>["controller"]) =>
+    controller.getState().banners.engine;
+
+  it("says a map that failed to start or stopped, which a reload might fix", () => {
+    const { controller } = setup();
+    expect(engine(controller)).toBeNull();
+    controller.engineErrorChanged("load-failed");
+    expect(engine(controller)).toBe("failed");
+    controller.engineErrorChanged("stopped");
+    expect(engine(controller)).toBe("stopped");
+  });
+
+  it.each([
+    "webgl-unavailable",
+    "interface-load-failed",
+    "export-failed",
+  ] as const)("leaves %s to what else says it", (reason) => {
+    const { controller } = setup();
+    controller.engineErrorChanged(reason);
+    expect(engine(controller)).toBeNull();
+    expect(controller.getState().banner).toBeNull();
+  });
+
+  it("is gone when the map works again, and a dismissed one comes back for the next failure only", () => {
+    const { controller } = setup();
+    controller.engineErrorChanged("stopped");
+    controller.dismissEngineError();
+    expect(engine(controller)).toBeNull();
+    controller.engineErrorChanged("stopped");
+    expect(engine(controller)).toBeNull();
+    controller.engineErrorChanged(null);
+    controller.engineErrorChanged("stopped");
+    expect(engine(controller)).toBe("stopped");
+  });
+
+  it("comes back when the failure is another kind, though the first was dismissed", () => {
+    const { controller } = setup();
+    controller.engineErrorChanged("load-failed");
+    controller.dismissEngineError();
+    controller.engineErrorChanged("stopped");
+    expect(engine(controller)).toBe("stopped");
+  });
+
+  it("is the banner shown, and leads when it is raised with another", () => {
+    const { controller } = setup();
+    controller.engineErrorChanged("stopped");
+    expect(controller.getState().banner).toBe("engine");
+    controller.dismissEngineError();
+    controller.locateErrorChanged(true);
+    controller.engineErrorChanged(null);
+    controller.engineErrorChanged("stopped");
+    expect(controller.getState().banner).toBe("engine");
+  });
+
+  it("gives way to a banner raised after it, and returns when that one goes", () => {
+    const { controller, go } = setup();
+    controller.engineErrorChanged("stopped");
+    go(false);
+    expect(controller.getState().banner).toBe("connection");
+    controller.dismissConnectionNotice();
+    expect(controller.getState().banner).toBe("engine");
   });
 });

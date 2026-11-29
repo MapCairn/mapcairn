@@ -662,6 +662,18 @@ describe("privacy", () => {
 });
 
 describe("privacy link left out", () => {
+  it.each([
+    "javascript:alert(1)",
+    "data:text/html,x",
+    "//evil.example",
+    "/\\evil.example",
+  ])("draws no link for %s, used directly", (href) => {
+    renderSettings({ props: { privacyHref: href, privacyNote: "Host note." } });
+    expect(
+      screen.queryByRole("link", { name: "Read the privacy policy" }),
+    ).toBeNull();
+  });
+
   it("shows no link when the host passes an empty address, and keeps the statement", () => {
     renderSettings({ props: { privacyHref: "", privacyNote: "Host note." } });
     expect(

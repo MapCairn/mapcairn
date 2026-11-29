@@ -229,7 +229,8 @@ describe("what the build appends to the declarations", () => {
        * is not defined yet. Keep the objects you pass as \`services\`, \`layers\`,
        * \`basemaps\` and \`languages\` the same from one render to the next, because a
        * new one with other data draws the map again, and so does a change of
-       * \`regionId\` or \`mainLandmark\` (or their attributes).
+       * \`regionId\`, \`mainLandmark\` (or their attributes), \`notes\`, \`privacyHref\`,
+       * \`about\`, \`creditsLink\` or \`engineNotice\`.
        * @packageDocumentation
        */
 
@@ -261,6 +262,11 @@ describe("what the build appends to the declarations", () => {
                       basemaps?: MapCairnMapElement["basemaps"];
                       layers?: MapCairnMapElement["layers"];
                       languages?: MapCairnMapElement["languages"];
+                      notes?: MapCairnMapElement["notes"];
+                      privacyHref?: MapCairnMapElement["privacyHref"];
+                      about?: MapCairnMapElement["about"];
+                      creditsLink?: MapCairnMapElement["creditsLink"];
+                      engineNotice?: MapCairnMapElement["engineNotice"];
                       regionId?: MapCairnMapElement["regionId"];
                       mainLandmark?: MapCairnMapElement["mainLandmark"];
                       view?: MapCairnMapElement["view"];
@@ -269,6 +275,7 @@ describe("what the build appends to the declarations", () => {
                       "onmapcairn-click"?: (event: MapCairnMapEventMap["mapcairn-click"]) => void;
                       "onmapcairn-feature-tap"?: (event: MapCairnMapEventMap["mapcairn-feature-tap"]) => void;
                       "onmapcairn-error"?: (event: MapCairnMapEventMap["mapcairn-error"]) => void;
+                      "onmapcairn-notice-action"?: (event: MapCairnMapEventMap["mapcairn-notice-action"]) => void;
                   };
               }
           }
