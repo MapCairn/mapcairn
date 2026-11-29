@@ -5,19 +5,14 @@ import {
   FakeDevicePreferences,
   type FakeServices,
 } from "@mapcairn/core";
-import {
-  LiveRegionProvider,
-  ServicesProvider,
-  TooltipProvider,
-} from "@mapcairn/map";
 import { tokenValues } from "@mapcairn/theme";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { HostProvider } from "../host/HostProvider";
 import { APP_ICONS } from "./appIcons";
 import {
-  COMPONENT_NAMES,
   DESIGN_GUIDE_MARKER,
   DesignGuide,
   GUIDE_SECTIONS,
@@ -27,17 +22,31 @@ import { CONTRAST_PAIRS } from "./guideData";
 
 vi.setConfig({ testTimeout: 20_000 });
 
+/** A stand-in for the element: the real one is covered where it is drawn. */
+vi.mock("@mapcairn/map", async (importOriginal) => {
+  const original = await importOriginal<object>();
+  return {
+    ...original,
+    defineMapCairnElement: () => {
+      if (customElements.get("mapcairn-map") !== undefined) {
+        return;
+      }
+      customElements.define(
+        "mapcairn-map",
+        class extends HTMLElement {
+          services: unknown;
+          messageStore: unknown;
+        },
+      );
+    },
+  };
+});
+
 const loaded = (): Promise<FontGateResult> =>
   Promise.resolve({ loaded: true, reason: "" });
 
 function providers(services: FakeServices, children: ReactNode) {
-  return (
-    <ServicesProvider services={services}>
-      <LiveRegionProvider>
-        <TooltipProvider>{children}</TooltipProvider>
-      </LiveRegionProvider>
-    </ServicesProvider>
-  );
+  return <HostProvider services={services}>{children}</HostProvider>;
 }
 
 async function renderGuide(
@@ -164,73 +173,45 @@ describe("DesignGuide", () => {
     }
   });
 
-  it("demonstrates every primitive under its own heading", async () => {
+  it("draws one map element with its label, the host's services and message store", async () => {
+    const services = await renderGuide();
+    const section = screen.getByRole("region", { name: "Map element" });
+    const elements = section.querySelectorAll("mapcairn-map");
+    expect(elements).toHaveLength(1);
+    const element = elements[0] as HTMLElement & { services: unknown };
+    expect(element.getAttribute("label")).toBe("Example map");
+    expect(element.services).toBe(services);
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+  });
+
+  it("shows no primitive of the SDK, whose states are shown on the fixture page", async () => {
     await renderGuide();
-    const components = screen.getByRole("region", { name: "Components" });
-    for (const name of COMPONENT_NAMES) {
-      expect(
-        within(components).getByRole("heading", { level: 3, name }),
-      ).toBeInTheDocument();
-    }
+    const main = screen.getByRole("main");
+    expect(within(main).queryByRole("switch")).toBeNull();
+    expect(within(main).queryByRole("slider")).toBeNull();
+    expect(within(main).queryByRole("alert")).toBeNull();
     expect(
-      within(components).getByRole("button", { name: "Measure" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    expect(
-      within(components).getByRole("button", { name: "Undo last point" }),
-    ).toHaveAttribute("aria-disabled", "true");
-    expect(within(components).getByRole("alert")).toBeInTheDocument();
-    expect(
-      within(components).getAllByRole("switch").length,
-    ).toBeGreaterThanOrEqual(3);
-    expect(within(components).getAllByRole("slider").length).toBe(2);
+      screen.queryByRole("heading", { level: 3, name: "IconButton" }),
+    ).toBeNull();
   });
 
-  it("toggles the demo controls that hold state", async () => {
-    await renderGuide();
-    const chip = screen.getByRole("button", { name: "Satellite" });
-    expect(chip).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(chip);
-    expect(chip).toHaveAttribute("aria-pressed", "true");
-    const toggle = screen.getByRole("button", { name: "Measure" });
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-pressed", "false");
-    const streets = screen.getByRole("button", { name: "Streets" });
-    fireEvent.click(streets);
-    expect(streets).toHaveAttribute("aria-pressed", "false");
-  });
-
-  it("moves the current choice between list rows", async () => {
-    await renderGuide();
-    const positron = screen.getByRole("button", { name: /Positron/ });
-    const liberty = screen.getByRole("button", { name: /Liberty/ });
-    expect(positron).toHaveAttribute("aria-current", "true");
-    fireEvent.click(liberty);
-    expect(liberty).toHaveAttribute("aria-current", "true");
-    expect(positron).not.toHaveAttribute("aria-current");
-    fireEvent.click(positron);
-    expect(positron).toHaveAttribute("aria-current", "true");
-  });
-
-  it("keeps the demo messages on the page when dismissed", async () => {
-    await renderGuide();
-    const components = screen.getByRole("region", { name: "Components" });
-    for (const dismiss of within(components).getAllByRole("button", {
-      name: "Dismiss",
-    })) {
-      fireEvent.click(dismiss);
-    }
-    expect(within(components).getByRole("alert")).toHaveTextContent(
-      "Search is not responding.",
-    );
-    expect(within(components).getAllByRole("status")).toHaveLength(2);
-  });
-
-  it("sets the theme through the theme service", async () => {
+  it("stores the theme choice through the settings service", async () => {
     const services = await renderGuide();
     const group = screen.getByRole("radiogroup", { name: "Theme" });
     fireEvent.click(within(group).getByRole("radio", { name: "Dark" }));
     expect(services.settings.get().theme).toBe("dark");
-    expect(services.fakes.theme.appliedTheme).toBe("dark");
+    expect(within(group).getByRole("radio", { name: "Dark" })).toBeChecked();
+  });
+
+  it("starts with the stored theme choice selected", async () => {
+    const services = createFakeServices();
+    services.settings.set({ theme: "light" });
+    render(providers(services, <DesignGuide checkFont={loaded} />));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const group = screen.getByRole("radiogroup", { name: "Theme" });
+    expect(within(group).getByRole("radio", { name: "Light" })).toBeChecked();
   });
 
   it("reports the font as loaded, visibly and as data", async () => {

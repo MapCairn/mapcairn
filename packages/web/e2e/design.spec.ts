@@ -3,13 +3,26 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { DesignPage } from "./pages/DesignPage";
+import type { MapPage } from "./pages/MapPage";
 import {
   axeViolations,
   findLongMotion,
   findMissingFocusRings,
   inspectControls,
 } from "./support/a11y";
-import { viewportDetails } from "./support/states";
+import { collapseCredits, viewportDetails } from "./support/states";
+
+test.use({ fastCredits: true });
+
+/**
+ * Waits until the example map has loaded and its credits, which show by
+ * themselves at first, have collapsed, so a scan of the whole page sees the
+ * page and not a loading bar or a popover passing over it.
+ */
+async function settleMap(mapPage: MapPage): Promise<void> {
+  await mapPage.waitForMap();
+  await collapseCredits(mapPage);
+}
 
 /*
  * The living style guide at /design. It exists only in development and e2e
@@ -110,6 +123,7 @@ test.describe("design guide", () => {
     await expect(page.getByRole("main")).toHaveCount(1);
     await expect(design.nav).toBeVisible();
     await expect(page.getByRole("banner")).toHaveCount(1);
+    await expect(design.mapSection.locator("mapcairn-map")).toHaveCount(1);
     expect(
       consoleMessages.filter((message) => message.startsWith("error:")),
     ).toEqual([]);
@@ -143,10 +157,11 @@ test.describe("design guide", () => {
     await expect(design.contrastTable.getByText("Pass")).toHaveCount(count * 2);
   });
 
-  test("never scrolls sideways at 320px wide", async ({ page }) => {
+  test("never scrolls sideways at 320px wide", async ({ page, mapPage }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const design = new DesignPage(page);
     await design.goto();
+    await settleMap(mapPage);
     expect(await horizontalOverflow(page)).toEqual([]);
   });
 
@@ -156,14 +171,14 @@ test.describe("design guide", () => {
     await page.emulateMedia({ colorScheme: "light" });
     const design = new DesignPage(page);
     await design.goto();
-    await design.themeControl.getByRole("radio", { name: "Dark" }).click();
+    await design.themeControl.getByText("Dark").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
     await expect(design.themeControl).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(
       design.themeControl.getByRole("radio", { name: "Dark" }),
-    ).toHaveAttribute("aria-checked", "true");
+    ).toBeChecked();
   });
 
   test("a nav link brings its section into view below the sticky nav", async ({
@@ -171,8 +186,11 @@ test.describe("design guide", () => {
   }) => {
     const design = new DesignPage(page);
     await design.goto();
-    await design.nav.getByRole("link", { name: "Components" }).click();
-    const heading = page.getByRole("heading", { level: 2, name: "Components" });
+    await design.nav.getByRole("link", { name: "Map element" }).click();
+    const heading = page.getByRole("heading", {
+      level: 2,
+      name: "Map element",
+    });
     await expect(heading).toBeInViewport();
     const navBox = await design.nav.boundingBox();
     const headingBox = await heading.boundingBox();
@@ -181,60 +199,34 @@ test.describe("design guide", () => {
     );
   });
 
-  test("the keyboard reaches every interactive demo", async ({ page }) => {
+  test("the keyboard reaches the theme control and every nav link, in order", async ({
+    page,
+  }) => {
     const design = new DesignPage(page);
     await design.goto();
-    // Natively disabled controls (the disabled switch, slider and segmented
-    // control) are out of the Tab order by design, so they are left
-    // out; aria-disabled buttons stay focusable and are included. A segmented
-    // control is one tab stop, which is its roving tabindex.
-    const stops = await page.evaluate(() => {
-      const main = document.querySelector('[data-testid="design-guide"]');
-      const controls = [
-        ...(main?.querySelectorAll<HTMLElement>(
-          "a[href], button, input, select, textarea, [tabindex]",
-        ) ?? []),
-      ].filter(
-        (element) =>
-          element.tabIndex >= 0 &&
-          !(element as HTMLButtonElement).disabled &&
-          element.checkVisibility(),
-      );
-      return controls.map((element, index) => {
-        element.dataset.e2eStop = String(index);
-        return `${index} ${element.getAttribute("aria-label") ?? element.textContent?.trim().slice(0, 30)}`;
-      });
-    });
-    expect(stops.length).toBeGreaterThan(25);
-
-    // A segmented control's group is a tab stop that hands focus straight to
-    // its checked item, so focus inside a stop counts as reaching it.
-    const reached = new Set<string>();
-    for (let press = 0; press < stops.length + 40; press += 1) {
+    const sections = ["Colour", "Contrast", "Map element"];
+    // The radio group is one tab stop, which is the native roving of radios.
+    const reached: string[] = [];
+    for (let press = 0; press < 60; press += 1) {
       await page.keyboard.press("Tab");
-      const focused = await page.evaluate(() => {
-        const found: string[] = [];
-        for (
-          let node = document.activeElement as HTMLElement | null;
-          node;
-          node = node.parentElement
-        ) {
-          if (node.dataset.e2eStop !== undefined) {
-            found.push(node.dataset.e2eStop);
-          }
-        }
-        return found;
-      });
-      for (const stop of focused) {
-        reached.add(stop);
-      }
-      if (reached.size === stops.length) {
-        break;
-      }
+      reached.push(
+        await page.evaluate(() => {
+          const focused = document.activeElement as HTMLElement | null;
+          return (
+            focused
+              ?.closest('[role="radiogroup"]')
+              ?.getAttribute("aria-label") ??
+            focused?.textContent?.trim() ??
+            ""
+          );
+        }),
+      );
     }
-    expect(
-      stops.filter((stop) => !reached.has(stop.split(" ")[0] ?? "")),
-    ).toEqual([]);
+    expect(reached).toContain("Theme");
+    for (const section of sections) {
+      expect(reached).toContain(section);
+    }
+    expect(reached.indexOf("Theme")).toBeLessThan(reached.indexOf("Colour"));
   });
 
   test("the skip link is the first tab stop and moves focus to the content", async ({
@@ -272,12 +264,13 @@ test.describe("design guide accessibility @a11y", () => {
       test(
         `passes axe and the control checks in the ${colorScheme} theme at ${viewport.width}x${viewport.height} @a11y`,
         viewportDetails(viewport),
-        async ({ page }) => {
+        async ({ page, mapPage }) => {
           test.slow();
           await page.setViewportSize(viewport);
           await page.emulateMedia({ colorScheme });
           const design = new DesignPage(page);
           await design.goto();
+          await settleMap(mapPage);
           await expect(page.locator("html")).toHaveAttribute(
             "data-theme",
             colorScheme,
@@ -293,11 +286,12 @@ test.describe("design guide accessibility @a11y", () => {
     }
   }
 
-  test("every control shows a focus ring @a11y", async ({ page }) => {
+  test("every control shows a focus ring @a11y", async ({ page, mapPage }) => {
     const design = new DesignPage(page);
     await design.goto();
+    await settleMap(mapPage);
     const result = await findMissingFocusRings(page, 160);
-    expect(result.visited).toBeGreaterThan(30);
+    expect(result.visited).toBeGreaterThan(15);
     expect(result.missing).toEqual([]);
   });
 
@@ -311,23 +305,26 @@ test.describe("design guide accessibility @a11y", () => {
 
   test("forced colours keep the page readable and in bounds @a11y", async ({
     page,
+    mapPage,
   }) => {
     test.slow();
     await page.emulateMedia({ forcedColors: "active" });
     await page.setViewportSize({ width: 320, height: 568 });
     const design = new DesignPage(page);
     await design.goto();
+    await settleMap(mapPage);
     expect(await axeViolations(page)).toEqual([]);
     expect(await horizontalOverflow(page)).toEqual([]);
     const result = await findMissingFocusRings(page, 160);
     expect(result.missing).toEqual([]);
   });
 
-  test("more contrast passes axe @a11y", async ({ page }) => {
+  test("more contrast passes axe @a11y", async ({ page, mapPage }) => {
     test.slow();
     await page.emulateMedia({ contrast: "more" });
     const design = new DesignPage(page);
     await design.goto();
+    await settleMap(mapPage);
     expect(await axeViolations(page)).toEqual([]);
   });
 });

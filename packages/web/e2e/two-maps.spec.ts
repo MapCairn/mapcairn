@@ -42,8 +42,10 @@ test.describe("two maps on one page", () => {
   }) => {
     await openTwoMaps(page, "?unlabelled");
 
+    // One violation for each landmark both maps repeat: the map, its search,
+    // its controls and its scale, and its credits while they show.
     const found = await violated(page);
-    expect(found["landmark-unique"]).toBeGreaterThanOrEqual(6);
+    expect(found["landmark-unique"]).toBeGreaterThanOrEqual(4);
     expect(found["duplicate-id"]).toBeUndefined();
   });
 

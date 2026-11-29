@@ -18,7 +18,8 @@ export class DesignPage {
   /** The element that carries `data-font-loaded`. */
   readonly fontGate: Locator;
   readonly contrastTable: Locator;
-  readonly components: Locator;
+  /** The section that draws the map element. */
+  readonly mapSection: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -29,17 +30,19 @@ export class DesignPage {
     this.themeControl = page.getByRole("radiogroup", { name: "Theme" });
     this.fontGate = page.getByTestId("font-gate");
     this.contrastTable = page.getByTestId("contrast-table");
-    this.components = page.getByRole("region", { name: "Components" });
+    this.mapSection = page.getByRole("region", { name: "Map element" });
   }
 
   /**
-   * Loads the page and waits until it has hydrated (the theme control is a
-   * browser-only demo) and the font gate has a result.
+   * Loads the page and waits until it has hydrated (the theme control is
+   * browser-only), the element has drawn its map and the font gate has a
+   * result.
    */
   async goto(): Promise<void> {
     const response = await this.page.goto("/design");
     expect(response?.status()).toBe(200);
     await expect(this.themeControl).toBeVisible();
+    await expect(this.mapSection.locator("[data-map-host]")).toBeAttached();
     await expect(this.fontGate).not.toHaveAttribute(
       "data-font-loaded",
       "pending",

@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { ThemeChoice } from "@mapcairn/core";
-import { SegmentedControl, SkipLink, useTheme } from "@mapcairn/map";
 import { ClientOnly } from "../app/ClientOnly";
-import { ComponentsSection } from "./ComponentSections";
+import { SkipLink } from "../parts/SkipLink/SkipLink";
 import * as styles from "./DesignGuide.css";
 import { FontSection } from "./FontSection";
 import {
@@ -19,9 +17,9 @@ import {
   TypeSection,
 } from "./FoundationSections";
 import type { FontGateResult } from "./fontGate";
+import { MapSection } from "./MapSection";
 import { DESIGN_GUIDE_MARKER } from "./marker";
-
-export { COMPONENT_NAMES } from "./ComponentSections";
+import { ThemeControl } from "./ThemeControl";
 
 export { DESIGN_GUIDE_MARKER };
 
@@ -41,31 +39,8 @@ export const GUIDE_SECTIONS = [
   { id: "layers", title: "Z layers" },
   { id: "brand", title: "Brand" },
   { id: "icons", title: "Icons" },
-  { id: "components", title: "Components" },
+  { id: "map", title: "Map element" },
 ] as const;
-
-const THEME_OPTIONS: readonly { value: ThemeChoice; label: string }[] = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
-
-/**
- * The page theme, set through the real theme service (`useTheme`), so it is
- * stored and applied exactly as the map's settings panel does it.
- */
-function ThemeToggle() {
-  const { choice, setChoice } = useTheme();
-  return (
-    <SegmentedControl
-      label="Theme"
-      options={THEME_OPTIONS}
-      value={choice}
-      onValueChange={(next) => setChoice(next as ThemeChoice)}
-      data-testid="design-theme"
-    />
-  );
-}
 
 /** Props for {@link DesignGuide}. */
 export interface DesignGuideProps {
@@ -74,15 +49,14 @@ export interface DesignGuideProps {
 }
 
 /**
- * The living style guide: every token and every primitive, built from the
- * real components and token values. Served at `/design` in development and
+ * The living style guide: every token, built from the real token values, and
+ * the map element. The primitives the element is made of are private, and
+ * their states are shown on the fixture page in `packages/map`. Served at `/design` in development and
  * e2e builds only (see `designGuideRoutes.ts`).
  *
- * @remarks It server-renders like any page of the host. Demos built on Radix
- *   or on a segmented control, and the theme control, render after hydration,
- *   because Radix writes inline styles that the strict style CSP blocks, a
- *   segmented control draws only in a browser and the theme depends on stored
- *   settings.
+ * @remarks It server-renders like any page of the host. The theme control and
+ *   the map render after hydration, because the theme depends on stored
+ *   settings and the map draws only in a browser.
  */
 export function DesignGuide({ checkFont }: DesignGuideProps) {
   return (
@@ -92,8 +66,8 @@ export function DesignGuide({ checkFont }: DesignGuideProps) {
         <div className={styles.headerText}>
           <h1 className={styles.title}>Design system</h1>
           <p className={styles.prose}>
-            MapCairn's tokens and components, rendered from the code. This page
-            exists only in development and test builds.
+            MapCairn's tokens and the map element, rendered from the code. This
+            page exists only in development and test builds.
           </p>
         </div>
         <div className={styles.themeControl}>
@@ -103,7 +77,7 @@ export function DesignGuide({ checkFont }: DesignGuideProps) {
               <span className={styles.caption}>Loading the theme control</span>
             }
           >
-            <ThemeToggle />
+            <ThemeControl />
           </ClientOnly>
         </div>
       </header>
@@ -136,7 +110,7 @@ export function DesignGuide({ checkFont }: DesignGuideProps) {
         <LayersSection />
         <BrandSection />
         <IconsSection />
-        <ComponentsSection />
+        <MapSection />
       </main>
     </div>
   );

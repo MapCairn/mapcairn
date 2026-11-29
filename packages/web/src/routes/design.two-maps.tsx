@@ -4,6 +4,7 @@ import type { MetaFunction } from "react-router";
 import { useSearchParams } from "react-router";
 import { ClientOnly } from "../app/ClientOnly";
 import { TwoMaps } from "../designGuide/TwoMaps";
+import { HostDocument } from "../host/HostDocument";
 
 /**
  * The query that leaves the two maps without a `label`, so a browser test can
@@ -21,15 +22,18 @@ export const meta: MetaFunction = () => [
 ];
 
 /**
- * React Router route module export: two maps on one page, for the browser
- * tests of their landmarks. Never bundled in production; see
+ * React Router route module export: two `<mapcairn-map>` elements on one page,
+ * for the browser tests of their landmarks. Never bundled in production; see
  * `designGuideRoutes.ts`.
  */
 export default function TwoMapsRoute() {
   const [params] = useSearchParams();
   return (
-    <ClientOnly fallback={null}>
-      <TwoMaps unlabelled={params.has(UNLABELLED_QUERY)} />
-    </ClientOnly>
+    <>
+      <HostDocument />
+      <ClientOnly fallback={null}>
+        <TwoMaps unlabelled={params.has(UNLABELLED_QUERY)} />
+      </ClientOnly>
+    </>
   );
 }

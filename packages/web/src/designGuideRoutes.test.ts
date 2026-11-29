@@ -31,10 +31,8 @@ describe("isDesignGuideEnabled", () => {
 describe("designGuideRoutes", () => {
   it("adds the /design route, the host theme stylesheets and the two-maps page in development and e2e", () => {
     for (const mode of ["development", "e2e"]) {
-      const [layout, hostTheme, ...rest] = designGuideRoutes(mode);
+      const [guide, twoMaps, hostTheme, ...rest] = designGuideRoutes(mode);
       expect(rest).toEqual([]);
-      expect(layout?.file).toBe("./routes/designInterface.tsx");
-      const [guide, twoMaps] = layout?.children ?? [];
       expect(guide?.path).toBe(DESIGN_GUIDE_PATH);
       expect(guide?.file).toBe("./routes/design.tsx");
       expect(twoMaps?.path).toBe(DESIGN_TWO_MAPS_PATH);
