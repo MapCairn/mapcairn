@@ -17,7 +17,7 @@ The SDK server-renders a stand-in for the map's controls, but not the map. The m
 
 - The packages import on a server without a browser. The root of `@mapcairn/sdk` carries no map engine, and the MapLibre adapter loads `maplibre-gl` only when a map draws, so importing the adapter in server code starts no engine. On a server, `defineMapCairnElement()` does nothing.
 - `chromeSkeletonHtml` returns the stand-in for the map's controls as a string of HTML: the search box, the buttons and the credits button, in the places the live controls use, so nothing moves when the map takes over. Every word you give it is escaped, so it adds no markup of its own to what you pass. That guarantee holds only for the string the function returns: do not join your own text to it before you write it into the page, because that text is not escaped. It is decorative, so it is hidden from assistive technology and cannot take focus, and it sets no `style` attribute and no script, so a strict Content Security Policy accepts it. It is a plain function: it needs no browser, and a server calls it as it calls any other.
-- The element draws nothing until its `services` property is set, and leaves what is inside it alone until then. When the map draws, it replaces the placeholder. Until then the server's markup stays, so the first paint does not wait for the engine.
+- The element draws nothing until its `services` property is set, and leaves what is inside it alone until then, so the server's markup is the first paint and does not wait for the engine. Once `services` is set, the element replaces what is inside it with its own markup, which draws nothing until a part of the interface has loaded, so for a moment, longer on a slow connection, the element shows only its background colour. The placeholder is not on screen during that moment.
 - The skeleton draws the controls of a map that names the tools `search`, `map-options`, `measure`, `locate` and `settings`. Pass `directions: true` or `draw: true` to `chromeSkeletonHtml` when the `tools` attribute names `directions` or `draw`, so each button is where the live one will be.
 
 ## Render the placeholder inside the element
@@ -58,7 +58,7 @@ export function renderPage(): string {
 }
 ```
 
-Give the element the map's height in your own stylesheet, as in Get started, and the basemap's background colour (`DEFAULT_BASEMAP_BACKGROUND`, and `DEFAULT_DARK_BASEMAP_BACKGROUND` in the dark theme), so the page does not jump or flash when the map arrives. Build the services separately for each request on the server if they hold any state, so one visitor's never reaches another's. Your build must put `@mapcairn/sdk/styles.css` into `/assets/app.css`, and serve the engine's worker file from your own origin, as in Get started.
+Give the element the map's height in your own stylesheet, as in Get started, and the basemap's background colour (`DEFAULT_BASEMAP_BACKGROUND`, and `DEFAULT_DARK_BASEMAP_BACKGROUND` in the dark theme), so the page does not jump or flash when the map arrives, and the moment before the interface loads is a plain map-coloured area. Build the services separately for each request on the server if they hold any state, so one visitor's never reaches another's. Your build must put `@mapcairn/sdk/styles.css` into `/assets/app.css`, and serve the engine's worker file from your own origin, as in Get started.
 
 ## Draw the map in the browser
 
@@ -95,7 +95,7 @@ Define the element before the page sets an object on it, because an element that
 
 ## In a React app
 
-React 19 sets properties on a custom element and listens to its events, so the element needs no wrapper. Call `defineMapCairnElement()` before the first render, because React sets an object as a property only on an element that is already defined, and render the element only in the browser, after hydration, because it draws from stored settings and device preferences the server cannot know. The reference site renders its placeholder beside the element and removes it once the element holds its map; [`HostMap.tsx`](https://github.com/MapCairn/mapcairn/blob/main/packages/web/src/app/HostMap.tsx) is the code.
+React 19 sets properties on a custom element and listens to its events, so the element needs no wrapper. Call `defineMapCairnElement()` before the first render, because React sets an object as a property only on an element that is already defined, and render the element only in the browser, after hydration, because it draws from stored settings and device preferences the server cannot know. To keep the placeholder on screen until the map region is there, so the page never shows the background alone, render the placeholder beside the element and remove it once the element holds its map. The element sends no event for that, so the reference site watches the element for the region with a `MutationObserver`; [`HostMap.tsx`](https://github.com/MapCairn/mapcairn/blob/main/packages/web/src/app/HostMap.tsx) is the code, and `elementDrawn.ts` beside it is the watcher.
 
 ## Things to check
 

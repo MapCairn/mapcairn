@@ -139,7 +139,7 @@ The design uses the Latin and Latin Extended subsets at weights 400 and 600. The
 npm run dev
 ```
 
-Open the address Vite prints. You should see a map of Cape Town on the light basemap, Bright, with a "Search places" box at the top left, zoom buttons, a compass, a scale and a credits button. You can drag and zoom the map, and use the arrow keys when it has focus. Search shows sample results, because the services here are the SDK's in-memory fakes, and so is the theme: the fake reports a light theme, so the map stays light until [the page follows the system](tasks/follow-the-system-theme.md). The only requests the page makes are for the basemap, from `https://tiles.openfreemap.org`.
+Open the address Vite prints. You should see a map of Cape Town on the light basemap, Bright, with a "Search places" box at the top left, zoom buttons, a compass, a scale and a credits button. You can drag and zoom the map, and use the arrow keys when it has focus. Search shows sample results, because the services here are the SDK's in-memory fakes, and so is the theme: the fake reports a light theme, so the basemap stays Bright, even on a device set to dark, until [the page follows the system](tasks/follow-the-system-theme.md). The only requests the page makes are for the basemap, from `https://tiles.openfreemap.org`.
 
 The credits button opens the map credits that the basemap's providers ask for, so they stay on the map when you publish it.
 
