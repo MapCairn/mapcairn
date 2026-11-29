@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFakeServices } from "@mapcairn/core";
+import { createFakeServices, getBasemap } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONNECTION_SETTLE_MS } from "./banners";
 import { testController } from "./controllerTestHarness";
@@ -228,5 +228,48 @@ describe("the engine error", () => {
     go(false);
     expect(controller.getState().banners.connection).toBe("offline");
     expect(engine(controller)).toBe("stopped");
+  });
+});
+
+describe("a basemap reported unavailable while the device is offline", () => {
+  function basemap(id: string) {
+    const found = getBasemap(id);
+    if (!found) {
+      throw new Error(`No basemap ${id}`);
+    }
+    return found;
+  }
+
+  /** `osm` was drawn, then `bright`, so a report about `bright` would go back to `osm`. */
+  function drawnTwo() {
+    const built = setup();
+    built.controller.basemapApplied(basemap("osm"));
+    built.controller.basemapApplied(basemap("bright"));
+    return built;
+  }
+
+  it("is no news: nothing is said and the map keeps its basemap, before the notice shows too", () => {
+    const { controller, change } = drawnTwo();
+    change(false);
+    controller.basemapUnavailable(basemap("bright"), new Set(["bright"]));
+    expect(controller.getState().basemapFailure).toBeNull();
+    expect(controller.getState().basemapId).toBe("bright");
+  });
+
+  it("stays unsaid while the connection notice is up", () => {
+    const { controller, go } = drawnTwo();
+    go(false);
+    controller.basemapUnavailable(basemap("bright"), new Set(["bright"]));
+    expect(controller.getState().basemapFailure).toBeNull();
+    expect(controller.getState().basemapId).toBe("bright");
+  });
+
+  it("is said again once the device is back and the provider is still down", () => {
+    const { controller, go } = drawnTwo();
+    go(false);
+    go(true);
+    controller.basemapUnavailable(basemap("bright"), new Set(["bright"]));
+    expect(controller.getState().basemapFailure?.id).toBe("bright");
+    expect(controller.getState().basemapId).toBe("osm");
   });
 });
