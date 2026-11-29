@@ -47,7 +47,7 @@ if (container) {
 
 ### What the build emits
 
-A production Vite 8.3.8 build of `examples/embed` wrote one HTML file and, under `assets`, one JavaScript file, one CSS file and six `.woff2` fonts, each with a hash in its name. A scratch build of an entry that imports MapLibre GL JS 6.18.0 and its worker with `?worker&url`, as the reference host's adapter does, added the worker as another `.js` file and no `.wasm`.
+A production Vite 8.3.8 build of `examples/embed` wrote one HTML file, one stylesheet of its own themes that has no hash, and, under `assets`, four JavaScript files, one CSS file and six `.woff2` fonts, each with a hash in its name. The element fetches part of its interface as a separate file when it first draws, so serve every JavaScript file the build writes, not only the one the page names. A scratch build of an entry that imports MapLibre GL JS 6.18.0 and its worker with `?worker&url`, as the reference host's adapter does, added the worker as another `.js` file and no `.wasm`.
 
 Serve `.js`, `.css` and `.woff2`, and `.map` if you enable source maps. Glyphs, sprites and tiles come from the origins your basemaps and layers name, so they need no IIS settings of yours.
 
@@ -55,7 +55,7 @@ Serve `.js`, `.css` and `.woff2`, and `.map` if you enable source maps. Glyphs, 
 
 Vite writes absolute URLs from `/`. If the map lives in a sub-application or virtual directory, set Vite's `base` option or pass `--base=/maps/`: a build with `--base=/maps/` wrote `/maps/assets/index-Cczki1Ig.js` into its HTML.
 
-A Razor page needs the hashed file names. With `build.manifest` on, Vite writes `manifest.json` in a `.vite` folder inside the output folder. For `examples/embed`, the `index.html` entry in it holds `file` (the JavaScript), `css` (the stylesheets) and `assets` (the fonts). A build step or a small helper in your project reads those names and writes them into the page; the C# for that was not written or run. If you cannot read the manifest, serve fixed file names and revalidate them instead (see "Cache lifetimes").
+A Razor page needs the hashed file names. With `build.manifest` on, Vite writes `manifest.json` in a `.vite` folder inside the output folder. For `examples/embed`, the `index.html` entry in it holds `file` (the entry's JavaScript), `imports` (the runtime file it loads at once), `dynamicImports` (the files it loads later, which the page need not name but your server must serve), `css` (the stylesheets) and `assets` (the fonts). A build step or a small helper in your project reads those names and writes them into the page; the C# for that was not written or run. If you cannot read the manifest, serve fixed file names and revalidate them instead (see "Cache lifetimes").
 
 ## Serve the files from IIS
 

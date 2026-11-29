@@ -58,7 +58,7 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 - In a right-to-left language the catalogue wraps each text value it puts into a string, and each item of a list, in invisible Unicode isolates (U+2068 and U+2069), so a place name or a coordinate keeps its own order inside the sentence. Write `{name}` placeholders as in English and add no markup or marks of your own.
 - The catalogue takes the language's direction from the tag, or from the `direction` option of `createMessageCatalogue`: a host that sets `direction` on a `LanguageOption` passes the same value there. `isolateParameters: true` or `false` overrides the result either way.
 - The marks sit in the text the catalogue returns, so strip U+2066 to U+2069 before an exact-text assertion in a host's tests.
-- Components isolate their own names and figures with `Isolate`.
+- The interface isolates its own names and figures in the same way.
 
 ### Keys for units and coordinate words
 

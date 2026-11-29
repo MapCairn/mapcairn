@@ -13,7 +13,7 @@ Find the message your app shows when the map does not start or the SDK stops wit
 
 The `<mapcairn-map>` element tells your app when the engine cannot start or stops later through the `mapcairn-error` event, whose `detail` is a [`MapEngineError`](api/core/MapEngineError.md), and the handle's `ready` promise rejects with the same error when the map cannot start. The error's `reason` is one of `webgl-unavailable`, `load-failed`, `stopped` and `export-failed`, and in releases after `0.2.0` also `interface-load-failed`, which is not in `0.2.0` or any earlier release ([`MapEngineErrorReason`](api/core/MapEngineErrorReason.md)). An engine that cannot start rejects the adapter's `mount`, and the element turns that into the event. The SDK decides nothing about what the visitor sees, except in the two cases below: your app words its own notice with the `engineNotice` property. The English catalogue has `app.banner.engineFailed` ("The map could not start. Reload the page to try again.") and `app.banner.engineStopped` ("The map stopped working. Reload the page to try again.") if you want words to start from.
 
-Two failures are the exception, in releases after `0.2.0`. A device with no WebGL, reason `webgl-unavailable`, is said in the map's place with the keys `app.webgl.title` and `app.webgl.advice`. And a map with the reason `interface-load-failed`, the part of the interface that the element fetches apart that cannot be loaded, or that a map drawn in the browser has waited 30 seconds for, shows the `app.banner.engineFailed` notice in the map's place, sends `mapcairn-error` once and draws no map. It is not the basemap's fault, so do not change the basemap in answer, and do not save another one. A view that hydrates a server's markup already has a working map, so it has no time limit: only a load that fails ends it. Check that your server serves every script file of your build. None of this is in `0.2.0` or any earlier release.
+Two failures are the exception, in releases after `0.2.0`. A device with no WebGL, reason `webgl-unavailable`, is said in the map's place with the keys `app.webgl.title` and `app.webgl.advice`. And a map with the reason `interface-load-failed`, the part of the interface that the element fetches apart that cannot be loaded, or that a map drawn in the browser has waited 30 seconds for, shows the `app.banner.engineFailed` notice in the map's place, sends `mapcairn-error` once and draws no map. It is not the basemap's fault, so do not change the basemap in answer, and do not save another one. Check that your server serves every script file of your build. None of this is in `0.2.0` or any earlier release.
 
 ### `MapLibre could not start: ...`
 
@@ -105,7 +105,7 @@ Sent as `mapcairn-error` with a `MountMapError`, and no map is drawn. `<mapcairn
 
 ### `A map needs a browser. Draw it from code that runs in the page, not on the server.`
 
-Thrown by `mountMap` of `@mapcairn/sdk/browser` when it runs where there is no document, as a `MountMapError` of kind `server`. Call it from a script the page loads. `defineMapCairnElement()` is the one call that is safe on a server: it does nothing there and answers `undefined`.
+Thrown by `mountMap` of `@mapcairn/sdk/browser` when it runs where there is no document, as a `MountMapError` of kind `server`. Call it from a script the page loads. `defineMapCairnElement()` is safe on a server too: it does nothing there and answers `undefined`.
 
 ### `Invalid layer definitions:`
 
