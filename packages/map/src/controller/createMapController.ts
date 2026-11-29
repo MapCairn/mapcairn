@@ -82,6 +82,7 @@ export function createMapController({
       takesTaps: taps.takes(surfaces.current().surface),
       tour: touring.view(),
       banners: banners.view(),
+      banner: banners.leading(),
     }),
   );
 
@@ -97,6 +98,7 @@ export function createMapController({
     measuring.discardIfLeft();
     drawing.discardIfLeft();
     choice.followTheme();
+    banners.basemapFailureChanged(choice.failureView() !== null);
     saved.basemapShown(choice.settled());
     touring.evaluate();
     store.refresh();
@@ -208,6 +210,7 @@ export function createMapController({
     dismissConnectionNotice: andSync(banners.dismissConnection),
     tileErrorChanged: andSync(banners.tileErrorChanged),
     dismissTileError: andSync(banners.dismissTileError),
+    locateErrorChanged: andSync(banners.locateErrorChanged),
     engineErrorChanged: andSync(banners.engineErrorChanged),
     dismissEngineError: andSync(banners.dismissEngineError),
 

@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { expect, test } from "@playwright/test";
+import { CONNECTION_SETTLE_MS, TIMER_SLACK_MS } from "../support/timers";
+import { openRoute, ROUTE_VIEWPORTS, type RouteLanguage } from "./route";
+
+/*
+ * The status banners and a toolbar share the bottom-centre slot of the
+ * element, and what the slot holds decides how much room the end stack has
+ * for its zoom buttons. With the draw toolbar open, the element shows one
+ * banner at a time, the most recently raised, so a location error and the
+ * connection notice never take the room the zoom buttons need together. The
+ * zoom buttons are asserted only where there is room to spare: with the
+ * notice alone, which is short. The location error alone is tall in the
+ * longer sample language, and whether the zoom buttons fit beside it at this
+ * height is not what this spec is about. The page clock is stepped past the
+ * connection notice's settle delay instead of waiting for it. This folder runs
+ * in Chromium only (`playwright.config.ts`).
+ */
+
+/** The size the issue reports. */
+const PHONE = ROUTE_VIEWPORTS[0];
+/** The longer sample language, so the banners are tall and the test does not lean on short English. */
+const LANGUAGE: RouteLanguage = { tag: "en-XA", direction: "ltr" };
+const TOOLS = ["search", "map-options", "draw", "locate", "settings"] as const;
+
+for (const theme of ["light", "dark"] as const) {
+  test(`the element shows one banner at a time beside the draw toolbar at a phone size, the newest first, in the ${theme} theme`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.clock.install();
+    const mapPage = await openRoute(page, {
+      route: "element",
+      language: LANGUAGE,
+      theme,
+      tools: TOOLS,
+      locationFails: true,
+    });
+    await mapPage.drawButton.click();
+    await expect(mapPage.zoomInButton).toBeVisible();
+
+    await context.setOffline(true);
+    await page.waitForFunction(() => !navigator.onLine);
+    await mapPage.locateButton.click();
+    const dismiss = page.getByRole("button", {
+      name: mapPage.messages["ui.dismiss"],
+      exact: true,
+    });
+    const notice = page.getByTestId("connection-notice");
+    const tryAgain = page.getByRole("button", {
+      name: mapPage.messages["app.banner.tryAgain"],
+      exact: true,
+    });
+    // The error for the press is the only banner until the notice is ready.
+    await expect(tryAgain).toBeVisible();
+    await expect(notice).toHaveCount(0);
+
+    // The notice is newer, so it leads alone, and the zoom buttons have room.
+    await page.clock.runFor(CONNECTION_SETTLE_MS + TIMER_SLACK_MS);
+    await expect(notice).toBeVisible();
+    await expect(dismiss).toHaveCount(1);
+    await expect(tryAgain).toHaveCount(0);
+    await expect(mapPage.zoomInButton).toBeVisible();
+    await expect(mapPage.zoomOutButton).toBeVisible();
+
+    // The error for the press comes back when the notice goes.
+    await dismiss.click();
+    await expect(tryAgain).toBeVisible();
+    await expect(dismiss).toHaveCount(1);
+    await expect(notice).toHaveCount(0);
+    await context.setOffline(false);
+  });
+}
