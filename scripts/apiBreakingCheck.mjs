@@ -20,9 +20,9 @@ import { isEntryPoint } from "./entryPoint.mjs";
 import { skipReason } from "./prBodyCheck.mjs";
 import {
   compareApiReports,
-  entryNames,
-  hasReportBody,
+  declaredNames,
   parseReport,
+  reachableNames,
 } from "./release/apiChanges.mjs";
 import { tagReports } from "./release/plan.mjs";
 import { releaseTags } from "./release/semver.mjs";
@@ -39,17 +39,34 @@ import { SDK_PACKAGES } from "./sdkPackages.mjs";
  */
 export const SEVERITY = "error";
 
+/** @typedef {"before" | "after"} Side A side of a change. */
+
+/** @type {readonly Side[]} */
+const BOTH_SIDES = ["before", "after"];
+
+/**
+ * The sides that hold the declaration of a kind of change, where that is not
+ * both of them.
+ *
+ * @type {Partial<Record<import("./release/apiChanges.mjs").ApiChange["kind"], readonly Side[]>>}
+ */
+const SIDES_HOLDING = { removed: ["before"] };
+
 /**
  * The likely-breaking changes between two sets of API reports. When `released`
- * says what the last release held, two kinds of change are left out because
- * they cannot break anyone: any change in an entry point the release does not
- * have, and a `gained-internal` change to a declaration none of whose names,
- * before or after the change, any released report of any package exports. All
- * packages count because a name reaches hosts through the umbrella too, whose
- * reports mostly hold `export *`. Names are read with the report parser, so a
- * mention inside another declaration does not count. Every other likely
- * breaking change to a released entry point counts, whether or not its name
- * was released.
+ * says what the last release held, two sorts of change are left out because
+ * they cannot break anyone, whatever their kind: a change in an entry point
+ * the release does not have, and a change to a declaration that was never
+ * released, since none of its names, on any side of the change that holds it,
+ * is one that any released report of any package gives hosts (see
+ * `reachableNames`). All packages count because a name reaches hosts through
+ * the umbrella too, whose reports mostly hold `export *`. A change counts
+ * whenever this cannot be told.
+ *
+ * Only the changed declaration is judged: a released one that starts to use an
+ * unreleased type has a change of its own, counted when that is likely
+ * breaking. Later changes to that type are not counted, because it was never
+ * released, so the reviewer checks them.
  *
  * @param {import("./release/apiChanges.mjs").ReportSource} before
  * @param {import("./release/apiChanges.mjs").ReportSource} after
@@ -57,13 +74,17 @@ export const SEVERITY = "error";
  * @returns {ReturnType<typeof compareApiReports>}
  */
 export function breakingApiChanges(before, after, released = null) {
-  return compareApiReports(before, after).filter(
+  const breaking = compareApiReports(before, after).filter(
+    (change) => change.likelyBreaking,
+  );
+  if (released === null) {
+    return breaking;
+  }
+  const names = releasedNames(released);
+  return breaking.filter(
     (change) =>
-      change.likelyBreaking &&
-      (released === null ||
-        (existsInRelease(released, change) &&
-          (change.kind !== "gained-internal" ||
-            mayBeReleased(released, [before, after], change)))),
+      existsInRelease(released, change) &&
+      mayBeReleased(names, { before, after }, change),
   );
 }
 
@@ -91,25 +112,29 @@ function existsInRelease(released, change) {
 }
 
 /**
- * Every name that any released report of any SDK package exports.
+ * Every name through which any released report of any SDK package may have
+ * given hosts a declaration.
  *
  * @param {import("./release/apiChanges.mjs").ReportSource} released
- * @returns {Set<string> | null} Null when a listed report cannot be read or does not hold its whole `ts` block, so the names are not all known.
+ * @returns {Set<string> | null} Null when a listed report cannot be read or its names are not all known.
  */
 function releasedNames(released) {
+  const packages = SDK_PACKAGES.map((name) => {
+    const folder = `packages/${name}/api`;
+    return { name, folder, files: released.list(folder) };
+  }).filter(({ files }) => files.length > 0);
+  const read = new Set(packages.map(({ name }) => name));
   /** @type {Set<string>} */
   const names = new Set();
-  for (const name of SDK_PACKAGES) {
-    const folder = `packages/${name}/api`;
-    for (const file of released.list(folder)) {
+  for (const { folder, files } of packages) {
+    for (const file of files) {
       const report = released.read(`${folder}/${file}`);
-      if (report === null || !hasReportBody(report)) {
+      const reachable = report === null ? null : reachableNames(report, read);
+      if (reachable === null) {
         return null;
       }
-      for (const entry of parseReport(report).values()) {
-        for (const exported of entryNames(entry)) {
-          names.add(exported);
-        }
+      for (const exported of reachable) {
+        names.add(exported);
       }
     }
   }
@@ -121,34 +146,33 @@ function releasedNames(released) {
  *
  * @param {import("./release/apiChanges.mjs").ReportSource} reports
  * @param {{ package: string, entry: string, name: string }} change
- * @returns {string[] | null} Null when the declaration cannot be found.
+ * @returns {string[] | null} Null when the declaration cannot be found or its names cannot all be told.
  */
 function declarationNames(reports, change) {
   const { folder, file } = reportOf(change);
   const report = reports.read(`${folder}/${file}`) ?? "";
   const declaration = parseReport(report).get(change.name);
-  return declaration === undefined ? null : entryNames(declaration);
+  return declaration === undefined ? null : declaredNames(declaration);
 }
 
 /**
- * Whether the changed declaration may have been released: a released report
- * exports one of its names from before or after the change. It also counts as
- * released when that cannot be told, because a released report is not whole or
- * the declaration cannot be found, so a read fault never hides a change.
+ * Whether the changed declaration may have been released: one of its names, on
+ * a side of the change that holds it, is a released one. It also counts as
+ * released when that cannot be told, so a read fault or a report form that is
+ * not understood never hides a change.
  *
- * @param {import("./release/apiChanges.mjs").ReportSource} released
- * @param {import("./release/apiChanges.mjs").ReportSource[]} sides The reports before and after the change.
- * @param {{ package: string, entry: string, name: string }} change
+ * @param {Set<string> | null} released The released names, or null when they are not all known.
+ * @param {Record<Side, import("./release/apiChanges.mjs").ReportSource>} reports
+ * @param {ReturnType<typeof compareApiReports>[number]} change
  * @returns {boolean}
  */
-function mayBeReleased(released, sides, change) {
-  const exported = releasedNames(released);
-  if (exported === null) {
+function mayBeReleased(released, reports, change) {
+  if (released === null) {
     return true;
   }
-  return sides.some((reports) => {
-    const names = declarationNames(reports, change);
-    return names === null || names.some((name) => exported.has(name));
+  return (SIDES_HOLDING[change.kind] ?? BOTH_SIDES).some((side) => {
+    const names = declarationNames(reports[side], change);
+    return names === null || names.some((name) => released.has(name));
   });
 }
 
