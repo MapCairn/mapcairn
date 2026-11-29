@@ -405,9 +405,12 @@ export interface MapCairnMapElement extends HTMLElement {
     addEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;
     addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
     basemaps: readonly BasemapDefinition[] | undefined;
+    readonly brand: HTMLElement;
     languages: readonly MountLanguage[] | undefined;
     layers: MountMapOptions["layers"];
+    mainLandmark: boolean;
     readonly map: MapHandle | undefined;
+    regionId: string | undefined;
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: MountServices | undefined;
@@ -506,6 +509,8 @@ export interface MountMapOptions {
     readonly language?: string;
     readonly languages?: readonly MountLanguage[];
     readonly layers?: readonly LayerDefinition[] | (() => Promise<readonly LayerDefinition[]>);
+    readonly mainLandmark?: boolean;
+    readonly regionId?: string;
     readonly services?: MountServices;
     readonly theme?: ThemeChoice;
     readonly tools?: readonly MapTool[];

@@ -33,6 +33,26 @@ export interface ValidOptions {
   readonly label: string | undefined;
   readonly tools: ReadonlySet<MapTool>;
   readonly languages: BuiltLanguages;
+  readonly regionId: string | undefined;
+  readonly mainLandmark: boolean;
+}
+
+/** An id is text with no white space, which is what makes it a valid target of `#id`. */
+const ID_PATTERN = /^\S+$/;
+
+function assertRegionId(regionId: unknown): void {
+  if (
+    regionId !== undefined &&
+    (typeof regionId !== "string" || !ID_PATTERN.test(regionId))
+  ) {
+    invalid("regionId must be text with no spaces, for example 'map'.");
+  }
+}
+
+function assertMainLandmark(mainLandmark: unknown): void {
+  if (mainLandmark !== undefined && typeof mainLandmark !== "boolean") {
+    invalid("mainLandmark must be true or false.");
+  }
 }
 
 function invalid(message: string): never {
@@ -179,6 +199,8 @@ export function validateOptions(
   if (options.label !== undefined && typeof options.label !== "string") {
     invalid("label must be text.");
   }
+  assertRegionId(options.regionId);
+  assertMainLandmark(options.mainLandmark);
   const basemaps = catalogueFor(options.basemaps, offered.basemaps);
   if (options.basemap !== undefined) {
     assertBasemap(basemaps, options.basemap);
@@ -194,5 +216,7 @@ export function validateOptions(
       options.language,
       offered.languages,
     ),
+    regionId: options.regionId,
+    mainLandmark: options.mainLandmark ?? false,
   };
 }

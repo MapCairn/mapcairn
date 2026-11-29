@@ -9,7 +9,8 @@
  * React sets an object as an attribute, which reads as text, on an element that
  * is not defined yet. Keep the objects you pass as `services`, `layers`,
  * `basemaps` and `languages` the same from one render to the next, because a
- * new one with other data draws the map again.
+ * new one with other data draws the map again, and so does a change of
+ * `regionId` or `mainLandmark` (or their attributes).
  * @packageDocumentation
  */
 import type {
@@ -37,11 +38,17 @@ declare module "react" {
         language?: string;
         /** The tool names, separated by spaces. */
         tools?: string;
+        /** The id of the map region, for a skip link that points at it. */
+        "region-id"?: string;
+        /** Present: the map is wrapped in the page's `main` landmark. */
+        "main-landmark"?: boolean | "";
         /** The properties of the element, which React sets on it once it is defined. */
         services?: MapCairnMapElement["services"];
         basemaps?: MapCairnMapElement["basemaps"];
         layers?: MapCairnMapElement["layers"];
         languages?: MapCairnMapElement["languages"];
+        regionId?: MapCairnMapElement["regionId"];
+        mainLandmark?: MapCairnMapElement["mainLandmark"];
         view?: MapCairnMapElement["view"];
         /** The element's events: React listens for the event named after `on`. */
         "onmapcairn-view-change"?: (
