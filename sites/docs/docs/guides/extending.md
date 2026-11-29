@@ -15,7 +15,7 @@ Related guides: [Content Security Policy](content-security-policy.md) for the po
 
 An app of your own installs `@mapcairn/sdk`, the one package that holds the whole SDK: it re-exports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` from its root, the MapLibre adapter at `@mapcairn/sdk/adapter-maplibre`, and has one stylesheet (`import "@mapcairn/sdk/styles.css"`). The individual packages are the advanced option, for a host that wants fewer dependencies or only one piece, such as `@mapcairn/core` for the ports and the pure logic with no React.
 
-The interface is one element, `<mapcairn-map>`. `defineMapCairnElement()` registers it, and the app sets `services` on it, a plain object that holds the whole of `Services`. Its attributes, properties and events are in [the map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element). It is a standard custom element, tried here with React and with plain JavaScript; no other front-end framework has been tried with it. The element is in the release after `0.2.0`, which is not published yet. `0.2.0` exports the interface as React components and hooks instead, and its instructions move to a migration guide, which is not written yet. The ports and definitions the later sections describe, such as `BasemapDefinition`, `LayerDefinition`, `SearchProvider` and `RoutingProvider`, are the same in both.
+The interface is one element, `<mapcairn-map>`. `defineMapCairnElement()` registers it, and the app sets `services` on it, a plain object that holds the whole of `Services`. Its attributes, properties and events are in [the map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element). It is a standard custom element, tried here with React and with plain JavaScript; no other front-end framework has been tried with it. A page uses one of two definitions of the element: `defineMapCairnElement` here, or the `defineMapElement` of `@mapcairn/sdk/browser` ([the browser route](browser-route.md)); registering one element name through both throws a `MountMapError`. The element is in the release after `0.2.0`, which is not published yet. `0.2.0` exports the interface as React components and hooks instead, and its instructions move to a migration guide, which is not written yet. The ports and definitions the later sections describe, such as `BasemapDefinition`, `LayerDefinition`, `SearchProvider` and `RoutingProvider`, are the same in both.
 
 What an app of your own provides:
 
@@ -137,7 +137,7 @@ Send a referrer only where the service's terms ask for one, and then only your s
 
 ## Write a search provider
 
-The search pill, the address lookup on the pin card and the map's move to a result all work on two ports from `@mapcairn/core`, and the SDK ships no adapter for a named service, because a service's terms must not travel inside an SDK package. A host writes its own, over a geocoder it runs or is allowed to use, or over an index it owns. `examples/embed/src/placeSearch.ts` in this repository is a sample over a few invented places held in memory.
+The search box, the address lookup on the pin card and the map's move to a result all work on two ports from `@mapcairn/core`, and the SDK ships no adapter for a named service, because a service's terms must not travel inside an SDK package. A host writes its own, over a geocoder it runs or is allowed to use, or over an index it owns. `examples/embed/src/placeSearch.ts` in this repository is a sample over a few invented places held in memory.
 
 ### The two ports
 
@@ -146,14 +146,14 @@ The search pill, the address lookup on the pin card and the map's move to a resu
 - `search(query, { bias, limit, signal })` resolves a `SearchResult[]`, best match first, empty when nothing matches.
 - `reverse(position, { signal })` resolves the `SearchResult` at a position, or `null` when there is none.
 
-`SuggestionProvider` is optional (`Services.suggestions`) and has one, `suggest(query, { limit, signal })`, which resolves `SearchResult[]` for text the person has only partly typed. It is a port of its own because a service that suits a submitted search often forbids a request on every keystroke. Leave it out and the pill keeps submit-only search; see [Add search suggestions](#add-search-suggestions). A provider that has nothing to suggest resolves `[]`, and the pill then lists nothing and still searches on Enter.
+`SuggestionProvider` is optional (`Services.suggestions`) and has one, `suggest(query, { limit, signal })`, which resolves `SearchResult[]` for text the person has only partly typed. It is a port of its own because a service that suits a submitted search often forbids a request on every keystroke. Leave it out and the search box keeps submit-only search; see [Add search suggestions](#add-search-suggestions). A provider that has nothing to suggest resolves `[]`, and the search box then lists nothing and still searches on Enter.
 
 Every `SearchResult` has these fields (`packages/core/src/ports/search.ts`):
 
 | Field            | Meaning                                                                                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | A string that names the place in this answer. The pill uses it as the option's key, so two results in one answer must not share one.               |
-| `label`          | The place's short name, which the pill shows and puts in the box when the person picks it.                                                         |
+| `id`             | A string that names the place in this answer. The search box uses it as the option's key, so two results in one answer must not share one.         |
+| `label`          | The place's short name, which the search box shows and puts in the box when the person picks it.                                                   |
 | `secondaryLabel` | Optional. What helps tell places of one name apart, such as the parish or town.                                                                    |
 | `centre`         | `{ lat, lng }`, in degrees. Required.                                                                                                              |
 | `bounds`         | Optional `{ south, west, north, east }`. When present, a host that follows the reference site fits the map to it instead of centring on the point. |
@@ -170,8 +170,8 @@ The provider owns what is particular to its service: building the request, mappi
 
 Reject only with these two, and do not let a raw `TypeError` or `SyntaxError` escape:
 
-- `SearchError`, with a `kind`: `offline` (the request could not be made because the device has no connection), `rate-limited` (the service answered HTTP 429, or its equivalent) or `failed` (anything else, including a bad status, a body that is not what the service documents and a timeout). The pill shows a message for each kind and a Retry button, and treats any other error as `failed`.
-- `PortAbortError`, when the `AbortSignal` fires. The pill ignores it: an aborted request never changes what is shown or reaches the live region.
+- `SearchError`, with a `kind`: `offline` (the request could not be made because the device has no connection), `rate-limited` (the service answered HTTP 429, or its equivalent) or `failed` (anything else, including a bad status, a body that is not what the service documents and a timeout). The search box shows a message for each kind and a Retry button, and treats any other error as `failed`.
+- `PortAbortError`, when the `AbortSignal` fires. The search box ignores it: an aborted request never changes what is shown or reaches the live region.
 
 To honour the signal, throw `PortAbortError` at the start if `signal.aborted` is already true, pass the signal to `fetch`, and turn the `AbortError` that `fetch` rejects with (or any failure after `signal.aborted` became true) into `PortAbortError`. `getJson` in the sample's `placeSearch.ts` does all three, and tells `offline` from `failed` with `navigator.onLine`.
 
@@ -279,11 +279,11 @@ The words are the host's. The element takes `notes.pinLookup` for the line under
 
 ## Add search suggestions
 
-The search pill suggests places as the person types only when `services.suggestions` exists, and the SDK ships no provider, because a service built for typing has its own terms. To offer suggestions, write one adapter and register it, as for routing:
+The search box suggests places as the person types only when `services.suggestions` exists, and the SDK ships no provider, because a service built for typing has its own terms. To offer suggestions, write one adapter and register it, as for routing:
 
 1. Implement `SuggestionProvider` from `@mapcairn/core`. `suggest(query, { limit, signal })` resolves `SearchResult`s, each with a centre and optionally an extent, so picking one needs no second lookup. Reject only with `SearchError` (`offline`, `rate-limited`, `failed`) or `PortAbortError`, give each request a timeout, keep to the service's usage limits inside the adapter, and send no cookies or referrer.
 2. Run `runSuggestionProviderContract` against it with a scripted `fetch`.
-3. Register it as `suggestions` in the `Services` your app builds. Leave it out and the pill keeps submit-only search.
+3. Register it as `suggestions` in the `Services` your app builds. Leave it out and the search box keeps submit-only search.
 4. Allow its origin in `connect-src`, and say in your privacy text that the text typed so far goes to the service as the person types. That is more than a submitted search sends.
 
 When to ask is not the adapter's job. The search box waits for a pause in typing, asks for at least three characters, cancels what a newer keystroke supersedes, stops for a cooldown after repeated failures and announces once that suggestions are unavailable. A public service has terms of its own: read them, and a host that is commercial, or that expects real traffic, should run its own server. To change the reference site's provider, follow [Add to the reference site](add-to-the-reference-site.md#add-search-suggestions).

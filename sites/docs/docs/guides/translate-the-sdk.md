@@ -72,7 +72,7 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 
 ## Use one language of your own
 
-A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. [Translate the interface](../tasks/translate-the-interface.md) builds a whole app around this:
+A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. The element is in releases after `0.2.0`; `0.2.0`'s `ServicesProvider` instructions move to a migration guide, which is not written yet. [Translate the interface](../tasks/translate-the-interface.md) builds a whole app around this:
 
 ```ts check
 import {
@@ -101,7 +101,7 @@ A host that offers a choice builds a `LanguageCatalogue` and passes it as `Servi
 - `label` is the language's name in that language, so a visitor can find their own.
 - `load` returns the messages directly or as a promise. Return the default language's messages directly, and put every other language in its own module that you import on demand (`import("./af")`), so a visitor who never asks for it does not download it. While a language loads, the previous one stays on screen.
 - If a load fails (a chunk missing after a deploy, say), the previous language stays and `load` is called again the next time the setting or the browser's languages change, even to the same language. The Language control says so, in the language still on screen ("Afrikaans could not be loaded.", naming the language by its own `label`), with a Try again button, and it shows the language the interface is in as selected until a load succeeds. The failure is announced while the Language control is on screen, so one that happens while Settings is closed is announced when it opens.
-- The text of that notice is the keys `settings.language.loadFailed` and `settings.language.tryAgain`, so a catalogue you write needs them.
+- The text of that notice is the keys `settings.language.loadFailed` and `settings.language.tryAgain`, so a catalogue you write needs them. `0.2.0` also exported `useLanguageLoad()` for a component of your own to read the same state; the release after it does not, and the migration guide, which is not written yet, will cover it.
 - The Settings panel shows a "Language" control (Automatic, then each language by its own name) only when more than one language is offered.
 - The choice is `Settings.language`, kept on the device with the other settings and never in a shared link. `null` follows the browser: `resolveLanguage` takes the chosen tag if it is offered, else the first of the browser's languages that is offered (by exact tag, then by language subtag, so `af-ZA` gets `af`), else the default.
 - Set `<html lang>` and `<html dir>` yourself on the server and keep them in step with the language in use on the client. Mark text in another language than the page's, such as a provider's own name, with `lang` on its element.

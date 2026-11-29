@@ -384,7 +384,7 @@ What a person sees:
 - The section adds "Only the first 4 layers are asked on one tap." when more than 4 such layers are on. It cannot know where a tap will land or whether your host calls `identifyAt`, so it says this for every such layer, including one whose `bounds` miss the tapped place.
 - If a tap takes longer than 400 ms to answer, a "Looking up what is here" line shows at the bottom of the map until the answer comes, or until Escape or the line's Dismiss button ends the lookup. The line says itself to a screen reader once when it appears, and the result is said once when it arrives.
 
-`<mapcairn-map>` shows that line, and asks the layers from a tap on the map and from the `I` key (`packages/map/src/element/MountedChrome.tsx`). A host that builds its own interface on `core` and the adapter does that work itself.
+In releases after `0.2.0`, `<mapcairn-map>` shows that line, and asks the layers from a tap on the map and from the `I` key (`packages/map/src/element/MountedChrome.tsx`). A host that builds its own interface on `core` and the adapter does that work itself.
 
 ### Placeholders
 

@@ -11,7 +11,7 @@ Put a map with the SDK's interface on a page that has no React and no build step
 
 `@mapcairn/sdk/browser` is not in `0.2.0` or any earlier release, so installing one of those gives you none of the files below.
 
-An app that builds its own bundle registers the element with `defineMapCairnElement` from `@mapcairn/sdk` instead, and gives it the whole of `Services` ([Embed a map](embed-a-map.md); the [map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) lists its attributes, properties and events). To keep an interface of your own and use only the map, read [Build a map without React](without-react.md).
+An app that builds its own bundle registers the element with `defineMapCairnElement` from `@mapcairn/sdk` instead, and gives it the whole of `Services` ([Embed a map](embed-a-map.md); the [map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) lists its attributes, properties and events). A page uses one of the two definitions: `defineMapCairnElement` and the `defineMapElement` of `@mapcairn/sdk/browser` cannot both register the same element name, and registering it through both throws a `MountMapError` that names them. To keep an interface of your own and use only the map, read [Build a map without React](without-react.md).
 
 ## What you get
 
