@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { createFakeServices } from "@mapcairn/core";
-import { ServicesProvider } from "@mapcairn/map";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { HostProvider } from "../host/HostProvider";
 import MapRoute, { handle, links, meta } from "./map";
 
 const SITE = "https://mapcairn.com";
@@ -42,12 +42,13 @@ describe("map route meta", () => {
 });
 
 describe("map route server render", () => {
-  // The root route supplies the services; the skeleton inside needs none.
+  // The app layout supplies the host's services and language; the page reads
+  // nothing from the SDK's React providers, so none is mounted here.
   const services = createFakeServices();
   const html = renderToString(
-    <ServicesProvider services={services}>
+    <HostProvider services={services}>
       <MapRoute />
-    </ServicesProvider>,
+    </HostProvider>,
   );
 
   it("asks for the skip link, the loading text and the description by key", () => {

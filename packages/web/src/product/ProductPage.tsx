@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { Icon, LiveRegionProvider, SkipLink } from "@mapcairn/map";
 import { CaretDown, Heart } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Brand } from "../app/Brand";
@@ -13,6 +12,9 @@ import {
   PRODUCT_PATH,
   SOURCE_REPOSITORY_URL,
 } from "../constants/siteConfig";
+import { Icon } from "../parts/Icon/Icon";
+import { LiveRegions } from "../parts/LiveRegions/LiveRegions";
+import { SkipLink } from "../parts/SkipLink/SkipLink";
 import { CopyCodeButton } from "./CopyCodeButton";
 import { CONTOUR_VIEW_BOX, CONTOURS } from "./contours";
 import { DemoFigure } from "./DemoFigure";
@@ -497,23 +499,22 @@ export function ProductPage({ release }: { readonly release: ReleaseFacts }) {
         // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string allowed by its CSP hash; see MAP_LINK_REDIRECT_SCRIPT.
         dangerouslySetInnerHTML={{ __html: MAP_LINK_REDIRECT_SCRIPT }}
       />
-      <LiveRegionProvider>
-        <SkipLink targetId={MAIN_ID}>Skip to content</SkipLink>
-        <ProductHeader />
-        <main id={MAIN_ID} tabIndex={-1} className={styles.main}>
-          <Hero release={release} />
-          <DemoFigure />
-          {SECTIONS.map((section) => (
-            <SectionView key={section.id} section={section} />
-          ))}
-          <div className={styles.closing} data-testid="closing">
-            <div className={styles.closingArt}>
-              <SurveyArt />
-            </div>
+      <SkipLink targetId={MAIN_ID}>Skip to content</SkipLink>
+      <ProductHeader />
+      <main id={MAIN_ID} tabIndex={-1} className={styles.main}>
+        <Hero release={release} />
+        <DemoFigure />
+        {SECTIONS.map((section) => (
+          <SectionView key={section.id} section={section} />
+        ))}
+        <div className={styles.closing} data-testid="closing">
+          <div className={styles.closingArt}>
+            <SurveyArt />
           </div>
-        </main>
-        <ProductFooter />
-      </LiveRegionProvider>
+        </div>
+      </main>
+      <ProductFooter />
+      <LiveRegions />
       <script
         // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string allowed by its CSP hash; see COPY_CODE_SCRIPT.
         dangerouslySetInnerHTML={{ __html: COPY_CODE_SCRIPT }}

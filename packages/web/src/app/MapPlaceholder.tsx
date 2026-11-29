@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  ChromeSkeleton,
-  chromeSkeletonCopy,
-  useMessages,
-  VisuallyHidden,
-} from "@mapcairn/map";
+import { ChromeSkeleton, chromeSkeletonCopy } from "@mapcairn/map";
 import { useLayoutEffect } from "react";
+import { useHostMessages } from "../host/HostProvider";
+import { VisuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden";
 import { MAP_REGION_ID } from "./initialView";
 import { NoScriptNotice } from "./NoScriptNotice";
 import { mapPlaceholder, placeholderChrome } from "./shell.css";
@@ -19,7 +16,7 @@ import { mapPlaceholder, placeholderChrome } from "./shell.css";
  * `MapView` has drawn.
  */
 export function MapPlaceholder() {
-  const messages = useMessages();
+  const messages = useHostMessages();
   const { t } = messages;
   return (
     <main

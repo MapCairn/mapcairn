@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useMessages } from "@mapcairn/map";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
+import { useHostMessages } from "../host/HostProvider";
 import * as styles from "./NoScriptNotice.css";
 
 /**
@@ -14,7 +14,7 @@ import * as styles from "./NoScriptNotice.css";
  *   catalogue keys, so they are translated like the rest.
  */
 export function NoScriptNotice() {
-  const { t } = useMessages();
+  const { t } = useHostMessages();
   return (
     <div className={styles.cell}>
       <div className={styles.card} data-testid="no-script-notice">

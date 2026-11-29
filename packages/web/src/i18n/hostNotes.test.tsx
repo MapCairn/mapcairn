@@ -7,10 +7,10 @@ import {
   createMessageCatalogue,
   EN_GB_CATALOGUE,
 } from "@mapcairn/core";
-import { ServicesProvider } from "@mapcairn/map";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { PrivacyPage } from "../app/PrivacyPage";
+import { HostProvider } from "../host/HostProvider";
 import { AF_CATALOGUE } from "./af";
 
 const SETTINGS_PRIVACY_NOTE = EN_GB_CATALOGUE["host.notes.privacy"];
@@ -31,13 +31,13 @@ const policy = collapse(
 const page = collapse(render(<PrivacyPage />).container.textContent ?? "");
 const afPage = collapse(
   render(
-    <ServicesProvider
+    <HostProvider
       services={createFakeServices({
         messages: createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE),
       })}
     >
       <PrivacyPage />
-    </ServicesProvider>,
+    </HostProvider>,
   ).container.textContent ?? "",
 );
 

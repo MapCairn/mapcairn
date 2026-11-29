@@ -12,7 +12,9 @@ import { designGuideRoutes } from "./designGuideRoutes";
  * This app's full route table. The pages with UI in production are the
  * product page at `/` (`product.tsx`, English only, no services and no map
  * code), and, inside the app layout that builds the services (`app.tsx`),
- * the playground at `/map` (`map.tsx`) and `privacy.tsx`. `robots.txt.ts`,
+ * `privacy.tsx` and, inside the layout that adds the providers of the SDK's
+ * React interface (`reactInterface.tsx`), the playground at `/map`
+ * (`map.tsx`). `robots.txt.ts`,
  * `sitemap.xml.ts`, `llms.txt.ts`, `llms-full.txt.ts` and `index.md.ts` (the
  * product page as Markdown) are resource routes serving static text built
  * once at module scope, with no loader logic that varies per request;
@@ -26,8 +28,10 @@ import { designGuideRoutes } from "./designGuideRoutes";
 export default [
   index("./routes/product.tsx"),
   layout("./routes/app.tsx", [
-    ...designGuideRoutes(import.meta.env.MODE),
-    route("map", "./routes/map.tsx"),
+    layout("./routes/reactInterface.tsx", [
+      ...designGuideRoutes(import.meta.env.MODE),
+      route("map", "./routes/map.tsx"),
+    ]),
     route("privacy", "./routes/privacy.tsx"),
   ]),
   route("robots.txt", "./routes/robots.txt.ts"),
