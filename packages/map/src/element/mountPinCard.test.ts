@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+/** The pin card of a mounted map: the coordinates, and what its services allow. */
+import {
+  type FakeClipboard,
+  type FakeSearchProvider,
+  formatLatLng,
+  type Services,
+} from "@mapcairn/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  button,
+  container,
+  destroyMounted,
+  drawn,
+  harness,
+  remember,
+  testDefaults,
+} from "./elementTestHarness";
+import { mountMapCairn } from "./mount";
+
+afterEach(destroyMounted);
+
+function find(element: HTMLElement, selector: string): Promise<HTMLElement> {
+  return vi.waitFor(() => {
+    const found = element.querySelector<HTMLElement>(selector);
+    expect(found, selector).not.toBeNull();
+    return found as HTMLElement;
+  });
+}
+
+/** A map with a pin dropped, over services that stand in for the named ports. */
+async function withPin(standIns: readonly (keyof Services)[] = []) {
+  const tools = harness();
+  const kept: { services?: Services } = {};
+  const defaults = {
+    ...testDefaults({
+      ...tools.dependencies,
+      decorateServices: (built) => {
+        kept.services = built;
+        return built;
+      },
+    }),
+    standIns: () => new Set(standIns),
+  };
+  const element = container();
+  const handle = remember(
+    mountMapCairn(element, { tools: ["map-options"] }, defaults),
+  );
+  await drawn(handle);
+  (await button(element, "Map options")).click();
+  (await find(element, '[data-testid="drop-pin-button"]')).click();
+  await find(element, '[data-testid="pin-card"]');
+  const services = kept.services as Services;
+  return {
+    element,
+    handle,
+    clipboard: services.clipboard as FakeClipboard,
+    search: services.search as FakeSearchProvider,
+    centre: tools.adapters[0]?.getView().center,
+  };
+}
+
+describe("the pin card of a mounted map", () => {
+  it("shows the coordinates of the pin under a heading", async () => {
+    const { element, centre } = await withPin();
+    const heading = await find(element, '[data-testid="pin-card-heading"]');
+    expect(heading.tagName).toBe("H4");
+    expect(heading.textContent).toBe("Dropped pin");
+    expect(
+      (await find(element, '[data-testid="pin-coordinates"]')).textContent,
+    ).toContain(formatLatLng(centre as NonNullable<typeof centre>));
+  });
+
+  it("copies the coordinates to the clipboard it was given", async () => {
+    const { element, clipboard, centre } = await withPin();
+    (await find(element, '[data-testid="pin-copy"]')).click();
+    await vi.waitFor(() =>
+      expect(clipboard.written).toEqual([
+        formatLatLng(centre as NonNullable<typeof centre>),
+      ]),
+    );
+    expect(
+      (await find(element, '[data-testid="pin-copy-feedback"]')).textContent,
+    ).toContain("Copied");
+  });
+
+  it("looks the address up with the search provider it was given, only when asked", async () => {
+    const { element, search } = await withPin();
+    expect(search.reverseCalls).toHaveLength(0);
+    search.setReverseResult({
+      id: "a",
+      label: "1 Main Street",
+      centre: { lat: 0, lng: 0 },
+    });
+    (await find(element, '[data-testid="pin-lookup"]')).click();
+    expect(
+      (await find(element, '[data-testid="pin-address"]')).textContent,
+    ).toContain("1 Main Street");
+    expect(search.reverseCalls).toHaveLength(1);
+  });
+
+  it("offers no Copy when the clipboard only stands in, and no lookup when the search does", async () => {
+    const { element } = await withPin(["clipboard", "search"]);
+    expect(element.querySelector('[data-testid="pin-copy"]')).toBeNull();
+    expect(element.querySelector('[data-testid="pin-lookup"]')).toBeNull();
+    expect(element.querySelector('[data-testid="pin-lookup-note"]')).toBeNull();
+    expect(
+      element.querySelector('[data-testid="pin-coordinates"]'),
+    ).not.toBeNull();
+    expect(element.querySelector('[data-testid="pin-clear"]')).not.toBeNull();
+  });
+
+  it("clears the pin, and the card goes with it", async () => {
+    const { element } = await withPin();
+    (await find(element, '[data-testid="pin-clear"]')).click();
+    await vi.waitFor(() => {
+      expect(element.querySelector('[data-testid="pin-card"]')).toBeNull();
+      expect(element.querySelector('[data-testid="pin-marker"]')).toBeNull();
+    });
+  });
+});

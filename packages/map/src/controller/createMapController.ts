@@ -64,7 +64,9 @@ export function createMapController({
     (): MapControllerState => ({
       ...surfaces.view(),
       ...pin.view(),
-      basemapId: choice.shown(),
+      basemapId: choice.current(),
+      chosenBasemapId: choice.shown(),
+      basemapFailure: choice.failureView(),
       takesTaps: taps.takes(surfaces.current().surface),
     }),
   );
@@ -152,6 +154,16 @@ export function createMapController({
     chooseBasemap: andSync(choice.choose),
     basemapApplied: andSync(choice.applied),
     setPageBasemap: andSync(choice.setByPage),
+    basemapFailed: (_error, failed, kept) => {
+      andSync(choice.failed)(failed, kept);
+    },
+    engineFailed: (error, failed) => {
+      if (error.reason === "load-failed") {
+        andSync(choice.startFailed)(failed);
+      }
+    },
+    basemapUnavailable: andSync(choice.unavailable),
+    goBackBasemap: andSync(choice.goBack),
 
     viewChanged: saved.viewChanged,
     layersChanged: saved.layersChanged,

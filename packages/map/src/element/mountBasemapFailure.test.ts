@@ -1,0 +1,255 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+/**
+ * What a mounted map does when a basemap cannot be drawn: it keeps the
+ * basemap it had, says so, and lets the person go back.
+ */
+import {
+  EN_GB_CATALOGUE,
+  FakeMapAdapter,
+  MemorySettingsStore,
+  MemoryUrlState,
+  type Services,
+} from "@mapcairn/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  button,
+  container,
+  destroyMounted,
+  drawn,
+  type Harness,
+  harness,
+  mountOn,
+} from "./elementTestHarness";
+import type { MapCairnOptions, MapHandle } from "./types";
+
+afterEach(destroyMounted);
+
+const BANNER = '[data-testid="basemap-error"]';
+const FAILED = EN_GB_CATALOGUE["app.banner.basemapFailed"];
+const GO_BACK = EN_GB_CATALOGUE["app.banner.usePreviousBasemap"];
+
+function find(element: HTMLElement, selector: string): Promise<HTMLElement> {
+  return vi.waitFor(() => {
+    const found = element.querySelector<HTMLElement>(selector);
+    expect(found, selector).not.toBeNull();
+    return found as HTMLElement;
+  });
+}
+
+function gone(element: HTMLElement, selector: string): Promise<void> {
+  return vi.waitFor(() =>
+    expect(element.querySelector(selector), selector).toBeNull(),
+  );
+}
+
+const radio = (element: HTMLElement, id: string) =>
+  find(
+    element,
+    `input[type="radio"][value="${id}"]`,
+  ) as Promise<HTMLInputElement>;
+
+function mounted(
+  options: MapCairnOptions = { tools: ["map-options"] },
+  tools: Harness = harness(),
+) {
+  const state = {
+    url: new MemoryUrlState(),
+    settings: new MemorySettingsStore(),
+  };
+  const element = container();
+  const handle: MapHandle = mountOn(
+    element,
+    {
+      ...tools,
+      dependencies: {
+        ...tools.dependencies,
+        decorateServices: (services: Services) => ({ ...services, ...state }),
+      },
+    },
+    options,
+  );
+  return { element, handle, state, tools };
+}
+
+async function opened(options?: MapCairnOptions) {
+  const made = mounted(options);
+  await drawn(made.handle);
+  (await button(made.element, "Map options")).click();
+  return made;
+}
+
+describe("a basemap that cannot be loaded", () => {
+  it("is said, shown as chosen, kept off the saved settings and the link, and the map keeps drawing what it had", async () => {
+    const { element, tools, state } = await opened();
+    const adapter = tools.adapters[0] as FakeMapAdapter;
+    adapter.failNextBasemap();
+    (await radio(element, "liberty")).click();
+    const banner = await find(element, BANNER);
+    expect(banner.textContent).toContain(FAILED);
+    expect((await radio(element, "liberty")).checked).toBe(true);
+    expect(state.settings.get().basemapId).toBeNull();
+    expect(state.url.read().basemapId).not.toBe("liberty");
+    // The map asked for Liberty once and was not asked again to draw it.
+    expect(adapter.setBasemap).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps crediting the basemap that is drawn, not the one that failed", async () => {
+    const { element, tools } = await opened();
+    const credits = () =>
+      element.querySelector('[data-chrome="attribution"]')?.textContent;
+    const before = credits();
+    expect(before).toBeTruthy();
+    (tools.adapters[0] as FakeMapAdapter).failNextBasemap();
+    (await radio(element, "osm")).click();
+    await find(element, BANNER);
+    expect(credits()).toBe(before);
+  });
+
+  it("credits the basemap it draws once it loads", async () => {
+    const { element } = await opened();
+    const credits = () =>
+      element.querySelector('[data-chrome="attribution"]')?.textContent;
+    const before = credits();
+    (await radio(element, "osm")).click();
+    await vi.waitFor(() => expect(credits()).not.toBe(before));
+  });
+
+  it("goes back to the basemap that is drawn, from the banner's action", async () => {
+    const { element, tools } = await opened();
+    (tools.adapters[0] as FakeMapAdapter).failNextBasemap();
+    (await radio(element, "liberty")).click();
+    const banner = await find(element, BANNER);
+    const action = [...banner.querySelectorAll("button")].find(
+      (candidate) => candidate.textContent === GO_BACK,
+    );
+    action?.click();
+    await gone(element, BANNER);
+    expect((await radio(element, "bright")).checked).toBe(true);
+  });
+
+  it("goes back when the message is dismissed too, so the picker matches the map", async () => {
+    const { element, tools } = await opened();
+    (tools.adapters[0] as FakeMapAdapter).failNextBasemap();
+    (await radio(element, "liberty")).click();
+    const banner = await find(element, BANNER);
+    banner.querySelector<HTMLElement>('button[aria-label="Dismiss"]')?.click();
+    await gone(element, BANNER);
+    expect((await radio(element, "bright")).checked).toBe(true);
+  });
+
+  it("saves the basemap on screen when it is picked again, which loads nothing", async () => {
+    const { element, tools, state } = await opened();
+    (tools.adapters[0] as FakeMapAdapter).failNextBasemap();
+    (await radio(element, "liberty")).click();
+    await find(element, BANNER);
+    (await radio(element, "bright")).click();
+    await gone(element, BANNER);
+    expect(state.settings.get().basemapId).toBe("bright");
+  });
+});
+
+describe("a map that cannot start on a basemap", () => {
+  /** An engine that fails its first mount, as one whose style cannot load does. */
+  function failsOnce(): Harness {
+    const adapters: FakeMapAdapter[] = [];
+    return {
+      adapters,
+      dependencies: {
+        createMapAdapter: () => {
+          const adapter = new FakeMapAdapter(
+            adapters.length === 0 ? { failMount: "load-failed" } : {},
+          );
+          vi.spyOn(adapter, "mount");
+          adapters.push(adapter);
+          return adapter;
+        },
+      },
+    };
+  }
+
+  it("draws the default instead, and says so", async () => {
+    const tools = failsOnce();
+    const { element, handle } = mounted(
+      { basemap: "liberty", tools: ["map-options"] },
+      tools,
+    );
+    await handle.ready.catch(() => {});
+    const banner = await find(element, BANNER);
+    expect(banner.textContent).toContain(FAILED);
+    await vi.waitFor(() => expect(tools.adapters).toHaveLength(2));
+    expect(tools.adapters[1]?.mount).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        basemap: expect.objectContaining({ id: "bright" }),
+      }),
+    );
+  });
+
+  it("saves the default when the person goes back", async () => {
+    const tools = failsOnce();
+    const { element, handle, state } = mounted(
+      { basemap: "liberty", tools: ["map-options"] },
+      tools,
+    );
+    await handle.ready.catch(() => {});
+    const banner = await find(element, BANNER);
+    banner.querySelector<HTMLElement>('button[aria-label="Dismiss"]')?.click();
+    await vi.waitFor(() =>
+      expect(state.settings.get().basemapId).toBe("bright"),
+    );
+  });
+});
+
+describe("a basemap whose tiles all fail", () => {
+  it("names it, goes back to the one drawn before and disables it in the picker", async () => {
+    const { element, tools } = await opened();
+    const adapter = tools.adapters[0] as FakeMapAdapter;
+    (await radio(element, "liberty")).click();
+    await vi.waitFor(() => expect(adapter.setBasemap).toHaveBeenCalledTimes(1));
+    await vi.waitFor(async () =>
+      expect((await radio(element, "liberty")).checked).toBe(true),
+    );
+    adapter.simulateBasemapUnavailable();
+    const banner = await find(element, BANNER);
+    expect(banner.textContent).toContain("Liberty is not available right now.");
+    await vi.waitFor(async () =>
+      expect((await radio(element, "liberty")).disabled).toBe(true),
+    );
+    await vi.waitFor(() => expect(adapter.setBasemap).toHaveBeenCalledTimes(2));
+    expect(adapter.setBasemap).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: "bright" }),
+    );
+  });
+
+  it("trusts the basemap again once it draws", async () => {
+    const { element, tools, handle } = await opened();
+    const adapter = tools.adapters[0] as FakeMapAdapter;
+    (await radio(element, "liberty")).click();
+    await vi.waitFor(() => expect(adapter.setBasemap).toHaveBeenCalledTimes(1));
+    adapter.simulateBasemapUnavailable();
+    await vi.waitFor(async () =>
+      expect((await radio(element, "liberty")).disabled).toBe(true),
+    );
+    // The page asks for it again, and it draws.
+    handle.update({ basemap: "liberty" });
+    await vi.waitFor(() => expect(adapter.setBasemap).toHaveBeenCalledTimes(3));
+    (await radio(element, "osm")).click();
+    await vi.waitFor(async () =>
+      expect((await radio(element, "osm")).checked).toBe(true),
+    );
+    expect((await radio(element, "liberty")).disabled).toBe(false);
+  });
+
+  it("offers no way back when the basemap is all the map has left", async () => {
+    const { element, tools } = await opened();
+    (tools.adapters[0] as FakeMapAdapter).simulateBasemapUnavailable();
+    // The default is down and there is nothing before it: the map stays.
+    const banner = await find(element, BANNER);
+    expect(banner.textContent).toContain("Bright is not available right now.");
+    const labels = [...banner.querySelectorAll("button")].map(
+      (candidate) => candidate.textContent,
+    );
+    expect(labels).not.toContain(GO_BACK);
+  });
+});
