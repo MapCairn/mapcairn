@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { VisuallyHidden } from "@mapcairn/map";
 import { useId } from "react";
+import { VisuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden";
 import { CopyCodeButton } from "./CopyCodeButton";
 import * as styles from "./ProductPage.css";
 import {

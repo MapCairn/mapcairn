@@ -16,7 +16,7 @@ export const ICON_ONLY_BUTTON_MESSAGE =
 
 /** What to say about a live region made outside the components that own them. */
 export const LIVE_REGION_MESSAGE =
-  "Live regions are created only by LiveRegion and StatusMessage in packages/map/src/ui. Announce through the useAnnounce hook.";
+  "Live regions are created only by LiveRegion and StatusMessage in packages/map/src/ui, and by the reference host's own in packages/web/src/parts/LiveRegions. Announce through the useAnnounce hook.";
 
 /** What to say about a `tabindex` above 0. */
 export const TAB_INDEX_MESSAGE =

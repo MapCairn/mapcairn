@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { Icon } from "@mapcairn/map";
 import { Check, Copy, X } from "@phosphor-icons/react";
+import { Icon } from "../parts/Icon/Icon";
 import * as styles from "./ProductPage.css";
 import { COPY_CODE } from "./productContent";
 

@@ -16,12 +16,13 @@ import {
   MapDirections,
   MapOverlayLayer,
   MapView,
-  type MeasureMode,
   MeasureOverlay,
   PinMarker,
   SelectionHighlights,
   SelectionMarker,
   SelectionProvider,
+  useBasemaps,
+  useSearchProvider,
   useSettings,
   useTheme,
 } from "@mapcairn/map";
@@ -32,7 +33,10 @@ import { MapPlaceholder, WhenDrawn } from "./app/MapPlaceholder";
 import { MapUnavailable } from "./app/MapUnavailable";
 import { mapFrame } from "./app/shell.css";
 import { useMapApp } from "./app/useMapApp";
-import { useMapModelContextTools } from "./webmcp/useMapModelContextTools";
+import {
+  type MeasureMode,
+  useMapModelContextTools,
+} from "./webmcp/useMapModelContextTools";
 
 /**
  * Where the map is: still behind the placeholder, drawn with its chrome, or
@@ -70,7 +74,11 @@ export function App() {
     [dispatch, measure],
   );
 
+  const searchProvider = useSearchProvider();
+  const basemaps = useBasemaps();
   useMapModelContextTools({
+    provider: searchProvider,
+    basemaps,
     flyTo: app.flyTo,
     chooseBasemap: app.chooseBasemap,
     setTheme: setChoice,

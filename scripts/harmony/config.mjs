@@ -78,6 +78,11 @@ export const POSITIONED_COMPONENTS = [
   { prefix: "packages/map/src/ui/Tooltip/", kind: "tooltip wrapper" },
   { prefix: "packages/map/src/ui/VisuallyHidden/", kind: "VisuallyHidden" },
   { prefix: "packages/map/src/ui/SkipLink/", kind: "SkipLink" },
+  {
+    prefix: "packages/web/src/parts/VisuallyHidden/",
+    kind: "the host's VisuallyHidden",
+  },
+  { prefix: "packages/web/src/parts/SkipLink/", kind: "the host's SkipLink" },
   { prefix: "packages/map/src/host/MapView", kind: "engine host (MapView)" },
   { prefix: "packages/map/src/host/overlays/", kind: "map overlay components" },
 ];
@@ -86,10 +91,14 @@ export const POSITIONED_COMPONENTS = [
 export const LIVE_REGION_DIRS = [
   "packages/map/src/ui/LiveRegion/",
   "packages/map/src/ui/StatusMessage/",
+  "packages/web/src/parts/LiveRegions/",
 ];
 
-/** The one directory that may size or stroke an icon. */
-export const ICON_SIZING_DIR = "packages/map/src/ui/Icon/";
+/** The directories that may size or stroke an icon: the SDK's `Icon` and the host's own. */
+export const ICON_SIZING_DIRS = [
+  "packages/map/src/ui/Icon/",
+  "packages/web/src/parts/Icon/",
+];
 
 /** Directories that may construct adapters and call `createServices`. */
 export const ADAPTER_WIRING_DIRS = [

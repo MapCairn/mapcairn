@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useMessages } from "@mapcairn/map";
+import type { MessageCatalogue } from "@mapcairn/core";
 import { useEffect, useRef } from "react";
 import { useMatches } from "react-router";
 import { composeTitle, pageTitleHandle } from "../i18n/pageTitle";
+
+/** Props for {@link DocumentTitle}. */
+export interface DocumentTitleProps {
+  /** The catalogue the page speaks, whichever store the caller reads it from. */
+  readonly messages: MessageCatalogue;
+}
 
 /**
  * Keeps the browser tab's title in the language the interface speaks. The
@@ -14,8 +20,7 @@ import { composeTitle, pageTitleHandle } from "../i18n/pageTitle";
  * which is the server's English one, so it never keeps the previous page's
  * title. It renders nothing.
  */
-export function DocumentTitle() {
-  const messages = useMessages();
+export function DocumentTitle({ messages }: DocumentTitleProps) {
   const handle = pageTitleHandle(useMatches());
   const key = handle?.titleKey;
   const brand = handle?.brand;

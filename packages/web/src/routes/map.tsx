@@ -3,7 +3,6 @@
 
 import elementsChunk from "virtual:mapcairn/elements-chunk";
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
-import { SkipLink, useMessages, VisuallyHidden } from "@mapcairn/map";
 import { preloadModule } from "react-dom";
 import type { LinksFunction, MetaFunction } from "react-router";
 import { App } from "../App";
@@ -13,11 +12,14 @@ import { MapPlaceholder } from "../app/MapPlaceholder";
 import { hiddenWithoutScripts } from "../app/shell.css";
 import { buildPageMeta } from "../buildPageMeta";
 import { PLAYGROUND_PATH, SITE_URL } from "../constants/siteConfig";
+import { useHostMessages } from "../host/HostProvider";
 import {
   englishTitle,
   MAP_TITLE,
   type PageTitleHandle,
 } from "../i18n/pageTitle";
+import { SkipLink } from "../parts/SkipLink/SkipLink";
+import { VisuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden";
 import {
   breadcrumbNode,
   HOME_CRUMB,
@@ -77,7 +79,7 @@ export const links: LinksFunction = () => [
  * screen and read by assistive technology after the page heading.
  */
 function PlaygroundSummary() {
-  const { t } = useMessages();
+  const { t } = useHostMessages();
   return <VisuallyHidden as="p">{t("host.map.summary", {})}</VisuallyHidden>;
 }
 
@@ -97,6 +99,7 @@ function PlaygroundSummary() {
  *   boxes.
  */
 export default function MapRoute() {
+  const { t } = useHostMessages();
   // The map draws only once its elements chunk is in, so the server's page asks
   // for it beside the other scripts. The client has no address and asks for
   // nothing; React keeps the link out of what hydration compares.
@@ -105,7 +108,9 @@ export default function MapRoute() {
   }
   return (
     <>
-      <SkipLink targetId={MAP_REGION_ID} className={hiddenWithoutScripts} />
+      <SkipLink targetId={MAP_REGION_ID} className={hiddenWithoutScripts}>
+        {t("ui.skipToMap", {})}
+      </SkipLink>
       <header>
         <VisuallyHidden as="h1">MapCairn</VisuallyHidden>
         <PlaygroundSummary />

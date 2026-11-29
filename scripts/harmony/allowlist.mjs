@@ -22,6 +22,13 @@ export const ALLOW_LIST = [
       "The standard screen-reader-only clip pattern needs a -1px margin next to its 1px box.",
   },
   {
+    rule: "spacing",
+    file: "packages/web/src/parts/VisuallyHidden/VisuallyHidden.css.ts",
+    contains: "margin: -1",
+    reason:
+      "The reference host's copy of the clip pattern, kept the same as the SDK's: the -1px margin stops its 1px box adding scrollable overflow at the end of a scrolling page.",
+  },
+  {
     rule: "position",
     file: "packages/web/src/global.css.ts",
     contains: 'position: "fixed"',
