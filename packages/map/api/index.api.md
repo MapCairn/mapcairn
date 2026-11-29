@@ -849,6 +849,7 @@ export interface MapCairnMapElement extends HTMLElement {
     services: Services | undefined;
     setLayerEnabled(id: string, enabled: boolean): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
+    showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
     tour: MapCairnOptions["tour"];
     view: ViewState | undefined;
 }
@@ -980,6 +981,7 @@ export interface MapHandle {
     setLayerEnabled(id: string, enabled: boolean): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
+    showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
     update(update: MapUpdate): void;
 }
 

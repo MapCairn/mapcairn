@@ -3,6 +3,7 @@
 import type {
   LatLng,
   MessageStore,
+  SearchResult,
   Services,
   ThemeChoice,
   ViewState,
@@ -359,6 +360,10 @@ export function createElementClass(
 
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]) {
       this.#report(() => this.#handle?.showMeasurement(mode, points));
+    }
+
+    showResult(result: Pick<SearchResult, "centre" | "bounds">) {
+      this.#report(() => this.#handle?.showResult(result));
     }
 
     /** Tells the layer store's listeners when what it reads is another state than they last heard of. */

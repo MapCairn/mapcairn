@@ -4,48 +4,42 @@ import {
   BUILT_IN_BASEMAP_CATALOGUE,
   createFakeServices,
   type LatLng,
+  type SearchResult,
 } from "@mapcairn/core";
-import type { MapCairnMapElement, MapHandle } from "@mapcairn/map";
+import type { MapCairnMapElement } from "@mapcairn/map";
 import { describe, expect, it, vi } from "vitest";
-import { createMapToolActions, RESULT_ZOOM } from "./mapToolActions";
+import { createMapToolActions } from "./mapToolActions";
 
 const PLACE: LatLng = { lat: -33.9249, lng: 18.4241 };
 
-/**
- * The part of the element the actions use, as a stand-in the test can watch.
- * `null` is an element whose map has not drawn.
- */
-function fakeElement(handle: Partial<MapHandle> | null = {}) {
+/** The part of the element the actions use, as a stand-in the test can watch. */
+function fakeElement() {
   return {
-    map: handle ?? undefined,
+    showResult: vi.fn(),
     chooseBasemap: vi.fn(),
     showMeasurement: vi.fn(),
   } as unknown as MapCairnMapElement;
 }
 
 describe("the map tools' actions over the element", () => {
-  it("moves to a result's centre at the result zoom through the handle", () => {
-    const setView = vi.fn();
-    const actions = createMapToolActions(
-      () => fakeElement({ setView }),
-      createFakeServices(),
-    );
+  it("shows a result, extent and all, through the element, as the search box does", () => {
+    const element = fakeElement();
+    const actions = createMapToolActions(() => element, createFakeServices());
+    const result: SearchResult = {
+      id: "western-cape",
+      label: "Western Cape",
+      centre: PLACE,
+      bounds: { south: -34.8, west: 17.9, north: -30.3, east: 23.3 },
+    };
 
-    actions.flyTo({ id: "cape-town", label: "Cape Town", centre: PLACE });
+    actions.flyTo(result);
 
-    expect(setView).toHaveBeenCalledWith({ center: PLACE, zoom: RESULT_ZOOM });
+    expect(element.showResult).toHaveBeenCalledWith(result);
   });
 
-  it("does nothing to a map that has not drawn, or an element that is gone", () => {
-    const withoutMap = createMapToolActions(
-      () => fakeElement(null),
-      createFakeServices(),
-    );
+  it("does nothing to an element that is gone", () => {
     const gone = createMapToolActions(() => null, createFakeServices());
 
-    expect(() =>
-      withoutMap.flyTo({ id: "cape-town", label: "Cape Town", centre: PLACE }),
-    ).not.toThrow();
     expect(() =>
       gone.flyTo({ id: "cape-town", label: "Cape Town", centre: PLACE }),
     ).not.toThrow();

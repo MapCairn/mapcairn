@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   emptyLayerCatalogue,
+  type MapAdapter,
   type MapEngineError,
   type Services,
   type ViewState,
@@ -20,12 +21,14 @@ import { createInterfaceBridge } from "./interfaceBridge";
 import { buildLayers } from "./layers";
 import { MountedMap } from "./MountedMap";
 import { MountMapError } from "./MountMapError";
+import { showResult } from "./showResult";
 import type { MapCairnOptions, MapHandle, MapHandleEvents } from "./types";
 import {
   assertBasemap,
   assertLayerEnabled,
   assertMeasurement,
   assertPartialView,
+  assertShownResult,
   assertTheme,
   validateOptions,
 } from "./validate";
@@ -233,6 +236,20 @@ export function mountMapCairn(
   };
   const { root, stopEscape } = drawOrLetGo();
   let destroyed = false;
+  /** Runs `move` on the engine's adapter now, or once the map has drawn; never when it cannot. */
+  const whenDrawn = (move: (adapter: MapAdapter) => void) => {
+    const run = () => {
+      const adapter = tap.mountedAdapter();
+      if (adapter) {
+        move(adapter);
+      }
+    };
+    if (tap.mountedAdapter() === undefined) {
+      void tap.ready.then(run, () => {});
+      return;
+    }
+    run();
+  };
 
   return {
     ready: tap.ready,
@@ -242,12 +259,14 @@ export function mountMapCairn(
         return;
       }
       assertPartialView(view, "view");
-      const move = () => tap.mountedAdapter()?.setView(view, moveOptions);
-      if (tap.mountedAdapter() === undefined) {
-        void tap.ready.then(move, () => {});
+      whenDrawn((adapter) => adapter.setView(view, moveOptions));
+    },
+    showResult: (result) => {
+      if (destroyed) {
         return;
       }
-      move();
+      assertShownResult(result);
+      whenDrawn((adapter) => showResult(adapter, result));
     },
     update: (update) => {
       if (destroyed) {

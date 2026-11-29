@@ -5,6 +5,7 @@ import {
   BUILT_IN_BASEMAP_CATALOGUE,
   createBasemapCatalogue,
   type LatLng,
+  type SearchResult,
   type ThemeChoice,
   type ViewState,
 } from "@mapcairn/core";
@@ -174,6 +175,42 @@ export function assertPartialView(view: unknown, name: string): void {
 export function assertLayerEnabled(enabled: unknown): void {
   if (typeof enabled !== "boolean") {
     invalid("enabled must be true or false.");
+  }
+}
+
+function assertEdge(value: unknown, name: string, max: number): void {
+  if (!isFiniteNumber(value) || Math.abs(value) > max) {
+    invalid(`${name} must be a number from -${max} to ${max}.`);
+  }
+}
+
+/**
+ * Throws a `MountMapError` unless `result` has a centre and, when it has
+ * bounds, bounds whose four edges are numbers in range and whose south edge is
+ * not north of the north edge. A west edge east of the east edge is accepted:
+ * `Bounds` in `core` does not say it is invalid, and it is how a box across the
+ * antimeridian is written, so the engine decides what it shows.
+ */
+export function assertShownResult(result: unknown): void {
+  if (typeof result !== "object" || result === null) {
+    invalid("result must be an object such as { centre: { lat: 1, lng: 2 } }.");
+  }
+  const { centre, bounds } = result as Partial<SearchResult>;
+  assertPosition(centre, "result.centre", MAX_POINT_LONGITUDE);
+  if (bounds === undefined) {
+    return;
+  }
+  if (typeof bounds !== "object" || bounds === null) {
+    invalid(
+      "result.bounds must be an object such as { south, west, north, east }.",
+    );
+  }
+  assertEdge(bounds.south, "result.bounds.south", MAX_LATITUDE);
+  assertEdge(bounds.west, "result.bounds.west", MAX_POINT_LONGITUDE);
+  assertEdge(bounds.north, "result.bounds.north", MAX_LATITUDE);
+  assertEdge(bounds.east, "result.bounds.east", MAX_POINT_LONGITUDE);
+  if (bounds.south > bounds.north) {
+    invalid("result.bounds.south must not be north of result.bounds.north.");
   }
 }
 

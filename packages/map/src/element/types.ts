@@ -8,6 +8,7 @@ import type {
   MapFeatureTap,
   MessageKey,
   MessageStore,
+  SearchResult,
   Services,
   ThemeChoice,
   TourStep,
@@ -321,6 +322,16 @@ export interface MapHandle {
   getView(): ViewState;
   /** Moves the map. Does nothing after `destroy()`. */
   setView(view: Partial<ViewState>, options?: SetViewOptions): void;
+  /**
+   * Shows a search result as the search box does: the map fits the result's
+   * `bounds` to at most zoom 16, or, for a result with no `bounds`, moves to its
+   * `centre` at zoom 14. Only `centre` and `bounds` are read. It waits for the
+   * map to draw, and does nothing after `destroy()`. In releases after `0.2.0`,
+   * not in `0.2.0` or any earlier release.
+   * @throws MountMapError when the centre or a corner of the bounds is not a
+   * position (a latitude from -90 to 90, a longitude from -180 to 180).
+   */
+  showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
   /** Changes the basemap or the theme. Does nothing after `destroy()`. */
   update(update: MapUpdate): void;
   /**
