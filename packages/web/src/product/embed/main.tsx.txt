@@ -3,87 +3,34 @@ import "@mapcairn/sdk/styles.css";
 import "./page.css";
 import {
   createFakeServices,
-  defaultBasemapFor,
-  FocusRegistryProvider,
-  LiveRegionProvider,
-  MapChrome,
-  MapView,
-  SearchPill,
-  ServicesProvider,
-  TooltipProvider,
-  useBasemaps,
-  useMap,
-  useTheme,
+  defineMapCairnElement,
+  type MapCairnMapElement,
 } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
-import { type ReactNode, StrictMode } from "react";
-import { createRoot } from "react-dom/client";
 
-const services = createFakeServices({
-  createMapAdapter: () =>
-    createMapLibreMapAdapter({
-      loadWorkerUrl: async () => {
-        const worker = await import(
-          "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
-        );
-        return worker.default;
-      },
-    }),
-});
+const createMapAdapter = () =>
+  createMapLibreMapAdapter({
+    loadWorkerUrl: async () => {
+      const worker = await import(
+        "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+      );
+      return worker.default;
+    },
+  });
 
-function App() {
-  return (
-    <ServicesProvider services={services}>
-      <LiveRegionProvider>
-        <TooltipProvider>
-          <MapScreen />
-        </TooltipProvider>
-      </LiveRegionProvider>
-    </ServicesProvider>
-  );
-}
-
-function MapScreen() {
-  const basemaps = useBasemaps();
-  const { resolved } = useTheme();
-  return (
-    <MapView
-      initialView={{
-        center: { lat: -33.92, lng: 18.42 },
-        zoom: 11,
-        bearing: 0,
-      }}
-      basemap={defaultBasemapFor(basemaps, resolved)}
-      chrome={(background) => <Chrome background={background} />}
-    />
-  );
-}
-
-function Chrome({ background }: { readonly background: ReactNode }) {
-  const map = useMap();
-  return (
-    <FocusRegistryProvider focusMap={map.focusMap}>
-      <MapChrome
-        background={background}
-        modal={false}
-        topStart={
-          <SearchPill
-            onSelect={(result) =>
-              map.adapter?.setView({ center: result.centre, zoom: 14 })
-            }
-          />
-        }
-      />
-    </FocusRegistryProvider>
-  );
+function createMap(): MapCairnMapElement {
+  defineMapCairnElement();
+  const map = document.createElement("mapcairn-map") as MapCairnMapElement;
+  map.setAttribute("latitude", "-33.92");
+  map.setAttribute("longitude", "18.42");
+  map.setAttribute("zoom", "11");
+  map.setAttribute("tools", "search");
+  map.services = createFakeServices({ createMapAdapter });
+  return map;
 }
 
 const root = document.getElementById("root");
 if (!root) {
   throw new Error("The page has no #root element.");
 }
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+root.append(createMap());
