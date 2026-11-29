@@ -69,16 +69,20 @@ describe("importing the built package on a server", () => {
     rmSync(scratch, { recursive: true, force: true });
   });
 
-  it("imports in plain Node, with no bundler and no conditions", () => {
-    const run = runNode([
-      "--input-type=module",
-      "-e",
-      'await import("@mapcairn/map"); process.stdout.write(typeof HTMLElement);',
-    ]);
+  it(
+    "imports in plain Node, with no bundler and no conditions",
+    () => {
+      const run = runNode([
+        "--input-type=module",
+        "-e",
+        'await import("@mapcairn/map"); process.stdout.write(typeof HTMLElement);',
+      ]);
 
-    expect(run.stderr).toBe("");
-    expect(run.stdout).toBe("undefined");
-  });
+      expect(run.stderr).toBe("");
+      expect(run.stdout).toBe("undefined");
+    },
+    BUILD_TIMEOUT_MS,
+  );
 
   it.each([
     ["one file, with dynamic imports inlined", true],

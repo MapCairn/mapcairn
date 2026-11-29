@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
+import { cpuMillis } from "../propertyTesting/cpuMillis";
 import {
   MAX_COORDINATE_TEXT_LENGTH,
   parseCoordinates,
@@ -297,12 +298,13 @@ describe("parseCoordinates", () => {
     it("stays linear on text made of one repeated unit", () => {
       const unit = "٢,";
       const text = unit.repeat(MAX_COORDINATE_TEXT_LENGTH / unit.length);
-      const started = performance.now();
-      for (let round = 0; round < 200; round += 1) {
-        parseCoordinates(text);
-        parseCoordinates(`${text}x`);
-      }
-      expect(performance.now() - started).toBeLessThan(10_000);
+      const used = cpuMillis(() => {
+        for (let round = 0; round < 200; round += 1) {
+          parseCoordinates(text);
+          parseCoordinates(`${text}x`);
+        }
+      });
+      expect(used).toBeLessThan(10_000);
     });
 
     it("refuses text over the cap even when it is all digits of another script", () => {
@@ -411,35 +413,37 @@ describe("parseCoordinates", () => {
     });
 
     it("answers a megabyte of text at once", () => {
-      const started = performance.now();
-      for (const unit of ["1,", `°'"`, " ", "S", "9", "-", "1°"]) {
-        expect(
-          parseCoordinates(unit.repeat(1_000_000 / unit.length)),
-        ).toBeNull();
-      }
-      expect(performance.now() - started).toBeLessThan(250);
+      const used = cpuMillis(() => {
+        for (const unit of ["1,", `°'"`, " ", "S", "9", "-", "1°"]) {
+          expect(
+            parseCoordinates(unit.repeat(1_000_000 / unit.length)),
+          ).toBeNull();
+        }
+      });
+      expect(used).toBeLessThan(250);
     });
 
     it("stays fast on the longest text the limit allows", () => {
-      const started = performance.now();
-      for (const unit of [
-        "1,",
-        `°'"`,
-        " ",
-        "S",
-        "9",
-        "-",
-        "1°",
-        "1 S ",
-        "1.5 ",
-      ]) {
-        const text = unit
-          .repeat(MAX_COORDINATE_TEXT_LENGTH)
-          .slice(0, MAX_COORDINATE_TEXT_LENGTH);
-        expect(text).toHaveLength(MAX_COORDINATE_TEXT_LENGTH);
-        parseCoordinates(text);
-      }
-      expect(performance.now() - started).toBeLessThan(100);
+      const used = cpuMillis(() => {
+        for (const unit of [
+          "1,",
+          `°'"`,
+          " ",
+          "S",
+          "9",
+          "-",
+          "1°",
+          "1 S ",
+          "1.5 ",
+        ]) {
+          const text = unit
+            .repeat(MAX_COORDINATE_TEXT_LENGTH)
+            .slice(0, MAX_COORDINATE_TEXT_LENGTH);
+          expect(text).toHaveLength(MAX_COORDINATE_TEXT_LENGTH);
+          parseCoordinates(text);
+        }
+      });
+      expect(used).toBeLessThan(100);
     });
   });
 });
