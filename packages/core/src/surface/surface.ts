@@ -250,7 +250,9 @@ function close(
     surface: "none",
     sheetDetent: initialSurfaceState.sheetDetent,
     sheetSection: null,
-    returnFocusTo,
+    // The Shapes button leaves with the toolbar, so a drawing that was
+    // resumed from a sheet hands focus back to Draw, not to Shapes.
+    returnFocusTo: state.surface === "draw" ? "draw" : returnFocusTo,
   };
 }
 

@@ -229,12 +229,14 @@ export function DirectionsPanel({
   const needsTwo = stops.length < 2;
 
   // A result appears below the buttons that asked for it, which on a short
-  // sheet may be out of sight.
+  // sheet may be out of sight. `start`, not `nearest`: the bottom sheet's
+  // scroll box is always full height and reaches below the screen, so a result
+  // that is inside the box but off screen counts as already in view.
   const shown = state.status === "done" || state.status === "error";
   useEffect(() => {
     if (shown) {
       resultRef.current?.scrollIntoView?.({
-        block: "nearest",
+        block: "start",
         behavior: reducedMotion ? "auto" : "smooth",
       });
     }

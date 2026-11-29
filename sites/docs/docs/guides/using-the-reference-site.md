@@ -47,7 +47,7 @@ The site is open source software under the AGPL-3.0. Open Settings and scroll to
 
 ## Save an image and choose between features
 
-The sheet's "Save image" button saves a PNG of the map with its layers, any drawn shapes and credits, made in the browser from what the map has already loaded. A tap that finds several features opens a list, and the `I` key opens the same list for the centre of the map. Neither needs configuration.
+The sheet's "Save image" button saves a PNG of the map with its layers, any drawn shapes and the credits (including the routing credits while a route or area is drawn), made in the browser from what the map has already loaded. A tap that finds several features opens a list, and the `I` key opens the same list for the centre of the map. Neither needs configuration.
 
 ## Read the key on the map
 

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type {
-  BasemapCatalogue,
-  MessageKey,
-  SearchResult,
+import {
+  type BasemapCatalogue,
+  creditsLine,
+  type MessageKey,
+  type SearchResult,
 } from "@mapcairn/core";
 import {
   type ReactNode,
@@ -239,6 +240,7 @@ function ChromeSlots({
         basemapId={basemapId}
         onBasemapChange={controller.chooseBasemap}
         onShowOnMap={controller.revealMap}
+        imageCredits={creditsLine(basemaps.resolve(basemapId), credits)}
         hasPin={shown.pin !== null}
         onDropPin={controller.dropPinAtCentre}
         pinCard={

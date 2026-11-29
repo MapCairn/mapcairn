@@ -2,7 +2,8 @@
 // Copyright MapCairn contributors
 import { createFakeServices, FAKE_RASTER_BASEMAP } from "@mapcairn/core";
 import { act, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { useEffect } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { Attribution } from "../chrome/Attribution";
 import { EndStack } from "../chrome/EndStack";
 import { FocusRegistryProvider } from "../chrome/focusRegistry";
@@ -14,9 +15,9 @@ import { DirectionsPanel, useDirections } from "../tools/Directions";
 import { DrawToolbar, useDraw } from "../tools/DrawToolbar";
 import { MeasureToolbar, useMeasure } from "../tools/MeasureToolbar";
 import { SearchPill } from "../tools/SearchPill";
-import { LiveRegionProvider } from "../ui";
+import { LiveRegionProvider, useAnnounce } from "../ui";
 import { MapContext } from "./MapContext";
-import { MapView } from "./MapView";
+import { MapView, MapViewInternal } from "./MapView";
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const noop = () => undefined;
@@ -160,6 +161,45 @@ describe("MapView label", () => {
 
     expect(screen.getByRole("button", { name: "Zoom in" })).toBeTruthy();
     expect(screen.getByRole("toolbar", { name: "Measure" })).toBeTruthy();
+  });
+
+  it("starts what its parts announce with the label, unless the host says it does that itself", async () => {
+    function Speaker() {
+      const announce = useAnnounce();
+      // biome-ignore lint/correctness/useExhaustiveDependencies: said once on mount
+      useEffect(() => announce("Stop added"), []);
+      return null;
+    }
+    for (const [announceLabel, said] of [
+      [undefined, "Pine: Stop added"],
+      [false, "Stop added"],
+    ] as const) {
+      const { unmount } = render(
+        <ServicesProvider services={createFakeServices()}>
+          <LiveRegionProvider>
+            <MapViewInternal
+              initialView={VIEW}
+              basemap={FAKE_RASTER_BASEMAP}
+              label="Pine"
+              announceLabel={announceLabel}
+              chrome={(background) => (
+                <>
+                  {background}
+                  <Speaker />
+                </>
+              )}
+            />
+          </LiveRegionProvider>
+        </ServicesProvider>,
+      );
+      await act(async () => {
+        await Promise.resolve();
+      });
+      await vi.waitFor(() =>
+        expect(screen.getByTestId("live-region-polite").textContent).toBe(said),
+      );
+      unmount();
+    }
   });
 
   it("generates no id twice across two maps, labelled or not", async () => {

@@ -30,7 +30,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { routingCredits } from "../constants/routingCredits";
+import {
+  routingCredits,
+  routingImageCredits,
+} from "../constants/routingCredits";
 import { PRODUCT_PATH } from "../constants/siteConfig";
 import { AppReadout } from "./AppReadout";
 import { AppTour } from "./AppTour";
@@ -90,6 +93,17 @@ function ChromeContent({ app, map, background }: ChromeContentProps) {
   // says which sheet it was, so the last title stays while it slides away.
   const messages = useMessages();
   const format = useFormatMessage();
+  // The routing service's credits are listed while a route or area is drawn.
+  // A saved image keeps the same sources but not the Fix the map link.
+  const credits = app.directions.result
+    ? [
+        ...routingCredits(messages.t("host.credits.fixTheMap", {})),
+        ...app.layers.credits,
+      ]
+    : app.layers.credits;
+  const imageCredits = app.directions.result
+    ? [...routingImageCredits(), ...app.layers.credits]
+    : app.layers.credits;
   const currentTitle = format(sheetTitle(app));
   const [shownTitle, setShownTitle] = useState(currentTitle);
   if (app.sheetOpen && shownTitle !== currentTitle) {
@@ -226,14 +240,7 @@ function ChromeContent({ app, map, background }: ChromeContentProps) {
             href: PRODUCT_PATH,
             label: messages.t("host.credits.about", {}),
           }}
-          layerCredits={
-            app.directions.result
-              ? [
-                  ...routingCredits(messages.t("host.credits.fixTheMap", {})),
-                  ...app.layers.credits,
-                ]
-              : app.layers.credits
-          }
+          layerCredits={credits}
         />
       }
       bottomCentre={centre}
@@ -276,7 +283,7 @@ function ChromeContent({ app, map, background }: ChromeContentProps) {
               onStartTour={app.startTour}
               privacyNote={messages.t("host.notes.privacy", {})}
               about={helpAbout(messages)}
-              imageCredits={creditsLine(app.basemap, app.layers.credits)}
+              imageCredits={creditsLine(app.basemap, imageCredits)}
               pinCard={
                 app.pin ? (
                   <PinCard

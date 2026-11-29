@@ -28,6 +28,8 @@ export interface MapCannotStartProps {
   readonly id?: string;
   readonly testId?: string;
   readonly label?: string;
+  /** False when a scope above already puts the label on announcements. True unless set. */
+  readonly announceLabel?: boolean;
 }
 
 /**
@@ -66,6 +68,7 @@ export function MapCannotStart({
   id,
   testId,
   label,
+  announceLabel = true,
 }: MapCannotStartProps) {
   const messages = useMessages();
   const { t } = messages;
@@ -91,7 +94,7 @@ export function MapCannotStart({
     );
   }, [caller]);
 
-  const named = label !== undefined && label !== "";
+  const named = announceLabel && label !== undefined && label !== "";
   useEffect(() => {
     announce(named ? message("host.map.announcement", { label, text }) : text, {
       priority: "assertive",

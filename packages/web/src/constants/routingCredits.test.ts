@@ -3,7 +3,7 @@
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { AF_CATALOGUE } from "../i18n/af";
-import { routingCredits } from "./routingCredits";
+import { routingCredits, routingImageCredits } from "./routingCredits";
 
 const FIX_THE_MAP = "https://www.openstreetmap.org/fixthemap";
 
@@ -18,6 +18,13 @@ describe("routingCredits", () => {
     expect(credits.find((credit) => credit.url === FIX_THE_MAP)?.text).toBe(
       "Fix the map",
     );
+  });
+
+  it("keeps only the credits that name a source for a saved image, which has no link", () => {
+    expect(routingImageCredits().map((credit) => credit.text)).toEqual([
+      "© OpenStreetMap contributors",
+      "Routing by Valhalla, run by FOSSGIS",
+    ]);
   });
 
   it("takes the Fix the map text from the catalogue in both languages", () => {
