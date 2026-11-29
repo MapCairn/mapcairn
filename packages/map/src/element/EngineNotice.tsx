@@ -35,7 +35,7 @@ export function EngineNotice({
       }
       onDismiss={onDismiss}
     >
-      {kind === "stopped" ? notice.stopped : notice.failed}
+      {notice[kind]}
     </StatusMessage>
   );
 }

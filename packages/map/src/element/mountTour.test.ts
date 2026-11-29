@@ -128,7 +128,9 @@ describe("the welcome card", () => {
     await find(withTour.element, CARD);
     await find(withTour.element, '[data-intro-held="true"]');
     const without = await mounted({});
-    await find(without.element, '[data-testid="map-credits"], [data-map-host]');
+    // The credits button is drawn once the map has started, and it is the
+    // part that would carry the mark if a tour held it back.
+    await button(without.element, "Map credits");
     expect(
       without.element.querySelector('[data-intro-held="true"]'),
     ).toBeNull();
@@ -167,6 +169,71 @@ describe("taking the tour", () => {
     );
     await pressIn(element.querySelector(CARD) as HTMLElement, "Close");
     await vi.waitFor(() => expect(element.querySelector(CARD)).toBeNull());
+  });
+
+  it("puts the card against the side the step names, and the start side when it names none", async () => {
+    const { element } = await mounted({ tour });
+    await pressIn(await find(element, CARD), "Take the tour");
+    await find(element, '[data-side="end"]');
+    await pressIn(element.querySelector(CARD) as HTMLElement, "Next");
+    await vi.waitFor(() =>
+      expect(element.querySelector('[data-side="start"]')).not.toBeNull(),
+    );
+    expect(element.querySelector('[data-side="end"]')).toBeNull();
+  });
+
+  it("opens Map options on the section a step names", async () => {
+    const { element } = await mounted({
+      tour: {
+        ...tour,
+        steps: [{ ...tour.steps[0], opens: "pin" } as MountTour["steps"][0]],
+      },
+    });
+    await pressIn(await find(element, CARD), "Take the tour");
+    await vi.waitFor(() =>
+      expect(element.querySelector(`${CARD} h2`)?.textContent).toBe(
+        "Turn on a layer",
+      ),
+    );
+    const scrolled = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    (await button(element, "Map options")).click();
+    const heading = await find(element, '[data-testid="sheet-section-pin"] h3');
+    await vi.waitFor(() => expect(scrolled.mock.contexts).toContain(heading));
+  });
+
+  it("goes on to the next step when the person does what the step asks", async () => {
+    const { element } = await mounted({
+      tour: {
+        ...tour,
+        steps: [
+          {
+            id: "open",
+            heading: "Open Map options",
+            text: "Press Map options.",
+            advance: { kind: "surface", surface: "sheet" },
+          },
+          {
+            id: "after",
+            heading: "Well done",
+            text: "That was it.",
+            advance: { kind: "layer-on" },
+          },
+        ],
+      },
+    });
+    await pressIn(await find(element, CARD), "Take the tour");
+    await vi.waitFor(() =>
+      expect(element.querySelector(`${CARD} h2`)?.textContent).toBe(
+        "Open Map options",
+      ),
+    );
+    (await button(element, "Map options")).click();
+    await vi.waitFor(() =>
+      expect(element.querySelector(`${CARD} h2`)?.textContent).toBe(
+        "Well done",
+      ),
+    );
   });
 
   it("rings the control a step names while the step is current", async () => {
@@ -265,6 +332,75 @@ describe("what it refuses", () => {
       "an ending with no text",
       bad({ ending: { heading: "h" } }),
       /ending\.text/,
+    ],
+    [
+      "an empty welcome heading",
+      bad({ welcome: { ...tour.welcome, heading: " " } }),
+      /welcome\.heading cannot be empty/,
+    ],
+    [
+      "an empty welcome text",
+      bad({ welcome: { ...tour.welcome, text: "" } }),
+      /welcome\.text cannot be empty/,
+    ],
+    [
+      "an empty announcement",
+      bad({ welcome: { ...tour.welcome, announcement: "" } }),
+      /welcome\.announcement cannot be empty/,
+    ],
+    [
+      "an empty ending heading",
+      bad({ ending: { heading: "", text: "t" } }),
+      /ending\.heading cannot be empty/,
+    ],
+    [
+      "an empty step heading",
+      bad({ steps: [{ ...tour.steps[0], heading: "" }] }),
+      /steps\[0\]\.heading cannot be empty/,
+    ],
+    [
+      "an empty step id",
+      bad({ steps: [{ ...tour.steps[0], id: "" }] }),
+      /steps\[0\]\.id cannot be empty/,
+    ],
+    [
+      "a step that waits for a surface that is not one",
+      bad({
+        steps: [
+          {
+            ...tour.steps[0],
+            advance: { kind: "surface", surface: "moon" },
+          },
+        ],
+      }),
+      /steps\[0\]\.advance\.surface/,
+    ],
+    [
+      "a step that waits for a surface and names none",
+      bad({
+        steps: [{ ...tour.steps[0], advance: { kind: "surface" } }],
+      }),
+      /steps\[0\]\.advance\.surface/,
+    ],
+    [
+      "a target that is not a control",
+      bad({ steps: [{ ...tour.steps[0], target: "nowhere" }] }),
+      /steps\[0\]\.target/,
+    ],
+    [
+      "a side that is not a side",
+      bad({ steps: [{ ...tour.steps[0], side: "middle" }] }),
+      /steps\[0\]\.side/,
+    ],
+    [
+      "a section Map options does not have",
+      bad({ steps: [{ ...tour.steps[0], opens: "attic" }] }),
+      /steps\[0\]\.opens/,
+    ],
+    [
+      "two steps with one id",
+      bad({ steps: [tour.steps[0], { ...tour.steps[1], id: "layers" }] }),
+      /duplicate.*"layers"/,
     ],
   ])("%s", (_why, value, pattern) => {
     expect(() =>

@@ -39,7 +39,9 @@ export interface MapCairnMapEventMap {
   /**
    * The button of a notice the page worded was pressed: `detail.notice` names
    * it. Sent only for the action of `engineNotice`, and what it does, such as
-   * reloading the page, is the page's to decide.
+   * reloading the page, is the page's to decide. `detail.notice` is a text, and
+   * `"engine"` is the one known today, so a listener needs a default for
+   * another. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   "mapcairn-notice-action": CustomEvent<NoticeAction>;
 }
@@ -69,25 +71,36 @@ export interface MapCairnMapElement extends HTMLElement {
   layers: MountMapOptions["layers"];
   /** Languages to offer besides English. Setting it draws the map again. */
   languages: readonly MountLanguage[] | undefined;
-  /** Notes in the page's words, for what the map does not know. See `MountNotes`. Setting it draws the map again. */
+  /**
+   * Notes in the page's words, for what the map does not know. See
+   * `MountNotes`. Setting it draws the map again. The element holds the object
+   * you set, not a copy, so keep it the same and do not change it afterwards.
+   * `undefined` and `null` mean none. In releases after `0.2.0`, not in `0.2.0`
+   * or any earlier release.
+   */
   notes: MountMapOptions["notes"];
-  /** Where the privacy policy is, for a link in Settings. Setting it draws the map again. */
+  /** Where the privacy policy is, for a link in Settings (a path or an `http` or `https` address). Setting it draws the map again. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
   privacyHref: string | undefined;
-  /** The About block in Help. Setting it draws the map again. */
+  /** The About block in Help. Setting it draws the map again; the object is held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
   about: MountMapOptions["about"];
-  /** A link to the page's About page, listed after the map credits. Setting it draws the map again. */
+  /** A link to the page's About page, listed after the map credits. Setting it draws the map again; the object is held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
   creditsLink: MountMapOptions["creditsLink"];
   /**
    * The notice for a map that could not start or stopped working, with the
    * choice of a button, which sends `mapcairn-notice-action` and does nothing
-   * else, because what a reload would reload is the page's to decide. The map
-   * draws no such notice of its own. Setting it draws the map again.
+   * else, because what a reload would reload is the page's to decide, so a page
+   * that gives the button must listen for the event. The map has no words of
+   * its own for this notice. Setting it draws the map again; the object is
+   * held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier
+   * release.
    */
   engineNotice: MountMapOptions["engineNotice"];
   /**
    * The first-visit tour: a welcome card, steps that each end when the person
    * does what they ask, and an ending, in the page's words. None when unset,
-   * and then Help offers no tour. Setting it draws the map again.
+   * and then Help offers no tour. Setting it draws the map again; the object
+   * is held, not copied, so keep it the same. In releases after `0.2.0`, not in
+   * `0.2.0` or any earlier release.
    */
   tour: MountMapOptions["tour"];
   /**

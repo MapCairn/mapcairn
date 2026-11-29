@@ -214,6 +214,14 @@ describe("the engine error", () => {
     expect(engine(controller)).toBe("stopped");
   });
 
+  it("comes back when the failure is another kind, though the first was dismissed", () => {
+    const { controller } = setup();
+    controller.engineErrorChanged("load-failed");
+    controller.dismissEngineError();
+    controller.engineErrorChanged("stopped");
+    expect(engine(controller)).toBe("stopped");
+  });
+
   it("is kept apart from the connection notice, which does not hide it", () => {
     const { controller, go } = setup();
     controller.engineErrorChanged("stopped");

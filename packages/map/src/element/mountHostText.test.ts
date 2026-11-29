@@ -3,6 +3,7 @@
 /** The words and links a page gives a mounted map as plain data. */
 import {
   createFakeMapAdapterFactory,
+  EN_GB_CATALOGUE,
   type FakeMapAdapter,
   FakeRoutingProvider,
   MapEngineError,
@@ -60,7 +61,27 @@ describe("the notes", () => {
     expect(
       element.querySelector('[data-testid="settings-privacy-note"]')
         ?.textContent,
-    ).not.toBe("");
+    ).toBe(EN_GB_CATALOGUE["settings.privacy.default"]);
+  });
+
+  it("reads a message key in the language the map shows", async () => {
+    const element = await openSettings({
+      notes: { privacy: "settings.privacy.default" },
+      languages: [
+        {
+          tag: "af",
+          label: "Afrikaans",
+          messages: {
+            "settings.privacy.default": "Niks word oor jou gehou nie.",
+          },
+        },
+      ],
+      language: "af",
+    });
+    expect(
+      element.querySelector('[data-testid="settings-privacy-note"]')
+        ?.textContent,
+    ).toBe("Niks word oor jou gehou nie.");
   });
 
   it("puts the routing note under the directions buttons", async () => {
@@ -150,6 +171,58 @@ describe("the About block and the credits link", () => {
   });
 });
 
+describe("an address a page gives that is not a path on its site or a web address", () => {
+  const hostile = [
+    "javascript:alert(1)",
+    "JaVaScRiPt:alert(1)",
+    "data:text/html,x",
+    "//evil.example",
+    "/\\evil.example",
+    "mailto:a@b.example",
+  ];
+  const draws = (element: HTMLElement, href: string) =>
+    [...element.querySelectorAll("a")].some(
+      (anchor) => anchor.getAttribute("href") === href,
+    );
+
+  it.each(hostile)("draws no privacy link for %s", async (href) => {
+    const element = await openSettings({
+      notes: { privacy: "Nothing is kept." },
+      privacyHref: href,
+    });
+    expect(draws(element, href)).toBe(false);
+  });
+
+  it.each(hostile)("draws no About link for %s", async (href) => {
+    const element = await openSettings({
+      about: {
+        heading: "About",
+        text: "Text",
+        link: { href, label: "Out" },
+        homeLink: { href, label: "Home" },
+      },
+    });
+    expect(draws(element, href)).toBe(false);
+  });
+
+  it.each(hostile)("draws no credits link for %s", async (href) => {
+    const element = container();
+    await drawn(
+      mountOn(element, harness(), { creditsLink: { href, label: "About" } }),
+    );
+    (await button(element, "Map credits")).click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(draws(element, href)).toBe(false);
+  });
+
+  it("still draws the privacy link for a path and for a web address", async () => {
+    for (const href of ["/privacy", "https://example.org/privacy"]) {
+      const element = await openSettings({ privacyHref: href });
+      expect(draws(element, href), href).toBe(true);
+    }
+  });
+});
+
 describe("what it refuses", () => {
   it.each([
     ["notes that are not an object", { notes: "text" }, /notes/],
@@ -169,6 +242,26 @@ describe("what it refuses", () => {
       "an engine notice with no words for a stop",
       { engineNotice: { failed: "x" } },
       /engineNotice\.stopped/,
+    ],
+    [
+      "an engine notice with empty words",
+      { engineNotice: { failed: " ", stopped: "x" } },
+      /engineNotice\.failed cannot be empty/,
+    ],
+    [
+      "an empty About heading",
+      { about: { heading: "", text: "t", link: { href: "/a", label: "a" } } },
+      /about\.heading cannot be empty/,
+    ],
+    [
+      "a nameless About link",
+      { about: { heading: "h", text: "t", link: { href: "/a", label: "" } } },
+      /about\.link\.label cannot be empty/,
+    ],
+    [
+      "a credits link with no address",
+      { creditsLink: { href: "", label: "x" } },
+      /creditsLink\.href cannot be empty/,
     ],
   ])("%s", (_why, options, pattern) => {
     expect(() =>
@@ -229,16 +322,19 @@ describe("the notice for a map that cannot run", () => {
     expect(element.querySelector(notice)).toBeNull();
   });
 
-  it("offers no action unless the page named one", async () => {
-    const { element, adapter } = await withAdapters({
-      engineNotice: { failed: "x", stopped: "Stopped." },
-    });
-    adapter.simulateFatalError();
-    const shown = await find(element, notice);
-    const buttons = [...shown.querySelectorAll("button")];
-    expect(buttons).toHaveLength(1);
-    expect(buttons[0]?.getAttribute("aria-label")).toBe("Dismiss");
-  });
+  it.each([undefined, ""])(
+    "offers no action for an action of %j",
+    async (action) => {
+      const { element, adapter } = await withAdapters({
+        engineNotice: { failed: "x", stopped: "Stopped.", action },
+      });
+      adapter.simulateFatalError();
+      const shown = await find(element, notice);
+      const buttons = [...shown.querySelectorAll("button")];
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]?.getAttribute("aria-label")).toBe("Dismiss");
+    },
+  );
 
   it("says so, and does nothing else, when the page's action is pressed", async () => {
     const reload = vi.fn();

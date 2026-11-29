@@ -90,10 +90,12 @@ export function createBanners({ preferences, changed }: BannersOptions) {
       tileDismissed = true;
     },
     engineErrorChanged: (reason: MapEngineErrorReason | null): void => {
-      engine = reason === null ? null : (ENGINE_NOTICES[reason] ?? null);
-      if (engine === null) {
+      const next = reason === null ? null : (ENGINE_NOTICES[reason] ?? null);
+      // A dismissal is for the failure it named, so another kind, or none, ends it.
+      if (next !== engine) {
         engineDismissed = false;
       }
+      engine = next;
     },
     dismissEngineError: (): void => {
       engineDismissed = true;

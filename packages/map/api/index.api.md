@@ -1223,7 +1223,7 @@ export function nextHeadingLevel(level: HeadingLevel): HeadingLevel;
 
 // @public
 export interface NoticeAction {
-    readonly notice: "engine";
+    readonly notice: string;
 }
 
 // @public

@@ -594,7 +594,7 @@ export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
 
 // @public
 export interface NoticeAction {
-    readonly notice: "engine";
+    readonly notice: string;
 }
 
 // @public

@@ -21,6 +21,16 @@ export type TourAdvance =
   | { readonly kind: "projection-changed" }
   | { readonly kind: "surface"; readonly surface: SurfaceKind };
 
+/** Every `kind` of {@link TourAdvance}, for checking data that names one. */
+export const TOUR_ADVANCE_KINDS = [
+  "layer-on",
+  "projection-changed",
+  "surface",
+] as const satisfies readonly TourAdvance["kind"][];
+
+/** The sides a step's card can sit against, for checking data that names one. */
+export const TOUR_SIDES = ["start", "end"] as const;
+
 /** One step of a tour, as data. The host writes the words. */
 export interface TourStep {
   /** A stable id, for the host's own wiring. Nothing in the SDK reads it. */
