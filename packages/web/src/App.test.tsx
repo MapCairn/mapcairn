@@ -2035,7 +2035,7 @@ describe("the credits in a saved image", () => {
     await screen.findByTestId("directions-result");
     const credits = await savedCredits(services);
     expect(credits).toContain("Routing by Valhalla, run by FOSSGIS");
-    expect(credits).toContain("Fix the map");
+    expect(credits).not.toContain("Fix the map");
     expect(credits.split("© OpenStreetMap contributors")).toHaveLength(2);
   });
 });

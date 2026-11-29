@@ -317,8 +317,7 @@ export const BUILT_IN_BASEMAP_CATALOGUE: BasemapCatalogue =
 /**
  * The credits of a basemap and the layers drawn over it as one line of
  * text, for a saved image that keeps its sources. The same words are named
- * once, as the credits on screen list them. That is not in `0.2.0` or any
- * earlier release, which names each credit as given.
+ * once, as the credits on screen list them: the first occurrence is kept.
  */
 export function creditsLine(
   basemap: BasemapDefinition,

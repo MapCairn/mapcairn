@@ -77,15 +77,15 @@ describe("the credits in a saved image of a mounted map", () => {
     const layerCredit = SAMPLE_TILE_LAYER.attribution[0]?.text ?? "";
     expect(layerCredit).not.toBe("");
     expect(off).not.toContain(layerCredit);
-    (
-      await find(
-        mounted.element,
-        `[data-testid="layer-${SAMPLE_TILE_LAYER.id}"] [role="switch"]`,
-      )
-    ).click();
-    await vi.waitFor(async () =>
-      expect(await savedCredits(mounted)).toContain(layerCredit),
+    const toggle = await find(
+      mounted.element,
+      `[data-testid="layer-${SAMPLE_TILE_LAYER.id}"] [role="switch"]`,
     );
+    toggle.click();
+    await vi.waitFor(() =>
+      expect(toggle.getAttribute("aria-checked")).toBe("true"),
+    );
+    expect(await savedCredits(mounted)).toContain(layerCredit);
   });
 
   it("add the routing provider's while a route is drawn", async () => {
@@ -109,8 +109,6 @@ describe("the credits in a saved image of a mounted map", () => {
       await find(mounted.element, '[data-testid="directions-get-route"]')
     ).click();
     await find(mounted.element, '[data-testid="directions-result"]');
-    await vi.waitFor(async () =>
-      expect(await savedCredits(mounted)).toContain("Routes by Example"),
-    );
+    expect(await savedCredits(mounted)).toContain("Routes by Example");
   });
 });
