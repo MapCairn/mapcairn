@@ -12,6 +12,7 @@ import {
   FakeDevicePreferences,
   FakeLayerSource,
   formatMessage,
+  type LocationProvider,
   MemoryUrlState,
   SAMPLE_FEED_LAYER,
   type Services,
@@ -22,6 +23,7 @@ import {
   container,
   destroyMounted,
   drawn,
+  button as findButton,
   harness,
   mountOn,
 } from "./elementTestHarness";
@@ -237,5 +239,36 @@ describe("the tile error on a mounted map", () => {
     await connectionChanges(preferences, false);
     await appears(element, "connection-notice");
     expect(banner(element, "tile-error")).toBeNull();
+  });
+});
+
+describe("the banners in the bottom centre, together", () => {
+  const failingLocation = {
+    locate: () => Promise.reject(new Error("no")),
+    watch: () => () => {},
+  } as unknown as LocationProvider;
+
+  it("show one at a time, so they do not crowd out the end stack, and the next shows when the first goes", async () => {
+    const { element, preferences } = await mounted({
+      tools: ["locate"],
+      services: { location: failingLocation },
+    });
+    (await findButton(element, "Locate me")).click();
+    // Locate me's error is the one with Try again; the offline notice has none.
+    const hasTryAgain = () =>
+      [...element.querySelectorAll("button")].some(
+        ({ textContent }) => textContent === "Try again",
+      );
+    await vi.waitFor(() => expect(hasTryAgain()).toBe(true));
+    await connectionChanges(preferences, false);
+    await appears(element, "connection-notice");
+    expect(hasTryAgain()).toBe(false);
+    expect(
+      element.querySelectorAll("button[aria-label='Dismiss']"),
+    ).toHaveLength(1);
+
+    element.querySelector<HTMLElement>("button[aria-label='Dismiss']")?.click();
+    await vi.waitFor(() => expect(hasTryAgain()).toBe(true));
+    expect(banner(element, "connection-notice")).toBeNull();
   });
 });

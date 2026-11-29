@@ -44,8 +44,7 @@ import {
   type UseLocate,
   type UseMeasure,
 } from "../tools";
-import { StatusMessage, useAnnounce } from "../ui";
-import { BasemapFailureNotice } from "./BasemapFailureNotice";
+import { useAnnounce } from "../ui";
 import {
   hasBanners,
   MountedBanners,
@@ -354,26 +353,10 @@ function ChromeSlots({
             <MountedBanners
               controller={controller}
               banners={state.banners}
+              basemapFailure={basemapFailure}
+              locate={locate}
               layers={layers}
             />
-            {basemapFailure ? (
-              <BasemapFailureNotice
-                failure={basemapFailure}
-                onGoBack={controller.goBackBasemap}
-              />
-            ) : null}
-            {locate.state === "error" ? (
-              <StatusMessage
-                variant="error"
-                action={{
-                  label: t("app.banner.tryAgain", {}),
-                  onClick: locate.locate,
-                }}
-                onDismiss={locate.cancel}
-              >
-                {locate.message}
-              </StatusMessage>
-            ) : null}
             {measuring ? (
               <MeasureToolbar
                 measure={measure}
