@@ -29,9 +29,10 @@ export interface ThemeStylesheetOptions {
    * The selector of the element that wraps the SDK's interface, written as
    * `:root`, `#id` or `.class` with an ASCII name. It must be an element the
    * host owns and puts around the map: the SDK adds no markup or attribute of
-   * its own for this. The page's theme is read from `data-theme` on the root
-   * element, which is where the SDK sets it, so a theme change reaches the
-   * scope without any script.
+   * its own for this. The theme is read from `data-theme` on the scope element
+   * when it has one, as the element a map is mounted on does, and otherwise
+   * from the root element, which is where the SDK sets it for a page. A theme
+   * change reaches the scope without any script.
    *
    * A `#id` or `.class` scope is matched as a descendant of `:root`, so a class
    * on `<html>` itself does nothing: use `:root` to theme the whole page.
@@ -125,34 +126,63 @@ const BLUR_UNSUPPORTED = `@supports not (${surfaceBlurSupported})`;
 /** The surfaces that are translucent by default and so get an opaque form. */
 const surfaceRoles = ["surface", "surfaceRaised"] as const;
 
-/** A place a theme applies: a selector on the root element and the media it needs. */
+/** A place a theme applies: where its attribute is, and the media it needs. */
 interface Context {
   /** The part of the selector that matches the root element. */
   rootState: string;
+  /**
+   * The part of the selector that matches the scope element. An element that
+   * has a `data-theme` of its own, as a mounted map does, is in that theme
+   * whatever the root element says.
+   */
+  scopeState: string;
+  /** Whether the scope element's own attribute names the theme. The root scope has none. */
+  own: boolean;
   /** Media conditions the context needs, ahead of the guards. */
   media: readonly string[];
 }
 
+const NO_ATTRIBUTE = ":not([data-theme])";
+
 /**
- * The four places the page's theme can come from. They never overlap, so a
- * role set for one theme cannot show in the other: a declaration on the scope
- * element would otherwise beat the SDK's own value however the theme was
- * chosen.
+ * The places a theme can come from: the root element's attribute, the device
+ * when the root has none, and the scope element's own attribute. They never
+ * overlap, so a role set for one theme cannot show in the other: a
+ * declaration on the scope element would otherwise beat the SDK's own value
+ * however the theme was chosen. The first two apply only while the scope has
+ * no attribute of its own, so a map showing one theme never takes the colours
+ * of the page's other.
  */
 const contexts: Record<ThemeName, readonly Context[]> = {
   light: [
-    { rootState: '[data-theme="light"]', media: [] },
     {
-      rootState: ":not([data-theme])",
+      rootState: '[data-theme="light"]',
+      scopeState: NO_ATTRIBUTE,
+      own: false,
+      media: [],
+    },
+    {
+      rootState: NO_ATTRIBUTE,
+      scopeState: NO_ATTRIBUTE,
+      own: false,
       media: ["(not (prefers-color-scheme: dark))"],
     },
+    { rootState: "", scopeState: '[data-theme="light"]', own: true, media: [] },
   ],
   dark: [
-    { rootState: '[data-theme="dark"]', media: [] },
     {
-      rootState: ":not([data-theme])",
+      rootState: '[data-theme="dark"]',
+      scopeState: NO_ATTRIBUTE,
+      own: false,
+      media: [],
+    },
+    {
+      rootState: NO_ATTRIBUTE,
+      scopeState: NO_ATTRIBUTE,
+      own: false,
       media: ["(prefers-color-scheme: dark)"],
     },
+    { rootState: "", scopeState: '[data-theme="dark"]', own: true, media: [] },
   ],
 };
 
@@ -263,10 +293,16 @@ function renderRule(
  * The selector for a context. The root scope is written twice over so it
  * outranks the SDK's own rules on the same element whatever the link order.
  */
-function selectorFor(scope: string, rootState = ""): string {
+function selectorFor(
+  scope: string,
+  { rootState, scopeState }: Pick<Context, "rootState" | "scopeState"> = {
+    rootState: "",
+    scopeState: "",
+  },
+): string {
   return scope === ":root"
     ? `:root:root${rootState}`
-    : `:root${rootState} ${scope}`;
+    : `:root${rootState} ${scope}${scopeState}`;
 }
 
 function mediaRule(context: Context, ...extra: string[]): string {
@@ -280,8 +316,11 @@ function renderTheme(
   { colours, opaque }: ThemeColourSets,
 ): string[] {
   const rules: string[] = [];
-  for (const context of contexts[theme]) {
-    const selector = selectorFor(scope, context.rootState);
+  const places = contexts[theme].filter(
+    (context) => !context.own || scope !== ":root",
+  );
+  for (const context of places) {
+    const selector = selectorFor(scope, context);
     const base = declarationsOf(colours);
     const flat = declarationsOf(opaque);
     if (base.length > 0) {
