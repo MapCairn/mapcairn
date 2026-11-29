@@ -715,6 +715,16 @@ describe("Settings over other surfaces", () => {
       expect(document.activeElement).toBe(shapesButton());
     });
 
+    it("returns focus to Draw, not to the gone Shapes button, when the resumed drawing is closed", async () => {
+      await drawTwoPoints();
+      fireEvent.click(settings());
+      fireEvent.keyDown(sheet(), { key: "Escape", cancelable: true });
+      const draw = screen.getByRole("button", { name: "Draw shapes" });
+      fireEvent.click(draw);
+      expect(screen.queryByTestId("draw-toolbar")).toBeNull();
+      expect(document.activeElement).toBe(draw);
+    });
+
     it("resumes it after switching to Map options too", async () => {
       await drawTwoPoints();
       fireEvent.click(settings());
