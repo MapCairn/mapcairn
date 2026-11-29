@@ -184,17 +184,19 @@ export function createElementClass(
       return this.getAttribute("region-id") ?? undefined;
     }
     set regionId(value) {
-      if (value === undefined) {
+      // A framework may set `undefined` or `null` to say "none", which an
+      // attribute would otherwise read as the text "undefined" or "null".
+      if (value === undefined || value === null) {
         this.removeAttribute("region-id");
       } else {
-        this.setAttribute("region-id", value);
+        this.setAttribute("region-id", String(value));
       }
     }
     get mainLandmark() {
       return this.hasAttribute("main-landmark");
     }
     set mainLandmark(value) {
-      this.toggleAttribute("main-landmark", value);
+      this.toggleAttribute("main-landmark", value === true);
     }
 
     get services() {

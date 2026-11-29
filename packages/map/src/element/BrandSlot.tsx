@@ -2,27 +2,48 @@
 // Copyright MapCairn contributors
 import {
   type ReactNode,
+  useCallback,
   useLayoutEffect,
   useRef,
   useSyncExternalStore,
 } from "react";
 import { container, slot } from "./BrandSlot.css";
 
-/** Calls `notify` whenever the node's children change, and returns the function that stops. */
-function watchChildren(node: HTMLElement, notify: () => void): () => void {
+/** Calls `notify` whenever what the node holds changes, and returns the function that stops. */
+function watchContent(node: HTMLElement, notify: () => void): () => void {
   const observer = new MutationObserver(notify);
-  observer.observe(node, { childList: true });
+  observer.observe(node, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
   return () => observer.disconnect();
 }
 
 /**
- * Whether the host has put anything in the node. A row with nothing in it
- * would still take its padding, so the sheet draws one only while this holds.
+ * Whether the node holds something to see: an element, or text that is not
+ * only white space. A comment or an empty text node shows nothing.
+ */
+function hasVisibleContent(node: HTMLElement): boolean {
+  return [...node.childNodes].some(
+    (child) =>
+      child.nodeType === Node.ELEMENT_NODE ||
+      (child.nodeType === Node.TEXT_NODE && child.textContent?.trim() !== ""),
+  );
+}
+
+/**
+ * Whether the host has put anything to see in the node. A row with nothing in
+ * it would still take its padding, so the sheet draws one only while this holds.
  */
 function useHasContent(node: HTMLElement | undefined): boolean {
+  const subscribe = useCallback(
+    (notify: () => void) => (node ? watchContent(node, notify) : () => {}),
+    [node],
+  );
   return useSyncExternalStore(
-    (notify) => (node ? watchChildren(node, notify) : () => {}),
-    () => node !== undefined && node.childNodes.length > 0,
+    subscribe,
+    () => node !== undefined && hasVisibleContent(node),
     () => false,
   );
 }

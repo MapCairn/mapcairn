@@ -105,6 +105,22 @@ describe("the brand container", () => {
     await vi.waitFor(() => expect(sheetBrand(element)).toBeNull());
   });
 
+  it("draws no row for a comment, an empty or blank text node, and a row once text with something in it is written", async () => {
+    const element = container();
+    const brand = document.createElement("div");
+    brand.append(
+      document.createComment("a mark goes here"),
+      document.createTextNode(""),
+      document.createTextNode("   "),
+    );
+    await drawn(mountWithSlots(element, harness(), withSheet, { brand }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(sheetBrand(element)).toBeNull();
+    const text = brand.appendChild(document.createTextNode(""));
+    text.data = "Depots";
+    await vi.waitFor(() => expect(sheetBrand(element)).not.toBeNull());
+  });
+
   it("shows what a React portal renders into it", async () => {
     const element = container();
     const brand = document.createElement("div");

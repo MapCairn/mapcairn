@@ -80,12 +80,15 @@ export interface MapCairnOptions {
    * The id of the map region, so a skip link the page drew before the map
    * existed can point at it. Text without spaces. The region has no id when
    * left out. The ids that link parts inside the map to each other are the
-   * map's own and are not affected.
+   * map's own and are not affected. An id is unique in a page, so two maps, or
+   * a map and the page, must not share one, and an empty text is an error. In
+   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   readonly regionId?: string;
   /**
    * Whether the map is wrapped in the page's `main` landmark. False when left
-   * out, because a page has one `main` landmark and usually has its own.
+   * out, because a page has one `main` landmark and usually has its own. In
+   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   readonly mainLandmark?: boolean;
   /**
