@@ -1121,7 +1121,7 @@ describe("readReports", () => {
 
   it("throws when the release tag cannot be listed as a tree", () => {
     const root = repository();
-    const blob = execFileSync("git", ["rev-parse", "HEAD:" + CORE], {
+    const blob = execFileSync("git", ["rev-parse", `HEAD:${CORE}`], {
       cwd: root,
     })
       .toString()
