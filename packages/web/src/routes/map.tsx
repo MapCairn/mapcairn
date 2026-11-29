@@ -90,7 +90,7 @@ function PlaygroundSummary() {
  *   focusable element), the page's hidden h1 and the playground's description
  *   in a `header` (so they are inside a landmark, like everything else on the
  *   page) and a `main` in the map's background colour, holding the decorative
- *   `ChromeSkeleton` (the search pill, map controls and credits button in
+ *   skeleton from `chromeSkeletonHtml` (the search pill, map controls and credits button in
  *   their final places). The app mounts after hydration, because it depends
  *   on stored settings and device preferences the server cannot know;
  *   rendering it on the server would make the two disagree. It keeps the

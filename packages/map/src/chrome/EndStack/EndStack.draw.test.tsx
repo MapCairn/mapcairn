@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue } from "@mapcairn/core";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { chromeSkeletonCopy } from "../ChromeSkeleton";
 import { FocusRegistryProvider, useFocusReturn } from "../focusRegistry";
 import {
   ChromeSurfaceContext,
@@ -11,9 +9,6 @@ import {
 } from "../MapChrome/chromeSurface";
 import { renderChrome } from "../MapChrome/chromeTestHarness";
 import { EndStack, type EndStackProps } from "./EndStack";
-import { EndStackSkeleton } from "./EndStackSkeleton";
-
-const COPY = chromeSkeletonCopy(new FakeMessageCatalogue()).endStack;
 
 import { endStackMinHeightForZoom } from "./endStackHeight";
 
@@ -114,27 +109,5 @@ describe("EndStack with drawing", () => {
     expect(endStackMinHeightForZoom(false, true, true)).toBe(
       plain + 2 * (48 + 1),
     );
-  });
-});
-
-describe("EndStackSkeleton with drawing", () => {
-  it("draws the Draw shapes button only when asked, in the same place as the live stack", () => {
-    const { container, rerenderChrome } = renderChrome(
-      <EndStackSkeleton copy={COPY} />,
-    );
-    expect(
-      container.querySelectorAll('[aria-label="Draw shapes"]'),
-    ).toHaveLength(0);
-    rerenderChrome(<EndStackSkeleton copy={COPY} draw />);
-    const labels = [
-      ...container.querySelectorAll('[data-skeleton="controls"] button'),
-    ].map((button) => button.getAttribute("aria-label"));
-    expect(labels).toEqual([
-      "Map options",
-      "Measure distance and area",
-      "Draw shapes",
-      "Locate me",
-      "Settings",
-    ]);
   });
 });

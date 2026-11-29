@@ -188,14 +188,6 @@ export interface AttributionProps {
 }
 
 // @public
-export function AttributionSkeleton(input: AttributionSkeletonProps): JSX.Element;
-
-// @public
-export interface AttributionSkeletonProps {
-    readonly label: string;
-}
-
-// @public
 export interface BasemapAvailability {
     readonly clear: (id?: string) => void;
     readonly markUnavailable: (id: string) => void;
@@ -283,9 +275,6 @@ export interface ChromeLayoutValue {
 }
 
 // @public
-export function ChromeSkeleton(input: ChromeSkeletonProps): JSX.Element;
-
-// @public
 export interface ChromeSkeletonCopy {
     readonly credits: string;
     readonly endStack: EndStackSkeletonCopy;
@@ -296,7 +285,10 @@ export interface ChromeSkeletonCopy {
 export function chromeSkeletonCopy(input: MessageCatalogue): ChromeSkeletonCopy;
 
 // @public
-export interface ChromeSkeletonProps {
+export function chromeSkeletonHtml(input: ChromeSkeletonOptions): string;
+
+// @public
+export interface ChromeSkeletonOptions {
     readonly copy: ChromeSkeletonCopy;
     readonly directions?: boolean;
     readonly draw?: boolean;
@@ -530,9 +522,6 @@ export interface EndStackProps {
 }
 
 // @public
-export function EndStackSkeleton(input: EndStackSkeletonProps): JSX.Element;
-
-// @public
 export interface EndStackSkeletonCopy {
     readonly controls: string;
     readonly directions: string;
@@ -544,13 +533,6 @@ export interface EndStackSkeletonCopy {
     readonly zoomControls: string;
     readonly zoomIn: string;
     readonly zoomOut: string;
-}
-
-// @public
-export interface EndStackSkeletonProps {
-    readonly copy: EndStackSkeletonCopy;
-    readonly directions?: boolean;
-    readonly draw?: boolean;
 }
 
 // @public
@@ -1343,17 +1325,9 @@ export interface SearchPillProps {
 }
 
 // @public
-export function SearchPillSkeleton(input: SearchPillSkeletonProps): JSX.Element;
-
-// @public
 export interface SearchPillSkeletonCopy {
     readonly placeholder: string;
     readonly searchLabel: string;
-}
-
-// @public
-export interface SearchPillSkeletonProps {
-    readonly copy: SearchPillSkeletonCopy;
 }
 
 // @public

@@ -51,7 +51,17 @@
     "icons": {
       "from": "@phosphor-icons/core",
       "names": [
-        "check"
+        "check",
+        "gear",
+        "gps-fix",
+        "info",
+        "magnifying-glass",
+        "minus",
+        "path",
+        "plus",
+        "polygon",
+        "ruler",
+        "stack"
       ]
     }
   },

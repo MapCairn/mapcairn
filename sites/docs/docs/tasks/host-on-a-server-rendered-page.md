@@ -9,14 +9,14 @@ description: Render the page on the server with a placeholder where the map goes
 
 Put the map on a page that a server renders, whether with a React framework or your own `renderToString` code: the server sends a placeholder where the map goes, runs no browser-only code, and the browser swaps in the map once the page has hydrated.
 
-The code uses [`ServicesProvider`](../api/map/ServicesProvider.md), [`MapView`](../api/map/MapView.md), [`ChromeSkeleton`](../api/map/ChromeSkeleton.md), [`chromeSkeletonCopy`](../api/map/chromeSkeletonCopy-function.md) and [`useMessages`](../api/map/useMessages.md).
+The code uses [`ServicesProvider`](../api/map/ServicesProvider.md), [`MapView`](../api/map/MapView.md), [`chromeSkeletonHtml`](../api/map/chromeSkeletonHtml.md), [`chromeSkeletonCopy`](../api/map/chromeSkeletonCopy-function.md) and [`useMessages`](../api/map/useMessages.md).
 
 ## What runs where
 
 The SDK server-renders its chrome, but not the map. The map engine needs a canvas and the browser's graphics, and the map depends on the person's stored settings and device preferences, which a server cannot know. The reference site follows the same rule: its server sends a placeholder with a stand-in for the controls, and the map mounts after hydration.
 
 - The packages import on a server without a browser. The root of `@mapcairn/sdk` carries no map engine, and the MapLibre adapter loads `maplibre-gl` only when a map mounts, so importing the adapter in server code starts no engine.
-- `ChromeSkeleton` is the server-rendered stand-in for the map's controls: the search box, the buttons and the credits button, in the places the live chrome uses, so nothing moves when the map takes over. It is decorative, so it is hidden from assistive technology and cannot take focus, and it sets no `style` attribute, so a strict Content Security Policy accepts it.
+- `chromeSkeletonHtml` returns the server-rendered stand-in for the map's controls as a string of HTML: the search box, the buttons and the credits button, in the places the live chrome uses, so nothing moves when the map takes over. Write it into the page with `dangerouslySetInnerHTML` in React, or straight into your own markup. Every word you give it is escaped, so it adds no markup of its own to what you pass. That guarantee holds only for the string the function returns: do not join your own text to it before you write it into the page, because that text is not escaped. It is decorative, so it is hidden from assistive technology and cannot take focus, and it sets no `style` attribute and no script, so a strict Content Security Policy accepts it. It is a plain function: it needs no provider and no hook, and a server calls it as it calls any other.
 - The map, with its chrome, mounts in the browser after hydration. Until then the server's markup stays, so the first paint does not wait for the engine.
 - In releases after `0.2.0`, a `MapView` mounted in the browser fetches part of its interface apart and renders nothing until that part has arrived: neither its `chrome` nor its children are mounted before then. This is not in `0.2.0` or any earlier release, where `MapView` renders the empty map region at once. The example below swaps the placeholder for `MapView` after hydration, so on a slow connection the space stays empty for a moment. To keep the placeholder until the map draws, render it beside `MapView` and remove it from a layout effect in a child of `MapView`, which mounts only then. If the interface cannot load, no child mounts: remove it in `onEngineError` when the error's `reason` is `interface-load-failed`, which `MapView` calls from a layout effect as its notice mounts, so the two are never painted together. For any other reason the view is drawn, so the child's effect has removed it. The notice is a labelled region, not a `main`, and no `chrome` is drawn with it: if your page's `main` was the placeholder or part of your `chrome`, keep one around the notice. Do it with an element that always wraps `MapView` and takes the `main` role then, because moving `MapView` into another element mounts it again. Give the placeholder no `id` that `MapView` also has once the notice is up.
 - In releases after `0.2.0`, a server's markup holds nothing for a `SegmentedControl`, in a `MapView` or out of one: it appears in the browser once the part fetched apart has arrived. This is not in `0.2.0` or any earlier release.
@@ -28,8 +28,8 @@ The SDK server-renders its chrome, but not the map. The map engine needs a canva
 ```tsx check
 /// <reference types="vite/client" />
 import {
-  ChromeSkeleton,
   chromeSkeletonCopy,
+  chromeSkeletonHtml,
   createFakeServices,
   defaultBasemapFor,
   LiveRegionProvider,
@@ -81,9 +81,13 @@ export function createServices(): Services {
 function MapPlaceholder() {
   const messages = useMessages();
   return (
-    <div aria-busy="true">
-      <ChromeSkeleton copy={chromeSkeletonCopy(messages)} />
-    </div>
+    // The function escapes every word it writes, so the markup is its own.
+    <div
+      aria-busy="true"
+      dangerouslySetInnerHTML={{
+        __html: chromeSkeletonHtml({ copy: chromeSkeletonCopy(messages) }),
+      }}
+    />
   );
 }
 
