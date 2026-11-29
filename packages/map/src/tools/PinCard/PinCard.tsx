@@ -25,6 +25,7 @@ import {
   useState,
 } from "react";
 import { useClipboard, useMessages } from "../../services/hooks";
+import { useAnyStandIn } from "../../services/standIns";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
 import { IconButton } from "../../ui/IconButton";
@@ -69,6 +70,10 @@ type CopyStatus = "idle" | "copied" | "failed";
  * text, "Copy coordinates" and "Clear pin" buttons, and an address lookup
  * that the user starts.
  *
+ * Inside a mounted map whose clipboard or search provider only stands in for
+ * one (the browser bundle's clipboard always does), the card leaves out Copy
+ * or the lookup and its note.
+ *
  * The lookup sends the pin's position, rounded to about 11 m, to a third
  * party, so nothing is sent until "Look up address" is pressed. While it
  * runs the button is busy; the address, "No address found here." or an error
@@ -89,6 +94,10 @@ export function PinCard({
   lookupNote,
 }: PinCardProps) {
   const clipboard = useClipboard();
+  // A port that only stands in would answer and do nothing, so offer nothing
+  // that reaches it.
+  const canCopy = !useAnyStandIn("clipboard");
+  const canLookUp = !useAnyStandIn("search");
   const { t } = useMessages();
   const announce = useAnnounce();
   const { state: address, lookUp } = useReverseAddress(position);
@@ -183,9 +192,10 @@ export function PinCard({
           )}
         </p>
       ) : null}
-      {address.status === "idle" ||
-      address.status === "loading" ||
-      address.status === "error" ? (
+      {canLookUp &&
+      (address.status === "idle" ||
+        address.status === "loading" ||
+        address.status === "error") ? (
         <div className={styles.lookup}>
           <Button
             variant="secondary"
@@ -218,14 +228,16 @@ export function PinCard({
         </div>
       ) : null}
       <div className={styles.actions}>
-        <Button
-          variant="secondary"
-          icon={Copy}
-          data-testid="pin-copy"
-          onClick={handleCopy}
-        >
-          {t("tools.pin.copy", {})}
-        </Button>
+        {canCopy ? (
+          <Button
+            variant="secondary"
+            icon={Copy}
+            data-testid="pin-copy"
+            onClick={handleCopy}
+          >
+            {t("tools.pin.copy", {})}
+          </Button>
+        ) : null}
         <Button
           variant="quiet"
           icon={Trash}

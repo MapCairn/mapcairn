@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last reviewed: 2026-11-25. Reviewed every year, and sooner when a decision below changes._
+_Last reviewed: 2026-11-29. Reviewed every year, and sooner when a decision below changes._
 
 This is what MapCairn intends to do over the next twelve months, and what it will not do. Everything under "Intentions" is a plan or an idea, not a promise and not a delivery date. Nothing in it is built unless a status says so. The project has one volunteer maintainer (see [`GOVERNANCE.md`](.github/GOVERNANCE.md)), so the order can change and some items may not happen. The [open issues](https://github.com/MapCairn/mapcairn/issues) are the detailed plan and hold the current state of each item, and [`docs/plans/`](docs/plans/README.md) holds the written plans for large changes.
 
@@ -26,13 +26,14 @@ A milestone leaves this list in the pull request that closes its last issue. A n
 
 ### Now
 
-1. **Site, [Selection](https://github.com/MapCairn/mapcairn/milestone/5) ([#49](https://github.com/MapCairn/mapcairn/issues/49)).** Visitors can select several features on the map and work with the selection. It adds a public port and hook that should be settled before the API is declared stable.
+1. **SDK, [Lit interface](https://github.com/MapCairn/mapcairn/milestone/15) ([#1015](https://github.com/MapCairn/mapcairn/issues/1015)).** The SDK's map interface moves from React to Lit web components, so a team gets one public `<mapcairn-map>` element and the SDK packages no longer depend on React. It is built in steps ([plan 0019](docs/plans/0019-lit-interface.md)), each deployed on its own, and it is the 0.3.0 release of the SDK packages ([#913](https://github.com/MapCairn/mapcairn/issues/913)).
 2. **SDK, [Embeddable SDK](https://github.com/MapCairn/mapcairn/milestone/6) ([#51](https://github.com/MapCairn/mapcairn/issues/51)).** A team can embed the map in its own application without copying the reference host. The product page was redesigned under this milestone ([#642](https://github.com/MapCairn/mapcairn/issues/642)): it leads with the playground and answers the licence, the cost and how ready the SDK is in the open. A documentation site, served at `docs.mapcairn.com`, is built under it too ([#199](https://github.com/MapCairn/mapcairn/issues/199), [plan 0017](docs/plans/0017-documentation-site.md)). Using the SDK without React has two routes built, each checked from the packed packages by the consumer check: the headless `core` and MapLibre adapter packages, and `@mapcairn/sdk/browser`, with `mountMap` and the `<mapcairn-map>` element, which is not in a release yet. Still open are checks of other front-end frameworks against the element and the release that carries these routes.
 3. **SDK, [API reference and assurance](https://github.com/MapCairn/mapcairn/milestone/8) ([#1](https://github.com/MapCairn/mapcairn/issues/1)).** All six SDK packages are on npm with provenance. The API reference is generated from the packages on the documentation site, with every member described. What is left towards 1.0.0 is the OpenSSF Best Practices silver badge ([#4](https://github.com/MapCairn/mapcairn/issues/4)).
 
 ### Next
 
-1. **SDK, [Maintenance](https://github.com/MapCairn/mapcairn/milestone/14) ([#146](https://github.com/MapCairn/mapcairn/issues/146)).** The checks 1.0.0 relies on pass: announcements are confirmed with a screen reader and every member of the public API has a description. The rest of the milestone is upkeep that is not ranked here.
+1. **Site, [Selection](https://github.com/MapCairn/mapcairn/milestone/5) ([#49](https://github.com/MapCairn/mapcairn/issues/49)).** Visitors can select several features on the map and work with the selection. It adds a public port and hook that should be settled before the API is declared stable.
+2. **SDK, [Maintenance](https://github.com/MapCairn/mapcairn/milestone/14) ([#146](https://github.com/MapCairn/mapcairn/issues/146)).** The checks 1.0.0 relies on pass: announcements are confirmed with a screen reader and every member of the public API has a description. The rest of the milestone is upkeep that is not ranked here.
 
 ### Later
 

@@ -4,6 +4,7 @@ import {
   createFakeServices,
   FakeMessageCatalogue,
   type TourSnapshot,
+  type TourStep,
 } from "@mapcairn/core";
 import {
   act,
@@ -22,7 +23,7 @@ import {
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { TourCard } from "./TourCard";
-import { type TourStep, useTour } from "./useTour";
+import { useTour } from "./useTour";
 
 const STEPS: readonly TourStep[] = [
   {

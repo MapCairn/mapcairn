@@ -45,7 +45,8 @@ import {
   type UseMeasure,
 } from "../tools";
 import { StatusMessage, useAnnounce } from "../ui";
-import { ClearPin, type ClearPinHandle } from "./ClearPin";
+import { BasemapFailureNotice } from "./BasemapFailureNotice";
+import { MountedPinCard, type PinCardHandle } from "./MountedPinCard";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import { routeCredits } from "./routeCredits";
 import { showResult } from "./showResult";
@@ -121,13 +122,20 @@ function ChromeSlots({
   const sheetId = useId();
   const restoreFocus = useFocusReturn();
   const announce = useAnnounce();
-  const pinActions = useRef<ClearPinHandle>(null);
+  const pinActions = useRef<PinCardHandle>(null);
   const state = useSyncExternalStore(
     controller.subscribe,
     controller.getState,
     controller.getState,
   );
-  const { measuring, drawing, basemapId, pinFocusRequest } = state;
+  const {
+    measuring,
+    drawing,
+    basemapId,
+    chosenBasemapId,
+    basemapFailure,
+    pinFocusRequest,
+  } = state;
   const hasMapOptions = tools.has("map-options");
   const hasSheet =
     hasMapOptions ||
@@ -237,7 +245,7 @@ function ChromeSlots({
     return (
       <SheetContent
         section={shown.sheetSection}
-        basemapId={basemapId}
+        basemapId={chosenBasemapId}
         onBasemapChange={controller.chooseBasemap}
         onShowOnMap={controller.revealMap}
         imageCredits={creditsLine(basemaps.resolve(basemapId), credits)}
@@ -245,7 +253,11 @@ function ChromeSlots({
         onDropPin={controller.dropPinAtCentre}
         pinCard={
           shown.pin ? (
-            <ClearPin ref={pinActions} onClear={controller.clearPin} />
+            <MountedPinCard
+              ref={pinActions}
+              position={shown.pin}
+              onClear={controller.clearPin}
+            />
           ) : undefined
         }
         layers={hasLayers ? layers : undefined}
@@ -316,8 +328,18 @@ function ChromeSlots({
         />
       }
       bottomCentre={
-        locate.state === "error" || measuring || drawing || lookingUp ? (
+        locate.state === "error" ||
+        basemapFailure ||
+        measuring ||
+        drawing ||
+        lookingUp ? (
           <>
+            {basemapFailure ? (
+              <BasemapFailureNotice
+                failure={basemapFailure}
+                onGoBack={controller.goBackBasemap}
+              />
+            ) : null}
             {locate.state === "error" ? (
               <StatusMessage
                 variant="error"
