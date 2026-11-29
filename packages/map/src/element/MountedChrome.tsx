@@ -44,12 +44,11 @@ import {
   type UseLocate,
   type UseMeasure,
 } from "../tools";
-import { StatusMessage, useAnnounce } from "../ui";
-import { BasemapFailureNotice } from "./BasemapFailureNotice";
+import { useAnnounce } from "../ui";
 import { useBrandRow } from "./BrandSlot";
 import {
-  hasBanners,
   MountedBanners,
+  useReportLocateError,
   useReportTileError,
 } from "./MountedBanners";
 import { MountedPinCard, type PinCardHandle } from "./MountedPinCard";
@@ -79,13 +78,10 @@ function sheetTitleKey(group: SheetGroup, hasMapOptions: boolean) {
 
 /** Whether anything is to be shown in the bottom centre: a banner, a toolbar or the lookup's status. */
 function showsBottomCentre(
-  { banners, measuring, drawing }: MapControllerState,
-  locateFailed: boolean,
+  { banner, measuring, drawing }: MapControllerState,
   lookingUp: boolean,
 ): boolean {
-  return (
-    hasBanners(banners) || locateFailed || measuring || drawing || lookingUp
-  );
+  return banner !== null || measuring || drawing || lookingUp;
 }
 
 /** What the chrome of one mounted map reads and changes. */
@@ -225,6 +221,7 @@ function ChromeSlots({
   );
   const lookingUp = useIdentifyFeedback(layers.identifying);
   useReportTileError(controller);
+  useReportLocateError(controller, locate.state === "error");
   useShowFix(tools.has("locate") ? locate.fix : null);
 
   const returnFocus = () => {
@@ -353,35 +350,16 @@ function ChromeSlots({
         />
       }
       bottomCentre={
-        showsBottomCentre(
-          state,
-          locate.state === "error" || basemapFailure !== null,
-          lookingUp,
-        ) ? (
+        showsBottomCentre(state, lookingUp) ? (
           <>
             <MountedBanners
               controller={controller}
               banners={state.banners}
+              banner={state.banner}
+              basemapFailure={basemapFailure}
+              locate={locate}
               layers={layers}
             />
-            {basemapFailure ? (
-              <BasemapFailureNotice
-                failure={basemapFailure}
-                onGoBack={controller.goBackBasemap}
-              />
-            ) : null}
-            {locate.state === "error" ? (
-              <StatusMessage
-                variant="error"
-                action={{
-                  label: t("app.banner.tryAgain", {}),
-                  onClick: locate.locate,
-                }}
-                onDismiss={locate.cancel}
-              >
-                {locate.message}
-              </StatusMessage>
-            ) : null}
             {measuring ? (
               <MeasureToolbar
                 measure={measure}
