@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFakeServices } from "@mapcairn/core";
+import { createFakeServices, FakeMessageCatalogue } from "@mapcairn/core";
+import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/map";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HostProvider } from "../host/HostProvider";
@@ -74,6 +75,15 @@ describe("map route server render", () => {
     expect(html).toMatch(/<header><h1 class="[^"]+">MapCairn<\/h1>/);
     expect(html).toMatch(/<main class="[^"]+" aria-busy="true"/);
     expect(html).toContain('data-testid="map-placeholder"');
+  });
+
+  it("writes the SDK's skeleton markup once, as the markup itself and not as escaped text", () => {
+    const skeleton = chromeSkeletonHtml({
+      copy: chromeSkeletonCopy(new FakeMessageCatalogue()),
+      directions: true,
+      draw: true,
+    });
+    expect(html.split(skeleton)).toHaveLength(2);
   });
 
   it("says in the server's HTML what the playground is, for readers that do not run the app", () => {

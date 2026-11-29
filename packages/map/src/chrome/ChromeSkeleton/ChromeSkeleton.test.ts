@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  FakeMessageCatalogue,
+  PANEL_MAX_HEIGHT_EXCLUSIVE,
+  PANEL_MIN_WIDTH,
+} from "@mapcairn/core";
+import { describe, expect, it } from "vitest";
+import { panelLayoutQuery } from "../MapChrome/MapChrome.css";
+import { chromeSkeletonCopy, chromeSkeletonHtml } from "./ChromeSkeleton";
+
+const COPY = chromeSkeletonCopy(new FakeMessageCatalogue());
+
+/** The skeleton's markup, parsed as a browser would parse the server's page. */
+function parse(html: string): HTMLElement {
+  const host = document.createElement("div");
+  host.innerHTML = html;
+  return host;
+}
+
+const skeletonOf = (html: string) => {
+  const root = parse(html).querySelector('[data-testid="chrome-skeleton"]');
+  if (root === null) {
+    throw new Error("The skeleton's root is missing.");
+  }
+  return root;
+};
+
+describe("chromeSkeletonHtml", () => {
+  it("returns one decorative root: hidden from assistive technology and inert", () => {
+    const host = parse(chromeSkeletonHtml({ copy: COPY }));
+    expect(host.children).toHaveLength(1);
+    const root = skeletonOf(chromeSkeletonHtml({ copy: COPY }));
+    expect(root).toHaveAttribute("aria-hidden", "true");
+    expect(root).toHaveAttribute("inert");
+  });
+
+  it("draws every control the real chrome shows by default, in its slots", () => {
+    const skeleton = skeletonOf(chromeSkeletonHtml({ copy: COPY }));
+    const slot = (name: string) =>
+      skeleton.querySelector(`[data-skeleton-slot="${name}"]`);
+
+    expect(slot("top-start")?.querySelector("[data-skeleton]")).toHaveAttribute(
+      "data-skeleton",
+      "search",
+    );
+    const endStack = slot("end-stack");
+    expect(
+      endStack?.querySelector('[data-skeleton="controls"]'),
+    ).not.toBeNull();
+    expect(endStack?.querySelector('[data-skeleton="zoom"]')).not.toBeNull();
+    expect(
+      slot("bottom-end")?.querySelector('[data-skeleton="credits"]'),
+    ).not.toBeNull();
+  });
+
+  it("always draws the Settings button, last in the main group after Locate me", () => {
+    const skeleton = skeletonOf(chromeSkeletonHtml({ copy: COPY }));
+    const labels = [
+      ...skeleton.querySelectorAll('[data-skeleton="controls"] button'),
+    ].map((button) => button.getAttribute("aria-label"));
+    expect(labels).toEqual([
+      "Map options",
+      "Measure distance and area",
+      "Locate me",
+      "Settings",
+    ]);
+  });
+
+  it("draws the Directions and Draw shapes buttons only when the host offers them", () => {
+    const has = (html: string, label: string) =>
+      skeletonOf(html).querySelector(`[aria-label="${label}"]`) !== null;
+    const plain = chromeSkeletonHtml({ copy: COPY });
+    expect(has(plain, "Directions")).toBe(false);
+    expect(has(plain, "Draw shapes")).toBe(false);
+    const directions = chromeSkeletonHtml({ copy: COPY, directions: true });
+    expect(has(directions, "Directions")).toBe(true);
+    expect(has(directions, "Draw shapes")).toBe(false);
+    const draw = chromeSkeletonHtml({ copy: COPY, draw: true });
+    expect(has(draw, "Directions")).toBe(false);
+    expect(has(draw, "Draw shapes")).toBe(true);
+  });
+
+  it("puts Directions and Draw shapes between Measure and Locate me, in the live stack's order", () => {
+    const skeleton = skeletonOf(
+      chromeSkeletonHtml({ copy: COPY, directions: true, draw: true }),
+    );
+    const labels = [
+      ...skeleton.querySelectorAll('[data-skeleton="controls"] button'),
+    ].map((button) => button.getAttribute("aria-label"));
+    expect(labels).toEqual([
+      "Map options",
+      "Measure distance and area",
+      "Directions",
+      "Draw shapes",
+      "Locate me",
+      "Settings",
+    ]);
+  });
+
+  it("draws each icon as a decorative svg holding one path", () => {
+    const skeleton = skeletonOf(
+      chromeSkeletonHtml({ copy: COPY, directions: true, draw: true }),
+    );
+    const icons = skeleton.querySelectorAll("button svg");
+    expect(icons).toHaveLength(skeleton.querySelectorAll("button").length);
+    for (const icon of icons) {
+      expect(icon).toHaveAttribute("aria-hidden", "true");
+      expect(icon).toHaveAttribute("viewBox", "0 0 256 256");
+      expect(icon.querySelectorAll("path")).toHaveLength(1);
+      expect(icon.querySelector("path")?.getAttribute("d")).toMatch(/^M/);
+    }
+  });
+
+  it("offers nothing to tab to or click, because it is inert", () => {
+    const skeleton = skeletonOf(
+      chromeSkeletonHtml({ copy: COPY, directions: true, draw: true }),
+    );
+    for (const button of skeleton.querySelectorAll("button")) {
+      expect(button).toHaveAttribute("tabindex", "-1");
+      expect(button).toHaveAttribute("type", "button");
+    }
+    expect(skeleton.querySelector("input")).toHaveAttribute("readonly");
+    expect(skeleton.querySelector("input")).toHaveAttribute("tabindex", "-1");
+    expect(
+      skeleton.querySelector('button[aria-label="Search"]'),
+    ).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("writes no style attribute and no script", () => {
+    const html = chromeSkeletonHtml({
+      copy: COPY,
+      directions: true,
+      draw: true,
+    });
+    expect(html).not.toMatch(/\sstyle=/i);
+    expect(html).not.toMatch(/<script/i);
+    expect(html).not.toMatch(/\son[a-z]+=/i);
+  });
+
+  it.each([
+    { directions: false, draw: false },
+    { directions: true, draw: false },
+    { directions: false, draw: true },
+    { directions: true, draw: true },
+  ])("keeps the markup of the former React component for %j", (options) => {
+    expect(chromeSkeletonHtml({ copy: COPY, ...options })).toMatchSnapshot();
+  });
+
+  it("is a pure function: the same options give the same string", () => {
+    const options = { copy: COPY, directions: true, draw: true };
+    expect(chromeSkeletonHtml(options)).toBe(chromeSkeletonHtml(options));
+  });
+});
+
+describe("chromeSkeletonHtml words", () => {
+  it("takes every visible and accessible word from the copy it is given, which the host reads from the catalogue", () => {
+    const words = chromeSkeletonCopy(
+      new FakeMessageCatalogue({
+        overrides: {
+          "tools.search.places": "Soek plekke",
+          "tools.search.label": "Soek",
+          "chrome.endStack.controls": "Kaartkontroles",
+          "chrome.endStack.mapOptions": "Kaartopsies",
+          "chrome.endStack.settings": "Instellings",
+          "chrome.endStack.zoomIn": "Zoem in",
+          "chrome.attribution.label": "Kaartkrediete",
+        },
+      }),
+    );
+    const skeleton = skeletonOf(
+      chromeSkeletonHtml({ copy: words, directions: true, draw: true }),
+    );
+    expect(skeleton.querySelector("input")).toHaveAttribute(
+      "placeholder",
+      "Soek plekke",
+    );
+    const labels = [...skeleton.querySelectorAll("[aria-label]")].map(
+      (element) => element.getAttribute("aria-label"),
+    );
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        "Soek",
+        "Kaartkontroles",
+        "Kaartopsies",
+        "Instellings",
+        "Zoem in",
+        "Kaartkrediete",
+      ]),
+    );
+    expect(labels).not.toContain("Map options");
+  });
+
+  it("reads the same keys as the live controls, so the two say the same words", () => {
+    const catalogue = new FakeMessageCatalogue();
+    chromeSkeletonCopy(catalogue);
+    expect(catalogue.calls.map((call) => call.key)).toEqual(
+      expect.arrayContaining([
+        "tools.search.places",
+        "chrome.endStack.mapOptions",
+        "chrome.attribution.label",
+      ]),
+    );
+  });
+});
+
+describe("chromeSkeletonHtml escaping", () => {
+  const PLANTED = `"><img src=x onerror=alert(1)> & 'quoted' <b>bold</b>`;
+
+  const planted = () =>
+    chromeSkeletonCopy(
+      new FakeMessageCatalogue({
+        overrides: {
+          "tools.search.places": PLANTED,
+          "tools.search.label": PLANTED,
+          "chrome.endStack.controls": PLANTED,
+          "chrome.endStack.mapOptions": PLANTED,
+          "chrome.endStack.measure": PLANTED,
+          "chrome.endStack.directions": PLANTED,
+          "chrome.endStack.draw": PLANTED,
+          "chrome.endStack.locate": PLANTED,
+          "chrome.endStack.settings": PLANTED,
+          "chrome.endStack.zoomControls": PLANTED,
+          "chrome.endStack.zoomIn": PLANTED,
+          "chrome.endStack.zoomOut": PLANTED,
+          "chrome.attribution.label": PLANTED,
+        },
+      }),
+    );
+
+  it("escapes every word, so none of it becomes markup", () => {
+    const html = chromeSkeletonHtml({
+      copy: planted(),
+      directions: true,
+      draw: true,
+    });
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("<b>");
+    expect(html).toContain("&quot;&gt;&lt;img src=x onerror=alert(1)&gt;");
+    expect(html).toContain("&amp;");
+    expect(html).toContain("&#39;quoted&#39;");
+    const skeleton = skeletonOf(html);
+    expect(skeleton.querySelector("img")).toBeNull();
+    expect(skeleton.querySelector("b")).toBeNull();
+  });
+
+  it("gives every word back unchanged once the browser has read it", () => {
+    const skeleton = skeletonOf(
+      chromeSkeletonHtml({ copy: planted(), directions: true, draw: true }),
+    );
+    expect(skeleton.querySelector("input")?.getAttribute("placeholder")).toBe(
+      PLANTED,
+    );
+    const labels = [...skeleton.querySelectorAll("[aria-label]")].map(
+      (element) => element.getAttribute("aria-label"),
+    );
+    expect(labels).toHaveLength(12);
+    expect(new Set(labels)).toEqual(new Set([PLANTED]));
+  });
+});
+
+describe("panelLayoutQuery", () => {
+  it("is built from the constants chooseLayout uses, so the two cannot drift", () => {
+    expect(panelLayoutQuery).toBe(
+      `(min-width: ${PANEL_MIN_WIDTH}px), (height < ${PANEL_MAX_HEIGHT_EXCLUSIVE}px)`,
+    );
+  });
+});

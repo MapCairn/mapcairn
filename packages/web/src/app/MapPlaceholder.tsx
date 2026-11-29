@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { ChromeSkeleton, chromeSkeletonCopy } from "@mapcairn/map";
+import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/map";
 import { useLayoutEffect } from "react";
 import { useHostMessages } from "../host/HostProvider";
 import { VisuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden";
@@ -11,8 +11,8 @@ import { mapPlaceholder, placeholderChrome } from "./shell.css";
 /**
  * What stands where the map goes until it is drawn: a busy `main` in the map's
  * background colour with the map region's id, holding the loading text, the
- * decorative `ChromeSkeleton` and, where scripts do not run, the notice that
- * the map needs them. The server sends it, and the app keeps it up until
+ * decorative skeleton (`chromeSkeletonHtml`) and, where scripts do not run, the
+ * notice that the map needs them. The server sends it, and the app keeps it up until
  * `MapView` has drawn.
  */
 export function MapPlaceholder() {
@@ -30,7 +30,19 @@ export function MapPlaceholder() {
       </noscript>
       <div className={placeholderChrome}>
         <VisuallyHidden>{t("app.loadingMap", {})}</VisuallyHidden>
-        <ChromeSkeleton copy={chromeSkeletonCopy(messages)} directions draw />
+        <div
+          className={placeholderChrome}
+          // The SDK's function returns markup it has escaped itself, the same
+          // string on the server and in the browser, so hydration agrees.
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: see above
+          dangerouslySetInnerHTML={{
+            __html: chromeSkeletonHtml({
+              copy: chromeSkeletonCopy(messages),
+              directions: true,
+              draw: true,
+            }),
+          }}
+        />
       </div>
     </main>
   );
