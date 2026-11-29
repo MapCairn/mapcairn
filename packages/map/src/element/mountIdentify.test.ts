@@ -34,7 +34,10 @@ import {
 } from "./elementTestHarness";
 import type { MapCairnOptions, MapHandle } from "./types";
 
-afterEach(destroyMounted);
+afterEach(() => {
+  vi.useRealTimers();
+  destroyMounted();
+});
 
 // The announcer spaces what it says by timers, so some cases wait for real.
 vi.setConfig({ testTimeout: 20_000 });
@@ -48,6 +51,8 @@ const RAIN: IdentifiableLayerDefinition = {
 };
 const PLACE: LatLng = { lat: -33.9, lng: 18.4 };
 const LINE = "Looking up what is here";
+/** The documented delay before the line shows, written out so a change to the constant fails. */
+const FEEDBACK_DELAY_MS = 400;
 const SHEET = '[data-chrome="sheet"]';
 /** Long enough for the announcer to send what it holds, and for a late answer to settle. */
 const SPOKEN = { timeout: 15_000 };
@@ -58,6 +63,14 @@ interface Mounted {
   readonly source: FakeLayerSource;
   readonly adapter: () => FakeMapAdapter;
 }
+
+const DEFAULT_TOOLS: NonNullable<MapCairnOptions["tools"]> = [
+  "map-options",
+  "measure",
+  "directions",
+  "draw",
+  "settings",
+];
 
 /** A map with these layers on, a layer source to script, and the page's own services. */
 async function identifyMap(
@@ -74,7 +87,7 @@ async function identifyMap(
     mount(
       element,
       {
-        tools: ["map-options", "measure", "directions", "draw", "settings"],
+        tools: DEFAULT_TOOLS,
         layers: definitions,
         services: {
           layerSource: source,
@@ -99,7 +112,7 @@ async function identifyMap(
   );
   await drawn(handle);
   // A tap or a key before the interface and the layers have drawn finds nothing to ask.
-  await button(element, "Map options");
+  await button(element, "Settings");
   // Zoom is switched on once the interface holds the engine.
   await vi.waitFor(async () => {
     const zoom = await button(element, "Zoom in");
@@ -112,7 +125,9 @@ async function identifyMap(
     const ids = adapter()
       .drawnLayers()
       .map((layer) => layer.id);
-    for (const { id } of definitions.filter(isIdentifiable)) {
+    // Without Map options the interface lists no layer, so none is drawn.
+    const listed = (options.tools ?? DEFAULT_TOOLS).includes("map-options");
+    for (const { id } of listed ? definitions.filter(isIdentifiable) : []) {
       expect(ids).toContain(id);
     }
   });
@@ -164,8 +179,25 @@ function press(target: Element, key: string): KeyboardEvent {
   return event;
 }
 
-/** The pause for what a settled lookup does, which no state of the page says. */
-const later = () => new Promise<void>((resolve) => setTimeout(resolve, 50));
+/**
+ * Lets what a settled lookup does after it run: a fixed number of turns of the
+ * event loop, not a span of time, so a slow machine waits no less.
+ */
+async function later(): Promise<void> {
+  for (let turn = 0; turn < SETTLE_TURNS; turn += 1) {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  }
+}
+const SETTLE_TURNS = 20;
+
+/** Waits until focus is inside the open feature card, which a lookup or a tap moves it to. */
+function focusInCard(element: HTMLElement): Promise<void> {
+  return vi.waitFor(() => {
+    const card = element.querySelector('[data-testid="feature-card"]');
+    expect(card).not.toBeNull();
+    expect(card?.contains(document.activeElement)).toBe(true);
+  });
+}
 
 /** The lookups the layer source was asked for, and whether each was aborted. */
 const asked = (mounted: Mounted) => mounted.source.identifyRequests;
@@ -180,6 +212,7 @@ describe("a tap on the plain map", () => {
     mounted.adapter().simulateClick(PLACE);
     await sheetSays(mounted.element, "Gauge 4");
     expect(sheetState(mounted.element)).toBe("open");
+    await focusInCard(mounted.element);
     const [request] = asked(mounted);
     expect(request?.at.latlng).toEqual(PLACE);
     expect(request?.at.zoom).toBe(mounted.adapter().getView().zoom);
@@ -268,6 +301,7 @@ describe("a tap on the plain map", () => {
     mounted.adapter().simulateFeatureTap(POINTS, "a");
     await sheetSays(mounted.element, "Alpha");
     expect(taps).toHaveBeenCalledTimes(1);
+    await focusInCard(mounted.element);
   });
 
   it.each([
@@ -304,9 +338,18 @@ describe("the I key", () => {
     mounted.adapter().setView({ center: { lat: 10, lng: 190 }, zoom: 6 });
     press(await region(mounted.element), "i");
     await sheetSays(mounted.element, "Gauge 4");
+    await focusInCard(mounted.element);
     const [request] = asked(mounted);
     expect(request?.at.latlng.lat).toBeCloseTo(10);
     expect(request?.at.latlng.lng).toBeCloseTo(-170);
+  });
+
+  it("asks at the antimeridian as -180, not 180", async () => {
+    const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
+    mounted.adapter().setView({ center: { lat: 10, lng: 180 }, zoom: 6 });
+    press(await region(mounted.element), "i");
+    await vi.waitFor(() => expect(asked(mounted)).toHaveLength(1));
+    expect(asked(mounted)[0]?.at.latlng.lng).toBeCloseTo(-180);
   });
 
   it("opens the card of a feature drawn at the centre", async () => {
@@ -328,6 +371,7 @@ describe("the I key", () => {
     press(await region(mounted.element), "i");
     await sheetSays(mounted.element, "Alpha");
     expect(sheetState(mounted.element)).toBe("open");
+    await focusInCard(mounted.element);
   });
 
   it("says nothing is at the centre when no layer answers a tap", async () => {
@@ -380,6 +424,38 @@ describe("the I key", () => {
   });
 });
 
+describe("layers without the Map options tool", () => {
+  const options: MapCairnOptions = { tools: ["measure", "settings"] };
+  const line = "Show what is at the centre of the map";
+
+  it("asks nothing, says nothing and opens no sheet on a tap or the I key", async () => {
+    const mounted = await identifyMap(
+      [SAMPLE_FEED_LAYER, SAMPLE_IDENTIFY_LAYER],
+      (source) => source.setIdentified(FLOOD, [samplePoint("a")]),
+      {},
+      options,
+    );
+    mounted.adapter().simulateClick(PLACE);
+    press(await region(mounted.element), "i");
+    await later();
+    expect(asked(mounted)).toEqual([]);
+    expect(spoken(mounted.element)).not.toContain("Nothing found");
+    expect(spoken(mounted.element)).not.toContain("No features");
+    expect(sheetState(mounted.element)).toBe("closed");
+  });
+
+  it("lists no I line in the keyboard instructions", async () => {
+    const mounted = await identifyMap(
+      [SAMPLE_IDENTIFY_LAYER],
+      () => {},
+      {},
+      options,
+    );
+    await region(mounted.element);
+    expect(mounted.element.textContent).not.toContain(line);
+  });
+});
+
 describe("ending a lookup", () => {
   async function waiting(options: Partial<MapCairnOptions> = {}) {
     const mounted = await identifyMap(
@@ -410,10 +486,12 @@ describe("ending a lookup", () => {
     await vi.waitFor(() => expect(asked(mounted)).toHaveLength(2));
     const second = asked(mounted)[1];
     expect(second?.signal?.aborted).toBe(false);
-    press(await region(mounted.element), "Escape");
+    const ending = press(await region(mounted.element), "Escape");
     expect(second?.signal?.aborted).toBe(true);
+    expect(ending.defaultPrevented).toBe(true);
     expect(sheetState(mounted.element)).toBe("open");
-    press(await region(mounted.element), "Escape");
+    const closing = press(await region(mounted.element), "Escape");
+    expect(closing.defaultPrevented).toBe(true);
     await vi.waitFor(() => expect(sheetState(mounted.element)).toBe("closed"));
   });
 
@@ -520,13 +598,26 @@ describe("the waiting line", () => {
     return { ...mounted, release };
   }
 
-  it("shows after the delay and not before", async () => {
-    const mounted = await holding();
+  it("shows exactly when the delay has passed, and not a moment before", async () => {
+    const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
+    mounted.source.holdIdentify(FLOOD);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    mounted.adapter().simulateClick(PLACE);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(asked(mounted)).toHaveLength(1);
+    // Lets React draw the lookup, which starts the delay; no time passes here.
+    const drawNow = async () => {
+      await vi.advanceTimersByTimeAsync(0);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      await vi.advanceTimersByTimeAsync(0);
+    };
+    await drawNow();
+    await vi.advanceTimersByTimeAsync(FEEDBACK_DELAY_MS - 1);
+    await drawNow();
     expect(status(mounted.element)).toBeNull();
-    await vi.waitFor(
-      () => expect(status(mounted.element)?.textContent).toContain(LINE),
-      { timeout: IDENTIFY_FEEDBACK_MS * 10 },
-    );
+    await vi.advanceTimersByTimeAsync(1);
+    await drawNow();
+    expect(status(mounted.element)?.textContent).toContain(LINE);
   });
 
   it("shows for the I key too", async () => {
@@ -582,6 +673,11 @@ describe("the selected set", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
       new DOMRect(0, 0, 800, 600),
     );
+  });
+
+  // `destroyMounted` restores every mock too; this says so where the spy is made.
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("marks the selected features on the map when the page gives a store", async () => {

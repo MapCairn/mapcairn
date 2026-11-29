@@ -147,7 +147,9 @@ export function MountedMap({
             layers={layers}
             ignoreTaps={takesTaps}
             onFeatureTap={(featureTap) => {
-              controller.featureTapped();
+              if (identifies) {
+                controller.featureTapped();
+              }
               onFeatureTap(featureTap);
             }}
           />

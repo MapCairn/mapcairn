@@ -45,7 +45,7 @@ import {
 } from "../tools";
 import { StatusMessage, useAnnounce } from "../ui";
 import { ClearPin, type ClearPinHandle } from "./ClearPin";
-import { mountedShortcuts } from "./mountedShortcuts";
+import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import { routeCredits } from "./routeCredits";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
@@ -138,6 +138,7 @@ function ChromeSlots({
   const { addStop } = directions;
   const { adapter } = map;
   const { identifyAt, choose, cancelIdentify } = layers;
+  const identifies = asksLayers(tools, hasLayers);
 
   // Here, inside the map, what is announced names the map by its label.
   useLayoutEffect(
@@ -148,9 +149,10 @@ function ChromeSlots({
         drawing: { onMapClick, discardDraft },
         directions: { addStop },
         identification: {
-          drawnAt: (point) => adapter?.featuresAt(point).length ?? 0,
+          drawnAt: (point) =>
+            identifies ? (adapter?.featuresAt(point).length ?? 0) : 0,
           openDrawnAtCentre: () => {
-            if (!adapter) {
+            if (!identifies || !adapter) {
               return 0;
             }
             const hits = adapter.featuresAt(
@@ -162,7 +164,7 @@ function ChromeSlots({
             return hits.length;
           },
           lookUp: async (place) => {
-            if (!adapter) {
+            if (!identifies || !adapter) {
               return null;
             }
             return identifyAt(
@@ -182,6 +184,7 @@ function ChromeSlots({
       discardDraft,
       addStop,
       adapter,
+      identifies,
       identifyAt,
       choose,
       cancelIdentify,

@@ -5,14 +5,52 @@
  * lookup in flight ends. The cases are the reference host's
  * (`packages/web/src/App.identify.test.tsx`).
  */
-import { announceNoFeaturesHere } from "@mapcairn/core";
-import { describe, expect, it } from "vitest";
 import {
+  announceNoFeaturesHere,
+  BUILT_IN_BASEMAP_CATALOGUE,
+  createFakeServices,
+} from "@mapcairn/core";
+import { describe, expect, it, onTestFinished } from "vitest";
+import {
+  CENTRE,
   clickAt,
+  PAGE_VIEW,
   type RecordingReader,
   testController,
 } from "./controllerTestHarness";
+import { createMapController } from "./createMapController";
 import type { LookUpOutcome } from "./types";
+
+/** A controller that no reader has connected to. */
+function unconnected() {
+  const controller = createMapController({
+    services: createFakeServices(),
+    basemaps: BUILT_IN_BASEMAP_CATALOGUE,
+    pageView: PAGE_VIEW,
+    pageBasemapId: null,
+    centre: () => CENTRE,
+  });
+  onTestFinished(() => controller.dispose());
+  return controller;
+}
+
+describe("with no reader connected", () => {
+  it("asks nothing and opens nothing on a tap or the I key", async () => {
+    const controller = unconnected();
+    expect(() => controller.mapClick(clickAt(PLACE))).not.toThrow();
+    expect(() => controller.identifyAtCentre()).not.toThrow();
+    await settle();
+    expect(controller.getState().sheetOpen).toBe(false);
+  });
+
+  it("closes an open sheet with one Escape, as there is no lookup to end", () => {
+    const controller = unconnected();
+    controller.toggleMapOptions();
+    expect(controller.getState().sheetOpen).toBe(true);
+    controller.escape();
+    expect(controller.getState().sheetOpen).toBe(false);
+  });
+});
 
 const PLACE = { lat: -34, lng: 18.5 };
 
@@ -156,15 +194,26 @@ describe("the I key", () => {
     });
   });
 
-  it("asks the raster layers at the centre, wrapped to -180 up to 180", () => {
-    const { controller, reader } = testController({
-      centre: () => ({ lat: 10, lng: 190 }),
-    });
-    controller.identifyAtCentre();
-    expect(reader.lookedUp).toHaveLength(1);
-    expect(reader.lookedUp[0]?.lat).toBeCloseTo(10);
-    expect(reader.lookedUp[0]?.lng).toBeCloseTo(-170);
-  });
+  it.each([
+    [190, -170],
+    [180, -180],
+    [-180, -180],
+    [179.5, 179.5],
+    [-190, 170],
+    [540, -180],
+    [-540, -180],
+  ])(
+    "asks the raster layers at the centre, wrapped to -180 up to 180: %d is asked as %d",
+    (given, asked) => {
+      const { controller, reader } = testController({
+        centre: () => ({ lat: 10, lng: given }),
+      });
+      controller.identifyAtCentre();
+      expect(reader.lookedUp).toHaveLength(1);
+      expect(reader.lookedUp[0]?.lat).toBeCloseTo(10);
+      expect(reader.lookedUp[0]?.lng).toBeCloseTo(asked);
+    },
+  );
 
   it("opens the Layers section when the layers found something", async () => {
     const { controller, reader } = testController();
