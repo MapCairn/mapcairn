@@ -9,7 +9,7 @@ description: Render the page on the server with a placeholder where the map goes
 
 Put the map on a page that a server renders, whether with a React framework or your own `renderToString` code: the server sends a placeholder where the map goes, runs no browser-only code, and the browser swaps in the map once the page has hydrated.
 
-The code uses [`ServicesProvider`](../api/map/ServicesProvider.md), [`MapView`](../api/map/MapView.md), [`chromeSkeletonHtml`](../api/map/chromeSkeletonHtml-function.md), [`chromeSkeletonCopy`](../api/map/chromeSkeletonCopy-function.md) and [`useMessages`](../api/map/useMessages.md).
+The code uses [`ServicesProvider`](../api/map/ServicesProvider.md), [`MapView`](../api/map/MapView.md), [`chromeSkeletonHtml`](../api/map/chromeSkeletonHtml.md), [`chromeSkeletonCopy`](../api/map/chromeSkeletonCopy-function.md) and [`useMessages`](../api/map/useMessages.md).
 
 ## What runs where
 
