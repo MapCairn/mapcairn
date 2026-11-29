@@ -11,9 +11,9 @@ import type {
   Services,
   SheetDetent,
   TourState,
+  TourStep,
   ViewState,
 } from "@mapcairn/core";
-import type { TourStep } from "../tools/Tour/useTour";
 import type { FocusReturn } from "./focusReturn";
 import type { SurfacesView } from "./surfaces";
 

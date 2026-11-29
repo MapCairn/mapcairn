@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { TourCard, type TourStep, type UseTour } from "@mapcairn/map";
+import type { TourStep } from "@mapcairn/core";
+import { TourCard, type UseTour } from "@mapcairn/map";
 
 /**
  * The reference host's tour steps. Their words are message keys, so the tour
@@ -14,6 +15,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     advance: { kind: "layer-on" },
     target: "map-options",
     side: "end",
+    opens: "layers",
   },
   {
     id: "map-shape",

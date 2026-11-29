@@ -7,6 +7,7 @@ import {
   type Message,
   message,
   type SettingsStore,
+  type SheetSection,
   shouldOfferTour,
   stepDone,
   type TourSnapshot,
@@ -131,9 +132,9 @@ export function createTouring({
     layersChanged: (count: number): void => {
       layersOn = count;
     },
-    /** Whether the layers step is current, so Map options opens where its action is. */
-    onLayersStep: (): boolean =>
-      state.status === "running" && steps[state.step]?.id === "layers",
+    /** The section the current step asks Map options to open on, if it asks. */
+    sectionToOpen: (): SheetSection | undefined =>
+      state.status === "running" ? steps[state.step]?.opens : undefined,
     take: (): void => {
       begin();
     },

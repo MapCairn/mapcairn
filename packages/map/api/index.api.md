@@ -101,9 +101,9 @@ import { SuggestionProvider } from '@mapcairn/core';
 import type { SVGProps } from 'react';
 import { ThemeChoice } from '@mapcairn/core';
 import { ThemeSource } from '@mapcairn/core';
-import { TourAdvance } from '@mapcairn/core';
 import { TourSnapshot } from '@mapcairn/core';
 import { TourState } from '@mapcairn/core';
+import { TourStep } from '@mapcairn/core';
 import { TravelMode } from '@mapcairn/core';
 import { UnitSystem } from '@mapcairn/core';
 import { UrlState } from '@mapcairn/core';
@@ -1563,16 +1563,6 @@ export interface TourCardProps {
     readonly welcome: TourCardCopy & {
         readonly announcement: DefinitionText;
     };
-}
-
-// @public
-export interface TourStep {
-    readonly advance: TourAdvance;
-    readonly heading: DefinitionText;
-    readonly id: string;
-    readonly side?: "start" | "end";
-    readonly target?: FocusName;
-    readonly text: DefinitionText;
 }
 
 // @internal

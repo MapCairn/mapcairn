@@ -112,10 +112,10 @@ export function createMapController({
     subscribe: store.subscribe,
     connect: readerLink.connect,
 
-    // During the tour's layer step, open where the step's action is, so no
-    // scroll is needed to reach it.
+    // A tour step can ask for the section where its action is, so no scroll
+    // is needed to reach it.
     toggleMapOptions: andSync(() =>
-      surfaces.toggleMapOptions(touring.onLayersStep() ? "layers" : "basemap"),
+      surfaces.toggleMapOptions(touring.sectionToOpen() ?? "basemap"),
     ),
     toggleSettings: andSync(surfaces.toggleSettings),
     closeSheet: andSync(() => surfaces.closeExplicitly()),

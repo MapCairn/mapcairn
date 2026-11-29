@@ -4004,6 +4004,17 @@ export type TourState = {
 };
 
 // @public
+export interface TourStep {
+    readonly advance: TourAdvance;
+    readonly heading: DefinitionText;
+    readonly id: string;
+    readonly opens?: SheetSection;
+    readonly side?: "start" | "end";
+    readonly target?: FocusTarget;
+    readonly text: DefinitionText;
+}
+
+// @public
 export const TRAVEL_MODES: readonly TravelMode[];
 
 // @public

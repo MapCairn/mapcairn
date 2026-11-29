@@ -6,21 +6,22 @@ import {
   type LayersUrlState,
   MemorySettingsStore,
   message,
+  type TourStep,
   textOrMessage,
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
-import type { TourStep } from "../tools/Tour/useTour";
 import { testController } from "./controllerTestHarness";
 
 const VERSION = 2;
 
 const STEPS: readonly TourStep[] = [
   {
-    id: "layers",
+    id: "turn-on-a-layer",
     heading: "app.tour.layers.heading",
     text: "app.tour.layers.text",
     advance: { kind: "layer-on" },
     target: "map-options",
+    opens: "layers",
   },
   {
     id: "map-shape",
@@ -259,7 +260,19 @@ describe("a step is done when the person does what it asks", () => {
     expect(reader.said).toEqual([stepAnnouncement(1)]);
   });
 
-  it("opens Map options on Basemap when the layers step is not current", () => {
+  it("reads the section a step asks for, not the step's id", () => {
+    const named: readonly TourStep[] = [
+      { ...(STEPS[0] as TourStep), id: "layers", opens: undefined },
+    ];
+    const { controller } = testController({
+      tour: { steps: named, version: VERSION },
+    });
+    controller.takeTour();
+    controller.toggleMapOptions();
+    expect(controller.getState().sheetSection).toBe("basemap");
+  });
+
+  it("opens Map options on Basemap when no current step asks for a section", () => {
     const { controller } = firstVisit();
     controller.toggleMapOptions();
     expect(controller.getState().sheetSection).toBe("basemap");
