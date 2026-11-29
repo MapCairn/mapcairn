@@ -598,6 +598,37 @@ describe("createMessageStore's subscriptions", () => {
     expect(loader).toHaveBeenCalledTimes(1);
   });
 
+  it("leaves nothing registered when the first listener throws before subscribe returns", () => {
+    const { store, services, preferences, choose } = setup({ language: "af" });
+    const release = vi.fn();
+    vi.spyOn(services.settings, "subscribe").mockReturnValue(release);
+    const listener = vi.fn(() => {
+      throw new Error("the listener's own");
+    });
+
+    expect(() => store.subscribe(listener)).toThrow("the listener's own");
+
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(preferences.listeners.size).toBe(0);
+    choose("en-GB");
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts again for the next listener after the first one threw", () => {
+    const { store, preferences, listen } = setup({ language: "af" });
+    expect(() =>
+      store.subscribe(() => {
+        throw new Error("the listener's own");
+      }),
+    ).toThrow("the listener's own");
+
+    const { listener } = listen();
+
+    expect(preferences.listeners.size).toBe(1);
+    expect(spoken(store)).toBe("af");
+    expect(listener).not.toHaveBeenCalled();
+  });
+
   it("does not load again after a success", () => {
     const { listen, loader } = setup({ language: "af" });
     listen().stop();

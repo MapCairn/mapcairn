@@ -42,7 +42,8 @@ export interface MessageStore {
   /**
    * Calls the listener after each change of state. The first subscription
    * starts the store, and its listener may be called before `subscribe`
-   * returns. Returns the function that unsubscribes.
+   * returns. Returns the function that unsubscribes. If that listener throws
+   * then, the error leaves `subscribe` and the listener is not kept.
    */
   subscribe(listener: () => void): () => void;
   /**
@@ -191,6 +192,8 @@ function sameServices(a: MessageStoreServices, b: MessageStoreServices) {
  *
  *   A listener that throws stops the listeners after it, and its error leaves
  *   the call that changed the state. A load it was being told about still runs.
+ *   When the error leaves the first `subscribe`, that listener is removed and
+ *   the services are released again, as if it had never subscribed.
  */
 export function createMessageStore(
   services: MessageStoreServices,
@@ -313,15 +316,22 @@ export function createMessageStore(
     subscribe: (listener) => {
       const entry = () => listener();
       listeners.add(entry);
-      if (listeners.size === 1) {
-        started = true;
-        connect();
-      }
-      return () => {
+      const unsubscribe = () => {
         if (listeners.delete(entry) && listeners.size === 0) {
           release();
         }
       };
+      if (listeners.size === 1) {
+        started = true;
+        try {
+          connect();
+        } catch (error) {
+          // No function is returned, so nothing else could undo this.
+          unsubscribe();
+          throw error;
+        }
+      }
+      return unsubscribe;
     },
     retry: () => {
       if (requested?.failed) {
