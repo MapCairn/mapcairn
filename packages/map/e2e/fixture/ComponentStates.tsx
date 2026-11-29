@@ -273,17 +273,19 @@ function EmptyStateDemo() {
 }
 
 function StatusMessageDemo() {
+  const [dismissals, setDismissals] = useState(0);
+  const [retries, setRetries] = useState(0);
   return (
     <Demo
       name="StatusMessage"
-      description="An icon, text and a dismiss button, so the kind is never shown by colour alone. Info and success are polite status messages; an error is an alert. Dismissing does nothing here, so every state stays on the page."
+      description="An icon, text and a dismiss button, so the kind is never shown by colour alone. Info and success are polite status messages; an error is an alert. Dismissing only counts here, so every state stays on the page."
     >
       <ul className={styles.states}>
-        <State label="Info" wide>
+        <State label={`Info, dismissed ${dismissals} times`} wide>
           <StatusMessage
             className={styles.fullWidth}
             variant="info"
-            onDismiss={keep}
+            onDismiss={() => setDismissals((count) => count + 1)}
           >
             Copied the coordinates.
           </StatusMessage>
@@ -297,12 +299,15 @@ function StatusMessageDemo() {
             Pin dropped at the map centre.
           </StatusMessage>
         </State>
-        <State label="Error, with an action" wide>
+        <State label={`Error, with an action, used ${retries} times`} wide>
           <StatusMessage
             className={styles.fullWidth}
             variant="error"
             onDismiss={keep}
-            action={{ label: "Retry", onClick: keep }}
+            action={{
+              label: "Retry",
+              onClick: () => setRetries((count) => count + 1),
+            }}
           >
             Search is not responding.
           </StatusMessage>

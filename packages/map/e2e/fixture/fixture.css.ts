@@ -5,7 +5,7 @@
  * the token stylesheet into the page, because `@mapcairn/theme` is side-effect
  * free and only a used import keeps its CSS.
  */
-import { focusRing, tokens } from "@mapcairn/theme";
+import { tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
 globalStyle("*, *::before, *::after", { boxSizing: "border-box" });
@@ -23,13 +23,6 @@ globalStyle("body", {
   lineHeight: tokens.type.body.lineHeight,
   color: tokens.color.text,
   backgroundColor: tokens.color.pageBackground,
-});
-
-// The default ring for anything a component has not styled, as the host's
-// global stylesheet sets it.
-globalStyle(":where(:focus-visible)", {
-  outline: focusRing.outline,
-  outlineOffset: focusRing.outlineOffset,
 });
 
 /** The centred column the page sits in. */

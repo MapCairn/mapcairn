@@ -11,6 +11,12 @@ import { COMPONENT_NAMES } from "./fixture/componentNames";
 import { FixturePage } from "./pages/FixturePage";
 
 /**
+ * How many controls the fixture holds that the Tab key reaches: the buttons,
+ * the enabled switches and slider, and the segmented control as one stop.
+ */
+const FOCUSABLE_CONTROLS = 29;
+
+/**
  * Tags a test at a desktop-sized viewport. The phone project of the host's
  * `playwright.config.ts` leaves these out (`DESKTOP_VIEWPORT_TAG` in
  * `packages/web/e2e/support/states.ts`): a phone emulated at 1280 pixels
@@ -99,14 +105,28 @@ test.describe("component states fixture", () => {
     expect(await cspViolations(page)).toEqual([]);
   });
 
-  test("answers with the strict policy and no inline styles", async ({
+  test("is served under the strict policy, which reports a style written as markup", async ({
+    page,
     request,
   }) => {
     const response = await request.get("/");
     const policy = response.headers()["content-security-policy"];
     expect(policy).toContain("style-src 'self'");
     expect(policy).not.toContain("unsafe-inline");
-    expect(await response.text()).not.toMatch(/<[^>]*\sstyle=/);
+    // Control for the check above: the recorder does see a violation. The
+    // policy blocks a `style` attribute that arrives as markup, not a style
+    // a script sets through the CSSOM, which the primitives use.
+    await recordCspViolations(page);
+    await new FixturePage(page).goto();
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        '<div style="color: red">probe</div>',
+      );
+    });
+    await expect
+      .poll(() => cspViolations(page))
+      .toEqual([expect.stringContaining("style-src")]);
   });
 
   test("applies the token stylesheet in both themes", async ({ page }) => {
@@ -166,8 +186,26 @@ test.describe("component states fixture", () => {
       fixture.demo("EmptyState").getByRole("heading", { level: 4 }),
     ).toHaveText("No places found");
     await expect(
-      fixture.demo("ControlGroup").getByRole("group", { name: "Zoom" }),
+      fixture.demo("EmptyState").getByRole("button", { name: "Try again" }),
     ).toBeVisible();
+    const group = fixture.demo("ControlGroup");
+    await expect(group.getByRole("group", { name: "Zoom" })).toBeVisible();
+    await expect(
+      group.getByRole("button", { name: "Show the centre" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      group.getByRole("button", { name: "Zoom in" }),
+    ).not.toHaveAttribute("aria-pressed");
+    const chips = fixture.demo("Chip");
+    await expect(
+      chips.getByRole("button", { name: "Streets" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      chips.getByRole("button", { name: "Satellite" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    await expect(chips.getByText("Vector", { exact: true })).toBeVisible();
+    await expect(chips.getByRole("button", { name: "Vector" })).toHaveCount(0);
+    await expect(chips.locator("[aria-pressed]")).toHaveCount(2);
     await expect(fixture.demo("VisuallyHidden")).toContainText(
       "along the measured line",
     );
@@ -175,13 +213,17 @@ test.describe("component states fixture", () => {
     await expect(switches).toHaveCount(4);
     await expect(switches.nth(0)).not.toBeChecked();
     await expect(switches.nth(1)).toBeChecked();
+    await expect(switches.nth(1)).toHaveAccessibleDescription(
+      "Pinch and the plus and minus keys always work.",
+    );
     await expect(switches.nth(2)).toBeDisabled();
     await expect(switches.nth(3)).toBeDisabled();
     await expect(switches.nth(3)).toBeChecked();
-    await expect(fixture.demo("Slider").getByRole("slider")).toHaveCount(2);
-    await expect(
-      fixture.demo("Slider").getByRole("slider").nth(1),
-    ).toBeDisabled();
+    const sliders = fixture.demo("Slider").getByRole("slider");
+    await expect(sliders).toHaveCount(2);
+    await expect(sliders.nth(0)).toHaveAttribute("aria-valuetext", "60%");
+    await expect(sliders.nth(1)).toHaveAttribute("aria-valuetext", "40%");
+    await expect(sliders.nth(1)).toBeDisabled();
     const disabledGroup = page.getByRole("radiogroup", {
       name: "Distance units",
     });
@@ -209,17 +251,19 @@ test.describe("component states fixture", () => {
     await expect(positron).not.toHaveAttribute("aria-current");
   });
 
-  test("keeps the demo messages on the page when dismissed", async ({
+  test("a message's dismiss button and action reach their handlers", async ({
     page,
   }) => {
     const fixture = new FixturePage(page);
     await fixture.goto();
     const messages = fixture.demo("StatusMessage");
-    for (const dismiss of await messages
-      .getByRole("button", { name: "Dismiss" })
-      .all()) {
-      await dismiss.click();
-    }
+    await expect(messages.getByText("Info, dismissed 0 times")).toBeVisible();
+    await messages.getByRole("button", { name: "Dismiss" }).first().click();
+    await expect(messages.getByText("Info, dismissed 1 times")).toBeVisible();
+    await expect(messages.getByText("used 0 times")).toBeVisible();
+    await messages.getByRole("button", { name: "Retry" }).click();
+    await expect(messages.getByText("used 1 times")).toBeVisible();
+    // The demo only counts, so every state stays on the page.
     await expect(messages.getByRole("alert")).toHaveText(
       /Search is not responding/,
     );
@@ -288,7 +332,9 @@ test.describe("component states fixture", () => {
         return `${index} ${element.getAttribute("aria-label") ?? element.textContent?.trim().slice(0, 30)}`;
       });
     });
-    expect(stops.length).toBeGreaterThan(25);
+    // A demo that loses a control, or a control that leaves the Tab order,
+    // changes this count: update it with the fixture.
+    expect(stops.length).toBe(FOCUSABLE_CONTROLS);
 
     // A segmented control's group is a tab stop that hands focus straight to
     // its checked item, so focus inside a stop counts as reaching it.
@@ -348,6 +394,12 @@ test.describe("component states fixture accessibility @a11y", () => {
           await page.setViewportSize(viewport);
           await page.emulateMedia({ colorScheme });
           await new FixturePage(page).goto();
+          // The scan is of the theme asked for, not of the default.
+          expect(
+            await page.evaluate(
+              () => getComputedStyle(document.documentElement).colorScheme,
+            ),
+          ).toBe(colorScheme);
           expect(await axeViolations(page)).toEqual([]);
           const controls = await inspectControls(page);
           expect(controls.unnamed).toEqual([]);
@@ -362,7 +414,8 @@ test.describe("component states fixture accessibility @a11y", () => {
   test("every control shows a focus ring @a11y", async ({ page }) => {
     await new FixturePage(page).goto();
     const result = await findMissingFocusRings(page, 160);
-    expect(result.visited).toBeGreaterThan(25);
+    // The skip link and every control the keyboard reaches.
+    expect(result.visited).toBe(FOCUSABLE_CONTROLS + 1);
     expect(result.missing).toEqual([]);
   });
 
@@ -371,6 +424,19 @@ test.describe("component states fixture accessibility @a11y", () => {
   }) => {
     await new FixturePage(page).goto();
     expect(await findLongMotion(page)).toEqual([]);
+  });
+
+  test.describe("without the preference", () => {
+    test.use({ reducedMotion: "no-preference" });
+
+    // The check above passes on a page with no motion at all, so this proves
+    // it can see motion: the same page, with the preference off, has some.
+    test("the motion check finds the primitives' transitions @a11y", async ({
+      page,
+    }) => {
+      await new FixturePage(page).goto();
+      expect(await findLongMotion(page)).not.toEqual([]);
+    });
   });
 
   test("forced colours keep the page readable and in bounds @a11y", async ({

@@ -9,8 +9,10 @@ export const FIXTURE_PORT = Number(process.env.MAPCAIRN_FIXTURE_PORT || 4894);
 
 /**
  * The policy the production host sends, as far as a page of the fixture needs
- * it: scripts and styles from the page's own origin only, so a primitive that
- * writes an inline style or loads from elsewhere shows as a violation.
+ * it: scripts and styles from the page's own origin only, so a `style`
+ * attribute in markup, an inline `<style>` or a load from elsewhere is a
+ * violation. A style a script sets through the CSSOM is not blocked by the
+ * policy, so the spec reads the live document for `style` attributes too.
  */
 const POLICY =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
