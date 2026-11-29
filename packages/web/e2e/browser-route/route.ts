@@ -112,6 +112,10 @@ export interface OpenOptions {
   readonly scopeClass?: string;
   /** Leaves `theme` unset, so the map follows the device until a person chooses. */
   readonly followDevice?: boolean;
+  /** The tools to turn on, instead of {@link ROUTE_TOOLS}. */
+  readonly tools?: readonly string[];
+  /** Makes the page's location provider fail, so Locate me shows its error. */
+  readonly locationFails?: boolean;
 }
 
 /** Loads the page for a route and waits until it can add a map. */
@@ -168,8 +172,19 @@ export async function openRoute(
       directionOnElement,
       scopeClass,
       followDevice,
+      locationFails,
     }) => {
       const win = window as unknown as RouteWindow;
+      if (locationFails) {
+        Object.assign(win.sampleServices, {
+          location: {
+            supportsWatch: false,
+            locate: async () => {
+              throw new Error("The location could not be found.");
+            },
+          },
+        });
+      }
       document.documentElement.lang = language.tag;
       document.documentElement.dir = language.direction;
       if (route === "function") {
@@ -208,10 +223,11 @@ export async function openRoute(
       route: options.route,
       language: options.language,
       theme: options.theme,
-      tools: [...ROUTE_TOOLS],
+      tools: [...(options.tools ?? ROUTE_TOOLS)],
       directionOnElement: options.directionOnElement ?? false,
       scopeClass: options.scopeClass,
       followDevice: options.followDevice ?? false,
+      locationFails: options.locationFails ?? false,
     },
   );
   // A key a language leaves out reads in English, as the map does it.
