@@ -40,6 +40,25 @@ function runScripts(source: string): string[] {
   }
   return scripts;
 }
+
+/** The lines of one top-level job, from its key to the next job or the end. */
+function job(source: string, name: string): string {
+  const lines = source.split("\n");
+  const start = lines.indexOf(`  ${name}:`);
+  expect(start, `job ${name} exists`).toBeGreaterThanOrEqual(0);
+  const next = lines.findIndex(
+    (line, index) => index > start && /^ {0,2}\S/.test(line),
+  );
+  return lines.slice(start, next === -1 ? undefined : next).join("\n");
+}
+
+/** The `updates:` entries of dependabot.yml, one string each. */
+function dependabotEntries(): string[] {
+  return readFileSync(path.join(REPO, ".github/dependabot.yml"), "utf8")
+    .split(/^ {2}- (?=package-ecosystem:)/m)
+    .slice(1);
+}
+
 describe(".github/workflows/zizmor.yml", () => {
   const source = code("zizmor.yml");
   const dockerfile = readFileSync(
@@ -61,14 +80,42 @@ describe(".github/workflows/zizmor.yml", () => {
     expect(source).toContain(".github/zizmor/Dockerfile");
   });
 
-  it("is kept current by Dependabot's docker ecosystem", () => {
-    const dependabot = readFileSync(
-      path.join(REPO, ".github/dependabot.yml"),
-      "utf8",
+  it("is kept current by one Dependabot docker entry with the three-day cooldown", () => {
+    const entries = dependabotEntries().filter((entry) =>
+      entry.includes('directory: "/.github/zizmor"'),
     );
-    expect(dependabot).toMatch(
-      /package-ecosystem:\s*"docker"\s+directory:\s*"\/\.github\/zizmor"/,
-    );
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatch(/^package-ecosystem: "docker"/);
+    expect(entries[0]).toMatch(/cooldown:\s+default-days:\s*3\b/);
+  });
+
+  it("runs on a pull request that changes the pinned image", () => {
+    const paths = source.match(/pull_request:\n\s+paths:\n((?:\s+- .*\n)+)/);
+    expect(paths?.[1]).toContain('- ".github/zizmor/Dockerfile"');
+  });
+
+  it("runs the pinned image in both jobs, with the persona and collection settings", () => {
+    for (const name of ["check", "report"]) {
+      const scripts = runScripts(job(source, name));
+      expect(scripts, `${name} has one script`).toHaveLength(1);
+      expect(scripts[0]).toContain(".github/zizmor/Dockerfile");
+      expect(scripts[0]).toContain('"$image"');
+      expect(scripts[0]).toContain("--persona=regular");
+      expect(scripts[0]).toContain("--collect=default");
+    }
+  });
+
+  it("prints annotations on a pull request and writes the SARIF file that is uploaded", () => {
+    const [check] = runScripts(job(source, "check"));
+    expect(check).toContain("--format=github");
+    expect(check).not.toContain("--format=sarif");
+
+    const report = job(source, "report");
+    const [script] = runScripts(report);
+    const uploaded = report.match(/sarif_file:\s*(\S+)/)?.[1];
+    expect(uploaded).toBeTruthy();
+    expect(script).toContain("--format=sarif");
+    expect(script).toContain(`> ${uploaded}`);
   });
 
   it("keeps the two check names and the SARIF upload for code scanning", () => {

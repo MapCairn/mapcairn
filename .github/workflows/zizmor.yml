@@ -30,6 +30,7 @@ on:
       - ".github/actions/**"
       - ".github/dependabot.yml"
       - ".github/zizmor.yml"
+      - ".github/zizmor/Dockerfile"
   push:
     branches: [main]
   schedule:
