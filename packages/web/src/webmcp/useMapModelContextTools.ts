@@ -16,14 +16,12 @@ import {
   type UnitSystem,
 } from "@mapcairn/core";
 import {
-  type MeasureMode,
-  useBasemaps,
-  useSearchProvider,
-} from "@mapcairn/map";
-import {
   type ModelContextToolResult,
   useModelContextTool,
-} from "@mapcairn/react";
+} from "./modelContext";
+
+/** What a measure tool measures: the length of a line or the area of an outline. */
+export type MeasureMode = "distance" | "area";
 
 /** The theme choices an agent may set. */
 export const THEME_CHOICES: readonly ThemeChoice[] = [
@@ -135,6 +133,10 @@ export async function geocodeAll(
 
 /** Options for {@link useMapModelContextTools}: the app's own actions. */
 export interface UseMapModelContextToolsOptions {
+  /** Looks places up for the search and measure tools. */
+  readonly provider: SearchProvider;
+  /** The basemaps the interface offers: the tool offers the same. */
+  readonly basemaps: BasemapCatalogue;
   /** Moves the map to a search result, as picking it in the search box does. */
   readonly flyTo: (result: SearchResult) => void;
   /** Stores a basemap choice, as the basemap picker does. */
@@ -176,14 +178,14 @@ interface MeasureInput {
  *   as well as in the reply.
  */
 export function useMapModelContextTools({
+  provider,
+  basemaps,
   flyTo,
   chooseBasemap,
   setTheme,
   showMeasurement,
   units,
 }: UseMapModelContextToolsOptions): void {
-  const provider = useSearchProvider();
-
   useModelContextTool<SearchInput>({
     name: "search-map-location",
     description:
@@ -214,7 +216,7 @@ export function useMapModelContextTools({
   // not accept a provider's licence on a person's behalf, so `basemapChoices`
   // leaves out one whose licence is non-commercial. The reference host offers
   // none, so choosing one here is what tapping it in the picker does.
-  const choices = basemapChoices(useBasemaps());
+  const choices = basemapChoices(basemaps);
   useModelContextTool<BasemapInput>({
     name: "set-map-basemap",
     description:
