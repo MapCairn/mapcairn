@@ -41,7 +41,11 @@ export interface PinCardProps {
   readonly onClear: () => void;
   /** When given, a close button is shown that calls it. */
   readonly onClose?: () => void;
-  /** The level of the "Dropped pin" heading, so it fits the host's outline. Defaults to 2. */
+  /**
+   * The level of the "Dropped pin" heading, so it fits the host's outline.
+   * The heading's size follows the level: title at 2, large at 3, body at 4.
+   * Defaults to 2.
+   */
   readonly headingLevel?: 2 | 3 | 4;
   /**
    * Receives the heading element, which takes focus by script (`tabIndex`
@@ -147,7 +151,7 @@ export function PinCard({
         <Heading
           ref={headingRef}
           tabIndex={-1}
-          className={styles.heading}
+          className={styles.heading[headingLevel]}
           data-testid="pin-card-heading"
         >
           {t("tools.pin.heading", {})}

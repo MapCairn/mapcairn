@@ -136,6 +136,20 @@ describe("useBasemapChoice", () => {
     expect(hook.result.current.basemap.id).toBe("positron");
     expect(services.fakes.settings.get().basemapId).toBe("positron");
   });
+
+  it("saves the kept basemap when it is picked again after a failed pick", () => {
+    const { services, hook } = setup(null);
+    const bright = hook.result.current.basemap;
+    act(() => hook.result.current.choose("osm"));
+    act(() =>
+      hook.result.current.failed(new Error("404"), basemap("osm"), bright),
+    );
+    act(() => hook.result.current.choose("bright"));
+    expect(services.fakes.settings.get().basemapId).toBe("bright");
+    expect(hook.result.current.failure).toBeNull();
+    expect(hook.result.current.choice).toBe("bright");
+    expect(hook.result.current.savedChoice).toBe("bright");
+  });
 });
 
 /** A basemap that only a host would offer. */
