@@ -74,9 +74,11 @@ export function App() {
     [dispatch, measure],
   );
 
+  const searchProvider = useSearchProvider();
+  const basemaps = useBasemaps();
   useMapModelContextTools({
-    provider: useSearchProvider(),
-    basemaps: useBasemaps(),
+    provider: searchProvider,
+    basemaps,
     flyTo: app.flyTo,
     chooseBasemap: app.chooseBasemap,
     setTheme: setChoice,
