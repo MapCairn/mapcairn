@@ -1334,11 +1334,31 @@ export function scanRepository(root) {
   const files = [...new Set(listed.split("\0").filter(Boolean))].filter(
     isExecutable,
   );
-  const sources = files.map((file) => ({
-    path: file,
-    text: readFileSync(path.join(root, file), "utf8"),
-  }));
+  const sources = files.flatMap((file) => {
+    const text = readIfPresent(path.join(root, file));
+    return text === undefined ? [] : [{ path: file, text }];
+  });
   return scanSources(sources);
+}
+
+/**
+ * Reads a file, or returns `undefined` when it is gone. Git lists the files
+ * before they are read, and a scratch file another process removes in between
+ * (a test's temporary folder, say) no longer executes anything. Any other read
+ * error is thrown, so an unreadable file is never skipped.
+ *
+ * @param {string} file
+ * @returns {string | undefined}
+ */
+function readIfPresent(file) {
+  try {
+    return readFileSync(file, "utf8");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return undefined;
+    }
+    throw error;
+  }
 }
 
 /**

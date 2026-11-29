@@ -1112,6 +1112,53 @@ describe("the repository", () => {
     SCAN_TIMEOUT_MS,
   );
 
+  describe("scanRepository when a listed file has gone", () => {
+    /** A repository where git still lists `scripts/gone.mjs` but the file is not on disk, as when another process removes a scratch file during the scan. */
+    function repositoryWithVanishedFile(): string {
+      const root = mkdtempSync(path.join(tmpdir(), "publish-guard-"));
+      spawnSync("git", ["init", "-q"], { cwd: root });
+      mkdirSync(path.join(root, "scripts"));
+      writeFileSync(path.join(root, "scripts", "gone.mjs"), "export {};\n");
+      spawnSync("git", ["add", "scripts/gone.mjs"], { cwd: root });
+      rmSync(path.join(root, "scripts", "gone.mjs"));
+      return root;
+    }
+
+    it("skips the vanished file and reports nothing", () => {
+      const root = repositoryWithVanishedFile();
+      try {
+        expect(scanRepository(root)).toEqual([]);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+
+    it("still reports a forbidden command in a file that is there", () => {
+      const root = repositoryWithVanishedFile();
+      try {
+        writeFileSync(
+          path.join(root, "scripts", "ship.mjs"),
+          'run("npm", ["publish"]);\n',
+        );
+        expect(describeFindings(scanRepository(root))).toEqual([
+          expect.stringContaining("scripts/ship.mjs:1"),
+        ]);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+
+    it("still fails on a read error that is not a missing file", () => {
+      const root = repositoryWithVanishedFile();
+      try {
+        mkdirSync(path.join(root, "scripts", "gone.mjs"));
+        expect(() => scanRepository(root)).toThrow(/EISDIR/);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+  });
+
   it("is run by npm run lint and by the pre-commit hook", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(REPO, "package.json"), "utf8"),
