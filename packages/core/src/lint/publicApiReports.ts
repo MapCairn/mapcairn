@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+/**
+ * Readers of the public API reports (`packages/*\/api`), for the tests that keep
+ * a README true to what a package exports: a name a README imports must be one
+ * its entry point exports, and a prop it passes one the component's props
+ * interface declares. The reports are committed and `npm run api:check` keeps
+ * them current, so they say what an outside app can import. `core` touches no
+ * file, so the test that calls these gives each the function that reads a
+ * report.
+ */
+
+/** Reads a file of the repository by its path from the root, or returns undefined when there is none. */
+export type ReadReport = (file: string) => string | undefined;
+
+/**
+ * The umbrella package. Its own reports only say `export * from` another
+ * package, so its root stands for the four packages it re-exports and each
+ * subpath for the package it mirrors.
+ */
+const UMBRELLA = "@mapcairn/sdk";
+/** The packages the umbrella's root re-exports. */
+const RE_EXPORTED = ["core", "map", "react", "theme"] as const;
+
+/** The report files that describe an entry point, relative to the repository. */
+function reportFiles(specifier: string): string[] {
+  if (specifier === UMBRELLA) {
+    return RE_EXPORTED.flatMap((pkg) => reportFiles(`@mapcairn/${pkg}`));
+  }
+  if (specifier.startsWith(`${UMBRELLA}/`)) {
+    return reportFiles(`@mapcairn/${specifier.slice(UMBRELLA.length + 1)}`);
+  }
+  const [, name = "", ...rest] = /^@mapcairn\/([^/]+)(?:\/(.+))?$/.exec(
+    specifier,
+  ) ?? ["", "", ""];
+  const subpath = rest.join("");
+  return name === ""
+    ? []
+    : [`packages/${name}/api/${subpath === "" ? "index" : subpath}.api.md`];
+}
+
+/** The text of every report that describes an entry point. An entry point with none has an empty text. */
+function reportText(read: ReadReport, specifier: string): string {
+  return reportFiles(specifier)
+    .map((file) => read(file) ?? "")
+    .join("\n");
+}
+
+/** The names an API report exports, from its `export` declarations and `export { ... }` lists. */
+function exportedNames(report: string): Set<string> {
+  const names = new Set<string>();
+  for (const match of report.matchAll(
+    /^export (?:declare )?(?:abstract )?(?:function|const|let|class|interface|type|enum|namespace) (\w+)/gm,
+  )) {
+    names.add(match[1] ?? "");
+  }
+  for (const match of report.matchAll(/^export \{([^}]*)\}/gm)) {
+    for (const part of (match[1] ?? "").split(",")) {
+      const name = part.trim().replace(/^type\s+/, "");
+      const exposed = name.split(/\s+as\s+/).at(-1) ?? "";
+      if (exposed !== "") {
+        names.add(exposed);
+      }
+    }
+  }
+  return names;
+}
+
+/** Whether the entry point's API report exports `name`. */
+export function isPublicExport(
+  read: ReadReport,
+  specifier: string,
+  name: string,
+): boolean {
+  return exportedNames(reportText(read, specifier)).has(name);
+}
+
+/**
+ * The props a component's `<Name>Props` interface declares in the entry
+ * point's report, or undefined when the report has no such interface.
+ */
+export function declaredProps(
+  read: ReadReport,
+  specifier: string,
+  component: string,
+): ReadonlySet<string> | undefined {
+  const report = reportText(read, specifier);
+  const block = new RegExp(
+    `^export interface ${component}Props\\b[^{]*\\{\\n([\\s\\S]*?)^\\}`,
+    "m",
+  ).exec(report);
+  if (!block) {
+    return undefined;
+  }
+  return new Set(
+    [...(block[1] ?? "").matchAll(/^ {4}(?:readonly )?(\w+)\??[:(<]/gm)].map(
+      (match) => match[1] ?? "",
+    ),
+  );
+}

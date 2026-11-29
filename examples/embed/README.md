@@ -1,6 +1,6 @@
 # `@mapcairn/example-embed`
 
-A one-page Vite and React app that uses the SDK the way an outside app does: it imports `@mapcairn/core`, `@mapcairn/map`, `@mapcairn/react` and `@mapcairn/theme` by package name and nothing else from this repository. It runs on the SDK's fakes, so it requests nothing and loads no map engine. Its search runs over a few invented places held in memory. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) says what an app of your own provides.
+A one-page Vite and React app that uses the SDK the way an outside app does: it imports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` by package name and nothing else from this repository. It draws each map with the `<mapcairn-map>` element and gives it the services (`@mapcairn/core`'s fakes) as a property; the app's own code holds the page, the services and a WebMCP tool. It runs on the SDK's fakes, so it requests nothing and loads no map engine. Its search runs over a few invented places held in memory. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) says what an app of your own provides.
 
 It builds against the packages' `dist` (each script builds them first with `npm run build:sdk`) and needs no vanilla-extract plugin: `src/main.tsx` imports `@mapcairn/theme/tokens.css` and `@mapcairn/map/styles.css`, and `src/page.css` is a plain stylesheet whose rules (a box model, the page height, the grid that holds the two maps) change no primitive, so it needs no cascade layer (see the extending guide for an app whose base styles do).
 
@@ -11,7 +11,15 @@ npm test -w @mapcairn/example-embed
 
 ## Two themed maps
 
-The page shows two maps, each inside a wrapper with its own class (`map-pine` and `map-heather`), with a different accent colour and typeface. `src/exampleThemes.ts` holds the two themes and calls `createThemeStylesheet` once for each, with the class as its scope, and joins the results into one stylesheet. `src/themeStylesheetPlugin.ts` serves that text as `example-themes.css`, in the dev server and in the build, and links it after the SDK's stylesheet. It is a file, never an inline `<style>`, so a policy with `style-src 'self'` allows it, and a theme below WCAG 2.2 AA fails the build with an error. The faces are families a device already has, so no font file is loaded. `src/exampleThemes.test.ts` fails if the stylesheet stops holding the rules of either scope. Light and dark stay one choice for the whole page: the SDK reads `data-theme` from the document element, so both maps follow it together. The page holds the one `main` landmark, each `MapChrome` is told not to draw its own (`mainLandmark={false}`), and each `MapView` has a `label` (the theme's title), so the landmarks of the two maps have distinct names ("Map (Pine)" and "Map (Heather)"). `src/ExampleApp.test.tsx` checks that no two share a role and name. The sheet's title carries the label too, because the app writes it.
+The page shows two maps, each inside a wrapper with its own class (`map-pine` and `map-heather`), with a different accent colour and typeface. `src/exampleThemes.ts` holds the two themes and calls `createThemeStylesheet` once for each, with the class as its scope, and joins the results into one stylesheet. `src/themeStylesheetPlugin.ts` serves that text as `example-themes.css`, in the dev server and in the build, and links it after the SDK's stylesheet. It is a file, never an inline `<style>`, so a policy with `style-src 'self'` allows it, and a theme below WCAG 2.2 AA fails the build with an error. The faces are families a device already has, so no font file is loaded. `src/exampleThemes.test.ts` fails if the stylesheet stops holding the rules of either scope. Light and dark stay one choice for the whole page: the SDK reads `data-theme` from the document element, so both maps follow it together. The page holds the one `main` landmark, so the elements do not draw their own (`main-landmark` is left off), and each element has a `label` (the theme's title) and a `region-id`, so the landmarks of the two maps have distinct names ("Map (Pine)" and "Map (Heather)"). `src/ExampleApp.test.tsx` checks that no two share a role and name.
+
+## The element
+
+`src/ExampleApp.tsx` defines the element once with `defineMapCairnElement()` before anything renders, because React 19 sets an object as a property only on an element that is already defined. Each map is a `<mapcairn-map>` with `label`, `region-id`, `tools` and the starting view as attributes, and the shared `services` and a `notes` object (the privacy note in Settings) as properties. React does not know the tag, so `src/mapElementJsx.ts` types it for this app. Both maps share one set of services, so the theme, the language and the selected features are one choice for the page; `services.selection` is the store of selected features, which a host reads with `getState()` and `subscribe(listener)`. In releases after `0.2.0`, not in `0.2.0` or any earlier release, the element has `layerState`, a store of which layers are on, and `setLayerEnabled(id, enabled)`.
+
+## WebMCP
+
+`src/modelContext.ts` is this app's own small registration code: `registerModelContextTool(definition)` registers one tool with `document.modelContext` and returns the function that removes it, and `useModelContextTool` keeps it registered while a component is mounted. Nothing is exported by the SDK for this. Each map registers a tool that turns the Cairns layer on: it reads the element's `layerState` to say the map has not drawn yet, and otherwise calls `setLayerEnabled`.
 
 ## Layers
 
@@ -34,10 +42,9 @@ The example supplies a search provider and a suggestion provider of its own, so 
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/placeSearch.ts`      | `PlaceSearchProvider` and `PlaceSuggestionProvider`: the request, the mapping of an item to a `SearchResult`, and the errors the ports allow. Also the local `fetch`. |
 | `src/samplePlaces.ts`     | Five invented places, two with an extent. They name nothing real.                                                                                                     |
-| `src/showResult.ts`       | Moves the map to a picked result: fits its extent when it has one, otherwise centres on its point.                                                                    |
 | `src/placeSearch.test.ts` | Runs the SDK's `runSearchProviderContract` and `runSuggestionProviderContract` against the providers, through `@mapcairn/core/contracts`.                             |
 
-[Write a search provider](https://docs.mapcairn.com/guides/extending/#write-a-search-provider) explains each part and what to tell visitors. The example does not mount the pin card, so nothing on its page calls `reverse`; the contract suite and the tests cover it.
+[Write a search provider](https://docs.mapcairn.com/guides/extending/#write-a-search-provider) explains each part and what to tell visitors. The element's pin card is the one that calls `reverse`, from Look up address; the example's tests do not open it, and the contract suite covers `reverse`. When a person picks a result, the map moves to it itself.
 
 ## Content Security Policy
 

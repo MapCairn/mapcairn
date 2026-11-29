@@ -1,70 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import type { MapCairnMapElement } from "@mapcairn/map";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ExampleApp } from "./ExampleApp";
 
-// Only the map highlight reads the selected set so far, so this test puts a probe where
-// the map's data layers are, which is inside the provider the example mounts
-// around the map and the chrome. The probe reads it the way a component will.
-vi.mock("@mapcairn/map", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@mapcairn/map")>();
-  function SelectionProbe() {
-    const selection = actual.useSelection();
-    if (!selection) {
-      return <p data-testid="selection-probe">no selection</p>;
-    }
-    return (
-      <>
-        <p data-testid="selection-probe">
-          {selection.entries.length} selected of {selection.limit}
-        </p>
-        <button
-          type="button"
-          onClick={() =>
-            selection.add([{ layerId: "example-cairns", featureId: "north" }])
-          }
-        >
-          Add probe
-        </button>
-      </>
-    );
-  }
-  return { ...actual, MapDataLayers: SelectionProbe };
-});
+vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
 afterEach(cleanup);
 
+/** The element inside one map's wrapper. */
+function elementOf(testId: string): MapCairnMapElement {
+  const found = screen.getByTestId(testId).querySelector("mapcairn-map");
+  if (!found) {
+    throw new Error(`There is no map in ${testId}.`);
+  }
+  return found as MapCairnMapElement;
+}
+
 describe("ExampleApp feature selection", () => {
-  it("offers the selected set on the fakes' store, so a host can see it", async () => {
+  it("gives both maps the fakes' store of selected features, so a host can read the set", () => {
     render(<ExampleApp />);
-    const pine = within(screen.getByTestId("map-pine"));
+    const selection = elementOf("map-pine").services?.selection;
 
-    expect((await pine.findByTestId("selection-probe")).textContent).toBe(
-      "0 selected of 200",
-    );
-    expect(pine.getByRole("button", { name: "Add probe" })).toBeTruthy();
-  });
-
-  it("selects through that store and tells the live region once", async () => {
-    render(<ExampleApp />);
-    const pine = within(screen.getByTestId("map-pine"));
-
-    fireEvent.click(await pine.findByRole("button", { name: "Add probe" }));
-
-    // The example's catalogue skips one definition, which is said first, so
-    // the selection message waits for the announcer's next window.
-    await waitFor(() =>
-      expect(screen.getByTestId("live-region-polite").textContent).toMatch(
-        /1 selected\.$/,
-      ),
-    );
+    expect(selection?.limit).toBe(200);
+    expect(selection?.getState()).toEqual([]);
+    expect(elementOf("map-heather").services?.selection).toBe(selection);
   });
 });
