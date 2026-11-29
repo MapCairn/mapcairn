@@ -31,6 +31,7 @@ import { VisuallyHidden } from "../ui/VisuallyHidden";
 import { MapCannotStart } from "./MapCannotStart";
 import { MapContext, type MapContextValue } from "./MapContext";
 import * as styles from "./MapView.css";
+import { useAnnouncementFormat } from "./useAnnouncementFormat";
 import { useDrawnByAServer } from "./useDrawnByAServer";
 import { landmarkName } from "./useLandmarkName";
 import { type MapLongPressEvent, useLongPress } from "./useLongPress";
@@ -149,6 +150,20 @@ export interface MapViewProps {
 }
 
 /**
+ * What the element's mount gives the view beyond its public props. Not
+ * exported from the package.
+ */
+export interface MapViewInternalProps extends MapViewProps {
+  /**
+   * Whether what the map's own parts announce starts with the `label`. True
+   * unless set. False when a `LiveRegionScope` above the view already puts the
+   * label on announcements, for hooks the view cannot reach from inside, so
+   * the label is not said twice.
+   */
+  readonly announceLabel?: boolean;
+}
+
+/**
  * The hidden keyboard instructions, as plain sentences in the catalogue's
  * language: each line is "keys: description." by default. The description is
  * used exactly as the catalogue wrote it, so no code changes its case.
@@ -230,7 +245,8 @@ function DrawnMapView({
   chrome,
   testId,
   label,
-}: MapViewProps) {
+  announceLabel = true,
+}: MapViewInternalProps) {
   const hostRef = useRef<HTMLElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const adapterRef = useRef<MapAdapter | null>(null);
@@ -239,13 +255,8 @@ function DrawnMapView({
   const messages = useMessages();
   const { t } = messages;
   const mapName = landmarkName(messages, "host.map.label", label);
-  const formatAnnouncement = useMemo(
-    () =>
-      label === undefined || label === ""
-        ? undefined
-        : (text: string) => t("host.map.announcement", { label, text }),
-    [t, label],
-  );
+  const labelFormat = useAnnouncementFormat(label);
+  const formatAnnouncement = announceLabel ? labelFormat : undefined;
 
   const getAdapter = useCallback(() => adapterRef.current, []);
   const longPress = useLongPress({ hostRef, getAdapter, onLongPress });
@@ -409,6 +420,14 @@ function DrawnMapView({
  * - The whole output, including `chrome`, is inside the map context.
  */
 export function MapView({ ...props }: MapViewProps) {
+  return <MapViewInternal {...props} />;
+}
+
+/**
+ * {@link MapView} with the options only the element's mount uses. Imported by
+ * file path, not through the package.
+ */
+export function MapViewInternal(props: MapViewInternalProps) {
   const elements = useLoadedPrivateElements();
   const serverDrawn = useDrawnByAServer();
   // Only a view that is holding itself back has a limit to its wait.
@@ -429,6 +448,7 @@ export function MapView({ ...props }: MapViewProps) {
           id={props.id}
           testId={props.testId}
           label={props.label}
+          announceLabel={props.announceLabel}
         />
       ) : null}
     </>
