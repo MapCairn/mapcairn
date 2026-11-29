@@ -7,6 +7,7 @@ import type {
   LayersUrlState,
   MapClickEvent,
   Message,
+  PixelPoint,
   Services,
   SheetDetent,
   ViewState,
@@ -45,15 +46,50 @@ export interface DirectionsStops {
   readonly addStop: (position: LatLng) => void;
 }
 
+/** What a lookup of the raster layers at a place came to. */
+export interface LookUpOutcome {
+  /** How many layers were asked: none when no layer answers a tap. */
+  readonly asked: number;
+  /** How many features they found. */
+  readonly found: number;
+}
+
+/**
+ * What the controller asks of the layers and the map to find what is at a
+ * place. The interface that reads the controller holds the layers, so it opens
+ * the card or the list and says what was found; the controller decides when.
+ */
+export interface Identification {
+  /** How many features of the layers are drawn at a pixel of the map. */
+  readonly drawnAt: (point: PixelPoint) => number;
+  /**
+   * Opens the card or the list of the features drawn at the centre of the map,
+   * and returns how many there were.
+   */
+  readonly openDrawnAtCentre: () => number;
+  /**
+   * Asks the raster layers what is at a place and opens what they find.
+   * Resolves with null when a later lookup or a cancel replaced this one.
+   */
+  readonly lookUp: (place: LatLng) => Promise<LookUpOutcome | null>;
+  /** Ends a lookup in flight, and returns whether there was one. */
+  readonly cancel: () => boolean;
+}
+
 /**
  * What the interface that draws a controller's state lends it: the map's
- * announcer, and the measurement, drawing and directions it holds.
+ * announcer, and the measurement, drawing, directions and lookups it holds.
  */
 export interface MapReader {
-  readonly announce: (message: Message) => void;
+  /** Says a message. `keep` keeps a later message from replacing it. */
+  readonly announce: (
+    message: Message,
+    options?: { readonly keep?: boolean },
+  ) => void;
   readonly measurement: Measurement;
   readonly drawing: Drawing;
   readonly directions: DirectionsStops;
+  readonly identification: Identification;
 }
 
 /** What a controller's readers draw from. */
@@ -70,8 +106,9 @@ export interface MapControllerState extends SurfacesView {
 
 /**
  * One map's behaviour, in no framework: which surface is open, the pin,
- * measuring, drawing, directions, what a click on the map means, where focus
- * returns, the basemap choice, the shared link and the saved view. A reader draws {@link MapController.getState}, subscribes to its
+ * measuring, drawing, directions, what a click on the map and the I key mean,
+ * where focus returns, the basemap choice, the shared link and the saved view.
+ * A reader draws {@link MapController.getState}, subscribes to its
  * changes and calls the rest. No method uses `this`, so each can be passed on
  * as it is. It touches no document: the reader moves focus.
  */
@@ -123,8 +160,23 @@ export interface MapController {
   /** Opens the directions panel, or closes it when it is open. */
   readonly toggleDirections: () => void;
 
-  /** A click or tap on the map, which the open tool takes. */
+  /**
+   * A click or tap on the map. The open tool takes it; with none open, it asks
+   * the raster layers what is at the place, unless a drawn feature is there,
+   * which opens its own card through {@link MapController.featureTapped}.
+   */
   readonly mapClick: (event: MapClickEvent) => void;
+  /** A press held on the map: ends a lookup in flight and drops the pin. */
+  readonly longPress: (position: LatLng) => void;
+  /**
+   * The I key: opens what is drawn at the centre of the map, else asks the raster
+   * layers there, and says so when nothing is there to ask.
+   */
+  readonly identifyAtCentre: () => void;
+  /** A tap on a drawn feature chose its card: opens the sheet on the Layers section. */
+  readonly featureTapped: () => void;
+  /** Brings the sheet to the detent that shows the card and the map together. */
+  readonly revealMap: () => void;
 
   /** The person picked a basemap. It is saved once the map has loaded it. */
   readonly chooseBasemap: (id: string) => void;
