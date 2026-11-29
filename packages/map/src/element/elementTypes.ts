@@ -9,7 +9,6 @@ import type {
   ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
 import type { MountMapError } from "./MountMapError";
 import type { HostSlots } from "./mount";
 import type { MapLayersState, MapStore } from "./stores";
@@ -166,16 +165,17 @@ export interface MapCairnMapElement extends HTMLElement {
    * to the element: the same object for the element's life, whatever redraws
    * of the map there are, so a page subscribes once. Its state is `loading`,
    * with no layers, while the element has no map drawn, and its listeners are
-   * told when a map comes and goes. See {@link MapHandle.layerState}. In releases
+   * told when a map comes and goes. See {@link MapHandle.layersState}. In releases
    * after `0.2.0`, not in `0.2.0` or any earlier release.
    */
-  readonly layerState: MapStore<MapLayersState>;
-  /** Turns a layer on or off. Does nothing while the element has no map. See {@link MapHandle.setLayerEnabled}. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  readonly layersState: MapStore<MapLayersState>;
+  /**
+   * Turns a layer on or off. Does nothing while the element has no map. An
+   * `enabled` that is not `true` or `false` is sent as `mapcairn-error`, as
+   * any mistake in what the page gave. See {@link MapHandle.setLayerEnabled}.
+   * In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
   setLayerEnabled(id: string, enabled: boolean): void;
-  /** Picks a basemap as the picker does and saves the choice. Does nothing while the element has no map. See {@link MapHandle.chooseBasemap}. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
-  chooseBasemap(id: string): void;
-  /** Opens the measure tool showing these points. Does nothing while the element has no map. See {@link MapHandle.showMeasurement}. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
-  showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
 
   /** Listens for one of the element's events, typed by its name. */
   addEventListener<K extends keyof MapCairnMapEventMap>(

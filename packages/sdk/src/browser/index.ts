@@ -138,7 +138,6 @@ export type {
   MapLayersState,
   MapStore,
   MapTool,
-  MeasureMode,
   MountMapErrorKind,
 } from "@mapcairn/map";
 export { MountMapError } from "@mapcairn/map";

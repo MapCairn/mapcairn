@@ -10,7 +10,7 @@ const ONE: MapLayersState = {
 };
 
 function actions() {
-  return { setLayerEnabled: vi.fn(), showMeasurement: vi.fn() };
+  return { setLayerEnabled: vi.fn() };
 }
 
 describe("the interface bridge", () => {
@@ -18,25 +18,20 @@ describe("the interface bridge", () => {
     const bridge = createInterfaceBridge();
     bridge.publishLayers(ONE);
     bridge.setLayerEnabled("a", true);
-    bridge.showMeasurement("distance", []);
     expect(bridge.layers.getState()).toBe(NO_LAYERS);
   });
 
-  it("passes the calls to the actions it was lent and keeps the layers reported", () => {
+  it("passes the call to the action it was lent and keeps the layers reported", () => {
     const bridge = createInterfaceBridge();
     const lent = actions();
     bridge.connect(lent);
     bridge.publishLayers(ONE);
     bridge.setLayerEnabled("a", true);
-    bridge.showMeasurement("area", [{ lat: 1, lng: 2 }]);
     expect(bridge.layers.getState()).toBe(ONE);
     expect(lent.setLayerEnabled).toHaveBeenCalledWith("a", true);
-    expect(lent.showMeasurement).toHaveBeenCalledWith("area", [
-      { lat: 1, lng: 2 },
-    ]);
   });
 
-  it("forgets the layers and the actions when the interface lets go", () => {
+  it("forgets the layers and the action when the interface lets go", () => {
     const bridge = createInterfaceBridge();
     const lent = actions();
     const letGo = bridge.connect(lent);

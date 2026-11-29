@@ -19,7 +19,7 @@ type SharedProperty =
   | "languages"
   | "view"
   | "map"
-  | "layerState"
+  | "layersState"
   | "notes"
   | "privacyHref"
   | "about"
