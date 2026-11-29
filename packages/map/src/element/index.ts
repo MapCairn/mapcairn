@@ -9,6 +9,12 @@ export type {
 } from "./elementTypes";
 export { MountMapError, type MountMapErrorKind } from "./MountMapError";
 export { type HostSlots, mountMapCairn } from "./mount";
+export type {
+  MapLayerState,
+  MapLayerStatus,
+  MapLayersState,
+  MapStore,
+} from "./stores";
 export type { MapTool } from "./tools";
 export type {
   MapCairnOptions,

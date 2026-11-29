@@ -132,7 +132,14 @@ import "@mapcairn/theme/tokens.css";
 import "@mapcairn/map/styles.css";
 import "@mapcairn/adapter-maplibre/styles.css";
 
-export type { MapTool, MountMapErrorKind } from "@mapcairn/map";
+export type {
+  MapLayerState,
+  MapLayerStatus,
+  MapLayersState,
+  MapStore,
+  MapTool,
+  MountMapErrorKind,
+} from "@mapcairn/map";
 export { MountMapError } from "@mapcairn/map";
 export { defineMapElement } from "./element/defineMapElement";
 export type {

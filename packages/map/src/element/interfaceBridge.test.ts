@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { describe, expect, it, vi } from "vitest";
+import { createInterfaceBridge } from "./interfaceBridge";
+import { type MapLayersState, NO_LAYERS } from "./stores";
+
+const ONE: MapLayersState = {
+  catalogue: "ready",
+  layers: [{ id: "a", enabled: false, status: "off" }],
+};
+
+function actions() {
+  return { setLayerEnabled: vi.fn() };
+}
+
+describe("the interface bridge", () => {
+  it("holds no layers and does nothing before the interface connects", () => {
+    const bridge = createInterfaceBridge();
+    bridge.publishLayers(ONE);
+    bridge.setLayerEnabled("a", true);
+    expect(bridge.layers.getState()).toBe(NO_LAYERS);
+  });
+
+  it("passes the call to the action it was lent and keeps the layers reported", () => {
+    const bridge = createInterfaceBridge();
+    const lent = actions();
+    bridge.connect(lent);
+    bridge.publishLayers(ONE);
+    bridge.setLayerEnabled("a", true);
+    expect(bridge.layers.getState()).toBe(ONE);
+    expect(lent.setLayerEnabled).toHaveBeenCalledWith("a", true);
+  });
+
+  it("forgets the layers and the action when the interface lets go", () => {
+    const bridge = createInterfaceBridge();
+    const lent = actions();
+    const letGo = bridge.connect(lent);
+    bridge.publishLayers(ONE);
+    letGo();
+    expect(bridge.layers.getState()).toBe(NO_LAYERS);
+    bridge.setLayerEnabled("a", true);
+    expect(lent.setLayerEnabled).not.toHaveBeenCalled();
+  });
+
+  it("keeps what a newer connection holds when an older one lets go late", () => {
+    const bridge = createInterfaceBridge();
+    const letGoFirst = bridge.connect(actions());
+    const second = actions();
+    bridge.connect(second);
+    bridge.publishLayers(ONE);
+    letGoFirst();
+    expect(bridge.layers.getState()).toBe(ONE);
+    bridge.setLayerEnabled("a", true);
+    expect(second.setLayerEnabled).toHaveBeenCalledOnce();
+  });
+});

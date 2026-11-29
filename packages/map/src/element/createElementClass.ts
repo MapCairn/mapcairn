@@ -9,6 +9,7 @@ import type {
 import { samePlainData, sameServices } from "./equality";
 import type { HostContent } from "./hostText";
 import { MountMapError } from "./MountMapError";
+import { type MapLayersState, type MapStore, NO_LAYERS } from "./stores";
 import type { MapTool } from "./tools";
 import type {
   MapCairnOptions,
@@ -161,6 +162,22 @@ export function createElementClass(
     #scheduled = false;
     #remount = false;
     readonly #brand: HTMLElement;
+    /** The layer store the page holds: it reads whichever map is drawn, so it outlives each one. */
+    readonly #layersState: MapStore<MapLayersState> = {
+      getState: () => this.#handle?.layersState.getState() ?? NO_LAYERS,
+      subscribe: (listener) => {
+        const entry = () => listener();
+        this.#layersStateListeners.add(entry);
+        return () => {
+          this.#layersStateListeners.delete(entry);
+        };
+      },
+    };
+    readonly #layersStateListeners = new Set<() => void>();
+    /** The state the listeners last heard of. */
+    #heardLayersState: MapLayersState = NO_LAYERS;
+    /** Stops listening to the layers of the map that is drawn. */
+    #stopLayersState: (() => void) | undefined;
     /** The words and links the page gave, which are only the ones it set. */
     readonly #words: { -readonly [K in keyof HostContent]: HostContent[K] } =
       {};
@@ -305,6 +322,26 @@ export function createElementClass(
 
     get map() {
       return this.#handle;
+    }
+
+    get layersState() {
+      return this.#layersState;
+    }
+
+    setLayerEnabled(id: string, enabled: boolean) {
+      this.#report(() => this.#handle?.setLayerEnabled(id, enabled));
+    }
+
+    /** Tells the layer store's listeners when what it reads is another state than they last heard of. */
+    #layersStateChanged() {
+      const next = this.#layersState.getState();
+      if (next === this.#heardLayersState) {
+        return;
+      }
+      this.#heardLayersState = next;
+      for (const listener of [...this.#layersStateListeners]) {
+        listener();
+      }
     }
 
     get view() {
@@ -541,6 +578,10 @@ export function createElementClass(
         this.#pendingBasemap = undefined;
         this.#asked = this.#handle.getView();
         this.#forward(this.#handle);
+        this.#stopLayersState = this.#handle.layersState.subscribe(() =>
+          this.#layersStateChanged(),
+        );
+        this.#layersStateChanged();
       });
     }
 
@@ -576,7 +617,10 @@ export function createElementClass(
       this.#lastView = this.#asked ?? handle.getView();
       this.#asked = undefined;
       this.#handle = undefined;
+      this.#stopLayersState?.();
+      this.#stopLayersState = undefined;
       handle.destroy();
+      this.#layersStateChanged();
     }
 
     /**

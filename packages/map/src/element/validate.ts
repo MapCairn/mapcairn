@@ -126,6 +126,16 @@ export function assertPartialView(view: unknown, name: string): void {
   }
 }
 
+/**
+ * Throws a `MountMapError` unless `enabled` is true or false. An id the map
+ * does not offer is not checked here: it is ignored where the layers are.
+ */
+export function assertLayerEnabled(enabled: unknown): void {
+  if (typeof enabled !== "boolean") {
+    invalid("enabled must be true or false.");
+  }
+}
+
 /** Throws a `MountMapError` unless the value is a theme choice. */
 export function assertTheme(theme: unknown): asserts theme is ThemeChoice {
   if (!THEMES.includes(theme as ThemeChoice)) {

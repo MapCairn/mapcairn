@@ -13,6 +13,7 @@ import type {
   ViewState,
 } from "@mapcairn/core";
 import type { MountMapError } from "./MountMapError";
+import type { MapLayersState, MapStore } from "./stores";
 import type { MapTool } from "./tools";
 
 /** A language a page adds to English, as plain data. */
@@ -309,6 +310,21 @@ export interface MapHandle {
   setView(view: Partial<ViewState>, options?: SetViewOptions): void;
   /** Changes the basemap or the theme. Does nothing after `destroy()`. */
   update(update: MapUpdate): void;
+  /**
+   * The layers the map offers and whether each is on, as a store: read it with
+   * `getState()` and listen with `subscribe(listener)`. It is `loading`, with
+   * no layers, until the map has drawn its interface and after `destroy()`.
+   * In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  readonly layersState: MapStore<MapLayersState>;
+  /**
+   * Turns a layer on or off, as its switch does. An id the map does not offer is
+   * ignored, and so is a call before the interface has drawn and after
+   * `destroy()`. In releases after `0.2.0`, not in `0.2.0` or any earlier
+   * release.
+   * @throws MountMapError when `enabled` is not `true` or `false`.
+   */
+  setLayerEnabled(id: string, enabled: boolean): void;
   /** Listens for an event and returns the function that stops listening. */
   on<K extends keyof MapHandleEvents>(
     type: K,

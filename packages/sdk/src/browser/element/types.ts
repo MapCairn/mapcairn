@@ -7,7 +7,7 @@ import type {
   MapFeatureTap,
   ViewState,
 } from "@mapcairn/core";
-import type { MountMapError } from "@mapcairn/map";
+import type { MapLayersState, MapStore, MountMapError } from "@mapcairn/map";
 import type {
   MapHandle,
   MountLanguage,
@@ -140,6 +140,22 @@ export interface MapCairnMapElement extends HTMLElement {
   view: ViewState | undefined;
   /** The map's handle, once it is drawn: `undefined` before and after. */
   readonly map: MapHandle | undefined;
+  /**
+   * The layers the map offers and whether each is on, as a store that belongs
+   * to the element: the same object for the element's life, whatever redraws
+   * of the map there are, so a page subscribes once. Its state is `loading`,
+   * with no layers, while the element has no map drawn, and its listeners are
+   * told when a map comes and goes. See `MapHandle.layersState`. In releases
+   * after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  readonly layersState: MapStore<MapLayersState>;
+  /**
+   * Turns a layer on or off. Does nothing while the element has no map. An
+   * `enabled` that is not `true` or `false` is sent as `mapcairn-error`, as
+   * any mistake in what the page gave. See `MapHandle.setLayerEnabled`. In
+   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  setLayerEnabled(id: string, enabled: boolean): void;
 
   /** Listens for one of the element's events, typed by its name. */
   addEventListener<K extends keyof MapCairnMapEventMap>(

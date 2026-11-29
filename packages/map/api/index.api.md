@@ -853,6 +853,7 @@ export interface MapCairnMapElement extends HTMLElement {
     engineNotice: MapCairnOptions["engineNotice"];
     languages: readonly MountLanguage[] | undefined;
     layers: MapCairnOptions["layers"];
+    readonly layersState: MapStore<MapLayersState>;
     mainLandmark: boolean;
     readonly map: MapHandle | undefined;
     notes: MapCairnOptions["notes"];
@@ -861,6 +862,7 @@ export interface MapCairnMapElement extends HTMLElement {
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: Services | undefined;
+    setLayerEnabled(id: string, enabled: boolean): void;
     tour: MapCairnOptions["tour"];
     view: ViewState | undefined;
 }
@@ -984,8 +986,10 @@ export interface MapDirectionsProps {
 export interface MapHandle {
     destroy(): void;
     getView(): ViewState;
+    readonly layersState: MapStore<MapLayersState>;
     on<K extends keyof MapHandleEvents>(type: K, listener: (event: MapHandleEvents[K]) => void): () => void;
     readonly ready: Promise<void>;
+    setLayerEnabled(id: string, enabled: boolean): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
     update(update: MapUpdate): void;
 }
@@ -1021,6 +1025,22 @@ export interface MapKeyProps {
 }
 
 // @public
+export interface MapLayersState {
+    readonly catalogue: "loading" | "ready" | "failed";
+    readonly layers: readonly MapLayerState[];
+}
+
+// @public
+export interface MapLayerState {
+    readonly enabled: boolean;
+    readonly id: string;
+    readonly status: MapLayerStatus;
+}
+
+// @public
+export type MapLayerStatus = "off" | "on" | "tiles-slow" | "tiles-unavailable" | "tiles-format" | "loading" | "ready" | "empty" | "error" | "zoom-in" | "zoom-out";
+
+// @public
 export interface MapLongPressEvent {
     readonly latlng: LatLng;
     readonly point: PixelPoint;
@@ -1053,6 +1073,12 @@ export interface MapServicesInput {
     readonly layers: LayerCatalogue;
     readonly provided: Partial<Services>;
     readonly theme: ThemeChoice | undefined;
+}
+
+// @public
+export interface MapStore<State> {
+    getState(): State;
+    subscribe(listener: () => void): () => void;
 }
 
 // @public

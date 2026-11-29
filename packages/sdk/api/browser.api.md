@@ -411,6 +411,7 @@ export interface MapCairnMapElement extends HTMLElement {
     engineNotice: MountMapOptions["engineNotice"];
     languages: readonly MountLanguage[] | undefined;
     layers: MountMapOptions["layers"];
+    readonly layersState: MapStore<MapLayersState>;
     mainLandmark: boolean;
     readonly map: MapHandle | undefined;
     notes: MountMapOptions["notes"];
@@ -419,6 +420,7 @@ export interface MapCairnMapElement extends HTMLElement {
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: MountServices | undefined;
+    setLayerEnabled(id: string, enabled: boolean): void;
     tour: MountMapOptions["tour"];
     view: ViewState | undefined;
 }
@@ -468,10 +470,34 @@ export interface MapFeatureTap extends MapFeatureHit {
 export interface MapHandle {
     destroy(): void;
     getView(): ViewState;
+    readonly layersState: MapStore<MapLayersState>;
     on<K extends keyof MapEvents>(type: K, listener: (event: MapEvents[K]) => void): () => void;
     readonly ready: Promise<void>;
+    setLayerEnabled(id: string, enabled: boolean): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
     update(update: MapUpdate): void;
+}
+
+// @public
+export interface MapLayersState {
+    readonly catalogue: "loading" | "ready" | "failed";
+    readonly layers: readonly MapLayerState[];
+}
+
+// @public
+export interface MapLayerState {
+    readonly enabled: boolean;
+    readonly id: string;
+    readonly status: MapLayerStatus;
+}
+
+// @public
+export type MapLayerStatus = "off" | "on" | "tiles-slow" | "tiles-unavailable" | "tiles-format" | "loading" | "ready" | "empty" | "error" | "zoom-in" | "zoom-out";
+
+// @public
+export interface MapStore<State> {
+    getState(): State;
+    subscribe(listener: () => void): () => void;
 }
 
 // @public
