@@ -1,9 +1,8 @@
 name: Workflow security lint
 
 # Runs zizmor over .github (script injection, over-broad permissions, unpinned
-# actions, credential persistence). The action downloads zizmor from the Python package
-# index as a wheel whose hashes are pinned in the action's own tree, and zizmor's online
-# audits call the GitHub API with the workflow's own token. Nothing else leaves the runner.
+# actions, credential persistence). zizmor's online audits call the GitHub API with
+# the workflow's own token. Nothing else leaves the runner.
 #
 # Two jobs, because the two places the results go need different permissions:
 # - On a pull request the job fails the check and prints annotations. It holds only
@@ -11,13 +10,16 @@ name: Workflow security lint
 #   to code scanning.
 # - On main, and weekly (an advisory about an action already in use can appear at
 #   any time), the job uploads the results to code scanning for triage. In that mode
-#   the action does not fail the run on findings.
+#   zizmor does not fail the run on findings: its SARIF format always exits 0, and
+#   the upload is what reports the results.
 #
-# Both jobs pin zizmor to the same exact version through the action's `version` input
-# (the action's default is `latest`, which let a new release fail the lint with no
-# change here). Dependabot raises the action's commit SHA but not this input, so raise
-# the version by hand, to a release at least three days old, and keep the two jobs
-# equal. To run the same zizmor locally (the three-day date is today minus three days):
+# Both jobs run zizmor's container image directly, with the arguments zizmor's own
+# action passes for these settings. The image is pinned by tag and digest on the one
+# `FROM` line of `.github/zizmor/Dockerfile`, which Dependabot's docker ecosystem
+# bumps, so a new release needs no hand edit. A test (`scannerPinsWorkflows.test.ts`)
+# fails when that line is not an exact tag and digest, or when the workflow names a
+# second version by hand. To run the same zizmor locally (the three-day date is
+# today minus three days):
 #   uvx --exclude-newer <YYYY-MM-DD> zizmor@1.32.0 .github
 # Both read the settings in `.github/zizmor.yml` (the dependabot-cooldown audit is held
 # to the three-day package age instead of its default of seven).
@@ -53,11 +55,12 @@ jobs:
           persist-credentials: false
 
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
-        with:
-          version: 1.32.0
-          advanced-security: false
-          annotations: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image=$(sed -n 's/^FROM //p' .github/zizmor/Dockerfile)
+          docker run --rm -v "$PWD":/scan -w /scan -e GH_TOKEN "$image" \
+            --persona=regular --format=github --collect=default --color=always -- .
 
   report:
     name: zizmor (code scanning)
@@ -73,6 +76,16 @@ jobs:
           persist-credentials: false
 
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image=$(sed -n 's/^FROM //p' .github/zizmor/Dockerfile)
+          docker run --rm -v "$PWD":/scan -w /scan -e GH_TOKEN "$image" \
+            --persona=regular --format=sarif --collect=default --color=always -- . \
+            > zizmor.sarif
+
+      - name: Upload the SARIF results to code scanning
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
-          version: 1.32.0
+          sarif_file: zizmor.sarif
+          category: zizmor
