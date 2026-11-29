@@ -939,6 +939,39 @@ describe("the page structure and the brand container", () => {
     expect(element.hasAttribute("main-landmark")).toBe(false);
   });
 
+  it("takes undefined and null as none, as a framework sets them, and anything else as text", () => {
+    const element = make(setup());
+    for (const none of [undefined, null, false, 0]) {
+      element.mainLandmark = none as unknown as boolean;
+      expect(element.hasAttribute("main-landmark")).toBe(false);
+    }
+    element.mainLandmark = "yes" as unknown as boolean;
+    expect(element.hasAttribute("main-landmark")).toBe(false);
+    element.mainLandmark = true;
+    element.mainLandmark = undefined as unknown as boolean;
+    expect(element.hasAttribute("main-landmark")).toBe(false);
+    for (const none of [undefined, null]) {
+      element.regionId = "map";
+      element.regionId = none as unknown as string;
+      expect(element.hasAttribute("region-id")).toBe(false);
+    }
+    element.regionId = 5 as unknown as string;
+    expect(element.getAttribute("region-id")).toBe("5");
+  });
+
+  it("reports an empty region-id as an error and draws no map", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const test = setup();
+    const element = make(test, { "region-id": "" });
+    document.body.append(element);
+    const seen = vi.fn();
+    element.addEventListener("mapcairn-error", seen);
+    await settle();
+    expect(element.map).toBeUndefined();
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect(String(seen.mock.calls[0]?.[0].detail.message)).toMatch(/regionId/);
+  });
+
   it("draws the map again when either changes", async () => {
     const test = setup();
     const element = make(test);
@@ -1047,6 +1080,30 @@ describe("the words and links a page gives as properties", () => {
     await settle();
     expect(test.mountFn).toHaveBeenCalledTimes(3);
     expect(test.options[2]).not.toHaveProperty("about");
+  });
+
+  it("takes null as none, as a framework sets it, and does not draw the map again for none after none", async () => {
+    const test = setup();
+    const element = make(test);
+    document.body.append(element);
+    await settle();
+    for (const name of [
+      "notes",
+      "privacyHref",
+      "about",
+      "creditsLink",
+      "engineNotice",
+    ] as const) {
+      (element as unknown as Record<string, unknown>)[name] = null;
+    }
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(1);
+    element.privacyHref = "/privacy";
+    await settle();
+    (element as unknown as { privacyHref: null }).privacyHref = null;
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(3);
+    expect(test.options[2]).not.toHaveProperty("privacyHref");
   });
 
   it("keeps what an element was given before it was defined", async () => {

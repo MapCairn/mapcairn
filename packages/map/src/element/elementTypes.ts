@@ -51,8 +51,10 @@ export interface MapCairnMapEventMap {
  * element a height in CSS.
  *
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
- * map that is showing. `label`, `language` and `tools`, and each of `services`,
- * `basemaps`, `layers` and `languages`, draw the map again when they change,
+ * map that is showing. `label`, `language`, `tools`, `region-id` and
+ * `main-landmark`, and each of `services`, `basemaps`, `layers`, `languages`,
+ * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink`,
+ * `engineNotice` and `tour`, draw the map again when they change,
  * which resets what the map alone holds, such as a measurement and the pin. A
  * view or a `basemap` written in the same tick applies to the new map. For the
  * rest it reads the link and the saved choices in `services` again, so a `url`
@@ -110,13 +112,17 @@ export interface MapCairnMapElement extends HTMLElement {
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map
-   * are its own. Setting it draws the map again.
+   * are its own. An id is unique in a page, so two maps, or a map and the
+   * page, must not share one, and an empty `region-id` is an error. Setting
+   * `undefined` or `null` removes the attribute. Setting it draws the map
+   * again. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   regionId: string | undefined;
   /**
    * Whether the map is wrapped in the page's `main` landmark, as the
    * `main-landmark` attribute. False when absent, because a page has one `main`
-   * landmark. Setting it draws the map again.
+   * landmark. Only `true` sets it. Setting it draws the map again. In releases
+   * after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   mainLandmark: boolean;
   /**
@@ -126,7 +132,10 @@ export interface MapCairnMapElement extends HTMLElement {
    * draws them in a row above its title. It is decoration: the row is hidden
    * from assistive technology and inert, so put nothing in it that a person
    * should reach. The element never moves your nodes out of it, and draws no
-   * row while it is empty.
+   * row while it holds nothing to see (no element and no text beyond white
+   * space). The container itself is laid out by the map (`display: flex` and a
+   * gap), so do not rely on its own `display`. In releases after `0.2.0`, not
+   * in `0.2.0` or any earlier release.
    */
   readonly brand: HTMLElement;
   /**

@@ -9,7 +9,9 @@
  * React sets an object as an attribute, which reads as text, on an element that
  * is not defined yet. Keep the objects you pass as `services`, `layers`,
  * `basemaps` and `languages` the same from one render to the next, because a
- * new one with other data draws the map again.
+ * new one with other data draws the map again, and so does a change of
+ * `regionId`, `mainLandmark` (or their attributes), `notes`, `privacyHref`,
+ * `about`, `creditsLink`, `engineNotice` or `tour`.
  * @packageDocumentation
  */
 import type {
