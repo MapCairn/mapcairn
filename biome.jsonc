@@ -473,6 +473,16 @@
           "style": { "noRestrictedGlobals": "off" }
         }
       }
+    },
+    {
+      // Since Biome 2.6.9 the rule reports a state rule (`:active`, `:hover`)
+      // followed by a later rule for the same element, though the two set
+      // different properties. Reordering the theme overrides to satisfy it
+      // would change the cascade the docs site is checked against.
+      "includes": ["sites/docs/src/css/custom.css"],
+      "linter": {
+        "rules": { "style": { "noDescendingSpecificity": "off" } }
+      }
     }
   ],
   "files": {
