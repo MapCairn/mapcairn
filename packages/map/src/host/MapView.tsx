@@ -147,12 +147,18 @@ export interface MapViewProps {
    * writes.
    */
   readonly label?: string;
+}
+
+/**
+ * What the element's mount gives the view beyond its public props. Not
+ * exported from the package.
+ */
+export interface MapViewInternalProps extends MapViewProps {
   /**
-   * Whether what the map's own parts announce starts with the `label`, as in
-   * "Pine: Stop A added". True unless set. Pass false when a `LiveRegionScope`
-   * above this view already puts the label on its announcements, for hooks
-   * the view cannot reach from inside, so the label is not said twice. Not in
-   * `0.2.0` or any earlier release.
+   * Whether what the map's own parts announce starts with the `label`. True
+   * unless set. False when a `LiveRegionScope` above the view already puts the
+   * label on announcements, for hooks the view cannot reach from inside, so
+   * the label is not said twice.
    */
   readonly announceLabel?: boolean;
 }
@@ -240,7 +246,7 @@ function DrawnMapView({
   testId,
   label,
   announceLabel = true,
-}: MapViewProps) {
+}: MapViewInternalProps) {
   const hostRef = useRef<HTMLElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const adapterRef = useRef<MapAdapter | null>(null);
@@ -414,6 +420,14 @@ function DrawnMapView({
  * - The whole output, including `chrome`, is inside the map context.
  */
 export function MapView({ ...props }: MapViewProps) {
+  return <MapViewInternal {...props} />;
+}
+
+/**
+ * {@link MapView} with the options only the element's mount uses. Imported by
+ * file path, not through the package.
+ */
+export function MapViewInternal(props: MapViewInternalProps) {
   const elements = useLoadedPrivateElements();
   const serverDrawn = useDrawnByAServer();
   // Only a view that is holding itself back has a limit to its wait.

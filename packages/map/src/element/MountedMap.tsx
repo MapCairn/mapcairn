@@ -15,10 +15,10 @@ import {
   AccuracyCircle,
   DrawOverlay,
   MapOverlayLayer,
-  MapView,
   MeasureOverlay,
   PinMarker,
 } from "../host";
+import { MapViewInternal } from "../host/MapView";
 import { useAnnouncementFormat } from "../host/useAnnouncementFormat";
 import { MapDataLayers, useDataLayers } from "../layers";
 import { useSettings, useTheme } from "../services";
@@ -109,7 +109,7 @@ function MountedMapBody({
   // The pin is cleared in Map options, so it can be dropped only with it.
   const hasPinTool = tools.has("map-options");
   return (
-    <MapView
+    <MapViewInternal
       label={label}
       announceLabel={false}
       initialView={controller.initialView}
@@ -181,6 +181,6 @@ function MountedMapBody({
       </MapOverlayLayer>
       <MapDirections result={directions.result} />
       <DrawMapBindings draw={draw} />
-    </MapView>
+    </MapViewInternal>
   );
 }

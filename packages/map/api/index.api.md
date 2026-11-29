@@ -1045,7 +1045,6 @@ export function MapView(input: MapViewProps): JSX.Element;
 
 // @public
 export interface MapViewProps {
-    readonly announceLabel?: boolean;
     readonly basemap: BasemapDefinition;
     readonly children?: ReactNode;
     readonly chrome?: (map: ReactNode) => ReactNode;

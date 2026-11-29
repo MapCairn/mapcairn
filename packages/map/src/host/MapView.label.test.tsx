@@ -17,7 +17,7 @@ import { MeasureToolbar, useMeasure } from "../tools/MeasureToolbar";
 import { SearchPill } from "../tools/SearchPill";
 import { LiveRegionProvider, useAnnounce } from "../ui";
 import { MapContext } from "./MapContext";
-import { MapView } from "./MapView";
+import { MapView, MapViewInternal } from "./MapView";
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const noop = () => undefined;
@@ -177,7 +177,7 @@ describe("MapView label", () => {
       const { unmount } = render(
         <ServicesProvider services={createFakeServices()}>
           <LiveRegionProvider>
-            <MapView
+            <MapViewInternal
               initialView={VIEW}
               basemap={FAKE_RASTER_BASEMAP}
               label="Pine"

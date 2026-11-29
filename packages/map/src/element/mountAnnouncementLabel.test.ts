@@ -61,23 +61,15 @@ async function heard(element: HTMLElement, text: string): Promise<string> {
   const found = await vi.waitFor(
     () => {
       const message = messages(element).find((said) => said.includes(text));
-      expect(message, text).toBeDefined();
+      expect(
+        message,
+        `${text} among ${JSON.stringify(messages(element))}`,
+      ).toBeDefined();
       return message as string;
     },
     { timeout: 3000 },
   );
   return found;
-}
-
-/** Waits for the map to say anything, and returns all of it. */
-function heardAnything(element: HTMLElement): Promise<string[]> {
-  return vi.waitFor(
-    () => {
-      expect(messages(element)).not.toEqual([]);
-      return messages(element);
-    },
-    { timeout: 3000 },
-  );
 }
 
 const startsWithLabelOnce = (message: string) => {
@@ -124,9 +116,7 @@ describe("what a labelled map announces", () => {
     await find(mounted.element, '[data-testid="measure-toolbar"]');
     mounted.adapter.simulateClick({ lat: 1, lng: 1 });
     mounted.adapter.simulateClick({ lat: 1, lng: 2 });
-    for (const message of await heardAnything(mounted.element)) {
-      startsWithLabelOnce(message);
-    }
+    startsWithLabelOnce(await heard(mounted.element, "Total distance"));
   });
 
   it("starts with the label when a layer is turned on", async () => {
@@ -144,9 +134,9 @@ describe("what a labelled map announces", () => {
         `[data-testid="layer-${SAMPLE_FEED_LAYER.id}"] [role="switch"]`,
       )
     ).click();
-    for (const message of await heardAnything(mounted.element)) {
-      startsWithLabelOnce(message);
-    }
+    startsWithLabelOnce(
+      await heard(mounted.element, "No sample points right now"),
+    );
   });
 
   it("starts with the label when the person's place is found", async () => {
@@ -165,9 +155,6 @@ describe("what a labelled map announces", () => {
       services: { location },
     });
     (await button(mounted.element, "Locate me")).click();
-    await vi.waitFor(() => expect(location.locate).toHaveBeenCalled());
-    for (const message of await heardAnything(mounted.element)) {
-      startsWithLabelOnce(message);
-    }
+    startsWithLabelOnce(await heard(mounted.element, "Location found"));
   });
 });
