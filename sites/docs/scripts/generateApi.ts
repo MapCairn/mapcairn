@@ -25,7 +25,6 @@ export const MEMBER_DESCRIPTION_PACKAGES: readonly string[] = [
   "@mapcairn/adapter-maplibre",
   "@mapcairn/core",
   "@mapcairn/map",
-  "@mapcairn/react",
   "@mapcairn/sdk",
   "@mapcairn/theme",
 ];

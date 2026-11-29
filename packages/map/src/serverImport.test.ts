@@ -26,25 +26,16 @@ const BUILD_TIMEOUT_MS = 120_000;
 /** What the consumer check's Worker bundle resolves with (`vite.worker.config.ts`). */
 const WORKER_CONDITIONS = ["workerd", "worker", "browser"];
 
-/** Server code that renders what a host's server would, and says it did. */
+/** Server code that draws what a host's server would (the skeleton), and says it did. */
 const SERVER_ENTRY = `
 import { createFakeServices } from "@mapcairn/core";
-import { defineMapCairnElement, LiveRegionProvider, SegmentedControl, ServicesProvider } from "@mapcairn/map";
-import { createElement as element } from "react";
-import { renderToString } from "react-dom/server.edge";
+import { chromeSkeletonCopy, chromeSkeletonHtml, defineMapCairnElement } from "@mapcairn/map";
 
 const defined = typeof defineMapCairnElement();
 
-const html = renderToString(
-  element(ServicesProvider, { services: createFakeServices() },
-    element(LiveRegionProvider, null,
-      element(SegmentedControl, {
-        label: "Units",
-        options: [{ value: "metric", label: "Metric" }],
-        value: "metric",
-        onValueChange: () => undefined,
-      }))),
-);
+const html = chromeSkeletonHtml({
+  copy: chromeSkeletonCopy(createFakeServices().messages),
+});
 process.stdout.write(JSON.stringify({ html, defined, element: typeof HTMLElement }));
 `;
 
@@ -120,14 +111,9 @@ describe("importing the built package on a server", () => {
       expect(rendered.element).toBe("undefined");
       // The element's definition does nothing where there is no browser.
       expect(rendered.defined).toBe("undefined");
-      // The announcer's regions are in the server's markup, empty, before any
-      // script runs: the product page announces into them with none of ours.
-      expect(rendered.html).toMatch(
-        /<div role="status"[^>]*data-testid="live-region-polite"[^>]*><\/div>/,
-      );
-      expect(rendered.html).toMatch(
-        /<div role="alert"[^>]*data-testid="live-region-assertive"[^>]*><\/div>/,
-      );
+      // The skeleton of the controls is plain markup a server can send.
+      expect(rendered.html).toContain('data-testid="chrome-skeleton"');
+      expect(rendered.html).toContain('aria-label="Zoom in"');
     },
     BUILD_TIMEOUT_MS,
   );

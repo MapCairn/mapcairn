@@ -66,7 +66,7 @@ describe("buildCatalogue entries", () => {
       entryPoint: "@fixture/core",
       name: "useThing",
       kind: "function",
-      group: "hooks",
+      group: "functions",
       signature: "function useThing(): void;",
       summary: "Uses a thing.",
       since: "0.1.0",

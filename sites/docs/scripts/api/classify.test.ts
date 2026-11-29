@@ -27,9 +27,9 @@ describe("groupOf", () => {
   const group = (fields: Parameters<typeof anExport>[0], file = NO_FILE) =>
     groupOf(anExport(fields), { file, ports }).id;
 
-  it("groups a capitalised function as a component and a use function as a hook", () => {
-    expect(group({ name: "Button" })).toBe("components");
-    expect(group({ name: "useReadingDirection" })).toBe("hooks");
+  it("groups a function that is no port, adapter or token as a function, whatever its name", () => {
+    expect(group({ name: "Button" })).toBe("functions");
+    expect(group({ name: "useReadingDirection" })).toBe("functions");
     expect(group({ name: "user" })).toBe("functions");
   });
 

@@ -132,8 +132,7 @@ describe("buildCatalogue", () => {
       "@fixture/core/contracts",
       "Functions",
       "@fixture/ui",
-      "Components",
-      "Hooks",
+      "Functions",
     ]);
     const core = itemsOf(catalogue.sidebar)[0];
     expect(core).toMatchObject({
