@@ -13,9 +13,8 @@ import {
  * Keeps the document's `lang`, `dir` and tab title in step with the language
  * the host's own pages speak, which they read from the host's message store.
  * Mount it once inside a {@link HostProvider}, on each of the host's pages:
- * the privacy page and the playground, where the map element reads the same
- * settings. The style guide's layout has its own, which reads the language of
- * the SDK's React interface it still draws.
+ * the privacy page, the playground and the style guide's pages, where the map
+ * element reads the same settings and the same message store.
  */
 export function HostDocument() {
   const messages = useHostMessages();

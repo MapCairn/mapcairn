@@ -9,25 +9,11 @@ import TwoMapsRoute, { UNLABELLED_QUERY } from "../routes/design.two-maps";
 import { DESIGN_GUIDE_MARKER } from "./marker";
 import { TwoMaps } from "./TwoMaps";
 
-/** A stand-in for the element: the real one is covered where it is drawn. */
-vi.mock("@mapcairn/map", async (importOriginal) => {
-  const original = await importOriginal<object>();
-  return {
-    ...original,
-    defineMapCairnElement: () => {
-      if (customElements.get("mapcairn-map") !== undefined) {
-        return;
-      }
-      customElements.define(
-        "mapcairn-map",
-        class extends HTMLElement {
-          services: unknown;
-          messageStore: unknown;
-        },
-      );
-    },
-  };
-});
+vi.mock("@mapcairn/map", async (importOriginal) =>
+  (await import("./mapElementStandIn")).withStandInElement(
+    await importOriginal<object>(),
+  ),
+);
 
 afterEach(cleanup);
 

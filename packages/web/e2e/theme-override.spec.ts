@@ -6,6 +6,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { DesignPage } from "./pages/DesignPage";
 import { AXE_TAGS } from "./support/a11y";
+import { collapseCredits } from "./support/states";
 
 /*
  * A host theme made by `createThemeStylesheet`, served from the app's own
@@ -18,10 +19,11 @@ import { AXE_TAGS } from "./support/a11y";
  *
  * The scopes wrap the guide's "Host themes" probes (`HostThemeSection`), which
  * read the accent, the tint, the surface, the text, the font family and the
- * corners from the tokens, rather than primitives the SDK no longer exports;
- * the mechanism (a scope selector, `data-theme` on the root element and the
- * guarded rules) is the same as for a themed map. The probes' tokens are the
- * ones the map element reads. The tooltip tests went with the tooltip.
+ * corners from the tokens, and its real map element (a control's focus ring
+ * and the credits popover, which sits inside the element). The mechanism (a
+ * scope selector, `data-theme` on the root element and the guarded rules) is
+ * the same for a themed map as for a probe, and the probes read the tokens the
+ * element reads.
  *
  * Playwright cannot emulate `prefers-reduced-transparency` or a browser
  * without `backdrop-filter`, so the opaque surfaces are covered by the
@@ -223,7 +225,7 @@ test.describe("a generated host theme", () => {
     expect(radius).toBe("2px");
   });
 
-  test("leaves a panel with no scope in the SDK's colours", async ({
+  test("leaves a panel with no scope in the default colours", async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
@@ -260,7 +262,7 @@ test.describe("a generated host theme", () => {
     { name: "high contrast", media: { contrast: "more" } },
     { name: "forced colours", media: { forcedColors: "active" } },
   ] as const) {
-    test(`keeps the SDK's own values under ${emulation.name}`, async ({
+    test(`keeps the default values under ${emulation.name}`, async ({
       page,
     }) => {
       await page.emulateMedia({ colorScheme: "light", ...emulation.media });
@@ -350,7 +352,7 @@ test.describe("a generated host theme accessibility @a11y", () => {
       await applyThemes(page);
 
       const { text, surface } = await panelColours(panel(page));
-      // The SDK's own colours also pass, so first prove the panel is themed.
+      // The default colours also pass, so first prove the panel is themed.
       expectColour(text, SAGE[colorScheme].text);
       expectColour(surface, SAGE[colorScheme].surface);
       for (const backdrop of ["#ffffff", "#000000"]) {
@@ -359,4 +361,80 @@ test.describe("a generated host theme accessibility @a11y", () => {
       }
     });
   }
+});
+
+/** The theme the map element is scoped to in the cases below: one accent, with the focus ring derived. */
+const FOREST = { name: "forest", scope: "host-forest" };
+
+/** The box around the guide's real map element, which takes a scope as a host's wrapper would. */
+const MAP_BOX = "map-box";
+
+/** Scopes the guide's map element to a host theme and links the theme's stylesheet. */
+async function scopeMap(
+  page: Page,
+  theme: { name: string; scope: string },
+): Promise<void> {
+  await page.getByTestId(MAP_BOX).evaluate((element, name) => {
+    element.classList.add(name);
+  }, theme.scope);
+  await page.addStyleTag({ url: sheetUrl(theme.name) });
+}
+
+test.describe("a generated host theme on the map element", () => {
+  test.use({ fastCredits: true });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`reaches the focus ring of a control inside the element in the ${colorScheme} theme`, async ({
+      page,
+      mapPage,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await openGuide(page);
+      await mapPage.waitForMap();
+      // The search pill draws the ring on its own box when its input has
+      // focus, and it is there on a touch screen too, which has no zoom buttons.
+      const pill = mapPage.searchInput.locator("xpath=..");
+      const ring = async (): Promise<string> => {
+        await mapPage.searchInput.focus();
+        return pill.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return style.outlineStyle === "none" ? "none" : style.outlineColor;
+        });
+      };
+      const sdk = await ring();
+      expect(sdk).not.toBe("none");
+
+      await scopeMap(page, FOREST);
+      const scoped = await ring();
+
+      expect(scoped).not.toBe(sdk);
+      const [red = 0, green = 0, blue = 0] = channelsOf(scoped);
+      expect(green).toBeGreaterThan(red);
+      expect(green).toBeGreaterThan(blue);
+    });
+  }
+
+  test("reaches the credits popover inside the element, with the surface and text of its scope", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await openGuide(page);
+    await mapPage.waitForMap();
+    await collapseCredits(mapPage);
+    await mapPage.creditsButton.click();
+    await expect(mapPage.creditsRegion).toBeVisible();
+    const sdk = await panelColours(mapPage.creditsRegion);
+    await mapPage.creditsButton.click();
+    await expect(mapPage.creditsRegion).toBeHidden();
+
+    await scopeMap(page, { name: SAGE.name, scope: "host-sage" });
+    await mapPage.creditsButton.click();
+    await expect(mapPage.creditsRegion).toBeVisible();
+    const scoped = await panelColours(mapPage.creditsRegion);
+
+    expect(scoped.surface).not.toBe(sdk.surface);
+    expectColour(scoped.text, SAGE.light.text);
+    expect(sdk.text).not.toBe(scoped.text);
+  });
 });

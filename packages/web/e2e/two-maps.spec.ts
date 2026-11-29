@@ -45,7 +45,7 @@ test.describe("two maps on one page", () => {
     // One violation for each landmark both maps repeat: the map, its search,
     // its controls and its scale, and its credits while they show.
     const found = await violated(page);
-    expect(found["landmark-unique"]).toBeGreaterThanOrEqual(4);
+    expect([4, 5]).toContain(found["landmark-unique"]);
     expect(found["duplicate-id"]).toBeUndefined();
   });
 

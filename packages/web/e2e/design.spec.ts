@@ -199,15 +199,22 @@ test.describe("design guide", () => {
     );
   });
 
-  test("the keyboard reaches the theme control and every nav link, in order", async ({
+  test("the keyboard reaches the skip link, the theme control and then every nav link, in order", async ({
     page,
+    browserName,
   }) => {
+    test.skip(
+      browserName === "webkit",
+      "WebKit leaves links out of the Tab order by default",
+    );
     const design = new DesignPage(page);
     await design.goto();
-    const sections = ["Colour", "Contrast", "Map element"];
+    const links = await design.nav.getByRole("link").allTextContents();
+    expect(links.length).toBeGreaterThan(10);
     // The radio group is one tab stop, which is the native roving of radios.
+    const expected = ["Skip to content", "Theme", ...links];
     const reached: string[] = [];
-    for (let press = 0; press < 60; press += 1) {
+    for (let press = 0; press < expected.length; press += 1) {
       await page.keyboard.press("Tab");
       reached.push(
         await page.evaluate(() => {
@@ -222,11 +229,7 @@ test.describe("design guide", () => {
         }),
       );
     }
-    expect(reached).toContain("Theme");
-    for (const section of sections) {
-      expect(reached).toContain(section);
-    }
-    expect(reached.indexOf("Theme")).toBeLessThan(reached.indexOf("Colour"));
+    expect(reached).toEqual(expected);
   });
 
   test("the skip link is the first tab stop and moves focus to the content", async ({

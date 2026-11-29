@@ -7,29 +7,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HostProvider, useHostMessageStore } from "../host/HostProvider";
 import { ExampleMap } from "./ExampleMap";
 
-/**
- * A stand-in for the element the host defines: it declares the properties the
- * page sets, which React 19 sets only on a property the element has. The real
- * element is covered in `packages/map` and by the browser tests.
- */
-vi.mock("@mapcairn/map", async (importOriginal) => {
-  const original = await importOriginal<object>();
-  return {
-    ...original,
-    defineMapCairnElement: () => {
-      if (customElements.get("mapcairn-map") !== undefined) {
-        return;
-      }
-      customElements.define(
-        "mapcairn-map",
-        class extends HTMLElement {
-          services: unknown;
-          messageStore: unknown;
-        },
-      );
-    },
-  };
-});
+vi.mock("@mapcairn/map", async (importOriginal) =>
+  (await import("./mapElementStandIn")).withStandInElement(
+    await importOriginal<object>(),
+  ),
+);
 
 afterEach(() => {
   document.documentElement.removeAttribute("dir");

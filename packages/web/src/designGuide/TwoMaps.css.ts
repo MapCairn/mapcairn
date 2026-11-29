@@ -17,10 +17,3 @@ export const cell = style({
   position: "relative",
   minHeight: 0,
 });
-
-/** The element, filling its cell. */
-export const map = style({
-  display: "block",
-  width: "100%",
-  height: "100%",
-});

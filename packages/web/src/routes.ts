@@ -13,16 +13,16 @@ import { designGuideRoutes } from "./designGuideRoutes";
  * product page at `/` (`product.tsx`, English only, no services and no map
  * code), and, inside the app layout that builds the services (`app.tsx`),
  * `privacy.tsx` and the playground at `/map` (`map.tsx`, which draws the
- * `<mapcairn-map>` element). `robots.txt.ts`,
- * `sitemap.xml.ts`, `llms.txt.ts`, `llms-full.txt.ts` and `index.md.ts` (the
- * product page as Markdown) are resource routes serving static text built
- * once at module scope, with no loader logic that varies per request;
- * `log-error.ts` is the only route with a real per-request `action` (see
+ * `<mapcairn-map>` element). `robots.txt.ts`, `sitemap.xml.ts`, `llms.txt.ts`,
+ * `llms-full.txt.ts` and `index.md.ts` (the product page as Markdown) are
+ * resource routes serving static text built once at module scope, with no
+ * loader logic that varies per request; `log-error.ts` is the only route with
+ * a real per-request `action` (see
  * `adapters/errorReporting/BeaconErrorReporter.ts`). The style guide at
  * `/design` exists only in development and e2e builds (see
- * `designGuideRoutes.ts`), inside the app layout like the other pages. A link to the map
- * from before it moved to `/map` keeps its state in the hash, which the
- * server never sees, so the product page sends it on in the browser
+ * `designGuideRoutes.ts`), inside the app layout like the other pages. A link
+ * to the map from before it moved to `/map` keeps its state in the hash, which
+ * the server never sees, so the product page sends it on in the browser
  * (`app/mapLinkRedirect.ts`).
  */
 export default [

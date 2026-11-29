@@ -11,13 +11,14 @@ const THEME_OPTIONS: readonly { value: ThemeChoice; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-/** The name the browser tests find the control by. */
-export const THEME_CONTROL_LABEL = "Theme";
+/** The name of the radio group, which the browser tests find the control by. */
+const THEME_CONTROL_LABEL = "Theme";
 
 /**
  * The page theme as a group of radio buttons. A choice is stored through the
  * settings service, as the map's Settings stores it, and the map element on
- * the page applies it to the document, so the guide and the element can never
+ * the page applies it to the document once the map has loaded (the pre-paint
+ * script covers the first paint), so the guide and the element can never
  * disagree. Render it only in the browser (see `ClientOnly`): the stored
  * choice is not known on the server.
  */

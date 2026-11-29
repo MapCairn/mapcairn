@@ -53,8 +53,8 @@ export interface DesignGuideProps {
 /**
  * The living style guide: every token, built from the real token values, and
  * the map element. The primitives the element is made of are private, and
- * their states are shown on the fixture page in `packages/map`. Served at `/design` in development and
- * e2e builds only (see `designGuideRoutes.ts`).
+ * their states are shown on the fixture page in `packages/map`. Served at
+ * `/design` in development and e2e builds only (see `designGuideRoutes.ts`).
  *
  * @remarks It server-renders like any page of the host. The theme control and
  *   the map render after hydration, because the theme depends on stored

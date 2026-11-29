@@ -22,25 +22,11 @@ import { CONTRAST_PAIRS } from "./guideData";
 
 vi.setConfig({ testTimeout: 20_000 });
 
-/** A stand-in for the element: the real one is covered where it is drawn. */
-vi.mock("@mapcairn/map", async (importOriginal) => {
-  const original = await importOriginal<object>();
-  return {
-    ...original,
-    defineMapCairnElement: () => {
-      if (customElements.get("mapcairn-map") !== undefined) {
-        return;
-      }
-      customElements.define(
-        "mapcairn-map",
-        class extends HTMLElement {
-          services: unknown;
-          messageStore: unknown;
-        },
-      );
-    },
-  };
-});
+vi.mock("@mapcairn/map", async (importOriginal) =>
+  (await import("./mapElementStandIn")).withStandInElement(
+    await importOriginal<object>(),
+  ),
+);
 
 const loaded = (): Promise<FontGateResult> =>
   Promise.resolve({ loaded: true, reason: "" });

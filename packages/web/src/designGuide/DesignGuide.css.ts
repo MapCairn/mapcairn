@@ -156,13 +156,6 @@ export const probePanel = style({
   fontFamily: tokens.type.family,
 });
 
-/** The element, filling its box. */
-export const mapElement = style({
-  display: "block",
-  width: "100%",
-  height: "100%",
-});
-
 /** The sticky bar that holds the in-page nav. */
 export const navBar = style({
   position: "sticky",

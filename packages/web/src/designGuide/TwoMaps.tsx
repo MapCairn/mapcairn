@@ -27,10 +27,7 @@ export function TwoMaps({ unlabelled = false }: TwoMapsProps) {
       <VisuallyHidden as="h1">Two maps</VisuallyHidden>
       {LABELS.map((label) => (
         <div key={label} className={styles.cell}>
-          <ExampleMap
-            className={styles.map}
-            label={unlabelled ? undefined : label}
-          />
+          <ExampleMap label={unlabelled ? undefined : label} />
         </div>
       ))}
     </main>

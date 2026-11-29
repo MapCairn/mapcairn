@@ -23,11 +23,11 @@ export function MapSection() {
         </>
       }
     >
-      <div className={styles.mapBox}>
+      <div className={styles.mapBox} data-testid="map-box">
         <ClientOnly
           fallback={<p className={styles.caption}>Loading the map</p>}
         >
-          <ExampleMap className={styles.mapElement} label="Example map" />
+          <ExampleMap label="Example map" />
         </ClientOnly>
       </div>
     </GuideSection>
