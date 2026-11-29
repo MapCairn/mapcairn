@@ -82,6 +82,13 @@ describe("the sheet over a drawing", () => {
     expect(surfaceReducer(open, pressEscape()).surface).toBe("draw");
   });
 
+  it("returns focus to Draw, not to Shapes, when the resumed tool is closed", () => {
+    for (const end of [stopDraw(), closeSurface(), pressEscape()]) {
+      const state = run(startDraw(), openSheet("shapes"), closeSurface(), end);
+      expect(state).toMatchObject({ surface: "none", returnFocusTo: "draw" });
+    }
+  });
+
   it("does not resume when the sheet was opened from nothing", () => {
     const open = run(openSheet("shapes"));
     expect(open.resumeDraw).toBe(false);

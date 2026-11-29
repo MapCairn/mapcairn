@@ -123,6 +123,18 @@ describe("drawing", () => {
     },
   );
 
+  it.each(["finishDraw" as const, "escape" as const, "toggleDraw" as const])(
+    "returns focus to Draw after %s, even when a sheet was opened over it and closed",
+    (end) => {
+      const { controller } = drawing();
+      controller.openShapes();
+      controller.closeSheet();
+      expect(controller.takeFocusReturn()).toEqual({ target: "draw-shapes" });
+      controller[end]();
+      expect(controller.takeFocusReturn()).toEqual({ target: "draw" });
+    },
+  );
+
   it("drops nothing when it was never open", () => {
     const { controller, reader } = testController();
     controller.toggleSettings();
