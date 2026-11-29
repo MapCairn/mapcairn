@@ -68,3 +68,13 @@ updates:
       timezone: "Africa/Johannesburg"
     cooldown:
       default-days: 3
+  # The zizmor image pinned in `.github/zizmor/Dockerfile`.
+  - package-ecosystem: "docker"
+    directory: "/.github/zizmor"
+    schedule:
+      interval: "weekly"
+      day: "thursday"
+      time: "12:00"
+      timezone: "Africa/Johannesburg"
+    cooldown:
+      default-days: 3
