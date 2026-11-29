@@ -46,6 +46,7 @@ import {
 } from "../tools";
 import { StatusMessage, useAnnounce } from "../ui";
 import { BasemapFailureNotice } from "./BasemapFailureNotice";
+import { useBrandRow } from "./BrandSlot";
 import {
   hasBanners,
   MountedBanners,
@@ -93,6 +94,10 @@ export interface MountedChromeProps {
   readonly background: ReactNode;
   readonly controller: MapController;
   readonly basemaps: BasemapCatalogue;
+  /** Whether the map is wrapped in the page's `main` landmark. */
+  readonly mainLandmark: boolean;
+  /** The element's container for the sheet's brand, which the host fills. */
+  readonly brand: HTMLElement | undefined;
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers, for the sheet's layers section. */
   readonly hasLayers: boolean;
@@ -122,6 +127,8 @@ function ChromeSlots({
   background,
   controller,
   basemaps,
+  mainLandmark,
+  brand,
   tools,
   hasLayers,
   layers,
@@ -131,6 +138,7 @@ function ChromeSlots({
   locate,
 }: MountedChromeProps) {
   const map = useMap();
+  const brandRow = useBrandRow(brand);
   const { settings } = useSettings();
   const messages = useMessages();
   const { t } = messages;
@@ -292,7 +300,7 @@ function ChromeSlots({
     <MapChrome
       background={background}
       modal={state.sheetModal}
-      mainLandmark={false}
+      mainLandmark={mainLandmark}
       topStart={
         tools.has("search") ? (
           <SearchPill
@@ -402,6 +410,7 @@ function ChromeSlots({
             onDetentChange={controller.setDetent}
             onModalChange={controller.setSheetModal}
             onClose={controller.closeSheet}
+            brand={brandRow}
             restoreFocus={() => {
               // A resumed measure toolbar takes focus as it mounts, so the
               // effect above puts it back on Measure once that has happened.

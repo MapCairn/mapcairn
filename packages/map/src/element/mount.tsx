@@ -54,6 +54,18 @@ function warnAboutLabels(
 }
 
 /**
+ * The nodes an element lends the map it draws. The element makes each once and
+ * keeps it across redraws, so what a host put in it is never lost. The map
+ * moves the node into place and never touches its children.
+ *
+ * @internal
+ */
+export interface HostSlots {
+  /** The container for the brand in the sheet. A row is drawn only while it has content. */
+  readonly brand?: HTMLElement;
+}
+
+/**
  * Draws a map in `element`, on the services `defaults` builds from what the
  * page gave, and returns the handle to move, change and remove it. A caller
  * that has defaults of its own for the ports builds its mount function over
@@ -67,6 +79,7 @@ export function mountMapCairn(
   element: HTMLElement,
   options: MapCairnOptions,
   defaults: MapDefaults,
+  slots: HostSlots = {},
 ): MapHandle {
   if (typeof document === "undefined") {
     throw new MountMapError(
@@ -170,6 +183,9 @@ export function mountMapCairn(
                 tools={valid.tools}
                 hasLayers={layers.present}
                 label={valid.label}
+                regionId={valid.regionId}
+                mainLandmark={valid.mainLandmark}
+                brand={slots.brand}
                 getAdapter={() => tap.mountedAdapter() ?? null}
                 onViewChange={(view: ViewState) => {
                   tap.rememberView(view);

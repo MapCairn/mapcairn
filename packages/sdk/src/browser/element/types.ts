@@ -43,8 +43,9 @@ export interface MapCairnMapEventMap {
  * attribute cannot hold. Give the element a height in CSS.
  *
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
- * map that is showing. `label`, `language` and `tools`, and each of `services`,
- * `basemaps`, `layers` and `languages`, draw the map again when they change,
+ * map that is showing. `label`, `language`, `tools`, `region-id` and
+ * `main-landmark`, and each of `services`, `basemaps`, `layers`, `languages`,
+ * `regionId` and `mainLandmark`, draw the map again when they change,
  * which resets what a person chose in it (the basemap, the theme and the
  * language, a measurement) and keeps only its view. A new object with the same
  * data is not a change, but keep objects the same from one render to the next
@@ -60,6 +61,35 @@ export interface MapCairnMapElement extends HTMLElement {
   layers: MountMapOptions["layers"];
   /** Languages to offer besides English. Setting it draws the map again. */
   languages: readonly MountLanguage[] | undefined;
+  /**
+   * The id of the map region, as the `region-id` attribute. A skip link the
+   * page drew before the map existed can point at it. The ids inside the map
+   * are its own. An id is unique in a page, so two maps, or a map and the
+   * page, must not share one, and an empty `region-id` is an error. Setting
+   * `undefined` or `null` removes the attribute. Setting it draws the map
+   * again. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  regionId: string | undefined;
+  /**
+   * Whether the map is wrapped in the page's `main` landmark, as the
+   * `main-landmark` attribute. False when absent, because a page has one `main`
+   * landmark. Only `true` sets it. Setting it draws the map again. In releases
+   * after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  mainLandmark: boolean;
+  /**
+   * The container for the brand in the sheet: a node the element made when it
+   * was constructed, and keeps for its life. Put a mark and a name in it, with
+   * `append` or by rendering into it with a framework's portal, and the sheet
+   * draws them in a row above its title. It is decoration: the row is hidden
+   * from assistive technology and inert, so put nothing in it that a person
+   * should reach. The element never moves your nodes out of it, and draws no
+   * row while it holds nothing to see (no element and no text beyond white
+   * space). The container itself is laid out by the map (`display: flex` and a
+   * gap), so do not rely on its own `display`. In releases after `0.2.0`, not
+   * in `0.2.0` or any earlier release.
+   */
+  readonly brand: HTMLElement;
   /**
    * The view the map shows, or the one it last showed. Setting it moves the
    * map, and the latest of this and the `latitude`, `longitude`, `zoom` and

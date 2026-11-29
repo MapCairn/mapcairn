@@ -8,7 +8,7 @@ export type {
   MapCairnMapEventMap,
 } from "./elementTypes";
 export { MountMapError, type MountMapErrorKind } from "./MountMapError";
-export { mountMapCairn } from "./mount";
+export { type HostSlots, mountMapCairn } from "./mount";
 export type { MapTool } from "./tools";
 export type {
   MapCairnOptions,
