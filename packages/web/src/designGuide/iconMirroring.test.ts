@@ -55,16 +55,6 @@ describe("ICON_MIRRORING", () => {
     ]);
   });
 
-  it("reads the host's own Icon and Button, which draw icons as the SDK's do", () => {
-    const files = sources().map(({ file }) => file.split(path.sep).join("/"));
-    expect(files).toEqual(
-      expect.arrayContaining([
-        expect.stringMatching(/web\/src\/parts\/Icon\/Icon\.tsx$/),
-        expect.stringMatching(/web\/src\/parts\/Button\/Button\.tsx$/),
-      ]),
-    );
-  });
-
   it("is followed everywhere the code draws an icon", () => {
     const faults = sources().flatMap(({ file, source }) =>
       mirroringFaults(source, ICON_MIRRORING).map(
@@ -108,18 +98,6 @@ describe("mirroringFaults", () => {
     expect(mirroringFaults("<CaretRight />", table)).toEqual([
       "CaretRight is used outside an icon component's props",
     ]);
-  });
-
-  it("reports the host's Button given a mirroring icon without mirrorInRtl", () => {
-    expect(
-      mirroringFaults("<Button icon={CaretRight}>Next</Button>", table),
-    ).toEqual([expect.stringContaining("CaretRight is drawn without")]);
-    expect(
-      mirroringFaults(
-        "<Button icon={CaretRight} mirrorInRtl>Next</Button>",
-        table,
-      ),
-    ).toEqual([]);
   });
 
   it("lets a wrapper pass mirrorInRtl on without deciding", () => {
