@@ -2,147 +2,85 @@
 
 title: Choose a basemap
 sidebar_label: Choose a basemap
-description: Let people pick a basemap, show its credits, and offer only the basemaps you want.
+description: Let people pick a basemap, show its credits, offer only the basemaps you want and choose one from your page.
 ---
 
 # Choose a basemap
 
-Give the map from [Get started](../get-started.md) a basemap picker and the credits each basemap's provider asks for, and change which basemaps it offers.
+Give the map from [Get started](../get-started.md) a basemap picker, change which basemaps it offers, and choose one from your own page.
 
-The code uses [`useBasemaps`](../api/map/useBasemaps.md), [`BasemapPicker`](../api/map/BasemapPicker.md), [`Attribution`](../api/map/Attribution.md), [`defaultBasemapFor`](../api/core/defaultBasemapFor.md) and [`createBasemapCatalogue`](../api/core/createBasemapCatalogue.md).
+The code uses [`BASEMAPS`](../api/core/BASEMAPS.md), [`createBasemapCatalogue`](../api/core/createBasemapCatalogue.md) and the element's [`MapHandle`](../api/map/MapHandle.md). This page describes the element, which is in releases after `0.2.0`, not in `0.2.0` or any earlier release.
 
 ## What a basemap is
 
-A basemap is a `BasemapDefinition`: an id, a name and a source, which is a vector style, raster tiles or a hybrid of both. The SDK's built-in list, [`BASEMAPS`](../api/core/BASEMAPS.md), holds Bright, Liberty, Fiord, Dark and Positron from OpenFreeMap, Colorful from VersaTiles and a raster Streets map from OpenStreetMap. These are public servers that the visitor's browser asks directly, so read each provider's terms before you ship one. The adapter asks for nothing until a map mounts, and then only for the basemap you pass `MapView`.
+A basemap is a `BasemapDefinition`: an id, a name and a source, which is a vector style, raster tiles or a hybrid of both. The SDK's built-in list, [`BASEMAPS`](../api/core/BASEMAPS.md), holds Bright, Liberty, Fiord, Dark and Positron from OpenFreeMap, Colorful from VersaTiles and a raster Streets map from OpenStreetMap. These are public servers that the visitor's browser asks directly, so read each provider's terms before you ship one. The adapter asks for nothing until a map draws, and then only for the basemap on screen.
 
-`useBasemaps()` returns the catalogue the app offers. `MapView` takes the one to draw in its `basemap` prop and swaps it when the prop changes.
+## The picker and the credits
 
-## Add a picker and the credits
+Name the `map-options` tool and the element lists every basemap in the sheet that Map options opens, as tiles, with the one on screen marked. The credits the basemap's providers ask for are always on the map, in the credits button, so there is nothing to add. In `src/main.tsx` from Get started, change the line that sets `tools` to `map.setAttribute("tools", "search map-options");`.
 
-Create `src/basemap.tsx` with this. It has its own `MapScreen`, which keeps the choice in state and shows the theme's default basemap until a person chooses one. A button in the `topStart` slot, where Get started has the search box, opens a sheet with the picker, and the credits sit at the bottom:
+With no `basemap` attribute the element shows Bright in the light theme and Fiord in the dark theme with the built-in catalogue. After a person picks one in the sheet, their choice stays, is saved through `services.settings` and is written to the link through `services.url`. The picker's tiles are plain colour swatches, because the built-in definitions name no preview image; a definition of your own can name one in `thumbnail`. An id saved earlier that the catalogue no longer holds opens on the catalogue's default.
 
-```tsx check
-import {
-  Attribution,
-  BasemapPicker,
-  Button,
-  defaultBasemapFor,
-  FocusRegistryProvider,
-  MapChrome,
-  MapView,
-  Sheet,
-  type SheetDetent,
-  useBasemaps,
-  useMap,
-  useTheme,
-} from "@mapcairn/sdk";
-import { type ReactNode, useState } from "react";
+## Start on one basemap
 
-export function MapScreen() {
-  const catalogue = useBasemaps();
-  const { resolved } = useTheme();
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const basemap =
-    chosenId === null
-      ? defaultBasemapFor(catalogue, resolved)
-      : catalogue.resolve(chosenId);
-  return (
-    <MapView
-      initialView={{ center: { lat: -33.92, lng: 18.42 }, zoom: 11, bearing: 0 }}
-      basemap={basemap}
-      chrome={(background) => (
-        <Chrome
-          background={background}
-          basemapId={basemap.id}
-          onBasemapChange={setChosenId}
-        />
-      )}
-    />
-  );
-}
+Set the `basemap` attribute to a basemap's id to show it in every theme until a person chooses another. It is the page's choice, not a person's: where the link or the saved settings already name a basemap that is on offer, that one is shown instead. An id the catalogue does not hold is a `mapcairn-error` with a `MountMapError` that lists the ids on offer.
 
-interface ChromeProps {
-  readonly background: ReactNode;
-  readonly basemapId: string;
-  readonly onBasemapChange: (id: string) => void;
-}
+```ts check
+import type { MapCairnMapElement } from "@mapcairn/sdk";
 
-function Chrome({ background, basemapId, onBasemapChange }: ChromeProps) {
-  const map = useMap();
-  const catalogue = useBasemaps();
-  const [open, setOpen] = useState(false);
-  const [detent, setDetent] = useState<SheetDetent>("half");
-  const [modal, setModal] = useState(false);
-  return (
-    <FocusRegistryProvider focusMap={map.focusMap}>
-      <MapChrome
-        background={background}
-        modal={modal}
-        topStart={
-          <Button variant="secondary" onClick={() => setOpen(!open)}>
-            Basemap
-          </Button>
-        }
-        bottomEnd={<Attribution basemap={catalogue.resolve(basemapId)} />}
-        sheet={
-          <Sheet
-            id="basemap-sheet"
-            open={open}
-            title="Basemap"
-            detent={detent}
-            onDetentChange={setDetent}
-            onModalChange={setModal}
-            onClose={() => setOpen(false)}
-          >
-            <BasemapPicker value={basemapId} onChange={onBasemapChange} />
-          </Sheet>
-        }
-      />
-    </FocusRegistryProvider>
-  );
+export function startOnLiberty(map: MapCairnMapElement): void {
+  map.setAttribute("basemap", "liberty");
 }
 ```
 
-Now change `src/main.tsx`. Delete `MapScreen` and `Chrome`, and the imports only they used, and add this import. `services`, the providers in `App` and the mount stay as they are in Get started:
+A later change of the attribute changes the basemap on a map that is showing.
 
-```ts no-check
-import { MapScreen } from "./basemap";
+## Choose a basemap from your page
+
+There are two ways to change the basemap after the map has drawn. `chooseBasemap(id)` does what a person does in Map options: the choice is saved and written to the link once the map has loaded the basemap, and one whose provider turns out to be down is undone. `update({ basemap: id })` on the handle, `map.map`, is the page's own choice and saves nothing. On the handle, an id the map does not offer throws a `MountMapError`; on the element, `chooseBasemap` sends a `mapcairn-error` instead. The handle is `undefined` until the map has drawn, and `chooseBasemap` on the element does nothing until then. This function wires a `<select>` of your own to `chooseBasemap`:
+
+```ts check
+import type { MapCairnMapElement } from "@mapcairn/sdk";
+
+export function wireBasemapSelect(
+  map: MapCairnMapElement,
+  select: HTMLSelectElement,
+): void {
+  select.addEventListener("change", () => {
+    map.chooseBasemap(select.value);
+  });
+}
 ```
-
-`defaultBasemapFor(catalogue, resolved)` gives Bright in the light theme and Fiord in the dark theme with the built-in catalogue. Until someone picks a basemap the default follows the theme; after that the chosen id stays. Pressing the tile that is already shown counts as choosing it. The picker's tiles are plain colour swatches, because the built-in definitions name no preview image; a definition of your own can name one in `thumbnail`. A saved id that the catalogue no longer holds opens on the catalogue's default, because `resolve` never fails.
-
-`Attribution` writes the credits the basemap's definition carries. A provider's terms usually require them to be visible, so keep it on any map you publish. The credits show for a few seconds and then collapse to a button.
 
 ## Offer fewer basemaps
 
-The picker lists what the catalogue holds. To offer a subset, build a catalogue and pass it as `Services.basemaps`. Create `src/services.ts` with this, which offers two basemaps, with Fiord as the default in the dark theme:
+The picker lists what the catalogue holds. To offer a subset, give the element `basemaps`, a list of definitions. The first is the default in both themes. This one offers two:
 
-```tsx check
-/// <reference types="vite/client" />
+```ts check
+import { BASEMAPS, type MapCairnMapElement } from "@mapcairn/sdk";
+
+export function offerTwoBasemaps(map: MapCairnMapElement): void {
+  map.basemaps = BASEMAPS.filter(({ id }) => id === "bright" || id === "fiord");
+}
+```
+
+To keep a different default for each theme, with Bright in light and Fiord in dark, build a catalogue with `createBasemapCatalogue` and give it as `services.basemaps` in place of `basemaps`. A basemap list is given once: with both, the element draws no map and sends a `mapcairn-error` that says which to remove.
+
+```ts check
 import {
   BASEMAPS,
   createBasemapCatalogue,
   createFakeServices,
 } from "@mapcairn/sdk";
-import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
 
 const offered = BASEMAPS.filter(({ id }) => id === "bright" || id === "fiord");
 
 export const services = createFakeServices({
   basemaps: createBasemapCatalogue(offered, "bright", { dark: "fiord" }),
-  createMapAdapter: () =>
-    createMapLibreMapAdapter({
-      loadWorkerUrl: async () => {
-        const worker = await import(
-          "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
-        );
-        return worker.default;
-      },
-    }),
 });
 ```
 
-`createBasemapCatalogue` throws, at start-up, if the list is empty, repeats an id or leaves out the default. In `src/main.tsx`, delete `services` and the imports only it used, and add `import { services } from "./services";`.
+`createBasemapCatalogue` throws, at start-up, if the list is empty, repeats an id or leaves out the default. The element reports the same mistakes in `basemaps` as a `mapcairn-error`.
 
 ## Add a basemap of your own
 
@@ -150,12 +88,12 @@ A definition of your own is plain data: an id, a name, a source and the attribut
 
 ## When it goes wrong
 
-A basemap can fail to load, and a provider can be down. `MapView` tells your app in two ways, and the SDK shows nothing itself:
+A basemap can fail to load, and a provider can be down. The element says so itself, and your page has nothing to wire:
 
-- `onBasemapError(error, failed, kept)` is called when a change of `basemap` could not load. The map keeps drawing `kept`, the basemap that last loaded, and the error is a `MapEngineError` that is not an engine failure: `useMap().error` stays null. Pass `kept` back as `basemap`, by setting your own choice to `kept.id`, so the picker shows what the map draws. Passing it back causes no second swap.
-- `onBasemapUnavailable(basemap)` is called when every tile of the basemap being drawn failed and none loaded, once the map has settled. The map keeps working, and your app decides whether to draw another basemap instead.
+- A basemap that cannot be loaded, or whose provider is down, is said in a message over the map, "That basemap could not be loaded." or "{name} is not available right now." When there is a basemap to go back to, the message has a Use previous basemap button; dismissing it does the same. The map keeps drawing the basemap it had, or the theme's default when it could not start. A failed basemap is never saved or written to the link.
+- The picker shows the failed basemap until the person goes back or dismisses the message. When a basemap's provider is down, the picker disables its tile for five minutes, or until it draws again.
 
-The English catalogue has words for both: `app.banner.basemapFailed` ("That basemap could not be loaded.") and `app.banner.basemapUnavailable` ("{name} is not available right now."). The picker cannot be empty, because a catalogue needs at least one basemap, and a catalogue that is built wrong stops the app at start-up with a message that [Troubleshooting](../troubleshooting.md) explains.
+The picker cannot be empty, because a catalogue needs at least one basemap, and a list that is built wrong is a `mapcairn-error` that [Troubleshooting](../troubleshooting.md) explains.
 
 ## Related
 

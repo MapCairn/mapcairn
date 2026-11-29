@@ -7,23 +7,44 @@ description: What each part of the Get started app does, what a strict Content S
 
 # Embed a map
 
-What each part of the app from [Get started](../get-started.md) is for, and what to change to make it your own. The files are on that page and are not repeated here.
+What each part of the app from [Get started](../get-started.md) is for, and what to change to make it your own. The files are on that page and are not repeated here. The map element is in releases after `0.2.0`, not in `0.2.0` or any earlier release.
 
 ## What each part does
 
-- `ServicesProvider` holds the services: search, storage, the map adapter and the rest. `createFakeServices()` gives in-memory ones, with the map adapter passed in, so search shows sample results until you add a search adapter. Where the app builds them is the composition root.
+- `defineMapCairnElement()` registers the `<mapcairn-map>` element. Importing the SDK registers nothing, so the page decides when. It does nothing on a server.
+- `createFakeServices()` gives in-memory services: search, storage, the clipboard and the rest, with the map adapter passed in. Search shows sample results until you add a search adapter. Where the app builds the services is the composition root. The element needs the whole of `Services`, as a plain object, and draws nothing until `map.services` is set.
 - `createMapLibreMapAdapter` draws the map with MapLibre GL JS. An adapter is the code that fills one port, an interface the SDK defines for something outside it. This one needs the address of the engine's worker file, which a Vite app gets from the `?worker&url` import.
-- `LiveRegionProvider` adds the one live region, a hidden area that screen readers read announcements from. `TooltipProvider` adds the tooltips.
-- `MapView` is the map region, with keyboard control and focus. `MapChrome` lays out everything over the map in slots, named places such as `topStart` and `bottomEnd`; here the search box fills `topStart`, inside `FocusRegistryProvider`.
-- `defaultBasemapFor(basemaps, resolved)` picks Bright in the light theme and Fiord in the dark theme, so the map and its placeholder colour agree in both. To show one basemap in every theme, pass `basemaps.resolve(id)` instead and leave `useTheme` out; an id the catalogue does not hold gives its default. Both basemaps are served by a public tile provider (OpenFreeMap), so choose the basemap whose terms and privacy you accept.
+- The attributes `latitude`, `longitude` and `zoom` set the starting view, and `tools` lists the tools to add: any of `search`, `map-options`, `measure`, `directions`, `draw`, `locate` and `settings`, separated by spaces. Zoom, the compass, the credits and the scale are always there. `directions` needs `services.routing` and is left out, with a warning, without it.
+- The element lays out everything over the map itself: the search box at the top, the buttons at the end, the sheet that opens for Map options and Settings, and the credits.
+- The element has no `main` landmark by default, because a page has one. If your page has none, add the `main-landmark` attribute, and give each of several maps its own `label`.
+- The basemap follows the theme: with no `basemap` attribute the element draws the built-in catalogue's Bright in the light theme and Fiord in the dark theme, so the map and its placeholder colour agree in both. To show one basemap in every theme, set the `basemap` attribute to its id; an id the catalogue does not hold is a `mapcairn-error`. Both default basemaps are served by a public tile provider (OpenFreeMap), so choose the basemap whose terms and privacy you accept.
 
 ## Types for Vite
 
 The first line of `main.tsx`, `/// <reference types="vite/client" />`, gives TypeScript the types of the `?worker&url` import and of a plain CSS import. The `react-ts` template already lists `vite/client` in its `tsconfig`, so the line only matters when your project does not. Without the types, `tsc --noEmit` reports TS2307 for the worker import and TS2882 for `import "./page.css"` when `noUncheckedSideEffectImports` is on.
 
+## Listen to the map
+
+The element sends events that bubble, each a `CustomEvent` with what happened in `detail`: `mapcairn-view-change` (the view the map stopped on), `mapcairn-click`, `mapcairn-feature-tap` and `mapcairn-error`, and, when you give an `engineNotice` with a button, `mapcairn-notice-action`. A mistake in what you gave the element, such as a tool name that is not one, is a `mapcairn-error` with a `MountMapError` that says what to change.
+
+```ts check
+import type { MapCairnMapElement } from "@mapcairn/sdk";
+
+export function logView(map: MapCairnMapElement): void {
+  map.addEventListener("mapcairn-view-change", (event) => {
+    console.log(event.detail.zoom);
+  });
+  map.addEventListener("mapcairn-error", (event) => {
+    console.warn(event.detail.message);
+  });
+}
+```
+
+Once the map has drawn, `map.map` is its handle, with `setView`, `update`, `chooseBasemap`, `showMeasurement`, `showResult` and `setLayerEnabled`. It is `undefined` before the map draws and after it is removed.
+
 ## Another bundler
 
-Serve `maplibre-gl/dist/maplibre-gl-worker.mjs` as a same-origin file and resolve `loadWorkerUrl` to its address. The adapter makes no request until a map mounts, and then asks only for what the basemap you pass `MapView` names.
+Serve `maplibre-gl/dist/maplibre-gl-worker.mjs` as a same-origin file and resolve `loadWorkerUrl` to its address. The adapter makes no request until a map draws, and then asks only for what the basemap names.
 
 ## Under a strict Content Security Policy
 

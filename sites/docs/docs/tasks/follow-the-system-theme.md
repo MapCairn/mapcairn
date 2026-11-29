@@ -9,31 +9,23 @@ description: Follow the system's light or dark setting and let people choose bet
 
 Make the interface from [Get started](../get-started.md) follow the system's light or dark setting, and let people choose between light, dark and system.
 
-The code uses [`ThemeSource`](../api/core/ThemeSource.md), [`useTheme`](../api/map/useTheme-function.md) and [`defaultBasemapFor`](../api/core/defaultBasemapFor.md). The theme is per page: to change the colours, see [Theme the interface](theme-the-interface.md).
+The code uses the [`ThemeSource`](../api/core/ThemeSource.md) port. The theme is per page: to change the colours, see [Theme the interface](theme-the-interface.md). This page describes the element, which is in releases after `0.2.0`, not in `0.2.0` or any earlier release.
 
 ## Follow the system and let people choose
 
-The SDK's stylesheet reads `data-theme` on `<html>` (`light` or `dark`) and follows the system's colour scheme without it. A `ThemeSource` writes the attribute when the person's choice or the system changes. The SDK's fake only records what it is asked to apply, so a host supplies its own. Create `src/theme.tsx` with one that uses `matchMedia`, and a `MapScreen` with three buttons in the `topStart` slot where Get started has the search box:
+The SDK's stylesheet reads `data-theme` on `<html>` (`light` or `dark`) and follows the system's colour scheme when the attribute is absent. A `ThemeSource` writes the attribute when the person's choice or the system changes. The SDK's fake only records what it is asked to apply, and reports a light system theme, so a host supplies its own. Create `src/theme.ts` with one that uses `matchMedia`, and a `createMap` that names the `settings` tool, where people choose between System, Light and Dark:
 
-```tsx check
+```ts check
 /// <reference types="vite/client" />
 import {
-  Button,
   createFakeServices,
-  defaultBasemapFor,
-  FocusRegistryProvider,
-  MapChrome,
-  MapView,
+  defineMapCairnElement,
+  type MapCairnMapElement,
   type ResolvedTheme,
   THEME_ATTRIBUTE,
-  type ThemeChoice,
   type ThemeSource,
-  useBasemaps,
-  useMap,
-  useTheme,
 } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
-import type { ReactNode } from "react";
 
 const DARK = "(prefers-color-scheme: dark)";
 
@@ -54,73 +46,44 @@ class PageThemeSource implements ThemeSource {
   }
 }
 
-export const services = createFakeServices({
-  theme: new PageThemeSource(),
-  createMapAdapter: () =>
-    createMapLibreMapAdapter({
-      loadWorkerUrl: async () => {
-        const worker = await import(
-          "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
-        );
-        return worker.default;
-      },
-    }),
-});
+const createMapAdapter = () =>
+  createMapLibreMapAdapter({
+    loadWorkerUrl: async () => {
+      const worker = await import(
+        "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+      );
+      return worker.default;
+    },
+  });
 
-const CHOICES: readonly { readonly choice: ThemeChoice; readonly label: string }[] = [
-  { choice: "system", label: "System" },
-  { choice: "light", label: "Light" },
-  { choice: "dark", label: "Dark" },
-];
-
-export function MapScreen() {
-  const basemaps = useBasemaps();
-  const { choice, resolved, setChoice } = useTheme();
-  return (
-    <MapView
-      initialView={{ center: { lat: -33.92, lng: 18.42 }, zoom: 11, bearing: 0 }}
-      basemap={defaultBasemapFor(basemaps, resolved)}
-      chrome={(background) => (
-        <Chrome background={background}>
-          {CHOICES.map((option) => (
-            <Button
-              key={option.choice}
-              variant={option.choice === choice ? "primary" : "secondary"}
-              aria-pressed={option.choice === choice}
-              onClick={() => setChoice(option.choice)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </Chrome>
-      )}
-    />
-  );
-}
-
-function Chrome({
-  background,
-  children,
-}: {
-  readonly background: ReactNode;
-  readonly children: ReactNode;
-}) {
-  const map = useMap();
-  return (
-    <FocusRegistryProvider focusMap={map.focusMap}>
-      <MapChrome background={background} modal={false} topStart={children} />
-    </FocusRegistryProvider>
-  );
+export function createMap(): MapCairnMapElement {
+  defineMapCairnElement();
+  const map = document.createElement("mapcairn-map") as MapCairnMapElement;
+  map.setAttribute("latitude", "-33.92");
+  map.setAttribute("longitude", "18.42");
+  map.setAttribute("zoom", "11");
+  map.setAttribute("tools", "search settings");
+  map.services = createFakeServices({
+    theme: new PageThemeSource(),
+    createMapAdapter,
+  });
+  return map;
 }
 ```
 
-In `src/main.tsx`, delete `services`, `MapScreen` and `Chrome` and the imports only they used, then add this import. The providers in `App` and the mount stay as they are in Get started:
+In `src/main.tsx`, delete `createMapAdapter` and `createMap` and the imports only they used, then add this import. The rest of the file stays as it is in Get started:
 
 ```ts no-check
-import { MapScreen, services } from "./theme";
+import { createMap } from "./theme";
 ```
 
-`useTheme()` returns the person's `choice` and the `resolved` theme. `defaultBasemapFor(basemaps, resolved)` gives Bright in light and Fiord in dark, so the map and the interface change together. The in-memory fake does not keep the choice between visits; a persistent settings store does.
+The map follows the system until a person chooses. The Settings button opens a panel with Theme and System, Light and Dark choices. The interface changes with the choice, and so does the basemap: with no `basemap` attribute the element shows Bright in the light theme and Fiord in the dark theme, so the map and the interface change together, until a person picks a basemap of their own. The in-memory fake settings do not keep the choice between visits; a persistent settings store does.
+
+## Choose the theme from your page
+
+The `theme` attribute takes `light`, `dark` or `system`, and changes a map that is showing, so a button of your own does it with `map.setAttribute("theme", "dark")`. The attribute is the page's choice and replaces what the settings had saved, every time it changes and every time the map is drawn again. A person's choice in Settings then lasts until the next redraw. Leave the attribute out to let the settings decide, and removing it writes nothing: the settings keep what they hold. A value that is not one of the three is a `mapcairn-error`.
+
+## On a server
 
 `PageThemeSource` reads `window`, so build it only in the browser. A host that renders on the server gives the services a source that reports `light` and applies nothing, and sets `data-theme` from a small script in the head before the first paint to avoid a flash ([Content Security Policy](../guides/content-security-policy.md) says how to allow it).
 
