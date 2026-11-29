@@ -10,7 +10,11 @@
     "enabled": true,
     "domains": {
       "react": "recommended",
-      "test": "recommended"
+      "test": "recommended",
+      // Biome turns the Playwright rules on for a package that depends on
+      // Playwright, and they match any call named describe or test, so they
+      // are switched on for the browser specs only (the override below).
+      "playwright": "none"
     },
     "rules": {
       "preset": "recommended",
@@ -311,7 +315,8 @@
         "**/*.test.ts",
         "**/*.test.tsx",
         "**/vitest.setup.ts",
-        "packages/web/e2e/**"
+        "packages/web/e2e/**",
+        "packages/map/e2e/**"
       ],
       "linter": {
         "rules": {
@@ -416,7 +421,11 @@
     {
       // The Playwright rules match any call named describe or test, so they
       // run on the browser specs only.
-      "includes": ["packages/web/e2e/**"],
+      "includes": [
+        "packages/web/e2e/**",
+        "packages/map/e2e/**",
+        "sites/docs/e2e/**"
+      ],
       "linter": {
         "domains": { "playwright": "recommended" }
       }
@@ -430,6 +439,7 @@
         "**/*.test.tsx",
         "**/vitest.setup.ts",
         "packages/web/e2e/**",
+        "packages/map/e2e/**",
         "scripts/**",
         "packages/web/scripts/**",
         "sites/docs/scripts/**"
