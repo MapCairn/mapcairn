@@ -12,7 +12,9 @@ import type {
   TourStep,
   ViewState,
 } from "@mapcairn/core";
+import type { MeasureMode } from "../tools";
 import type { MountMapError } from "./MountMapError";
+import type { MapLayersState, MapStore } from "./stores";
 import type { MapTool } from "./tools";
 
 /** A language a page adds to English, as plain data. */
@@ -307,6 +309,38 @@ export interface MapHandle {
   setView(view: Partial<ViewState>, options?: SetViewOptions): void;
   /** Changes the basemap or the theme. Does nothing after `destroy()`. */
   update(update: MapUpdate): void;
+  /**
+   * The layers the map offers and whether each is on, as a store: read it with
+   * `getState()` and listen with `subscribe(listener)`. It is `loading`, with
+   * no layers, until the map has drawn its interface and after `destroy()`.
+   * In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  readonly layerState: MapStore<MapLayersState>;
+  /**
+   * Turns a layer on or off, as its switch does. An id the map does not offer is
+   * ignored, and so is a call before the interface has drawn and after
+   * `destroy()`. In releases after `0.2.0`, not in `0.2.0` or any earlier
+   * release.
+   */
+  setLayerEnabled(id: string, enabled: boolean): void;
+  /**
+   * Picks a basemap as a person does in the picker: the map draws it and the
+   * choice is saved for the next visit, which `update({ basemap })` does not do.
+   * Does nothing after `destroy()`. In releases after `0.2.0`, not in `0.2.0`
+   * or any earlier release.
+   * @throws MountMapError when the basemap is not offered.
+   */
+  chooseBasemap(id: string): void;
+  /**
+   * Opens the measure tool showing these points, replacing those of a
+   * measurement that is open, so a person sees what was measured. Does nothing
+   * when the map has no `measure` tool, before the interface has drawn and
+   * after `destroy()`. In releases after `0.2.0`, not in `0.2.0` or any earlier
+   * release.
+   * @throws MountMapError when the mode is not `distance` or `area`, or a point
+   *   is not a latitude and longitude.
+   */
+  showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /** Listens for an event and returns the function that stops listening. */
   on<K extends keyof MapHandleEvents>(
     type: K,

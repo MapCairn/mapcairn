@@ -9,7 +9,8 @@ import {
   type MapFeatureTap,
   type ViewState,
 } from "@mapcairn/core";
-import { useEffect, useSyncExternalStore } from "react";
+import { useLatestRef } from "@mapcairn/react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { MapController } from "../controller/types";
 import {
   AccuracyCircle,
@@ -21,6 +22,7 @@ import {
 import { MapViewInternal } from "../host/MapView";
 import { useAnnouncementFormat } from "../host/useAnnouncementFormat";
 import {
+  type DataLayerState,
   MapDataLayers,
   SelectionHighlights,
   SelectionMarker,
@@ -40,8 +42,10 @@ import {
 import { useDrawOver } from "../tools/DrawToolbar/useDraw";
 import { LiveRegionScope } from "../ui";
 import type { HostContent } from "./hostText";
+import type { InterfaceBridge } from "./interfaceBridge";
 import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
+import type { MapLayersState } from "./stores";
 import type { MapTool } from "./tools";
 
 /** What one mounted map's interface needs from the mount. */
@@ -69,6 +73,23 @@ export interface MountedMapProps {
   readonly onClick: (position: LatLng) => void;
   readonly onFeatureTap: (tap: MapFeatureTap) => void;
   readonly onEngineError: (error: MapEngineError) => void;
+  /** Where the interface reports its layers and lends the handle's actions. */
+  readonly bridge: InterfaceBridge;
+}
+
+/** The layers' state as the handle's store holds it. */
+function layersStateOf(
+  catalogue: MapLayersState["catalogue"],
+  layers: readonly DataLayerState[],
+): MapLayersState {
+  return {
+    catalogue,
+    layers: layers.map(({ definition, enabled, status }) => ({
+      id: definition.id,
+      enabled,
+      status: status.kind,
+    })),
+  };
 }
 
 /**
@@ -107,6 +128,7 @@ function MountedMapBody({
   onClick,
   onFeatureTap,
   onEngineError,
+  bridge,
 }: MountedMapProps) {
   // Applies the theme shown. The controller picks the basemap that goes with it.
   useTheme();
@@ -131,6 +153,38 @@ function MountedMapBody({
   useEffect(() => {
     controller.layersChanged(layers.urlValue);
   }, [controller, layers.urlValue]);
+  // What the handle reads and calls, reached through the latest values so the
+  // actions are lent once.
+  const latest = useLatestRef({ layers, measure, tools });
+  useEffect(
+    () =>
+      bridge.connect({
+        setLayerEnabled: (id, enabled) =>
+          latest.current.layers.setEnabled(id, enabled),
+        showMeasurement: (mode, points) => {
+          const { measure: current, tools: composed } = latest.current;
+          if (!composed.has("measure")) {
+            return;
+          }
+          if (!controller.getState().measuring) {
+            controller.toggleMeasure();
+          }
+          current.setMode(mode);
+          current.clear();
+          for (const point of points) {
+            current.addPoint(point);
+          }
+        },
+      }),
+    [bridge, controller, latest],
+  );
+  const layersState = useMemo(
+    () => layersStateOf(layers.catalogue.status, layers.layers),
+    [layers.catalogue.status, layers.layers],
+  );
+  useEffect(() => {
+    bridge.publishLayers(layersState);
+  }, [bridge, layersState]);
   // The pin is cleared in Map options, so it can be dropped only with it.
   const hasPinTool = tools.has("map-options");
   const identifies = asksLayers(tools, hasLayers);

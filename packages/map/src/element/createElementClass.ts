@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { Services, ThemeChoice, ViewState } from "@mapcairn/core";
+import type { LatLng, Services, ThemeChoice, ViewState } from "@mapcairn/core";
+import type { MeasureMode } from "../tools";
 import type {
   ElementDrawing,
   MapCairnMapElement,
@@ -9,6 +10,7 @@ import type {
 import { samePlainData, sameServices } from "./equality";
 import type { HostContent } from "./hostText";
 import { MountMapError } from "./MountMapError";
+import { type MapLayersState, type MapStore, NO_LAYERS } from "./stores";
 import type { MapTool } from "./tools";
 import type {
   MapCairnOptions,
@@ -161,6 +163,22 @@ export function createElementClass(
     #scheduled = false;
     #remount = false;
     readonly #brand: HTMLElement;
+    /** The layer store the page holds: it reads whichever map is drawn, so it outlives each one. */
+    readonly #layerState: MapStore<MapLayersState> = {
+      getState: () => this.#handle?.layerState.getState() ?? NO_LAYERS,
+      subscribe: (listener) => {
+        const entry = () => listener();
+        this.#layerStateListeners.add(entry);
+        return () => {
+          this.#layerStateListeners.delete(entry);
+        };
+      },
+    };
+    readonly #layerStateListeners = new Set<() => void>();
+    /** The state the listeners last heard of. */
+    #heardLayerState: MapLayersState = NO_LAYERS;
+    /** Stops listening to the layers of the map that is drawn. */
+    #stopLayerState: (() => void) | undefined;
     /** The words and links the page gave, which are only the ones it set. */
     readonly #words: { -readonly [K in keyof HostContent]: HostContent[K] } =
       {};
@@ -305,6 +323,34 @@ export function createElementClass(
 
     get map() {
       return this.#handle;
+    }
+
+    get layerState() {
+      return this.#layerState;
+    }
+
+    setLayerEnabled(id: string, enabled: boolean) {
+      this.#handle?.setLayerEnabled(id, enabled);
+    }
+
+    chooseBasemap(id: string) {
+      this.#report(() => this.#handle?.chooseBasemap(id));
+    }
+
+    showMeasurement(mode: MeasureMode, points: readonly LatLng[]) {
+      this.#report(() => this.#handle?.showMeasurement(mode, points));
+    }
+
+    /** Tells the layer store's listeners when what it reads is another state than they last heard of. */
+    #layerStateChanged() {
+      const next = this.#layerState.getState();
+      if (next === this.#heardLayerState) {
+        return;
+      }
+      this.#heardLayerState = next;
+      for (const listener of [...this.#layerStateListeners]) {
+        listener();
+      }
     }
 
     get view() {
@@ -541,6 +587,10 @@ export function createElementClass(
         this.#pendingBasemap = undefined;
         this.#asked = this.#handle.getView();
         this.#forward(this.#handle);
+        this.#stopLayerState = this.#handle.layerState.subscribe(() =>
+          this.#layerStateChanged(),
+        );
+        this.#layerStateChanged();
       });
     }
 
@@ -576,7 +626,10 @@ export function createElementClass(
       this.#lastView = this.#asked ?? handle.getView();
       this.#asked = undefined;
       this.#handle = undefined;
+      this.#stopLayerState?.();
+      this.#stopLayerState = undefined;
       handle.destroy();
+      this.#layerStateChanged();
     }
 
     /**
