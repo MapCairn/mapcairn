@@ -9,13 +9,13 @@ import { openRoute, ROUTE_VIEWPORTS, type RouteLanguage } from "./route";
  * element, and what the slot holds decides how much room the end stack has
  * for its zoom buttons. With the draw toolbar open, the element shows one
  * banner at a time, the most recently raised, so a location error and the
- * connection notice never take the room the zoom buttons need together. The
- * zoom buttons are asserted only where there is room to spare: with the
- * notice alone, which is short. The location error alone is tall in the
- * longer sample language, and whether the zoom buttons fit beside it at this
- * height is not what this spec is about. The page clock is stepped past the
- * connection notice's settle delay instead of waiting for it. This folder runs
- * in Chromium only (`playwright.config.ts`).
+ * connection notice never take the room the zoom buttons need together. A
+ * banner never takes the zoom buttons away either: the stack judges them by
+ * the room it would have without the status messages, so with the location
+ * error alone, which is tall in the longer sample language, they stay and the
+ * stack scrolls; Tab reaches them there. The
+ * page clock is stepped past the connection notice's settle delay instead of
+ * waiting for it. This folder runs in Chromium only (`playwright.config.ts`).
  */
 
 /** The size the issue reports. */
@@ -71,5 +71,77 @@ for (const theme of ["light", "dark"] as const) {
     await expect(dismiss).toHaveCount(1);
     await expect(notice).toHaveCount(0);
     await context.setOffline(false);
+  });
+
+  test(`the zoom buttons stay reachable beside the draw toolbar and a tall location error at a phone size in the ${theme} theme`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    const mapPage = await openRoute(page, {
+      route: "element",
+      language: LANGUAGE,
+      theme,
+      tools: TOOLS,
+      locationFails: true,
+    });
+    await mapPage.drawButton.click();
+    await expect(mapPage.zoomInButton).toBeVisible();
+    const stack = page.getByTestId("end-stack");
+    const heightBefore = (await stack.boundingBox())?.height ?? 0;
+
+    await mapPage.locateButton.click();
+    await expect(
+      page.getByRole("button", {
+        name: mapPage.messages["app.banner.tryAgain"],
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    // The banner takes room from the stack, which scrolls instead of dropping
+    // the buttons.
+    await expect
+      .poll(async () => (await stack.boundingBox())?.height ?? 0)
+      .toBeLessThan(heightBefore);
+    await expect(stack).toHaveAttribute("data-zoom-yielded", "false");
+
+    // The keyboard reaches Zoom in from Locate me, and the stack scrolls it
+    // inside its own box, clear of the end where it fades.
+    await mapPage.locateButton.focus();
+    for (let presses = 0; presses < 8; presses += 1) {
+      if (
+        await mapPage.zoomInButton.evaluate(
+          (el) => el === document.activeElement,
+        )
+      ) {
+        break;
+      }
+      await page.keyboard.press("Tab");
+    }
+    await expect(mapPage.zoomInButton).toBeFocused();
+    const stackBox = await stack.boundingBox();
+    const zoomBox = await mapPage.zoomInButton.boundingBox();
+    expect(zoomBox && stackBox).toBeTruthy();
+    expect(zoomBox?.y ?? 0).toBeGreaterThanOrEqual(stackBox?.y ?? 0);
+    expect((zoomBox?.y ?? 0) + (zoomBox?.height ?? 0)).toBeLessThanOrEqual(
+      (stackBox?.y ?? 0) + (stackBox?.height ?? 0),
+    );
+    await mapPage.zoomOutButton.scrollIntoViewIfNeeded();
+    await expect(mapPage.zoomOutButton).toBeInViewport({ ratio: 1 });
+
+    // With the banner dismissed, the group is still there and the stack has
+    // its height back.
+    await page
+      .getByRole("button", {
+        name: mapPage.messages["ui.dismiss"],
+        exact: true,
+      })
+      .click();
+    await expect(page.getByTestId("locate-error")).toHaveCount(0);
+    await expect(mapPage.zoomInButton).toBeVisible();
+    await expect(mapPage.zoomOutButton).toBeVisible();
+    await expect(stack).toHaveAttribute("data-zoom-yielded", "false");
+    await expect
+      .poll(async () => (await stack.boundingBox())?.height ?? 0)
+      .toBe(heightBefore);
   });
 }

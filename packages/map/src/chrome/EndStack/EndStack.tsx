@@ -134,13 +134,14 @@ export function EndStack({
   const { t } = useMessages();
   const landmarkName = useLandmarkName("chrome.endStack.label");
   const { finePointer } = usePreferences();
-  const { endStackMaxHeight } = useChromeSurface();
+  const { endStackMaxHeight, endStackZoomHeight } = useChromeSurface();
 
   const showCompass = bearing !== 0;
   const zoom = shouldShowZoomButtons({
     setting: settings.zoomButtons,
     finePointer,
-    availableHeight: endStackMaxHeight ?? Number.POSITIVE_INFINITY,
+    availableHeight:
+      endStackZoomHeight ?? endStackMaxHeight ?? Number.POSITIVE_INFINITY,
     minHeightForZoom: endStackMinHeightForZoom(
       showCompass,
       directions !== undefined,

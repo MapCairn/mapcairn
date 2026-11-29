@@ -159,6 +159,7 @@ export function StatusMessage({
   return (
     <Surface
       {...rest}
+      data-status-message=""
       variant="floating"
       radius="control"
       className={className ? `${classes} ${className}` : classes}
