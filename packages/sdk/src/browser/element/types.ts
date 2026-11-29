@@ -172,7 +172,8 @@ export interface MapCairnMapElement extends HTMLElement {
   /**
    * Opens the measure tool showing these points, replacing those of a
    * measurement that is open. Does nothing while the element has no map. A
-   * `mode` or a point that is not valid is sent as `mapcairn-error`. See
+   * `mode` or a point that is not valid is sent as `mapcairn-error`, checked
+   * first, so even when the page did not name the `measure` tool. See
    * `MapHandle.showMeasurement`. In releases after `0.2.0`, not in `0.2.0` or
    * any earlier release.
    */

@@ -171,7 +171,7 @@ function MountedMapBody({
           setMode(mode);
           clearMeasure();
           for (const point of points) {
-            addPoint(point);
+            addPoint({ lat: point.lat, lng: point.lng });
           }
         },
       }),

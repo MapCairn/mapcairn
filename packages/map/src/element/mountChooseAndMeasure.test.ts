@@ -178,6 +178,38 @@ describe("showMeasurement on the handle", () => {
     await shows(element, /²/);
   });
 
+  it("keeps its own copy of the points, so a later change by the page changes nothing", async () => {
+    async function readoutAfterAddingAPoint(mutate: boolean) {
+      const { element, handle } = await mounted();
+      const points = LINE.map((point) => ({ ...point }));
+      handle.showMeasurement("distance", points);
+      await shows(element, /km/);
+      if (mutate) {
+        (points[1] as { lng: number }).lng = 60;
+      }
+      const add = await vi.waitFor(() => {
+        const found = element.querySelector<HTMLElement>(
+          '[data-testid="measure-add-point"]',
+        );
+        expect(found).not.toBeNull();
+        return found as HTMLElement;
+      });
+      add.click();
+      await vi.waitFor(() =>
+        expect(
+          element.querySelector<HTMLButtonElement>(
+            '[data-testid="measure-undo"]',
+          )?.disabled,
+        ).toBe(false),
+      );
+      return readout(element);
+    }
+
+    expect(await readoutAfterAddingAPoint(true)).toBe(
+      await readoutAfterAddingAPoint(false),
+    );
+  });
+
   it("clears an open measurement when given no points", async () => {
     const { element, handle } = await mounted();
     handle.showMeasurement("distance", LINE);
@@ -187,6 +219,14 @@ describe("showMeasurement on the handle", () => {
 
     await vi.waitFor(() => expect(readout(element)).not.toMatch(/km/));
     expect(element.querySelector(TOOLBAR)).not.toBeNull();
+  });
+
+  it("validates before it checks the tool, so a bad mode is an error even without the measure tool", async () => {
+    const { handle } = await mounted({ tools: ["settings"] });
+
+    expect(() => handle.showMeasurement("volume" as never, LINE)).toThrow(
+      MountMapError,
+    );
   });
 
   it("does nothing when the page did not name the measure tool", async () => {
@@ -206,6 +246,15 @@ describe("showMeasurement on the handle", () => {
       "distance",
       [{ lng: 1 }, { lat: 1, lng: 1 }],
       /points\[0\]\.lat/,
+    ],
+    [
+      "a longitude beyond 180",
+      "distance",
+      [
+        { lat: 1, lng: 1 },
+        { lat: 1, lng: 181 },
+      ],
+      /points\[1\]\.lng must be a number from -180 to 180/,
     ],
     [
       "a latitude out of range",

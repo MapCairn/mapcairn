@@ -50,7 +50,7 @@ export const SIZE_CEILINGS = {
  * The most the files of a package's bundle may weigh, in gzipped bytes: each
  * of its `dist` files that starts with the name of a bundle entry (`browser`),
  * and the notices file, each gzipped alone and added up. Just above what the
- * bundle weighs now (846,600 against about 846,552, with both React and Lit in
+ * bundle weighs now (846,700 against about 846,647, with both React and Lit in
  * it while the interface moves from one to the other), so a second copy of the
  * engine or of React (about 330 and 75 kilobytes gzipped) does not fit. The
  * rest of such a package is measured the same way and stays under
@@ -59,12 +59,12 @@ export const SIZE_CEILINGS = {
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  sdk: 846_600,
+  sdk: 846_700,
 };
 
 /**
  * The share of a bundle ceiling that is used before the check warns that the
- * headroom is thin: under 3% of the ceiling left (821,200 bytes of 846,600).
+ * headroom is thin: under 3% of the ceiling left (821,300 bytes of 846,700).
  * `docs/guides/releasing.md` says what a change that crosses it does.
  */
 export const HEADROOM_WARNING_SHARE = 0.97;

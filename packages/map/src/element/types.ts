@@ -323,11 +323,13 @@ export interface MapHandle {
   /**
    * Opens the measure tool showing these points in this mode, replacing the
    * mode and points of a measurement that is open. No points shows an empty
-   * measurement. Does nothing when the page did not name the `measure` tool,
-   * before the interface has drawn, and after `destroy()`. In releases after
+   * measurement. The input is checked first, so a bad mode or point is an
+   * error even when the page did not name the `measure` tool. Then it does
+   * nothing when the page did not name that tool, before the interface has
+   * drawn, and after `destroy()`. The points are copied. In releases after
    * `0.2.0`, not in `0.2.0` or any earlier release.
    * @throws MountMapError when `mode` is not `"distance"` or `"area"`, or a
-   * point is not a latitude and longitude in range.
+   * point has a latitude outside -90 to 90 or a longitude outside -180 to 180.
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /**
