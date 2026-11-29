@@ -46,6 +46,13 @@ function gone(element: HTMLElement, selector: string): Promise<void> {
   );
 }
 
+/** Waits for the message to carry the words: it is a live region, so its text can follow it. */
+function says(element: HTMLElement, words: string): Promise<void> {
+  return vi.waitFor(() =>
+    expect(element.querySelector(BANNER)?.textContent).toContain(words),
+  );
+}
+
 const radio = (element: HTMLElement, id: string) =>
   find(
     element,
@@ -88,8 +95,7 @@ describe("a basemap that cannot be loaded", () => {
     const adapter = tools.adapters[0] as FakeMapAdapter;
     adapter.failNextBasemap();
     (await radio(element, "liberty")).click();
-    const banner = await find(element, BANNER);
-    expect(banner.textContent).toContain(FAILED);
+    await says(element, FAILED);
     expect((await radio(element, "liberty")).checked).toBe(true);
     expect(state.settings.get().basemapId).toBeNull();
     expect(state.url.read().basemapId).not.toBe("liberty");
@@ -141,11 +147,14 @@ describe("a basemap that cannot be loaded", () => {
     const { element, tools } = await opened();
     (tools.adapters[0] as FakeMapAdapter).failNextBasemap();
     (await radio(element, "liberty")).click();
-    const banner = await find(element, BANNER);
-    const action = [...banner.querySelectorAll("button")].find(
-      (candidate) => candidate.textContent === GO_BACK,
-    );
-    action?.click();
+    const action = await vi.waitFor(() => {
+      const found = [
+        ...element.querySelectorAll<HTMLElement>(`${BANNER} button`),
+      ].find((candidate) => candidate.textContent === GO_BACK);
+      expect(found).toBeDefined();
+      return found as HTMLElement;
+    });
+    action.click();
     await gone(element, BANNER);
     expect((await radio(element, "bright")).checked).toBe(true);
   });
@@ -154,8 +163,7 @@ describe("a basemap that cannot be loaded", () => {
     const { element, tools } = await opened();
     (tools.adapters[0] as FakeMapAdapter).failNextBasemap();
     (await radio(element, "liberty")).click();
-    const banner = await find(element, BANNER);
-    banner.querySelector<HTMLElement>('button[aria-label="Dismiss"]')?.click();
+    (await find(element, `${BANNER} button[aria-label="Dismiss"]`)).click();
     await gone(element, BANNER);
     expect((await radio(element, "bright")).checked).toBe(true);
   });
@@ -197,8 +205,7 @@ describe("a map that cannot start on a basemap", () => {
       tools,
     );
     await handle.ready.catch(() => {});
-    const banner = await find(element, BANNER);
-    expect(banner.textContent).toContain(FAILED);
+    await says(element, FAILED);
     // The picker keeps showing the basemap the page asked to start on.
     (await button(element, "Map options")).click();
     expect((await radio(element, "liberty")).checked).toBe(true);
@@ -218,8 +225,7 @@ describe("a map that cannot start on a basemap", () => {
       tools,
     );
     await handle.ready.catch(() => {});
-    const banner = await find(element, BANNER);
-    banner.querySelector<HTMLElement>('button[aria-label="Dismiss"]')?.click();
+    (await find(element, `${BANNER} button[aria-label="Dismiss"]`)).click();
     await vi.waitFor(() =>
       expect(state.settings.get().basemapId).toBe("bright"),
     );
@@ -236,8 +242,7 @@ describe("a basemap whose tiles all fail", () => {
       expect((await radio(element, "liberty")).checked).toBe(true),
     );
     adapter.simulateBasemapUnavailable();
-    const banner = await find(element, BANNER);
-    expect(banner.textContent).toContain("Liberty is not available right now.");
+    await says(element, "Liberty is not available right now.");
     await vi.waitFor(async () =>
       expect((await radio(element, "liberty")).disabled).toBe(true),
     );
@@ -321,9 +326,9 @@ describe("a basemap whose tiles all fail", () => {
     const { element, tools } = await opened();
     (tools.adapters[0] as FakeMapAdapter).simulateBasemapUnavailable();
     // The default is down and there is nothing before it: the map stays.
-    const banner = await find(element, BANNER);
-    expect(banner.textContent).toContain("Bright is not available right now.");
-    const labels = [...banner.querySelectorAll("button")].map(
+    await says(element, "Bright is not available right now.");
+    await find(element, `${BANNER} button[aria-label="Dismiss"]`);
+    const labels = [...element.querySelectorAll(`${BANNER} button`)].map(
       (candidate) => candidate.textContent,
     );
     expect(labels).not.toContain(GO_BACK);
