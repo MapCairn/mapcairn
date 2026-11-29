@@ -12,18 +12,25 @@ import {
 } from "@mapcairn/sdk";
 import { useState } from "react";
 
+/** The zoom range of the one basemap, which the engine's own limits are. */
+const MIN_ZOOM = 0;
+const MAX_ZOOM = 22;
+
+/** A world view, so the map has something to draw at any size. */
+const WORLD_ZOOM = 2;
+
 /** The one basemap, whose style the check answers itself. */
 const BASEMAP: BasemapDefinition = {
   id: "hydration-check",
   name: "Hydration check",
   source: { kind: "vector", styleUrl: import.meta.env.VITE_STYLE_URL },
-  minZoom: 0,
-  maxZoom: 22,
+  minZoom: MIN_ZOOM,
+  maxZoom: MAX_ZOOM,
   attribution: [],
   appearance: "light",
 };
 
-const VIEW = { center: { lat: 0, lng: 0 }, zoom: 2, bearing: 0 };
+const VIEW = { center: { lat: 0, lng: 0 }, zoom: WORLD_ZOOM, bearing: 0 };
 
 const UNITS = [
   { value: "metric", label: "Metric" },

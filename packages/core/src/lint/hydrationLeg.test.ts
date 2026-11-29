@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   heldProblems,
+  hydrationPlan,
   INTERFACE_NOTICE_FOCUS,
   interfaceChunk,
   isInterfaceChunkUrl,
@@ -48,6 +49,10 @@ describe("isInterfaceChunkUrl", () => {
       ),
     ).toBe(false);
   });
+
+  it("says no to an address that is not one, as a message with no location has", () => {
+    expect(isInterfaceChunkUrl("", "elements-9xYz_1.js")).toBe(false);
+  });
 });
 
 describe("splice", () => {
@@ -62,9 +67,39 @@ describe("splice", () => {
   });
 });
 
-const SERVED = { hosts: 1, canvases: 1, groups: 1 };
+describe("hydrationPlan", () => {
+  it("runs for the packed packages, whether or not the file is there", () => {
+    expect(hydrationPlan({ published: null, hasElements: true })).toEqual({
+      action: "run",
+    });
+    expect(hydrationPlan({ published: null, hasElements: false })).toEqual({
+      action: "run",
+    });
+  });
+
+  it("runs for a published release that has the file", () => {
+    expect(hydrationPlan({ published: "0.3.0", hasElements: true })).toEqual({
+      action: "run",
+    });
+  });
+
+  it("skips, naming the version, for a published release that has no such file", () => {
+    expect(hydrationPlan({ published: "0.2.0", hasElements: false })).toEqual({
+      action: "skip",
+      line: "hydration in Chromium skipped: 0.2.0 fetches no part of its interface apart",
+    });
+  });
+});
+
+const SERVED = { hosts: 1, canvases: 1, groups: 1, sameRegion: true };
 
 describe("servedProblems", () => {
+  it("reports a region that the browser replaced with its own", () => {
+    expect(servedProblems({ ...SERVED, sameRegion: false })).toEqual([
+      "the server's map region was replaced during hydration",
+    ]);
+  });
+
   it("passes one region, one canvas and one control", () => {
     expect(servedProblems(SERVED)).toEqual([]);
   });

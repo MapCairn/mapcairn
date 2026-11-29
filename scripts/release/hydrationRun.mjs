@@ -46,11 +46,14 @@ const REPO = path.resolve(
 /** How long the page may take to reach any state the run waits for, in ms. */
 const WAIT_TIMEOUT = 30 * 1000;
 
-/** What a refused file makes the browser and the page log, which is the run's point and no fault. */
-const EXPECTED_WHEN_REFUSED = [
-  /Failed to load resource/,
-  /MapCairn could not load part of its interface/,
-];
+/** The size of the browser window, wide enough for the page's 640 px map. */
+const VIEWPORT = { width: 800, height: 600 };
+
+/** What the page logs when the interface file is refused, which is the run's point and no fault. */
+const INTERFACE_LOAD_LOG = /MapCairn could not load part of its interface/;
+
+/** What the browser logs for a failed request. It names no address, so the message's location is read too. */
+const FAILED_REQUEST_LOG = /Failed to load resource/;
 
 /** Records what the page reports about itself, from before its first script. */
 const COLLECT_VIOLATIONS = `
@@ -61,29 +64,74 @@ const COLLECT_VIOLATIONS = `
       blockedURI: event.blockedURI,
     });
   });
+  // The server's map region, marked as soon as the parser has made it and
+  // before the page's module script hydrates it, so a client re-mount that
+  // replaces it is seen.
+  new MutationObserver((_records, observer) => {
+    const region = document.querySelector("[data-map-host]");
+    if (region !== null) {
+      region.__fromTheServer = true;
+      observer.disconnect();
+    }
+  }).observe(document, { childList: true, subtree: true });
 `;
+
+/**
+ * Whether the page's first map region is the one the server drew.
+ *
+ * @param {import("playwright-core").Page} page
+ * @returns {Promise<boolean>}
+ */
+function isServersRegion(page) {
+  return page.evaluate(
+    () =>
+      /** @type {any} */ (document.querySelector("[data-map-host]"))
+        ?.__fromTheServer === true,
+  );
+}
+
+/** Lets the interface file through. */
+const passThrough = (/** @type {import("playwright-core").Route} */ route) =>
+  route.continue();
+
+/**
+ * Holds the interface file's request until the run decides what becomes of it.
+ *
+ * @returns {{ onChunk: (route: import("playwright-core").Route) => void, held: Promise<import("playwright-core").Route> }}
+ */
+function holdBack() {
+  /** @type {(route: import("playwright-core").Route) => void} */
+  let onChunk = () => undefined;
+  const held = new Promise((resolve) => {
+    onChunk = resolve;
+  });
+  return { onChunk, held };
+}
 
 /**
  * @typedef {object} Opened
  * @property {import("playwright-core").Page} page
- * @property {Promise<import("playwright-core").Route>} held The request for the interface file, once the page makes it and when it is held back.
- * @property {() => Promise<string[]>} problems What the page did wrong that no scenario looks for itself.
+ * @property {() => Promise<string[]>} problems What the page did wrong that no run looks for itself.
  */
 
 /**
- * Opens the page in a fresh context. The interface file is passed through, or
- * held until the scenario decides what becomes of it.
+ * Opens the page in a fresh context.
  *
  * @param {import("playwright-core").Browser} browser
  * @param {string} origin
- * @param {string} chunk The interface file's name.
- * @param {"serve" | "hold"} mode
- * @param {RegExp[]} expectedErrors Console errors that are not a fault in this scenario.
+ * @param {object} options
+ * @param {string} options.chunk The interface file's name.
+ * @param {(route: import("playwright-core").Route) => void} options.onChunk What becomes of a request for it.
+ * @param {(message: import("playwright-core").ConsoleMessage) => boolean} [options.expected] Console errors that are no fault in this run.
  * @returns {Promise<Opened>}
  */
-async function open(browser, origin, chunk, mode, expectedErrors) {
+async function open(
+  browser,
+  origin,
+  { chunk, onChunk, expected = () => false },
+) {
   const context = await browser.newContext({
-    viewport: { width: 800, height: 600 },
+    viewport: VIEWPORT,
     serviceWorkers: "block",
   });
   await context.addInitScript(COLLECT_VIOLATIONS);
@@ -94,15 +142,7 @@ async function open(browser, origin, chunk, mode, expectedErrors) {
   /** @type {string[]} */
   const pageErrors = [];
   context.on("request", (request) => requests.push(request.url()));
-  /** @type {(route: import("playwright-core").Route) => void} */
-  let arrived = () => undefined;
-  const held = new Promise((resolve) => {
-    arrived = resolve;
-  });
-  await context.route(
-    (url) => isInterfaceChunkUrl(url.href, chunk),
-    (route) => (mode === "hold" ? arrived(route) : route.continue()),
-  );
+  await context.route((url) => isInterfaceChunkUrl(url.href, chunk), onChunk);
   await context.route(
     (url) => classifyRequest(url.href, origin) !== "page",
     (route) => {
@@ -118,10 +158,7 @@ async function open(browser, origin, chunk, mode, expectedErrors) {
   );
   const page = await context.newPage();
   page.on("console", (message) => {
-    if (
-      message.type() === "error" &&
-      !expectedErrors.some((expected) => expected.test(message.text()))
-    ) {
+    if (message.type() === "error" && !expected(message)) {
       consoleErrors.push(message.text());
     }
   });
@@ -129,7 +166,6 @@ async function open(browser, origin, chunk, mode, expectedErrors) {
   await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
   return {
     page,
-    held,
     problems: async () => {
       const reports = await page.evaluate(() => ({
         violations: /** @type {any} */ (window).__violations,
@@ -213,11 +249,15 @@ async function waitForControl(page) {
  * @returns {Promise<string[]>}
  */
 async function served(browser, origin, chunk) {
-  const { page, problems } = await open(browser, origin, chunk, "serve", []);
+  const { page, problems } = await open(browser, origin, {
+    chunk,
+    onChunk: passThrough,
+  });
   await waitForControl(page);
   await waitForMap(page);
   const seen = await count(page);
-  return [...servedProblems(seen), ...(await problems())];
+  const sameRegion = await isServersRegion(page);
+  return [...servedProblems({ ...seen, sameRegion }), ...(await problems())];
 }
 
 /**
@@ -230,26 +270,14 @@ async function served(browser, origin, chunk) {
  * @returns {Promise<string[]>}
  */
 async function heldBack(browser, origin, chunk) {
-  const { page, held, problems } = await open(
-    browser,
-    origin,
-    chunk,
-    "hold",
-    [],
-  );
+  const { onChunk, held } = holdBack();
+  const { page, problems } = await open(browser, origin, { chunk, onChunk });
   const route = await requested(held);
   await waitForMap(page);
   const meanwhile = await count(page);
-  await page.evaluate(() => {
-    /** @type {any} */ (document.querySelector("[data-map-host]")).__kept =
-      true;
-  });
   await route.continue();
   await waitForControl(page);
   const after = await count(page);
-  const sameRegion = await page.evaluate(
-    () => /** @type {any} */ (document.querySelector("[data-map-host]")).__kept,
-  );
   return [
     ...heldProblems({
       groupsWhileHeld: meanwhile.groups,
@@ -257,36 +285,41 @@ async function heldBack(browser, origin, chunk) {
       failedWhileHeld: meanwhile.notices > 0,
       groupsAfter: after.groups,
       canvasesAfter: after.canvases,
-      sameRegion: sameRegion === true,
+      sameRegion: await isServersRegion(page),
     }),
     ...(await problems()),
   ];
 }
 
 /**
- * The file refused after the map was drawn, with focus inside the view or on a
- * button outside it.
+ * The file refused after the map was drawn and something on the page was
+ * given focus.
  *
  * @param {import("playwright-core").Browser} browser
  * @param {string} origin
  * @param {string} chunk
- * @param {boolean} focusWasInside
+ * @param {(page: import("playwright-core").Page) => import("playwright-core").Locator} focusTarget What to focus before the refusal.
  * @returns {Promise<string[]>}
  */
-async function refused(browser, origin, chunk, focusWasInside) {
-  const { page, held, problems } = await open(
-    browser,
-    origin,
+async function refusedAfterFocusing(browser, origin, chunk, focusTarget) {
+  const { onChunk, held } = holdBack();
+  const { page, problems } = await open(browser, origin, {
     chunk,
-    "hold",
-    EXPECTED_WHEN_REFUSED,
-  );
+    onChunk,
+    expected: (message) =>
+      INTERFACE_LOAD_LOG.test(message.text()) ||
+      (FAILED_REQUEST_LOG.test(message.text()) &&
+        isInterfaceChunkUrl(message.location().url, chunk)),
+  });
   const route = await requested(held);
   await waitForMap(page);
-  await (focusWasInside
-    ? page.locator("[data-map-host]")
-    : page.getByTestId("outside")
-  ).focus();
+  await focusTarget(page).focus();
+  const focusWasInside = await page.evaluate(
+    () =>
+      document
+        .querySelector("[data-map-host]")
+        ?.contains(document.activeElement) === true,
+  );
   await route.abort("failed");
   await page
     .locator('[data-map-host][data-state="error"]')
@@ -333,8 +366,11 @@ export async function hydrateServerRender(
   const { render } = await import(
     pathToFileURL(path.resolve(serverBundle)).href
   );
-  const page = path.join(root, "index.html");
-  await writeFile(page, splice(await readFile(page, "utf8"), render()));
+  const indexFile = path.join(root, "index.html");
+  await writeFile(
+    indexFile,
+    splice(await readFile(indexFile, "utf8"), render()),
+  );
   const chunk = interfaceChunk(await readdir(path.join(root, "assets")));
 
   const { chromium } = createRequire(path.join(REPO, "package.json"))(
@@ -361,11 +397,17 @@ export async function hydrateServerRender(
       { name: "file held back", run: () => heldBack(browser, origin, chunk) },
       {
         name: "file refused, focus in the view",
-        run: () => refused(browser, origin, chunk, true),
+        run: () =>
+          refusedAfterFocusing(browser, origin, chunk, (page) =>
+            page.locator("[data-map-host]"),
+          ),
       },
       {
         name: "file refused, focus outside the view",
-        run: () => refused(browser, origin, chunk, false),
+        run: () =>
+          refusedAfterFocusing(browser, origin, chunk, (page) =>
+            page.getByTestId("outside"),
+          ),
       },
     ];
     /** @type {string[]} */

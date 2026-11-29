@@ -41,9 +41,9 @@
  *
  * The umbrella app also draws a real map in a browser (`checkRealMap`), and so
  * do the quickstart leg (`checkQuickstart`), the hydration leg
- * (`checkHydration`) and the browser bundle's (`checkBrowserBundle`). They start the repository's Playwright Chromium and a
- * static server on 127.0.0.1, and the bundle's also a Vite development server;
- * each runs in a child process that stops what it started. The other legs start
+ * (`checkHydration`) and the browser bundle's (`checkBrowserBundle`). They
+ * start the repository's Playwright Chromium and a static server on 127.0.0.1,
+ * and the bundle's also a Vite development server; each runs in a child process that stops what it started. The other legs start
  * none: the page is rendered by calling the built render function in Node.
  */
 import { spawnSync } from "node:child_process";
@@ -108,6 +108,7 @@ import {
   headlessManifest,
   isHeadlessAppFile,
 } from "./headlessLeg.mjs";
+import { hydrationPlan } from "./hydrationLeg.mjs";
 import { isolatedEnvironment, runNpm } from "./npm.mjs";
 import { findTarballs, packTarballs, readTarballFile } from "./packCheck.mjs";
 import {
@@ -1461,6 +1462,23 @@ const HYDRATION_FIXTURE = path.join(
  * @returns {string[]} One line for each check.
  */
 function checkHydration(app, prefix, published) {
+  const hydration = hydrationPlan({
+    published,
+    hasElements: existsSync(
+      path.join(
+        app,
+        "node_modules",
+        "@mapcairn",
+        "map",
+        "dist",
+        "lit",
+        "elements.js",
+      ),
+    ),
+  });
+  if (hydration.action === "skip") {
+    return [`${prefix}${hydration.line}`];
+  }
   const executable = chromiumExecutable(REPO);
   const plan = browserLegPlan({
     playwright: playwrightAvailable(REPO),
@@ -1471,20 +1489,6 @@ function checkHydration(app, prefix, published) {
   }
   if (plan.action === "skip") {
     return [`${prefix}${plan.line}`];
-  }
-  const elements = path.join(
-    app,
-    "node_modules",
-    "@mapcairn",
-    "map",
-    "dist",
-    "lit",
-    "elements.js",
-  );
-  if (published !== null && !existsSync(elements)) {
-    return [
-      `${prefix}hydration in Chromium skipped: ${published} fetches no part of its interface apart`,
-    ];
   }
   const page = path.join(app, "hydration");
   cpSync(HYDRATION_FIXTURE, page, { recursive: true });

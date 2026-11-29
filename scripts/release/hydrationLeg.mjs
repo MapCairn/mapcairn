@@ -51,7 +51,32 @@ export function interfaceChunk(files) {
  * @returns {boolean}
  */
 export function isInterfaceChunkUrl(url, chunk) {
-  return new URL(url).pathname.endsWith(`/${chunk}`);
+  try {
+    return new URL(url).pathname.endsWith(`/${chunk}`);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether the leg runs. The packed packages always do, so a change that takes
+ * the interface file away fails the leg instead of skipping it. A published
+ * release from before the interface was fetched apart has no such file, and
+ * the leg has nothing to hold back or refuse there.
+ *
+ * @param {{ published: string | null, hasElements: boolean }} input
+ *   `published` is the version under check, or null for the packed packages;
+ *   `hasElements` is whether `@mapcairn/map` ships `dist/lit/elements.js`.
+ * @returns {{ action: "run" } | { action: "skip", line: string }}
+ */
+export function hydrationPlan({ published, hasElements }) {
+  if (published !== null && !hasElements) {
+    return {
+      action: "skip",
+      line: `hydration in Chromium skipped: ${published} fetches no part of its interface apart`,
+    };
+  }
+  return { action: "run" };
 }
 
 /** The empty element the page's script hydrates. */
@@ -88,11 +113,14 @@ function arrivedProblems(groups) {
  * The problems with a run where the file was served: the server's region and
  * its one map are kept, and the control appears once.
  *
- * @param {{ hosts: number, canvases: number, groups: number }} seen
+ * @param {{ hosts: number, canvases: number, groups: number, sameRegion: boolean }} seen
  * @returns {string[]}
  */
-export function servedProblems({ hosts, canvases, groups }) {
+export function servedProblems({ hosts, canvases, groups, sameRegion }) {
   return [
+    ...(sameRegion
+      ? []
+      : ["the server's map region was replaced during hydration"]),
     ...(hosts === 1 ? [] : [`the page has ${hosts} map regions, not one`]),
     ...(canvases === 1
       ? []
