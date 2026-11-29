@@ -11,13 +11,25 @@ import type {
   ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
-import type { MapTool, MountLanguage } from "@mapcairn/map";
+import type {
+  MapTool,
+  MountAbout,
+  MountEngineNotice,
+  MountLanguage,
+  MountLink,
+  MountNotes,
+} from "@mapcairn/map";
 
 export type {
   MapHandle,
   MapHandleEvents as MapEvents,
   MapUpdate,
+  MountAbout,
+  MountEngineNotice,
   MountLanguage,
+  MountLink,
+  MountNotes,
+  NoticeAction,
   SetViewOptions,
 } from "@mapcairn/map";
 
@@ -94,6 +106,16 @@ export interface MountMapOptions {
    * out, because a page has one `main` landmark and usually has its own.
    */
   readonly mainLandmark?: boolean;
+  /** Notes in the page's words, for what the map does not know. See `MountNotes`. */
+  readonly notes?: MountNotes;
+  /** Where the privacy policy is, shown as a link under Privacy in Settings. No link when left out. */
+  readonly privacyHref?: string;
+  /** The About block in Help. None when left out. */
+  readonly about?: MountAbout;
+  /** A link to the page's own About page, listed after the map credits. None when left out. */
+  readonly creditsLink?: MountLink;
+  /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event. None when left out. */
+  readonly engineNotice?: MountEngineNotice;
   /** The providers the page writes. */
   readonly services?: MountServices;
 }

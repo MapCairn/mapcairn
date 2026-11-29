@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { DevicePreferences } from "@mapcairn/core";
-import type { BannersView, ConnectionNoticeKind } from "./types";
+import type { DevicePreferences, MapEngineErrorReason } from "@mapcairn/core";
+import type {
+  BannersView,
+  ConnectionNoticeKind,
+  EngineNoticeKind,
+} from "./types";
 
 /**
  * How long the browser's online signal must hold before the person is told it
@@ -10,6 +14,15 @@ import type { BannersView, ConnectionNoticeKind } from "./types";
  * never said.
  */
 export const CONNECTION_SETTLE_MS = 1500;
+
+/**
+ * The notice each reason for a map that cannot run is said by. A reason left
+ * out is said elsewhere: no WebGL and a failed load of the interface each draw
+ * their own notice in the map's place, and a failed image export is not the
+ * map's failure.
+ */
+const ENGINE_NOTICES: Partial<Record<MapEngineErrorReason, EngineNoticeKind>> =
+  { "load-failed": "failed", stopped: "stopped" };
 
 /** What the status banners are built over. */
 export interface BannersOptions {
@@ -38,6 +51,8 @@ export function createBanners({ preferences, changed }: BannersOptions) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let tileFailed = false;
   let tileDismissed = false;
+  let engine: EngineNoticeKind | null = null;
+  let engineDismissed = false;
   let view: BannersView | undefined;
 
   const watch = (): void => {
@@ -74,14 +89,25 @@ export function createBanners({ preferences, changed }: BannersOptions) {
     dismissTileError: (): void => {
       tileDismissed = true;
     },
+    engineErrorChanged: (reason: MapEngineErrorReason | null): void => {
+      engine = reason === null ? null : (ENGINE_NOTICES[reason] ?? null);
+      if (engine === null) {
+        engineDismissed = false;
+      }
+    },
+    dismissEngineError: (): void => {
+      engineDismissed = true;
+    },
     view: (): BannersView => {
       const next = {
         connection: notice,
         tileError: tileFailed && !tileDismissed && notice === null,
+        engine: engineDismissed ? null : engine,
       };
       if (
         view?.connection !== next.connection ||
-        view.tileError !== next.tileError
+        view.tileError !== next.tileError ||
+        view.engine !== next.engine
       ) {
         view = next;
       }

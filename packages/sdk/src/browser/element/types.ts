@@ -13,6 +13,7 @@ import type {
   MountLanguage,
   MountMapOptions,
   MountServices,
+  NoticeAction,
 } from "../types";
 
 /**
@@ -35,6 +36,12 @@ export interface MapCairnMapEventMap {
    * engine failed.
    */
   "mapcairn-error": CustomEvent<MapEngineError | MountMapError>;
+  /**
+   * The button of a notice the page worded was pressed: `detail.notice` names
+   * it. Sent only for the action of `engineNotice`, and what it does, such as
+   * reloading the page, is the page's to decide.
+   */
+  "mapcairn-notice-action": CustomEvent<NoticeAction>;
 }
 
 /**
@@ -60,6 +67,21 @@ export interface MapCairnMapElement extends HTMLElement {
   layers: MountMapOptions["layers"];
   /** Languages to offer besides English. Setting it draws the map again. */
   languages: readonly MountLanguage[] | undefined;
+  /** Notes in the page's words, for what the map does not know. See `MountNotes`. Setting it draws the map again. */
+  notes: MountMapOptions["notes"];
+  /** Where the privacy policy is, for a link in Settings. Setting it draws the map again. */
+  privacyHref: string | undefined;
+  /** The About block in Help. Setting it draws the map again. */
+  about: MountMapOptions["about"];
+  /** A link to the page's About page, listed after the map credits. Setting it draws the map again. */
+  creditsLink: MountMapOptions["creditsLink"];
+  /**
+   * The notice for a map that could not start or stopped working, with the
+   * choice of a button, which sends `mapcairn-notice-action` and does nothing
+   * else, because what a reload would reload is the page's to decide. The map
+   * draws no such notice of its own. Setting it draws the map again.
+   */
+  engineNotice: MountMapOptions["engineNotice"];
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map

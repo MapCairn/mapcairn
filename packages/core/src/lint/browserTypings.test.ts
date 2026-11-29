@@ -260,6 +260,11 @@ describe("what the build appends to the declarations", () => {
                       basemaps?: MapCairnMapElement["basemaps"];
                       layers?: MapCairnMapElement["layers"];
                       languages?: MapCairnMapElement["languages"];
+                      notes?: MapCairnMapElement["notes"];
+                      privacyHref?: MapCairnMapElement["privacyHref"];
+                      about?: MapCairnMapElement["about"];
+                      creditsLink?: MapCairnMapElement["creditsLink"];
+                      engineNotice?: MapCairnMapElement["engineNotice"];
                       regionId?: MapCairnMapElement["regionId"];
                       mainLandmark?: MapCairnMapElement["mainLandmark"];
                       view?: MapCairnMapElement["view"];
@@ -268,6 +273,7 @@ describe("what the build appends to the declarations", () => {
                       "onmapcairn-click"?: (event: MapCairnMapEventMap["mapcairn-click"]) => void;
                       "onmapcairn-feature-tap"?: (event: MapCairnMapEventMap["mapcairn-feature-tap"]) => void;
                       "onmapcairn-error"?: (event: MapCairnMapEventMap["mapcairn-error"]) => void;
+                      "onmapcairn-notice-action"?: (event: MapCairnMapEventMap["mapcairn-notice-action"]) => void;
                   };
               }
           }

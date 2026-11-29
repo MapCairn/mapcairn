@@ -200,6 +200,8 @@ export function createMapController({
     dismissConnectionNotice: andSync(banners.dismissConnection),
     tileErrorChanged: andSync(banners.tileErrorChanged),
     dismissTileError: andSync(banners.dismissTileError),
+    engineErrorChanged: andSync(banners.engineErrorChanged),
+    dismissEngineError: andSync(banners.dismissEngineError),
 
     dispose: () => {
       for (const release of releases.splice(0)) {

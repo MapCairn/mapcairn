@@ -822,6 +822,7 @@ describe("events", () => {
       ["click", "mapcairn-click", { lat: 5, lng: 6 }],
       ["featuretap", "mapcairn-feature-tap", { layerId: "a" }],
       ["error", "mapcairn-error", new Error("engine")],
+      ["noticeaction", "mapcairn-notice-action", { notice: "engine" }],
     ];
     for (const [type, eventName, payload] of pairs) {
       const seen = vi.fn();
@@ -999,5 +1000,69 @@ describe("the page structure and the brand container", () => {
       (element as unknown as { brand: unknown }).brand = document.body;
     }).toThrow(TypeError);
     expect(element.brand).toBe(brand);
+  });
+});
+
+describe("the words and links a page gives as properties", () => {
+  const about = {
+    heading: "About",
+    text: "Text",
+    link: { href: "https://example.org", label: "Source" },
+  };
+
+  it("passes each to the map, and nothing for one that was not set", async () => {
+    const test = setup();
+    const bare = make(test);
+    const given = make(test);
+    given.notes = { privacy: "Nothing is kept." };
+    given.privacyHref = "/privacy";
+    given.about = about;
+    given.creditsLink = { href: "/about", label: "About" };
+    given.engineNotice = { failed: "Failed.", stopped: "Stopped." };
+    document.body.append(bare, given);
+    await settle();
+    expect(test.options[0]).toEqual({});
+    expect(test.options[1]).toEqual({
+      notes: { privacy: "Nothing is kept." },
+      privacyHref: "/privacy",
+      about,
+      creditsLink: { href: "/about", label: "About" },
+      engineNotice: { failed: "Failed.", stopped: "Stopped." },
+    });
+  });
+
+  it("draws the map again for a change, and not for new objects with the same data", async () => {
+    const test = setup();
+    const element = make(test);
+    element.about = about;
+    document.body.append(element);
+    await settle();
+    element.about = { ...about, link: { ...about.link } };
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(1);
+    element.about = { ...about, text: "Other" };
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(2);
+    element.about = undefined;
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(3);
+    expect(test.options[2]).not.toHaveProperty("about");
+  });
+
+  it("keeps what an element was given before it was defined", async () => {
+    names += 1;
+    const name = `test-words-${names}`;
+    const element = document.createElement(name) as MapCairnMapElement;
+    element.notes = { routing: "Early." };
+    document.body.append(element);
+    const tools = harness();
+    const options: MountMapOptions[] = [];
+    defineElement(name, (host, given) => {
+      options.push(given);
+      return mount(host, given, tools.dependencies);
+    });
+    await settle();
+    expect(Object.hasOwn(element, "notes")).toBe(false);
+    expect(options[0]?.notes).toEqual({ routing: "Early." });
   });
 });

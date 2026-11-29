@@ -46,6 +46,11 @@ declare module "react" {
         basemaps?: MapCairnMapElement["basemaps"];
         layers?: MapCairnMapElement["layers"];
         languages?: MapCairnMapElement["languages"];
+        notes?: MapCairnMapElement["notes"];
+        privacyHref?: MapCairnMapElement["privacyHref"];
+        about?: MapCairnMapElement["about"];
+        creditsLink?: MapCairnMapElement["creditsLink"];
+        engineNotice?: MapCairnMapElement["engineNotice"];
         regionId?: MapCairnMapElement["regionId"];
         mainLandmark?: MapCairnMapElement["mainLandmark"];
         view?: MapCairnMapElement["view"];
@@ -61,6 +66,9 @@ declare module "react" {
         ) => void;
         "onmapcairn-error"?: (
           event: MapCairnMapEventMap["mapcairn-error"],
+        ) => void;
+        "onmapcairn-notice-action"?: (
+          event: MapCairnMapEventMap["mapcairn-notice-action"],
         ) => void;
       };
     }

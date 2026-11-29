@@ -11,7 +11,12 @@ import type {
 } from "@mapcairn/core";
 import type { MountMapError } from "./MountMapError";
 import type { HostSlots } from "./mount";
-import type { MapCairnOptions, MapHandle, MountLanguage } from "./types";
+import type {
+  MapCairnOptions,
+  MapHandle,
+  MountLanguage,
+  NoticeAction,
+} from "./types";
 
 /**
  * The events a `<mapcairn-map>` sends, by name. Each is a `CustomEvent` that
@@ -31,6 +36,12 @@ export interface MapCairnMapEventMap {
    * engine failed.
    */
   "mapcairn-error": CustomEvent<MapEngineError | MountMapError>;
+  /**
+   * The button of a notice the page worded was pressed: `detail.notice` names
+   * it. Sent only for the action of `engineNotice`, and what it does, such as
+   * reloading the page, is the page's to decide.
+   */
+  "mapcairn-notice-action": CustomEvent<NoticeAction>;
 }
 
 /**
@@ -75,6 +86,21 @@ export interface MapCairnMapElement extends HTMLElement {
    * when `services` has `languages`. Setting it draws the map again.
    */
   languages: readonly MountLanguage[] | undefined;
+  /** Notes in the page's words, for what the map does not know. See {@link MapCairnOptions.notes}. Setting it draws the map again. */
+  notes: MapCairnOptions["notes"];
+  /** Where the privacy policy is, for a link in Settings. Setting it draws the map again. */
+  privacyHref: string | undefined;
+  /** The About block in Help. Setting it draws the map again. */
+  about: MapCairnOptions["about"];
+  /** A link to the page's About page, listed after the map credits. Setting it draws the map again. */
+  creditsLink: MapCairnOptions["creditsLink"];
+  /**
+   * The notice for a map that could not start or stopped working, with the
+   * choice of a button, which sends `mapcairn-notice-action` and does nothing
+   * else, because what a reload would reload is the page's to decide. The map
+   * draws no such notice of its own. Setting it draws the map again.
+   */
+  engineNotice: MapCairnOptions["engineNotice"];
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map

@@ -160,7 +160,7 @@ describe("the tile error", () => {
     const { controller, go } = setup();
     controller.tileErrorChanged(true);
     go(false);
-    expect(controller.getState().banners).toEqual({
+    expect(controller.getState().banners).toMatchObject({
       connection: "offline",
       tileError: false,
     });
@@ -176,5 +176,49 @@ describe("the tile error", () => {
     controller.tileErrorChanged(true);
     controller.tileErrorChanged(true);
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the engine error", () => {
+  const engine = (controller: ReturnType<typeof setup>["controller"]) =>
+    controller.getState().banners.engine;
+
+  it("says a map that failed to start or stopped, which a reload might fix", () => {
+    const { controller } = setup();
+    expect(engine(controller)).toBeNull();
+    controller.engineErrorChanged("load-failed");
+    expect(engine(controller)).toBe("failed");
+    controller.engineErrorChanged("stopped");
+    expect(engine(controller)).toBe("stopped");
+  });
+
+  it.each([
+    "webgl-unavailable",
+    "interface-load-failed",
+    "export-failed",
+  ] as const)("leaves %s to what else says it", (reason) => {
+    const { controller } = setup();
+    controller.engineErrorChanged(reason);
+    expect(engine(controller)).toBeNull();
+  });
+
+  it("is gone when the map works again, and a dismissed one comes back for the next failure only", () => {
+    const { controller } = setup();
+    controller.engineErrorChanged("stopped");
+    controller.dismissEngineError();
+    expect(engine(controller)).toBeNull();
+    controller.engineErrorChanged("stopped");
+    expect(engine(controller)).toBeNull();
+    controller.engineErrorChanged(null);
+    controller.engineErrorChanged("stopped");
+    expect(engine(controller)).toBe("stopped");
+  });
+
+  it("is kept apart from the connection notice, which does not hide it", () => {
+    const { controller, go } = setup();
+    controller.engineErrorChanged("stopped");
+    go(false);
+    expect(controller.getState().banners.connection).toBe("offline");
+    expect(engine(controller)).toBe("stopped");
   });
 });

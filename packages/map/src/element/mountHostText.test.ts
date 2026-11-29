@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+/** The words and links a page gives a mounted map as plain data. */
+import {
+  createFakeMapAdapterFactory,
+  type FakeMapAdapter,
+  FakeRoutingProvider,
+  MapEngineError,
+} from "@mapcairn/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  button,
+  container,
+  destroyMounted,
+  drawn,
+  harness,
+  mountOn,
+} from "./elementTestHarness";
+import { MountMapError } from "./MountMapError";
+import type { MapCairnOptions } from "./types";
+
+afterEach(destroyMounted);
+
+function find(element: HTMLElement, selector: string): Promise<HTMLElement> {
+  return vi.waitFor(() => {
+    const found = element.querySelector<HTMLElement>(selector);
+    expect(found, selector).not.toBeNull();
+    return found as HTMLElement;
+  });
+}
+
+async function openSettings(options: MapCairnOptions) {
+  const element = container();
+  await drawn(mountOn(element, harness(), { tools: ["settings"], ...options }));
+  (await button(element, "Settings")).click();
+  await find(element, '[data-testid="sheet-section-help"]');
+  return element;
+}
+
+describe("the notes", () => {
+  it("shows the privacy note under Privacy, and a link to the policy when the page names one", async () => {
+    const element = await openSettings({
+      notes: { privacy: "This page keeps nothing about you." },
+      privacyHref: "/privacy",
+    });
+    expect(element.textContent).toContain("This page keeps nothing about you.");
+    expect(element.querySelector('a[href="/privacy"]')).not.toBeNull();
+  });
+
+  it("shows no Privacy part when the page gave neither", async () => {
+    const element = await openSettings({});
+    expect(element.textContent).not.toContain("Privacy");
+  });
+
+  it("reads a message key in the map's language and any other text as written", async () => {
+    const element = await openSettings({
+      notes: { privacy: "settings.privacy.default" },
+    });
+    expect(element.textContent).not.toContain("settings.privacy.default");
+    expect(
+      element.querySelector('[data-testid="settings-privacy-note"]')
+        ?.textContent,
+    ).not.toBe("");
+  });
+
+  it("puts the routing note under the directions buttons", async () => {
+    const element = container();
+    await drawn(
+      mountOn(element, harness(), {
+        tools: ["directions"],
+        notes: { routing: "Routes come from the depot's server." },
+        services: { routing: new FakeRoutingProvider() },
+      }),
+    );
+    (await button(element, "Directions")).click();
+    expect(
+      (await find(element, '[data-testid="directions-note"]')).textContent,
+    ).toBe("Routes come from the depot's server.");
+  });
+
+  it("puts the pin lookup note under the address lookup", async () => {
+    const element = container();
+    await drawn(
+      mountOn(element, harness(), {
+        tools: ["map-options"],
+        notes: { pinLookup: "Lookups go to the depot's geocoder." },
+      }),
+    );
+    (await button(element, "Map options")).click();
+    (await find(element, '[data-testid="drop-pin-button"]')).click();
+    expect(
+      (await find(element, '[data-testid="pin-lookup-note"]')).textContent,
+    ).toBe("Lookups go to the depot's geocoder.");
+  });
+});
+
+describe("the About block and the credits link", () => {
+  const about = {
+    heading: "About this map",
+    text: "Open source, from the depot.",
+    link: { href: "https://example.org/source", label: "Source code" },
+    homeLink: { href: "/about", label: "About the depot" },
+  };
+
+  it("shows the About block in Help, with its links", async () => {
+    const element = await openSettings({ about });
+    expect(element.textContent).toContain("About this map");
+    expect(element.textContent).toContain("Open source, from the depot.");
+    expect(
+      element.querySelector('a[href="https://example.org/source"]')
+        ?.textContent,
+    ).toContain("Source code");
+    expect(element.querySelector('a[href="/about"]')).not.toBeNull();
+  });
+
+  it("shows no About block when the page gave none", async () => {
+    const element = await openSettings({});
+    expect(element.textContent).not.toContain("About this map");
+  });
+
+  it("lists the credits link after the credits", async () => {
+    const element = container();
+    await drawn(
+      mountOn(element, harness(), {
+        creditsLink: { href: "/about", label: "About the depot" },
+      }),
+    );
+    (await button(element, "Map credits")).click();
+    const link = await find(element, 'a[href="/about"]');
+    expect(link.textContent).toBe("About the depot");
+  });
+
+  it("leaves out a link whose address is not a path or a web address", async () => {
+    const element = await openSettings({
+      about: { ...about, link: { href: "javascript:alert(1)", label: "Bad" } },
+    });
+    expect(element.querySelector('a[href^="javascript"]')).toBeNull();
+  });
+});
+
+describe("what it refuses", () => {
+  it.each([
+    ["notes that are not an object", { notes: "text" }, /notes/],
+    ["a note that is not text", { notes: { privacy: 3 } }, /notes\.privacy/],
+    [
+      "an About block with no link",
+      { about: { heading: "h", text: "t" } },
+      /about\.link/,
+    ],
+    [
+      "a link with no address",
+      { creditsLink: { label: "x" } },
+      /creditsLink\.href/,
+    ],
+    ["a privacy address that is not text", { privacyHref: 4 }, /privacyHref/],
+    [
+      "an engine notice with no words for a stop",
+      { engineNotice: { failed: "x" } },
+      /engineNotice\.stopped/,
+    ],
+  ])("%s", (_why, options, pattern) => {
+    expect(() =>
+      mountOn(container(), harness(), options as unknown as MapCairnOptions),
+    ).toThrow(MountMapError);
+    expect(() =>
+      mountOn(container(), harness(), options as unknown as MapCairnOptions),
+    ).toThrow(pattern);
+  });
+});
+
+describe("the notice for a map that cannot run", () => {
+  const engineNotice = {
+    failed: "The map could not start.",
+    stopped: "The map stopped working.",
+    action: "Reload the page",
+  };
+  const notice = '[data-testid="engine-error"]';
+
+  async function withAdapters(options: MapCairnOptions) {
+    const tools = harness();
+    const element = container();
+    const handle = mountOn(element, tools, options);
+    await drawn(handle);
+    return { element, handle, adapter: tools.adapters[0] as FakeMapAdapter };
+  }
+
+  it("says the map stopped, in the host's words, once the engine stops after it loaded", async () => {
+    const { element, adapter } = await withAdapters({ engineNotice });
+    adapter.simulateFatalError();
+    const shown = await find(element, notice);
+    expect(shown.textContent).toContain("The map stopped working.");
+    expect(shown.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it("says the map could not start in other words", async () => {
+    const tools = harness((onCreate) => () => {
+      const adapter = createFakeMapAdapterFactory(onCreate)();
+      (adapter as unknown as { mount: () => Promise<void> }).mount = () =>
+        Promise.reject(new MapEngineError("load-failed"));
+      return adapter;
+    });
+    const element = container();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const handle = mountOn(element, tools, { engineNotice });
+    await expect(handle.ready).rejects.toBeInstanceOf(MapEngineError);
+    expect((await find(element, notice)).textContent).toContain(
+      "The map could not start.",
+    );
+  });
+
+  it("draws nothing when the page gave no words, as before", async () => {
+    const { element, adapter } = await withAdapters({});
+    adapter.simulateFatalError();
+    await vi.waitFor(() =>
+      expect(element.querySelector('[data-state="error"]')).not.toBeNull(),
+    );
+    expect(element.querySelector(notice)).toBeNull();
+  });
+
+  it("offers no action unless the page named one", async () => {
+    const { element, adapter } = await withAdapters({
+      engineNotice: { failed: "x", stopped: "Stopped." },
+    });
+    adapter.simulateFatalError();
+    const shown = await find(element, notice);
+    const buttons = [...shown.querySelectorAll("button")];
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]?.getAttribute("aria-label")).toBe("Dismiss");
+  });
+
+  it("says so, and does nothing else, when the page's action is pressed", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
+    const { element, adapter, handle } = await withAdapters({ engineNotice });
+    const pressed = vi.fn();
+    handle.on("noticeaction", pressed);
+    adapter.simulateFatalError();
+    const shown = await find(element, notice);
+    const press = [...shown.querySelectorAll("button")].find(
+      (candidate) => candidate.textContent === "Reload the page",
+    );
+    press?.click();
+    expect(pressed).toHaveBeenCalledExactlyOnceWith({ notice: "engine" });
+    expect(reload).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("goes when it is dismissed", async () => {
+    const { element, adapter } = await withAdapters({ engineNotice });
+    adapter.simulateFatalError();
+    const shown = await find(element, notice);
+    const dismiss = shown.querySelector<HTMLElement>(
+      'button[aria-label="Dismiss"]',
+    );
+    dismiss?.click();
+    await vi.waitFor(() => expect(element.querySelector(notice)).toBeNull());
+  });
+});

@@ -39,6 +39,7 @@ import {
 } from "../tools";
 import { useDrawOver } from "../tools/DrawToolbar/useDraw";
 import { LiveRegionScope } from "../ui";
+import type { HostContent } from "./hostText";
 import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MapTool } from "./tools";
@@ -55,6 +56,9 @@ export interface MountedMapProps {
   readonly mainLandmark: boolean;
   /** The element's container for the sheet's brand, if it lends one. */
   readonly brand: HTMLElement | undefined;
+  /** The words and links the page gave. */
+  readonly content: HostContent;
+  readonly onNoticeAction: () => void;
   /** The tools to compose. Zoom, the compass, the credits and the scale are always there. */
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers. The sheet lists them when it is a tool. */
@@ -94,6 +98,8 @@ function MountedMapBody({
   regionId,
   mainLandmark,
   brand,
+  content,
+  onNoticeAction,
   tools,
   hasLayers,
   getAdapter,
@@ -177,6 +183,8 @@ function MountedMapBody({
             basemaps={basemaps}
             mainLandmark={mainLandmark}
             brand={brand}
+            content={content}
+            onNoticeAction={onNoticeAction}
             tools={tools}
             hasLayers={hasLayers}
             layers={layers}

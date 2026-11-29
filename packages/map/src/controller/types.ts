@@ -8,6 +8,7 @@ import type {
   LayersUrlState,
   MapClickEvent,
   MapEngineError,
+  MapEngineErrorReason,
   Message,
   PixelPoint,
   Services,
@@ -41,8 +42,17 @@ export interface MapControllerOptions {
 /** What the connection notice says: the device went offline, or is back online. */
 export type ConnectionNoticeKind = "offline" | "online";
 
+/** What the engine notice says: the map could not start, or it stopped working. */
+export type EngineNoticeKind = "failed" | "stopped";
+
 /** The status banners the controller decides, for the interface that draws them. */
 export interface BannersView {
+  /**
+   * The engine notice to show, or null. A reload might fix it, so it is for a
+   * map that failed to load or stopped; no WebGL, a failed interface load and a
+   * failed image export are said elsewhere.
+   */
+  readonly engine: EngineNoticeKind | null;
   /** The connection notice to show, or null when there is none. */
   readonly connection: ConnectionNoticeKind | null;
   /** The tile error is to be shown: one is reported, it is not dismissed and no connection notice says the same. */
@@ -301,6 +311,10 @@ export interface MapController {
   readonly tileErrorChanged: (failed: boolean) => void;
   /** Hides the tile error until the next failure. */
   readonly dismissTileError: () => void;
+  /** The map says why it cannot run, or null when it can. */
+  readonly engineErrorChanged: (reason: MapEngineErrorReason | null) => void;
+  /** Hides the engine notice until the next failure. */
+  readonly dismissEngineError: () => void;
 
   /** Saves a view still waiting to be saved and lets go of the services. */
   readonly dispose: () => void;

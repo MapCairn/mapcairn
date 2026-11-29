@@ -47,9 +47,11 @@ import {
 import { StatusMessage, useAnnounce } from "../ui";
 import { BasemapFailureNotice } from "./BasemapFailureNotice";
 import { useBrandRow } from "./BrandSlot";
+import { type HostContent, useHostText } from "./hostText";
 import {
   hasBanners,
   MountedBanners,
+  useReportEngineError,
   useReportTileError,
 } from "./MountedBanners";
 import { MountedPinCard, type PinCardHandle } from "./MountedPinCard";
@@ -98,6 +100,10 @@ export interface MountedChromeProps {
   readonly mainLandmark: boolean;
   /** The element's container for the sheet's brand, which the host fills. */
   readonly brand: HTMLElement | undefined;
+  /** The words and links the page gave. */
+  readonly content: HostContent;
+  /** Says a notice's button was pressed, for the page to act on. */
+  readonly onNoticeAction: () => void;
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers, for the sheet's layers section. */
   readonly hasLayers: boolean;
@@ -129,6 +135,8 @@ function ChromeSlots({
   basemaps,
   mainLandmark,
   brand,
+  content,
+  onNoticeAction,
   tools,
   hasLayers,
   layers,
@@ -139,6 +147,7 @@ function ChromeSlots({
 }: MountedChromeProps) {
   const map = useMap();
   const brandRow = useBrandRow(brand);
+  const text = useHostText(content);
   const { settings } = useSettings();
   const messages = useMessages();
   const { t } = messages;
@@ -225,6 +234,7 @@ function ChromeSlots({
   );
   const lookingUp = useIdentifyFeedback(layers.identifying);
   useReportTileError(controller);
+  useReportEngineError(controller, content.engineNotice !== undefined);
   useShowFix(tools.has("locate") ? locate.fix : null);
 
   const returnFocus = () => {
@@ -258,7 +268,13 @@ function ChromeSlots({
     : layers.credits;
   const sheetBody = (shown: MapControllerState) => {
     if (shown.directionsOpen) {
-      return <DirectionsPanel directions={directions} pin={shown.pin} />;
+      return (
+        <DirectionsPanel
+          directions={directions}
+          pin={shown.pin}
+          note={text.routingNote}
+        />
+      );
     }
     if (shown.sheetGroup === "map-options" && !hasMapOptions) {
       return (
@@ -282,14 +298,16 @@ function ChromeSlots({
               ref={pinActions}
               position={shown.pin}
               onClear={controller.clearPin}
+              lookupNote={text.pinLookupNote}
             />
           ) : undefined
         }
         layers={hasLayers ? layers : undefined}
         draw={tools.has("draw") ? draw : undefined}
         intro=""
-        privacyHref=""
-        privacyNote={null}
+        privacyHref={text.privacyHref}
+        privacyNote={text.privacyNote}
+        about={text.about}
         hasSearch={tools.has("search")}
         shortcuts={mountedShortcuts(tools, hasLayers)}
       />
@@ -350,6 +368,7 @@ function ChromeSlots({
         <Attribution
           basemap={basemaps.resolve(basemapId)}
           layerCredits={credits}
+          aboutLink={text.creditsLink}
         />
       }
       bottomCentre={
@@ -363,6 +382,8 @@ function ChromeSlots({
               controller={controller}
               banners={state.banners}
               layers={layers}
+              engineNotice={text.engineNotice}
+              onNoticeAction={onNoticeAction}
             />
             {basemapFailure ? (
               <BasemapFailureNotice

@@ -844,14 +844,19 @@ export const LONG_PRESS_DELAY_MS = 500;
 
 // @public
 export interface MapCairnMapElement extends HTMLElement {
+    about: MapCairnOptions["about"];
     addEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;
     addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
     basemaps: readonly BasemapDefinition[] | undefined;
     readonly brand: HTMLElement;
+    creditsLink: MapCairnOptions["creditsLink"];
+    engineNotice: MapCairnOptions["engineNotice"];
     languages: readonly MountLanguage[] | undefined;
     layers: MapCairnOptions["layers"];
     mainLandmark: boolean;
     readonly map: MapHandle | undefined;
+    notes: MapCairnOptions["notes"];
+    privacyHref: string | undefined;
     regionId: string | undefined;
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
@@ -867,18 +872,24 @@ export interface MapCairnMapEventMap {
     "mapcairn-click": CustomEvent<LatLng>;
     "mapcairn-error": CustomEvent<MapEngineError | MountMapError>;
     "mapcairn-feature-tap": CustomEvent<MapFeatureTap>;
+    "mapcairn-notice-action": CustomEvent<NoticeAction>;
     "mapcairn-view-change": CustomEvent<ViewState>;
 }
 
 // @public
 export interface MapCairnOptions {
+    readonly about?: MountAbout;
     readonly basemap?: string;
     readonly basemaps?: readonly BasemapDefinition[];
+    readonly creditsLink?: MountLink;
+    readonly engineNotice?: MountEngineNotice;
     readonly label?: string;
     readonly language?: string;
     readonly languages?: readonly MountLanguage[];
     readonly layers?: readonly LayerDefinition[] | (() => Promise<readonly LayerDefinition[]>);
     readonly mainLandmark?: boolean;
+    readonly notes?: MountNotes;
+    readonly privacyHref?: string;
     readonly regionId?: string;
     readonly services?: Partial<Services>;
     readonly theme?: ThemeChoice;
@@ -982,6 +993,7 @@ export interface MapHandleEvents {
     readonly click: LatLng;
     readonly error: MapEngineError | MountMapError;
     readonly featuretap: MapFeatureTap;
+    readonly noticeaction: NoticeAction;
     readonly viewchange: ViewState;
 }
 
@@ -1135,11 +1147,32 @@ export const MIN_SEARCH_LENGTH = 2;
 export const MIN_SUGGEST_LENGTH = 3;
 
 // @public
+export interface MountAbout {
+    readonly heading: string;
+    readonly homeLink?: MountLink;
+    readonly link: MountLink;
+    readonly text: string;
+}
+
+// @public
+export interface MountEngineNotice {
+    readonly action?: string;
+    readonly failed: string;
+    readonly stopped: string;
+}
+
+// @public
 export interface MountLanguage {
     readonly direction?: "ltr" | "rtl";
     readonly label: string;
     readonly messages: Partial<Record<MessageKey, string>>;
     readonly tag: string;
+}
+
+// @public
+export interface MountLink {
+    readonly href: string;
+    readonly label: string;
 }
 
 // @internal
@@ -1154,8 +1187,20 @@ export class MountMapError extends Error {
 // @public
 export type MountMapErrorKind = "server" | "element-in-use" | "invalid-option" | "layers-unavailable" | "destroyed";
 
+// @public
+export interface MountNotes {
+    readonly pinLookup?: string;
+    readonly privacy?: string;
+    readonly routing?: string;
+}
+
 // @internal
 export function nextHeadingLevel(level: HeadingLevel): HeadingLevel;
+
+// @public
+export interface NoticeAction {
+    readonly notice: "engine";
+}
 
 // @public
 export type OverlayMap = Pick<MapAdapter, "project" | "isVisible">;

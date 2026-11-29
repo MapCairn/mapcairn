@@ -7,6 +7,7 @@ import type {
   MapCairnMapElementClass,
 } from "./elementTypes";
 import { samePlainData, sameServices } from "./equality";
+import type { HostContent } from "./hostText";
 import { MountMapError } from "./MountMapError";
 import type { MapTool } from "./tools";
 import type {
@@ -23,6 +24,7 @@ const EVENT_NAMES = {
   click: "mapcairn-click",
   featuretap: "mapcairn-feature-tap",
   error: "mapcairn-error",
+  noticeaction: "mapcairn-notice-action",
 } as const satisfies Record<keyof MapHandleEvents, string>;
 
 /** The view attributes, and the part of a view each one sets. */
@@ -41,6 +43,11 @@ const DATA_PROPERTIES = [
   "languages",
   "regionId",
   "mainLandmark",
+  "notes",
+  "privacyHref",
+  "about",
+  "creditsLink",
+  "engineNotice",
 ];
 
 /** The attributes that name the map and its tools, and shape its page, which are read when the map is drawn. */
@@ -153,6 +160,9 @@ export function createElementClass(
     #scheduled = false;
     #remount = false;
     readonly #brand: HTMLElement;
+    /** The words and links the page gave, which are only the ones it set. */
+    readonly #words: { -readonly [K in keyof HostContent]: HostContent[K] } =
+      {};
 
     constructor() {
       super();
@@ -178,6 +188,50 @@ export function createElementClass(
 
     get brand() {
       return this.#brand;
+    }
+
+    get notes() {
+      return this.#words.notes;
+    }
+    set notes(value) {
+      this.#word("notes", value);
+    }
+    get privacyHref() {
+      return this.#words.privacyHref;
+    }
+    set privacyHref(value) {
+      this.#word("privacyHref", value);
+    }
+    get about() {
+      return this.#words.about;
+    }
+    set about(value) {
+      this.#word("about", value);
+    }
+    get creditsLink() {
+      return this.#words.creditsLink;
+    }
+    set creditsLink(value) {
+      this.#word("creditsLink", value);
+    }
+    get engineNotice() {
+      return this.#words.engineNotice;
+    }
+    set engineNotice(value) {
+      this.#word("engineNotice", value);
+    }
+
+    /** Keeps one of the words and links a page gave, and draws the map again when it differs. */
+    #word<K extends keyof HostContent>(key: K, value: HostContent[K]) {
+      if (samePlainData(value, this.#words[key])) {
+        return;
+      }
+      if (value === undefined) {
+        delete this.#words[key];
+      } else {
+        this.#words[key] = value;
+      }
+      this.#dataChanged();
     }
 
     get regionId() {
@@ -464,7 +518,7 @@ export function createElementClass(
       if (tools !== undefined) {
         options.tools = tools.split(/\s+/).filter(Boolean) as MapTool[];
       }
-      return { ...options, ...pageStructure(this) };
+      return { ...options, ...pageStructure(this), ...this.#words };
     }
 
     #mount() {
