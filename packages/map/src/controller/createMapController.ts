@@ -181,7 +181,15 @@ export function createMapController({
         andSync(choice.startFailed)(failed);
       }
     },
-    basemapUnavailable: andSync(choice.unavailable),
+    basemapUnavailable: (which, down) => {
+      // Offline, every tile fails: the connection is the cause, not the
+      // provider, so nothing is marked down and the map stays as it is.
+      if (banners.offline()) {
+        return false;
+      }
+      andSync(choice.unavailable)(which, down);
+      return true;
+    },
     goBackBasemap: andSync(choice.goBack),
 
     viewChanged: saved.viewChanged,

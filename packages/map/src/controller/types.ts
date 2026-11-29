@@ -274,11 +274,14 @@ export interface MapController {
    * Every tile of `which` failed. `unavailable` holds the basemaps the page
    * knows are down, which the map does not go back to. A basemap the person
    * chose in this visit is not kept: the choice saved before it comes back.
+   * While the browser says the device is offline the connection is the cause,
+   * so the report is ignored and this returns false; the page then does not
+   * mark the basemap as down either.
    */
   readonly basemapUnavailable: (
     which: BasemapDefinition,
     unavailable: ReadonlySet<string>,
-  ) => void;
+  ) => boolean;
   /**
    * Drops the failure, so the picker shows what is saved again. After a failed
    * start, or a basemap that is down, the basemap the map kept is saved
