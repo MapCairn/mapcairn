@@ -184,18 +184,19 @@ export function useBasemapChoice(
   const choose = useCallback(
     (id: string) => {
       setFailure(null);
+      const asked = resolveBasemapFor(catalogue, id, theme).id;
+      // The map still draws the basemap it kept after a failed pick, so
+      // asking for it again is already loaded, whatever was pending.
+      const onKept = failure !== null && asked === failure.kept.id;
       // Saved at once only when nothing is loading: while a swap is in
       // flight, `basemap` is the one asked for, not yet the one drawn.
-      if (
-        pending === undefined &&
-        resolveBasemapFor(catalogue, id, theme).id === basemap.id
-      ) {
+      if (onKept || (pending === undefined && asked === basemap.id)) {
         saveChoice(id);
       } else {
         setPending(id);
       }
     },
-    [catalogue, theme, basemap.id, pending, saveChoice],
+    [catalogue, theme, basemap.id, pending, failure, saveChoice],
   );
 
   const applied = useCallback(
