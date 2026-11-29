@@ -248,27 +248,52 @@ describe("the banners in the bottom centre, together", () => {
     watch: () => () => {},
   } as unknown as LocationProvider;
 
-  it("show one at a time, so they do not crowd out the end stack, and the next shows when the first goes", async () => {
-    const { element, preferences } = await mounted({
+  /** Mounts a map whose Locate me has failed. Its error is the one with Try again; the tile error has Retry, the offline notice neither. */
+  async function withLocateError() {
+    const built = await mounted({
       tools: ["locate"],
       services: { location: failingLocation },
     });
-    (await findButton(element, "Locate me")).click();
-    // Locate me's error is the one with Try again; the offline notice has none.
-    const hasTryAgain = () =>
-      [...element.querySelectorAll("button")].some(
+    (await findButton(built.element, "Locate me")).click();
+    const locateError = () =>
+      [...built.element.querySelectorAll("button")].some(
         ({ textContent }) => textContent === "Try again",
       );
-    await vi.waitFor(() => expect(hasTryAgain()).toBe(true));
-    await connectionChanges(preferences, false);
-    await appears(element, "connection-notice");
-    expect(hasTryAgain()).toBe(false);
-    expect(
-      element.querySelectorAll("button[aria-label='Dismiss']"),
-    ).toHaveLength(1);
+    await vi.waitFor(() => expect(locateError()).toBe(true));
+    const dismissed = () =>
+      built.element
+        .querySelector<HTMLElement>("button[aria-label='Dismiss']")
+        ?.click();
+    const shown = () =>
+      built.element.querySelectorAll("button[aria-label='Dismiss']").length;
+    return { ...built, locateError, dismissed, shown };
+  }
 
-    element.querySelector<HTMLElement>("button[aria-label='Dismiss']")?.click();
-    await vi.waitFor(() => expect(hasTryAgain()).toBe(true));
+  it("show the location error alone beside the tile error, and the tile error when it goes", async () => {
+    const { element, adapter, locateError, dismissed, shown } =
+      await withLocateError();
+    adapter.simulateTileError();
+    // Let the report reach the controller, which would add the banner.
+    await vi.advanceTimersByTimeAsync(0);
+    expect(shown()).toBe(1);
+    expect(locateError()).toBe(true);
+    expect(banner(element, "tile-error")).toBeNull();
+
+    dismissed();
+    await appears(element, "tile-error");
+    expect(locateError()).toBe(false);
+  });
+
+  it("show the location error alone beside the connection notice, and the notice when it goes", async () => {
+    const { element, preferences, locateError, dismissed, shown } =
+      await withLocateError();
+    await connectionChanges(preferences, false);
+    expect(shown()).toBe(1);
+    expect(locateError()).toBe(true);
     expect(banner(element, "connection-notice")).toBeNull();
+
+    dismissed();
+    await appears(element, "connection-notice");
+    expect(locateError()).toBe(false);
   });
 });

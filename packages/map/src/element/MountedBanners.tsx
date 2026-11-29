@@ -34,26 +34,26 @@ type BannerKind = "locate" | "basemap" | "connection" | "tile";
  * The one status banner to show now, of those that have something to say, or
  * null. Every banner stacks in the bottom centre and takes room from the end
  * stack, whose zoom buttons give way when that is short, so only one shows at
- * a time and the next takes its place when it goes. The order is the likelier
- * cause first: the connection notice, then what the map did about a basemap,
- * then the tile error, then the location error, which the announcer has
- * already said and which an offline device explains.
+ * a time and the next takes its place when it goes. The order is the answer to
+ * what the person just pressed first (the location error, which is shown only
+ * here and not announced as well), then the connection notice, the message
+ * about a basemap and the tile error.
  */
 function leadingBanner(
   { connection, tileError }: BannersView,
   locateFailed: boolean,
   basemapFailed: boolean,
 ): BannerKind | null {
+  if (locateFailed) {
+    return "locate";
+  }
   if (connection !== null) {
     return "connection";
   }
   if (basemapFailed) {
     return "basemap";
   }
-  if (tileError) {
-    return "tile";
-  }
-  return locateFailed ? "locate" : null;
+  return tileError ? "tile" : null;
 }
 
 /** What {@link MountedBanners} reads and changes. */
