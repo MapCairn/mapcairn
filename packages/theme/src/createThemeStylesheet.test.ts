@@ -135,25 +135,53 @@ describe("createThemeStylesheet", () => {
         })),
     ).toEqual([
       {
-        selector: ':root[data-theme="light"] .brand',
+        selector: ':root[data-theme="light"] .brand:not([data-theme])',
         conditions: [guarded()],
         accent: "#0b5c3a",
       },
       {
-        selector: ":root:not([data-theme]) .brand",
+        selector: ":root:not([data-theme]) .brand:not([data-theme])",
         conditions: [guarded("(not (prefers-color-scheme: dark))")],
         accent: "#0b5c3a",
       },
       {
-        selector: ':root[data-theme="dark"] .brand',
+        selector: ':root .brand[data-theme="light"]',
+        conditions: [guarded()],
+        accent: "#0b5c3a",
+      },
+      {
+        selector: ':root[data-theme="dark"] .brand:not([data-theme])',
         conditions: [guarded()],
         accent: "#7fd9aa",
       },
       {
-        selector: ":root:not([data-theme]) .brand",
+        selector: ":root:not([data-theme]) .brand:not([data-theme])",
         conditions: [guarded("(prefers-color-scheme: dark)")],
         accent: "#7fd9aa",
       },
+      {
+        selector: ':root .brand[data-theme="dark"]',
+        conditions: [guarded()],
+        accent: "#7fd9aa",
+      },
+    ]);
+  });
+
+  it("matches an #id scope on its own theme attribute, or on the page's while it has none", () => {
+    const { css } = passed(createThemeStylesheet(brand, { scope: "#map" }));
+    const accent = nameOf(tokens.color.accent);
+
+    expect(
+      readRules(css)
+        .filter((rule) => accent in rule.declarations)
+        .map((rule) => rule.selector),
+    ).toEqual([
+      ':root[data-theme="light"] #map:not([data-theme])',
+      ":root:not([data-theme]) #map:not([data-theme])",
+      ':root #map[data-theme="light"]',
+      ':root[data-theme="dark"] #map:not([data-theme])',
+      ":root:not([data-theme]) #map:not([data-theme])",
+      ':root #map[data-theme="dark"]',
     ]);
   });
 
@@ -185,10 +213,11 @@ describe("createThemeStylesheet", () => {
     );
 
     expect(setting.map((rule) => rule.selector)).toEqual([
-      ':root[data-theme="light"] .brand',
-      ":root:not([data-theme]) .brand",
+      ':root[data-theme="light"] .brand:not([data-theme])',
+      ":root:not([data-theme]) .brand:not([data-theme])",
+      ':root .brand[data-theme="light"]',
     ]);
-    expect(setting.at(-1)?.conditions.join(" ")).toContain(
+    expect(setting[1]?.conditions.join(" ")).toContain(
       "not (prefers-color-scheme: dark)",
     );
     expect(css).not.toContain('data-theme="dark"');
@@ -270,7 +299,7 @@ describe("createThemeStylesheet", () => {
       );
       const reduced = rules.find(
         (rule) =>
-          rule.selector === ':root[data-theme="light"] .brand' &&
+          rule.selector === ':root .brand[data-theme="light"]' &&
           rule.conditions.some((c) =>
             c.includes("prefers-reduced-transparency"),
           ),
@@ -288,7 +317,7 @@ describe("createThemeStylesheet", () => {
         ),
       );
 
-      expect(unsupported).toHaveLength(4);
+      expect(unsupported).toHaveLength(6);
       for (const rule of unsupported) {
         expect(rule.declarations[surface]).toMatch(/^#[0-9a-f]{6}$/);
       }
@@ -299,7 +328,7 @@ describe("createThemeStylesheet", () => {
         rule.conditions.some((c) => c.includes("prefers-reduced-transparency")),
       );
 
-      expect(reduced.length).toBe(4);
+      expect(reduced.length).toBe(6);
       expect(reduced.every((rule) => !(raised in rule.declarations))).toBe(
         true,
       );
@@ -308,7 +337,7 @@ describe("createThemeStylesheet", () => {
     it("sets the inner focus ring to the opaque surface unless the host chose one", () => {
       const base = rules.find(
         (rule) =>
-          rule.selector === ':root[data-theme="dark"] .brand' &&
+          rule.selector === ':root .brand[data-theme="dark"]' &&
           rule.conditions.length === 1 &&
           !rule.conditions[0]?.includes("color-scheme"),
       );

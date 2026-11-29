@@ -108,6 +108,10 @@ export interface OpenOptions {
   readonly theme: "light" | "dark";
   /** Sets `dir` on the `<mapcairn-map>` element too, for the element route. */
   readonly directionOnElement?: boolean;
+  /** A class to put on the element the map is mounted on, for a host theme's scope. */
+  readonly scopeClass?: string;
+  /** Leaves `theme` unset, so the map follows the device until a person chooses. */
+  readonly followDevice?: boolean;
 }
 
 /** Loads the page for a route and waits until it can add a map. */
@@ -156,26 +160,40 @@ export async function openRoute(
     throw new Error(`The page built no language "${options.language.tag}".`);
   }
   await page.evaluate(
-    ({ route, language, theme, tools, directionOnElement }) => {
+    ({
+      route,
+      language,
+      theme,
+      tools,
+      directionOnElement,
+      scopeClass,
+      followDevice,
+    }) => {
       const win = window as unknown as RouteWindow;
       document.documentElement.lang = language.tag;
       document.documentElement.dir = language.direction;
       if (route === "function") {
-        win.mapHandle = win.mountMap(
-          document.getElementById("map") as HTMLElement,
-          {
-            languages: win.sampleLanguages,
-            language: language.tag,
-            theme,
-            tools,
-            services: win.sampleServices,
-          },
-        );
+        const target = document.getElementById("map") as HTMLElement;
+        if (scopeClass !== undefined) {
+          target.classList.add(scopeClass);
+        }
+        win.mapHandle = win.mountMap(target, {
+          languages: win.sampleLanguages,
+          language: language.tag,
+          ...(followDevice ? {} : { theme }),
+          tools,
+          services: win.sampleServices,
+        });
         return;
       }
       const element = document.createElement("mapcairn-map");
+      if (scopeClass !== undefined) {
+        element.classList.add(scopeClass);
+      }
       element.setAttribute("language", language.tag);
-      element.setAttribute("theme", theme);
+      if (!followDevice) {
+        element.setAttribute("theme", theme);
+      }
       element.setAttribute("tools", tools.join(" "));
       if (directionOnElement) {
         element.setAttribute("dir", language.direction);
@@ -192,6 +210,8 @@ export async function openRoute(
       theme: options.theme,
       tools: [...ROUTE_TOOLS],
       directionOnElement: options.directionOnElement ?? false,
+      scopeClass: options.scopeClass,
+      followDevice: options.followDevice ?? false,
     },
   );
   // A key a language leaves out reads in English, as the map does it.
