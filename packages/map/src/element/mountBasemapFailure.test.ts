@@ -199,6 +199,9 @@ describe("a map that cannot start on a basemap", () => {
     await handle.ready.catch(() => {});
     const banner = await find(element, BANNER);
     expect(banner.textContent).toContain(FAILED);
+    // The picker keeps showing the basemap the page asked to start on.
+    (await button(element, "Map options")).click();
+    expect((await radio(element, "liberty")).checked).toBe(true);
     await vi.waitFor(() => expect(tools.adapters).toHaveLength(2));
     expect(tools.adapters[1]?.mount).toHaveBeenCalledWith(
       expect.anything(),
