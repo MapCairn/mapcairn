@@ -3,6 +3,7 @@
 import { blurSearch, openSearch, resolveTheme } from "@mapcairn/core";
 import { createBasemapChoice } from "./basemapChoice";
 import { createDrawing } from "./drawing";
+import { createIdentifying } from "./identifying";
 import { createLinkAndSavedView } from "./linkAndSavedView";
 import { createMapTaps } from "./mapTaps";
 import { createMeasuring } from "./measuring";
@@ -38,6 +39,13 @@ export function createMapController({
   const measuring = createMeasuring(surfaces, readerLink.reader.measurement);
   const drawing = createDrawing(surfaces, readerLink.reader.drawing);
   const taps = createMapTaps(readerLink.reader);
+  const identifying = createIdentifying({
+    surfaces,
+    reader: readerLink.reader,
+    takesTaps: () => taps.takes(surfaces.current().surface),
+    centre,
+    changed: () => sync(),
+  });
   const choice = createBasemapChoice({
     basemaps,
     settings,
@@ -61,8 +69,15 @@ export function createMapController({
     }),
   );
 
+  let shownSurface = surfaces.current().surface;
   /** Brings everything in step after a change, here or in the services. */
   const sync = (): void => {
+    // Leaving the plain map abandons a lookup in flight.
+    const { surface } = surfaces.current();
+    if (surface !== shownSurface) {
+      shownSurface = surface;
+      identifying.cancel();
+    }
     measuring.discardIfLeft();
     drawing.discardIfLeft();
     choice.followTheme();
@@ -88,7 +103,12 @@ export function createMapController({
     toggleMapOptions: andSync(surfaces.toggleMapOptions),
     toggleSettings: andSync(surfaces.toggleSettings),
     closeSheet: andSync(() => surfaces.closeExplicitly()),
-    escape: andSync(surfaces.escape),
+    // Escape ends a lookup in flight first, and only then closes a surface.
+    escape: () => {
+      if (!identifying.cancel()) {
+        andSync(surfaces.escape)();
+      }
+    },
     setDetent: andSync(surfaces.setDetent),
     setSheetModal: andSync(surfaces.setModal),
     searchFocused: andSync(() => surfaces.dispatch(openSearch())),
@@ -113,7 +133,21 @@ export function createMapController({
     openShapes: andSync(drawing.openShapes),
     toggleDirections: andSync(surfaces.toggleDirections),
 
-    mapClick: (event) => taps.tap(surfaces.current().surface, event),
+    mapClick: (event) => {
+      const { surface } = surfaces.current();
+      if (taps.takes(surface)) {
+        taps.tap(surface, event);
+      } else {
+        identifying.tap(event);
+      }
+    },
+    longPress: (position) => {
+      identifying.cancel();
+      andSync(pin.drop)(position);
+    },
+    identifyAtCentre: () => void identifying.atCentre(),
+    featureTapped: identifying.openFeature,
+    revealMap: identifying.revealMap,
 
     chooseBasemap: andSync(choice.choose),
     basemapApplied: andSync(choice.applied),

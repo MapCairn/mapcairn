@@ -20,7 +20,14 @@ import {
 } from "../host";
 import { MapViewInternal } from "../host/MapView";
 import { useAnnouncementFormat } from "../host/useAnnouncementFormat";
-import { MapDataLayers, useDataLayers } from "../layers";
+import {
+  MapDataLayers,
+  SelectionHighlights,
+  SelectionMarker,
+  SelectionProvider,
+  useDataLayers,
+  useFeatureSelection,
+} from "../layers";
 import { useSettings, useTheme } from "../services";
 import {
   DirectionsOverlay,
@@ -33,7 +40,7 @@ import {
 import { useDrawOver } from "../tools/DrawToolbar/useDraw";
 import { LiveRegionScope } from "../ui";
 import { MountedChrome } from "./MountedChrome";
-import { mountedShortcuts } from "./mountedShortcuts";
+import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MapTool } from "./tools";
 
 /** What one mounted map's interface needs from the mount. */
@@ -101,6 +108,7 @@ function MountedMapBody({
   );
   const directions = useDirections(settings.units);
   const layers = useDataLayers({ initial: controller.linkedLayers });
+  const selection = useFeatureSelection(layers);
   const measure = useMeasure(settings.units);
   const locate = useLocate(settings.units, { announceErrors: false });
   useEffect(() => {
@@ -108,79 +116,90 @@ function MountedMapBody({
   }, [controller, layers.urlValue]);
   // The pin is cleared in Map options, so it can be dropped only with it.
   const hasPinTool = tools.has("map-options");
+  const identifies = asksLayers(tools, hasLayers);
   return (
-    <MapViewInternal
-      label={label}
-      announceLabel={false}
-      initialView={controller.initialView}
-      basemap={basemaps.resolve(basemapId)}
-      cursor={takesTaps ? "crosshair" : "grab"}
-      onViewChange={onViewChange}
-      onBasemapApplied={controller.basemapApplied}
-      onClick={(event) => {
-        controller.mapClick(event);
-        onClick(event.latlng);
-      }}
-      // The draw keys come before the map's own, and only while drawing.
-      onKeyCommand={draw.keyCommand}
-      keyHelp={drawing ? DRAW_KEY_HELP : undefined}
-      onLongPress={
-        hasPinTool ? (event) => controller.dropPin(event.latlng) : undefined
-      }
-      onDropPinKey={hasPinTool ? controller.dropPinAtCentre : undefined}
-      onEngineError={onEngineError}
-      shortcuts={mountedShortcuts(tools)}
-      onEscape={controller.escape}
-      chrome={(background) => (
-        <MountedChrome
-          background={background}
-          controller={controller}
-          basemaps={basemaps}
-          tools={tools}
-          hasLayers={hasLayers}
-          layers={layers}
-          measure={measure}
-          draw={draw}
-          directions={directions}
-          locate={locate}
-        />
-      )}
-    >
-      {hasLayers ? (
-        <MapDataLayers
-          layers={layers}
-          ignoreTaps={takesTaps}
-          onFeatureTap={onFeatureTap}
-        />
-      ) : null}
-      <MapOverlayLayer>
-        {draw.shapes.length > 0 ? (
-          <DrawOverlay
-            shapes={draw.shapes}
-            selection={draw.selection}
-            handles={draw.handles}
-            hoveredHandle={draw.hoveredHandle}
-            testId="draw-overlay"
+    <SelectionProvider selection={selection}>
+      <MapViewInternal
+        label={label}
+        announceLabel={false}
+        initialView={controller.initialView}
+        basemap={basemaps.resolve(basemapId)}
+        cursor={takesTaps ? "crosshair" : "grab"}
+        onViewChange={onViewChange}
+        onBasemapApplied={controller.basemapApplied}
+        onClick={(event) => {
+          controller.mapClick(event);
+          onClick(event.latlng);
+        }}
+        // The draw keys come before the map's own, and only while drawing.
+        onKeyCommand={draw.keyCommand}
+        keyHelp={drawing ? DRAW_KEY_HELP : undefined}
+        onLongPress={
+          hasPinTool ? (event) => controller.longPress(event.latlng) : undefined
+        }
+        onDropPinKey={hasPinTool ? controller.dropPinAtCentre : undefined}
+        onIdentifyKey={identifies ? controller.identifyAtCentre : undefined}
+        onEngineError={onEngineError}
+        shortcuts={mountedShortcuts(tools, hasLayers)}
+        onEscape={controller.escape}
+        chrome={(background) => (
+          <MountedChrome
+            background={background}
+            controller={controller}
+            basemaps={basemaps}
+            tools={tools}
+            hasLayers={hasLayers}
+            layers={layers}
+            measure={measure}
+            draw={draw}
+            directions={directions}
+            locate={locate}
+          />
+        )}
+      >
+        {hasLayers ? (
+          <MapDataLayers
+            layers={layers}
+            ignoreTaps={takesTaps}
+            onFeatureTap={(featureTap) => {
+              if (identifies) {
+                controller.featureTapped();
+              }
+              onFeatureTap(featureTap);
+            }}
           />
         ) : null}
-        {tools.has("locate") && locate.fix ? (
-          <AccuracyCircle
-            center={locate.fix.position}
-            accuracyMetres={locate.fix.accuracyMetres}
+        <MapOverlayLayer>
+          <SelectionMarker layers={layers} />
+          <SelectionHighlights />
+          {draw.shapes.length > 0 ? (
+            <DrawOverlay
+              shapes={draw.shapes}
+              selection={draw.selection}
+              handles={draw.handles}
+              hoveredHandle={draw.hoveredHandle}
+              testId="draw-overlay"
+            />
+          ) : null}
+          {tools.has("locate") && locate.fix ? (
+            <AccuracyCircle
+              center={locate.fix.position}
+              accuracyMetres={locate.fix.accuracyMetres}
+            />
+          ) : null}
+          {measuring ? (
+            <MeasureOverlay points={measure.points} mode={measure.mode} />
+          ) : null}
+          <DirectionsOverlay
+            stops={directions.stops}
+            showCrosshair={directionsOpen}
+            testId="directions-overlay"
           />
-        ) : null}
-        {measuring ? (
-          <MeasureOverlay points={measure.points} mode={measure.mode} />
-        ) : null}
-        <DirectionsOverlay
-          stops={directions.stops}
-          showCrosshair={directionsOpen}
-          testId="directions-overlay"
-        />
-        {pin ? <PinMarker position={pin} testId="pin-marker" /> : null}
-      </MapOverlayLayer>
-      <MapDirections result={directions.result} />
-      <DrawMapBindings draw={draw} />
-    </MapViewInternal>
+          {pin ? <PinMarker position={pin} testId="pin-marker" /> : null}
+        </MapOverlayLayer>
+        <MapDirections result={directions.result} />
+        <DrawMapBindings draw={draw} />
+      </MapViewInternal>
+    </SelectionProvider>
   );
 }
