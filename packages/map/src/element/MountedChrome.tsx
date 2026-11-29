@@ -46,6 +46,11 @@ import {
 } from "../tools";
 import { StatusMessage, useAnnounce } from "../ui";
 import { BasemapFailureNotice } from "./BasemapFailureNotice";
+import {
+  hasBanners,
+  MountedBanners,
+  useReportTileError,
+} from "./MountedBanners";
 import { MountedPinCard, type PinCardHandle } from "./MountedPinCard";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import { routeCredits } from "./routeCredits";
@@ -69,6 +74,17 @@ function sheetTitleKey(group: SheetGroup, hasMapOptions: boolean) {
   return group === "map-options" && !hasMapOptions
     ? ("tools.draw.shapesAndExport" as const)
     : SHEET_TITLES[group];
+}
+
+/** Whether anything is to be shown in the bottom centre: a banner, a toolbar or the lookup's status. */
+function showsBottomCentre(
+  { banners, measuring, drawing }: MapControllerState,
+  locateFailed: boolean,
+  lookingUp: boolean,
+): boolean {
+  return (
+    hasBanners(banners) || locateFailed || measuring || drawing || lookingUp
+  );
 }
 
 /** What the chrome of one mounted map reads and changes. */
@@ -200,6 +216,7 @@ function ChromeSlots({
     ],
   );
   const lookingUp = useIdentifyFeedback(layers.identifying);
+  useReportTileError(controller);
   useShowFix(tools.has("locate") ? locate.fix : null);
 
   const returnFocus = () => {
@@ -328,12 +345,17 @@ function ChromeSlots({
         />
       }
       bottomCentre={
-        locate.state === "error" ||
-        basemapFailure ||
-        measuring ||
-        drawing ||
-        lookingUp ? (
+        showsBottomCentre(
+          state,
+          locate.state === "error" || basemapFailure !== null,
+          lookingUp,
+        ) ? (
           <>
+            <MountedBanners
+              controller={controller}
+              banners={state.banners}
+              layers={layers}
+            />
             {basemapFailure ? (
               <BasemapFailureNotice
                 failure={basemapFailure}

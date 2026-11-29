@@ -21,8 +21,11 @@ import type { SurfacesView } from "./surfaces";
 
 /** What a map's controller is built over. */
 export interface MapControllerOptions {
-  /** The ports it reads and writes: the address, the settings and the theme. */
-  readonly services: Pick<Services, "url" | "settings" | "theme">;
+  /** The ports it reads and writes: the address, the settings, the theme and the connection signal. */
+  readonly services: Pick<
+    Services,
+    "url" | "settings" | "theme" | "preferences"
+  >;
   /** The basemaps the map offers. */
   readonly basemaps: BasemapCatalogue;
   /** The view the page wrote, or the default when it wrote none. */
@@ -33,6 +36,17 @@ export interface MapControllerOptions {
   readonly centre: () => LatLng | null;
   /** The first-visit tour. None when left out: the controller then has no tour. */
   readonly tour?: TourOptions;
+}
+
+/** What the connection notice says: the device went offline, or is back online. */
+export type ConnectionNoticeKind = "offline" | "online";
+
+/** The status banners the controller decides, for the interface that draws them. */
+export interface BannersView {
+  /** The connection notice to show, or null when there is none. */
+  readonly connection: ConnectionNoticeKind | null;
+  /** The tile error is to be shown: one is reported, it is not dismissed and no connection notice says the same. */
+  readonly tileError: boolean;
 }
 
 /** The steps and version of a map's first-visit tour. */
@@ -144,6 +158,8 @@ export interface MapControllerState extends SurfacesView {
   readonly takesTaps: boolean;
   /** The first-visit tour. Off for a map with none. */
   readonly tour: TourView;
+  /** The status banners the controller decides. */
+  readonly banners: BannersView;
 }
 
 /**
@@ -278,6 +294,13 @@ export interface MapController {
   readonly skipTour: () => void;
   /** Closes the ending card. */
   readonly closeTour: () => void;
+
+  /** Hides the connection notice. The next change of connection shows a new one. */
+  readonly dismissConnectionNotice: () => void;
+  /** The map says whether a tile could not load. */
+  readonly tileErrorChanged: (failed: boolean) => void;
+  /** Hides the tile error until the next failure. */
+  readonly dismissTileError: () => void;
 
   /** Saves a view still waiting to be saved and lets go of the services. */
   readonly dispose: () => void;
