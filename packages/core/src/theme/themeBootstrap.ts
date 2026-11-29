@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { LanguageOption } from "../messages/languageCatalogue";
 import { languageDirection } from "../messages/languageDirection";
+import { embeddedFunction } from "./embeddedFunction";
 import { parseThemeChoice, resolveTheme } from "./theme";
 import {
   LANGUAGE_STORAGE_KEY,
@@ -27,7 +28,9 @@ import {
  *
  * @remarks The script embeds the real `parseThemeChoice` and `resolveTheme`
  *   through `Function.prototype.toString`, so it cannot drift from them, and
- *   interpolates the shared constants. Storage, `matchMedia` and the document
+ *   interpolates the shared constants. `embeddedFunction` writes each
+ *   function under its own name, so a bundler that renames a same-named
+ *   function in another package does not change the text or its hash. Storage, `matchMedia` and the document
  *   are each guarded on their own, so a blocked one never stops the others
  *   and the script never throws. It rewrites every `theme-color` tag, because
  *   a page may carry one per `prefers-color-scheme` media query and the
@@ -58,8 +61,8 @@ export function buildThemeBootstrapScript(
       : `
 try{if(!root.dataset.fixedLanguage){var tag=JSON.parse(localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)}));var i=${tags}.indexOf(tag);if(i>-1){root.lang=tag;root.dir=${directions}[i]}}}catch(e){}`;
   const source = `(function(){
-var parse=${parseThemeChoice.toString()};
-var resolve=${resolveTheme.toString()};
+var parse=${embeddedFunction(parseThemeChoice, "parseThemeChoice")};
+var resolve=${embeddedFunction(resolveTheme, "resolveTheme")};
 var colors=${JSON.stringify(THEME_COLOR_META)};
 var stored,dark;
 try{stored=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}
