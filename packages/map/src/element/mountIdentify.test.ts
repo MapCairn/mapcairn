@@ -113,14 +113,14 @@ async function identifyMap(
   await drawn(handle);
   // A tap or a key before the interface and the layers have drawn finds nothing to ask.
   await button(element, "Settings");
-  // Zoom is switched on once the interface holds the engine.
-  await vi.waitFor(async () => {
-    const zoom = await button(element, "Zoom in");
-    expect(zoom.hasAttribute("disabled") || zoom.ariaDisabled === "true").toBe(
-      false,
-    );
-  });
   const adapter = () => tools.adapters[0] as FakeMapAdapter;
+  // The interface answers a tap or a key only once it holds the engine, which
+  // Zoom in shows by reaching it.
+  const zoomIn = vi.spyOn(adapter(), "zoomIn");
+  await vi.waitFor(async () => {
+    (await button(element, "Zoom in")).click();
+    expect(zoomIn).toHaveBeenCalled();
+  });
   await vi.waitFor(() => {
     const ids = adapter()
       .drawnLayers()
@@ -428,16 +428,41 @@ describe("layers without the Map options tool", () => {
   const options: MapCairnOptions = { tools: ["measure", "settings"] };
   const line = "Show what is at the centre of the map";
 
+  /**
+   * How long the first message a map says takes at most. The control below
+   * hears one within it, so the quiet it is held to here means something. The
+   * announcer's own timers cannot be stepped from outside the page's clock.
+   */
+  const FIRST_MESSAGE_MS = 1500;
+
+  async function tapAndKey(mounted: Mounted): Promise<void> {
+    const host = await region(mounted.element);
+    mounted.adapter().simulateClick(PLACE);
+    press(host, "i");
+  }
+
+  it("is the same map with Map options and a tool open, which says there is nothing at the centre within that time", async () => {
+    const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
+    (await button(mounted.element, "Measure distance and area")).click();
+    await tapAndKey(mounted);
+    await vi.waitFor(
+      () =>
+        expect(spoken(mounted.element)).toContain(
+          "No features at the centre of the map.",
+        ),
+      { timeout: FIRST_MESSAGE_MS },
+    );
+  });
+
   it("asks nothing, says nothing and opens no sheet on a tap or the I key", async () => {
     const mounted = await identifyMap(
-      [SAMPLE_FEED_LAYER, SAMPLE_IDENTIFY_LAYER],
+      [SAMPLE_IDENTIFY_LAYER],
       (source) => source.setIdentified(FLOOD, [samplePoint("a")]),
       {},
       options,
     );
-    mounted.adapter().simulateClick(PLACE);
-    press(await region(mounted.element), "i");
-    await later();
+    await tapAndKey(mounted);
+    await new Promise<void>((resolve) => setTimeout(resolve, FIRST_MESSAGE_MS));
     expect(asked(mounted)).toEqual([]);
     expect(spoken(mounted.element)).not.toContain("Nothing found");
     expect(spoken(mounted.element)).not.toContain("No features");
