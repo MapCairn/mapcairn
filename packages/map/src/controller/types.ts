@@ -3,9 +3,11 @@
 import type {
   BasemapCatalogue,
   BasemapDefinition,
+  DefinitionText,
   LatLng,
   LayersUrlState,
   MapClickEvent,
+  MapEngineError,
   Message,
   PixelPoint,
   Services,
@@ -92,14 +94,30 @@ export interface MapReader {
   readonly identification: Identification;
 }
 
+/** A basemap that could not be drawn, until the person goes back. */
+export interface BasemapFailureView {
+  /** The id of the basemap that could not be drawn. */
+  readonly id: string;
+  /** Its name, as its definition writes it. */
+  readonly name: DefinitionText;
+  /** Every tile of it failed, so its provider is down, and the map left it. */
+  readonly unavailable: boolean;
+  /** There was no other basemap to draw, so the map stays on it. */
+  readonly stayed: boolean;
+}
+
 /** What a controller's readers draw from. */
 export interface MapControllerState extends SurfacesView {
   /** The dropped pin, or null. */
   readonly pin: LatLng | null;
   /** Increases each time a dropped pin opens its place in the sheet. */
   readonly pinFocusRequest: number;
-  /** The basemap to draw, which the picker shows as chosen. */
+  /** The basemap to draw: the one asked for, or the one the map kept after a failure. */
   readonly basemapId: string;
+  /** The basemap the picker shows as chosen. It is the failed one until the person goes back. */
+  readonly chosenBasemapId: string;
+  /** The basemap that could not be drawn, or null. */
+  readonly basemapFailure: BasemapFailureView | null;
   /** A tool that takes the map's taps is open, so a tap on a layer does nothing. */
   readonly takesTaps: boolean;
 }
@@ -184,6 +202,39 @@ export interface MapController {
   readonly basemapApplied: (basemap: BasemapDefinition) => void;
   /** The page changed the basemap, which wins until the person picks one. Nothing is saved. */
   readonly setPageBasemap: (id: string) => void;
+  /**
+   * A swap to `failed` could not load, and the map kept `kept`. Nothing is
+   * saved. The picker keeps showing `failed` until {@link MapController.goBackBasemap}.
+   */
+  readonly basemapFailed: (
+    error: unknown,
+    failed: BasemapDefinition,
+    kept: BasemapDefinition,
+  ) => void;
+  /**
+   * The map could not start. When it could not load a basemap other than the
+   * theme's default, it draws the default instead; any other error is not
+   * about the basemap.
+   */
+  readonly engineFailed: (
+    error: MapEngineError,
+    failed: BasemapDefinition,
+  ) => void;
+  /**
+   * Every tile of `which` failed. `unavailable` holds the basemaps the page
+   * knows are down, which the map does not go back to. A basemap the person
+   * chose in this visit is not kept: the choice saved before it comes back.
+   */
+  readonly basemapUnavailable: (
+    which: BasemapDefinition,
+    unavailable: ReadonlySet<string>,
+  ) => void;
+  /**
+   * Drops the failure, so the picker shows what is saved again. After a failed
+   * start, or a basemap that is down, the basemap the map kept is saved
+   * instead, unless it is the one already shown.
+   */
+  readonly goBackBasemap: () => void;
 
   /** The map stopped moving: writes the link, and saves the view after a quiet spell. */
   readonly viewChanged: (view: ViewState) => void;

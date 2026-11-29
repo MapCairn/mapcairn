@@ -28,7 +28,7 @@ import {
   useDataLayers,
   useFeatureSelection,
 } from "../layers";
-import { useSettings, useTheme } from "../services";
+import { useBasemapAvailability, useSettings, useTheme } from "../services";
 import {
   DirectionsOverlay,
   DrawMapBindings,
@@ -102,6 +102,8 @@ function MountedMapBody({
       controller.getState,
       controller.getState,
     );
+  // Which basemaps are down is shared with the picker, which disables them.
+  const { unavailable, markUnavailable, clear } = useBasemapAvailability();
   const draw = useDrawOver(
     { units: settings.units, active: drawing, getAdapter },
     () => (tools.has("draw") ? controller.linkedShapes : undefined),
@@ -126,7 +128,20 @@ function MountedMapBody({
         basemap={basemaps.resolve(basemapId)}
         cursor={takesTaps ? "crosshair" : "grab"}
         onViewChange={onViewChange}
-        onBasemapApplied={controller.basemapApplied}
+        onBasemapApplied={(basemap) => {
+          // A basemap that draws again is trusted again.
+          clear(basemap.id);
+          controller.basemapApplied(basemap);
+        }}
+        onBasemapError={controller.basemapFailed}
+        onBasemapUnavailable={(basemap) => {
+          markUnavailable(basemap.id);
+          // `unavailable` is from the last render, so it can miss a mark made
+          // a moment ago. That only lets the map go back to a basemap that is
+          // down too, which reports itself and is then left, and the reported
+          // basemap itself is always left.
+          controller.basemapUnavailable(basemap, unavailable);
+        }}
         onClick={(event) => {
           controller.mapClick(event);
           onClick(event.latlng);
@@ -139,7 +154,10 @@ function MountedMapBody({
         }
         onDropPinKey={hasPinTool ? controller.dropPinAtCentre : undefined}
         onIdentifyKey={identifies ? controller.identifyAtCentre : undefined}
-        onEngineError={onEngineError}
+        onEngineError={(error, failed) => {
+          controller.engineFailed(error, failed);
+          onEngineError(error);
+        }}
         shortcuts={mountedShortcuts(tools, hasLayers)}
         onEscape={controller.escape}
         chrome={(background) => (

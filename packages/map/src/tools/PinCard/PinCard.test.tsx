@@ -6,11 +6,13 @@ import {
   FakeMessageCatalogue,
   formatLatLng,
   type SearchResult,
+  type Services,
 } from "@mapcairn/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../../services/ServicesProvider";
+import { StandInsContext } from "../../services/standIns";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { PinCard, type PinCardProps } from "./PinCard";
 
@@ -520,6 +522,33 @@ describe("PinCard copy", () => {
         "tools.pin.clear",
         "tools.pin.lookupNote",
       ]),
+    );
+  });
+});
+
+describe("PinCard over ports that only stand in", () => {
+  function standIn(...ports: readonly (keyof Services)[]) {
+    render(
+      <StandInsContext.Provider value={new Set(ports)}>
+        {tree(createFakeServices())}
+      </StandInsContext.Provider>,
+    );
+  }
+
+  it("offers no Copy when the clipboard only stands in", () => {
+    standIn("clipboard");
+    expect(screen.queryByTestId("pin-copy")).toBeNull();
+    expect(screen.getByTestId("pin-lookup")).toBeTruthy();
+    expect(screen.getByTestId("pin-clear")).toBeTruthy();
+  });
+
+  it("offers no lookup, and no note about it, when the search only stands in", () => {
+    standIn("search");
+    expect(screen.queryByTestId("pin-lookup")).toBeNull();
+    expect(screen.queryByTestId("pin-lookup-note")).toBeNull();
+    expect(screen.getByTestId("pin-copy")).toBeTruthy();
+    expect(screen.getByTestId("pin-coordinates")).toHaveTextContent(
+      formatLatLng(POSITION),
     );
   });
 });
