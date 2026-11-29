@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -12,18 +12,22 @@ import {
 import {
   fencedBlocks,
   headingAnchors,
-  isUsedByExample,
   LICENCE_DUTY,
   namedImports,
   tagAttributes,
 } from "./markdownSupport";
+import {
+  declaredProps,
+  isPublicExport,
+  type ReadReport,
+} from "./publicApiReports";
 
 /**
  * Keeps the SDK package READMEs fit for the npm page, which shows each one
  * on its own, away from the repository. They install the package with npm,
  * pnpm and yarn side by side, hold one Status line that matches the
  * manifest (unpublished while private, a release candidate for an `-rc`
- * version), show code that only uses what `examples/embed` uses, say the package is ESM
+ * version), show code that only uses what the package's API report exports, say the package is ESM
  * only, link to the licence, the contribution guide and the changelog, and
  * link to the repository only by absolute URL, because a relative link means
  * nothing on npm.
@@ -33,7 +37,12 @@ const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../../..",
 );
-const EXAMPLE_SOURCE = "examples/embed/src";
+
+/** Reads a file of the repository, for the API reports. */
+const readApiReport: ReadReport = (file) => {
+  const full = path.join(REPO, file);
+  return existsSync(full) ? readFileSync(full, "utf8") : undefined;
+};
 
 /** Where a link to a file of the repository must start. */
 const REPOSITORY_FILES = "https://github.com/MapCairn/mapcairn/blob/main/";
@@ -83,13 +92,6 @@ function readmeOf(name: string): string {
   return readFileSync(path.join(REPO, "packages", name, "README.md"), "utf8");
 }
 
-/** The shipped source of `examples/embed`, as one text for each file. */
-function exampleSources(): string[] {
-  return readdirSync(path.join(REPO, EXAMPLE_SOURCE))
-    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
-    .map((file) => readFileSync(path.join(REPO, EXAMPLE_SOURCE, file), "utf8"));
-}
-
 /** Every link target in a Markdown text: inline links and definitions. */
 function linkTargets(markdown: string): string[] {
   const prose = markdown.replace(/^```[\s\S]*?^```/gm, "");
@@ -105,20 +107,35 @@ function codeBlocks(markdown: string): string[] {
   return [...fencedBlocks(markdown, "tsx"), ...fencedBlocks(markdown, "ts")];
 }
 
-/**
- * Packages the example app does not use. It runs on the SDK's fakes with no
- * map engine, so a README that shows one of these cannot be held to what the
- * example imports.
- */
-const NOT_USED_BY_THE_EXAMPLE = [
-  "@mapcairn/adapter-maplibre",
-  "@mapcairn/sdk/adapter-maplibre",
-];
+/** The props a code block passes a component that its props interface does not declare, one entry for each. */
+function undeclaredProps(block: string): string[] {
+  const unknown: string[] = [];
+  for (const { imported, local, specifier, typeOnly } of namedImports(block)) {
+    const isComponent =
+      !typeOnly && specifier.startsWith("@mapcairn/") && /^[A-Z]/.test(local);
+    const uses = isComponent ? tagAttributes(block, local) : [];
+    if (uses.length === 0) {
+      continue;
+    }
+    const known = declaredProps(readApiReport, specifier, imported);
+    if (known === undefined) {
+      unknown.push(`<${local}> has no ${imported}Props interface`);
+      continue;
+    }
+    unknown.push(
+      ...uses.flatMap((props) =>
+        [...props]
+          .filter((prop) => !known.has(prop))
+          .map((prop) => `<${local} ${prop}>`),
+      ),
+    );
+  }
+  return unknown;
+}
 
 describe.each(BUILT_SDK_PACKAGES)("the README of @mapcairn/%s", (name) => {
   const readme = readmeOf(name);
   const packageName = `@mapcairn/${name}`;
-  const exampleImports = exampleSources().flatMap(namedImports);
 
   it("is titled with the package name", () => {
     expect(readme.split("\n")[0]).toBe(`# \`${packageName}\``);
@@ -194,58 +211,22 @@ describe.each(BUILT_SDK_PACKAGES)("the README of @mapcairn/%s", (name) => {
     expect(readme).toContain("bundler");
   });
 
-  it("shows code that only imports what examples/embed imports", () => {
+  it("shows code that only imports names the entry point exports, as its API report says", () => {
     const blocks = codeBlocks(readme);
     expect(blocks.length).toBeGreaterThan(0);
     const unknown = blocks
       .flatMap(namedImports)
       .filter(({ specifier }) => specifier.startsWith("@mapcairn/"))
       .filter(
-        ({ specifier }) =>
-          !NOT_USED_BY_THE_EXAMPLE.some((unused) =>
-            specifier.startsWith(unused),
-          ),
-      )
-      .filter(
         ({ specifier, imported }) =>
-          !isUsedByExample(exampleImports, specifier, imported),
+          !isPublicExport(readApiReport, specifier, imported),
       )
       .map(({ specifier, imported }) => `${imported} from ${specifier}`);
     expect(unknown).toEqual([]);
   });
 
-  it("passes only props that examples/embed also passes", () => {
-    const examples = exampleSources();
-    const unknown: string[] = [];
-    for (const block of codeBlocks(readme)) {
-      for (const { imported, local, specifier, typeOnly } of namedImports(
-        block,
-      )) {
-        if (
-          typeOnly ||
-          !specifier.startsWith("@mapcairn/") ||
-          NOT_USED_BY_THE_EXAMPLE.some((unused) =>
-            specifier.startsWith(unused),
-          ) ||
-          !/^[A-Z]/.test(local)
-        ) {
-          continue;
-        }
-        const known = new Set(
-          examples.flatMap((source) =>
-            tagAttributes(source, imported).flatMap((props) => [...props]),
-          ),
-        );
-        for (const props of tagAttributes(block, local)) {
-          for (const prop of props) {
-            if (!known.has(prop)) {
-              unknown.push(`<${local} ${prop}>`);
-            }
-          }
-        }
-      }
-    }
-    expect(unknown).toEqual([]);
+  it("passes only props the component's props interface declares", () => {
+    expect(codeBlocks(readme).flatMap(undeclaredProps)).toEqual([]);
   });
 
   it("links to the licence text, the contribution guide and the changelog", () => {

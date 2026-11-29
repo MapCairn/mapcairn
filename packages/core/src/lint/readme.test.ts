@@ -5,7 +5,6 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -23,22 +22,24 @@ import { BASEMAPS, DEFAULT_BASEMAP_ID } from "../basemaps/basemaps";
 import {
   fencedBlocks,
   headingAnchors,
-  isUsedByExample,
   LICENCE_DUTY,
   namedImports,
   relativeLinks,
   tagAttributes,
 } from "./markdownSupport";
+import {
+  declaredProps,
+  isPublicExport,
+  type ReadReport,
+} from "./publicApiReports";
 
 /**
- * Keeps `README.md` true to the repository: its embedding example must use
- * only what `examples/embed` uses, imported from the same public entry
- * points (or from `@mapcairn/sdk`, which re-exports them), with the same
- * components and props, and every relative link must
- * name a file or directory that exists. `examples/embed` is type-checked and
- * built against the SDK's public entry points on every pull request, so an
- * import it makes is one an outside app can make. The README also names no
- * issue or pull request, so it stays true as they close.
+ * Keeps `README.md` true to the repository: its embedding example must import
+ * only names the public entry points export (read from their API reports, which
+ * `npm run api:check` keeps current), pass components only props their props
+ * interface declares, and compile as an outside app would write it, and every
+ * relative link must name a file or directory that exists. The README also
+ * names no issue or pull request, so it stays true as they close.
  */
 
 const REPO = path.resolve(
@@ -46,6 +47,12 @@ const REPO = path.resolve(
   "../../../..",
 );
 const README = readFileSync(path.join(REPO, "README.md"), "utf8");
+
+/** Reads a file of the repository, for the API reports. */
+const readApiReport: ReadReport = (file) => {
+  const full = path.join(REPO, file);
+  return existsSync(full) ? readFileSync(full, "utf8") : undefined;
+};
 const EXAMPLE_SOURCE = "examples/embed/src";
 
 /** The umbrella's subpath for the MapLibre adapter, which `examples/embed` leaves on the fakes. */
@@ -107,13 +114,6 @@ function typeCheckSnippet(repo: string, source: string): string[] {
 /** Each compile reads the whole SDK source and the engine's types, which can pass vitest's 5 s default on a loaded machine. */
 const COMPILE_TIMEOUT_MS = 60_000;
 
-/** The example's shipped source files, read as one list of texts. */
-function exampleSources(): string[] {
-  return readdirSync(path.join(REPO, EXAMPLE_SOURCE))
-    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
-    .map((file) => readFileSync(path.join(REPO, EXAMPLE_SOURCE, file), "utf8"));
-}
-
 describe("README.md", () => {
   const snippets = fencedBlocks(README, "tsx");
 
@@ -122,17 +122,15 @@ describe("README.md", () => {
   });
 
   const snippet = snippets[0] ?? "";
-  const examples = exampleSources();
-  const exampleImports = examples.flatMap(namedImports);
 
-  it("imports only what examples/embed imports, from the same entry point, except the adapter the type-check covers", () => {
+  it("imports only names the entry point it imports them from exports, as its API report says", () => {
     const imports = namedImports(snippet);
     expect(imports.length).toBeGreaterThan(0);
     const missing = imports
       .filter(
         ({ specifier, imported }) =>
-          specifier !== ADAPTER_SUBPATH &&
-          !isUsedByExample(exampleImports, specifier, imported),
+          specifier.startsWith("@mapcairn/") &&
+          !isPublicExport(readApiReport, specifier, imported),
       )
       .map(({ specifier, imported }) => `${imported} from ${specifier}`);
     expect(missing).toEqual([]);
@@ -289,25 +287,28 @@ describe("README.md", () => {
     expect(main).toContain('import "./page.css";');
   });
 
-  it("uses each SDK component with props the example also passes it", () => {
+  it("uses each SDK component with props its props interface declares", () => {
     const components = namedImports(snippet).filter(
       ({ specifier, local, typeOnly }) =>
-        !typeOnly && specifier.startsWith("@mapcairn/") && /^[A-Z]/.test(local),
+        !typeOnly &&
+        specifier.startsWith("@mapcairn/") &&
+        specifier !== ADAPTER_SUBPATH &&
+        /^[A-Z]/.test(local),
     );
     const unknown: string[] = [];
-    for (const { local, imported } of components) {
-      const known = new Set(
-        examples.flatMap((source) =>
-          tagAttributes(source, imported).flatMap((props) => [...props]),
-        ),
-      );
+    for (const { local, imported, specifier } of components) {
+      const known = declaredProps(readApiReport, specifier, imported);
+      expect(
+        known,
+        `${imported} has no ${imported}Props interface in the API report of ${specifier}`,
+      ).toBeDefined();
       const used = tagAttributes(snippet, local);
       expect(
         used.length,
         `<${local}> is imported but not used`,
       ).toBeGreaterThan(0);
       for (const prop of used.flatMap((props) => [...props])) {
-        if (!known.has(prop)) {
+        if (!known?.has(prop)) {
           unknown.push(`<${local} ${prop}>`);
         }
       }

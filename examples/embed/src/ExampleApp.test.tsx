@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { BASEMAPS } from "@mapcairn/core";
-import type { ModelContextProvider } from "@mapcairn/react";
 import {
   act,
   cleanup,
@@ -80,7 +79,9 @@ describe("ExampleApp", () => {
   it("mounts the map region and its chrome from the SDK's entry points", async () => {
     const pine = renderPine();
 
-    expect(pine.getByRole("region", { name: "Map (Pine)" })).toBeTruthy();
+    expect(
+      await pine.findByRole("region", { name: "Map (Pine)" }),
+    ).toBeTruthy();
     expect(
       await pine.findByRole("combobox", { name: "Search places" }),
     ).toBeTruthy();
@@ -173,10 +174,15 @@ describe("ExampleApp", () => {
     expect(
       within(layers).queryByRole("switch", { name: /Survey notes/ }),
     ).toBeNull();
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      "Layer survey-notes was left out: source.fields.title: is required; card.title: {title} is not a field",
+    // happy-dom lays nothing out, so each element also warns that it has no height.
+    const skipped = warn.mock.calls.filter(([line]) =>
+      String(line).startsWith("Layer "),
     );
+    expect(skipped).toEqual([
+      [
+        "Layer survey-notes was left out: source.fields.title: is required; card.title: {title} is not a field",
+      ],
+    ]);
   });
 
   it("offers the SDK's basemaps as plain swatches, because the SDK names no preview image", async () => {
@@ -190,29 +196,53 @@ describe("ExampleApp", () => {
     expect(within(picker).getByTestId("basemap-swatch-bright")).toBeTruthy();
   });
 
-  it("registers a WebMCP tool that turns the layer on", async () => {
+  describe("WebMCP", () => {
     const tools = new Map<string, () => Promise<unknown>>();
-    const provider: ModelContextProvider = {
-      registerTool: async (tool) => {
-        tools.set(tool.name, async () => tool.execute({}));
-      },
-    };
-    Object.defineProperty(document, "modelContext", {
-      configurable: true,
-      value: provider,
+
+    beforeEach(() => {
+      tools.clear();
+      Object.defineProperty(document, "modelContext", {
+        configurable: true,
+        value: {
+          registerTool: async (tool: {
+            name: string;
+            execute: () => Promise<unknown> | unknown;
+          }) => {
+            tools.set(tool.name, async () => tool.execute());
+          },
+        },
+      });
     });
-    try {
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, "modelContext");
+    });
+
+    it("registers a tool that turns the layer on, once the map has drawn", async () => {
       const pine = renderPine();
       await waitFor(() => expect(tools.has("show-cairns-map-pine")).toBe(true));
+      await pine.findByRole("button", { name: "Map options" });
 
-      await act(() => tools.get("show-cairns-map-pine")?.());
+      const said = await act(() => tools.get("show-cairns-map-pine")?.());
 
+      expect(said).toEqual({
+        content: [{ type: "text", text: "The Cairns layer is on." }],
+      });
       fireEvent.click(pine.getByRole("button", { name: "Map options" }));
       const layers = await pine.findByRole("region", { name: "Layers" });
       expect(await within(layers).findByText(/3 shown/)).toBeTruthy();
-    } finally {
-      Reflect.deleteProperty(document, "modelContext");
-    }
+    });
+
+    it("says so, and turns nothing on, while the map has not drawn", async () => {
+      renderPine();
+      await waitFor(() => expect(tools.has("show-cairns-map-pine")).toBe(true));
+
+      const said = await tools.get("show-cairns-map-pine")?.();
+
+      expect(said).toEqual({
+        content: [{ type: "text", text: "The map has not drawn yet." }],
+      });
+    });
   });
 
   it("shows its own privacy note in Settings, with no provider of the reference site named", async () => {

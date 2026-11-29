@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import {
+  declaredProps,
+  isPublicExport,
+  type ReadReport,
+} from "./publicApiReports";
+
+const REPO = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../..",
+);
+
+/** Reads the repository's own reports. */
+const read: ReadReport = (file) => {
+  const full = path.join(REPO, file);
+  return existsSync(full) ? readFileSync(full, "utf8") : undefined;
+};
+
+/** A reader over one made-up report, whatever the entry point. */
+function reading(report: string): ReadReport {
+  return () => report;
+}
+
+describe("isPublicExport", () => {
+  it("accepts a function, an interface and a constant a package exports", () => {
+    expect(isPublicExport(read, "@mapcairn/map", "MapView")).toBe(true);
+    expect(isPublicExport(read, "@mapcairn/map", "MapViewProps")).toBe(true);
+    expect(isPublicExport(read, "@mapcairn/theme", "tokens")).toBe(true);
+  });
+
+  it("rejects a name the package does not export, and one that only another package exports", () => {
+    expect(isPublicExport(read, "@mapcairn/map", "NoSuchName")).toBe(false);
+    expect(isPublicExport(read, "@mapcairn/core", "MapView")).toBe(false);
+  });
+
+  it("takes the names of the four re-exported packages for the umbrella's root", () => {
+    expect(isPublicExport(read, "@mapcairn/sdk", "MapView")).toBe(true);
+    expect(isPublicExport(read, "@mapcairn/sdk", "createFakeServices")).toBe(
+      true,
+    );
+    expect(isPublicExport(read, "@mapcairn/sdk", "NoSuchName")).toBe(false);
+  });
+
+  it("takes an umbrella subpath for the package it mirrors only", () => {
+    expect(isPublicExport(read, "@mapcairn/sdk/map", "MapView")).toBe(true);
+    expect(isPublicExport(read, "@mapcairn/sdk/core", "MapView")).toBe(false);
+    expect(
+      isPublicExport(
+        read,
+        "@mapcairn/sdk/adapter-maplibre",
+        "createMapLibreMapAdapter",
+      ),
+    ).toBe(true);
+  });
+
+  it("takes the bundle's subpath from the umbrella's own report, as it mirrors no package", () => {
+    expect(isPublicExport(read, "@mapcairn/sdk/browser", "mountMap")).toBe(
+      true,
+    );
+    expect(
+      isPublicExport(read, "@mapcairn/sdk/browser", "defineMapElement"),
+    ).toBe(true);
+    expect(isPublicExport(read, "@mapcairn/sdk/browser", "MapView")).toBe(
+      false,
+    );
+  });
+
+  it("takes a subpath of a package from its own report", () => {
+    expect(
+      isPublicExport(
+        read,
+        "@mapcairn/core/contracts",
+        "runSearchProviderContract",
+      ),
+    ).toBe(true);
+    expect(
+      isPublicExport(read, "@mapcairn/core", "runSearchProviderContract"),
+    ).toBe(false);
+  });
+
+  it("rejects every name of an entry point that has no report", () => {
+    expect(isPublicExport(read, "@mapcairn/sdk/nowhere", "MapView")).toBe(
+      false,
+    );
+    expect(isPublicExport(read, "not-a-mapcairn-package", "MapView")).toBe(
+      false,
+    );
+  });
+
+  it("reads each way a report exports a name", () => {
+    const report = [
+      "export declare const A = 1;",
+      "export abstract class B {}",
+      "export type C = string;",
+      "export { D }",
+      "export { E as F, type G }",
+    ].join("\n");
+    const names = ["A", "B", "C", "D", "F", "G", "E"];
+    expect(
+      names.filter((name) =>
+        isPublicExport(reading(report), "@mapcairn/map", name),
+      ),
+    ).toEqual(["A", "B", "C", "D", "F", "G"]);
+  });
+});
+
+describe("declaredProps", () => {
+  it("lists the members of a component's props interface", () => {
+    const props = declaredProps(read, "@mapcairn/map", "MapView");
+    expect(props).toContain("basemap");
+    expect(props).toContain("initialView");
+    expect(props).toContain("onViewChange");
+    expect(props).not.toContain("bogus");
+  });
+
+  it("is undefined for a component with no props interface in the report", () => {
+    expect(declaredProps(read, "@mapcairn/map", "NoSuchName")).toBeUndefined();
+  });
+});
