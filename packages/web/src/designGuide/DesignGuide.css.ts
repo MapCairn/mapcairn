@@ -113,6 +113,49 @@ export const mapBox = style({
   border: `1px solid ${tokens.color.hairline}`,
 });
 
+/** One host-theme probe: a card that holds the three parts a scoped theme changes. */
+export const probe = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: tokens.space.xs,
+  minWidth: 0,
+  padding: tokens.space.md,
+  borderRadius: tokens.radius.control,
+  backgroundColor: tokens.color.surfaceRaised,
+  border: `1px solid ${tokens.color.hairline}`,
+});
+
+/** The accent as a fill, with the text placed on it. */
+export const probeAccent = style({
+  padding: tokens.space.xs,
+  borderRadius: tokens.radius.control,
+  backgroundColor: tokens.color.accent,
+  color: tokens.color.accentContrast,
+  fontWeight: tokens.type.weight.semibold,
+});
+
+/** The tint behind a selected item, edged in the accent. */
+export const probeTint = style({
+  padding: tokens.space.xs,
+  borderRadius: tokens.radius.control,
+  backgroundColor: tokens.color.accentTint,
+  border: `2px solid ${tokens.color.accent}`,
+  color: tokens.color.text,
+  fontWeight: tokens.type.weight.semibold,
+});
+
+/** A panel in the surface colour, with the text, font family and corners of the tokens. */
+export const probePanel = style({
+  margin: 0,
+  padding: tokens.space.xs,
+  borderRadius: tokens.radius.control,
+  backgroundColor: tokens.color.surface,
+  border: `1px solid ${tokens.color.hairline}`,
+  color: tokens.color.text,
+  fontFamily: tokens.type.family,
+});
+
 /** The element, filling its box. */
 export const mapElement = style({
   display: "block",

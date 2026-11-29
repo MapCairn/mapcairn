@@ -184,6 +184,19 @@ describe("DesignGuide", () => {
     expect(screen.getAllByRole("main")).toHaveLength(1);
   });
 
+  it("draws four host-theme probes, each with an accent, a tint and a panel", async () => {
+    await renderGuide();
+    const section = screen.getByRole("region", { name: "Host themes" });
+    for (const id of ["green", "brown", "sage", "plain"]) {
+      const probe = within(section).getByTestId(`probe-${id}`);
+      for (const name of ["accent", "tint", "panel"]) {
+        expect(probe.querySelectorAll(`[data-probe="${name}"]`)).toHaveLength(
+          1,
+        );
+      }
+    }
+  });
+
   it("shows no primitive of the SDK, whose states are shown on the fixture page", async () => {
     await renderGuide();
     const main = screen.getByRole("main");

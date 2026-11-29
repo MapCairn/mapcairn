@@ -17,6 +17,7 @@ import {
   TypeSection,
 } from "./FoundationSections";
 import type { FontGateResult } from "./fontGate";
+import { HostThemeSection } from "./HostThemeSection";
 import { MapSection } from "./MapSection";
 import { DESIGN_GUIDE_MARKER } from "./marker";
 import { ThemeControl } from "./ThemeControl";
@@ -39,6 +40,7 @@ export const GUIDE_SECTIONS = [
   { id: "layers", title: "Z layers" },
   { id: "brand", title: "Brand" },
   { id: "icons", title: "Icons" },
+  { id: "host-themes", title: "Host themes" },
   { id: "map", title: "Map element" },
 ] as const;
 
@@ -110,6 +112,7 @@ export function DesignGuide({ checkFont }: DesignGuideProps) {
         <LayersSection />
         <BrandSection />
         <IconsSection />
+        <HostThemeSection />
         <MapSection />
       </main>
     </div>

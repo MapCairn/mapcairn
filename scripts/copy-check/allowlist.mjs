@@ -18,6 +18,11 @@
  */
 export const COPY_ALLOWLIST = [
   {
+    file: "packages/web/src/designGuide/HostThemeSection.tsx",
+    reason:
+      "The developer design guide exists only in development and test builds and is not shown to visitors; see #271.",
+  },
+  {
     file: "packages/web/src/designGuide/MapSection.tsx",
     reason:
       "The developer design guide exists only in development and test builds and is not shown to visitors; see #271.",

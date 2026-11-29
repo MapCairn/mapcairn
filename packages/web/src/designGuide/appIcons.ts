@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { IconComponent } from "@mapcairn/map";
+
 import {
   ArrowClockwise,
   ArrowLeft,
@@ -45,6 +45,7 @@ import {
   Warning,
   X,
 } from "@phosphor-icons/react";
+import type { IconComponent } from "../parts/Icon/Icon";
 
 /**
  * Every Phosphor icon the app imports, keyed by its Phosphor name. A unit test
