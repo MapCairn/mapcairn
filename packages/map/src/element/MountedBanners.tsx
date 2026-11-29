@@ -151,6 +151,7 @@ export function MountedBanners({
       {shown === "locate" ? (
         <StatusMessage
           variant="error"
+          data-testid="locate-error"
           action={{
             label: t("app.banner.tryAgain", {}),
             onClick: locate.locate,

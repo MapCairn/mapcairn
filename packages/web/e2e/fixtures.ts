@@ -53,7 +53,7 @@ export interface MapCairnOptions {
   readonly language: string | null;
 }
 
-/** The tour version the app ships (`TOUR_VERSION` in `src/app/tourVersion.ts`). */
+/** The tour version the app ships (`MAP_TOUR.version` in `src/app/mapElementContent.ts`). */
 export const TOUR_VERSION = 1;
 
 /** The fixtures every spec gets. */

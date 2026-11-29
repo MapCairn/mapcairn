@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { DEFAULT_FAKE_VIEW, type Message } from "@mapcairn/core";
-import type { MapContextValue } from "@mapcairn/map";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MapContextValue } from "../host";
 import {
   useZoomAnnouncement,
   ZOOM_ANNOUNCE_DELAY_MS,
@@ -11,7 +11,7 @@ import {
 
 const announce = vi.fn();
 const announced = vi.fn();
-vi.mock("@mapcairn/map", async (importOriginal) => {
+vi.mock("../ui", async (importOriginal) => {
   const { FakeMessageCatalogue, formatMessage } = await import(
     "@mapcairn/core"
   );
@@ -29,7 +29,7 @@ vi.mock("@mapcairn/map", async (importOriginal) => {
     }
   };
   return {
-    ...(await importOriginal<typeof import("@mapcairn/map")>()),
+    ...(await importOriginal<typeof import("../ui")>()),
     useAnnounce: () => speak,
   };
 });

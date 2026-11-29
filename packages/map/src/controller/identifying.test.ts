@@ -158,6 +158,22 @@ describe("opening a card", () => {
     expect(controller.getState().sheetDetent).toBe("full");
   });
 
+  it("moves to the Map options group when a tapped feature is opened from the settings sheet, and Escape returns focus to Map options", () => {
+    const { controller } = testController();
+    controller.toggleSettings();
+
+    controller.featureTapped();
+
+    expect(controller.getState()).toMatchObject({
+      settingsOpen: false,
+      mapOptionsOpen: true,
+      sheetGroup: "map-options",
+      sheetSection: "layers",
+    });
+    controller.escape();
+    expect(controller.takeFocusReturn()).toEqual({ target: "map-options" });
+  });
+
   it("opens the sheet from nothing", () => {
     const { controller } = testController();
     controller.featureTapped();

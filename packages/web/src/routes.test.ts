@@ -47,39 +47,29 @@ describe("the route table", () => {
     );
   });
 
-  it("puts /privacy in the app layout and outside the SDK's interface layout", async () => {
-    const routes = await routesFor("production");
-    expect(childFiles(find(routes, "./routes/app.tsx"))).toContain(
-      "./routes/privacy.tsx",
-    );
-    expect(
-      find(
-        [find(routes, "./routes/reactInterface.tsx") as RouteConfigEntry],
-        "./routes/privacy.tsx",
-      ),
-    ).toBe(undefined);
+  it("puts /privacy and /map in the app layout, with no layout of the SDK's React interface around them", async () => {
+    for (const mode of ["production", "development", "e2e"]) {
+      const appLayout = find(await routesFor(mode), "./routes/app.tsx");
+      expect(childFiles(appLayout)).toEqual(
+        expect.arrayContaining(["./routes/privacy.tsx", "./routes/map.tsx"]),
+      );
+    }
   });
 
-  it("puts /map in the SDK's interface layout, which sits in the app layout", async () => {
-    const routes = await routesFor("production");
-    const layout = find(routes, "./routes/reactInterface.tsx");
-    expect(childFiles(layout)).toContain("./routes/map.tsx");
-    expect(childFiles(find(routes, "./routes/app.tsx"))).toContain(
-      "./routes/reactInterface.tsx",
-    );
-  });
-
-  it("puts the style guide's pages in the SDK's interface layout in a development or e2e build, and builds none otherwise", async () => {
+  it("puts the style guide's pages in the layout of the SDK's React interface, inside the app layout, in a development or e2e build, and builds none otherwise", async () => {
     for (const mode of ["development", "e2e"]) {
-      const layout = find(await routesFor(mode), "./routes/reactInterface.tsx");
-      expect(childFiles(layout)).toEqual(
-        expect.arrayContaining([
-          "./routes/design.tsx",
-          "./routes/design.two-maps.tsx",
-        ]),
+      const routes = await routesFor(mode);
+      const layout = find(routes, "./routes/designInterface.tsx");
+      expect(childFiles(layout)).toEqual([
+        "./routes/design.tsx",
+        "./routes/design.two-maps.tsx",
+      ]);
+      expect(childFiles(find(routes, "./routes/app.tsx"))).toContain(
+        "./routes/designInterface.tsx",
       );
     }
     const production = await routesFor("production");
     expect(find(production, "./routes/design.tsx")).toBe(undefined);
+    expect(find(production, "./routes/designInterface.tsx")).toBe(undefined);
   });
 });

@@ -7,6 +7,7 @@ import type {
   MapEngineError,
   MapFeatureTap,
   MessageKey,
+  MessageStore,
   Services,
   ThemeChoice,
   TourStep,
@@ -241,6 +242,17 @@ export interface MapCairnOptions {
    * releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   readonly mainLandmark?: boolean;
+  /**
+   * The message store the page made with `createMessageStore` from the same
+   * `services`, and keeps for its own pages: the map reads the language from it
+   * in place of making one of its own, so the page and the map are always in one
+   * language, and the Try again of a language that failed to load asks the
+   * page's store, which the page's `lang` follows. The map does not hand the
+   * store its services: the page does, as it does for its own pages. Left out,
+   * the map makes its own. In releases after `0.2.0`, not in `0.2.0` or any
+   * earlier release.
+   */
+  readonly messageStore?: MessageStore;
   /**
    * The services, whole or in part, that the definition's defaults build on,
    * as a plain object. What the defaults say these offer as a catalogue cannot

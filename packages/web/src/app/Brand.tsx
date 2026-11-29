@@ -40,8 +40,9 @@ function BrandMark() {
 
 /**
  * The brand lockup for the top of the side menus: the cairn and the name
- * beside it, passed to `Sheet` as its `brand`. The sheet hides the row from
- * assistive technology, because its own title names the panel.
+ * beside it, drawn into the map element's `brand` container (`HostMap`). The
+ * sheet hides the row from assistive technology, because its own title names
+ * the panel.
  */
 export function Brand() {
   return (

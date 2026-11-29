@@ -162,7 +162,7 @@ export async function runMeasure(
   mode: MeasureMode,
   input: unknown,
   showMeasurement: (mode: MeasureMode, points: readonly LatLng[]) => void,
-  units: UnitSystem,
+  getUnits: () => UnitSystem,
 ): Promise<ModelContextToolResult> {
   const locations = (input as Partial<MeasureInput> | null | undefined)
     ?.locations;
@@ -191,7 +191,7 @@ export async function runMeasure(
   const points = result.found.map((found) => found.centre);
   showMeasurement(mode, points);
   const labels = result.found.map((found) => found.label);
-  const total = describeTotal(mode, points, units) ?? "";
+  const total = describeTotal(mode, points, getUnits()) ?? "";
   return textResult(
     mode === "distance"
       ? `Distance along ${labels.join(" → ")}: ${total}`
@@ -216,8 +216,8 @@ export interface UseMapModelContextToolsOptions {
     mode: MeasureMode,
     points: readonly LatLng[],
   ) => void;
-  /** The units for the measured totals. */
-  readonly units: UnitSystem;
+  /** The units for the measured totals, read when a tool runs. */
+  readonly getUnits: () => UnitSystem;
 }
 
 interface SearchInput {
@@ -252,7 +252,7 @@ export function useMapModelContextTools({
   chooseBasemap,
   setTheme,
   showMeasurement,
-  units,
+  getUnits,
 }: UseMapModelContextToolsOptions): void {
   useModelContextTool<SearchInput>({
     name: "search-map-location",
@@ -325,7 +325,7 @@ export function useMapModelContextTools({
   });
 
   const measureTool = (mode: MeasureMode) => (input: unknown) =>
-    runMeasure(provider, mode, input, showMeasurement, units);
+    runMeasure(provider, mode, input, showMeasurement, getUnits);
 
   useModelContextTool<MeasureInput>({
     name: "measure-distance",

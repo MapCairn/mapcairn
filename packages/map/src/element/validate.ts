@@ -62,6 +62,29 @@ function assertMainLandmark(mainLandmark: unknown): void {
   }
 }
 
+/** The members of a message store the map calls, which a page's own object must have. */
+const MESSAGE_STORE_MEMBERS = [
+  "getState",
+  "getInitialState",
+  "subscribe",
+  "retry",
+];
+
+function assertMessageStore(store: unknown): void {
+  if (store === undefined) {
+    return;
+  }
+  const given = store as Record<string, unknown> | null;
+  const missing = MESSAGE_STORE_MEMBERS.filter(
+    (member) => typeof given?.[member] !== "function",
+  );
+  if (typeof store !== "object" || store === null || missing.length > 0) {
+    invalid(
+      `messageStore must be a message store made with createMessageStore, which has ${MESSAGE_STORE_MEMBERS.join(", ")}.`,
+    );
+  }
+}
+
 function invalid(message: string): never {
   throw new MountMapError("invalid-option", message);
 }
@@ -248,6 +271,7 @@ export function validateOptions(
   assertTour(options.tour);
   assertRegionId(options.regionId);
   assertMainLandmark(options.mainLandmark);
+  assertMessageStore(options.messageStore);
   const basemaps = catalogueFor(options.basemaps, offered.basemaps);
   if (options.basemap !== undefined) {
     assertBasemap(basemaps, options.basemap);

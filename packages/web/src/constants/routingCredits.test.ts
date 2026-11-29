@@ -1,30 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import {
+  createMessageCatalogue,
+  EN_GB_CATALOGUE,
+  resolveText,
+} from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { AF_CATALOGUE } from "../i18n/af";
-import { routingCredits, routingImageCredits } from "./routingCredits";
+import { ROUTING_CREDITS } from "./routingCredits";
 
 const FIX_THE_MAP = "https://www.openstreetmap.org/fixthemap";
+const english = createMessageCatalogue(
+  "en-GB",
+  EN_GB_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
 
-describe("routingCredits", () => {
-  it("names OpenStreetMap and the service, and links to Fix the map with the given text", () => {
-    const credits = routingCredits("Fix the map");
-    expect(credits.map((credit) => credit.text)).toEqual([
+describe("ROUTING_CREDITS", () => {
+  it("names OpenStreetMap and the service, and links to Fix the map", () => {
+    expect(
+      ROUTING_CREDITS.map((credit) => resolveText(english, credit.text)),
+    ).toEqual([
       "© OpenStreetMap contributors",
       "Routing by Valhalla, run by FOSSGIS",
       "Fix the map",
     ]);
-    expect(credits.find((credit) => credit.url === FIX_THE_MAP)?.text).toBe(
-      "Fix the map",
-    );
-  });
-
-  it("keeps only the credits that name a source for a saved image, which has no link", () => {
-    expect(routingImageCredits().map((credit) => credit.text)).toEqual([
-      "© OpenStreetMap contributors",
-      "Routing by Valhalla, run by FOSSGIS",
-    ]);
+    expect(ROUTING_CREDITS.at(-1)?.url).toBe(FIX_THE_MAP);
   });
 
   it("takes the Fix the map text from the catalogue in both languages", () => {
@@ -32,5 +33,6 @@ describe("routingCredits", () => {
     expect(AF_CATALOGUE["host.credits.fixTheMap"]).not.toBe(
       EN_GB_CATALOGUE["host.credits.fixTheMap"],
     );
+    expect(ROUTING_CREDITS.at(-1)?.text).toBe("host.credits.fixTheMap");
   });
 });

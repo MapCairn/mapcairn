@@ -8,24 +8,27 @@ const SRC = path.join(__dirname, "..");
 
 /**
  * What the host's own pages may take from `@mapcairn/map` as a value: the
- * skeleton and the words it is given, which the host cannot draw itself. Types
- * are always allowed. Everything else (the providers, the parts and the hooks
- * of the SDK's React interface) the host has its own of, in `host/` and
- * `parts/`.
+ * skeleton and the words it is given, which the host cannot draw itself, and
+ * the function that defines the `<mapcairn-map>` element, which is how `/map`
+ * draws the map. Types are always allowed. Everything else (the providers, the
+ * parts and the hooks of the SDK's React interface) the host has its own of,
+ * in `host/` and `parts/`, or does not need.
  */
-const ALLOWED_VALUES = new Set(["chromeSkeletonHtml", "chromeSkeletonCopy"]);
+const ALLOWED_VALUES = new Set([
+  "chromeSkeletonHtml",
+  "chromeSkeletonCopy",
+  "defineMapCairnElement",
+]);
 
 /** The folders whose every source file is a host page or part of one. */
-const HOST_FOLDERS = ["product", "host", "parts"];
+const HOST_FOLDERS = ["app", "product", "host", "parts", "webmcp"];
 
-/** The migrated pages that sit among files that still draw the SDK's interface. */
+/**
+ * The route modules of the host's pages, among files of the style guide, which
+ * still draws the SDK's React interface until the design guide moves onto the
+ * fixture page.
+ */
 const HOST_PAGES = [
-  "app/PrivacyPage.tsx",
-  "app/ErrorPage.tsx",
-  "app/MapPlaceholder.tsx",
-  "app/NoScriptNotice.tsx",
-  "app/DocumentLanguage.tsx",
-  "app/DocumentTitle.tsx",
   "routes/app.tsx",
   "routes/map.tsx",
   "routes/privacy.tsx",

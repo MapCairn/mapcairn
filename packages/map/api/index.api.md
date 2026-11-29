@@ -74,6 +74,7 @@ import type { MarkerShape } from '@mapcairn/core';
 import { Message } from '@mapcairn/core';
 import { MessageCatalogue } from '@mapcairn/core';
 import type { MessageKey } from '@mapcairn/core';
+import type { MessageStore } from '@mapcairn/core';
 import { MouseEvent as MouseEvent_2 } from 'react';
 import type { MouseEventHandler } from 'react';
 import { PaletteSlot } from '@mapcairn/core';
@@ -839,6 +840,7 @@ export interface MapCairnMapElement extends HTMLElement {
     readonly layersState: MapStore<MapLayersState>;
     mainLandmark: boolean;
     readonly map: MapHandle | undefined;
+    messageStore: MessageStore | undefined;
     notes: MapCairnOptions["notes"];
     privacyHref: string | undefined;
     regionId: string | undefined;
@@ -875,6 +877,7 @@ export interface MapCairnOptions {
     readonly languages?: readonly MountLanguage[];
     readonly layers?: readonly LayerDefinition[] | (() => Promise<readonly LayerDefinition[]>);
     readonly mainLandmark?: boolean;
+    readonly messageStore?: MessageStore;
     readonly notes?: MountNotes;
     readonly privacyHref?: string;
     readonly regionId?: string;

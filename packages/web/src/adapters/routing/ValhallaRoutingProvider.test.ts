@@ -10,6 +10,7 @@ import {
 } from "@mapcairn/core";
 import { runRoutingProviderContract } from "@mapcairn/core/contracts";
 import { describe, expect, it, vi } from "vitest";
+import { ROUTING_CREDITS } from "../../constants/routingCredits";
 import errorNoPath from "./fixtures/error-no-path.json";
 import errorTooFar from "./fixtures/error-too-far.json";
 import errorUnsupportedCosting from "./fixtures/error-unsupported-costing.json";
@@ -25,6 +26,12 @@ const PARIS: LatLng = { lat: 48.8566, lng: 2.3522 };
 const LYON: LatLng = { lat: 45.764, lng: 4.8357 };
 const MARSEILLE: LatLng = { lat: 43.2965, lng: 5.3698 };
 const NAIROBI: LatLng = { lat: -1.2921, lng: 36.8219 };
+
+describe("ValhallaRoutingProvider credits", () => {
+  it("carries the credits the service's terms ask for, so the map lists them while a result is drawn", () => {
+    expect(new ValhallaRoutingProvider().credits).toBe(ROUTING_CREDITS);
+  });
+});
 
 /** A limit small enough that the oversize answer below stays a few kilobytes. */
 const SMALL_LIMIT = 4096;

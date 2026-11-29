@@ -46,7 +46,7 @@ import {
 import { MapPage } from "../e2e/pages/MapPage";
 import { catalogueText } from "../e2e/support/language";
 import { collapseCredits } from "../e2e/support/states";
-import { TOUR_VERSION } from "../src/app/tourVersion";
+import { MAP_TOUR } from "../src/app/mapElementContent";
 import { projectToPixel } from "../src/product/captureProjection";
 import {
   baseUrl,
@@ -121,7 +121,7 @@ function tourAnswered() {
       {
         origin: baseUrl(process.env),
         localStorage: [
-          { name: TOUR_SEEN_KEY, value: JSON.stringify(TOUR_VERSION) },
+          { name: TOUR_SEEN_KEY, value: JSON.stringify(MAP_TOUR.version) },
         ],
       },
     ],

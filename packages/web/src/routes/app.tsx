@@ -10,9 +10,10 @@ import { HostProvider } from "../host/HostProvider";
  * app's services, the playground at `/map` and the privacy page. It builds
  * the services once per app instance (once per request on the server, once
  * in the browser) and gives the host's own pages those services and the
- * language in use (`HostProvider`). A page that draws the SDK's React
- * interface sits inside `reactInterface.tsx`, which adds the providers that
- * interface needs. The product page at `/` sits outside this layout, so it
+ * language in use (`HostProvider`). The playground draws the map element
+ * (`HostMap`) with those services. The style guide, which still draws the SDK's
+ * React interface, sits inside `designInterface.tsx`, which adds the providers
+ * that interface needs. The product page at `/` sits outside this layout, so it
  * loads none of this: no adapter, no layer definition and no engine styles.
  *
  * @remarks `createServices` is safe on the server: adapters touch no browser

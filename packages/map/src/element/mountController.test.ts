@@ -432,7 +432,7 @@ describe("the pin on a mounted map", () => {
   const words = (element: HTMLElement) =>
     element.querySelector('[data-testid="live-region-polite"]')?.textContent;
 
-  it("is dropped with P, announced, with focus on the Pin heading", async () => {
+  it("is dropped with P, announced, with focus on the heading of its card", async () => {
     const { element } = await mountedOver(hostState(), {
       tools: ["map-options"],
     });
@@ -440,7 +440,7 @@ describe("the pin on a mounted map", () => {
     await find(element, MARKER);
     await vi.waitFor(() => expect(words(element)).toContain("Pin dropped"));
     await vi.waitFor(() =>
-      expect(document.activeElement?.textContent).toBe("Pin"),
+      expect(document.activeElement?.textContent).toBe("Dropped pin"),
     );
   });
 
@@ -571,8 +571,8 @@ describe("an element's first map over a shared link", () => {
 describe("what destroying a mounted map leaves", () => {
   it("takes away its own key listener", async () => {
     const element = container();
-    const added = vi.spyOn(element, "addEventListener");
-    const removed = vi.spyOn(element, "removeEventListener");
+    const added = vi.spyOn(document, "addEventListener");
+    const removed = vi.spyOn(document, "removeEventListener");
     const handle = mountOn(element, harness(), { tools: ["settings"] });
     await drawn(handle);
     // React names a capture option for each of its listeners; the map does not.

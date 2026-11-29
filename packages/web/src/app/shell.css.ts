@@ -12,6 +12,7 @@ import { style } from "@vanilla-extract/css";
  */
 export const mapPlaceholder = style({
   display: "block",
+  gridArea: "1 / 1",
   width: "100%",
   height: "100%",
   backgroundColor: tokens.color.mapBackground,
@@ -27,15 +28,22 @@ export const mapPlaceholder = style({
 });
 
 /**
- * Wraps the map view. It takes no box while the map is drawn, whose chrome has
- * the page's `main`. When the interface cannot load there is no chrome, so the
- * wrapper is made the `main` and fills the page as the map would.
+ * Holds the map element and, until it is drawn, the placeholder over it: one
+ * cell of a grid, so the placeholder fills the box the map will, and the page
+ * never shifts when the map takes its place.
  */
-export const mapFrame = style({
-  display: "contents",
-  selectors: {
-    '&[role="main"]': { display: "block", width: "100%", height: "100%" },
-  },
+export const mapStage = style({
+  display: "grid",
+  width: "100%",
+  height: "100%",
+});
+
+/** The `<mapcairn-map>` element, which the host gives the box the map fills. */
+export const mapElement = style({
+  display: "block",
+  gridArea: "1 / 1",
+  minWidth: 0,
+  minHeight: 0,
 });
 
 /**

@@ -1,21 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { message } from "@mapcairn/core";
-import { useAnnounce, useMap, useMessages } from "@mapcairn/map";
 import { useEffect } from "react";
-import * as styles from "./MapUnavailable.css";
+import { useMap } from "../host";
+import { useMessages } from "../services";
+import { useAnnounce } from "../ui";
+import * as styles from "./WebGlUnavailable.css";
 
 /**
  * The message drawn in place of the map when the engine cannot start because
  * WebGL is missing. It sits inside the map region, in the cell the engine
- * would fill, so the region and the skip link still work. There is no Retry:
- * mounting again would fail the same way.
+ * would fill, so the region and its skip link still work, and the rest of the
+ * interface stays usable. There is no Retry: mounting again would fail the
+ * same way.
  *
  * @remarks It is announced once, assertively, through the shared announcer
- *   rather than being a live region itself, so it is spoken once and the
- *   app keeps a single set of live regions.
+ *   rather than being a live region itself, so it is spoken once and the map
+ *   keeps a single set of live regions. A map that fails for another reason
+ *   says so in the page's notice for it (`engineNotice`).
  */
-export function MapUnavailable() {
+export function WebGlUnavailable() {
   const map = useMap();
   const announce = useAnnounce();
   const { t } = useMessages();

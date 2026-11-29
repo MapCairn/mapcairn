@@ -29,6 +29,7 @@ import { LiveRegionScope } from "../ui/LiveRegion";
 import { StatusMessageFocusProvider } from "../ui/StatusMessage";
 import { VisuallyHidden } from "../ui/VisuallyHidden";
 import { MapCannotStart } from "./MapCannotStart";
+import * as mapCannotStartStyles from "./MapCannotStart.css";
 import { MapContext, type MapContextValue } from "./MapContext";
 import * as styles from "./MapView.css";
 import { useAnnouncementFormat } from "./useAnnouncementFormat";
@@ -161,6 +162,12 @@ export interface MapViewInternalProps extends MapViewProps {
    * the label is not said twice.
    */
   readonly announceLabel?: boolean;
+  /**
+   * Whether the notice that stands in the place of a map whose interface could
+   * not load is wrapped in the page's `main` landmark, as the chrome of a drawn
+   * map is. False unless set.
+   */
+  readonly mainLandmark?: boolean;
 }
 
 /**
@@ -439,18 +446,22 @@ export function MapViewInternal(props: MapViewInternalProps) {
   if (!failed && (serverDrawn || elements.status === "ready")) {
     return <DrawnMapView {...props} />;
   }
-  return (
-    <>
-      {failed ? (
-        <MapCannotStart
-          basemap={props.basemap}
-          onEngineError={props.onEngineError}
-          id={props.id}
-          testId={props.testId}
-          label={props.label}
-          announceLabel={props.announceLabel}
-        />
-      ) : null}
-    </>
+  if (!failed) {
+    return null;
+  }
+  const notice = (
+    <MapCannotStart
+      basemap={props.basemap}
+      onEngineError={props.onEngineError}
+      id={props.id}
+      testId={props.testId}
+      label={props.label}
+      announceLabel={props.announceLabel}
+    />
+  );
+  return props.mainLandmark ? (
+    <main className={mapCannotStartStyles.main}>{notice}</main>
+  ) : (
+    notice
   );
 }

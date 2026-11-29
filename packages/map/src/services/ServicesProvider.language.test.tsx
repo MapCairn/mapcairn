@@ -16,6 +16,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useMessageStoreState } from "./activeMessages";
 import { useLanguageLoad, useMessages } from "./hooks";
+import { MountedServicesProvider } from "./MountedServicesProvider";
 import { ServicesProvider } from "./ServicesProvider";
 
 const ENGLISH = new FakeMessageCatalogue({ language: "en-GB" });
@@ -209,5 +210,66 @@ describe("ServicesProvider and the language", () => {
     expect(errors).not.toHaveBeenCalled();
     act(() => root.unmount());
     server.remove();
+  });
+});
+
+describe("MountedServicesProvider with a message store the page made", () => {
+  it("reads the page's store and not one of its own, so a retry through it is the page's too", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    let fail = true;
+    const services = afrikaansServices(() => {
+      if (fail) {
+        throw new Error("The catalogue did not load.");
+      }
+      return AFRIKAANS;
+    });
+    const store = createMessageStore(services);
+    const retry = vi.spyOn(store, "retry");
+    function Retrying() {
+      const load = useLanguageLoad();
+      return (
+        <button type="button" onClick={load?.retry}>
+          {load?.failed ?? "ok"}
+        </button>
+      );
+    }
+    render(
+      <MountedServicesProvider services={services} messageStore={store}>
+        <Probe />
+        <Retrying />
+      </MountedServicesProvider>,
+    );
+    await act(async () => {});
+    expect(text()).toBe("en-GB:Settings:af");
+
+    fail = false;
+    await act(async () => {
+      screen.getByRole("button").click();
+    });
+
+    expect(retry).toHaveBeenCalledTimes(1);
+    expect(text()).toBe("af:Instellings:ok");
+    // The page's store is the one that moved, so a page reading it follows.
+    expect(store.getState().messages.language).toBe("af");
+  });
+
+  it("does not hand its services to the page's store, which the page keeps", async () => {
+    const load = vi.fn(() => AFRIKAANS);
+    const services = afrikaansServices(load);
+    const store = createMessageStore(services);
+    const setServices = vi.spyOn(store, "setServices");
+
+    render(
+      <MountedServicesProvider services={services} messageStore={store}>
+        <Probe />
+      </MountedServicesProvider>,
+    );
+    await act(async () => {});
+
+    expect(setServices).not.toHaveBeenCalled();
+    // The provider's own store, which it makes anyway, never subscribes, so
+    // the language is loaded once, by the page's store.
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(text()).toBe("af:Instellings:ok");
   });
 });

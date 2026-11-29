@@ -8,7 +8,7 @@ import {
 } from "@mapcairn/core";
 import { createRoot } from "react-dom/client";
 import { createMapController } from "../controller/createMapController";
-import { ServicesProvider } from "../services";
+import { MountedServicesProvider } from "../services/MountedServicesProvider";
 import { StandInsContext } from "../services/standIns";
 import { LiveRegionProvider, TooltipProvider } from "../ui";
 import { createAdapterTap } from "./adapterTap";
@@ -175,7 +175,10 @@ export function mountMapCairn(
       identifierPrefix: nextIdentifierPrefix(),
     });
     root.render(
-      <ServicesProvider services={services}>
+      <MountedServicesProvider
+        services={services}
+        messageStore={options.messageStore}
+      >
         <StandInsContext.Provider value={standIns}>
           <LiveRegionProvider>
             <TooltipProvider>
@@ -214,7 +217,7 @@ export function mountMapCairn(
             </TooltipProvider>
           </LiveRegionProvider>
         </StandInsContext.Provider>
-      </ServicesProvider>,
+      </MountedServicesProvider>,
     );
     // After `createRoot`, which listens on the same element, so a control
     // that used Escape itself has already said so.

@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { LatLng, Services, ThemeChoice, ViewState } from "@mapcairn/core";
+import type {
+  LatLng,
+  MessageStore,
+  Services,
+  ThemeChoice,
+  ViewState,
+} from "@mapcairn/core";
 import type { MeasureMode } from "../tools";
 import type {
   ElementDrawing,
@@ -45,6 +51,7 @@ const DATA_PROPERTIES = [
   "languages",
   "regionId",
   "mainLandmark",
+  "messageStore",
   "notes",
   "privacyHref",
   "about",
@@ -152,6 +159,7 @@ export function createElementClass(
     #basemaps: MapCairnOptions["basemaps"];
     #layers: MapCairnOptions["layers"];
     #languages: readonly MountLanguage[] | undefined;
+    #messageStore: MessageStore | undefined;
     #handle: MapHandle | undefined;
     #lastView: ViewState | undefined;
     /** The view the element last asked the map for, until the map reports one. */
@@ -308,6 +316,18 @@ export function createElementClass(
         return;
       }
       this.#layers = value;
+      this.#dataChanged();
+    }
+    get messageStore() {
+      return this.#messageStore;
+    }
+    set messageStore(value) {
+      // A framework sets `undefined` or `null` to say none, and both mean it.
+      const store = value ?? undefined;
+      if (store === this.#messageStore) {
+        return;
+      }
+      this.#messageStore = store;
       this.#dataChanged();
     }
     get languages() {
@@ -555,6 +575,9 @@ export function createElementClass(
       }
       if (this.#languages !== undefined) {
         options.languages = this.#languages;
+      }
+      if (this.#messageStore !== undefined) {
+        options.messageStore = this.#messageStore;
       }
       const basemap = attribute("basemap");
       const theme = attribute("theme");

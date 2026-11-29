@@ -68,18 +68,27 @@ export function useMessageStoreState(store: MessageStore): MessageStoreState {
  */
 export function ActiveMessagesProvider({
   services,
+  store: pageStore,
   children,
 }: {
   readonly services: Services;
+  /**
+   * The store the page made and keeps up to date, which is read in place of one
+   * of the provider's own and is not handed these services.
+   */
+  readonly store?: MessageStore;
   readonly children: ReactNode;
 }) {
   const { messages, languages, settings, preferences } = services;
-  const [store] = useState<ConfigurableMessageStore>(() =>
+  const [ownStore] = useState<ConfigurableMessageStore>(() =>
     createMessageStore(services),
   );
+  const store = pageStore ?? ownStore;
   useEffect(() => {
-    store.setServices({ messages, languages, settings, preferences });
-  }, [store, messages, languages, settings, preferences]);
+    if (pageStore === undefined) {
+      ownStore.setServices({ messages, languages, settings, preferences });
+    }
+  }, [pageStore, ownStore, messages, languages, settings, preferences]);
   const { messages: active, failed, retrying } = useMessageStoreState(store);
   const load = useMemo(
     () => ({ failed, retrying, retry: store.retry }),

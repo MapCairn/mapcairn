@@ -72,6 +72,12 @@ describe("the pin card of a mounted map", () => {
     ).toContain(formatLatLng(centre as NonNullable<typeof centre>));
   });
 
+  it("takes the focus on its heading when the pin is dropped, so the person hears what was dropped", async () => {
+    const { element } = await withPin();
+    const heading = await find(element, '[data-testid="pin-card-heading"]');
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading));
+  });
+
   it("copies the coordinates to the clipboard it was given", async () => {
     const { element, clipboard, centre } = await withPin();
     (await find(element, '[data-testid="pin-copy"]')).click();
