@@ -13,6 +13,7 @@ import { MountMapError } from "./MountMapError";
 import { type MapTool, validateTools } from "./tools";
 import type { MapCairnOptions } from "./types";
 import { assertHostText } from "./validateHostText";
+import { assertTour } from "./validateTour";
 
 /** The view of the whole world a map starts on when it is given none. */
 export const WORLD_VIEW: ViewState = Object.freeze({
@@ -125,6 +126,16 @@ export function assertPartialView(view: unknown, name: string): void {
   }
 }
 
+/**
+ * Throws a `MountMapError` unless `enabled` is true or false. An id the map
+ * does not offer is not checked here: it is ignored where the layers are.
+ */
+export function assertLayerEnabled(enabled: unknown): void {
+  if (typeof enabled !== "boolean") {
+    invalid("enabled must be true or false.");
+  }
+}
+
 /** Throws a `MountMapError` unless the value is a theme choice. */
 export function assertTheme(theme: unknown): asserts theme is ThemeChoice {
   if (!THEMES.includes(theme as ThemeChoice)) {
@@ -201,6 +212,7 @@ export function validateOptions(
     invalid("label must be text.");
   }
   assertHostText(options);
+  assertTour(options.tour);
   assertRegionId(options.regionId);
   assertMainLandmark(options.mainLandmark);
   const basemaps = catalogueFor(options.basemaps, offered.basemaps);

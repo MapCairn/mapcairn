@@ -4,13 +4,15 @@ import { style } from "@vanilla-extract/css";
 
 /**
  * Hides content visually while keeping it available to assistive technology.
- * The clip pattern, not `display: none`, so screen readers still read it. A
- * box of one pixel, out of flow, takes no room, so it needs no negative margin.
+ * The clip pattern, not `display: none`, so screen readers still read it. The
+ * negative margin keeps its one-pixel box from adding scrollable overflow at
+ * the end of a scrolling page; it is the SDK's pattern, kept the same.
  */
 export const visuallyHidden = style({
   position: "absolute",
   width: 1,
   height: 1,
+  margin: -1,
   padding: 0,
   border: 0,
   overflow: "hidden",

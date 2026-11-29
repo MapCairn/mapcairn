@@ -7,104 +7,172 @@ import { describe, expect, it } from "vitest";
 const SRC = path.join(__dirname, "..");
 
 /**
- * What the SDK's React interface provides and the host's own pages must not
- * take from `@mapcairn/map`: the providers, the parts and the hooks that read
- * what the providers hold. The host has its own (`host/`, `parts/`).
+ * What the host's own pages may take from `@mapcairn/map` as a value: the
+ * skeleton and the words it is given, which the host cannot draw itself. Types
+ * are always allowed. Everything else (the providers, the parts and the hooks
+ * of the SDK's React interface) the host has its own of, in `host/` and
+ * `parts/`.
  */
-const SDK_REACT_PARTS = [
-  "ServicesProvider",
-  "LiveRegionProvider",
-  "SkipLink",
-  "VisuallyHidden",
-  "Button",
-  "Icon",
-  "useServices",
-  "useOptionalServices",
-  "useMessages",
-  "useOptionalMessages",
-  "useAnnounce",
-  "useSettings",
-  "usePreferences",
-  "useLanguageLoad",
+const ALLOWED_VALUES = new Set(["ChromeSkeleton", "chromeSkeletonCopy"]);
+
+/** The folders whose every source file is a host page or part of one. */
+const HOST_FOLDERS = ["product", "host", "parts"];
+
+/** The migrated pages that sit among files that still draw the SDK's interface. */
+const HOST_PAGES = [
+  "app/PrivacyPage.tsx",
+  "app/ErrorPage.tsx",
+  "app/MapPlaceholder.tsx",
+  "app/NoScriptNotice.tsx",
+  "app/DocumentLanguage.tsx",
+  "app/DocumentTitle.tsx",
+  "routes/app.tsx",
+  "routes/map.tsx",
+  "routes/privacy.tsx",
+  "routes/product.tsx",
 ];
 
-/** The host's own pages and the parts they are built from, as paths below `src`. */
+/** Whether a file is source that ships, not a test or a stylesheet module. */
+const isSource = (file: string): boolean =>
+  /\.tsx?$/.test(file) && !/\.(test|spec|css)\.tsx?$/.test(file);
+
+/** Every host page and part, as paths below `src`, found by folder. */
 function hostPageFiles(): string[] {
-  const inFolder = (folder: string) =>
-    readdirSync(path.join(SRC, folder))
-      .filter((file) => /\.tsx?$/.test(file) && !/\.(test|css)\./.test(file))
-      .map((file) => `${folder}/${file}`);
-  return [
-    ...inFolder("product"),
-    ...inFolder("host"),
-    ...readdirSync(path.join(SRC, "parts"), { recursive: true })
+  const inFolders = HOST_FOLDERS.flatMap((folder) =>
+    readdirSync(path.join(SRC, folder), { recursive: true })
       .map(String)
-      .filter((file) => /\.tsx?$/.test(file) && !/\.(test|css)\./.test(file))
-      .map((file) => `parts/${file}`),
-    "app/PrivacyPage.tsx",
-    "app/ErrorPage.tsx",
-    "app/MapPlaceholder.tsx",
-    "app/NoScriptNotice.tsx",
-    "app/DocumentLanguage.tsx",
-    "app/DocumentTitle.tsx",
-    "routes/app.tsx",
-    "routes/map.tsx",
-    "routes/privacy.tsx",
-    "routes/product.tsx",
-  ];
+      .filter(isSource)
+      .map((file) => `${folder}/${file}`),
+  );
+  return [...inFolders, ...HOST_PAGES];
 }
 
-/** The names a file imports from `@mapcairn/map`, aliases undone. */
-function importedFromMap(source: string): string[] {
-  return [
-    ...source.matchAll(
-      /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']@mapcairn\/map["']/g,
-    ),
-  ].flatMap(([, clause = ""]) =>
-    clause
-      .split(",")
-      .map((name) => name.trim().replace(/^type\s+/, ""))
-      .map((name) => name.split(/\s+/)[0] ?? "")
-      .filter((name) => name !== ""),
+/** A way a file reaches `@mapcairn/map`, as `claims` finds it. */
+const MAP_SPECIFIER = `["']@mapcairn/map["']`;
+
+/**
+ * What a file takes from `@mapcairn/map` that is not a type or an allowed
+ * value: each named value, and every form that cannot be read name by name
+ * (a namespace or default import, a side-effect import, a dynamic `import()`,
+ * a re-export).
+ */
+function claimsOnMap(source: string): string[] {
+  const claims: string[] = [];
+  const named = new RegExp(
+    String.raw`\b(import|export)\s+(type\s+)?\{([^}]*)\}\s*from\s*${MAP_SPECIFIER}`,
+    "g",
   );
+  for (const [, keyword, typeOnly, clause = ""] of source.matchAll(named)) {
+    if (typeOnly !== undefined) {
+      continue;
+    }
+    for (const part of clause.split(",")) {
+      const name = part.trim();
+      const bare = name.replace(/^type\s+/, "").split(/\s+/)[0] ?? "";
+      if (
+        bare !== "" &&
+        !name.startsWith("type ") &&
+        !ALLOWED_VALUES.has(bare)
+      ) {
+        claims.push(keyword === "export" ? `re-exports ${bare}` : bare);
+      }
+    }
+  }
+  const unreadable: ReadonlyArray<[string, RegExp]> = [
+    [
+      "a namespace import",
+      new RegExp(
+        String.raw`import\s+(?!type\b)\*\s+as\s+\w+\s+from\s*${MAP_SPECIFIER}`,
+      ),
+    ],
+    [
+      "a default import",
+      new RegExp(
+        String.raw`import\s+(?!type\b)\w+\s*(?:,\s*\{[^}]*\})?\s*from\s*${MAP_SPECIFIER}`,
+      ),
+    ],
+    ["a side-effect import", new RegExp(String.raw`import\s*${MAP_SPECIFIER}`)],
+    [
+      "a dynamic import",
+      new RegExp(String.raw`import\s*\(\s*${MAP_SPECIFIER}`),
+    ],
+    [
+      "a re-export of everything",
+      new RegExp(
+        String.raw`export\s+\*(?:\s+as\s+\w+)?\s+from\s*${MAP_SPECIFIER}`,
+      ),
+    ],
+  ];
+  for (const [what, pattern] of unreadable) {
+    if (pattern.test(source)) {
+      claims.push(what);
+    }
+  }
+  return claims;
 }
 
 describe("the host's own pages", () => {
-  it("read no provider, part or hook of the SDK's React interface", () => {
+  it("take nothing from @mapcairn/map but types and the skeleton", () => {
     const taken = hostPageFiles().flatMap((file) =>
-      importedFromMap(readFileSync(path.join(SRC, file), "utf8"))
-        .filter((name) => SDK_REACT_PARTS.includes(name))
-        .map((name) => `${file} imports ${name}`),
+      claimsOnMap(readFileSync(path.join(SRC, file), "utf8")).map(
+        (claim) => `${file}: ${claim}`,
+      ),
     );
     expect(taken).toEqual([]);
   });
 
-  it("are all found, so the check above reads something", () => {
+  it("are found by folder, so a new file is checked without being listed", () => {
     const files = hostPageFiles();
     for (const expected of [
       "product/ProductPage.tsx",
       "product/CopyCodeButton.tsx",
       "product/InstallBlock.tsx",
       "parts/Icon/Icon.tsx",
+      "parts/LiveRegions/LiveRegions.tsx",
       "host/HostProvider.tsx",
       "app/ErrorPage.tsx",
     ]) {
       expect(files).toContain(expected);
     }
+    expect(files.every((file) => !/\.(test|css)\./.test(file))).toBe(true);
   });
 });
 
-describe("importedFromMap", () => {
-  it("reads plain, aliased and type imports", () => {
-    const source = `import { type A, B as C, D } from "@mapcairn/map";\nimport type { E } from '@mapcairn/map';\nimport { F } from "@mapcairn/core";`;
-    expect(importedFromMap(source)).toEqual(["A", "B", "D", "E"]);
+describe("claimsOnMap", () => {
+  it("allows types, the skeleton and its words, aliased or not", () => {
+    const source = `import { type A, ChromeSkeleton as S, chromeSkeletonCopy } from "@mapcairn/map";\nimport type { B, C } from '@mapcairn/map';`;
+    expect(claimsOnMap(source)).toEqual([]);
   });
 
-  it("reads an import that runs over several lines", () => {
+  it("reports a value, aliased, over several lines", () => {
     expect(
-      importedFromMap(
-        `import {\n  SkipLink,\n  Icon,\n} from "@mapcairn/map";`,
+      claimsOnMap(
+        `import {\n  SkipLink as S,\n  Icon,\n} from "@mapcairn/map";`,
       ),
     ).toEqual(["SkipLink", "Icon"]);
+  });
+
+  it("reports a named re-export", () => {
+    expect(claimsOnMap(`export { Button } from "@mapcairn/map";`)).toEqual([
+      "re-exports Button",
+    ]);
+  });
+
+  it.each([
+    ["a namespace import", `import * as map from "@mapcairn/map";`],
+    ["a default import", `import map from "@mapcairn/map";`],
+    ["a side-effect import", `import "@mapcairn/map";`],
+    ["a dynamic import", `const map = await import("@mapcairn/map");`],
+    ["a re-export of everything", `export * from "@mapcairn/map";`],
+  ])("reports %s", (what, source) => {
+    expect(claimsOnMap(source)).toEqual([what]);
+  });
+
+  it("ignores other packages", () => {
+    expect(
+      claimsOnMap(
+        `import { Icon } from "@mapcairn/core";\nimport x from "react";`,
+      ),
+    ).toEqual([]);
   });
 });

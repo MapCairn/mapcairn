@@ -12,6 +12,7 @@ import { harness, mount } from "./elementTestHarness";
 import type { ElementMount, MapCairnMapElement } from "./elementTypes";
 import { MountMapError } from "./MountMapError";
 import type { HostSlots } from "./mount";
+import { NO_LAYERS } from "./stores";
 import type { MapHandle, MapCairnOptions as MountMapOptions } from "./types";
 
 let names = 0;
@@ -26,6 +27,11 @@ const drawing = (mountFn: ElementMount) => ({
   themeWhenRemoved: "system" as const,
   mount: mountFn,
 });
+
+/** What a stand-in handle holds for the layer store: no map, so no layers. */
+const NO_LAYER_STORE = {
+  layersState: { getState: () => NO_LAYERS, subscribe: () => () => {} },
+};
 
 const defineElement = (name: string, mountFn: ElementMount) =>
   defineDrawing(name, drawing(mountFn));
@@ -221,6 +227,7 @@ describe("an element upgraded with a view set before it was defined", () => {
     document.body.append(element);
     const options: MountMapOptions[] = [];
     const stub = {
+      ...NO_LAYER_STORE,
       getView: () => ({ center: { lat: 0, lng: 0 }, zoom: 1, bearing: 0 }),
       on: () => () => {},
       destroy: () => {},
@@ -478,6 +485,7 @@ function lagging() {
   const asked: unknown[] = [];
   const stale = { center: { lat: 0, lng: 0 }, zoom: 1, bearing: 0 };
   const stub = {
+    ...NO_LAYER_STORE,
     ready: new Promise<void>(() => {}),
     getView: () => stale,
     setView: (view: unknown) => asked.push(view),
@@ -657,6 +665,7 @@ describe("data properties", () => {
     names += 1;
     const name = `test-retry-${names}`;
     const stub = {
+      ...NO_LAYER_STORE,
       getView: () => ({ center: { lat: 0, lng: 0 }, zoom: 1, bearing: 0 }),
       on: () => () => {},
       destroy: () => {},
@@ -796,6 +805,7 @@ describe("events", () => {
     const name = `test-events-${names}`;
     const listeners = new Map<string, (payload: unknown) => void>();
     const stub = {
+      ...NO_LAYER_STORE,
       ready: Promise.resolve(),
       getView: () => ({ center: { lat: 0, lng: 0 }, zoom: 1, bearing: 0 }),
       setView: () => {},
@@ -1143,5 +1153,37 @@ describe("the words and links a page gives as properties", () => {
     await settle();
     expect(Object.hasOwn(element, "notes")).toBe(false);
     expect(options[0]?.notes).toEqual({ routing: "Early." });
+  });
+});
+
+describe("the tour a page gives as a property", () => {
+  const tour = {
+    version: 1,
+    welcome: { heading: "Hello", text: "A tour.", announcement: "A tour." },
+    ending: { heading: "Done", text: "Bye." },
+    steps: [
+      {
+        id: "one",
+        heading: "One",
+        text: "Do it.",
+        advance: { kind: "layer-on" as const },
+      },
+    ],
+  };
+
+  it("is passed to the map, draws it again when it changes and not for the same data", async () => {
+    const test = setup();
+    const element = make(test);
+    element.tour = tour;
+    document.body.append(element);
+    await settle();
+    expect(test.options[0]).toEqual({ tour });
+    element.tour = structuredClone(tour);
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(1);
+    element.tour = { ...tour, version: 2 };
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(2);
+    expect(test.options[1]?.tour?.version).toBe(2);
   });
 });

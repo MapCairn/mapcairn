@@ -16,12 +16,14 @@ import { ContainerLanguage } from "./ContainerLanguage";
 import { closeOnEscape } from "./closeOnEscape";
 import type { MapDefaults } from "./defaults";
 import { nextIdentifierPrefix } from "./identifiers";
+import { createInterfaceBridge } from "./interfaceBridge";
 import { buildLayers } from "./layers";
 import { MountedMap } from "./MountedMap";
 import { MountMapError } from "./MountMapError";
 import type { MapCairnOptions, MapHandle, MapHandleEvents } from "./types";
 import {
   assertBasemap,
+  assertLayerEnabled,
   assertPartialView,
   assertTheme,
   validateOptions,
@@ -139,6 +141,7 @@ export function mountMapCairn(
     theme: options.theme,
     language: valid.languages.initial,
   });
+  const bridge = createInterfaceBridge();
   const tap = createAdapterTap(valid.view);
   const controller = createMapController({
     services: built.services,
@@ -146,6 +149,7 @@ export function mountMapCairn(
     pageView: valid.view,
     pageBasemapId: valid.basemapId,
     centre: () => tap.mountedAdapter()?.getView().center ?? null,
+    tour: options.tour,
   });
   tap.rememberView(controller.initialView);
   const services = {
@@ -191,6 +195,7 @@ export function mountMapCairn(
                 onNoticeAction={() =>
                   emit("noticeaction", { notice: "engine" })
                 }
+                bridge={bridge}
                 getAdapter={() => tap.mountedAdapter() ?? null}
                 onViewChange={(view: ViewState) => {
                   tap.rememberView(view);
@@ -257,6 +262,14 @@ export function mountMapCairn(
         controller.setPageBasemap(update.basemap);
       }
     },
+    layersState: bridge.layers,
+    setLayerEnabled: (id, enabled) => {
+      if (destroyed) {
+        return;
+      }
+      assertLayerEnabled(enabled);
+      bridge.setLayerEnabled(id, enabled);
+    },
     on: (type, listener) => {
       if (destroyed) {
         return () => {};
@@ -274,6 +287,7 @@ export function mountMapCairn(
       destroyed = true;
       stopEscape();
       root.unmount();
+      bridge.release();
       letGo();
       tap.release();
       for (const set of Object.values(listeners)) {

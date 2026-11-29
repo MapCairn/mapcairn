@@ -7,7 +7,7 @@ import type {
   MapFeatureTap,
   ViewState,
 } from "@mapcairn/core";
-import type { MountMapError } from "@mapcairn/map";
+import type { MapLayersState, MapStore, MountMapError } from "@mapcairn/map";
 import type {
   MapHandle,
   MountLanguage,
@@ -54,8 +54,8 @@ export interface MapCairnMapEventMap {
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
  * map that is showing. `label`, `language`, `tools`, `region-id` and
  * `main-landmark`, and each of `services`, `basemaps`, `layers`, `languages`,
- * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink` and
- * `engineNotice`, draw the map again when they change,
+ * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink`,
+ * `engineNotice` and `tour`, draw the map again when they change,
  * which resets what a person chose in it (the basemap, the theme and the
  * language, a measurement) and keeps only its view. A new object with the same
  * data is not a change, but keep objects the same from one render to the next
@@ -96,6 +96,14 @@ export interface MapCairnMapElement extends HTMLElement {
    */
   engineNotice: MountMapOptions["engineNotice"];
   /**
+   * The first-visit tour: a welcome card, steps that each end when the person
+   * does what they ask, and an ending, in the page's words. None when unset,
+   * and then Help offers no tour. Setting it draws the map again; the object
+   * is held, not copied, so keep it the same. In releases after `0.2.0`, not in
+   * `0.2.0` or any earlier release.
+   */
+  tour: MountMapOptions["tour"];
+  /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map
    * are its own. An id is unique in a page, so two maps, or a map and the
@@ -132,6 +140,22 @@ export interface MapCairnMapElement extends HTMLElement {
   view: ViewState | undefined;
   /** The map's handle, once it is drawn: `undefined` before and after. */
   readonly map: MapHandle | undefined;
+  /**
+   * The layers the map offers and whether each is on, as a store that belongs
+   * to the element: the same object for the element's life, whatever redraws
+   * of the map there are, so a page subscribes once. Its state is `loading`,
+   * with no layers, while the element has no map drawn, and its listeners are
+   * told when a map comes and goes. See `MapHandle.layersState`. In releases
+   * after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  readonly layersState: MapStore<MapLayersState>;
+  /**
+   * Turns a layer on or off. Does nothing while the element has no map. An
+   * `enabled` that is not `true` or `false` is sent as `mapcairn-error`, as
+   * any mistake in what the page gave. See `MapHandle.setLayerEnabled`. In
+   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  setLayerEnabled(id: string, enabled: boolean): void;
 
   /** Listens for one of the element's events, typed by its name. */
   addEventListener<K extends keyof MapCairnMapEventMap>(

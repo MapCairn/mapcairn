@@ -29,7 +29,7 @@ export function MapPlaceholder() {
         <NoScriptNotice />
       </noscript>
       <div className={placeholderChrome}>
-        <VisuallyHidden>{t("app.loadingMap", {})}</VisuallyHidden>{" "}
+        <VisuallyHidden>{t("app.loadingMap", {})}</VisuallyHidden>
         <div
           className={placeholderChrome}
           // The same string on the server and in the browser, so hydration agrees.
