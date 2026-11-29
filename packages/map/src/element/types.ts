@@ -27,12 +27,14 @@ export interface MountLanguage {
 }
 
 /**
- * A link a page gives the map: where it goes and what it is called. The
- * address is a path on the page's own site (`/about`) or an `http` or `https`
- * address; a link with any other address is left out.
+ * A link a page gives the map: where it goes and what it is called. A link
+ * whose address the part that draws it does not accept is left out: the link
+ * out of the About block (`about.link`) takes an absolute `http` or `https`
+ * address only, and `about.homeLink` and `creditsLink` also take a path on the
+ * page's own site (`/about`).
  */
 export interface MountLink {
-  /** A path on the page's site or a web address. */
+  /** An `http` or `https` address, or, where the link allows it, a path on the page's site. */
   readonly href: string;
   /** A name that says where the link goes, not "click here". A message key, or text as written. */
   readonly label: string;
@@ -138,7 +140,9 @@ export interface MapCairnOptions {
    * The id of the map region, so a skip link the page drew before the map
    * existed can point at it. Text without spaces. The region has no id when
    * left out. The ids that link parts inside the map to each other are the
-   * map's own and are not affected.
+   * map's own and are not affected. An id is unique in a page, so two maps, or
+   * a map and the page, must not share one, and an empty text is an error. In
+   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   readonly regionId?: string;
   /** Notes in the page's words. See {@link MountNotes}. Setting them draws the map again. */
@@ -153,7 +157,8 @@ export interface MapCairnOptions {
   readonly engineNotice?: MountEngineNotice;
   /**
    * Whether the map is wrapped in the page's `main` landmark. False when left
-   * out, because a page has one `main` landmark and usually has its own.
+   * out, because a page has one `main` landmark and usually has its own. In
+   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   readonly mainLandmark?: boolean;
   /**

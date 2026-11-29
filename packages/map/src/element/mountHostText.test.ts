@@ -136,6 +136,18 @@ describe("the About block and the credits link", () => {
     });
     expect(element.querySelector('a[href^="javascript"]')).toBeNull();
   });
+
+  it("takes a path for the page's own link but not for the link out", async () => {
+    const element = await openSettings({
+      about: {
+        ...about,
+        link: { href: "/source", label: "Source path" },
+        homeLink: { href: "/home", label: "Home path" },
+      },
+    });
+    expect(element.querySelector('a[href="/home"]')).not.toBeNull();
+    expect(element.querySelector('a[href="/source"]')).toBeNull();
+  });
 });
 
 describe("what it refuses", () => {

@@ -222,7 +222,9 @@ export function createElementClass(
     }
 
     /** Keeps one of the words and links a page gave, and draws the map again when it differs. */
-    #word<K extends keyof HostContent>(key: K, value: HostContent[K]) {
+    #word<K extends keyof HostContent>(key: K, given: HostContent[K] | null) {
+      // A framework sets `undefined` or `null` to say none, and both mean it.
+      const value = given ?? undefined;
       if (samePlainData(value, this.#words[key])) {
         return;
       }
@@ -238,17 +240,19 @@ export function createElementClass(
       return this.getAttribute("region-id") ?? undefined;
     }
     set regionId(value) {
-      if (value === undefined) {
+      // A framework may set `undefined` or `null` to say "none", which an
+      // attribute would otherwise read as the text "undefined" or "null".
+      if (value === undefined || value === null) {
         this.removeAttribute("region-id");
       } else {
-        this.setAttribute("region-id", value);
+        this.setAttribute("region-id", String(value));
       }
     }
     get mainLandmark() {
       return this.hasAttribute("main-landmark");
     }
     set mainLandmark(value) {
-      this.toggleAttribute("main-landmark", value);
+      this.toggleAttribute("main-landmark", value === true);
     }
 
     get services() {
