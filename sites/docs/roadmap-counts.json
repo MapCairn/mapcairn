@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-27T05:32:25.993Z",
+  "fetchedAt": "2026-11-29T04:15:34.070Z",
   "milestones": {
     "1": {
       "open": 0,
@@ -22,8 +22,8 @@
       "closed": 6
     },
     "6": {
-      "open": 25,
-      "closed": 57
+      "open": 41,
+      "closed": 71
     },
     "7": {
       "open": 0,
@@ -54,8 +54,8 @@
       "closed": 1
     },
     "14": {
-      "open": 23,
-      "closed": 211
+      "open": 33,
+      "closed": 214
     }
   }
 }

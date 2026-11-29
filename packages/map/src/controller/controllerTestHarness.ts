@@ -7,12 +7,13 @@ import {
   type LatLng,
   type MapClickEvent,
   type Message,
+  type PixelPoint,
   type UrlStateValue,
   type ViewState,
 } from "@mapcairn/core";
 import { onTestFinished } from "vitest";
 import { createMapController } from "./createMapController";
-import type { MapController, MapReader } from "./types";
+import type { LookUpOutcome, MapController, MapReader } from "./types";
 
 /** The view the page wrote, or the default, in these tests. */
 export const PAGE_VIEW: ViewState = {
@@ -40,10 +41,29 @@ export interface RecordingReader extends MapReader {
   discarded: number;
   /** The stops directions were given, with whatever else came with them. */
   readonly stops: unknown[][];
+  /** The messages said with `keep`, which a later message must not replace. */
+  readonly kept: Message[];
+  /** The pixels asked about, to say how many features are drawn there. */
+  readonly pixels: PixelPoint[];
+  /** How many features are drawn at a pixel, and at the centre. */
+  drawnHere: number;
+  /** How many times what is drawn at the centre was opened. */
+  openedAtCentre: number;
+  /** The places the raster layers were asked about. */
+  readonly lookedUp: LatLng[];
+  /** What the next lookups come to: waits for the test to settle it. */
+  answer: Promise<LookUpOutcome | null>;
+  /** How many times a lookup was cancelled. */
+  cancels: number;
+  /** Whether a lookup is in flight for a cancel to end. */
+  lookingUp: boolean;
 }
 
 export function recordingReader(): RecordingReader {
   const said: Message[] = [];
+  const kept: Message[] = [];
+  const pixels: PixelPoint[] = [];
+  const lookedUp: LatLng[] = [];
   const points: LatLng[] = [];
   const drawn: Pick<MapClickEvent, "latlng" | "point">[] = [];
   const stops: unknown[][] = [];
@@ -67,8 +87,37 @@ export function recordingReader(): RecordingReader {
         stops.push(given);
       },
     },
-    announce: (message) => {
+    kept,
+    pixels,
+    drawnHere: 0,
+    openedAtCentre: 0,
+    lookedUp,
+    answer: Promise.resolve({ asked: 1, found: 0 }),
+    cancels: 0,
+    lookingUp: false,
+    identification: {
+      drawnAt: (point) => {
+        pixels.push(point);
+        return reader.drawnHere;
+      },
+      openDrawnAtCentre: () => {
+        reader.openedAtCentre += 1;
+        return reader.drawnHere;
+      },
+      lookUp: (place) => {
+        lookedUp.push(place);
+        return reader.answer;
+      },
+      cancel: () => {
+        reader.cancels += 1;
+        return reader.lookingUp;
+      },
+    },
+    announce: (message, options) => {
       said.push(message);
+      if (options?.keep === true) {
+        kept.push(message);
+      }
     },
     measurement: {
       addPoint: (point) => {
