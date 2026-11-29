@@ -107,6 +107,29 @@ test.describe("pin", () => {
     );
   });
 
+  test("sizes the card heading below the Pin section heading above it", async ({
+    mapPage,
+  }) => {
+    await mapPage.goto(START);
+    await mapPage.openMapOptions();
+    await mapPage.dropPinButton.click();
+
+    const fontSize = (id: string) =>
+      mapPage.page
+        .getByTestId(id)
+        .evaluate((element) =>
+          Number.parseFloat(getComputedStyle(element).fontSize),
+        );
+    const section = await mapPage.page
+      .getByTestId("sheet-section-pin")
+      .getByRole("heading", { level: 3 })
+      .evaluate((element) =>
+        Number.parseFloat(getComputedStyle(element).fontSize),
+      );
+    const card = await fontSize("pin-card-heading");
+    expect(card).toBeLessThan(section);
+  });
+
   test("says when there is no address at the pin", async ({
     page,
     mapPage,
