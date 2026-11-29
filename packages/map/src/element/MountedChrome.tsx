@@ -25,7 +25,11 @@ import {
 import type { SheetGroup } from "../controller/surfaces";
 import type { MapController, MapControllerState } from "../controller/types";
 import { useMap } from "../host";
-import type { DataLayers } from "../layers";
+import {
+  type DataLayers,
+  IdentifyStatus,
+  useIdentifyFeedback,
+} from "../layers";
 import { ShapesSection, SheetContent } from "../panels";
 import { content as sheetContent } from "../panels/SheetContent/SheetContent.css";
 import { useMessages, useRoutingProvider, useSettings } from "../services";
@@ -132,6 +136,8 @@ function ChromeSlots({
   const { addPoint, clear } = measure;
   const { onMapClick, discardDraft } = draw;
   const { addStop } = directions;
+  const { adapter } = map;
+  const { identifyAt, choose, cancelIdentify } = layers;
 
   // Here, inside the map, what is announced names the map by its label.
   useLayoutEffect(
@@ -141,9 +147,47 @@ function ChromeSlots({
         measurement: { addPoint, clear },
         drawing: { onMapClick, discardDraft },
         directions: { addStop },
+        identification: {
+          drawnAt: (point) => adapter?.featuresAt(point).length ?? 0,
+          openDrawnAtCentre: () => {
+            if (!adapter) {
+              return 0;
+            }
+            const hits = adapter.featuresAt(
+              adapter.project(adapter.getView().center),
+            );
+            if (hits.length > 0) {
+              choose(hits, { focus: true });
+            }
+            return hits.length;
+          },
+          lookUp: async (place) => {
+            if (!adapter) {
+              return null;
+            }
+            return identifyAt(
+              { latlng: place, zoom: adapter.getView().zoom },
+              { focus: true },
+            );
+          },
+          cancel: cancelIdentify,
+        },
       }),
-    [controller, announce, addPoint, clear, onMapClick, discardDraft, addStop],
+    [
+      controller,
+      announce,
+      addPoint,
+      clear,
+      onMapClick,
+      discardDraft,
+      addStop,
+      adapter,
+      identifyAt,
+      choose,
+      cancelIdentify,
+    ],
   );
+  const lookingUp = useIdentifyFeedback(layers.identifying);
   useShowFix(tools.has("locate") ? locate.fix : null);
 
   const returnFocus = () => {
@@ -191,6 +235,7 @@ function ChromeSlots({
         section={shown.sheetSection}
         basemapId={basemapId}
         onBasemapChange={controller.chooseBasemap}
+        onShowOnMap={controller.revealMap}
         hasPin={shown.pin !== null}
         onDropPin={controller.dropPinAtCentre}
         pinCard={
@@ -204,7 +249,7 @@ function ChromeSlots({
         privacyHref=""
         privacyNote={null}
         hasSearch={tools.has("search")}
-        shortcuts={mountedShortcuts(tools)}
+        shortcuts={mountedShortcuts(tools, hasLayers)}
       />
     );
   };
@@ -266,7 +311,7 @@ function ChromeSlots({
         />
       }
       bottomCentre={
-        locate.state === "error" || measuring || drawing ? (
+        locate.state === "error" || measuring || drawing || lookingUp ? (
           <>
             {locate.state === "error" ? (
               <StatusMessage
@@ -287,6 +332,7 @@ function ChromeSlots({
                 onDone={controller.finishMeasure}
               />
             ) : null}
+            {lookingUp ? <IdentifyStatus onCancel={cancelIdentify} /> : null}
             {drawing ? (
               <DrawToolbar
                 draw={draw}
