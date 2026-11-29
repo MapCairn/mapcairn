@@ -3,7 +3,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { buildCatalogue } from "./catalogue";
 import { loadPackage, manifestEntries, starExports } from "./loadPackages";
 
@@ -132,7 +132,21 @@ describe("starExports", () => {
   });
 });
 
+/**
+ * How long reading the fixture's declarations may take on a busy machine.
+ * Reading builds a TypeScript program, which loads the language's own
+ * declaration files first and is the slow step of this file.
+ */
+const LOAD_TIMEOUT_MS = 30_000;
+
 describe("loadPackage", () => {
+  let pkg: Awaited<ReturnType<typeof loadPackage>>;
+
+  // Read once: the tests below only look at what it holds.
+  beforeAll(async () => {
+    pkg = await loadPackage(repository({ report: true }), "pkg");
+  }, LOAD_TIMEOUT_MS);
+
   it("fails, naming the file, when a package's API report is not committed", async () => {
     const root = repository({ report: false });
     await expect(loadPackage(root, "pkg")).rejects.toThrow(
@@ -140,9 +154,7 @@ describe("loadPackage", () => {
     );
   });
 
-  it("reads the summary, parameters, returns, example, since, deprecation and links of each export", async () => {
-    const root = repository({ report: true });
-    const pkg = await loadPackage(root, "pkg");
+  it("reads the summary, parameters, returns, example, since, deprecation and links of each export", () => {
     expect(pkg).toMatchObject({
       name: "@fixture/pkg",
       version: "1.2.3",
@@ -176,9 +188,7 @@ describe("loadPackage", () => {
     });
   });
 
-  it("builds a catalogue that names the export without a description and finds its source line", async () => {
-    const root = repository({ report: true });
-    const pkg = await loadPackage(root, "pkg");
+  it("builds a catalogue that names the export without a description and finds its source line", () => {
     const catalogue = buildCatalogue([pkg], "https://example.com/repo");
     expect(catalogue.undocumented).toEqual(["undocumented (@fixture/pkg)"]);
     const page = catalogue.files.get("pkg/add.md") ?? "";
@@ -186,5 +196,5 @@ describe("loadPackage", () => {
     expect(page).toContain("packages/pkg/src/index.ts:1");
     expect(page).toContain("[`Total`](./Total.md)");
     expect(page).not.toContain(" \n\n\n");
-  }, 30_000);
+  });
 });
