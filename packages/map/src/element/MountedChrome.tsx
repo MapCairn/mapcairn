@@ -26,6 +26,7 @@ import {
   useChromeLayout,
   useFocusReturn,
 } from "../chrome";
+import { StatusShownContext } from "../chrome/EndStack/statusShown";
 import type { SheetGroup } from "../controller/surfaces";
 import type { MapController, MapControllerState } from "../controller/types";
 import { useMap } from "../host";
@@ -377,39 +378,43 @@ function ChromeSlots({
         ) : undefined
       }
       endStack={
-        <EndStack
-          bearing={map.view.bearing}
-          onResetBearing={() => map.adapter?.resetBearing()}
-          mapOptionsOpen={state.mapOptionsOpen}
-          mapOptionsControls={sheetId}
-          onMapOptions={hasMapOptions ? controller.toggleMapOptions : undefined}
-          settingsOpen={state.settingsOpen}
-          settingsControls={sheetId}
-          onSettings={
-            tools.has("settings") ? controller.toggleSettings : undefined
-          }
-          measuring={measuring}
-          onMeasure={
-            tools.has("measure") ? controller.toggleMeasure : undefined
-          }
-          directions={
-            tools.has("directions")
-              ? {
-                  active: state.directionsOpen,
-                  controls: sheetId,
-                  onToggle: controller.toggleDirections,
-                }
-              : undefined
-          }
-          drawing={drawing}
-          onDraw={tools.has("draw") ? controller.toggleDraw : undefined}
-          locating={locate.state === "locating"}
-          onLocate={tools.has("locate") ? locate.locate : undefined}
-          canZoomIn={map.canZoomIn}
-          canZoomOut={map.canZoomOut}
-          onZoomIn={() => zoomBy("in")}
-          onZoomOut={() => zoomBy("out")}
-        />
+        <StatusShownContext.Provider value={state.banner !== null}>
+          <EndStack
+            bearing={map.view.bearing}
+            onResetBearing={() => map.adapter?.resetBearing()}
+            mapOptionsOpen={state.mapOptionsOpen}
+            mapOptionsControls={sheetId}
+            onMapOptions={
+              hasMapOptions ? controller.toggleMapOptions : undefined
+            }
+            settingsOpen={state.settingsOpen}
+            settingsControls={sheetId}
+            onSettings={
+              tools.has("settings") ? controller.toggleSettings : undefined
+            }
+            measuring={measuring}
+            onMeasure={
+              tools.has("measure") ? controller.toggleMeasure : undefined
+            }
+            directions={
+              tools.has("directions")
+                ? {
+                    active: state.directionsOpen,
+                    controls: sheetId,
+                    onToggle: controller.toggleDirections,
+                  }
+                : undefined
+            }
+            drawing={drawing}
+            onDraw={tools.has("draw") ? controller.toggleDraw : undefined}
+            locating={locate.state === "locating"}
+            onLocate={tools.has("locate") ? locate.locate : undefined}
+            canZoomIn={map.canZoomIn}
+            canZoomOut={map.canZoomOut}
+            onZoomIn={() => zoomBy("in")}
+            onZoomOut={() => zoomBy("out")}
+          />
+        </StatusShownContext.Provider>
       }
       bottomStart={
         <ChromeReadout

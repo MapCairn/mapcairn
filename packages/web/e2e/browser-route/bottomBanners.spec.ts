@@ -9,13 +9,12 @@ import { openRoute, ROUTE_VIEWPORTS, type RouteLanguage } from "./route";
  * element, and what the slot holds decides how much room the end stack has
  * for its zoom buttons. With the draw toolbar open, the element shows one
  * banner at a time, the most recently raised, so a location error and the
- * connection notice never take the room the zoom buttons need together. The
- * zoom buttons are asserted only where there is room to spare: with the
- * notice alone, which is short. The location error alone is tall in the
- * longer sample language, and whether the zoom buttons fit beside it at this
- * height is not what this spec is about. The page clock is stepped past the
- * connection notice's settle delay instead of waiting for it. This folder runs
- * in Chromium only (`playwright.config.ts`).
+ * connection notice never take the room the zoom buttons need together. A
+ * banner never takes the zoom buttons away either: the stack judges them by
+ * the room it had before the banner, so with the location error alone, which
+ * is tall in the longer sample language, they stay and the stack scrolls. The
+ * page clock is stepped past the connection notice's settle delay instead of
+ * waiting for it. This folder runs in Chromium only (`playwright.config.ts`).
  */
 
 /** The size the issue reports. */
@@ -71,5 +70,41 @@ for (const theme of ["light", "dark"] as const) {
     await expect(dismiss).toHaveCount(1);
     await expect(notice).toHaveCount(0);
     await context.setOffline(false);
+  });
+
+  test(`the zoom buttons stay reachable beside the draw toolbar and a tall location error at a phone size in the ${theme} theme`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    const mapPage = await openRoute(page, {
+      route: "element",
+      language: LANGUAGE,
+      theme,
+      tools: TOOLS,
+      locationFails: true,
+    });
+    await mapPage.drawButton.click();
+    await expect(mapPage.zoomInButton).toBeVisible();
+    const stack = page.getByTestId("end-stack");
+    const heightBefore = (await stack.boundingBox())?.height ?? 0;
+
+    await mapPage.locateButton.click();
+    await expect(
+      page.getByRole("button", {
+        name: mapPage.messages["app.banner.tryAgain"],
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    // The banner takes room from the stack, which scrolls instead of dropping
+    // the buttons, so each is reached by scrolling it into view.
+    await expect
+      .poll(async () => (await stack.boundingBox())?.height ?? 0)
+      .toBeLessThan(heightBefore);
+    await expect(stack).toHaveAttribute("data-zoom-yielded", "false");
+    for (const button of [mapPage.zoomInButton, mapPage.zoomOutButton]) {
+      await button.scrollIntoViewIfNeeded();
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
   });
 }
