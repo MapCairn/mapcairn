@@ -25,6 +25,7 @@ export default defineConfig({
     environment: "happy-dom",
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
-    exclude: ["**/node_modules/**", "**/dist/**"],
+    // The browser specs and the page they drive are for Playwright (`e2e`).
+    exclude: ["**/node_modules/**", "**/dist/**", "e2e/**"],
   },
 });

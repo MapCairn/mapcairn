@@ -31,6 +31,8 @@ A developer page in the reference host that draws every token and primitive from
 
 `/design` renders every token and every primitive from the real code: colour roles with light and dark hex values and their contrast pairs, the type scale, spacing, radii, elevation, motion, z layers, the Phosphor icons the app imports, each component in each state, and a font check that proves IBM Plex Sans is rendering. Open http://localhost:5173/design with `npm run dev`, or http://localhost:4173/design with `npm start` (the e2e build). The route exists only in development and in the `--mode e2e` build (`packages/web/src/designGuideRoutes.ts`), together with `/design/host-theme/:name`, which serves two generated host themes for the browser tests; `npm run build` fails if the page's marker reaches the production bundle, and `e2e/design.spec.ts` and `e2e/theme-override.spec.ts` cover it in the browser. The guide's component states and its two-maps page still draw the SDK's React parts, so they sit in a layout of their own (`routes/designInterface.tsx`, with the providers those parts need); the playground at `/map` is not in it, as it draws the map element only.
 
+The primitives' states are also shown by a test-only fixture page inside `packages/map` (`packages/map/e2e/fixture`), which is not routed by the host and not part of the published package. Its own Playwright projects (`fixture-chromium` and `fixture-mobile-chromium`) check keyboard reach, focus rings, forced colours and every state of each primitive in `packages/map/e2e/componentStates.spec.ts`; `docs/guides/repository-reference.md` ("Browser tests") says how it is served and run.
+
 ## Principles
 
 The rules every part of the interface follows.
