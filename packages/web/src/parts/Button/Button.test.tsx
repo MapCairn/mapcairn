@@ -42,16 +42,10 @@ describe("Button", () => {
     );
   });
 
-  it("calls onClick and merges a class name", () => {
+  it("calls onClick", () => {
     const onClick = vi.fn();
-    render(
-      <Button onClick={onClick} className="extra">
-        Go
-      </Button>,
-    );
-    const button = screen.getByRole("button");
-    fireEvent.click(button);
+    render(<Button onClick={onClick}>Go</Button>);
+    fireEvent.click(screen.getByRole("button"));
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(button.className).toContain("extra");
   });
 });

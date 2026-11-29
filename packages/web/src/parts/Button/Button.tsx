@@ -6,7 +6,7 @@ import { button } from "./Button.css";
 
 /** Props for {@link Button}. */
 export interface ButtonProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "className"> {
   /** A leading icon, imported by name from `@phosphor-icons/react`. */
   readonly icon?: IconComponent;
   /** Flips the leading icon when the page reads right to left, for one that points along the reading direction. */
@@ -21,16 +21,11 @@ export interface ButtonProps
 export function Button({
   icon,
   mirrorInRtl = false,
-  className,
   children,
   ...rest
 }: ButtonProps) {
   return (
-    <button
-      {...rest}
-      type="button"
-      className={className ? `${button} ${className}` : button}
-    >
+    <button {...rest} type="button" className={button}>
       {icon ? <Icon icon={icon} mirrorInRtl={mirrorInRtl} /> : null}
       {children}
     </button>
