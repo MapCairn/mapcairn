@@ -101,7 +101,7 @@ Each entry is built from the model the API reference pages are written from, so 
 - `entryPoint`: the import specifier, such as `@mapcairn/core/contracts`.
 - `name`: the export's name.
 - `kind`: one of `function`, `class`, `interface`, `typeAlias`, `variable`, `namespace` or `enum`.
-- `group`: how the reference groups it, such as `components`, `hooks`, `ports`, `adapters`, `tokens`, `functions`, `classes`, `constants` or `types`. New groups may appear.
+- `group`: how the reference groups it, such as `ports`, `adapters`, `tokens`, `functions`, `classes`, `constants` or `types`. New groups may appear.
 - `signature`: the declaration as TypeScript.
 - `summary`: the first sentence of the description, as plain text.
 - `since`: the version it was added in, or an empty string.

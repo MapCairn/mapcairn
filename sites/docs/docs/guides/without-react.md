@@ -7,16 +7,16 @@ description: Draw a map with only @mapcairn/core and @mapcairn/adapter-maplibre 
 
 # Build a map without React
 
-`@mapcairn/core` and `@mapcairn/adapter-maplibre` hold the map port, the logic around it and the MapLibre adapter that fills it, with no interface. An app that brings its own interface, on any framework or none, can use only those two. To have the SDK's interface on a page without React, read [A map on a server-rendered page](browser-route.md) instead. This page builds one in plain TypeScript with Vite, and lists what your own interface has to do, because the SDK's interface does none of it for you on this route.
+`@mapcairn/core` and `@mapcairn/adapter-maplibre` hold the map port, the logic around it and the MapLibre adapter that fills it, with no interface. An app that brings its own interface, on any framework or none, can use only those two. To have the SDK's interface, read [Embed a map](embed-a-map.md), which draws it with the `<mapcairn-map>` element, or [A map on a server-rendered page](browser-route.md) for a page with no build step. This page builds one in plain TypeScript with Vite, and lists what your own interface has to do, because the SDK's interface does none of it for you on this route.
 
-The files are in [`examples/headless`](https://github.com/MapCairn/mapcairn/tree/main/examples/headless). The release's consumer check installs the two packages from the packed files into an empty app, builds that example, and fails if the install holds React, `@mapcairn/map`, `@mapcairn/react` or `@mapcairn/sdk`. The code on this page is copied from the example, and a documentation test fails when a block stops matching its file.
+The files are in [`examples/headless`](https://github.com/MapCairn/mapcairn/tree/main/examples/headless). The release's consumer check installs the two packages from the packed files into an empty app, builds that example, and fails if the install holds React, `@mapcairn/map` or `@mapcairn/sdk`. The code on this page is copied from the example, and a documentation test fails when a block stops matching its file.
 
 ## What the two packages hold
 
 - `@mapcairn/core` has the `MapAdapter` port (mount, view, basemap, data layers, events), the basemap definitions and their credits, `MapEngineError`, an in-memory fake of the port, and the rest of the ports and pure logic. It imports no React, no map engine and no browser global.
 - `@mapcairn/adapter-maplibre` has `createMapLibreMapAdapter`, which returns a `MapAdapter` that draws with MapLibre GL JS. It adds no controls, markers, popups or credits, and it leaves the engine's own keyboard handling off.
 
-What you leave out is `@mapcairn/map` (the chrome, sheet, search box and tools), `@mapcairn/react` (the hooks) and the umbrella `@mapcairn/sdk`. The port for search, routing and the other services is in `core` too, but the SDK ships no adapter for them: you write one, or leave the feature out.
+What you leave out is `@mapcairn/map` (the `<mapcairn-map>` element, with its chrome, sheet, search box and tools) and the umbrella `@mapcairn/sdk`. The port for search, routing and the other services is in `core` too, but the SDK ships no adapter for them: you write one, or leave the feature out.
 
 ## Install
 
@@ -419,6 +419,6 @@ None of this is done for you when you leave the SDK's interface out.
 
 ## Next
 
-- [A map on a server-rendered page, without React](browser-route.md) is the route with the SDK's interface and no React, through `@mapcairn/sdk/browser`. It is not in `0.2.0` or any earlier release.
-- [Embed a map](embed-a-map.md) is the route with the SDK's interface, in React.
+- [A map on a server-rendered page, without React](browser-route.md) is the route with the SDK's interface and no build step, through `@mapcairn/sdk/browser`. It is not in `0.2.0` or any earlier release.
+- [Embed a map](embed-a-map.md) is the route with the SDK's interface, in an app that builds its own bundle.
 - [Extending MapCairn](extending.md) lists what an app provides around the SDK, and how to add a basemap, a data layer or an adapter of your own.

@@ -41,7 +41,7 @@ Without `'unsafe-inline'`, two things a host might otherwise reach for are block
 
 A host theme is a file too: `createThemeStylesheet` in `@mapcairn/theme` makes a stylesheet for the host to serve from its own origin, so `style-src 'self'` allows it with no nonce (see [Theme the SDK with your own colours](extending.md#theme-the-sdk-with-your-own-colours)). The browser test `theme-override.spec.ts` loads one under the reference policy and records no violation.
 
-The SDK keeps style attributes out of server-rendered markup for this reason, and its tests require it: the map host, the chrome, the sheet, the readout and the served pages are each asserted to render none (`MapView.tsx`, `MapChrome.test.tsx`, `Sheet.test.tsx`, `MapReadout.test.tsx` and `ChromeSkeleton.test.ts` in `packages/map`; `root.test.tsx`, `home.test.tsx` and the e2e `design.spec.ts` in `packages/web`). The one React style prop in the SDK, the fill custom property of the slider track (`Slider.tsx`), reaches the page only in the browser: the sections that hold it are not server-rendered, and the server sends a decorative skeleton in their place (`home.test.tsx`). How React applies a style prop in the browser was not checked.
+The SDK keeps style attributes out of server-rendered markup for this reason, and its tests require it: the map host, the chrome, the sheet, the readout and the served pages are each asserted to render none (in `packages/map/src`, the tests of the interface inside the element, such as `host/MapView.test.tsx` and `chrome/ChromeSkeleton/ChromeSkeleton.test.ts`, and those of its chrome, sheet and readout, though none of them asserts it for the element as a whole; in `packages/web`, `root.test.tsx`, `home.test.tsx` and the e2e `design.spec.ts`). The one React style prop in the SDK, the fill custom property of the slider track (`Slider.tsx`), reaches the page only in the browser: the sections that hold it are not server-rendered, and the server sends a decorative skeleton in their place (`home.test.tsx`). How React applies a style prop in the browser was not checked.
 
 ## img-src
 
@@ -86,7 +86,7 @@ Leave `worker-src` out and the engine's worker never loads, which the adapter tr
 
 ## The browser route
 
-This section is about `@mapcairn/sdk/browser`, the route for a page with no React. It is not in `0.2.0` or any earlier release.
+This section is about `@mapcairn/sdk/browser`, the route for a page that serves the SDK's files itself and needs no build step. It is not in `0.2.0` or any earlier release. A page that builds its own bundle with `defineMapCairnElement` needs the policy in [Embed a map](embed-a-map.md) instead, which differs in how the worker is served.
 
 A page that draws its map with [`@mapcairn/sdk/browser`](browser-route.md) needs this policy for a map on the default basemaps. It is the one the release's consumer check serves the example page under (`BUNDLE_POLICY` in `scripts/release/bundleLeg.mjs`; a test keeps this block and that constant the same). Each line is one directive, and the header is these lines joined into one:
 

@@ -214,8 +214,8 @@ export default function SearchDialog({
         </p>
         {view === "hint" && (
           <p className="search-dialog__message">
-            Type a name, a word or a phrase. Names such as <code>MapView</code>{" "}
-            come first.
+            Type a name, a word or a phrase. Names such as{" "}
+            <code>defineMapCairnElement</code> come first.
           </p>
         )}
         {view === "loading" && (
