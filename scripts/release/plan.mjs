@@ -512,6 +512,10 @@ function readPullRequest(number, gh) {
  */
 function workingTreeReports(root) {
   return {
+    packages: () => {
+      const full = path.join(root, "packages");
+      return existsSync(full) ? readdirSync(full).sort() : [];
+    },
     list: (folder) => {
       const full = path.join(root, folder);
       return existsSync(full)
@@ -534,6 +538,11 @@ function workingTreeReports(root) {
  */
 export function tagReports(tag, root) {
   return {
+    packages: () =>
+      git(["ls-tree", "--name-only", tag, "packages/"], root)
+        .stdout.split(/\r?\n/)
+        .filter(Boolean)
+        .map((name) => name.slice(name.lastIndexOf("/") + 1)),
     list: (folder) =>
       git(["ls-tree", "--name-only", tag, `${folder}/`], root)
         .stdout.split(/\r?\n/)

@@ -23,12 +23,12 @@ import {
   declaredNames,
   parseReport,
   reachableNames,
+  reportedPackages,
 } from "./release/apiChanges.mjs";
 import { tagReports } from "./release/plan.mjs";
 import { releaseTags } from "./release/semver.mjs";
 import { git } from "./release/tools.mjs";
 import { parseCommit } from "./release/versionRules.mjs";
-import { SDK_PACKAGES } from "./sdkPackages.mjs";
 
 /**
  * Whether a finding fails the pull request (`error`) or only annotates it
@@ -119,10 +119,12 @@ function existsInRelease(released, change) {
  * @returns {Set<string> | null} Null when a listed report cannot be read or its names are not all known.
  */
 function releasedNames(released) {
-  const packages = SDK_PACKAGES.map((name) => {
-    const folder = `packages/${name}/api`;
-    return { name, folder, files: released.list(folder) };
-  }).filter(({ files }) => files.length > 0);
+  const packages = reportedPackages(released)
+    .map((name) => {
+      const folder = `packages/${name}/api`;
+      return { name, folder, files: released.list(folder) };
+    })
+    .filter(({ files }) => files.length > 0);
   const read = new Set(packages.map(({ name }) => name));
   /** @type {Set<string>} */
   const names = new Set();
@@ -283,9 +285,14 @@ export function escapeAnnotation(text) {
  * @throws {Error} When git cannot list a folder at the tag, or the tag holds no API report at all, so the tag is no baseline.
  */
 export function releasedReports(tag, root) {
+  const reports = tagReports(tag, root);
+  const folders = git(["ls-tree", "--name-only", tag, "packages/"], root);
+  if (!folders.ok) {
+    throw new Error(`The API reports at ${tag} could not be read.`);
+  }
   /** @type {Map<string, string[]>} */
   const files = new Map();
-  for (const name of SDK_PACKAGES) {
+  for (const name of reportedPackages(reports)) {
     const folder = `packages/${name}/api`;
     const listed = git(["ls-tree", "--name-only", tag, `${folder}/`], root);
     if (!listed.ok) {
@@ -302,8 +309,8 @@ export function releasedReports(tag, root) {
   if ([...files.values()].every((names) => names.length === 0)) {
     throw new Error(`${tag} holds no API reports, so it is no baseline.`);
   }
-  const reports = tagReports(tag, root);
   return {
+    packages: reports.packages,
     list: (folder) => files.get(folder) ?? [],
     read: reports.read,
   };

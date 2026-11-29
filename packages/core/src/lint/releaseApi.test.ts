@@ -579,6 +579,28 @@ describe("compareApiReports", () => {
     };
   }
 
+  it("shows a package that one source lists and the other no longer has, by the packages the sources name", () => {
+    const withPackages = (files: Record<string, string>) => ({
+      ...source(files),
+      packages: () => [
+        ...new Set(Object.keys(files).map((file) => file.split("/")[1])),
+      ],
+    });
+    const before = withPackages({
+      "packages/legacy/api/index.api.md": report(greet),
+    });
+    const after = withPackages({});
+    expect(compareApiReports(before, after)).toEqual([
+      expect.objectContaining({
+        package: "@mapcairn/legacy",
+        entry: "index",
+        kind: "removed",
+        name: "greet",
+        likelyBreaking: true,
+      }),
+    ]);
+  });
+
   it("compares every package and entry point, and names them", () => {
     const before = source({
       "packages/core/api/index.api.md": report(greet),

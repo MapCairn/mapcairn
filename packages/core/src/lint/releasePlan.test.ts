@@ -6,6 +6,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  compareApiReports,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/release/apiChanges.mjs";
+import {
   parseArguments,
   planRelease,
   repositorySources,
@@ -614,6 +618,23 @@ describe("repositorySources on a git repository", () => {
         .commits(null)
         .map((commit: { subject: string }) => commit.subject),
     ).toEqual(["fix(core): second (#2)", "feat(core): first (#1)"]);
+  });
+
+  it("names the packages at the tag and in the working tree, so one removed since the tag is compared", () => {
+    const root = repository();
+    write(root, "packages/legacy/api/index.api.md", REPORT_BEFORE);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "feat(core): legacy (#3)");
+    git(root, "tag", "v0.3.0");
+    git(root, "rm", "-q", "-r", "packages/legacy");
+    const sources = repositorySources(root);
+    expect(sources.reports("v0.3.0").packages()).toEqual(["core", "legacy"]);
+    expect(sources.reports(null).packages()).toEqual(["core"]);
+    expect(
+      compareApiReports(sources.reports("v0.3.0"), sources.reports(null)).map(
+        (change: { package: string }) => change.package,
+      ),
+    ).toContain("@mapcairn/legacy");
   });
 
   it("asks gh once for the merged pull requests and keys them by merge commit", () => {

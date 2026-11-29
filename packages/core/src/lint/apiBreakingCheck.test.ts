@@ -26,11 +26,15 @@ const REPO = path.resolve(
 interface Source {
   list: (folder: string) => string[];
   read: (file: string) => string | null;
+  packages: () => string[];
 }
 
 /** A report source holding the given files, keyed by repository path. */
 function sourceOf(files: Record<string, string>): Source {
   return {
+    packages: () => [
+      ...new Set(Object.keys(files).map((file) => file.split("/")[1] ?? file)),
+    ],
     list: (folder) =>
       Object.keys(files)
         .filter((file) => file.startsWith(`${folder}/`))
@@ -186,6 +190,69 @@ describe("an entry point the last release does not have", () => {
       summarise: () => undefined,
     });
     expect(code).toBe(0);
+  });
+});
+
+describe("a package the last release had and the pull request removes", () => {
+  const LEGACY = "packages/legacy/api/index.api.md";
+  const SDK_LEGACY = "packages/sdk/api/legacy.api.md";
+  const gone = "// @public\nexport function gone(): void;";
+  const star = '// @public\nexport * from "@mapcairn/legacy";';
+  const released = sourceOf({
+    [CORE]: report(layerBaseBlock(true)),
+    [LEGACY]: report(gone),
+    [SDK_LEGACY]: report(star),
+  });
+  const before = released;
+  const after = sourceOf({
+    [CORE]: report(layerBaseBlock(true)),
+    [SDK_LEGACY]: report(star),
+  });
+  const named = (changes: Array<{ package: string; name: string }>) =>
+    changes.map((change) => `${change.package}:${change.name}`);
+
+  it("counts its removed names, although it is no longer in the release list", () => {
+    expect(named(breakingApiChanges(before, after, released))).toContain(
+      "@mapcairn/legacy:gone",
+    );
+  });
+
+  it("still tells a change to a name no release gave hosts when the star export of the removed package is read", () => {
+    const unreleasedBefore = sourceOf({
+      [CORE]: report(
+        layerBaseBlock(true),
+        "// @public\nexport interface Draft {\n    readonly a: string;\n}",
+      ),
+      [LEGACY]: report(gone),
+      [SDK_LEGACY]: report(star),
+    });
+    const unreleasedAfter = sourceOf({
+      [CORE]: report(
+        layerBaseBlock(true),
+        "// @public\nexport interface Draft {\n}",
+      ),
+      [SDK_LEGACY]: report(star),
+    });
+    expect(
+      named(breakingApiChanges(unreleasedBefore, unreleasedAfter, released)),
+    ).toEqual(["@mapcairn/legacy:gone"]);
+  });
+
+  it("fails an unmarked pull request and passes one marked as breaking", () => {
+    const run = (title: string) =>
+      runApiBreakingCheck({
+        author: "someone",
+        labels: [],
+        title,
+        body: "",
+        before,
+        after,
+        released,
+        log: () => undefined,
+        summarise: () => undefined,
+      });
+    expect(run("refactor: remove the legacy package")).toBe(1);
+    expect(run("refactor!: remove the legacy package")).toBe(0);
   });
 });
 
@@ -1090,6 +1157,33 @@ describe("readReports", () => {
     const { released } = readReports("main", root);
     expect(released.read(CORE)).toContain("LayerDefinitionBase");
     expect(released.read(THEME)).toBeNull();
+  });
+
+  it("reads the packages of the release tag, so a package removed since is listed there and not at HEAD", () => {
+    const root = repository();
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: root });
+    const legacy = "packages/legacy/api/index.api.md";
+    mkdirSync(path.join(root, "packages/legacy/api"), { recursive: true });
+    writeFileSync(
+      path.join(root, legacy),
+      report("// @public\nexport function gone(): void;"),
+    );
+    git("add", ".");
+    git("commit", "-q", "-m", "legacy");
+    git("tag", "v1.0.0");
+    git("rm", "-q", "-r", "packages/legacy");
+    git("commit", "-q", "-m", "remove legacy");
+    git("update-ref", "refs/remotes/origin/main", "HEAD~1");
+    const { before, after, released } = readReports("main", root);
+    expect(released.list("packages/legacy/api")).toEqual(["index.api.md"]);
+    expect(released.packages()).toContain("legacy");
+    expect(after.packages()).not.toContain("legacy");
+    expect(
+      breakingApiChanges(before, after, released).map(
+        (change: { package: string; name: string }) =>
+          `${change.package}:${change.name}`,
+      ),
+    ).toEqual(["@mapcairn/legacy:gone"]);
   });
 
   it("takes the newest release tag by version, not by name or by date", () => {

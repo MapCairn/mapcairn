@@ -578,17 +578,37 @@ export function diffReports(before, after) {
  * @typedef {object} ReportSource
  * @property {(folder: string) => string[]} list The report file names in a package's `api` folder.
  * @property {(path: string) => string | null} read A report's text, null when it does not exist.
+ * @property {() => string[]} [packages] The folder names under `packages/` the source holds, so a package that was released and has since been removed is still read. A source without it holds the SDK packages only.
  */
 
 /**
- * Compares the API reports of every SDK package between two sources.
+ * The packages whose reports are read: the SDK packages, then any other
+ * package the sources name, in name order. A package removed from the release
+ * list is read through the source at the release tag, which still names it.
+ *
+ * @param {...ReportSource} sources
+ * @returns {string[]} Folder names under `packages/`.
+ */
+export function reportedPackages(...sources) {
+  const others = new Set(
+    sources.flatMap((source) => source.packages?.() ?? []),
+  );
+  for (const name of SDK_PACKAGES) {
+    others.delete(name);
+  }
+  return [...SDK_PACKAGES, ...[...others].sort()];
+}
+
+/**
+ * Compares the API reports of every SDK package between two sources, and of a
+ * package either source still holds that is no longer an SDK package.
  *
  * @param {ReportSource} before
  * @param {ReportSource} after
  * @returns {Array<ApiChange & { package: string, entry: string }>}
  */
 export function compareApiReports(before, after) {
-  return SDK_PACKAGES.flatMap((name) => {
+  return reportedPackages(before, after).flatMap((name) => {
     const folder = `packages/${name}/api`;
     const files = [...new Set([...before.list(folder), ...after.list(folder)])];
     return files.sort().flatMap((file) =>
