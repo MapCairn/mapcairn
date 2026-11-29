@@ -7,12 +7,12 @@ import { describe, expect, it } from "vitest";
 const SRC = path.join(__dirname, "..");
 
 /**
- * What the host's own pages may take from `@mapcairn/map` as a value: the
- * skeleton and the words it is given, which the host cannot draw itself, and
- * the function that defines the `<mapcairn-map>` element, which is how `/map`
- * draws the map. Types are always allowed. Everything else (the providers, the
- * parts and the hooks of the SDK's React interface) the host has its own of,
- * in `host/` and `parts/`, or does not need.
+ * What the host may take from `@mapcairn/map` as a value: the skeleton and the
+ * words it is given, which the host cannot draw itself, and the function that
+ * defines the `<mapcairn-map>` element, which is how every map on the site is
+ * drawn. Types are always allowed. Everything else (the providers, the parts
+ * and the hooks of the SDK's React interface) the host has its own of, in
+ * `host/` and `parts/`, or does not need.
  */
 const ALLOWED_VALUES = new Set([
   "chromeSkeletonHtml",
@@ -20,34 +20,17 @@ const ALLOWED_VALUES = new Set([
   "defineMapCairnElement",
 ]);
 
-/** The folders whose every source file is a host page or part of one. */
-const HOST_FOLDERS = ["app", "product", "host", "parts", "webmcp"];
-
-/**
- * The route modules of the host's pages, among files of the style guide, which
- * still draws the SDK's React interface until the design guide moves onto the
- * fixture page.
- */
-const HOST_PAGES = [
-  "routes/app.tsx",
-  "routes/map.tsx",
-  "routes/privacy.tsx",
-  "routes/product.tsx",
-];
-
 /** Whether a file is source that ships, not a test or a stylesheet module. */
 const isSource = (file: string): boolean =>
   /\.tsx?$/.test(file) && !/\.(test|spec|css)\.tsx?$/.test(file);
 
-/** Every host page and part, as paths below `src`, found by folder. */
+/**
+ * Every source file of the host, as paths below `src`: the pages, the style
+ * guide, the parts and the routes. The whole folder is read, so a new file is
+ * checked without being listed.
+ */
 function hostPageFiles(): string[] {
-  const inFolders = HOST_FOLDERS.flatMap((folder) =>
-    readdirSync(path.join(SRC, folder), { recursive: true })
-      .map(String)
-      .filter(isSource)
-      .map((file) => `${folder}/${file}`),
-  );
-  return [...inFolders, ...HOST_PAGES];
+  return readdirSync(SRC, { recursive: true }).map(String).filter(isSource);
 }
 
 /** A way a file reaches `@mapcairn/map`, as `claims` finds it. */
@@ -114,8 +97,8 @@ function claimsOnMap(source: string): string[] {
   return claims;
 }
 
-describe("the host's own pages", () => {
-  it("take nothing from @mapcairn/map but types and the skeleton", () => {
+describe("the host's source", () => {
+  it("takes nothing from @mapcairn/map but types, the skeleton and the element's definition", () => {
     const taken = hostPageFiles().flatMap((file) =>
       claimsOnMap(readFileSync(path.join(SRC, file), "utf8")).map(
         (claim) => `${file}: ${claim}`,
@@ -124,7 +107,7 @@ describe("the host's own pages", () => {
     expect(taken).toEqual([]);
   });
 
-  it("are found by folder, so a new file is checked without being listed", () => {
+  it("is found by folder, so a new file is checked without being listed", () => {
     const files = hostPageFiles();
     for (const expected of [
       "product/ProductPage.tsx",
@@ -134,6 +117,11 @@ describe("the host's own pages", () => {
       "parts/LiveRegions/LiveRegions.tsx",
       "host/HostProvider.tsx",
       "app/ErrorPage.tsx",
+      "designGuide/DesignGuide.tsx",
+      "designGuide/TwoMaps.tsx",
+      "routes/design.tsx",
+      "routes/map.tsx",
+      "root.tsx",
     ]) {
       expect(files).toContain(expected);
     }

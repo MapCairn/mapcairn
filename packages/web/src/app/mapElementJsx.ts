@@ -19,6 +19,8 @@ declare module "react" {
         latitude?: number | string;
         longitude?: number | string;
         zoom?: number | string;
+        /** Names the map, so its landmarks are told apart from another map's. */
+        label?: string;
         /** The tool names, separated by spaces. */
         tools?: string;
         /** The id of the map region. */

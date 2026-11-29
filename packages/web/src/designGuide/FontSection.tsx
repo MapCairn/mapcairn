@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { Icon } from "@mapcairn/map";
 import { CheckCircle, CircleNotch, Warning } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { Icon } from "../parts/Icon/Icon";
 import * as styles from "./DesignGuide.css";
 import {
   checkFontGate,
@@ -107,7 +107,7 @@ export function FontSection({ checkFont }: FontSectionProps) {
         data-testid="font-gate"
         data-font-loaded={state}
       >
-        <Icon icon={glyph} spinning={state === "pending"} />
+        <Icon icon={glyph} />
         {message}
       </p>
       <div className={styles.card}>

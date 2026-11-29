@@ -15,8 +15,8 @@ export interface HostTheme {
  * load generated stylesheets from the app's own origin under its policy.
  * Scopes with different colours stand in for themed maps on a page.
  *
- * `sage` changes only the surface, text, font family and corners, what the tooltip
- * bubble reads, so a test can tell a themed bubble from the SDK's.
+ * `sage` changes only the surface, text, font family and corners, what
+ * a panel reads, so a test can tell a themed panel from a plain one.
  */
 export const HOST_THEMES: Readonly<Record<string, HostTheme>> = {
   green: {
@@ -36,6 +36,11 @@ export const HOST_THEMES: Readonly<Record<string, HostTheme>> = {
         dark: { accent: "#f5b97f", accentTint: "#3a2412" },
       },
     },
+  },
+  /** One brand colour, from which the tint, the text on it and the focus ring are derived, for a themed map element. */
+  forest: {
+    scope: ".host-forest",
+    override: { accent: "#0b5c3a" },
   },
   /** The page's font set to "Wide Test", a face the browser tests define as a wide one. */
   wide: {

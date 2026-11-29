@@ -3,6 +3,7 @@
 import type { MetaFunction } from "react-router";
 import { DesignGuide } from "../designGuide/DesignGuide";
 import { checkDocumentFont } from "../designGuide/FontSection";
+import { HostDocument } from "../host/HostDocument";
 
 /**
  * React Router route module export: the style guide's title, kept out of
@@ -18,5 +19,10 @@ export const meta: MetaFunction = () => [
  * bundled in production; see `designGuideRoutes.ts`.
  */
 export default function DesignRoute() {
-  return <DesignGuide checkFont={checkDocumentFont} />;
+  return (
+    <>
+      <HostDocument />
+      <DesignGuide checkFont={checkDocumentFont} />
+    </>
+  );
 }

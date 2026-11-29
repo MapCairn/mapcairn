@@ -6,19 +6,24 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { DesignPage } from "./pages/DesignPage";
 import { AXE_TAGS } from "./support/a11y";
+import { collapseCredits } from "./support/states";
 
 /*
  * A host theme made by `createThemeStylesheet`, served from the app's own
- * origin and linked into the living style guide at /design, which renders
- * real SDK components under the strict policy. The stylesheets come from
- * `/design/host-theme/:name` (`src/routes/design.host-theme.ts`), a route in
- * development and e2e builds that calls the generator in the app's own build,
- * as a host's route or build step would: the generated names match the page's
- * own stylesheet only when both come from one build.
+ * origin and linked into the living style guide at /design under the strict
+ * policy. The stylesheets come from `/design/host-theme/:name`
+ * (`src/routes/design.host-theme.ts`), a route in development and e2e builds
+ * that calls the generator in the app's own build, as a host's route or build
+ * step would: the generated names match the page's own stylesheet only when
+ * both come from one build.
  *
- * The guide is one page with no map, so the two scopes wrap two demos of it
- * rather than two `MapView`s; the mechanism (a scope selector, `data-theme`
- * on the root element and the guarded rules) is the same.
+ * The scopes wrap the guide's "Host themes" probes (`HostThemeSection`), which
+ * read the accent, the tint, the surface, the text, the font family and the
+ * corners from the tokens, and its real map element (a control's focus ring
+ * and the credits popover, which sits inside the element). The mechanism (a
+ * scope selector, `data-theme` on the root element and the guarded rules) is
+ * the same for a themed map as for a probe, and the probes read the tokens the
+ * element reads.
  *
  * Playwright cannot emulate `prefers-reduced-transparency` or a browser
  * without `backdrop-filter`, so the opaque surfaces are covered by the
@@ -29,22 +34,22 @@ import { AXE_TAGS } from "./support/a11y";
 /** The colours `src/designGuide/hostThemes.ts` gives each scope. */
 const GREEN = {
   name: "green",
-  testId: "demo-Button",
+  testId: "probe-green",
   scope: ".host-green",
   light: { accent: "#0b5c3a" },
   dark: { accent: "#7fd9aa" },
 };
 const BROWN = {
   name: "brown",
-  testId: "demo-Chip",
+  testId: "probe-brown",
   scope: "#host-brown",
   light: { accent: "#7a3b00", tint: "#fbe6d2" },
   dark: { accent: "#f5b97f", tint: "#3a2412" },
 };
-/** Changes the surface and text, the roles a tooltip bubble reads. */
+/** Changes the surface, text, font family and corners, what the probe's panel reads. */
 const SAGE = {
   name: "sage",
-  testId: "demo-Tooltip",
+  testId: "probe-sage",
   scope: ".host-sage",
   light: { surface: "#e3f1eb", text: "#0a2a1e" },
   dark: { surface: "#0a1c14", text: "#e4f4ec" },
@@ -101,18 +106,22 @@ async function applyThemes(page: Page): Promise<void> {
   }
 }
 
+/** A part of a probe: its accent fill, its tint and edge, or its panel. */
+const part = (
+  page: Page,
+  testId: string,
+  name: "accent" | "tint" | "panel",
+): Locator => page.getByTestId(testId).locator(`[data-probe="${name}"]`);
+
+/** The accent fill of the green probe. */
 const primaryButton = (page: Page): Locator =>
-  page.getByTestId("demo-Button").getByRole("button", { name: "Drop pin" });
+  part(page, GREEN.testId, "accent");
 
-/** The selected chip: its tint is the accent tint and its edge the accent. */
-const selectedChip = (page: Page): Locator =>
-  page
-    .getByTestId("demo-Chip")
-    .getByRole("button", { name: "Streets", pressed: true });
+/** The tint of the brown probe: its tint is the accent tint and its edge the accent. */
+const selectedChip = (page: Page): Locator => part(page, BROWN.testId, "tint");
 
-/** The row of the list that is the current choice, outside both scopes. */
-const unthemedRow = (page: Page): Locator =>
-  page.getByTestId("demo-ListRow").locator('[aria-current="true"]').first();
+/** The tint of the plain probe, outside every scope. */
+const unthemedRow = (page: Page): Locator => part(page, "probe-plain", "tint");
 
 const background = (locator: Locator): Promise<string> =>
   locator.evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -120,63 +129,24 @@ const background = (locator: Locator): Promise<string> =>
 const edge = (locator: Locator): Promise<string> =>
   locator.evaluate((element) => getComputedStyle(element).borderTopColor);
 
-const faceNorth = (page: Page): Locator =>
-  page.getByTestId(SAGE.testId).getByRole("button", { name: "Face north" });
-
-/**
- * The tooltip bubble. Radix renders it in a portal under `body`, outside the
- * demo that carries the scope, and keeps a visually hidden copy for
- * assistive technology, which this skips.
- */
-const bubble = (page: Page): Locator =>
-  page.locator("[data-radix-popper-content-wrapper] > [data-side]");
-
-/** Opens the tooltip with the keyboard, or skips where the device cannot hover. */
-async function openTooltip(page: Page): Promise<void> {
-  const hovers = await page.evaluate(
-    () => window.matchMedia("(hover: hover) and (pointer: fine)").matches,
-  );
-  test.skip(!hovers, "A touch screen has no tooltips");
-  await showTooltip(page);
-}
-
-/**
- * Focuses the control with the tooltip. The control is scrolled into view
- * first, and the scroll event that causes is let through before the focus,
- * because a scroll closes an open tooltip: the browser delivers it on the next
- * frame, and one that arrived after the tooltip opened would close it again.
- */
-async function showTooltip(page: Page): Promise<void> {
-  await faceNorth(page).scrollIntoViewIfNeeded();
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
-  );
-  await faceNorth(page).focus();
-  await expect(bubble(page)).toBeVisible();
-}
+/** The sage probe's panel. */
+const panel = (page: Page): Locator => part(page, SAGE.testId, "panel");
 
 const textColour = (locator: Locator): Promise<string> =>
   locator.evaluate((element) => getComputedStyle(element).color);
 
-/** The bubble's text colour and surface, as the browser computes them. */
-interface BubbleColours {
+/** The panel's text colour and surface, as the browser computes them. */
+interface PanelColours {
   text: string;
   surface: string;
 }
 
-const BUBBLE_SELECTOR = "[data-radix-popper-content-wrapper] > [data-side]";
-
-/** Reads both colours in one step, so the bubble cannot close between them. */
-async function bubbleColours(page: Page): Promise<BubbleColours> {
-  return page.evaluate((selector) => {
-    const element = document.querySelector(selector);
-    if (element === null) {
-      throw new Error("The tooltip bubble is not open");
-    }
+/** Reads both colours of a panel in one step. */
+function panelColours(locator: Locator): Promise<PanelColours> {
+  return locator.evaluate((element) => {
     const style = getComputedStyle(element);
     return { text: style.color, surface: style.backgroundColor };
-  }, BUBBLE_SELECTOR);
+  });
 }
 
 /** The red, green and blue of a computed `rgb()`, `rgba()` or `color(srgb ...)`. */
@@ -214,7 +184,7 @@ test.describe("a generated host theme", () => {
     expect(await background(selectedChip(page))).toBe(rgb(BROWN.light.tint));
     expect(await background(unthemedRow(page))).toBe(unthemed);
 
-    await design.themeControl.getByRole("radio", { name: "Dark" }).click();
+    await design.themeControl.getByText("Dark").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await background(primaryButton(page))).toBe(rgb(GREEN.dark.accent));
     expect(await edge(selectedChip(page))).toBe(rgb(BROWN.dark.accent));
@@ -223,44 +193,39 @@ test.describe("a generated host theme", () => {
     expect(await cspViolations(page)).toEqual([]);
   });
 
-  test("reaches a tooltip, which renders outside the scope", async ({
+  test("gives a panel the surface and text of its scope in each theme", async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
     const design = await openGuide(page);
     await applyThemes(page);
-    await openTooltip(page);
 
-    const light = await bubbleColours(page);
+    const light = await panelColours(panel(page));
     expectColour(light.text, SAGE.light.text);
     expectColour(light.surface, SAGE.light.surface);
-    await expect(page.locator(`.host-sage [data-side]`)).toHaveCount(0);
 
-    await faceNorth(page).blur();
-    await design.themeControl.getByRole("radio", { name: "Dark" }).click();
-    await showTooltip(page);
-    const dark = await bubbleColours(page);
+    await design.themeControl.getByText("Dark").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    const dark = await panelColours(panel(page));
     expectColour(dark.text, SAGE.dark.text);
     expectColour(dark.surface, SAGE.dark.surface);
   });
 
-  test("gives a tooltip the font family and corners of its scope", async ({
+  test("gives a panel the font family and corners of its scope", async ({
     page,
   }) => {
     await openGuide(page);
     await applyThemes(page);
-    await openTooltip(page);
 
-    const { family, radius } = await bubble(page).evaluate((element) => ({
+    const { family, radius } = await panel(page).evaluate((element) => ({
       family: getComputedStyle(element).fontFamily,
       radius: getComputedStyle(element).borderTopLeftRadius,
     }));
     expect(family).toMatch(/^"?Sage Test"?,/);
     expect(radius).toBe("2px");
-    await expect(page.locator(`.host-sage [data-side]`)).toHaveCount(0);
   });
 
-  test("leaves a tooltip with no scope in the SDK's colours", async ({
+  test("leaves a panel with no scope in the default colours", async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
@@ -269,14 +234,11 @@ test.describe("a generated host theme", () => {
     await page.getByTestId(SAGE.testId).evaluate((element) => {
       element.classList.remove("host-sage");
     });
-    await openTooltip(page);
 
-    // An unscoped heading reads the same text token as the bubble does.
-    const sdkText = await textColour(
-      page.getByTestId("demo-SkipLink").locator("h3"),
-    );
+    // The plain probe reads the same text token as the panel does.
+    const sdkText = await textColour(part(page, "probe-plain", "panel"));
     expect(sdkText).not.toBe(rgb(SAGE.light.text));
-    expect((await bubbleColours(page)).text).toBe(sdkText);
+    expect((await panelColours(panel(page))).text).toBe(sdkText);
   });
 
   test("follows the system theme when the page has no data-theme attribute", async ({
@@ -300,7 +262,7 @@ test.describe("a generated host theme", () => {
     { name: "high contrast", media: { contrast: "more" } },
     { name: "forced colours", media: { forcedColors: "active" } },
   ] as const) {
-    test(`keeps the SDK's own values under ${emulation.name}`, async ({
+    test(`keeps the default values under ${emulation.name}`, async ({
       page,
     }) => {
       await page.emulateMedia({ colorScheme: "light", ...emulation.media });
@@ -380,18 +342,17 @@ test.describe("a generated host theme accessibility @a11y", () => {
   }
 
   for (const colorScheme of ["light", "dark"] as const) {
-    // Axe does not measure text on a translucent surface in a portal, so the
-    // ratio is worked out here, over the two backdrops that bound it.
-    test(`keeps a tooltip in a scoped theme at 4.5:1 over any backdrop in the ${colorScheme} theme @a11y`, async ({
+    // Axe does not measure text on a translucent surface, so the ratio is
+    // worked out here, over the two backdrops that bound it.
+    test(`keeps a panel in a scoped theme at 4.5:1 over any backdrop in the ${colorScheme} theme @a11y`, async ({
       page,
     }) => {
       await page.emulateMedia({ colorScheme });
       await openGuide(page);
       await applyThemes(page);
-      await openTooltip(page);
 
-      const { text, surface } = await bubbleColours(page);
-      // The SDK's own colours also pass, so first prove the bubble is themed.
+      const { text, surface } = await panelColours(panel(page));
+      // The default colours also pass, so first prove the panel is themed.
       expectColour(text, SAGE[colorScheme].text);
       expectColour(surface, SAGE[colorScheme].surface);
       for (const backdrop of ["#ffffff", "#000000"]) {
@@ -400,4 +361,80 @@ test.describe("a generated host theme accessibility @a11y", () => {
       }
     });
   }
+});
+
+/** The theme the map element is scoped to in the cases below: one accent, with the focus ring derived. */
+const FOREST = { name: "forest", scope: "host-forest" };
+
+/** The box around the guide's real map element, which takes a scope as a host's wrapper would. */
+const MAP_BOX = "map-box";
+
+/** Scopes the guide's map element to a host theme and links the theme's stylesheet. */
+async function scopeMap(
+  page: Page,
+  theme: { name: string; scope: string },
+): Promise<void> {
+  await page.getByTestId(MAP_BOX).evaluate((element, name) => {
+    element.classList.add(name);
+  }, theme.scope);
+  await page.addStyleTag({ url: sheetUrl(theme.name) });
+}
+
+test.describe("a generated host theme on the map element", () => {
+  test.use({ fastCredits: true });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`reaches the focus ring of a control inside the element in the ${colorScheme} theme`, async ({
+      page,
+      mapPage,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await openGuide(page);
+      await mapPage.waitForMap();
+      // The search pill draws the ring on its own box when its input has
+      // focus, and it is there on a touch screen too, which has no zoom buttons.
+      const pill = mapPage.searchInput.locator("xpath=..");
+      const ring = async (): Promise<string> => {
+        await mapPage.searchInput.focus();
+        return pill.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return style.outlineStyle === "none" ? "none" : style.outlineColor;
+        });
+      };
+      const sdk = await ring();
+      expect(sdk).not.toBe("none");
+
+      await scopeMap(page, FOREST);
+      const scoped = await ring();
+
+      expect(scoped).not.toBe(sdk);
+      const [red = 0, green = 0, blue = 0] = channelsOf(scoped);
+      expect(green).toBeGreaterThan(red);
+      expect(green).toBeGreaterThan(blue);
+    });
+  }
+
+  test("reaches the credits popover inside the element, with the surface and text of its scope", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await openGuide(page);
+    await mapPage.waitForMap();
+    await collapseCredits(mapPage);
+    await mapPage.creditsButton.click();
+    await expect(mapPage.creditsRegion).toBeVisible();
+    const sdk = await panelColours(mapPage.creditsRegion);
+    await mapPage.creditsButton.click();
+    await expect(mapPage.creditsRegion).toBeHidden();
+
+    await scopeMap(page, { name: SAGE.name, scope: "host-sage" });
+    await mapPage.creditsButton.click();
+    await expect(mapPage.creditsRegion).toBeVisible();
+    const scoped = await panelColours(mapPage.creditsRegion);
+
+    expect(scoped.surface).not.toBe(sdk.surface);
+    expectColour(scoped.text, SAGE.light.text);
+    expect(sdk.text).not.toBe(scoped.text);
+  });
 });
