@@ -11,6 +11,7 @@ import { createPin } from "./pin";
 import { createReaderLink } from "./readerLink";
 import { createStore } from "./store";
 import { createSurfaces } from "./surfaces";
+import { createTouring } from "./touring";
 import type {
   MapController,
   MapControllerOptions,
@@ -28,6 +29,7 @@ export function createMapController({
   pageView,
   pageBasemapId,
   centre,
+  tour,
 }: MapControllerOptions): MapController {
   const { url, settings, theme } = services;
   const link = url.read();
@@ -60,12 +62,21 @@ export function createMapController({
     basemapId: choice.settled(),
     layers: link.layers,
   });
+  const touring = createTouring({
+    tour,
+    surfaces,
+    settings,
+    link,
+    layersOn: link.layers?.enabled.length ?? 0,
+    announce: readerLink.reader.announce,
+  });
   const store = createStore(
     (): MapControllerState => ({
       ...surfaces.view(),
       ...pin.view(),
       basemapId: choice.shown(),
       takesTaps: taps.takes(surfaces.current().surface),
+      tour: touring.view(),
     }),
   );
 
@@ -82,6 +93,7 @@ export function createMapController({
     drawing.discardIfLeft();
     choice.followTheme();
     saved.basemapShown(choice.settled());
+    touring.evaluate();
     store.refresh();
   };
   const andSync =
@@ -100,7 +112,11 @@ export function createMapController({
     subscribe: store.subscribe,
     connect: readerLink.connect,
 
-    toggleMapOptions: andSync(surfaces.toggleMapOptions),
+    // During the tour's layer step, open where the step's action is, so no
+    // scroll is needed to reach it.
+    toggleMapOptions: andSync(() =>
+      surfaces.toggleMapOptions(touring.onLayersStep() ? "layers" : "basemap"),
+    ),
     toggleSettings: andSync(surfaces.toggleSettings),
     closeSheet: andSync(() => surfaces.closeExplicitly()),
     // Escape ends a lookup in flight first, and only then closes a surface.
@@ -154,7 +170,17 @@ export function createMapController({
     setPageBasemap: andSync(choice.setByPage),
 
     viewChanged: saved.viewChanged,
-    layersChanged: saved.layersChanged,
+    layersChanged: (layers) => {
+      saved.layersChanged(layers);
+      touring.layersChanged(layers.enabled.length);
+      sync();
+    },
+
+    takeTour: andSync(touring.take),
+    startTour: andSync(touring.restart),
+    nextTourStep: andSync(touring.next),
+    skipTour: andSync(touring.skip),
+    closeTour: andSync(touring.close),
 
     dispose: () => {
       for (const release of releases.splice(0)) {
