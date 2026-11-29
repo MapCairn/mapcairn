@@ -5,7 +5,7 @@ import { act, render, screen } from "@testing-library/react";
 import { createElement, type ReactNode, useEffect, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const NOTICE = EN_GB_CATALOGUE["app.banner.engineFailed"];
@@ -113,6 +113,20 @@ async function coldPage() {
 }
 
 const assertive = () => screen.getByTestId("live-region-assertive");
+
+/**
+ * How long the first import of the map's modules may take on a busy machine.
+ * That import transforms the whole interface, and it is by far the slowest step
+ * in this file: once it is done, a test imports the map again in milliseconds.
+ */
+const FIRST_IMPORT_TIMEOUT_MS = 60_000;
+
+// Pay for the first import here, not in whichever test runs first, so the
+// tests below measure only what they set out to prove.
+beforeAll(async () => {
+  await coldPage();
+  vi.doUnmock("../lit/privateElements");
+}, FIRST_IMPORT_TIMEOUT_MS);
 
 describe("a map view before its interface has loaded", () => {
   afterEach(() => {

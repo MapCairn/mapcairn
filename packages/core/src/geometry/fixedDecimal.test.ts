@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { cpuMillis } from "../propertyTesting/cpuMillis";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import { fixedDecimal, withFixedDecimals } from "./fixedDecimal";
 
@@ -86,10 +87,11 @@ describe("withFixedDecimals", () => {
   it("takes time in proportion to the text, however many quotes and zeros it holds", () => {
     const quotes = `"${'\\"'.repeat(20_000)}`;
     const zeros = `[${"0".repeat(40_000)}`;
-    const started = performance.now();
-    expect(withFixedDecimals(quotes)).toBe(quotes);
-    expect(withFixedDecimals(zeros)).toBe(zeros);
-    expect(performance.now() - started).toBeLessThan(1000);
+    const used = cpuMillis(() => {
+      expect(withFixedDecimals(quotes)).toBe(quotes);
+      expect(withFixedDecimals(zeros)).toBe(zeros);
+    });
+    expect(used).toBeLessThan(1000);
   }, 20_000);
 
   it("returns JSON without an exponent unchanged, indentation included", () => {
