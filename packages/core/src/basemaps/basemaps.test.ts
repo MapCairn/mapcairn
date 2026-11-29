@@ -328,6 +328,16 @@ describe("creditsLine", () => {
     );
     expect(creditsLine(osm)).toBe("© OpenStreetMap contributors | MapLibre");
   });
+
+  it("names the same words once, as the on-screen credits do", () => {
+    const osm = BUILT_IN_BASEMAP_CATALOGUE.resolve("osm");
+    expect(
+      creditsLine(osm, [
+        { text: "© OpenStreetMap contributors" },
+        { text: "Routes by Example" },
+      ]),
+    ).toBe("© OpenStreetMap contributors | MapLibre | Routes by Example");
+  });
 });
 
 describe("buildAttribution", () => {
