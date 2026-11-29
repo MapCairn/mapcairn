@@ -269,31 +269,29 @@ describe("the banners in the bottom centre, together", () => {
     return { ...built, locateError, dismissed, shown };
   }
 
-  it("show the location error alone beside the tile error, and the tile error when it goes", async () => {
+  it("show the newer tile error alone over the location error, and the location error when it goes", async () => {
     const { element, adapter, locateError, dismissed, shown } =
       await withLocateError();
     adapter.simulateTileError();
-    // Let the report reach the controller, which would add the banner.
-    await vi.advanceTimersByTimeAsync(0);
+    await appears(element, "tile-error");
     expect(shown()).toBe(1);
-    expect(locateError()).toBe(true);
-    expect(banner(element, "tile-error")).toBeNull();
+    expect(locateError()).toBe(false);
 
     dismissed();
-    await appears(element, "tile-error");
-    expect(locateError()).toBe(false);
+    await vi.waitFor(() => expect(locateError()).toBe(true));
+    expect(banner(element, "tile-error")).toBeNull();
   });
 
-  it("show the location error alone beside the connection notice, and the notice when it goes", async () => {
+  it("show the newer connection notice alone over the location error, and the location error when it goes", async () => {
     const { element, preferences, locateError, dismissed, shown } =
       await withLocateError();
     await connectionChanges(preferences, false);
+    await appears(element, "connection-notice");
     expect(shown()).toBe(1);
-    expect(locateError()).toBe(true);
-    expect(banner(element, "connection-notice")).toBeNull();
+    expect(locateError()).toBe(false);
 
     dismissed();
-    await appears(element, "connection-notice");
-    expect(locateError()).toBe(false);
+    await vi.waitFor(() => expect(locateError()).toBe(true));
+    expect(banner(element, "connection-notice")).toBeNull();
   });
 });

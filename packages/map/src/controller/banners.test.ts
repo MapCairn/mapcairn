@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFakeServices } from "@mapcairn/core";
+import { createFakeServices, getBasemap } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CONNECTION_SETTLE_MS } from "./banners";
+import { CONNECTION_SETTLE_MS, leadingBanner } from "./banners";
 import { testController } from "./controllerTestHarness";
 
 beforeEach(() => {
@@ -176,5 +176,90 @@ describe("the tile error", () => {
     controller.tileErrorChanged(true);
     controller.tileErrorChanged(true);
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("which banner leads", () => {
+  /** Raises a basemap failure, which the controller itself decides. */
+  function failBasemap(controller: ReturnType<typeof setup>["controller"]) {
+    const [osm, bright] = [getBasemap("osm"), getBasemap("bright")];
+    if (!osm || !bright) {
+      throw new Error("No basemap");
+    }
+    controller.basemapFailed(new Error("swap"), osm, bright);
+  }
+  const leading = (controller: ReturnType<typeof setup>["controller"]) =>
+    controller.getState().banner;
+
+  it("is none while nothing has anything to say", () => {
+    expect(leading(setup().controller)).toBeNull();
+  });
+
+  it("is the most recently raised, so a stale location error does not hide a current notice", () => {
+    const { controller, go } = setup();
+    controller.locateErrorChanged(true);
+    expect(leading(controller)).toBe("locate");
+    go(false);
+    expect(leading(controller)).toBe("connection");
+  });
+
+  it("hands over to the next most recent when the leading one goes", () => {
+    const { controller, go } = setup();
+    controller.locateErrorChanged(true);
+    go(false);
+    controller.dismissConnectionNotice();
+    expect(leading(controller)).toBe("locate");
+    controller.locateErrorChanged(false);
+    expect(leading(controller)).toBeNull();
+  });
+
+  it("puts the connection notice over a basemap message raised before it", () => {
+    const { controller, go } = setup();
+    failBasemap(controller);
+    expect(leading(controller)).toBe("basemap");
+    go(false);
+    expect(leading(controller)).toBe("connection");
+    controller.dismissConnectionNotice();
+    expect(leading(controller)).toBe("basemap");
+  });
+
+  it("puts a basemap message over a tile error raised before it", () => {
+    const { controller } = setup();
+    controller.tileErrorChanged(true);
+    expect(leading(controller)).toBe("tile");
+    failBasemap(controller);
+    expect(leading(controller)).toBe("basemap");
+    controller.goBackBasemap();
+    expect(leading(controller)).toBe("tile");
+  });
+
+  it("brings a tile error that was left out behind the notice back after it, as the newest", () => {
+    const { controller, go } = setup();
+    controller.tileErrorChanged(true);
+    go(false);
+    controller.locateErrorChanged(true);
+    controller.dismissConnectionNotice();
+    expect(leading(controller)).toBe("tile");
+  });
+
+  it("ranks banners raised together as locate, connection, basemap, tile", () => {
+    expect(
+      leadingBanner({ locate: 1, connection: 1, basemap: 1, tile: 1 }),
+    ).toBe("locate");
+    expect(
+      leadingBanner({ locate: 0, connection: 1, basemap: 1, tile: 1 }),
+    ).toBe("connection");
+    expect(
+      leadingBanner({ locate: 0, connection: 0, basemap: 1, tile: 1 }),
+    ).toBe("basemap");
+    expect(
+      leadingBanner({ locate: 0, connection: 0, basemap: 0, tile: 1 }),
+    ).toBe("tile");
+    expect(
+      leadingBanner({ locate: 1, connection: 2, basemap: 0, tile: 0 }),
+    ).toBe("connection");
+    expect(
+      leadingBanner({ locate: 0, connection: 0, basemap: 0, tile: 0 }),
+    ).toBeNull();
   });
 });

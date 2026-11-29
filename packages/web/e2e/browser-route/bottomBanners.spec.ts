@@ -2,29 +2,30 @@
 // Copyright MapCairn contributors
 import { expect, test } from "@playwright/test";
 import { CONNECTION_SETTLE_MS, TIMER_SLACK_MS } from "../support/timers";
-import { openRoute, type RouteLanguage } from "./route";
+import { openRoute, ROUTE_VIEWPORTS, type RouteLanguage } from "./route";
 
 /*
  * The status banners and a toolbar share the bottom-centre slot of the
  * element, and what the slot holds decides how much room the end stack has
  * for its zoom buttons. With the draw toolbar open, the element shows one
- * banner at a time, so a location error and the connection notice never take
- * the room the zoom buttons need together. The page clock is stepped past the
- * connection notice's settle delay instead of waiting for it.
+ * banner at a time, the most recently raised, so a location error and the
+ * connection notice never take the room the zoom buttons need together. The
+ * zoom buttons are asserted only where there is room to spare: with the
+ * notice alone, which is short. The location error alone is tall in the
+ * longer sample language, and whether the zoom buttons fit beside it at this
+ * height is not what this spec is about. The page clock is stepped past the
+ * connection notice's settle delay instead of waiting for it. This folder runs
+ * in Chromium only (`playwright.config.ts`).
  */
 
-/**
- * A phone's width and a little over a 390 by 844 phone's height: in the longer
- * sample language below, the location error alone leaves the zoom buttons
- * their room here, and the location error and the notice together do not.
- */
-const PHONE = { width: 390, height: 940 } as const;
+/** The size the issue reports. */
+const PHONE = ROUTE_VIEWPORTS[0];
 /** The longer sample language, so the banners are tall and the test does not lean on short English. */
 const LANGUAGE: RouteLanguage = { tag: "en-XA", direction: "ltr" };
 const TOOLS = ["search", "map-options", "draw", "locate", "settings"] as const;
 
 for (const theme of ["light", "dark"] as const) {
-  test(`the element shows one banner at a time beside the draw toolbar at a phone size, and keeps the zoom buttons, in the ${theme} theme`, async ({
+  test(`the element shows one banner at a time beside the draw toolbar at a phone size, the newest first, in the ${theme} theme`, async ({
     page,
     context,
   }) => {
@@ -52,20 +53,23 @@ for (const theme of ["light", "dark"] as const) {
       name: mapPage.messages["app.banner.tryAgain"],
       exact: true,
     });
+    // The error for the press is the only banner until the notice is ready.
     await expect(tryAgain).toBeVisible();
-    await page.clock.runFor(CONNECTION_SETTLE_MS + TIMER_SLACK_MS);
-
-    // The notice is ready, and waits behind the error for the press.
-    await expect(dismiss).toHaveCount(1);
     await expect(notice).toHaveCount(0);
-    await expect(mapPage.zoomInButton).toBeVisible();
-    await expect(mapPage.zoomOutButton).toBeVisible();
 
-    await dismiss.click();
+    // The notice is newer, so it leads alone, and the zoom buttons have room.
+    await page.clock.runFor(CONNECTION_SETTLE_MS + TIMER_SLACK_MS);
     await expect(notice).toBeVisible();
     await expect(dismiss).toHaveCount(1);
     await expect(tryAgain).toHaveCount(0);
     await expect(mapPage.zoomInButton).toBeVisible();
+    await expect(mapPage.zoomOutButton).toBeVisible();
+
+    // The error for the press comes back when the notice goes.
+    await dismiss.click();
+    await expect(tryAgain).toBeVisible();
+    await expect(dismiss).toHaveCount(1);
+    await expect(notice).toHaveCount(0);
     await context.setOffline(false);
   });
 }

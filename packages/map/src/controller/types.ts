@@ -41,6 +41,13 @@ export interface MapControllerOptions {
 /** What the connection notice says: the device went offline, or is back online. */
 export type ConnectionNoticeKind = "offline" | "online";
 
+/**
+ * A status banner that shows in the bottom centre: the error for a failed
+ * Locate me, the connection notice, the message about a basemap, or the tile
+ * error.
+ */
+export type BannerKind = "locate" | "connection" | "basemap" | "tile";
+
 /** The status banners the controller decides, for the interface that draws them. */
 export interface BannersView {
   /** The connection notice to show, or null when there is none. */
@@ -160,6 +167,12 @@ export interface MapControllerState extends SurfacesView {
   readonly tour: TourView;
   /** The status banners the controller decides. */
   readonly banners: BannersView;
+  /**
+   * The one status banner to show now, or null: the most recently raised of
+   * those that have something to say, so a stale one never hides a current
+   * one. When it goes, the next most recent shows.
+   */
+  readonly banner: BannerKind | null;
 }
 
 /**
@@ -301,6 +314,8 @@ export interface MapController {
   readonly tileErrorChanged: (failed: boolean) => void;
   /** Hides the tile error until the next failure. */
   readonly dismissTileError: () => void;
+  /** The location hook says whether Locate me has failed, so its error is shown until it is dismissed there. */
+  readonly locateErrorChanged: (failed: boolean) => void;
 
   /** Saves a view still waiting to be saved and lets go of the services. */
   readonly dispose: () => void;

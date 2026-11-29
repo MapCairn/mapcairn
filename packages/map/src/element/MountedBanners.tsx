@@ -3,6 +3,7 @@
 import { announceOffline, announceTileError } from "@mapcairn/core";
 import { useEffect } from "react";
 import type {
+  BannerKind,
   BannersView,
   BasemapFailureView,
   MapController,
@@ -22,44 +23,22 @@ export function useReportTileError(controller: MapController): void {
   }, [controller, tileError]);
 }
 
-/** Whether {@link MountedBanners} has anything to show. */
-export function hasBanners({ connection, tileError }: BannersView): boolean {
-  return connection !== null || tileError;
-}
-
-/** The status banners that can show in the bottom centre. */
-type BannerKind = "locate" | "basemap" | "connection" | "tile";
-
-/**
- * The one status banner to show now, of those that have something to say, or
- * null. Every banner stacks in the bottom centre and takes room from the end
- * stack, whose zoom buttons give way when that is short, so only one shows at
- * a time and the next takes its place when it goes. The order is the answer to
- * what the person just pressed first (the location error, which is shown only
- * here and not announced as well), then the connection notice, the message
- * about a basemap and the tile error.
- */
-function leadingBanner(
-  { connection, tileError }: BannersView,
-  locateFailed: boolean,
-  basemapFailed: boolean,
-): BannerKind | null {
-  if (locateFailed) {
-    return "locate";
-  }
-  if (connection !== null) {
-    return "connection";
-  }
-  if (basemapFailed) {
-    return "basemap";
-  }
-  return tileError ? "tile" : null;
+/** Tells the controller whether Locate me has failed, so it can rank its error with the other banners. */
+export function useReportLocateError(
+  controller: MapController,
+  failed: boolean,
+): void {
+  useEffect(() => {
+    controller.locateErrorChanged(failed);
+  }, [controller, failed]);
 }
 
 /** What {@link MountedBanners} reads and changes. */
 export interface MountedBannersProps {
   readonly controller: MapController;
   readonly banners: BannersView;
+  /** The one banner to draw, as the controller chose it. */
+  readonly banner: BannerKind | null;
   /** The basemap that could not be drawn, if one failed. */
   readonly basemapFailure: BasemapFailureView | null;
   readonly locate: UseLocate;
@@ -68,9 +47,10 @@ export interface MountedBannersProps {
 
 /**
  * The status banners of the bottom centre: the connection notice, the message
- * about a basemap, the tile error and the location error, one at a time as
- * {@link leadingBanner} chooses. Each is a `StatusMessage`, which is a live
- * region itself, so nothing here is sent to the announcer too. "Try again" on
+ * about a basemap, the tile error and the location error: the one the
+ * controller says is leading, and none other. Each is a `StatusMessage`, which
+ * is a live region itself, so it is announced as it shows and nothing here is
+ * sent to the announcer too. "Try again" on
  * the notice that the device is back asks for everything that failed
  * meanwhile: the basemap's tiles and the layers that could not load for want
  * of a network.
@@ -78,6 +58,7 @@ export interface MountedBannersProps {
 export function MountedBanners({
   controller,
   banners,
+  banner: shown,
   basemapFailure,
   locate,
   layers,
@@ -86,11 +67,6 @@ export function MountedBanners({
   const messages = useMessages();
   const format = useFormatMessage();
   const { t } = messages;
-  const shown = leadingBanner(
-    banners,
-    locate.state === "error",
-    basemapFailure !== null,
-  );
   const failedLayers = layers.layers.filter(
     ({ status }) => status.kind === "error" && status.error === "network",
   );
