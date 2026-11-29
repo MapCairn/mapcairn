@@ -13,7 +13,7 @@ import "@mapcairn/theme/tokens.css";
 import "@mapcairn/map/styles.css";
 ```
 
-The packages' JavaScript imports no CSS, so server rendering (Workers included) loads plain modules and the stylesheets are static assets that a strict Content Security Policy allows: nothing is inlined. In `theme`'s manifest `sideEffects` names only `.css` files; `core` and `react` set it to `false`; `map` names `**/*.css` and `**/*.css.ts`. A bundler therefore keeps the stylesheet imports and drops unused JavaScript. The `.css.ts` pattern is for a host that resolves the source condition, as `packages/web` does, and does nothing for an app that uses `dist`. `styles.css` holds the styles of every component, whether or not the app uses it. The primitives' styles sit in one cascade layer, so an app's own unlayered rules beat them, element resets included; put the app's base styles in an `@layer` declared before `styles.css` is imported ("Overriding a primitive").
+The packages' JavaScript imports no CSS, so server rendering (Workers included) loads plain modules and the stylesheets are static assets that a strict Content Security Policy allows: nothing is inlined. In `theme`'s manifest `sideEffects` names only `.css` files; `core` sets it to `false`; `map` names `**/*.css` and `**/*.css.ts`. A bundler therefore keeps the stylesheet imports and drops unused JavaScript. The `.css.ts` pattern is for a host that resolves the source condition, as `packages/web` does, and does nothing for an app that uses `dist`. `styles.css` holds the styles of every component, whether or not the app uses it. The primitives' styles sit in one cascade layer, so an app's own unlayered rules beat them, element resets included; put the app's base styles in an `@layer` declared before `styles.css` is imported ("Overriding a primitive").
 
 `map` is built against the built `theme`, never its source, so the custom property names in `styles.css` are the ones in `tokens.css`; a test in `packages/core/src/lint/sdkDist.test.ts` fails if `styles.css` reads a property that neither file defines, unless it is a readable name (two or more lower-case words, such as `--sheet-offset`) that a component sets from JavaScript, or if `styles.css` repeats a token property. A generated name must always be defined in a stylesheet. A repository build tool resolves the `@mapcairn/source` condition instead and compiles the source itself, as `packages/web` does.
 
@@ -257,15 +257,13 @@ Biome restricts a fixed list of browser APIs, not every global:
 - **In `packages/core/src`:** a wider deny replaces them: every property of `window`, `document`, `navigator`, `self` and `globalThis`, the six bare globals above, and the bare `window`, `document`, `navigator`, `self`, `requestAnimationFrame`, `cancelAnimationFrame`, `XMLHttpRequest`, `WebSocket`, `indexedDB`, `HTMLElement`, `Element`, `Node` and `Event`. Core's own tests are exempt. The inline theme bootstrap is a string, so no rule reads the browser globals in it (`packages/core/src/theme/themeBootstrap.ts`).
 - **Everywhere:** `noDocumentCookie` refuses `document.cookie`.
 
-Outside core, other browser APIs are allowed in components and hooks. A search of the source of `packages/map` and `packages/react` (tests excluded) found these uses:
+Outside core, other browser APIs are allowed in components and hooks. A search of the source of `packages/map` (tests excluded) found these uses:
 
 - Focus management: `document.activeElement` and `ownerDocument.activeElement`, to hand focus on when the focused control leaves or to wrap Tab inside the sheet (`packages/map/src/layers/CatalogueStatus.tsx`, `TurnOffActions.tsx`, `packages/map/src/tools/PinCard/PinCard.tsx`, `packages/map/src/chrome/Sheet/Sheet.tsx`, `packages/map/src/chrome/Attribution/Attribution.tsx`, `packages/map/src/tools/DrawToolbar/DrawToolbar.tsx`, `packages/map/src/tools/Tour/TourCard.tsx`).
 - Elements a component owns: the map host element and the image-download link (`packages/map/src/host/useMapEngine.ts`, `packages/map/src/panels/ExportSection/ExportSection.tsx`, which also calls `URL.createObjectURL` and `URL.revokeObjectURL`), and `getElementById` for the skip link (`packages/map/src/ui/SkipLink/SkipLink.tsx`).
 - Timing and size: `requestAnimationFrame` and `cancelAnimationFrame` (`packages/map/src/host/usePointerPosition.ts`, `Sheet.tsx`), `performance.now()` (`Sheet.tsx`) and `ResizeObserver` (`packages/map/src/chrome/MapChrome/MapChrome.tsx`, `Sheet.tsx`, `useMapEngine.ts`, `packages/map/src/layers/useScrolls.ts`).
 - Runtime type checks: `instanceof Element` and `instanceof Node` (`packages/map/src/chrome/MapReadout/MapReadout.tsx`, `Attribution.tsx`, `DrawToolbar.tsx`).
-- The WebMCP call `document.modelContext` (`packages/react/src/hooks/useModelContextTool.ts`).
-
-Reading the clock, making blob URLs and calling `document.modelContext` are allowed there on purpose (`ARCHITECTURE.md`, "Layers and dependency rules"); for the rest, no reason is recorded for where this boundary falls. The message on each denied entry gives its own reason.
+  Reading the clock and making blob URLs are allowed there on purpose (`ARCHITECTURE.md`, "Layers and dependency rules"); for the rest, no reason is recorded for where this boundary falls. The message on each denied entry gives its own reason.
 
 The code quality rules in `biome.jsonc`, all errors:
 

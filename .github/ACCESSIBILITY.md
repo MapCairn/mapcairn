@@ -12,7 +12,7 @@ The design rules in [`DESIGN.md`](../DESIGN.md) say that every gesture has a key
 - The documentation site's audited pages are checked the same way at 320, 390 and 1280 px, in both themes.
 - Other specs measure target sizes and text resizing, and check reduced motion and the more-contrast and forced-colours settings.
 - `@mapcairn/theme` calculates colour contrast, and `createThemeStylesheet` refuses a host theme that falls below AA.
-- A page with two maps can name each one: `MapView` takes an optional `label`, which is added to the name of each landmark, and `e2e/two-maps.spec.ts` runs axe's landmark and duplicate-id rules over two labelled maps.
+- A page with two maps can name each one: `<mapcairn-map>` takes an optional `label` attribute, which is added to the name of each landmark, and `e2e/two-maps.spec.ts` runs axe's landmark and duplicate-id rules over two labelled maps.
 - The harmony scanner, part of `npm run lint`, fails on a positive `tabindex`, an icon-only button with no name, a removed focus outline and a page that blocks pinch zoom.
 - The `review-ui` skill reads interface changes against the design rules.
 

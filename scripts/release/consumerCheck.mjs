@@ -40,7 +40,8 @@
  * branch whose version is not newer.
  *
  * The umbrella app also draws a real map in a browser (`checkRealMap`), and so
- * do the quickstart leg (`checkQuickstart`) and the browser bundle's
+ * do the quickstart leg (`checkQuickstart`), the interface chunk leg
+ * (`checkInterfaceChunk`) and the browser bundle's
  * (`checkBrowserBundle`). They
  * start the repository's Playwright Chromium and a static server on 127.0.0.1,
  * and the bundle's also a Vite development server; each runs in a child process that stops what it started. The other legs start
@@ -75,6 +76,7 @@ import {
   FIRST_LOAD_BUILD,
 } from "./bundleLeg.mjs";
 import { extractNotes } from "./changelog.mjs";
+import { chunkPlan } from "./chunkLeg.mjs";
 import {
   BROWSER_TIMEOUT,
   browserLegPlan,
@@ -1412,6 +1414,97 @@ function checkQuickstart(app, prefix) {
   return lines.map((line) => `${prefix}README quickstart in Chromium, ${line}`);
 }
 
+/** The folder of the page the interface chunk leg builds. */
+const CHUNK_FIXTURE = path.join(REPO, "scripts", "release", "consumer-chunk");
+
+/**
+ * Draws the map element in Chromium under the strict policy beside the skeleton
+ * a server sent (`consumer-chunk/`, run by `chunkRun.mjs`), in the installed
+ * umbrella app: the page is built with plain Vite for the browser and for the
+ * server, the server's skeleton is put into it, and the part of the interface
+ * that is fetched apart is served, held back and refused. Skips and fails as
+ * `checkRealMap` does.
+ *
+ * A published release from before the interface was fetched apart has no such
+ * file, so the leg skips for it with a line saying so; the packed packages
+ * always run it.
+ *
+ * @param {string} app The installed umbrella app.
+ * @param {string} prefix Put before each line of the report.
+ * @param {string | null} published The published version under check, or null for the packed packages.
+ * @returns {string[]} One line for each check.
+ */
+function checkInterfaceChunk(app, prefix, published) {
+  const chunk = chunkPlan({
+    published,
+    hasElements: existsSync(
+      path.join(
+        app,
+        "node_modules",
+        "@mapcairn",
+        "map",
+        "dist",
+        "lit",
+        "elements.js",
+      ),
+    ),
+  });
+  if (chunk.action === "skip") {
+    return [`${prefix}${chunk.line}`];
+  }
+  const executable = chromiumExecutable(REPO);
+  const plan = browserLegPlan({
+    playwright: playwrightAvailable(REPO),
+    executable,
+  });
+  if (plan.action === "fail") {
+    throw new Error(plan.message);
+  }
+  if (plan.action === "skip") {
+    return [`${prefix}${plan.line}`];
+  }
+  const page = path.join(app, "chunk");
+  cpSync(CHUNK_FIXTURE, page, { recursive: true });
+  writeFileSync(
+    path.join(page, ".env.production"),
+    `VITE_STYLE_URL=${BROWSER_STYLE_URL}\n`,
+  );
+  const vite = path.join(app, "node_modules", "vite", "bin", "vite.js");
+  runNode(
+    "vite build (interface chunk page)",
+    [vite, "build", "chunk", "--outDir", "../dist/chunk", "--emptyOutDir"],
+    app,
+  );
+  runNode(
+    "vite build --ssr (interface chunk page)",
+    [
+      vite,
+      "build",
+      "chunk",
+      "--ssr",
+      "server.ts",
+      "--outDir",
+      "../dist/chunk-server",
+      "--emptyOutDir",
+    ],
+    app,
+  );
+  const lines = JSON.parse(
+    runNode(
+      "draw the element beside the server's skeleton in Chromium",
+      [
+        path.join(REPO, "scripts", "release", "chunkRun.mjs"),
+        path.join(app, "dist", "chunk"),
+        path.join(app, "dist", "chunk-server", "server.js"),
+        String(executable),
+      ],
+      app,
+      BROWSER_TIMEOUT,
+    ),
+  );
+  return lines.map((line) => `${prefix}interface chunk in Chromium, ${line}`);
+}
+
 /** The folder of the pages the browser bundle's leg draws, besides the example. */
 const BUNDLE_FIXTURE = path.join(REPO, "scripts", "release", "consumer-bundle");
 
@@ -1866,6 +1959,7 @@ function checkUmbrella({ root, packed, published, versions }) {
     ...checkEngineFreeRoot(app, prefix),
     ...checkRealMap(app, prefix),
     ...checkQuickstart(app, prefix),
+    ...checkInterfaceChunk(app, prefix, published),
     ...checkBrowserBundle(app, prefix),
   ];
   if (published !== null) {
