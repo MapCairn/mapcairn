@@ -244,6 +244,28 @@ describe("chromeSkeletonHtml escaping", () => {
     expect(skeleton.querySelector("b")).toBeNull();
   });
 
+  it("writes a missing or non-text word safely, rather than throwing", () => {
+    const missing = {
+      ...COPY,
+      search: { ...COPY.search, placeholder: undefined as unknown as string },
+      credits: null as unknown as string,
+      endStack: { ...COPY.endStack, locate: 42 as unknown as string },
+    };
+    const html = chromeSkeletonHtml({ copy: missing });
+    const skeleton = skeletonOf(html);
+    expect(skeleton.querySelector("input")?.hasAttribute("placeholder")).toBe(
+      false,
+    );
+    expect(
+      skeleton
+        .querySelector('[data-skeleton="credits"] button')
+        ?.getAttribute("aria-label"),
+    ).toBe("");
+    expect(skeleton.querySelector('[aria-label="42"]')).not.toBeNull();
+    expect(html).not.toContain("undefined");
+    expect(html).not.toContain("null");
+  });
+
   it("gives every word back unchanged once the browser has read it", () => {
     const skeleton = skeletonOf(
       chromeSkeletonHtml({ copy: planted(), directions: true, draw: true }),

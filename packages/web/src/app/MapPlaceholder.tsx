@@ -29,12 +29,11 @@ export function MapPlaceholder() {
         <NoScriptNotice />
       </noscript>
       <div className={placeholderChrome}>
-        <VisuallyHidden>{t("app.loadingMap", {})}</VisuallyHidden>
+        <VisuallyHidden>{t("app.loadingMap", {})}</VisuallyHidden>{" "}
         <div
           className={placeholderChrome}
-          // The SDK's function returns markup it has escaped itself, the same
-          // string on the server and in the browser, so hydration agrees.
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: see above
+          // The same string on the server and in the browser, so hydration agrees.
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: chromeSkeletonHtml escapes every word it writes; see ChromeSkeleton.test.ts
           dangerouslySetInnerHTML={{
             __html: chromeSkeletonHtml({
               copy: chromeSkeletonCopy(messages),

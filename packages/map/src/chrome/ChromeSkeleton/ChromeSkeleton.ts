@@ -125,9 +125,15 @@ const ESCAPES = {
   "'": "&#39;",
 } as const;
 
-/** Text or an attribute value made safe to write between tags or inside quotes. */
-function escapeHtml(text: string): string {
-  return text.replace(
+/**
+ * Text or an attribute value made safe to write between tags or inside quotes.
+ * A value that is not text (a key the catalogue lacks can give `undefined`) is
+ * written as text too, and `undefined` and `null` as nothing, so a missing word
+ * never stops a page from rendering.
+ */
+function escapeHtml(text: unknown): string {
+  const written = text === undefined || text === null ? "" : String(text);
+  return written.replace(
     /[&<>"']/g,
     (character) => ESCAPES[character as keyof typeof ESCAPES],
   );
