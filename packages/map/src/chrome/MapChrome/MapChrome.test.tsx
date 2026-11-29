@@ -749,6 +749,102 @@ describe("MapChrome layout", () => {
     expect(surfaceValue.endStackMaxHeight).toBe(744 - 52 - 12 - 72);
   });
 
+  describe("the height the zoom group is judged by", () => {
+    /** Fakes where a child of the bottom-centre slot sits in the slot. */
+    function placeChild(child: Element, top: number, height: number) {
+      Object.defineProperty(child, "offsetTop", {
+        value: top,
+        configurable: true,
+      });
+      Object.defineProperty(child, "offsetHeight", {
+        value: height,
+        configurable: true,
+      });
+    }
+
+    /** A status message (40 px, then an 8 px gap) above a toolbar (100 px), the slot 148 px tall. */
+    function mountStatusAboveToolbar() {
+      const result = mount({
+        bottomCentre: (
+          <>
+            <div data-status-message="" data-testid="status">
+              message
+            </div>
+            <div data-testid="toolbar">toolbar</div>
+          </>
+        ),
+      });
+      resize(390, 800);
+      place("bottom-centre", 800 - 12 - 148, 148);
+      placeChild(screen.getByTestId("status"), 0, 40);
+      placeChild(screen.getByTestId("toolbar"), 48, 100);
+      act(() => {
+        observers.trigger();
+      });
+      return result;
+    }
+
+    it("leaves a status message out, so a message never shortens it", () => {
+      mountStatusAboveToolbar();
+      // The stack itself stops a gap above the row, which the whole slot lifts.
+      expect(surfaceValue.endStackMaxHeight).toBe(744 - (148 + 12) - 12 - 72);
+      // Without the message and its gap the slot is 100 px tall.
+      expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
+    });
+
+    it("is the stack's own height when no status message is shown", () => {
+      mount({ bottomCentre: <div data-testid="toolbar">toolbar</div> });
+      resize(390, 800);
+      place("bottom-centre", 800 - 12 - 100, 100);
+      placeChild(screen.getByTestId("toolbar"), 0, 100);
+      act(() => {
+        observers.trigger();
+      });
+      expect(surfaceValue.endStackZoomHeight).toBe(
+        surfaceValue.endStackMaxHeight,
+      );
+    });
+
+    it("counts a message below a toolbar as far as the next child or the slot's end", () => {
+      mount({
+        bottomCentre: (
+          <>
+            <div data-testid="toolbar">toolbar</div>
+            <div data-status-message="" data-testid="status">
+              message
+            </div>
+          </>
+        ),
+      });
+      resize(390, 800);
+      place("bottom-centre", 800 - 12 - 148, 148);
+      placeChild(screen.getByTestId("toolbar"), 0, 100);
+      placeChild(screen.getByTestId("status"), 108, 40);
+      act(() => {
+        observers.trigger();
+      });
+      // The space before the message stays with the toolbar: 108 px remain.
+      expect(surfaceValue.endStackZoomHeight).toBe(744 - (108 + 12) - 12 - 72);
+    });
+
+    it("is the stack's own height when the slot holds only a message and no row rises for it", () => {
+      mount({
+        bottomCentre: (
+          <div data-status-message="" data-testid="status">
+            message
+          </div>
+        ),
+      });
+      resize(390, 800);
+      place("bottom-centre", 800 - 12 - 40, 40);
+      placeChild(screen.getByTestId("status"), 0, 40);
+      act(() => {
+        observers.trigger();
+      });
+      expect(surfaceValue.endStackZoomHeight).toBe(744 - 12 - 72);
+    });
+  });
+
   it("moves bottom-start clear of the side panel", () => {
     mount();
     resize(1024, 768);

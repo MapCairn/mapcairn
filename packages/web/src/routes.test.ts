@@ -47,7 +47,7 @@ describe("the route table", () => {
     );
   });
 
-  it("puts /privacy and /map in the app layout, with no layout of the SDK's React interface around them", async () => {
+  it("puts /privacy and /map in the app layout", async () => {
     for (const mode of ["production", "development", "e2e"]) {
       const appLayout = find(await routesFor(mode), "./routes/app.tsx");
       expect(childFiles(appLayout)).toEqual(
@@ -56,20 +56,18 @@ describe("the route table", () => {
     }
   });
 
-  it("puts the style guide's pages in the layout of the SDK's React interface, inside the app layout, in a development or e2e build, and builds none otherwise", async () => {
+  it("puts the style guide's pages in the app layout, in a development or e2e build, and builds none otherwise", async () => {
     for (const mode of ["development", "e2e"]) {
       const routes = await routesFor(mode);
-      const layout = find(routes, "./routes/designInterface.tsx");
-      expect(childFiles(layout)).toEqual([
-        "./routes/design.tsx",
-        "./routes/design.two-maps.tsx",
-      ]);
-      expect(childFiles(find(routes, "./routes/app.tsx"))).toContain(
-        "./routes/designInterface.tsx",
+      expect(childFiles(find(routes, "./routes/app.tsx"))).toEqual(
+        expect.arrayContaining([
+          "./routes/design.tsx",
+          "./routes/design.two-maps.tsx",
+        ]),
       );
     }
     const production = await routesFor("production");
     expect(find(production, "./routes/design.tsx")).toBe(undefined);
-    expect(find(production, "./routes/designInterface.tsx")).toBe(undefined);
+    expect(find(production, "./routes/design.two-maps.tsx")).toBe(undefined);
   });
 });

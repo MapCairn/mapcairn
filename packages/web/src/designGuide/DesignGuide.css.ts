@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { tokens, tokenValues, zLayer } from "@mapcairn/theme";
+import { focusRing, tokens, tokenValues, zLayer } from "@mapcairn/theme";
 import { style, styleVariants } from "@vanilla-extract/css";
+import { visuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden.css";
 
 /** Height of the sticky nav: one row of 44px links with a little air. */
 const NAV_HEIGHT = `calc(${tokens.size.minTarget} + ${tokens.space.xs} * 2)`;
@@ -62,6 +63,97 @@ export const themeControl = style({
   flexDirection: "column",
   gap: tokens.space.xxs,
   width: "min(100%, 20rem)",
+});
+
+/** The theme control's radio buttons, side by side. */
+export const themeOptions = style({
+  display: "flex",
+  flexWrap: "wrap",
+  gap: tokens.space.xs,
+});
+
+/**
+ * One theme choice: a label that is a full 44px target and holds a visually
+ * hidden native radio button. The chosen one is underlined as well as tinted
+ * and outlined, so it shows in forced colours too, and the label draws the
+ * focus ring.
+ */
+export const themeOption = style({
+  display: "inline-flex",
+  alignItems: "center",
+  position: "relative",
+  minHeight: tokens.size.minTarget,
+  paddingInline: tokens.space.sm,
+  borderRadius: tokens.radius.pill,
+  border: `2px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.color.surfaceRaised,
+  color: tokens.color.text,
+  fontWeight: tokens.type.weight.semibold,
+  cursor: "pointer",
+  selectors: {
+    "&:has(input:checked)": {
+      borderColor: tokens.color.accent,
+      backgroundColor: tokens.color.accentTint,
+      textDecoration: "underline",
+    },
+    "&:has(input:focus-visible)": focusRing,
+  },
+});
+
+/** The native radio button, hidden from the eye and kept for the keyboard and assistive technology. */
+export const themeRadio = visuallyHidden;
+
+/** The box the example map fills, with the height a map needs. */
+export const mapBox = style({
+  position: "relative",
+  height: "28rem",
+  maxHeight: "70vh",
+  overflow: "hidden",
+  borderRadius: tokens.radius.sheet,
+  border: `1px solid ${tokens.color.hairline}`,
+});
+
+/** One host-theme probe: a card that holds the three parts a scoped theme changes. */
+export const probe = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: tokens.space.xs,
+  minWidth: 0,
+  padding: tokens.space.md,
+  borderRadius: tokens.radius.control,
+  backgroundColor: tokens.color.surfaceRaised,
+  border: `1px solid ${tokens.color.hairline}`,
+});
+
+/** The accent as a fill, with the text placed on it. */
+export const probeAccent = style({
+  padding: tokens.space.xs,
+  borderRadius: tokens.radius.control,
+  backgroundColor: tokens.color.accent,
+  color: tokens.color.accentContrast,
+  fontWeight: tokens.type.weight.semibold,
+});
+
+/** The tint behind a selected item, edged in the accent. */
+export const probeTint = style({
+  padding: tokens.space.xs,
+  borderRadius: tokens.radius.control,
+  backgroundColor: tokens.color.accentTint,
+  border: `2px solid ${tokens.color.accent}`,
+  color: tokens.color.text,
+  fontWeight: tokens.type.weight.semibold,
+});
+
+/** A panel in the surface colour, with the text, font family and corners of the tokens. */
+export const probePanel = style({
+  margin: 0,
+  padding: tokens.space.xs,
+  borderRadius: tokens.radius.control,
+  backgroundColor: tokens.color.surface,
+  border: `1px solid ${tokens.color.hairline}`,
+  color: tokens.color.text,
+  fontFamily: tokens.type.family,
 });
 
 /** The sticky bar that holds the in-page nav. */
@@ -439,47 +531,6 @@ export const brandRow = style({
   backgroundColor: tokens.color.surfaceRaised,
 });
 
-/** One component's demo, under its h3. */
-export const demo = style({
-  display: "flex",
-  flexDirection: "column",
-  gap: tokens.space.sm,
-  padding: tokens.space.md,
-  borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.color.surfaceRaised,
-  border: `1px solid ${tokens.color.hairline}`,
-  minWidth: 0,
-});
-
-/** The states of one component, labelled, wrapping on narrow screens. */
-export const states = style({
-  display: "flex",
-  flexWrap: "wrap",
-  alignItems: "flex-start",
-  gap: tokens.space.md,
-  margin: 0,
-  padding: 0,
-  listStyle: "none",
-});
-
-/** One labelled state of a component, as wide as its content. */
-export const state = style({
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-start",
-  gap: tokens.space.xxs,
-  minWidth: 0,
-  maxWidth: "100%",
-});
-
-/** A state that needs the full width of the demo, such as a slider or a message. */
-export const wideState = style([state, { flex: "1 1 18rem" }]);
-
-/** Makes a demo fill the width of its state. */
-export const fullWidth = style({
-  width: "100%",
-});
-
 /** A plain list with no bullets or indent. */
 export const list = style({
   margin: 0,
@@ -508,13 +559,6 @@ export const specimen = style({
   fontSize: tokens.type.title.size,
   lineHeight: tokens.type.title.lineHeight,
   overflowWrap: "anywhere",
-});
-
-/** Text inside a Surface demo, padded so the surface shows around it. */
-export const surfaceSample = style({
-  margin: 0,
-  minWidth: "8rem",
-  padding: tokens.space.md,
 });
 
 /** A spacing row: the token name in a fixed column, then its bar. */
