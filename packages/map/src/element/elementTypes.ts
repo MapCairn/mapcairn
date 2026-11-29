@@ -5,6 +5,7 @@ import type {
   LatLng,
   MapEngineError,
   MapFeatureTap,
+  MessageStore,
   Services,
   ThemeChoice,
   ViewState,
@@ -56,7 +57,7 @@ export interface MapCairnMapEventMap {
  *
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
  * map that is showing. `label`, `language`, `tools`, `region-id` and
- * `main-landmark`, and each of `services`, `basemaps`, `layers`, `languages`,
+ * `main-landmark`, and each of `services`, `messageStore`, `basemaps`, `layers`, `languages`,
  * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink`,
  * `engineNotice` and `tour`, draw the map again when they change,
  * which resets what the map alone holds, such as a measurement and the pin. A
@@ -75,6 +76,16 @@ export interface MapCairnMapElement extends HTMLElement {
    * copies it. The element draws once it is set. Setting it draws the map again.
    */
   services: Services | undefined;
+  /**
+   * The message store the page made with `createMessageStore` from the same
+   * `services`, which the page keeps for its own pages. The map reads the
+   * language from it in place of making one of its own, so the page and the map
+   * speak one language, and a Try again in the map is the page's retry. The page
+   * keeps the store given its services; the map never does. Setting a different
+   * store draws the map again. `undefined` and `null` mean the map makes its
+   * own. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  messageStore: MessageStore | undefined;
   /**
    * The basemaps offered, as plain definitions. They are given once: leave
    * this unset when `services` has `basemaps`. Setting it draws the map again.

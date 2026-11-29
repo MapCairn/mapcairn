@@ -10,10 +10,11 @@ import {
   type ViewState,
 } from "@mapcairn/core";
 import { useLatestRef } from "@mapcairn/react";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { MapController } from "../controller/types";
 import {
   AccuracyCircle,
+  CentreCrosshair,
   DrawOverlay,
   MapOverlayLayer,
   MeasureOverlay,
@@ -47,6 +48,7 @@ import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MapLayersState } from "./stores";
 import type { MapTool } from "./tools";
+import { WebGlUnavailable } from "./WebGlUnavailable";
 
 /** What one mounted map's interface needs from the mount. */
 export interface MountedMapProps {
@@ -132,6 +134,9 @@ function MountedMapBody({
 }: MountedMapProps) {
   // Applies the theme shown. The controller picks the basemap that goes with it.
   useTheme();
+  // Where the pointer is over the map, for the readout and the lines the
+  // measure and draw tools stretch to it.
+  const [cursor, setCursor] = useState<LatLng | null>(null);
   const { settings } = useSettings();
   const { basemapId, measuring, drawing, directionsOpen, takesTaps, pin } =
     useSyncExternalStore(
@@ -191,6 +196,8 @@ function MountedMapBody({
     <SelectionProvider selection={selection}>
       <MapViewInternal
         id={regionId}
+        mainLandmark={mainLandmark}
+        testId="map-host"
         label={label}
         announceLabel={false}
         initialView={controller.initialView}
@@ -219,6 +226,7 @@ function MountedMapBody({
         // The draw keys come before the map's own, and only while drawing.
         onKeyCommand={draw.keyCommand}
         keyHelp={drawing ? DRAW_KEY_HELP : undefined}
+        onPointerMove={setCursor}
         onLongPress={
           hasPinTool ? (event) => controller.longPress(event.latlng) : undefined
         }
@@ -246,6 +254,8 @@ function MountedMapBody({
             draw={draw}
             directions={directions}
             locate={locate}
+            cursor={cursor}
+            onCursorLeave={() => setCursor(null)}
           />
         )}
       >
@@ -270,6 +280,7 @@ function MountedMapBody({
               selection={draw.selection}
               handles={draw.handles}
               hoveredHandle={draw.hoveredHandle}
+              hover={drawing ? (cursor ?? undefined) : undefined}
               testId="draw-overlay"
             />
           ) : null}
@@ -277,10 +288,19 @@ function MountedMapBody({
             <AccuracyCircle
               center={locate.fix.position}
               accuracyMetres={locate.fix.accuracyMetres}
+              testId="accuracy-circle"
             />
           ) : null}
           {measuring ? (
-            <MeasureOverlay points={measure.points} mode={measure.mode} />
+            <>
+              <MeasureOverlay
+                points={measure.points}
+                mode={measure.mode}
+                hover={cursor ?? undefined}
+                testId="measure-overlay"
+              />
+              <CentreCrosshair testId="centre-crosshair" />
+            </>
           ) : null}
           <DirectionsOverlay
             stops={directions.stops}
@@ -291,6 +311,7 @@ function MountedMapBody({
         </MapOverlayLayer>
         <MapDirections result={directions.result} />
         <DrawMapBindings draw={draw} />
+        <WebGlUnavailable />
       </MapViewInternal>
     </SelectionProvider>
   );

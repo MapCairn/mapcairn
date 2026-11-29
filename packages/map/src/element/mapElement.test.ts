@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  FakeMessageCatalogue,
+  type MessageStore,
   SAMPLE_TILE_LAYER,
   type SearchProvider,
   type Services,
@@ -27,6 +29,21 @@ const drawing = (mountFn: ElementMount) => ({
   themeWhenRemoved: "system" as const,
   mount: mountFn,
 });
+
+/** A message store that holds English and loads nothing, for a page that made its own. */
+function fakeMessageStore(): MessageStore {
+  const state = {
+    messages: new FakeMessageCatalogue(),
+    failed: null,
+    retrying: false,
+  };
+  return {
+    getState: () => state,
+    getInitialState: () => state,
+    subscribe: () => () => undefined,
+    retry: () => undefined,
+  };
+}
 
 /** What a stand-in handle holds for the layer store: no map, so no layers. */
 const NO_LAYER_STORE = {
@@ -640,6 +657,30 @@ describe("data properties", () => {
       languages: [],
       tools: ["search"],
     });
+  });
+
+  it("hand a message store the page made to the map, kept as the same store, and draw again for another", async () => {
+    const test = setup();
+    const element = make(test);
+    const store = fakeMessageStore();
+    element.messageStore = store;
+    document.body.append(element);
+    await settle();
+    expect(test.options[0]?.messageStore).toBe(store);
+    expect(element.messageStore).toBe(store);
+
+    element.messageStore = store;
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(1);
+
+    element.messageStore = fakeMessageStore();
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(2);
+
+    (element as unknown as { messageStore: null }).messageStore = null;
+    await settle();
+    expect(test.options[2]).not.toHaveProperty("messageStore");
+    expect(element.messageStore).toBeUndefined();
   });
 
   it("mount again once, however many are set in one tick, at the view the map has", async () => {

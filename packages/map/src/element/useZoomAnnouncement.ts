@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { announceZoom } from "@mapcairn/core";
-import { type MapContextValue, useAnnounce } from "@mapcairn/map";
 import { useLatestRef } from "@mapcairn/react";
 import { useCallback, useEffect, useRef } from "react";
+import type { MapContextValue } from "../host";
+import { useAnnounce } from "../ui";
 
 /** How long the zoom must settle before its level is announced. */
 export const ZOOM_ANNOUNCE_DELAY_MS = 600;

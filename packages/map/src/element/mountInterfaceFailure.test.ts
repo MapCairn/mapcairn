@@ -61,6 +61,27 @@ describe("a mounted map whose interface cannot be loaded", () => {
     );
   });
 
+  it("puts the notice in the page's main landmark when the page asks for one, so the page still has it", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const element = container();
+    const handle = mountOn(element, harness(), { mainLandmark: true });
+    await handle.ready.catch(() => undefined);
+
+    const region = element.querySelector("[data-map-host]");
+    expect(region?.parentElement?.tagName).toBe("MAIN");
+    expect(element.querySelectorAll("main")).toHaveLength(1);
+  });
+
+  it("draws no landmark of its own around the notice when the page has its own", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const element = container();
+    const handle = mountOn(element, harness());
+    await handle.ready.catch(() => undefined);
+
+    expect(element.querySelector("[data-map-host]")).not.toBeNull();
+    expect(element.querySelector("main")).toBeNull();
+  });
+
   it("sends mapcairn-error once from the element", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const tools = harness();

@@ -3,8 +3,10 @@
 import {
   type BasemapCatalogue,
   creditsLine,
+  type LatLng,
   type MessageKey,
   type SearchResult,
+  type UnitSystem,
 } from "@mapcairn/core";
 import {
   type ReactNode,
@@ -21,6 +23,7 @@ import {
   MapChrome,
   MapReadout,
   Sheet,
+  useChromeLayout,
   useFocusReturn,
 } from "../chrome";
 import type { SheetGroup } from "../controller/surfaces";
@@ -29,6 +32,7 @@ import { useMap } from "../host";
 import {
   type DataLayers,
   IdentifyStatus,
+  MapKey,
   useIdentifyFeedback,
 } from "../layers";
 import { ShapesSection, SheetContent } from "../panels";
@@ -60,6 +64,7 @@ import { routeCredits } from "./routeCredits";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
 import { useShowFix } from "./useShowFix";
+import { useZoomAnnouncement } from "./useZoomAnnouncement";
 
 /** The sheet's title, by what it holds. */
 const SHEET_TITLES = {
@@ -109,6 +114,35 @@ export interface MountedChromeProps {
   readonly draw: UseDraw;
   readonly directions: UseDirections;
   readonly locate: UseLocate;
+  /** Where the pointer is over the map, or null when it is not. */
+  readonly cursor: LatLng | null;
+  /** Says the pointer has left the map and the readout. */
+  readonly onCursorLeave: () => void;
+}
+
+/** Props for {@link ChromeReadout}. */
+interface ChromeReadoutProps {
+  readonly units: UnitSystem;
+  readonly cursor: LatLng | null;
+  readonly onCursorLeave: () => void;
+}
+
+/**
+ * The bottom-start readout. The cursor coordinates need a fine pointer. The
+ * zoom level also needs the side panel layout, so a narrow window keeps the
+ * coordinates but not the zoom, and a phone has neither: the readout stays as
+ * short as the scale bar on a touch screen.
+ */
+function ChromeReadout({ units, cursor, onCursorLeave }: ChromeReadoutProps) {
+  const { finePointer, layout } = useChromeLayout();
+  return (
+    <MapReadout
+      units={units}
+      latlng={finePointer ? cursor : null}
+      showZoom={finePointer && layout === "panel"}
+      onCursorLeave={onCursorLeave}
+    />
+  );
 }
 
 /**
@@ -141,8 +175,19 @@ function ChromeSlots({
   draw,
   directions,
   locate,
+  cursor,
+  onCursorLeave,
 }: MountedChromeProps) {
   const map = useMap();
+  const requestZoomAnnouncement = useZoomAnnouncement(map);
+  const zoomBy = (direction: "in" | "out") => {
+    requestZoomAnnouncement();
+    if (direction === "in") {
+      map.adapter?.zoomIn();
+    } else {
+      map.adapter?.zoomOut();
+    }
+  };
   const brandRow = useBrandRow(brand);
   const text = useHostText(content);
   const { settings } = useSettings();
@@ -245,11 +290,11 @@ function ChromeSlots({
   // Focus goes back to the opener once an explicitly closed surface is gone.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the surface is the trigger; the controller says whether focus moves.
   useEffect(returnFocus, [state.surface.surface]);
-  // A newly dropped pin takes focus to its section. This parent effect runs
-  // after the sheet's own, so it wins over the sheet's title.
+  // A newly dropped pin takes focus on its card's heading. This parent effect
+  // runs after the sheet's own, so it wins over the sheet's title.
   useEffect(() => {
     if (pinFocusRequest > 0) {
-      pinActions.current?.focusSection();
+      pinActions.current?.focusCard();
     }
   }, [pinFocusRequest]);
 
@@ -321,6 +366,7 @@ function ChromeSlots({
       mainLandmark={mainLandmark}
       tour={tourParts.card}
       tourSide={tourParts.side}
+      mapKey={hasLayers ? <MapKey layers={layers} /> : undefined}
       topStart={
         tools.has("search") ? (
           <SearchPill
@@ -361,11 +407,17 @@ function ChromeSlots({
           onLocate={tools.has("locate") ? locate.locate : undefined}
           canZoomIn={map.canZoomIn}
           canZoomOut={map.canZoomOut}
-          onZoomIn={() => map.adapter?.zoomIn()}
-          onZoomOut={() => map.adapter?.zoomOut()}
+          onZoomIn={() => zoomBy("in")}
+          onZoomOut={() => zoomBy("out")}
         />
       }
-      bottomStart={<MapReadout units={settings.units} latlng={null} />}
+      bottomStart={
+        <ChromeReadout
+          units={settings.units}
+          cursor={cursor}
+          onCursorLeave={onCursorLeave}
+        />
+      }
       bottomEnd={
         <Attribution
           basemap={basemaps.resolve(basemapId)}
@@ -409,6 +461,7 @@ function ChromeSlots({
         hasSheet ? (
           <Sheet
             id={sheetId}
+            testId="map-options-sheet"
             open={state.sheetOpen}
             title={sheetTitle()}
             detent={state.sheetDetent}

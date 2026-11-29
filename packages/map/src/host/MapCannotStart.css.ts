@@ -3,6 +3,13 @@
 import { focusRing, mapOverlayTokens, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
+/** The page's `main` landmark around the notice, filling the box the map would. */
+export const main = style({
+  display: "block",
+  width: "100%",
+  height: "100%",
+});
+
 /** Takes the map's place, in the map's background colour, and centres the notice. */
 export const root = style({
   display: "grid",

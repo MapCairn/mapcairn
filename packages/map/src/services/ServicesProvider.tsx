@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { Services } from "@mapcairn/core";
-import { createContext, type ReactNode, useContext } from "react";
-import { ActiveMessagesProvider } from "./activeMessages";
-import { BasemapAvailabilityProvider } from "./basemapAvailability";
-
-const ServicesContext = createContext<Services | null>(null);
+import { type ReactNode, useContext } from "react";
+import { MountedServicesProvider } from "./MountedServicesProvider";
+import { ServicesContext } from "./servicesContext";
 
 /** Props for {@link ServicesProvider}. */
 export interface ServicesProviderProps {
@@ -27,11 +25,9 @@ export function ServicesProvider({
   children,
 }: ServicesProviderProps) {
   return (
-    <ServicesContext.Provider value={services}>
-      <ActiveMessagesProvider services={services}>
-        <BasemapAvailabilityProvider>{children}</BasemapAvailabilityProvider>
-      </ActiveMessagesProvider>
-    </ServicesContext.Provider>
+    <MountedServicesProvider services={services}>
+      {children}
+    </MountedServicesProvider>
   );
 }
 

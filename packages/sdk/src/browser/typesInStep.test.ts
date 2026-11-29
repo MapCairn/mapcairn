@@ -4,7 +4,9 @@
  * The bundle declares its element, event map and option types itself, beside
  * `@mapcairn/map`'s. These hold the two in step. They differ on purpose in
  * `services`, where the bundle takes a page's providers only, and so in the
- * `this` of the element's listeners. The assertions are of types, so
+ * `this` of the element's listeners, and in `messageStore`, which a page hands
+ * to the element in `@mapcairn/map` and the bundle, which builds its own
+ * services, does not offer. The assertions are of types, so
  * `npm run typecheck` is what fails when they drift.
  */
 import type { Services } from "@mapcairn/core";
@@ -43,18 +45,18 @@ describe("the types the bundle declares beside map's", () => {
     expectTypeOf<browser.MapCairnMapEventMap>().toEqualTypeOf<map.MapCairnMapEventMap>();
   });
 
-  it("have the same options, apart from what services takes", () => {
+  it("have the same options, apart from what services takes and messageStore", () => {
     expectTypeOf<keyof browser.MountMapOptions>().toEqualTypeOf<
-      keyof map.MapCairnOptions
+      Exclude<keyof map.MapCairnOptions, "messageStore">
     >();
     expectTypeOf<Omit<browser.MountMapOptions, "services">>().toEqualTypeOf<
-      Omit<map.MapCairnOptions, "services">
+      Omit<map.MapCairnOptions, "services" | "messageStore">
     >();
   });
 
-  it("give the element the same members, apart from what services takes", () => {
+  it("give the element the same members, apart from what services takes and messageStore", () => {
     expectTypeOf<keyof browser.MapCairnMapElement>().toEqualTypeOf<
-      keyof map.MapCairnMapElement
+      Exclude<keyof map.MapCairnMapElement, "messageStore">
     >();
     expectTypeOf<
       Pick<browser.MapCairnMapElement, SharedProperty>
