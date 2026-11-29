@@ -12,6 +12,8 @@ import type {
   PixelPoint,
   Services,
   SheetDetent,
+  TourState,
+  TourStep,
   ViewState,
 } from "@mapcairn/core";
 import type { FocusReturn } from "./focusReturn";
@@ -29,6 +31,26 @@ export interface MapControllerOptions {
   readonly pageBasemapId: string | null;
   /** Where the live map is centred, or null while there is none. */
   readonly centre: () => LatLng | null;
+  /** The first-visit tour. None when left out: the controller then has no tour. */
+  readonly tour?: TourOptions;
+}
+
+/** The steps and version of a map's first-visit tour. */
+export interface TourOptions {
+  /** The steps to take, in order. */
+  readonly steps: readonly TourStep[];
+  /** The tour's version, stored in `Settings.tourSeen` once answered. */
+  readonly version: number;
+}
+
+/** Where the first-visit tour is, for the card that shows it. */
+export interface TourView {
+  /** `off`, `welcome`, `running` or `ended`. */
+  readonly state: TourState;
+  /** The current step while running, else null. */
+  readonly step: TourStep | null;
+  /** Grows each time the card's heading should take focus. */
+  readonly focusRequest: number;
 }
 
 /** The measurement the controller starts, adds to and ends. */
@@ -120,6 +142,8 @@ export interface MapControllerState extends SurfacesView {
   readonly basemapFailure: BasemapFailureView | null;
   /** A tool that takes the map's taps is open, so a tap on a layer does nothing. */
   readonly takesTaps: boolean;
+  /** The first-visit tour. Off for a map with none. */
+  readonly tour: TourView;
 }
 
 /**
@@ -238,8 +262,22 @@ export interface MapController {
 
   /** The map stopped moving: writes the link, and saves the view after a quiet spell. */
   readonly viewChanged: (view: ViewState) => void;
-  /** The data layers that are on. The first report only records them. */
+  /**
+   * The data layers that are on. The first report only records them for the
+   * link; the tour counts them from the first.
+   */
   readonly layersChanged: (layers: LayersUrlState) => void;
+
+  /** The person takes the tour from its welcome card: starts the first step and asks for focus. */
+  readonly takeTour: () => void;
+  /** Help starts the tour: closes the open surface, starts the first step and asks for focus. */
+  readonly startTour: () => void;
+  /** Goes to the next step, or to the ending after the last. */
+  readonly nextTourStep: () => void;
+  /** Ends the tour from the welcome card or any step, and says so. */
+  readonly skipTour: () => void;
+  /** Closes the ending card. */
+  readonly closeTour: () => void;
 
   /** Saves a view still waiting to be saved and lets go of the services. */
   readonly dispose: () => void;

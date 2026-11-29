@@ -2,36 +2,18 @@
 // Copyright MapCairn contributors
 import {
   announceTourSkipped,
-  type DefinitionText,
   initialTourState,
   message,
   resolveText,
   stepDone,
-  type TourAdvance,
   type TourSnapshot,
   type TourState,
+  type TourStep,
   tourReducer,
 } from "@mapcairn/core";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import type { FocusName } from "../../chrome/focusRegistry";
 import { useMessages, useSettings } from "../../services";
 import { useAnnounce } from "../../ui/LiveRegion";
-
-/** One step of a tour, as data. The host writes the words. */
-export interface TourStep {
-  /** A stable id, for the host's own wiring (for example "layers"). */
-  readonly id: string;
-  /** A message key or plain text, read in the active language where the card and the announcement show it. */
-  readonly heading: DefinitionText;
-  /** As `heading`. */
-  readonly text: DefinitionText;
-  /** What the person does to finish the step. */
-  readonly advance: TourAdvance;
-  /** The registered control to ring while the step is current, if any. */
-  readonly target?: FocusName;
-  /** In the panel layout, which side the card sits against. Defaults to start. */
-  readonly side?: "start" | "end";
-}
 
 /** Options for {@link useTour}. */
 export interface UseTourOptions {

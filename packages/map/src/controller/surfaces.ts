@@ -90,7 +90,9 @@ export function createSurfaces() {
     dispatch,
     closeExplicitly,
     current: (): SurfaceState => surface,
-    toggleMapOptions: () => toggleSheet("map-options", "basemap"),
+    /** Opens Map options on `section`, or closes it when it is open. */
+    toggleMapOptions: (section: SheetSection) =>
+      toggleSheet("map-options", section),
     toggleSettings: () => toggleSheet("settings", "settings"),
     toggleDirections: () => {
       if (surface.surface === "directions") {
