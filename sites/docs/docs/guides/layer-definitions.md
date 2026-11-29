@@ -144,7 +144,7 @@ A feed of polygons or lines uses a `shapes` style. Colour is a rule over one fie
 
 - Each class may also set a `pattern` (`stripes`, `dots`, `crosshatch`), a `dash` and a `width`. A label template draws text with a halo.
 - The colour names a palette slot, never a value.
-- The key is derived from the style. The Layers section and the map key (`MapKey`, in `MapChrome`'s `mapKey` slot) both draw it, so a layer needs nothing extra to appear in either.
+- The key is derived from the style. The Layers section and the map key both draw it, so a layer needs nothing extra to appear in either.
 - Colour is never the only signal, so validation asks for a different pattern, width or dash in every class, or a label that names the field.
 
 ```ts check
@@ -384,7 +384,7 @@ What a person sees:
 - The section adds "Only the first 4 layers are asked on one tap." when more than 4 such layers are on. It cannot know where a tap will land or whether your host calls `identifyAt`, so it says this for every such layer, including one whose `bounds` miss the tapped place.
 - If a tap takes longer than 400 ms to answer, a "Looking up what is here" line shows at the bottom of the map until the answer comes, or until Escape or the line's Dismiss button ends the lookup. The line says itself to a screen reader once when it appears, and the result is said once when it arrives.
 
-A host that builds its own chrome shows that line with `useIdentifyFeedback(layers.identifying)` and `<IdentifyStatus onCancel={layers.cancelIdentify} />` from `@mapcairn/map`, and calls `identifyAt` from its map click and its `I` key (`packages/map/src/element/MountedChrome.tsx` is the reference).
+`<mapcairn-map>` shows that line, and asks the layers from a tap on the map and from the `I` key (`packages/map/src/element/MountedChrome.tsx`). A host that builds its own interface on `core` and the adapter does that work itself.
 
 ### Placeholders
 

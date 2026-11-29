@@ -13,34 +13,37 @@ Put a MapCairn map in a page that IIS serves, with no Node on the server, includ
 
 ## What exists today
 
-A page without React can use `@mapcairn/sdk/browser`: a stylesheet and module scripts that need no build step. It is not in `0.2.0` or any earlier release. [A map on a server-rendered page, without React](browser-route.md) says which files to copy and how to draw the map, and its [policy](content-security-policy.md#the-browser-route) differs from a React build's in how the worker starts. For those files, skip "Build the bundle" below. "Media types", "Compression" and the response headers apply to them too. Only some of their names hold a hash, so give `browser.js`, `browser-element.js` and `browser.css` a lifetime you can wait out when you upgrade.
+There are two ways to put the map on a page. A page that needs no build step can use `@mapcairn/sdk/browser`: a stylesheet and module scripts, copied from the package. It is not in `0.2.0` or any earlier release. [A map on a server-rendered page, without React](browser-route.md) says which files to copy and how to draw the map, and its [policy](content-security-policy.md#the-browser-route) differs from a bundle's in how the worker starts. For those files, skip "Build the bundle" below. "Media types", "Compression" and the response headers apply to them too. Only some of their names hold a hash, so give `browser.js`, `browser-element.js` and `browser.css` a lifetime you can wait out when you upgrade.
 
-The rest of this section and "Build the bundle" are for a page that builds a React entry itself, which imports the SDK packages and calls React's `createRoot`, as [`examples/embed`](https://github.com/MapCairn/mapcairn/blob/main/examples/embed/README.md) does.
+The rest of this section and "Build the bundle" are for a page that builds an entry of its own, which imports the SDK and registers the `<mapcairn-map>` element with `defineMapCairnElement`, as [`examples/embed`](https://github.com/MapCairn/mapcairn/blob/main/examples/embed/README.md) does. The element is in the release after `0.2.0`, which is not published yet.
 
 An app that builds its own entry installs `@mapcairn/sdk`, which holds the whole SDK. A real map needs the adapter, `@mapcairn/adapter-maplibre` (also at `@mapcairn/sdk/adapter-maplibre`), with `maplibre-gl` and a URL for the engine's worker that your server serves; [Show a real map](extending.md#show-a-real-map) has the steps. `examples/embed` runs on the SDK's fakes and draws no map.
 
-The packages are ESM only. `@mapcairn/theme/tokens.css` and `@mapcairn/map/styles.css` are plain CSS files, so no vanilla-extract plugin is needed, and React 19 and `react-dom` are peer dependencies of `@mapcairn/map`.
+The packages are ESM only. `@mapcairn/theme/tokens.css` and `@mapcairn/map/styles.css` are plain CSS files, so no vanilla-extract plugin is needed, and React 19 and `react-dom` are peer dependencies of `@mapcairn/map`: the interface inside the element runs on them, and your entry need not import them.
 
 ## Build the bundle
 
 Any bundler that follows the `exports` map and handles a CSS import works; `examples/embed` uses Vite, and this guide covers only that. Build once on a machine that has Node and copy the output to the server.
 
-The entry file below follows `examples/embed/src/main.tsx`, but mounts into an element the Razor page provides, not `#root`. [Extending MapCairn](extending.md#embed-the-sdk-in-an-app-of-your-own) lists the base styles a page sets itself.
+The entry file below mounts the element into a container the Razor page provides. [Extending MapCairn](extending.md#embed-the-sdk-in-an-app-of-your-own) lists the base styles a page sets itself.
 
-```tsx no-check
+```ts no-check
 import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@mapcairn/theme/tokens.css";
 import "@mapcairn/map/styles.css";
-import { createRoot } from "react-dom/client";
-import { MapApp } from "./MapApp";
+import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/map";
+import { services } from "./services";
 
+defineMapCairnElement();
 const container = document.getElementById("map-root");
 if (container) {
-  createRoot(container).render(<MapApp />);
+  const map = document.createElement("mapcairn-map") as MapCairnMapElement;
+  map.services = services;
+  container.append(map);
 }
 ```
 
-`MapApp` is your component. It holds what `extending.md` says an app provides: `ServicesProvider`, `LiveRegionProvider` and `TooltipProvider` around `MapView`, `FocusRegistryProvider` around `MapChrome`, and services of your own in place of `createFakeServices()` (the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md#embed-a-map) has the setup). The map adapter you write also loads the engine's stylesheet: the reference adapter imports `maplibre-gl/dist/maplibre-gl.css`. Use `createRoot`, not `hydrateRoot`: the server sends an empty element, so there is nothing to hydrate.
+`./services` is your module. It builds the `Services` with adapters of your own in place of `createFakeServices()` (the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md#embed-a-map) has the setup). The map adapter you write also loads the engine's stylesheet: the reference adapter imports `maplibre-gl/dist/maplibre-gl.css`. The element needs `display: block` and a height in your page's CSS. The server sends an empty container, so the element is created in the browser and there is nothing to hydrate.
 
 ### What the build emits
 
@@ -153,7 +156,7 @@ Two points from the policy guide apply on IIS:
 
 ## A server-rendered page
 
-The SDK's chrome renders on a server (`scripts/release/consumer/plain.mjs` calls `renderToString`, and `entryWorker.tsx` beside it calls `renderToReadableStream`, in Node or a Worker, on the SDK's fakes), but neither runs on IIS without Node, and MapLibre needs a browser, so the map is drawn on the client whatever the server does. A Razor page therefore serves a static shell: it names the stylesheets and the script, and the script mounts the app into an empty element. Nothing needs a Node process at request time.
+The skeleton of the SDK's controls renders on a server as a string (`chromeSkeletonHtml`; `scripts/release/consumer/plain.mjs` calls it in Node, and `entryWorker.tsx` beside it renders a page that holds it in a Worker, on the SDK's fakes), but neither runs on IIS without Node, and MapLibre needs a browser, so the map is drawn on the client whatever the server does. A Razor page therefore serves a static shell: it names the stylesheets and the script, and the script puts the element into an empty container. Nothing needs a Node process at request time.
 
 ### A minimal page
 
@@ -194,7 +197,7 @@ A stock layout may load Bootstrap and jQuery from `ajax.aspnetcdn.com`, which a 
 
 The SDK ships no base stylesheet, so the page gives `html`, `body` and the container a height and removes the body margin ([Extending MapCairn](extending.md#embed-the-sdk-in-an-app-of-your-own)).
 
-An existing site stylesheet is a risk. In a React build, the SDK's primitives sit in a cascade layer, so an unlayered rule in the page, such as a framework's `button` rule or a reset, beats them whatever its specificity or position ([Overriding a primitive](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md#overriding-a-primitive)). Put the page's own base styles in an `@layer` declared before `@mapcairn/map/styles.css`. For a stylesheet you cannot edit, CSS can import a file into a named layer (`@import url("site.css") layer(base);`), which was not tried here. Check the buttons and the focus outline in a browser after you add the map to an old page. The browser route's stylesheet is different: [Your page's own styles](browser-route.md#your-pages-own-styles).
+An existing site stylesheet is a risk. In a bundle that imports `@mapcairn/map/styles.css`, the interface's primitives sit in a cascade layer, so an unlayered rule in the page, such as a framework's `button` rule or a reset, beats them whatever its specificity or position ([Overriding a primitive](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md#overriding-a-primitive)). Put the page's own base styles in an `@layer` declared before `@mapcairn/map/styles.css`. For a stylesheet you cannot edit, CSS can import a file into a named layer (`@import url("site.css") layer(base);`), which was not tried here. Check the buttons and the focus outline in a browser after you add the map to an old page. The browser route's stylesheet is different: [Your page's own styles](browser-route.md#your-pages-own-styles).
 
 ### Language and direction
 
@@ -208,7 +211,7 @@ Spatial queries and reports stay on your server. The optional `FeatureQuery` and
 
 ### Browsers without WebGL
 
-MapLibre needs WebGL. When it is missing, an adapter rejects with a `MapEngineError` whose reason is `webgl-unavailable` (`packages/core/src/ports/errors.ts`). The message catalogue has the text (`app.webgl.title` and `app.webgl.advice` in `packages/core/src/messages/en-GB.ts`), but the screen that shows it is in the reference host, so your app shows the message itself.
+MapLibre needs WebGL. When it is missing, an adapter rejects with a `MapEngineError` whose reason is `webgl-unavailable` (`packages/core/src/ports/errors.ts`). The message catalogue has the text (`app.webgl.title` and `app.webgl.advice` in `packages/core/src/messages/en-GB.ts`), and `<mapcairn-map>` shows them in the map's place, so a page with the element has nothing to add. A host with an interface of its own shows the message itself.
 
 ## What was not tested
 

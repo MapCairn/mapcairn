@@ -86,7 +86,7 @@ Leave `worker-src` out and the engine's worker never loads, which the adapter tr
 
 ## The browser route
 
-This section is about `@mapcairn/sdk/browser`, the route for a page with no React. It is not in `0.2.0` or any earlier release.
+This section is about `@mapcairn/sdk/browser`, the route for a page that serves the SDK's files itself and needs no build step. It is not in `0.2.0` or any earlier release. A page that builds its own bundle with `defineMapCairnElement` needs the policy in [Embed a map](embed-a-map.md) instead, which differs in how the worker is served.
 
 A page that draws its map with [`@mapcairn/sdk/browser`](browser-route.md) needs this policy for a map on the default basemaps. It is the one the release's consumer check serves the example page under (`BUNDLE_POLICY` in `scripts/release/bundleLeg.mjs`; a test keeps this block and that constant the same). Each line is one directive, and the header is these lines joined into one:
 
