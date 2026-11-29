@@ -20,9 +20,12 @@ test.describe("map options sheet on a phone", () => {
       "aria-expanded",
       "false",
     );
+    // The map makes the sheet's id, so the button is held to the sheet's own.
+    const sheetId = await mapPage.sheet.getAttribute("id");
+    expect(sheetId).toBeTruthy();
     await expect(mapPage.mapOptionsButton).toHaveAttribute(
       "aria-controls",
-      "map-options",
+      sheetId ?? "",
     );
     await mapPage.openMapOptions();
 
@@ -206,9 +209,12 @@ test.describe("settings sheet on a phone", () => {
       "aria-expanded",
       "false",
     );
+    // The map makes the sheet's id, so the button is held to the sheet's own.
+    const sheetId = await mapPage.sheet.getAttribute("id");
+    expect(sheetId).toBeTruthy();
     await expect(mapPage.settingsButton).toHaveAttribute(
       "aria-controls",
-      "map-options",
+      sheetId ?? "",
     );
     await mapPage.openSettings();
 

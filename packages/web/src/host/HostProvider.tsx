@@ -81,6 +81,18 @@ export function useHostServices(): Services {
 }
 
 /**
+ * The message store the host's pages read, which the map element reads too, so
+ * one language is in use across the page. Throws outside a {@link HostProvider}.
+ */
+export function useHostMessageStore(): MessageStore {
+  const host = useContext(HostContext);
+  if (host === null) {
+    throw new Error("useHostMessageStore must be used inside a HostProvider.");
+  }
+  return host.store;
+}
+
+/**
  * The store's state. A server render and the hydration of it read the store's
  * initial state, so they match even for a store that has since loaded another
  * language.

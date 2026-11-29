@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { type RouteConfigEntry, route } from "@react-router/dev/routes";
+import { layout, type RouteConfigEntry, route } from "@react-router/dev/routes";
 
 /** The path of the living style guide, served at `/design`. */
 export const DESIGN_GUIDE_PATH = "design";
@@ -29,8 +29,9 @@ export function isDesignGuideEnabled(mode: string | undefined): boolean {
 }
 
 /**
- * The style guide's route entries for a build mode: the page and the host
- * theme stylesheets in development and e2e builds, none otherwise.
+ * The style guide's route entries for a build mode: the page and the two-maps
+ * page inside the layout that gives them the SDK's React interface, and the host
+ * theme stylesheets, in development and e2e builds, none otherwise.
  *
  * @remarks `routes.ts` spreads this with `import.meta.env.MODE`, which React
  *   Router's config loader sets from the build's `--mode`. Without the entry
@@ -45,9 +46,11 @@ export function designGuideRoutes(
 ): RouteConfigEntry[] {
   return isDesignGuideEnabled(mode)
     ? [
-        route(DESIGN_GUIDE_PATH, "./routes/design.tsx"),
+        layout("./routes/designInterface.tsx", [
+          route(DESIGN_GUIDE_PATH, "./routes/design.tsx"),
+          route(DESIGN_TWO_MAPS_PATH, "./routes/design.two-maps.tsx"),
+        ]),
         route(DESIGN_HOST_THEME_PATH, "./routes/design.host-theme.ts"),
-        route(DESIGN_TWO_MAPS_PATH, "./routes/design.two-maps.tsx"),
       ]
     : [];
 }

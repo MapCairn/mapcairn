@@ -5,13 +5,14 @@ import elementsChunk from "virtual:mapcairn/elements-chunk";
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import { preloadModule } from "react-dom";
 import type { LinksFunction, MetaFunction } from "react-router";
-import { App } from "../App";
 import { ClientOnly } from "../app/ClientOnly";
-import { MAP_REGION_ID } from "../app/initialView";
+import { HostMap } from "../app/HostMap";
 import { MapPlaceholder } from "../app/MapPlaceholder";
+import { MAP_REGION_ID } from "../app/mapElementContent";
 import { hiddenWithoutScripts } from "../app/shell.css";
 import { buildPageMeta } from "../buildPageMeta";
 import { PLAYGROUND_PATH, SITE_URL } from "../constants/siteConfig";
+import { HostDocument } from "../host/HostDocument";
 import { useHostMessages } from "../host/HostProvider";
 import {
   englishTitle,
@@ -91,12 +92,13 @@ function PlaygroundSummary() {
  *   in a `header` (so they are inside a landmark, like everything else on the
  *   page) and a `main` in the map's background colour, holding the decorative
  *   skeleton from `chromeSkeletonHtml` (the search pill, map controls and credits button in
- *   their final places). The app mounts after hydration, because it depends
- *   on stored settings and device preferences the server cannot know;
- *   rendering it on the server would make the two disagree. It keeps the
- *   placeholder up until `MapView` draws, and its own `main` (inside
- *   `MapChrome`) then replaces the placeholder and the skeleton in the same
- *   boxes.
+ *   their final places). The map element mounts after hydration, because it
+ *   depends on stored settings and device preferences the server cannot know;
+ *   rendering it on the server would make the two disagree. `HostMap` keeps the
+ *   placeholder up until the element has drawn, and the element's own `main`
+ *   (it draws the page's landmark) then replaces the placeholder and the
+ *   skeleton in the same boxes. `HostDocument` keeps the document's `lang`,
+ *   `dir` and tab title in step with the language the page speaks.
  */
 export default function MapRoute() {
   const { t } = useHostMessages();
@@ -108,6 +110,7 @@ export default function MapRoute() {
   }
   return (
     <>
+      <HostDocument />
       <SkipLink targetId={MAP_REGION_ID} className={hiddenWithoutScripts}>
         {t("ui.skipToMap", {})}
       </SkipLink>
@@ -116,7 +119,7 @@ export default function MapRoute() {
         <PlaygroundSummary />
       </header>
       <ClientOnly fallback={<MapPlaceholder />}>
-        <App />
+        <HostMap />
       </ClientOnly>
     </>
   );

@@ -14,6 +14,7 @@ import {
   type RoutingProvider,
   type TravelMode,
 } from "@mapcairn/core";
+import { ROUTING_CREDITS } from "../../constants/routingCredits";
 import { defaultFetch, isAbortError } from "../shared/fetch";
 import { RequestSpacer } from "../shared/RequestSpacer";
 import {
@@ -326,6 +327,8 @@ function classifyRefusal(status: number, body: unknown): RoutingError {
  *   than drive, walk or cycle is `unsupported`.
  */
 export class ValhallaRoutingProvider implements RoutingProvider {
+  /** What the service's usage terms ask the map to credit while its result is drawn. */
+  readonly credits = ROUTING_CREDITS;
   readonly #fetch: typeof fetch;
   readonly #endpoint: string;
   readonly #spacer: RequestSpacer;

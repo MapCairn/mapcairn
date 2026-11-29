@@ -6,6 +6,10 @@ import { describe, expect, it, vi } from "vitest";
 import { HostProvider } from "../host/HostProvider";
 import MapRoute from "./map";
 
+// It writes no markup and reads the router's matches, which a plain string
+// render has none of.
+vi.mock("../host/HostDocument", () => ({ HostDocument: () => null }));
+
 // What a production server build is told the client's chunk is called.
 vi.mock("virtual:mapcairn/elements-chunk", () => ({
   default: "/assets/js/elements-abc123.js",

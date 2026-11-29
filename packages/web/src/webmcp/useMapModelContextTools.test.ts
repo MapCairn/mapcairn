@@ -171,7 +171,7 @@ describe("runSearch", () => {
 });
 
 describe("runMeasure", () => {
-  const units = "metric" as const;
+  const units = () => "metric" as const;
 
   it.each([
     ["locations that are not a list", { locations: "a,b" }],
@@ -205,6 +205,20 @@ describe("runMeasure", () => {
       { lat: -26.2041, lng: 28.0473 },
     ]);
     expect(result.content[0]?.text).toMatch(/^Distance along /);
+  });
+
+  it("reads the units when the tool runs, so a change in Settings is followed", async () => {
+    const run = (getUnits: () => "metric" | "imperial") =>
+      runMeasure(
+        new FakeSearchProvider(),
+        "distance",
+        { locations: ["-33.9249, 18.4241", "-26.2041, 28.0473"] },
+        vi.fn(),
+        getUnits,
+      );
+
+    expect((await run(() => "metric")).content[0]?.text).toMatch(/ km$/);
+    expect((await run(() => "imperial")).content[0]?.text).toMatch(/ mi$/);
   });
 });
 

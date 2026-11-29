@@ -3,11 +3,15 @@
 import { createFakeServices, FakeMessageCatalogue } from "@mapcairn/core";
 import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/map";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HostProvider } from "../host/HostProvider";
 import MapRoute, { handle, links, meta } from "./map";
 
 const SITE = "https://mapcairn.com";
+
+// It writes no markup and reads the router's matches, which a plain string
+// render has none of. `map.document.test.tsx` covers it inside a router.
+vi.mock("../host/HostDocument", () => ({ HostDocument: () => null }));
 
 describe("map route title", () => {
   it("names the catalogue key its tab title follows the language through", () => {

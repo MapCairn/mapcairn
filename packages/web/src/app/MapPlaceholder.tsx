@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/map";
-import { useLayoutEffect } from "react";
 import { useHostMessages } from "../host/HostProvider";
 import { VisuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden";
-import { MAP_REGION_ID } from "./initialView";
+import { MAP_REGION_ID } from "./mapElementContent";
 import { NoScriptNotice } from "./NoScriptNotice";
 import { mapPlaceholder, placeholderChrome } from "./shell.css";
 
@@ -12,8 +11,8 @@ import { mapPlaceholder, placeholderChrome } from "./shell.css";
  * What stands where the map goes until it is drawn: a busy `main` in the map's
  * background colour with the map region's id, holding the loading text, the
  * decorative skeleton (`chromeSkeletonHtml`) and, where scripts do not run, the
- * notice that the map needs them. The server sends it, and the app keeps it up until
- * `MapView` has drawn.
+ * notice that the map needs them. The server sends it, and `HostMap` keeps it up
+ * until the map element has drawn.
  */
 export function MapPlaceholder() {
   const messages = useHostMessages();
@@ -45,16 +44,4 @@ export function MapPlaceholder() {
       </div>
     </main>
   );
-}
-
-/**
- * A child of `MapView`, which mounts its children only once it draws: it says
- * so before the browser paints, so the placeholder and the map are never on
- * screen together, nor neither of them.
- */
-export function WhenDrawn({ onDrawn }: { readonly onDrawn: () => void }) {
-  useLayoutEffect(() => {
-    onDrawn();
-  }, [onDrawn]);
-  return null;
 }

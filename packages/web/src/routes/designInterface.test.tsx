@@ -11,7 +11,7 @@ import { createElement } from "react";
 import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HostProvider } from "../host/HostProvider";
-import ReactInterfaceLayout from "./reactInterface";
+import DesignInterfaceLayout from "./designInterface";
 
 type Services = ReturnType<typeof createFakeServices>;
 
@@ -25,7 +25,7 @@ function stub(
       path: "/",
       Component: () => (
         <HostProvider services={services}>
-          <ReactInterfaceLayout />
+          <DesignInterfaceLayout />
         </HostProvider>
       ),
       children: [{ path: "map", Component: page }],
@@ -50,7 +50,7 @@ function offering(
   });
 }
 
-describe("the layout around the pages that use the SDK's React interface", () => {
+describe("the layout around the style guide's pages", () => {
   afterEach(() => {
     document.documentElement.removeAttribute("lang");
     document.documentElement.removeAttribute("dir");

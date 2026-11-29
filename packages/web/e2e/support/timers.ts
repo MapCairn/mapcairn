@@ -23,7 +23,7 @@ export const ATTRIBUTION_HOLD_MAX_MS = 30_000;
 /** `TILE_LAYER_SLOW_MS` in `packages/adapter-maplibre/src/tileLayerTraffic.ts`. */
 export const TILE_LAYER_SLOW_MS = 10_000;
 
-/** `CONNECTION_SETTLE_MS` in `packages/web/src/app/useConnectionNotice.ts`. */
+/** `CONNECTION_SETTLE_MS` in `packages/map/src/controller/banners.ts`. */
 export const CONNECTION_SETTLE_MS = 1_500;
 
 /** `IDENTIFY_FEEDBACK_MS` in `packages/map/src/layers/identifyFeedback.ts`. */
