@@ -31,6 +31,7 @@ import { VisuallyHidden } from "../ui/VisuallyHidden";
 import { MapCannotStart } from "./MapCannotStart";
 import { MapContext, type MapContextValue } from "./MapContext";
 import * as styles from "./MapView.css";
+import { useAnnouncementFormat } from "./useAnnouncementFormat";
 import { useDrawnByAServer } from "./useDrawnByAServer";
 import { landmarkName } from "./useLandmarkName";
 import { type MapLongPressEvent, useLongPress } from "./useLongPress";
@@ -146,6 +147,13 @@ export interface MapViewProps {
    * writes.
    */
   readonly label?: string;
+  /**
+   * Whether what the map's own parts announce starts with the `label`, as in
+   * "Pine: Stop A added". True unless set. Pass false when a `LiveRegionScope`
+   * above this view already puts the label on its announcements, for hooks
+   * the view cannot reach from inside, so the label is not said twice.
+   */
+  readonly announceLabel?: boolean;
 }
 
 /**
@@ -230,6 +238,7 @@ function DrawnMapView({
   chrome,
   testId,
   label,
+  announceLabel = true,
 }: MapViewProps) {
   const hostRef = useRef<HTMLElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
@@ -239,13 +248,8 @@ function DrawnMapView({
   const messages = useMessages();
   const { t } = messages;
   const mapName = landmarkName(messages, "host.map.label", label);
-  const formatAnnouncement = useMemo(
-    () =>
-      label === undefined || label === ""
-        ? undefined
-        : (text: string) => t("host.map.announcement", { label, text }),
-    [t, label],
-  );
+  const labelFormat = useAnnouncementFormat(label);
+  const formatAnnouncement = announceLabel ? labelFormat : undefined;
 
   const getAdapter = useCallback(() => adapterRef.current, []);
   const longPress = useLongPress({ hostRef, getAdapter, onLongPress });

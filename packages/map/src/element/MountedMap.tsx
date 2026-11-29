@@ -19,6 +19,7 @@ import {
   MeasureOverlay,
   PinMarker,
 } from "../host";
+import { useAnnouncementFormat } from "../host/useAnnouncementFormat";
 import { MapDataLayers, useDataLayers } from "../layers";
 import { useSettings, useTheme } from "../services";
 import {
@@ -30,6 +31,7 @@ import {
   useMeasure,
 } from "../tools";
 import { useDrawOver } from "../tools/DrawToolbar/useDraw";
+import { LiveRegionScope } from "../ui";
 import { MountedChrome } from "./MountedChrome";
 import { mountedShortcuts } from "./mountedShortcuts";
 import type { MapTool } from "./tools";
@@ -59,8 +61,20 @@ export interface MountedMapProps {
  * pin, the basemap and a click on the map do is the controller's. The
  * measurement, the shapes, the stops, the layers and the person's location
  * live here, so the overlays and the chrome read one copy.
+ *
+ * @remarks What those tools announce starts with the map's label, so the label
+ * is put on announcements here, above their hooks, and not again by `MapView`.
  */
-export function MountedMap({
+export function MountedMap(props: MountedMapProps) {
+  const format = useAnnouncementFormat(props.label);
+  return (
+    <LiveRegionScope format={format}>
+      <MountedMapBody {...props} />
+    </LiveRegionScope>
+  );
+}
+
+function MountedMapBody({
   controller,
   basemaps,
   label,
@@ -97,6 +111,7 @@ export function MountedMap({
   return (
     <MapView
       label={label}
+      announceLabel={false}
       initialView={controller.initialView}
       basemap={basemaps.resolve(basemapId)}
       cursor={takesTaps ? "crosshair" : "grab"}
