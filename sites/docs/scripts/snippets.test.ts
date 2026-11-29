@@ -33,8 +33,8 @@ const PAGE = [
   "# A page",
   "",
   "```tsx check",
-  'import { MapView } from "@mapcairn/sdk";',
-  "export const view = MapView;",
+  'import { defineMapCairnElement } from "@mapcairn/sdk";',
+  "export const define = defineMapCairnElement;",
   "```",
   "",
   "```ts no-check",
@@ -84,7 +84,7 @@ describe("extractSnippets", () => {
 
   it("keeps the code as written", () => {
     expect(snippets[0]?.code).toBe(
-      'import { MapView } from "@mapcairn/sdk";\nexport const view = MapView;',
+      'import { defineMapCairnElement } from "@mapcairn/sdk";\nexport const define = defineMapCairnElement;',
     );
   });
 
