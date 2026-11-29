@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { MessageKey } from "@mapcairn/core";
-import { Button } from "@mapcairn/map";
 import { ArrowClockwise } from "@phosphor-icons/react";
 import { useNavigate } from "react-router";
 import { PLAYGROUND_PATH } from "../constants/siteConfig";
+import { Button } from "../parts/Button/Button";
 import * as styles from "./ErrorPage.css";
 import { useErrorPageMessages } from "./useErrorPageMessages";
 

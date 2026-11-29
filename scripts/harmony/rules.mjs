@@ -27,7 +27,7 @@ import {
   ADAPTER_WIRING_DIRS,
   ALLOWED_FONT_WEIGHTS,
   ALLOWED_LINE_WIDTHS_PX,
-  ICON_SIZING_DIR,
+  ICON_SIZING_DIRS,
   LIVE_REGION_DIRS,
   MIN_FONT_SIZE_PX,
   POSITIONED_COMPONENTS,
@@ -617,7 +617,7 @@ function checkStyleProp(tag, code, report) {
  */
 function checkIconSizing(tag, file, icons, report) {
   const isIcon = icons.has(tag.name) || tag.name === "Icon";
-  if (!isIcon || file.startsWith(ICON_SIZING_DIR)) {
+  if (!isIcon || insideAny(file, ICON_SIZING_DIRS)) {
     return;
   }
   for (const attr of tag.attrs) {
@@ -625,7 +625,7 @@ function checkIconSizing(tag, file, icons, report) {
       report(
         "icon-sizing",
         attr.line,
-        `<${tag.name} ${attr.name}=…> sizes an icon by hand. Icons take their size and weight from packages/map/src/ui/Icon.`,
+        `<${tag.name} ${attr.name}=…> sizes an icon by hand. Icons take their size and weight from packages/map/src/ui/Icon, or from packages/web/src/parts/Icon in the reference host.`,
       );
     }
   }

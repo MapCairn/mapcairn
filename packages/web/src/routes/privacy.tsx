@@ -4,6 +4,7 @@ import type { LinksFunction, MetaFunction } from "react-router";
 import { PrivacyPage } from "../app/PrivacyPage";
 import { buildPageMeta } from "../buildPageMeta";
 import { SITE_URL } from "../constants/siteConfig";
+import { HostDocument } from "../host/HostDocument";
 import {
   englishTitle,
   type PageTitleHandle,
@@ -63,5 +64,10 @@ export const links: LinksFunction = () => [
 
 /** React Router route module export: the `/privacy` route, rendering the privacy policy. */
 export default function PrivacyRoute() {
-  return <PrivacyPage />;
+  return (
+    <>
+      <HostDocument />
+      <PrivacyPage />
+    </>
+  );
 }

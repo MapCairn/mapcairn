@@ -14,9 +14,10 @@
  *
  * The button's `data-state` says what the last copy did, its name says it in
  * words, and the outcome goes to the page's own status region (copied) or
- * alert region (failed), which it finds by the test ids `LiveRegionProvider`
- * gives them (a script cannot reach the announcer's hook, and the scanner
- * keeps live regions to `packages/map`). Renaming those ids would silence the
+ * alert region (failed), which it finds by the test ids the page's
+ * `LiveRegions` (`parts/LiveRegions`) gives them (a script cannot reach React,
+ * and the scanner keeps live regions to those parts and `packages/map`).
+ * Renaming those ids would silence the
  * announcements, and `copyCodeScript.test.ts` fails first because it renders
  * the real page. Only the latest click's outcome counts, a copy that
  * worked goes back to `idle` after `RESET_MS`, and choosing another radio

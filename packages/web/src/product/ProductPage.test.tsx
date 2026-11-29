@@ -1139,6 +1139,27 @@ describe("the copy buttons' markup", () => {
     expect(html.endsWith(`${COPY_CODE_SCRIPT}</script></div>`)).toBe(true);
   });
 
+  it("draws one polite and one assertive live region, empty, for the copy script to write into", () => {
+    const { container } = renderPage();
+    for (const [id, role] of [
+      ["live-region-polite", "status"],
+      ["live-region-assertive", "alert"],
+    ] as const) {
+      const regions = container.querySelectorAll(`[data-testid='${id}']`);
+      expect(regions).toHaveLength(1);
+      expect(regions[0]).toHaveAttribute("role", role);
+      expect(regions[0]).toBeEmptyDOMElement();
+    }
+  });
+
+  it("starts with the skip link to the main landmark, worded by the page", () => {
+    const { container } = renderPage();
+    const first = container.querySelector("a, button");
+    expect(first).toHaveAttribute("href", "#content");
+    expect(first).toHaveTextContent("Skip to content");
+    expect(screen.getByRole("main")).toHaveAttribute("id", "content");
+  });
+
   it("leaves no duplicate test id on the code and its button", () => {
     const { container } = renderPage();
     expect(

@@ -9,7 +9,6 @@ import {
   type MessageCatalogue,
   type MessageKey,
 } from "@mapcairn/core";
-import { ServicesProvider } from "@mapcairn/map";
 import {
   cleanup,
   render,
@@ -19,6 +18,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SITE_URL } from "../constants/siteConfig";
+import { HostProvider } from "../host/HostProvider";
 import { AF_CATALOGUE } from "../i18n/af";
 import { PrivacyPage } from "./PrivacyPage";
 
@@ -28,9 +28,9 @@ const AFRIKAANS = createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE);
 function renderIn(messages: MessageCatalogue): HTMLElement {
   const services = createFakeServices({ messages });
   return render(
-    <ServicesProvider services={services}>
+    <HostProvider services={services}>
       <PrivacyPage />
-    </ServicesProvider>,
+    </HostProvider>,
   ).container;
 }
 
@@ -192,9 +192,9 @@ describe("PrivacyPage in the active language", () => {
       ),
     });
     render(
-      <ServicesProvider services={services}>
+      <HostProvider services={services}>
         <PrivacyPage />
-      </ServicesProvider>,
+      </HostProvider>,
     );
     expect(
       screen.getByRole("heading", { name: "Privacy policy", level: 1 }),

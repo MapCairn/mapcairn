@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { type MessageKey, THEME_STORAGE_KEY } from "@mapcairn/core";
-import { useOptionalMessages, VisuallyHidden } from "@mapcairn/map";
 import type { ReactNode } from "react";
 import {
   PLAYGROUND_PATH,
   PRODUCT_PATH,
   SITE_URL,
 } from "../constants/siteConfig";
+import { useHostMessages } from "../host/HostProvider";
 import { MessageParts } from "../i18n/MessageParts";
+import { VisuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden";
 import { DOCUMENT_SCROLL } from "./documentScroll";
 import * as styles from "./PrivacyPage.css";
 
@@ -61,7 +62,7 @@ function PolicySection({
   readonly body: MessageKey;
   readonly parts?: Readonly<Record<string, ReactNode>>;
 }) {
-  const messages = useOptionalMessages();
+  const messages = useHostMessages();
   return (
     <>
       <h2 className={styles.sectionTitle}>{messages.t(heading, {})}</h2>
@@ -85,7 +86,7 @@ function PolicySection({
  *   Afrikaans page says the same in the visitor's language.
  */
 export function PrivacyPage() {
-  const messages = useOptionalMessages();
+  const messages = useHostMessages();
   const { t } = messages;
   const newTab = t("layers.card.opensInNewTab", {});
   return (

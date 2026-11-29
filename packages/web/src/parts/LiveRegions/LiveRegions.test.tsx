@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { visuallyHidden } from "../VisuallyHidden/VisuallyHidden.css";
+import { LiveRegions } from "./LiveRegions";
+
+describe("LiveRegions", () => {
+  it("draws one polite status and one assertive alert, empty and hidden from sight", () => {
+    render(<LiveRegions />);
+    const polite = screen.getByTestId("live-region-polite");
+    const assertive = screen.getByTestId("live-region-assertive");
+    expect(polite).toHaveAttribute("role", "status");
+    expect(polite).toHaveAttribute("aria-live", "polite");
+    expect(polite).toHaveAttribute("aria-atomic", "true");
+    expect(assertive).toHaveAttribute("role", "alert");
+    expect(assertive).toHaveAttribute("aria-live", "assertive");
+    expect(assertive).toHaveAttribute("aria-atomic", "true");
+    for (const region of [polite, assertive]) {
+      expect(region).toBeEmptyDOMElement();
+      expect(region.className.split(" ")).toContain(visuallyHidden);
+    }
+  });
+});

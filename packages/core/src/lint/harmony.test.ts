@@ -1111,6 +1111,57 @@ describe("harmony rule scoping", () => {
     );
   });
 
+  describe("the reference host's own parts", () => {
+    it.each([
+      "packages/web/src/parts/VisuallyHidden/VisuallyHidden.css.ts",
+      "packages/web/src/parts/SkipLink/SkipLink.css.ts",
+    ])("allows absolute positioning in %s", (file) => {
+      expect(scanSource(file, absolute)).toEqual([]);
+    });
+
+    it.each([
+      "packages/web/src/parts/Button/Button.css.ts",
+      "packages/web/src/parts/Icon/Icon.css.ts",
+      "packages/web/src/product/ProductPage.css.ts",
+    ])("flags absolute positioning in %s", (file) => {
+      expect(scanSource(file, absolute)).toHaveLength(1);
+    });
+
+    it("allows live regions in the host's live regions only", () => {
+      const live = `export const x = <div aria-live="polite" role="status" />;`;
+      expect(
+        scanSource("packages/web/src/parts/LiveRegions/LiveRegions.tsx", live),
+      ).toEqual([]);
+      expect(
+        scanSource("packages/web/src/product/ProductPage.tsx", live),
+      ).not.toEqual([]);
+      expect(
+        scanSource("packages/web/src/parts/Button/Button.tsx", live),
+      ).not.toEqual([]);
+    });
+
+    it("allows icon sizing inside the host's Icon only", () => {
+      const sized = `import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = <MagnifyingGlass size={24} weight="bold" />;`;
+      expect(scanSource("packages/web/src/parts/Icon/Icon.tsx", sized)).toEqual(
+        [],
+      );
+      expect(
+        scanSource("packages/web/src/parts/Button/Button.tsx", sized),
+      ).not.toEqual([]);
+      expect(
+        scanSource("packages/web/src/app/ErrorPage.tsx", sized),
+      ).not.toEqual([]);
+    });
+
+    it("names the host's live regions in the message for a stray live region", () => {
+      const found = scanSource(
+        "packages/web/src/product/ProductPage.tsx",
+        `export const x = <p role="status" />;`,
+      );
+      expect(found[0].message).toContain("packages/web/src/parts/LiveRegions");
+    });
+  });
+
   it("allows adapters and the composition root to build services", () => {
     const build = `export const clip = new BrowserClipboard();`;
     expect(
