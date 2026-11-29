@@ -666,6 +666,11 @@ export interface HiddenSelection {
     readonly status: "not-shown";
 }
 
+// @internal
+export interface HostSlots {
+    readonly brand?: HTMLElement;
+}
+
 // @public
 export function Icon(input: IconProps): JSX.Element;
 
@@ -842,9 +847,12 @@ export interface MapCairnMapElement extends HTMLElement {
     addEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;
     addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
     basemaps: readonly BasemapDefinition[] | undefined;
+    readonly brand: HTMLElement;
     languages: readonly MountLanguage[] | undefined;
     layers: MapCairnOptions["layers"];
+    mainLandmark: boolean;
     readonly map: MapHandle | undefined;
+    regionId: string | undefined;
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: Services | undefined;
@@ -870,6 +878,8 @@ export interface MapCairnOptions {
     readonly language?: string;
     readonly languages?: readonly MountLanguage[];
     readonly layers?: readonly LayerDefinition[] | (() => Promise<readonly LayerDefinition[]>);
+    readonly mainLandmark?: boolean;
+    readonly regionId?: string;
     readonly services?: Partial<Services>;
     readonly theme?: ThemeChoice;
     readonly tools?: readonly MapTool[];
@@ -1133,7 +1143,7 @@ export interface MountLanguage {
 }
 
 // @internal
-export function mountMapCairn(element: HTMLElement, options: MapCairnOptions, defaults: MapDefaults): MapHandle;
+export function mountMapCairn(element: HTMLElement, options: MapCairnOptions, defaults: MapDefaults, slots?: HostSlots): MapHandle;
 
 // @public
 export class MountMapError extends Error {

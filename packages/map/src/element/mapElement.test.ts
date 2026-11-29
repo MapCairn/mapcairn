@@ -11,6 +11,7 @@ import { defineElement as defineDrawing } from "./defineElement";
 import { harness, mount } from "./elementTestHarness";
 import type { ElementMount, MapCairnMapElement } from "./elementTypes";
 import { MountMapError } from "./MountMapError";
+import type { HostSlots } from "./mount";
 import type { MapHandle, MapCairnOptions as MountMapOptions } from "./types";
 
 let names = 0;
@@ -45,15 +46,17 @@ function setup(): Setup {
   const tools = harness();
   const handles: MapHandle[] = [];
   const options: MountMapOptions[] = [];
-  const mountFn = vi.fn((element: HTMLElement, given: MountMapOptions) => {
-    options.push(given);
-    const handle = mount(element, given, tools.dependencies);
-    vi.spyOn(handle, "setView");
-    vi.spyOn(handle, "update");
-    vi.spyOn(handle, "destroy");
-    handles.push(handle);
-    return handle;
-  });
+  const mountFn = vi.fn(
+    (element: HTMLElement, given: MountMapOptions, slots?: HostSlots) => {
+      options.push(given);
+      const handle = mount(element, given, tools.dependencies, slots);
+      vi.spyOn(handle, "setView");
+      vi.spyOn(handle, "update");
+      vi.spyOn(handle, "destroy");
+      handles.push(handle);
+      return handle;
+    },
+  );
   defineElement(name, mountFn);
   return { name, mountFn, handles, options, adapters: tools.adapters };
 }
@@ -907,5 +910,94 @@ describe("two elements on one page", () => {
     expect(first.childElementCount).toBe(0);
     expect(second.querySelector("[data-map-host]")).not.toBeNull();
     expect(second.map).toBeDefined();
+  });
+});
+
+describe("the page structure and the brand container", () => {
+  it("passes region-id and main-landmark to the map, and nothing when they are absent", async () => {
+    const test = setup();
+    const bare = make(test);
+    const given = make(test, { "region-id": "map", "main-landmark": "" });
+    document.body.append(bare, given);
+    await settle();
+    expect(test.options[0]).toEqual({});
+    expect(test.options[1]).toEqual({ regionId: "map", mainLandmark: true });
+  });
+
+  it("reads and writes them as properties, which are the attributes", () => {
+    const element = make(setup());
+    expect(element.regionId).toBeUndefined();
+    expect(element.mainLandmark).toBe(false);
+    element.regionId = "map";
+    element.mainLandmark = true;
+    expect(element.getAttribute("region-id")).toBe("map");
+    expect(element.hasAttribute("main-landmark")).toBe(true);
+    element.regionId = undefined;
+    element.mainLandmark = false;
+    expect(element.hasAttribute("region-id")).toBe(false);
+    expect(element.hasAttribute("main-landmark")).toBe(false);
+  });
+
+  it("draws the map again when either changes", async () => {
+    const test = setup();
+    const element = make(test);
+    document.body.append(element);
+    await settle();
+    element.regionId = "map";
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(2);
+    element.mainLandmark = true;
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(3);
+    expect(test.options[2]).toMatchObject({
+      regionId: "map",
+      mainLandmark: true,
+    });
+  });
+
+  it("keeps what an element was given before it was defined", async () => {
+    names += 1;
+    const name = `test-structure-${names}`;
+    const element = document.createElement(name) as MapCairnMapElement;
+    element.regionId = "early";
+    element.mainLandmark = true;
+    document.body.append(element);
+    const tools = harness();
+    const options: MountMapOptions[] = [];
+    defineElement(name, (host, given) => {
+      options.push(given);
+      return mount(host, given, tools.dependencies);
+    });
+    await settle();
+    expect(Object.hasOwn(element, "regionId")).toBe(false);
+    expect(Object.hasOwn(element, "mainLandmark")).toBe(false);
+    expect(options[0]).toMatchObject({ regionId: "early", mainLandmark: true });
+  });
+
+  it("makes its brand container once, outside the element, and lends the same node to every map it draws", async () => {
+    const test = setup();
+    const element = make(test);
+    const brand = element.brand;
+    expect(brand).toBeInstanceOf(HTMLElement);
+    expect(element.contains(brand)).toBe(false);
+    brand.append("Depots");
+    document.body.append(element);
+    await settle();
+    element.setAttribute("label", "Other");
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(2);
+    expect(test.mountFn.mock.calls[0]?.[2]).toEqual({ brand });
+    expect(test.mountFn.mock.calls[1]?.[2]).toEqual({ brand });
+    expect(element.brand).toBe(brand);
+    expect(brand.textContent).toBe("Depots");
+  });
+
+  it("does not take a brand set on it as a property", () => {
+    const element = make(setup());
+    const brand = element.brand;
+    expect(() => {
+      (element as unknown as { brand: unknown }).brand = document.body;
+    }).toThrow(TypeError);
+    expect(element.brand).toBe(brand);
   });
 });

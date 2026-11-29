@@ -49,6 +49,12 @@ export interface MountedMapProps {
   readonly controller: MapController;
   readonly basemaps: BasemapCatalogue;
   readonly label: string | undefined;
+  /** The id of the map region, if the page gave one. */
+  readonly regionId: string | undefined;
+  /** Whether the map is wrapped in the page's `main` landmark. */
+  readonly mainLandmark: boolean;
+  /** The element's container for the sheet's brand, if it lends one. */
+  readonly brand: HTMLElement | undefined;
   /** The tools to compose. Zoom, the compass, the credits and the scale are always there. */
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers. The sheet lists them when it is a tool. */
@@ -85,6 +91,9 @@ function MountedMapBody({
   controller,
   basemaps,
   label,
+  regionId,
+  mainLandmark,
+  brand,
   tools,
   hasLayers,
   getAdapter,
@@ -122,6 +131,7 @@ function MountedMapBody({
   return (
     <SelectionProvider selection={selection}>
       <MapViewInternal
+        id={regionId}
         label={label}
         announceLabel={false}
         initialView={controller.initialView}
@@ -165,6 +175,8 @@ function MountedMapBody({
             background={background}
             controller={controller}
             basemaps={basemaps}
+            mainLandmark={mainLandmark}
+            brand={brand}
             tools={tools}
             hasLayers={hasLayers}
             layers={layers}

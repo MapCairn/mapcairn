@@ -251,11 +251,17 @@ describe("what the build appends to the declarations", () => {
                       language?: string;
                       /** The tool names, separated by spaces. */
                       tools?: string;
+                      /** The id of the map region, for a skip link that points at it. */
+                      "region-id"?: string;
+                      /** Present: the map is wrapped in the page's \`main\` landmark. */
+                      "main-landmark"?: boolean | "";
                       /** The properties of the element, which React sets on it once it is defined. */
                       services?: MapCairnMapElement["services"];
                       basemaps?: MapCairnMapElement["basemaps"];
                       layers?: MapCairnMapElement["layers"];
                       languages?: MapCairnMapElement["languages"];
+                      regionId?: MapCairnMapElement["regionId"];
+                      mainLandmark?: MapCairnMapElement["mainLandmark"];
                       view?: MapCairnMapElement["view"];
                       /** The element's events: React listens for the event named after \`on\`. */
                       "onmapcairn-view-change"?: (event: MapCairnMapEventMap["mapcairn-view-change"]) => void;

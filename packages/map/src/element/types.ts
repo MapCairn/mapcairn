@@ -77,6 +77,18 @@ export interface MapCairnOptions {
   /** The tools to add. None when left out: zoom, the compass, the credits and the scale are always there. */
   readonly tools?: readonly MapTool[];
   /**
+   * The id of the map region, so a skip link the page drew before the map
+   * existed can point at it. Text without spaces. The region has no id when
+   * left out. The ids that link parts inside the map to each other are the
+   * map's own and are not affected.
+   */
+  readonly regionId?: string;
+  /**
+   * Whether the map is wrapped in the page's `main` landmark. False when left
+   * out, because a page has one `main` landmark and usually has its own.
+   */
+  readonly mainLandmark?: boolean;
+  /**
    * The services, whole or in part, that the definition's defaults build on,
    * as a plain object. What the defaults say these offer as a catalogue cannot
    * also be given as `basemaps`, `layers` or `languages`. For `map`'s own

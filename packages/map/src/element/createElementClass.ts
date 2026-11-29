@@ -34,10 +34,23 @@ const VIEW_ATTRIBUTES = {
 } as const;
 
 /** The data properties a page may set before the element is defined. */
-const DATA_PROPERTIES = ["services", "basemaps", "layers", "languages"];
+const DATA_PROPERTIES = [
+  "services",
+  "basemaps",
+  "layers",
+  "languages",
+  "regionId",
+  "mainLandmark",
+];
 
-/** The attributes that name the map and its tools, which are read when the map is drawn. */
-const DRAWING_ATTRIBUTES = ["label", "language", "tools"];
+/** The attributes that name the map and its tools, and shape its page, which are read when the map is drawn. */
+const DRAWING_ATTRIBUTES = [
+  "label",
+  "language",
+  "tools",
+  "region-id",
+  "main-landmark",
+];
 
 /** The attributes that change a map that is showing. */
 const LIVE_ATTRIBUTES = ["basemap", "theme"];
@@ -88,6 +101,17 @@ function sameView(a: ViewState, b: ViewState): boolean {
   );
 }
 
+/** The options the `region-id` and `main-landmark` attributes give, and none for one that is absent. */
+function pageStructure(
+  element: HTMLElement,
+): Pick<MapCairnOptions, "regionId" | "mainLandmark"> {
+  const regionId = element.getAttribute("region-id");
+  return {
+    ...(regionId === null ? {} : { regionId }),
+    ...(element.hasAttribute("main-landmark") ? { mainLandmark: true } : {}),
+  };
+}
+
 function viewAttributeValue(name: ViewAttribute, value: string): number {
   const number = value.trim() === "" ? Number.NaN : Number(value);
   if (!Number.isFinite(number)) {
@@ -128,9 +152,11 @@ export function createElementClass(
     #pendingBasemap: string | undefined;
     #scheduled = false;
     #remount = false;
+    readonly #brand: HTMLElement;
 
     constructor() {
       super();
+      this.#brand = document.createElement("div");
       // A value set on the element before this class was defined sits on the
       // element itself and would hide the setters below, so it is set again.
       for (const name of DATA_PROPERTIES) {
@@ -147,6 +173,28 @@ export function createElementClass(
         Reflect.deleteProperty(this, "view");
       }
       Reflect.deleteProperty(this, "map");
+      Reflect.deleteProperty(this, "brand");
+    }
+
+    get brand() {
+      return this.#brand;
+    }
+
+    get regionId() {
+      return this.getAttribute("region-id") ?? undefined;
+    }
+    set regionId(value) {
+      if (value === undefined) {
+        this.removeAttribute("region-id");
+      } else {
+        this.setAttribute("region-id", value);
+      }
+    }
+    get mainLandmark() {
+      return this.hasAttribute("main-landmark");
+    }
+    set mainLandmark(value) {
+      this.toggleAttribute("main-landmark", value);
     }
 
     get services() {
@@ -416,12 +464,14 @@ export function createElementClass(
       if (tools !== undefined) {
         options.tools = tools.split(/\s+/).filter(Boolean) as MapTool[];
       }
-      return options;
+      return { ...options, ...pageStructure(this) };
     }
 
     #mount() {
       this.#report(() => {
-        this.#handle = drawing.mount(this, this.#options());
+        this.#handle = drawing.mount(this, this.#options(), {
+          brand: this.#brand,
+        });
         this.#pending = {};
         this.#pendingBasemap = undefined;
         this.#asked = this.#handle.getView();

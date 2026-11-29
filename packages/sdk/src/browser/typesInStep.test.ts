@@ -13,7 +13,15 @@ import { describe, expectTypeOf, it } from "vitest";
 import type * as browser from "./index";
 
 /** The element's properties that both declare alike. */
-type SharedProperty = "basemaps" | "layers" | "languages" | "view" | "map";
+type SharedProperty =
+  | "basemaps"
+  | "layers"
+  | "languages"
+  | "view"
+  | "map"
+  | "regionId"
+  | "mainLandmark"
+  | "brand";
 
 /** What a page of the bundle may write as `services`. */
 type Provider =

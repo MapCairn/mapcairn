@@ -61,6 +61,28 @@ export interface MapCairnMapElement extends HTMLElement {
   /** Languages to offer besides English. Setting it draws the map again. */
   languages: readonly MountLanguage[] | undefined;
   /**
+   * The id of the map region, as the `region-id` attribute. A skip link the
+   * page drew before the map existed can point at it. The ids inside the map
+   * are its own. Setting it draws the map again.
+   */
+  regionId: string | undefined;
+  /**
+   * Whether the map is wrapped in the page's `main` landmark, as the
+   * `main-landmark` attribute. False when absent, because a page has one `main`
+   * landmark. Setting it draws the map again.
+   */
+  mainLandmark: boolean;
+  /**
+   * The container for the brand in the sheet: a node the element made when it
+   * was constructed, and keeps for its life. Put a mark and a name in it, with
+   * `append` or by rendering into it with a framework's portal, and the sheet
+   * draws them in a row above its title. It is decoration: the row is hidden
+   * from assistive technology and inert, so put nothing in it that a person
+   * should reach. The element never moves your nodes out of it, and draws no
+   * row while it is empty.
+   */
+  readonly brand: HTMLElement;
+  /**
    * The view the map shows, or the one it last showed. Setting it moves the
    * map, and the latest of this and the `latitude`, `longitude`, `zoom` and
    * `bearing` attributes wins. Nothing is written back to an attribute.
