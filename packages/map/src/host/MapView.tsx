@@ -151,7 +151,8 @@ export interface MapViewProps {
    * Whether what the map's own parts announce starts with the `label`, as in
    * "Pine: Stop A added". True unless set. Pass false when a `LiveRegionScope`
    * above this view already puts the label on its announcements, for hooks
-   * the view cannot reach from inside, so the label is not said twice.
+   * the view cannot reach from inside, so the label is not said twice. Not in
+   * `0.2.0` or any earlier release.
    */
   readonly announceLabel?: boolean;
 }
@@ -433,6 +434,7 @@ export function MapView({ ...props }: MapViewProps) {
           id={props.id}
           testId={props.testId}
           label={props.label}
+          announceLabel={props.announceLabel}
         />
       ) : null}
     </>

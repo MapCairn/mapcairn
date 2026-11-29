@@ -48,6 +48,19 @@ describe("a mounted map whose interface cannot be loaded", () => {
     expect(tools.adapters).toHaveLength(0);
   });
 
+  it("announces the notice with the map's label once", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const element = container();
+    const handle = mountOn(element, harness(), { label: "Depots" });
+    await handle.ready.catch(() => undefined);
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="live-region-assertive"]')
+          ?.textContent,
+      ).toBe(`Depots: ${NOTICE}`),
+    );
+  });
+
   it("sends mapcairn-error once from the element", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const tools = harness();
