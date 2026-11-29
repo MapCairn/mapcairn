@@ -15,6 +15,7 @@ Detail behind [`AGENTS.md`](../../AGENTS.md): what each command does, the browse
 - `build` builds every workspace. The web build runs `cf build`, which writes the Worker bundle and its static assets to `packages/web/.cloudflare/output`, then checks that this production output holds no browser test seam.
 - `start` builds the e2e-mode bundle and serves it on port 4173 (or `MAPCAIRN_E2E_PORT`) with `vite preview`, which runs the built Worker in the Cloudflare Vite plugin's local runtime with the `e2e` settings from `packages/web/cloudflare.config.ts`. This build keeps the test seam, so it is not the production bundle. The `e2e` settings omit production routes, so the old-hostname redirect is not exercised. `cf` has no command that serves a build, which is why this one script calls Vite directly.
 - `check` runs lint, typecheck, unit tests, build, e2e and a11y in sequence.
+- `npm run roadmap:counts -w @mapcairn/docs` saves fresh issue counts from GitHub into the committed `sites/docs/roadmap-counts.json`, which a docs build with no network shows. Typecheck and build read the counts but never write that file, so they leave the working tree unchanged; run the command on purpose and commit the file when the counts should be refreshed.
 
 ## Continuous integration
 

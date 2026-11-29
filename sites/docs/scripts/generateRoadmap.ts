@@ -74,6 +74,18 @@ export async function generateRoadmap({
   return { ...result, page: buildRoadmapPage(roadmap, result) };
 }
 
+/**
+ * The text of the counts file, or null when the counts did not just come from
+ * GitHub and so there is nothing new to save.
+ * @param generated - The result of {@link generateRoadmap}.
+ */
+export function snapshotText(generated: GeneratedRoadmap): string | null {
+  if (generated.source !== "github") {
+    return null;
+  }
+  return `${JSON.stringify(generated.snapshot, null, 2)}\n`;
+}
+
 function readIfExists(path: string): string | null {
   try {
     return readFileSync(path, "utf8");
@@ -82,21 +94,24 @@ function readIfExists(path: string): string | null {
   }
 }
 
-/** Writes the page, and the counts when GitHub gave fresh ones. */
-async function main(): Promise<void> {
-  const generated = await generateRoadmap({
+/**
+ * Reads the roadmap and the counts and builds the page. The build never writes
+ * the counts file, so a check leaves the working tree unchanged;
+ * `npm run roadmap:counts -w @mapcairn/docs` refreshes it on purpose.
+ */
+export async function generateFromFiles(): Promise<GeneratedRoadmap> {
+  return generateRoadmap({
     roadmapText: readFileSync(ROADMAP_FILE, "utf8"),
     savedText: readIfExists(SNAPSHOT_FILE),
     fetchFn: fetch,
     now: new Date(),
   });
+}
+
+/** Writes the page. */
+async function main(): Promise<void> {
+  const generated = await generateFromFiles();
   writeFileSync(PAGE_FILE, generated.page);
-  if (generated.source === "github") {
-    writeFileSync(
-      SNAPSHOT_FILE,
-      `${JSON.stringify(generated.snapshot, null, 2)}\n`,
-    );
-  }
   console.log(`Roadmap page written; issue counts: ${generated.source}.`);
 }
 

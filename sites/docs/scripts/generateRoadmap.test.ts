@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { generateRoadmap } from "./generateRoadmap";
+import { generateRoadmap, snapshotText } from "./generateRoadmap";
 import { parseDocSource } from "./markdownCopies";
 
 const REAL_ROADMAP = readFileSync(
@@ -89,6 +89,32 @@ describe("generateRoadmap", () => {
     });
     expect(generated.source).toBe("github");
     expect(generated.page).toContain("9 of 9 issues closed (100%), 0 open");
+  });
+
+  it("gives the text of the counts file only for counts GitHub just gave", async () => {
+    const fresh = await generateRoadmap({
+      roadmapText: ROADMAP_TEXT,
+      savedText: SAVED,
+      fetchFn: async () =>
+        new Response(
+          JSON.stringify([{ number: 5, open_issues: 0, closed_issues: 9 }]),
+        ),
+      now: NOW,
+    });
+    const text = snapshotText(fresh);
+    expect(text?.endsWith("\n")).toBe(true);
+    expect(JSON.parse(text ?? "")).toEqual({
+      fetchedAt: NOW.toISOString(),
+      milestones: { "5": { open: 0, closed: 9 } },
+    });
+
+    const saved = await generateRoadmap({
+      roadmapText: ROADMAP_TEXT,
+      savedText: SAVED,
+      fetchFn: offline,
+      now: NOW,
+    });
+    expect(snapshotText(saved)).toBeNull();
   });
 
   it("fails on a roadmap the check would fail on, not on GitHub", async () => {
