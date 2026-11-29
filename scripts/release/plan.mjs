@@ -512,6 +512,10 @@ function readPullRequest(number, gh) {
  */
 function workingTreeReports(root) {
   return {
+    packages: () => {
+      const full = path.join(root, "packages");
+      return existsSync(full) ? readdirSync(full).sort() : [];
+    },
     list: (folder) => {
       const full = path.join(root, folder);
       return existsSync(full)
@@ -525,15 +529,39 @@ function workingTreeReports(root) {
   };
 }
 
+/** The folder names `tagReports` accepts as packages. */
+const PACKAGE_NAME = /^[a-z0-9][a-z0-9._-]*$/;
+
 /**
  * The reports at any git revision, a tag or a commit.
  *
  * @param {string} tag
  * @param {string} root
- * @returns {import("./apiChanges.mjs").ReportSource}
+ * @returns {import("./apiChanges.mjs").ReportSource} Its `packages()` lists the folders under `packages/` at the revision, read with NUL-separated output so no name is quoted or cut. It fails closed: it throws when git cannot list them, and when a folder's name is not lower-case letters, digits, dots, hyphens and underscores starting with a letter or digit (`PACKAGE_NAME`), because the name goes into later paths and a revision's reports must never be skipped for want of a readable name. Files directly under `packages/` are not packages.
  */
 export function tagReports(tag, root) {
   return {
+    packages: () => {
+      const listed = git(
+        ["ls-tree", "-z", "-d", "--name-only", tag, "packages/"],
+        root,
+      );
+      if (!listed.ok) {
+        throw new Error(`The API reports at ${tag} could not be read.`);
+      }
+      return listed.stdout
+        .split("\0")
+        .filter(Boolean)
+        .map((entry) => entry.slice(entry.lastIndexOf("/") + 1))
+        .map((name) => {
+          if (!PACKAGE_NAME.test(name)) {
+            throw new Error(
+              `${tag} has a folder under packages/ that is not a package name, so its API reports cannot be read safely.`,
+            );
+          }
+          return name;
+        });
+    },
     list: (folder) =>
       git(["ls-tree", "--name-only", tag, `${folder}/`], root)
         .stdout.split(/\r?\n/)
