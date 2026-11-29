@@ -227,6 +227,35 @@ describe("a tap on the plain map", () => {
     expect(asked(mounted)).toEqual([]);
   });
 
+  it("brings the sheet to where the card and the map share the screen on Show on map", async () => {
+    const mounted = await identifyMap([SAMPLE_FEED_LAYER], (source) =>
+      source.setFeatures(POINTS, [samplePoint("a", { title: "Alpha" })]),
+    );
+    await vi.waitFor(() =>
+      expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
+    );
+    mounted.adapter().simulateFeatureTap(POINTS, "a");
+    await sheetSays(mounted.element, "Alpha");
+    const detent = () =>
+      mounted.element.querySelector(SHEET)?.getAttribute("data-detent");
+    // Resizing cycles the sheet through its detents, so one of them is not "half".
+    const resize = await button(mounted.element, "Resize panel");
+    for (let tries = 0; tries < 3 && detent() === "half"; tries += 1) {
+      resize.click();
+      await later();
+    }
+    expect(detent()).not.toBe("half");
+    const reveal = await vi.waitFor(() => {
+      const found = [...mounted.element.querySelectorAll("button")].find(
+        (candidate) => candidate.textContent === "Show on map",
+      );
+      expect(found).toBeDefined();
+      return found as HTMLElement;
+    });
+    reveal.click();
+    await vi.waitFor(() => expect(detent()).toBe("half"));
+  });
+
   it("opens the card of a tapped feature and tells the page, whatever the sheet was doing", async () => {
     const mounted = await identifyMap([SAMPLE_FEED_LAYER], (source) =>
       source.setFeatures(POINTS, [samplePoint("a", { title: "Alpha" })]),
