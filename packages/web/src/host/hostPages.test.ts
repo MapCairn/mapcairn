@@ -13,7 +13,7 @@ const SRC = path.join(__dirname, "..");
  * of the SDK's React interface) the host has its own of, in `host/` and
  * `parts/`.
  */
-const ALLOWED_VALUES = new Set(["ChromeSkeleton", "chromeSkeletonCopy"]);
+const ALLOWED_VALUES = new Set(["chromeSkeletonHtml", "chromeSkeletonCopy"]);
 
 /** The folders whose every source file is a host page or part of one. */
 const HOST_FOLDERS = ["product", "host", "parts"];
@@ -140,7 +140,7 @@ describe("the host's own pages", () => {
 
 describe("claimsOnMap", () => {
   it("allows types, the skeleton and its words, aliased or not", () => {
-    const source = `import { type A, ChromeSkeleton as S, chromeSkeletonCopy } from "@mapcairn/map";\nimport type { B, C } from '@mapcairn/map';`;
+    const source = `import { type A, chromeSkeletonHtml as S, chromeSkeletonCopy } from "@mapcairn/map";\nimport type { B, C } from '@mapcairn/map';`;
     expect(claimsOnMap(source)).toEqual([]);
   });
 
