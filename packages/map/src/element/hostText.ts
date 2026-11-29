@@ -69,7 +69,11 @@ function engineNoticeFor(
   return {
     failed: resolveText(messages, notice.failed),
     stopped: resolveText(messages, notice.stopped),
-    action: optional(messages, notice.action),
+    // A blank name is no button, as an empty one is.
+    action:
+      notice.action?.trim() === ""
+        ? undefined
+        : optional(messages, notice.action),
   };
 }
 

@@ -117,9 +117,9 @@ export interface MountMapOptions {
   readonly notes?: MountNotes;
   /**
    * Where the privacy policy is, shown as a link under Privacy in Settings: a
-   * path on the page's site (`/privacy`) or an `http` or `https` address, and no
-   * link for any other address (`javascript:`, `data:`, `//other.example`). No
-   * link when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * path on the page's site (`/privacy`) or an `http` or `https` address. Any
+   * other address (`javascript:`, `data:`, `//other.example`) is a
+   * `MountMapError` naming this option. No link when left out or empty. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   readonly privacyHref?: string;
   /** The About block in Help. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */

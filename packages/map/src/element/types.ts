@@ -29,7 +29,8 @@ export interface MountLanguage {
 
 /**
  * A link a page gives the map: where it goes and what it is called. A link
- * whose address the part that draws it does not accept is left out: the link
+ * whose address the part that draws it does not accept is a `MountMapError`
+ * that names the property, and is left out again where it is drawn: the link
  * out of the About block (`about.link`) takes an absolute `http` or `https`
  * address only, and `about.homeLink` and `creditsLink` also take a path on the
  * page's own site (`/about`). Neither takes `javascript:`, `data:`, another
@@ -94,7 +95,7 @@ export interface MountEngineNotice {
    * `noticeaction` event (`mapcairn-notice-action` on the element) and nothing
    * else: what it does, such as reloading the page, is the page's to decide,
    * so a page that gives `action` must listen for the event, or the button does
-   * nothing. An empty text, or leaving it out, means no action: the notice has
+   * nothing. An empty or blank text, or leaving it out, means no action: the notice has
    * only Dismiss.
    */
   readonly action?: string;
@@ -217,9 +218,9 @@ export interface MapCairnOptions {
   readonly notes?: MountNotes;
   /**
    * Where the privacy policy is, shown as a link under Privacy in Settings: a
-   * path on the page's site (`/privacy`) or an `http` or `https` address, and no
-   * link for any other address (`javascript:`, `data:`, `//other.example`). No
-   * link when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * path on the page's site (`/privacy`) or an `http` or `https` address. Any
+   * other address (`javascript:`, `data:`, `//other.example`) is a
+   * `MountMapError` naming this option. No link when left out or empty. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   readonly privacyHref?: string;
   /** The About block in Help. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
