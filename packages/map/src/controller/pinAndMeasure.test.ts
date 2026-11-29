@@ -120,6 +120,16 @@ describe("the pin", () => {
 });
 
 describe("measuring", () => {
+  it("opens the tool and leaves it open when asked to open it again, unlike the toggle", () => {
+    const { controller, reader } = testController();
+    controller.openMeasure();
+    expect(controller.getState().measuring).toBe(true);
+    controller.mapClick(clickAt(PLACE));
+    controller.openMeasure();
+    expect(controller.getState().measuring).toBe(true);
+    expect(reader.cleared).toBe(0);
+  });
+
   it("adds points from map clicks and from the centre only while measuring", () => {
     const { controller, reader } = testController();
     controller.mapClick(clickAt(PLACE));

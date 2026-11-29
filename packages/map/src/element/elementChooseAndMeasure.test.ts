@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { createFakeServices, MemorySettingsStore } from "@mapcairn/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defineMapCairnElement } from "./defineMapCairnElement";
+import { destroyMounted, harness } from "./elementTestHarness";
+import type { MapCairnMapElement } from "./elementTypes";
+
+afterEach(destroyMounted);
+
+let counter = 0;
+
+/** An element of `map`'s own definition on fake services, with the tools named. */
+function drawnElement(tools: string) {
+  counter += 1;
+  const name = `test-choose-measure-${counter}`;
+  defineMapCairnElement(name);
+  const element = document.createElement(name) as MapCairnMapElement;
+  element.getBoundingClientRect = () =>
+    ({ height: 300, width: 400 }) as DOMRect;
+  element.setAttribute("tools", tools);
+  const tool = harness();
+  const settings = new MemorySettingsStore();
+  element.services = createFakeServices({
+    settings,
+    createMapAdapter: tool.dependencies.createMapAdapter,
+  });
+  return { element, settings, adapters: tool.adapters };
+}
+
+describe("chooseBasemap on the element", () => {
+  it("saves the choice through the map it draws", async () => {
+    const { element, settings, adapters } = drawnElement("map-options");
+    document.body.append(element);
+    await vi.waitFor(() => expect(element.map).toBeDefined());
+    await vi.waitFor(() => expect(adapters).toHaveLength(1));
+
+    element.chooseBasemap("liberty");
+
+    await vi.waitFor(() => expect(settings.get().basemapId).toBe("liberty"));
+  });
+
+  it("does nothing while it has no map", () => {
+    const { element, settings } = drawnElement("map-options");
+    expect(() => element.chooseBasemap("liberty")).not.toThrow();
+    expect(settings.get().basemapId).toBeNull();
+  });
+
+  it("sends mapcairn-error, and does not throw, for a basemap the map does not offer", async () => {
+    const { element, settings } = drawnElement("map-options");
+    document.body.append(element);
+    await vi.waitFor(() => expect(element.map).toBeDefined());
+    const errors = vi.fn();
+    element.addEventListener("mapcairn-error", errors);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(() => element.chooseBasemap("nowhere")).not.toThrow();
+
+    expect(errors).toHaveBeenCalledTimes(1);
+    expect(settings.get().basemapId).toBeNull();
+  });
+});
+
+describe("showMeasurement on the element", () => {
+  const READOUT = '[data-testid="measure-readout"]';
+  const LINE = [
+    { lat: 10, lng: 10 },
+    { lat: 10, lng: 11 },
+  ];
+
+  it("opens the measure tool with the points", async () => {
+    const { element } = drawnElement("measure");
+    document.body.append(element);
+    await vi.waitFor(() => expect(element.map).toBeDefined());
+    await vi.waitFor(() =>
+      expect(element.querySelector('button[aria-label^="Measure"]')).not.toBe(
+        null,
+      ),
+    );
+
+    element.showMeasurement("distance", LINE);
+
+    await vi.waitFor(() =>
+      expect(element.querySelector(READOUT)?.textContent).toMatch(/km/),
+    );
+  });
+
+  it("does nothing while it has no map", () => {
+    const { element } = drawnElement("measure");
+    expect(() => element.showMeasurement("distance", LINE)).not.toThrow();
+  });
+
+  it("sends mapcairn-error, and does not throw, for a mode that is not one", async () => {
+    const { element } = drawnElement("measure");
+    document.body.append(element);
+    await vi.waitFor(() => expect(element.map).toBeDefined());
+    const errors = vi.fn();
+    element.addEventListener("mapcairn-error", errors);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(() =>
+      element.showMeasurement("volume" as never, LINE),
+    ).not.toThrow();
+
+    expect(errors).toHaveBeenCalledTimes(1);
+  });
+});

@@ -148,6 +148,7 @@ export function createMapController({
     clearPin: andSync(pin.clear),
 
     toggleMeasure: andSync(measuring.toggle),
+    openMeasure: andSync(measuring.open),
     finishMeasure: andSync(measuring.finish),
     addPointAtCentre: () => measuring.addPoint(centre()),
 

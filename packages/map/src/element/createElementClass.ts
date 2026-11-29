@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { Services, ThemeChoice, ViewState } from "@mapcairn/core";
+import type { LatLng, Services, ThemeChoice, ViewState } from "@mapcairn/core";
+import type { MeasureMode } from "../tools";
 import type {
   ElementDrawing,
   MapCairnMapElement,
@@ -330,6 +331,14 @@ export function createElementClass(
 
     setLayerEnabled(id: string, enabled: boolean) {
       this.#report(() => this.#handle?.setLayerEnabled(id, enabled));
+    }
+
+    chooseBasemap(id: string) {
+      this.#report(() => this.#handle?.chooseBasemap(id));
+    }
+
+    showMeasurement(mode: MeasureMode, points: readonly LatLng[]) {
+      this.#report(() => this.#handle?.showMeasurement(mode, points));
     }
 
     /** Tells the layer store's listeners when what it reads is another state than they last heard of. */

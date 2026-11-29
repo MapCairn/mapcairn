@@ -10,14 +10,17 @@ const ONE: MapLayersState = {
 };
 
 function actions() {
-  return { setLayerEnabled: vi.fn() };
+  return { setLayerEnabled: vi.fn(), showMeasurement: vi.fn() };
 }
+
+const POINTS = [{ lat: 1, lng: 2 }];
 
 describe("the interface bridge", () => {
   it("holds no layers and does nothing before the interface connects", () => {
     const bridge = createInterfaceBridge();
     bridge.publishLayers(ONE);
     bridge.setLayerEnabled("a", true);
+    bridge.showMeasurement("distance", POINTS);
     expect(bridge.layers.getState()).toBe(NO_LAYERS);
   });
 
@@ -27,11 +30,13 @@ describe("the interface bridge", () => {
     bridge.connect(lent);
     bridge.publishLayers(ONE);
     bridge.setLayerEnabled("a", true);
+    bridge.showMeasurement("area", POINTS);
     expect(bridge.layers.getState()).toBe(ONE);
     expect(lent.setLayerEnabled).toHaveBeenCalledWith("a", true);
+    expect(lent.showMeasurement).toHaveBeenCalledWith("area", POINTS);
   });
 
-  it("forgets the layers and the action when the interface lets go", () => {
+  it("forgets the layers and the actions when the interface lets go", () => {
     const bridge = createInterfaceBridge();
     const lent = actions();
     const letGo = bridge.connect(lent);
@@ -39,7 +44,9 @@ describe("the interface bridge", () => {
     letGo();
     expect(bridge.layers.getState()).toBe(NO_LAYERS);
     bridge.setLayerEnabled("a", true);
+    bridge.showMeasurement("distance", POINTS);
     expect(lent.setLayerEnabled).not.toHaveBeenCalled();
+    expect(lent.showMeasurement).not.toHaveBeenCalled();
   });
 
   it("keeps what a newer connection holds when an older one lets go late", () => {

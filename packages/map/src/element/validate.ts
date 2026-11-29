@@ -4,9 +4,11 @@ import {
   type BasemapCatalogue,
   BUILT_IN_BASEMAP_CATALOGUE,
   createBasemapCatalogue,
+  type LatLng,
   type ThemeChoice,
   type ViewState,
 } from "@mapcairn/core";
+import type { MeasureMode } from "../tools";
 import type { MapDefaults } from "./defaults";
 import { type BuiltLanguages, buildLanguages } from "./languages";
 import { MountMapError } from "./MountMapError";
@@ -24,7 +26,10 @@ export const WORLD_VIEW: ViewState = Object.freeze({
 
 const THEMES: readonly ThemeChoice[] = ["light", "dark", "system"];
 const MAX_LATITUDE = 90;
-const MAX_LONGITUDE = 360;
+/** A view's centre may wrap round the world, so it takes a longitude past 180. */
+const MAX_CENTER_LONGITUDE = 360;
+/** A measured point is a place on the map, so its longitude is within the world. */
+const MAX_POINT_LONGITUDE = 180;
 const FULL_TURN = 360;
 
 /** What a mount works from once its options are known to be usable. */
@@ -65,22 +70,35 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-/** Throws a `MountMapError` naming what is wrong with a centre. */
-function assertCenter(center: unknown, name: string): void {
-  const candidate = center as Partial<ViewState["center"]> | null | undefined;
+/**
+ * Throws a `MountMapError` naming what is wrong with a position, whose
+ * longitude may be at most `maxLongitude` either side of zero.
+ */
+function assertPosition(
+  position: unknown,
+  name: string,
+  maxLongitude: number,
+): void {
+  const candidate = position as Partial<LatLng> | null | undefined;
   if (
     !candidate ||
     !isFiniteNumber(candidate.lat) ||
     Math.abs(candidate.lat) > MAX_LATITUDE
   ) {
-    invalid(`${name}.center.lat must be a number from -90 to 90.`);
+    invalid(`${name}.lat must be a number from -90 to 90.`);
   }
   if (
     !isFiniteNumber(candidate.lng) ||
-    Math.abs(candidate.lng) > MAX_LONGITUDE
+    Math.abs(candidate.lng) > maxLongitude
   ) {
-    invalid(`${name}.center.lng must be a number from -360 to 360.`);
+    invalid(
+      `${name}.lng must be a number from -${maxLongitude} to ${maxLongitude}.`,
+    );
   }
+}
+
+function assertCenter(center: unknown, name: string): void {
+  assertPosition(center, `${name}.center`, MAX_CENTER_LONGITUDE);
 }
 
 function assertZoom(zoom: unknown, name: string): void {
@@ -134,6 +152,21 @@ export function assertLayerEnabled(enabled: unknown): void {
   if (typeof enabled !== "boolean") {
     invalid("enabled must be true or false.");
   }
+}
+
+const MEASURE_MODES: readonly MeasureMode[] = ["distance", "area"];
+
+/** Throws a `MountMapError` unless `mode` is a measure mode and `points` a list of positions. */
+export function assertMeasurement(mode: unknown, points: unknown): void {
+  if (!MEASURE_MODES.includes(mode as MeasureMode)) {
+    invalid('mode must be "distance" or "area".');
+  }
+  if (!Array.isArray(points)) {
+    invalid("points must be a list of positions such as { lat: 1, lng: 2 }.");
+  }
+  points.forEach((point, index) => {
+    assertPosition(point, `points[${index}]`, MAX_POINT_LONGITUDE);
+  });
 }
 
 /** Throws a `MountMapError` unless the value is a theme choice. */

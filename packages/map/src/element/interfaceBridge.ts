@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import type { LatLng } from "@mapcairn/core";
+import type { MeasureMode } from "../tools";
 import {
   createValueStore,
   type MapLayersState,
@@ -12,6 +14,11 @@ import {
 export interface InterfaceActions {
   /** Turns a layer on or off. An id the map does not offer is ignored. */
   readonly setLayerEnabled: (id: string, enabled: boolean) => void;
+  /** Opens the measure tool with these points, replacing those of an open measurement. */
+  readonly showMeasurement: (
+    mode: MeasureMode,
+    points: readonly LatLng[],
+  ) => void;
 }
 
 /**
@@ -30,6 +37,7 @@ export interface InterfaceBridge {
   /** Lends the interface's actions. Returns the function that takes them back, which also forgets the layers. */
   readonly connect: (actions: InterfaceActions) => () => void;
   readonly setLayerEnabled: InterfaceActions["setLayerEnabled"];
+  readonly showMeasurement: InterfaceActions["showMeasurement"];
   /** Forgets the layers and the actions. Safe to call again. */
   readonly release: () => void;
 }
@@ -58,6 +66,7 @@ export function createInterfaceBridge(): InterfaceBridge {
       };
     },
     setLayerEnabled: (id, enabled) => actions?.setLayerEnabled(id, enabled),
+    showMeasurement: (mode, points) => actions?.showMeasurement(mode, points),
     release,
   };
 }

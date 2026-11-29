@@ -156,13 +156,26 @@ function MountedMapBody({
   // What the handle reads and calls, reached through the latest values so the
   // actions are lent once.
   const latest = useLatestRef(layers);
+  const { setMode, clear: clearMeasure, addPoint } = measure;
+  const canMeasure = tools.has("measure");
   useEffect(
     () =>
       bridge.connect({
         setLayerEnabled: (id, enabled) =>
           latest.current.setEnabled(id, enabled),
+        showMeasurement: (mode, points) => {
+          if (!canMeasure) {
+            return;
+          }
+          controller.openMeasure();
+          setMode(mode);
+          clearMeasure();
+          for (const point of points) {
+            addPoint({ lat: point.lat, lng: point.lng });
+          }
+        },
       }),
-    [bridge, latest],
+    [bridge, latest, canMeasure, controller, setMode, clearMeasure, addPoint],
   );
   const layersState = useMemo(
     () => layersStateOf(layers.catalogue.status, layers.layers),

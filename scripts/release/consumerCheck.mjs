@@ -688,7 +688,7 @@ export function engineGraphProblems(builds) {
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  [FIRST_LOAD_BUILD]: 318_300,
+  [FIRST_LOAD_BUILD]: 318_400,
   [ENGINE_BUILD]: 560_000,
   client: 248_000,
   server: 130_000,

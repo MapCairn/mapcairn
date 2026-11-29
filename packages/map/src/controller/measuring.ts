@@ -16,6 +16,12 @@ export function createMeasuring(surfaces: Surfaces, measurement: Measurement) {
   });
   return {
     ...tool,
+    /** Opens the tool, or leaves it open: unlike `toggle`, it never ends one. */
+    open: (): void => {
+      if (!tool.isOpen()) {
+        surfaces.dispatch(startMeasure());
+      }
+    },
     addPoint: (point: LatLng | null): void => {
       if (point !== null && tool.isOpen()) {
         measurement.addPoint(point);
