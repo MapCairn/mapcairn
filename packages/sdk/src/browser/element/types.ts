@@ -7,7 +7,12 @@ import type {
   MapFeatureTap,
   ViewState,
 } from "@mapcairn/core";
-import type { MapLayersState, MapStore, MountMapError } from "@mapcairn/map";
+import type {
+  MapLayersState,
+  MapStore,
+  MeasureMode,
+  MountMapError,
+} from "@mapcairn/map";
 import type {
   MapHandle,
   MountLanguage,
@@ -156,6 +161,22 @@ export interface MapCairnMapElement extends HTMLElement {
    * releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   setLayerEnabled(id: string, enabled: boolean): void;
+  /**
+   * Picks a basemap as the person does in Map options, so the choice is saved.
+   * Does nothing while the element has no map. An `id` the map does not offer is
+   * sent as `mapcairn-error`, as any mistake in what the page gave. See
+   * `MapHandle.chooseBasemap`. In releases after `0.2.0`, not in `0.2.0` or any
+   * earlier release.
+   */
+  chooseBasemap(id: string): void;
+  /**
+   * Opens the measure tool showing these points, replacing those of a
+   * measurement that is open. Does nothing while the element has no map. A
+   * `mode` or a point that is not valid is sent as `mapcairn-error`. See
+   * `MapHandle.showMeasurement`. In releases after `0.2.0`, not in `0.2.0` or
+   * any earlier release.
+   */
+  showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
 
   /** Listens for one of the element's events, typed by its name. */
   addEventListener<K extends keyof MapCairnMapEventMap>(

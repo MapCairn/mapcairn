@@ -235,6 +235,8 @@ export interface MapController {
   readonly clearPin: () => void;
 
   readonly toggleMeasure: () => void;
+  /** Opens the measure tool, or leaves it open when it is. */
+  readonly openMeasure: () => void;
   readonly finishMeasure: () => void;
   readonly addPointAtCentre: () => void;
 

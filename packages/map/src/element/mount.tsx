@@ -24,6 +24,7 @@ import type { MapCairnOptions, MapHandle, MapHandleEvents } from "./types";
 import {
   assertBasemap,
   assertLayerEnabled,
+  assertMeasurement,
   assertPartialView,
   assertTheme,
   validateOptions,
@@ -261,6 +262,20 @@ export function mountMapCairn(
       if (update.basemap !== undefined) {
         controller.setPageBasemap(update.basemap);
       }
+    },
+    chooseBasemap: (id) => {
+      if (destroyed) {
+        return;
+      }
+      assertBasemap(valid.basemaps, id);
+      controller.chooseBasemap(id);
+    },
+    showMeasurement: (mode, points) => {
+      if (destroyed) {
+        return;
+      }
+      assertMeasurement(mode, points);
+      bridge.showMeasurement(mode, points);
     },
     layersState: bridge.layers,
     setLayerEnabled: (id, enabled) => {

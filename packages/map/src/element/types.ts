@@ -12,6 +12,7 @@ import type {
   TourStep,
   ViewState,
 } from "@mapcairn/core";
+import type { MeasureMode } from "../tools";
 import type { MountMapError } from "./MountMapError";
 import type { MapLayersState, MapStore } from "./stores";
 import type { MapTool } from "./tools";
@@ -310,6 +311,25 @@ export interface MapHandle {
   setView(view: Partial<ViewState>, options?: SetViewOptions): void;
   /** Changes the basemap or the theme. Does nothing after `destroy()`. */
   update(update: MapUpdate): void;
+  /**
+   * Picks a basemap as the person does in Map options: the choice is saved, and
+   * written to the shared link, once the map has loaded it, and a basemap whose
+   * provider proves to be down is undone. `update({ basemap })` is the page's
+   * own choice and saves nothing. Does nothing after `destroy()`. In releases
+   * after `0.2.0`, not in `0.2.0` or any earlier release.
+   * @throws MountMapError when `id` is not a basemap the map offers.
+   */
+  chooseBasemap(id: string): void;
+  /**
+   * Opens the measure tool showing these points in this mode, replacing the
+   * mode and points of a measurement that is open. No points shows an empty
+   * measurement. Does nothing when the page did not name the `measure` tool,
+   * before the interface has drawn, and after `destroy()`. In releases after
+   * `0.2.0`, not in `0.2.0` or any earlier release.
+   * @throws MountMapError when `mode` is not `"distance"` or `"area"`, or a
+   * point is not a latitude and longitude in range.
+   */
+  showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /**
    * The layers the map offers and whether each is on, as a store: read it with
    * `getState()` and listen with `subscribe(listener)`. It is `loading`, with
