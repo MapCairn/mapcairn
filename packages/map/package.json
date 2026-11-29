@@ -68,7 +68,8 @@
   "scripts": {
     "build": "node ../../scripts/buildPackage.mjs",
     "test": "vitest run",
-    "typecheck": "npm --prefix ../.. run build:sdk && tsc --noEmit"
+    "fixture:start": "vite build --config e2e/fixture/vite.config.ts && vite preview --config e2e/fixture/vite.config.ts",
+    "typecheck": "npm --prefix ../.. run build:sdk && tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -87,10 +88,12 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@mapcairn/core": "0.2.0",
     "@mapcairn/react": "0.2.0",
     "@mapcairn/theme": "0.2.0",
     "@phosphor-icons/core": "^2.1.1",
+    "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",

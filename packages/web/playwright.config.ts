@@ -28,6 +28,16 @@ const browserBaseURL = `http://127.0.0.1:${browserPort}`;
 const BROWSER_ROUTE_SPECS = /browser-route\/[\w-]+\.spec\.ts$/;
 const BROWSER_ROUTE_WALK = /browser-route\/walk\.spec\.ts$/;
 
+// The component-states fixture (packages/map/e2e) is a plain page that shows
+// every primitive of the map interface in every state, served by
+// `npm run fixture:start -w @mapcairn/map` on a port of its own, which that
+// package's Vite config reads from the same variable. Its specs run in their
+// own projects, so they are part of `npm run e2e` and `npm run a11y` and of the
+// CI shards, and the host's projects leave them out by their test directory.
+const fixturePort = process.env.MAPCAIRN_FIXTURE_PORT || "4894";
+const fixtureBaseURL = `http://127.0.0.1:${fixturePort}`;
+const FIXTURE_TEST_DIR = "../map/e2e";
+
 // Specs that WebKit (iPhone) runs as well: MapLibre's worker startup, the
 // keyboard model and the bottom sheet are where iOS has behaved differently.
 // The layout and accessibility matrices stay on Chromium: they share CSS with
@@ -208,6 +218,25 @@ export default defineConfig<MapCairnOptions>({
       testMatch: BROWSER_ROUTE_WALK,
       use: { ...devices["Desktop Safari"], baseURL: browserBaseURL },
     },
+    {
+      name: "fixture-chromium",
+      testDir: FIXTURE_TEST_DIR,
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: fixtureBaseURL,
+        launchOptions: { executablePath },
+      },
+    },
+    {
+      name: "fixture-mobile-chromium",
+      testDir: FIXTURE_TEST_DIR,
+      grepInvert: /@desktop-viewport/,
+      use: {
+        ...devices["Pixel 7"],
+        baseURL: fixtureBaseURL,
+        launchOptions: { executablePath },
+      },
+    },
   ],
   webServer: [
     {
@@ -222,6 +251,12 @@ export default defineConfig<MapCairnOptions>({
       url: `${browserBaseURL}/function.html`,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
+    },
+    {
+      command: "npm run fixture:start -w @mapcairn/map",
+      url: fixtureBaseURL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
     },
   ],
 });
