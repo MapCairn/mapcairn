@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
+import { cpuMillis } from "../propertyTesting/cpuMillis";
 import {
   type KmlGeometry,
   type KmlReading,
@@ -431,13 +432,14 @@ describe("readKml", () => {
       (count) =>
         `<kml><Placemark><Polygon>${"<innerBoundaryIs/>".repeat(count)}</Polygon></Placemark></kml>`,
     ];
-    /** The fastest of a few runs, so a pause from other work does not count. */
+    /** The fastest of a few runs, in processor time so a busy machine does not count. */
     const fastest = (text: string) => {
       let best = Number.POSITIVE_INFINITY;
       for (let run = 0; run < 3; run += 1) {
-        const started = performance.now();
-        readKml(text, () => true);
-        best = Math.min(best, performance.now() - started);
+        best = Math.min(
+          best,
+          cpuMillis(() => readKml(text, () => true)),
+        );
       }
       return best;
     };

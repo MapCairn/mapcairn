@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { Feature, Geometry } from "geojson";
 import { describe, expect, it } from "vitest";
+import { cpuMillis } from "../propertyTesting/cpuMillis";
 import { failureOf } from "../propertyTesting/failureOf";
 import { GeometryError } from "./errors";
 import {
@@ -454,17 +455,18 @@ describe("parseWkt on hostile input", () => {
   const LIMIT_MS = 5000;
   const SIZE = 500_000;
 
-  /** Runs `text` through the parser and returns how long it took. */
+  /** Runs `text` through the parser and returns the processor time it took. */
   function time(text: string): { elapsed: number; failed: boolean } {
-    const start = performance.now();
     let failed = false;
-    try {
-      parseWkt(text);
-    } catch (error) {
-      expect(error).toBeInstanceOf(GeometryError);
-      failed = true;
-    }
-    return { elapsed: performance.now() - start, failed };
+    const elapsed = cpuMillis(() => {
+      try {
+        parseWkt(text);
+      } catch (error) {
+        expect(error).toBeInstanceOf(GeometryError);
+        failed = true;
+      }
+    });
+    return { elapsed, failed };
   }
 
   it("reads a very long run of spaces", () => {
@@ -964,12 +966,13 @@ describe("readWktRecovering", () => {
     // Regression guard: looking for a bracket that is not there from every
     // geometry would read the rest of the text each time.
     const text = "POINT M (1 2 3\n".repeat(60_000);
-    const started = performance.now();
     const iterator = readWktRecovering(text);
-    for (let taken = 0; taken < 500; taken += 1) {
-      expect(iterator.next().done).toBe(false);
-    }
-    expect(performance.now() - started).toBeLessThan(5000);
+    const used = cpuMillis(() => {
+      for (let taken = 0; taken < 500; taken += 1) {
+        expect(iterator.next().done).toBe(false);
+      }
+    });
+    expect(used).toBeLessThan(5000);
   });
 
   it("goes on after a character it does not know", () => {
@@ -1021,12 +1024,13 @@ describe("readWktRecovering", () => {
     // Regression guard: finding the end of the line afresh for each skipped
     // geometry made this read quadratic in the length of the line.
     const text = "POINT M (1 2 3) ".repeat(62_500);
-    const started = performance.now();
     const iterator = readWktRecovering(text);
-    for (let taken = 0; taken < 500; taken += 1) {
-      expect(iterator.next().done).toBe(false);
-    }
-    expect(performance.now() - started).toBeLessThan(1000);
+    const used = cpuMillis(() => {
+      for (let taken = 0; taken < 500; taken += 1) {
+        expect(iterator.next().done).toBe(false);
+      }
+    });
+    expect(used).toBeLessThan(1000);
   });
 
   it("honours the axis order", () => {
