@@ -167,6 +167,24 @@ describe("createThemeStylesheet", () => {
     ]);
   });
 
+  it("matches an #id scope on its own theme attribute, or on the page's while it has none", () => {
+    const { css } = passed(createThemeStylesheet(brand, { scope: "#map" }));
+    const accent = nameOf(tokens.color.accent);
+
+    expect(
+      readRules(css)
+        .filter((rule) => accent in rule.declarations)
+        .map((rule) => rule.selector),
+    ).toEqual([
+      ':root[data-theme="light"] #map:not([data-theme])',
+      ":root:not([data-theme]) #map:not([data-theme])",
+      ':root #map[data-theme="light"]',
+      ':root[data-theme="dark"] #map:not([data-theme])',
+      ":root:not([data-theme]) #map:not([data-theme])",
+      ':root #map[data-theme="dark"]',
+    ]);
+  });
+
   it("puts every rule inside the guards, so high contrast and forced colours keep the SDK values", () => {
     const { css } = passed(createThemeStylesheet(brand, { scope: "#host" }));
     const rules = readRules(css);
