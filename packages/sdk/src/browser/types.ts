@@ -5,6 +5,7 @@ import type {
   LayerDefinition,
   LayerSource,
   LocationProvider,
+  RoutingProvider,
   SearchProvider,
   SuggestionProvider,
   ThemeChoice,
@@ -22,7 +23,8 @@ export type {
 
 /**
  * The providers a page writes itself. Each is optional. A tool that needs one
- * (`"search"`, `"locate"`) is left out, with one warning that names the fix, when it is missing.
+ * (`"search"`, `"directions"`, `"locate"`) is left out, with one warning that
+ * names the fix, when it is missing.
  */
 export interface MountServices {
   /** Finds places by name. Throw `SearchError` when a search fails. */
@@ -31,6 +33,14 @@ export interface MountServices {
   readonly suggestions?: SuggestionProvider;
   /** Finds where the person is. Throw `LocationError` when it cannot. */
   readonly location?: LocationProvider;
+  /**
+   * Finds routes and travel-time areas for the `"directions"` tool, which also
+   * offers a search for places when `search` is given. Throw `RoutingError`
+   * when it cannot. Give the credits its service asks for as `credits`; the map
+   * lists them while a route or area is drawn. In releases after `0.2.0`, not
+   * in `0.2.0` or any earlier release.
+   */
+  readonly routing?: RoutingProvider;
   /**
    * Loads the features of a layer that comes from a feed or a query, and
    * answers a tap on a layer that identifies. Needed by such layers only.

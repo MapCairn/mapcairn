@@ -1,0 +1,924 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+/**
+ * The draw and directions tools as a mounted map wires them: what each press,
+ * click and key reaches, what is drawn and credited, and what is let go of.
+ */
+import {
+  createFakeMapAdapterFactory,
+  createFakeServices,
+  decodeShapes,
+  emptyLayerCatalogue,
+  FakeClipboard,
+  FakeLayerSource,
+  type FakeMapAdapter,
+  FakeRoutingProvider,
+  MemoryUrlState,
+  SAMPLE_FEED_LAYER,
+  type Services,
+  samplePoint,
+} from "@mapcairn/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defineMapCairnElement } from "./defineMapCairnElement";
+import {
+  button,
+  container,
+  destroyMounted,
+  drawn,
+  type Harness,
+  harness,
+  mount,
+  mountOn,
+  remember,
+  testDefaults,
+} from "./elementTestHarness";
+import type { MapCairnMapElement } from "./elementTypes";
+import { mountMapCairn } from "./mount";
+import type { MapCairnOptions, MapHandle } from "./types";
+
+afterEach(destroyMounted);
+
+/** A shared link's shapes, as written: one line across the antimeridian. */
+const LINKED_SHAPES = "lgkh9BgkztgBA_nm7gC";
+const TOOLBAR = '[data-testid="draw-toolbar"]';
+const STATUS = '[data-testid="draw-status"]';
+const PANEL = '[data-testid="directions-panel"]';
+const MEMBERS = { timeout: 3000 };
+
+interface Mounted {
+  readonly element: HTMLElement;
+  readonly handle: MapHandle;
+  readonly adapter: () => FakeMapAdapter;
+}
+
+async function drawnMap(
+  options: MapCairnOptions,
+  services: Partial<Services> = {},
+  tools: Harness = harness(),
+): Promise<Mounted> {
+  const element = container();
+  const handle = remember(
+    mount(element, options, {
+      ...tools.dependencies,
+      decorateServices: (built: Services) => ({ ...built, ...services }),
+    }),
+  );
+  await drawn(handle);
+  return {
+    element,
+    handle,
+    adapter: () => tools.adapters[0] as FakeMapAdapter,
+  };
+}
+
+function find(element: HTMLElement, selector: string): Promise<HTMLElement> {
+  return vi.waitFor(() => {
+    const found = element.querySelector<HTMLElement>(selector);
+    expect(found, selector).not.toBeNull();
+    return found as HTMLElement;
+  });
+}
+
+function testId(element: HTMLElement, id: string): Promise<HTMLElement> {
+  return find(element, `[data-testid="${id}"]`);
+}
+
+function gone(element: HTMLElement, selector: string): Promise<void> {
+  return vi.waitFor(() =>
+    expect(element.querySelector(selector), selector).toBeNull(),
+  );
+}
+
+function says(element: HTMLElement, id: string, text: string): Promise<void> {
+  return vi.waitFor(
+    () =>
+      expect(
+        element.querySelector(`[data-testid="${id}"]`)?.textContent,
+      ).toContain(text),
+    MEMBERS,
+  );
+}
+
+function press(target: Element, key: string): KeyboardEvent {
+  const event = new KeyboardEvent("keydown", {
+    key,
+    bubbles: true,
+    cancelable: true,
+  });
+  target.dispatchEvent(event);
+  return event;
+}
+
+const region = (element: HTMLElement) => find(element, "[data-map-host]");
+const sheet = (element: HTMLElement) => find(element, '[data-chrome="sheet"]');
+const sheetTitle = async (element: HTMLElement) =>
+  (await sheet(element)).querySelector("h2")?.textContent;
+const spoken = (element: HTMLElement) =>
+  [...element.querySelectorAll('[data-testid^="live-region-"]')]
+    .map((node) => node.textContent)
+    .join(" ");
+function typeInto(input: HTMLInputElement, text: string): void {
+  Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  )?.set?.call(input, text);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+const creditsText = (element: HTMLElement) =>
+  element.querySelector('[data-chrome="attribution-popover"]')?.textContent ??
+  "";
+
+async function startDrawing(mounted: Mounted): Promise<HTMLElement> {
+  const opener = await button(mounted.element, "Draw shapes");
+  opener.focus();
+  opener.click();
+  await find(mounted.element, TOOLBAR);
+  return opener;
+}
+
+async function drawTwoPoints(mounted: Mounted): Promise<void> {
+  await startDrawing(mounted);
+  mounted.adapter().simulateClick({ lat: 1, lng: 1 });
+  await says(mounted.element, "draw-status", "Polygon 1, 1 point");
+  mounted.adapter().simulateClick({ lat: 1, lng: 2 });
+  await says(mounted.element, "draw-status", "Polygon 1, 2 points");
+}
+
+/** Draws a finished point, which is selected and has a handle. */
+async function drawAPoint(mounted: Mounted): Promise<void> {
+  await startDrawing(mounted);
+  (await testId(mounted.element, "draw-mode"))
+    .querySelector<HTMLElement>('[role="radio"]')
+    ?.click();
+  await vi.waitFor(() =>
+    expect(
+      mounted.element
+        .querySelector('[data-testid="draw-mode"] [role="radio"]')
+        ?.getAttribute("aria-checked"),
+    ).toBe("true"),
+  );
+  mounted.adapter().simulateClick({ lat: 5, lng: 5 });
+  await says(mounted.element, "draw-status", "Point 1");
+}
+
+describe("the draw tool on a mounted map", () => {
+  it("is not there when the tool is not named", async () => {
+    const { element } = await drawnMap({ tools: ["measure"] });
+    await button(element, "Measure distance and area");
+    expect(
+      element.querySelector('button[aria-label="Draw shapes"]'),
+    ).toBeNull();
+  });
+
+  it("opens from its button, which says it is on, and closes from it", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    const opener = await startDrawing(mounted);
+    expect(opener.getAttribute("aria-pressed")).toBe("true");
+    opener.click();
+    await gone(mounted.element, TOOLBAR);
+    expect(opener.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("shows the crosshair cursor while it takes the taps, as measuring does", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    const map = await region(mounted.element);
+    const plain = map.className;
+    const opener = await startDrawing(mounted);
+    await vi.waitFor(() => expect(map.className).not.toBe(plain));
+    opener.click();
+    await vi.waitFor(() => expect(map.className).toBe(plain));
+  });
+
+  it("draws a shape from clicks on the map, which the page still hears of", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    const clicks: unknown[] = [];
+    mounted.handle.on("click", (position) => clicks.push(position));
+    await drawTwoPoints(mounted);
+    await testId(mounted.element, "draw-overlay");
+    expect(clicks).toHaveLength(2);
+  });
+
+  it("gives the map the handles of the selected shape, and moves a vertex dragged by one", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await drawAPoint(mounted);
+    await vi.waitFor(() =>
+      expect(mounted.adapter().editHandles()).not.toHaveLength(0),
+    );
+    mounted.adapter().simulatePointerDown({ lat: 5, lng: 5 });
+    mounted.adapter().simulatePointerMove({ lat: 9, lng: 9 });
+    mounted.adapter().simulatePointerUp({ lat: 9, lng: 9 });
+    await vi.waitFor(() =>
+      expect(mounted.adapter().editHandles()[0]?.position).toEqual({
+        lat: 9,
+        lng: 9,
+      }),
+    );
+  });
+
+  it("draws the selected shape's handle over the map, larger while a mouse is over it", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await drawAPoint(mounted);
+    const handle = await testId(mounted.element, "draw-handle");
+    expect(handle.getAttribute("data-hovered")).toBe("false");
+    expect(
+      (await testId(mounted.element, "draw-shape")).getAttribute(
+        "data-selected",
+      ),
+    ).toBe("true");
+    await vi.waitFor(() =>
+      expect(mounted.adapter().editHandles()).not.toHaveLength(0),
+    );
+    mounted.adapter().simulatePointerMove({ lat: 5, lng: 5 });
+    await vi.waitFor(() =>
+      expect(
+        mounted.element
+          .querySelector('[data-testid="draw-handle"]')
+          ?.getAttribute("data-hovered"),
+      ).toBe("true"),
+    );
+  });
+
+  it("takes the draw keys on the map region, and keeps the tool open when Escape drops the shape", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await startDrawing(mounted);
+    const map = await region(mounted.element);
+    expect(press(map, " ").defaultPrevented).toBe(true);
+    await says(mounted.element, "draw-status", "Polygon 1, 1 point");
+    press(map, "Escape");
+    await says(mounted.element, "draw-status", "Nothing drawn yet");
+    expect(mounted.element.querySelector(TOOLBAR)).not.toBeNull();
+    press(map, "Escape");
+    await gone(mounted.element, TOOLBAR);
+  });
+
+  it("closes with Escape from the toolbar, with focus back on Draw", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    const opener = await startDrawing(mounted);
+    press(await testId(mounted.element, "draw-done"), "Escape");
+    await gone(mounted.element, TOOLBAR);
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it("lists the draw keys in the map's instructions only while drawing", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    const map = await region(mounted.element);
+    const help = () =>
+      document.getElementById(map.getAttribute("aria-describedby") ?? "")
+        ?.textContent ?? "";
+    expect(help()).not.toContain("Space");
+    const opener = await startDrawing(mounted);
+    await vi.waitFor(() => expect(help()).toContain("Space"));
+    opener.click();
+    await vi.waitFor(() => expect(help()).not.toContain("Space"));
+  });
+
+  it("lists the drawing keys in Help", async () => {
+    const mounted = await drawnMap({ tools: ["draw", "settings"] });
+    (await button(mounted.element, "Settings")).click();
+    await testId(mounted.element, "help-drawing");
+  });
+
+  it("drops an unfinished shape when Draw closes the tool", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await drawTwoPoints(mounted);
+    await testId(mounted.element, "draw-overlay");
+    (await button(mounted.element, "Draw shapes")).click();
+    await gone(mounted.element, TOOLBAR);
+    await gone(mounted.element, '[data-testid="draw-overlay"]');
+    await startDrawing(mounted);
+    await says(mounted.element, "draw-status", "Nothing drawn yet");
+  });
+
+  it("keeps the shapes on the map once the tool has closed", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await drawAPoint(mounted);
+    (await testId(mounted.element, "draw-done")).click();
+    await gone(mounted.element, TOOLBAR);
+    await testId(mounted.element, "draw-overlay");
+    await vi.waitFor(() =>
+      expect(mounted.adapter().editHandles()).toHaveLength(0),
+    );
+  });
+
+  it("keeps the unfinished shape under Settings, and resumes with focus on Shapes", async () => {
+    const mounted = await drawnMap({ tools: ["draw", "settings"] });
+    await drawTwoPoints(mounted);
+    (await button(mounted.element, "Settings")).click();
+    await gone(mounted.element, TOOLBAR);
+    press(await sheet(mounted.element), "Escape");
+    await says(mounted.element, "draw-status", "Polygon 1, 2 points");
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        mounted.element.querySelector('[data-testid="draw-shapes"]'),
+      ),
+    );
+  });
+
+  it("opens a sheet of the Shapes section alone from its toolbar without Map options, under a title of its own", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await drawTwoPoints(mounted);
+    (await testId(mounted.element, "draw-shapes")).click();
+    const content = await testId(mounted.element, "sheet-content");
+    expect(await sheetTitle(mounted.element)).toBe("Shapes and export");
+    expect(
+      [...content.querySelectorAll("[data-testid^='sheet-section-']")].map(
+        (node) => node.getAttribute("data-testid"),
+      ),
+    ).toEqual(["sheet-section-shapes"]);
+    // The sheet focuses its title as it opens.
+    await vi.waitFor(() =>
+      expect(document.activeElement?.textContent).toBe("Shapes and export"),
+    );
+    expect(content.querySelector("h3")?.textContent).toBe("Shapes");
+    (await button(mounted.element, "Close")).click();
+    await says(mounted.element, "draw-status", "Polygon 1, 2 points");
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        mounted.element.querySelector('[data-testid="draw-shapes"]'),
+      ),
+    );
+  });
+
+  it("opens Map options on the Shapes section when the map has it", async () => {
+    const mounted = await drawnMap({ tools: ["draw", "map-options"] });
+    await startDrawing(mounted);
+    (await testId(mounted.element, "draw-shapes")).click();
+    await testId(mounted.element, "sheet-section-basemap");
+    expect(await sheetTitle(mounted.element)).toBe("Map options");
+    await testId(mounted.element, "sheet-section-shapes");
+    expect(
+      (await button(mounted.element, "Map options")).getAttribute(
+        "aria-expanded",
+      ),
+    ).toBe("true");
+  });
+
+  it("puts no Shapes section in Map options without the draw tool", async () => {
+    const mounted = await drawnMap({ tools: ["map-options"] });
+    (await button(mounted.element, "Map options")).click();
+    await testId(mounted.element, "sheet-section-basemap");
+    expect(
+      mounted.element.querySelector('[data-testid="sheet-section-shapes"]'),
+    ).toBeNull();
+  });
+
+  it("draws the shapes into a saved image of the map", async () => {
+    const mounted = await drawnMap({ tools: ["draw", "map-options"] });
+    await drawAPoint(mounted);
+    const image = vi.spyOn(mounted.adapter(), "toImage");
+    (await button(mounted.element, "Map options")).click();
+    (await testId(mounted.element, "save-image-button")).click();
+    await vi.waitFor(() => expect(image).toHaveBeenCalled());
+    expect(image.mock.calls[0]?.[0]).toHaveProperty("drawing");
+  });
+
+  it("takes a tap on a layer for itself, so the page hears no featuretap", async () => {
+    await expectNoFeatureTapUnder("Draw shapes", ["draw", "map-options"]);
+  });
+});
+
+/** Turns a layer on, opens the tool named, and taps a point of the layer. */
+async function expectNoFeatureTapUnder(
+  opener: string,
+  tools: MapCairnOptions["tools"],
+): Promise<void> {
+  const source = new FakeLayerSource();
+  source.setFeatures(SAMPLE_FEED_LAYER.id, [
+    samplePoint("a", { value: 3, kind: "keep" }),
+  ]);
+  const mounted = await drawnMap({
+    tools: tools ?? [],
+    layers: [SAMPLE_FEED_LAYER],
+    services: {
+      layerSource: source,
+      routing: new FakeRoutingProvider(),
+    },
+  });
+  const taps = vi.fn();
+  mounted.handle.on("featuretap", taps);
+  (await button(mounted.element, "Map options")).click();
+  (
+    await find(
+      mounted.element,
+      `[data-testid="layer-${SAMPLE_FEED_LAYER.id}"] [role="switch"]`,
+    )
+  ).click();
+  await vi.waitFor(() =>
+    expect(mounted.adapter().featuresOf(SAMPLE_FEED_LAYER.id)).toHaveLength(1),
+  );
+  mounted.adapter().simulateFeatureTap(SAMPLE_FEED_LAYER.id, "a");
+  expect(taps).toHaveBeenCalledTimes(1);
+  (await button(mounted.element, "Close")).click();
+  const tool = await button(mounted.element, opener);
+  tool.click();
+  await vi.waitFor(() =>
+    expect(tool.getAttribute("aria-pressed")).toBe("true"),
+  );
+  mounted.adapter().simulateFeatureTap(SAMPLE_FEED_LAYER.id, "a");
+  expect(taps).toHaveBeenCalledTimes(1);
+}
+
+describe("a shared link's shapes on a mounted map", () => {
+  const linked = () => new MemoryUrlState({ shapes: LINKED_SHAPES });
+
+  it("are loaded and announced with the draw tool", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] }, { url: linked() });
+    await testId(mounted.element, "draw-overlay");
+    await vi.waitFor(
+      () =>
+        expect(spoken(mounted.element)).toContain(
+          "1 shape loaded from the link.",
+        ),
+      MEMBERS,
+    );
+  });
+
+  // What is said of them comes only from loading them, so shapes that are not
+  // loaded are not spoken of either.
+  it("are not loaded without the draw tool", async () => {
+    const mounted = await drawnMap(
+      { tools: ["map-options"] },
+      { url: linked() },
+    );
+    // A pin is drawn on the layer the shapes would be on, which draws what it
+    // holds at once: shapes that had been loaded would be there with it.
+    press(await region(mounted.element), "p");
+    await testId(mounted.element, "pin-marker");
+    expect(
+      mounted.element.querySelector('[data-testid="draw-overlay"]'),
+    ).toBeNull();
+  });
+
+  it("are copied back in the link in the same words", async () => {
+    const clipboard = new FakeClipboard();
+    const mounted = await drawnMap(
+      { tools: ["draw"] },
+      { url: linked(), clipboard },
+    );
+    await startDrawing(mounted);
+    (await testId(mounted.element, "draw-shapes")).click();
+    (await testId(mounted.element, "shapes-copy-link")).click();
+    await vi.waitFor(() => expect(clipboard.written).toHaveLength(1));
+    expect(clipboard.written[0]).toBe(
+      "https://mapcairn.example/#shapes=lgkh9BgkztgBA_nm7gC",
+    );
+    expect(decodeShapes(LINKED_SHAPES)?.[0]?.kind).toBe("line");
+  });
+
+  it("are offered no Copy link, and the note speaks of none, where the clipboard or the address stands in", async () => {
+    for (const port of ["clipboard", "url"] as const) {
+      const tools = harness();
+      const element = container();
+      const defaults = testDefaults(tools.dependencies);
+      await drawn(
+        remember(
+          mountMapCairn(
+            element,
+            { tools: ["draw"] },
+            { ...defaults, standIns: () => new Set([port]) },
+          ),
+        ),
+      );
+      (await button(element, "Draw shapes")).click();
+      (await testId(element, "draw-shapes")).click();
+      const section = await testId(element, "sheet-section-shapes");
+      await testId(element, "shapes-export-geojson");
+      expect(
+        element.querySelector('[data-testid="shapes-copy-link"]'),
+        port,
+      ).toBeNull();
+      expect(section.textContent).toContain("nothing is uploaded.");
+      expect(section.textContent).not.toContain("link");
+    }
+  });
+});
+
+async function startDirections(mounted: Mounted): Promise<HTMLElement> {
+  const opener = await button(mounted.element, "Directions");
+  opener.focus();
+  opener.click();
+  await find(mounted.element, PANEL);
+  return opener;
+}
+
+async function routed(
+  routing: FakeRoutingProvider,
+  options: MapCairnOptions = {},
+): Promise<Mounted> {
+  const mounted = await drawnMap({
+    tools: ["directions"],
+    ...options,
+    services: { routing },
+  });
+  await startDirections(mounted);
+  mounted.adapter().simulateClick({ lat: 1, lng: 1 });
+  mounted.adapter().simulateClick({ lat: 1, lng: 2 });
+  await vi.waitFor(() =>
+    expect(
+      mounted.element.querySelectorAll('[data-testid="directions-stop-row"]'),
+    ).toHaveLength(2),
+  );
+  return mounted;
+}
+
+async function askForRoute(mounted: Mounted): Promise<void> {
+  (await testId(mounted.element, "directions-get-route")).click();
+}
+
+describe("the directions tool on a mounted map", () => {
+  it("is left out without a routing provider, with the warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { element } = await drawnMap({ tools: ["directions", "measure"] });
+    await button(element, "Measure distance and area");
+    expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('"directions" needs a routing provider'),
+    );
+  });
+
+  it("is not there when the tool is not named, even with a provider", async () => {
+    const { element } = await drawnMap({
+      tools: ["measure"],
+      services: { routing: new FakeRoutingProvider() },
+    });
+    await button(element, "Measure distance and area");
+    expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
+  });
+
+  it("opens its panel in the sheet its button controls, titled Directions, with the crosshair", async () => {
+    const mounted = await drawnMap({
+      tools: ["directions"],
+      services: { routing: new FakeRoutingProvider() },
+    });
+    const map = await region(mounted.element);
+    const plain = map.className;
+    const opener = await startDirections(mounted);
+    expect(opener.getAttribute("aria-pressed")).toBe("true");
+    const panel = await sheet(mounted.element);
+    expect(opener.getAttribute("aria-controls")).toBe(panel.id);
+    expect(panel.id).not.toBe("");
+    expect(await sheetTitle(mounted.element)).toBe("Directions");
+    expect(
+      mounted.element.querySelector('[data-testid="sheet-content"]'),
+    ).toBeNull();
+    await testId(mounted.element, "directions-crosshair");
+    expect(map.className).not.toBe(plain);
+  });
+
+  it("adds stops from clicks, draws them and the route it asks the provider for", async () => {
+    const routing = new FakeRoutingProvider();
+    const mounted = await routed(routing);
+    await testId(mounted.element, "directions-overlay");
+    expect(
+      mounted.element.querySelectorAll('[data-testid="directions-stop"]'),
+    ).toHaveLength(2);
+    expect(routing.routeCalls).toHaveLength(0);
+    await askForRoute(mounted);
+    await testId(mounted.element, "directions-result");
+    expect(routing.routeCalls[0]?.stops).toEqual([
+      { lat: 1, lng: 1 },
+      { lat: 1, lng: 2 },
+    ]);
+    await vi.waitFor(() =>
+      expect(
+        mounted
+          .adapter()
+          .drawnLayers()
+          .map((l) => l.id),
+      ).toContain(":route"),
+    );
+  });
+
+  it("closes with Escape from the panel, keeping the stops, with focus back on Directions", async () => {
+    const mounted = await routed(new FakeRoutingProvider());
+    const opener = await button(mounted.element, "Directions");
+    press(await testId(mounted.element, "directions-get-route"), "Escape");
+    await gone(mounted.element, PANEL);
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+    expect(
+      mounted.element.querySelectorAll('[data-testid="directions-stop"]'),
+    ).toHaveLength(2);
+    await gone(mounted.element, '[data-testid="directions-crosshair"]');
+  });
+
+  it("closes with the sheet's Close button, keeping its title", async () => {
+    const mounted = await routed(new FakeRoutingProvider());
+    (await button(mounted.element, "Close")).click();
+    await gone(mounted.element, PANEL);
+    expect(await sheetTitle(mounted.element)).toBe("Directions");
+  });
+
+  it("offers the dropped pin as a stop", async () => {
+    const mounted = await drawnMap({
+      tools: ["directions", "map-options"],
+      services: { routing: new FakeRoutingProvider() },
+    });
+    await startDirections(mounted);
+    press(await region(mounted.element), "p");
+    (await testId(mounted.element, "directions-add-pin")).click();
+    await says(mounted.element, "directions-stops", "Dropped pin");
+  });
+
+  it("takes a tap on a layer for itself, so the page hears no featuretap", async () => {
+    await expectNoFeatureTapUnder("Directions", ["directions", "map-options"]);
+  });
+
+  it("offers a place search, which asks the search provider the page gave", async () => {
+    const search = {
+      search: vi.fn(() => Promise.resolve([])),
+      reverse: () => Promise.resolve(null),
+    };
+    const mounted = await drawnMap({
+      tools: ["directions"],
+      services: { routing: new FakeRoutingProvider(), search },
+    });
+    await startDirections(mounted);
+    typeInto(
+      (await testId(
+        mounted.element,
+        "directions-search-input",
+      )) as HTMLInputElement,
+      "Ben Nevis",
+    );
+    const submit = await testId(mounted.element, "directions-search-submit");
+    await vi.waitFor(() =>
+      expect(submit.getAttribute("aria-disabled")).toBeNull(),
+    );
+    submit.click();
+    await vi.waitFor(() =>
+      expect(search.search).toHaveBeenCalledWith(
+        "Ben Nevis",
+        expect.anything(),
+      ),
+    );
+  });
+
+  it("has no place search where the search provider stands in", async () => {
+    const tools = harness();
+    const element = container();
+    await drawn(
+      remember(
+        mountMapCairn(
+          element,
+          {
+            tools: ["directions"],
+            services: { routing: new FakeRoutingProvider() },
+          },
+          {
+            ...testDefaults(tools.dependencies),
+            standIns: () => new Set(["search"]),
+          },
+        ),
+      ),
+    );
+    (await button(element, "Directions")).click();
+    await testId(element, "directions-panel");
+    await testId(element, "directions-get-route");
+    expect(
+      element.querySelector('[data-testid="directions-search-input"]'),
+    ).toBeNull();
+  });
+});
+
+describe("the routing credits on a mounted map", () => {
+  const credited = () => {
+    const routing = new FakeRoutingProvider();
+    Object.assign(routing, {
+      credits: [
+        { text: "© OpenStreetMap contributors", url: "https://osm.example" },
+        { text: "Routes by Example", url: "https://routes.example/terms" },
+        { text: { key: "my.fix", text: "Fix the route data" } },
+        { text: "tools.directions.getRoute" },
+        { text: "Unsafe address", url: "javascript:alert(1)" },
+      ],
+    });
+    return routing;
+  };
+
+  it("are listed while a route is drawn, in the active language, and not before or after", async () => {
+    const mounted = await routed(credited());
+    expect(creditsText(mounted.element)).not.toContain("Routes by Example");
+    await askForRoute(mounted);
+    await vi.waitFor(() =>
+      expect(creditsText(mounted.element)).toContain("Routes by Example"),
+    );
+    const text = creditsText(mounted.element);
+    expect(text).toContain("Fix the route data");
+    expect(text).toContain("Get route");
+    expect(text).not.toContain("tools.directions.getRoute");
+    const links = [
+      ...mounted.element.querySelectorAll<HTMLAnchorElement>(
+        '[data-chrome="attribution-popover"] a',
+      ),
+    ].map((link) => link.getAttribute("href"));
+    expect(links).toContain("https://routes.example/terms");
+    expect(text).toContain("Unsafe address");
+    expect(links.join(" ")).not.toContain("javascript:");
+    (await testId(mounted.element, "directions-clear")).click();
+    await vi.waitFor(() =>
+      expect(creditsText(mounted.element)).not.toContain("Routes by Example"),
+    );
+  });
+
+  it("are listed while a travel time area is drawn", async () => {
+    const mounted = await drawnMap({
+      tools: ["directions"],
+      services: { routing: credited() },
+    });
+    await startDirections(mounted);
+    mounted.adapter().simulateClick({ lat: 1, lng: 1 });
+    await testId(mounted.element, "directions-stop-row");
+    expect(creditsText(mounted.element)).not.toContain("Routes by Example");
+    (await testId(mounted.element, "directions-area-5")).click();
+    await testId(mounted.element, "directions-area");
+    await vi.waitFor(() =>
+      expect(creditsText(mounted.element)).toContain("Routes by Example"),
+    );
+  });
+
+  it("stay while the panel is closed and the route is still drawn", async () => {
+    const mounted = await routed(credited());
+    await askForRoute(mounted);
+    await testId(mounted.element, "directions-result");
+    (await button(mounted.element, "Close")).click();
+    await gone(mounted.element, PANEL);
+    expect(creditsText(mounted.element)).toContain("Routes by Example");
+  });
+
+  it("list a credit the basemap already gives once", async () => {
+    const mounted = await routed(credited());
+    await askForRoute(mounted);
+    await testId(mounted.element, "directions-result");
+    await vi.waitFor(() =>
+      expect(creditsText(mounted.element)).toContain("Routes by Example"),
+    );
+    expect(
+      creditsText(mounted.element).split("OpenStreetMap contributors"),
+    ).toHaveLength(2);
+  });
+
+  it("are read when they are drawn, so a provider may learn them from its answer", async () => {
+    const routing = new FakeRoutingProvider();
+    const mounted = await routed(routing);
+    Object.assign(routing, { credits: [{ text: "Learned on the way" }] });
+    await askForRoute(mounted);
+    await vi.waitFor(() =>
+      expect(creditsText(mounted.element)).toContain("Learned on the way"),
+    );
+  });
+});
+
+describe("two maps with these tools", () => {
+  it("keep their own shapes and stops, and speak in their own live regions", async () => {
+    const first = await drawnMap({
+      tools: ["draw", "directions"],
+      label: "North",
+      services: { routing: new FakeRoutingProvider() },
+    });
+    const second = await drawnMap({
+      tools: ["draw", "directions"],
+      label: "South",
+      services: { routing: new FakeRoutingProvider() },
+    });
+    const controls = await Promise.all(
+      [first, second].map(async (mounted) =>
+        (await button(mounted.element, "Directions")).getAttribute(
+          "aria-controls",
+        ),
+      ),
+    );
+    expect(controls[0]).not.toBe(controls[1]);
+    await startDirections(first);
+    first.adapter().simulateClick({ lat: 1, lng: 1 });
+    await vi.waitFor(
+      () => expect(spoken(first.element)).toContain("Stop A added"),
+      MEMBERS,
+    );
+    expect(spoken(second.element).trim()).toBe("");
+    expect(
+      second.element.querySelector('[data-testid="directions-stop"]'),
+    ).toBeNull();
+    await startDrawing(second);
+    second.adapter().simulateClick({ lat: 1, lng: 1 });
+    await says(second.element, "draw-status", "Polygon 1, 1 point");
+    expect(first.element.querySelector(STATUS)).toBeNull();
+    expect(first.element.querySelector(PANEL)).not.toBeNull();
+  });
+});
+
+describe("destroying a map with these tools", () => {
+  it("aborts a route request that is running, with no error from what it rejects with", async () => {
+    const routing = new FakeRoutingProvider();
+    routing.holdNextRoute();
+    const asked = vi.spyOn(routing, "route");
+    const mounted = await routed(routing);
+    await askForRoute(mounted);
+    await vi.waitFor(() => expect(routing.routeCalls).toHaveLength(1));
+    const signal = routing.routeCalls[0]?.signal;
+    expect(signal?.aborted).toBe(false);
+    const errors = vi.spyOn(console, "error");
+    mounted.handle.destroy();
+    expect(signal?.aborted).toBe(true);
+    // The tool took the rejection first, so what it does with it is done.
+    await expect(asked.mock.results[0]?.value).rejects.toMatchObject({
+      kind: "aborted",
+    });
+    expect(mounted.element.childNodes).toHaveLength(0);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("releases the drag and hover listeners it took from the engine", async () => {
+    const taken: string[] = [];
+    const released: string[] = [];
+    const tools = harness((onCreate) =>
+      createFakeMapAdapterFactory((adapter) => {
+        const on = adapter.on.bind(adapter);
+        adapter.on = ((event: never, listener: never) => {
+          const stop = on(event, listener);
+          taken.push(event);
+          return () => {
+            released.push(event);
+            stop();
+          };
+        }) as typeof adapter.on;
+        onCreate(adapter);
+      }),
+    );
+    const mounted = await drawnMap({ tools: ["draw"] }, {}, tools);
+    const handles = (events: string[]) =>
+      events.filter((event) => event.startsWith("handle")).sort();
+    // Only the draw tool listens for a hover; the map listens for drags too.
+    await vi.waitFor(() => expect(handles(taken)).toContain("handleHover"));
+    expect(handles(taken)).toContain("handleDrag");
+    expect(handles(released)).toEqual([]);
+    mounted.handle.destroy();
+    expect(handles(released)).toEqual(handles(taken));
+  });
+
+  it("takes the handles of a selected shape off the map, and lets go of the drag listeners", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await drawAPoint(mounted);
+    const adapter = mounted.adapter();
+    await vi.waitFor(() => expect(adapter.editHandles()).not.toHaveLength(0));
+    const cleared = vi.spyOn(adapter, "setEditHandles");
+    const errors = vi.spyOn(console, "error");
+    mounted.handle.destroy();
+    expect(cleared).toHaveBeenLastCalledWith([]);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("is safe before the map is ready", async () => {
+    const errors = vi.spyOn(console, "error");
+    const element = container();
+    const handle = mountOn(element, harness(), {
+      tools: ["draw", "directions"],
+      services: { routing: new FakeRoutingProvider() },
+    });
+    const ready = handle.ready.catch((error: unknown) => error);
+    handle.destroy();
+    await ready;
+    expect(element.childNodes).toHaveLength(0);
+    expect(errors).not.toHaveBeenCalled();
+  });
+});
+
+describe("an element that draws its map again", () => {
+  const elements: MapCairnMapElement[] = [];
+  afterEach(async () => {
+    for (const element of elements.splice(0)) {
+      element.remove();
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  it("drops the shapes drawn, as it drops the pin and a measurement", async () => {
+    defineMapCairnElement("test-redraw-draw");
+    const element = document.createElement(
+      "test-redraw-draw",
+    ) as MapCairnMapElement;
+    element.getBoundingClientRect = () =>
+      ({ height: 300, width: 400 }) as DOMRect;
+    const tools = harness();
+    element.services = createFakeServices({
+      layers: emptyLayerCatalogue,
+      createMapAdapter: tools.dependencies.createMapAdapter,
+    });
+    element.setAttribute("tools", "draw");
+    elements.push(element);
+    document.body.append(element);
+    await vi.waitFor(() => expect(element.map).toBeDefined());
+    await element.map?.ready;
+    (await button(element, "Draw shapes")).click();
+    await find(element, TOOLBAR);
+    press(await region(element), " ");
+    await testId(element, "draw-overlay");
+    const first = element.map;
+    element.setAttribute("label", "Again");
+    await vi.waitFor(() => expect(element.map).not.toBe(first));
+    await element.map?.ready;
+    await button(element, "Draw shapes");
+    expect(element.querySelector('[data-testid="draw-overlay"]')).toBeNull();
+    expect(element.querySelector(TOOLBAR)).toBeNull();
+  });
+});

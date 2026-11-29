@@ -37,6 +37,7 @@ describe("the browser entry on a server", () => {
         "MapEngineError",
         "MountMapError",
         "PortAbortError",
+        "RoutingError",
         "SearchError",
         "defineMapElement",
         "mountMap",

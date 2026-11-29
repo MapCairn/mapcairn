@@ -16,7 +16,12 @@ import type * as browser from "./index";
 type SharedProperty = "basemaps" | "layers" | "languages" | "view" | "map";
 
 /** What a page of the bundle may write as `services`. */
-type Provider = "search" | "suggestions" | "location" | "layerSource";
+type Provider =
+  | "search"
+  | "suggestions"
+  | "location"
+  | "layerSource"
+  | "routing";
 
 describe("the types the bundle declares beside map's", () => {
   it("name the same events with the same details", () => {

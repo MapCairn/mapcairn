@@ -70,6 +70,14 @@ export interface MapDefaults {
   offeredBy(
     provided: Partial<Services>,
   ): Partial<Pick<Services, "basemaps" | "layers" | "languages">>;
+  /**
+   * The ports {@link MapDefaults.buildServices} fills with a stand-in for what
+   * the page gave: they answer, and nothing happens, so the interface offers
+   * nothing that would reach one. Left out when every port does its work.
+   */
+  readonly standIns?: (
+    provided: Partial<Services>,
+  ) => ReadonlySet<keyof Services>;
   /** Builds the services one map runs on. `dispose` lets go of what they hold when the map is destroyed. */
   buildServices(input: MapServicesInput): {
     readonly services: Services;

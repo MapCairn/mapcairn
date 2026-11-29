@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { FocusTarget, SurfaceState } from "@mapcairn/core";
+import type { FocusTarget, SurfaceKind, SurfaceState } from "@mapcairn/core";
 
 /** Where focus should move: a control, or the map region when `target` is null. */
 export interface FocusReturn {
   readonly target: FocusTarget | null;
 }
 
-/** Whether closing the sheet went back to the measurement it was opened over. */
-function resumedMeasuring({ surface, returnFocusTo }: SurfaceState): boolean {
-  return surface === "measure" && returnFocusTo === "measure";
+/** The tools a closing sheet goes back to, with where focus goes in each. */
+const RESUMED_FOCUS: Readonly<Partial<Record<SurfaceKind, FocusTarget>>> = {
+  measure: "measure",
+  draw: "draw-shapes",
+};
+
+/** Whether closing the sheet went back to the tool it was opened over. */
+function resumedTool({ surface, returnFocusTo }: SurfaceState): boolean {
+  const resumed = RESUMED_FOCUS[surface];
+  return resumed !== undefined && resumed === returnFocusTo;
 }
 
 /**
@@ -27,7 +34,7 @@ export function createFocusReturn() {
       }
     },
     take: (state: SurfaceState): FocusReturn | undefined => {
-      if (!pending || (state.surface !== "none" && !resumedMeasuring(state))) {
+      if (!pending || (state.surface !== "none" && !resumedTool(state))) {
         return undefined;
       }
       pending = false;

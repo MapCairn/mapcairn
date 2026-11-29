@@ -9,6 +9,7 @@
  */
 
 export type {
+  AreaGeometry,
   BasemapAttributionEntry,
   BasemapDefinition,
   BasemapSource,
@@ -73,8 +74,18 @@ export type {
   Position,
   QuerySource,
   RangeControlDefinition,
+  ReachableAreaFeature,
+  ReachableAreaRequest,
+  ReachableAreaResult,
   RelativeDate,
   RelativeTime,
+  RouteLeg,
+  RouteLineGeometry,
+  RouteRequest,
+  RouteResult,
+  RoutingCredit,
+  RoutingErrorKind,
+  RoutingProvider,
   SearchErrorKind,
   SearchOptions,
   SearchProvider,
@@ -100,6 +111,7 @@ export type {
   ThemeChoice,
   TileLayerDefinition,
   TileSource,
+  TravelMode,
   VectorHeatmapLayer,
   VectorShapeLayer,
   VectorSourceLayer,
@@ -112,6 +124,7 @@ export {
   LocationError,
   MapEngineError,
   PortAbortError,
+  RoutingError,
   SearchError,
 } from "@mapcairn/core";
 

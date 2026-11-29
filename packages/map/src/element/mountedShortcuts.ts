@@ -4,13 +4,13 @@ import type { MapTool } from "./tools";
 
 /**
  * The optional keys a mounted map has, which the hidden instructions and Help
- * list. It wires no identify or drawing, and the pin only with Map options,
- * where the pin is cleared.
+ * list. It wires no identify, drawing only with the draw tool, and the pin only
+ * with Map options, where the pin is cleared.
  */
 export function mountedShortcuts(tools: ReadonlySet<MapTool>) {
   return {
     pin: tools.has("map-options"),
     identify: false,
-    drawing: false,
+    drawing: tools.has("draw"),
   } as const;
 }

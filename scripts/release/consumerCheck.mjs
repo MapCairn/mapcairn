@@ -679,13 +679,15 @@ export function engineGraphProblems(builds) {
  * `@mapcairn/sdk/browser`, and `browser engine and worker` the two chunks the
  * first map loads, each file gzipped alone and added up. Set at about
  * 1.15 times the size each build has, so a bundled dependency or a lost
- * tree-shake fails and ordinary growth does not. Raising one is a deliberate edit in a
- * pull request.
+ * tree-shake fails and ordinary growth does not. The first load is the
+ * exception while the interface moves from React to Lit: it is set just above
+ * what it weighs now (about 305,000), as each tool the element gains is in it.
+ * Raising one is a deliberate edit in a pull request.
  *
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  [FIRST_LOAD_BUILD]: 295_000,
+  [FIRST_LOAD_BUILD]: 305_000,
   [ENGINE_BUILD]: 560_000,
   client: 248_000,
   server: 130_000,

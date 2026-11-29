@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import { FakeRoutingProvider } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MountMapError } from "./MountMapError";
 import { MAP_TOOLS, validateTools } from "./tools";
@@ -23,14 +24,40 @@ function problem(run: () => unknown): string {
 }
 
 describe("validateTools", () => {
-  it("names the five tools", () => {
+  it("names the seven tools, with directions and draw after measure", () => {
     expect(MAP_TOOLS).toEqual([
       "search",
       "map-options",
       "measure",
+      "directions",
+      "draw",
       "locate",
       "settings",
     ]);
+  });
+
+  it("keeps draw with no provider at all", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(validateTools(["draw"], {}).has("draw")).toBe(true);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("leaves out directions without a routing provider, with one warning that names the fix", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(validateTools(["directions"], {}).has("directions")).toBe(false);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      'tools: "directions" needs a routing provider, so it is not shown. Pass services.routing, or remove "directions" from tools.',
+    );
+  });
+
+  it("keeps directions, quietly, with a routing provider", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const routing = new FakeRoutingProvider();
+    expect(validateTools(["directions"], { routing }).has("directions")).toBe(
+      true,
+    );
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("offers none when left out, and when empty", () => {
@@ -54,7 +81,7 @@ describe("validateTools", () => {
 
   it("refuses an unknown name and lists the ones there are", () => {
     expect(problem(() => validateTools(["measures"], {}))).toBe(
-      'tools: "measures" is not a tool. Use any of: "search", "map-options", "measure", "locate", "settings".',
+      'tools: "measures" is not a tool. Use any of: "search", "map-options", "measure", "directions", "draw", "locate", "settings".',
     );
   });
 

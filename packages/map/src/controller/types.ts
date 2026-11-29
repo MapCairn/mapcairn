@@ -5,6 +5,7 @@ import type {
   BasemapDefinition,
   LatLng,
   LayersUrlState,
+  MapClickEvent,
   Message,
   Services,
   SheetDetent,
@@ -33,13 +34,26 @@ export interface Measurement {
   readonly clear: () => void;
 }
 
+/** The drawing the controller passes clicks to and drops an unfinished shape of. */
+export interface Drawing {
+  readonly onMapClick: (event: Pick<MapClickEvent, "latlng" | "point">) => void;
+  readonly discardDraft: () => void;
+}
+
+/** The directions the controller adds a stop to. */
+export interface DirectionsStops {
+  readonly addStop: (position: LatLng) => void;
+}
+
 /**
  * What the interface that draws a controller's state lends it: the map's
- * announcer, and the measurement it holds.
+ * announcer, and the measurement, drawing and directions it holds.
  */
 export interface MapReader {
   readonly announce: (message: Message) => void;
   readonly measurement: Measurement;
+  readonly drawing: Drawing;
+  readonly directions: DirectionsStops;
 }
 
 /** What a controller's readers draw from. */
@@ -50,12 +64,14 @@ export interface MapControllerState extends SurfacesView {
   readonly pinFocusRequest: number;
   /** The basemap to draw, which the picker shows as chosen. */
   readonly basemapId: string;
+  /** A tool that takes the map's taps is open, so a tap on a layer does nothing. */
+  readonly takesTaps: boolean;
 }
 
 /**
  * One map's behaviour, in no framework: which surface is open, the pin,
- * measuring, where focus returns, the basemap choice, the shared link and the
- * saved view. A reader draws {@link MapController.getState}, subscribes to its
+ * measuring, drawing, directions, what a click on the map means, where focus
+ * returns, the basemap choice, the shared link and the saved view. A reader draws {@link MapController.getState}, subscribes to its
  * changes and calls the rest. No method uses `this`, so each can be passed on
  * as it is. It touches no document: the reader moves focus.
  */
@@ -64,11 +80,13 @@ export interface MapController {
   readonly initialView: ViewState;
   /** The data layers the shared link names, if it names any. */
   readonly linkedLayers: LayersUrlState | undefined;
+  /** The drawn shapes the shared link carries, if it carries any. */
+  readonly linkedShapes: string | undefined;
   /** The current state. The same object is returned until something changes. */
   readonly getState: () => MapControllerState;
   /** Calls the listener after each change, never from inside `subscribe`. Returns the function that unsubscribes. */
   readonly subscribe: (listener: () => void) => () => void;
-  /** Lends the reader's announcer and measurement. Returns the function that takes them back. */
+  /** Lends the reader's announcer and tools. Returns the function that takes them back. */
   readonly connect: (reader: MapReader) => () => void;
 
   /** Opens Map options, closes it when it is open, or switches to it from Settings. */
@@ -96,8 +114,17 @@ export interface MapController {
   readonly toggleMeasure: () => void;
   readonly finishMeasure: () => void;
   readonly addPointAtCentre: () => void;
-  /** A click or tap on the map, which adds a point while measuring. */
-  readonly mapClick: (position: LatLng) => void;
+
+  readonly toggleDraw: () => void;
+  /** Closes the draw tool, dropping a shape that was not finished. */
+  readonly finishDraw: () => void;
+  /** Opens the sheet on the Shapes section, over the drawing. */
+  readonly openShapes: () => void;
+  /** Opens the directions panel, or closes it when it is open. */
+  readonly toggleDirections: () => void;
+
+  /** A click or tap on the map, which the open tool takes. */
+  readonly mapClick: (event: MapClickEvent) => void;
 
   /** The person picked a basemap. It is saved once the map has loaded it. */
   readonly chooseBasemap: (id: string) => void;

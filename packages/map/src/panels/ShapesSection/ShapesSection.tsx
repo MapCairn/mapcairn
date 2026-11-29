@@ -23,6 +23,7 @@ import { MapContext } from "../../host";
 import { dateInput, field } from "../../layers/Layers.css";
 import { FIT_MAX_ZOOM, fitPadding } from "../../layers/reveal";
 import { useFileOpener, useMessages, useSettings } from "../../services";
+import { useAnyStandIn } from "../../services/standIns";
 import type { DrawFeedback, UseDraw } from "../../tools/DrawToolbar";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
@@ -109,6 +110,8 @@ export function ShapesSection({
   const subLevel = (headingLevel + 1) as HeadingLevel;
   const fitToImport = useFitToImport();
   const canImport = useFileOpener() !== undefined;
+  // A link needs a clipboard to reach the person and an address to point at.
+  const canCopyLink = !useAnyStandIn("clipboard", "url");
   const readAs = importFeedback?.readAs;
   const orderRef = useRef<HTMLSelectElement>(null);
   const importFile = () => {
@@ -259,17 +262,23 @@ export function ShapesSection({
           >
             {t("panels.shapes.downloadWkt", {})}
           </Button>
-          <Button
-            variant="secondary"
-            icon={Link}
-            data-testid="shapes-copy-link"
-            onClick={() => void draw.copyLink()}
-          >
-            {t("panels.shapes.copyLink", {})}
-          </Button>
+          {canCopyLink ? (
+            <Button
+              variant="secondary"
+              icon={Link}
+              data-testid="shapes-copy-link"
+              onClick={() => void draw.copyLink()}
+            >
+              {t("panels.shapes.copyLink", {})}
+            </Button>
+          ) : null}
         </div>
         <Feedback feedback={feedback} testId="shapes-feedback" />
-        <p className={prose}>{t("panels.shapes.storageNote", {})}</p>
+        <p className={prose}>
+          {canCopyLink
+            ? t("panels.shapes.storageNote", {})
+            : t("panels.shapes.storageNoteWithoutLink", {})}
+        </p>
       </div>
     </Section>
   );

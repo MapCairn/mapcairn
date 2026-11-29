@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type {
-  BasemapCatalogue,
-  LatLng,
-  MapEngineError,
-  MapFeatureTap,
-  ViewState,
+import {
+  type BasemapCatalogue,
+  DRAW_KEY_HELP,
+  type LatLng,
+  type MapAdapter,
+  type MapEngineError,
+  type MapFeatureTap,
+  type ViewState,
 } from "@mapcairn/core";
 import { useEffect, useSyncExternalStore } from "react";
 import type { MapController } from "../controller/types";
 import {
   AccuracyCircle,
+  DrawOverlay,
   MapOverlayLayer,
   MapView,
   MeasureOverlay,
@@ -18,7 +21,15 @@ import {
 } from "../host";
 import { MapDataLayers, useDataLayers } from "../layers";
 import { useSettings, useTheme } from "../services";
-import { useLocate, useMeasure } from "../tools";
+import {
+  DirectionsOverlay,
+  DrawMapBindings,
+  MapDirections,
+  useDirections,
+  useLocate,
+  useMeasure,
+} from "../tools";
+import { useDrawOver } from "../tools/DrawToolbar/useDraw";
 import { MountedChrome } from "./MountedChrome";
 import { mountedShortcuts } from "./mountedShortcuts";
 import type { MapTool } from "./tools";
@@ -33,6 +44,8 @@ export interface MountedMapProps {
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers. The sheet lists them when it is a tool. */
   readonly hasLayers: boolean;
+  /** The adapter that is drawing, or null, for what drawing reads at the map's centre. */
+  readonly getAdapter: () => MapAdapter | null;
   readonly onViewChange: (view: ViewState) => void;
   readonly onClick: (position: LatLng) => void;
   readonly onFeatureTap: (tap: MapFeatureTap) => void;
@@ -43,9 +56,9 @@ export interface MountedMapProps {
  * One map's interface: the engine host with zoom, the compass, the credits and
  * the scale, and the tools the page named. A tool that is not named gets no
  * handler, so its button, box or overlay is not drawn. What the surfaces, the
- * pin and the basemap do is the controller's. The measurement, the layers and
- * the person's location live here, so the overlays and the chrome read one
- * copy.
+ * pin, the basemap and a click on the map do is the controller's. The
+ * measurement, the shapes, the stops, the layers and the person's location
+ * live here, so the overlays and the chrome read one copy.
  */
 export function MountedMap({
   controller,
@@ -53,6 +66,7 @@ export function MountedMap({
   label,
   tools,
   hasLayers,
+  getAdapter,
   onViewChange,
   onClick,
   onFeatureTap,
@@ -61,11 +75,17 @@ export function MountedMap({
   // Applies the theme shown. The controller picks the basemap that goes with it.
   useTheme();
   const { settings } = useSettings();
-  const { basemapId, measuring, pin } = useSyncExternalStore(
-    controller.subscribe,
-    controller.getState,
-    controller.getState,
+  const { basemapId, measuring, drawing, directionsOpen, takesTaps, pin } =
+    useSyncExternalStore(
+      controller.subscribe,
+      controller.getState,
+      controller.getState,
+    );
+  const draw = useDrawOver(
+    { units: settings.units, active: drawing, getAdapter },
+    () => (tools.has("draw") ? controller.linkedShapes : undefined),
   );
+  const directions = useDirections(settings.units);
   const layers = useDataLayers({ initial: controller.linkedLayers });
   const measure = useMeasure(settings.units);
   const locate = useLocate(settings.units, { announceErrors: false });
@@ -79,13 +99,16 @@ export function MountedMap({
       label={label}
       initialView={controller.initialView}
       basemap={basemaps.resolve(basemapId)}
-      cursor={measuring ? "crosshair" : "grab"}
+      cursor={takesTaps ? "crosshair" : "grab"}
       onViewChange={onViewChange}
       onBasemapApplied={controller.basemapApplied}
       onClick={(event) => {
-        controller.mapClick(event.latlng);
+        controller.mapClick(event);
         onClick(event.latlng);
       }}
+      // The draw keys come before the map's own, and only while drawing.
+      onKeyCommand={draw.keyCommand}
+      keyHelp={drawing ? DRAW_KEY_HELP : undefined}
       onLongPress={
         hasPinTool ? (event) => controller.dropPin(event.latlng) : undefined
       }
@@ -102,6 +125,8 @@ export function MountedMap({
           hasLayers={hasLayers}
           layers={layers}
           measure={measure}
+          draw={draw}
+          directions={directions}
           locate={locate}
         />
       )}
@@ -109,11 +134,20 @@ export function MountedMap({
       {hasLayers ? (
         <MapDataLayers
           layers={layers}
-          ignoreTaps={measuring}
+          ignoreTaps={takesTaps}
           onFeatureTap={onFeatureTap}
         />
       ) : null}
       <MapOverlayLayer>
+        {draw.shapes.length > 0 ? (
+          <DrawOverlay
+            shapes={draw.shapes}
+            selection={draw.selection}
+            handles={draw.handles}
+            hoveredHandle={draw.hoveredHandle}
+            testId="draw-overlay"
+          />
+        ) : null}
         {tools.has("locate") && locate.fix ? (
           <AccuracyCircle
             center={locate.fix.position}
@@ -123,8 +157,15 @@ export function MountedMap({
         {measuring ? (
           <MeasureOverlay points={measure.points} mode={measure.mode} />
         ) : null}
+        <DirectionsOverlay
+          stops={directions.stops}
+          showCrosshair={directionsOpen}
+          testId="directions-overlay"
+        />
         {pin ? <PinMarker position={pin} testId="pin-marker" /> : null}
       </MapOverlayLayer>
+      <MapDirections result={directions.result} />
+      <DrawMapBindings draw={draw} />
     </MapView>
   );
 }

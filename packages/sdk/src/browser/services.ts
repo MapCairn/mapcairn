@@ -20,6 +20,13 @@ import { BrowserThemeSource } from "./BrowserThemeSource";
 /** The attribute the theme source writes on the map's element. */
 const THEME_ATTRIBUTE_NAME = "data-theme";
 
+/** The providers a page may write that a fake stands in for when it does not. */
+const PAGE_PROVIDERS_WITH_FAKES = [
+  "search",
+  "location",
+  "layerSource",
+] as const satisfies readonly (keyof Services)[];
+
 /**
  * The defaults of the browser bundle, which its element and `mountMap` draw
  * with. A map's services are the map adapter it is given, the page's own
@@ -27,7 +34,10 @@ const THEME_ATTRIBUTE_NAME = "data-theme";
  * file saver of its own, in-memory settings and address state (so the map
  * reads and writes nothing on the device and never touches the page's address)
  * and core's in-memory fakes for the ports the composed interface never calls.
- * A fake succeeds quietly, so the tests hold each of them unreachable.
+ * A fake succeeds quietly, so the tests hold each of them unreachable: it
+ * names them as stand-ins, and the interface offers nothing that would reach
+ * one. Routing has none: the map has a routing provider only when the page
+ * gave one.
  */
 export function bundleDefaults(
   createMapAdapter: MapAdapterFactory,
@@ -39,6 +49,16 @@ export function bundleDefaults(
     themeWhenRemoved: "system",
     // A page of the bundle writes providers only, never a catalogue.
     offeredBy: () => ({}),
+    // The clipboard and the address always stand in; the page's providers do
+    // so only when it wrote none.
+    standIns: (provided) =>
+      new Set<keyof Services>([
+        "clipboard",
+        "url",
+        ...PAGE_PROVIDERS_WITH_FAKES.filter(
+          (port) => provided[port] === undefined,
+        ),
+      ]),
     buildServices: ({
       element,
       provided,
@@ -56,6 +76,9 @@ export function bundleDefaults(
           ? {}
           : { suggestions: provided.suggestions }),
         location: provided.location ?? new FakeLocationProvider(),
+        ...(provided.routing === undefined
+          ? {}
+          : { routing: provided.routing }),
         settings: new MemorySettingsStore({
           persistent: false,
           initial: { theme: theme ?? "system", language },

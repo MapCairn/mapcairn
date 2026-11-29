@@ -7,6 +7,10 @@
  */
 import {
   FakeLayerSource,
+  FakeLocationProvider,
+  type FakeMapAdapter,
+  FakeRoutingProvider,
+  FakeSearchProvider,
   type LayerFeature,
   SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
@@ -239,7 +243,51 @@ describe("the services it builds", () => {
     expect(seen?.suggestions).toBe(suggestions);
   });
 
-  it("takes the four providers a page may write, and nothing else a page's script slips in", async () => {
+  it("names every port it fills with a stand-in, so none is offered", () => {
+    const { standIns } = bundleDefaults(
+      harness().dependencies.createMapAdapter,
+    );
+    const named = (provided: Partial<Services>) =>
+      [...(standIns?.(provided) ?? [])].sort();
+    expect(named({})).toEqual([
+      "clipboard",
+      "layerSource",
+      "location",
+      "search",
+      "url",
+    ]);
+    expect(
+      named({
+        search: new FakeSearchProvider(),
+        location: new FakeLocationProvider(),
+        layerSource: new FakeLayerSource(),
+        routing: new FakeRoutingProvider(),
+      }),
+    ).toEqual(["clipboard", "url"]);
+  });
+
+  it("has no routing provider of its own, and passes the page's through", async () => {
+    const seen: Services[] = [];
+    const decorateServices = (services: Services) => {
+      seen.push(services);
+      return services;
+    };
+    const routing = new FakeRoutingProvider();
+    for (const options of [{}, { services: { routing } }]) {
+      await drawn(
+        remember(
+          mount(container(), options, {
+            ...harness().dependencies,
+            decorateServices,
+          }),
+        ),
+      );
+    }
+    expect(seen[0] !== undefined && "routing" in seen[0]).toBe(false);
+    expect(seen[1]?.routing).toBe(routing);
+  });
+
+  it("takes the five providers a page may write, and nothing else a page's script slips in", async () => {
     const slipped = { writeText: vi.fn() };
     let seen: Services | undefined;
     const handle = mount(
@@ -379,6 +427,8 @@ const ALL_TOOLS = [
   "search",
   "map-options",
   "measure",
+  "directions",
+  "draw",
   "settings",
   "locate",
 ] as const;
@@ -396,8 +446,49 @@ const everything = (source: FakeLayerSource) => ({
       watch: () => () => {},
     },
     layerSource: source,
+    routing: new FakeRoutingProvider(),
   },
 });
+
+function one(element: HTMLElement, testId: string): Promise<HTMLElement> {
+  return vi.waitFor(() => {
+    const found = element.querySelector<HTMLElement>(
+      `[data-testid="${testId}"]`,
+    );
+    expect(found, testId).not.toBeNull();
+    return found as HTMLElement;
+  });
+}
+
+/** Draws a point, and opens the shapes it can be saved or shared from. */
+async function drawAndOpenShapes(
+  element: HTMLElement,
+  adapter: () => FakeMapAdapter | undefined,
+): Promise<HTMLElement> {
+  (await button(element, "Draw shapes")).click();
+  await one(element, "draw-toolbar");
+  adapter()?.simulateClick({ lat: 5, lng: 5 });
+  (await one(element, "draw-shapes")).click();
+  return one(element, "sheet-section-shapes");
+}
+
+/** Asks for a route between two places. */
+async function route(
+  element: HTMLElement,
+  adapter: () => FakeMapAdapter | undefined,
+): Promise<void> {
+  (await button(element, "Directions")).click();
+  await one(element, "directions-panel");
+  adapter()?.simulateClick({ lat: 1, lng: 1 });
+  adapter()?.simulateClick({ lat: 1, lng: 2 });
+  await vi.waitFor(() =>
+    expect(
+      element.querySelectorAll('[data-testid="directions-stop-row"]'),
+    ).toHaveLength(2),
+  );
+  (await one(element, "directions-get-route")).click();
+  await one(element, "directions-result");
+}
 
 async function useEveryTool(element: HTMLElement): Promise<void> {
   await openMapOptions(element);
@@ -515,7 +606,67 @@ describe("a map with every tool on the bundle's defaults", () => {
     );
     expect(element.querySelector('[role="search"]')).toBeNull();
     expect(element.querySelector('button[aria-label="Locate me"]')).toBeNull();
+    expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
+    const shapes = await drawAndOpenShapes(element, () => tools.adapters[0]);
+    expect(shapes.querySelector('[data-testid="shapes-copy-link"]')).toBeNull();
     expect(calls).toEqual([]);
+  });
+
+  it("offers no Copy link, no import and no place search, which only stand-ins would answer", async () => {
+    const tools = harness();
+    const element = container();
+    await drawn(
+      mountOn(element, tools, {
+        tools: ["draw", "directions"],
+        services: { routing: new FakeRoutingProvider() },
+      }),
+    );
+    const shapes = await drawAndOpenShapes(element, () => tools.adapters[0]);
+    await one(element, "shapes-export-geojson");
+    expect(shapes.querySelector('[data-testid="shapes-copy-link"]')).toBeNull();
+    expect(shapes.querySelector('[data-testid="shapes-import"]')).toBeNull();
+    expect(shapes.textContent).toContain("nothing is uploaded.");
+    expect(shapes.textContent).not.toContain("link");
+    (await button(element, "Directions")).click();
+    await one(element, "directions-get-route");
+    expect(
+      element.querySelector('[data-testid="directions-search-input"]'),
+    ).toBeNull();
+  });
+
+  it("offers a place search in directions when the page gave a search provider, with no search tool", async () => {
+    const search = {
+      search: vi.fn(() => Promise.resolve([])),
+      reverse: () => Promise.resolve(null),
+    };
+    const element = container();
+    await drawn(
+      mountOn(element, harness(), {
+        tools: ["directions"],
+        services: { routing: new FakeRoutingProvider(), search },
+      }),
+    );
+    (await button(element, "Directions")).click();
+    const input = (await one(
+      element,
+      "directions-search-input",
+    )) as HTMLInputElement;
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )?.set?.call(input, "Ben Nevis");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const submit = await one(element, "directions-search-submit");
+    await vi.waitFor(() =>
+      expect(submit.getAttribute("aria-disabled")).toBeNull(),
+    );
+    submit.click();
+    await vi.waitFor(() =>
+      expect(search.search).toHaveBeenCalledWith(
+        "Ben Nevis",
+        expect.anything(),
+      ),
+    );
   });
 
   it("calls no port the tools do not use when the page's providers are given", async () => {
@@ -536,6 +687,8 @@ describe("a map with every tool on the bundle's defaults", () => {
     );
     await drawn(handle);
     await useEveryTool(element);
+    await drawAndOpenShapes(element, () => tools.adapters[0]);
+    await route(element, () => tools.adapters[0]);
     expect(calls).toEqual([]);
   });
 
@@ -551,7 +704,8 @@ describe("a map with every tool on the bundle's defaults", () => {
     try {
       const element = container();
       const options = everything(source);
-      const handle = mountOn(element, harness(), {
+      const tools = harness();
+      const handle = mountOn(element, tools, {
         ...options,
         layers: [SAVEABLE],
       } as never);
@@ -567,6 +721,14 @@ describe("a map with every tool on the bundle's defaults", () => {
       save?.click();
       await vi.advanceTimersByTimeAsync(0);
       (await button(element, "Measure distance and area")).click();
+      await vi.advanceTimersByTimeAsync(0);
+      (await button(element, "Draw shapes")).click();
+      await vi.advanceTimersByTimeAsync(0);
+      tools.adapters[0]?.simulateClick({ lat: 5, lng: 5 });
+      await vi.advanceTimersByTimeAsync(0);
+      (await button(element, "Directions")).click();
+      await vi.advanceTimersByTimeAsync(0);
+      tools.adapters[0]?.simulateClick({ lat: 1, lng: 1 });
       await vi.advanceTimersByTimeAsync(0);
       handle.destroy();
       await vi.advanceTimersByTimeAsync(0);
