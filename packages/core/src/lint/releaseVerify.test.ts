@@ -23,7 +23,6 @@ const SHA = "a".repeat(40);
 const SDK_MANIFESTS = [
   "packages/core/package.json",
   "packages/map/package.json",
-  "packages/react/package.json",
   "packages/theme/package.json",
   "packages/adapter-maplibre/package.json",
   "packages/sdk/package.json",
@@ -278,10 +277,6 @@ describe("tarballVersionProblems", () => {
       tarballVersionProblems("0.1.0", {
         "mapcairn-core-0.1.0.tgz": { name: "@mapcairn/core", version: "0.1.0" },
         "mapcairn-map-0.1.0.tgz": { name: "@mapcairn/map", version: "0.1.0" },
-        "mapcairn-react-0.1.0.tgz": {
-          name: "@mapcairn/react",
-          version: "0.1.0",
-        },
         "mapcairn-theme-0.1.0.tgz": {
           name: "@mapcairn/theme",
           version: "0.1.0",
@@ -304,7 +299,6 @@ describe("tarballVersionProblems", () => {
     expect(problems).toEqual([
       "mapcairn-core-0.1.0.tgz holds @mapcairn/core 0.0.9, not 0.1.0",
       "other-0.1.0.tgz is not one of the SDK packages",
-      "no tarball for @mapcairn/react",
       "no tarball for @mapcairn/theme",
       "no tarball for @mapcairn/adapter-maplibre",
       "no tarball for @mapcairn/sdk",
@@ -315,7 +309,6 @@ describe("tarballVersionProblems", () => {
     const all = {
       "mapcairn-core-0.1.0.tgz": { name: "@mapcairn/core", version: "0.1.0" },
       "mapcairn-map-0.1.0.tgz": { name: "@mapcairn/map", version: "0.1.0" },
-      "mapcairn-react-0.1.0.tgz": { name: "@mapcairn/react", version: "0.1.0" },
       "mapcairn-theme-0.1.0.tgz": { name: "@mapcairn/theme", version: "0.1.0" },
       "mapcairn-adapter-maplibre-0.1.0.tgz": {
         name: "@mapcairn/adapter-maplibre",
@@ -772,7 +765,7 @@ describe("privateSdkManifests", () => {
         "packages/core/package.json":
           '{ "name": "@mapcairn/core", "private": true }',
         "packages/map/package.json": '{ "name": "@mapcairn/map" }',
-        "packages/react/package.json": '{ "private": false }',
+        "packages/theme/package.json": '{ "private": false }',
       }),
     ).toEqual(["packages/core/package.json"]);
   });

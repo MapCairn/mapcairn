@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { THEME_COLOR_META } from "@mapcairn/core";
-import { useOptionalServices } from "@mapcairn/map";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -205,26 +204,22 @@ describe("root Layout", () => {
 });
 
 describe("root Root", () => {
-  function ServicesProbe() {
-    return createElement(
-      "p",
-      null,
-      useOptionalServices() === null ? "no services" : "services",
-    );
+  function Matched() {
+    return createElement("p", null, "matched route");
   }
 
-  it("renders the matched route with no services, announcer or tooltips of its own", () => {
+  it("renders the matched route with no announcer or tooltips of its own", () => {
     const Stub = createRoutesStub([
       {
         path: "/",
         Component: Root,
-        children: [{ index: true, Component: ServicesProbe }],
+        children: [{ index: true, Component: Matched }],
       },
     ]);
 
     render(createElement(Stub, { initialEntries: ["/"] }));
 
-    expect(screen.getByText("no services")).toBeInTheDocument();
+    expect(screen.getByText("matched route")).toBeInTheDocument();
     expect(screen.queryByTestId("live-region-polite")).toBeNull();
   });
 });

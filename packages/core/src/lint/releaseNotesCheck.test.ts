@@ -186,7 +186,8 @@ describe("checkChangelog", () => {
       for (const good of [
         "see `@MapCairn/maintainers`",
         "import from @mapcairn/theme/tokens.css",
-        "@mapcairn/react and @mapcairn/core.",
+        "@mapcairn/map and @mapcairn/core.",
+        "@mapcairn/react, which left the release set, and its @mapcairn/react/index entry",
         "import from @mapcairn/sdk/styles.css",
         "the adapter, @mapcairn/adapter-maplibre, and its @mapcairn/adapter-maplibre/styles.css",
         "import from @mapcairn/sdk/adapter-maplibre",
@@ -279,6 +280,12 @@ describe("checkChangelog", () => {
   });
 
   describe("headings", () => {
+    it("lets a heading name a package that has left the release set, as the notes of its removal do", () => {
+      expect(
+        messages(edited("#### `@mapcairn/theme`", "#### `@mapcairn/react`")),
+      ).toEqual([]);
+    });
+
     it("fails a heading the style guide does not name", () => {
       expect(
         messages(edited("### Thanks", "### Highlights")).join(" "),

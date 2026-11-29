@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+
+export type { MeasureMode } from "../tools";
 export type { MapDefaults, MapServicesInput } from "./defaults";
 export { defineMapCairnElement } from "./defineMapCairnElement";
 export type {

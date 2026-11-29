@@ -86,13 +86,6 @@ const BUILT_ENTRY_POINTS: Readonly<
       default: "./dist/styles.css",
     },
   },
-  react: {
-    ".": {
-      [SOURCE_CONDITION]: "./src/index.ts",
-      types: "./dist/index.d.ts",
-      default: "./dist/index.js",
-    },
-  },
   theme: {
     ".": {
       [SOURCE_CONDITION]: "./src/index.ts",
@@ -141,11 +134,6 @@ const BUILT_ENTRY_POINTS: Readonly<
       types: "./dist/adapterMaplibre.d.ts",
       default: "./dist/adapterMaplibre.js",
     },
-    "./react": {
-      [SOURCE_CONDITION]: "./src/react.ts",
-      types: "./dist/react.d.ts",
-      default: "./dist/react.js",
-    },
     "./theme": {
       [SOURCE_CONDITION]: "./src/theme.ts",
       types: "./dist/theme.d.ts",
@@ -188,7 +176,6 @@ const SIDE_EFFECTS: Readonly<Record<string, unknown>> = {
   core: false,
   map: ["**/*.css", "**/*.css.ts"],
   "adapter-maplibre": ["**/*.css", "**/*.css.ts"],
-  react: false,
   theme: ["**/*.css"],
   sdk: ["**/*.css", "**/browser-element.js"],
 };
@@ -456,7 +443,7 @@ describe("SDK package manifests", () => {
     );
   });
 
-  it("@mapcairn/map takes core, react and theme from the host as peers, so an app has one copy of each", () => {
+  it("@mapcairn/map takes core and theme from the host as peers, so an app has one copy of each", () => {
     const manifest = manifestOf("map");
     const version = manifestOf("core").version ?? "";
     const own = (block: Record<string, string> | undefined) =>
@@ -464,7 +451,6 @@ describe("SDK package manifests", () => {
     expect(own(manifest.dependencies)).toEqual([]);
     expect(own(manifest.peerDependencies).sort()).toEqual([
       "@mapcairn/core",
-      "@mapcairn/react",
       "@mapcairn/theme",
     ]);
     for (const name of own(manifest.peerDependencies)) {
@@ -473,7 +459,7 @@ describe("SDK package manifests", () => {
   });
 
   it.each([
-    ["map", ["core", "react", "theme"]],
+    ["map", ["core", "theme"]],
     ["adapter-maplibre", ["core", "theme"]],
   ])(
     "@mapcairn/%s keeps the packages it peers on as dev dependencies, for the workspace",

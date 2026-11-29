@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import type { ReadingDirection } from "@mapcairn/core";
 import { useSyncExternalStore } from "react";
-
-/** The reading direction of a page: left to right or right to left. */
-export type ReadingDirection = "ltr" | "rtl";
 
 function subscribe(onChange: () => void): () => void {
   const observer = new MutationObserver(onChange);

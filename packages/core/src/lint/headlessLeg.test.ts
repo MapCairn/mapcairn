@@ -117,20 +117,17 @@ describe("headlessInstallProblems", () => {
     ).toEqual([]);
   });
 
-  it.each([
-    "react",
-    "react-dom",
-    "@mapcairn/map",
-    "@mapcairn/react",
-    "@mapcairn/sdk",
-  ])("fails when %s is installed", (name) => {
-    expect(
-      headlessInstallProblems({
-        ...clean,
-        [`node_modules/${name}`]: { version: "1.0.0" },
-      }),
-    ).toEqual([expect.stringContaining(name)]);
-  });
+  it.each(["react", "react-dom", "@mapcairn/map", "@mapcairn/sdk"])(
+    "fails when %s is installed",
+    (name) => {
+      expect(
+        headlessInstallProblems({
+          ...clean,
+          [`node_modules/${name}`]: { version: "1.0.0" },
+        }),
+      ).toEqual([expect.stringContaining(name)]);
+    },
+  );
 
   it("finds a copy nested under another package", () => {
     expect(

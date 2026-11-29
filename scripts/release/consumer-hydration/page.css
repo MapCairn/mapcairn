@@ -1,6 +1,0 @@
-/* The map region fills its parent, so the parent needs a size. */
-.map-slot {
-  position: relative;
-  width: 640px;
-  height: 400px;
-}

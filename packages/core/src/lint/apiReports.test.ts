@@ -208,7 +208,7 @@ describe("run", () => {
     expect(logs).toContain(
       "::warning title=API documentation::@mapcairn/core: 1 ae-undocumented.",
     );
-    expect(logs).toContain("@mapcairn/react: no warnings.");
+    expect(logs).toContain("@mapcairn/theme: no warnings.");
   });
 
   it.each([
@@ -266,7 +266,7 @@ describe("run", () => {
         writePackageReport(name, "index.api.md", "new\n");
       }
     }
-    writePackageReport("react", "index.api.md", "old\n");
+    writePackageReport("map", "index.api.md", "old\n");
     writePackageReport("theme", "removed.api.md", "old\n");
 
     const clean = await run("check", false, {
@@ -282,7 +282,7 @@ describe("run", () => {
 
     expect(clean).toBe(false);
     expect(errors).toContain("packages/core/api/index.api.md: not committed.");
-    expect(errors).toContain("packages/react/api/index.api.md: out of date.");
+    expect(errors).toContain("packages/map/api/index.api.md: out of date.");
     expect(errors).toContain("- old\n+ new");
     expect(errors).toContain(
       "packages/theme/api/removed.api.md: no such entry point.",

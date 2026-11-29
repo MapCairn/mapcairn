@@ -48,14 +48,13 @@ export default defineConfig({
         // `consumer:check` run in the release is their test.
         "scripts/release/browserRun.mjs",
         "scripts/release/bundleRun.mjs",
-        "scripts/release/hydrationRun.mjs",
         "scripts/release/quickstartRun.mjs",
         "scripts/release/workerdRun.mjs",
         // Source files that are built and run inside a packed consumer app.
         "scripts/release/consumer*/**",
       ],
       thresholds: {
-        "packages/{core,map,react,theme,sdk,adapter-maplibre}/**": {
+        "packages/{core,map,theme,sdk,adapter-maplibre}/**": {
           statements: 95,
           branches: 95,
           functions: 95,

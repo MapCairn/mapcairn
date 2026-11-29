@@ -10,12 +10,18 @@
  */
 export const SDK_PACKAGES = Object.freeze([
   "core",
-  "react",
   "theme",
   "map",
   "adapter-maplibre",
   "sdk",
 ]);
+
+/**
+ * Packages that were released and have left the release set. They are no
+ * workspace and no part of the release, but the release notes and the
+ * changelog still name them, so the notes check accepts their names.
+ */
+export const REMOVED_SDK_PACKAGES = Object.freeze(["react"]);
 
 /**
  * The umbrella package, which re-exports every other SDK package so an app

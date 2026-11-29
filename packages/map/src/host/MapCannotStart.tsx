@@ -5,7 +5,6 @@ import {
   MapEngineError,
   message,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   type RefObject,
   useEffect,
@@ -13,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
 import { useMessages } from "../services";
 import { useAnnounce } from "../ui/LiveRegion";
 import * as styles from "./MapCannotStart.css";

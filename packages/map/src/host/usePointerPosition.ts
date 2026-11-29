@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LatLng, MapAdapter } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -9,6 +8,7 @@ import {
   useMemo,
   useRef,
 } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
 import { isCursorReadout } from "./pointerTargets";
 
 /** Options for {@link usePointerPosition}. */

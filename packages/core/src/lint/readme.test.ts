@@ -25,13 +25,8 @@ import {
   LICENCE_DUTY,
   namedImports,
   relativeLinks,
-  tagAttributes,
 } from "./markdownSupport";
-import {
-  declaredProps,
-  isPublicExport,
-  type ReadReport,
-} from "./publicApiReports";
+import { isPublicExport, type ReadReport } from "./publicApiReports";
 
 /**
  * Keeps `README.md` true to the repository: its embedding example must import
@@ -287,39 +282,8 @@ describe("README.md", () => {
     expect(main).toContain('import "./page.css";');
   });
 
-  it("uses each SDK component with props its props interface declares", () => {
-    const components = namedImports(snippet).filter(
-      ({ specifier, local, typeOnly }) =>
-        !typeOnly &&
-        specifier.startsWith("@mapcairn/") &&
-        specifier !== ADAPTER_SUBPATH &&
-        /^[A-Z]/.test(local),
-    );
-    const unknown: string[] = [];
-    for (const { local, imported, specifier } of components) {
-      const known = declaredProps(readApiReport, specifier, imported);
-      expect(
-        known,
-        `${imported} has no ${imported}Props interface in the API report of ${specifier}`,
-      ).toBeDefined();
-      const used = tagAttributes(snippet, local);
-      expect(
-        used.length,
-        `<${local}> is imported but not used`,
-      ).toBeGreaterThan(0);
-      for (const prop of used.flatMap((props) => [...props])) {
-        if (!known?.has(prop)) {
-          unknown.push(`<${local} ${prop}>`);
-        }
-      }
-    }
-    expect(unknown).toEqual([]);
-  });
-
-  it("chooses the basemap from the resolved theme, and says what a fixed basemap does", () => {
-    expect(snippet).toContain("defaultBasemapFor(basemaps, resolved)");
-    expect(snippet).toContain("const { resolved } = useTheme();");
-    expect(snippet).not.toContain("basemaps.defaultId");
+  it("leaves the basemap to the element's theme default, and says what a fixed basemap does", () => {
+    expect(snippet).not.toContain('setAttribute("basemap"');
     expect(README).toContain("To show one basemap in every theme");
   });
 

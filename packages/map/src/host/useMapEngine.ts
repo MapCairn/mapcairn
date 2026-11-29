@@ -7,7 +7,6 @@ import {
   MapEngineError,
   type ViewState,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   type RefObject,
   useCallback,
@@ -16,6 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
 import { useMapAdapterFactory, usePreferences, useSettings } from "../services";
 import type { MapContextValue } from "./MapContext";
 

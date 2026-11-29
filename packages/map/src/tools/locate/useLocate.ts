@@ -10,8 +10,8 @@ import {
   PortAbortError,
   type UnitSystem,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { useFormatMessage, useLocationProvider } from "../../services/hooks";
 import { useAnnounce } from "../../ui/LiveRegion";
 

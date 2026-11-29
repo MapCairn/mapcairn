@@ -108,10 +108,10 @@ function ageClaims(text: string): number[] {
 
 /**
  * The runs of five or more SDK package names a text lists in one go, such as
- * "core, react, theme, map, adapter-maplibre and the umbrella sdk".
+ * "core, theme, map, adapter-maplibre and the umbrella sdk".
  */
 function packageRuns(text: string): string[][] {
-  const name = "(?:core|react|theme|map|adapter-maplibre|sdk)";
+  const name = "(?:core|theme|map|adapter-maplibre|sdk)";
   const run = new RegExp(
     `\\b${name}(?:(?:, | and (?:the umbrella )?)${name})+`,
     "g",
@@ -137,11 +137,9 @@ describe("reading the age and the package list out of prose", () => {
 
   it("finds a run of five or more package names and keeps its order", () => {
     expect(
-      packageRuns(
-        "the six (core, react, theme, map, adapter-maplibre and sdk)",
-      ),
-    ).toEqual([["core", "react", "theme", "map", "adapter-maplibre", "sdk"]]);
-    expect(packageRuns("core, map, react and theme")).toEqual([]);
+      packageRuns("the five (core, theme, map, adapter-maplibre and sdk)"),
+    ).toEqual([["core", "theme", "map", "adapter-maplibre", "sdk"]]);
+    expect(packageRuns("core, map and theme")).toEqual([]);
   });
 });
 
@@ -220,7 +218,7 @@ describe("the list of SDK packages", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("is the only list of all six that any tracked file gives in prose", () => {
+  it("is the only list of all five that any tracked file gives in prose", () => {
     const offenders = trackedTextFiles().filter((file) =>
       packageRuns(read(file)).some(
         (names) => names.join(",") !== SDK_PACKAGES.join(","),
@@ -246,9 +244,7 @@ describe("the coverage floors", () => {
 
   it("for the SDK packages are what AGENTS.md says", () => {
     expect(
-      floors(
-        String.raw`packages/\{core,map,react,theme,sdk,adapter-maplibre\}/\*\*`,
-      ),
+      floors(String.raw`packages/\{core,map,theme,sdk,adapter-maplibre\}/\*\*`),
     ).toEqual({
       statements: 95,
       branches: 95,

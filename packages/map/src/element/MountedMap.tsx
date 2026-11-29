@@ -9,9 +9,9 @@ import {
   type MapFeatureTap,
   type ViewState,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { MapController } from "../controller/types";
+import { useLatestRef } from "../hooks/useLatestRef";
 import {
   AccuracyCircle,
   CentreCrosshair,

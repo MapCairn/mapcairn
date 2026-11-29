@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LatLng, MapAdapter, PixelPoint } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -10,6 +9,7 @@ import {
   useMemo,
   useRef,
 } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
 
 /** How long a still press must last to count as a long-press, in milliseconds. */
 export const LONG_PRESS_DELAY_MS = 500;

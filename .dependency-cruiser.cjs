@@ -41,21 +41,21 @@ const RADIX_WRAPPERS = "^packages/map/src/ui/(Switch|Slider|Tooltip)/";
 const ENGINE_ADAPTERS =
   "^packages/(adapter-maplibre/src/|web/src/adapters/maplibre/workerUrl\\.ts$)";
 
-/** The code entry points of the four packages: the modules their `exports` point at under the source condition. */
-const FOUR_PACKAGE_MODULES =
-  "(core|map|react|theme)/src/index\\.ts|core/src/contracts/index\\.ts";
+/** The code entry points of the three packages: the modules their `exports` point at under the source condition. */
+const THREE_PACKAGE_MODULES =
+  "(core|map|theme)/src/index\\.ts|core/src/contracts/index\\.ts";
 
-/** The two stylesheets of the four packages, as compiled (`@mapcairn/theme/tokens.css`, `@mapcairn/map/styles.css`). */
-const FOUR_PACKAGE_STYLESHEETS =
+/** The two stylesheets of the three packages, as compiled (`@mapcairn/theme/tokens.css`, `@mapcairn/map/styles.css`). */
+const THREE_PACKAGE_STYLESHEETS =
   "theme/dist/tokens\\.css|map/dist/styles\\.css";
 
 /**
- * The files the four SDK packages' `package.json` entry points resolve to: the
+ * The files the three SDK packages' `package.json` entry points resolve to: the
  * modules, and the two compiled stylesheets an app imports. Workspace imports
  * resolve through the symlink to these real paths. The umbrella package may
  * import only these.
  */
-const FOUR_PACKAGE_ENTRY_POINTS = `^packages/(${FOUR_PACKAGE_MODULES}|${FOUR_PACKAGE_STYLESHEETS})$`;
+const THREE_PACKAGE_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS})$`;
 
 /** The MapLibre adapter package's entry points: its module and its compiled stylesheet (`@mapcairn/adapter-maplibre`, `@mapcairn/adapter-maplibre/styles.css`). */
 const ADAPTER_ENTRY_POINTS =
@@ -66,16 +66,16 @@ const ADAPTER_ENTRY_POINTS =
  * the root and one for each subpath, and its compiled stylesheet.
  */
 const UMBRELLA_ENTRY_POINTS =
-  "sdk/src/(index|core|coreContracts|map|adapterMaplibre|react|theme)\\.ts|sdk/dist/styles\\.css";
+  "sdk/src/(index|core|coreContracts|map|adapterMaplibre|theme)\\.ts|sdk/dist/styles\\.css";
 
 /** Everything a site may import from `packages/`. */
-const SDK_ENTRY_POINTS = `^packages/(${FOUR_PACKAGE_MODULES}|${FOUR_PACKAGE_STYLESHEETS}|${UMBRELLA_ENTRY_POINTS})$`;
+const SDK_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS}|${UMBRELLA_ENTRY_POINTS})$`;
 
 /**
  * Everything an example app may import from `packages/`: the above and the
  * MapLibre adapter package by name, for an example that uses it with no interface.
  */
-const EXAMPLE_ENTRY_POINTS = `^packages/(${FOUR_PACKAGE_MODULES}|${FOUR_PACKAGE_STYLESHEETS}|${ADAPTER_ENTRY_POINTS}|${UMBRELLA_ENTRY_POINTS})$`;
+const EXAMPLE_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS}|${ADAPTER_ENTRY_POINTS}|${UMBRELLA_ENTRY_POINTS})$`;
 
 module.exports = {
   forbidden: [
@@ -84,21 +84,14 @@ module.exports = {
       severity: "error",
       comment: "Core must not depend on rendering, hooks or the host.",
       from: { path: "^packages/core/src" },
-      to: { path: "^packages/(map|react|theme|web|sdk|adapter-maplibre)/src" },
-    },
-    {
-      name: "react-is-dependency-free",
-      severity: "error",
-      comment: "Generic React hooks must not depend on map or host concerns.",
-      from: { path: "^packages/react/src" },
-      to: { path: "^packages/(core|map|theme|web|sdk|adapter-maplibre)/src" },
+      to: { path: "^packages/(map|theme|web|sdk|adapter-maplibre)/src" },
     },
     {
       name: "theme-is-dependency-free",
       severity: "error",
       comment: "The token contract must remain independent of its consumers.",
       from: { path: "^packages/theme/src" },
-      to: { path: "^packages/(core|map|react|web|sdk|adapter-maplibre)/src" },
+      to: { path: "^packages/(core|map|web|sdk|adapter-maplibre)/src" },
     },
     {
       name: "map-has-no-web-dependency",
@@ -138,13 +131,13 @@ module.exports = {
       comment:
         "The MapLibre adapter package implements a port from core and draws with tokens from theme. It may not import the ui, the generic hooks, the umbrella or the host.",
       from: { path: "^packages/adapter-maplibre/src" },
-      to: { path: "^packages/(map|react|web|sdk)/" },
+      to: { path: "^packages/(map|web|sdk)/" },
     },
     {
       name: "nothing-imports-the-umbrella",
       severity: "error",
       comment:
-        "The umbrella package (@mapcairn/sdk) is for apps outside the repository. No package, including the host, imports it: they use the four packages it re-exports.",
+        "The umbrella package (@mapcairn/sdk) is for apps outside the repository. No package, including the host, imports it: they use the three packages it re-exports.",
       from: { path: "^packages/", pathNot: "^packages/sdk/" },
       to: { path: "^packages/sdk/" },
     },
@@ -152,14 +145,14 @@ module.exports = {
       name: "umbrella-reexports-entry-points-only",
       severity: "error",
       comment:
-        "The umbrella package holds only re-exports of the four packages' and the MapLibre adapter's entry points: no npm package, no file inside a package, no code of its own. The one exception is the browser folder, which umbrella-browser-uses-entry-points-only holds to the packages' entry points.",
+        "The umbrella package holds only re-exports of the three packages' and the MapLibre adapter's entry points: no npm package, no file inside a package, no code of its own. The one exception is the browser folder, which umbrella-browser-uses-entry-points-only holds to the packages' entry points.",
       from: {
         path: "^packages/sdk/src",
         pathNot: "^packages/sdk/src/browser/",
       },
       to: {
         pathNot: [
-          FOUR_PACKAGE_ENTRY_POINTS,
+          THREE_PACKAGE_ENTRY_POINTS,
           `^packages/(${ADAPTER_ENTRY_POINTS})$`,
           "^packages/sdk/src/",
         ],
@@ -174,7 +167,7 @@ module.exports = {
       to: {
         path: "^packages/",
         pathNot: [
-          FOUR_PACKAGE_ENTRY_POINTS,
+          THREE_PACKAGE_ENTRY_POINTS,
           `^packages/(${ADAPTER_ENTRY_POINTS})$`,
           "^packages/sdk/src/browser/",
         ],
@@ -300,7 +293,7 @@ module.exports = {
       comment:
         "Adapters implement ports from core. They may not import the ui or the generic hooks.",
       from: { path: "^packages/web/src/adapters/" },
-      to: { path: "^packages/(map|react)/src" },
+      to: { path: "^packages/map/src" },
     },
     {
       name: "composition-root-is-not-a-singleton",
@@ -353,7 +346,7 @@ module.exports = {
       name: "examples-use-public-entry-points",
       severity: "error",
       comment:
-        "An example app uses the SDK as an outside app would: through the package entry points (`@mapcairn/core`, `@mapcairn/core/contracts`, `@mapcairn/map`, `@mapcairn/react`, `@mapcairn/theme`, `@mapcairn/adapter-maplibre`, `@mapcairn/sdk`), never a file inside a package or the reference host.",
+        "An example app uses the SDK as an outside app would: through the package entry points (`@mapcairn/core`, `@mapcairn/core/contracts`, `@mapcairn/map`, `@mapcairn/theme`, `@mapcairn/adapter-maplibre`, `@mapcairn/sdk`), never a file inside a package or the reference host.",
       from: { path: "^examples/" },
       to: { path: "^packages/", pathNot: EXAMPLE_ENTRY_POINTS },
     },

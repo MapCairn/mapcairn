@@ -16,8 +16,8 @@ import {
   type MessageCatalogue,
   tileUrl,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import { useEffect, useRef } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
 import { useMap } from "../host";
 import { roundPixel } from "../host/overlays/geometry";
 import { useMessages } from "../services";

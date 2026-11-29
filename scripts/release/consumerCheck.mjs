@@ -15,8 +15,8 @@
  * A headless app lists only `core`, `theme` and `adapter-maplibre`, takes
  * `examples/headless` as its source, and must install with no React and no
  * interface package, and build (`checkHeadless`); it runs against published
- * packages too. `map` and the adapter take `core`, `theme` and (for `map`)
- * `react` as exact peers: the umbrella app must hold one copy of each with no
+ * packages too. `map` and the adapter take `core` and `theme` as exact peers:
+ * the umbrella app must hold one copy of each with no
  * peer message, and an app that lists `core` at another version beside the
  * adapter must be refused with ERESOLVE (`checkPeers`).
  *
@@ -40,8 +40,8 @@
  * branch whose version is not newer.
  *
  * The umbrella app also draws a real map in a browser (`checkRealMap`), and so
- * do the quickstart leg (`checkQuickstart`), the hydration leg
- * (`checkHydration`) and the browser bundle's (`checkBrowserBundle`). They
+ * do the quickstart leg (`checkQuickstart`) and the browser bundle's
+ * (`checkBrowserBundle`). They
  * start the repository's Playwright Chromium and a static server on 127.0.0.1,
  * and the bundle's also a Vite development server; each runs in a child process that stops what it started. The other legs start
  * none: the page is rendered by calling the built render function in Node.
@@ -108,7 +108,6 @@ import {
   headlessManifest,
   isHeadlessAppFile,
 } from "./headlessLeg.mjs";
-import { hydrationPlan } from "./hydrationLeg.mjs";
 import { isolatedEnvironment, runNpm } from "./npm.mjs";
 import { findTarballs, packTarballs, readTarballFile } from "./packCheck.mjs";
 import {
@@ -187,18 +186,14 @@ export const TYPE_CHECKS = [
 ];
 
 /**
- * What the server-rendered chrome must hold: the map's landmark, the search
- * box, and the controls the end stack renders. Each is a name and a pattern.
+ * What the server-rendered skeleton must hold: its own marker, the search
+ * pill, and the end stack's controls. Each is a name and a pattern.
  */
 export const LANDMARKS = [
-  { name: "the main landmark", pattern: /<main\b/ },
-  { name: "the map region", pattern: /data-map-host=""/ },
-  {
-    name: "the search field",
-    pattern: /<input\b[^>]*type="search"|role="combobox"/,
-  },
+  { name: "the skeleton", pattern: /data-testid="chrome-skeleton"/ },
+  { name: "the search pill", pattern: /data-skeleton="search"/ },
+  { name: "the map controls", pattern: /data-skeleton="controls"/ },
   { name: "the zoom in button", pattern: /aria-label="Zoom in"/ },
-  { name: "the attribution", pattern: /OpenStreetMap|Attribution/i },
 ];
 
 /** Milliseconds in a second, for the time a leg reports. */
@@ -206,22 +201,6 @@ const MILLISECONDS = 1000;
 
 /** The characters of a page a failure message shows. */
 const EXCERPT = 1500;
-
-/**
- * What the bare `MapChrome` and the providers around it render with every
- * slot empty: the landmark and the two live regions the announcer holds.
- */
-export const CHROME_LANDMARKS = [
-  LANDMARKS[0],
-  {
-    name: "the polite live region",
-    pattern: /role="status"[^>]*aria-live="polite"/,
-  },
-  {
-    name: "the assertive live region",
-    pattern: /role="alert"[^>]*aria-live="assertive"/,
-  },
-];
 
 /**
  * The locked version of a package in a root `package-lock.json`.
@@ -580,7 +559,7 @@ const ENGINE_MODULE =
  * modules only re-export, so a bundle holds none of them and shows the
  * packages' modules instead.
  */
-const SDK_MODULE = /@mapcairn[\\/](?:core|map|react|theme)[\\/]/;
+const SDK_MODULE = /@mapcairn[\\/](?:core|map|theme)[\\/]/;
 
 /**
  * The adapter's own stylesheet. The umbrella's `styles.css` imports it on
@@ -899,7 +878,7 @@ function checkPnpmStrict(app, overrides) {
   if (result.status !== 0) {
     throw new Error(`pnpm install failed:\n${output}`);
   }
-  const missing = missingLandmarks(renderPlain(app).html, CHROME_LANDMARKS);
+  const missing = missingLandmarks(renderPlain(app).html);
   if (missing.length > 0) {
     throw new Error(`pnpm render lacks: ${missing.join(", ")}`);
   }
@@ -1018,7 +997,7 @@ function checkYarn(app, manifest) {
   if (result.status !== 0) {
     throw new Error(`yarn install failed:\n${result.stdout}\n${result.stderr}`);
   }
-  const missing = missingLandmarks(renderPlain(app).html, CHROME_LANDMARKS);
+  const missing = missingLandmarks(renderPlain(app).html);
   if (missing.length > 0) {
     throw new Error(`yarn render lacks: ${missing.join(", ")}`);
   }
@@ -1087,10 +1066,7 @@ function checkBun(app) {
       `bun render failed:\n${rendered.stdout}\n${rendered.stderr}`,
     );
   }
-  const missing = missingLandmarks(
-    JSON.parse(rendered.stdout).html,
-    CHROME_LANDMARKS,
-  );
+  const missing = missingLandmarks(JSON.parse(rendered.stdout).html);
   if (missing.length > 0) {
     throw new Error(`bun render lacks: ${missing.join(", ")}`);
   }
@@ -1154,7 +1130,7 @@ function checkApp(app, prefix = "", { engineStyles = false } = {}) {
   /** @type {string[]} */
   const lines = [];
   const plain = renderPlain(app);
-  const missing = missingLandmarks(plain.html, CHROME_LANDMARKS);
+  const missing = missingLandmarks(plain.html);
   if (missing.length > 0) {
     throw new Error(
       `Plain Node render lacks: ${missing.join(", ")}\n${plain.html.slice(0, EXCERPT)}`,
@@ -1434,109 +1410,6 @@ function checkQuickstart(app, prefix) {
     ),
   );
   return lines.map((line) => `${prefix}README quickstart in Chromium, ${line}`);
-}
-
-/** The folder of the server-rendered page the hydration leg builds. */
-const HYDRATION_FIXTURE = path.join(
-  REPO,
-  "scripts",
-  "release",
-  "consumer-hydration",
-);
-
-/**
- * Hydrates a server-rendered `MapView` in Chromium under the strict policy
- * (`consumer-hydration/`, run by `hydrationRun.mjs`), in the installed umbrella
- * app: the page is built with plain Vite for the browser and for the server,
- * the server's markup is put into it, and the part of the interface that is
- * fetched apart is served, held back and refused. Skips and fails as
- * `checkRealMap` does.
- *
- * A published release from before the interface was fetched apart has no such
- * file, so the leg skips for it with a line saying so; the packed packages
- * always run it.
- *
- * @param {string} app The installed umbrella app.
- * @param {string} prefix Put before each line of the report.
- * @param {string | null} published The published version under check, or null for the packed packages.
- * @returns {string[]} One line for each check.
- */
-function checkHydration(app, prefix, published) {
-  const hydration = hydrationPlan({
-    published,
-    hasElements: existsSync(
-      path.join(
-        app,
-        "node_modules",
-        "@mapcairn",
-        "map",
-        "dist",
-        "lit",
-        "elements.js",
-      ),
-    ),
-  });
-  if (hydration.action === "skip") {
-    return [`${prefix}${hydration.line}`];
-  }
-  const executable = chromiumExecutable(REPO);
-  const plan = browserLegPlan({
-    playwright: playwrightAvailable(REPO),
-    executable,
-  });
-  if (plan.action === "fail") {
-    throw new Error(plan.message);
-  }
-  if (plan.action === "skip") {
-    return [`${prefix}${plan.line}`];
-  }
-  const page = path.join(app, "hydration");
-  cpSync(HYDRATION_FIXTURE, page, { recursive: true });
-  writeFileSync(
-    path.join(page, ".env.production"),
-    `VITE_STYLE_URL=${BROWSER_STYLE_URL}\n`,
-  );
-  const vite = path.join(app, "node_modules", "vite", "bin", "vite.js");
-  runNode(
-    "vite build (hydration page)",
-    [
-      vite,
-      "build",
-      "hydration",
-      "--outDir",
-      "../dist/hydration",
-      "--emptyOutDir",
-    ],
-    app,
-  );
-  runNode(
-    "vite build --ssr (hydration page)",
-    [
-      vite,
-      "build",
-      "hydration",
-      "--ssr",
-      "server.tsx",
-      "--outDir",
-      "../dist/hydration-server",
-      "--emptyOutDir",
-    ],
-    app,
-  );
-  const lines = JSON.parse(
-    runNode(
-      "hydrate the server's markup in Chromium",
-      [
-        path.join(REPO, "scripts", "release", "hydrationRun.mjs"),
-        path.join(app, "dist", "hydration"),
-        path.join(app, "dist", "hydration-server", "server.js"),
-        String(executable),
-      ],
-      app,
-      BROWSER_TIMEOUT,
-    ),
-  );
-  return lines.map((line) => `${prefix}hydration in Chromium, ${line}`);
 }
 
 /** The folder of the pages the browser bundle's leg draws, besides the example. */
@@ -1993,7 +1866,6 @@ function checkUmbrella({ root, packed, published, versions }) {
     ...checkEngineFreeRoot(app, prefix),
     ...checkRealMap(app, prefix),
     ...checkQuickstart(app, prefix),
-    ...checkHydration(app, prefix, published),
     ...checkBrowserBundle(app, prefix),
   ];
   if (published !== null) {
@@ -2190,7 +2062,7 @@ function checkMixed({ root, packed, published, versions }) {
     }
   }
   const answer = JSON.parse(runNode("mixed render", ["mixed.mjs"], app));
-  const absent = missingLandmarks(answer.html, CHROME_LANDMARKS);
+  const absent = missingLandmarks(answer.html);
   if (absent.length > 0) {
     throw new Error(`The mixed render lacks: ${absent.join(", ")}`);
   }
@@ -2333,10 +2205,7 @@ export function runConsumerCheck({
     const legacy = path.join(root, "legacy");
     prepareApp(legacy, manifest);
     install(legacy, installFlags({ published, extra: ["--legacy-peer-deps"] }));
-    const legacyMissing = missingLandmarks(
-      renderPlain(legacy).html,
-      CHROME_LANDMARKS,
-    );
+    const legacyMissing = missingLandmarks(renderPlain(legacy).html);
     if (legacyMissing.length > 0) {
       throw new Error(
         `--legacy-peer-deps render lacks: ${legacyMissing.join(", ")}`,
