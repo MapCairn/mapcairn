@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import { formatMessage } from "../messages/formatMessage";
+import { cpuMillis } from "../propertyTesting/cpuMillis";
 import { shapesToCsv, shapesToGeoJson, shapesToWkt } from "./export";
 import {
   MAX_AXIS_SCAN_CHARACTERS,
@@ -1237,11 +1238,12 @@ describe("suggestWktAxisOrder", () => {
       "( ".repeat(100_000),
       `${"(".repeat(50_000)}${" ".repeat(150_000)}`,
     ];
-    const started = performance.now();
-    for (const input of inputs) {
-      expect(suggestWktAxisOrder(input, "lng-lat")).toBeNull();
-    }
-    expect(performance.now() - started).toBeLessThan(1_000);
+    const used = cpuMillis(() => {
+      for (const input of inputs) {
+        expect(suggestWktAxisOrder(input, "lng-lat")).toBeNull();
+      }
+    });
+    expect(used).toBeLessThan(1_000);
   });
 
   it("finds nothing in time in the worst text of exactly the size it reads", () => {
@@ -1253,11 +1255,12 @@ describe("suggestWktAxisOrder", () => {
       keywords.padEnd(MAX_AXIS_SCAN_CHARACTERS, " "),
       "POINT (".repeat(MAX_AXIS_SCAN_CHARACTERS / 7),
     ];
-    const started = performance.now();
-    for (const input of inputs) {
-      expect(suggestWktAxisOrder(input, "lng-lat")).toBeNull();
-    }
-    expect(performance.now() - started).toBeLessThan(200);
+    const used = cpuMillis(() => {
+      for (const input of inputs) {
+        expect(suggestWktAxisOrder(input, "lng-lat")).toBeNull();
+      }
+    });
+    expect(used).toBeLessThan(200);
   });
 
   it("makes no suggestion for a parenthesised pair that is not WKT", () => {
@@ -1458,16 +1461,17 @@ describe("parseShapeFile with GPX", () => {
       { length: 9 },
       (_, level) => `<!ENTITY lol${level + 1} "${`&lol${level};`.repeat(10)}">`,
     ).join("");
-    const started = performance.now();
-    expect(
-      parseShapeFile(
-        `<!DOCTYPE gpx [<!ENTITY lol "lol">${laughs}]>${gpx('<wpt lat="1" lon="2"><name>&lol9;</name></wpt>')}`,
-      ),
-    ).toEqual({ ok: false, refusal: "not-recognised" });
-    expect(
-      parseShapeFile(gpx('<wpt lat="1" lon="2"><name>&lol9;</name></wpt>')),
-    ).toMatchObject({ ok: true, shapes: [{ kind: "point" }] });
-    expect(performance.now() - started).toBeLessThan(500);
+    const used = cpuMillis(() => {
+      expect(
+        parseShapeFile(
+          `<!DOCTYPE gpx [<!ENTITY lol "lol">${laughs}]>${gpx('<wpt lat="1" lon="2"><name>&lol9;</name></wpt>')}`,
+        ),
+      ).toEqual({ ok: false, refusal: "not-recognised" });
+      expect(
+        parseShapeFile(gpx('<wpt lat="1" lon="2"><name>&lol9;</name></wpt>')),
+      ).toMatchObject({ ok: true, shapes: [{ kind: "point" }] });
+    });
+    expect(used).toBeLessThan(500);
   });
 
   it("reads each of a file's own mix of foreign content and text", () => {

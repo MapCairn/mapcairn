@@ -733,6 +733,13 @@ describe("the browser leg's app", () => {
     );
   });
 
+  it("runs the hydration leg in the umbrella app, given whether the packages are published", () => {
+    expect(check).toMatch(
+      /\.\.\.checkQuickstart\(app, prefix\),\s*\.\.\.checkHydration\(app, prefix, published\)/,
+    );
+    expect(check).toMatch(/function checkHydration\(app, prefix, published\)/);
+  });
+
   it("builds the README's own files, not a copy of them, and runs them under the README's policy line", () => {
     const start = check.indexOf("function checkQuickstart(");
     const body = check.slice(start, check.indexOf("\n}\n", start));

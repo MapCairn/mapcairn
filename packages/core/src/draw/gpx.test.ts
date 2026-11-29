@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
+import { cpuMillis } from "../propertyTesting/cpuMillis";
 import { type GpxGeometry, type GpxReading, readGpx } from "./gpx";
 
 function read(text: string): {
@@ -187,9 +188,12 @@ describe("readGpx", () => {
 
   it("refuses elements nested deeper than the cap, in linear time", () => {
     const deep = `<gpx>${"<a>".repeat(40_000)}</gpx>`;
-    const started = performance.now();
-    expect(read(deep).result).toBe("too-deep");
-    expect(performance.now() - started).toBeLessThan(500);
+    let result: GpxReading | undefined;
+    const used = cpuMillis(() => {
+      result = read(deep).result;
+    });
+    expect(result).toBe("too-deep");
+    expect(used).toBeLessThan(500);
     expect(
       read(`<gpx>${"<a>".repeat(30)}${"</a>".repeat(30)}</gpx>`).result,
     ).toBe("ok");
@@ -250,13 +254,14 @@ describe("readGpx", () => {
       (count) => `<gpx><wpt ${'a="1" '.repeat(count)}/></gpx>`,
       (count) => `<gpx>${"<a>".repeat(30)}${"<b/>".repeat(count)}</gpx>`,
     ];
-    /** The fastest of a few runs, so a pause from other work does not count. */
+    /** The fastest of a few runs, in processor time so a busy machine does not count. */
     const fastest = (text: string) => {
       let best = Number.POSITIVE_INFINITY;
       for (let run = 0; run < 3; run += 1) {
-        const started = performance.now();
-        readGpx(text, () => true);
-        best = Math.min(best, performance.now() - started);
+        best = Math.min(
+          best,
+          cpuMillis(() => readGpx(text, () => true)),
+        );
       }
       return best;
     };

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
+import { cpuMillis } from "../propertyTesting/cpuMillis";
 import {
   decodeShapes,
   encodeShapes,
@@ -257,11 +258,12 @@ describe("decodeShapes with hostile input", () => {
   });
 
   it("is fast on the longest input it accepts", () => {
-    const started = performance.now();
-    decodeShapes("A".repeat(MAX_SHARE_LENGTH));
-    decodeShapes("p".repeat(MAX_SHARE_LENGTH));
-    decodeShapes(".".repeat(MAX_SHARE_LENGTH));
-    expect(performance.now() - started).toBeLessThan(200);
+    const used = cpuMillis(() => {
+      decodeShapes("A".repeat(MAX_SHARE_LENGTH));
+      decodeShapes("p".repeat(MAX_SHARE_LENGTH));
+      decodeShapes(".".repeat(MAX_SHARE_LENGTH));
+    });
+    expect(used).toBeLessThan(200);
   });
 });
 
