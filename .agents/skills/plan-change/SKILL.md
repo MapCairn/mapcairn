@@ -7,7 +7,7 @@ description: Write a plan in docs/plans/ for a large MapCairn change, one that c
 
 `docs/plans/README.md` says what a plan is and when one is needed; read it first. Most issues need no plan, only design notes and a task list in the issue (`pick-up-issue`, section 3). This skill covers the plan and its pull request. Turning a merged plan into issues is the `split-plan` skill.
 
-Example: issue #43 asks for a MapLibre adapter as an optional SDK package. It crosses `core`, `map` and `web` and decides a public API, so it gets `docs/plans/0001-maplibre-adapter-package.md`. It waits on #24, which it says under Ground rules, and its open questions (the package name, how the engine CSS ships) go to the maintainer with a recommendation.
+Example: issue #43 asks for a MapLibre adapter as an optional SDK package. It crosses `core`, `map` and `web` and decides a public API, so it gets a plan in `docs/plans/`. It waits on #24, which it says under Ground rules, and its open questions (the package name, how the engine CSS ships) go to the maintainer with a recommendation.
 
 ## 1. Check a plan is needed
 
