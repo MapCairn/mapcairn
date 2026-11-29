@@ -12,7 +12,7 @@ import {
   Ruler,
   Stack,
 } from "@phosphor-icons/react";
-import { useContext, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useLandmarkName } from "../../host/useLandmarkName";
 import { useMessages, usePreferences, useSettings } from "../../services";
 import { ControlGroup, IconButton, Surface } from "../../ui";
@@ -21,19 +21,6 @@ import { useChromeSurface } from "../MapChrome/chromeSurface";
 import { useScrollEdges } from "../useScrollEdges";
 import * as styles from "./EndStack.css";
 import { endStackMinHeightForZoom } from "./endStackHeight";
-import { StatusShownContext } from "./statusShown";
-
-/**
- * The value from the last render in which `held` was false, while `held` is
- * true, so a change that only a transient message causes is not acted on.
- */
-function useHeldWhile<T>(held: boolean, value: T): T {
-  const last = useRef(value);
-  if (!held) {
-    last.current = value;
-  }
-  return last.current;
-}
 
 /** The Directions button, shown only when the host offers directions. */
 export interface EndStackDirections {
@@ -147,19 +134,14 @@ export function EndStack({
   const { t } = useMessages();
   const landmarkName = useLandmarkName("chrome.endStack.label");
   const { finePointer } = usePreferences();
-  const { endStackMaxHeight } = useChromeSurface();
+  const { endStackMaxHeight, endStackZoomHeight } = useChromeSurface();
 
   const showCompass = bearing !== 0;
-  // A status message in the bottom centre shortens the stack for as long as it
-  // shows, so the height the zoom group is judged by is the one from before it.
-  const availableHeight = useHeldWhile(
-    useContext(StatusShownContext),
-    endStackMaxHeight ?? Number.POSITIVE_INFINITY,
-  );
   const zoom = shouldShowZoomButtons({
     setting: settings.zoomButtons,
     finePointer,
-    availableHeight,
+    availableHeight:
+      endStackZoomHeight ?? endStackMaxHeight ?? Number.POSITIVE_INFINITY,
     minHeightForZoom: endStackMinHeightForZoom(
       showCompass,
       directions !== undefined,

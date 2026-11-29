@@ -25,6 +25,13 @@ export interface ChromeSurfaceValue {
   /** The tallest the end stack may be, or null before the first measurement. */
   readonly endStackMaxHeight: number | null;
   /**
+   * The height the zoom group is judged by: what the stack could have if the
+   * bottom-centre slot held no status message (`data-status-message`), so a
+   * message that comes and goes never takes the group away or brings it back.
+   * Null before the first measurement. Without it the stack's own height counts.
+   */
+  readonly endStackZoomHeight?: number | null;
+  /**
    * True while the tour card's slot is inert and hidden (the sheet is modal
    * or the bottom row has come up to the card), so the card does not ask for
    * focus it cannot take and gives focus up when it hides.

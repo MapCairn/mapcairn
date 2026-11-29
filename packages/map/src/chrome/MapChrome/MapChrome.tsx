@@ -152,6 +152,38 @@ interface Measurements {
   readonly mapKeyBottom: number | null;
   /** Height of the map key's slot as laid out, within its room cap. */
   readonly mapKeyHeight: number;
+  /**
+   * How much of the bottom-centre slot's height its status messages take, each
+   * counted from its top to the next child's top (or the slot's end), so the
+   * gaps go with it. Zero when it holds none.
+   */
+  readonly statusHeight: number;
+  /** Whether the bottom-centre slot holds nothing but status messages. */
+  readonly onlyStatus: boolean;
+}
+
+/**
+ * How tall the status messages (`data-status-message`) of a slot are, with the
+ * space after each, and whether they are all the slot holds.
+ */
+function statusOf(slot: HTMLElement | undefined): {
+  readonly statusHeight: number;
+  readonly onlyStatus: boolean;
+} {
+  const children = Array.from(slot?.children ?? []) as HTMLElement[];
+  const isStatus = (child: HTMLElement) =>
+    child.hasAttribute("data-status-message");
+  const statusHeight = children.reduce((sum, child, index) => {
+    if (!isStatus(child)) {
+      return sum;
+    }
+    const end = children[index + 1]?.offsetTop ?? slot?.offsetHeight ?? 0;
+    return sum + (end - child.offsetTop);
+  }, 0);
+  return {
+    statusHeight,
+    onlyStatus: children.length > 0 && children.every(isStatus),
+  };
 }
 
 type SlotName =
@@ -341,6 +373,7 @@ function measure(
     mapKeyBottom:
       mapKey && mapKey.height > 0 ? mapKey.top + mapKey.height : null,
     mapKeyHeight: mapKey?.height ?? 0,
+    ...statusOf(slots.get("bottom-centre")),
   };
 }
 
@@ -428,6 +461,34 @@ function verticalRoom(m: Measurements, lifts: BottomLifts) {
     bottomEndRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.endStackBottom),
     bottomEndBesideRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.topStartBottom),
   };
+}
+
+/**
+ * The end stack's room with the bottom-centre slot's status messages taken
+ * out, which is what it judges its zoom group by. `liftsAt` gives the lifts of
+ * the bottom slots for a slot whose top is at the given place (null for none).
+ */
+function zoomRoomHeight(
+  m: Measurements,
+  centreTop: number | null,
+  liftsAt: (top: number | null) => BottomLifts,
+): number {
+  return verticalRoom(m, liftsAt(centreTopWithoutStatus(m, centreTop)))
+    .endStackMaxHeight;
+}
+
+/** Where the bottom-centre slot's top would be without its status messages: null when they are all it holds. */
+function centreTopWithoutStatus(
+  m: Measurements,
+  centreTop: number | null,
+): number | null {
+  if (centreTop === null || m.statusHeight === 0) {
+    return centreTop;
+  }
+  if (m.onlyStatus) {
+    return null;
+  }
+  return centreTop + m.statusHeight;
 }
 
 function sameMeasurements(a: Measurements | null, b: Measurements): boolean {
@@ -704,7 +765,10 @@ export function MapChrome({
       ? null
       : measurements.bottomCentreTop + sheetOnly.bottomStartTranslateY;
   // A toolbar lifts only the slots it shares width with.
-  const bottomAbove = (sharesWidthWithCentre: boolean | undefined) =>
+  const bottomAbove = (
+    sharesWidthWithCentre: boolean | undefined,
+    obstructionTop: number | null,
+  ) =>
     computeBottomSlotLayout({
       layout,
       viewportWidth: width,
@@ -712,11 +776,11 @@ export function MapChrome({
       sheetTopEdge: sheetTop,
       sheetDetent,
       panelRightEdge: panelEdge,
-      measureToolbarTop: sharesWidthWithCentre ? centreTop : null,
+      measureToolbarTop: sharesWidthWithCentre ? obstructionTop : null,
       inset,
     });
-  const startLayout = bottomAbove(measurements?.centreSharesStart);
-  const endLayout = bottomAbove(measurements?.centreSharesEnd);
+  const startLayout = bottomAbove(measurements?.centreSharesStart, centreTop);
+  const endLayout = bottomAbove(measurements?.centreSharesEnd, centreTop);
   const lifts: BottomLifts = {
     start: startLayout.bottomStartTranslateY,
     end: endLayout.bottomEndTranslateY,
@@ -724,6 +788,16 @@ export function MapChrome({
   const keyLift = mapKeyLiftAbove(measurements, lifts, centreTop);
 
   const room = measurements ? verticalRoom(measurements, lifts) : null;
+  // The same room with the slot's status messages taken out, which is what the
+  // end stack judges its zoom group by: a message shortens the stack for as
+  // long as it shows, and must not decide whether the group does.
+  const endStackZoomHeight = measurements
+    ? zoomRoomHeight(measurements, centreTop, (top) => ({
+        start: bottomAbove(measurements.centreSharesStart, top)
+          .bottomStartTranslateY,
+        end: bottomAbove(measurements.centreSharesEnd, top).bottomEndTranslateY,
+      }))
+    : null;
   // The tour card does not shrink or scroll, so when the bottom row (lifted
   // above the sheet or a toolbar) comes up to it, it gives way, as it does at
   // the full detent, and returns when there is room. Only vertical edges are
@@ -821,9 +895,10 @@ export function MapChrome({
       publishSheetDetent,
       publishPanelEdge,
       endStackMaxHeight,
+      endStackZoomHeight,
       tourHidden,
     }),
-    [endStackMaxHeight, tourHidden],
+    [endStackMaxHeight, endStackZoomHeight, tourHidden],
   );
 
   const slot = (
