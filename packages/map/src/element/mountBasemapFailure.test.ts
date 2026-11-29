@@ -7,6 +7,7 @@
 import {
   type BasemapDefinition,
   EN_GB_CATALOGUE,
+  FakeDevicePreferences,
   FakeMapAdapter,
   getBasemap,
   type MapEvents,
@@ -66,6 +67,7 @@ function mounted(
   const state = {
     url: new MemoryUrlState(),
     settings: new MemorySettingsStore(),
+    preferences: new FakeDevicePreferences(),
   };
   const element = container();
   const handle: MapHandle = mountOn(
@@ -320,6 +322,27 @@ describe("a basemap whose tiles all fail", () => {
       expect((await radio(element, "osm")).checked).toBe(true),
     );
     expect((await radio(element, "liberty")).disabled).toBe(false);
+  });
+
+  it("is ignored while the device is offline: no message, no mark in the picker, and no switch", async () => {
+    const { element, tools, state } = await opened();
+    const adapter = tools.adapters[0] as FakeMapAdapter;
+    (await radio(element, "liberty")).click();
+    await vi.waitFor(() => expect(adapter.setBasemap).toHaveBeenCalledTimes(1));
+    state.preferences.set({ online: false });
+    adapter.simulateBasemapUnavailable();
+    await vi.waitFor(() => expect(adapter.setBasemap).toHaveBeenCalledTimes(1));
+    expect(element.querySelector(BANNER)).toBeNull();
+    // The chosen basemap is never disabled, but a mark puts words in its label.
+    const label = async () =>
+      (await radio(element, "liberty")).closest("label")?.textContent;
+    expect(await label()).not.toContain("Not available right now");
+
+    // Back online, the same outage is judged as usual.
+    state.preferences.set({ online: true });
+    adapter.simulateBasemapUnavailable();
+    await says(element, "Liberty is not available right now.");
+    expect(await label()).toContain("Not available right now");
   });
 
   it("offers no way back when the basemap is all the map has left", async () => {
