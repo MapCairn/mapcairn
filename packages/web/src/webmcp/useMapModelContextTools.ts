@@ -16,14 +16,12 @@ import {
   type UnitSystem,
 } from "@mapcairn/core";
 import {
-  type MeasureMode,
-  useBasemaps,
-  useSearchProvider,
-} from "@mapcairn/map";
-import {
   type ModelContextToolResult,
   useModelContextTool,
-} from "@mapcairn/react";
+} from "./modelContext";
+
+/** What a measure tool measures: the length of a line or the area of an outline. */
+export type MeasureMode = "distance" | "area";
 
 /** The theme choices an agent may set. */
 export const THEME_CHOICES: readonly ThemeChoice[] = [
@@ -133,8 +131,80 @@ export async function geocodeAll(
   return { found };
 }
 
+/**
+ * Runs the search tool. A browser agent may not validate the input schema, so
+ * the input is checked here: a query that is not text never reaches the search
+ * provider, and the reply says what to give.
+ */
+export async function runSearch(
+  provider: SearchProvider,
+  input: unknown,
+  flyTo: (result: SearchResult) => void,
+): Promise<ModelContextToolResult> {
+  const query = (input as Partial<SearchInput> | null | undefined)?.query;
+  if (typeof query !== "string") {
+    return textResult("Give a query as text: a place name or coordinates.");
+  }
+  const best = await findPlace(provider, query);
+  if (!best) {
+    return textResult(`No place found for "${query}".`);
+  }
+  flyTo(best);
+  return textResult(`Moved the map to ${best.label}.`);
+}
+
+/**
+ * Runs a measure tool. The places are checked here as the schema would: a list
+ * of text, within the limits, before any lookup starts.
+ */
+export async function runMeasure(
+  provider: SearchProvider,
+  mode: MeasureMode,
+  input: unknown,
+  showMeasurement: (mode: MeasureMode, points: readonly LatLng[]) => void,
+  units: UnitSystem,
+): Promise<ModelContextToolResult> {
+  const locations = (input as Partial<MeasureInput> | null | undefined)
+    ?.locations;
+  if (
+    !Array.isArray(locations) ||
+    !locations.every((place) => typeof place === "string")
+  ) {
+    return textResult("Give the places to measure as a list of text.");
+  }
+  if (locations.length > MAX_MEASURE_LOCATIONS) {
+    return textResult(
+      `Give at most ${MAX_MEASURE_LOCATIONS} places to measure.`,
+    );
+  }
+  if (locations.length < MIN_POINTS[mode]) {
+    return textResult(
+      mode === "distance"
+        ? "Give at least two places to measure a distance."
+        : "Give at least three places to measure an area.",
+    );
+  }
+  const result = await geocodeAll(provider, locations);
+  if ("missing" in result) {
+    return textResult(`No place found for "${result.missing}".`);
+  }
+  const points = result.found.map((found) => found.centre);
+  showMeasurement(mode, points);
+  const labels = result.found.map((found) => found.label);
+  const total = describeTotal(mode, points, units) ?? "";
+  return textResult(
+    mode === "distance"
+      ? `Distance along ${labels.join(" → ")}: ${total}`
+      : `Area enclosed by ${labels.join(", ")}: ${total}`,
+  );
+}
+
 /** Options for {@link useMapModelContextTools}: the app's own actions. */
 export interface UseMapModelContextToolsOptions {
+  /** Looks places up for the search and measure tools. */
+  readonly provider: SearchProvider;
+  /** The basemaps the interface offers: the tool offers the same. */
+  readonly basemaps: BasemapCatalogue;
   /** Moves the map to a search result, as picking it in the search box does. */
   readonly flyTo: (result: SearchResult) => void;
   /** Stores a basemap choice, as the basemap picker does. */
@@ -176,14 +246,14 @@ interface MeasureInput {
  *   as well as in the reply.
  */
 export function useMapModelContextTools({
+  provider,
+  basemaps,
   flyTo,
   chooseBasemap,
   setTheme,
   showMeasurement,
   units,
 }: UseMapModelContextToolsOptions): void {
-  const provider = useSearchProvider();
-
   useModelContextTool<SearchInput>({
     name: "search-map-location",
     description:
@@ -200,21 +270,14 @@ export function useMapModelContextTools({
       required: ["query"],
       additionalProperties: false,
     },
-    execute: async ({ query }) => {
-      const best = await findPlace(provider, query);
-      if (!best) {
-        return textResult(`No place found for "${query}".`);
-      }
-      flyTo(best);
-      return textResult(`Moved the map to ${best.label}.`);
-    },
+    execute: (input) => runSearch(provider, input, flyTo),
   });
 
   // Offers the basemaps the host's catalogue offers, no others. An agent should
   // not accept a provider's licence on a person's behalf, so `basemapChoices`
   // leaves out one whose licence is non-commercial. The reference host offers
   // none, so choosing one here is what tapping it in the picker does.
-  const choices = basemapChoices(useBasemaps());
+  const choices = basemapChoices(basemaps);
   useModelContextTool<BasemapInput>({
     name: "set-map-basemap",
     description:
@@ -261,36 +324,8 @@ export function useMapModelContextTools({
     },
   });
 
-  const measureTool =
-    (mode: MeasureMode) =>
-    async ({ locations }: MeasureInput) => {
-      // A browser agent may not validate the input schema, so check here too.
-      if (locations.length > MAX_MEASURE_LOCATIONS) {
-        return textResult(
-          `Give at most ${MAX_MEASURE_LOCATIONS} places to measure.`,
-        );
-      }
-      if (locations.length < MIN_POINTS[mode]) {
-        return textResult(
-          mode === "distance"
-            ? "Give at least two places to measure a distance."
-            : "Give at least three places to measure an area.",
-        );
-      }
-      const result = await geocodeAll(provider, locations);
-      if ("missing" in result) {
-        return textResult(`No place found for "${result.missing}".`);
-      }
-      const points = result.found.map((found) => found.centre);
-      showMeasurement(mode, points);
-      const labels = result.found.map((found) => found.label);
-      const total = describeTotal(mode, points, units) ?? "";
-      return textResult(
-        mode === "distance"
-          ? `Distance along ${labels.join(" → ")}: ${total}`
-          : `Area enclosed by ${labels.join(", ")}: ${total}`,
-      );
-    };
+  const measureTool = (mode: MeasureMode) => (input: unknown) =>
+    runMeasure(provider, mode, input, showMeasurement, units);
 
   useModelContextTool<MeasureInput>({
     name: "measure-distance",

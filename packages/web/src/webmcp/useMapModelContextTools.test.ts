@@ -16,6 +16,8 @@ import {
   findPlace,
   geocodeAll,
   MAX_MEASURE_LOCATIONS,
+  runMeasure,
+  runSearch,
 } from "./useMapModelContextTools";
 
 describe("basemapChoices", () => {
@@ -132,6 +134,77 @@ describe("geocodeAll", () => {
       missing: "nowhere",
     });
     expect(search).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("runSearch", () => {
+  it("moves the map to the best match", async () => {
+    const fake = new FakeSearchProvider();
+    fake.setDefaultResults([place("Cape Town")]);
+    const flyTo = vi.fn();
+
+    const result = await runSearch(fake, { query: "Cape Town" }, flyTo);
+
+    expect(flyTo).toHaveBeenCalledWith(place("Cape Town"));
+    expect(result.content[0]?.text).toBe("Moved the map to Cape Town.");
+  });
+
+  it.each([
+    ["a number", { query: 5 }],
+    ["an object", { query: { toString: () => "x" } }],
+    ["no query", {}],
+    ["no input", undefined],
+    ["null", null],
+  ])(
+    "answers with an error and asks nobody when the query is %s",
+    async (_name, input) => {
+      const fake = new FakeSearchProvider();
+      const flyTo = vi.fn();
+
+      const result = await runSearch(fake, input, flyTo);
+
+      expect(result.content[0]?.text).toMatch(/query/);
+      expect(fake.searchCalls).toHaveLength(0);
+      expect(flyTo).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe("runMeasure", () => {
+  const units = "metric" as const;
+
+  it.each([
+    ["locations that are not a list", { locations: "a,b" }],
+    ["no locations", {}],
+    ["no input", undefined],
+    ["a place that is not text", { locations: ["a", 3] }],
+  ])("answers with an error and asks nobody for %s", async (_name, input) => {
+    const fake = new FakeSearchProvider();
+    const show = vi.fn();
+
+    const result = await runMeasure(fake, "distance", input, show, units);
+
+    expect(result.content[0]?.text).toMatch(/places/);
+    expect(fake.searchCalls).toHaveLength(0);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it("measures named places and shows them", async () => {
+    const show = vi.fn();
+
+    const result = await runMeasure(
+      new FakeSearchProvider(),
+      "distance",
+      { locations: ["-33.9249, 18.4241", "-26.2041, 28.0473"] },
+      show,
+      units,
+    );
+
+    expect(show).toHaveBeenCalledWith("distance", [
+      { lat: -33.9249, lng: 18.4241 },
+      { lat: -26.2041, lng: 28.0473 },
+    ]);
+    expect(result.content[0]?.text).toMatch(/^Distance along /);
   });
 });
 
