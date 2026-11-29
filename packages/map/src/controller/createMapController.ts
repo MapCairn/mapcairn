@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { blurSearch, openSearch, resolveTheme } from "@mapcairn/core";
+import { createBanners } from "./banners";
 import { createBasemapChoice } from "./basemapChoice";
 import { createDrawing } from "./drawing";
 import { createIdentifying } from "./identifying";
@@ -31,7 +32,7 @@ export function createMapController({
   centre,
   tour,
 }: MapControllerOptions): MapController {
-  const { url, settings, theme } = services;
+  const { url, settings, theme, preferences } = services;
   const link = url.read();
   const initialView = link.view ?? settings.get().lastView ?? pageView;
 
@@ -62,6 +63,7 @@ export function createMapController({
     basemapId: choice.settled(),
     layers: link.layers,
   });
+  const banners = createBanners({ preferences, changed: () => sync() });
   const touring = createTouring({
     tour,
     surfaces,
@@ -79,6 +81,7 @@ export function createMapController({
       basemapFailure: choice.failureView(),
       takesTaps: taps.takes(surfaces.current().surface),
       tour: touring.view(),
+      banners: banners.view(),
     }),
   );
 
@@ -194,11 +197,16 @@ export function createMapController({
     skipTour: andSync(touring.skip),
     closeTour: andSync(touring.close),
 
+    dismissConnectionNotice: andSync(banners.dismissConnection),
+    tileErrorChanged: andSync(banners.tileErrorChanged),
+    dismissTileError: andSync(banners.dismissTileError),
+
     dispose: () => {
       for (const release of releases.splice(0)) {
         release();
       }
       saved.dispose();
+      banners.dispose();
     },
   };
 }

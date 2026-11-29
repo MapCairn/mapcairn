@@ -1,0 +1,241 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+/**
+ * The status banners of a mounted map: the connection notice and the tile
+ * error, which the controller decides and the interface draws.
+ */
+import {
+  announceOffline,
+  announceTileError,
+  createMessageCatalogue,
+  EN_GB_CATALOGUE,
+  FakeDevicePreferences,
+  FakeLayerSource,
+  formatMessage,
+  MemoryUrlState,
+  SAMPLE_FEED_LAYER,
+  type Services,
+} from "@mapcairn/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CONNECTION_SETTLE_MS } from "../controller/banners";
+import {
+  container,
+  destroyMounted,
+  drawn,
+  harness,
+  mountOn,
+} from "./elementTestHarness";
+import type { MapCairnOptions } from "./types";
+
+afterEach(() => {
+  vi.useRealTimers();
+  destroyMounted();
+});
+
+const english = createMessageCatalogue(
+  "en-GB",
+  EN_GB_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
+/** How long a message that dismisses itself stays, as the host's does. */
+const AUTO_DISMISS_MS = 6000;
+
+/**
+ * A mounted map with its timers under the test's hand once it is drawn, so the
+ * settle delay and the auto-dismissal are stepped, not waited for.
+ */
+async function mounted(
+  options: MapCairnOptions = {},
+  more: Partial<Services> = {},
+) {
+  const preferences = new FakeDevicePreferences();
+  const tools = harness();
+  const element = container();
+  const handle = mountOn(
+    element,
+    {
+      ...tools,
+      dependencies: {
+        ...tools.dependencies,
+        decorateServices: (services: Services) => ({
+          ...services,
+          preferences,
+          ...more,
+        }),
+      },
+    },
+    options,
+  );
+  await drawn(handle);
+  const adapter = tools.adapters[0];
+  if (adapter === undefined) {
+    throw new Error("the map made no adapter");
+  }
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  return { element, preferences, adapter };
+}
+
+const banner = (element: HTMLElement, id: string) =>
+  element.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+
+const announcer = (element: HTMLElement, kind: "polite" | "assertive") =>
+  element.querySelector(`[data-testid="live-region-${kind}"]`)?.textContent;
+
+/** The banner's own live region: the one inside it, not the announcer's. */
+const liveRegion = (shown: HTMLElement) =>
+  shown.querySelector<HTMLElement>('[role="status"], [role="alert"]');
+
+function appears(element: HTMLElement, id: string) {
+  return vi.waitFor(() => {
+    const found = banner(element, id);
+    expect(found, id).not.toBeNull();
+    return found as HTMLElement;
+  });
+}
+
+/** The browser reports a new state, and the settle delay passes. */
+async function connectionChanges(
+  preferences: FakeDevicePreferences,
+  online: boolean,
+) {
+  preferences.set({ online });
+  await vi.advanceTimersByTimeAsync(CONNECTION_SETTLE_MS);
+}
+
+function action(shown: HTMLElement, name: string): HTMLElement {
+  const found = [...shown.querySelectorAll<HTMLElement>("button")].find(
+    (button) => button.textContent === name,
+  );
+  expect(found, name).toBeDefined();
+  return found as HTMLElement;
+}
+
+describe("the connection notice on a mounted map", () => {
+  it("says the device is offline once the signal has held, as a status the announcer does not repeat", async () => {
+    const { element, preferences } = await mounted();
+    preferences.set({ online: false });
+    await vi.advanceTimersByTimeAsync(CONNECTION_SETTLE_MS - 1);
+    expect(banner(element, "connection-notice")).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    const notice = await appears(element, "connection-notice");
+    await vi.waitFor(() =>
+      expect(liveRegion(notice)).toHaveTextContent(
+        formatMessage(english, announceOffline()),
+      ),
+    );
+    expect(liveRegion(notice)?.getAttribute("role")).toBe("status");
+    expect(announcer(element, "polite")).toBe("");
+    expect(announcer(element, "assertive")).toBe("");
+  });
+
+  it("goes when dismissed", async () => {
+    const { element, preferences } = await mounted();
+    await connectionChanges(preferences, false);
+    const notice = await appears(element, "connection-notice");
+    notice.querySelector<HTMLElement>("button[aria-label='Dismiss']")?.click();
+    await vi.waitFor(() =>
+      expect(banner(element, "connection-notice")).toBeNull(),
+    );
+  });
+
+  it("dismisses itself after 6 seconds, as the host's does", async () => {
+    const { element, preferences } = await mounted();
+    await connectionChanges(preferences, false);
+    await appears(element, "connection-notice");
+    // A little short of the delay, as polling for the notice moved the clock on.
+    await vi.advanceTimersByTimeAsync(AUTO_DISMISS_MS - 1000);
+    expect(banner(element, "connection-notice")).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(1000);
+    await vi.waitFor(() =>
+      expect(banner(element, "connection-notice")).toBeNull(),
+    );
+  });
+
+  it("says it is back and offers Try again for a tile that failed meanwhile", async () => {
+    const { element, preferences, adapter } = await mounted();
+    await connectionChanges(preferences, false);
+    await appears(element, "connection-notice");
+    adapter.simulateTileError();
+    await connectionChanges(preferences, true);
+    const notice = await vi.waitFor(() => {
+      const found = banner(element, "connection-notice");
+      expect(found).toHaveTextContent("You are back online.");
+      return found as HTMLElement;
+    });
+    const before = vi.mocked(adapter.setBasemap).mock.calls.length;
+    action(notice, "Try again").click();
+    expect(vi.mocked(adapter.setBasemap).mock.calls.length).toBeGreaterThan(
+      before,
+    );
+    await vi.waitFor(() =>
+      expect(banner(element, "connection-notice")).toBeNull(),
+    );
+  });
+});
+
+describe("Try again after the connection comes back", () => {
+  it("asks for a layer that could not load for want of a network", async () => {
+    const source = new FakeLayerSource();
+    source.fail(SAMPLE_FEED_LAYER.id, "network");
+    const { element, preferences } = await mounted(
+      {
+        tools: ["map-options"],
+        layers: [SAMPLE_FEED_LAYER],
+        services: { layerSource: source },
+      },
+      {
+        layerSource: source,
+        url: new MemoryUrlState({
+          layers: { enabled: [SAMPLE_FEED_LAYER.id], controls: {} },
+        }),
+      },
+    );
+    await vi.waitFor(() => expect(source.requests.length).toBeGreaterThan(0));
+    await connectionChanges(preferences, false);
+    await appears(element, "connection-notice");
+    await connectionChanges(preferences, true);
+    const notice = await vi.waitFor(() => {
+      const found = banner(element, "connection-notice");
+      expect(found).toHaveTextContent("You are back online.");
+      return found as HTMLElement;
+    });
+    const before = source.requests.length;
+    action(notice, "Try again").click();
+    await vi.waitFor(() =>
+      expect(source.requests.length).toBeGreaterThan(before),
+    );
+  });
+});
+
+describe("the tile error on a mounted map", () => {
+  it("is shown as an alert with Retry, which draws the basemap again, and goes when dismissed", async () => {
+    const { element, adapter } = await mounted();
+    expect(banner(element, "tile-error")).toBeNull();
+    adapter.simulateTileError();
+    const error = await appears(element, "tile-error");
+    await vi.waitFor(() =>
+      expect(liveRegion(error)).toHaveTextContent(
+        formatMessage(english, announceTileError()),
+      ),
+    );
+    expect(liveRegion(error)?.getAttribute("role")).toBe("alert");
+    expect(announcer(element, "polite")).toBe("");
+    expect(announcer(element, "assertive")).toBe("");
+    const before = vi.mocked(adapter.setBasemap).mock.calls.length;
+    action(error, "Retry").click();
+    expect(vi.mocked(adapter.setBasemap).mock.calls.length).toBeGreaterThan(
+      before,
+    );
+    error.querySelector<HTMLElement>("button[aria-label='Dismiss']")?.click();
+    await vi.waitFor(() => expect(banner(element, "tile-error")).toBeNull());
+  });
+
+  it("is left out while the connection notice is up", async () => {
+    const { element, preferences, adapter } = await mounted();
+    adapter.simulateTileError();
+    await appears(element, "tile-error");
+    await connectionChanges(preferences, false);
+    await appears(element, "connection-notice");
+    expect(banner(element, "tile-error")).toBeNull();
+  });
+});
