@@ -21,9 +21,10 @@ import { designGuideRoutes } from "./designGuideRoutes";
  * `adapters/errorReporting/BeaconErrorReporter.ts`). The style guide at
  * `/design` exists only in development and e2e builds (see
  * `designGuideRoutes.ts`), inside a layout that adds the providers of the SDK's
- * React interface, which its component states still draw. A link to the map from before it moved to `/map`
- * keeps its state in the hash, which the server never sees, so the product
- * page sends it on in the browser (`app/mapLinkRedirect.ts`).
+ * React interface, which its component states still draw. A link to the map
+ * from before it moved to `/map` keeps its state in the hash, which the
+ * server never sees, so the product page sends it on in the browser
+ * (`app/mapLinkRedirect.ts`).
  */
 export default [
   index("./routes/product.tsx"),

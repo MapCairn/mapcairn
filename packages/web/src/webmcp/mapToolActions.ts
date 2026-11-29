@@ -8,7 +8,12 @@ import {
 import type { MapCairnMapElement } from "@mapcairn/map";
 import type { UseMapModelContextToolsOptions } from "./useMapModelContextTools";
 
-/** The zoom the map moves to for a search result, which has no extent to fit. */
+/**
+ * The zoom the map moves to for a search result. It is the zoom the search box
+ * uses for a result with no extent; the host cannot import that one, which is
+ * private to the element, and neither `core` nor the handle offers a function
+ * that fits an extent, so a result with bounds is shown at this zoom too.
+ */
 export const RESULT_ZOOM = 14;
 
 /** What the WebMCP tools need besides the search provider: the map's actions and the services' answers. */

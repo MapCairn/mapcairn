@@ -5,7 +5,7 @@
  * speak one language and a retry in the map is the page's retry too.
  */
 import { FakeMessageCatalogue, type MessageStore } from "@mapcairn/core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   button,
   container,
@@ -23,14 +23,14 @@ const AFRIKAANS = new FakeMessageCatalogue({
   overrides: { "chrome.endStack.mapOptions": "Kaartopsies" },
 });
 
-/** A store that holds Afrikaans, with a retry the test can watch. */
-function afrikaansStore(): MessageStore & { readonly retry: () => void } {
+/** A store that holds Afrikaans. */
+function afrikaansStore(): MessageStore {
   const state = { messages: AFRIKAANS, failed: null, retrying: false };
   return {
     getState: () => state,
     getInitialState: () => state,
     subscribe: () => () => undefined,
-    retry: vi.fn(),
+    retry: () => undefined,
   };
 }
 

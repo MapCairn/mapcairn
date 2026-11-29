@@ -155,7 +155,7 @@ The measure of the shape, in the person's units, is in `draw.measure`, and the h
 
 `useDraw` needs the map's adapter, which is why `Chrome` writes `useMap()` into a ref that `getAdapter` reads: the hook lives above `MapView`, and the adapter exists only inside it. The units come from `useSettings`. Export, copy and import use services from `ServicesProvider`: the file saver, the clipboard and the file opener. The fakes in Get started do not write real files; a host that supplies its own adapters does. [Extending MapCairn](../guides/extending.md) lists the ports, the interfaces the SDK defines for what lies outside it.
 
-The reference host's `App.tsx` is the full version, with the tool opened from a button, the sheet shared with other sections, and `Done` returning focus to the button.
+The map element's chrome (`packages/map/src/element/MountedChrome.tsx`) is the full version, with the tool opened from a button, the sheet shared with other sections, and `Done` returning focus to the button.
 
 ## When it goes wrong
 

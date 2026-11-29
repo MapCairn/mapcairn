@@ -254,7 +254,8 @@ describe("MountedServicesProvider with a message store the page made", () => {
   });
 
   it("does not hand its services to the page's store, which the page keeps", async () => {
-    const services = afrikaansServices(() => AFRIKAANS);
+    const load = vi.fn(() => AFRIKAANS);
+    const services = afrikaansServices(load);
     const store = createMessageStore(services);
     const setServices = vi.spyOn(store, "setServices");
 
@@ -266,6 +267,9 @@ describe("MountedServicesProvider with a message store the page made", () => {
     await act(async () => {});
 
     expect(setServices).not.toHaveBeenCalled();
+    // The provider's own store, which it makes anyway, never subscribes, so
+    // the language is loaded once, by the page's store.
+    expect(load).toHaveBeenCalledTimes(1);
     expect(text()).toBe("af:Instellings:ok");
   });
 });

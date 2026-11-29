@@ -176,6 +176,12 @@ describe("the locate tool", () => {
       expect(handle.getView().center.lat).toBeCloseTo(51.5, 1),
     );
     expect(handle.getView().center.lng).toBeCloseTo(-0.12, 1);
+    // The circle round the fix, which the host's browser specs find by this id.
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="accuracy-circle"]'),
+      ).not.toBeNull(),
+    );
   });
 
   it("fits a very coarse fix to a capped circle, at the closest zoom and with padding", async () => {
@@ -231,6 +237,9 @@ describe("the locate tool", () => {
         ),
       ).toContainEqual(expect.stringContaining("Location access is blocked")),
     );
+    expect(
+      element.querySelector('[data-testid="locate-error"]'),
+    ).not.toBeNull();
     const retry = [...element.querySelectorAll<HTMLElement>("button")].find(
       (node) => node.textContent?.trim() === "Try again",
     );

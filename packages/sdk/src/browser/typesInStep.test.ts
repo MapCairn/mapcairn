@@ -6,7 +6,8 @@
  * `services`, where the bundle takes a page's providers only, and so in the
  * `this` of the element's listeners, and in `messageStore`, which a page hands
  * to the element in `@mapcairn/map` and the bundle, which builds its own
- * services, does not offer. The assertions are of types, so
+ * services, does not offer: the bundle's element is made by the same class, so
+ * a page that sets it still works at run time, but it is untyped there. The assertions are of types, so
  * `npm run typecheck` is what fails when they drift.
  */
 import type { Services } from "@mapcairn/core";

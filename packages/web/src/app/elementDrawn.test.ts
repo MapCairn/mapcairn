@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { describe, expect, it, vi } from "vitest";
-import { whenDrawn } from "./elementDrawn";
+import { hasMapRegion, whenDrawn } from "./elementDrawn";
 
 function region(): HTMLElement {
   const node = document.createElement("section");
@@ -29,14 +29,17 @@ describe("whenDrawn", () => {
     expect(onDrawn).toHaveBeenCalledTimes(1);
   });
 
-  it("says so at once when the region is already there", () => {
+  it("knows a region that is already there, which whenDrawn leaves to its caller", async () => {
     const element = document.createElement("div");
+    expect(hasMapRegion(element)).toBe(false);
     element.append(region());
     const onDrawn = vi.fn();
 
     whenDrawn(element, onDrawn);
+    await Promise.resolve();
 
-    expect(onDrawn).toHaveBeenCalledTimes(1);
+    expect(hasMapRegion(element)).toBe(true);
+    expect(onDrawn).not.toHaveBeenCalled();
   });
 
   it("says nothing after it is stopped", async () => {

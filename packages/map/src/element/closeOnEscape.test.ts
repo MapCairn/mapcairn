@@ -37,8 +37,9 @@ describe("closeOnEscape", () => {
     closeOnEscape(element, controller);
 
     press(document.body, "Escape");
+    press(document.documentElement, "Escape");
 
-    expect(controller.escape).toHaveBeenCalledTimes(1);
+    expect(controller.escape).toHaveBeenCalledTimes(2);
   });
 
   it("leaves an Escape in another part of the page, or in another map, alone", () => {

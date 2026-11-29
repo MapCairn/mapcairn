@@ -20,6 +20,8 @@ import {
 } from "./mapElementContent";
 
 const reload = vi.hoisted(() => vi.fn());
+/** Whether the stand-in element holds its map region as soon as it is in the page. */
+const alreadyDrawn = vi.hoisted(() => ({ value: false }));
 vi.mock("./ErrorPage", () => ({ useReloadPage: () => reload }));
 
 const registered = vi.hoisted(
@@ -53,6 +55,13 @@ vi.mock("@mapcairn/map", async (importOriginal) => {
         "mapcairn-map",
         class extends HTMLElement {
           readonly brand = document.createElement("div");
+          connectedCallback() {
+            if (alreadyDrawn.value) {
+              const region = document.createElement("section");
+              region.setAttribute("data-map-host", "");
+              this.append(region);
+            }
+          }
           // Declared, because React sets an object only on a property the element has.
           services: unknown;
           messageStore: unknown;
@@ -103,6 +112,8 @@ beforeEach(() => {
 });
 afterEach(() => {
   reload.mockClear();
+  alreadyDrawn.value = false;
+  document.documentElement.removeAttribute("dir");
 });
 
 describe("the playground's map element", () => {
@@ -198,6 +209,17 @@ describe("the placeholder over the map element", () => {
     await draw(element);
 
     expect(screen.queryByTestId("map-placeholder")).toBeNull();
+  });
+
+  it("goes at once, with no warning from the renderer, when the element already holds its region", () => {
+    alreadyDrawn.value = true;
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    renderMap();
+
+    expect(screen.queryByTestId("map-placeholder")).toBeNull();
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 });
 

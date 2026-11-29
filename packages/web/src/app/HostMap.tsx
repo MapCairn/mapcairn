@@ -8,7 +8,7 @@ import { createMapToolActions } from "../webmcp/mapToolActions";
 import { useMapModelContextTools } from "../webmcp/useMapModelContextTools";
 import { Brand } from "./Brand";
 import { useReloadPage } from "./ErrorPage";
-import { whenDrawn } from "./elementDrawn";
+import { hasMapRegion, whenDrawn } from "./elementDrawn";
 import {
   MAP_ABOUT,
   MAP_CREDITS_LINK,
@@ -60,6 +60,10 @@ export function HostMap() {
 
   useEffect(() => {
     if (element === null) {
+      return;
+    }
+    if (hasMapRegion(element)) {
+      setDrawn(true);
       return;
     }
     // Before paint, so the placeholder and the map are never both there.
