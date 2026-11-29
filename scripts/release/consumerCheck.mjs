@@ -682,7 +682,7 @@ export function engineGraphProblems(builds) {
  * 1.15 times the size each build has, so a bundled dependency or a lost
  * tree-shake fails and ordinary growth does not. The first load is the
  * exception while the interface moves from React to Lit: it is set just above
- * what it weighs now (about 320,444), as each tool the element gains is in it.
+ * what it weighs now (about 320,614), as each tool the element gains is in it.
  * Raising one is a deliberate edit in a pull request.
  *
  * @type {Record<string, number>}

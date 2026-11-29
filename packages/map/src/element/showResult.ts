@@ -10,7 +10,7 @@ const RESULT_MAX_ZOOM = 16;
 /** Moves the map to a search result: its extent when it has one, otherwise its centre. */
 export function showResult(
   adapter: Pick<MapAdapter, "setView" | "fitBounds">,
-  result: SearchResult,
+  result: Pick<SearchResult, "centre" | "bounds">,
 ): void {
   if (result.bounds) {
     adapter.fitBounds(result.bounds, { maxZoom: RESULT_MAX_ZOOM });

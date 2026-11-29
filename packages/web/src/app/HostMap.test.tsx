@@ -71,10 +71,8 @@ vi.mock("@mapcairn/map", async (importOriginal) => {
           creditsLink: unknown;
           engineNotice: unknown;
           tour: unknown;
-          map = {
-            setView: vi.fn(),
-          };
           chooseBasemap = vi.fn();
+          showResult = vi.fn();
           showMeasurement = vi.fn();
         },
       );
@@ -93,7 +91,7 @@ function renderMap() {
     "mapcairn-map",
   ) as unknown as MapCairnMapElement & {
     chooseBasemap: ReturnType<typeof vi.fn>;
-    map: { setView: ReturnType<typeof vi.fn> };
+    showResult: ReturnType<typeof vi.fn>;
   };
   return { ...view, services, element };
 }
@@ -261,21 +259,18 @@ describe("the WebMCP tools over the element", () => {
     expect(services.settings.get().theme).toBe("dark");
   });
 
-  it("move the map through the handle", async () => {
+  it("show a search result through the element, extent and all", async () => {
     const { element, services } = renderMap();
-    services.fakes.search.setResults("Cape Town", [
-      {
-        id: "cape-town",
-        label: "Cape Town",
-        centre: { lat: -33.9, lng: 18.4 },
-      },
-    ]);
+    const result = {
+      id: "western-cape",
+      label: "Western Cape",
+      centre: { lat: -33.2, lng: 20.6 },
+      bounds: { south: -34.8, west: 17.9, north: -30.3, east: 23.3 },
+    };
+    services.fakes.search.setResults("Western Cape", [result]);
 
-    await tool("search-map-location").execute({ query: "Cape Town" });
+    await tool("search-map-location").execute({ query: "Western Cape" });
 
-    expect(element.map.setView).toHaveBeenCalledWith({
-      center: { lat: -33.9, lng: 18.4 },
-      zoom: 14,
-    });
+    expect(element.showResult).toHaveBeenCalledWith(result);
   });
 });

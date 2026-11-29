@@ -5,6 +5,7 @@ import type {
   LatLng,
   MapEngineError,
   MapFeatureTap,
+  SearchResult,
   ViewState,
 } from "@mapcairn/core";
 import type {
@@ -178,6 +179,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * any earlier release.
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
+  /**
+   * Shows a search result as the search box does: fits its `bounds` to at most
+   * zoom 16, or moves to its `centre` at zoom 14 when it has none. Does nothing
+   * while the element has no map. A centre or bounds that are not valid are sent
+   * as `mapcairn-error`. See `MapHandle.showResult`. In releases after `0.2.0`,
+   * not in `0.2.0` or any earlier release.
+   */
+  showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
 
   /** Listens for one of the element's events, typed by its name. */
   addEventListener<K extends keyof MapCairnMapEventMap>(

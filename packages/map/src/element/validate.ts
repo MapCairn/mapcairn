@@ -5,6 +5,7 @@ import {
   BUILT_IN_BASEMAP_CATALOGUE,
   createBasemapCatalogue,
   type LatLng,
+  type SearchResult,
   type ThemeChoice,
   type ViewState,
 } from "@mapcairn/core";
@@ -175,6 +176,31 @@ export function assertLayerEnabled(enabled: unknown): void {
   if (typeof enabled !== "boolean") {
     invalid("enabled must be true or false.");
   }
+}
+
+/**
+ * Throws a `MountMapError` unless `result` has a centre, and, when it has
+ * bounds, bounds whose corners are positions.
+ */
+export function assertShownResult(result: unknown): void {
+  if (typeof result !== "object" || result === null) {
+    invalid("result must be an object such as { centre: { lat: 1, lng: 2 } }.");
+  }
+  const { centre, bounds } = result as Partial<SearchResult>;
+  assertPosition(centre, "result.centre", MAX_POINT_LONGITUDE);
+  if (bounds === undefined) {
+    return;
+  }
+  assertPosition(
+    { lat: bounds?.south, lng: bounds?.west },
+    "result.bounds south and west",
+    MAX_POINT_LONGITUDE,
+  );
+  assertPosition(
+    { lat: bounds?.north, lng: bounds?.east },
+    "result.bounds north and east",
+    MAX_POINT_LONGITUDE,
+  );
 }
 
 const MEASURE_MODES: readonly MeasureMode[] = ["distance", "area"];
