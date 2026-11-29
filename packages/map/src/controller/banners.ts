@@ -144,6 +144,11 @@ export function createBanners({ preferences, changed }: BannersOptions) {
     },
     /** The one banner to show now. */
     leading: (): BannerKind | null => leadingBanner(raised),
+    /**
+     * Whether the browser says the device is offline now, before or after the
+     * notice shows. A report that a basemap is down is no news then.
+     */
+    offline: (): boolean => preferences.get().online === false,
     view: (): BannersView => {
       const next = {
         connection: notice,

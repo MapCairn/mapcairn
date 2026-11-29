@@ -263,3 +263,46 @@ describe("which banner leads", () => {
     ).toBeNull();
   });
 });
+
+describe("a basemap reported unavailable while the device is offline", () => {
+  function basemap(id: string) {
+    const found = getBasemap(id);
+    if (!found) {
+      throw new Error(`No basemap ${id}`);
+    }
+    return found;
+  }
+
+  /** `osm` was drawn, then `bright`, so a report about `bright` would go back to `osm`. */
+  function drawnTwo() {
+    const built = setup();
+    built.controller.basemapApplied(basemap("osm"));
+    built.controller.basemapApplied(basemap("bright"));
+    return built;
+  }
+
+  it("is no news: nothing is said and the map keeps its basemap, before the notice shows too", () => {
+    const { controller, change } = drawnTwo();
+    change(false);
+    controller.basemapUnavailable(basemap("bright"), new Set(["bright"]));
+    expect(controller.getState().basemapFailure).toBeNull();
+    expect(controller.getState().basemapId).toBe("bright");
+  });
+
+  it("stays unsaid while the connection notice is up", () => {
+    const { controller, go } = drawnTwo();
+    go(false);
+    controller.basemapUnavailable(basemap("bright"), new Set(["bright"]));
+    expect(controller.getState().basemapFailure).toBeNull();
+    expect(controller.getState().basemapId).toBe("bright");
+  });
+
+  it("is said again once the device is back and the provider is still down", () => {
+    const { controller, go } = drawnTwo();
+    go(false);
+    go(true);
+    controller.basemapUnavailable(basemap("bright"), new Set(["bright"]));
+    expect(controller.getState().basemapFailure?.id).toBe("bright");
+    expect(controller.getState().basemapId).toBe("osm");
+  });
+});
