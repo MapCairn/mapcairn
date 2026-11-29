@@ -5,8 +5,11 @@
  * basemap it had, says so, and lets the person go back.
  */
 import {
+  type BasemapDefinition,
   EN_GB_CATALOGUE,
   FakeMapAdapter,
+  getBasemap,
+  type MapEvents,
   MemorySettingsStore,
   MemoryUrlState,
   type Services,
@@ -104,6 +107,25 @@ describe("a basemap that cannot be loaded", () => {
     (await radio(element, "osm")).click();
     await find(element, BANNER);
     expect(credits()).toBe(before);
+  });
+
+  it("keeps naming the basemap that is drawn in a saved image", async () => {
+    const { element, tools } = await opened();
+    const adapter = tools.adapters[0] as FakeMapAdapter;
+    const save = async () => {
+      const before = adapter.imageRequests.length;
+      (await find(element, '[data-testid="save-image-button"]')).click();
+      await vi.waitFor(() =>
+        expect(adapter.imageRequests.length).toBeGreaterThan(before),
+      );
+      return adapter.imageRequests[before]?.attribution;
+    };
+    const before = await save();
+    expect(before).toBeTruthy();
+    adapter.failNextBasemap();
+    (await radio(element, "osm")).click();
+    await find(element, BANNER);
+    expect(await save()).toBe(before);
   });
 
   it("credits the basemap it draws once it loads", async () => {
@@ -217,6 +239,57 @@ describe("a basemap whose tiles all fail", () => {
       expect((await radio(element, "liberty")).disabled).toBe(true),
     );
     await vi.waitFor(() => expect(adapter.setBasemap).toHaveBeenCalledTimes(2));
+    expect(adapter.setBasemap).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: "bright" }),
+    );
+  });
+
+  it("never goes back to a basemap already reported down, whichever the map drew before", async () => {
+    // An engine that lets the test report a basemap that is not the one drawn.
+    class ReportingAdapter extends FakeMapAdapter {
+      readonly reports: ((basemap: BasemapDefinition) => void)[] = [];
+      override on<K extends keyof MapEvents>(
+        event: K,
+        handler: (payload: MapEvents[K]) => void,
+      ): () => void {
+        if (event === "basemapUnavailable") {
+          this.reports.push(
+            handler as unknown as (basemap: BasemapDefinition) => void,
+          );
+        }
+        return super.on(event, handler);
+      }
+    }
+    const adapters: ReportingAdapter[] = [];
+    const tools: Harness = {
+      adapters,
+      dependencies: {
+        createMapAdapter: () => {
+          const adapter = new ReportingAdapter();
+          vi.spyOn(adapter, "setBasemap");
+          adapters.push(adapter);
+          return adapter;
+        },
+      },
+    };
+    const made = mounted({ tools: ["map-options"] }, tools);
+    await drawn(made.handle);
+    (await button(made.element, "Map options")).click();
+    const adapter = adapters[0] as ReportingAdapter;
+    const liberty = getBasemap("liberty") as BasemapDefinition;
+    // Bright, then Liberty, then Streets: Liberty is the one drawn before.
+    (await radio(made.element, "liberty")).click();
+    await vi.waitFor(() => expect(adapter.setBasemap).toHaveBeenCalledTimes(1));
+    (await radio(made.element, "osm")).click();
+    await vi.waitFor(() => expect(adapter.setBasemap).toHaveBeenCalledTimes(2));
+    for (const report of adapter.reports) {
+      report(liberty);
+    }
+    await vi.waitFor(async () =>
+      expect((await radio(made.element, "liberty")).disabled).toBe(true),
+    );
+    adapter.simulateBasemapUnavailable();
+    await find(made.element, BANNER);
     expect(adapter.setBasemap).toHaveBeenLastCalledWith(
       expect.objectContaining({ id: "bright" }),
     );

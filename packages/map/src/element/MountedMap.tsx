@@ -136,6 +136,10 @@ function MountedMapBody({
         onBasemapError={controller.basemapFailed}
         onBasemapUnavailable={(basemap) => {
           markUnavailable(basemap.id);
+          // `unavailable` is from the last render, so it can miss a mark made
+          // a moment ago. That only lets the map go back to a basemap that is
+          // down too, which reports itself and is then left, and the reported
+          // basemap itself is always left.
           controller.basemapUnavailable(basemap, unavailable);
         }}
         onClick={(event) => {

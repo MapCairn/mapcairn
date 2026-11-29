@@ -83,6 +83,15 @@ describe("a basemap swap that cannot load", () => {
     expect(saved()).toBe("positron");
   });
 
+  it("saves nothing on going back when the swap that failed was not the last one asked for", () => {
+    const { controller, saved } = setup("bright");
+    controller.chooseBasemap("liberty");
+    controller.chooseBasemap("positron");
+    controller.basemapFailed(new Error("404"), POSITRON, LIBERTY);
+    controller.goBackBasemap();
+    expect(saved()).toBe("bright");
+  });
+
   it("takes what the map says it kept as the basemap to draw", () => {
     const { controller, state } = setup("bright");
     controller.chooseBasemap("liberty");
@@ -166,18 +175,24 @@ describe("a map that cannot start on a basemap", () => {
     expect(state().chosenBasemapId).toBe("bright");
   });
 
-  it("leaves a failure of the default basemap, or of the engine itself, alone", () => {
+  it("leaves a failure of the default basemap alone", () => {
     const { controller, state } = setup("bright");
     controller.engineFailed(loadFailed, BRIGHT);
     expect(state().basemapFailure).toBeNull();
-    const other = setup("osm");
-    other.controller.engineFailed(
-      new MapEngineError("webgl-unavailable"),
-      STREETS,
-    );
-    other.controller.engineFailed(new MapEngineError("stopped"), STREETS);
-    expect(other.state().basemapFailure).toBeNull();
-    expect(other.state().basemapId).toBe("osm");
+  });
+
+  it("leaves a map that has no WebGL alone", () => {
+    const { controller, state } = setup("osm");
+    controller.engineFailed(new MapEngineError("webgl-unavailable"), STREETS);
+    expect(state().basemapFailure).toBeNull();
+    expect(state().basemapId).toBe("osm");
+  });
+
+  it("leaves an engine that stopped alone", () => {
+    const { controller, state } = setup("osm");
+    controller.engineFailed(new MapEngineError("stopped"), STREETS);
+    expect(state().basemapFailure).toBeNull();
+    expect(state().basemapId).toBe("osm");
   });
 
   it("falls back to the theme's default, not Bright", () => {
