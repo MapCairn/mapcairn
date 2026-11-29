@@ -10,7 +10,10 @@ import {
   createMessageCatalogue,
   EN_GB_CATALOGUE,
   FakeDevicePreferences,
+  FakeLayerSource,
   formatMessage,
+  MemoryUrlState,
+  SAMPLE_FEED_LAYER,
   type Services,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,6 +25,7 @@ import {
   harness,
   mountOn,
 } from "./elementTestHarness";
+import type { MapCairnOptions } from "./types";
 
 afterEach(destroyMounted);
 
@@ -33,20 +37,28 @@ const english = createMessageCatalogue(
 /** Longer than the settle delay, which these tests wait out in real time. */
 const WAIT_MS = CONNECTION_SETTLE_MS + 2000;
 
-async function mounted() {
+async function mounted(
+  options: MapCairnOptions = {},
+  more: Partial<Services> = {},
+) {
   const preferences = new FakeDevicePreferences();
   const tools = harness();
   const element = container();
-  const handle = mountOn(element, {
-    ...tools,
-    dependencies: {
-      ...tools.dependencies,
-      decorateServices: (services: Services) => ({
-        ...services,
-        preferences,
-      }),
+  const handle = mountOn(
+    element,
+    {
+      ...tools,
+      dependencies: {
+        ...tools.dependencies,
+        decorateServices: (services: Services) => ({
+          ...services,
+          preferences,
+          ...more,
+        }),
+      },
     },
-  });
+    options,
+  );
   await drawn(handle);
   const adapter = tools.adapters[0];
   if (adapter === undefined) {
@@ -117,6 +129,43 @@ describe("the connection notice on a mounted map", () => {
     );
     await vi.waitFor(() =>
       expect(banner(element, "connection-notice")).toBeNull(),
+    );
+  });
+});
+
+describe("Try again after the connection comes back", () => {
+  it("asks for a layer that could not load for want of a network", async () => {
+    const source = new FakeLayerSource();
+    source.fail(SAMPLE_FEED_LAYER.id, "network");
+    const { element, preferences } = await mounted(
+      {
+        tools: ["map-options"],
+        layers: [SAMPLE_FEED_LAYER],
+        services: { layerSource: source },
+      },
+      {
+        layerSource: source,
+        url: new MemoryUrlState({
+          layers: { enabled: [SAMPLE_FEED_LAYER.id], controls: {} },
+        }),
+      },
+    );
+    await vi.waitFor(() => expect(source.requests.length).toBeGreaterThan(0));
+    preferences.set({ online: false });
+    await appears(element, "connection-notice");
+    preferences.set({ online: true });
+    const notice = await vi.waitFor(
+      () => {
+        const found = banner(element, "connection-notice");
+        expect(found).toHaveTextContent("You are back online.");
+        return found as HTMLElement;
+      },
+      { timeout: WAIT_MS },
+    );
+    const before = source.requests.length;
+    action(notice, "Try again").click();
+    await vi.waitFor(() =>
+      expect(source.requests.length).toBeGreaterThan(before),
     );
   });
 });
