@@ -107,7 +107,9 @@ export interface MountEngineNotice {
  * heading and the text as plain text, a message key or text as written. The
  * `id` is unique among the steps, `advance` is how the step ends, `target` a
  * control to ring, `side` the side of the panel layout the card sits against
- * and `opens` the section Map options opens on while the step is current. Each
+ * and `opens` the section Map options opens on while the step is current. It
+ * applies only when Map options is opened while that step is current, so a step
+ * whose action is inside the sheet puts `opens` on the step that opens it. Each
  * value is checked when the map is mounted. In releases after `0.2.0`, not in
  * `0.2.0` or any earlier release.
  */
