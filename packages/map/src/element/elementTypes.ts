@@ -11,7 +11,12 @@ import type {
 } from "@mapcairn/core";
 import type { MountMapError } from "./MountMapError";
 import type { HostSlots } from "./mount";
-import type { MapCairnOptions, MapHandle, MountLanguage } from "./types";
+import type {
+  MapCairnOptions,
+  MapHandle,
+  MountLanguage,
+  NoticeAction,
+} from "./types";
 
 /**
  * The events a `<mapcairn-map>` sends, by name. Each is a `CustomEvent` that
@@ -31,6 +36,14 @@ export interface MapCairnMapEventMap {
    * engine failed.
    */
   "mapcairn-error": CustomEvent<MapEngineError | MountMapError>;
+  /**
+   * The button of a notice the page worded was pressed: `detail.notice` names
+   * it. Sent only for the action of `engineNotice`, and what it does, such as
+   * reloading the page, is the page's to decide. `detail.notice` is a text, and
+   * `"engine"` is the one known today, so a listener needs a default for
+   * another. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
+  "mapcairn-notice-action": CustomEvent<NoticeAction>;
 }
 
 /**
@@ -42,7 +55,8 @@ export interface MapCairnMapEventMap {
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
  * map that is showing. `label`, `language`, `tools`, `region-id` and
  * `main-landmark`, and each of `services`, `basemaps`, `layers`, `languages`,
- * `regionId` and `mainLandmark`, draw the map again when they change,
+ * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink` and
+ * `engineNotice`, draw the map again when they change,
  * which resets what the map alone holds, such as a measurement and the pin. A
  * view or a `basemap` written in the same tick applies to the new map. For the
  * rest it reads the link and the saved choices in `services` again, so a `url`
@@ -76,6 +90,30 @@ export interface MapCairnMapElement extends HTMLElement {
    * when `services` has `languages`. Setting it draws the map again.
    */
   languages: readonly MountLanguage[] | undefined;
+  /**
+   * Notes in the page's words, for what the map does not know. See
+   * {@link MapCairnOptions.notes}. Setting it draws the map again. The element
+   * holds the object you set, not a copy, so keep it the same and do not change
+   * it afterwards. `undefined` and `null` mean none. In releases after `0.2.0`,
+   * not in `0.2.0` or any earlier release.
+   */
+  notes: MapCairnOptions["notes"];
+  /** Where the privacy policy is, for a link in Settings (a path or an `http` or `https` address). Setting it draws the map again. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  privacyHref: string | undefined;
+  /** The About block in Help. Setting it draws the map again; the object is held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  about: MapCairnOptions["about"];
+  /** A link to the page's About page, listed after the map credits. Setting it draws the map again; the object is held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  creditsLink: MapCairnOptions["creditsLink"];
+  /**
+   * The notice for a map that could not start or stopped working, with the
+   * choice of a button, which sends `mapcairn-notice-action` and does nothing
+   * else, because what a reload would reload is the page's to decide, so a page
+   * that gives the button must listen for the event. The map has no words of
+   * its own for this notice. Setting it draws the map again; the object is
+   * held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier
+   * release.
+   */
+  engineNotice: MapCairnOptions["engineNotice"];
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map

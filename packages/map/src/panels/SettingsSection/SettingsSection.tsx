@@ -18,6 +18,7 @@ import {
 } from "../../services";
 import { Icon } from "../../ui/Icon";
 import { useAnnounce } from "../../ui/LiveRegion";
+import { isSitePath, isWebAddress } from "../../ui/linkAddress";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { Switch } from "../../ui/Switch";
 import {
@@ -64,12 +65,19 @@ function projectionOptions(
   ];
 }
 
+/** The address when it is one a link may take, else an empty text, which draws no link. */
+function acceptedAddress(href: string): string {
+  return isSitePath(href) || isWebAddress(href) ? href : "";
+}
+
 /** Props for {@link SettingsSection}. */
 export interface SettingsSectionProps {
   /** The heading level. Defaults to 3, below the sheet's h2 title. */
   readonly headingLevel?: HeadingLevel;
   /**
-   * Where the privacy policy is. Defaults to `/privacy`. An empty string draws
+   * Where the privacy policy is: a path on the host's site (`/privacy`) or an
+   * `http` or `https` address, and no link is drawn for any other address.
+   * Defaults to `/privacy`. An empty string draws
    * no link, for a host that has no such page. With no link and no statement
    * (`privacyNote` of `null` or an empty string) the Privacy subsection is
    * left out.
@@ -99,10 +107,11 @@ export interface SettingsSectionProps {
  */
 export function SettingsSection({
   headingLevel = 3,
-  privacyHref = "/privacy",
+  privacyHref: givenPrivacyHref = "/privacy",
   privacyNote,
   headingRef,
 }: SettingsSectionProps) {
+  const privacyHref = acceptedAddress(givenPrivacyHref);
   const { choice, setChoice } = useTheme();
   const { settings, update, persistent } = useSettings();
   const { finePointer } = usePreferences();

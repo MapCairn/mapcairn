@@ -12,6 +12,7 @@ import { type BuiltLanguages, buildLanguages } from "./languages";
 import { MountMapError } from "./MountMapError";
 import { type MapTool, validateTools } from "./tools";
 import type { MapCairnOptions } from "./types";
+import { assertHostText } from "./validateHostText";
 
 /** The view of the whole world a map starts on when it is given none. */
 export const WORLD_VIEW: ViewState = Object.freeze({
@@ -199,6 +200,7 @@ export function validateOptions(
   if (options.label !== undefined && typeof options.label !== "string") {
     invalid("label must be text.");
   }
+  assertHostText(options);
   assertRegionId(options.regionId);
   assertMainLandmark(options.mainLandmark);
   const basemaps = catalogueFor(options.basemaps, offered.basemaps);

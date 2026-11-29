@@ -12,6 +12,7 @@ import {
   FakeDevicePreferences,
   FakeLayerSource,
   formatMessage,
+  type LocationProvider,
   MemoryUrlState,
   SAMPLE_FEED_LAYER,
   type Services,
@@ -22,6 +23,7 @@ import {
   container,
   destroyMounted,
   drawn,
+  button as findButton,
   harness,
   mountOn,
 } from "./elementTestHarness";
@@ -237,5 +239,59 @@ describe("the tile error on a mounted map", () => {
     await connectionChanges(preferences, false);
     await appears(element, "connection-notice");
     expect(banner(element, "tile-error")).toBeNull();
+  });
+});
+
+describe("the banners in the bottom centre, together", () => {
+  const failingLocation = {
+    locate: () => Promise.reject(new Error("no")),
+    watch: () => () => {},
+  } as unknown as LocationProvider;
+
+  /** Mounts a map whose Locate me has failed. Its error is the one with Try again; the tile error has Retry, the offline notice neither. */
+  async function withLocateError() {
+    const built = await mounted({
+      tools: ["locate"],
+      services: { location: failingLocation },
+    });
+    (await findButton(built.element, "Locate me")).click();
+    const locateError = () =>
+      [...built.element.querySelectorAll("button")].some(
+        ({ textContent }) => textContent === "Try again",
+      );
+    await vi.waitFor(() => expect(locateError()).toBe(true));
+    const dismissed = () =>
+      built.element
+        .querySelector<HTMLElement>("button[aria-label='Dismiss']")
+        ?.click();
+    const shown = () =>
+      built.element.querySelectorAll("button[aria-label='Dismiss']").length;
+    return { ...built, locateError, dismissed, shown };
+  }
+
+  it("show the newer tile error alone over the location error, and the location error when it goes", async () => {
+    const { element, adapter, locateError, dismissed, shown } =
+      await withLocateError();
+    adapter.simulateTileError();
+    await appears(element, "tile-error");
+    expect(shown()).toBe(1);
+    expect(locateError()).toBe(false);
+
+    dismissed();
+    await vi.waitFor(() => expect(locateError()).toBe(true));
+    expect(banner(element, "tile-error")).toBeNull();
+  });
+
+  it("show the newer connection notice alone over the location error, and the location error when it goes", async () => {
+    const { element, preferences, locateError, dismissed, shown } =
+      await withLocateError();
+    await connectionChanges(preferences, false);
+    await appears(element, "connection-notice");
+    expect(shown()).toBe(1);
+    expect(locateError()).toBe(false);
+
+    dismissed();
+    await vi.waitFor(() => expect(locateError()).toBe(true));
+    expect(banner(element, "connection-notice")).toBeNull();
   });
 });

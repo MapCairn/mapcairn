@@ -19,6 +19,11 @@ type SharedProperty =
   | "languages"
   | "view"
   | "map"
+  | "notes"
+  | "privacyHref"
+  | "about"
+  | "creditsLink"
+  | "engineNotice"
   | "regionId"
   | "mainLandmark"
   | "brand";
