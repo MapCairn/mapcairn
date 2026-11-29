@@ -849,12 +849,11 @@ export interface MapCairnMapElement extends HTMLElement {
     addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
     basemaps: readonly BasemapDefinition[] | undefined;
     readonly brand: HTMLElement;
-    chooseBasemap(id: string): void;
     creditsLink: MapCairnOptions["creditsLink"];
     engineNotice: MapCairnOptions["engineNotice"];
     languages: readonly MountLanguage[] | undefined;
     layers: MapCairnOptions["layers"];
-    readonly layerState: MapStore<MapLayersState>;
+    readonly layersState: MapStore<MapLayersState>;
     mainLandmark: boolean;
     readonly map: MapHandle | undefined;
     notes: MapCairnOptions["notes"];
@@ -864,7 +863,6 @@ export interface MapCairnMapElement extends HTMLElement {
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: Services | undefined;
     setLayerEnabled(id: string, enabled: boolean): void;
-    showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     tour: MapCairnOptions["tour"];
     view: ViewState | undefined;
 }
@@ -986,15 +984,13 @@ export interface MapDirectionsProps {
 
 // @public
 export interface MapHandle {
-    chooseBasemap(id: string): void;
     destroy(): void;
     getView(): ViewState;
-    readonly layerState: MapStore<MapLayersState>;
+    readonly layersState: MapStore<MapLayersState>;
     on<K extends keyof MapHandleEvents>(type: K, listener: (event: MapHandleEvents[K]) => void): () => void;
     readonly ready: Promise<void>;
     setLayerEnabled(id: string, enabled: boolean): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
-    showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     update(update: MapUpdate): void;
 }
 

@@ -23,7 +23,7 @@ import { MountMapError } from "./MountMapError";
 import type { MapCairnOptions, MapHandle, MapHandleEvents } from "./types";
 import {
   assertBasemap,
-  assertMeasurement,
+  assertLayerEnabled,
   assertPartialView,
   assertTheme,
   validateOptions,
@@ -262,25 +262,13 @@ export function mountMapCairn(
         controller.setPageBasemap(update.basemap);
       }
     },
-    layerState: bridge.layers,
+    layersState: bridge.layers,
     setLayerEnabled: (id, enabled) => {
-      if (!destroyed) {
-        bridge.setLayerEnabled(id, enabled);
-      }
-    },
-    chooseBasemap: (id) => {
       if (destroyed) {
         return;
       }
-      assertBasemap(valid.basemaps, id);
-      controller.chooseBasemap(id);
-    },
-    showMeasurement: (mode, points) => {
-      if (destroyed) {
-        return;
-      }
-      assertMeasurement(mode, points);
-      bridge.showMeasurement(mode, points);
+      assertLayerEnabled(enabled);
+      bridge.setLayerEnabled(id, enabled);
     },
     on: (type, listener) => {
       if (destroyed) {

@@ -7,7 +7,6 @@ import {
   type ThemeChoice,
   type ViewState,
 } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
 import type { MapDefaults } from "./defaults";
 import { type BuiltLanguages, buildLanguages } from "./languages";
 import { MountMapError } from "./MountMapError";
@@ -127,30 +126,14 @@ export function assertPartialView(view: unknown, name: string): void {
   }
 }
 
-const MEASURE_MODES: readonly MeasureMode[] = ["distance", "area"];
-
-/** Throws a `MountMapError` unless the mode is one the measure tool has and the points are positions. */
-export function assertMeasurement(mode: unknown, points: unknown): void {
-  if (!MEASURE_MODES.includes(mode as MeasureMode)) {
-    invalid('mode must be "distance" or "area".');
+/**
+ * Throws a `MountMapError` unless `enabled` is true or false. An id the map
+ * does not offer is not checked here: it is ignored where the layers are.
+ */
+export function assertLayerEnabled(enabled: unknown): void {
+  if (typeof enabled !== "boolean") {
+    invalid("enabled must be true or false.");
   }
-  if (!Array.isArray(points)) {
-    invalid("points must be a list of { lat, lng } positions.");
-  }
-  points.forEach((point, index) => {
-    const candidate = point as Partial<ViewState["center"]> | null;
-    if (
-      !candidate ||
-      !isFiniteNumber(candidate.lat) ||
-      Math.abs(candidate.lat) > MAX_LATITUDE ||
-      !isFiniteNumber(candidate.lng) ||
-      Math.abs(candidate.lng) > MAX_LONGITUDE
-    ) {
-      invalid(
-        `points[${index}] must be a position with lat from -90 to 90 and lng from -360 to 360.`,
-      );
-    }
-  });
 }
 
 /** Throws a `MountMapError` unless the value is a theme choice. */

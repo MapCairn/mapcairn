@@ -39,7 +39,7 @@ function layerElement(): MapCairnMapElement {
 describe("the layer store of the element", () => {
   it("is empty and loading before the element has a map", () => {
     const element = layerElement();
-    expect(element.layerState.getState()).toEqual({
+    expect(element.layersState.getState()).toEqual({
       catalogue: "loading",
       layers: [],
     });
@@ -49,17 +49,17 @@ describe("the layer store of the element", () => {
     const element = layerElement();
     document.body.append(element);
     await vi.waitFor(() =>
-      expect(element.layerState.getState().layers).toEqual([
+      expect(element.layersState.getState().layers).toEqual([
         { id: TILE, enabled: false, status: "off" },
       ]),
     );
     const listener = vi.fn();
-    element.layerState.subscribe(listener);
+    element.layersState.subscribe(listener);
 
     element.setLayerEnabled(TILE, true);
 
     await vi.waitFor(() =>
-      expect(element.layerState.getState().layers[0]?.enabled).toBe(true),
+      expect(element.layersState.getState().layers[0]?.enabled).toBe(true),
     );
     expect(listener).toHaveBeenCalledTimes(1);
   });
@@ -68,9 +68,9 @@ describe("the layer store of the element", () => {
     const element = layerElement();
     document.body.append(element);
     await vi.waitFor(() =>
-      expect(element.layerState.getState().catalogue).toBe("ready"),
+      expect(element.layersState.getState().catalogue).toBe("ready"),
     );
-    const store = element.layerState;
+    const store = element.layersState;
     const { getState } = store;
     const listener = vi.fn();
     store.subscribe(listener);
@@ -82,7 +82,7 @@ describe("the layer store of the element", () => {
     element.setAttribute("label", "A new name");
     await vi.waitFor(() => expect(element.map).not.toBe(first));
 
-    expect(element.layerState).toBe(store);
+    expect(element.layersState).toBe(store);
     expect(listener).toHaveBeenCalled();
     await vi.waitFor(() => expect(getState().catalogue).toBe("ready"));
     // The new map reads the layers that are on from the shared link again.
@@ -93,15 +93,15 @@ describe("the layer store of the element", () => {
     const element = layerElement();
     document.body.append(element);
     await vi.waitFor(() =>
-      expect(element.layerState.getState().catalogue).toBe("ready"),
+      expect(element.layersState.getState().catalogue).toBe("ready"),
     );
     const listener = vi.fn();
-    element.layerState.subscribe(listener);
+    element.layersState.subscribe(listener);
 
     element.remove();
 
     await vi.waitFor(() =>
-      expect(element.layerState.getState()).toEqual({
+      expect(element.layersState.getState()).toEqual({
         catalogue: "loading",
         layers: [],
       }),
@@ -110,11 +110,24 @@ describe("the layer store of the element", () => {
     expect(() => element.setLayerEnabled(TILE, true)).not.toThrow();
   });
 
-  it("does nothing for chooseBasemap and showMeasurement while it has no map", () => {
+  it("does nothing for setLayerEnabled while it has no map", () => {
     const element = layerElement();
-    expect(() => element.chooseBasemap("dark")).not.toThrow();
-    expect(() =>
-      element.showMeasurement("distance", [{ lat: 0, lng: 0 }]),
-    ).not.toThrow();
+    expect(() => element.setLayerEnabled(TILE, true)).not.toThrow();
+  });
+
+  it("sends mapcairn-error, and does not throw, for an enabled that is not true or false", async () => {
+    const element = layerElement();
+    document.body.append(element);
+    await vi.waitFor(() =>
+      expect(element.layersState.getState().catalogue).toBe("ready"),
+    );
+    const errors = vi.fn();
+    element.addEventListener("mapcairn-error", errors);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(() => element.setLayerEnabled(TILE, "yes" as never)).not.toThrow();
+
+    expect(errors).toHaveBeenCalledTimes(1);
+    expect(element.layersState.getState().layers[0]?.enabled).toBe(false);
   });
 });

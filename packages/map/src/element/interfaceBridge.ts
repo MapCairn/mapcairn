@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { LatLng } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
 import {
   createValueStore,
   type MapLayersState,
@@ -14,19 +12,13 @@ import {
 export interface InterfaceActions {
   /** Turns a layer on or off. An id the map does not offer is ignored. */
   readonly setLayerEnabled: (id: string, enabled: boolean) => void;
-  /** Opens the measure tool showing these points. */
-  readonly showMeasurement: (
-    mode: MeasureMode,
-    points: readonly LatLng[],
-  ) => void;
 }
 
 /**
- * Joins a map's handle to its interface. The interface holds the layers and the
- * measurement, so it tells the bridge what the layers are and lends it the
- * actions; the handle reads the one and calls the other. Until the interface
- * connects, and after it lets go, the layers are `NO_LAYERS` and the actions do
- * nothing.
+ * Joins a map's handle to its interface. The interface holds the layers, so it
+ * tells the bridge what they are and lends it the action; the handle reads the
+ * one and calls the other. Until the interface connects, and after it lets go,
+ * the layers are `NO_LAYERS` and the action does nothing.
  *
  * @internal
  */
@@ -38,7 +30,6 @@ export interface InterfaceBridge {
   /** Lends the interface's actions. Returns the function that takes them back, which also forgets the layers. */
   readonly connect: (actions: InterfaceActions) => () => void;
   readonly setLayerEnabled: InterfaceActions["setLayerEnabled"];
-  readonly showMeasurement: InterfaceActions["showMeasurement"];
   /** Forgets the layers and the actions. Safe to call again. */
   readonly release: () => void;
 }
@@ -67,7 +58,6 @@ export function createInterfaceBridge(): InterfaceBridge {
       };
     },
     setLayerEnabled: (id, enabled) => actions?.setLayerEnabled(id, enabled),
-    showMeasurement: (mode, points) => actions?.showMeasurement(mode, points),
     release,
   };
 }
