@@ -21,6 +21,16 @@ export type TourAdvance =
   | { readonly kind: "projection-changed" }
   | { readonly kind: "surface"; readonly surface: SurfaceKind };
 
+/** Every `kind` of {@link TourAdvance}, for checking data that names one. */
+export const TOUR_ADVANCE_KINDS = [
+  "layer-on",
+  "projection-changed",
+  "surface",
+] as const satisfies readonly TourAdvance["kind"][];
+
+/** The sides a step's card can sit against, for checking data that names one. */
+export const TOUR_SIDES = ["start", "end"] as const;
+
 /** One step of a tour, as data. The host writes the words. */
 export interface TourStep {
   /** A stable id, for the host's own wiring. Nothing in the SDK reads it. */
@@ -36,7 +46,9 @@ export interface TourStep {
   /** In the panel layout, which side the card sits against. Defaults to start. */
   readonly side?: "start" | "end";
   /**
-   * The section Map options opens on while the step is current, so the step's
+   * Applies only when Map options is opened while this step is current: a step
+   * whose action is inside the sheet puts `opens` on the step that opens it,
+   * not on the step after. The section Map options opens on while the step is current, so the step's
    * action is in view without a scroll. Basemap when left out.
    */
   readonly opens?: SheetSection;

@@ -230,7 +230,7 @@ describe("what the build appends to the declarations", () => {
        * \`basemaps\` and \`languages\` the same from one render to the next, because a
        * new one with other data draws the map again, and so does a change of
        * \`regionId\`, \`mainLandmark\` (or their attributes), \`notes\`, \`privacyHref\`,
-       * \`about\`, \`creditsLink\` or \`engineNotice\`.
+       * \`about\`, \`creditsLink\`, \`engineNotice\` or \`tour\`.
        * @packageDocumentation
        */
 
@@ -267,6 +267,7 @@ describe("what the build appends to the declarations", () => {
                       about?: MapCairnMapElement["about"];
                       creditsLink?: MapCairnMapElement["creditsLink"];
                       engineNotice?: MapCairnMapElement["engineNotice"];
+                      tour?: MapCairnMapElement["tour"];
                       regionId?: MapCairnMapElement["regionId"];
                       mainLandmark?: MapCairnMapElement["mainLandmark"];
                       view?: MapCairnMapElement["view"];

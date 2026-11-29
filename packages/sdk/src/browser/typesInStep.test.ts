@@ -24,6 +24,7 @@ type SharedProperty =
   | "about"
   | "creditsLink"
   | "engineNotice"
+  | "tour"
   | "regionId"
   | "mainLandmark"
   | "brand";

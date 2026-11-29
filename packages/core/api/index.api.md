@@ -1654,6 +1654,9 @@ export interface FixedColour {
 }
 
 // @public
+export const FOCUS_TARGETS: readonly ["map-options", "settings", "search", "measure", "draw", "draw-shapes", "pin", "directions"];
+
+// @public
 export type FocusTarget = "map-options" | "settings" | "search" | "measure" | "draw" | "draw-shapes" | "pin" | "directions";
 
 // @public
@@ -3698,6 +3701,9 @@ export const SHEET_DETENTS: readonly SheetDetent[];
 export const SHEET_FLING_VELOCITY = 600;
 
 // @public
+export const SHEET_SECTIONS: readonly ["basemap", "pin", "settings", "help", "layers", "shapes"];
+
+// @public
 export type SheetDetent = "peek" | "half" | "full";
 
 // @public
@@ -3838,6 +3844,9 @@ export function suggestWktAxisOrder(text: string, order: WktAxisOrder): WktAxisO
 export const SUPPORTED_WKT_SRID = 4326;
 
 // @public
+export const SURFACE_KINDS: readonly ["none", "sheet", "search", "measure", "draw", "pin", "directions"];
+
+// @public
 export type SurfaceAction = {
     readonly type: "openSheet";
     readonly section: SheetSection;
@@ -3960,6 +3969,12 @@ export function toEngineZoom(normalisedZoom: number): number;
 
 // @public
 export function toNormalisedZoom(engineZoom: number): number;
+
+// @public
+export const TOUR_ADVANCE_KINDS: readonly ["layer-on", "projection-changed", "surface"];
+
+// @public
+export const TOUR_SIDES: readonly ["start", "end"];
 
 // @public
 export type TourAction = {
