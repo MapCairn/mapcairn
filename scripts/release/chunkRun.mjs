@@ -51,7 +51,8 @@ const WAIT_TIMEOUT = 30 * 1000;
 const VIEWPORT = { width: 800, height: 600 };
 
 /** What the page logs when the interface file is refused, which is the run's point and no fault. */
-const INTERFACE_LOAD_LOG = /MapCairn could not load part of its interface/;
+const INTERFACE_LOAD_LOG =
+  /MapCairn could not load part of its interface|The map could not start: part of its interface did not load/;
 
 /** What the browser logs for a failed request. It names no address, so the message's location is read too. */
 const FAILED_REQUEST_LOG = /Failed to load resource/;
