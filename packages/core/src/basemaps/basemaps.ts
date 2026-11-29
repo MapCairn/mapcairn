@@ -316,15 +316,17 @@ export const BUILT_IN_BASEMAP_CATALOGUE: BasemapCatalogue =
 
 /**
  * The credits of a basemap and the layers drawn over it as one line of
- * text, for a saved image that keeps its sources.
+ * text, for a saved image that keeps its sources. The same words are named
+ * once, as the credits on screen list them.
  */
 export function creditsLine(
   basemap: BasemapDefinition,
   layerCredits: readonly { readonly text: string }[] = [],
 ): string {
-  return [...buildAttribution(basemap), ...layerCredits]
-    .map((credit) => credit.text)
-    .join(" | ");
+  const words = [...buildAttribution(basemap), ...layerCredits].map(
+    (credit) => credit.text,
+  );
+  return [...new Set(words)].join(" | ");
 }
 
 /** The credit for MapLibre GL JS, which draws every basemap. */

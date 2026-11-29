@@ -2008,3 +2008,34 @@ describe("message catalogue", () => {
     );
   });
 });
+
+describe("the credits in a saved image", () => {
+  async function savedCredits(services: FakeServices): Promise<string> {
+    const before = adapter(services).imageRequests.length;
+    fireEvent.click(screen.getByRole("button", { name: "Map options" }));
+    fireEvent.click(screen.getByTestId("save-image-button"));
+    await settle();
+    const attribution =
+      adapter(services).imageRequests[before]?.attribution ?? "";
+    expect(attribution).not.toBe("");
+    return attribution;
+  }
+
+  it("are the basemap's and MapLibre's", async () => {
+    const services = await renderApp();
+    expect(await savedCredits(services)).toContain("MapLibre");
+  });
+
+  it("add the routing credits while a route is drawn, naming the same words once", async () => {
+    const services = await renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Directions" }));
+    act(() => adapter(services).simulateClick({ lat: 1, lng: 1 }));
+    act(() => adapter(services).simulateClick({ lat: 1, lng: 2 }));
+    fireEvent.click(await screen.findByTestId("directions-get-route"));
+    await screen.findByTestId("directions-result");
+    const credits = await savedCredits(services);
+    expect(credits).toContain("Routing by Valhalla, run by FOSSGIS");
+    expect(credits).toContain("Fix the map");
+    expect(credits.split("© OpenStreetMap contributors")).toHaveLength(2);
+  });
+});
