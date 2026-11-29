@@ -27,6 +27,10 @@ function reportFiles(specifier: string): string[] {
   if (specifier === UMBRELLA) {
     return RE_EXPORTED.flatMap((pkg) => reportFiles(`@mapcairn/${pkg}`));
   }
+  if (specifier === `${UMBRELLA}/browser`) {
+    // The bundle is the umbrella's own code, so its report is the umbrella's.
+    return ["packages/sdk/api/browser.api.md"];
+  }
   if (specifier.startsWith(`${UMBRELLA}/`)) {
     return reportFiles(`@mapcairn/${specifier.slice(UMBRELLA.length + 1)}`);
   }
@@ -77,7 +81,11 @@ export function isPublicExport(
 
 /**
  * The props a component's `<Name>Props` interface declares in the entry
- * point's report, or undefined when the report has no such interface.
+ * point's report, or undefined when the report has no such interface. It reads
+ * the members the interface itself declares: a prop it inherits from another
+ * interface, and one written as a quoted name, is not seen, so the check can
+ * reject a prop that exists (a false rejection) and never accepts one that does
+ * not.
  */
 export function declaredProps(
   read: ReadReport,

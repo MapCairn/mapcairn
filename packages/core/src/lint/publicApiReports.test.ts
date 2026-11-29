@@ -58,6 +58,18 @@ describe("isPublicExport", () => {
     ).toBe(true);
   });
 
+  it("takes the bundle's subpath from the umbrella's own report, as it mirrors no package", () => {
+    expect(isPublicExport(read, "@mapcairn/sdk/browser", "mountMap")).toBe(
+      true,
+    );
+    expect(
+      isPublicExport(read, "@mapcairn/sdk/browser", "defineMapElement"),
+    ).toBe(true);
+    expect(isPublicExport(read, "@mapcairn/sdk/browser", "MapView")).toBe(
+      false,
+    );
+  });
+
   it("takes a subpath of a package from its own report", () => {
     expect(
       isPublicExport(

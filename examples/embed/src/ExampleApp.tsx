@@ -72,7 +72,7 @@ function ExampleMap({ theme, services }: ExampleMapProps) {
     },
     execute: () => {
       const element = map.current;
-      if (element?.layerState.getState().catalogue !== "ready") {
+      if (element?.layersState.getState().catalogue !== "ready") {
         return {
           content: [{ type: "text", text: "The map has not drawn yet." }],
         };
