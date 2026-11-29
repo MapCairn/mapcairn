@@ -3,7 +3,7 @@
 /**
  * The pure parts of the consumer check's peer legs (`checkPeers` and the
  * assertions in `checkUmbrella` in `consumerCheck.mjs`). `map` and the adapter
- * take `core`, `theme` (and `react` for `map`) as exact peers, so an app has one
+ * take `core` and `theme` as exact peers, so an app has one
  * copy of each. The umbrella install must show that one copy, and an app that
  * lists `core` at another version beside the adapter must be refused. Kept
  * apart so unit tests can cover them without an install.

@@ -138,8 +138,6 @@ describe("dependency-cruiser boundaries", () => {
       'import { createAdapter } from "../../../../adapter-maplibre/src/index";\nexport const x = createAdapter;\n',
     "packages/core/src/bad/importsAdapterPackage.ts":
       'import { createAdapter } from "../../../adapter-maplibre/src/index";\nexport const x = createAdapter;\n',
-    "packages/react/src/badAdapterPackage.ts":
-      'import { createAdapter } from "../../adapter-maplibre/src/index";\nexport const x = createAdapter;\n',
     "packages/theme/src/badAdapterPackage.ts":
       'import { createAdapter } from "../../adapter-maplibre/src/index";\nexport const x = createAdapter;\n',
     "packages/map/src/ui/badAdapterPackage.ts":
@@ -399,7 +397,6 @@ describe("dependency-cruiser boundaries", () => {
       "core-is-dependency-free",
       "packages/core/src/bad/importsAdapterPackage.ts",
     ],
-    ["react-is-dependency-free", "packages/react/src/badAdapterPackage.ts"],
     ["theme-is-dependency-free", "packages/theme/src/badAdapterPackage.ts"],
     ["map-has-no-web-dependency", "packages/map/src/ui/badAdapterPackage.ts"],
     [

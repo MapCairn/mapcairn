@@ -72,10 +72,6 @@ function fixture(
       dependencies: { "@mapcairn/core": "file:../core" },
       peerDependencies: { react: "^19.0.0", "react-dom": "^19.0.0" },
     },
-    "packages/react": {
-      ...sdk("react"),
-      peerDependencies: { react: "^19.0.0" },
-    },
     "packages/theme": sdk("theme"),
     "packages/sdk": {
       ...sdk("sdk"),
@@ -83,7 +79,6 @@ function fixture(
         "@mapcairn/adapter-maplibre": "1.0.0",
         "@mapcairn/core": "1.0.0",
         "@mapcairn/map": "1.0.0",
-        "@mapcairn/react": "1.0.0",
         "@mapcairn/theme": "1.0.0",
       },
       peerDependencies: {
@@ -99,7 +94,6 @@ function fixture(
       "": { name: "root" },
       "packages/core": manifests["packages/core"],
       "packages/map": manifests["packages/map"],
-      "packages/react": manifests["packages/react"],
       "packages/theme": manifests["packages/theme"],
       "packages/adapter-maplibre": manifests["packages/adapter-maplibre"],
       "packages/sdk": manifests["packages/sdk"],
@@ -110,7 +104,7 @@ function fixture(
       "node_modules/react": { version: "19.3.1", license: "MIT" },
       "node_modules/react-dom": { version: "19.3.1", license: "MIT" },
       ...Object.fromEntries(
-        ["core", "map", "react", "theme", "adapter-maplibre"].map((name) => [
+        ["core", "map", "theme", "adapter-maplibre"].map((name) => [
           `node_modules/@mapcairn/${name}`,
           { resolved: `packages/${name}`, link: true },
         ]),
@@ -399,7 +393,7 @@ describe("checkSdkLicences", () => {
     expect(report.peers["@mapcairn/adapter-maplibre"]).toEqual([]);
   });
 
-  it("judges the react and react-dom peers of map and react, as the real lockfile has them", () => {
+  it("judges the react and react-dom peers of map, as the real lockfile has them", () => {
     const report: Report = checkSdkLicences(
       fixture({}, { "node_modules/react": pkg("GPL-3.0-only") }),
     );
@@ -407,7 +401,6 @@ describe("checkSdkLicences", () => {
       ["react", "@mapcairn/map"],
     ]);
     expect(report.judgedPeers["@mapcairn/map"]).toEqual(["react", "react-dom"]);
-    expect(report.judgedPeers["@mapcairn/react"]).toEqual(["react"]);
   });
 
   it("fails a disallowed licence on the peer itself", () => {

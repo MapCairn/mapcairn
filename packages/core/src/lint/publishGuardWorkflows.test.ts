@@ -593,7 +593,6 @@ function runPublishStep(input: {
 
 const ALL_MISSING = {
   core: "missing",
-  react: "missing",
   theme: "missing",
   map: "missing",
   "adapter-maplibre": "missing",
@@ -615,9 +614,9 @@ function publishedTarballs(run: StepRun): string[] {
     .map((call) => call.split(" ")[2]);
 }
 
-/** What each package's tarball depends on, read from the six manifests so it cannot drift. */
+/** What each package's tarball depends on, read from the five manifests so it cannot drift. */
 const DEPENDENCIES = Object.fromEntries(
-  ["core", "react", "theme", "map", "adapter-maplibre", "sdk"].map((name) => [
+  ["core", "theme", "map", "adapter-maplibre", "sdk"].map((name) => [
     name,
     internalDependencies(
       JSON.parse(
@@ -646,7 +645,7 @@ describe("the order the publishing steps visit the packages in", () => {
     [NPM_JOB, "Publish the packages"],
     ["rehearse", "Dry-run the publishing"],
   ]) {
-    it(`lists exactly the six packages in ${jobName}, each after everything it depends on, which the single-pass skip needs`, () => {
+    it(`lists exactly the five packages in ${jobName}, each after everything it depends on, which the single-pass skip needs`, () => {
       const order = packageOrderOf(jobName, stepName);
       expect([...order].sort()).toEqual(Object.keys(DEPENDENCIES).sort());
       for (const [name, dependencies] of Object.entries(DEPENDENCIES)) {
@@ -667,16 +666,14 @@ describe.skipIf(process.platform === "win32")(
     const tarball = (name: string) =>
       `<workspace>/release/mapcairn-${name}-0.1.0-rc.2.tgz`;
 
-    it("publishes core, react, theme, map, adapter-maplibre and sdk in that order, and reads each back before the next", () => {
+    it("publishes core, theme, map, adapter-maplibre and sdk in that order, and reads each back before the next", () => {
       const run = runPublishStep({ mode: "publish", states: ALL_MISSING });
       expect(run.status).toBe(0);
       expect(actions(run)).toEqual(
-        ["core", "react", "theme", "map", "adapter-maplibre", "sdk"].flatMap(
-          (name) => [
-            `npm publish ${tarball(name)} --ignore-scripts --tag next --provenance`,
-            `node scripts/release/verifyRelease.mjs confirm-published @mapcairn/${name} 0.1.0-rc.2`,
-          ],
-        ),
+        ["core", "theme", "map", "adapter-maplibre", "sdk"].flatMap((name) => [
+          `npm publish ${tarball(name)} --ignore-scripts --tag next --provenance`,
+          `node scripts/release/verifyRelease.mjs confirm-published @mapcairn/${name} 0.1.0-rc.2`,
+        ]),
       );
     });
 
@@ -685,8 +682,7 @@ describe.skipIf(process.platform === "win32")(
         mode: "publish",
         states: {
           core: "published",
-          react: "published",
-          theme: "missing",
+          theme: "published",
           map: "missing",
           "adapter-maplibre": "missing",
           sdk: "missing",
@@ -694,7 +690,6 @@ describe.skipIf(process.platform === "win32")(
       });
       expect(run.status).toBe(0);
       expect(actions(run).filter((call) => call.startsWith("npm "))).toEqual([
-        `npm publish ${tarball("theme")} --ignore-scripts --tag next --provenance`,
         `npm publish ${tarball("map")} --ignore-scripts --tag next --provenance`,
         `npm publish ${tarball("adapter-maplibre")} --ignore-scripts --tag next --provenance`,
         `npm publish ${tarball("sdk")} --ignore-scripts --tag next --provenance`,
@@ -703,7 +698,7 @@ describe.skipIf(process.platform === "win32")(
         "::notice::@mapcairn/core@0.1.0-rc.2 is already on npm",
       );
       expect(run.stdout).toContain(
-        "::notice::@mapcairn/react@0.1.0-rc.2 is already on npm",
+        "::notice::@mapcairn/theme@0.1.0-rc.2 is already on npm",
       );
     });
 
@@ -712,7 +707,6 @@ describe.skipIf(process.platform === "win32")(
         mode: "publish",
         states: {
           core: "published",
-          react: "published",
           theme: "published",
           map: "published",
           "adapter-maplibre": "published",
@@ -726,7 +720,7 @@ describe.skipIf(process.platform === "win32")(
     it("stops at a registry answer that is neither found nor not found, before it publishes any package, because every state is read first", () => {
       const run = runPublishStep({
         mode: "publish",
-        states: { ...ALL_MISSING, react: "error" },
+        states: { ...ALL_MISSING, theme: "error" },
       });
       expect(run.status).not.toBe(0);
       expect(actions(run)).toEqual([]);
@@ -740,7 +734,7 @@ describe.skipIf(process.platform === "win32")(
       });
       expect(run.status).not.toBe(0);
       const published = actions(run).filter((call) => call.startsWith("npm "));
-      expect(published).toHaveLength(3);
+      expect(published).toHaveLength(2);
       expect(published.join("\n")).not.toContain("mapcairn-map-");
     });
 
@@ -752,7 +746,7 @@ describe.skipIf(process.platform === "win32")(
       });
       expect(run.status).not.toBe(0);
       const published = actions(run).filter((call) => call.startsWith("npm "));
-      expect(published).toHaveLength(5);
+      expect(published).toHaveLength(4);
       expect(published.join("\n")).toContain("mapcairn-adapter-maplibre-");
       expect(published.join("\n")).not.toContain("mapcairn-sdk-");
     });
@@ -761,7 +755,7 @@ describe.skipIf(process.platform === "win32")(
       const run = runPublishStep({
         mode: "publish",
         states: ALL_MISSING,
-        confirmFails: ["react"],
+        confirmFails: ["theme"],
       });
       expect(run.status).not.toBe(0);
       const published = actions(run).filter((call) => call.startsWith("npm "));
@@ -775,7 +769,7 @@ describe.skipIf(process.platform === "win32")(
       });
       expect(run.status).not.toBe(0);
       expect(actions(run)).toEqual(
-        ["core", "react", "map", "adapter-maplibre", "sdk"].flatMap((name) => [
+        ["core", "map", "adapter-maplibre", "sdk"].flatMap((name) => [
           `npm publish ${tarball(name)} --ignore-scripts --tag next --provenance`,
           `node scripts/release/verifyRelease.mjs confirm-published @mapcairn/${name} 0.1.0-rc.2`,
         ]),
@@ -796,7 +790,6 @@ describe.skipIf(process.platform === "win32")(
         mode: "publish",
         states: {
           core: "published",
-          react: "published",
           theme: "published",
           map: "new",
           "adapter-maplibre": "published",
@@ -813,7 +806,6 @@ describe.skipIf(process.platform === "win32")(
         mode: "publish",
         states: {
           core: "new",
-          react: "new",
           theme: "new",
           map: "new",
           "adapter-maplibre": "new",
@@ -822,14 +814,7 @@ describe.skipIf(process.platform === "win32")(
       });
       expect(run.status).not.toBe(0);
       expect(actions(run)).toEqual([]);
-      for (const name of [
-        "core",
-        "react",
-        "theme",
-        "map",
-        "adapter-maplibre",
-        "sdk",
-      ]) {
+      for (const name of ["core", "theme", "map", "adapter-maplibre", "sdk"]) {
         expect(run.stdout).toContain(`@mapcairn/${name}`);
       }
     });
@@ -837,7 +822,7 @@ describe.skipIf(process.platform === "win32")(
     it("still stops at a registry error after a new package, and publishes nothing", () => {
       const run = runPublishStep({
         mode: "publish",
-        states: { ...ALL_MISSING, core: "new", react: "error" },
+        states: { ...ALL_MISSING, core: "new", theme: "error" },
       });
       expect(run.status).not.toBe(0);
       expect(actions(run)).toEqual([]);
@@ -850,7 +835,7 @@ describe.skipIf(process.platform === "win32")(
       });
       expect(run.status).toBe(0);
       expect(actions(run)).toEqual(
-        ["core", "react", "theme", "adapter-maplibre", "sdk"].map(
+        ["core", "theme", "adapter-maplibre", "sdk"].map(
           (name) =>
             `npm publish ${tarball(name)} --ignore-scripts --tag next --provenance --dry-run`,
         ),
@@ -871,11 +856,7 @@ describe.skipIf(process.platform === "win32")(
         dependencies: DEPENDENCIES,
       });
       expect(run.status).not.toBe(0);
-      expect(publishedTarballs(run)).toEqual([
-        tarball("react"),
-        tarball("theme"),
-      ]);
-      expect(run.stdout).not.toContain("::error::@mapcairn/react depends");
+      expect(publishedTarballs(run)).toEqual([tarball("theme")]);
       expect(run.stdout).toContain(
         "::error::@mapcairn/map depends on @mapcairn/core",
       );
@@ -894,21 +875,20 @@ describe.skipIf(process.platform === "win32")(
       const run = runPublishStep({
         mode: "publish",
         states: ALL_MISSING,
-        dependenciesFail: ["react"],
+        dependenciesFail: ["theme"],
       });
       expect(run.status).not.toBe(0);
       expect(actions(run)).toEqual([]);
     });
 
-    it("publishes the five others and then fails for the umbrella when it is new, since nothing depends on it", () => {
+    it("publishes the four others and then fails for the umbrella when it is new, since nothing depends on it", () => {
       const run = runPublishStep({
         mode: "publish",
         states: { ...ALL_MISSING, sdk: "new" },
         dependencies: {
           core: [],
-          react: ["@mapcairn/core"],
           theme: [],
-          map: ["@mapcairn/core", "@mapcairn/react", "@mapcairn/theme"],
+          map: ["@mapcairn/core", "@mapcairn/theme"],
           "adapter-maplibre": ["@mapcairn/core", "@mapcairn/theme"],
         },
       });
@@ -919,7 +899,6 @@ describe.skipIf(process.platform === "win32")(
           .map((call) => call.split(" ")[2]),
       ).toEqual([
         tarball("core"),
-        tarball("react"),
         tarball("theme"),
         tarball("map"),
         tarball("adapter-maplibre"),
@@ -928,15 +907,14 @@ describe.skipIf(process.platform === "win32")(
       expect(run.stdout).not.toContain("depends on");
     });
 
-    it("publishes the four others and then fails naming both the adapter and the umbrella when both are new, as in rc.3, since neither is pinned by a package the job publishes", () => {
+    it("publishes the three others and then fails naming both the adapter and the umbrella when both are new, as in rc.3, since neither is pinned by a package the job publishes", () => {
       const run = runPublishStep({
         mode: "publish",
         states: { ...ALL_MISSING, "adapter-maplibre": "new", sdk: "new" },
         dependencies: {
           core: [],
-          react: ["@mapcairn/core"],
           theme: [],
-          map: ["@mapcairn/core", "@mapcairn/react", "@mapcairn/theme"],
+          map: ["@mapcairn/core", "@mapcairn/theme"],
         },
       });
       expect(run.status).not.toBe(0);
@@ -944,12 +922,7 @@ describe.skipIf(process.platform === "win32")(
         actions(run)
           .filter((call) => call.startsWith("npm "))
           .map((call) => call.split(" ")[2]),
-      ).toEqual([
-        tarball("core"),
-        tarball("react"),
-        tarball("theme"),
-        tarball("map"),
-      ]);
+      ).toEqual([tarball("core"), tarball("theme"), tarball("map")]);
       expect(run.stdout).toContain(
         "@mapcairn/adapter-maplibre is not on npm yet",
       );
@@ -957,7 +930,7 @@ describe.skipIf(process.platform === "win32")(
       expect(run.stdout).not.toContain("depends on");
     });
 
-    it("publishes core, react, theme and map, skips the umbrella and fails naming both, when the adapter is new and the umbrella that pins it is not on npm", () => {
+    it("publishes core, theme and map, skips the umbrella and fails naming both, when the adapter is new and the umbrella that pins it is not on npm", () => {
       const run = runPublishStep({
         mode: "publish",
         states: { ...ALL_MISSING, "adapter-maplibre": "new" },
@@ -965,7 +938,7 @@ describe.skipIf(process.platform === "win32")(
       });
       expect(run.status).not.toBe(0);
       expect(actions(run)).toEqual(
-        ["core", "react", "theme", "map"].flatMap((name) => [
+        ["core", "theme", "map"].flatMap((name) => [
           `npm publish ${tarball(name)} --ignore-scripts --tag next --provenance`,
           `node scripts/release/verifyRelease.mjs confirm-published @mapcairn/${name} 0.1.0-rc.2`,
         ]),
@@ -984,7 +957,6 @@ describe.skipIf(process.platform === "win32")(
         mode: "publish",
         states: {
           core: "published",
-          react: "published",
           theme: "published",
           map: "published",
           "adapter-maplibre": "published",
@@ -1001,8 +973,7 @@ describe.skipIf(process.platform === "win32")(
       const run = runPublishStep({
         mode: "publish",
         states: {
-          core: "published",
-          react: "missing",
+          core: "missing",
           theme: "new",
           map: "missing",
           "adapter-maplibre": "missing",
@@ -1011,7 +982,7 @@ describe.skipIf(process.platform === "win32")(
         dependencies: DEPENDENCIES,
       });
       expect(run.status).not.toBe(0);
-      expect(publishedTarballs(run)).toEqual([tarball("react")]);
+      expect(publishedTarballs(run)).toEqual([tarball("core")]);
       expect(run.stdout).toContain(
         "::error::@mapcairn/map depends on @mapcairn/theme, which is not on npm yet",
       );
@@ -1042,7 +1013,6 @@ describe.skipIf(process.platform === "win32")(
         mode: "publish",
         states: {
           core: "published",
-          react: "published",
           theme: "published",
           map: "published",
           "adapter-maplibre": "published",
@@ -1055,14 +1025,14 @@ describe.skipIf(process.platform === "win32")(
       expect(run.stdout).toContain("by hand");
     });
 
-    it("skips every package that depends on a new theme, and publishes react, which does not", () => {
+    it("skips every package that depends on a new theme, and publishes core, which does not", () => {
       const run = runPublishStep({
         mode: "publish",
-        states: { ...ALL_MISSING, theme: "new", core: "published" },
+        states: { ...ALL_MISSING, theme: "new" },
         dependencies: DEPENDENCIES,
       });
       expect(run.status).not.toBe(0);
-      expect(publishedTarballs(run)).toEqual([tarball("react")]);
+      expect(publishedTarballs(run)).toEqual([tarball("core")]);
       expect(run.stdout).toContain(
         "::error::@mapcairn/sdk depends on @mapcairn/theme",
       );
@@ -1073,13 +1043,10 @@ describe.skipIf(process.platform === "win32")(
         mode: "publish",
         states: { ...ALL_MISSING, theme: "new" },
         dependencies: DEPENDENCIES,
-        publishFails: ["react"],
+        publishFails: ["core"],
       });
       expect(run.status).not.toBe(0);
-      expect(publishedTarballs(run)).toEqual([
-        tarball("core"),
-        tarball("react"),
-      ]);
+      expect(publishedTarballs(run)).toEqual([tarball("core")]);
     });
 
     it("does not refuse when the dependents of a new package are already on npm at this version", () => {
@@ -1087,14 +1054,12 @@ describe.skipIf(process.platform === "win32")(
         mode: "publish",
         states: {
           core: "new",
-          react: "published",
           theme: "missing",
           map: "published",
           "adapter-maplibre": "published",
           sdk: "published",
         },
         dependencies: {
-          react: ["@mapcairn/core"],
           theme: [],
           map: ["@mapcairn/core"],
           sdk: ["@mapcairn/core"],
@@ -1111,7 +1076,7 @@ describe.skipIf(process.platform === "win32")(
       const run = runPublishStep({
         mode: "publish",
         states: { ...ALL_MISSING, core: "new" },
-        publishFails: ["react"],
+        publishFails: ["theme"],
       });
       expect(run.status).not.toBe(0);
       expect(run.stdout).toContain("@mapcairn/core is not on npm yet");
@@ -1121,7 +1086,7 @@ describe.skipIf(process.platform === "win32")(
       const run = runPublishStep({ mode: "rehearse", states: ALL_MISSING });
       expect(run.status).toBe(0);
       expect(actions(run)).toEqual(
-        ["core", "react", "theme", "map", "adapter-maplibre", "sdk"].map(
+        ["core", "theme", "map", "adapter-maplibre", "sdk"].map(
           (name) =>
             `npm publish ${tarball(name)} --ignore-scripts --tag next --provenance --dry-run`,
         ),

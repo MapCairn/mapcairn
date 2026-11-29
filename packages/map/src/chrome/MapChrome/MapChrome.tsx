@@ -7,7 +7,6 @@ import {
   computeEndStackMaxHeight,
   type SheetDetent,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   type ReactNode,
   useCallback,
@@ -17,6 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { usePreferences } from "../../services";
 import { CHROME_GAP_PX, CHROME_INSET_PX } from "../chromeSpacing";
 import { ChromeLayoutProvider, type ChromeLayoutValue } from "../layoutContext";

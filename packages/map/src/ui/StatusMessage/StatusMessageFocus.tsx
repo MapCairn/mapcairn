@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useLatestRef } from "@mapcairn/react";
+
 import { createContext, type ReactNode, useCallback, useContext } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 
 /** A function that moves focus to a stable stop. */
 type FocusFallback = () => void;

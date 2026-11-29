@@ -22,7 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "../entryPoint.mjs";
 import { FORBIDDEN, findForbidden } from "../names-check.mjs";
-import { SDK_PACKAGES } from "../sdkPackages.mjs";
+import { REMOVED_SDK_PACKAGES, SDK_PACKAGES } from "../sdkPackages.mjs";
 import { parseChangelog, scanLines, splitLines } from "./changelog.mjs";
 import { contentProblems } from "./notesContent.mjs";
 import { parseVersion, previousTag, releaseTags } from "./semver.mjs";
@@ -48,9 +48,9 @@ export const UPGRADE_HEADING = "What to change when you upgrade";
 
 const COMMIT_PREFIX =
   /^[ \t]*(?:(?:[-*]|\d+\.)[ \t]*)?(feat|fix|perf|refactor|docs|chore|build|ci|test|style|revert)(\([^)]*\))?!?:/;
-/** The SDK package folder names as a regular expression alternation. */
-const SDK_ALTERNATION = SDK_PACKAGES.join("|");
-/** The SDK package folder names as a sentence list: "core, react, theme or map". */
+/** The folder names the notes may give as a package, a removed one included, as a regular expression alternation. */
+const SDK_ALTERNATION = [...SDK_PACKAGES, ...REMOVED_SDK_PACKAGES].join("|");
+/** The SDK package folder names as a sentence list: "core, theme or map". */
 const SDK_PACKAGE_LIST = `${SDK_PACKAGES.slice(0, -1).join(", ")} or ${SDK_PACKAGES.at(-1)}`;
 /**
  * An `@` handle in prose. A backtick before it does not exempt it: a code span

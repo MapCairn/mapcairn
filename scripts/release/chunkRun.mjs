@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 /**
- * Hydrates a server-rendered `MapView` in the repository's Playwright Chromium
- * under the strict Content-Security-Policy, with the part of its interface that
- * is fetched apart served, held back and refused, then prints what it saw. The
- * consumer check runs this in a child process (`consumerCheck.mjs`), so a
- * failure cannot leave a browser or a server behind.
+ * Draws a map element in the repository's Playwright Chromium under the strict
+ * Content-Security-Policy, beside the skeleton a server sent, with the part of
+ * its interface that is fetched apart served, held back and refused, then
+ * prints what it saw. The consumer check runs this in a child process
+ * (`consumerCheck.mjs`), so a failure cannot leave a browser or a server
+ * behind.
  *
- *   node scripts/release/hydrationRun.mjs <built folder> <server bundle> <Chromium binary>
+ *   node scripts/release/chunkRun.mjs <built folder> <server bundle> <Chromium binary>
  *
- * The built folder is the client build of `consumer-hydration/`; the server
- * bundle is its server build, whose `render()` gives the markup this script
- * puts into the page, as a server does. The page may reach its own origin and
- * the one made-up style; every other request is refused and fails the run. The
+ * The built folder is the client build of `consumer-chunk/`; the server bundle
+ * is its server build, whose `render()` gives the skeleton this script puts
+ * into the page, as a server does. The page may reach its own origin and the
+ * one made-up style; every other request is refused and fails the run. The
  * Playwright is the one the repository already installs.
  */
 import { readdir, readFile, writeFile } from "node:fs/promises";
@@ -35,7 +36,7 @@ import {
   refusedProblems,
   servedProblems,
   splice,
-} from "./hydrationLeg.mjs";
+} from "./chunkLeg.mjs";
 
 const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -50,7 +51,8 @@ const WAIT_TIMEOUT = 30 * 1000;
 const VIEWPORT = { width: 800, height: 600 };
 
 /** What the page logs when the interface file is refused, which is the run's point and no fault. */
-const INTERFACE_LOAD_LOG = /MapCairn could not load part of its interface/;
+const INTERFACE_LOAD_LOG =
+  /MapCairn could not load part of its interface|The map could not start: part of its interface did not load/;
 
 /** What the browser logs for a failed request. It names no address, so the message's location is read too. */
 const FAILED_REQUEST_LOG = /Failed to load resource/;
@@ -64,31 +66,7 @@ const COLLECT_VIOLATIONS = `
       blockedURI: event.blockedURI,
     });
   });
-  // The server's map region, marked as soon as the parser has made it and
-  // before the page's module script hydrates it, so a client re-mount that
-  // replaces it is seen.
-  new MutationObserver((_records, observer) => {
-    const region = document.querySelector("[data-map-host]");
-    if (region !== null) {
-      region.__fromTheServer = true;
-      observer.disconnect();
-    }
-  }).observe(document, { childList: true, subtree: true });
 `;
-
-/**
- * Whether the page's first map region is the one the server drew.
- *
- * @param {import("playwright-core").Page} page
- * @returns {Promise<boolean>}
- */
-function isServersRegion(page) {
-  return page.evaluate(
-    () =>
-      /** @type {any} */ (document.querySelector("[data-map-host]"))
-        ?.__fromTheServer === true,
-  );
-}
 
 /** Lets the interface file through. */
 const passThrough = (/** @type {import("playwright-core").Route} */ route) =>
@@ -167,16 +145,11 @@ async function open(
   return {
     page,
     problems: async () => {
-      const reports = await page.evaluate(() => ({
-        violations: /** @type {any} */ (window).__violations,
-        recoverable: /** @type {any} */ (window).__reports.recoverable,
-      }));
+      const violations = await page.evaluate(
+        () => /** @type {any} */ (window).__violations,
+      );
       return [
-        ...violationProblems({
-          violations: reports.violations,
-          consoleErrors,
-          pageErrors: [...pageErrors, ...reports.recoverable],
-        }),
+        ...violationProblems({ violations, consoleErrors, pageErrors }),
         ...requestProblems(requests, origin),
       ];
     },
@@ -203,7 +176,7 @@ function requested(held) {
 }
 
 /**
- * Counts what the page holds of the interface.
+ * Counts what the page holds of the map and of the server's skeleton.
  *
  * @param {import("playwright-core").Page} page
  */
@@ -214,12 +187,12 @@ async function count(page) {
       .count(),
     notices: await page.locator('[data-map-host][data-state="error"]').count(),
     canvases: await page.locator("canvas.maplibregl-canvas").count(),
-    groups: await page.getByRole("radiogroup", { name: "Units" }).count(),
+    skeletons: await page.locator('[data-testid="chrome-skeleton"]').count(),
   };
 }
 
 /**
- * Waits until the engine has drawn into the server's region.
+ * Waits until the engine has drawn into the element's region.
  *
  * @param {import("playwright-core").Page} page
  */
@@ -230,18 +203,7 @@ async function waitForMap(page) {
 }
 
 /**
- * Waits until the segmented control is drawn.
- *
- * @param {import("playwright-core").Page} page
- */
-async function waitForControl(page) {
-  await page
-    .getByRole("radiogroup", { name: "Units" })
-    .waitFor({ timeout: WAIT_TIMEOUT });
-}
-
-/**
- * The file served: the page hydrates with no mismatch and draws the control.
+ * The file served: the element draws one map, and the skeleton is untouched.
  *
  * @param {import("playwright-core").Browser} browser
  * @param {string} origin
@@ -253,16 +215,13 @@ async function served(browser, origin, chunk) {
     chunk,
     onChunk: passThrough,
   });
-  await waitForControl(page);
   await waitForMap(page);
-  const seen = await count(page);
-  const sameRegion = await isServersRegion(page);
-  return [...servedProblems({ ...seen, sameRegion }), ...(await problems())];
+  return [...servedProblems(await count(page)), ...(await problems())];
 }
 
 /**
- * The file held back: the server's map works with no control, then the control
- * appears when the file arrives, in the same region.
+ * The file held back: the element draws nothing and no failure, then draws its
+ * one map when the file arrives.
  *
  * @param {import("playwright-core").Browser} browser
  * @param {string} origin
@@ -273,35 +232,32 @@ async function heldBack(browser, origin, chunk) {
   const { onChunk, held } = holdBack();
   const { page, problems } = await open(browser, origin, { chunk, onChunk });
   const route = await requested(held);
-  await waitForMap(page);
   const meanwhile = await count(page);
   await route.continue();
-  await waitForControl(page);
+  await waitForMap(page);
   const after = await count(page);
   return [
     ...heldProblems({
-      groupsWhileHeld: meanwhile.groups,
-      canvasesWhileHeld: meanwhile.canvases,
-      failedWhileHeld: meanwhile.notices > 0,
-      groupsAfter: after.groups,
+      hostsWhileHeld: meanwhile.hosts,
+      noticesWhileHeld: meanwhile.notices,
+      skeletonsWhileHeld: meanwhile.skeletons,
+      hostsAfter: after.hosts,
       canvasesAfter: after.canvases,
-      sameRegion: await isServersRegion(page),
     }),
     ...(await problems()),
   ];
 }
 
 /**
- * The file refused after the map was drawn and something on the page was
- * given focus.
+ * The file refused: the notice stands in the map's place and the host is told
+ * once.
  *
  * @param {import("playwright-core").Browser} browser
  * @param {string} origin
  * @param {string} chunk
- * @param {(page: import("playwright-core").Page) => import("playwright-core").Locator} focusTarget What to focus before the refusal.
  * @returns {Promise<string[]>}
  */
-async function refusedAfterFocusing(browser, origin, chunk, focusTarget) {
+async function refused(browser, origin, chunk) {
   const { onChunk, held } = holdBack();
   const { page, problems } = await open(browser, origin, {
     chunk,
@@ -312,44 +268,20 @@ async function refusedAfterFocusing(browser, origin, chunk, focusTarget) {
         isInterfaceChunkUrl(message.location().url, chunk)),
   });
   const route = await requested(held);
-  await waitForMap(page);
-  await focusTarget(page).focus();
-  const focusWasInside = await page.evaluate(
-    () =>
-      document
-        .querySelector("[data-map-host]")
-        ?.contains(document.activeElement) === true,
-  );
   await route.abort("failed");
   await page
     .locator('[data-map-host][data-state="error"]')
     .waitFor({ timeout: WAIT_TIMEOUT });
   const seen = await count(page);
-  const focus = await page.evaluate(() => ({
-    onNotice:
-      document.activeElement ===
-      document.querySelector('[data-map-host][data-state="error"]'),
-    stayed:
-      document.activeElement ===
-      document.querySelector('[data-testid="outside"]'),
-    engine: /** @type {any} */ (window).__reports.engine,
-  }));
-  return [
-    ...refusedProblems({
-      focusWasInside,
-      notices: seen.notices,
-      canvases: seen.canvases,
-      groups: seen.groups,
-      focusOnNotice: focus.onNotice,
-      focusStayed: focus.stayed,
-      engineErrors: focus.engine,
-    }),
-    ...(await problems()),
-  ];
+  const errors = await page.evaluate(
+    () => /** @type {any} */ (window).__reports.errors,
+  );
+  return [...refusedProblems({ ...seen, errors }), ...(await problems())];
 }
 
 /**
- * Hydrates the server's markup in Chromium three ways and checks each.
+ * Draws the map element in Chromium three ways beside the server's skeleton
+ * and checks each.
  *
  * @param {string} folder The built client page.
  * @param {string} serverBundle The built server entry, which exports `render`.
@@ -357,7 +289,7 @@ async function refusedAfterFocusing(browser, origin, chunk, focusTarget) {
  * @returns {Promise<string[]>} One line for each check that passed.
  * @throws When any run saw a problem, naming each.
  */
-export async function hydrateServerRender(
+export async function drawWithInterfaceChunk(
   folder,
   serverBundle,
   executablePath,
@@ -395,20 +327,7 @@ export async function hydrateServerRender(
     const runs = [
       { name: "file served", run: () => served(browser, origin, chunk) },
       { name: "file held back", run: () => heldBack(browser, origin, chunk) },
-      {
-        name: "file refused, focus in the view",
-        run: () =>
-          refusedAfterFocusing(browser, origin, chunk, (page) =>
-            page.locator("[data-map-host]"),
-          ),
-      },
-      {
-        name: "file refused, focus outside the view",
-        run: () =>
-          refusedAfterFocusing(browser, origin, chunk, (page) =>
-            page.getByTestId("outside"),
-          ),
-      },
+      { name: "file refused", run: () => refused(browser, origin, chunk) },
     ];
     /** @type {string[]} */
     const problems = [];
@@ -432,10 +351,9 @@ export async function hydrateServerRender(
       throw new Error(problems.join("\n"));
     }
     return [
-      "the server's markup hydrated with the interface file served, with no mismatch, one map and the segmented control drawn once: ok",
-      "with the file held back the map worked with no control and no notice, and the control appeared in the same region when it arrived: ok",
-      "with the file refused the notice replaced the view and the host was told once with interface-load-failed: ok",
-      "the notice took focus only when the focused element went with the view: ok",
+      "with the interface file served the element drew one map beside the server's skeleton, which was left as sent: ok",
+      "with the file held back the element drew no map and no notice, and drew its one map when the file arrived: ok",
+      "with the file refused the notice stood in the map's place and the host was told once with interface-load-failed: ok",
       "no Content-Security-Policy violation, unexpected console error or uncaught error, and no request beyond the page's origin and the made-up style: ok",
     ];
   } finally {
@@ -448,7 +366,7 @@ export async function hydrateServerRender(
 
 if (isEntryPoint(import.meta.url)) {
   try {
-    const lines = await hydrateServerRender(
+    const lines = await drawWithInterfaceChunk(
       process.argv[2] ?? "",
       process.argv[3] ?? "",
       process.argv[4] ?? "",

@@ -33,8 +33,7 @@ On Windows, use PowerShell or Git Bash. The project's scripts are Node and run t
 ## Architecture
 
 - `packages/core`: the ports (interfaces), pure logic, basemap definitions, fakes and contract suites.
-- `packages/map`: the map user interface and the `MapView` host, built on core, react and theme.
-- `packages/react`: generic React hooks, independent of mapping and host state.
+- `packages/map`: the map element, `<mapcairn-map>`, over a private interface, built on core and theme.
 - `packages/theme`: the design tokens.
 - `packages/web`: the SSR host, which holds the adapters and the composition root, with no bundled datasets.
 
@@ -127,7 +126,7 @@ The project has one maintainer, so the maintainer's own pull requests are checke
 
 Report suspected vulnerabilities privately through [`SECURITY.md`](./SECURITY.md). MapCairn is licensed under [AGPL-3.0-only](../LICENSE). [What the licence means for your project](https://docs.mapcairn.com/guides/licence/) explains it in plain words.
 
-A dependency of an SDK package (`core`, `map`, `react`, `theme`, `sdk`) must allow commercial use. `npm run lint` checks the licence of every production dependency of those packages against the permissive list in `scripts/sdkLicences.allowlist.json`, and fails on a different or missing one. Do not edit that file to get a change through: say in the pull request which package it is and why, and the maintainer decides.
+A dependency of an SDK package (`core`, `map`, `theme`, `sdk`) must allow commercial use. `npm run lint` checks the licence of every production dependency of those packages against the permissive list in `scripts/sdkLicences.allowlist.json`, and fails on a different or missing one. Do not edit that file to get a change through: say in the pull request which package it is and why, and the maintainer decides.
 
 ### Contributor licence agreement
 

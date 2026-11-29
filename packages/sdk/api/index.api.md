@@ -4,17 +4,9 @@
 
 ```ts
 
-import { ReadingDirection } from '@mapcairn/core';
-import { ScaleBar } from '@mapcairn/map';
-
-export { ReadingDirection }
-
-export { ScaleBar }
-
 
 export * from "@mapcairn/core";
 export * from "@mapcairn/map";
-export * from "@mapcairn/react";
 export * from "@mapcairn/theme";
 
 // (No @packageDocumentation comment for this package)

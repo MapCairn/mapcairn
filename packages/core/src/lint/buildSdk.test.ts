@@ -68,7 +68,6 @@ describe("SDK_BUILD_ORDER", () => {
   it("builds a package after the SDK packages it depends on", () => {
     expect(SDK_BUILD_ORDER).toEqual([
       "core",
-      "react",
       "theme",
       "map",
       "adapter-maplibre",
@@ -94,11 +93,11 @@ describe("sdkDependenciesOf", () => {
     expect(sdkDependenciesOf({})).toEqual([]);
   });
 
-  it("gives map the three packages it builds against", () => {
+  it("gives map the two packages it builds against", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(REPO, "packages/map/package.json"), "utf8"),
     );
-    expect(sdkDependenciesOf(manifest)).toEqual(["core", "react", "theme"]);
+    expect(sdkDependenciesOf(manifest)).toEqual(["core", "theme"]);
   });
 });
 
@@ -419,29 +418,29 @@ describe("assertBuilt", () => {
     JSON.stringify({ dependencies });
 
   it("passes when the build is current", () => {
-    write("packages/react/package.json", 1);
+    write("packages/theme/package.json", 1);
     writeFileSync(
-      path.join(scratch, "packages/react/package.json"),
+      path.join(scratch, "packages/theme/package.json"),
       manifest({}),
     );
     expect(() =>
-      assertBuilt("react", { root: scratch, stale: () => false }),
+      assertBuilt("theme", { root: scratch, stale: () => false }),
     ).not.toThrow();
   });
 
   it("fails, naming the command, when the build is out of date or missing", () => {
-    mkdirSync(path.join(scratch, "packages/react"), { recursive: true });
+    mkdirSync(path.join(scratch, "packages/theme"), { recursive: true });
     writeFileSync(
-      path.join(scratch, "packages/react/package.json"),
+      path.join(scratch, "packages/theme/package.json"),
       manifest({}),
     );
     expect(() =>
-      assertBuilt("react", { root: scratch, stale: () => true }),
+      assertBuilt("theme", { root: scratch, stale: () => true }),
     ).toThrow(
-      'packages/react/dist is missing or older than its sources or the build scripts: run "npm run build:sdk" first.',
+      'packages/theme/dist is missing or older than its sources or the build scripts: run "npm run build:sdk" first.',
     );
     // With no stamp the real check says stale.
-    expect(() => assertBuilt("react", { root: scratch })).toThrow(
+    expect(() => assertBuilt("theme", { root: scratch })).toThrow(
       /npm run build:sdk/,
     );
   });

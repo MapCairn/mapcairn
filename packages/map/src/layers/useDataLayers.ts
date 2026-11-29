@@ -33,7 +33,6 @@ import {
   textOrMessage,
   tileUrl,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   useCallback,
   useEffect,
@@ -43,6 +42,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
 import { useMessages, useOnline, useServices } from "../services";
 import { useAnnounce } from "../ui/LiveRegion";
 import { type CatalogueMessage, catalogueNotice } from "./catalogueNotice";

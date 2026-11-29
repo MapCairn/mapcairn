@@ -80,7 +80,6 @@ describe("findTarballs", () => {
   it("keeps a package whose name holds a hyphen apart from the one that starts like it, over the whole release set", () => {
     const list = [
       "mapcairn-core-0.1.0.tgz",
-      "mapcairn-react-0.1.0.tgz",
       "mapcairn-theme-0.1.0.tgz",
       "mapcairn-map-0.1.0.tgz",
       "mapcairn-adapter-maplibre-0.1.0.tgz",
@@ -88,7 +87,6 @@ describe("findTarballs", () => {
     ];
     expect(findTarballs(list, SDK_PACKAGES)).toEqual({
       core: "mapcairn-core-0.1.0.tgz",
-      react: "mapcairn-react-0.1.0.tgz",
       theme: "mapcairn-theme-0.1.0.tgz",
       map: "mapcairn-map-0.1.0.tgz",
       "adapter-maplibre": "mapcairn-adapter-maplibre-0.1.0.tgz",

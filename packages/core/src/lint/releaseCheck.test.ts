@@ -20,7 +20,6 @@ import {
 const NAMES = [
   "@mapcairn/core",
   "@mapcairn/map",
-  "@mapcairn/react",
   "@mapcairn/theme",
   "@mapcairn/adapter-maplibre",
   "@mapcairn/sdk",
@@ -74,10 +73,10 @@ describe("buildReport", () => {
     const { text, blockers } = report();
     expect(text).toContain("Release readiness for v0.1.0-rc.1");
     expect(text).toContain(
-      "Versions: core, react, theme, map, adapter-maplibre and sdk are all 0.1.0-rc.1; internal ranges match.",
+      "Versions: core, theme, map, adapter-maplibre and sdk are all 0.1.0-rc.1; internal ranges match.",
     );
     expect(text).toContain("Notes: CHANGELOG.md has a section for 0.1.0-rc.1");
-    expect(text).toContain("Tarballs: 6 packed, contents as expected");
+    expect(text).toContain("Tarballs: 5 packed, contents as expected");
     expect(text).toContain("core 212 kB");
     expect(text).toContain("none of the SDK packages is on npm yet");
     expect(text).toMatch(/Left for you: .*merge the Release pull request/);
@@ -138,14 +137,16 @@ describe("buildReport", () => {
     const registry = Object.fromEntries(
       NAMES.map((name) => [
         name,
-        name === "@mapcairn/core" || name === "@mapcairn/react"
+        name === "@mapcairn/core" || name === "@mapcairn/theme"
           ? { exists: true, latest: "0.1.0-rc.1", provenance: true }
           : { exists: false },
       ]),
     );
     const { text, blockers } = report({ registry });
-    expect(text).toContain("on npm: @mapcairn/core, @mapcairn/react");
-    expect(text).toContain("not on npm yet: @mapcairn/theme, @mapcairn/map");
+    expect(text).toContain("on npm: @mapcairn/core, @mapcairn/theme");
+    expect(text).toContain(
+      "not on npm yet: @mapcairn/map, @mapcairn/adapter-maplibre",
+    );
     expect(text).toMatch(/Left for you: .*approve the deployment/);
     expect(text).toMatch(/Left for you: .*by hand/);
     expect(text).toMatch(/Left for you: .*Re-run failed jobs/);

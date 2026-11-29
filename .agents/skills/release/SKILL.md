@@ -1,6 +1,6 @@
 ---
 name: release
-description: "Prepare a release of the six MapCairn SDK packages (core, react, theme, map, adapter-maplibre and the umbrella sdk) as a Release pull request, with the gh CLI and the scripts in scripts/release: plan the version, write the notes, apply them, check readiness, rehearse the release workflow, open the pull request with its report and go/no-go checklist, then watch the run after the maintainer merges and run the post-release check. Use when someone asks to cut, prepare, rehearse or check a release or a release candidate. It never publishes to npm, and approves a deployment only after the maintainer says yes for that deployment."
+description: "Prepare a release of the five MapCairn SDK packages (core, theme, map, adapter-maplibre and the umbrella sdk) as a Release pull request, with the gh CLI and the scripts in scripts/release: plan the version, write the notes, apply them, check readiness, rehearse the release workflow, open the pull request with its report and go/no-go checklist, then watch the run after the maintainer merges and run the post-release check. Use when someone asks to cut, prepare, rehearse or check a release or a release candidate. It never publishes to npm, and approves a deployment only after the maintainer says yes for that deployment."
 ---
 
 # Release the SDK packages
@@ -34,7 +34,7 @@ Write one text from the merged pull requests, to the style guide in `docs/guides
 
 ## 3. Apply
 
-`npm run release:apply -- <version> <notes-file>` (add `--dry-run` first to read the changes). It sets the six versions and every internal range, adds the section to `CHANGELOG.md` and runs a real install so the lockfile matches. Do not edit versions or ranges by hand.
+`npm run release:apply -- <version> <notes-file>` (add `--dry-run` first to read the changes). It sets the five versions and every internal range, adds the section to `CHANGELOG.md` and runs a real install so the lockfile matches. Do not edit versions or ranges by hand.
 
 The release commit and the pull request title are `chore(release): v<version>`. The `release` scope matters: `release:plan` leaves it out of the next release. The pull request carries the `release` label, which the workflow checks.
 

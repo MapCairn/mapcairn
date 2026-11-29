@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { FocusTarget } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   createContext,
   type ReactNode,
@@ -10,6 +9,7 @@ import {
   useMemo,
   useRef,
 } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
 
 /** The controls focus can return to when a surface closes. */
 export type FocusName = FocusTarget;

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { announceZoom } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import { useCallback, useEffect, useRef } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
 import type { MapContextValue } from "../host";
 import { useAnnounce } from "../ui";
 

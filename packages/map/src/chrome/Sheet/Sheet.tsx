@@ -11,7 +11,6 @@ import {
   resolveSnap,
   type SheetDetent,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import { X } from "@phosphor-icons/react";
 import {
   type KeyboardEvent,
@@ -25,6 +24,7 @@ import {
   useMemo,
   useRef,
 } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { useMessages } from "../../services";
 import { IconButton, useAnnounce } from "../../ui";
 import { useChromeLayout } from "../layoutContext";

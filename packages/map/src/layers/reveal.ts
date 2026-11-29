@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+
+import type { ReadingDirection } from "@mapcairn/core";
 import {
   type ChromeLayout,
   computeDetentHeights,
   type MapFitOptions,
   type SheetDetent,
 } from "@mapcairn/core";
-import type { ReadingDirection } from "@mapcairn/react";
 
 /**
  * The detent a bottom sheet rests at when a feature is shown, so its card and

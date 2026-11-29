@@ -9,8 +9,8 @@ import {
   SearchError,
   type SearchResult,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import { useEffect, useRef, useState } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { useMessages, useSuggestionProvider } from "../../services/hooks";
 import { useAnnounce } from "../../ui/LiveRegion";
 

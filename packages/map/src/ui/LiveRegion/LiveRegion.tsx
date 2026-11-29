@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { formatMessage } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   createContext,
   type ReactNode,
@@ -11,6 +10,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { useOptionalMessages } from "../../services/hooks";
 import { VisuallyHidden } from "../VisuallyHidden";
 import {

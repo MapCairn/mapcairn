@@ -122,7 +122,7 @@ describe("the SDK packages job in sdk-packages.yml", () => {
     it.each([
       "packages/core/src/index.ts",
       "packages/map/package.json",
-      "packages/react/README.md",
+      "packages/sdk/README.md",
       "packages/theme/src/tokens.css.ts",
       "scripts/release/packCheck.mjs",
       "scripts/buildPackage.mjs",

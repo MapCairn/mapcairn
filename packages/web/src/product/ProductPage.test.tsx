@@ -261,7 +261,6 @@ describe("the product page stands on its own", () => {
     for (const name of [
       "@mapcairn/core",
       "@mapcairn/map",
-      "@mapcairn/react",
       "@mapcairn/theme",
       "@mapcairn/adapter-maplibre",
     ]) {

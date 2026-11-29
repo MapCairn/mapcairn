@@ -7,7 +7,7 @@ description: "Take a dependency pull request (Dependabot or any other) to a gree
 
 `AGENTS.md` ("Dependencies and lockfiles") owns the rules and `.github/dependabot.yml` the configuration; this is the order to apply them in. `land-pr` covers the pull request itself, CI and the merge; `pick-up-issue` section 1 covers reading the thread. Dependabot owns its own lockfile changes: change one only when a real install fails.
 
-Example: a grouped pull request raises `react` in a development range and in `packages/react` peers. Move the development range, put the peer range back, and say so in the pull request.
+Example: a grouped pull request raises `react` in a development range and in `packages/map` peers. Move the development range, put the peer range back, and say so in the pull request.
 
 ## 1. Read it
 
@@ -27,7 +27,7 @@ Dependabot raises the lower bound of caret ranges, peer ranges included, and can
 
 ## 4. Check the install and the licences
 
-- `npm run licence:sdk`: no production dependency of the six SDK packages, direct or transitive, may have a licence outside `scripts/sdkLicences.allowlist.json`. Only the maintainer allows a new licence or package there.
+- `npm run licence:sdk`: no production dependency of the five SDK packages, direct or transitive, may have a licence outside `scripts/sdkLicences.allowlist.json`. Only the maintainer allows a new licence or package there.
 - A real `npm ci --ignore-scripts` under npm 11, in a detached worktree of the pull request head (read the head from `git fetch origin pull/<n>/head`; never in the main tree), and only when the diff shows nothing but manifests, the lockfile and pinned actions. Otherwise leave the install to CI and say so. A dry run is not enough. Then `npm ls` must report no invalid entries.
 - Not `--package-lock-only`. If a range change leaves stale nested lockfile entries, remove them and run a real `npm install` again; never hand-edit a version.
 - `npm run consumer:check` when a dependency of an SDK package or its peer range changed: it installs the packed packages in a folder outside the repository, as an outside app would (`scripts/release/consumerCheck.mjs`).

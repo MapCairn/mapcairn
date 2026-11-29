@@ -7,7 +7,6 @@ import {
   type FormatterRegistry,
   featureRefKey,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   useCallback,
   useEffect,
@@ -16,6 +15,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
 import { useMessages, useSelectionStore } from "../services";
 import { useAnnounce } from "../ui/LiveRegion";
 import { featureTitle } from "./featureTitle";

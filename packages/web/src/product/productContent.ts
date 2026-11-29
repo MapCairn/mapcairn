@@ -695,11 +695,10 @@ export const SECTIONS: readonly Section[] = [
               ],
               [
                 { code: "@mapcairn/map" },
-                ": the map interface, from the chrome, the sheet and its panels to the tools and ",
-                { code: "MapView" },
-                ".",
+                ": the map interface behind one element, ",
+                { code: "<mapcairn-map>" },
+                ", from the chrome, the sheet and its panels to the tools.",
               ],
-              [{ code: "@mapcairn/react" }, ": generic React hooks."],
               [
                 { code: "@mapcairn/theme" },
                 ": the typed design tokens and their contrast calculations.",

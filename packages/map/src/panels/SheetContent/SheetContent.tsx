@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { isSettingsSection, type SheetSection } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import { type ReactNode, useEffect, useRef } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { type DataLayers, LayersSection } from "../../layers";
 import { useMessages, usePreferences } from "../../services";
 import { drawingForImage, type UseDraw } from "../../tools/DrawToolbar";

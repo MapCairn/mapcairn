@@ -9,8 +9,8 @@ import {
   measurePolygonArea,
   type UnitSystem,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { useMessages } from "../../services";
 import { useAnnounce } from "../../ui/LiveRegion";
 
