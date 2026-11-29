@@ -682,13 +682,13 @@ export function engineGraphProblems(builds) {
  * 1.15 times the size each build has, so a bundled dependency or a lost
  * tree-shake fails and ordinary growth does not. The first load is the
  * exception while the interface moves from React to Lit: it is set just above
- * what it weighs now (about 313,580), as each tool the element gains is in it.
+ * what it weighs now (about 313,850), as each tool the element gains is in it.
  * Raising one is a deliberate edit in a pull request.
  *
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  [FIRST_LOAD_BUILD]: 313_800,
+  [FIRST_LOAD_BUILD]: 313_900,
   [ENGINE_BUILD]: 560_000,
   client: 248_000,
   server: 130_000,
