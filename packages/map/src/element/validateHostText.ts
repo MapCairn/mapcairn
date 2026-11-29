@@ -17,6 +17,14 @@ function assertText(value: unknown, name: string): void {
   }
 }
 
+/** Text that something is named or said by, so an empty one is a nameless link or block. */
+function assertNamed(value: unknown, name: string): void {
+  assertText(value, name);
+  if ((value as string).trim() === "") {
+    invalid(`${name} cannot be empty.`);
+  }
+}
+
 function assertOptionalText(value: unknown, name: string): void {
   if (value !== undefined) {
     assertText(value, name);
@@ -34,8 +42,8 @@ function assertObject(
 
 function assertLink(link: unknown, name: string): void {
   assertObject(link, name);
-  assertText(link.href, `${name}.href`);
-  assertText(link.label, `${name}.label`);
+  assertNamed(link.href, `${name}.href`);
+  assertNamed(link.label, `${name}.label`);
 }
 
 /**
@@ -54,7 +62,7 @@ export function assertHostText(options: MapCairnOptions): void {
   }
   if (about !== undefined) {
     assertObject(about, "about");
-    assertText(about.heading, "about.heading");
+    assertNamed(about.heading, "about.heading");
     assertText(about.text, "about.text");
     assertLink(about.link, "about.link");
     if (about.homeLink !== undefined) {
@@ -66,8 +74,8 @@ export function assertHostText(options: MapCairnOptions): void {
   }
   if (engineNotice !== undefined) {
     assertObject(engineNotice, "engineNotice");
-    assertText(engineNotice.failed, "engineNotice.failed");
-    assertText(engineNotice.stopped, "engineNotice.stopped");
+    assertNamed(engineNotice.failed, "engineNotice.failed");
+    assertNamed(engineNotice.stopped, "engineNotice.stopped");
     assertOptionalText(engineNotice.action, "engineNotice.action");
   }
 }

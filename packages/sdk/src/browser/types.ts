@@ -109,15 +109,20 @@ export interface MountMapOptions {
    * releases after `0.2.0`, not in `0.2.0` or any earlier release.
    */
   readonly mainLandmark?: boolean;
-  /** Notes in the page's words, for what the map does not know. See `MountNotes`. */
+  /** Notes in the page's words, for what the map does not know. See `MountNotes`. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
   readonly notes?: MountNotes;
-  /** Where the privacy policy is, shown as a link under Privacy in Settings. No link when left out. */
+  /**
+   * Where the privacy policy is, shown as a link under Privacy in Settings: a
+   * path on the page's site (`/privacy`) or an `http` or `https` address, and no
+   * link for any other address (`javascript:`, `data:`, `//other.example`). No
+   * link when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   */
   readonly privacyHref?: string;
-  /** The About block in Help. None when left out. */
+  /** The About block in Help. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
   readonly about?: MountAbout;
-  /** A link to the page's own About page, listed after the map credits. None when left out. */
+  /** A link to the page's own About page, listed after the map credits. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
   readonly creditsLink?: MountLink;
-  /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event. None when left out. */
+  /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event, which the page must listen for. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
   readonly engineNotice?: MountEngineNotice;
   /** The providers the page writes. */
   readonly services?: MountServices;

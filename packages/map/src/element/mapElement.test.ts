@@ -1082,6 +1082,28 @@ describe("the words and links a page gives as properties", () => {
     expect(test.options[2]).not.toHaveProperty("about");
   });
 
+  it("draws the map again for a notes, credits link, privacy address or engine notice set after it was drawn", async () => {
+    const test = setup();
+    const element = make(test);
+    document.body.append(element);
+    await settle();
+    element.notes = { privacy: "Nothing." };
+    await settle();
+    element.creditsLink = { href: "/about", label: "About" };
+    await settle();
+    element.privacyHref = "/privacy";
+    await settle();
+    element.engineNotice = { failed: "Failed.", stopped: "Stopped." };
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(5);
+    expect(test.options[4]).toMatchObject({
+      notes: { privacy: "Nothing." },
+      creditsLink: { href: "/about", label: "About" },
+      privacyHref: "/privacy",
+      engineNotice: { failed: "Failed.", stopped: "Stopped." },
+    });
+  });
+
   it("takes null as none, as a framework sets it, and does not draw the map again for none after none", async () => {
     const test = setup();
     const element = make(test);
