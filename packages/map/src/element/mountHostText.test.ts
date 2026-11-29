@@ -151,23 +151,16 @@ describe("the About block and the credits link", () => {
     expect(link.textContent).toBe("About the depot");
   });
 
-  it("leaves out a link whose address is not a path or a web address", async () => {
+  it("takes a path for the page's own link but refuses one for the link out", async () => {
     const element = await openSettings({
-      about: { ...about, link: { href: "javascript:alert(1)", label: "Bad" } },
-    });
-    expect(element.querySelector('a[href^="javascript"]')).toBeNull();
-  });
-
-  it("takes a path for the page's own link but not for the link out", async () => {
-    const element = await openSettings({
-      about: {
-        ...about,
-        link: { href: "/source", label: "Source path" },
-        homeLink: { href: "/home", label: "Home path" },
-      },
+      about: { ...about, homeLink: { href: "/home", label: "Home path" } },
     });
     expect(element.querySelector('a[href="/home"]')).not.toBeNull();
-    expect(element.querySelector('a[href="/source"]')).toBeNull();
+    expect(() =>
+      mountOn(container(), harness(), {
+        about: { ...about, link: { href: "/source", label: "Source path" } },
+      }),
+    ).toThrow(/about\.link\.href must be an http or https address/);
   });
 });
 
@@ -184,35 +177,40 @@ describe("an address a page gives that is not a path on its site or a web addres
     [...element.querySelectorAll("a")].some(
       (anchor) => anchor.getAttribute("href") === href,
     );
+  const refuses = (options: MapCairnOptions, property: string) => {
+    expect(() => mountOn(container(), harness(), options)).toThrow(
+      MountMapError,
+    );
+    expect(() => mountOn(container(), harness(), options)).toThrow(
+      new RegExp(property.replace(".", "\\.")),
+    );
+  };
 
-  it.each(hostile)("draws no privacy link for %s", async (href) => {
-    const element = await openSettings({
-      notes: { privacy: "Nothing is kept." },
-      privacyHref: href,
-    });
-    expect(draws(element, href)).toBe(false);
+  it.each(hostile)("refuses %s as the privacy address", (href) => {
+    refuses({ privacyHref: href }, "privacyHref");
   });
 
-  it.each(hostile)("draws no About link for %s", async (href) => {
-    const element = await openSettings({
-      about: {
+  it.each(hostile)(
+    "refuses %s as an About link or its own-page link",
+    (href) => {
+      const about = {
         heading: "About",
         text: "Text",
-        link: { href, label: "Out" },
-        homeLink: { href, label: "Home" },
-      },
-    });
-    expect(draws(element, href)).toBe(false);
-  });
+        link: { href: "https://example.org", label: "Out" },
+      };
+      refuses(
+        { about: { ...about, link: { href, label: "Out" } } },
+        "about.link.href",
+      );
+      refuses(
+        { about: { ...about, homeLink: { href, label: "Home" } } },
+        "about.homeLink.href",
+      );
+    },
+  );
 
-  it.each(hostile)("draws no credits link for %s", async (href) => {
-    const element = container();
-    await drawn(
-      mountOn(element, harness(), { creditsLink: { href, label: "About" } }),
-    );
-    (await button(element, "Map credits")).click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(draws(element, href)).toBe(false);
+  it.each(hostile)("refuses %s as the credits link", (href) => {
+    refuses({ creditsLink: { href, label: "About" } }, "creditsLink.href");
   });
 
   it("still draws the privacy link for a path and for a web address", async () => {
@@ -250,12 +248,24 @@ describe("what it refuses", () => {
     ],
     [
       "an empty About heading",
-      { about: { heading: "", text: "t", link: { href: "/a", label: "a" } } },
+      {
+        about: {
+          heading: "",
+          text: "t",
+          link: { href: "https://a.example", label: "a" },
+        },
+      },
       /about\.heading cannot be empty/,
     ],
     [
       "a nameless About link",
-      { about: { heading: "h", text: "t", link: { href: "/a", label: "" } } },
+      {
+        about: {
+          heading: "h",
+          text: "t",
+          link: { href: "https://a.example", label: "" },
+        },
+      },
       /about\.link\.label cannot be empty/,
     ],
     [
@@ -322,7 +332,7 @@ describe("the notice for a map that cannot run", () => {
     expect(element.querySelector(notice)).toBeNull();
   });
 
-  it.each([undefined, ""])(
+  it.each([undefined, "", "   "])(
     "offers no action for an action of %j",
     async (action) => {
       const { element, adapter } = await withAdapters({

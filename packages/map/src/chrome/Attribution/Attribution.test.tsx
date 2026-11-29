@@ -122,6 +122,32 @@ describe("Attribution", () => {
     ).toHaveAttribute("href", "https://sample.test/");
   });
 
+  it.each([
+    "javascript:alert(1)",
+    "data:text/html,x",
+    "//evil.example",
+    "/relative",
+  ])(
+    "draws a credit as plain text when its address is %s, not a web address",
+    (url) => {
+      renderChrome(
+        <Attribution
+          basemap={{
+            ...BASEMAP,
+            attribution: [{ text: "Basemap credit", href: url }],
+          }}
+          layerCredits={[{ text: "Layer credit", url }]}
+        />,
+        { map: SETTLED },
+      );
+      const list = open();
+      expect(list.textContent).toContain("Basemap credit");
+      expect(list.textContent).toContain("Layer credit");
+      expect(screen.queryByRole("link", { name: "Basemap credit" })).toBeNull();
+      expect(screen.queryByRole("link", { name: "Layer credit" })).toBeNull();
+    },
+  );
+
   it("lists a layer credit the map already gives only once", () => {
     renderChrome(
       <Attribution
