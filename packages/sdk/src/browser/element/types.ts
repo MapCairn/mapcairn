@@ -54,8 +54,8 @@ export interface MapCairnMapEventMap {
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
  * map that is showing. `label`, `language`, `tools`, `region-id` and
  * `main-landmark`, and each of `services`, `basemaps`, `layers`, `languages`,
- * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink` and
- * `engineNotice`, draw the map again when they change,
+ * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink`,
+ * `engineNotice` and `tour`, draw the map again when they change,
  * which resets what a person chose in it (the basemap, the theme and the
  * language, a measurement) and keeps only its view. A new object with the same
  * data is not a change, but keep objects the same from one render to the next
@@ -95,6 +95,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * release.
    */
   engineNotice: MountMapOptions["engineNotice"];
+  /**
+   * The first-visit tour: a welcome card, steps that each end when the person
+   * does what they ask, and an ending, in the page's words. None when unset,
+   * and then Help offers no tour. Setting it draws the map again; the object
+   * is held, not copied, so keep it the same. In releases after `0.2.0`, not in
+   * `0.2.0` or any earlier release.
+   */
+  tour: MountMapOptions["tour"];
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map

@@ -11,7 +11,7 @@
  * `basemaps` and `languages` the same from one render to the next, because a
  * new one with other data draws the map again, and so does a change of
  * `regionId`, `mainLandmark` (or their attributes), `notes`, `privacyHref`,
- * `about`, `creditsLink` or `engineNotice`.
+ * `about`, `creditsLink`, `engineNotice` or `tour`.
  * @packageDocumentation
  */
 import type {
@@ -53,6 +53,7 @@ declare module "react" {
         about?: MapCairnMapElement["about"];
         creditsLink?: MapCairnMapElement["creditsLink"];
         engineNotice?: MapCairnMapElement["engineNotice"];
+        tour?: MapCairnMapElement["tour"];
         regionId?: MapCairnMapElement["regionId"];
         mainLandmark?: MapCairnMapElement["mainLandmark"];
         view?: MapCairnMapElement["view"];

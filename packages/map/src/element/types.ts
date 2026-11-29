@@ -9,6 +9,7 @@ import type {
   MessageKey,
   Services,
   ThemeChoice,
+  TourStep,
   ViewState,
 } from "@mapcairn/core";
 import type { MountMapError } from "./MountMapError";
@@ -101,6 +102,62 @@ export interface MountEngineNotice {
 }
 
 /**
+ * One step of a tour: what `TourStep` of `@mapcairn/core` holds, with the
+ * heading and the text as plain text, a message key or text as written. The
+ * `id` is unique among the steps, `advance` is how the step ends, `target` a
+ * control to ring, `side` the side of the panel layout the card sits against
+ * and `opens` the section Map options opens on while the step is current. It
+ * applies only when Map options is opened while that step is current, so a step
+ * whose action is inside the sheet puts `opens` on the step that opens it. Each
+ * value is checked when the map is mounted. In releases after `0.2.0`, not in
+ * `0.2.0` or any earlier release.
+ */
+export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
+  /** The step's heading. */
+  readonly heading: string;
+  /** What the step asks the person to do. */
+  readonly text: string;
+}
+
+/** The words of a card of the tour that is not a step. A message key, or text as written. Neither can be empty. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+export interface MountTourCard {
+  /** The card's heading. */
+  readonly heading: string;
+  /** The card's text. */
+  readonly text: string;
+}
+
+/**
+ * A first-visit tour a page gives its map: a welcome card, steps that each end
+ * when the person does what they ask, and an ending. The map has no tour of its
+ * own, because the words and the steps are the page's. In releases after
+ * `0.2.0`, not in `0.2.0` or any earlier release.
+ */
+export interface MountTour {
+  /**
+   * The tour's version, a whole number from 1. The answer is saved with it, so
+   * a higher number offers the tour again to a person who answered a lower one.
+   * Help can start the tour at any time. The welcome card is offered only where
+   * the settings are kept, and not for a visit that arrives by a shared link
+   * that carries a view, layers or shapes.
+   */
+  readonly version: number;
+  /** The steps, in order: at least one. */
+  readonly steps: readonly MountTourStep[];
+  /** The welcome card, offered on a first visit. */
+  readonly welcome: MountTourCard & {
+    /**
+     * Said once when the card appears, which takes no focus. It cannot be
+     * empty. Where the settings are not kept, as in `@mapcairn/sdk/browser`,
+     * the welcome card is never offered, so it is never said there.
+     */
+    readonly announcement: string;
+  };
+  /** The card shown after the last step. */
+  readonly ending: MountTourCard;
+}
+
+/**
  * What a map is mounted with, besides its element. Every option is optional.
  */
 export interface MapCairnOptions {
@@ -174,6 +231,8 @@ export interface MapCairnOptions {
   readonly creditsLink?: MountLink;
   /** The notice for a map that cannot run. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
   readonly engineNotice?: MountEngineNotice;
+  /** The first-visit tour. None when left out: the map then has no tour, and Help offers none. Setting it draws the map again. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  readonly tour?: MountTour;
   /**
    * Whether the map is wrapped in the page's `main` landmark. False when left
    * out, because a page has one `main` landmark and usually has its own. In

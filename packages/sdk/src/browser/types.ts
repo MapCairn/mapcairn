@@ -18,6 +18,7 @@ import type {
   MountLanguage,
   MountLink,
   MountNotes,
+  MountTour,
 } from "@mapcairn/map";
 
 export type {
@@ -29,6 +30,9 @@ export type {
   MountLanguage,
   MountLink,
   MountNotes,
+  MountTour,
+  MountTourCard,
+  MountTourStep,
   NoticeAction,
   SetViewOptions,
 } from "@mapcairn/map";
@@ -124,6 +128,8 @@ export interface MountMapOptions {
   readonly creditsLink?: MountLink;
   /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event, which the page must listen for. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
   readonly engineNotice?: MountEngineNotice;
+  /** The first-visit tour. None when left out: the map then has no tour, and Help offers none. See `MountTour`. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  readonly tour?: MountTour;
   /** The providers the page writes. */
   readonly services?: MountServices;
 }

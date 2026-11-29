@@ -12,6 +12,39 @@ export type SurfaceKind =
   | "pin"
   | "directions";
 
+/** Every {@link SurfaceKind}, for checking data that names one. */
+export const SURFACE_KINDS = [
+  "none",
+  "sheet",
+  "search",
+  "measure",
+  "draw",
+  "pin",
+  "directions",
+] as const satisfies readonly SurfaceKind[];
+
+/** Every {@link SheetSection}, for checking data that names one. */
+export const SHEET_SECTIONS = [
+  "basemap",
+  "pin",
+  "settings",
+  "help",
+  "layers",
+  "shapes",
+] as const satisfies readonly SheetSection[];
+
+/** Every {@link FocusTarget}, for checking data that names one. */
+export const FOCUS_TARGETS = [
+  "map-options",
+  "settings",
+  "search",
+  "measure",
+  "draw",
+  "draw-shapes",
+  "pin",
+  "directions",
+] as const satisfies readonly FocusTarget[];
+
 /**
  * The sections of the sheet. `settings` and `help` open from the Settings
  * button and the rest from Map options, so each sheet shows only its own.
