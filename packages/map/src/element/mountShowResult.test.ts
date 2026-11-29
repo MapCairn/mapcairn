@@ -78,15 +78,41 @@ describe("showResult on the handle", () => {
   it.each([
     ["nothing", undefined, /result/],
     ["a centre outside the world", { centre: { lat: 91, lng: 0 } }, /centre/],
+    ["a centre that is NaN", { centre: { lat: Number.NaN, lng: 0 } }, /centre/],
     [
-      "bounds with a bad corner",
+      "bounds with a latitude outside the world",
       { centre: CENTRE, bounds: { ...REGION, north: 120 } },
-      /bounds/,
+      /result\.bounds\.north/,
+    ],
+    [
+      "bounds with a longitude outside the world",
+      { centre: CENTRE, bounds: { ...REGION, west: -181 } },
+      /result\.bounds\.west/,
+    ],
+    [
+      "bounds with an infinite edge",
+      { centre: CENTRE, bounds: { ...REGION, east: Number.POSITIVE_INFINITY } },
+      /result\.bounds\.east/,
+    ],
+    [
+      "bounds with a NaN edge",
+      { centre: CENTRE, bounds: { ...REGION, south: Number.NaN } },
+      /result\.bounds\.south/,
     ],
     [
       "bounds that are not a box",
       { centre: CENTRE, bounds: { south: 1 } },
-      /bounds/,
+      /result\.bounds\./,
+    ],
+    [
+      "bounds that are null",
+      { centre: CENTRE, bounds: null },
+      /result\.bounds/,
+    ],
+    [
+      "bounds with the south edge north of the north edge",
+      { centre: CENTRE, bounds: { ...REGION, south: -30, north: -35 } },
+      /south.*north/,
     ],
   ])(
     "refuses %s with a MountMapError and moves nothing",
@@ -99,6 +125,17 @@ describe("showResult on the handle", () => {
       expect(handle.getView()).toEqual(before);
     },
   );
+
+  it("accepts a box across the antimeridian, whose west edge is east of its east edge", async () => {
+    const handle = await mounted();
+
+    expect(() =>
+      handle.showResult({
+        centre: CENTRE,
+        bounds: { south: -20, west: 170, north: -10, east: -170 },
+      }),
+    ).not.toThrow();
+  });
 
   it("does nothing after destroy()", async () => {
     const handle = await mounted();

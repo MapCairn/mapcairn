@@ -178,9 +178,18 @@ export function assertLayerEnabled(enabled: unknown): void {
   }
 }
 
+function assertEdge(value: unknown, name: string, max: number): void {
+  if (!isFiniteNumber(value) || Math.abs(value) > max) {
+    invalid(`${name} must be a number from -${max} to ${max}.`);
+  }
+}
+
 /**
- * Throws a `MountMapError` unless `result` has a centre, and, when it has
- * bounds, bounds whose corners are positions.
+ * Throws a `MountMapError` unless `result` has a centre and, when it has
+ * bounds, bounds whose four edges are numbers in range and whose south edge is
+ * not north of the north edge. A west edge east of the east edge is accepted:
+ * `Bounds` in `core` does not say it is invalid, and it is how a box across the
+ * antimeridian is written, so the engine decides what it shows.
  */
 export function assertShownResult(result: unknown): void {
   if (typeof result !== "object" || result === null) {
@@ -191,16 +200,18 @@ export function assertShownResult(result: unknown): void {
   if (bounds === undefined) {
     return;
   }
-  assertPosition(
-    { lat: bounds?.south, lng: bounds?.west },
-    "result.bounds south and west",
-    MAX_POINT_LONGITUDE,
-  );
-  assertPosition(
-    { lat: bounds?.north, lng: bounds?.east },
-    "result.bounds north and east",
-    MAX_POINT_LONGITUDE,
-  );
+  if (typeof bounds !== "object" || bounds === null) {
+    invalid(
+      "result.bounds must be an object such as { south, west, north, east }.",
+    );
+  }
+  assertEdge(bounds.south, "result.bounds.south", MAX_LATITUDE);
+  assertEdge(bounds.west, "result.bounds.west", MAX_POINT_LONGITUDE);
+  assertEdge(bounds.north, "result.bounds.north", MAX_LATITUDE);
+  assertEdge(bounds.east, "result.bounds.east", MAX_POINT_LONGITUDE);
+  if (bounds.south > bounds.north) {
+    invalid("result.bounds.south must not be north of result.bounds.north.");
+  }
 }
 
 const MEASURE_MODES: readonly MeasureMode[] = ["distance", "area"];
