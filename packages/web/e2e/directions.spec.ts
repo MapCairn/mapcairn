@@ -144,6 +144,25 @@ for (const viewport of VIEWPORTS) {
           .toContainEqual(expect.stringMatching(/^Route found, .+ driving$/));
       });
 
+      test("brings the result into the visible part of the screen after Get route", async ({
+        page,
+        mapPage,
+      }) => {
+        await mapPage.goto(START);
+        await openDirections(mapPage);
+        await tapTwoStops(mapPage);
+        await expect(stopRows(page)).toHaveCount(2);
+        await getRoute(page).click();
+        const figures = page.getByTestId("directions-figures");
+        await expect(figures).toBeVisible();
+        await expect
+          .poll(async () => {
+            const box = await figures.boundingBox();
+            return box === null ? null : box.y + box.height;
+          })
+          .toBeLessThanOrEqual(viewport.height);
+      });
+
       test("names the service and OpenStreetMap in the credits only while a result is on the map", async ({
         page,
         mapPage,
