@@ -51,6 +51,7 @@ declare module "react" {
         about?: MapCairnMapElement["about"];
         creditsLink?: MapCairnMapElement["creditsLink"];
         engineNotice?: MapCairnMapElement["engineNotice"];
+        tour?: MapCairnMapElement["tour"];
         regionId?: MapCairnMapElement["regionId"];
         mainLandmark?: MapCairnMapElement["mainLandmark"];
         view?: MapCairnMapElement["view"];

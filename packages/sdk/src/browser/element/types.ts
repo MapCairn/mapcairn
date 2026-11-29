@@ -83,6 +83,12 @@ export interface MapCairnMapElement extends HTMLElement {
    */
   engineNotice: MountMapOptions["engineNotice"];
   /**
+   * The first-visit tour: a welcome card, steps that each end when the person
+   * does what they ask, and an ending, in the page's words. None when unset,
+   * and then Help offers no tour. Setting it draws the map again.
+   */
+  tour: MountMapOptions["tour"];
+  /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map
    * are its own. Setting it draws the map again.

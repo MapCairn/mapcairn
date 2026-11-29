@@ -861,6 +861,7 @@ export interface MapCairnMapElement extends HTMLElement {
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: Services | undefined;
+    tour: MapCairnOptions["tour"];
     view: ViewState | undefined;
 }
 
@@ -894,6 +895,7 @@ export interface MapCairnOptions {
     readonly services?: Partial<Services>;
     readonly theme?: ThemeChoice;
     readonly tools?: readonly MapTool[];
+    readonly tour?: MountTour;
     readonly view?: ViewState;
 }
 
@@ -1192,6 +1194,28 @@ export interface MountNotes {
     readonly pinLookup?: string;
     readonly privacy?: string;
     readonly routing?: string;
+}
+
+// @public
+export interface MountTour {
+    readonly ending: MountTourCard;
+    readonly steps: readonly MountTourStep[];
+    readonly version: number;
+    readonly welcome: MountTourCard & {
+        readonly announcement: string;
+    };
+}
+
+// @public
+export interface MountTourCard {
+    readonly heading: string;
+    readonly text: string;
+}
+
+// @public
+export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
+    readonly heading: string;
+    readonly text: string;
 }
 
 // @internal

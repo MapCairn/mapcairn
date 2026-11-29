@@ -55,6 +55,7 @@ import {
   useReportTileError,
 } from "./MountedBanners";
 import { MountedPinCard, type PinCardHandle } from "./MountedPinCard";
+import { useMountedTour } from "./MountedTour";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import { routeCredits } from "./routeCredits";
 import { showResult } from "./showResult";
@@ -161,6 +162,7 @@ function ChromeSlots({
     controller.getState,
     controller.getState,
   );
+  const tourParts = useMountedTour(controller, state.tour, content.tour);
   const {
     measuring,
     drawing,
@@ -308,6 +310,7 @@ function ChromeSlots({
         privacyHref={text.privacyHref}
         privacyNote={text.privacyNote}
         about={text.about}
+        onStartTour={tourParts.start}
         hasSearch={tools.has("search")}
         shortcuts={mountedShortcuts(tools, hasLayers)}
       />
@@ -319,6 +322,8 @@ function ChromeSlots({
       background={background}
       modal={state.sheetModal}
       mainLandmark={mainLandmark}
+      tour={tourParts.card}
+      tourSide={tourParts.side}
       topStart={
         tools.has("search") ? (
           <SearchPill
@@ -368,6 +373,7 @@ function ChromeSlots({
         <Attribution
           basemap={basemaps.resolve(basemapId)}
           layerCredits={credits}
+          introHeld={tourParts.holdsCredits}
           aboutLink={text.creditsLink}
         />
       }

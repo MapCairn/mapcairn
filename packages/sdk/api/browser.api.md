@@ -419,6 +419,7 @@ export interface MapCairnMapElement extends HTMLElement {
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: MountServices | undefined;
+    tour: MountMapOptions["tour"];
     view: ViewState | undefined;
 }
 
@@ -547,6 +548,7 @@ export interface MountMapOptions {
     readonly services?: MountServices;
     readonly theme?: ThemeChoice;
     readonly tools?: readonly MapTool[];
+    readonly tour?: MountTour;
     readonly view?: ViewState;
 }
 
@@ -564,6 +566,30 @@ export interface MountServices {
     readonly routing?: RoutingProvider;
     readonly search?: SearchProvider;
     readonly suggestions?: SuggestionProvider;
+}
+
+// @public
+export interface MountTour {
+    readonly ending: MountTourCard;
+    readonly steps: readonly MountTourStep[];
+    readonly version: number;
+    readonly welcome: MountTourCard & {
+        readonly announcement: string;
+    };
+}
+
+// @public
+export interface MountTourCard {
+    readonly heading: string;
+    readonly text: string;
+}
+
+// Warning: (ae-forgotten-export) The symbol "TourStep" needs to be exported by the entry point browser.d.ts
+//
+// @public
+export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
+    readonly heading: string;
+    readonly text: string;
 }
 
 // @public
