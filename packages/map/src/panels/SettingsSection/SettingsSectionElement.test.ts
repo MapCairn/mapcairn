@@ -837,6 +837,41 @@ describe("the private settings element", () => {
       expect(complete).toBe(true);
     });
 
+    it("waits for the Language control when the field appears after the first draw", async () => {
+      const { element } = await mountSettings();
+      const prototype = customElements.get(tags.segmented)?.prototype as {
+        getUpdateComplete: () => Promise<boolean>;
+      };
+      const original = prototype.getUpdateComplete;
+      let release: (done: boolean) => void = () => undefined;
+      const gate = new Promise<boolean>((resolve) => {
+        release = resolve;
+      });
+      vi.spyOn(prototype, "getUpdateComplete").mockImplementation(function (
+        this: Element,
+      ) {
+        return this.getAttribute("data-testid") === "language-option"
+          ? gate
+          : original.call(this);
+      });
+
+      element.content = settingsContent(english, {
+        ...DEFAULTS,
+        offered: TWO,
+      });
+      let complete = false;
+      void element.updateComplete.then(() => {
+        complete = true;
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(screen.getByTestId("language-option")).toBeInTheDocument();
+      expect(complete).toBe(false);
+
+      release(true);
+      await element.updateComplete;
+      expect(complete).toBe(true);
+    });
+
     it("does not wait for a control it is not drawing, so it still completes without a Language field", async () => {
       const { element } = await mountSettings();
 

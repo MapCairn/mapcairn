@@ -14,7 +14,10 @@ export class PrivateElement extends LitElement {
   /**
    * Renders now when a property has changed, not in a later microtask. A React
    * part calls it as it commits, so a parent's effect that moves focus finds
-   * what the element draws. Only a parent that is not Lit calls it: an element
+   * what the element draws. Only the element's own nodes exist when it
+   * returns: a section that composes other private elements draws their
+   * controls a microtask later, so a parent must not reach a control
+   * synchronously. Only a parent that is not Lit calls it: an element
    * never forces its own render, and a Lit parent awaits `updateComplete`
    * (`DESIGN.md`, "Private Lit elements").
    */
