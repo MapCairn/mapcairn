@@ -9,198 +9,113 @@ description: Change the words the interface shows, or offer a choice of language
 
 Put the interface from [Get started](../get-started.md) in your own words, with the search box and the other controls translated, and offer two languages with a way to switch between them.
 
-The code uses [`createMessageCatalogue`](../api/core/createMessageCatalogue.md), [`createLanguageCatalogue`](../api/core/createLanguageCatalogue.md), [`useLanguages`](../api/map/useLanguages.md), [`useSettings`](../api/map/useSettings-function.md) and [`SearchPill`](../api/map/SearchPill.md).
+The code uses [`createMessageCatalogue`](../api/core/createMessageCatalogue.md), [`EN_GB_CATALOGUE`](../api/core/EN_GB_CATALOGUE.md) and the element's `languages` property. This page describes the element, which is in releases after `0.2.0`, not in `0.2.0` or any earlier release.
 
 ## How the words are held
 
-Every piece of text the interface shows is a key in a message catalogue: `tools.search.places` is "Search places". British English is the source language and ships with the SDK as `EN_GB_CATALOGUE`. A translation is a plain object that holds some or all of the keys. A key it leaves out falls back to the English value, with one console warning for each, so a half-finished translation still works. The SDK supplies the mechanism and you supply the words; it ships no machine translation.
+Every piece of text the interface shows is a key in a message catalogue: `tools.search.places` is "Search places". British English is the source language and ships with the SDK as `EN_GB_CATALOGUE`. A translation is a plain object that holds some or all of the keys. A key it leaves out falls back to the English value, so a half-finished translation still works. The SDK supplies the mechanism and you supply the words; it ships no machine translation.
 
 ## Change the words
 
-`createMessageCatalogue(language, catalogue, fallback)` builds the catalogue the services use. This one changes the search box's placeholder to French and leaves every other word English. Create `src/french.tsx` with it. It has its own `services` and `MapScreen`, and keeps the search box from Get started:
+`createMessageCatalogue(language, catalogue, fallback)` builds the catalogue the services use. This one changes the search box's placeholder to French and leaves every other word English. Create `src/french.ts` with it. It has its own `createMap`, and keeps the search box from Get started:
 
-```tsx check
+```ts check
 /// <reference types="vite/client" />
 import {
   createFakeServices,
   createMessageCatalogue,
-  defaultBasemapFor,
+  defineMapCairnElement,
   EN_GB_CATALOGUE,
-  FocusRegistryProvider,
-  MapChrome,
-  MapView,
-  SearchPill,
-  useBasemaps,
-  useMap,
-  useTheme,
+  type MapCairnMapElement,
 } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
-import type { ReactNode } from "react";
 
 const FRENCH = { "tools.search.places": "Rechercher un lieu" };
 
-export const services = createFakeServices({
-  messages: createMessageCatalogue("fr", FRENCH, EN_GB_CATALOGUE),
-  createMapAdapter: () =>
-    createMapLibreMapAdapter({
-      loadWorkerUrl: async () => {
-        const worker = await import(
-          "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
-        );
-        return worker.default;
-      },
-    }),
-});
+const createMapAdapter = () =>
+  createMapLibreMapAdapter({
+    loadWorkerUrl: async () => {
+      const worker = await import(
+        "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+      );
+      return worker.default;
+    },
+  });
 
-export function MapScreen() {
-  const basemaps = useBasemaps();
-  const { resolved } = useTheme();
-  return (
-    <MapView
-      initialView={{ center: { lat: -33.92, lng: 18.42 }, zoom: 11, bearing: 0 }}
-      basemap={defaultBasemapFor(basemaps, resolved)}
-      chrome={(background) => <Chrome background={background} />}
-    />
-  );
-}
-
-function Chrome({ background }: { readonly background: ReactNode }) {
-  const map = useMap();
-  return (
-    <FocusRegistryProvider focusMap={map.focusMap}>
-      <MapChrome
-        background={background}
-        modal={false}
-        topStart={
-          <SearchPill
-            onSelect={(result) =>
-              map.adapter?.setView({ center: result.centre, zoom: 14 })
-            }
-          />
-        }
-      />
-    </FocusRegistryProvider>
-  );
+export function createMap(): MapCairnMapElement {
+  defineMapCairnElement();
+  const map = document.createElement("mapcairn-map") as MapCairnMapElement;
+  map.setAttribute("latitude", "-33.92");
+  map.setAttribute("longitude", "18.42");
+  map.setAttribute("zoom", "11");
+  map.setAttribute("tools", "search");
+  map.services = createFakeServices({
+    messages: createMessageCatalogue("fr", FRENCH, EN_GB_CATALOGUE),
+    createMapAdapter,
+  });
+  return map;
 }
 ```
 
-Now change `src/main.tsx`. Delete `services`, `MapScreen` and `Chrome`, and the imports only they used. Add this import. The providers in `App` and the mount stay as they are in Get started:
+Now change `src/main.tsx`. Delete `createMapAdapter` and `createMap`, and the imports only they used. Add this import. The rest of the file stays as it is in Get started:
 
 ```ts no-check
-import { MapScreen, services } from "./french";
+import { createMap } from "./french";
 ```
 
-The first argument is the catalogue's language, a BCP 47 tag. It sets how numbers, lists and plurals are formatted, and the reading direction when it is a right-to-left language. A string may hold `{name}` placeholders, which a translation must keep, and plural forms such as `one{{count} item} other{{count} items}`. Text a host shows itself, such as a button of its own, looks up its words in the same catalogue with `useMessages()`, so one catalogue serves the whole page.
+The first argument is the catalogue's language, a BCP 47 tag. It sets how numbers, lists and plurals are formatted, and the reading direction when it is a right-to-left language. The element puts that tag in the `lang` attribute of its own element, and the direction in `dir` unless you set `dir` on the element yourself. A string may hold `{name}` placeholders, which a translation must keep, and plural forms such as `one{{count} item} other{{count} items}`.
 
 ## Offer more than one language
 
-A host that offers a choice builds a `LanguageCatalogue` and passes it as `Services.languages`. Its `load` function returns the messages for a tag, directly or as a promise, so every language except the default can be a separate file loaded on demand. This one offers English and French, and the component below it switches between them. Replace `src/french.tsx` with it; `main.tsx` needs no further change:
+A page that offers a choice gives the element `languages`, a list of the languages besides English. Each has a `tag`, a `label` (the language's name in that language), the `messages` by key and, if it needs one, a `direction`. English is always offered and is the fallback, so leave it out of the list, and a key a language leaves out reads in English. Replace `src/french.ts` with this; `main.tsx` needs no further change. The `settings` tool is where people switch language, and the `language` attribute sets the language the map starts in:
 
-```tsx check
+```ts check
 /// <reference types="vite/client" />
 import {
-  Button,
   createFakeServices,
-  createLanguageCatalogue,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  FocusRegistryProvider,
-  MapChrome,
-  MapView,
-  SearchPill,
-  defaultBasemapFor,
-  useBasemaps,
-  useLanguages,
-  useMap,
-  useSettings,
-  useTheme,
+  defineMapCairnElement,
+  type MapCairnMapElement,
 } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
-import type { ReactNode } from "react";
 
-const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE, EN_GB_CATALOGUE);
-const french = createMessageCatalogue(
-  "fr",
-  { "tools.search.places": "Rechercher un lieu" },
-  EN_GB_CATALOGUE,
-);
+const createMapAdapter = () =>
+  createMapLibreMapAdapter({
+    loadWorkerUrl: async () => {
+      const worker = await import(
+        "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+      );
+      return worker.default;
+    },
+  });
 
-const languages = createLanguageCatalogue(
-  [
-    { tag: "en-GB", label: "English" },
-    { tag: "fr", label: "Français" },
-  ],
-  "en-GB",
-  (tag) => (tag === "fr" ? french : english),
-);
-
-export const services = createFakeServices({
-  messages: english,
-  languages,
-  createMapAdapter: () =>
-    createMapLibreMapAdapter({
-      loadWorkerUrl: async () => {
-        const worker = await import(
-          "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
-        );
-        return worker.default;
-      },
-    }),
-});
-
-export function LanguageButtons() {
-  const offered = useLanguages();
-  const { settings, update } = useSettings();
-  return (
-    <>
-      {offered?.languages.map(({ tag, label }) => (
-        <Button
-          key={tag}
-          lang={tag}
-          variant={settings.language === tag ? "primary" : "secondary"}
-          onClick={() => update({ language: tag })}
-        >
-          {label}
-        </Button>
-      ))}
-    </>
-  );
-}
-
-export function MapScreen() {
-  const basemaps = useBasemaps();
-  const { resolved } = useTheme();
-  return (
-    <MapView
-      initialView={{ center: { lat: -33.92, lng: 18.42 }, zoom: 11, bearing: 0 }}
-      basemap={defaultBasemapFor(basemaps, resolved)}
-      chrome={(background) => <Chrome background={background} />}
-    />
-  );
-}
-
-function Chrome({ background }: { readonly background: ReactNode }) {
-  const map = useMap();
-  return (
-    <FocusRegistryProvider focusMap={map.focusMap}>
-      <MapChrome
-        background={background}
-        modal={false}
-        topStart={
-          <SearchPill
-            onSelect={(result) =>
-              map.adapter?.setView({ center: result.centre, zoom: 14 })
-            }
-          />
-        }
-        bottomStart={<LanguageButtons />}
-      />
-    </FocusRegistryProvider>
-  );
+export function createMap(): MapCairnMapElement {
+  defineMapCairnElement();
+  const map = document.createElement("mapcairn-map") as MapCairnMapElement;
+  map.setAttribute("latitude", "-33.92");
+  map.setAttribute("longitude", "18.42");
+  map.setAttribute("zoom", "11");
+  map.setAttribute("tools", "search settings");
+  map.services = createFakeServices({ createMapAdapter });
+  map.languages = [
+    {
+      tag: "fr",
+      label: "Français",
+      messages: { "tools.search.places": "Rechercher un lieu" },
+    },
+  ];
+  return map;
 }
 ```
 
-The person's choice is `Settings.language`, a tag or `null` for "follow the browser". With `null`, `resolveLanguage` picks the first of the browser's languages that you offer, by exact tag and then by language subtag, so `fr-CA` gets `fr`, and otherwise the default. While a language loads, the previous one stays on screen. The SDK's Settings panel shows a language control, with each language under its own name, when more than one is offered.
+The person's choice is saved as the language setting, a tag or "Automatic", which follows the browser. With Automatic the map picks the first of the browser's languages that you offer, by exact tag and then by language subtag, so `fr-CA` gets `fr`, and otherwise English. The Settings panel shows a language control, with each language under its own name, when more than one is offered. A `language` attribute is written to the settings every time the map is drawn or drawn again, and when it changes, so it replaces what a person chose; leave it out to let the settings decide. Give the list once: with `languages` and a catalogue in `services.languages` the element draws no map and sends a `mapcairn-error` that says which to remove.
+
+## One language for the page and the map
+
+A page that makes a message store with [`createMessageStore`](../api/core/createMessageStore.md), for its own text, tab title and page language, can give it to the element as the `messageStore` property. The map then reads the language from that store and makes none of its own, so the page and the map are in one language. The page keeps the store given its services; the map never does. Without `messageStore` the map makes its own.
+
+## Your own words in the map
+
+The words the map cannot know, such as your privacy note, an About block in Help, a link after the credits, the notice for a map that cannot start and the first-visit tour, are plain data on the element: the properties `notes`, `privacyHref`, `about`, `creditsLink`, `engineNotice` and `tour`. Each text is a message key, which reads in the map's language, or text as written. A text as written has no `lang` of its own, so give it in the language the map speaks.
 
 ## Direction, fonts and the page itself
 
@@ -214,10 +129,10 @@ The person's choice is `Settings.language`, a tag or `null` for "follow the brow
 
 ## When it goes wrong
 
-- **A key your translation leaves out.** The English value is shown, and the console logs one warning for each missing key. This is how a partial translation works, and [Troubleshooting](../troubleshooting.md) quotes the warning.
-- **A language that fails to load.** If `load` rejects, for example because a chunk is missing after a deploy, the previous language stays on screen and `load` is called again the next time the setting or the browser's languages change.
-- **A tag nobody offers.** `resolveLanguage` falls back to the default language when neither the person's choice nor any of the browser's languages is offered.
-- **A catalogue built wrong.** `createLanguageCatalogue` throws at start-up for an empty list, a repeated tag or a default tag that is not in the list.
+- **A key your translation leaves out.** The English value is shown. This is how a partial translation works. A key that this version of the SDK has no message for is ignored, with one warning in the console.
+- **A language that fails to load.** A language you give as `languages` is plain data and loads at once. A catalogue you give as `services.languages` loads on demand: if its `load` rejects, the previous language stays on screen, the Settings panel says so with a Try again button, and `load` is called again the next time the setting or the browser's languages change.
+- **A tag nobody offers.** A `language` attribute that is not offered is a `mapcairn-error` that lists the tags on offer. A person's choice or the browser's languages that nobody offers fall back to English.
+- **A list built wrong.** A `languages` entry with no tag, a tag used twice, or `en-GB` is a `mapcairn-error` that names the fix.
 
 ## Related
 

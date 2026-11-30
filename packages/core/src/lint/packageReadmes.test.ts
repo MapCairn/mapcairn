@@ -580,28 +580,22 @@ describe.each(["core", "map", "adapter-maplibre"])(
 describe("the README of @mapcairn/map", () => {
   const readme = readmeOf("map");
 
-  it("lists its three peers in every install line, because Yarn does not install peers", () => {
+  it("lists its two peers in every install line, because Yarn does not install peers", () => {
     for (const verb of INSTALL_VERBS) {
       expect(readme).toContain(
-        `${verb} @mapcairn/map @mapcairn/core @mapcairn/react @mapcairn/theme`,
+        `${verb} @mapcairn/map @mapcairn/core @mapcairn/theme`,
       );
     }
   });
 
   it("installs core and theme beside it, because the examples import them", () => {
     expect(readme).toContain(
-      "npm install @mapcairn/map @mapcairn/core @mapcairn/react @mapcairn/theme",
+      "npm install @mapcairn/map @mapcairn/core @mapcairn/theme",
     );
   });
 
-  it("shows how to load the map in a chunk of its own", () => {
-    const heading = readme
-      .split("\n")
-      .find((line) => /^## .*chunk/i.test(line));
-    expect(heading).toBeDefined();
-    const code = codeBlocks(readme).join("\n");
-    expect(code).toMatch(/\blazy\(\s*\(\)\s*=>\s*import\(/);
-    expect(code).toContain("<Suspense");
+  it("names no package that has left the release set", () => {
+    expect(readme).not.toContain("@mapcairn/react");
   });
 });
 

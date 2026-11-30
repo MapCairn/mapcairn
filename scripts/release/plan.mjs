@@ -357,6 +357,27 @@ function contributorsToThank(pullRequests, sources, notices) {
 }
 
 /**
+ * The package folders whose commits count towards a release: the SDK packages,
+ * and every package folder that held API reports at the last release tag (the
+ * host and other private packages hold none), so a commit that only removes a
+ * package the release set no longer lists still counts.
+ *
+ * @param {string | null} tag The last release tag, or null when there is none.
+ * @param {string} root
+ * @returns {string[]}
+ */
+function releasedFolders(tag, root) {
+  if (tag === null) {
+    return SDK_FOLDERS;
+  }
+  const reports = tagReports(tag, root);
+  const atTag = (reports.packages?.() ?? [])
+    .filter((name) => reports.list(`packages/${name}/api`).length > 0)
+    .map((name) => `packages/${name}`);
+  return [...new Set([...SDK_FOLDERS, ...atTag])];
+}
+
+/**
  * The sources the real script reads: git, `gh` and the working tree.
  *
  * @param {string} root The repository folder.
@@ -380,7 +401,7 @@ export function repositorySources(
           "--format=%H%x1f%s%x1f%b%x1e",
           ...(tag === null ? [] : [`${tag}..HEAD`]),
           "--",
-          ...SDK_FOLDERS,
+          ...releasedFolders(tag, root),
         ],
         root,
       );

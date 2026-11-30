@@ -261,7 +261,6 @@ describe("the product page stands on its own", () => {
     for (const name of [
       "@mapcairn/core",
       "@mapcairn/map",
-      "@mapcairn/react",
       "@mapcairn/theme",
       "@mapcairn/adapter-maplibre",
     ]) {
@@ -334,7 +333,7 @@ describe("the product page stands on its own", () => {
       spans.find((span) => span.textContent === text)?.className;
     expect(classOf("function")).toBe(styles.codeKeyword);
     expect(classOf("const")).toBe(styles.codeKeyword);
-    expect(classOf("MapView")).toBe(styles.codeName);
+    expect(classOf("MapCairnMapElement")).toBe(styles.codeName);
     expect(code.querySelector("[style]")).toBeNull();
   });
 
@@ -984,7 +983,7 @@ describe("the embedding example", () => {
     expect(css?.code).toMatch(/height:\s*100%/);
   });
 
-  it("imports only the umbrella, its adapter subpath, React and the page's own style sheet", () => {
+  it("imports only the umbrella, its adapter subpath and the page's own style sheet", () => {
     const sources = [
       ...MAIN_CODE.matchAll(/^import (?:[^"]*? from )?"([^"]+)"/gm),
     ].map((match) => match[1]);
@@ -993,8 +992,6 @@ describe("the embedding example", () => {
       "./page.css",
       "@mapcairn/sdk",
       "@mapcairn/sdk/adapter-maplibre",
-      "react",
-      "react-dom/client",
     ]);
   });
 
@@ -1005,10 +1002,10 @@ describe("the embedding example", () => {
 
   it("shows on the page one excerpt, the part that mounts the map, cut from the README's main.tsx so it cannot differ from the type-checked app", () => {
     expect(MAIN_CODE).toContain(EMBED_EXCERPT);
-    expect(EMBED_EXCERPT.startsWith("function MapScreen() {")).toBe(true);
+    expect(EMBED_EXCERPT.startsWith("function createMap()")).toBe(true);
     expect(EMBED_EXCERPT.endsWith("\n}")).toBe(true);
     expect(EMBED_EXCERPT.split("\n").length).toBeLessThanOrEqual(15);
-    expect(EMBED_EXCERPT).toContain("<MapView");
+    expect(EMBED_EXCERPT).toContain('createElement("mapcairn-map")');
     renderPage();
     const embed = section("Embed a map");
     const regions = within(embed).getAllByRole("region");
@@ -1057,7 +1054,7 @@ describe("the embedding example", () => {
     renderPage();
     const embed = section("Embed a map");
     expect(embed.textContent).toContain(
-      "The install command adds @mapcairn/sdk and its peers. A whole Vite and React app is three files: index.html, a short style sheet that gives the map a height, and src/main.tsx. This part of src/main.tsx mounts the map",
+      "The install command adds @mapcairn/sdk and its peers. A whole Vite app is three files: index.html, a short style sheet that gives the map a height, and src/main.tsx. This part of src/main.tsx creates the map: a <mapcairn-map> element with a starting view, a search box and services that draw the real map.",
     );
     const box = screen.getByRole("region", { name: EXCERPT }).parentElement;
     expect(box?.nextElementSibling?.tagName).toBe("P");

@@ -17,13 +17,14 @@ const REPOSITORY_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 /**
  * The packages whose every member must have a description, or the build
  * fails. A package joins the list in the pull request that describes its last
- * member (#701); the aim is all six.
+ * member (#701); the aim is every SDK package. The pages come from
+ * `SDK_PACKAGES`, so a package that leaves it has no page, and a name left
+ * here for it matches nothing.
  */
 export const MEMBER_DESCRIPTION_PACKAGES: readonly string[] = [
   "@mapcairn/adapter-maplibre",
   "@mapcairn/core",
   "@mapcairn/map",
-  "@mapcairn/react",
   "@mapcairn/sdk",
   "@mapcairn/theme",
 ];

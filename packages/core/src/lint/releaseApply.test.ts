@@ -91,11 +91,10 @@ function manifest(name: string, version: string, extra: object = {}): string {
 
 const sdkDependencies = (range: string) => ({
   "@mapcairn/core": range,
-  "@mapcairn/react": range,
   "@mapcairn/theme": range,
 });
 
-/** A repository shaped like this one: six SDK packages, a host and an example. */
+/** A repository shaped like this one: five SDK packages, a host and an example. */
 function repository(
   options: { versions?: Record<string, string>; changelog?: string } = {},
 ): string {
@@ -118,7 +117,7 @@ function repository(
           name === "map"
             ? { ...sdkDependencies("0.0.0"), "left-pad": "^1.0.0" }
             : { "left-pad": "^1.0.0" },
-        peerDependencies: name === "react" ? { react: "^19.0.0" } : {},
+        peerDependencies: name === "map" ? { react: "^19.0.0" } : {},
       }),
     );
   }
@@ -199,7 +198,7 @@ describe("setReleaseInManifest", () => {
     const text = manifest("@mapcairn/map", "0.0.0", {
       dependencies: { "@mapcairn/core": "^0.0.0", "left-pad": "^1.0.0" },
       devDependencies: { "@mapcairn/theme": "^0.0.0" },
-      peerDependencies: { "@mapcairn/react": "^0.0.0" },
+      peerDependencies: { "@mapcairn/sdk": "^0.0.0" },
       optionalDependencies: { "@mapcairn/core": "^0.0.0" },
     });
     const next = JSON.parse(setReleaseInManifest(text, "0.1.0"));
@@ -207,7 +206,7 @@ describe("setReleaseInManifest", () => {
       version: "0.1.0",
       dependencies: { "@mapcairn/core": "0.1.0", "left-pad": "^1.0.0" },
       devDependencies: { "@mapcairn/theme": "0.1.0" },
-      peerDependencies: { "@mapcairn/react": "0.1.0" },
+      peerDependencies: { "@mapcairn/sdk": "0.1.0" },
       optionalDependencies: { "@mapcairn/core": "0.1.0" },
     });
   });
@@ -258,7 +257,6 @@ describe("workspaces", () => {
       "packages/adapter-maplibre/package.json",
       "packages/core/package.json",
       "packages/map/package.json",
-      "packages/react/package.json",
       "packages/sdk/package.json",
       "packages/theme/package.json",
       "packages/web/package.json",
@@ -301,7 +299,7 @@ describe("workspaces", () => {
 });
 
 describe("applyRelease", () => {
-  it("sets the six versions and every internal range in all eight workspaces", () => {
+  it("sets the five versions and every internal range in all seven workspaces", () => {
     const root = repository();
     const { tools, calls } = fakeTools();
     const result = applyRelease({
@@ -319,7 +317,6 @@ describe("applyRelease", () => {
       "packages/adapter-maplibre/package.json",
       "packages/core/package.json",
       "packages/map/package.json",
-      "packages/react/package.json",
       "packages/sdk/package.json",
       "packages/theme/package.json",
       "packages/web/package.json",
@@ -336,7 +333,6 @@ describe("applyRelease", () => {
       JSON.parse(read(root, "packages/map/package.json")).dependencies,
     ).toEqual({
       "@mapcairn/core": "0.1.0",
-      "@mapcairn/react": "0.1.0",
       "@mapcairn/theme": "0.1.0",
       "left-pad": "^1.0.0",
     });
@@ -349,7 +345,7 @@ describe("applyRelease", () => {
       ],
     ).toBe("0.1.0");
     expect(
-      JSON.parse(read(root, "packages/react/package.json")).peerDependencies,
+      JSON.parse(read(root, "packages/map/package.json")).peerDependencies,
     ).toEqual({ react: "^19.0.0" });
     expect(readSdkState(root)).toMatchObject({
       consistent: true,
@@ -424,7 +420,6 @@ describe("applyRelease", () => {
         "adapter-maplibre": "0.2.0",
         core: "0.2.0",
         map: "0.2.0",
-        react: "0.2.0",
         sdk: "0.2.0",
         theme: "0.2.0",
       },
@@ -443,7 +438,7 @@ describe("applyRelease", () => {
     ).toThrow(ReleaseError);
   });
 
-  it("refuses when the six versions differ", () => {
+  it("refuses when the five versions differ", () => {
     const root = repository({ versions: { theme: "0.0.1" } });
     expect(() =>
       applyRelease({
@@ -756,11 +751,6 @@ describe("applyRelease with the real npm", () => {
     );
     write(
       root,
-      "packages/react/package.json",
-      manifest("@mapcairn/react", "0.0.0"),
-    );
-    write(
-      root,
       "packages/theme/package.json",
       manifest("@mapcairn/theme", "0.0.0"),
     );
@@ -779,7 +769,6 @@ describe("applyRelease with the real npm", () => {
           "@mapcairn/adapter-maplibre": "0.0.0",
           "@mapcairn/core": "0.0.0",
           "@mapcairn/map": "0.0.0",
-          "@mapcairn/react": "0.0.0",
           "@mapcairn/theme": "0.0.0",
         },
       }),

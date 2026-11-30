@@ -58,7 +58,7 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 - In a right-to-left language the catalogue wraps each text value it puts into a string, and each item of a list, in invisible Unicode isolates (U+2068 and U+2069), so a place name or a coordinate keeps its own order inside the sentence. Write `{name}` placeholders as in English and add no markup or marks of your own.
 - The catalogue takes the language's direction from the tag, or from the `direction` option of `createMessageCatalogue`: a host that sets `direction` on a `LanguageOption` passes the same value there. `isolateParameters: true` or `false` overrides the result either way.
 - The marks sit in the text the catalogue returns, so strip U+2066 to U+2069 before an exact-text assertion in a host's tests.
-- Components isolate their own names and figures with `Isolate`.
+- The interface isolates its own names and figures in the same way.
 
 ### Keys for units and coordinate words
 
@@ -72,7 +72,7 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 
 ## Use one language of your own
 
-A host that speaks one language, other than English, gives `ServicesProvider` its own `messages`. [Translate the interface](../tasks/translate-the-interface.md) builds a whole app around this:
+A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. The element is in releases after `0.2.0`; `0.2.0`'s `ServicesProvider` instructions move to a migration guide, which is not written yet. [Translate the interface](../tasks/translate-the-interface.md) builds a whole app around this:
 
 ```ts check
 import {
@@ -101,7 +101,7 @@ A host that offers a choice builds a `LanguageCatalogue` and passes it as `Servi
 - `label` is the language's name in that language, so a visitor can find their own.
 - `load` returns the messages directly or as a promise. Return the default language's messages directly, and put every other language in its own module that you import on demand (`import("./af")`), so a visitor who never asks for it does not download it. While a language loads, the previous one stays on screen.
 - If a load fails (a chunk missing after a deploy, say), the previous language stays and `load` is called again the next time the setting or the browser's languages change, even to the same language. The Language control says so, in the language still on screen ("Afrikaans could not be loaded.", naming the language by its own `label`), with a Try again button, and it shows the language the interface is in as selected until a load succeeds. The failure is announced while the Language control is on screen, so one that happens while Settings is closed is announced when it opens.
-- A component of your own reads the same state with `useLanguageLoad()` (`failed`, `retrying` and `retry`), which is `undefined` for a host with no `Services.languages`. The text is the keys `settings.language.loadFailed` and `settings.language.tryAgain`, so a catalogue you write needs them.
+- The text of that notice is the keys `settings.language.loadFailed` and `settings.language.tryAgain`, so a catalogue you write needs them. `0.2.0` also exported `useLanguageLoad()` for a component of your own to read the same state; the release after it does not, and the migration guide, which is not written yet, will cover it.
 - The Settings panel shows a "Language" control (Automatic, then each language by its own name) only when more than one language is offered.
 - The choice is `Settings.language`, kept on the device with the other settings and never in a shared link. `null` follows the browser: `resolveLanguage` takes the chosen tag if it is offered, else the first of the browser's languages that is offered (by exact tag, then by language subtag, so `af-ZA` gets `af`), else the default.
 - Set `<html lang>` and `<html dir>` yourself on the server and keep them in step with the language in use on the client. Mark text in another language than the page's, such as a provider's own name, with `lang` on its element.
@@ -166,7 +166,7 @@ const afrikaans = createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE, {
 
 `MessageCatalogue.definitionTexts` holds the translation by key; `createMessageCatalogue` accepts it in its fourth argument, and a catalogue of your own may provide the same optional property. A key with no own entry shows the source text without a warning, and a blank entry shows the source text with one warning. The same text is used for the visible words, the accessible names and the announcements that name the layer. Keys of `definitionTexts` and `layerTemplates` are separate, so a key can have a name and a template. Layers that write their `group` with the same words share one heading. Attribution, licence names and links are legal text and stay as they are.
 
-Code of your own that reads a definition's `name`, `group`, `label` or similar must call `resolveText(catalogue, text)` (`useResolveText()` in a component), because the field may be a `HostText`. A name that reaches an announcement is passed on with `textOrMessage(name)`, and the `announce*` name parameters take a `MessagePart`: a string, a `Message` or a `HostText`.
+Code of your own that reads a definition's `name`, `group`, `label` or similar must call `resolveText(catalogue, text)`, because the field may be a `HostText`. A name that reaches an announcement is passed on with `textOrMessage(name)`, and the `announce*` name parameters take a `MessagePart`: a string, a `Message` or a `HostText`.
 
 A missing entry is silent, so check your own keys before you ship. `checkDefinitionTexts(definitions, definitionTexts)` lists the `HostText` keys in the definitions you pass (layers, basemaps, keyboard help lines, or any mix) and returns a problem for each key the language's `definitionTexts` lacks or holds blank. Each problem is a `key` and a `problem`, and an empty list means every key is translated. Run it in your own tests, once for each language you offer:
 

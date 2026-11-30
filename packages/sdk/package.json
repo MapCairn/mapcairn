@@ -1,7 +1,7 @@
 {
   "name": "@mapcairn/sdk",
   "version": "0.2.0",
-  "description": "One install and one import for the MapCairn SDK: core, map, react and theme, with the MapLibre adapter and a browser build for pages without React at subpaths",
+  "description": "One install and one import for the MapCairn SDK: core, map and theme, with the MapLibre adapter and a browser build for pages without React at subpaths",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
@@ -52,11 +52,6 @@
       "@mapcairn/source": "./src/adapterMaplibre.ts",
       "types": "./dist/adapterMaplibre.d.ts",
       "default": "./dist/adapterMaplibre.js"
-    },
-    "./react": {
-      "@mapcairn/source": "./src/react.ts",
-      "types": "./dist/react.d.ts",
-      "default": "./dist/react.js"
     },
     "./theme": {
       "@mapcairn/source": "./src/theme.ts",
@@ -122,7 +117,6 @@
     "@mapcairn/adapter-maplibre": "0.2.0",
     "@mapcairn/core": "0.2.0",
     "@mapcairn/map": "0.2.0",
-    "@mapcairn/react": "0.2.0",
     "@mapcairn/theme": "0.2.0"
   },
   "peerDependencies": {

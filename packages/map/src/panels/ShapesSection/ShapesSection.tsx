@@ -6,7 +6,6 @@ import {
   type MessageKey,
   type WktAxisOrder,
 } from "@mapcairn/core";
-import { useReadingDirection } from "@mapcairn/react";
 import {
   CheckCircle,
   DownloadSimple,
@@ -19,6 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import { type Ref, useContext, useRef } from "react";
 import { useChromeLayout } from "../../chrome/layoutContext";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { MapContext } from "../../host";
 import { dateInput, field } from "../../layers/Layers.css";
 import { FIT_MAX_ZOOM, fitPadding } from "../../layers/reveal";

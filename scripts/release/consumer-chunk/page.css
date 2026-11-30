@@ -4,3 +4,8 @@
   width: 640px;
   height: 400px;
 }
+
+mapcairn-map {
+  display: block;
+  height: 100%;
+}

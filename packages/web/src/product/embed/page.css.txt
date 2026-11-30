@@ -4,3 +4,8 @@ body,
   height: 100%;
   margin: 0;
 }
+
+mapcairn-map {
+  display: block;
+  height: 100%;
+}

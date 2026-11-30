@@ -346,7 +346,7 @@ jobs:
         # here (no token), so this proves the tarball, the tag and the version
         # rules, and nothing about trusted publishing.
         run: |
-          for name in core react theme map adapter-maplibre sdk; do
+          for name in core theme map adapter-maplibre sdk; do
             state="$(node scripts/release/verifyRelease.mjs package-state "@mapcairn/$name" "$VERSION")"
             if [ "$state" = "published" ]; then
               echo "::notice::@mapcairn/$name@$VERSION is already on npm, so it is skipped."
@@ -378,7 +378,7 @@ jobs:
     runs-on: ubuntu-latest
     # Every package waits up to about 10 minutes for the registry after its
     # publish (CONFIRM_DELAYS_MS in verifyRelease.mjs), plus the time of the
-    # registry reads and of the publish itself, six packages in a row, plus
+    # registry reads and of the publish itself, five packages in a row, plus
     # setup (releaseWorkflow.test.ts has the formula).
     timeout-minutes: 90
     permissions:
@@ -455,7 +455,7 @@ jobs:
         run: |
           first_uploads=()
           to_publish=()
-          for name in core react theme map adapter-maplibre sdk; do
+          for name in core theme map adapter-maplibre sdk; do
             state="$(node scripts/release/verifyRelease.mjs package-state "@mapcairn/$name" "$VERSION")"
             if [ "$state" = "published" ]; then
               echo "::notice::@mapcairn/$name@$VERSION is already on npm, so it is skipped."

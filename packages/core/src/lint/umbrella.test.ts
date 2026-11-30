@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Keeps the umbrella package (`@mapcairn/sdk`) a set of re-exports that cannot
- * drift from the packages it stands for: the four at its root, and the MapLibre
+ * drift from the packages it stands for: the three at its root, and the MapLibre
  * adapter at its `./adapter-maplibre` subpath only. The one exception is the
  * `./browser` subpath, whose source is the folder `src/browser` and which is
  * built as a self-contained bundle; nothing else may import it. The checks read manifests,
@@ -20,7 +20,7 @@ const REPO = path.resolve(
   "../../../..",
 );
 const UMBRELLA = "packages/sdk";
-const PACKAGES = ["core", "map", "react", "theme"] as const;
+const PACKAGES = ["core", "map", "theme"] as const;
 /** The package the umbrella carries at a subpath only, never at its root, so the root holds no map engine. */
 const ADAPTER = "adapter-maplibre";
 const SUBPATH_ONLY = [ADAPTER] as const;
@@ -113,13 +113,22 @@ function exportedNames(report: string): string[] {
   return [...names];
 }
 
-/** Names that two or more of the four packages export from their main entry point. */
+/** Names that two or more of the three packages export from their main entry point. */
 function collisions(): Map<string, string[]> {
+  return collisionsIn(
+    Object.fromEntries(
+      PACKAGES.map((name) => [name, read(`packages/${name}/api/index.api.md`)]),
+    ),
+  );
+}
+
+/** The names that more than one of the given reports (by package name) export. */
+function collisionsIn(
+  reports: Readonly<Record<string, string>>,
+): Map<string, string[]> {
   const owners = new Map<string, string[]>();
-  for (const name of PACKAGES) {
-    for (const exported of exportedNames(
-      read(`packages/${name}/api/index.api.md`),
-    )) {
+  for (const [name, report] of Object.entries(reports)) {
+    for (const exported of exportedNames(report)) {
       owners.set(exported, [...(owners.get(exported) ?? []), name]);
     }
   }
@@ -131,7 +140,7 @@ function collisions(): Map<string, string[]> {
  * list of names) and the package it comes from.
  */
 const REEXPORT =
-  /^export\s+(?:type\s+)?(\*|\{[^}]*\})\s+from\s+"@mapcairn\/(core|map|react|theme|adapter-maplibre)(\/contracts)?"$/;
+  /^export\s+(?:type\s+)?(\*|\{[^}]*\})\s+from\s+"@mapcairn\/(core|map|theme|adapter-maplibre)(\/contracts)?"$/;
 
 /**
  * The statements of a source text, without comments. The project's own
@@ -180,18 +189,18 @@ function sourceFiles(): string[] {
 describe("@mapcairn/sdk manifest", () => {
   const manifest = manifestAt(UMBRELLA);
 
-  it("is public, in the release set with the four packages", () => {
+  it("is public, in the release set with the three packages", () => {
     expect(manifest.name).toBe("@mapcairn/sdk");
     expect(manifest.private).toBeUndefined();
   });
 
-  it("is at the version of the four packages", () => {
+  it("is at the version of the three packages", () => {
     for (const name of PACKAGES) {
       expect(manifest.version).toBe(manifestAt(`packages/${name}`).version);
     }
   });
 
-  it("depends on the four packages and the adapter at their exact version and on nothing else", () => {
+  it("depends on the three packages and the adapter at their exact version and on nothing else", () => {
     expect(manifest.dependencies).toEqual(
       Object.fromEntries(
         [...PACKAGES, ...SUBPATH_ONLY].map((name) => [
@@ -352,7 +361,7 @@ describe("@mapcairn/sdk source", () => {
     }
   });
 
-  it("stars the four main entry points at the root, never contracts", () => {
+  it("stars the three main entry points at the root, never contracts", () => {
     const stars = [
       ...read(`${UMBRELLA}/src/index.ts`).matchAll(
         /^export \* from "([^"]+)";$/gm,
@@ -361,21 +370,19 @@ describe("@mapcairn/sdk source", () => {
     expect(stars.sort()).toEqual(PACKAGES.map((n) => `@mapcairn/${n}`).sort());
   });
 
-  it("writes a tie-break for every name two of the four packages export, and for no other", () => {
+  it("writes a tie-break for every name two of the three packages export, and for no other", () => {
     const written = tieBreaks(read(`${UMBRELLA}/src/index.ts`));
     expect([...written.keys()].sort()).toEqual([...collisions().keys()].sort());
     for (const [name, specifier] of written) {
-      const owner = /^@mapcairn\/(core|map|react|theme)$/.exec(specifier)?.[1];
+      const owner = /^@mapcairn\/(core|map|theme)$/.exec(specifier)?.[1];
       expect(collisions().get(name), `${name} from ${specifier}`).toContain(
         owner,
       );
     }
   });
 
-  it("settles the two known collisions as the plan decided", () => {
-    const written = tieBreaks(read(`${UMBRELLA}/src/index.ts`));
-    expect(written.get("ScaleBar")).toBe("@mapcairn/map");
-    expect(written.get("ReadingDirection")).toBe("@mapcairn/core");
+  it("has no name that two of the three packages export, so the root needs no tie-break", () => {
+    expect([...collisions().keys()]).toEqual([]);
   });
 
   it("ships a three-line stylesheet that imports the tokens, then the map's styles, then the engine's", () => {
@@ -418,7 +425,12 @@ describe("the checks themselves", () => {
   });
 
   it("find a collision between two packages' reports", () => {
-    expect(collisions().get("ReadingDirection")).toEqual(["core", "react"]);
-    expect(collisions().get("ScaleBar")).toEqual(["core", "map"]);
+    expect(
+      collisionsIn({
+        core: "export type Mode = 1;\nexport function a(): void;",
+        map: "export interface Mode {}",
+        theme: "export const b: number;",
+      }),
+    ).toEqual(new Map([["Mode", ["core", "map"]]]));
   });
 });

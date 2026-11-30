@@ -28,18 +28,27 @@ function reading(report: string): ReadReport {
 
 describe("isPublicExport", () => {
   it("accepts a function, an interface and a constant a package exports", () => {
-    expect(isPublicExport(read, "@mapcairn/map", "MapView")).toBe(true);
-    expect(isPublicExport(read, "@mapcairn/map", "MapViewProps")).toBe(true);
+    expect(isPublicExport(read, "@mapcairn/map", "defineMapCairnElement")).toBe(
+      true,
+    );
+    expect(isPublicExport(read, "@mapcairn/map", "MapCairnMapElement")).toBe(
+      true,
+    );
     expect(isPublicExport(read, "@mapcairn/theme", "tokens")).toBe(true);
   });
 
   it("rejects a name the package does not export, and one that only another package exports", () => {
     expect(isPublicExport(read, "@mapcairn/map", "NoSuchName")).toBe(false);
-    expect(isPublicExport(read, "@mapcairn/core", "MapView")).toBe(false);
+    expect(isPublicExport(read, "@mapcairn/map", "MapView")).toBe(false);
+    expect(
+      isPublicExport(read, "@mapcairn/core", "defineMapCairnElement"),
+    ).toBe(false);
   });
 
-  it("takes the names of the four re-exported packages for the umbrella's root", () => {
-    expect(isPublicExport(read, "@mapcairn/sdk", "MapView")).toBe(true);
+  it("takes the names of the three re-exported packages for the umbrella's root", () => {
+    expect(isPublicExport(read, "@mapcairn/sdk", "defineMapCairnElement")).toBe(
+      true,
+    );
     expect(isPublicExport(read, "@mapcairn/sdk", "createFakeServices")).toBe(
       true,
     );
@@ -47,8 +56,12 @@ describe("isPublicExport", () => {
   });
 
   it("takes an umbrella subpath for the package it mirrors only", () => {
-    expect(isPublicExport(read, "@mapcairn/sdk/map", "MapView")).toBe(true);
-    expect(isPublicExport(read, "@mapcairn/sdk/core", "MapView")).toBe(false);
+    expect(
+      isPublicExport(read, "@mapcairn/sdk/map", "defineMapCairnElement"),
+    ).toBe(true);
+    expect(
+      isPublicExport(read, "@mapcairn/sdk/core", "defineMapCairnElement"),
+    ).toBe(false);
     expect(
       isPublicExport(
         read,
@@ -65,9 +78,9 @@ describe("isPublicExport", () => {
     expect(
       isPublicExport(read, "@mapcairn/sdk/browser", "defineMapElement"),
     ).toBe(true);
-    expect(isPublicExport(read, "@mapcairn/sdk/browser", "MapView")).toBe(
-      false,
-    );
+    expect(
+      isPublicExport(read, "@mapcairn/sdk/browser", "createMapLibreMapAdapter"),
+    ).toBe(false);
   });
 
   it("takes a subpath of a package from its own report", () => {
@@ -84,12 +97,12 @@ describe("isPublicExport", () => {
   });
 
   it("rejects every name of an entry point that has no report", () => {
-    expect(isPublicExport(read, "@mapcairn/sdk/nowhere", "MapView")).toBe(
-      false,
-    );
-    expect(isPublicExport(read, "not-a-mapcairn-package", "MapView")).toBe(
-      false,
-    );
+    expect(
+      isPublicExport(read, "@mapcairn/sdk/nowhere", "defineMapCairnElement"),
+    ).toBe(false);
+    expect(
+      isPublicExport(read, "not-a-mapcairn-package", "defineMapCairnElement"),
+    ).toBe(false);
   });
 
   it("reads each way a report exports a name", () => {
@@ -111,9 +124,19 @@ describe("isPublicExport", () => {
 
 describe("declaredProps", () => {
   it("lists the members of a component's props interface", () => {
-    const props = declaredProps(read, "@mapcairn/map", "MapView");
+    const props = declaredProps(
+      reading(
+        [
+          "export interface WidgetProps {",
+          "    readonly basemap: string;",
+          "    onViewChange?: () => void;",
+          "}",
+        ].join("\n"),
+      ),
+      "@mapcairn/map",
+      "Widget",
+    );
     expect(props).toContain("basemap");
-    expect(props).toContain("initialView");
     expect(props).toContain("onViewChange");
     expect(props).not.toContain("bogus");
   });

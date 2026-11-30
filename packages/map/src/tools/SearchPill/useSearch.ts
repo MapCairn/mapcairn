@@ -14,8 +14,8 @@ import {
   type SearchErrorKind,
   type SearchResult,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { useMessages, useSearchProvider } from "../../services/hooks";
 import { useAnnounce } from "../../ui/LiveRegion";
 

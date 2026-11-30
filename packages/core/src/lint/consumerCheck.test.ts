@@ -15,7 +15,6 @@ import {
   BROWSER_BUNDLE_BUILDS,
   BUNDLE_CEILINGS,
   bundleSizeProblems,
-  CHROME_LANDMARKS,
   consumerManifest,
   ENGINE_FREE_BUILDS,
   engineGraphProblems,
@@ -137,19 +136,17 @@ describe("consumerManifest for an app that names only some packages", () => {
 });
 
 describe("umbrellaSource", () => {
-  it("points every import of the four packages at the umbrella, and nothing else", () => {
+  it("points every import of the three packages at the umbrella, and nothing else", () => {
     const source = [
       'import { createFakeServices } from "@mapcairn/core";',
-      'import { MapChrome } from "@mapcairn/map";',
-      'import { useModelContextTool } from "@mapcairn/react";',
+      'import { defineMapCairnElement } from "@mapcairn/map";',
       'import { tokens } from "@mapcairn/theme";',
       'import { useState } from "react";',
     ].join("\n");
     expect(umbrellaSource(source)).toBe(
       [
         'import { createFakeServices } from "@mapcairn/sdk";',
-        'import { MapChrome } from "@mapcairn/sdk";',
-        'import { useModelContextTool } from "@mapcairn/sdk";',
+        'import { defineMapCairnElement } from "@mapcairn/sdk";',
         'import { tokens } from "@mapcairn/sdk";',
         'import { useState } from "react";',
       ].join("\n"),
@@ -201,14 +198,14 @@ describe("umbrellaLeftovers", () => {
     expect(umbrellaLeftovers(umbrellaSource(source))).toEqual([]);
   });
 
-  it("names an import of one of the four packages that the rewrite did not reach", () => {
+  it("names an import of one of the three packages that the rewrite did not reach", () => {
     expect(
       umbrellaLeftovers(
         umbrellaSource('import { x } from "@mapcairn/map/internal";'),
       ),
     ).toEqual(["@mapcairn/map/internal"]);
-    expect(umbrellaLeftovers("import { x } from '@mapcairn/react';")).toEqual([
-      "@mapcairn/react",
+    expect(umbrellaLeftovers("import { x } from '@mapcairn/theme';")).toEqual([
+      "@mapcairn/theme",
     ]);
   });
 
@@ -252,26 +249,26 @@ describe("what the check reads", () => {
 
 describe("missingLandmarks", () => {
   const page =
-    '<main><section data-map-host=""></section><input type="search"><button aria-label="Zoom in"></button><p>OpenStreetMap</p></main>';
+    '<div data-testid="chrome-skeleton"><div data-skeleton="search"></div><div data-skeleton="controls"><button aria-label="Zoom in"></button></div></div>';
 
-  it("passes a page that holds every landmark", () => {
+  it("passes a page that holds every landmark of the skeleton", () => {
     expect(missingLandmarks(page)).toEqual([]);
   });
 
   it("names each one a page lacks", () => {
-    expect(missingLandmarks("<div></div>")).toHaveLength(LANDMARKS.length);
-    expect(missingLandmarks("<div></div>", CHROME_LANDMARKS)).toEqual([
-      "the main landmark",
-      "the polite live region",
-      "the assertive live region",
+    expect(missingLandmarks("<div></div>")).toEqual([
+      "the skeleton",
+      "the search pill",
+      "the map controls",
+      "the zoom in button",
     ]);
+    expect(missingLandmarks("<div></div>")).toHaveLength(LANDMARKS.length);
   });
 
-  it("asks of the bare chrome more than its landmark", () => {
-    const bare =
-      '<main><div></div></main><div role="status" aria-live="polite"></div><div role="alert" aria-live="assertive"></div>';
-    expect(missingLandmarks(bare, CHROME_LANDMARKS)).toEqual([]);
-    expect(missingLandmarks("<main></main>", CHROME_LANDMARKS)).toHaveLength(2);
+  it("names only the one that is missing", () => {
+    expect(
+      missingLandmarks(page.replace('aria-label="Zoom in"', 'aria-label="x"')),
+    ).toEqual(["the zoom in button"]);
   });
 });
 
@@ -673,7 +670,7 @@ describe("bundleSizeProblems", () => {
 
 describe("the browser leg's app", () => {
   const page = readFileSync(
-    path.join(REPO, "scripts/release/consumer-browser/main.tsx"),
+    path.join(REPO, "scripts/release/consumer-browser/main.ts"),
     "utf8",
   );
   const check = readFileSync(
@@ -706,17 +703,21 @@ describe("the browser leg's app", () => {
     ]);
   });
 
-  it("imports the interface from the umbrella's root and the adapter from its subpath, and no other package", () => {
+  it("imports the element's definition from the umbrella's root and the adapter from its subpath, and no other package", () => {
     expect(page).toContain('from "@mapcairn/sdk"');
+    expect(page).toContain("defineMapCairnElement");
     expect(page).toContain('from "@mapcairn/sdk/adapter-maplibre"');
     expect(page).toContain('import "@mapcairn/sdk/styles.css"');
     expect(umbrellaLeftovers(page)).toEqual([]);
   });
 
-  it("takes the worker from Vite's own worker URL import and gives the adapter no basemap until asked", () => {
+  it("takes the worker from Vite's own worker URL import and gives the element its services only when asked", () => {
     expect(page).toContain("maplibre-gl-worker.mjs?worker&url");
     expect(page).toContain("loadWorkerUrl");
-    expect(page).toMatch(/drawing \? \(\s*<MapView/);
+    expect(page).toMatch(
+      /addEventListener\("click", \(\) => drawMap\(slot\), \{ once: true \}\)/,
+    );
+    expect(page).toContain("map.services = ");
   });
 
   it("is built with a Vite config that names no plugin", () => {
@@ -731,13 +732,6 @@ describe("the browser leg's app", () => {
     expect(check).toMatch(
       /\.\.\.checkEngineFreeRoot\(app, prefix\),\s*\.\.\.checkRealMap\(app, prefix\),\s*\.\.\.checkQuickstart\(app, prefix\)/,
     );
-  });
-
-  it("runs the hydration leg in the umbrella app, given whether the packages are published", () => {
-    expect(check).toMatch(
-      /\.\.\.checkQuickstart\(app, prefix\),\s*\.\.\.checkHydration\(app, prefix, published\)/,
-    );
-    expect(check).toMatch(/function checkHydration\(app, prefix, published\)/);
   });
 
   it("builds the README's own files, not a copy of them, and runs them under the README's policy line", () => {

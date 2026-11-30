@@ -26,7 +26,7 @@ Example: an issue asks for "richer layer filters" and lists five capabilities. S
 
 Write each of these in plain words:
 
-- **Track.** SDK (a team building on the four packages, and the people who use what they build) or Site (a visitor to the reference site). If both, say which one decides. An SDK capability does not change the reference site unless the maintainer decides so in the open (`ROADMAP.md`, "Intentions").
+- **Track.** SDK (a team building on the SDK packages, and the people who use what they build) or Site (a visitor to the reference site). If both, say which one decides. An SDK capability does not change the reference site unless the maintainer decides so in the open (`ROADMAP.md`, "Intentions").
 - **Who, and the job.** The role and the task in their terms: "a host developer whose layer has forty attributes wants a visitor to narrow it to one district without a new request", not "users want better filters". Name the evidence (an issue, a host, a matrix row). With none, say it is a proposal.
 - **What exists**, with paths, and what is half built.
 - **The problem**, in one or two sentences that state the outcome, not the solution.

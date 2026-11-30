@@ -76,16 +76,6 @@ const TYPES_GROUP: GroupRule = {
  */
 export const GROUPS: readonly GroupRule[] = [
   {
-    id: "components",
-    title: "Components",
-    matches: (item) => item.kind === "function" && /^[A-Z]/.test(item.name),
-  },
-  {
-    id: "hooks",
-    title: "Hooks",
-    matches: (item) => item.kind === "function" && /^use[A-Z]/.test(item.name),
-  },
-  {
     id: "ports",
     title: "Ports",
     matches: (item, { ports }) =>

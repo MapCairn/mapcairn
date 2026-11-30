@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useReadingDirection } from "@mapcairn/react";
+
 import * as RadixSlider from "@radix-ui/react-slider";
 import { type CSSProperties, useId } from "react";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
 import * as styles from "./Slider.css";
 
 /** Props for {@link Slider}. */

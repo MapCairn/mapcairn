@@ -674,6 +674,31 @@ describe("repositorySources on a git repository", () => {
     ]);
   });
 
+  it("counts a commit since the tag that touches only a package the release set no longer holds", () => {
+    const root = repository();
+    write(root, "packages/legacy/api/index.api.md", REPORT_BEFORE);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "feat(core): legacy (#6)");
+    write(root, "packages/host/src/a.ts", "x");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "feat(host): private package, no reports");
+    git(root, "tag", "v0.7.0");
+    write(root, "packages/host/src/a.ts", "y");
+    git(
+      root,
+      "commit",
+      "-q",
+      "-am",
+      "fix(host): a private package is not counted",
+    );
+    git(root, "rm", "-q", "-r", "packages/legacy");
+    git(root, "commit", "-q", "-m", "refactor(legacy)!: remove it (#7)");
+    const subjects = repositorySources(root)
+      .commits("v0.7.0")
+      .map((commit: { subject: string }) => commit.subject);
+    expect(subjects).toEqual(["refactor(legacy)!: remove it (#7)"]);
+  });
+
   it("asks gh once for the merged pull requests and keys them by merge commit", () => {
     const calls: string[][] = [];
     const gh = (args: string[]) => {

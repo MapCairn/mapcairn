@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useReadingDirection } from "@mapcairn/react";
+
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import * as styles from "./SegmentedControl.css";
 import type { SegmentedControlElement } from "./SegmentedControlElement";

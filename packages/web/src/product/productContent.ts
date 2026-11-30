@@ -452,8 +452,8 @@ export function excerptOf(source: string, start: string): string {
   return lines.slice(first, last + 1).join("\n");
 }
 
-/** The mount the page shows: the README's `MapScreen`, `MapView` with a starting view, a basemap and the SDK's interface round it, cut from its `main.tsx`. */
-export const EMBED_EXCERPT = excerptOf(MAIN_FILE, "function MapScreen()");
+/** The mount the page shows: the README's `createMap`, a `<mapcairn-map>` element with a starting view, the search tool and services that draw the real map, cut from its `main.tsx`. */
+export const EMBED_EXCERPT = excerptOf(MAIN_FILE, "function createMap()");
 
 /** The page's sections, in reading order. */
 export const SECTIONS: readonly Section[] = [
@@ -637,15 +637,15 @@ export const SECTIONS: readonly Section[] = [
         text: [
           "The install command adds ",
           { code: "@mapcairn/sdk" },
-          " and its peers. A whole Vite and React app is three files: ",
+          " and its peers. A whole Vite app is three files: ",
           { code: "index.html" },
           ", a short style sheet that gives the map a height, and ",
           { code: "src/main.tsx" },
           ". This part of ",
           { code: "src/main.tsx" },
-          " mounts the map: ",
-          { code: "MapView" },
-          " with a starting view, a basemap and the SDK's interface round it.",
+          " creates the map: a ",
+          { code: "<mapcairn-map>" },
+          " element with a starting view, a search box and services that draw the real map.",
         ],
       },
       {
@@ -695,11 +695,10 @@ export const SECTIONS: readonly Section[] = [
               ],
               [
                 { code: "@mapcairn/map" },
-                ": the map interface, from the chrome, the sheet and its panels to the tools and ",
-                { code: "MapView" },
-                ".",
+                ": the map interface behind one element, ",
+                { code: "<mapcairn-map>" },
+                ", from the chrome, the sheet and its panels to the tools.",
               ],
-              [{ code: "@mapcairn/react" }, ": generic React hooks."],
               [
                 { code: "@mapcairn/theme" },
                 ": the typed design tokens and their contrast calculations.",

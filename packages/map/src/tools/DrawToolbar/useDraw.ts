@@ -51,7 +51,6 @@ import {
   validateShape,
   type WktAxisOrder,
 } from "@mapcairn/core";
-import { useLatestRef } from "@mapcairn/react";
 import {
   useCallback,
   useEffect,
@@ -60,6 +59,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { overlayPlacement } from "../../host/overlays/geometry";
 import {
   useClipboard,

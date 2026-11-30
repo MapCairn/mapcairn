@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/@mapcairn/sdk)](https://www.npmjs.com/package/@mapcairn/sdk)
 [![GitHub Release](https://img.shields.io/github/v/release/MapCairn/mapcairn)](https://github.com/MapCairn/mapcairn/releases)
 
-The whole MapCairn SDK from one import: it re-exports `@mapcairn/core`, `@mapcairn/map`, `@mapcairn/react` and `@mapcairn/theme` from its root, and the MapLibre adapter, `@mapcairn/adapter-maplibre`, at the subpath `@mapcairn/sdk/adapter-maplibre`, so an app learns one package name instead of five. It is the recommended install. The individual packages are the advanced option, for a host that wants fewer dependencies: `core` has no React or browser dependency, and `theme` installs without the interface.
+The whole MapCairn SDK from one import: it re-exports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` from its root, and the MapLibre adapter, `@mapcairn/adapter-maplibre`, at the subpath `@mapcairn/sdk/adapter-maplibre`, so an app learns one package name instead of the four it stands for. It is the recommended install. The individual packages are the advanced option, for a host that wants fewer dependencies: `core` has no React or browser dependency, and `theme` installs without the interface.
 
 **Status:** pre-1.0. While the version starts with `0.`, a minor release (the middle number) can contain a breaking change to the public API and a patch release (the last number) is not meant to, so a caret range takes patch releases but not the next minor release. The [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) names each breaking change the release finds, and [what counts as the public API](https://docs.mapcairn.com/guides/public-api/) says what is covered.
 
@@ -23,7 +23,7 @@ Import the stylesheet once, then what you need from the one package. The adapter
 
 ```tsx
 import "@mapcairn/sdk/styles.css";
-import { MapChrome, ServicesProvider } from "@mapcairn/sdk";
+import { createFakeServices, defineMapCairnElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
 ```
 
@@ -78,12 +78,11 @@ element.services = { search: mySearchProvider };
 
 | Entry point                        | Same as                                                      |
 | ---------------------------------- | ------------------------------------------------------------ |
-| `@mapcairn/sdk`                    | every export of the four packages below, from one flat list  |
+| `@mapcairn/sdk`                    | every export of the three packages below, from one flat list |
 | `@mapcairn/sdk/core`               | `@mapcairn/core`                                             |
 | `@mapcairn/sdk/core/contracts`     | `@mapcairn/core/contracts`                                   |
 | `@mapcairn/sdk/map`                | `@mapcairn/map`                                              |
 | `@mapcairn/sdk/adapter-maplibre`   | `@mapcairn/adapter-maplibre`, only at this subpath           |
-| `@mapcairn/sdk/react`              | `@mapcairn/react`                                            |
 | `@mapcairn/sdk/theme`              | `@mapcairn/theme`                                            |
 | `@mapcairn/sdk/styles.css`         | the three stylesheets, in order                              |
 | `@mapcairn/sdk/browser`            | `mountMap(element)`, a map for a page with no React          |
@@ -93,16 +92,11 @@ element.services = { search: mySearchProvider };
 
 Each entry point that stands for a package is an `export * from` it, never a copy, so a type from the umbrella is the same type as the package's own. The contract suites are not in the root, because they import a test runner.
 
-Two names are declared by more than one of the four packages, and the root settles them:
-
-- `ScaleBar` is the component from `@mapcairn/map`. `@mapcairn/core` declares the measurement as a type of the same name, which stays reachable at `@mapcairn/sdk/core`.
-- `ReadingDirection` is the type from `@mapcairn/core`. `@mapcairn/react` declares the same `"ltr" | "rtl"` type again.
-
-A new name that two packages declare fails the type check until the umbrella settles it.
+No name is declared by more than one of the three packages. A new name that two of them declare fails the type check until the umbrella settles it.
 
 ## Dependencies and declaration merging
 
-The umbrella depends on the four packages and the adapter at one exact version, and the six packages are released together. If your app also imports one of them directly, keep it at the umbrella's version, or you get two copies of it. Two copies each have their own React context, so a component from one copy does not see a `ServicesProvider` from the other.
+The umbrella depends on the three packages and the adapter at one exact version, and the five packages are released together. If your app also imports one of them directly, keep it at the umbrella's version, or you get two copies of it. Two copies of `core` fail an `instanceof` check against each other, and their `Fake*` classes do not mix.
 
 A host that adds a service of its own by declaration merging augments `@mapcairn/core` directly (`declare module "@mapcairn/core"`), and lists `@mapcairn/core` as a dependency at the umbrella's version.
 

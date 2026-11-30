@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { type LayerGeometry, routeBounds } from "@mapcairn/core";
-import { useReadingDirection } from "@mapcairn/react";
 import { tokenValues } from "@mapcairn/theme";
 import { useEffect } from "react";
 import { useChromeLayout } from "../../chrome/layoutContext";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useMap } from "../../host";
 import { FIT_MAX_ZOOM, fitPadding } from "../../layers/reveal";
 import type { DirectionsOutcome } from "./useDirections";

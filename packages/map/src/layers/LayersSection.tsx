@@ -12,7 +12,6 @@ import {
   hasCard,
   type LayerFeature,
 } from "@mapcairn/core";
-import { useLatestRef, useReadingDirection } from "@mapcairn/react";
 import {
   type Ref,
   useCallback,
@@ -22,6 +21,8 @@ import {
   useState,
 } from "react";
 import { useChromeLayout } from "../chrome/layoutContext";
+import { useLatestRef } from "../hooks/useLatestRef";
+import { useReadingDirection } from "../hooks/useReadingDirection";
 import { MapContext } from "../host";
 import {
   type HeadingLevel,

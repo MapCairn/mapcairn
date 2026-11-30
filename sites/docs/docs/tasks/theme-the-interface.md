@@ -7,7 +7,7 @@ description: Give the interface one brand accent, your own font and corners with
 
 # Theme the interface
 
-Give the interface from [Get started](../get-started.md) your brand with one generated stylesheet that uses [`createThemeStylesheet`](../api/theme/createThemeStylesheet.md).
+Give the interface from [Get started](../get-started.md) your brand with one generated stylesheet that uses [`createThemeStylesheet`](../api/theme/createThemeStylesheet.md). The stylesheet is plain CSS, so it works the same for the `<mapcairn-map>` element, which is in releases after `0.2.0`, not in `0.2.0` or any earlier release.
 
 ## Brand the map
 
@@ -67,19 +67,19 @@ For two maps with different looks, make one stylesheet for each, with its own sc
 
 ## What you can and cannot change
 
-| What                                             | Can you?      | Why, or the way around                                                                                                                                                                                                                                        |
-| ------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The accent, and the other colour roles per theme | Yes           | `accent` gives one brand colour with its tint, text and focus ring derived. The 14 roles in [Extending MapCairn](../guides/extending.md#theme-the-sdk-with-your-own-colours) stay open, each checked against WCAG 2.2 AA.                                     |
-| The font family                                  | Yes           | `fontFamily`. You load the font file yourself (see the CSP note below).                                                                                                                                                                                       |
-| The corners                                      | Yes           | `shape`. Circles stay circles and the search pill stays a pill.                                                                                                                                                                                               |
-| Two maps with different looks                    | Yes, by scope | One stylesheet and one wrapper element for each.                                                                                                                                                                                                              |
-| Light or dark for one map                        | No, per page  | The rules read `data-theme` on `<html>`, so every map on the page shares it. A map mounted with `mountMap` or `<mapcairn-map>` has its own, as [Extending MapCairn](../guides/extending.md#theme-a-mounted-map) says (not in `0.2.0` or any earlier release). |
-| Spacing and density                              | No            | They stay the SDK's so the layout and the collision checks hold.                                                                                                                                                                                              |
-| Slot positions and icons                         | No            | `MapChrome` owns the slots, and the icons are the SDK's own set ([DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md#layout-and-slots)).                                                                                                     |
-| The data palette and the map overlay colours     | No            | Layers and overlays keep a fixed overlay colour so they read over every basemap, so they do not follow your accent. The page background is fixed too.                                                                                                         |
-| Arbitrary CSS                                    | No            | The custom property names are generated and private, so a stylesheet of your own cannot name them.                                                                                                                                                            |
+| What                                             | Can you?      | Why, or the way around                                                                                                                                                                                                    |
+| ------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The accent, and the other colour roles per theme | Yes           | `accent` gives one brand colour with its tint, text and focus ring derived. The 14 roles in [Extending MapCairn](../guides/extending.md#theme-the-sdk-with-your-own-colours) stay open, each checked against WCAG 2.2 AA. |
+| The font family                                  | Yes           | `fontFamily`. You load the font file yourself (see the CSP note below).                                                                                                                                                   |
+| The corners                                      | Yes           | `shape`. Circles stay circles and the search pill stays a pill.                                                                                                                                                           |
+| Two maps with different looks                    | Yes, by scope | One stylesheet and one wrapper element for each.                                                                                                                                                                          |
+| Light or dark for one map                        | No, per page  | The theme source in [Switch between light and dark](follow-the-system-theme.md) writes `data-theme` on `<html>`, so every map on the page shares it.                                                                      |
+| Spacing and density                              | No            | They stay the SDK's so the layout and the collision checks hold.                                                                                                                                                          |
+| Slot positions and icons                         | No            | The element lays out the controls in slots it owns, and the icons are the SDK's own set ([DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md#layout-and-slots)).                                         |
+| The data palette and the map overlay colours     | No            | Layers and overlays keep a fixed overlay colour so they read over every basemap, so they do not follow your accent. The page background is fixed too.                                                                     |
+| Arbitrary CSS                                    | No            | The custom property names are generated and private, so a stylesheet of your own cannot name them.                                                                                                                        |
 
-A tooltip renders outside your scope, so in a `#id` or `.class` scope it keeps the SDK's colours. In high-contrast and forced-colours modes the SDK keeps its own values and skips your theme.
+In high-contrast and forced-colours modes the SDK keeps its own values and skips your theme.
 
 ## With a strict policy or your own reset
 
@@ -89,7 +89,7 @@ The SDK's primitives sit in a cascade layer, so an unlayered reset of yours beat
 
 ## Light and dark
 
-The theme follows the system's light or dark setting, or a choice the person makes, and it applies to the whole page. [Switch between light and dark](follow-the-system-theme.md) adds the buttons and the `ThemeSource` that make it work.
+The theme follows the system's light or dark setting, or a choice the person makes, and with the theme source on that page it applies to the whole page. [Switch between light and dark](follow-the-system-theme.md) adds the `ThemeSource` that makes it work and the Settings choice.
 
 ## Related
 

@@ -55,7 +55,6 @@ describe("publishedManifest", () => {
     expect(manifest.dependencies).toMatchObject({
       "@mapcairn/core": "0.1.0-rc.2",
       "@mapcairn/map": "0.1.0-rc.2",
-      "@mapcairn/react": "0.1.0-rc.2",
       "@mapcairn/theme": "0.1.0-rc.2",
       react: "19.2.0",
     });
@@ -79,7 +78,6 @@ describe("RELEASE_AGE_EXCLUSIONS", () => {
   it("exempts the SDK packages from the minimum release age and nothing else", () => {
     expect(RELEASE_AGE_EXCLUSIONS).toEqual([
       "--min-release-age-exclude=@mapcairn/core",
-      "--min-release-age-exclude=@mapcairn/react",
       "--min-release-age-exclude=@mapcairn/theme",
       "--min-release-age-exclude=@mapcairn/map",
       "--min-release-age-exclude=@mapcairn/adapter-maplibre",
@@ -266,11 +264,12 @@ describe("integrityReport", () => {
   });
 
   it("fails a package whose integrity differs, naming it, both digests and the cause", () => {
+    const mapIndex = SDK_PACKAGES.indexOf("map");
     const report = run({
       answers: {
         "@mapcairn/map": {
           exists: true,
-          ...digestFor(3),
+          ...digestFor(mapIndex),
           integrity: SHA512("Z"),
         },
       },
@@ -279,7 +278,7 @@ describe("integrityReport", () => {
     const [problem] = report.problems;
     expect(problem).toContain("@mapcairn/map");
     expect(problem).toContain(SHA512("Z"));
-    expect(problem).toContain(digestFor(3).integrity);
+    expect(problem).toContain(digestFor(mapIndex).integrity);
     expect(problem).toMatch(/differs from the attested tarball/);
   });
 
@@ -316,7 +315,7 @@ describe("integrityReport", () => {
   it("fails an integrity that lists more than one sha512 hash, even when one matches", () => {
     const report = run({
       answers: {
-        "@mapcairn/react": {
+        "@mapcairn/theme": {
           exists: true,
           ...digestFor(1),
           integrity: `${SHA512("Z")} ${digestFor(1).integrity}`,
@@ -324,7 +323,7 @@ describe("integrityReport", () => {
       },
     });
     expect(report.problems).toHaveLength(1);
-    expect(report.problems[0]).toContain("@mapcairn/react");
+    expect(report.problems[0]).toContain("@mapcairn/theme");
   });
 
   it.each([
@@ -333,10 +332,10 @@ describe("integrityReport", () => {
     ["no usable answer", null],
     ["the version missing", { exists: false }],
   ])("fails, and does not pass, on %s from the registry", (_label, answer) => {
-    const report = run({ answers: { "@mapcairn/react": answer } });
+    const report = run({ answers: { "@mapcairn/theme": answer } });
     expect(report.problems).toHaveLength(1);
-    expect(report.problems[0]).toContain("@mapcairn/react");
-    expect(report.lines.join("\n")).not.toContain("@mapcairn/react");
+    expect(report.problems[0]).toContain("@mapcairn/theme");
+    expect(report.lines.join("\n")).not.toContain("@mapcairn/theme");
   });
 
   it("fails a package whose tarball is not in the folder, and compares the rest", () => {
@@ -431,7 +430,7 @@ describe("compareWithTarballs", () => {
   it("does not follow a symbolic link in place of a tarball", () => {
     const { folder, view } = setup();
     try {
-      const target = path.join(folder, fileFor("react"));
+      const target = path.join(folder, fileFor("theme"));
       unlinkSync(path.join(folder, fileFor("map")));
       symlinkSync(target, path.join(folder, fileFor("map")));
       const report = compareWithTarballs({ version: VERSION, folder, view });
@@ -503,7 +502,6 @@ describe("auditProblems", () => {
 describe("provenanceReport", () => {
   const names = [
     "@mapcairn/core",
-    "@mapcairn/react",
     "@mapcairn/theme",
     "@mapcairn/map",
     "@mapcairn/adapter-maplibre",

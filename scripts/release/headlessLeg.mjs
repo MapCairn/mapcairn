@@ -20,7 +20,6 @@ export const HEADLESS_FORBIDDEN = [
   "react",
   "react-dom",
   "@mapcairn/map",
-  "@mapcairn/react",
   "@mapcairn/sdk",
 ];
 

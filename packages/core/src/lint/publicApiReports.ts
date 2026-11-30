@@ -15,12 +15,12 @@ export type ReadReport = (file: string) => string | undefined;
 
 /**
  * The umbrella package. Its own reports only say `export * from` another
- * package, so its root stands for the four packages it re-exports and each
+ * package, so its root stands for the three packages it re-exports and each
  * subpath for the package it mirrors.
  */
 const UMBRELLA = "@mapcairn/sdk";
 /** The packages the umbrella's root re-exports. */
-const RE_EXPORTED = ["core", "map", "react", "theme"] as const;
+const RE_EXPORTED = ["core", "map", "theme"] as const;
 
 /** The report files that describe an entry point, relative to the repository. */
 function reportFiles(specifier: string): string[] {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useLatestRef } from "@mapcairn/react";
+
 import { CheckCircle, Info, Warning, X } from "@phosphor-icons/react";
 import {
   type FocusEvent,
@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { useOptionalMessages } from "../../services";
 import { Button } from "../Button";
 import { Icon, type IconComponent } from "../Icon";
