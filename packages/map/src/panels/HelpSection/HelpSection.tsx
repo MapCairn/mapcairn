@@ -1,59 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  DRAW_KEY_HELP,
-  type MapKeyOptions,
-  mapKeyHelp,
-  resolveText,
-} from "@mapcairn/core";
-import type { Ref } from "react";
+import type { MapKeyOptions } from "@mapcairn/core";
+import { type Ref, useId, useImperativeHandle, useMemo, useRef } from "react";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../../services";
-import { Button } from "../../ui/Button";
-import { isSitePath, isWebAddress } from "../../ui/linkAddress";
-import { VisuallyHidden } from "../../ui/VisuallyHidden";
-import {
-  type HeadingLevel,
-  nextHeadingLevel,
-  Section,
-  Subheading,
-} from "../Section";
-import { link, prose, subsection } from "../Section/Section.css";
-import {
-  action,
-  keys,
-  shortcut,
-  shortcuts as shortcutList,
-} from "./HelpSection.css";
+import type { HeadingLevel } from "../Section";
+import { host } from "./HelpSection.css";
+import type { HelpSectionElement } from "./HelpSectionElement";
+import type { HelpAbout } from "./helpAbout";
+import { helpContent } from "./helpContent";
 
-/** A link in the About block: where it goes and what it is called. */
-export interface HelpAboutLink {
-  /** The host must supply a trusted address, as with its other links. */
-  readonly href: string;
-  /** A name that says where the link goes, not "click here". */
-  readonly label: string;
-}
-
-/**
- * A host's About block in Help: a heading, a line of text, one link out and,
- * optionally, a link to the host's own page about the site. The link out is
- * drawn only when its address is an absolute http or https one, and the
- * own-page link only when it is that or a path on the site; otherwise Help
- * shows the block without it.
- */
-export interface HelpAbout {
-  /** The block's heading, in the host's words. */
-  readonly heading: string;
-  /** What the host wants to say about the site, as plain text. */
-  readonly text: string;
-  /** A link out, opened in a new tab and announced as doing so. */
-  readonly link: HelpAboutLink;
-  /**
-   * A link to the host's own page about the site (a product or home page),
-   * shown before the link out and opened in the same tab, like the privacy
-   * policy link in Settings.
-   */
-  readonly homeLink?: HelpAboutLink;
-}
+export type { HelpAbout, HelpAboutLink } from "./helpAbout";
 
 /**
  * Which shortcut lines Help lists: `pin` (P), `identify` (I) and `drawing`
@@ -107,107 +65,47 @@ export function HelpSection({
 }: HelpSectionProps) {
   const { finePointer } = usePreferences();
   const messages = useMessages();
-  const { t } = messages;
-  const subLevel = nextHeadingLevel(headingLevel);
+  const headingId = useId();
+  const elements = useLoadedPrivateElements();
+  const element = useRef<HelpSectionElement>(null);
+  const hasTour = onStartTour !== undefined;
+  const { pin, identify, drawing } = shortcuts;
+  // The heading is inside the element, drawn by the time this effect runs. It
+  // is handed over again only when it can be a different node: the elements
+  // arriving, or a new level, which draws a new tag.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the elements arriving and the level are the triggers; the heading is read from the element as it is then.
+  useImperativeHandle(
+    headingRef,
+    () => element.current?.heading ?? (null as unknown as HTMLHeadingElement),
+    [elements.status, headingLevel],
+  );
+  // A new object would draw the section again on every commit, so the content
+  // is rebuilt only when what it is made of changes.
+  const content = useMemo(
+    () =>
+      helpContent(messages, {
+        finePointer,
+        hasTour,
+        hasSearch,
+        shortcuts: { pin, identify, drawing },
+      }),
+    [messages, finePointer, hasTour, hasSearch, pin, identify, drawing],
+  );
+  if (elements.status !== "ready") {
+    return null;
+  }
   return (
-    <Section
-      title={t("panels.help.title", {})}
-      headingLevel={headingLevel}
-      headingRef={headingRef}
-      data-testid="sheet-section-help"
-    >
-      {onStartTour ? (
-        <div className={subsection}>
-          <Subheading level={subLevel}>
-            {t("panels.help.tourHeading", {})}
-          </Subheading>
-          <p className={prose}>{t("panels.help.tourDescription", {})}</p>
-          <div>
-            <Button variant="secondary" onClick={onStartTour}>
-              {t("panels.help.tourStart", {})}
-            </Button>
-          </div>
-        </div>
-      ) : null}
-      {hasSearch ? (
-        <div className={subsection} data-testid="help-search">
-          <Subheading level={subLevel}>
-            {t("panels.help.searchHeading", {})}
-          </Subheading>
-          <p className={prose}>{t("panels.help.searchDescription", {})}</p>
-        </div>
-      ) : null}
-      {finePointer ? (
-        <div className={subsection} data-testid="help-keyboard">
-          <Subheading level={subLevel}>
-            {t("panels.help.keyboardHeading", {})}
-          </Subheading>
-          <dl className={shortcutList}>
-            {mapKeyHelp(shortcuts).map((entry) => (
-              <div key={entry.keys} className={shortcut}>
-                <dt className={keys}>{resolveText(messages, entry.keys)}</dt>
-                <dd className={action}>
-                  {resolveText(messages, entry.description)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      ) : null}
-      {finePointer && shortcuts.drawing !== false ? (
-        <div className={subsection} data-testid="help-drawing">
-          <Subheading level={subLevel}>
-            {t("panels.help.drawingHeading", {})}
-          </Subheading>
-          <dl className={shortcutList}>
-            {DRAW_KEY_HELP.map((entry) => (
-              <div key={entry.keys} className={shortcut}>
-                <dt className={keys}>{resolveText(messages, entry.keys)}</dt>
-                <dd className={action}>
-                  {resolveText(messages, entry.description)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      ) : null}
-      <div className={subsection}>
-        <Subheading level={subLevel}>
-          {t("panels.help.accessibilityHeading", {})}
-        </Subheading>
-        <p className={prose}>{t("panels.help.accessibilityDescription", {})}</p>
-      </div>
-      {about ? (
-        <div className={subsection} data-testid="help-about">
-          <Subheading level={subLevel}>{about.heading}</Subheading>
-          <p className={prose}>{about.text}</p>
-          {about.homeLink &&
-          (isSitePath(about.homeLink.href) ||
-            isWebAddress(about.homeLink.href)) ? (
-            <p className={prose}>
-              <a className={link} href={about.homeLink.href}>
-                {about.homeLink.label}
-              </a>
-            </p>
-          ) : null}
-          {isWebAddress(about.link.href) ? (
-            <p className={prose}>
-              <a
-                className={link}
-                href={about.link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {about.link.label}
-                <VisuallyHidden>
-                  {" "}
-                  {t("layers.card.opensInNewTab", {})}
-                </VisuallyHidden>
-              </a>
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </Section>
+    <PrivatePart<HelpSectionElement>
+      tag={elements.value.help}
+      className={host}
+      elementRef={element}
+      configure={(help) => {
+        help.headingId = headingId;
+        help.headingLevel = headingLevel;
+        help.content = content;
+        help.about = about;
+        help.startTour = onStartTour;
+      }}
+    />
   );
 }

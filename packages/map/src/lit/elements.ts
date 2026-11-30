@@ -5,6 +5,7 @@
  * which needs a browser: only `privateElements` imports it, with a dynamic
  * `import()`.
  */
+import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
 import { defineSwitch } from "../ui/Switch/SwitchElement";
@@ -13,6 +14,7 @@ import type { PrivateElementTags } from "./privateElements";
 /** Defines the private elements and gives the names they were defined under. */
 export function definePrivateElements(): PrivateElementTags {
   return {
+    help: defineHelpSection(),
     segmented: defineSegmentedControl(),
     slider: defineSlider(),
     switch: defineSwitch(),

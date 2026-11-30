@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 
-import { useLayoutEffect, useRef } from "react";
+import { type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { PrivateElement } from "./PrivateElement";
 
 /** Props for {@link PrivatePart}. */
@@ -12,6 +12,12 @@ export interface PrivatePartProps<Element extends PrivateElement> {
   readonly className?: string;
   /** Hands the element what it draws. Runs on every commit. */
   readonly configure: (element: Element) => void;
+  /**
+   * Receives the element once it has drawn, for a parent that must reach
+   * something inside it, such as a heading to focus. Set after `flush`, and
+   * before the parent's own layout effects run.
+   */
+  readonly elementRef?: Ref<Element>;
 }
 
 /**
@@ -24,6 +30,7 @@ export function PrivatePart<Element extends PrivateElement>({
   tag,
   className,
   configure,
+  elementRef,
 }: PrivatePartProps<Element>) {
   const ref = useRef<Element>(null);
   useLayoutEffect(() => {
@@ -34,6 +41,7 @@ export function PrivatePart<Element extends PrivateElement>({
     configure(element);
     element.flush();
   });
+  useImperativeHandle(elementRef, () => ref.current as Element);
   // The tag is a name chosen when the element was defined, so it is a variable.
   const Host = tag as "div";
   return <Host ref={ref as React.Ref<HTMLDivElement>} className={className} />;

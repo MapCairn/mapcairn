@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { html, type nothing, type TemplateResult } from "lit";
+import { literal, html as staticHtml } from "lit/static-html.js";
+import type { HeadingLevel } from "./headingLevel";
+import * as styles from "./Section.css";
+
+/**
+ * The tag for each heading level. A tag name cannot be bound in a template, so
+ * each is a fixed literal and a level picks one: nothing a caller passes
+ * becomes markup.
+ */
+const HEADING_TAGS = {
+  2: literal`h2`,
+  3: literal`h3`,
+  4: literal`h4`,
+  5: literal`h5`,
+  6: literal`h6`,
+} as const satisfies Record<HeadingLevel, unknown>;
+
+/** What {@link sectionTemplate} draws. */
+export interface SectionTemplateOptions {
+  /** The heading's id, which names the section. Unique on the page. */
+  readonly headingId: string;
+  /** The heading level. */
+  readonly level: HeadingLevel;
+  /** The heading text. */
+  readonly title: string;
+  /** The section's test id. */
+  readonly testId: string;
+  /** The content below the heading: a template, nothing, or a list of either. */
+  readonly content: TemplateResult | typeof nothing | readonly TemplateResult[];
+}
+
+/**
+ * A titled block of the sheet, as the React `Section` draws it: a `section`
+ * named by its heading, which takes focus from script. The same classes, so
+ * the two look alike while sections move over one at a time.
+ */
+export function sectionTemplate({
+  headingId,
+  level,
+  title,
+  testId,
+  content,
+}: SectionTemplateOptions): TemplateResult {
+  const tag = HEADING_TAGS[level];
+  return html`<section
+    class=${styles.section}
+    aria-labelledby=${headingId}
+    data-testid=${testId}
+  >
+    ${staticHtml`<${tag} id=${headingId} tabindex="-1" class=${styles.heading}>${title}</${tag}>`}
+    ${content}
+  </section>`;
+}
+
+/** A heading for a group inside a section, as the React `Subheading` draws it. */
+export function subheadingTemplate(
+  level: HeadingLevel,
+  text: string,
+): TemplateResult {
+  const tag = HEADING_TAGS[level];
+  return staticHtml`<${tag} class=${styles.subheading}>${text}</${tag}>`;
+}

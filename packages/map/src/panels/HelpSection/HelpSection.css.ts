@@ -3,6 +3,12 @@
 import { tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
+/**
+ * The element that draws Help. It adds no box: its section is laid out as a
+ * child of the sheet's content, as it was before it was an element.
+ */
+export const host = style({ display: "contents" });
+
 /** The shortcut list, one entry per row. */
 export const shortcuts = style({
   display: "flex",
