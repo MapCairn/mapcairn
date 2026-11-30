@@ -23,7 +23,7 @@ import {
   type DrawnLayers,
   drawLayers,
 } from "./layerDrawing";
-import type { DataLayerState, DetailState } from "./useDataLayers";
+import type { DataLayerState, DetailState } from "./layerTypes";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const POINTS = [samplePoint("a"), samplePoint("b", {}, [18.5, -33.8])];
@@ -31,7 +31,7 @@ const AREAS = [sampleArea("x", { density: 4 })];
 
 function context(overrides: Partial<DrawContext> = {}): DrawContext {
   return {
-    now: NOW,
+    now: () => NOW,
     formatters: createFormatterRegistry(),
     catalogue: new FakeMessageCatalogue(),
     ...overrides,
@@ -281,6 +281,72 @@ describe("drawLayers: tile layers", () => {
       context(),
     );
     expect(spies.tile.mock.calls[0]?.[1]).toMatchObject({ opacity: 1 });
+  });
+});
+
+describe("drawLayers: a definition that is another object, with the same features and controls", () => {
+  it("draws a heatmap again", () => {
+    const spies = adapterWithSpies();
+    const controls = { radius: "16" };
+    const first = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_HEATMAP_LAYER, { features: POINTS, controls })],
+      null,
+      NOTHING,
+      context(),
+    );
+    drawLayers(
+      spies.adapter,
+      [layer({ ...SAMPLE_HEATMAP_LAYER }, { features: POINTS, controls })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.heatmap).toHaveBeenCalledTimes(2);
+  });
+
+  it("draws a vector tile layer and its heatmap source layer again", () => {
+    const spies = adapterWithSpies();
+    const controls = {};
+    const first = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_VECTOR_LAYER, { controls })],
+      null,
+      NOTHING,
+      context(),
+    );
+    drawLayers(
+      spies.adapter,
+      [layer({ ...SAMPLE_VECTOR_LAYER }, { controls })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.vector).toHaveBeenCalledTimes(2);
+    expect(spies.heatmap).toHaveBeenCalledTimes(2);
+    expect(spies.heatmap.mock.calls[1]?.[0]).toBe(
+      `${SAMPLE_VECTOR_LAYER.id}:heatmap:2`,
+    );
+  });
+
+  it("draws a tile layer again", () => {
+    const spies = adapterWithSpies();
+    const controls = { date: "2026-11-01" };
+    const first = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_TILE_LAYER, { controls })],
+      null,
+      NOTHING,
+      context(),
+    );
+    drawLayers(
+      spies.adapter,
+      [layer({ ...SAMPLE_TILE_LAYER }, { controls })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.tile).toHaveBeenCalledTimes(2);
   });
 });
 

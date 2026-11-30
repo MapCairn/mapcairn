@@ -59,7 +59,7 @@ export function MapDataLayers({
       return;
     }
     drawn.current = drawLayers(adapter, states, detail, drawn.current, {
-      now: now(),
+      now,
       formatters,
       catalogue: messages,
     });

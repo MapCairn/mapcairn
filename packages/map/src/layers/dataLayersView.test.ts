@@ -16,7 +16,6 @@ import {
   choicesOf,
   creditsOf,
   featuresFor,
-  type LayersViewState,
   layerStates,
   selectedOf,
   sortFeatures,
@@ -24,7 +23,7 @@ import {
   turnedOffOf,
   urlValueOf,
 } from "./dataLayersView";
-import type { DataLayerState } from "./useDataLayers";
+import type { DataLayerState, LayersViewState } from "./layerTypes";
 
 const ENGLISH = new Intl.Collator("en");
 const NOW = Date.UTC(2026, 10, 9, 12);
@@ -141,11 +140,15 @@ describe("sortFeatures", () => {
     ).toEqual(["b", "a"]);
   });
 
-  it("treats a field that is neither a number nor text as no value", () => {
+  it("puts a boolean after the numbers when ascending, and before them when descending", () => {
     const features = [item("flag", { size: true }), item("n", { size: 1 })];
     expect(ids(sortFeatures(BY_SIZE, features, "size", ENGLISH))).toEqual([
       "n",
       "flag",
+    ]);
+    expect(ids(sortFeatures(BY_SIZE_DESC, features, "size", ENGLISH))).toEqual([
+      "flag",
+      "n",
     ]);
   });
 

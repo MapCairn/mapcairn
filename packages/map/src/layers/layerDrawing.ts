@@ -12,6 +12,7 @@ import {
   type MessageCatalogue,
   tileUrl,
 } from "@mapcairn/core";
+import type { DataLayerState, DetailState } from "./layerTypes";
 import {
   paletteColour,
   toMapFeatures,
@@ -20,7 +21,6 @@ import {
   toStyledShapes,
   toVectorHeatmaps,
 } from "./mapFeatures";
-import type { DataLayerState, DetailState } from "./useDataLayers";
 
 /**
  * The map id of the affected area. Definition ids cannot contain a colon,
@@ -57,8 +57,8 @@ export type DrawnLayers = ReadonlyMap<string, Drawn>;
 
 /** What a draw pass needs besides the layers: the time, and what words and figures in labels are written with. */
 export interface DrawContext {
-  /** The time the layers are drawn for, in milliseconds. */
-  readonly now: number;
+  /** The clock, read once for each layer drawn, in milliseconds. */
+  readonly now: () => number;
   /** The formatters label templates may name. */
   readonly formatters: FormatterRegistry;
   /** The message catalogue, for the figures in a polygon or line layer's labels. */
@@ -87,11 +87,12 @@ function opacityOf(layer: DataLayerState): number {
 function draw(
   adapter: MapAdapter,
   layer: DataLayerState,
-  previous: (id: string) => Drawn | undefined,
-  { now, formatters, catalogue }: DrawContext,
+  previous: DrawnLayers,
+  { now: clock, formatters, catalogue }: DrawContext,
 ): [string, Drawn][] {
   const { definition } = layer;
-  const own = previous(definition.id);
+  const now = clock();
+  const own = previous.get(definition.id);
   const replaced = own?.definition !== definition;
   if (isHeatmapLayer(definition)) {
     if (layer.features.length === 0) {
@@ -131,7 +132,7 @@ function draw(
         const id = heatmapId(definition.id, position);
         const heatmap = heatmaps[index];
         index += 1;
-        const before = previous(id);
+        const before = previous.get(id);
         if (
           heatmap &&
           (before?.definition !== definition ||
@@ -217,13 +218,7 @@ export function drawLayers(
     if (!layer.enabled) {
       continue;
     }
-    const drawnNow = draw(
-      adapter,
-      layer,
-      (mapId) => previous.get(mapId),
-      context,
-    );
-    for (const [id, result] of drawnNow) {
+    for (const [id, result] of draw(adapter, layer, previous, context)) {
       next.set(id, result);
     }
   }
@@ -232,30 +227,47 @@ export function drawLayers(
       adapter.removeLayer(id);
     }
   }
+  drawDetail(adapter, states, detail, previous, next);
+  return next;
+}
+
+/**
+ * Draws the affected area when it is shown for a layer that has a detail
+ * source, unless it is unchanged, and records it in `next`; removes it
+ * otherwise, if it was drawn.
+ */
+function drawDetail(
+  adapter: MapAdapter,
+  states: readonly DataLayerState[],
+  detail: DetailState | null,
+  previous: DrawnLayers,
+  next: Map<string, Drawn>,
+): void {
   const detailLayer = states.find(
     (layer) => layer.definition.id === detail?.layerId,
   )?.definition;
   if (
-    detail?.status === "shown" &&
-    detailLayer &&
-    isFeedLayer(detailLayer) &&
-    detailLayer.detail
+    detail?.status !== "shown" ||
+    !detailLayer ||
+    !isFeedLayer(detailLayer) ||
+    !detailLayer.detail
   ) {
-    const own = previous.get(DETAIL_LAYER_ID);
-    if (own?.features !== detail.shapes || own.definition !== detailLayer) {
-      adapter.setShapeLayer(DETAIL_LAYER_ID, {
-        geometries: detail.shapes.map((shape) => shape.geometry),
-        colour: paletteColour(detailLayer.detail.colour),
-      });
+    if (previous.has(DETAIL_LAYER_ID)) {
+      adapter.removeLayer(DETAIL_LAYER_ID);
     }
-    next.set(DETAIL_LAYER_ID, {
-      definition: detailLayer,
-      features: detail.shapes,
-    });
-  } else if (previous.has(DETAIL_LAYER_ID)) {
-    adapter.removeLayer(DETAIL_LAYER_ID);
+    return;
   }
-  return next;
+  const own = previous.get(DETAIL_LAYER_ID);
+  if (own?.features !== detail.shapes || own.definition !== detailLayer) {
+    adapter.setShapeLayer(DETAIL_LAYER_ID, {
+      geometries: detail.shapes.map((shape) => shape.geometry),
+      colour: paletteColour(detailLayer.detail.colour),
+    });
+  }
+  next.set(DETAIL_LAYER_ID, {
+    definition: detailLayer,
+    features: detail.shapes,
+  });
 }
 
 /** Removes everything a draw pass left on the map, for when the layers go away. */

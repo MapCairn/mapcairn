@@ -22,7 +22,6 @@ import {
   isVectorTileLayer,
   type LayerAttribution,
   type LayerDefinition,
-  type LayerFeature,
   type LayersUrlState,
   loadsFeatures,
   readyLayers,
@@ -53,7 +52,6 @@ import {
   selectedOf,
   stillOff,
   turnedOffOf,
-  type UndoOffer,
   urlValueOf,
 } from "./dataLayersView";
 import {
@@ -66,7 +64,18 @@ import {
   stillCurrent,
 } from "./identifyRun";
 import { errorKind, type LayerStatus } from "./layerStatus";
-import { type LoadResult, loadOutcome } from "./loadOutcome";
+import type {
+  DataLayerState,
+  DetailState,
+  FeatureHit,
+  IdentifiedByLayer,
+  LayersViewState,
+  OpenSelection,
+  SelectedFeature,
+  TurnedOff,
+  UndoOffer,
+} from "./layerTypes";
+import { loadOutcome } from "./loadOutcome";
 import {
   type AnnouncedStates,
   type LimitedLayer,
@@ -75,7 +84,6 @@ import {
 } from "./loadReport";
 import {
   planLoads,
-  type QueryView,
   rememberWindows,
   viewZoomLimit,
   type WantedLoad,
@@ -83,7 +91,14 @@ import {
 } from "./loadRequests";
 
 export { IDENTIFY_TIMEOUT_MS, MAX_IDENTIFY_LAYERS } from "./identifyRun";
-export type { CatalogueView, LayerStatus };
+export type {
+  CatalogueView,
+  DataLayerState,
+  DetailState,
+  LayerStatus,
+  SelectedFeature,
+  TurnedOff,
+};
 
 /**
  * How long the Undo after turning layers off stays on offer, in milliseconds.
@@ -91,44 +106,6 @@ export type { CatalogueView, LayerStatus };
  * read it and to reach Undo by keyboard.
  */
 export const UNDO_TIMEOUT_MS = 10_000;
-
-/** One layer as the ui shows it. */
-export interface DataLayerState {
-  /** The layer as the host defined it: its name, source, style, controls and legend. */
-  readonly definition: LayerDefinition;
-  /** Whether the person has turned the layer on. */
-  readonly enabled: boolean;
-  /** Every control's value, resolved against the definition. */
-  readonly controls: ControlValues;
-  /** What the layer is doing, such as loading, ready or failed (see `LayerStatus`). */
-  readonly status: LayerStatus;
-  /** The loaded features, in the order the provider sent them. */
-  readonly features: readonly LayerFeature[];
-  /** The id of the list's sort option. */
-  readonly sortId: string;
-  /** The features in list order. */
-  readonly sorted: readonly LayerFeature[];
-}
-
-/** The feature whose card is open, with its layer. */
-export interface SelectedFeature {
-  /** The layer the feature belongs to, with its state. */
-  readonly layer: DataLayerState;
-  /** The loaded feature. */
-  readonly feature: LayerFeature;
-}
-
-/** A feature's affected area, loaded on request. */
-export interface DetailState {
-  /** The layer the feature belongs to. */
-  readonly layerId: string;
-  /** The feature whose affected area this is. */
-  readonly featureId: string;
-  /** `loading` while the provider answers, `shown` once the shapes are there, `error` when the request failed. */
-  readonly status: "loading" | "shown" | "error";
-  /** The shapes to draw. Empty until `status` is `shown`. */
-  readonly shapes: readonly LayerFeature[];
-}
 
 /** What a tap that asked raster layers came to. */
 export interface IdentifyResult {
@@ -140,16 +117,6 @@ export interface IdentifyResult {
 
 /** What can hold the countdown to an Undo offer's expiry: the pointer over its status, or focus inside it. */
 export type UndoHolder = "pointer" | "focus";
-
-/** The batch of layers that was last turned off at once, which Undo would turn back on. */
-export interface TurnedOff {
-  /** How many layers Undo would turn back on: those of the batch that are still off and still in the catalogue. */
-  readonly count: number;
-  /** The ids Undo would turn back on, so the ui can find the group they belong to by its layers, whatever the language calls it. */
-  readonly ids: readonly string[];
-  /** The `group` the ui passed to `turnOff`, or null when the action covered every layer. */
-  readonly group: string | null;
-}
 
 /** What {@link useDataLayers} returns: the layers' state and every action on them. */
 export interface DataLayers {
@@ -364,10 +331,7 @@ export interface UseDataLayersOptions {
   readonly now?: () => number;
 }
 
-interface State {
-  readonly enabled: readonly string[];
-  /** Every listed layer's control values. */
-  readonly controls: Readonly<Record<string, ControlValues>>;
+interface State extends LayersViewState {
   /** The link's layers that no list has answered for yet. */
   readonly link: Link;
   /** The list the choices were last reconciled with. */
@@ -376,37 +340,21 @@ interface State {
   readonly reconciled: CatalogueState | null;
   /** What the last change to the catalogue asks the hook to say and forget once it is committed. */
   readonly notice: CatalogueNotice | null;
-  readonly sorts: Readonly<Record<string, string>>;
-  readonly results: Readonly<Record<string, LoadResult>>;
   readonly retries: Readonly<Record<string, number>>;
-  /** The tiles each tile layer found no imagery for, by layer id (see `reportTilesUnavailable`). */
-  readonly tilesUnavailable: Readonly<Record<string, string>>;
-  /** The tiles each tile layer is still waiting for its first of, by layer id (see `reportTilesSlow`). */
-  readonly tilesSlow: Readonly<Record<string, string>>;
-  /** The tiles each vector tile layer was found to have in another format, by layer id (see `reportTilesWrongFormat`). */
-  readonly tilesWrongFormat: Readonly<Record<string, string>>;
   /**
    * What each tile layer found at the last tap that answered for it. It sits
    * apart from `results`, which feeds the list and the drawing, because these
    * features are neither listed nor drawn and their ids are not stable.
    */
-  readonly identified: Readonly<Record<string, IdentifiedEntry>>;
+  readonly identified: IdentifiedByLayer;
   /** A tap is waiting for the layers it asked. */
   readonly identifying: boolean;
   /**
    * The open card's feature. Its snapshot keeps the card open when a query
    * layer refreshes for another part of the map and no longer lists it.
    */
-  readonly selection: {
-    readonly layerId: string;
-    readonly featureId: string;
-    readonly snapshot?: LayerFeature;
-  } | null;
-  readonly choices:
-    | readonly { readonly layerId: string; readonly featureId: string }[]
-    | null;
-  /** What the map last showed, for query layers. */
-  readonly view: QueryView | null;
+  readonly selection: OpenSelection | null;
+  readonly choices: readonly FeatureHit[] | null;
   readonly focusRequest: number;
   /** The `focusRequest` that has been acted on. */
   readonly focusHandled: number;
@@ -524,12 +472,6 @@ function withoutTraces(state: State, ids: ReadonlySet<string>): State {
     tilesSlow: without(state.tilesSlow, ids),
     tilesWrongFormat: without(state.tilesWrongFormat, ids),
   };
-}
-
-/** A feature to open, by its layer and its id. */
-interface FeatureHit {
-  readonly layerId: string;
-  readonly featureId: string;
 }
 
 /**

@@ -13,51 +13,18 @@ import {
   parseTime,
 } from "@mapcairn/core";
 import type { Link } from "./catalogueReconcile";
-import type { IdentifiedEntry } from "./identifyRun";
-import type { LoadResult } from "./loadOutcome";
-import { type QueryView, viewZoomLimit } from "./loadRequests";
 import type {
   DataLayerState,
+  FeatureHit,
+  IdentifiedByLayer,
+  LayersViewState,
+  OpenSelection,
   SelectedFeature,
   TurnedOff,
-} from "./useDataLayers";
-
-/** What each tap found for a layer, by layer id (see {@link featuresFor}). */
-export type IdentifiedByLayer = Readonly<Record<string, IdentifiedEntry>>;
-
-/** The part of the hook's state that decides how each layer looks. */
-export interface LayersViewState {
-  /** The ids of the layers that are on. */
-  readonly enabled: readonly string[];
-  /** Every listed layer's control values. */
-  readonly controls: Readonly<Record<string, ControlValues>>;
-  /** The id of the sort each layer's list was given. */
-  readonly sorts: Readonly<Record<string, string>>;
-  /** What each layer loaded. */
-  readonly results: Readonly<Record<string, LoadResult>>;
-  /** What the map last showed, for zoom windows. */
-  readonly view: QueryView | null;
-  /** The tiles each tile layer found no imagery for, by layer id. */
-  readonly tilesUnavailable: Readonly<Record<string, string>>;
-  /** The tiles each tile layer is still waiting for its first of, by layer id. */
-  readonly tilesSlow: Readonly<Record<string, string>>;
-  /** The tiles each vector tile layer was found to have in another format, by layer id. */
-  readonly tilesWrongFormat: Readonly<Record<string, string>>;
-}
-
-/** The feature an open card was last seen with, and which layer it belongs to. */
-export interface OpenSelection {
-  readonly layerId: string;
-  readonly featureId: string;
-  /** Keeps the card open when a query layer refreshes for another part of the map and no longer lists the feature. */
-  readonly snapshot?: LayerFeature;
-}
-
-/** The layers a batch turned off, and the group whose action asked, if any. */
-export interface UndoOffer {
-  readonly ids: readonly string[];
-  readonly group: string | null;
-}
+  UndoOffer,
+} from "./layerTypes";
+import type { LoadResult } from "./loadOutcome";
+import { viewZoomLimit } from "./loadRequests";
 
 const OFF: LoadResult = { status: { kind: "off" }, features: [] };
 
@@ -95,8 +62,10 @@ function compare(
 /**
  * A feed layer's features in the order of its chosen sort (the first sort when
  * `sortId` names none), or `features` itself for a layer with no list sorts or
- * that is not a feed. A feature with no value for the sort field stays last
- * whichever way the list runs.
+ * that is not a feed. A feature whose sort field is undefined or null stays
+ * last whichever way the list runs. A value that is neither a number nor text
+ * (a boolean) sorts after the others when the list runs ascending, and before
+ * them when it runs descending.
  */
 export function sortFeatures(
   definition: LayerDefinition,
@@ -115,7 +84,7 @@ export function sortFeatures(
   const direction = sort.direction === "desc" ? -1 : 1;
   return [...features].sort((a, b) => {
     const order = compare(a.fields[sort.field], b.fields[sort.field], collator);
-    // Missing values stay last whichever way the list runs.
+    // Undefined and null stay last whichever way the list runs.
     const missing =
       a.fields[sort.field] == null || b.fields[sort.field] == null;
     return missing ? order : order * direction;
@@ -219,9 +188,7 @@ export function selectedOf(
 export function choicesOf(
   layers: readonly DataLayerState[],
   identified: IdentifiedByLayer,
-  choices:
-    | readonly { readonly layerId: string; readonly featureId: string }[]
-    | null,
+  choices: readonly FeatureHit[] | null,
 ): readonly SelectedFeature[] | null {
   if (!choices) {
     return null;
