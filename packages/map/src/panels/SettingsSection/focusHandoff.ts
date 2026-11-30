@@ -32,12 +32,15 @@ export class FocusHandoff {
   }
 
   /**
-   * The thing lost focus. A blur from a thing still on the page is a person
-   * moving on. One from a thing that has gone is the focused thing leaving,
-   * which the handoff follows.
+   * The thing lost focus. A person moving on ends the claim. A blur that comes
+   * because the thing is being taken off the page (a browser sends it as the
+   * thing is removed, while it is still on the page) is the focused thing
+   * leaving, which the handoff follows.
+   *
+   * @param removed Whether the thing lost focus because it was being removed.
    */
-  lostFocus(stillOnPage: boolean): void {
-    if (stillOnPage) {
+  lostFocus(removed: boolean): void {
+    if (!removed) {
       this.#hadFocus = false;
     }
   }

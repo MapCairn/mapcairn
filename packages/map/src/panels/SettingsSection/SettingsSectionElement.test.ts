@@ -89,7 +89,10 @@ const zoomSwitch = () =>
   screen.getByRole("switch", { name: "Show zoom buttons" });
 
 describe("the private settings element", () => {
-  afterEach(unmountElements);
+  afterEach(() => {
+    unmountElements();
+    vi.restoreAllMocks();
+  });
 
   describe("the section", () => {
     it("is a region named Settings, drawn in the light DOM, with its test id on the section", async () => {
@@ -452,6 +455,11 @@ describe("the private settings element", () => {
 
       const status = screen.getByTestId("language-status");
       expect(status).toHaveTextContent("Afrikaans could not be loaded.");
+      // One text with no space between the words and the button, as it was
+      // before the section was an element.
+      expect(status.textContent).toBe(
+        "Afrikaans could not be loaded.Try again",
+      );
       expect(within(status).getByRole("button", { name: "Try again" })).toBe(
         screen.getByTestId("language-retry"),
       );
@@ -546,6 +554,28 @@ describe("the private settings element", () => {
       expect(option("language", "af")).toHaveFocus();
     });
 
+    it("moves focus on when the browser blurs Try again as the status is taken off the page, while it is still on it", async () => {
+      const { element } = await withFailure();
+      screen.getByTestId("language-retry").focus();
+      const remove = Element.prototype.remove;
+      vi.spyOn(Element.prototype, "remove").mockImplementation(function (
+        this: Element,
+      ) {
+        if (this.getAttribute("data-testid") === "language-status") {
+          this.querySelector("button")?.dispatchEvent(
+            new FocusEvent("focusout", { bubbles: true }),
+          );
+        }
+        remove.call(this);
+      });
+
+      element.languageFailure = undefined;
+      element.selectedLanguage = "af";
+      await element.updateComplete;
+
+      expect(option("language", "af")).toHaveFocus();
+    });
+
     it("leaves focus alone when the person had moved on before the language loaded", async () => {
       const { element } = await withFailure();
       screen.getByTestId("language-retry").focus();
@@ -556,6 +586,20 @@ describe("the private settings element", () => {
       await element.updateComplete;
 
       expect(option("theme", "light")).toHaveFocus();
+    });
+
+    it("leaves focus alone when the person took it off Try again and left it nowhere", async () => {
+      const { element } = await withFailure();
+      const retry = screen.getByTestId("language-retry");
+      retry.focus();
+      retry.blur();
+
+      element.languageFailure = undefined;
+      element.selectedLanguage = "af";
+      await element.updateComplete;
+
+      expect(option("language", "af")).not.toHaveFocus();
+      expect(document.activeElement).toBe(document.body);
     });
 
     it("leaves focus alone when Try again never had it", async () => {

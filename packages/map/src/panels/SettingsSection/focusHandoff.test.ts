@@ -62,22 +62,22 @@ describe("FocusHandoff", () => {
     expect(onGone).not.toHaveBeenCalled();
   });
 
-  it("leaves a person who moved on alone: a blur from a button still on the page ends the claim", () => {
+  it("leaves a person who moved on alone: a blur the person caused ends the claim", () => {
     const { onGone, handoff: focus } = handoff();
     focus.update(true);
     focus.gainedFocus();
-    focus.lostFocus(true);
+    focus.lostFocus(false);
 
     focus.update(false);
 
     expect(onGone).not.toHaveBeenCalled();
   });
 
-  it("keeps the claim through the blur of a button that has gone, which is the focused button leaving", () => {
+  it("keeps the claim through the blur that comes as the thing is removed, which is the focused thing leaving", () => {
     const { onGone, handoff: focus } = handoff();
     focus.update(true);
     focus.gainedFocus();
-    focus.lostFocus(false);
+    focus.lostFocus(true);
 
     focus.update(false);
 

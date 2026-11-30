@@ -6,7 +6,12 @@ import type {
   ThemeChoice,
   UnitSystem,
 } from "@mapcairn/core";
-import { html, nothing, type PropertyDeclarations } from "lit";
+import {
+  html,
+  nothing,
+  type PropertyDeclarations,
+  type PropertyValues,
+} from "lit";
 import { drawIcon } from "../../lit/drawIcon";
 import {
   ARROW_CLOCKWISE_ICON,
@@ -136,6 +141,8 @@ export class SettingsSectionElement extends PrivateElement {
     this.chooseLanguage?.(value),
   );
   readonly #zoom = this.#switch();
+  /** Set while this element is drawing, which is when it removes what had focus. */
+  #drawing = false;
   readonly #handoff = new FocusHandoff(() => {
     void this.#focusSelectedLanguage();
   });
@@ -194,6 +201,20 @@ export class SettingsSectionElement extends PrivateElement {
     this.#zoom.description = content.zoomButtons.description;
     this.#zoom.checked = this.zoomButtons;
     this.#zoom.controlId = `${this.headingId}-zoom-buttons`;
+  }
+
+  /**
+   * A browser blurs the focused control as the render takes it off the page,
+   * while it is still on it, so the render is what tells that blur from a
+   * person moving on.
+   */
+  protected override update(changed: PropertyValues): void {
+    this.#drawing = true;
+    try {
+      super.update(changed);
+    } finally {
+      this.#drawing = false;
+    }
   }
 
   protected override updated(): void {
@@ -268,23 +289,23 @@ export class SettingsSectionElement extends PrivateElement {
     if (failure === undefined) {
       return nothing;
     }
+    // No whitespace between the words and the button: the status reads as one
+    // text, as the React markup it replaced did.
     return html`<div
       class=${languageStatus}
       data-testid="language-status"
       @focusin=${() => this.#handoff.gainedFocus()}
-      @focusout=${(event: FocusEvent) =>
-        this.#handoff.lostFocus((event.currentTarget as Element).isConnected)}
-    >
-      <span class=${languageStatusError}>${drawIcon(WARNING_ICON, iconClass)}${failure.text}</span>
-      ${buttonTemplate({
+      @focusout=${() => this.#handoff.lostFocus(this.#drawing)}
+    ><span class=${languageStatusError}>${drawIcon(WARNING_ICON, iconClass)}${failure.text}</span>${buttonTemplate(
+      {
         variant: "secondary",
         label: tryAgain,
         icon: ARROW_CLOCKWISE_ICON,
         busy: failure.retrying,
         testId: "language-retry",
         onClick: () => this.retryLanguage?.(),
-      })}
-    </div>`;
+      },
+    )}</div>`;
   }
 
   #notSaved(text: string | undefined): unknown {
