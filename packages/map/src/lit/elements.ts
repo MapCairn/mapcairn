@@ -6,9 +6,15 @@
  * `import()`.
  */
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
+import { defineSlider } from "../ui/Slider/SliderElement";
+import { defineSwitch } from "../ui/Switch/SwitchElement";
 import type { PrivateElementTags } from "./privateElements";
 
 /** Defines the private elements and gives the names they were defined under. */
 export function definePrivateElements(): PrivateElementTags {
-  return { segmented: defineSegmentedControl() };
+  return {
+    segmented: defineSegmentedControl(),
+    slider: defineSlider(),
+    switch: defineSwitch(),
+  };
 }

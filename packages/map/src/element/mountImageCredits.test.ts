@@ -82,8 +82,9 @@ describe("the credits in a saved image of a mounted map", () => {
       `[data-testid="layer-${SAMPLE_TILE_LAYER.id}"] [role="switch"]`,
     );
     toggle.click();
+    // The box turns at once; `data-state` follows what the layer list kept.
     await vi.waitFor(() =>
-      expect(toggle.getAttribute("aria-checked")).toBe("true"),
+      expect(toggle.getAttribute("data-state")).toBe("checked"),
     );
     expect(await savedCredits(mounted)).toContain(layerCredit);
   });

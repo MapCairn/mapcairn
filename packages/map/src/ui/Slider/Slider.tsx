@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 
-import * as RadixSlider from "@radix-ui/react-slider";
-import { type CSSProperties, useId } from "react";
+import { useId } from "react";
 import { useReadingDirection } from "../../hooks/useReadingDirection";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import * as styles from "./Slider.css";
+import type { SliderElement } from "./SliderElement";
 
 /** Props for {@link Slider}. */
 export interface SliderProps {
@@ -32,28 +34,23 @@ export interface SliderProps {
   readonly className?: string;
   /**
    * Applied to the outer wrapper. The value readout gets the same id with a
-   * `-value` suffix and the track a `-track` suffix.
+   * `-value` suffix and the range input a `-track` suffix.
    */
   readonly "data-testid"?: string;
 }
 
-/** The filled share of the track as a percentage, kept within 0 to 100. */
-function fillPercent(value: number, min: number, max: number): number {
-  if (max <= min) {
-    return 0;
-  }
-  const share = ((value - min) / (max - min)) * 100;
-  return Math.min(100, Math.max(0, share));
-}
-
 /**
- * A single-thumb slider built on the Radix Slider primitive, with a visible
- * label and a visible value readout.
+ * A single-thumb slider with a visible label and a visible value readout, drawn
+ * by a private Lit element around a native range input. The browser provides
+ * the keyboard model (arrows, Home, End, Page Up and Page Down). The thumb is a
+ * 24px circle on a control 44px tall. The value text is also exposed as
+ * `aria-valuetext`, so assistive technology hears the formatted value rather
+ * than the raw number.
  *
- * Radix provides the keyboard model (arrows, Home, End, PageUp and PageDown).
- * The thumb is a 24px circle inside a 44px hit area. The value text is also
- * exposed as `aria-valuetext`, so assistive technology hears the formatted
- * value rather than the raw number.
+ * @remarks Part of it is fetched apart. Inside a `MapView` mounted in the
+ *   browser, which loads that before it draws anything, the slider is there
+ *   from its first render. Anywhere else it asks for the load itself and
+ *   appears when it has arrived, and a server's markup holds nothing for it.
  */
 export function Slider({
   label,
@@ -68,53 +65,28 @@ export function Slider({
   "data-testid": testId,
 }: SliderProps) {
   const direction = useReadingDirection();
-  const labelId = useId();
-  const text = formatValue(value);
-  const fill = `${fillPercent(value, min, max)}%`;
+  const id = useId();
+  const elements = useLoadedPrivateElements();
+  if (elements.status !== "ready") {
+    return null;
+  }
   return (
-    <div
+    <PrivatePart<SliderElement>
+      tag={elements.value.slider}
       className={className ? `${styles.root} ${className}` : styles.root}
-      data-testid={testId}
-    >
-      <div className={styles.header}>
-        <span className={styles.label} id={labelId}>
-          {label}
-        </span>
-        <span
-          className={styles.value}
-          data-testid={testId ? `${testId}-value` : undefined}
-        >
-          {text}
-        </span>
-      </div>
-      <RadixSlider.Root
-        className={styles.control}
-        min={min}
-        max={max}
-        step={step}
-        value={[value]}
-        disabled={disabled}
-        dir={direction}
-        onValueChange={(next) => {
-          const [first] = next;
-          if (first !== undefined) {
-            onValueChange(first);
-          }
-        }}
-      >
-        <RadixSlider.Track
-          className={styles.track}
-          style={{ "--slider-fill": fill } as CSSProperties}
-          data-testid={testId ? `${testId}-track` : undefined}
-        />
-        <RadixSlider.Thumb
-          className={styles.thumb}
-          aria-labelledby={labelId}
-          aria-valuetext={text}
-        >
-          <span className={styles.thumbVisual} />
-        </RadixSlider.Thumb>
-      </RadixSlider.Root>
-    </div>
+      configure={(element) => {
+        element.label = label;
+        element.min = min;
+        element.max = max;
+        element.step = step;
+        element.value = value;
+        element.formatValue = formatValue;
+        element.disabled = disabled;
+        element.direction = direction;
+        element.controlId = id;
+        element.testId = testId;
+        element.setValue = onValueChange;
+      }}
+    />
   );
 }

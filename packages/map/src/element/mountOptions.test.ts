@@ -64,7 +64,7 @@ describe("layers", () => {
     );
     await openMapOptions(element);
     const toggle = await layerSwitch(element, SAMPLE_TILE_LAYER.id);
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(toggle).not.toBeChecked();
     expect(tools.adapters[0]?.drawnLayers()).toEqual([]);
     toggle.click();
     await vi.waitFor(() =>

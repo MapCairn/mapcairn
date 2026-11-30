@@ -85,11 +85,14 @@ describe("useDataLayers with a catalogue that loads", () => {
 });
 
 describe("server rendering a catalogue", () => {
-  it("renders the layers of a static catalogue", () => {
+  it("renders the section of a static catalogue, and leaves each layer's switch to the client", () => {
     const html = renderToString(
       treeFor(createStaticLayerCatalogue(SAMPLE_LAYERS, options)),
     );
-    expect(html).toContain(SAMPLE_FEED_LAYER.name);
+    expect(html).toContain("Open data from public providers");
+    // A layer is named by its switch, a private element that is drawn once the
+    // browser has loaded it.
+    expect(html).not.toContain(SAMPLE_FEED_LAYER.name);
   });
 
   it("renders a runtime catalogue as loading, with the section saying so, no layers and no request", () => {

@@ -248,7 +248,6 @@ describe("README.md", () => {
     expect(section).toContain(`\`${VITE_TYPES_LINE}\``);
     expect(section).toContain("TS2307");
     expect(section).toContain("TS2882");
-    expect(section).toContain("`MODULE_LEVEL_DIRECTIVE`");
     expect(section).toContain("search shows sample results");
     expect(section).toContain("The basemap shown follows the theme");
   });

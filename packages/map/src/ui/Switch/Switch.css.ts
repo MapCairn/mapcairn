@@ -40,7 +40,7 @@ export const label = style({
   letterSpacing: tokens.type.body.tracking,
   cursor: "pointer",
   selectors: {
-    '[data-disabled="true"] > &': { cursor: "not-allowed" },
+    [`${row}[data-disabled="true"] &`]: { cursor: "not-allowed" },
   },
 });
 
@@ -57,28 +57,42 @@ export const description = style({
 });
 
 /**
- * The control itself, a Radix button, is the hit area: as wide as the track
- * and at least the minimum target tall, so the pointer target is 44px high
- * while the track keeps its size. It sits inside the row, which is taller
- * still, so the larger box never reaches a neighbour. The visible track
- * inside it carries the focus ring.
+ * The box that holds the input and the drawing of the switch: as wide as the
+ * track and at least the minimum target tall, so the pointer target is 44px
+ * high while the track keeps its size. It sits inside the row, which is taller
+ * still, so the larger box never reaches a neighbour.
  */
 export const control = style({
-  appearance: "none",
   boxSizing: "border-box",
-  display: "flex",
+  display: "grid",
   alignItems: "center",
   flexShrink: 0,
   width: trackWidth,
   minHeight: tokens.size.minTarget,
+  selectors: {
+    [`${row}[data-disabled="true"] &`]: { opacity: 0.5 },
+  },
+});
+
+/**
+ * The checkbox, with `role="switch"`. It draws nothing of its own: it fills
+ * the control box, takes the pointer and the focus, and shows the focus ring.
+ * The track and thumb, in the same grid cell, show its state.
+ */
+export const input = style({
+  appearance: "none",
+  gridArea: "1 / 1",
+  boxSizing: "border-box",
+  width: "100%",
+  height: "100%",
   margin: 0,
-  padding: 0,
   border: "none",
+  borderRadius: tokens.radius.pill,
   backgroundColor: "transparent",
   cursor: "pointer",
   selectors: {
-    "&:focus-visible": { outline: "none" },
-    "&:disabled": { cursor: "not-allowed", opacity: 0.5 },
+    "&:focus-visible": focusRing,
+    "&:disabled": { cursor: "not-allowed" },
   },
 });
 
@@ -89,6 +103,7 @@ export const control = style({
  * otherwise the thumb would vanish into the track.
  */
 export const track = style({
+  gridArea: "1 / 1",
   boxSizing: "border-box",
   display: "flex",
   alignItems: "center",
@@ -99,17 +114,17 @@ export const track = style({
   borderRadius: tokens.radius.pill,
   backgroundColor: tokens.color.surfaceRaised,
   forcedColorAdjust: "none",
+  pointerEvents: "none",
   selectors: {
-    [`${control}[data-state="checked"] > &`]: {
+    [`${input}[data-state="checked"] + &`]: {
       backgroundColor: tokens.color.accent,
       borderColor: tokens.color.accent,
     },
-    [`${control}:focus-visible > &`]: focusRing,
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
-        [`${control}:hover:not(:disabled)[data-state="unchecked"] > &`]: {
+        [`${input}:hover:not(:disabled)[data-state="unchecked"] + &`]: {
           backgroundColor: tokens.color.accentTint,
         },
       },
@@ -134,11 +149,11 @@ export const thumb = style({
   transitionDuration: tokens.motion.duration.base,
   transitionTimingFunction: tokens.motion.easing,
   selectors: {
-    '&[data-state="checked"]': {
+    [`${input}[data-state="checked"] + ${track} > &`]: {
       backgroundColor: tokens.color.accentContrast,
       transform: `translateX(${tokens.size.icon})`,
     },
-    '[dir="rtl"] &[data-state="checked"]': {
+    [`[dir="rtl"] ${input}[data-state="checked"] + ${track} > &`]: {
       transform: `translateX(calc(-1 * ${tokens.size.icon}))`,
     },
   },

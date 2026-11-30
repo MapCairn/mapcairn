@@ -181,8 +181,54 @@ test.describe("map options sheet on a phone", () => {
     await expect(mapPage.sheet).toHaveAttribute("data-detent", "full");
   });
 
+  test("the bottom slots are never below the sheet's top in any frame after it opens", async ({
+    mapPage,
+  }) => {
+    const trailing = await mapPage.mapOptionsButton.evaluate(
+      (button) =>
+        new Promise<string[]>((resolve) => {
+          const found: string[] = [];
+          let frames = 0;
+          const tick = () => {
+            const sheetTop = document
+              .querySelector('[data-testid="map-options-sheet"]')
+              ?.getBoundingClientRect().y;
+            const viewport = document.documentElement.clientHeight;
+            for (const slot of ["bottom-start", "bottom-end"]) {
+              const box = document
+                .querySelector(`[data-chrome="${slot}"]`)
+                ?.getBoundingClientRect();
+              const bottom = (box?.y ?? 0) + (box?.height ?? 0);
+              // From the second frame: WebKit's first callback reads the slots
+              // before their lift, whatever the load.
+              if (
+                frames > 0 &&
+                sheetTop !== undefined &&
+                sheetTop < viewport &&
+                bottom > sheetTop
+              ) {
+                found.push(`${slot} frame ${frames}: ${bottom} > ${sheetTop}`);
+              }
+            }
+            frames += 1;
+            if (frames < 30) {
+              requestAnimationFrame(tick);
+              return;
+            }
+            resolve(found);
+          };
+          (button as HTMLElement).click();
+          requestAnimationFrame(tick);
+        }),
+    );
+    expect(trailing).toEqual([]);
+  });
+
   test("the bottom slots ride above the sheet", async ({ page, mapPage }) => {
     await mapPage.openMapOptions();
+    // The slots follow the sheet's edge through ResizeObserver, so read the
+    // boxes once the layout has settled.
+    await waitForStableLayout(page);
     const sheetTop = (await mapPage.sheet.boundingBox())?.y ?? 0;
     for (const slot of ["bottom-start", "bottom-end"]) {
       const box = await page.locator(`[data-chrome="${slot}"]`).boundingBox();

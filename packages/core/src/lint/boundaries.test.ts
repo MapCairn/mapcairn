@@ -151,14 +151,6 @@ describe("dependency-cruiser boundaries", () => {
     "packages/map/src/ui/goodPhosphor.ts":
       'import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = MagnifyingGlass;\n',
 
-    // Radix is wrapped in a few primitives only.
-    "packages/map/src/ui/Button/badRadix.ts":
-      'import * as Switch from "@radix-ui/react-switch";\nexport const x = Switch;\n',
-    "packages/map/src/ui/Switch/goodRadix.ts":
-      'import * as Switch from "@radix-ui/react-switch";\nexport const x = Switch;\n',
-    "packages/map/src/ui/Tooltip/badRadix.ts":
-      'import * as Switch from "@radix-ui/react-switch";\nexport const x = Switch;\n',
-
     // an example app reaches the SDK only through its public entry points.
     "examples/demo/src/badDeep.ts":
       'import { ui } from "../../../packages/map/src/ui/index";\nexport const x = ui;\n',
@@ -352,8 +344,6 @@ describe("dependency-cruiser boundaries", () => {
     ],
     ["map-engine-libraries-unresolved", "packages/map/src/ui/badPlugin.ts"],
     ["icons-unresolved", "packages/map/src/ui/badIcons.ts"],
-    ["radix-only-in-ui-primitives", "packages/map/src/ui/Button/badRadix.ts"],
-    ["radix-only-in-ui-primitives", "packages/map/src/ui/Tooltip/badRadix.ts"],
     ["examples-use-public-entry-points", "examples/demo/src/badDeep.ts"],
     ["examples-use-public-entry-points", "examples/demo/src/badHost.ts"],
     ["examples-import-packages-by-name", "examples/demo/src/badDeep.ts"],
@@ -459,7 +449,6 @@ describe("dependency-cruiser boundaries", () => {
     "packages/web/src/composition/goodAdapterPackageByName.ts",
     "packages/map/src/ui/goodPhosphor.ts",
     "packages/map/src/ui/goodLit.ts",
-    "packages/map/src/ui/Switch/goodRadix.ts",
     "examples/demo/src/goodEntry.ts",
     "examples/demo/src/goodUmbrella.ts",
     "examples/demo/src/goodUmbrellaAdapter.ts",
