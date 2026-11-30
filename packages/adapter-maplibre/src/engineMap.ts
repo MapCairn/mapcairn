@@ -28,6 +28,13 @@ export interface EngineMapSettings {
  * The options of the map on screen: MapLibre owns every pointer and touch
  * gesture, pitch is locked at 0 (the app is a flat 2D map; rotation is
  * supported) and the adapter adds no controls, markers or popups.
+ * @remarks It passes no MapLibre `locale`: the only strings MapLibre supplies
+ *   belong to controls the adapter does not add (the attribution and logo
+ *   controls are off), to the canvas label that
+ *   `neutraliseEngineAccessibility` removes, to the cooperative-gesture help
+ *   text (cooperative gestures are off), and to MapLibre markers and popups
+ *   that the interface does not use. So no MapLibre-supplied string is shown,
+ *   and there is none to translate.
  */
 export function engineMapOptions({
   container,
