@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { MapStyledShapes } from "@mapcairn/core";
-import type { Map as MapLibreMap } from "maplibre-gl";
+import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
+import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
 import { describe, expect, it, vi } from "vitest";
 import {
   basemapFont,
   type DataLayer,
+  type DrawPlan,
   dataLayerEngineIds,
   planDataLayer,
   tileTemplateOf,
@@ -187,5 +189,217 @@ describe("basemapFont", () => {
   it("is undefined when no symbol layer names a stack", () => {
     const style = { glyphs: "g/{fontstack}", layers: [{ type: "line" }] };
     expect(basemapFont(mapWith(style))).toBeUndefined();
+  });
+});
+
+const AREA = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [0, 0],
+      [0, 1],
+      [1, 1],
+      [1, 0],
+      [0, 0],
+    ],
+  ],
+} as const;
+
+const LINE = {
+  type: "LineString",
+  coordinates: [
+    [0, 0],
+    [1, 1],
+  ],
+} as const;
+
+const HEATMAP = {
+  radius: 20,
+  intensity: 1,
+  opacity: 0.8,
+  ramp: ["#fee8c8", "#e34a33"],
+} as const;
+
+const VECTOR_TILES = {
+  tiles: "https://v.test/{z}/{x}/{y}.pbf",
+  minzoom: 0,
+  maxzoom: 9,
+} as const;
+
+/** Wraps a plan in the smallest style the validator reads. */
+function styleOf(plan: DrawPlan): StyleSpecification {
+  return {
+    version: 8,
+    sources: { [dataLayerEngineIds("a").source]: plan.source },
+    layers: [...plan.layers],
+  } as StyleSpecification;
+}
+
+/** The validator's messages for a plan, empty when every layer and expression is valid. */
+function errorsOf(plan: DrawPlan): string[] {
+  return validateStyleMin(styleOf(plan)).map((error) => error.message);
+}
+
+describe("style validation", () => {
+  it("validates every kind of layer the adapter builds", () => {
+    const layers: readonly DataLayer[] = [
+      {
+        kind: "features",
+        features: [
+          {
+            id: "point",
+            position: { lng: 1, lat: 2 },
+            colour: "#0072b2",
+            radius: 6,
+            shape: "circle",
+          },
+        ],
+      },
+      {
+        kind: "tiles",
+        overlay: {
+          tiles: "https://t.test/{z}/{x}/{y}.png",
+          tileSize: 256,
+          maxzoom: 5,
+          opacity: 0.5,
+        },
+      },
+      {
+        kind: "shapes",
+        shapes: { colour: "#0072b2", geometries: [AREA, LINE] },
+      },
+      {
+        kind: "styled",
+        layer: {
+          geometry: "area",
+          shapes: [{ id: "area", geometry: AREA, look: LOOK, label: "Area" }],
+        },
+      },
+      {
+        kind: "styled",
+        layer: {
+          geometry: "area",
+          shapes: [
+            {
+              id: "patterned",
+              geometry: AREA,
+              look: { ...LOOK, pattern: "stripes", dash: "dashed" },
+              label: "Patterned",
+            },
+          ],
+        },
+      },
+      {
+        kind: "styled",
+        layer: {
+          geometry: "line",
+          shapes: [{ id: "line", geometry: LINE, look: LOOK, label: "Line" }],
+        },
+      },
+      {
+        kind: "styled",
+        layer: {
+          geometry: "line",
+          shapes: [
+            {
+              id: "dashed",
+              geometry: LINE,
+              look: { ...LOOK, dash: "dashed" },
+              label: "Dashed",
+            },
+          ],
+        },
+      },
+      {
+        kind: "vector",
+        tiles: {
+          source: { ...VECTOR_TILES, encoding: "mlt" },
+          layers: [
+            {
+              sourceLayer: "area",
+              geometry: "area",
+              rule: { kind: "fixed", look: LOOK },
+              label: { field: "name" },
+            },
+            {
+              sourceLayer: "line",
+              geometry: "line",
+              rule: {
+                kind: "category",
+                field: "kind",
+                cases: [{ value: "a", look: LOOK }],
+                fallback: LOOK,
+              },
+              label: { field: "name" },
+            },
+            {
+              sourceLayer: "stepped",
+              geometry: "area",
+              rule: {
+                kind: "steps",
+                field: "value",
+                steps: [
+                  { min: 0, look: LOOK },
+                  { min: 10, look: { ...LOOK, pattern: "dots" } },
+                ],
+              },
+            },
+          ],
+        },
+      },
+      {
+        kind: "heatmap",
+        heatmap: {
+          source: {
+            kind: "points",
+            points: [{ position: { lng: 1, lat: 2 }, weight: 2 }],
+          },
+          style: HEATMAP,
+        },
+      },
+      {
+        kind: "heatmap",
+        heatmap: {
+          source: {
+            kind: "vector",
+            source: VECTOR_TILES,
+            sourceLayer: "points",
+            weightField: "count",
+          },
+          style: HEATMAP,
+        },
+      },
+    ];
+    for (const layer of layers) {
+      const plan = planDataLayer("a", layer, () => ["Noto Sans Regular"]);
+      expect(errorsOf(plan), layer.kind).toEqual([]);
+    }
+  });
+
+  it("fails a style with a misspelt layer type, so the validator is read", () => {
+    const plan = planDataLayer(
+      "a",
+      {
+        kind: "tiles",
+        overlay: {
+          tiles: "https://t.test/{z}/{x}/{y}.png",
+          tileSize: 256,
+          maxzoom: 5,
+          opacity: 0.5,
+        },
+      },
+      () => undefined,
+    );
+    const style = styleOf(plan);
+    const broken = {
+      ...style,
+      layers: style.layers.map((layer) => ({
+        ...layer,
+        type: "not-a-layer",
+      })),
+    } as unknown as StyleSpecification;
+    expect(validateStyleMin(broken).map((error) => error.message)).toEqual(
+      expect.arrayContaining([expect.stringContaining("expected one of")]),
+    );
   });
 });
