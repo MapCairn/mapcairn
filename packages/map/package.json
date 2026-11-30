@@ -51,6 +51,7 @@
     "icons": {
       "from": "@phosphor-icons/core",
       "names": [
+        "arrow-clockwise",
         "arrow-left",
         "check",
         "circle-notch",

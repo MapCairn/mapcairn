@@ -9,6 +9,7 @@ import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
+import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
 import { defineSwitch } from "../ui/Switch/SwitchElement";
@@ -22,6 +23,7 @@ export function definePrivateElements(): PrivateElementTags {
     featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
     segmented: defineSegmentedControl(),
+    settings: defineSettingsSection(),
     slider: defineSlider(),
     switch: defineSwitch(),
   };

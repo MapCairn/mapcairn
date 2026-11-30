@@ -97,6 +97,25 @@ test.describe("settings", () => {
     await expect(mapPage.scaleBar).toHaveAccessibleName(/(foot|feet|mile)/);
   });
 
+  test("is drawn by an element that adds no box, so Settings is laid out as a section of the sheet", async ({
+    mapPage,
+  }) => {
+    await mapPage.goto();
+    await mapPage.openSettings();
+
+    const host = mapPage.page
+      .getByTestId("sheet-section-settings")
+      .locator("xpath=..");
+    expect(await host.evaluate((element) => element.localName)).toMatch(
+      /^mapcairn-settings-\d+$/,
+    );
+    await expect(host).toHaveCSS("display", "contents");
+    const parent = await host.evaluate(
+      (element) => element.parentElement?.dataset.testid,
+    );
+    expect(parent).toBe("sheet-content");
+  });
+
   test("names the reference host's providers in its privacy statement", async ({
     page,
     mapPage,

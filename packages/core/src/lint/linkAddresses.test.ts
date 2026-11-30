@@ -359,7 +359,7 @@ describe("the addresses the map writes into the page", () => {
   it("scans the files it is meant to guard", () => {
     const names = FILES.map(({ name }) => name);
     for (const expected of [
-      "panels/SettingsSection/SettingsSection.tsx",
+      "panels/SettingsSection/SettingsSectionElement.ts",
       "panels/HelpSection/HelpSectionElement.ts",
       "chrome/Attribution/Attribution.tsx",
       "layers/FeatureCardElement.ts",
