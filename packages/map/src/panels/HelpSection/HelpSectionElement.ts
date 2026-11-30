@@ -11,8 +11,8 @@ import {
   sectionTemplate,
   subheadingTemplate,
 } from "../Section/sectionTemplate";
-import type { HelpAbout } from "./HelpSection";
 import { action, keys, shortcut, shortcuts } from "./HelpSection.css";
+import type { HelpAbout } from "./helpAbout";
 import type { HelpContent, HelpSubsection } from "./helpContent";
 
 /**
@@ -51,9 +51,9 @@ export class HelpSectionElement extends PrivateElement {
 
   /** The section's heading, which a parent may focus. Null before it is drawn. */
   get heading(): HTMLHeadingElement | null {
-    return this.querySelector<HTMLHeadingElement>(
-      ":scope > section > :first-child",
-    );
+    const headings =
+      this.querySelectorAll<HTMLHeadingElement>("h2, h3, h4, h5, h6");
+    return Array.from(headings).find(({ id }) => id === this.headingId) ?? null;
   }
 
   protected override render(): unknown {
@@ -80,10 +80,10 @@ export class HelpSectionElement extends PrivateElement {
           : nothing
       }
       ${
-        topic.action
+        topic.tourAction
           ? html`<div>${buttonTemplate({
               variant: "secondary",
-              label: topic.action,
+              label: topic.tourAction,
               onClick: () => this.startTour?.(),
             })}</div>`
           : nothing

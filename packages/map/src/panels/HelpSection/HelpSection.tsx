@@ -1,44 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { MapKeyOptions } from "@mapcairn/core";
-import { type Ref, useId, useImperativeHandle, useRef } from "react";
+import { type Ref, useId, useImperativeHandle, useMemo, useRef } from "react";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../../services";
 import type { HeadingLevel } from "../Section";
 import { host } from "./HelpSection.css";
 import type { HelpSectionElement } from "./HelpSectionElement";
+import type { HelpAbout } from "./helpAbout";
 import { helpContent } from "./helpContent";
 
-/** A link in the About block: where it goes and what it is called. */
-export interface HelpAboutLink {
-  /** The host must supply a trusted address, as with its other links. */
-  readonly href: string;
-  /** A name that says where the link goes, not "click here". */
-  readonly label: string;
-}
-
-/**
- * A host's About block in Help: a heading, a line of text, one link out and,
- * optionally, a link to the host's own page about the site. The link out is
- * drawn only when its address is an absolute http or https one, and the
- * own-page link only when it is that or a path on the site; otherwise Help
- * shows the block without it.
- */
-export interface HelpAbout {
-  /** The block's heading, in the host's words. */
-  readonly heading: string;
-  /** What the host wants to say about the site, as plain text. */
-  readonly text: string;
-  /** A link out, opened in a new tab and announced as doing so. */
-  readonly link: HelpAboutLink;
-  /**
-   * A link to the host's own page about the site (a product or home page),
-   * shown before the link out and opened in the same tab, like the privacy
-   * policy link in Settings.
-   */
-  readonly homeLink?: HelpAboutLink;
-}
+export type { HelpAbout, HelpAboutLink } from "./helpAbout";
 
 /**
  * Which shortcut lines Help lists: `pin` (P), `identify` (I) and `drawing`
@@ -95,20 +68,32 @@ export function HelpSection({
   const headingId = useId();
   const elements = useLoadedPrivateElements();
   const element = useRef<HelpSectionElement>(null);
-  // The heading is inside the element, drawn by the time this effect runs.
+  const hasTour = onStartTour !== undefined;
+  const { pin, identify, drawing } = shortcuts;
+  // The heading is inside the element, drawn by the time this effect runs. It
+  // is handed over again only when it can be a different node: the elements
+  // arriving, or a new level, which draws a new tag.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the elements arriving and the level are the triggers; the heading is read from the element as it is then.
   useImperativeHandle(
     headingRef,
-    () => element.current?.heading as HTMLHeadingElement,
+    () => element.current?.heading ?? (null as unknown as HTMLHeadingElement),
+    [elements.status, headingLevel],
+  );
+  // A new object would draw the section again on every commit, so the content
+  // is rebuilt only when what it is made of changes.
+  const content = useMemo(
+    () =>
+      helpContent(messages, {
+        finePointer,
+        hasTour,
+        hasSearch,
+        shortcuts: { pin, identify, drawing },
+      }),
+    [messages, finePointer, hasTour, hasSearch, pin, identify, drawing],
   );
   if (elements.status !== "ready") {
     return null;
   }
-  const content = helpContent(messages, {
-    finePointer,
-    hasTour: onStartTour !== undefined,
-    hasSearch,
-    shortcuts,
-  });
   return (
     <PrivatePart<HelpSectionElement>
       tag={elements.value.help}

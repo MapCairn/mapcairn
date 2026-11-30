@@ -23,8 +23,8 @@ export interface HelpSubsection {
   readonly text?: string;
   /** The topic's shortcuts, drawn as a description list. */
   readonly shortcuts?: readonly HelpShortcutLine[];
-  /** The label of the topic's button, which starts the tour. */
-  readonly action?: string;
+  /** The label of the button that starts the first-visit tour. Only the tour topic has one. */
+  readonly tourAction?: string;
 }
 
 /** What Help says, apart from the host's About block, in the active language. */
@@ -71,7 +71,7 @@ export function helpContent(
     subsections.push({
       heading: t("panels.help.tourHeading", {}),
       text: t("panels.help.tourDescription", {}),
-      action: t("panels.help.tourStart", {}),
+      tourAction: t("panels.help.tourStart", {}),
     });
   }
   if (hasSearch) {

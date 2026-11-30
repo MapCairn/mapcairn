@@ -36,6 +36,7 @@ const ADDRESS_ATTRIBUTES = new Set([
   "poster",
   "data",
   "srcdoc",
+  "xlink:href",
 ]);
 /** The elements whose address attributes a spread of props would fill. */
 const ADDRESS_ELEMENTS = new Set([
@@ -52,10 +53,18 @@ const ADDRESS_ELEMENTS = new Set([
 ]);
 /**
  * The end of the text before a Lit binding that names an attribute or a
- * property (`href=`, `.href=`, `href="`): the name is captured. A name that
- * only ends in an address word (`data-href=`) does not match.
+ * property (`href=`, `href = `, `.href=`, `href="`, `href="/p/`, `xlink:href=`):
+ * the name is captured, and any literal text before the binding is allowed. A
+ * name that only ends in an address word (`data-href=`) does not match. The
+ * quoted values that are already closed are removed first, so an `href=` that
+ * sits inside another attribute's value (`title="see href="`) is not a binding.
  */
-const LIT_ADDRESS_BINDING = /(?:^|\s)\.?([a-z]+)=["']?$/i;
+const LIT_ADDRESS_BINDING =
+  /(?:^|\s)\.?([a-z][\w:-]*)\s*=\s*(?:["'][^"']*|[^\s"'>]*)$/i;
+/** The closed quoted values of the text before a binding. */
+const CLOSED_QUOTES = /"[^"]*"|'[^']*'/g;
+/** The tags that make a template Lit's: `html`, `svg`, and any name that ends in `html`, such as `staticHtml`. */
+const LIT_TAG = /^(svg|\w*html)$/i;
 /** The functions that decide whether an address may be a link. */
 const CHECKS = new Set([
   "isSitePath",
@@ -283,7 +292,9 @@ function addressProblems(
       : [];
     expressions.forEach((expression, index) => {
       const before = String(quasis[index]?.raw ?? "");
-      const attr = LIT_ADDRESS_BINDING.exec(before)?.[1]?.toLowerCase();
+      const attr = LIT_ADDRESS_BINDING.exec(
+        before.replace(CLOSED_QUOTES, ""),
+      )?.[1]?.toLowerCase();
       if (attr === undefined || !ADDRESS_ATTRIBUTES.has(attr)) {
         return;
       }
@@ -302,7 +313,7 @@ function addressProblems(
     if (
       node.type === "TaggedTemplateExpression" &&
       tag?.type === "Identifier" &&
-      tag.value === "html"
+      LIT_TAG.test(String(tag.value))
     ) {
       litTemplate(node, here);
     }
@@ -562,6 +573,50 @@ describe("the scan of Lit templates", () => {
     expect(
       addressProblems(
         "export const x = (a) => html`<div data-href=${a} class=${a}>x</div>`;",
+        "x.ts",
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["spaces around the equals sign", "href = "],
+    ["a literal prefix before the binding", `href="/p/`],
+    ["a single-quoted prefix", `href='/p/`],
+    ["an xlink address", "xlink:href="],
+    ["an upper case xlink address", "XLINK:HREF="],
+  ])("fails %s that is not checked", (_why, attribute) => {
+    expect(
+      addressProblems(draw("Boolean(address)", attribute), "x.ts"),
+    ).toHaveLength(1);
+  });
+
+  it.each([["svg"], ["staticHtml"], ["unsafeHTML"]])(
+    "reads a template tagged %s as it reads one tagged html",
+    (tag) => {
+      const source = `export const x = (a) => ${tag}\`<a href=\${a}>x</a>\`;`;
+      expect(addressProblems(source, "x.ts")).toHaveLength(1);
+      expect(
+        addressProblems(
+          `export function f(a) { return isWebAddress(a) ? ${tag}\`<a href=\${a}>x</a>\` : null; }`,
+          "x.ts",
+        ),
+      ).toEqual([]);
+    },
+  );
+
+  it("does not read a template tagged with another name", () => {
+    expect(
+      addressProblems(
+        "export const x = (a) => css`<a href=${a}>x</a>`;",
+        "x.ts",
+      ),
+    ).toEqual([]);
+  });
+
+  it("ignores a prefixed value that names no address attribute", () => {
+    expect(
+      addressProblems(
+        `export const x = (a) => html\`<div title="see href=\${a}">x</div>\`;`,
         "x.ts",
       ),
     ).toEqual([]);

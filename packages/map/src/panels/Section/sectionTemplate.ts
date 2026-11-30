@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { html, type TemplateResult } from "lit";
+import { html, type nothing, type TemplateResult } from "lit";
 import { literal, html as staticHtml } from "lit/static-html.js";
 import type { HeadingLevel } from "./headingLevel";
 import * as styles from "./Section.css";
@@ -28,8 +28,8 @@ export interface SectionTemplateOptions {
   readonly title: string;
   /** The section's test id. */
   readonly testId: string;
-  /** The content below the heading. */
-  readonly content: unknown;
+  /** The content below the heading: a template, nothing, or a list of either. */
+  readonly content: TemplateResult | typeof nothing | readonly TemplateResult[];
 }
 
 /**

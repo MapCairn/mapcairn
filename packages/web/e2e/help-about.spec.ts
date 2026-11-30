@@ -38,6 +38,25 @@ test.describe("the About block in Help", () => {
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  test("is drawn by an element that adds no box, so Help is laid out as a section of the sheet", async ({
+    mapPage,
+  }) => {
+    await mapPage.goto();
+    await mapPage.openSettings();
+
+    const host = mapPage.page
+      .getByTestId("sheet-section-help")
+      .locator("xpath=..");
+    expect(await host.evaluate((element) => element.localName)).toMatch(
+      /^mapcairn-help-\d+$/,
+    );
+    await expect(host).toHaveCSS("display", "contents");
+    const parent = await host.evaluate(
+      (element) => element.parentElement?.dataset.testid,
+    );
+    expect(parent).toBe("sheet-content");
+  });
+
   test("is reachable by keyboard and shows a focus ring", async ({
     mapPage,
   }) => {

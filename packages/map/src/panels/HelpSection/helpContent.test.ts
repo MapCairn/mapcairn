@@ -4,6 +4,7 @@ import {
   DRAW_KEY_HELP,
   FakeMessageCatalogue,
   MAP_KEY_HELP,
+  type MessageKey,
   resolveText,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
@@ -45,7 +46,7 @@ describe("helpContent", () => {
   it("offers the tour only when the host can start one", () => {
     expect(ids({ hasTour: false })).not.toContain("Tour");
     const tour = helpContent(english, ALL).subsections[0];
-    expect(tour?.action).toBe(english.t("panels.help.tourStart", {}));
+    expect(tour?.tourAction).toBe(english.t("panels.help.tourStart", {}));
     expect(tour?.text).toBe(english.t("panels.help.tourDescription", {}));
   });
 
@@ -98,26 +99,61 @@ describe("helpContent", () => {
     expect(keysOf({ identify: false })).toContain("P");
   });
 
-  it("asks the catalogue for each heading and text by key, with no parameters", () => {
+  const HELP_KEYS: readonly MessageKey[] = [
+    "panels.help.title",
+    "panels.help.tourHeading",
+    "panels.help.tourDescription",
+    "panels.help.tourStart",
+    "panels.help.searchHeading",
+    "panels.help.searchDescription",
+    "panels.help.keyboardHeading",
+    "panels.help.drawingHeading",
+    "panels.help.accessibilityHeading",
+    "panels.help.accessibilityDescription",
+    "layers.card.opensInNewTab",
+  ];
+  const SHORTCUT_KEYS: readonly MessageKey[] = [
+    ...MAP_KEY_HELP,
+    ...DRAW_KEY_HELP,
+  ].flatMap((entry) => [entry.keys, entry.description]);
+
+  it("asks the catalogue for exactly these keys, each with no parameters", () => {
     const catalogue = new FakeMessageCatalogue();
     helpContent(catalogue, ALL);
 
-    expect(catalogue.calls.map((call) => call.key)).toEqual(
-      expect.arrayContaining([
-        "panels.help.title",
-        "panels.help.tourHeading",
-        "panels.help.tourDescription",
-        "panels.help.tourStart",
-        "panels.help.searchHeading",
-        "panels.help.searchDescription",
-        "panels.help.keyboardHeading",
-        "panels.help.drawingHeading",
-        "panels.help.accessibilityHeading",
-        "panels.help.accessibilityDescription",
-      ]),
-    );
+    expect(
+      [...new Set(catalogue.calls.map((call) => call.key))].sort(),
+    ).toEqual([...new Set([...HELP_KEYS, ...SHORTCUT_KEYS])].sort());
     for (const call of catalogue.calls) {
       expect(call.params).toEqual({});
+    }
+  });
+
+  it("writes no copy of its own: every string it returns is the catalogue's", () => {
+    const marked = (key: string) => `[${key}]`;
+    const overrides = Object.fromEntries(
+      [...HELP_KEYS, ...SHORTCUT_KEYS].map((key) => [key, marked(key)]),
+    ) as Partial<Record<MessageKey, string>>;
+    const catalogue = new FakeMessageCatalogue({ overrides });
+
+    const content = helpContent(catalogue, ALL);
+
+    const strings = [
+      content.title,
+      content.newTabNote,
+      ...content.subsections.flatMap((subsection) => [
+        subsection.heading,
+        subsection.text,
+        subsection.tourAction,
+        ...(subsection.shortcuts ?? []).flatMap((line) => [
+          line.keys,
+          line.description,
+        ]),
+      ]),
+    ].filter((text): text is string => text !== undefined);
+    expect(strings.length).toBeGreaterThan(20);
+    for (const text of strings) {
+      expect(text, text).toMatch(/^\[.+\]$/);
     }
   });
 

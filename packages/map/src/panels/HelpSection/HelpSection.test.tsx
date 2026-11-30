@@ -187,6 +187,36 @@ describe("HelpSection", () => {
     expect(document.activeElement).toBe(heading);
   });
 
+  it("does not call a callback ref again when the section re-renders with the same props", () => {
+    const headingRef = vi.fn();
+    const { rerenderWith } = renderHelp({ headingRef });
+    expect(headingRef).toHaveBeenCalledTimes(1);
+
+    rerenderWith({ headingRef });
+    rerenderWith({ headingRef });
+
+    expect(headingRef).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not draw the element again when it re-renders with equal inputs", () => {
+    const loaded = privateElements.state();
+    const tag = loaded.status === "ready" ? loaded.value.help : "";
+    const prototype = customElements.get(tag)?.prototype as {
+      render: () => unknown;
+    };
+    const drawing = vi.spyOn(prototype, "render");
+    const { rerenderWith } = renderHelp({ shortcuts: { pin: false } });
+    const drawn = drawing.mock.calls.length;
+
+    rerenderWith({ shortcuts: { pin: false } });
+    rerenderWith({ shortcuts: { pin: false } });
+
+    expect(drawing.mock.calls.length).toBe(drawn);
+    rerenderWith({ shortcuts: { pin: true } });
+    expect(drawing.mock.calls.length).toBeGreaterThan(drawn);
+    drawing.mockRestore();
+  });
+
   it("fills an object ref with the heading", () => {
     const headingRef = createRef<HTMLHeadingElement>();
 
@@ -212,14 +242,14 @@ describe("HelpSection", () => {
     const state = vi
       .spyOn(privateElements, "state")
       .mockReturnValue({ status: "loading" });
-    const seen: (HTMLElement | null | undefined)[] = [];
+    const seen: (HTMLElement | null)[] = [];
     const headingRef = (drawn: HTMLHeadingElement | null) => {
       seen.push(drawn);
     };
     const { container, rerenderWith } = renderHelp({ headingRef });
 
     expect(container).toBeEmptyDOMElement();
-    expect(seen.at(-1)).toBeUndefined();
+    expect(seen.at(-1)).toBeNull();
 
     state.mockRestore();
     rerenderWith({ headingRef });
