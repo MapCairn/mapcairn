@@ -213,6 +213,22 @@ describe("createDrawSession", () => {
       expect(second).toHaveBeenCalledTimes(1);
     });
 
+    it("does not call a listener that was added while the others were being called", async () => {
+      const { session } = await setup();
+      const late = vi.fn();
+      let added = false;
+      session.subscribe(() => {
+        if (!added) {
+          added = true;
+          session.subscribe(late);
+        }
+      });
+      session.addPoint(TRIANGLE[0] as LatLng);
+      expect(late).not.toHaveBeenCalled();
+      session.addPoint(TRIANGLE[1] as LatLng);
+      expect(late).toHaveBeenCalledTimes(1);
+    });
+
     it("does nothing when it is made, so a session that is never started leaves nothing behind", async () => {
       const rig = await setup({ started: false });
       expect(vi.getTimerCount()).toBe(0);
@@ -496,6 +512,22 @@ describe("createDrawSession", () => {
       expect(rig.shapes()).toHaveLength(1);
       rig.session.deselect();
       click(rig, p(2.3535, 48.8535));
+      expect(rig.shapes()).toHaveLength(2);
+    });
+
+    it("picks a shape within 12 pixels of its edge and not beyond", async () => {
+      const rig = await setup();
+      await drawTriangle(rig);
+      const edge = rig.adapter.project(p(2.355, 48.85));
+      // Below the bottom edge, outside the polygon, so only the edge can pick it.
+      const below = (pixels: number) =>
+        rig.adapter.unproject({ x: edge.x, y: edge.y + pixels });
+      rig.session.deselect();
+      click(rig, below(11));
+      expect(rig.snap().state.selection?.shapeId).toBe(rig.shapes()[0]?.id);
+      expect(rig.shapes()).toHaveLength(1);
+      rig.session.deselect();
+      click(rig, below(13));
       expect(rig.shapes()).toHaveLength(2);
     });
 
@@ -1200,6 +1232,29 @@ describe("createDrawSession", () => {
       );
     });
 
+    it("counts only finished shapes towards the link's limit, not one still being drawn", async () => {
+      const rig = await setup();
+      rig.session.setMode("point");
+      for (let index = 0; index < 48; index += 1) {
+        rig.session.addPoint(p(index / 1000, 1));
+      }
+      rig.session.setMode("polygon");
+      rig.session.addPoint(p(0.5, 2));
+      expect(rig.shapes()).toHaveLength(49);
+      await importFile(rig, {
+        name: "points.geojson",
+        text: JSON.stringify({
+          type: "MultiPoint",
+          coordinates: [
+            [1, 1],
+            [1.001, 1],
+          ],
+        }),
+      });
+      expect(rig.shapes()).toHaveLength(51);
+      expect(rig.snap().importFeedback?.text).toBe("2 shapes imported.");
+    });
+
     it("cancels a waiting import when another starts", async () => {
       const rig = await setup();
       const first = rig.session.importFile();
@@ -1274,6 +1329,42 @@ describe("createDrawSession", () => {
         const feedback = rig.snap().importFeedback;
         rig.session.setWktAxisOrder("lat-lng");
         expect(rig.snap().importFeedback).toBe(feedback);
+      });
+
+      it("forgets the offered file when the next file gives nothing, or is refused", async () => {
+        const rig = await setup();
+        await importFile(rig, SWAPPED);
+        await importFile(rig, { name: "a.txt", text: "hello" });
+        expect(rig.session.rereadImport("lat-lng")).toBeNull();
+        expect(rig.shapes()).toEqual([]);
+        rig.session.setWktAxisOrder("lng-lat");
+
+        const points = {
+          name: "points.geojson",
+          text: JSON.stringify({
+            type: "MultiPoint",
+            coordinates: Array.from({ length: 500 }, (_, index) => [
+              index / 1000,
+              1,
+            ]),
+          }),
+        };
+        await importFile(rig, points);
+        await importFile(rig, points);
+        await importFile(rig, SWAPPED);
+        await importFile(rig, points);
+        expect(rig.snap().importFeedback?.text).toContain("1,000 shapes");
+        expect(rig.session.rereadImport("lat-lng")).toBeNull();
+        expect(rig.shapes()).toHaveLength(1000);
+      });
+
+      it("does not notify twice when it is read again in the order already in use", async () => {
+        const rig = await setup();
+        await importFile(rig, SWAPPED);
+        const listener = vi.fn();
+        rig.session.subscribe(listener);
+        expect(rig.session.rereadImport("lng-lat")).toBeNull();
+        expect(listener).toHaveBeenCalledTimes(1);
       });
 
       it("forgets the offered file when the next file cannot be opened", async () => {

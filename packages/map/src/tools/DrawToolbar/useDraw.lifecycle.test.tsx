@@ -92,16 +92,27 @@ describe("useDraw as a reader of the draw session", () => {
   });
 
   it("announces the shapes a link carried once, even when React mounts it twice", async () => {
-    await setup({ strict: true, linked: true });
+    const view = await setup({ strict: true, linked: true });
     await advance(DRAW_ANNOUNCE_DELAY_MS);
     expect(polite()).toBe("1 shape loaded from the link.");
+    // The live region only shows the last text, so count the times the
+    // announcer was asked to word it.
+    const asked = view.services.fakes.messages.calls.filter(
+      (call) => call.key === "draw.loaded",
+    );
+    expect(asked).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("drops an announcement still waiting when it unmounts", async () => {
     const view = await setup({ linked: true });
     view.unmount();
     await advance(DRAW_ANNOUNCE_DELAY_MS);
-    expect(vi.getTimerCount()).toBe(0);
+    expect(
+      view.services.fakes.messages.calls.filter(
+        (call) => call.key === "draw.loaded",
+      ),
+    ).toHaveLength(0);
   });
 
   it("aborts a file picker that is open when it unmounts", async () => {
