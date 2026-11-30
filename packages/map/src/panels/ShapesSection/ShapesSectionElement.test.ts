@@ -188,10 +188,9 @@ describe("the private shapes element", () => {
       await mountShapes({ rows: [POLYGON, LINE] });
 
       const [first, second] = screen.getAllByTestId("shapes-row");
-      expect(first).toHaveTextContent("Polygon 1");
-      expect(first).toHaveTextContent("1.2 ha");
-      expect(second).toHaveTextContent("Line 1, unfinished");
-      expect(second?.textContent?.trim()).toBe("Line 1, unfinished");
+      expect(first?.textContent).toBe("Polygon 11.2 ha");
+      expect(second?.textContent).toBe("Line 1, unfinished");
+      expect(first?.firstChild?.nodeName).toBe("BUTTON");
     });
 
     it("marks only the selected row", async () => {
