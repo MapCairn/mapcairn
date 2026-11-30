@@ -7,13 +7,6 @@ import { useMessages, useSuggestionProvider } from "../../services/hooks";
 import { useAnnounce } from "../../ui/LiveRegion";
 import { createSuggestionsSession } from "./suggestionsSession";
 
-export {
-  MIN_SUGGEST_LENGTH,
-  SUGGEST_COOLDOWN_MS,
-  SUGGEST_DEBOUNCE_MS,
-  SUGGEST_FAILURE_LIMIT,
-} from "./suggestionsSession";
-
 /**
  * Suggests places for text as it is typed, over the services' optional
  * `SuggestionProvider`. Returns the suggestions for the latest text that has

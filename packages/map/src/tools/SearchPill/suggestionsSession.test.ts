@@ -243,6 +243,23 @@ describe("createSuggestionsSession", () => {
       expect(listener).toHaveBeenCalledTimes(2);
     });
 
+    it("does not call a listener again for the same array, but still announces", async () => {
+      const same: readonly SearchResult[] = [CAPE_TOWN];
+      const services = createFakeServices({
+        suggestions: { suggest: () => Promise.resolve(same) },
+      });
+      const { session, ask, spoken } = setup({}, services);
+      const listener = vi.fn();
+      session.subscribe(listener);
+      ask("cape");
+      await advance(SUGGEST_DEBOUNCE_MS);
+      ask("cape t");
+      await advance(SUGGEST_DEBOUNCE_MS);
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(session.getSnapshot().suggestions).toBe(same);
+      expect(spoken).toHaveLength(2);
+    });
+
     it("lets a listener stop itself while it is being called", async () => {
       const services = createFakeServices();
       services.fakes.suggestions.setDefaultResults([CAPE_TOWN]);

@@ -7,6 +7,7 @@ import {
 } from "@mapcairn/core";
 import { act, renderHook } from "@testing-library/react";
 import { type ReactNode, StrictMode } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../../services/ServicesProvider";
 import {
@@ -14,8 +15,8 @@ import {
   SUGGEST_COOLDOWN_MS,
   SUGGEST_DEBOUNCE_MS,
   SUGGEST_FAILURE_LIMIT,
-  useSuggestions,
-} from "./useSuggestions";
+} from "./suggestionsSession";
+import { useSuggestions } from "./useSuggestions";
 
 const announce = vi.hoisted(() => vi.fn());
 const messages = vi.hoisted(() => [] as unknown[]);
@@ -366,6 +367,21 @@ describe("useSuggestions", () => {
     await advance(SUGGEST_DEBOUNCE_MS);
     expect(services.fakes.suggestions.suggestCalls).toHaveLength(1);
     expect(result.current).toEqual([CAPE_TOWN]);
+  });
+
+  it("renders on the server with no suggestions and asks nothing", () => {
+    const services = createFakeServices();
+    services.fakes.suggestions.setDefaultResults([CAPE_TOWN]);
+    function Count() {
+      return <p>{useSuggestions("cape", true).length}</p>;
+    }
+    const html = renderToString(
+      <ServicesProvider services={services}>
+        <Count />
+      </ServicesProvider>,
+    );
+    expect(html).toBe("<p>0</p>");
+    expect(services.fakes.suggestions.suggestCalls).toHaveLength(0);
   });
 
   it("asks the new provider when the services change under a settled text", async () => {
