@@ -13,6 +13,7 @@ import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
+import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
 import { defineSwitch } from "../ui/Switch/SwitchElement";
@@ -26,6 +27,7 @@ export function definePrivateElements(): PrivateElementTags {
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
+    measure: defineMeasureToolbar(),
     pin: definePinSection(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),

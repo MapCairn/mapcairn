@@ -3,7 +3,7 @@
 import { render } from "lit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { X_ICON } from "../../lit/icons.generated";
-import { icon as iconClass } from "../Icon/Icon.css";
+import { icon as iconClass, mirroredInRtl } from "../Icon/Icon.css";
 import { iconButton, iconSlot } from "./IconButton.css";
 import {
   type IconButtonTemplateOptions,
@@ -68,6 +68,35 @@ describe("iconButtonTemplate", () => {
     draw({ onClick }).click();
 
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("is the control size, 48 px, when asked", () => {
+    expect(draw({ size: "control" }).className).toBe(
+      iconButton({ size: "control", pressed: false }),
+    );
+  });
+
+  it("is aria-disabled and does nothing on a click when disabled, and stays focusable", () => {
+    const onClick = vi.fn();
+    const target = draw({ onClick, disabled: true });
+
+    target.click();
+    target.focus();
+
+    expect(target.getAttribute("aria-disabled")).toBe("true");
+    expect(target.hasAttribute("disabled")).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(target);
+    expect(draw().hasAttribute("aria-disabled")).toBe(false);
+  });
+
+  it("flips its icon in a right-to-left page only when asked to", () => {
+    expect(draw().querySelector("svg")?.getAttribute("class")).not.toContain(
+      mirroredInRtl,
+    );
+    expect(
+      draw({ mirrorInRtl: true }).querySelector("svg")?.getAttribute("class"),
+    ).toBe(`${iconClass} ${iconSlot} ${mirroredInRtl}`);
   });
 
   it("has no style attribute and no pressed or busy state", () => {
