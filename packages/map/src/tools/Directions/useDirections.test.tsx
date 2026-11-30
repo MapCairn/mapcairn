@@ -7,6 +7,7 @@ import {
   type RouteResult,
   RoutingError,
   type Services,
+  type UnitSystem,
 } from "@mapcairn/core";
 import { act, renderHook, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -431,6 +432,47 @@ describe("travel time area", () => {
     act(() => result.current.retry());
     await flush();
     expect(result.current.result).toMatchObject({ kind: "area", minutes: 30 });
+  });
+});
+
+describe("what the hook hands the session", () => {
+  function setupWith(units: UnitSystem) {
+    const services = createFakeServices();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <ServicesProvider services={services}>
+        <LiveRegionProvider>{children}</LiveRegionProvider>
+      </ServicesProvider>
+    );
+    return {
+      services,
+      ...renderHook(() => useDirections(units), { wrapper }),
+    };
+  }
+
+  it("words a result in the units it was given", async () => {
+    const { result, services } = setupWith("imperial");
+    services.fakes.routing.setRoute({
+      features: [],
+      distance: 1609,
+      duration: 60,
+    });
+    act(() => result.current.addStop(PARIS));
+    act(() => result.current.addStop(BERLIN));
+    act(() => result.current.requestRoute());
+    await flush();
+    expect(await polite()).toMatch(/mile/);
+  });
+
+  it("aborts a request that is running when it unmounts", () => {
+    const { result, services, unmount } = setupWith("metric");
+    services.fakes.routing.holdNextRoute();
+    act(() => result.current.addStop(PARIS));
+    act(() => result.current.addStop(BERLIN));
+    act(() => result.current.requestRoute());
+    const signal = services.fakes.routing.routeCalls[0]?.signal;
+    expect(signal?.aborted).toBe(false);
+    unmount();
+    expect(signal?.aborted).toBe(true);
   });
 });
 

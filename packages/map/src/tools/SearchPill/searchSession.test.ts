@@ -181,24 +181,30 @@ describe("createSearchSession", () => {
     },
   );
 
-  it("does not search again for the same text while it loads or shows its outcome", async () => {
-    const { session, services } = setup();
-    services.fakes.search.holdNext();
-    await searchFor(session, "cape");
-    session.submit();
-    expect(services.fakes.search.searchCalls).toHaveLength(1);
-    const done = setup();
-    done.services.fakes.search.setDefaultResults([CAPE_TOWN]);
-    await searchFor(done.session, "cape");
-    done.session.submit();
-    await flush();
-    expect(done.services.fakes.search.searchCalls).toHaveLength(1);
-    const empty = setup();
-    await searchFor(empty.session, "zzzz");
-    empty.session.submit();
-    await flush();
-    expect(empty.services.fakes.search.searchCalls).toHaveLength(1);
-  });
+  it.each([
+    [
+      "loading",
+      (search: ReturnType<typeof createFakeServices>["fakes"]["search"]) =>
+        search.holdNext(),
+    ],
+    [
+      "results",
+      (search: ReturnType<typeof createFakeServices>["fakes"]["search"]) =>
+        search.setDefaultResults([CAPE_TOWN]),
+    ],
+    ["empty", () => undefined],
+  ] as const)(
+    "does not search again for the same text while it is %s",
+    async (status, prepare) => {
+      const { session, services } = setup();
+      prepare(services.fakes.search);
+      await searchFor(session, "cape");
+      expect(session.getSnapshot().state.status).toBe(status);
+      session.submit();
+      await flush();
+      expect(services.fakes.search.searchCalls).toHaveLength(1);
+    },
+  );
 
   it("searches again for the same text after a failure", async () => {
     const { session, services } = setup();

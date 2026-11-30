@@ -121,14 +121,6 @@ export const wideState = style([state, { flex: "1 1 18rem" }]);
 /** Makes a demo fill the width of its state. */
 export const fullWidth = style({ width: "100%" });
 
-/** A plain list with no bullets or indent. */
-export const list = style({
-  margin: 0,
-  padding: 0,
-  listStyle: "none",
-  width: "100%",
-});
-
 /** Text inside a Surface demo, padded so the surface shows around it. */
 export const surfaceSample = style({
   margin: 0,

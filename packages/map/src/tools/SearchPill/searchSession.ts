@@ -124,7 +124,10 @@ export function createSearchSession(
     controller = null;
   }
 
-  function announceOnce(message: Message, priority: "polite" | "assertive") {
+  function announceOnce(
+    message: Message,
+    priority: "polite" | "assertive",
+  ): void {
     // The same outcome, by key and parameters, is said once.
     const outcome = JSON.stringify(message);
     if (outcome === lastAnnounced) {
