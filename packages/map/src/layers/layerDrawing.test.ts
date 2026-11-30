@@ -1,0 +1,494 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  createFormatterRegistry,
+  FakeMapAdapter,
+  FakeMessageCatalogue,
+  type LayerDefinition,
+  type LayerFeature,
+  SAMPLE_ALERT_LAYER,
+  SAMPLE_AREA_LAYER,
+  SAMPLE_FEED_LAYER,
+  SAMPLE_HEATMAP_LAYER,
+  SAMPLE_TILE_LAYER,
+  SAMPLE_VECTOR_LAYER,
+  sampleArea,
+  samplePoint,
+} from "@mapcairn/core";
+import { describe, expect, it, vi } from "vitest";
+import {
+  clearDrawn,
+  DETAIL_LAYER_ID,
+  type DrawContext,
+  type DrawnLayers,
+  drawLayers,
+} from "./layerDrawing";
+import type { DataLayerState, DetailState } from "./layerTypes";
+
+const NOW = Date.UTC(2026, 10, 9, 12);
+const POINTS = [samplePoint("a"), samplePoint("b", {}, [18.5, -33.8])];
+const AREAS = [sampleArea("x", { density: 4 })];
+
+function context(overrides: Partial<DrawContext> = {}): DrawContext {
+  return {
+    now: () => NOW,
+    formatters: createFormatterRegistry(),
+    catalogue: new FakeMessageCatalogue(),
+    ...overrides,
+  };
+}
+
+function layer(
+  definition: LayerDefinition,
+  overrides: Partial<DataLayerState> = {},
+): DataLayerState {
+  return {
+    definition,
+    enabled: true,
+    controls: {},
+    status: { kind: "on" },
+    features: [],
+    sortId: "",
+    sorted: [],
+    ...overrides,
+  };
+}
+
+function adapterWithSpies() {
+  const adapter = new FakeMapAdapter();
+  return {
+    adapter,
+    feature: vi.spyOn(adapter, "setFeatureLayer"),
+    styled: vi.spyOn(adapter, "setStyledShapes"),
+    heatmap: vi.spyOn(adapter, "setHeatmapLayer"),
+    vector: vi.spyOn(adapter, "setVectorLayer"),
+    tile: vi.spyOn(adapter, "setTileLayer"),
+    shape: vi.spyOn(adapter, "setShapeLayer"),
+    remove: vi.spyOn(adapter, "removeLayer"),
+  };
+}
+
+const NOTHING: DrawnLayers = new Map();
+
+function shown(
+  layerId: string,
+  shapes: readonly LayerFeature[],
+  status: DetailState["status"] = "shown",
+): DetailState {
+  return { layerId, featureId: "a", status, shapes };
+}
+
+describe("drawLayers: feed layers", () => {
+  it("hands a point layer's features to the adapter once, and again only when they are other features", () => {
+    const spies = adapterWithSpies();
+    const state = layer(SAMPLE_FEED_LAYER, { features: POINTS });
+    const first = drawLayers(spies.adapter, [state], null, NOTHING, context());
+    expect(spies.feature).toHaveBeenCalledTimes(1);
+    expect(first.get(SAMPLE_FEED_LAYER.id)?.features).toBe(POINTS);
+
+    drawLayers(spies.adapter, [state], null, first, context());
+    expect(spies.feature).toHaveBeenCalledTimes(1);
+
+    const reloaded = layer(SAMPLE_FEED_LAYER, { features: [...POINTS] });
+    drawLayers(spies.adapter, [reloaded], null, first, context());
+    expect(spies.feature).toHaveBeenCalledTimes(2);
+  });
+
+  it("draws nothing for a feed with no features, and forgets it", () => {
+    const spies = adapterWithSpies();
+    const drawn = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_FEED_LAYER)],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.feature).not.toHaveBeenCalled();
+    expect(drawn.size).toBe(0);
+  });
+
+  it("draws a layer again when its definition is another object, whatever its features", () => {
+    const spies = adapterWithSpies();
+    const first = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_FEED_LAYER, { features: POINTS })],
+      null,
+      NOTHING,
+      context(),
+    );
+    const replaced = { ...SAMPLE_FEED_LAYER };
+    drawLayers(
+      spies.adapter,
+      [layer(replaced, { features: POINTS })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.feature).toHaveBeenCalledTimes(2);
+  });
+
+  it("writes a shape layer's labels again for another message catalogue, but not a point layer's", () => {
+    const spies = adapterWithSpies();
+    const english = context();
+    const shapes = layer(SAMPLE_AREA_LAYER, { features: AREAS });
+    const points = layer(SAMPLE_FEED_LAYER, { features: POINTS });
+    const first = drawLayers(
+      spies.adapter,
+      [shapes, points],
+      null,
+      NOTHING,
+      english,
+    );
+    expect(first.get(SAMPLE_AREA_LAYER.id)?.catalogue).toBe(english.catalogue);
+    expect(first.get(SAMPLE_FEED_LAYER.id)?.catalogue).toBeUndefined();
+
+    drawLayers(spies.adapter, [shapes, points], null, first, english);
+    expect(spies.styled).toHaveBeenCalledTimes(1);
+
+    const afrikaans = context({ catalogue: new FakeMessageCatalogue() });
+    drawLayers(spies.adapter, [shapes, points], null, first, afrikaans);
+    expect(spies.styled).toHaveBeenCalledTimes(2);
+    expect(spies.feature).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("drawLayers: heatmap layers", () => {
+  it("draws when the features or the controls are other objects, and not otherwise", () => {
+    const spies = adapterWithSpies();
+    const controls = { radius: "16" };
+    const state = layer(SAMPLE_HEATMAP_LAYER, { features: POINTS, controls });
+    const first = drawLayers(spies.adapter, [state], null, NOTHING, context());
+    drawLayers(spies.adapter, [state], null, first, context());
+    expect(spies.heatmap).toHaveBeenCalledTimes(1);
+
+    drawLayers(
+      spies.adapter,
+      [
+        layer(SAMPLE_HEATMAP_LAYER, {
+          features: POINTS,
+          controls: { ...controls },
+        }),
+      ],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.heatmap).toHaveBeenCalledTimes(2);
+
+    drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_HEATMAP_LAYER, { features: [...POINTS], controls })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.heatmap).toHaveBeenCalledTimes(3);
+  });
+
+  it("draws nothing while the heatmap has no features", () => {
+    const spies = adapterWithSpies();
+    const drawn = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_HEATMAP_LAYER)],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.heatmap).not.toHaveBeenCalled();
+    expect(drawn.size).toBe(0);
+  });
+});
+
+describe("drawLayers: vector tile layers", () => {
+  it("draws the layer and one heatmap for each heatmap source layer, again only when the controls change", () => {
+    const spies = adapterWithSpies();
+    const controls = {};
+    const state = layer(SAMPLE_VECTOR_LAYER, { controls });
+    const first = drawLayers(spies.adapter, [state], null, NOTHING, context());
+    expect([...first.keys()]).toEqual([
+      SAMPLE_VECTOR_LAYER.id,
+      `${SAMPLE_VECTOR_LAYER.id}:heatmap:2`,
+    ]);
+    expect(spies.vector).toHaveBeenCalledTimes(1);
+    expect(spies.heatmap).toHaveBeenCalledTimes(1);
+
+    drawLayers(spies.adapter, [state], null, first, context());
+    expect(spies.vector).toHaveBeenCalledTimes(1);
+    expect(spies.heatmap).toHaveBeenCalledTimes(1);
+
+    drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_VECTOR_LAYER, { controls: {} })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.vector).toHaveBeenCalledTimes(2);
+    expect(spies.heatmap).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("drawLayers: tile layers", () => {
+  it("hands over the tiles and opacity once, and again when the date or the opacity changes", () => {
+    const spies = adapterWithSpies();
+    const dated = (controls: Record<string, string>) =>
+      layer(SAMPLE_TILE_LAYER, { controls });
+    const first = drawLayers(
+      spies.adapter,
+      [dated({ date: "2026-11-01", opacity: "0.5" })],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.tile).toHaveBeenCalledTimes(1);
+    expect(spies.tile.mock.calls[0]?.[1]).toMatchObject({ opacity: 0.5 });
+
+    drawLayers(
+      spies.adapter,
+      [dated({ date: "2026-11-01", opacity: "0.5" })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.tile).toHaveBeenCalledTimes(1);
+
+    drawLayers(
+      spies.adapter,
+      [dated({ date: "2026-11-02", opacity: "0.5" })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.tile).toHaveBeenCalledTimes(2);
+
+    drawLayers(
+      spies.adapter,
+      [dated({ date: "2026-11-01", opacity: "0.8" })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.tile).toHaveBeenCalledTimes(3);
+  });
+
+  it("uses full opacity when the value is not a number", () => {
+    const spies = adapterWithSpies();
+    drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_TILE_LAYER, { controls: { opacity: "faint" } })],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.tile.mock.calls[0]?.[1]).toMatchObject({ opacity: 1 });
+  });
+});
+
+describe("drawLayers: a definition that is another object, with the same features and controls", () => {
+  it("draws a heatmap again", () => {
+    const spies = adapterWithSpies();
+    const controls = { radius: "16" };
+    const first = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_HEATMAP_LAYER, { features: POINTS, controls })],
+      null,
+      NOTHING,
+      context(),
+    );
+    drawLayers(
+      spies.adapter,
+      [layer({ ...SAMPLE_HEATMAP_LAYER }, { features: POINTS, controls })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.heatmap).toHaveBeenCalledTimes(2);
+  });
+
+  it("draws a vector tile layer and its heatmap source layer again", () => {
+    const spies = adapterWithSpies();
+    const controls = {};
+    const first = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_VECTOR_LAYER, { controls })],
+      null,
+      NOTHING,
+      context(),
+    );
+    drawLayers(
+      spies.adapter,
+      [layer({ ...SAMPLE_VECTOR_LAYER }, { controls })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.vector).toHaveBeenCalledTimes(2);
+    expect(spies.heatmap).toHaveBeenCalledTimes(2);
+    expect(spies.heatmap.mock.calls[1]?.[0]).toBe(
+      `${SAMPLE_VECTOR_LAYER.id}:heatmap:2`,
+    );
+  });
+
+  it("draws a tile layer again", () => {
+    const spies = adapterWithSpies();
+    const controls = { date: "2026-11-01" };
+    const first = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_TILE_LAYER, { controls })],
+      null,
+      NOTHING,
+      context(),
+    );
+    drawLayers(
+      spies.adapter,
+      [layer({ ...SAMPLE_TILE_LAYER }, { controls })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.tile).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("drawLayers: what leaves the map", () => {
+  it("skips a layer that is off and removes one that is no longer drawn", () => {
+    const spies = adapterWithSpies();
+    const on = layer(SAMPLE_FEED_LAYER, { features: POINTS });
+    const first = drawLayers(spies.adapter, [on], null, NOTHING, context());
+    const off = layer(SAMPLE_FEED_LAYER, { enabled: false, features: POINTS });
+    const next = drawLayers(spies.adapter, [off], null, first, context());
+    expect(spies.remove).toHaveBeenCalledExactlyOnceWith(SAMPLE_FEED_LAYER.id);
+    expect(next.size).toBe(0);
+  });
+});
+
+describe("drawLayers: the affected area", () => {
+  const alerts = layer(SAMPLE_ALERT_LAYER, { features: POINTS });
+  const AREA = [sampleArea("zone")];
+
+  it("draws a shown area once, in the colour of the layer's detail", () => {
+    const spies = adapterWithSpies();
+    const first = drawLayers(
+      spies.adapter,
+      [alerts],
+      shown(SAMPLE_ALERT_LAYER.id, AREA),
+      NOTHING,
+      context(),
+    );
+    expect(spies.shape).toHaveBeenCalledTimes(1);
+    expect(spies.shape.mock.calls[0]?.[0]).toBe(DETAIL_LAYER_ID);
+    expect(first.get(DETAIL_LAYER_ID)).toMatchObject({ features: AREA });
+
+    drawLayers(
+      spies.adapter,
+      [alerts],
+      shown(SAMPLE_ALERT_LAYER.id, AREA),
+      first,
+      context(),
+    );
+    expect(spies.shape).toHaveBeenCalledTimes(1);
+    expect(spies.remove).not.toHaveBeenCalled();
+
+    drawLayers(
+      spies.adapter,
+      [alerts],
+      shown(SAMPLE_ALERT_LAYER.id, [...AREA]),
+      first,
+      context(),
+    );
+    expect(spies.shape).toHaveBeenCalledTimes(2);
+  });
+
+  it("removes the area when it stops being shown, and not before", () => {
+    const spies = adapterWithSpies();
+    const first = drawLayers(
+      spies.adapter,
+      [alerts],
+      shown(SAMPLE_ALERT_LAYER.id, AREA),
+      NOTHING,
+      context(),
+    );
+    const next = drawLayers(
+      spies.adapter,
+      [alerts],
+      shown(SAMPLE_ALERT_LAYER.id, [], "loading"),
+      first,
+      context(),
+    );
+    expect(spies.remove).toHaveBeenCalledExactlyOnceWith(DETAIL_LAYER_ID);
+    expect(next.has(DETAIL_LAYER_ID)).toBe(false);
+
+    drawLayers(spies.adapter, [alerts], null, next, context());
+    expect(spies.remove).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws no area for a layer whose definition has no detail source", () => {
+    const spies = adapterWithSpies();
+    const plain = layer(SAMPLE_FEED_LAYER, { features: POINTS });
+    const drawn = drawLayers(
+      spies.adapter,
+      [plain],
+      shown(SAMPLE_FEED_LAYER.id, AREA),
+      NOTHING,
+      context(),
+    );
+    expect(spies.shape).not.toHaveBeenCalled();
+    expect(drawn.has(DETAIL_LAYER_ID)).toBe(false);
+  });
+
+  it("draws no area for a layer that is not in the list", () => {
+    const spies = adapterWithSpies();
+    const drawn = drawLayers(
+      spies.adapter,
+      [alerts],
+      shown("gone", AREA),
+      NOTHING,
+      context(),
+    );
+    expect(spies.shape).not.toHaveBeenCalled();
+    expect(drawn.has(DETAIL_LAYER_ID)).toBe(false);
+  });
+
+  it("draws the area again when the layer's definition is another object", () => {
+    const spies = adapterWithSpies();
+    const first = drawLayers(
+      spies.adapter,
+      [alerts],
+      shown(SAMPLE_ALERT_LAYER.id, AREA),
+      NOTHING,
+      context(),
+    );
+    const replaced = layer({ ...SAMPLE_ALERT_LAYER }, { features: POINTS });
+    drawLayers(
+      spies.adapter,
+      [replaced],
+      shown(SAMPLE_ALERT_LAYER.id, AREA),
+      first,
+      context(),
+    );
+    expect(spies.shape).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("clearDrawn", () => {
+  it("removes every layer that was drawn, the affected area too", () => {
+    const spies = adapterWithSpies();
+    const drawn = drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_ALERT_LAYER, { features: POINTS })],
+      shown(SAMPLE_ALERT_LAYER.id, [sampleArea("zone")]),
+      NOTHING,
+      context(),
+    );
+    clearDrawn(spies.adapter, drawn);
+    expect(spies.remove.mock.calls.map(([id]) => id).sort()).toEqual(
+      [DETAIL_LAYER_ID, SAMPLE_ALERT_LAYER.id].sort(),
+    );
+  });
+
+  it("does nothing when nothing was drawn", () => {
+    const spies = adapterWithSpies();
+    clearDrawn(spies.adapter, NOTHING);
+    expect(spies.remove).not.toHaveBeenCalled();
+  });
+});

@@ -16,18 +16,14 @@ import {
   type CatalogueState,
   type ControlValues,
   describeChosenTime,
-  type FieldValue,
   type IdentifyTarget,
-  isFeedLayer,
   isQueryLayer,
   isRasterTileLayer,
   isVectorTileLayer,
   type LayerAttribution,
   type LayerDefinition,
-  type LayerFeature,
   type LayersUrlState,
   loadsFeatures,
-  parseTime,
   readyLayers,
   resolveControlValues,
   textOrMessage,
@@ -49,6 +45,16 @@ import { type CatalogueMessage, catalogueNotice } from "./catalogueNotice";
 import { type Link, type Reconciled, reconcile } from "./catalogueReconcile";
 import { type CatalogueView, catalogueView, loadFailed } from "./catalogueView";
 import {
+  choicesOf,
+  creditsOf,
+  featuresFor,
+  layerStates,
+  selectedOf,
+  stillOff,
+  turnedOffOf,
+  urlValueOf,
+} from "./dataLayersView";
+import {
   askableLayers,
   type IdentifiedEntry,
   IdentifyRun,
@@ -58,7 +64,18 @@ import {
   stillCurrent,
 } from "./identifyRun";
 import { errorKind, type LayerStatus } from "./layerStatus";
-import { type LoadResult, loadOutcome } from "./loadOutcome";
+import type {
+  DataLayerState,
+  DetailState,
+  FeatureHit,
+  IdentifiedByLayer,
+  LayersViewState,
+  OpenSelection,
+  SelectedFeature,
+  TurnedOff,
+  UndoOffer,
+} from "./layerTypes";
+import { loadOutcome } from "./loadOutcome";
 import {
   type AnnouncedStates,
   type LimitedLayer,
@@ -67,7 +84,6 @@ import {
 } from "./loadReport";
 import {
   planLoads,
-  type QueryView,
   rememberWindows,
   viewZoomLimit,
   type WantedLoad,
@@ -75,7 +91,14 @@ import {
 } from "./loadRequests";
 
 export { IDENTIFY_TIMEOUT_MS, MAX_IDENTIFY_LAYERS } from "./identifyRun";
-export type { CatalogueView, LayerStatus };
+export type {
+  CatalogueView,
+  DataLayerState,
+  DetailState,
+  LayerStatus,
+  SelectedFeature,
+  TurnedOff,
+};
 
 /**
  * How long the Undo after turning layers off stays on offer, in milliseconds.
@@ -83,44 +106,6 @@ export type { CatalogueView, LayerStatus };
  * read it and to reach Undo by keyboard.
  */
 export const UNDO_TIMEOUT_MS = 10_000;
-
-/** One layer as the ui shows it. */
-export interface DataLayerState {
-  /** The layer as the host defined it: its name, source, style, controls and legend. */
-  readonly definition: LayerDefinition;
-  /** Whether the person has turned the layer on. */
-  readonly enabled: boolean;
-  /** Every control's value, resolved against the definition. */
-  readonly controls: ControlValues;
-  /** What the layer is doing, such as loading, ready or failed (see `LayerStatus`). */
-  readonly status: LayerStatus;
-  /** The loaded features, in the order the provider sent them. */
-  readonly features: readonly LayerFeature[];
-  /** The id of the list's sort option. */
-  readonly sortId: string;
-  /** The features in list order. */
-  readonly sorted: readonly LayerFeature[];
-}
-
-/** The feature whose card is open, with its layer. */
-export interface SelectedFeature {
-  /** The layer the feature belongs to, with its state. */
-  readonly layer: DataLayerState;
-  /** The loaded feature. */
-  readonly feature: LayerFeature;
-}
-
-/** A feature's affected area, loaded on request. */
-export interface DetailState {
-  /** The layer the feature belongs to. */
-  readonly layerId: string;
-  /** The feature whose affected area this is. */
-  readonly featureId: string;
-  /** `loading` while the provider answers, `shown` once the shapes are there, `error` when the request failed. */
-  readonly status: "loading" | "shown" | "error";
-  /** The shapes to draw. Empty until `status` is `shown`. */
-  readonly shapes: readonly LayerFeature[];
-}
 
 /** What a tap that asked raster layers came to. */
 export interface IdentifyResult {
@@ -132,16 +117,6 @@ export interface IdentifyResult {
 
 /** What can hold the countdown to an Undo offer's expiry: the pointer over its status, or focus inside it. */
 export type UndoHolder = "pointer" | "focus";
-
-/** The batch of layers that was last turned off at once, which Undo would turn back on. */
-export interface TurnedOff {
-  /** How many layers Undo would turn back on: those of the batch that are still off and still in the catalogue. */
-  readonly count: number;
-  /** The ids Undo would turn back on, so the ui can find the group they belong to by its layers, whatever the language calls it. */
-  readonly ids: readonly string[];
-  /** The `group` the ui passed to `turnOff`, or null when the action covered every layer. */
-  readonly group: string | null;
-}
 
 /** What {@link useDataLayers} returns: the layers' state and every action on them. */
 export interface DataLayers {
@@ -356,10 +331,7 @@ export interface UseDataLayersOptions {
   readonly now?: () => number;
 }
 
-interface State {
-  readonly enabled: readonly string[];
-  /** Every listed layer's control values. */
-  readonly controls: Readonly<Record<string, ControlValues>>;
+interface State extends LayersViewState {
   /** The link's layers that no list has answered for yet. */
   readonly link: Link;
   /** The list the choices were last reconciled with. */
@@ -368,49 +340,27 @@ interface State {
   readonly reconciled: CatalogueState | null;
   /** What the last change to the catalogue asks the hook to say and forget once it is committed. */
   readonly notice: CatalogueNotice | null;
-  readonly sorts: Readonly<Record<string, string>>;
-  readonly results: Readonly<Record<string, LoadResult>>;
   readonly retries: Readonly<Record<string, number>>;
-  /** The tiles each tile layer found no imagery for, by layer id (see `reportTilesUnavailable`). */
-  readonly tilesUnavailable: Readonly<Record<string, string>>;
-  /** The tiles each tile layer is still waiting for its first of, by layer id (see `reportTilesSlow`). */
-  readonly tilesSlow: Readonly<Record<string, string>>;
-  /** The tiles each vector tile layer was found to have in another format, by layer id (see `reportTilesWrongFormat`). */
-  readonly tilesWrongFormat: Readonly<Record<string, string>>;
   /**
    * What each tile layer found at the last tap that answered for it. It sits
    * apart from `results`, which feeds the list and the drawing, because these
    * features are neither listed nor drawn and their ids are not stable.
    */
-  readonly identified: Readonly<Record<string, IdentifiedEntry>>;
+  readonly identified: IdentifiedByLayer;
   /** A tap is waiting for the layers it asked. */
   readonly identifying: boolean;
   /**
    * The open card's feature. Its snapshot keeps the card open when a query
    * layer refreshes for another part of the map and no longer lists it.
    */
-  readonly selection: {
-    readonly layerId: string;
-    readonly featureId: string;
-    readonly snapshot?: LayerFeature;
-  } | null;
-  readonly choices:
-    | readonly { readonly layerId: string; readonly featureId: string }[]
-    | null;
-  /** What the map last showed, for query layers. */
-  readonly view: QueryView | null;
+  readonly selection: OpenSelection | null;
+  readonly choices: readonly FeatureHit[] | null;
   readonly focusRequest: number;
   /** The `focusRequest` that has been acted on. */
   readonly focusHandled: number;
   readonly detail: DetailState | null;
   /** The last batch turned off at once, for Undo. */
   readonly undo: UndoOffer | null;
-}
-
-/** The layers a batch turned off, and the group whose action asked, if any. */
-interface UndoOffer {
-  readonly ids: readonly string[];
-  readonly group: string | null;
 }
 
 /** A change to the catalogue that is to be said aloud, and the layers that went with it. */
@@ -434,17 +384,6 @@ function withoutRemoved(
   const ids = offer.ids.filter((id) => !removed.includes(id));
   return ids.length > 0 ? { ...offer, ids } : null;
 }
-
-/** The layers of an offer that Undo would turn on: still off, and still in the catalogue. */
-function stillOff(
-  offer: UndoOffer,
-  enabled: readonly string[],
-  known: ReadonlyMap<string, LayerDefinition>,
-): string[] {
-  return offer.ids.filter((id) => known.has(id) && !enabled.includes(id));
-}
-
-const OFF: LoadResult = { status: { kind: "off" }, features: [] };
 
 /**
  * The state at mount: the link's layers wait, and are resolved at once when
@@ -535,12 +474,6 @@ function withoutTraces(state: State, ids: ReadonlySet<string>): State {
   };
 }
 
-/** A feature to open, by its layer and its id. */
-interface FeatureHit {
-  readonly layerId: string;
-  readonly featureId: string;
-}
-
 /**
  * The state with these features open: one opens its card, several open the
  * list to choose from. `focus` asks for the card or list to take focus.
@@ -598,15 +531,6 @@ function withoutStaleIdentified(
         ...withoutOpenIn(state, new Set([id])),
         identified: without(state.identified, new Set([id])),
       };
-}
-
-/** The features a layer has: those a tap found for it, else the `loaded` ones (a feed's or a query's). */
-function featuresFor(
-  identified: State["identified"],
-  layerId: string,
-  loaded: readonly LayerFeature[] | undefined,
-): readonly LayerFeature[] | undefined {
-  return identified[layerId]?.features ?? loaded;
 }
 
 /**
@@ -707,20 +631,6 @@ function tilesOf(
     : null;
 }
 
-/** The status of a tile layer that is on: a wrong format outranks unavailable, which outranks slow, which outranks nothing reported. */
-function tileStatusKind(
-  state: State,
-  id: string,
-): "on" | "tiles-slow" | "tiles-unavailable" | "tiles-format" {
-  if (state.tilesWrongFormat[id] !== undefined) {
-    return "tiles-format";
-  }
-  if (state.tilesUnavailable[id] !== undefined) {
-    return "tiles-unavailable";
-  }
-  return state.tilesSlow[id] === undefined ? "on" : "tiles-slow";
-}
-
 /**
  * What is known of reported tiles (slow or unavailable) once the layer asks for
  * `tiles`: nothing, if they are not the ones that were reported.
@@ -736,61 +646,6 @@ function reportedTilesFor(
   const rest = { ...reported };
   delete rest[id];
   return rest;
-}
-
-/** A value to sort by: numbers and readable times as numbers, else text. */
-function sortable(value: FieldValue | undefined): number | string | null {
-  if (typeof value === "number") {
-    return value;
-  }
-  if (typeof value === "string") {
-    return parseTime(value) ?? value;
-  }
-  return null;
-}
-
-function compare(
-  a: FieldValue | undefined,
-  b: FieldValue | undefined,
-  collator: Intl.Collator,
-): number {
-  const left = sortable(a);
-  const right = sortable(b);
-  if (left === null || right === null) {
-    if (left === right) {
-      return 0;
-    }
-    // A missing value sorts last.
-    return left === null ? 1 : -1;
-  }
-  if (typeof left === "number" && typeof right === "number") {
-    return left - right;
-  }
-  return collator.compare(String(left), String(right));
-}
-
-function sortFeatures(
-  definition: LayerDefinition,
-  features: readonly LayerFeature[],
-  sortId: string,
-  collator: Intl.Collator,
-): readonly LayerFeature[] {
-  if (!isFeedLayer(definition)) {
-    return features;
-  }
-  const sorts = definition.list.sorts;
-  const sort = sorts.find((item) => item.id === sortId) ?? sorts[0];
-  if (!sort) {
-    return features;
-  }
-  const direction = sort.direction === "desc" ? -1 : 1;
-  return [...features].sort((a, b) => {
-    const order = compare(a.fields[sort.field], b.fields[sort.field], collator);
-    // Missing values stay last whichever way the list runs.
-    const missing =
-      a.fields[sort.field] == null || b.fields[sort.field] == null;
-    return missing ? order : order * direction;
-  });
 }
 
 /**
@@ -1543,110 +1398,35 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   );
 
   const layers = useMemo(
-    () =>
-      definitions.map((definition): DataLayerState => {
-        const id = definition.id;
-        const enabled = state.enabled.includes(id);
-        let result = OFF;
-        const limit = enabled ? viewZoomLimit(definition, state.view) : null;
-        if (limit) {
-          result = { status: limit, features: [] };
-        } else if (enabled) {
-          result =
-            state.results[id] ??
-            (loadsFeatures(definition)
-              ? { status: { kind: "loading" }, features: [] }
-              : {
-                  status: { kind: tileStatusKind(state, id) },
-                  features: [],
-                });
-        }
-        const sortId =
-          state.sorts[id] ??
-          (isFeedLayer(definition) ? (definition.list.sorts[0]?.id ?? "") : "");
-        return {
-          definition,
-          enabled,
-          controls: state.controls[id] ?? {},
-          status: result.status,
-          features: result.features,
-          sortId,
-          sorted: sortFeatures(definition, result.features, sortId, collator),
-        };
-      }),
+    () => layerStates(definitions, state, collator),
     [collator, definitions, state],
   );
 
-  const selected = useMemo(() => {
-    const selection = state.selection;
-    const layer = layers.find(
-      (item) => item.definition.id === selection?.layerId,
-    );
-    // A query layer's card stays open when a refresh for another part of the
-    // map no longer lists its feature. Other layers close it, as they reload.
-    const feature =
-      featuresFor(
-        state.identified,
-        layer?.definition.id ?? "",
-        layer?.features,
-      )?.find((item) => item.id === selection?.featureId) ??
-      (layer?.enabled && isQueryLayer(layer.definition)
-        ? selection?.snapshot
-        : undefined);
-    return layer && feature ? { layer, feature } : null;
-  }, [layers, state.identified, state.selection]);
+  const selected = useMemo(
+    () => selectedOf(layers, state.identified, state.selection),
+    [layers, state.identified, state.selection],
+  );
 
-  const choices = useMemo<readonly SelectedFeature[] | null>(() => {
-    if (!state.choices) {
-      return null;
-    }
-    const found = state.choices.flatMap((choice) => {
-      const layer = layers.find(
-        (item) => item.definition.id === choice.layerId,
-      );
-      const feature = featuresFor(
-        state.identified,
-        choice.layerId,
-        layer?.features,
-      )?.find((item) => item.id === choice.featureId);
-      return layer && feature ? [{ layer, feature }] : [];
-    });
-    return found.length > 0 ? found : null;
-  }, [layers, state.identified, state.choices]);
+  const choices = useMemo(
+    () => choicesOf(layers, state.identified, state.choices),
+    [layers, state.identified, state.choices],
+  );
 
-  const turnedOff = useMemo<TurnedOff | null>(() => {
-    const ids = offer ? stillOff(offer, state.enabled, byId) : [];
-    return offer && ids.length > 0
-      ? { count: ids.length, ids, group: offer.group }
-      : null;
-  }, [offer, state.enabled, byId]);
+  const turnedOff = useMemo(
+    () => turnedOffOf(offer, state.enabled, byId),
+    [offer, state.enabled, byId],
+  );
 
-  const urlValue = useMemo<LayersUrlState>(() => {
-    const { waiting, controls: linked } = state.link;
-    return {
-      enabled: [...state.enabled, ...waiting],
-      controls: Object.fromEntries([
-        ...state.enabled.map((id) => [id, state.controls[id] ?? {}]),
-        ...waiting.map((id) => [id, linked[id] ?? {}]),
-      ]),
-    };
-  }, [state.enabled, state.controls, state.link]);
+  const urlValue = useMemo(
+    () => urlValueOf(state.enabled, state.controls, state.link),
+    [state.enabled, state.controls, state.link],
+  );
 
-  // Several layers can share a provider; its credit is listed once. A
-  // provider's notice that asks for the year gets the current one.
   const year = String(new Date(now()).getUTCFullYear());
-  const credits = useMemo(() => {
-    const byText = new Map<string, LayerAttribution>();
-    for (const id of state.enabled) {
-      for (const credit of byId.get(id)?.attribution ?? []) {
-        const text = credit.text.replaceAll("{year}", year);
-        if (!byText.has(text)) {
-          byText.set(text, { ...credit, text });
-        }
-      }
-    }
-    return [...byText.values()];
-  }, [state.enabled, byId, year]);
+  const credits = useMemo(
+    () => creditsOf(state.enabled, byId, year),
+    [state.enabled, byId, year],
+  );
 
   return {
     layers,
