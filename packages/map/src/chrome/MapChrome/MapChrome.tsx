@@ -168,11 +168,15 @@ interface Measurements {
  * browser reports 0) and the box it draws is what sits in the slot.
  */
 function placedTop(child: HTMLElement): number {
-  if (getComputedStyle(child).display !== "contents") {
-    return child.offsetTop;
+  let placed = child;
+  while (getComputedStyle(placed).display === "contents") {
+    const drawn = placed.firstElementChild;
+    if (!(drawn instanceof HTMLElement)) {
+      break;
+    }
+    placed = drawn;
   }
-  const drawn = child.firstElementChild;
-  return drawn instanceof HTMLElement ? drawn.offsetTop : child.offsetTop;
+  return placed.offsetTop;
 }
 
 /**

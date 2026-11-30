@@ -818,6 +818,56 @@ describe("MapChrome layout", () => {
       expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
+    it("reads through elements that add no box when one is inside another", () => {
+      mount({
+        bottomCentre: (
+          <>
+            <div data-status-message="" data-testid="status">
+              message
+            </div>
+            <div style={{ display: "contents" }} data-testid="host">
+              <div style={{ display: "contents" }} data-testid="inner">
+                <section data-testid="toolbar">toolbar</section>
+              </div>
+            </div>
+          </>
+        ),
+      });
+      resize(390, 800);
+      place("bottom-centre", 800 - 12 - 148, 148);
+      placeChild(screen.getByTestId("status"), 0, 40);
+      placeChild(screen.getByTestId("host"), 0, 0);
+      placeChild(screen.getByTestId("inner"), 0, 0);
+      placeChild(screen.getByTestId("toolbar"), 48, 100);
+      act(() => {
+        observers.trigger();
+      });
+      expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
+    });
+
+    it("falls back to the element's own place when one that adds no box has drawn nothing yet", () => {
+      mount({
+        bottomCentre: (
+          <>
+            <div data-status-message="" data-testid="status">
+              message
+            </div>
+            <div style={{ display: "contents" }} data-testid="host" />
+          </>
+        ),
+      });
+      resize(390, 800);
+      place("bottom-centre", 800 - 12 - 48, 48);
+      placeChild(screen.getByTestId("status"), 0, 40);
+      placeChild(screen.getByTestId("host"), 48, 0);
+      act(() => {
+        observers.trigger();
+      });
+      // The message and its gap (48 px, to where the empty host starts) are
+      // taken out of the slot's height, not 0 px as a host's own offset says.
+      expect(surfaceValue.endStackZoomHeight).toBe(648);
+    });
+
     it("is the stack's own height when no status message is shown", () => {
       mount({ bottomCentre: <div data-testid="toolbar">toolbar</div> });
       resize(390, 800);

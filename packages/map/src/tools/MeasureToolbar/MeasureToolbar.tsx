@@ -38,9 +38,6 @@ export interface MeasureToolbarProps {
  *   settle (see `useMeasure`), not by a live region of its own.
  *   The controls are all reachable with Tab rather than a single roving tab
  *   stop, which keeps the mode switch's own arrow keys unambiguous.
- *   The published edge is `getBoundingClientRect().top`, in viewport pixels,
- *   which equals the chrome container's own coordinates when the container
- *   fills the viewport.
  */
 export function MeasureToolbar({
   measure,

@@ -184,22 +184,69 @@ describe("the private measure toolbar element", () => {
     expect(element.contains(document.activeElement)).toBe(true);
   });
 
-  it("leaves focus where something else put it while its switch was drawing", async () => {
-    const opener = document.createElement("button");
-    document.body.append(opener);
-    const element = document.createElement(
-      tags.measure,
-    ) as MeasureToolbarElement;
-    element.content = content;
-    document.body.append(element);
-    element.flush();
-    opener.focus();
+  describe("when something else has focus", () => {
+    const outsiders: HTMLElement[] = [];
+    const outsider = () => {
+      const other = document.createElement("button");
+      document.body.append(other);
+      outsiders.push(other);
+      return other;
+    };
+    /** Lets every pending microtask run, so a focus move that was going to happen has. */
+    const settled = () => new Promise((done) => setTimeout(done, 0));
+    const connect = () => {
+      const element = document.createElement(
+        tags.measure,
+      ) as MeasureToolbarElement;
+      element.content = content;
+      document.body.append(element);
+      return element;
+    };
+    afterEach(() => {
+      for (const other of outsiders.splice(0)) {
+        other.remove();
+      }
+    });
 
-    await element.updateComplete;
+    it("leaves it where it went between joining the page and drawing", async () => {
+      const element = connect();
+      const moved = outsider();
+      moved.focus();
 
-    expect(document.activeElement).toBe(opener);
-    opener.remove();
-    element.remove();
+      await element.updateComplete;
+      await settled();
+
+      expect(document.activeElement).toBe(moved);
+      element.remove();
+    });
+
+    it("leaves it on what a parent focused after the element joined, even before its first draw", async () => {
+      const opener = outsider();
+      const element = connect();
+      opener.focus();
+      element.flush();
+
+      await element.updateComplete;
+      await settled();
+
+      expect(document.activeElement).toBe(opener);
+      element.remove();
+    });
+
+    it("takes it when it was already somewhere else and nothing has moved it since", async () => {
+      outsider().focus();
+      const element = connect();
+
+      await element.updateComplete;
+
+      try {
+        await vi.waitFor(() =>
+          expect(element.contains(document.activeElement)).toBe(true),
+        );
+      } finally {
+        element.remove();
+      }
+    });
   });
 
   it("does not take focus again when a property changes", async () => {

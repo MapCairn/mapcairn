@@ -74,6 +74,8 @@ export class MeasureToolbarElement extends PrivateElement {
   done: (() => void) | undefined = undefined;
 
   readonly #modes = this.#modeSwitch();
+  /** What had focus as this element joined the page, before any parent effect or later action moved it. */
+  #focusedOnConnection: Element | null = null;
 
   constructor() {
     super();
@@ -102,8 +104,13 @@ export class MeasureToolbarElement extends PrivateElement {
     control.direction = this.direction;
   }
 
+  override connectedCallback(): void {
+    this.#focusedOnConnection = document.activeElement;
+    super.connectedCallback();
+  }
+
   protected override firstUpdated(): void {
-    void this.#focusFirstButton(document.activeElement);
+    void this.#focusFirstButton();
   }
 
   protected override render(): unknown {
@@ -173,15 +180,14 @@ export class MeasureToolbarElement extends PrivateElement {
 
   /**
    * Focus goes to the first button once the switch has drawn its own, unless
-   * something has taken focus meanwhile: a parent that returns focus to the
-   * control that opened a surface does so as it commits, before the switch has
-   * drawn, and must not be overruled.
-   *
-   * @param had What had focus when this element first drew.
+   * something has taken focus since the element joined the page: a parent that
+   * returns focus to the control that opened a surface does so as it commits,
+   * and a person may have moved on while the elements loaded. Neither is
+   * overruled.
    */
-  async #focusFirstButton(had: Element | null): Promise<void> {
+  async #focusFirstButton(): Promise<void> {
     await this.#modes.updateComplete;
-    if (document.activeElement !== had) {
+    if (document.activeElement !== this.#focusedOnConnection) {
       return;
     }
     this.querySelector("button")?.focus();
