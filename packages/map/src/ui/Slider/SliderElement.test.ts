@@ -67,6 +67,12 @@ describe("the private slider element", () => {
     expect(slider().getAttribute("aria-valuetext")).toBe("50%");
   });
 
+  it("holds a fractional value in a range that is not the input's default", async () => {
+    await mountSlider({ min: 0, max: 1, step: 0.25, value: 0.75 });
+
+    expect(slider()).toHaveValue("0.75");
+  });
+
   it("shows the formatted value as visible text", async () => {
     await mountSlider({ value: 30, testId: "opacity" });
 

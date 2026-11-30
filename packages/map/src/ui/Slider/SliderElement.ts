@@ -83,6 +83,8 @@ export class SliderElement extends PrivateElement {
 
   protected override render(): unknown {
     const text = this.formatValue(this.value);
+    // The value comes last: a browser rounds it to the range and step it has
+    // when it is set, so `min`, `max` and `step` must already be there.
     return html`<div class=${styles.header}>
         <label class=${styles.label} for=${this.controlId}>${this.label}</label>
         <span class=${styles.value} data-testid=${this.#testId("value") ?? nothing}>${text}</span>
