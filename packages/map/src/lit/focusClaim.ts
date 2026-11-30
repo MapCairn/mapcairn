@@ -3,9 +3,11 @@
 
 /**
  * Whether something that is about to leave the page had focus, so a part can
- * hand focus on and leave someone who has moved elsewhere alone. The Layers
- * section uses it where a button goes while the person is on it: a turn-off
- * button that Undo replaces, and Try again when the catalogue recovers.
+ * hand focus on and leave someone who has moved elsewhere alone. A private
+ * element uses it where a button goes while the person is on it: a turn-off
+ * button that Undo replaces, Try again when the catalogue recovers and Try
+ * again when the language loads. It wraps the element's draw with
+ * {@link FocusClaim.during}, and decides for itself when the thing is gone.
  */
 export class FocusClaim {
   #had = false;

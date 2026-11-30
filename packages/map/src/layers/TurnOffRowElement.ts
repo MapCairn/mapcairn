@@ -6,9 +6,9 @@ import {
   type PropertyDeclarations,
   type PropertyValues,
 } from "lit";
+import { FocusClaim } from "../lit/focusClaim";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
 import { buttonTemplate } from "../ui/Button/buttonTemplate";
-import { FocusClaim } from "./focusClaim";
 import * as styles from "./Layers.css";
 import type { TurnOffButton, TurnOffRowView, UndoOffer } from "./turnOffView";
 import { UndoHold } from "./undoHold";

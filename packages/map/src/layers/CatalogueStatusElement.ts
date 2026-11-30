@@ -7,6 +7,7 @@ import {
   type PropertyValues,
 } from "lit";
 import { drawIcon } from "../lit/drawIcon";
+import { FocusClaim } from "../lit/focusClaim";
 import {
   ARROW_CLOCKWISE_ICON,
   CIRCLE_NOTCH_ICON,
@@ -24,7 +25,6 @@ import {
   type RetryRow,
 } from "./catalogueStatusView";
 import type { CatalogueView } from "./catalogueView";
-import { FocusClaim } from "./focusClaim";
 import * as styles from "./Layers.css";
 
 const IDLE: RetryLook = { retrying: false, now: false };
