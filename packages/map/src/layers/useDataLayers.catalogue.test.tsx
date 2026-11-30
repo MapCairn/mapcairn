@@ -95,12 +95,13 @@ describe("server rendering a catalogue", () => {
     expect(html).not.toContain(SAMPLE_FEED_LAYER.name);
   });
 
-  it("renders a runtime catalogue as loading, with the section saying so, no layers and no request", () => {
+  it("renders a runtime catalogue as loading, with the section marked busy, no layers and no request", () => {
     const { catalogue, load } = runtimeCatalogue();
     expect(catalogue.getState()).toEqual({ status: "loading" });
     const html = renderToString(treeFor(catalogue));
     expect(html).not.toContain(SAMPLE_FEED_LAYER.name);
-    expect(html).toContain("Loading layers");
+    // The status is a private element, drawn once the browser has loaded it.
+    expect(html).not.toContain("Loading layers");
     expect(html).toContain('aria-busy="true"');
     expect(load).not.toHaveBeenCalled();
   });
