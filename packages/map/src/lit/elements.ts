@@ -7,6 +7,7 @@
  */
 import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
+import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
@@ -18,6 +19,7 @@ import type { PrivateElementTags } from "./privateElements";
 /** Defines the private elements and gives the names they were defined under. */
 export function definePrivateElements(): PrivateElementTags {
   return {
+    basemap: defineBasemapPicker(),
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
