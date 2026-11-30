@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  evaluatePointStyle,
+  evaluateShapeStyle,
+  type FeedLayerDefinition,
+  type FieldValue,
+  isShapeStyle,
+  type LegendEntry,
+  type MessageCatalogue,
+} from "@mapcairn/core";
+import type { MarkerGlyphProps, ShapeGlyphProps } from "./glyphGeometry";
+
+/** Which glyph to draw and with what: a shape (polygon or line) or a marker. */
+export type GlyphSpec =
+  | ({ readonly kind: "shape" } & ShapeGlyphProps)
+  | ({ readonly kind: "marker" } & MarkerGlyphProps);
+
+/** How big a feature's marker is drawn. */
+export interface FeatureGlyphSize {
+  /** Draws a point's marker at exactly this radius, instead of the map's. */
+  readonly radius?: number;
+  /** Otherwise draws it at the map's radius, but no larger than this. */
+  readonly maxRadius?: number;
+}
+
+/**
+ * How the map draws one feature, from its layer's style: its marker for a
+ * point, its fill or stroke for a polygon or line. The React `FeatureGlyph`
+ * and the Lit templates both draw what this says.
+ */
+export function featureGlyphSpec(
+  definition: FeedLayerDefinition,
+  fields: Readonly<Record<string, FieldValue>>,
+  messages: MessageCatalogue,
+  { radius, maxRadius = Number.POSITIVE_INFINITY }: FeatureGlyphSize = {},
+): GlyphSpec {
+  const { style } = definition;
+  if (isShapeStyle(style)) {
+    const look = evaluateShapeStyle(style, fields, messages);
+    return {
+      kind: "shape",
+      swatch: style.geometry,
+      colour: look.colour,
+      pattern: look.pattern,
+      dash: look.dash,
+      width: look.width,
+    };
+  }
+  const marker = evaluatePointStyle(style, fields);
+  return {
+    kind: "marker",
+    shape: marker.shape,
+    colour: marker.colour,
+    radius: radius ?? Math.min(marker.radius, maxRadius),
+  };
+}
+
+/** How one line of a legend is drawn. */
+export function legendGlyphSpec(entry: LegendEntry): GlyphSpec {
+  if (entry.swatch === "area" || entry.swatch === "line") {
+    return {
+      kind: "shape",
+      swatch: entry.swatch,
+      colour: entry.colour,
+      pattern: entry.pattern,
+      dash: entry.dash,
+      width: entry.width,
+    };
+  }
+  return {
+    kind: "marker",
+    shape: entry.shape,
+    colour: entry.colour,
+    radius: entry.radius,
+  };
+}

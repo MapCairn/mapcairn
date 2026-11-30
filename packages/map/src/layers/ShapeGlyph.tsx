@@ -1,64 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { FillPattern, LineDash, PaletteSlot } from "@mapcairn/core";
-import { tokenValues } from "@mapcairn/theme";
 import { useId } from "react";
+import {
+  type PatternMarks,
+  type ShapeGlyphProps,
+  shapeGlyphGeometry,
+} from "./glyphGeometry";
 import * as styles from "./Layers.css";
-import { paletteColour } from "./mapFeatures";
 
-const { edge, halo } = tokenValues.dataMarker;
+export type { ShapeGlyphProps } from "./glyphGeometry";
 
-const WIDTH = 28;
-const HEIGHT = 16;
-
-/** The widest stroke the swatch can show; wider strokes are drawn at this width. */
-const MAX_STROKE = 6;
-
-/** Opacity of an area swatch's fill, close to the map's own fill so the key looks like the map. */
-const AREA_FILL_OPACITY = 0.7;
-
-/** The dash array of a line style, in swatch pixels. */
-const DASH_ARRAY: Readonly<Record<LineDash, string | undefined>> = {
-  solid: undefined,
-  dashed: "4 3",
-  dotted: "1 3",
-};
-
-/** Props for {@link ShapeGlyph}. */
-export interface ShapeGlyphProps {
-  /** An area (a filled box) or a line (a stroke). */
-  readonly swatch: "area" | "line";
-  readonly colour: PaletteSlot;
-  /** Hatching over an area's fill. Defaults to none. */
-  readonly pattern?: FillPattern;
-  /** Dashing of the outline or line. Defaults to solid. */
-  readonly dash?: LineDash;
-  /** Outline or line width in pixels. Defaults to 1.5 for an area and 3 for a line. */
-  readonly width?: number;
-}
-
-/** The marks of one hatching pattern, in a 6 pixel cell. */
-function PatternMarks({ pattern }: { pattern: Exclude<FillPattern, "solid"> }) {
-  switch (pattern) {
-    case "stripes":
-      return (
-        <path
-          d="M-1,1 L1,-1 M0,6 L6,0 M5,7 L7,5"
-          stroke={edge}
-          strokeWidth={1}
-        />
-      );
-    case "crosshatch":
-      return (
-        <path
-          d="M-1,1 L1,-1 M0,6 L6,0 M5,7 L7,5 M-1,5 L1,7 M0,0 L6,6 M5,-1 L7,1"
-          stroke={edge}
-          strokeWidth={0.8}
-        />
-      );
-    case "dots":
-      return <circle cx={3} cy={3} r={1.1} fill={edge} />;
+/** The marks of one hatching pattern. */
+function Marks({ marks }: { marks: PatternMarks }) {
+  if (marks.kind === "dot") {
+    return <circle cx={marks.cx} cy={marks.cy} r={marks.r} fill={marks.fill} />;
   }
+  return (
+    <path d={marks.d} stroke={marks.stroke} strokeWidth={marks.strokeWidth} />
+  );
 }
 
 /**
@@ -67,96 +26,89 @@ function PatternMarks({ pattern }: { pattern: Exclude<FillPattern, "solid"> }) {
  * over its hatching and ink outline, or the coloured line over a white
  * casing. Decorative: the words beside it carry the meaning. Colours are SVG
  * attributes, not styles, so they need nothing from the
- * Content-Security-Policy.
+ * Content-Security-Policy. The numbers come from `shapeGlyphGeometry`, which
+ * the Lit `shapeGlyphTemplate` draws from too.
  */
-export function ShapeGlyph({
-  swatch,
-  colour,
-  pattern = "solid",
-  dash = "solid",
-  width,
-}: ShapeGlyphProps) {
+export function ShapeGlyph(props: ShapeGlyphProps) {
   const patternId = `mapcairn-hatch-${useId().replaceAll(":", "")}`;
-  const fill = paletteColour(colour);
-  const stroke = Math.min(width ?? (swatch === "area" ? 1.5 : 3), MAX_STROKE);
-  const dashArray = DASH_ARRAY[dash];
-  const hatched = swatch === "area" && pattern !== "solid";
+  const geometry = shapeGlyphGeometry(props);
+  const { box, line, hatch } = geometry;
   return (
     <svg
       className={styles.glyph}
-      width={WIDTH}
-      height={HEIGHT}
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      width={geometry.width}
+      height={geometry.height}
+      viewBox={geometry.viewBox}
       aria-hidden="true"
       focusable="false"
-      data-pattern={hatched ? pattern : undefined}
+      data-pattern={hatch?.pattern}
     >
-      {hatched ? (
+      {hatch ? (
         <defs>
           <pattern
             id={patternId}
-            width={6}
-            height={6}
+            width={hatch.cell}
+            height={hatch.cell}
             patternUnits="userSpaceOnUse"
           >
-            <PatternMarks pattern={pattern} />
+            <Marks marks={hatch.marks} />
           </pattern>
         </defs>
       ) : null}
-      {swatch === "area" ? (
+      {props.swatch === "area" ? (
         <>
           <rect
             data-part="fill"
-            x={1.5}
-            y={1.5}
-            width={WIDTH - 3}
-            height={HEIGHT - 3}
-            fill={fill}
-            fillOpacity={AREA_FILL_OPACITY}
+            x={box.x}
+            y={box.y}
+            width={box.width}
+            height={box.height}
+            fill={geometry.fill}
+            fillOpacity={geometry.fillOpacity}
           />
-          {hatched ? (
+          {hatch ? (
             <rect
               data-part="hatch"
-              x={1.5}
-              y={1.5}
-              width={WIDTH - 3}
-              height={HEIGHT - 3}
+              x={box.x}
+              y={box.y}
+              width={box.width}
+              height={box.height}
               fill={`url(#${patternId})`}
             />
           ) : null}
           <rect
             data-part="outline"
-            x={1.5}
-            y={1.5}
-            width={WIDTH - 3}
-            height={HEIGHT - 3}
+            x={box.x}
+            y={box.y}
+            width={box.width}
+            height={box.height}
             fill="none"
-            stroke={edge}
-            strokeWidth={stroke}
-            strokeDasharray={dashArray}
+            stroke={geometry.edge}
+            strokeWidth={geometry.stroke}
+            strokeDasharray={geometry.dashArray}
           />
         </>
       ) : (
         <>
           <line
             data-part="casing"
-            x1={2}
-            y1={HEIGHT / 2}
-            x2={WIDTH - 2}
-            y2={HEIGHT / 2}
-            stroke={halo}
-            strokeWidth={stroke + 3}
+            x1={line.x1}
+            y1={line.y}
+            x2={line.x2}
+            y2={line.y}
+            stroke={geometry.halo}
+            strokeWidth={geometry.casingStroke}
             strokeLinecap="butt"
           />
           <line
             data-part="line"
-            x1={2}
-            y1={HEIGHT / 2}
-            x2={WIDTH - 2}
-            y2={HEIGHT / 2}
-            stroke={fill}
-            strokeWidth={stroke}
-            strokeDasharray={dashArray}
+            x1={line.x1}
+            y1={line.y}
+            x2={line.x2}
+            y2={line.y}
+            stroke={geometry.fill}
+            strokeWidth={geometry.stroke}
+            strokeDasharray={geometry.dashArray}
             strokeLinecap="butt"
           />
         </>

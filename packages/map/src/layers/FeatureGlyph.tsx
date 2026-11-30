@@ -11,6 +11,7 @@ import {
   resolveText,
 } from "@mapcairn/core";
 import { useMessages } from "../services";
+import { featureGlyphSpec, type GlyphSpec, legendGlyphSpec } from "./glyphSpec";
 import { MarkerGlyph } from "./MarkerGlyph";
 import { ShapeGlyph } from "./ShapeGlyph";
 
@@ -47,50 +48,38 @@ export function FeatureGlyph({
   definition,
   fields,
   radius,
-  maxRadius = Number.POSITIVE_INFINITY,
+  maxRadius,
 }: FeatureGlyphProps) {
   const messages = useMessages();
-  const { style } = definition;
-  if (isShapeStyle(style)) {
-    const look = evaluateShapeStyle(style, fields, messages);
-    return (
-      <ShapeGlyph
-        swatch={style.geometry}
-        colour={look.colour}
-        pattern={look.pattern}
-        dash={look.dash}
-        width={look.width}
-      />
-    );
-  }
-  const marker = evaluatePointStyle(style, fields);
   return (
-    <MarkerGlyph
-      shape={marker.shape}
-      colour={marker.colour}
-      radius={radius ?? Math.min(marker.radius, maxRadius)}
+    <GlyphFromSpec
+      spec={featureGlyphSpec(definition, fields, messages, {
+        radius,
+        maxRadius,
+      })}
     />
   );
 }
 
 /** The glyph for one line of a legend. */
 export function LegendGlyph({ entry }: { readonly entry: LegendEntry }) {
-  if (entry.swatch === "area" || entry.swatch === "line") {
+  return <GlyphFromSpec spec={legendGlyphSpec(entry)} />;
+}
+
+/** Draws the glyph a {@link GlyphSpec} names. */
+function GlyphFromSpec({ spec }: { readonly spec: GlyphSpec }) {
+  if (spec.kind === "shape") {
     return (
       <ShapeGlyph
-        swatch={entry.swatch}
-        colour={entry.colour}
-        pattern={entry.pattern}
-        dash={entry.dash}
-        width={entry.width}
+        swatch={spec.swatch}
+        colour={spec.colour}
+        pattern={spec.pattern}
+        dash={spec.dash}
+        width={spec.width}
       />
     );
   }
   return (
-    <MarkerGlyph
-      shape={entry.shape}
-      colour={entry.colour}
-      radius={entry.radius}
-    />
+    <MarkerGlyph shape={spec.shape} colour={spec.colour} radius={spec.radius} />
   );
 }
