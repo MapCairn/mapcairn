@@ -52,6 +52,8 @@
       "from": "@phosphor-icons/core",
       "names": [
         "check",
+        "circle-notch",
+        "download-simple",
         "gear",
         "gps-fix",
         "info",
