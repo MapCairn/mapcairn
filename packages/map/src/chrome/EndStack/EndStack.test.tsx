@@ -603,7 +603,7 @@ describe("EndStack", () => {
 });
 
 describe("EndStack message catalogue", () => {
-  it("asks for every name by key, so each button name and its tooltip share one", () => {
+  it("asks for every name by key, so each button's name comes from the catalogue", () => {
     const { services } = renderChrome(
       withRegistry(
         <EndStack

@@ -116,13 +116,6 @@ async function bundleModules({ folder, entries, stylesheet, embedded }) {
         ),
       },
       rolldownOptions: {
-        // The module level "use client" notes in the interface's dependencies
-        // mean nothing in a bundle for a page.
-        onwarn(warning, defaultHandler) {
-          if (warning.code !== "MODULE_LEVEL_DIRECTIVE") {
-            defaultHandler(warning);
-          }
-        },
         output: {
           codeSplitting: {
             groups: [

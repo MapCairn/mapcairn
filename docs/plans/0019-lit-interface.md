@@ -64,7 +64,7 @@ The exact names are settled in steps 4 to 9, each with its API report. The outli
 
 The browser specs hold these through every step: accessible names and roles, keyboard behaviour and focus return, announced text, `data-testid`, `data-chrome` and `data-state`, the `aria-controls` link from the end stack to the sheet, two maps on one page with distinct ids and landmarks, and no inline style or script under the strict policy. Saved and shared formats are read and written unchanged: the shared-link hash (view, basemap, layers), the saved last view, the basemap choice and `tourSeen` with its version. The host's specs for each move with the behaviour.
 
-Known changes to specs: `theme-override` loses its tooltip tests and `a11y` its tooltip test, because the component is removed; the rest of `theme-override` stops selecting Radix's popper; `app-shell` stops matching React hydration errors; `design.spec.ts` and the design guide's two-map demo are rewritten in step 11.
+Known changes to specs: no spec depends on the removed tooltip or on Radix any more, so `theme-override`, `a11y` and `app-shell` need no rewrite; `design.spec.ts` and the design guide's two-map demo are rewritten in step 11.
 
 **Component states.** Today the design guide shows every primitive in every state, and its specs check keyboard reach, focus rings and forced colours. The primitives become private, so those checks move to a fixture page built inside `packages/map` for tests only, with its own Playwright project, in step 11. It is not exported. The reference site's design guide keeps the tokens and shows the element.
 
@@ -95,7 +95,7 @@ Each step is one pull request or a short run of them, with the build green.
 10. **The host's other pages:** its own markup, announcer and icons, the skeleton function, and the scanner paths.
 11. **The reference host uses only the element and `core`** (and the adapter in its composition root). The design guide changes and the fixture page lands.
 12. **Remove the public React API.** `map` exports the list above; `@mapcairn/react` leaves the repository and the release set, with the umbrella's `./react` export. Release tooling must accept a package that was released before and is not now: `releasedReports` in `scripts/apiBreakingCheck.mjs` and `compareApiReports` in `scripts/release/apiChanges.mjs` read only the current list today, so the removal would not show. Read the released set from the tag. Also `check.mjs`, `workspaces.mjs`, `plan.mjs`, the attestation and published-version checks, the consumer apps and `consumer/src/contracts.ts`, and the host's product page and `llms.txt` text. Breaking.
-13. **Primitives** in Lit; Radix removed.
+13. **Switch, slider and Radix.** The switch and slider become private Lit elements, `Tooltip` is deleted and Radix is removed. The other primitives (`Button`, `IconButton`, `Chip`, `ControlGroup`, `ListRow`, `EmptyState`, `StatusMessage`, `Surface`, `SkipLink`, `VisuallyHidden`, `Isolate`, `LiveRegion` and `Icon`) are not rewritten here: a primitive becomes a private Lit element or template only when a Lit parent needs it, in the first of steps 14 to 17 that has one, and its React component is deleted with its last React caller, so step 18 has nothing left to convert.
 14. **Panels and layers** in Lit.
 15. **Tools** in Lit: search, measure, draw, directions, locate, pin and tour.
 16. **Sheet, end stack, readout and credits** in Lit.

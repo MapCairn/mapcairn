@@ -15,5 +15,4 @@ export * from "./Slider";
 export * from "./StatusMessage";
 export * from "./Surface";
 export * from "./Switch";
-export * from "./Tooltip";
 export * from "./VisuallyHidden";

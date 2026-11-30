@@ -31,9 +31,6 @@ const OTHER_ICON_SPECIFIERS = `^${OTHER_ICON_NAMES}`;
 /** The only npm packages `packages/core` may import. */
 const CORE_ALLOWED_PACKAGES = "(^|/)node_modules/(@turf|@types/geojson)(/|$)";
 
-/** The `ui` primitives that may wrap Radix. */
-const RADIX_WRAPPERS = "^packages/map/src/ui/Tooltip/";
-
 /**
  * The places an engine library may be imported: the MapLibre adapter package,
  * and the one host file that builds the engine's worker URL.
@@ -333,14 +330,6 @@ module.exports = {
         "An icon package that cannot be resolved is still not @phosphor-icons/react.",
       from: { path: "^packages/" },
       to: { couldNotResolve: true, path: OTHER_ICON_SPECIFIERS },
-    },
-    {
-      name: "radix-only-in-ui-primitives",
-      severity: "error",
-      comment:
-        "Radix primitives are wrapped once, in packages/map/src/ui/Tooltip. Everything else uses the wrapper.",
-      from: { path: "^packages/", pathNot: RADIX_WRAPPERS },
-      to: { path: "(^|/)node_modules/@radix-ui/" },
     },
     {
       name: "examples-use-public-entry-points",
