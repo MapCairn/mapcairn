@@ -33,6 +33,8 @@ export interface ButtonTemplateOptions {
   readonly mirrorInRtl?: boolean;
   /** The button's `data-testid`. */
   readonly testId?: string;
+  /** The id of the element that describes the button, for `aria-describedby`. */
+  readonly describedBy?: string;
 }
 
 /** The classes of the leading icon, in the order the React `Icon` writes them. */
@@ -61,6 +63,7 @@ export function buttonTemplate({
   disabled = false,
   mirrorInRtl = false,
   testId,
+  describedBy,
 }: ButtonTemplateOptions): TemplateResult {
   const leading = busy ? CIRCLE_NOTCH_ICON : icon;
   const onPress = () => {
@@ -74,6 +77,7 @@ export function buttonTemplate({
     class=${button({ variant })}
     aria-busy=${busy ? "true" : nothing}
     aria-disabled=${disabled ? "true" : nothing}
+    aria-describedby=${describedBy ?? nothing}
     data-testid=${testId ?? nothing}
     @click=${onPress}
   >${leading ? drawIcon(leading, iconClasses(busy, mirrorInRtl)) : nothing}${label}</button>`;

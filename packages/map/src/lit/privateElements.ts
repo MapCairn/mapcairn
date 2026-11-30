@@ -9,6 +9,7 @@ export interface PrivateElementTags {
   readonly featureCard: string;
   readonly featureChoices: string;
   readonly help: string;
+  readonly pin: string;
   readonly segmented: string;
   readonly settings: string;
   readonly shapes: string;

@@ -10,6 +10,7 @@ import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
+import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
@@ -25,6 +26,7 @@ export function definePrivateElements(): PrivateElementTags {
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
+    pin: definePinSection(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),
     shapes: defineShapesSection(),
