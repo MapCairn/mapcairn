@@ -1,30 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { type DefinitionText, resolveText } from "@mapcairn/core";
-import {
-  type KeyboardEvent,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusElement, useFocusReturn } from "../../chrome/focusRegistry";
 import { useChromeSurface } from "../../chrome/MapChrome/chromeSurface";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../../services";
-import { Button } from "../../ui/Button";
 import { useAnnounce } from "../../ui/LiveRegion";
-import { Surface } from "../../ui/Surface";
-import * as styles from "./TourCard.css";
+import { elementHost } from "./TourCard.css";
+import type { TourCardElement } from "./TourCardElement";
+import { type TourCardCopy, tourCardContent } from "./tourCardContent";
 import type { UseTour } from "./useTour";
 
-/** The words of a card that is not a step. */
-export interface TourCardCopy {
-  /** The card's heading. */
-  readonly heading: DefinitionText;
-  /** The card's body text. */
-  readonly text: DefinitionText;
-}
+export type { TourCardCopy } from "./tourCardContent";
 
 /** Props for {@link TourCard}. */
 export interface TourCardProps {
@@ -39,11 +28,20 @@ export interface TourCardProps {
   readonly ending: TourCardCopy;
 }
 
+/** Whether focus is inside the card now. */
+function holdsFocus(card: Element | null): boolean {
+  return card?.contains(card.ownerDocument.activeElement) ?? false;
+}
+
 /**
  * The first-visit tour's card: the welcome card, a step, or the ending. It is
  * a region named by its heading, not a dialog, because nothing is modal.
  *
- * @remarks The welcome card never takes focus. Taking the tour, Next and a
+ * @remarks The card is drawn by a private element (`TourCardElement`); this
+ *   part looks up the words, keeps what needs the page (the announcement, the
+ *   focus rules and the ring on a step's control) and hands the element what
+ *   it shows and a callback for each thing a person can do.
+ *   The welcome card never takes focus. Taking the tour, Next and a
  *   restart from Help move focus to the heading; a step finished by doing it
  *   leaves focus with the person. Escape inside the card skips (or closes the
  *   ending) and prevents the default, so the app's own Escape does not also
@@ -55,8 +53,7 @@ export interface TourCardProps {
  *   `data-tour-highlight` and is scrolled into view.
  */
 export function TourCard({ tour, welcome, ending }: TourCardProps) {
-  const headingId = useId();
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const cardRef = useRef<TourCardElement>(null);
   const handledFocus = useRef(0);
   const [announced, setAnnounced] = useState(false);
   const restoreFocus = useFocusReturn();
@@ -64,9 +61,15 @@ export function TourCard({ tour, welcome, ending }: TourCardProps) {
   const announce = useAnnounce();
   const { reducedMotion } = usePreferences();
   const messages = useMessages();
-  const { t } = messages;
+  const elements = useLoadedPrivateElements();
   const { tourHidden } = useChromeSurface();
-  const { state, step, steps, focusRequest } = tour;
+  const { state, step, focusRequest } = tour;
+  // A new object would draw the card again on every commit, so the words are
+  // rebuilt only when what they depend on changes.
+  const content = useMemo(
+    () => tourCardContent(messages, { state, step, welcome, ending }),
+    [messages, state, step, welcome, ending],
+  );
 
   useEffect(() => {
     if (state.status === "welcome" && !announced) {
@@ -76,7 +79,7 @@ export function TourCard({ tour, welcome, ending }: TourCardProps) {
   }, [state.status, announced, announce, welcome.announcement, messages]);
 
   useEffect(() => {
-    const heading = headingRef.current;
+    const heading = cardRef.current?.heading;
     if (focusRequest <= handledFocus.current || tourHidden || !heading) {
       return;
     }
@@ -88,11 +91,7 @@ export function TourCard({ tour, welcome, ending }: TourCardProps) {
 
   // Runs before the browser applies `inert`, while focus is still in the card.
   useLayoutEffect(() => {
-    if (!tourHidden) {
-      return;
-    }
-    const card = headingRef.current?.parentElement;
-    if (card?.contains(card.ownerDocument.activeElement)) {
+    if (tourHidden && holdsFocus(cardRef.current)) {
       restoreFocus(null);
     }
   }, [tourHidden, restoreFocus]);
@@ -113,13 +112,12 @@ export function TourCard({ tour, welcome, ending }: TourCardProps) {
     };
   }, [target, elementFor, reducedMotion]);
 
-  if (state.status === "off") {
+  if (content === null || elements.status !== "ready") {
     return null;
   }
 
   const leave = (action: () => void) => {
-    const card = headingRef.current?.parentElement;
-    const hadFocus = card?.contains(card.ownerDocument.activeElement) ?? false;
+    const hadFocus = holdsFocus(cardRef.current);
     action();
     if (hadFocus) {
       restoreFocus(null);
@@ -128,72 +126,17 @@ export function TourCard({ tour, welcome, ending }: TourCardProps) {
   const dismiss = () =>
     leave(state.status === "ended" ? tour.close : tour.skip);
 
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === "Escape" && !event.defaultPrevented) {
-      event.preventDefault();
-      dismiss();
-    }
-  };
-
-  let copy: TourCardCopy = ending;
-  if (state.status === "welcome") {
-    copy = welcome;
-  } else if (step) {
-    copy = step;
-  }
-  const heading = resolveText(messages, copy.heading);
-  const text = resolveText(messages, copy.text);
-  const last = state.status === "running" && state.step === steps.length - 1;
-
   return (
-    <Surface
-      as="section"
-      radius="control"
-      aria-labelledby={headingId}
-      data-testid="tour-card"
-      className={styles.card}
-      onKeyDown={onKeyDown}
-    >
-      <h2
-        id={headingId}
-        ref={headingRef}
-        tabIndex={-1}
-        className={styles.heading}
-      >
-        {heading}
-      </h2>
-      {state.status === "running" ? (
-        <p className={styles.progress}>
-          {t("tools.tour.progress", {
-            step: state.step + 1,
-            total: steps.length,
-          })}
-        </p>
-      ) : null}
-      <p className={styles.text}>{text}</p>
-      <div className={styles.actions}>
-        {state.status === "welcome" ? (
-          <>
-            <Button onClick={tour.start}>{t("tools.tour.take", {})}</Button>
-            <Button variant="secondary" onClick={dismiss}>
-              {t("tools.tour.skip", {})}
-            </Button>
-          </>
-        ) : null}
-        {state.status === "running" ? (
-          <>
-            <Button onClick={tour.next}>
-              {last ? t("tools.tour.finish", {}) : t("tools.tour.next", {})}
-            </Button>
-            <Button variant="quiet" onClick={dismiss}>
-              {t("tools.tour.skipTour", {})}
-            </Button>
-          </>
-        ) : null}
-        {state.status === "ended" ? (
-          <Button onClick={dismiss}>{t("tools.tour.close", {})}</Button>
-        ) : null}
-      </div>
-    </Surface>
+    <PrivatePart<TourCardElement>
+      tag={elements.value.tour}
+      className={elementHost}
+      elementRef={cardRef}
+      configure={(card) => {
+        card.content = content;
+        card.take = tour.start;
+        card.next = tour.next;
+        card.dismiss = dismiss;
+      }}
+    />
   );
 }

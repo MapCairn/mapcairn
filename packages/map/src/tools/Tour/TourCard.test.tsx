@@ -20,9 +20,11 @@ import {
   ChromeSurfaceContext,
   useChromeSurface,
 } from "../../chrome/MapChrome/chromeSurface";
+import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { TourCard } from "./TourCard";
+import { elementHost } from "./TourCard.css";
 import { useTour } from "./useTour";
 
 const STEPS: readonly TourStep[] = [
@@ -341,6 +343,109 @@ describe("TourCard", () => {
       key: "tools.tour.progress",
       params: { step: 2, total: 2 },
     });
+  });
+});
+
+describe("TourCard element", () => {
+  it("draws the private element, whose own box has no layout, around the region", () => {
+    renderTour();
+
+    const region = screen.getByRole("region", { name: "New here?" });
+    const host = region.parentElement as HTMLElement & { content?: unknown };
+    expect(host.localName).toMatch(/^mapcairn-tour-\d+$/);
+    expect(host.className).toBe(elementHost);
+    expect(region).toHaveAttribute("data-testid", "tour-card");
+  });
+
+  it("draws nothing until the private elements have arrived, then draws", () => {
+    const state = vi
+      .spyOn(privateElements, "state")
+      .mockReturnValue({ status: "loading" });
+    const view = renderTour();
+
+    expect(card()).toBeNull();
+
+    state.mockRestore();
+    view.rerender(
+      <ServicesProvider services={view.services}>
+        <LiveRegionProvider>
+          <FocusRegistryProvider focusMap={view.focusMap}>
+            <SurfaceHarness hidden={false}>
+              <Harness offer />
+            </SurfaceHarness>
+          </FocusRegistryProvider>
+        </LiveRegionProvider>
+      </ServicesProvider>,
+    );
+    expect(screen.getByRole("region", { name: "New here?" })).toBeTruthy();
+  });
+
+  it("hands the element the same words again when nothing they depend on changed", () => {
+    const view = renderTour();
+    const host = screen.getByRole("region").parentElement as HTMLElement & {
+      content: unknown;
+    };
+    const before = host.content;
+
+    view.rerender(
+      <ServicesProvider services={view.services}>
+        <LiveRegionProvider>
+          <FocusRegistryProvider focusMap={view.focusMap}>
+            <SurfaceHarness hidden={false}>
+              <Harness offer />
+            </SurfaceHarness>
+          </FocusRegistryProvider>
+        </LiveRegionProvider>
+      </ServicesProvider>,
+    );
+
+    expect(host.content).toBe(before);
+  });
+
+  it("skips when Escape is pressed on the welcome card's button, leaving focus alone", () => {
+    const { services, focusMap } = renderTour();
+    const notPrevented = fireEvent.keyDown(
+      screen.getByRole("button", { name: "Take the tour" }),
+      { key: "Escape" },
+    );
+    expect(notPrevented).toBe(false);
+    expect(card()).toBeNull();
+    expect(services.settings.get().tourSeen).toBe(2);
+    expect(focusMap).not.toHaveBeenCalled();
+  });
+
+  it("goes back to the map when the card is closed from the button that has focus", () => {
+    const { focusMap } = renderTour();
+    fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+    const skip = screen.getByRole("button", { name: "Skip tour" });
+    skip.focus();
+    fireEvent.click(skip);
+    expect(card()).toBeNull();
+    expect(focusMap).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the ending with Close, which says nothing about a skipped tour", async () => {
+    const { services } = renderTour();
+    fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Finish" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(card()).toBeNull();
+    expect(services.fakes.messages.calls).not.toContainEqual({
+      key: "announce.tourSkipped",
+      params: {},
+    });
+  });
+
+  it("keeps the heading node, with focus on it, from one step to the next", () => {
+    renderTour();
+    fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+    const heading = screen.getByRole("heading", { name: "Turn on a layer" });
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(screen.getByRole("heading", { name: "Find a place" })).toBe(heading);
+    expect(document.activeElement).toBe(heading);
   });
 });
 

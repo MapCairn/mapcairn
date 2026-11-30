@@ -15,6 +15,7 @@ export interface PrivateElementTags {
   readonly shapes: string;
   readonly slider: string;
   readonly switch: string;
+  readonly tour: string;
 }
 
 /**

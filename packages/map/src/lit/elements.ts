@@ -13,6 +13,7 @@ import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
+import { defineTourCard } from "../tools/Tour/TourCardElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
 import { defineSwitch } from "../ui/Switch/SwitchElement";
@@ -32,5 +33,6 @@ export function definePrivateElements(): PrivateElementTags {
     shapes: defineShapesSection(),
     slider: defineSlider(),
     switch: defineSwitch(),
+    tour: defineTourCard(),
   };
 }
