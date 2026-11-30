@@ -2,110 +2,59 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  DRAW_KEY_HELP,
   FakeDevicePreferences,
   FakeMessageCatalogue,
-  MAP_KEY_HELP,
-  resolveText,
 } from "@mapcairn/core";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
-import { type HelpAbout, HelpSection, type HelpShortcuts } from "./HelpSection";
+import type { HeadingLevel } from "../Section";
+import {
+  type HelpAbout,
+  HelpSection,
+  type HelpSectionProps,
+} from "./HelpSection";
 
-const english = new FakeMessageCatalogue();
-const words = (text: string) => resolveText(english, text);
+/*
+ * What Help draws is in `HelpSectionElement.test.ts`, and which topics it has
+ * and their words are in `helpContent.test.ts`. These cases cover what the
+ * React part hands the element, and what it hands back to the sheet.
+ */
 
 function renderHelp(
-  options: {
-    finePointer?: boolean;
-    headingLevel?: 3 | 4;
-    onStartTour?: () => void;
-    hasSearch?: boolean;
-    shortcuts?: HelpShortcuts;
-  } = {},
+  props: HelpSectionProps = {},
+  options: { finePointer?: boolean; messages?: FakeMessageCatalogue } = {},
 ) {
-  const {
-    finePointer = true,
-    headingLevel,
-    onStartTour,
-    hasSearch,
-    shortcuts,
-  } = options;
   const services = createFakeServices({
-    preferences: new FakeDevicePreferences({ finePointer }),
+    preferences: new FakeDevicePreferences({
+      finePointer: options.finePointer ?? true,
+    }),
+    ...(options.messages ? { messages: options.messages } : {}),
   });
-  const view = render(
+  const wrap = (next: HelpSectionProps) => (
     <ServicesProvider services={services}>
-      <HelpSection
-        headingLevel={headingLevel}
-        onStartTour={onStartTour}
-        hasSearch={hasSearch}
-        shortcuts={shortcuts}
-      />
-    </ServicesProvider>,
+      <HelpSection {...next} />
+    </ServicesProvider>
   );
-  return { ...view, services };
+  const view = render(wrap(props));
+  return {
+    ...view,
+    rerenderWith: (next: HelpSectionProps) => view.rerender(wrap(next)),
+  };
 }
 
-describe("HelpSection shortcuts", () => {
-  const terms = (testId: string) =>
-    within(screen.getByTestId(testId))
-      .getAllByRole("term")
-      .map((term) => term.textContent);
-
-  it("lists the pin and identify keys and the Drawing group by default", () => {
-    renderHelp();
-    expect(terms("help-keyboard")).toEqual(expect.arrayContaining(["P", "I"]));
-    expect(screen.getByTestId("help-drawing")).toBeInTheDocument();
-  });
-
-  it("leaves out the P key line when there is no pin", () => {
-    renderHelp({ shortcuts: { pin: false } });
-    expect(terms("help-keyboard")).not.toContain("P");
-    expect(terms("help-keyboard")).toContain("I");
-  });
-
-  it("leaves out the I key line when there is no identify", () => {
-    renderHelp({ shortcuts: { identify: false } });
-    expect(terms("help-keyboard")).not.toContain("I");
-    expect(terms("help-keyboard")).toContain("P");
-  });
-
-  it("leaves out the Drawing group when there is no drawing", () => {
-    renderHelp({ shortcuts: { drawing: false } });
-    expect(screen.queryByTestId("help-drawing")).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Drawing" })).toBeNull();
-    expect(screen.getByTestId("help-keyboard")).toBeInTheDocument();
-  });
-});
-
-describe("HelpSection search topic", () => {
-  it("describes Search, with its coordinate formats, by default", () => {
-    renderHelp();
-    expect(screen.getByTestId("help-search")).toHaveTextContent(/UTM/);
-    expect(screen.getByTestId("help-search")).toHaveTextContent(/MGRS/);
-  });
-
-  it("leaves Search and the coordinate formats out when the map has no search", () => {
-    renderHelp({ hasSearch: false });
-    expect(screen.queryByTestId("help-search")).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Search" })).toBeNull();
-    expect(screen.queryByText(/UTM/)).toBeNull();
-  });
-
-  it("keeps the keyboard and accessibility topics without search", () => {
-    renderHelp({ hasSearch: false });
-    expect(screen.getByTestId("help-keyboard")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Accessibility" }),
-    ).toBeInTheDocument();
-  });
-});
+const about: HelpAbout = {
+  heading: "About this map",
+  text: "Open source, released under a licence.",
+  link: { href: "https://example.org/source", label: "Read the source" },
+};
 
 describe("HelpSection", () => {
-  it("is a region named Help with an h3, and subheadings at h4", () => {
+  it("is a region named Help with an h3 and subheadings at h4", () => {
     renderHelp();
+
     expect(screen.getByRole("region", { name: "Help" })).toBe(
       screen.getByTestId("sheet-section-help"),
     );
@@ -115,259 +64,206 @@ describe("HelpSection", () => {
     expect(
       screen.getByRole("heading", { name: "Keyboard", level: 4 }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Accessibility", level: 4 }),
-    ).toBeInTheDocument();
   });
 
-  it("says that search takes coordinates as well as place names", () => {
-    renderHelp();
-    expect(
-      screen.getByRole("heading", { name: "Search", level: 4 }),
-    ).toBeInTheDocument();
-    const search = screen.getByTestId("help-search");
-    expect(search).toHaveTextContent("a place name or coordinates");
-    expect(search).toHaveTextContent("-26.2041, 28.0473");
-    expect(search).toHaveTextContent("26.2041° S, 28.0473° E");
-    expect(search).toHaveTextContent("then press Enter or Search");
-    expect(search).toHaveTextContent("a decimal point or a degree sign");
-    expect(search).toHaveTextContent("not sent to the geocoder");
-    expect(search).toHaveTextContent("loads map tiles for that area");
-  });
-
-  it("follows the heading level it is given", () => {
-    renderHelp({ headingLevel: 4 });
+  it("follows the heading level it is given, and when it changes", () => {
+    const { rerenderWith } = renderHelp({ headingLevel: 4 });
     expect(
       screen.getByRole("heading", { name: "Help", level: 4 }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Keyboard", level: 5 }),
     ).toBeInTheDocument();
-  });
 
-  describe("with a fine pointer", () => {
-    it("lists every shortcut as a term and its description", () => {
-      renderHelp();
-      const entries = MAP_KEY_HELP;
-      const keyboard = within(screen.getByTestId("help-keyboard"));
-      const terms = keyboard.getAllByRole("term");
-      const definitions = keyboard.getAllByRole("definition");
-      expect(terms.map((term) => term.textContent)).toEqual(
-        entries.map((entry) => words(entry.keys)),
-      );
-      expect(definitions.map((definition) => definition.textContent)).toEqual(
-        entries.map((entry) => words(entry.description)),
-      );
-    });
+    rerenderWith({ headingLevel: 5 as HeadingLevel });
 
-    it("lists the drawing shortcuts in their own subsection", () => {
-      renderHelp();
-      const drawing = within(screen.getByTestId("help-drawing"));
-      expect(
-        screen.getByRole("heading", { name: "Drawing", level: 4 }),
-      ).toBeInTheDocument();
-      expect(
-        drawing.getAllByRole("term").map((term) => term.textContent),
-      ).toEqual(DRAW_KEY_HELP.map((entry) => words(entry.keys)));
-    });
-
-    it("lists the rotation shortcuts", () => {
-      renderHelp();
-      expect(screen.getByText("Rotate the map")).toBeInTheDocument();
-      expect(screen.getByText("Home or 0")).toBeInTheDocument();
-    });
-
-    it("keeps the keyboard group in the Keyboard subsection", () => {
-      renderHelp();
-      const keyboard = screen.getByTestId("help-keyboard");
-      expect(within(keyboard).getByText("Arrow keys")).toBeInTheDocument();
-    });
-  });
-
-  describe("on a touch screen", () => {
-    it("shows nothing about the keyboard", () => {
-      renderHelp({ finePointer: false });
-      expect(screen.queryByRole("heading", { name: "Keyboard" })).toBeNull();
-      expect(screen.queryByRole("term")).toBeNull();
-      expect(screen.queryByText(/keyboard shortcuts/i)).toBeNull();
-      expect(screen.queryByTestId("help-keyboard")).toBeNull();
-      expect(screen.queryByTestId("help-drawing")).toBeNull();
-    });
-
-    it("still states the accessibility target", () => {
-      renderHelp({ finePointer: false });
-      expect(
-        screen.getByRole("heading", { name: "Accessibility" }),
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("states the accessibility aim plainly and gives no contact address", () => {
-    renderHelp();
-    const text =
-      "MapCairn aims to meet WCAG 2.2 level AA. Every action that uses a gesture, such as a long press or a drag, also has a button or a keyboard shortcut.";
-    expect(screen.getByText(text)).toBeInTheDocument();
-    const region = screen.getByTestId("sheet-section-help");
-    expect(region.querySelector("a")).toBeNull();
-    expect(region.textContent).not.toMatch(/@/);
-  });
-});
-
-describe("the host's About block", () => {
-  const about = {
-    heading: "About this map",
-    text: "Open source, released under a licence.",
-    link: { href: "https://example.org/source", label: "Read the source" },
-  };
-
-  function renderAbout(props: { about?: HelpAbout } = {}) {
-    const services = createFakeServices();
-    return render(
-      <ServicesProvider services={services}>
-        <HelpSection {...props} />
-      </ServicesProvider>,
-    );
-  }
-
-  it("shows the host's heading, text and a link that opens in a new tab", () => {
-    renderAbout({ about });
-    const block = within(screen.getByTestId("help-about"));
     expect(
-      block.getByRole("heading", { name: "About this map", level: 4 }),
+      screen.getByRole("heading", { name: "Help", level: 5 }),
     ).toBeInTheDocument();
-    expect(block.getByText(about.text)).toBeInTheDocument();
-    const link = block.getByRole("link", {
-      name: "Read the source (opens in a new tab)",
-    });
-    expect(link).toHaveAttribute("href", about.link.href);
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("sits below the other Help sections", () => {
-    renderAbout({ about });
-    const region = screen.getByTestId("sheet-section-help");
-    const headings = within(region)
-      .getAllByRole("heading", { level: 4 })
-      .map((heading) => heading.textContent);
-    expect(headings.at(-1)).toBe("About this map");
-    expect(headings).toContain("Accessibility");
-  });
+  it("shows the keyboard topics for a fine pointer and none on a touch screen", () => {
+    const fine = renderHelp();
+    expect(screen.getByTestId("help-keyboard")).toBeInTheDocument();
+    expect(screen.getByTestId("help-drawing")).toBeInTheDocument();
+    fine.unmount();
 
-  it.each([
-    ["a javascript: address", "javascript:alert(1)"],
-    ["a data: address", "data:text/html,hello"],
-    ["a relative address", "/source"],
-    ["a malformed address", "http://"],
-    ["an empty address", ""],
-  ])("shows the heading and text but no link for %s", (_name, href) => {
-    renderAbout({ about: { ...about, link: { ...about.link, href } } });
-    const block = within(screen.getByTestId("help-about"));
-    expect(block.getByText(about.text)).toBeInTheDocument();
-    expect(block.queryByRole("link")).toBeNull();
-  });
+    renderHelp({}, { finePointer: false });
 
-  it("links an http address as well as an https one", () => {
-    renderAbout({
-      about: { ...about, link: { ...about.link, href: "http://example.org/" } },
-    });
+    expect(screen.queryByTestId("help-keyboard")).toBeNull();
+    expect(screen.queryByTestId("help-drawing")).toBeNull();
+    expect(screen.queryByRole("term")).toBeNull();
     expect(
-      within(screen.getByTestId("help-about")).getByRole("link"),
-    ).toHaveAttribute("href", "http://example.org/");
+      screen.getByRole("heading", { name: "Accessibility" }),
+    ).toBeInTheDocument();
   });
 
-  it("shows nothing when the host passes none", () => {
-    renderAbout();
-    expect(screen.queryByTestId("help-about")).toBeNull();
-    expect(screen.queryByRole("link")).toBeNull();
+  it("leaves Search out when the map has no search box", () => {
+    renderHelp({ hasSearch: false });
+
+    expect(screen.queryByTestId("help-search")).toBeNull();
+    expect(screen.queryByText(/UTM/)).toBeNull();
+    expect(screen.getByTestId("help-keyboard")).toBeInTheDocument();
   });
 
-  describe("the link to the host's own page", () => {
-    const home = { href: "/", label: "About this project" };
+  it("leaves out the shortcut lines the map does not honour", () => {
+    renderHelp({ shortcuts: { pin: false, identify: false, drawing: false } });
 
-    it("comes first, in the same tab, with no new-tab note", () => {
-      renderAbout({ about: { ...about, homeLink: home } });
-      const block = within(screen.getByTestId("help-about"));
-      const links = block.getAllByRole("link");
-      expect(links.map((link) => link.textContent)).toEqual([
-        "About this project",
-        "Read the source (opens in a new tab)",
-      ]);
-      const [first] = links;
-      expect(first).toHaveAttribute("href", "/");
-      expect(first).not.toHaveAttribute("target");
-    });
-
-    it.each([
-      ["a path on the site", "/about"],
-      ["an https address", "https://example.org/about"],
-    ])("takes %s", (_name, href) => {
-      renderAbout({ about: { ...about, homeLink: { ...home, href } } });
-      expect(
-        within(screen.getByTestId("help-about")).getByRole("link", {
-          name: "About this project",
-        }),
-      ).toHaveAttribute("href", href);
-    });
-
-    it.each([
-      ["a javascript: address", "javascript:alert(1)"],
-      ["an address on another site with no scheme", "//example.org/"],
-      ["a backslash the browser reads as a second slash", "/\\example.org/x"],
-      ["a relative address that is not a path", "about"],
-      ["an empty address", ""],
-    ])("is left out for %s", (_name, href) => {
-      renderAbout({ about: { ...about, homeLink: { ...home, href } } });
-      expect(
-        within(screen.getByTestId("help-about")).queryByRole("link", {
-          name: "About this project",
-        }),
-      ).toBeNull();
-    });
+    const terms = within(screen.getByTestId("help-keyboard"))
+      .getAllByRole("term")
+      .map((term) => term.textContent);
+    expect(terms).not.toContain("P");
+    expect(terms).not.toContain("I");
+    expect(screen.queryByTestId("help-drawing")).toBeNull();
   });
-});
 
-describe("message catalogue", () => {
-  it("asks for its text and headings by key", () => {
-    const { services } = renderHelp({ onStartTour: () => undefined });
-    expect(services.fakes.messages.calls.map((call) => call.key)).toEqual(
-      expect.arrayContaining([
-        "panels.help.title",
-        "panels.help.tourHeading",
-        "panels.help.tourDescription",
-        "panels.help.tourStart",
-        "panels.help.searchHeading",
-        "panels.help.searchDescription",
-        "panels.help.keyboardHeading",
-        "panels.help.drawingHeading",
-        "panels.help.accessibilityHeading",
-        "panels.help.accessibilityDescription",
-      ]),
-    );
-    for (const call of services.fakes.messages.calls) {
-      expect(call.params).toEqual({});
-    }
+  it("offers the tour only with a way to start it, and starts it on a click", () => {
+    const { rerenderWith } = renderHelp();
+    expect(screen.queryByRole("button")).toBeNull();
+    const onStartTour = vi.fn();
+
+    rerenderWith({ onStartTour });
+    screen.getByRole("button", { name: "Take the tour" }).click();
+
+    expect(onStartTour).toHaveBeenCalledOnce();
   });
-});
 
-describe("HelpSection key help text", () => {
-  it("looks each keyed shortcut up in the catalogue", () => {
-    const services = createFakeServices({
-      preferences: new FakeDevicePreferences({ finePointer: true }),
-      messages: new FakeMessageCatalogue({
-        overrides: {
-          "keyHelp.keys.arrowKeys": "Pyltoetse",
-          "keyHelp.map.pan": "Skuif die kaart",
-        },
+  it("calls the latest tour callback after a rerender", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerenderWith } = renderHelp({ onStartTour: first });
+
+    rerenderWith({ onStartTour: second });
+    screen.getByRole("button", { name: "Take the tour" }).click();
+
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledOnce();
+  });
+
+  it("draws the host's About block and takes it away again", () => {
+    const { rerenderWith } = renderHelp({ about });
+    expect(
+      within(screen.getByTestId("help-about")).getByRole("link", {
+        name: "Read the source (opens in a new tab)",
       }),
-    });
-    render(
-      <ServicesProvider services={services}>
-        <HelpSection />
-      </ServicesProvider>,
+    ).toHaveAttribute("href", about.link.href);
+
+    rerenderWith({});
+
+    expect(screen.queryByTestId("help-about")).toBeNull();
+  });
+
+  it("speaks the catalogue's language", () => {
+    renderHelp(
+      {},
+      {
+        messages: new FakeMessageCatalogue({
+          overrides: {
+            "panels.help.title": "Hulp",
+            "keyHelp.keys.arrowKeys": "Pyltoetse",
+            "keyHelp.map.pan": "Skuif die kaart",
+          },
+        }),
+      },
     );
+
+    expect(screen.getByRole("region", { name: "Hulp" })).toBeInTheDocument();
     const keyboard = within(screen.getByTestId("help-keyboard"));
     expect(keyboard.getByText("Pyltoetse")).toBeInTheDocument();
     expect(keyboard.getByText("Skuif die kaart")).toBeInTheDocument();
+  });
+
+  it("gives the sheet the heading to focus, as soon as the section is drawn", () => {
+    const seen: (HTMLElement | null)[] = [];
+    const headingRef = (drawn: HTMLHeadingElement | null) => {
+      seen.push(drawn);
+    };
+
+    renderHelp({ headingRef });
+
+    const heading = screen.getByRole("heading", { name: "Help", level: 3 });
+    expect(seen.at(-1)).toBe(heading);
+    heading.focus();
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it("does not call a callback ref again when the section re-renders with the same props", () => {
+    const headingRef = vi.fn();
+    const { rerenderWith } = renderHelp({ headingRef });
+    expect(headingRef).toHaveBeenCalledTimes(1);
+
+    rerenderWith({ headingRef });
+    rerenderWith({ headingRef });
+
+    expect(headingRef).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not draw the element again when it re-renders with equal inputs", () => {
+    const loaded = privateElements.state();
+    const tag = loaded.status === "ready" ? loaded.value.help : "";
+    const prototype = customElements.get(tag)?.prototype as {
+      render: () => unknown;
+    };
+    const drawing = vi.spyOn(prototype, "render");
+    const { rerenderWith } = renderHelp({ shortcuts: { pin: false } });
+    const drawn = drawing.mock.calls.length;
+
+    rerenderWith({ shortcuts: { pin: false } });
+    rerenderWith({ shortcuts: { pin: false } });
+
+    expect(drawing.mock.calls.length).toBe(drawn);
+    rerenderWith({ shortcuts: { pin: true } });
+    expect(drawing.mock.calls.length).toBeGreaterThan(drawn);
+    drawing.mockRestore();
+  });
+
+  it("fills an object ref with the heading", () => {
+    const headingRef = createRef<HTMLHeadingElement>();
+
+    renderHelp({ headingRef });
+
+    expect(headingRef.current).toBe(
+      screen.getByRole("heading", { name: "Help", level: 3 }),
+    );
+  });
+
+  it("hands over the new heading when its level changes", () => {
+    const headingRef = createRef<HTMLHeadingElement>();
+    const { rerenderWith } = renderHelp({ headingRef, headingLevel: 3 });
+
+    rerenderWith({ headingRef, headingLevel: 4 });
+
+    expect(headingRef.current).toBe(
+      screen.getByRole("heading", { name: "Help", level: 4 }),
+    );
+  });
+
+  it("draws nothing until the private elements have arrived, then draws", () => {
+    const state = vi
+      .spyOn(privateElements, "state")
+      .mockReturnValue({ status: "loading" });
+    const seen: (HTMLElement | null)[] = [];
+    const headingRef = (drawn: HTMLHeadingElement | null) => {
+      seen.push(drawn);
+    };
+    const { container, rerenderWith } = renderHelp({ headingRef });
+
+    expect(container).toBeEmptyDOMElement();
+    expect(seen.at(-1)).toBeNull();
+
+    state.mockRestore();
+    rerenderWith({ headingRef });
+
+    expect(screen.getByRole("region", { name: "Help" })).toBeInTheDocument();
+    expect(seen.at(-1)).toBe(screen.getByRole("heading", { name: "Help" }));
+  });
+
+  it("clears the heading ref when it goes", () => {
+    const headingRef = createRef<HTMLHeadingElement>();
+    const { unmount } = renderHelp({ headingRef });
+
+    unmount();
+
+    expect(headingRef.current).toBeNull();
   });
 });
