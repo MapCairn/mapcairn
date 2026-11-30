@@ -163,6 +163,23 @@ interface Measurements {
 }
 
 /**
+ * Where a child of a slot starts in it. A private element that draws a child
+ * of the slot has `display: contents`, so it has no offset of its own (a
+ * browser reports 0) and the box it draws is what sits in the slot.
+ */
+function placedTop(child: HTMLElement): number {
+  let placed = child;
+  while (getComputedStyle(placed).display === "contents") {
+    const drawn = placed.firstElementChild;
+    if (!(drawn instanceof HTMLElement)) {
+      break;
+    }
+    placed = drawn;
+  }
+  return placed.offsetTop;
+}
+
+/**
  * How tall the status messages (`data-status-message`) of a slot are, with the
  * space after each, and whether they are all the slot holds.
  */
@@ -177,7 +194,8 @@ function statusOf(slot: HTMLElement | undefined): {
     if (!isStatus(child)) {
       return sum;
     }
-    const end = children[index + 1]?.offsetTop ?? slot?.offsetHeight ?? 0;
+    const next = children[index + 1];
+    const end = next ? placedTop(next) : (slot?.offsetHeight ?? 0);
     return sum + (end - child.offsetTop);
   }, 0);
   return {

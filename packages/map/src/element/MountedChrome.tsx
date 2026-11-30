@@ -470,8 +470,9 @@ function ChromeSlots({
             onClose={controller.closeSheet}
             brand={brandRow}
             restoreFocus={() => {
-              // A resumed measure toolbar takes focus as it mounts, so the
-              // effect above puts it back on Measure once that has happened.
+              // A resumed measure toolbar takes focus once its switch has
+              // drawn, unless something has taken it first, so the effect
+              // above puts it back on Measure once the toolbar has mounted.
               if (!controller.getState().measuring) {
                 returnFocus();
               }
