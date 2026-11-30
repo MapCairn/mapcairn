@@ -103,6 +103,9 @@ function templateTags(code) {
     ["svg", true],
   ]);
   for (const [, names] of code.matchAll(LIT_IMPORT)) {
+    if (names === undefined) {
+      continue;
+    }
     for (const part of names.split(",")) {
       const [imported, alias] = part.trim().split(/\s+as\s+/);
       if (alias && (imported === "html" || imported === "svg")) {
@@ -234,8 +237,10 @@ function holeNode({ code, lineAt }, { from, to, nested }) {
  */
 function readValue({ code }, holes, start) {
   const quote = code[start] === '"' || code[start] === "'" ? code[start] : "";
-  const ends = (/** @type {number} */ at) =>
-    quote === "" ? /[\s>`]/.test(code[at]) : code[at] === quote;
+  const ends = (/** @type {number} */ at) => {
+    const char = code[at] ?? "";
+    return quote === "" ? /[\s>`]/.test(char) : char === quote;
+  };
   let i = start + quote.length;
   let text = "";
   /** @type {LitHole[]} */

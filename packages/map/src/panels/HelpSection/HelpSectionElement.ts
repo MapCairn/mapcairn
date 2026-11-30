@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { html, nothing, type PropertyDeclarations } from "lit";
-import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
+import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { isSitePath, isWebAddress } from "../../ui/linkAddress";
 import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
 import { type HeadingLevel, nextHeadingLevel } from "../Section/headingLevel";
 import { link, prose, subsection } from "../Section/Section.css";
+import { SectionElement } from "../Section/SectionElement";
 import {
   sectionTemplate,
   subheadingTemplate,
@@ -22,19 +23,13 @@ import type { HelpContent, HelpSubsection } from "./helpContent";
  * the About block is the host's. The About links are drawn only for an address
  * that passes `isWebAddress` or `isSitePath` here, where they are written.
  */
-export class HelpSectionElement extends PrivateElement {
+export class HelpSectionElement extends SectionElement {
   static override properties: PropertyDeclarations = {
-    headingId: { attribute: false },
-    headingLevel: { attribute: false },
     content: { attribute: false },
     about: { attribute: false },
   };
 
-  /** The heading's id, which names the section. Unique on the page. */
-  declare headingId: string;
-  /** The heading level; the topics' headings are one below it. */
-  declare headingLevel: HeadingLevel;
-  /** The topics and their words. */
+  /** The topics and their words; their headings are one level below the section's. */
   declare content: HelpContent;
   /** The host's About block, if it has one. */
   declare about: HelpAbout | undefined;
@@ -43,17 +38,8 @@ export class HelpSectionElement extends PrivateElement {
 
   constructor() {
     super();
-    this.headingId = "";
-    this.headingLevel = 3;
     this.content = { title: "", subsections: [], newTabNote: "" };
     this.about = undefined;
-  }
-
-  /** The section's heading, which a parent may focus. Null before it is drawn. */
-  get heading(): HTMLHeadingElement | null {
-    const headings =
-      this.querySelectorAll<HTMLHeadingElement>("h2, h3, h4, h5, h6");
-    return Array.from(headings).find(({ id }) => id === this.headingId) ?? null;
   }
 
   protected override render(): unknown {

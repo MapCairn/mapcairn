@@ -89,7 +89,11 @@ const GRADIENT_TO_SIDE = /(?<![\w-])to\s+(?:left|right)(?![\w-])/;
 const HORIZONTAL_TRANSLATE = /translateX\(|translate\(/;
 const RESET_KEYWORDS = /^(?:inherit|unset|initial|revert)$/;
 
-/** Whether the value is a bare number, which vanilla-extract writes as px. */
+/**
+ * Whether the value is a bare number, which vanilla-extract writes as px.
+ * @param {string} text
+ * @returns {boolean}
+ */
 const isBareNumber = (text) => /^-?\s*\d+(?:\.\d+)?$/.test(text.trim());
 
 /**
@@ -99,12 +103,16 @@ const isBareNumber = (text) => /^-?\s*\d+(?:\.\d+)?$/.test(text.trim());
  */
 function lengthsIn(text) {
   return [...text.matchAll(LENGTH)].map((m) => ({
-    value: Number.parseFloat(m[1]),
-    unit: m[2],
+    value: Number.parseFloat(m[1] ?? ""),
+    unit: m[2] ?? "",
   }));
 }
 
-/** A length in CSS pixels, or `undefined` for relative units. */
+/**
+ * A length in CSS pixels, or `undefined` for relative units.
+ * @param {{ value: number, unit: string }} length
+ * @returns {number | undefined}
+ */
 function toPx({ value, unit }) {
   switch (unit) {
     case "px":
@@ -119,7 +127,12 @@ function toPx({ value, unit }) {
   }
 }
 
-/** Whether `file` is inside a directory (or is a file) of the list. */
+/**
+ * Whether `file` is inside a directory (or is a file) of the list.
+ * @param {string} file
+ * @param {string[]} prefixes
+ * @returns {boolean}
+ */
 const insideAny = (file, prefixes) =>
   prefixes.some((prefix) => file.startsWith(prefix));
 
@@ -159,6 +172,10 @@ function checkSpacing({ decl, bare, bareValue, report }) {
     }
   } else if (LINE_PROP.test(decl.prop)) {
     const lengths = lengthsIn(decl.text).filter(({ unit }) => unit !== "%");
+    /**
+     * @param {{ value: number, unit: string }} length
+     * @returns {boolean}
+     */
     const offScale = ({ value, unit }) =>
       value !== 0 &&
       !(unit === "px" && ALLOWED_LINE_WIDTHS_PX.has(Math.abs(value)));
@@ -181,8 +198,9 @@ function checkFontSize({ decl, bare, bareValue, report }) {
     return;
   }
   const lengths = lengthsIn(decl.text);
+  const only = lengths.length === 1 ? lengths[0] : undefined;
   const isHundredPercent =
-    lengths.length === 1 && lengths[0].unit === "%" && lengths[0].value === 100;
+    only !== undefined && only.unit === "%" && only.value === 100;
   if ((!bare && lengths.length === 0) || isHundredPercent) {
     return;
   }
@@ -275,6 +293,10 @@ function checkPosition({ file, decl, report }) {
  * @param {DeclarationContext} c
  */
 function checkLogicalProperty({ decl, code, report }) {
+  /**
+   * @param {string} what
+   * @param {string} instead
+   */
   const fail = (what, instead) =>
     report(
       "logical-property",
@@ -350,7 +372,7 @@ function checkMotion({ decl, report }) {
     return;
   }
   const literal = [...decl.text.matchAll(TIME)].some(
-    (m) => Number.parseFloat(m[1]) !== 0,
+    (m) => Number.parseFloat(m[1] ?? "") !== 0,
   );
   if (literal) {
     report(
@@ -402,7 +424,11 @@ function iconImportNames(code) {
   const re =
     /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']@phosphor-icons\/react["']/g;
   for (const m of code.matchAll(re)) {
-    for (const part of m[1].split(",")) {
+    const body = m[1];
+    if (body === undefined) {
+      continue;
+    }
+    for (const part of body.split(",")) {
       const local = part
         .trim()
         .replace(/^type\s+/, "")
@@ -424,6 +450,7 @@ function iconImportNames(code) {
  * @returns {{ onlyIcons: boolean, named: boolean }}
  */
 function analyseButtonChildren(inner, icons) {
+  /** @param {string} name @returns {boolean} */
   const isIcon = (name) => icons.has(name) || name === "Icon" || name === "svg";
   let remaining = inner.replace(/\{\s*\}/g, "");
   let removed = 0;
@@ -446,7 +473,12 @@ function analyseButtonChildren(inner, icons) {
   return { onlyIcons: removed > 0 && remaining.trim() === "", named };
 }
 
-/** The text from the start of the statement (a line at column 0) to `index`. */
+/**
+ * The text from the start of the statement (a line at column 0) to `index`.
+ * @param {string} code
+ * @param {number} index
+ * @returns {string}
+ */
 function statementBefore(code, index) {
   let start = index;
   while (start > 0) {
@@ -500,6 +532,11 @@ function moduleScopeCalls(code) {
  */
 function scanText(file, code, report) {
   const lineAt = lineFinder(code);
+  /**
+   * @param {RegExp} re
+   * @param {string} rule
+   * @param {(match: RegExpExecArray) => string} message
+   */
   const eachMatch = (re, rule, message) => {
     for (const m of code.matchAll(re)) {
       report(rule, lineAt(m.index ?? 0), message(m));

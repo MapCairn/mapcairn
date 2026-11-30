@@ -12,7 +12,7 @@ export interface ButtonTemplateOptions {
   readonly variant: "primary" | "secondary" | "quiet";
   /** The visible text, which names the button. */
   readonly label: string;
-  /** Called on a click, unless the button is busy. */
+  /** Called on a click, unless the button is disabled or busy. */
   readonly onClick: () => void;
   /** A leading icon, from `icons.generated`. */
   readonly icon?: IconDrawing;
@@ -21,6 +21,11 @@ export interface ButtonTemplateOptions {
    * Clicks are ignored while busy. The visible label stays.
    */
   readonly busy?: boolean;
+  /**
+   * Disables the action with `aria-disabled`. The button stays focusable and
+   * clicks do nothing.
+   */
+  readonly disabled?: boolean;
   /** The button's `data-testid`. */
   readonly testId?: string;
 }
@@ -28,9 +33,11 @@ export interface ButtonTemplateOptions {
 /**
  * A text button, as the React `Button` draws it: the same recipe, so the two
  * look alike, `type="button"` so it never submits a form, and the same busy
- * behaviour (`aria-busy` only when set, a click that does nothing, and the
- * button still focusable). It has no `aria-disabled` or right-to-left
- * mirroring yet: a Lit parent that needs one adds it here.
+ * and disabled behaviour (`aria-busy` and `aria-disabled` only when set, and
+ * a click that does nothing, with the button still focusable). It does not
+ * `preventDefault` on a click it ignores, as the React `Button` does, because
+ * it is always `type="button"` and has no default action to stop. It has no
+ * right-to-left mirroring yet: a Lit parent that needs it adds it here.
  */
 export function buttonTemplate({
   variant,
@@ -38,11 +45,12 @@ export function buttonTemplate({
   onClick,
   icon,
   busy = false,
+  disabled = false,
   testId,
 }: ButtonTemplateOptions): TemplateResult {
   const leading = busy ? CIRCLE_NOTCH_ICON : icon;
   const onPress = () => {
-    if (busy) {
+    if (disabled || busy) {
       return;
     }
     onClick();
@@ -51,6 +59,7 @@ export function buttonTemplate({
     type="button"
     class=${button({ variant })}
     aria-busy=${busy ? "true" : nothing}
+    aria-disabled=${disabled ? "true" : nothing}
     data-testid=${testId ?? nothing}
     @click=${onPress}
   >${leading ? drawIcon(leading, busy ? `${iconClass} ${spinning}` : iconClass) : nothing}${label}</button>`;

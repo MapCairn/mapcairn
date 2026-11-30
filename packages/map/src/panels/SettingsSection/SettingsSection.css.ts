@@ -3,12 +3,6 @@
 import { tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
-/**
- * The element that draws Settings. It adds no box: its section is laid out as a
- * child of the sheet's content, as it was before it was an element.
- */
-export const host = style({ display: "contents" });
-
 /** A labelled control: the visible label, then the control. */
 export const field = style({
   display: "flex",

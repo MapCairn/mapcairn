@@ -18,7 +18,7 @@ import {
   INFO_ICON,
   WARNING_ICON,
 } from "../../lit/icons.generated";
-import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
+import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../../ui/Icon/Icon.css";
 import { isSitePath, isWebAddress } from "../../ui/linkAddress";
@@ -32,7 +32,7 @@ import {
   defineSwitch,
   type SwitchElement,
 } from "../../ui/Switch/SwitchElement";
-import { type HeadingLevel, nextHeadingLevel } from "../Section/headingLevel";
+import { nextHeadingLevel } from "../Section/headingLevel";
 import {
   link,
   note,
@@ -40,8 +40,8 @@ import {
   prose,
   subsection,
 } from "../Section/Section.css";
+import { SectionElement } from "../Section/SectionElement";
 import {
-  sectionHeading,
   sectionTemplate,
   subheadingTemplate,
 } from "../Section/sectionTemplate";
@@ -80,10 +80,8 @@ export interface LanguageFailure {
  * drawn only for an address that passes `isWebAddress` or `isSitePath` here,
  * where it is written.
  */
-export class SettingsSectionElement extends PrivateElement {
+export class SettingsSectionElement extends SectionElement {
   static override properties: PropertyDeclarations = {
-    headingId: { attribute: false },
-    headingLevel: { attribute: false },
     content: { attribute: false },
     direction: { attribute: false },
     theme: { attribute: false },
@@ -94,10 +92,6 @@ export class SettingsSectionElement extends PrivateElement {
     languageFailure: { attribute: false },
   };
 
-  /** The heading's id, which names the section. Unique on the page. */
-  declare headingId: string;
-  /** The heading level; Privacy's is one below it. */
-  declare headingLevel: HeadingLevel;
   /** The section's words and which parts it has. */
   declare content: SettingsContent;
   /** The page's reading direction, which the controls' arrow keys follow. */
@@ -149,8 +143,6 @@ export class SettingsSectionElement extends PrivateElement {
 
   constructor() {
     super();
-    this.headingId = "";
-    this.headingLevel = 3;
     this.content = {
       title: "",
       theme: { label: "", options: [] },
@@ -168,11 +160,6 @@ export class SettingsSectionElement extends PrivateElement {
     this.zoomButtons = false;
     this.selectedLanguage = "auto";
     this.languageFailure = undefined;
-  }
-
-  /** The section's heading, which a parent may focus. Null before it is drawn. */
-  get heading(): HTMLHeadingElement | null {
-    return sectionHeading(this, this.headingId);
   }
 
   /** Resolves when this and the controls it draws have drawn. */

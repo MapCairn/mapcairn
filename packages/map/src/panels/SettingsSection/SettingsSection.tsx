@@ -1,14 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { announceProjection, type LanguageOption } from "@mapcairn/core";
-import {
-  type Ref,
-  useEffect,
-  useId,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-} from "react";
+import { type Ref, useEffect, useId, useMemo, useRef } from "react";
 import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
@@ -22,13 +15,14 @@ import {
 } from "../../services";
 import { useAnnounce } from "../../ui/LiveRegion";
 import type { HeadingLevel } from "../Section";
+import { elementHost } from "../Section/Section.css";
+import { useSectionHeadingRef } from "../Section/useSectionHeadingRef";
 import {
   announceLanguageFailure,
   failedLanguageLabel,
   languageChoice,
   selectedLanguage,
 } from "./languageControl";
-import { host } from "./SettingsSection.css";
 import type { SettingsSectionElement } from "./SettingsSectionElement";
 import { settingsContent } from "./settingsContent";
 
@@ -97,15 +91,7 @@ export function SettingsSection({
   const failed = languageLoad?.failed ?? null;
   const retrying = languageLoad?.retrying ?? false;
   const failedLabel = failedLanguageLabel(offered, failed);
-  // The heading is inside the element, drawn by the time this effect runs. It
-  // is handed over again only when it can be a different node: the elements
-  // arriving, or a new level, which draws a new tag.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the elements arriving and the level are the triggers; the heading is read from the element as it is then.
-  useImperativeHandle(
-    headingRef,
-    () => element.current?.heading ?? (null as unknown as HTMLHeadingElement),
-    [elements.status, headingLevel],
-  );
+  useSectionHeadingRef(headingRef, element, elements.status, headingLevel);
   // A new object would draw the section again on every commit, so the words
   // and the failure are rebuilt only when what they are made of changes.
   const content = useMemo(
@@ -141,7 +127,7 @@ export function SettingsSection({
   return (
     <PrivatePart<SettingsSectionElement>
       tag={elements.value.settings}
-      className={host}
+      className={elementHost}
       elementRef={element}
       configure={(section) => {
         section.headingId = headingId;

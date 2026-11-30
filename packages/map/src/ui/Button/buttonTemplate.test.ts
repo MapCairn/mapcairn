@@ -3,8 +3,8 @@
 import { render } from "lit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  ARROW_CLOCKWISE_ICON,
   CIRCLE_NOTCH_ICON,
+  DOWNLOAD_SIMPLE_ICON,
 } from "../../lit/icons.generated";
 import { icon, spinning } from "../Icon/Icon.css";
 import { button } from "./Button.css";
@@ -19,7 +19,7 @@ function draw(options: Partial<ButtonTemplateOptions> = {}): HTMLButtonElement {
   render(
     buttonTemplate({
       variant: "secondary",
-      label: "Try again",
+      label: "Save image",
       onClick: () => {},
       ...options,
     }),
@@ -43,15 +43,16 @@ describe("buttonTemplate", () => {
 
     expect(target.getAttribute("type")).toBe("button");
     expect(target.className).toBe(button({ variant: "secondary" }));
-    expect(target.textContent?.trim()).toBe("Try again");
+    expect(target.textContent?.trim()).toBe("Save image");
     expect(target.hasAttribute("aria-busy")).toBe(false);
+    expect(target.hasAttribute("aria-disabled")).toBe(false);
     expect(target.querySelector("svg")).toBeNull();
     expect(target.hasAttribute("data-testid")).toBe(false);
   });
 
   it("carries a test id when it has one", () => {
-    expect(draw({ testId: "language-retry" }).dataset.testid).toBe(
-      "language-retry",
+    expect(draw({ testId: "save-image-button" }).dataset.testid).toBe(
+      "save-image-button",
     );
   });
 
@@ -65,6 +66,19 @@ describe("buttonTemplate", () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
+  it("does not call the action while disabled, and says so with aria-disabled, staying focusable", () => {
+    const onClick = vi.fn();
+    const target = draw({ onClick, disabled: true });
+
+    target.click();
+    target.focus();
+
+    expect(onClick).not.toHaveBeenCalled();
+    expect(target.getAttribute("aria-disabled")).toBe("true");
+    expect(target.hasAttribute("disabled")).toBe(false);
+    expect(document.activeElement).toBe(target);
+  });
+
   it("does not call the action while busy, and says so with aria-busy", () => {
     const onClick = vi.fn();
     const target = draw({ onClick, busy: true });
@@ -73,34 +87,35 @@ describe("buttonTemplate", () => {
 
     expect(onClick).not.toHaveBeenCalled();
     expect(target.getAttribute("aria-busy")).toBe("true");
+    expect(target.hasAttribute("aria-disabled")).toBe(false);
   });
 
-  it("calls the action when it is not busy", () => {
+  it("calls the action when neither disabled nor busy is set", () => {
     const onClick = vi.fn();
 
-    draw({ onClick, busy: false }).click();
+    draw({ onClick, disabled: false, busy: false }).click();
 
     expect(onClick).toHaveBeenCalledOnce();
   });
 
   it("draws its icon before the label, hidden from assistive technology", () => {
-    const target = draw({ icon: ARROW_CLOCKWISE_ICON });
+    const target = draw({ icon: DOWNLOAD_SIMPLE_ICON });
 
     const svg = target.querySelector("svg");
-    expect(pathOf(target)).toBe(ARROW_CLOCKWISE_ICON.path);
+    expect(pathOf(target)).toBe(DOWNLOAD_SIMPLE_ICON.path);
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
     expect(svg?.getAttribute("class")).toBe(icon);
     expect(target.firstElementChild).toBe(svg);
   });
 
   it("swaps its icon for a spinning loader while busy, and keeps the label", () => {
-    const target = draw({ icon: ARROW_CLOCKWISE_ICON, busy: true });
+    const target = draw({ icon: DOWNLOAD_SIMPLE_ICON, busy: true });
 
     expect(pathOf(target)).toBe(CIRCLE_NOTCH_ICON.path);
     expect(target.querySelector("svg")?.getAttribute("class")).toBe(
       `${icon} ${spinning}`,
     );
-    expect(target.textContent?.trim()).toBe("Try again");
+    expect(target.textContent?.trim()).toBe("Save image");
   });
 
   it("draws a loader while busy even when it had no icon", () => {
