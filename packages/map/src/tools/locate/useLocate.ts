@@ -1,25 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  announceLocationError,
-  announceLocationFound,
-  LocationError,
-  type LocationErrorKind,
-  type LocationFix,
-  message,
-  PortAbortError,
-  type UnitSystem,
+import type {
+  LocationErrorKind,
+  LocationFix,
+  UnitSystem,
 } from "@mapcairn/core";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLatestRef } from "../../hooks/useLatestRef";
 import { useFormatMessage, useLocationProvider } from "../../services/hooks";
 import { useAnnounce } from "../../ui/LiveRegion";
+import { createLocateSession, type LocateState } from "./locateSession";
 
-/** What is shown while a fix is being found, as a message to format. */
-const LOCATING_MESSAGE = message("tools.locate.locating", {});
-
-/** Where a locate request stands. */
-export type LocateState = "idle" | "locating" | "found" | "error";
+export type { LocateState } from "./locateSession";
 
 /** Options for {@link useLocate}. */
 export interface UseLocateOptions {
@@ -78,83 +70,36 @@ export function useLocate(
   units: UnitSystem,
   { timeoutMs, announceErrors = true }: UseLocateOptions = {},
 ): UseLocate {
-  const provider = useLocationProvider();
-  const announce = useAnnounce();
-  const providerRef = useLatestRef(provider);
-  const announceRef = useLatestRef(announce);
+  const providerRef = useLatestRef(useLocationProvider());
+  const announceRef = useLatestRef(useAnnounce());
   const formatRef = useLatestRef(useFormatMessage());
   const unitsRef = useLatestRef(units);
   const timeoutRef = useLatestRef(timeoutMs);
   const announceErrorsRef = useLatestRef(announceErrors);
-  const controller = useRef<AbortController | null>(null);
-  const [state, setState] = useState<LocateState>("idle");
-  const [fix, setFix] = useState<LocationFix | null>(null);
-  const [error, setError] = useState<LocationErrorKind | null>(null);
-  const [shown, setShown] = useState("");
+  const [session] = useState(() =>
+    createLocateSession({
+      provider: () => providerRef.current,
+      announce: () => announceRef.current,
+      format: () => formatRef.current,
+      units: () => unitsRef.current,
+      timeoutMs: () => timeoutRef.current,
+      announceErrors: () => announceErrorsRef.current,
+    }),
+  );
+  const snapshot = useSyncExternalStore(
+    session.subscribe,
+    session.getSnapshot,
+    session.getSnapshot,
+  );
 
-  const abort = useCallback(() => {
-    controller.current?.abort();
-    controller.current = null;
-  }, []);
+  useEffect(() => session.dispose, [session]);
 
-  const locate = useCallback(() => {
-    abort();
-    const own = new AbortController();
-    controller.current = own;
-    setState("locating");
-    setFix(null);
-    setError(null);
-    setShown(formatRef.current(LOCATING_MESSAGE));
-    providerRef.current
-      .locate({ signal: own.signal, timeoutMs: timeoutRef.current })
-      .then(
-        (found) => {
-          if (own.signal.aborted) {
-            return;
-          }
-          const said = announceLocationFound(
-            found.accuracyMetres,
-            unitsRef.current,
-          );
-          setState("found");
-          setFix(found);
-          setShown(formatRef.current(said));
-          announceRef.current(said);
-        },
-        (failure: unknown) => {
-          if (own.signal.aborted || failure instanceof PortAbortError) {
-            return;
-          }
-          const kind: LocationErrorKind =
-            failure instanceof LocationError ? failure.kind : "unavailable";
-          const said = announceLocationError(kind);
-          setState("error");
-          setError(kind);
-          setShown(formatRef.current(said));
-          if (announceErrorsRef.current) {
-            announceRef.current(said, { priority: "assertive" });
-          }
-        },
-      );
-  }, [
-    abort,
-    providerRef,
-    timeoutRef,
-    unitsRef,
-    announceRef,
-    formatRef,
-    announceErrorsRef,
-  ]);
-
-  const cancel = useCallback(() => {
-    abort();
-    setState("idle");
-    setFix(null);
-    setError(null);
-    setShown("");
-  }, [abort]);
-
-  useEffect(() => abort, [abort]);
-
-  return { state, fix, error, message: shown, locate, cancel };
+  return {
+    state: snapshot.state,
+    fix: snapshot.fix,
+    error: snapshot.error,
+    message: snapshot.message,
+    locate: session.locate,
+    cancel: session.cancel,
+  };
 }
