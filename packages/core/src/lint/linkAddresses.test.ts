@@ -15,7 +15,9 @@ import { describe, expect, it } from "vitest";
  * the package, not the text, so a second link in a file that already checks
  * one is judged on its own. It also bans the other ways to write an address
  * into the page: `setAttribute` of an address attribute, `window.open`, an
- * assignment to `location`, and spread props on an element that takes one.
+ * assignment to `location`, and spread props on an element that takes one. An
+ * address bound into a Lit `html` template (`href=${address}`, `.src=${address}`)
+ * is judged as a JSX attribute is.
  * A new link that skips the check fails here; the examples at the end prove
  * the scan fails when a check is removed.
  */
@@ -48,6 +50,12 @@ const ADDRESS_ELEMENTS = new Set([
   "audio",
   "source",
 ]);
+/**
+ * The end of the text before a Lit binding that names an attribute or a
+ * property (`href=`, `.href=`, `href="`): the name is captured. A name that
+ * only ends in an address word (`data-href=`) does not match.
+ */
+const LIT_ADDRESS_BINDING = /(?:^|\s)\.?([a-z]+)=["']?$/i;
 /** The functions that decide whether an address may be a link. */
 const CHECKS = new Set([
   "isSitePath",
@@ -264,8 +272,40 @@ function addressProblems(
     }
   };
 
+  /** The address attributes a Lit `html` template binds, as `href=${x}` or `.href="${x}"`. */
+  const litTemplate = (node: Node, scope: Node) => {
+    const template = isNode(node.template) ? node.template : null;
+    const quasis = Array.isArray(template?.quasis)
+      ? template.quasis.filter(isNode)
+      : [];
+    const expressions = Array.isArray(template?.expressions)
+      ? template.expressions
+      : [];
+    expressions.forEach((expression, index) => {
+      const before = String(quasis[index]?.raw ?? "");
+      const attr = LIT_ADDRESS_BINDING.exec(before)?.[1]?.toLowerCase();
+      if (attr === undefined || !ADDRESS_ATTRIBUTES.has(attr)) {
+        return;
+      }
+      const name = dotted(expression);
+      if (name === null || !isChecked(scope, name)) {
+        say(
+          `${attr}={${name ?? "an expression"}} is not checked in its function`,
+        );
+      }
+    });
+  };
+
   const visit = (node: Node, scope: Node): void => {
     const here = FUNCTIONS.has(String(node.type)) ? node : scope;
+    const tag = isNode(node.tag) ? node.tag : null;
+    if (
+      node.type === "TaggedTemplateExpression" &&
+      tag?.type === "Identifier" &&
+      tag.value === "html"
+    ) {
+      litTemplate(node, here);
+    }
     if (node.type === "JSXOpeningElement" && Array.isArray(node.attributes)) {
       element(node, here);
     }
@@ -309,7 +349,7 @@ describe("the addresses the map writes into the page", () => {
     const names = FILES.map(({ name }) => name);
     for (const expected of [
       "panels/SettingsSection/SettingsSection.tsx",
-      "panels/HelpSection/HelpSection.tsx",
+      "panels/HelpSection/HelpSectionElement.ts",
       "chrome/Attribution/Attribution.tsx",
       "layers/FeatureCard.tsx",
       "host/MapView.tsx",
@@ -449,7 +489,7 @@ describe("the scan itself", () => {
 
   it("fails when a check is removed from a real file that has two links", () => {
     const real = FILES.find(
-      ({ name }) => name === "panels/HelpSection/HelpSection.tsx",
+      ({ name }) => name === "panels/HelpSection/HelpSectionElement.ts",
     );
     expect(real).toBeDefined();
     const text = real?.text ?? "";
@@ -457,12 +497,79 @@ describe("the scan itself", () => {
       (text.match(/<a\b/g) ?? []).length,
       "the file has two links",
     ).toBeGreaterThanOrEqual(2);
-    expect(addressProblems(text, "HelpSection.tsx")).toEqual([]);
+    expect(addressProblems(text, "HelpSectionElement.ts")).toEqual([]);
     const broken = text.replace(
       "isWebAddress(about.link.href)",
       "Boolean(about.link.href)",
     );
     expect(broken).not.toBe(text);
-    expect(addressProblems(broken, "HelpSection.tsx")).toHaveLength(1);
+    expect(addressProblems(broken, "HelpSectionElement.ts")).toHaveLength(1);
+  });
+});
+
+describe("the scan of Lit templates", () => {
+  const draw = (check: string, attribute: string) =>
+    `
+    export class Links {
+      render() {
+        const { address } = this;
+        return ${check} ? html\`<a \${attribute}\${address}>x</a>\` : null;
+      }
+    }`.replace("${attribute}", attribute);
+
+  it("passes a link in an html template whose address is checked in its function", () => {
+    expect(
+      addressProblems(draw("isWebAddress(address)", "href="), "x.ts"),
+    ).toEqual([]);
+  });
+
+  it("fails a link in an html template whose address is not checked", () => {
+    const problems = addressProblems(draw("Boolean(address)", "href="), "x.ts");
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("href={address}");
+  });
+
+  it.each([
+    ["a quoted attribute", `href="`],
+    ["a property binding", ".href="],
+    ["an image source", "src="],
+    ["an upper case name", "HREF="],
+  ])("fails %s that is not checked", (_why, attribute) => {
+    expect(
+      addressProblems(draw("Boolean(address)", attribute), "x.ts"),
+    ).toHaveLength(1);
+  });
+
+  it("fails an address that is not a plain name", () => {
+    expect(
+      addressProblems(
+        "export const x = (a) => html`<a href=${a + b}>x</a>`;",
+        "x.ts",
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("reads each address of a template on its own", () => {
+    expect(
+      addressProblems(
+        "export function f(a, b) { return isWebAddress(a) ? html`<a href=${a}>x</a><a href=${b}>y</a>` : null; }",
+        "x.ts",
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("ignores an attribute that only ends in an address name, and a template with no address", () => {
+    expect(
+      addressProblems(
+        "export const x = (a) => html`<div data-href=${a} class=${a}>x</div>`;",
+        "x.ts",
+      ),
+    ).toEqual([]);
+  });
+
+  it("ignores a template that is not tagged html", () => {
+    expect(
+      addressProblems("export const x = (a) => `<a href=${a}>x</a>`;", "x.ts"),
+    ).toEqual([]);
   });
 });
