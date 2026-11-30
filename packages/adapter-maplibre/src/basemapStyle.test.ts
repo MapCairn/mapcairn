@@ -8,8 +8,9 @@ import {
   FAKE_VECTOR_BASEMAP,
   toEngineZoom,
 } from "@mapcairn/core";
+import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import fc from "fast-check";
-import type { Map as MapLibreMap } from "maplibre-gl";
+import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
 import {
   applyZoomLimits,
@@ -142,6 +143,27 @@ describe("styleFor", () => {
       layers: [{ id: "basemap", type: "raster", source: "basemap" }],
     });
   });
+
+  it("validates every inline basemap style the adapter builds", () => {
+    for (const basemap of BASEMAPS) {
+      const style = styleFor(basemap);
+      if (basemap.source.kind === "raster") {
+        expect(typeof style, basemap.id).toBe("object");
+        expect(
+          validateStyleMin(style as StyleSpecification),
+          basemap.id,
+        ).toEqual([]);
+      } else {
+        expect(typeof style, basemap.id).toBe("string");
+      }
+    }
+  });
+
+  it("validates the inline style of a raster basemap", () => {
+    const style = styleFor(FAKE_RASTER_BASEMAP);
+    expect(typeof style).toBe("object");
+    expect(validateStyleMin(style as StyleSpecification)).toEqual([]);
+  });
 });
 
 describe("composeHybrid", () => {
@@ -174,6 +196,26 @@ describe("composeHybrid", () => {
       type: "background",
       paint: { "background-color": "#203024" },
     });
+  });
+
+  it("builds imagery and ground layers that validate", () => {
+    const map = labelStyle();
+    composeHybrid(map.asMap(), FAKE_HYBRID_BASEMAP);
+    const style = {
+      version: 8,
+      sources: {
+        [IMAGERY_ID]: {
+          type: "raster",
+          tiles: ["https://imagery.example/{z}/{y}/{x}.jpg"],
+          tileSize: 256,
+          maxzoom: 14,
+        },
+      },
+      layers: map.layers.filter(
+        (layer) => layer.id === IMAGERY_ID || layer.id === "basemap-ground",
+      ),
+    } as unknown as StyleSpecification;
+    expect(validateStyleMin(style)).toEqual([]);
   });
 
   it("adds no ground when the basemap has no swatch", () => {
