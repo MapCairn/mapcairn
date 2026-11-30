@@ -121,7 +121,6 @@ export class SegmentedControlElement extends PrivateElement {
     if (this.#tabStop !== value) {
       this.#tabStop = value;
       this.requestUpdate();
-      this.flush();
     }
   }
 

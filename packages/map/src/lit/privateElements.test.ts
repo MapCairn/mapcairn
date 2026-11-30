@@ -77,6 +77,22 @@ describe("the private segmented control element", () => {
     expect(element.querySelectorAll("button")).toHaveLength(3);
   });
 
+  it("draws once when flushed before it is added to the page", async () => {
+    const element = document.createElement(
+      tags.segmented,
+    ) as SegmentedControlElement;
+    element.label = "Units";
+    element.options = options;
+    element.value = "metric";
+
+    element.flush();
+    expect(element.querySelectorAll("button")).toHaveLength(2);
+
+    await mountElement(element);
+    expect(element.querySelectorAll("button")).toHaveLength(2);
+    expect(element.getAttribute("role")).toBe("radiogroup");
+  });
+
   it("is defined once however often it is asked", () => {
     expect(definePrivateElements()).toEqual(tags);
   });
