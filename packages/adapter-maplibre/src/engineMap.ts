@@ -31,9 +31,10 @@ export interface EngineMapSettings {
  * @remarks It passes no MapLibre `locale`: the only strings MapLibre supplies
  *   belong to controls the adapter does not add (the attribution and logo
  *   controls are off), to the canvas label that
- *   `neutraliseEngineAccessibility` removes, and to MapLibre markers and
- *   popups that the interface does not use. Every string the interface shows
- *   is a catalogue key, so there is no MapLibre string to translate.
+ *   `neutraliseEngineAccessibility` removes, to the cooperative-gesture help
+ *   text (cooperative gestures are off), and to MapLibre markers and popups
+ *   that the interface does not use. So no MapLibre-supplied string is shown,
+ *   and there is none to translate.
  */
 export function engineMapOptions({
   container,
