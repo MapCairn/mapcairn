@@ -6,6 +6,7 @@ import { useChromeLayout } from "../../chrome/layoutContext";
 import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useMap } from "../../host";
 import { freeCentre } from "../../layers/reveal";
+import { freeCentrePixel, freeCentrePosition } from "./freeCentreTarget";
 
 /** What {@link useFreeCentre} returns. */
 export interface FreeCentre {
@@ -34,9 +35,9 @@ export function useFreeCentre(): FreeCentre {
     panelEdge,
     direction,
   });
-  const pixel = adapter ? (covered ?? adapter.project(view.center)) : null;
+  const pixel = freeCentrePixel(adapter, covered, view.center);
   const position = useCallback(
-    () => (adapter && pixel ? adapter.unproject(pixel) : null),
+    () => freeCentrePosition(adapter, pixel),
     [adapter, pixel],
   );
   return { pixel, position };

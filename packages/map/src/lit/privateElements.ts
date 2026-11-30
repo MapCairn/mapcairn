@@ -5,6 +5,7 @@ import { createLazyDefinition } from "./lazyDefinition";
 /** The tag names this copy of the package defined its private elements under. */
 export interface PrivateElementTags {
   readonly basemap: string;
+  readonly catalogueStatus: string;
   readonly dateTime: string;
   readonly export: string;
   readonly featureCard: string;
@@ -17,6 +18,7 @@ export interface PrivateElementTags {
   readonly shapes: string;
   readonly slider: string;
   readonly switch: string;
+  readonly turnOffRow: string;
 }
 
 /**
