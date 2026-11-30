@@ -13,6 +13,7 @@ import {
   measurePair,
   ROLE_PAIRS,
 } from "./guideData";
+import { litIconNames } from "./litMirroringFaults";
 
 const { themeValues, representativeBackdrops, colourRoleNames } = tokenValues;
 
@@ -140,7 +141,26 @@ describe("colourRoleRows", () => {
   });
 });
 
-/** Phosphor icon names imported by the app's sources, outside the style guide and tests. */
+/** The names a source imports from `@phosphor-icons/react`. */
+function importedFromPhosphor(source: string): string[] {
+  const names: string[] = [];
+  for (const match of source.matchAll(
+    /import\s*\{([^}]*)\}\s*from\s*"@phosphor-icons\/react"/g,
+  )) {
+    for (const part of (match[1] ?? "").split(",")) {
+      const name = part
+        .trim()
+        .split(/\s+as\s+/)[0]
+        ?.trim();
+      if (name && !name.startsWith("type ")) {
+        names.push(name);
+      }
+    }
+  }
+  return names;
+}
+
+/** Phosphor icon names the app's sources use, imported from `@phosphor-icons/react` or drawn as Lit icon constants, outside the style guide and tests. */
 function importedIconNames(): string[] {
   const roots = [
     path.join(__dirname, "../../../map/src"),
@@ -158,18 +178,11 @@ function importedIconNames(): string[] {
         continue;
       }
       const source = readFileSync(path.join(root, file), "utf8");
-      for (const match of source.matchAll(
-        /import\s*\{([^}]*)\}\s*from\s*"@phosphor-icons\/react"/g,
-      )) {
-        for (const part of (match[1] ?? "").split(",")) {
-          const name = part
-            .trim()
-            .split(/\s+as\s+/)[0]
-            ?.trim();
-          if (name && !name.startsWith("type ")) {
-            names.add(name);
-          }
-        }
+      const lit = file.endsWith("icons.generated.ts")
+        ? []
+        : litIconNames(source);
+      for (const name of [...lit, ...importedFromPhosphor(source)]) {
+        names.add(name);
       }
     }
   }

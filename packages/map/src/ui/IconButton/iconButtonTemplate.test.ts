@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import { render } from "lit";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TRASH_ICON } from "../../lit/icons.generated";
-import { icon, mirroredInRtl } from "../Icon/Icon.css";
-import { iconButton } from "./IconButton.css";
+import { X_ICON } from "../../lit/icons.generated";
+import { icon as iconClass, mirroredInRtl } from "../Icon/Icon.css";
+import { iconButton, iconSlot } from "./IconButton.css";
 import {
   type IconButtonTemplateOptions,
   iconButtonTemplate,
@@ -20,8 +20,8 @@ function draw(
   hosts.push(host);
   render(
     iconButtonTemplate({
-      label: "Clear points",
-      icon: TRASH_ICON,
+      label: "Close card",
+      icon: X_ICON,
       onClick: () => {},
       ...options,
     }),
@@ -37,28 +37,43 @@ describe("iconButtonTemplate", () => {
     }
   });
 
-  it("is a button of its type that never submits, named by its label, with a hidden icon", () => {
+  it("is a button of its type that never submits, named by its label, drawing only the icon", () => {
     const target = draw();
 
     expect(target.getAttribute("type")).toBe("button");
-    expect(target.className).toBe(iconButton({ size: "control" }));
-    expect(target.getAttribute("aria-label")).toBe("Clear points");
+    expect(target.getAttribute("aria-label")).toBe("Close card");
     expect(target.textContent?.trim()).toBe("");
-    const glyph = target.querySelector("svg");
-    expect(glyph?.getAttribute("aria-hidden")).toBe("true");
-    expect(glyph?.getAttribute("class")).toContain(icon);
-    expect(glyph?.querySelector("path")?.getAttribute("d")).toBe(
-      TRASH_ICON.path,
+    const svg = target.querySelector("svg");
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg?.getAttribute("class")).toBe(`${iconClass} ${iconSlot}`);
+    expect(svg?.querySelector("path")?.getAttribute("d")).toBe(X_ICON.path);
+  });
+
+  it("is the React button's compact size, 44 px, in its classes", () => {
+    expect(draw().className).toBe(
+      iconButton({ size: "compact", pressed: false }),
     );
-    expect(target.hasAttribute("aria-disabled")).toBe(false);
-    expect(target.hasAttribute("data-testid")).toBe(false);
+  });
+
+  it("carries its test id, and none when it has none", () => {
+    expect(draw({ testId: "feature-card-close" }).dataset.testid).toBe(
+      "feature-card-close",
+    );
+    expect(draw().hasAttribute("data-testid")).toBe(false);
   });
 
   it("calls onClick on a click", () => {
     const onClick = vi.fn();
+
     draw({ onClick }).click();
 
-    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("is the control size, 48 px, when asked", () => {
+    expect(draw({ size: "control" }).className).toBe(
+      iconButton({ size: "control", pressed: false }),
+    );
   });
 
   it("is aria-disabled and does nothing on a click when disabled, and stays focusable", () => {
@@ -72,12 +87,7 @@ describe("iconButtonTemplate", () => {
     expect(target.hasAttribute("disabled")).toBe(false);
     expect(onClick).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(target);
-  });
-
-  it("carries the test id when given one", () => {
-    expect(draw({ testId: "measure-undo" }).dataset.testid).toBe(
-      "measure-undo",
-    );
+    expect(draw().hasAttribute("aria-disabled")).toBe(false);
   });
 
   it("flips its icon in a right-to-left page only when asked to", () => {
@@ -86,6 +96,14 @@ describe("iconButtonTemplate", () => {
     );
     expect(
       draw({ mirrorInRtl: true }).querySelector("svg")?.getAttribute("class"),
-    ).toContain(mirroredInRtl);
+    ).toBe(`${iconClass} ${iconSlot} ${mirroredInRtl}`);
+  });
+
+  it("has no style attribute and no pressed or busy state", () => {
+    const target = draw();
+
+    expect(target.hasAttribute("style")).toBe(false);
+    expect(target.hasAttribute("aria-pressed")).toBe(false);
+    expect(target.hasAttribute("aria-busy")).toBe(false);
   });
 });

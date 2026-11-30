@@ -135,12 +135,14 @@ export class MeasureToolbarElement extends PrivateElement {
             ${iconButtonTemplate({
               label: content.addPoint,
               icon: CROSSHAIR_ICON,
+              size: "control",
               testId: "measure-add-point",
               onClick: () => this.addPoint?.(),
             })}
             ${iconButtonTemplate({
               label: content.undo,
               icon: ARROW_U_UP_LEFT_ICON,
+              size: "control",
               mirrorInRtl: true,
               disabled: this.empty,
               testId: "measure-undo",
@@ -149,6 +151,7 @@ export class MeasureToolbarElement extends PrivateElement {
             ${iconButtonTemplate({
               label: content.clear,
               icon: TRASH_ICON,
+              size: "control",
               disabled: this.empty,
               testId: "measure-clear",
               onClick: () => this.clear?.(),

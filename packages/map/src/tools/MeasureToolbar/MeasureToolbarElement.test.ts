@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
 import { mirroredInRtl } from "../../ui/Icon/Icon.css";
+import { iconButton } from "../../ui/IconButton/IconButton.css";
 import type { MeasureToolbarElement } from "./MeasureToolbarElement";
 import { measureToolbarContent } from "./measureToolbarContent";
 import type { MeasureMode } from "./useMeasure";
@@ -317,6 +318,20 @@ describe("the private measure toolbar element", () => {
       button("Add point at map centre").hasAttribute("aria-disabled"),
     ).toBe(false);
     expect(button("Done").hasAttribute("aria-disabled")).toBe(false);
+  });
+
+  it("draws the three icon buttons at the control size", async () => {
+    await mountToolbar();
+
+    for (const name of [
+      "Add point at map centre",
+      "Undo last point",
+      "Clear points",
+    ]) {
+      expect(button(name).className).toBe(
+        iconButton({ size: "control", pressed: false }),
+      );
+    }
   });
 
   it("flips only the undo arrow in a right-to-left page", async () => {

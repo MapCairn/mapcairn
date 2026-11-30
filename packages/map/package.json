@@ -52,6 +52,7 @@
       "from": "@phosphor-icons/core",
       "names": [
         "arrow-clockwise",
+        "arrow-left",
         "arrow-u-up-left",
         "check",
         "circle-notch",
@@ -68,7 +69,8 @@
         "ruler",
         "stack",
         "trash",
-        "warning"
+        "warning",
+        "x"
       ]
     }
   },
