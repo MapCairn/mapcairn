@@ -28,7 +28,7 @@ import {
   type TravelMode,
   type UnitSystem,
 } from "@mapcairn/core";
-import type { Announce } from "../../ui/LiveRegion";
+import type { Announce, AnnounceOptions } from "../../ui/LiveRegion";
 
 /** The failures a person is told about. A cancelled request is never one of them. */
 export type DirectionsFailure = Exclude<RoutingErrorKind, "aborted">;
@@ -114,8 +114,6 @@ export interface DirectionsSession {
   readonly getSnapshot: () => DirectionsSnapshot;
   /** Calls `listener` after each change. Returns how to stop. */
   readonly subscribe: (listener: () => void) => () => void;
-  /** Whether another stop fits. */
-  readonly canAddStop: () => boolean;
   /** Adds a stop at the end, naming it when `label` is given. Says so when the list is full. */
   readonly addStop: (position: LatLng, label?: string) => void;
   /** Removes the stop with this id. */
@@ -237,7 +235,7 @@ export function createDirectionsSession(
     controller = null;
   }
 
-  function say(said: Message, options: typeof POLITE | typeof ASSERTIVE) {
+  function say(said: Message, options: AnnounceOptions): void {
     inputs.announce()(said, options);
   }
 
@@ -300,7 +298,6 @@ export function createDirectionsSession(
         listeners.delete(listener);
       };
     },
-    canAddStop: () => stopsHaveRoom(snapshot.stops),
     addStop(position, label) {
       if (!stopsHaveRoom(snapshot.stops)) {
         say(announceStopLimit(MAX_DIRECTION_STOPS), POLITE);

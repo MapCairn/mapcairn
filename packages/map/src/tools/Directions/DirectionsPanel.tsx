@@ -199,8 +199,9 @@ function ResultCard({
  *   map centre stands in for a tap on the map, and Move up, Move down and
  *   Remove stand in for any drag. "Add stop at map centre" uses the middle of
  *   the part of the map the panel leaves free, which is where the crosshair is
- *   drawn. Results and failures are announced by `useDirections`, so the
- *   panel's own text carries no live region. A request is sent only when a
+ *   drawn. Results and failures are announced by the directions session
+ *   that `useDirections` reads, so the panel's own text carries no live
+ *   region. A request is sent only when a
  *   button asks for it, and the note under them says what goes where.
  */
 export function DirectionsPanel({

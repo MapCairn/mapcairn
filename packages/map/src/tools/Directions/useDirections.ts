@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type {
-  DirectionStop,
-  LatLng,
-  TravelMode,
-  UnitSystem,
+import {
+  type DirectionStop,
+  type LatLng,
+  canAddStop as stopsHaveRoom,
+  type TravelMode,
+  type UnitSystem,
 } from "@mapcairn/core";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLatestRef } from "../../hooks/useLatestRef";
@@ -92,7 +93,7 @@ export function useDirections(units: UnitSystem): UseDirections {
     mode,
     state,
     result: state.status === "done" ? state.result : null,
-    canAddStop: session.canAddStop(),
+    canAddStop: stopsHaveRoom(stops),
     addStop: session.addStop,
     removeStop: session.removeStop,
     moveStop: session.moveStop,

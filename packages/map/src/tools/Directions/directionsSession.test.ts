@@ -117,15 +117,6 @@ describe("createDirectionsSession", () => {
       session.addStop(PARIS);
       expect(second).toHaveBeenCalledTimes(1);
     });
-
-    it("says whether another stop fits", () => {
-      const { session } = setup();
-      expect(session.canAddStop()).toBe(true);
-      for (let index = 0; index < MAX_DIRECTION_STOPS; index += 1) {
-        session.addStop({ lat: index, lng: index });
-      }
-      expect(session.canAddStop()).toBe(false);
-    });
   });
 
   describe("stops", () => {
