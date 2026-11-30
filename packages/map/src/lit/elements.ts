@@ -11,6 +11,7 @@ import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElemen
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
+import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
@@ -28,6 +29,7 @@ export function definePrivateElements(): PrivateElementTags {
     measure: defineMeasureToolbar(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),
+    shapes: defineShapesSection(),
     slider: defineSlider(),
     switch: defineSwitch(),
   };

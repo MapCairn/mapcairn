@@ -3,7 +3,6 @@
 import {
   ArrowClockwise,
   ArrowUUpLeft,
-  CaretRight,
   Copy,
   Crosshair,
   GpsFix,
@@ -24,9 +23,7 @@ import {
   Chip,
   ControlGroup,
   EmptyState,
-  Icon,
   IconButton,
-  ListRow,
   SegmentedControl,
   Slider,
   StatusMessage,
@@ -209,42 +206,6 @@ function ChipDemo() {
             Streets
           </Chip>
         </State>
-      </ul>
-    </Demo>
-  );
-}
-
-function ListRowDemo() {
-  const [chosen, setChosen] = useState("positron");
-  return (
-    <Demo
-      name="ListRow"
-      description="With an action the whole row is one button; the current choice has a check and aria-current."
-    >
-      <ul className={styles.list}>
-        <ListRow
-          icon={MapPin}
-          label="Cape Town"
-          secondary="Western Cape, South Africa"
-        />
-        <ListRow
-          icon={Ruler}
-          label="Measured distance"
-          trailing={<span className={styles.figures}>12.4 km</span>}
-        />
-        <ListRow
-          label="Positron"
-          secondary="Light vector basemap"
-          selected={chosen === "positron"}
-          onClick={() => setChosen("positron")}
-        />
-        <ListRow
-          label="Liberty"
-          secondary="Colourful vector basemap"
-          selected={chosen === "liberty"}
-          trailing={<Icon icon={CaretRight} mirrorInRtl />}
-          onClick={() => setChosen("liberty")}
-        />
       </ul>
     </Demo>
   );
@@ -496,7 +457,6 @@ export function ComponentStates() {
       <ControlGroupDemo />
       <ButtonDemo />
       <ChipDemo />
-      <ListRowDemo />
       <EmptyStateDemo />
       <StatusMessageDemo />
       <SwitchDemo />

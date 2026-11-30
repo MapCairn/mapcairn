@@ -12,9 +12,9 @@ const REPO = path.resolve(
 const MAP = path.join(REPO, "packages", "map");
 
 /**
- * The primitives that take a `className`, with their recipe modules, whose
- * recipes sit in the `primitives` cascade layer (DESIGN.md, "Overriding a
- * primitive").
+ * The primitives that take a `className`, and `ListRow`, whose recipe a
+ * template that takes none uses, with their recipe modules, whose recipes sit
+ * in the `primitives` cascade layer (DESIGN.md, "Overriding a primitive").
  */
 const PRIMITIVES = [
   "Button/Button",
