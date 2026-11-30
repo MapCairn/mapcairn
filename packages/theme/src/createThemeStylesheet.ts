@@ -500,8 +500,7 @@ function refused(
  * deliberately wide face on the chrome and check that no control gets smaller
  * and nothing overlaps. Text in a control may be cut short.
  *
- * Total: it never throws. A tooltip renders in a portal outside the scope, so
- * it keeps the SDK's colours in a `#id` or `.class` scope.
+ * Total: it never throws.
  *
  * @param override - The accent or the colours to change, per theme, and the font family.
  * @param options - The scope to apply them in.

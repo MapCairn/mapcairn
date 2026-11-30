@@ -1075,7 +1075,6 @@ describe("harmony rule scoping", () => {
     "packages/map/src/chrome/EndStack/EndStack.css.ts",
     "packages/map/src/chrome/Sheet/Sheet.css.ts",
     "packages/map/src/chrome/Attribution/Attribution.css.ts",
-    "packages/map/src/ui/Tooltip/Tooltip.css.ts",
     "packages/map/src/ui/VisuallyHidden/VisuallyHidden.css.ts",
     "packages/map/src/ui/SkipLink/SkipLink.css.ts",
     "packages/map/src/host/MapView.css.ts",
@@ -1087,6 +1086,12 @@ describe("harmony rule scoping", () => {
   it("flags absolute positioning in an ordinary component", () => {
     expect(
       scanSource("packages/map/src/ui/Button/Button.css.ts", absolute),
+    ).toHaveLength(1);
+  });
+
+  it("no longer allows absolute positioning under the removed Tooltip folder", () => {
+    expect(
+      scanSource("packages/map/src/ui/Tooltip/Tooltip.css.ts", absolute),
     ).toHaveLength(1);
   });
 

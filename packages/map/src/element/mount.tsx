@@ -11,7 +11,7 @@ import { createRoot } from "react-dom/client";
 import { createMapController } from "../controller/createMapController";
 import { MountedServicesProvider } from "../services/MountedServicesProvider";
 import { StandInsContext } from "../services/standIns";
-import { LiveRegionProvider, TooltipProvider } from "../ui";
+import { LiveRegionProvider } from "../ui";
 import { createAdapterTap } from "./adapterTap";
 import { ContainerLanguage } from "./ContainerLanguage";
 import { closeOnEscape } from "./closeOnEscape";
@@ -184,40 +184,36 @@ export function mountMapCairn(
       >
         <StandInsContext.Provider value={standIns}>
           <LiveRegionProvider>
-            <TooltipProvider>
-              <ContainerLanguage
-                element={element}
-                writeDirection={!adopterSetDirection}
-              />
-              <MountedMap
-                controller={controller}
-                basemaps={valid.basemaps}
-                tools={valid.tools}
-                hasLayers={layers.present}
-                label={valid.label}
-                regionId={valid.regionId}
-                mainLandmark={valid.mainLandmark}
-                brand={slots.brand}
-                content={options}
-                onNoticeAction={() =>
-                  emit("noticeaction", { notice: "engine" })
-                }
-                bridge={bridge}
-                getAdapter={() => tap.mountedAdapter() ?? null}
-                onViewChange={(view: ViewState) => {
-                  tap.rememberView(view);
-                  controller.viewChanged(view);
-                  emit("viewchange", view);
-                }}
-                onClick={(position) => emit("click", position)}
-                onFeatureTap={(featureTap) => emit("featuretap", featureTap)}
-                onEngineError={(error: MapEngineError) => {
-                  // A no-op once the engine's own mount has settled `ready`.
-                  tap.fail(error);
-                  emit("error", error);
-                }}
-              />
-            </TooltipProvider>
+            <ContainerLanguage
+              element={element}
+              writeDirection={!adopterSetDirection}
+            />
+            <MountedMap
+              controller={controller}
+              basemaps={valid.basemaps}
+              tools={valid.tools}
+              hasLayers={layers.present}
+              label={valid.label}
+              regionId={valid.regionId}
+              mainLandmark={valid.mainLandmark}
+              brand={slots.brand}
+              content={options}
+              onNoticeAction={() => emit("noticeaction", { notice: "engine" })}
+              bridge={bridge}
+              getAdapter={() => tap.mountedAdapter() ?? null}
+              onViewChange={(view: ViewState) => {
+                tap.rememberView(view);
+                controller.viewChanged(view);
+                emit("viewchange", view);
+              }}
+              onClick={(position) => emit("click", position)}
+              onFeatureTap={(featureTap) => emit("featuretap", featureTap)}
+              onEngineError={(error: MapEngineError) => {
+                // A no-op once the engine's own mount has settled `ready`.
+                tap.fail(error);
+                emit("error", error);
+              }}
+            />
           </LiveRegionProvider>
         </StandInsContext.Provider>
       </MountedServicesProvider>,

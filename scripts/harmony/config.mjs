@@ -75,7 +75,6 @@ export const POSITIONED_COMPONENTS = [
     prefix: "packages/map/src/chrome/Attribution/",
     kind: "Attribution popover",
   },
-  { prefix: "packages/map/src/ui/Tooltip/", kind: "tooltip wrapper" },
   { prefix: "packages/map/src/ui/VisuallyHidden/", kind: "VisuallyHidden" },
   { prefix: "packages/map/src/ui/SkipLink/", kind: "SkipLink" },
   {

@@ -208,7 +208,7 @@ describe("root Root", () => {
     return createElement("p", null, "matched route");
   }
 
-  it("renders the matched route with no announcer or tooltips of its own", () => {
+  it("renders the matched route with no announcer of its own", () => {
     const Stub = createRoutesStub([
       {
         path: "/",
