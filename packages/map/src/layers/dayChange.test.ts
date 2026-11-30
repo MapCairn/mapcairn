@@ -27,6 +27,13 @@ describe("dayChange", () => {
     });
   });
 
+  it("asks for the day as it is, and says nothing, when the shown value has no time of day to keep", () => {
+    expect(dayChange(control, "", "2026-11-01", NOW)).toEqual({
+      slot: "2026-11-01",
+      moved: null,
+    });
+  });
+
   it.each([
     ["an emptied input", ""],
     ["a year typed so far", "0002-11-09"],
