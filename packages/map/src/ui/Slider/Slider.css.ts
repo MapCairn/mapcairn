@@ -19,7 +19,7 @@ export const header = style({
   gap: tokens.space.md,
 });
 
-/** The visible label. */
+/** The visible label, a real `label` element. */
 export const label = style({
   color: tokens.color.text,
   fontFamily: tokens.type.family,
@@ -45,61 +45,30 @@ export const value = style({
   overflowWrap: "anywhere",
 });
 
-/** The Radix slider root. As tall as the minimum target so the track can be tapped anywhere. */
-export const control = style({
-  position: "relative",
-  display: "flex",
-  alignItems: "center",
-  width: "100%",
-  minHeight: tokens.size.minTarget,
-  touchAction: "none",
-  userSelect: "none",
-  selectors: {
-    "&[data-disabled]": { opacity: 0.5 },
-  },
-});
-
 /** The filled part of the track, growing from the side the slider starts at. */
 const fill = (towards: "left" | "right") =>
   `linear-gradient(to ${towards}, ${tokens.color.accent} var(--slider-fill, 0%), transparent var(--slider-fill, 0%))`;
 
 /**
- * The track. The filled part is a hard-stop gradient driven by `--slider-fill`
- * rather than the absolutely positioned Radix range, so no layout code depends
- * on absolute positioning. The edge is `controlBoundary` for 3:1 contrast.
+ * The track. The filled part is a hard-stop gradient driven by `--slider-fill`,
+ * which the element sets on itself and the track inherits, so no layout code
+ * depends on absolute positioning. The edge is `controlBoundary` for 3:1
+ * contrast.
  */
-export const track = style({
+const track = {
   boxSizing: "border-box",
-  flex: 1,
   height: tokens.space.xs,
   border: `1px solid ${tokens.color.controlBoundary}`,
   borderRadius: tokens.radius.pill,
   backgroundColor: tokens.color.surfaceRaised,
   backgroundImage: fill("right"),
-  forcedColorAdjust: "none",
-  selectors: { '[dir="rtl"] &': { backgroundImage: fill("left") } },
-});
+} as const;
 
-/**
- * The thumb box is the hit area (at least 44px); the visible thumb is the
- * 24px circle inside it, which carries the focus ring.
- */
-export const thumb = style({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: tokens.size.minTarget,
-  height: tokens.size.minTarget,
-  cursor: "grab",
-  selectors: {
-    "&:focus-visible": { outline: "none" },
-    "&[data-disabled]": { cursor: "not-allowed" },
-  },
-});
+/** The track as it is drawn from the right, where a right-to-left page starts. */
+const trackFromRight = { backgroundImage: fill("left") } as const;
 
-/** The visible thumb circle. */
-export const thumbVisual = style({
-  display: "block",
+/** The thumb: a 24px circle that the input's 44px height gives a target around. */
+const thumb = {
   boxSizing: "border-box",
   width: tokens.size.icon,
   height: tokens.size.icon,
@@ -107,17 +76,55 @@ export const thumbVisual = style({
   borderRadius: tokens.radius.round,
   backgroundColor: tokens.color.accent,
   boxShadow: tokens.shadow.floating,
-  forcedColorAdjust: "none",
+  cursor: "grab",
   transitionProperty: "transform",
   transitionDuration: tokens.motion.duration.fast,
   transitionTimingFunction: tokens.motion.easing,
+} as const;
+
+/** The thumb under the pointer. */
+const thumbHovered = { transform: "scale(1.1)" } as const;
+
+/**
+ * The range input, as tall as the minimum target so the track can be tapped
+ * anywhere. The engines name their parts apart, so each rule is written once
+ * for each: one rule for both would be dropped whole by the engine that does
+ * not know one of the names. Chromium and Safari draw the thumb at the top of
+ * a track that is shorter than it, so it takes a margin to sit in the middle.
+ */
+export const control = style({
+  appearance: "none",
+  boxSizing: "border-box",
+  display: "block",
+  width: "100%",
+  height: tokens.size.minTarget,
+  margin: 0,
+  padding: 0,
+  borderRadius: tokens.radius.control,
+  backgroundColor: "transparent",
+  cursor: "pointer",
+  forcedColorAdjust: "none",
   selectors: {
-    [`${thumb}:focus-visible > &`]: focusRing,
+    "&:focus-visible": focusRing,
+    "&:disabled": { cursor: "not-allowed", opacity: 0.5 },
+    "&::-webkit-slider-runnable-track": track,
+    "&::-moz-range-track": track,
+    '[dir="rtl"] &::-webkit-slider-runnable-track': trackFromRight,
+    '[dir="rtl"] &::-moz-range-track': trackFromRight,
+    "&::-webkit-slider-thumb": {
+      ...thumb,
+      appearance: "none",
+      marginBlockStart: `calc((${tokens.space.xs} - ${tokens.size.icon}) / 2)`,
+    },
+    "&::-moz-range-thumb": thumb,
+    "&:disabled::-webkit-slider-thumb": { cursor: "not-allowed" },
+    "&:disabled::-moz-range-thumb": { cursor: "not-allowed" },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
-        [`${thumb}:hover > &`]: { transform: "scale(1.1)" },
+        "&:hover:not(:disabled)::-webkit-slider-thumb": thumbHovered,
+        "&:hover:not(:disabled)::-moz-range-thumb": thumbHovered,
       },
     },
   },

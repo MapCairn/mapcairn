@@ -61,7 +61,8 @@ test.describe("switch contrast @a11y", () => {
       await expect(control).toBeChecked();
       // Move the pointer off the control so no hover colour applies.
       await page.mouse.move(0, 0);
-      const track = control.locator(":scope > span");
+      // The track is drawn beside the checkbox, which draws nothing itself.
+      const track = control.locator("xpath=following-sibling::span");
       const thumb = track.locator(":scope > span");
       const tick = thumb.locator("svg");
 

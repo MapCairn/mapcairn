@@ -496,7 +496,7 @@ async function useEveryTool(element: HTMLElement): Promise<void> {
   await vi.waitFor(() =>
     expect(
       element.querySelector(
-        `[data-testid="layer-${SAMPLE_TILE_LAYER.id}"] [aria-checked="true"]`,
+        `[data-testid="layer-${SAMPLE_TILE_LAYER.id}"] [data-state="checked"]`,
       ),
     ).not.toBeNull(),
   );
@@ -713,12 +713,16 @@ describe("a map with every tool on the bundle's defaults", () => {
       (await button(element, "Map options")).click();
       await vi.advanceTimersByTimeAsync(0);
       (await layerSwitch(element, SAVEABLE.id)).click();
-      await vi.advanceTimersByTimeAsync(0);
-      const save = element.querySelector<HTMLElement>(
-        `[data-testid="layer-save-geojson-${SAVEABLE.id}"]`,
-      );
-      expect(save).not.toBeNull();
-      save?.click();
+      // The layer's save button draws once it has loaded, which takes more
+      // than one tick after its switch turns on.
+      const save = await vi.waitFor(() => {
+        const found = element.querySelector<HTMLElement>(
+          `[data-testid="layer-save-geojson-${SAVEABLE.id}"]`,
+        );
+        expect(found).not.toBeNull();
+        return found as HTMLElement;
+      });
+      save.click();
       await vi.advanceTimersByTimeAsync(0);
       (await button(element, "Measure distance and area")).click();
       await vi.advanceTimersByTimeAsync(0);

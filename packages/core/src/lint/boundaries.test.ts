@@ -151,11 +151,9 @@ describe("dependency-cruiser boundaries", () => {
     "packages/map/src/ui/goodPhosphor.ts":
       'import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = MagnifyingGlass;\n',
 
-    // Radix is wrapped in a few primitives only.
+    // Radix is wrapped in one primitive only.
     "packages/map/src/ui/Button/badRadix.ts":
-      'import * as Switch from "@radix-ui/react-switch";\nexport const x = Switch;\n',
-    "packages/map/src/ui/Switch/goodRadix.ts":
-      'import * as Switch from "@radix-ui/react-switch";\nexport const x = Switch;\n',
+      'import * as T from "@radix-ui/react-tooltip";\nexport const x = T;\n',
     "packages/map/src/ui/Tooltip/goodRadix.ts":
       'import * as T from "@radix-ui/react-tooltip";\nexport const x = T;\n',
 
@@ -458,7 +456,6 @@ describe("dependency-cruiser boundaries", () => {
     "packages/web/src/composition/goodAdapterPackageByName.ts",
     "packages/map/src/ui/goodPhosphor.ts",
     "packages/map/src/ui/goodLit.ts",
-    "packages/map/src/ui/Switch/goodRadix.ts",
     "packages/map/src/ui/Tooltip/goodRadix.ts",
     "examples/demo/src/goodEntry.ts",
     "examples/demo/src/goodUmbrella.ts",

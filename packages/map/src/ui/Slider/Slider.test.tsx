@@ -1,32 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Slider } from "./Slider";
 
-beforeAll(() => {
-  // Radix Slider measures its control with ResizeObserver and uses pointer capture.
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  };
-  for (const name of [
-    "hasPointerCapture",
-    "setPointerCapture",
-    "releasePointerCapture",
-  ]) {
-    if (!(name in Element.prototype)) {
-      Object.defineProperty(Element.prototype, name, {
-        value: () => false,
-        configurable: true,
-      });
-    }
-  }
-});
+/*
+ * The slider's own behaviour is in `SliderElement.test.ts`. These cases cover
+ * what the React part hands the element and takes back from it.
+ */
 
 const percent = (value: number) => `${value}%`;
+
+/** Moves the range input as a drag or a key does, which sends `input`. */
+function moveTo(value: number): void {
+  const input = screen.getByRole("slider") as HTMLInputElement;
+  input.value = String(value);
+  act(() => {
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
 
 function Controlled({ initial = 50 }: { initial?: number }) {
   const [value, setValue] = useState(initial);
@@ -45,61 +38,27 @@ function Controlled({ initial = 50 }: { initial?: number }) {
 }
 
 describe("Slider", () => {
-  it("exposes a slider role with name, range and value text", () => {
-    render(<Controlled />);
-    const thumb = screen.getByRole("slider", { name: "Opacity" });
-    expect(thumb.getAttribute("aria-valuemin")).toBe("0");
-    expect(thumb.getAttribute("aria-valuemax")).toBe("100");
-    expect(thumb.getAttribute("aria-valuenow")).toBe("50");
-    expect(thumb.getAttribute("aria-valuetext")).toBe("50%");
-  });
-
-  it("shows the formatted value as visible text", () => {
+  it("hands the label, range, value and formatter to the element", () => {
     render(<Controlled initial={30} />);
+
+    const slider = screen.getByRole("slider", { name: "Opacity" });
+    expect(slider.getAttribute("min")).toBe("0");
+    expect(slider.getAttribute("max")).toBe("100");
+    expect(slider).toHaveValue("30");
+    expect(slider.getAttribute("aria-valuetext")).toBe("30%");
     expect(screen.getByTestId("opacity-value").textContent).toBe("30%");
-    expect(screen.getByText("Opacity")).toBeTruthy();
   });
 
-  it("is focusable by Tab", () => {
+  it("reports a plain number to its parent, which keeps it", () => {
     render(<Controlled />);
-    expect(screen.getByRole("slider").getAttribute("tabindex")).toBe("0");
-  });
 
-  it("changes by one step with the arrow keys and updates the readout", () => {
-    render(<Controlled />);
-    const thumb = screen.getByRole("slider");
-    thumb.focus();
-    fireEvent.keyDown(thumb, { key: "ArrowRight" });
-    expect(thumb.getAttribute("aria-valuenow")).toBe("60");
-    expect(thumb.getAttribute("aria-valuetext")).toBe("60%");
+    moveTo(60);
+
+    expect(screen.getByRole("slider")).toHaveValue("60");
     expect(screen.getByTestId("opacity-value").textContent).toBe("60%");
-    fireEvent.keyDown(thumb, { key: "ArrowLeft" });
-    fireEvent.keyDown(thumb, { key: "ArrowDown" });
-    expect(thumb.getAttribute("aria-valuenow")).toBe("40");
-    fireEvent.keyDown(thumb, { key: "ArrowUp" });
-    expect(thumb.getAttribute("aria-valuenow")).toBe("50");
   });
 
-  it("jumps to the ends with Home and End", () => {
-    render(<Controlled />);
-    const thumb = screen.getByRole("slider");
-    fireEvent.keyDown(thumb, { key: "Home" });
-    expect(thumb.getAttribute("aria-valuenow")).toBe("0");
-    fireEvent.keyDown(thumb, { key: "End" });
-    expect(thumb.getAttribute("aria-valuenow")).toBe("100");
-  });
-
-  it("takes larger steps with PageUp and PageDown", () => {
-    render(<Controlled />);
-    const thumb = screen.getByRole("slider");
-    fireEvent.keyDown(thumb, { key: "PageDown" });
-    expect(Number(thumb.getAttribute("aria-valuenow"))).toBeLessThan(40);
-    fireEvent.keyDown(thumb, { key: "PageUp" });
-    fireEvent.keyDown(thumb, { key: "PageUp" });
-    expect(Number(thumb.getAttribute("aria-valuenow"))).toBeGreaterThan(60);
-  });
-
-  it("reports a plain number, not an array, through onValueChange", () => {
+  it("hands the parent the number the range moved to", () => {
     const onValueChange = vi.fn();
     render(
       <Slider
@@ -112,11 +71,13 @@ describe("Slider", () => {
         formatValue={percent}
       />,
     );
-    fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" });
-    expect(onValueChange).toHaveBeenCalledWith(25);
+
+    moveTo(25);
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(25);
   });
 
-  it("stays controlled: the thumb follows the value prop", () => {
+  it("follows the value prop and stays as the parent has it", async () => {
     const props = {
       label: "Opacity",
       min: 0,
@@ -127,11 +88,14 @@ describe("Slider", () => {
     };
     const { rerender } = render(<Slider {...props} value={10} />);
     rerender(<Slider {...props} value={80} />);
-    expect(screen.getByRole("slider").getAttribute("aria-valuenow")).toBe("80");
+    expect(screen.getByRole("slider")).toHaveValue("80");
+
+    moveTo(20);
+
+    await waitFor(() => expect(screen.getByRole("slider")).toHaveValue("80"));
   });
 
-  it("does not change when disabled", () => {
-    const onValueChange = vi.fn();
+  it("does not report a move when disabled", () => {
     render(
       <Slider
         label="Opacity"
@@ -140,68 +104,12 @@ describe("Slider", () => {
         step={1}
         value={10}
         disabled
-        onValueChange={onValueChange}
+        onValueChange={vi.fn()}
         formatValue={percent}
       />,
     );
-    const thumb = screen.getByRole("slider");
-    expect(thumb.hasAttribute("tabindex")).toBe(false);
-    fireEvent.keyDown(thumb, { key: "ArrowRight" });
-    expect(onValueChange).not.toHaveBeenCalled();
-  });
 
-  it("sets the fill from the value as a percentage of the range", () => {
-    render(
-      <Slider
-        label="Zoom"
-        min={10}
-        max={20}
-        step={1}
-        value={15}
-        onValueChange={vi.fn()}
-        formatValue={String}
-        data-testid="zoom"
-      />,
-    );
-    expect(
-      screen.getByTestId("zoom-track").style.getPropertyValue("--slider-fill"),
-    ).toBe("50%");
-  });
-
-  it("keeps the fill inside the range when the value is out of bounds", () => {
-    render(
-      <Slider
-        label="Zoom"
-        min={0}
-        max={10}
-        step={1}
-        value={25}
-        onValueChange={vi.fn()}
-        formatValue={String}
-        data-testid="zoom"
-      />,
-    );
-    expect(
-      screen.getByTestId("zoom-track").style.getPropertyValue("--slider-fill"),
-    ).toBe("100%");
-  });
-
-  it("shows an empty fill for a degenerate range", () => {
-    render(
-      <Slider
-        label="Zoom"
-        min={5}
-        max={5}
-        step={1}
-        value={5}
-        onValueChange={vi.fn()}
-        formatValue={String}
-        data-testid="zoom"
-      />,
-    );
-    expect(
-      screen.getByTestId("zoom-track").style.getPropertyValue("--slider-fill"),
-    ).toBe("0%");
+    expect(screen.getByRole("slider")).toBeDisabled();
   });
 
   it("passes data-testid to the wrapper and a class name through", () => {
@@ -218,6 +126,7 @@ describe("Slider", () => {
         className="extra"
       />,
     );
+
     const wrapper = screen.getByTestId("opacity");
     expect(wrapper.className).toContain("extra");
     expect(wrapper.contains(screen.getByRole("slider"))).toBe(true);
@@ -229,12 +138,12 @@ describe("Slider on a right-to-left page", () => {
     document.documentElement.removeAttribute("dir");
   });
 
-  it("starts at the right, so the left arrow raises the value", () => {
+  it("hands the page's direction to the element", () => {
     document.documentElement.setAttribute("dir", "rtl");
     render(<Controlled />);
-    const thumb = screen.getByRole("slider", { name: "Opacity" });
-    expect(thumb.closest("[dir]")?.getAttribute("dir")).toBe("rtl");
-    fireEvent.keyDown(thumb, { key: "ArrowLeft" });
-    expect(thumb.getAttribute("aria-valuenow")).toBe("60");
+
+    expect(
+      screen.getByRole("slider", { name: "Opacity" }).closest("[dir]"),
+    ).toHaveAttribute("dir", "rtl");
   });
 });
