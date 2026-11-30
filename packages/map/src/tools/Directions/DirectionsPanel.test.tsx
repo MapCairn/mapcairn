@@ -11,7 +11,7 @@ import {
   type SearchResult,
 } from "@mapcairn/core";
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   renderChrome,
   testChromeLayout,
@@ -274,6 +274,58 @@ describe("the stop list", () => {
     click("Clear directions");
     expect(screen.queryByTestId("directions-stops")).toBeNull();
     expect(screen.queryByTestId("directions-clear")).toBeNull();
+  });
+});
+
+describe("bringing the result into view", () => {
+  function watchScrolling() {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    return scrollIntoView;
+  }
+
+  afterEach(() => {
+    // jsdom has no scrollIntoView, so take the stand-in away again.
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it("scrolls the status area to the start, smoothly, once a route is shown", async () => {
+    const scrollIntoView = watchScrolling();
+    setup();
+    addCentreStops(2);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    click("Get route");
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    await flush();
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+      block: "start",
+      behavior: "smooth",
+    });
+  });
+
+  it("jumps without animation for a person who prefers reduced motion", async () => {
+    const scrollIntoView = watchScrolling();
+    const services = createFakeServices();
+    services.fakes.preferences.set({ reducedMotion: true });
+    setup({}, services);
+    addCentreStops(2);
+    click("Get route");
+    await flush();
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+      block: "start",
+      behavior: "auto",
+    });
+  });
+
+  it("scrolls to a failure too", async () => {
+    const scrollIntoView = watchScrolling();
+    const services = createFakeServices();
+    services.fakes.routing.failWith("no-route");
+    setup({}, services);
+    addCentreStops(2);
+    click("Get route");
+    await flush();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 });
 
