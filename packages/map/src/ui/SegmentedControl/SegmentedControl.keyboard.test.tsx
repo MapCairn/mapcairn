@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SegmentedControl } from "./SegmentedControl";
+import type { SegmentedControlElement } from "./SegmentedControlElement";
 
 const options = [
   { value: "walk", label: "Walk" },
@@ -12,6 +13,8 @@ const options = [
 
 const radio = (name: string) => screen.getByRole("radio", { name });
 const group = () => screen.getByRole("radiogroup", { name: "Travel" });
+/** Waits for the element's own render, which a change of its tab stop schedules. */
+const rendered = () => (group() as SegmentedControlElement).updateComplete;
 
 function renderTravel(
   props: { value?: string; disabled?: boolean } = {},
@@ -104,24 +107,27 @@ describe("SegmentedControl keyboard model", () => {
     expect(press(radio("Cycle"), "Tab")).toBe(true);
   });
 
-  it("gives the tab stop to the item that has focus", () => {
+  it("gives the tab stop to the item that has focus", async () => {
     renderTravel();
     const stops = () =>
       screen.getAllByRole("radio").map((item) => item.getAttribute("tabindex"));
     expect(stops()).toEqual(["-1", "-1", "-1"]);
 
     focus(radio("Walk"));
+    await rendered();
 
     expect(stops()).toEqual(["0", "-1", "-1"]);
     focus(screen.getByRole("button", { name: "After" }));
+    await rendered();
     expect(stops()).toEqual(["0", "-1", "-1"]);
     expect(group().getAttribute("tabindex")).toBe("0");
   });
 
-  it("gives the tab stop to an item on mouse down, which Safari does not focus", () => {
+  it("gives the tab stop to an item on mouse down, which Safari does not focus", async () => {
     renderTravel();
 
     fireEvent.mouseDown(radio("Drive"));
+    await rendered();
 
     expect(radio("Drive").getAttribute("tabindex")).toBe("0");
   });
