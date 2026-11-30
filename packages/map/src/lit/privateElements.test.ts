@@ -3,6 +3,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../elementTestUtils";
+import type { SettingsSectionElement } from "../panels/SettingsSection/SettingsSectionElement";
 import type { SegmentedControlElement } from "../ui/SegmentedControl/SegmentedControlElement";
 import { definePrivateElements } from "./elements";
 
@@ -114,5 +115,24 @@ describe("two copies of the package on one page", () => {
     expect(other).not.toBe(first);
     expect(document.createElement(tags.segmented).constructor).toBe(first);
     expect(document.createElement(second.segmented).constructor).toBe(other);
+  });
+
+  it("have a Settings section draw the controls of its own copy, never the other's", async () => {
+    vi.resetModules();
+    const second = (await import("./elements")).definePrivateElements();
+    expect(second.settings).not.toBe(tags.settings);
+    expect(second.switch).not.toBe(tags.switch);
+
+    const draw = (name: string) =>
+      mountElement(document.createElement(name) as SettingsSectionElement);
+    const first = await draw(tags.settings);
+    const other = await draw(second.settings);
+
+    expect(first.querySelectorAll(tags.segmented)).toHaveLength(3);
+    expect(first.querySelectorAll(second.segmented)).toHaveLength(0);
+    expect(first.querySelectorAll(tags.switch)).toHaveLength(1);
+    expect(other.querySelectorAll(second.segmented)).toHaveLength(3);
+    expect(other.querySelectorAll(tags.segmented)).toHaveLength(0);
+    expect(other.querySelectorAll(second.switch)).toHaveLength(1);
   });
 });

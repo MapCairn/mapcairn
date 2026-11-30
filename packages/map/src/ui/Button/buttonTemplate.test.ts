@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { render } from "lit";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  ARROW_CLOCKWISE_ICON,
+  CIRCLE_NOTCH_ICON,
+} from "../../lit/icons.generated";
+import { icon, spinning } from "../Icon/Icon.css";
+import { button } from "./Button.css";
+import { type ButtonTemplateOptions, buttonTemplate } from "./buttonTemplate";
+
+const hosts: HTMLElement[] = [];
+
+function draw(options: Partial<ButtonTemplateOptions> = {}): HTMLButtonElement {
+  const host = document.createElement("div");
+  document.body.append(host);
+  hosts.push(host);
+  render(
+    buttonTemplate({
+      variant: "secondary",
+      label: "Try again",
+      onClick: () => {},
+      ...options,
+    }),
+    host,
+  );
+  return host.querySelector("button") as HTMLButtonElement;
+}
+
+const pathOf = (target: HTMLButtonElement) =>
+  target.querySelector("svg path")?.getAttribute("d");
+
+describe("buttonTemplate", () => {
+  afterEach(() => {
+    for (const host of hosts.splice(0)) {
+      host.remove();
+    }
+  });
+
+  it("is a button of its type that never submits, named by its label", () => {
+    const target = draw();
+
+    expect(target.getAttribute("type")).toBe("button");
+    expect(target.className).toBe(button({ variant: "secondary" }));
+    expect(target.textContent?.trim()).toBe("Try again");
+    expect(target.hasAttribute("aria-busy")).toBe(false);
+    expect(target.querySelector("svg")).toBeNull();
+    expect(target.hasAttribute("data-testid")).toBe(false);
+  });
+
+  it("carries a test id when it has one", () => {
+    expect(draw({ testId: "language-retry" }).dataset.testid).toBe(
+      "language-retry",
+    );
+  });
+
+  it("calls the action once for each click", () => {
+    const onClick = vi.fn();
+    const target = draw({ onClick });
+
+    target.click();
+    target.click();
+
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not call the action while busy, and says so with aria-busy", () => {
+    const onClick = vi.fn();
+    const target = draw({ onClick, busy: true });
+
+    target.click();
+
+    expect(onClick).not.toHaveBeenCalled();
+    expect(target.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("calls the action when it is not busy", () => {
+    const onClick = vi.fn();
+
+    draw({ onClick, busy: false }).click();
+
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("draws its icon before the label, hidden from assistive technology", () => {
+    const target = draw({ icon: ARROW_CLOCKWISE_ICON });
+
+    const svg = target.querySelector("svg");
+    expect(pathOf(target)).toBe(ARROW_CLOCKWISE_ICON.path);
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg?.getAttribute("class")).toBe(icon);
+    expect(target.firstElementChild).toBe(svg);
+  });
+
+  it("swaps its icon for a spinning loader while busy, and keeps the label", () => {
+    const target = draw({ icon: ARROW_CLOCKWISE_ICON, busy: true });
+
+    expect(pathOf(target)).toBe(CIRCLE_NOTCH_ICON.path);
+    expect(target.querySelector("svg")?.getAttribute("class")).toBe(
+      `${icon} ${spinning}`,
+    );
+    expect(target.textContent?.trim()).toBe("Try again");
+  });
+
+  it("draws a loader while busy even when it had no icon", () => {
+    expect(pathOf(draw({ busy: true }))).toBe(CIRCLE_NOTCH_ICON.path);
+  });
+});

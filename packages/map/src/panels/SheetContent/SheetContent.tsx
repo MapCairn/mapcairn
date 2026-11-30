@@ -60,8 +60,8 @@ export interface SheetContentProps {
   readonly imageCredits?: string;
   /** Where the privacy policy is. Defaults to `/privacy`; an empty string draws no link. */
   readonly privacyHref?: string;
-  /** The host's privacy statement for Settings, shown in place of the default. */
-  readonly privacyNote?: ReactNode;
+  /** The host's privacy statement for Settings, plain text, shown in place of the default. */
+  readonly privacyNote?: string | null;
   /** Starts the first-visit tour from Help. Without it Help offers no tour. */
   readonly onStartTour?: () => void;
   /**

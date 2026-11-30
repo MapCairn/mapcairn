@@ -6,6 +6,7 @@ import { createLazyDefinition } from "./lazyDefinition";
 export interface PrivateElementTags {
   readonly help: string;
   readonly segmented: string;
+  readonly settings: string;
   readonly slider: string;
   readonly switch: string;
 }

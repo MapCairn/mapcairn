@@ -6,6 +6,7 @@
  * `import()`.
  */
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
+import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
 import { defineSwitch } from "../ui/Switch/SwitchElement";
@@ -16,6 +17,7 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     help: defineHelpSection(),
     segmented: defineSegmentedControl(),
+    settings: defineSettingsSection(),
     slider: defineSlider(),
     switch: defineSwitch(),
   };

@@ -51,7 +51,9 @@
     "icons": {
       "from": "@phosphor-icons/core",
       "names": [
+        "arrow-clockwise",
         "check",
+        "circle-notch",
         "gear",
         "gps-fix",
         "info",
@@ -61,7 +63,8 @@
         "plus",
         "polygon",
         "ruler",
-        "stack"
+        "stack",
+        "warning"
       ]
     }
   },

@@ -1,74 +1,39 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import { announceProjection, type LanguageOption } from "@mapcairn/core";
 import {
-  announceProjection,
-  type MapProjection,
-  type MessageCatalogue,
-  type ThemeChoice,
-  type UnitSystem,
-} from "@mapcairn/core";
-import { Info } from "@phosphor-icons/react";
-import type { ReactNode, Ref } from "react";
+  type Ref,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+} from "react";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import {
+  useLanguageLoad,
   useLanguages,
   useMessages,
   usePreferences,
   useSettings,
   useTheme,
 } from "../../services";
-import { Icon } from "../../ui/Icon";
 import { useAnnounce } from "../../ui/LiveRegion";
-import { isSitePath, isWebAddress } from "../../ui/linkAddress";
-import { SegmentedControl } from "../../ui/SegmentedControl";
-import { Switch } from "../../ui/Switch";
+import type { HeadingLevel } from "../Section";
 import {
-  type HeadingLevel,
-  nextHeadingLevel,
-  Section,
-  Subheading,
-} from "../Section";
-import {
-  link,
-  note,
-  noteIcon,
-  prose,
-  subsection,
-} from "../Section/Section.css";
-import { LanguageField } from "./LanguageField";
-import { field, fieldLabel } from "./SettingsSection.css";
+  announceLanguageFailure,
+  failedLanguageLabel,
+  languageChoice,
+  selectedLanguage,
+} from "./languageControl";
+import { host } from "./SettingsSection.css";
+import type { SettingsSectionElement } from "./SettingsSectionElement";
+import { settingsContent } from "./settingsContent";
 
-function themeOptions(
-  t: MessageCatalogue["t"],
-): readonly { value: ThemeChoice; label: string }[] {
-  return [
-    { value: "system", label: t("settings.theme.system", {}) },
-    { value: "light", label: t("settings.theme.light", {}) },
-    { value: "dark", label: t("settings.theme.dark", {}) },
-  ];
-}
-
-function unitOptions(
-  t: MessageCatalogue["t"],
-): readonly { value: UnitSystem; label: string }[] {
-  return [
-    { value: "metric", label: t("settings.units.metric", {}) },
-    { value: "imperial", label: t("settings.units.imperial", {}) },
-  ];
-}
-
-function projectionOptions(
-  t: MessageCatalogue["t"],
-): readonly { value: MapProjection; label: string }[] {
-  return [
-    { value: "flat", label: t("settings.mapShape.flat", {}) },
-    { value: "globe", label: t("settings.mapShape.globe", {}) },
-  ];
-}
-
-/** The address when it is one a link may take, else an empty text, which draws no link. */
-function acceptedAddress(href: string): string {
-  return isSitePath(href) || isWebAddress(href) ? href : "";
-}
+/** The languages of a host that offers none, one object so a render does not make a new one. */
+const NO_LANGUAGES: readonly LanguageOption[] = [];
 
 /** Props for {@link SettingsSection}. */
 export interface SettingsSectionProps {
@@ -88,121 +53,132 @@ export interface SettingsSectionProps {
    * the catalogue's `settings.privacy.default`, which names no provider because
    * the SDK does not know which services a host uses. A host names its own
    * providers here and says what it sends to each. `null` or an empty string
-   * shows no statement. Phrasing content only: it sits inside a paragraph.
+   * shows no statement. Plain text.
    */
-  readonly privacyNote?: ReactNode;
+  readonly privacyNote?: string | null;
   /** Receives the heading, so the sheet can focus it. */
   readonly headingRef?: Ref<HTMLHeadingElement>;
 }
 
 /**
  * The settings: theme, units, map shape (flat or globe), language (only when
- * the host offers more than one; see `LanguageField`) and zoom buttons, a note
- * when changes will not be remembered, and a short privacy statement (the
- * host's, or the catalogue's `settings.privacy.default`) with a
- * link to the policy.
+ * the host offers more than one) and zoom buttons, a note when changes will
+ * not be remembered, and a short privacy statement (the host's, or the
+ * catalogue's `settings.privacy.default`) with a link to the policy.
  * @remarks The zoom switch shows the stored choice, or the device default
  *   (on with a mouse, off on touch) while nothing is stored. Toggling it stores
  *   an explicit boolean, so a person who turns it on keeps it on everywhere.
+ *   While the messages for the chosen language have failed to load the Language
+ *   control shows the language the interface is in as selected, with a status
+ *   and Try again, and choosing the failed language again retries it. The
+ *   failure is announced once, politely, when it first appears.
+ *
+ *   The section is drawn by a private element (`SettingsSectionElement`); this
+ *   part reads the services, announces, and hands the element its words and
+ *   what is chosen.
  */
 export function SettingsSection({
   headingLevel = 3,
-  privacyHref: givenPrivacyHref = "/privacy",
+  privacyHref = "/privacy",
   privacyNote,
   headingRef,
 }: SettingsSectionProps) {
-  const privacyHref = acceptedAddress(givenPrivacyHref);
   const { choice, setChoice } = useTheme();
   const { settings, update, persistent } = useSettings();
   const { finePointer } = usePreferences();
   const announce = useAnnounce();
-  const { t } = useMessages();
-  const offersLanguages = (useLanguages()?.languages.length ?? 0) > 1;
-  const subLevel = nextHeadingLevel(headingLevel);
-  const privacyStatement =
-    privacyNote === undefined ? t("settings.privacy.default", {}) : privacyNote;
-  const hasStatement = privacyStatement !== null && privacyStatement !== "";
-  const showsPrivacy = hasStatement || Boolean(privacyHref);
-  const themeLabel = t("settings.theme.label", {});
-  const unitsLabel = t("settings.units.label", {});
-  const mapShapeLabel = t("settings.mapShape.label", {});
+  const messages = useMessages();
+  const offered = useLanguages()?.languages ?? NO_LANGUAGES;
+  const languageLoad = useLanguageLoad();
+  const direction = useReadingDirection();
+  const headingId = useId();
+  const elements = useLoadedPrivateElements();
+  const element = useRef<SettingsSectionElement>(null);
+  const failed = languageLoad?.failed ?? null;
+  const retrying = languageLoad?.retrying ?? false;
+  const failedLabel = failedLanguageLabel(offered, failed);
+  // The heading is inside the element, drawn by the time this effect runs. It
+  // is handed over again only when it can be a different node: the elements
+  // arriving, or a new level, which draws a new tag.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the elements arriving and the level are the triggers; the heading is read from the element as it is then.
+  useImperativeHandle(
+    headingRef,
+    () => element.current?.heading ?? (null as unknown as HTMLHeadingElement),
+    [elements.status, headingLevel],
+  );
+  // A new object would draw the section again on every commit, so the words
+  // and the failure are rebuilt only when what they are made of changes.
+  const content = useMemo(
+    () =>
+      settingsContent(messages, {
+        offered,
+        persistent,
+        privacyHref,
+        privacyNote,
+      }),
+    [messages, offered, persistent, privacyHref, privacyNote],
+  );
+  const languageFailure = useMemo(
+    () =>
+      failedLabel === undefined
+        ? undefined
+        : {
+            text: messages.t("settings.language.loadFailed", {
+              language: failedLabel,
+            }),
+            retrying,
+          },
+    [messages, failedLabel, retrying],
+  );
+
+  useEffect(() => {
+    announceLanguageFailure(announce, failedLabel);
+  }, [announce, failedLabel]);
+
+  if (elements.status !== "ready") {
+    return null;
+  }
   return (
-    <Section
-      title={t("settings.title", {})}
-      headingLevel={headingLevel}
-      headingRef={headingRef}
-      data-testid="sheet-section-settings"
-    >
-      <div className={field}>
-        <p className={fieldLabel} aria-hidden="true">
-          {themeLabel}
-        </p>
-        <SegmentedControl
-          label={themeLabel}
-          options={themeOptions(t)}
-          value={choice}
-          onValueChange={(next) => setChoice(next as ThemeChoice)}
-          data-testid="theme-option"
-        />
-      </div>
-      <div className={field}>
-        <p className={fieldLabel} aria-hidden="true">
-          {unitsLabel}
-        </p>
-        <SegmentedControl
-          label={unitsLabel}
-          options={unitOptions(t)}
-          value={settings.units}
-          onValueChange={(next) => update({ units: next as UnitSystem })}
-          data-testid="units-option"
-        />
-      </div>
-      <div className={field}>
-        <p className={fieldLabel} aria-hidden="true">
-          {mapShapeLabel}
-        </p>
-        <SegmentedControl
-          label={mapShapeLabel}
-          options={projectionOptions(t)}
-          value={settings.projection}
-          onValueChange={(next) => {
-            update({ projection: next as MapProjection });
-            announce(announceProjection(next as MapProjection));
-          }}
-          data-testid="projection-option"
-        />
-      </div>
-      {offersLanguages ? <LanguageField /> : null}
-      <Switch
-        label={t("settings.zoomButtons.label", {})}
-        description={t("settings.zoomButtons.description", {})}
-        checked={settings.zoomButtons ?? finePointer}
-        onCheckedChange={(next) => update({ zoomButtons: next })}
-        data-testid="zoom-buttons-switch"
-      />
-      {persistent ? null : (
-        <p className={note} data-testid="settings-not-saved">
-          <Icon icon={Info} className={noteIcon} />
-          {t("settings.notSaved", {})}
-        </p>
-      )}
-      {showsPrivacy ? (
-        <div className={subsection}>
-          <Subheading level={subLevel}>
-            {t("settings.privacy.heading", {})}
-          </Subheading>
-          <p className={prose} data-testid="settings-privacy-note">
-            {privacyStatement}
-          </p>
-          {privacyHref ? (
-            <p className={prose}>
-              <a className={link} href={privacyHref}>
-                {t("settings.privacy.link", {})}
-              </a>
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </Section>
+    <PrivatePart<SettingsSectionElement>
+      tag={elements.value.settings}
+      className={host}
+      elementRef={element}
+      configure={(section) => {
+        section.headingId = headingId;
+        section.headingLevel = headingLevel;
+        section.content = content;
+        section.direction = direction;
+        section.theme = choice;
+        section.units = settings.units;
+        section.projection = settings.projection;
+        section.zoomButtons = settings.zoomButtons ?? finePointer;
+        section.selectedLanguage = selectedLanguage({
+          offered,
+          stored: settings.language,
+          shown: messages.language,
+          failed,
+        });
+        section.languageFailure = languageFailure;
+        section.setTheme = setChoice;
+        section.setUnits = (units) => update({ units });
+        section.setProjection = (projection) => {
+          update({ projection });
+          announce(announceProjection(projection));
+        };
+        section.setZoomButtons = (zoomButtons) => update({ zoomButtons });
+        section.chooseLanguage = (next) => {
+          const action = languageChoice(next, {
+            failed,
+            stored: settings.language,
+          });
+          if (action.action === "retry") {
+            languageLoad?.retry();
+            return;
+          }
+          update({ language: action.language });
+        };
+        section.retryLanguage = () => languageLoad?.retry();
+      }}
+    />
   );
 }

@@ -55,6 +55,19 @@ export function sectionTemplate({
   </section>`;
 }
 
+/**
+ * The heading `sectionTemplate` drew with this id, inside the element that drew
+ * it, or null before it has drawn or when no heading carries the id.
+ */
+export function sectionHeading(
+  root: Element,
+  headingId: string,
+): HTMLHeadingElement | null {
+  const headings =
+    root.querySelectorAll<HTMLHeadingElement>("h2, h3, h4, h5, h6");
+  return Array.from(headings).find(({ id }) => id === headingId) ?? null;
+}
+
 /** A heading for a group inside a section, as the React `Subheading` draws it. */
 export function subheadingTemplate(
   level: HeadingLevel,

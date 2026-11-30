@@ -17,12 +17,23 @@ import {
   fireEvent,
   render,
   screen,
-  within,
 } from "@testing-library/react";
+import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { SettingsSection, type SettingsSectionProps } from "./SettingsSection";
+import type { SettingsSectionElement } from "./SettingsSectionElement";
+
+/*
+ * What Settings draws is in `SettingsSectionElement.test.ts`, what it says and
+ * which parts it has in `settingsContent.test.ts`, and the language rules in
+ * `languageControl.test.ts` and `focusHandoff.test.ts`. These cases cover what
+ * the React part reads from the services, hands the element, and does with what
+ * the element reports. The controls inside the element draw a microtask after
+ * it does, so each case lets them.
+ */
 
 const DEFAULT_PRIVACY_NOTE = EN_GB_CATALOGUE["settings.privacy.default"];
 
@@ -37,7 +48,7 @@ interface Options {
   readonly load?: (tag: string) => MessageCatalogue | Promise<MessageCatalogue>;
 }
 
-function renderSettings({
+async function renderSettings({
   finePointer = true,
   persistent = true,
   initial,
@@ -60,702 +71,824 @@ function renderSettings({
       ? createLanguageCatalogue(languages, "en-GB", load)
       : undefined,
   });
-  const view = render(
+  const wrap = (next: SettingsSectionProps | undefined) => (
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <SettingsSection {...props} />
+        <SettingsSection {...next} />
       </LiveRegionProvider>
-    </ServicesProvider>,
+    </ServicesProvider>
   );
-  return { ...view, settings, preferences, services };
+  const view = render(wrap(props));
+  await settle();
+  return {
+    ...view,
+    settings,
+    preferences,
+    services,
+    rerenderWith: async (next: SettingsSectionProps) => {
+      view.rerender(wrap(next));
+      await settle();
+    },
+  };
 }
+
+/** Lets the controls inside the element draw. */
+const settle = () => act(async () => {});
+
+const press = (target: Element) =>
+  act(async () => {
+    fireEvent.click(target);
+  });
 
 const zoomSwitch = () =>
   screen.getByRole("switch", { name: "Show zoom buttons" });
-
-describe("SettingsSection heading", () => {
-  it("is a region named Settings with an h3 by default", () => {
-    renderSettings();
-    expect(screen.getByRole("region", { name: "Settings" })).toBe(
-      screen.getByTestId("sheet-section-settings"),
-    );
-    expect(
-      screen.getByRole("heading", { name: "Settings", level: 3 }),
-    ).toBeInTheDocument();
-  });
-
-  it("uses the given level, with Privacy one level below", () => {
-    renderSettings({ props: { headingLevel: 4 } });
-    expect(
-      screen.getByRole("heading", { name: "Settings", level: 4 }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Privacy", level: 5 }),
-    ).toBeInTheDocument();
-  });
-
-  it("puts Privacy under an h4 in the default sheet outline", () => {
-    renderSettings();
-    expect(
-      screen.getByRole("heading", { name: "Privacy", level: 4 }),
-    ).toBeInTheDocument();
-  });
-});
-
-describe("theme", () => {
-  it("is a radio group named Theme with System, Light and Dark", () => {
-    renderSettings();
-    const group = screen.getByRole("radiogroup", { name: "Theme" });
-    for (const name of ["System", "Light", "Dark"]) {
-      expect(within(group).getByRole("radio", { name })).toBeInTheDocument();
-    }
-    expect(screen.getByTestId("theme-option-system")).toBeInTheDocument();
-    expect(screen.getByTestId("theme-option-light")).toBeInTheDocument();
-    expect(screen.getByTestId("theme-option-dark")).toBeInTheDocument();
-  });
-
-  it("shows the stored choice as selected", () => {
-    renderSettings({ initial: { theme: "dark" } });
-    expect(screen.getByTestId("theme-option-dark")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    expect(screen.getByTestId("theme-option-system")).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
-  });
-
-  it("stores the choice and applies it to the document", () => {
-    const { settings, services } = renderSettings();
-    fireEvent.click(screen.getByTestId("theme-option-dark"));
-    expect(settings.get().theme).toBe("dark");
-    expect(services.fakes.theme.appliedTheme).toBe("dark");
-    expect(screen.getByTestId("theme-option-dark")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
-});
+const option = (group: string, value: string) =>
+  screen.getByTestId(`${group}-option-${value}`);
+const checked = (group: string, value: string) =>
+  option(group, value).getAttribute("aria-checked");
+const element = () =>
+  screen.getByTestId("sheet-section-settings")
+    .parentElement as SettingsSectionElement;
 
 const TWO_LANGUAGES: readonly LanguageOption[] = [
   { tag: "en-GB", label: "English" },
   { tag: "af", label: "Afrikaans" },
 ];
 
-describe("language", () => {
-  it("shows no switcher when the host offers no languages to choose between", () => {
-    renderSettings();
-    expect(screen.queryByRole("radiogroup", { name: "Language" })).toBeNull();
-    cleanup();
-    renderSettings({ languages: [{ tag: "en-GB", label: "English" }] });
-    expect(screen.queryByRole("radiogroup", { name: "Language" })).toBeNull();
-  });
-
-  it("is a radio group named Language with Automatic and each language", () => {
-    renderSettings({ languages: TWO_LANGUAGES });
-    const group = screen.getByRole("radiogroup", { name: "Language" });
-    expect(
-      within(group)
-        .getAllByRole("radio")
-        .map((radio) => radio.textContent),
-    ).toEqual(["Automatic", "English", "Afrikaans"]);
-    expect(screen.getByTestId("language-option-auto")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
-
-  it("names each language in its own language, marked with lang", () => {
-    renderSettings({ languages: TWO_LANGUAGES });
-    expect(screen.getByTestId("language-option-en-GB")).toHaveAttribute(
-      "lang",
-      "en-GB",
-    );
-    expect(screen.getByTestId("language-option-af")).toHaveAttribute(
-      "lang",
-      "af",
-    );
-    expect(screen.getByTestId("language-option-auto")).not.toHaveAttribute(
-      "lang",
-    );
-  });
-
-  it("stores the chosen language, and null again for Automatic", () => {
-    const { settings } = renderSettings({ languages: TWO_LANGUAGES });
-    fireEvent.click(screen.getByTestId("language-option-af"));
-    expect(settings.get().language).toBe("af");
-    expect(screen.getByTestId("language-option-af")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    fireEvent.click(screen.getByTestId("language-option-auto"));
-    expect(settings.get().language).toBeNull();
-  });
-
-  it("shows the stored language as selected", () => {
-    renderSettings({ languages: TWO_LANGUAGES, initial: { language: "af" } });
-    expect(screen.getByTestId("language-option-af")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
-
-  it("shows Automatic for a stored language the host does not offer", () => {
-    renderSettings({ languages: TWO_LANGUAGES, initial: { language: "fr" } });
-    expect(screen.getByTestId("language-option-auto")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
-
-  it("asks for its label and Automatic by key", () => {
-    const { services } = renderSettings({ languages: TWO_LANGUAGES });
-    expect(services.fakes.messages.calls.map((call) => call.key)).toEqual(
-      expect.arrayContaining([
-        "settings.language.label",
-        "settings.language.auto",
-      ]),
-    );
-  });
-});
-
-describe("a failed language load", () => {
-  const OFFLINE = () => Promise.reject(new Error("offline"));
-  const failedLoad = (state: { offline: boolean }) => (tag: string) =>
-    tag === "af" && state.offline
-      ? OFFLINE()
-      : new FakeMessageCatalogue({
-          language: tag,
-          overrides: tag === "af" ? { "settings.title": "Instellings" } : {},
-        });
-
-  const renderFailed = async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    const state = { offline: true };
-    const view = renderSettings({
-      languages: TWO_LANGUAGES,
-      initial: { language: "af" },
-      load: failedLoad(state),
-    });
-    await act(async () => {});
-    return { ...view, state };
-  };
-
+describe("SettingsSection", () => {
   afterEach(() => {
+    cleanup();
+    document.documentElement.removeAttribute("dir");
     vi.restoreAllMocks();
   });
 
-  it("shows no status when nothing has failed", () => {
-    renderSettings({ languages: TWO_LANGUAGES });
-    expect(screen.queryByTestId("language-status")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
-  });
+  describe("the section", () => {
+    it("is a region named Settings with an h3, and Privacy at h4", async () => {
+      await renderSettings();
 
-  it("says which language failed, in the language on screen, with a Try again button", async () => {
-    await renderFailed();
-    expect(screen.getByTestId("language-status")).toHaveTextContent(
-      "Afrikaans could not be loaded.",
-    );
-    expect(
-      screen.getByRole("button", { name: "Try again" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Settings" })).toBeVisible();
-  });
-
-  it("shows the language the interface is in as selected, not the one that failed", async () => {
-    await renderFailed();
-    expect(screen.getByTestId("language-option-en-GB")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    expect(screen.getByTestId("language-option-af")).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
-  });
-
-  it("announces the failure once, politely", async () => {
-    await renderFailed();
-    expect(screen.getByTestId("live-region-polite")).toHaveTextContent(
-      "Afrikaans could not be loaded.",
-    );
-    expect(screen.getByTestId("live-region-assertive")).toBeEmptyDOMElement();
-  });
-
-  it("is not a live region itself, so nothing is read twice", async () => {
-    await renderFailed();
-    expect(screen.getByTestId("language-status")).not.toHaveAttribute("role");
-    expect(screen.getByTestId("language-status")).not.toHaveAttribute(
-      "aria-live",
-    );
-  });
-
-  it("retries with the button, swaps the language in and removes the status", async () => {
-    const { state } = await renderFailed();
-    state.offline = false;
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(screen.getByRole("region", { name: "Settings" })).toBe(
+        screen.getByTestId("sheet-section-settings"),
+      );
+      expect(
+        screen.getByRole("heading", { name: "Settings", level: 3 }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: "Privacy", level: 4 }),
+      ).toBeInTheDocument();
     });
-    expect(screen.queryByTestId("language-status")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Instellings" })).toBeVisible();
-    expect(screen.getByTestId("language-option-af")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
 
-  it("keeps the status and the button when the retry fails too", async () => {
-    await renderFailed();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    it("follows the heading level it is given, and when it changes", async () => {
+      const { rerenderWith } = await renderSettings({
+        props: { headingLevel: 4 },
+      });
+      expect(
+        screen.getByRole("heading", { name: "Privacy", level: 5 }),
+      ).toBeInTheDocument();
+
+      await rerenderWith({ headingLevel: 5 });
+
+      expect(
+        screen.getByRole("heading", { name: "Settings", level: 5 }),
+      ).toBeInTheDocument();
     });
-    expect(screen.getByTestId("language-status")).toHaveTextContent(
-      "Afrikaans could not be loaded.",
-    );
-    expect(
-      screen.getByRole("button", { name: "Try again" }),
-    ).not.toHaveAttribute("aria-busy", "true");
-  });
 
-  it("moves focus to the selected language when a retry from the button succeeds", async () => {
-    const { state } = await renderFailed();
-    state.offline = false;
-    const retry = screen.getByRole("button", { name: "Try again" });
-    retry.focus();
-    await act(async () => {
-      fireEvent.click(retry);
+    it("gives the sheet the heading to focus, as soon as the section is drawn", async () => {
+      const seen: (HTMLElement | null)[] = [];
+      const headingRef = (drawn: HTMLHeadingElement | null) => {
+        seen.push(drawn);
+      };
+
+      await renderSettings({ props: { headingRef } });
+
+      const heading = screen.getByRole("heading", {
+        name: "Settings",
+        level: 3,
+      });
+      expect(seen.at(-1)).toBe(heading);
+      heading.focus();
+      expect(document.activeElement).toBe(heading);
     });
-    expect(screen.getByTestId("language-option-af")).toHaveFocus();
-  });
 
-  it("leaves focus alone when the person had moved on before the language loaded", async () => {
-    const { state } = await renderFailed();
-    state.offline = false;
-    screen.getByTestId("theme-option-light").focus();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    it("does not call a callback ref again when the section re-renders with the same props", async () => {
+      const headingRef = vi.fn();
+      const { rerenderWith } = await renderSettings({ props: { headingRef } });
+      expect(headingRef).toHaveBeenCalledTimes(1);
+
+      await rerenderWith({ headingRef });
+      await rerenderWith({ headingRef });
+
+      expect(headingRef).toHaveBeenCalledTimes(1);
     });
-    expect(screen.getByTestId("theme-option-light")).toHaveFocus();
-  });
 
-  it("marks the button busy while the retry is under way, and keeps focus on it", async () => {
-    let finish!: (catalogue: MessageCatalogue) => void;
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    let first = true;
-    renderSettings({
-      languages: TWO_LANGUAGES,
-      initial: { language: "af" },
-      load: (tag) => {
-        if (tag !== "af") {
-          return new FakeMessageCatalogue({ language: tag });
-        }
-        if (first) {
-          first = false;
-          return OFFLINE();
-        }
-        return new Promise<MessageCatalogue>((resolve) => {
-          finish = resolve;
-        });
-      },
+    it("fills an object ref with the heading, and hands over the new one when its level changes", async () => {
+      const headingRef = createRef<HTMLHeadingElement>();
+      const { rerenderWith } = await renderSettings({
+        props: { headingRef },
+      });
+      expect(headingRef.current).toBe(
+        screen.getByRole("heading", { name: "Settings", level: 3 }),
+      );
+
+      await rerenderWith({ headingRef, headingLevel: 4 });
+
+      expect(headingRef.current).toBe(
+        screen.getByRole("heading", { name: "Settings", level: 4 }),
+      );
     });
-    await act(async () => {});
-    const retry = screen.getByRole("button", { name: "Try again" });
-    retry.focus();
-    fireEvent.click(retry);
-    expect(retry).toHaveAttribute("aria-busy", "true");
-    expect(retry).toHaveFocus();
-    await act(async () => {
-      finish(new FakeMessageCatalogue({ language: "af" }));
+
+    it("clears the heading ref when it goes", async () => {
+      const headingRef = createRef<HTMLHeadingElement>();
+      const { unmount } = await renderSettings({ props: { headingRef } });
+
+      unmount();
+
+      expect(headingRef.current).toBeNull();
     });
-    expect(screen.queryByTestId("language-status")).toBeNull();
-  });
 
-  it("retries when the person chooses the language that failed again", async () => {
-    const { state, settings } = await renderFailed();
-    state.offline = false;
-    await act(async () => {
-      fireEvent.click(screen.getByTestId("language-option-af"));
+    it("draws nothing until the private elements have arrived, then draws", async () => {
+      const state = vi
+        .spyOn(privateElements, "state")
+        .mockReturnValue({ status: "loading" });
+      const seen: (HTMLElement | null)[] = [];
+      const headingRef = (drawn: HTMLHeadingElement | null) => {
+        seen.push(drawn);
+      };
+      const { rerenderWith } = await renderSettings({
+        props: { headingRef },
+      });
+
+      expect(screen.queryByTestId("sheet-section-settings")).toBeNull();
+      expect(seen.at(-1)).toBeNull();
+
+      state.mockRestore();
+      await rerenderWith({ headingRef });
+
+      expect(
+        screen.getByRole("region", { name: "Settings" }),
+      ).toBeInTheDocument();
+      expect(seen.at(-1)).toBe(
+        screen.getByRole("heading", { name: "Settings" }),
+      );
     });
-    expect(settings.get().language).toBe("af");
-    expect(screen.queryByTestId("language-status")).toBeNull();
-    expect(screen.getByTestId("language-option-af")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
 
-  it("stores Afrikaans and retries when it failed through Automatic and the person picks it", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    const state = { offline: true };
-    const { settings } = renderSettings({
-      languages: TWO_LANGUAGES,
-      browserLanguages: ["af"],
-      load: failedLoad(state),
+    it("is drawn by an element that adds no box", async () => {
+      await renderSettings();
+
+      expect(element().localName).toMatch(/^mapcairn-settings-\d+$/);
+      expect(element().className).not.toBe("");
     });
-    await act(async () => {});
-    expect(screen.getByTestId("language-status")).toBeInTheDocument();
-    state.offline = false;
-    await act(async () => {
-      fireEvent.click(screen.getByTestId("language-option-af"));
+
+    it("does not draw the element again when it re-renders with equal inputs", async () => {
+      const loaded = privateElements.state();
+      const tag = loaded.status === "ready" ? loaded.value.settings : "";
+      const prototype = customElements.get(tag)?.prototype as {
+        render: () => unknown;
+      };
+      const drawing = vi.spyOn(prototype, "render");
+      const { rerenderWith } = await renderSettings({
+        languages: TWO_LANGUAGES,
+        props: { privacyHref: "/privacy", privacyNote: "Note" },
+      });
+      const drawn = drawing.mock.calls.length;
+
+      await rerenderWith({ privacyHref: "/privacy", privacyNote: "Note" });
+      await rerenderWith({ privacyHref: "/privacy", privacyNote: "Note" });
+
+      expect(drawing.mock.calls.length).toBe(drawn);
+      await rerenderWith({ privacyHref: "/privacy", privacyNote: "Other" });
+      expect(drawing.mock.calls.length).toBeGreaterThan(drawn);
     });
-    expect(settings.get().language).toBe("af");
-    expect(screen.queryByTestId("language-status")).toBeNull();
-    expect(screen.getByTestId("language-option-af")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
 
-  it("goes when the person chooses Automatic and the browser resolves to a language already on screen", async () => {
-    await renderFailed();
-    await act(async () => {
-      fireEvent.click(screen.getByTestId("language-option-auto"));
+    it("hands the page's reading direction to the controls, and follows a change", async () => {
+      document.documentElement.setAttribute("dir", "rtl");
+      await renderSettings();
+      expect(screen.getByTestId("theme-option")).toHaveAttribute("dir", "rtl");
+
+      await act(async () => {
+        document.documentElement.setAttribute("dir", "ltr");
+      });
+
+      expect(screen.getByTestId("theme-option")).toHaveAttribute("dir", "ltr");
     });
-    expect(screen.queryByTestId("language-status")).toBeNull();
-  });
-});
 
-describe("units", () => {
-  it("is a radio group named Units with Metric and Imperial", () => {
-    renderSettings();
-    const group = screen.getByRole("radiogroup", { name: "Units" });
-    expect(within(group).getAllByRole("radio")).toHaveLength(2);
-    expect(screen.getByTestId("units-option-metric")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
+    it("speaks the catalogue's language", async () => {
+      await renderSettings({
+        messages: new FakeMessageCatalogue({
+          language: "af",
+          overrides: {
+            "settings.title": "Instellings",
+            "settings.theme.dark": "Donker",
+          },
+        }),
+      });
 
-  it("stores the choice", () => {
-    const { settings } = renderSettings();
-    fireEvent.click(screen.getByTestId("units-option-imperial"));
-    expect(settings.get().units).toBe("imperial");
-    expect(screen.getByTestId("units-option-imperial")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
-
-  it("shows the stored units", () => {
-    renderSettings({ initial: { units: "imperial" } });
-    expect(screen.getByTestId("units-option-imperial")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-  });
-});
-
-describe("map shape", () => {
-  it("is a radio group named Map shape with Flat and Globe, flat by default", () => {
-    renderSettings();
-    const group = screen.getByRole("radiogroup", { name: "Map shape" });
-    expect(within(group).getAllByRole("radio")).toHaveLength(2);
-    expect(screen.getByTestId("projection-option-flat")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    expect(screen.getByTestId("projection-option-globe")).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
-  });
-
-  it("stores the choice and announces it once, politely", () => {
-    const { settings } = renderSettings();
-    fireEvent.click(screen.getByTestId("projection-option-globe"));
-    expect(settings.get().projection).toBe("globe");
-    expect(screen.getByTestId("projection-option-globe")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    expect(screen.getByTestId("live-region-polite")).toHaveTextContent(
-      "Map shape: globe",
-    );
-  });
-
-  it("asks the catalogue for the map shape announcement, by key", () => {
-    const { services } = renderSettings();
-    fireEvent.click(screen.getByTestId("projection-option-globe"));
-    expect(services.fakes.messages.calls).toContainEqual({
-      key: "announce.projection.globe",
-      params: {},
+      expect(
+        screen.getByRole("region", { name: "Instellings" }),
+      ).toBeInTheDocument();
+      expect(option("theme", "dark")).toHaveTextContent("Donker");
     });
   });
 
-  it("announces a change back to flat", () => {
-    renderSettings({ initial: { projection: "globe" } });
-    fireEvent.click(screen.getByTestId("projection-option-flat"));
-    expect(screen.getByTestId("live-region-polite")).toHaveTextContent(
-      "Map shape: flat",
-    );
-  });
-});
+  describe("theme", () => {
+    it("shows the stored choice as selected", async () => {
+      await renderSettings({ initial: { theme: "dark" } });
 
-describe("zoom buttons", () => {
-  it("is a switch with the explanation as its description", () => {
-    renderSettings();
-    expect(zoomSwitch()).toBe(screen.getByTestId("zoom-buttons-switch"));
-    expect(zoomSwitch()).toHaveAccessibleDescription(
-      "On by default with a mouse, off on touch screens.",
-    );
-  });
+      expect(checked("theme", "dark")).toBe("true");
+      expect(checked("theme", "system")).toBe("false");
+    });
 
-  it("is on by default with a fine pointer", () => {
-    renderSettings({ finePointer: true });
-    expect(zoomSwitch()).toBeChecked();
+    it("stores the choice and applies it to the document", async () => {
+      const { settings, services } = await renderSettings();
+
+      await press(option("theme", "dark"));
+
+      expect(settings.get().theme).toBe("dark");
+      expect(services.fakes.theme.appliedTheme).toBe("dark");
+      expect(checked("theme", "dark")).toBe("true");
+    });
   });
 
-  it("is off by default on touch", () => {
-    renderSettings({ finePointer: false });
-    expect(zoomSwitch()).not.toBeChecked();
+  describe("units", () => {
+    it("shows the stored units, metric by default", async () => {
+      await renderSettings();
+      expect(checked("units", "metric")).toBe("true");
+      cleanup();
+
+      await renderSettings({ initial: { units: "imperial" } });
+      expect(checked("units", "imperial")).toBe("true");
+    });
+
+    it("stores the choice", async () => {
+      const { settings } = await renderSettings();
+
+      await press(option("units", "imperial"));
+
+      expect(settings.get().units).toBe("imperial");
+      expect(checked("units", "imperial")).toBe("true");
+    });
   });
 
-  it("follows the device default live while nothing is stored", () => {
-    const { preferences } = renderSettings({ finePointer: true });
-    act(() => preferences.set({ finePointer: false }));
-    expect(zoomSwitch()).not.toBeChecked();
+  describe("map shape", () => {
+    it("is flat by default, and shows the stored shape", async () => {
+      await renderSettings();
+      expect(checked("projection", "flat")).toBe("true");
+      cleanup();
+
+      await renderSettings({ initial: { projection: "globe" } });
+      expect(checked("projection", "globe")).toBe("true");
+    });
+
+    it("stores the choice and announces it once, politely", async () => {
+      const { settings } = await renderSettings();
+
+      await press(option("projection", "globe"));
+
+      expect(settings.get().projection).toBe("globe");
+      expect(checked("projection", "globe")).toBe("true");
+      expect(screen.getByTestId("live-region-polite")).toHaveTextContent(
+        "Map shape: globe",
+      );
+      expect(screen.getByTestId("live-region-assertive")).toBeEmptyDOMElement();
+    });
+
+    it("asks the catalogue for the announcement, by key", async () => {
+      const { services } = await renderSettings();
+
+      await press(option("projection", "globe"));
+
+      expect(services.fakes.messages.calls).toContainEqual({
+        key: "announce.projection.globe",
+        params: {},
+      });
+    });
+
+    it("announces a change back to flat", async () => {
+      await renderSettings({ initial: { projection: "globe" } });
+
+      await press(option("projection", "flat"));
+
+      expect(screen.getByTestId("live-region-polite")).toHaveTextContent(
+        "Map shape: flat",
+      );
+    });
+
+    it("does not announce a change of theme or units", async () => {
+      await renderSettings();
+
+      await press(option("theme", "dark"));
+      await press(option("units", "imperial"));
+
+      expect(screen.getByTestId("live-region-polite")).toBeEmptyDOMElement();
+    });
   });
 
-  it("stores an explicit true when turned on, and keeps it on every device", () => {
-    const { settings, preferences } = renderSettings({ finePointer: false });
-    fireEvent.click(zoomSwitch());
-    expect(settings.get().zoomButtons).toBe(true);
-    // `data-state` is drawn from what the settings kept; the box turns itself.
-    expect(zoomSwitch()).toHaveAttribute("data-state", "checked");
-    act(() => preferences.set({ finePointer: true }));
-    act(() => preferences.set({ finePointer: false }));
-    expect(zoomSwitch()).toHaveAttribute("data-state", "checked");
-    expect(zoomSwitch()).toBeChecked();
+  describe("language", () => {
+    it("shows no switcher when the host offers no languages to choose between", async () => {
+      await renderSettings();
+      expect(screen.queryByRole("radiogroup", { name: "Language" })).toBeNull();
+      cleanup();
+
+      await renderSettings({
+        languages: [{ tag: "en-GB", label: "English" }],
+      });
+      expect(screen.queryByRole("radiogroup", { name: "Language" })).toBeNull();
+    });
+
+    it("offers Automatic and each language, Automatic selected for a browser that follows", async () => {
+      await renderSettings({ languages: TWO_LANGUAGES });
+
+      expect(
+        screen
+          .getAllByRole("radio")
+          .filter((radio) => radio.dataset.testid?.startsWith("language"))
+          .map((radio) => radio.textContent),
+      ).toEqual(["Automatic", "English", "Afrikaans"]);
+      expect(checked("language", "auto")).toBe("true");
+    });
+
+    it("shows the stored language as selected", async () => {
+      await renderSettings({
+        languages: TWO_LANGUAGES,
+        initial: { language: "af" },
+      });
+
+      expect(checked("language", "af")).toBe("true");
+    });
+
+    it("shows Automatic for a stored language the host does not offer", async () => {
+      await renderSettings({
+        languages: TWO_LANGUAGES,
+        initial: { language: "fr" },
+      });
+
+      expect(checked("language", "auto")).toBe("true");
+    });
+
+    it("stores the chosen language, and null again for Automatic", async () => {
+      const { settings } = await renderSettings({ languages: TWO_LANGUAGES });
+
+      await press(option("language", "af"));
+      expect(settings.get().language).toBe("af");
+      expect(checked("language", "af")).toBe("true");
+
+      await press(option("language", "auto"));
+      expect(settings.get().language).toBeNull();
+    });
+
+    it("asks for its label and Automatic by key", async () => {
+      const { services } = await renderSettings({ languages: TWO_LANGUAGES });
+
+      expect(services.fakes.messages.calls.map((call) => call.key)).toEqual(
+        expect.arrayContaining([
+          "settings.language.label",
+          "settings.language.auto",
+        ]),
+      );
+    });
   });
 
-  it("stores an explicit false when turned off with a fine pointer", () => {
-    const { settings } = renderSettings({ finePointer: true });
-    fireEvent.click(zoomSwitch());
-    expect(settings.get().zoomButtons).toBe(false);
-    expect(zoomSwitch()).toHaveAttribute("data-state", "unchecked");
-    expect(zoomSwitch()).not.toBeChecked();
-  });
+  describe("a failed language load", () => {
+    const OFFLINE = () => Promise.reject(new Error("offline"));
+    const failedLoad = (state: { offline: boolean }) => (tag: string) =>
+      tag === "af" && state.offline
+        ? OFFLINE()
+        : new FakeMessageCatalogue({
+            language: tag,
+            overrides: tag === "af" ? { "settings.title": "Instellings" } : {},
+          });
 
-  it("shows a stored false even with a fine pointer", () => {
-    renderSettings({ finePointer: true, initial: { zoomButtons: false } });
-    expect(zoomSwitch()).not.toBeChecked();
-  });
+    const renderFailed = async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const state = { offline: true };
+      const view = await renderSettings({
+        languages: TWO_LANGUAGES,
+        initial: { language: "af" },
+        load: failedLoad(state),
+      });
+      await settle();
+      return { ...view, state };
+    };
 
-  it("is toggled by clicking its label", () => {
-    const { settings } = renderSettings({ finePointer: false });
-    fireEvent.click(screen.getByText("Show zoom buttons"));
-    expect(settings.get().zoomButtons).toBe(true);
-  });
-});
+    const tryAgain = () => screen.getByRole("button", { name: "Try again" });
 
-describe("persistence note", () => {
-  it("is absent when settings are remembered", () => {
-    renderSettings({ persistent: true });
-    expect(
-      screen.queryByText("Changes will not be remembered on this device."),
-    ).toBeNull();
-  });
+    it("shows no status when nothing has failed", async () => {
+      await renderSettings({ languages: TWO_LANGUAGES });
 
-  it("is visible text with an icon when storage is blocked", () => {
-    renderSettings({ persistent: false });
-    const note = screen.getByText(
-      "Changes will not be remembered on this device.",
-    );
-    expect(note).toBeVisible();
-    expect(note.tagName).toBe("P");
-    expect(note.querySelector("svg")).not.toBeNull();
-    expect(note.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
-  });
+      expect(screen.queryByTestId("language-status")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    });
 
-  it("is not a live region", () => {
-    renderSettings({ persistent: false });
-    const note = screen.getByTestId("settings-not-saved");
-    expect(note.hasAttribute("aria-live")).toBe(false);
-    expect(note.hasAttribute("role")).toBe(false);
-  });
-});
+    it("says which language failed, in the language on screen, with a Try again button", async () => {
+      await renderFailed();
 
-describe("privacy", () => {
-  it("names no provider and points to the privacy policy for what each service receives", () => {
-    renderSettings();
-    expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
-      DEFAULT_PRIVACY_NOTE,
-    );
-    expect(DEFAULT_PRIVACY_NOTE).not.toMatch(
-      /Nominatim|OpenStreetMap|MapCairn/,
-    );
-  });
+      expect(screen.getByTestId("language-status")).toHaveTextContent(
+        "Afrikaans could not be loaded.",
+      );
+      expect(tryAgain()).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Settings" })).toBeVisible();
+    });
 
-  it("looks the default note up in the active catalogue", () => {
-    renderSettings({
-      messages: new FakeMessageCatalogue({
-        language: "af",
-        overrides: {
-          "settings.privacy.default": "Die beleid sê wat gestuur word.",
+    it("shows the language the interface is in as selected, not the one that failed", async () => {
+      await renderFailed();
+
+      expect(checked("language", "en-GB")).toBe("true");
+      expect(checked("language", "af")).toBe("false");
+    });
+
+    it("announces the failure once, politely", async () => {
+      await renderFailed();
+
+      expect(screen.getByTestId("live-region-polite")).toHaveTextContent(
+        "Afrikaans could not be loaded.",
+      );
+      expect(screen.getByTestId("live-region-assertive")).toBeEmptyDOMElement();
+    });
+
+    it("does not announce it again when the section draws again", async () => {
+      const { rerenderWith } = await renderFailed();
+      const region = screen.getByTestId("live-region-polite");
+      expect(region).toHaveTextContent("Afrikaans could not be loaded.");
+
+      await act(async () => {
+        region.textContent = "";
+      });
+      await rerenderWith({ privacyNote: "Another note." });
+
+      expect(region).toBeEmptyDOMElement();
+    });
+
+    it("retries with the button, swaps the language in and removes the status", async () => {
+      const { state } = await renderFailed();
+      state.offline = false;
+
+      await press(tryAgain());
+      await settle();
+
+      expect(screen.queryByTestId("language-status")).toBeNull();
+      expect(
+        screen.getByRole("heading", { name: "Instellings" }),
+      ).toBeVisible();
+      expect(checked("language", "af")).toBe("true");
+    });
+
+    it("keeps the status and the button when the retry fails too", async () => {
+      await renderFailed();
+
+      await press(tryAgain());
+      await settle();
+
+      expect(screen.getByTestId("language-status")).toHaveTextContent(
+        "Afrikaans could not be loaded.",
+      );
+      expect(tryAgain()).not.toHaveAttribute("aria-busy", "true");
+    });
+
+    it("moves focus to the selected language when a retry from the button succeeds", async () => {
+      const { state } = await renderFailed();
+      state.offline = false;
+      const retry = tryAgain();
+      retry.focus();
+
+      await press(retry);
+      await settle();
+
+      expect(option("language", "af")).toHaveFocus();
+    });
+
+    it("leaves focus alone when the person had moved on before the language loaded", async () => {
+      const { state } = await renderFailed();
+      state.offline = false;
+      option("theme", "light").focus();
+
+      await press(tryAgain());
+      await settle();
+
+      expect(option("theme", "light")).toHaveFocus();
+    });
+
+    it("marks the button busy while the retry is under way, and keeps focus on it", async () => {
+      let finish!: (catalogue: MessageCatalogue) => void;
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      let first = true;
+      await renderSettings({
+        languages: TWO_LANGUAGES,
+        initial: { language: "af" },
+        load: (tag) => {
+          if (tag !== "af") {
+            return new FakeMessageCatalogue({ language: tag });
+          }
+          if (first) {
+            first = false;
+            return OFFLINE();
+          }
+          return new Promise<MessageCatalogue>((resolve) => {
+            finish = resolve;
+          });
         },
-      }),
+      });
+      await settle();
+      const retry = tryAgain();
+      retry.focus();
+
+      await press(retry);
+
+      expect(tryAgain()).toBe(retry);
+      expect(retry).toHaveAttribute("aria-busy", "true");
+      expect(retry).toHaveFocus();
+      await act(async () => {
+        finish(new FakeMessageCatalogue({ language: "af" }));
+      });
+      await settle();
+      expect(screen.queryByTestId("language-status")).toBeNull();
     });
-    expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
-      "Die beleid sê wat gestuur word.",
-    );
-    expect(screen.queryByText(DEFAULT_PRIVACY_NOTE)).toBeNull();
+
+    it("retries when the person chooses the language that failed again", async () => {
+      const { state, settings } = await renderFailed();
+      state.offline = false;
+
+      await press(option("language", "af"));
+      await settle();
+
+      expect(settings.get().language).toBe("af");
+      expect(screen.queryByTestId("language-status")).toBeNull();
+      expect(checked("language", "af")).toBe("true");
+    });
+
+    it("stores Afrikaans and retries when it failed through Automatic and the person picks it", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const state = { offline: true };
+      const { settings } = await renderSettings({
+        languages: TWO_LANGUAGES,
+        browserLanguages: ["af"],
+        load: failedLoad(state),
+      });
+      await settle();
+      expect(screen.getByTestId("language-status")).toBeInTheDocument();
+      state.offline = false;
+
+      await press(option("language", "af"));
+      await settle();
+
+      expect(settings.get().language).toBe("af");
+      expect(screen.queryByTestId("language-status")).toBeNull();
+      expect(checked("language", "af")).toBe("true");
+    });
+
+    it("goes when the person chooses Automatic and the browser resolves to a language already on screen", async () => {
+      await renderFailed();
+
+      await press(option("language", "auto"));
+      await settle();
+
+      expect(screen.queryByTestId("language-status")).toBeNull();
+    });
+
+    it("asks for the failure's words by key, with the language named", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { services } = await renderSettings({
+        languages: TWO_LANGUAGES,
+        initial: { language: "af" },
+        load: failedLoad({ offline: true }),
+      });
+      await settle();
+
+      expect(services.fakes.messages.calls).toContainEqual({
+        key: "settings.language.loadFailed",
+        params: { language: "Afrikaans" },
+      });
+      expect(services.fakes.messages.calls.map((call) => call.key)).toContain(
+        "settings.language.tryAgain",
+      );
+    });
   });
 
-  it("shows the host's own note in place of the default", () => {
-    renderSettings({
-      props: {
-        privacyNote: (
-          <>
-            Searching sends your query to <b>Example Geocoder</b>.
-          </>
-        ),
+  describe("zoom buttons", () => {
+    it("is a switch with the explanation as its description", async () => {
+      await renderSettings();
+
+      expect(zoomSwitch()).toBe(screen.getByTestId("zoom-buttons-switch"));
+      expect(zoomSwitch()).toHaveAccessibleDescription(
+        "On by default with a mouse, off on touch screens.",
+      );
+    });
+
+    it("is on by default with a fine pointer, off on touch", async () => {
+      await renderSettings({ finePointer: true });
+      expect(zoomSwitch()).toBeChecked();
+      cleanup();
+
+      await renderSettings({ finePointer: false });
+      expect(zoomSwitch()).not.toBeChecked();
+    });
+
+    it("follows the device default live while nothing is stored", async () => {
+      const { preferences } = await renderSettings({ finePointer: true });
+
+      await act(async () => preferences.set({ finePointer: false }));
+
+      expect(zoomSwitch()).not.toBeChecked();
+    });
+
+    it("stores an explicit true when turned on, and keeps it on every device", async () => {
+      const { settings, preferences } = await renderSettings({
+        finePointer: false,
+      });
+
+      await press(zoomSwitch());
+
+      expect(settings.get().zoomButtons).toBe(true);
+      expect(zoomSwitch()).toHaveAttribute("data-state", "checked");
+      await act(async () => preferences.set({ finePointer: true }));
+      await act(async () => preferences.set({ finePointer: false }));
+      expect(zoomSwitch()).toHaveAttribute("data-state", "checked");
+      expect(zoomSwitch()).toBeChecked();
+    });
+
+    it("stores an explicit false when turned off with a fine pointer", async () => {
+      const { settings } = await renderSettings({ finePointer: true });
+
+      await press(zoomSwitch());
+
+      expect(settings.get().zoomButtons).toBe(false);
+      expect(zoomSwitch()).toHaveAttribute("data-state", "unchecked");
+      expect(zoomSwitch()).not.toBeChecked();
+    });
+
+    it("shows a stored false even with a fine pointer", async () => {
+      await renderSettings({
+        finePointer: true,
+        initial: { zoomButtons: false },
+      });
+
+      expect(zoomSwitch()).not.toBeChecked();
+    });
+
+    it("is toggled by clicking its label", async () => {
+      const { settings } = await renderSettings({ finePointer: false });
+
+      await press(screen.getByText("Show zoom buttons"));
+
+      expect(settings.get().zoomButtons).toBe(true);
+    });
+  });
+
+  describe("the not-saved note", () => {
+    it("is absent when settings are remembered", async () => {
+      await renderSettings({ persistent: true });
+
+      expect(screen.queryByTestId("settings-not-saved")).toBeNull();
+    });
+
+    it("is there when storage is blocked, and asked for by key then only", async () => {
+      const { services } = await renderSettings({ persistent: false });
+
+      expect(screen.getByTestId("settings-not-saved")).toHaveTextContent(
+        "Changes will not be remembered on this device.",
+      );
+      expect(services.fakes.messages.calls.map((call) => call.key)).toContain(
+        "settings.notSaved",
+      );
+    });
+  });
+
+  describe("privacy", () => {
+    it("shows the catalogue's default, which names no provider", async () => {
+      await renderSettings();
+
+      expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
+        DEFAULT_PRIVACY_NOTE,
+      );
+      expect(DEFAULT_PRIVACY_NOTE).not.toMatch(
+        /Nominatim|OpenStreetMap|MapCairn/,
+      );
+    });
+
+    it("looks the default up in the active catalogue", async () => {
+      await renderSettings({
+        messages: new FakeMessageCatalogue({
+          language: "af",
+          overrides: {
+            "settings.privacy.default": "Die beleid sê wat gestuur word.",
+          },
+        }),
+      });
+
+      expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
+        "Die beleid sê wat gestuur word.",
+      );
+      expect(screen.queryByText(DEFAULT_PRIVACY_NOTE)).toBeNull();
+    });
+
+    it("shows the host's own note in place of the default, and takes it away again", async () => {
+      const { rerenderWith } = await renderSettings({
+        props: { privacyNote: "Searching sends your query to Example." },
+      });
+      expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
+        "Searching sends your query to Example.",
+      );
+      expect(screen.queryByText(DEFAULT_PRIVACY_NOTE)).toBeNull();
+
+      await rerenderWith({});
+
+      expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
+        DEFAULT_PRIVACY_NOTE,
+      );
+    });
+
+    it.each([
+      ["an empty note", ""],
+      ["null", null],
+    ])(
+      "shows no statement for %s, not the default, and keeps the link",
+      async (_name, privacyNote) => {
+        await renderSettings({ props: { privacyNote } });
+
+        expect(
+          screen.getByTestId("settings-privacy-note"),
+        ).toBeEmptyDOMElement();
+        expect(screen.queryByText(DEFAULT_PRIVACY_NOTE)).toBeNull();
+        expect(
+          screen.getByRole("link", { name: "Read the privacy policy" }),
+        ).toBeInTheDocument();
       },
+    );
+
+    it("links to /privacy by default, and to the address it is given", async () => {
+      const { rerenderWith } = await renderSettings();
+      expect(
+        screen.getByRole("link", { name: "Read the privacy policy" }),
+      ).toHaveAttribute("href", "/privacy");
+
+      await rerenderWith({ privacyHref: "/en/privacy" });
+
+      expect(
+        screen.getByRole("link", { name: "Read the privacy policy" }),
+      ).toHaveAttribute("href", "/en/privacy");
     });
-    const note = screen.getByTestId("settings-privacy-note");
-    expect(note).toHaveTextContent(
-      "Searching sends your query to Example Geocoder.",
-    );
-    expect(within(note).getByText("Example Geocoder").tagName).toBe("B");
-    expect(screen.queryByText(DEFAULT_PRIVACY_NOTE)).toBeNull();
+
+    it.each([
+      "javascript:alert(1)",
+      "data:text/html,x",
+      "//evil.example",
+      "/\\evil.example",
+    ])("draws no link for %s", async (href) => {
+      await renderSettings({
+        props: { privacyHref: href, privacyNote: "Host note." },
+      });
+
+      expect(
+        screen.queryByRole("link", { name: "Read the privacy policy" }),
+      ).toBeNull();
+    });
+
+    it("shows no link for an empty address, and keeps the statement", async () => {
+      await renderSettings({
+        props: { privacyHref: "", privacyNote: "Host note." },
+      });
+
+      expect(
+        screen.queryByRole("link", { name: "Read the privacy policy" }),
+      ).toBeNull();
+      expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
+        "Host note.",
+      );
+    });
+
+    it("shows no Privacy subsection with neither a link nor a statement", async () => {
+      await renderSettings({ props: { privacyHref: "", privacyNote: null } });
+
+      expect(screen.queryByRole("heading", { name: "Privacy" })).toBeNull();
+      expect(screen.queryByTestId("settings-privacy-note")).toBeNull();
+    });
   });
 
-  it("shows no statement when the host passes an empty note, and keeps the policy link", () => {
-    renderSettings({ props: { privacyNote: "" } });
-    expect(screen.getByTestId("settings-privacy-note")).toBeEmptyDOMElement();
-    expect(screen.queryByText(DEFAULT_PRIVACY_NOTE)).toBeNull();
-    expect(
-      screen.getByRole("link", { name: "Read the privacy policy" }),
-    ).toBeInTheDocument();
-  });
+  describe("message catalogue", () => {
+    it("asks for its text and labels by key, with no parameters, not by writing the text inline", async () => {
+      const { services } = await renderSettings();
 
-  it("shows no statement when the host passes null, not the default", () => {
-    renderSettings({ props: { privacyNote: null } });
-    expect(screen.getByTestId("settings-privacy-note")).toBeEmptyDOMElement();
-    expect(screen.queryByText(DEFAULT_PRIVACY_NOTE)).toBeNull();
-  });
-
-  it("shows the default when the host passes undefined", () => {
-    renderSettings({ props: { privacyNote: undefined } });
-    expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
-      DEFAULT_PRIVACY_NOTE,
-    );
-  });
-
-  it("keeps the policy link under a host's note", () => {
-    renderSettings({ props: { privacyNote: "Host note." } });
-    expect(
-      screen.getByRole("link", { name: "Read the privacy policy" }),
-    ).toHaveAttribute("href", "/privacy");
-  });
-
-  it("links to /privacy by default", () => {
-    renderSettings();
-    expect(
-      screen.getByRole("link", { name: "Read the privacy policy" }),
-    ).toHaveAttribute("href", "/privacy");
-  });
-
-  it("links to the given address", () => {
-    renderSettings({ props: { privacyHref: "/en/privacy" } });
-    expect(
-      screen.getByRole("link", { name: "Read the privacy policy" }),
-    ).toHaveAttribute("href", "/en/privacy");
-  });
-});
-
-describe("privacy link left out", () => {
-  it.each([
-    "javascript:alert(1)",
-    "data:text/html,x",
-    "//evil.example",
-    "/\\evil.example",
-  ])("draws no link for %s, used directly", (href) => {
-    renderSettings({ props: { privacyHref: href, privacyNote: "Host note." } });
-    expect(
-      screen.queryByRole("link", { name: "Read the privacy policy" }),
-    ).toBeNull();
-  });
-
-  it("shows no link when the host passes an empty address, and keeps the statement", () => {
-    renderSettings({ props: { privacyHref: "", privacyNote: "Host note." } });
-    expect(
-      screen.queryByRole("link", { name: "Read the privacy policy" }),
-    ).toBeNull();
-    expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
-      "Host note.",
-    );
-  });
-
-  it("shows no Privacy subsection with neither a link nor a statement", () => {
-    renderSettings({ props: { privacyHref: "", privacyNote: null } });
-    expect(screen.queryByRole("heading", { name: "Privacy" })).toBeNull();
-    expect(screen.queryByTestId("settings-privacy-note")).toBeNull();
-  });
-});
-
-describe("message catalogue", () => {
-  it("asks for its text and labels by key, not by writing the text inline", () => {
-    const { services } = renderSettings();
-    const keys = services.fakes.messages.calls.map((call) => call.key);
-    expect(keys).toEqual(
-      expect.arrayContaining([
-        "settings.title",
-        "settings.theme.label",
-        "settings.theme.system",
-        "settings.theme.light",
-        "settings.theme.dark",
-        "settings.units.label",
-        "settings.units.metric",
-        "settings.units.imperial",
-        "settings.mapShape.label",
-        "settings.mapShape.flat",
-        "settings.mapShape.globe",
-        "settings.zoomButtons.label",
-        "settings.zoomButtons.description",
-        "settings.privacy.heading",
-        "settings.privacy.link",
-      ]),
-    );
-    for (const call of services.fakes.messages.calls) {
-      expect(call.params).toEqual({});
-    }
-  });
-
-  it("asks for the not-saved note by key only when storage is blocked", () => {
-    const { services } = renderSettings({ persistent: false });
-    expect(services.fakes.messages.calls.map((call) => call.key)).toEqual(
-      expect.arrayContaining(["settings.notSaved"]),
-    );
-  });
-});
-
-describe("markup rules", () => {
-  it("sets no style attribute of its own", () => {
-    renderSettings({ persistent: false });
-    const region = screen.getByTestId("sheet-section-settings");
-    // The segmented control sets `outline: none` on its group through the
-    // CSSOM. That comes from the primitive, not from this section.
-    expect(
-      region.querySelectorAll("[style]:not([role='radiogroup'])"),
-    ).toHaveLength(0);
-  });
-
-  it("hides the visible Language label from assistive technology too", () => {
-    renderSettings({ languages: TWO_LANGUAGES });
-    const region = screen.getByTestId("sheet-section-settings");
-    const hidden = [...region.querySelectorAll('p[aria-hidden="true"]')].map(
-      (item) => item.textContent,
-    );
-    expect(hidden).toEqual(["Theme", "Units", "Map shape", "Language"]);
-  });
-
-  it("hides the visible Theme, Units and Map shape labels from assistive technology, since the groups carry the names", () => {
-    renderSettings();
-    const region = screen.getByTestId("sheet-section-settings");
-    const hidden = [...region.querySelectorAll('p[aria-hidden="true"]')].map(
-      (item) => item.textContent,
-    );
-    expect(hidden).toEqual(["Theme", "Units", "Map shape"]);
+      const keys = services.fakes.messages.calls.map((call) => call.key);
+      expect(keys).toEqual(
+        expect.arrayContaining([
+          "settings.title",
+          "settings.theme.label",
+          "settings.theme.system",
+          "settings.theme.light",
+          "settings.theme.dark",
+          "settings.units.label",
+          "settings.units.metric",
+          "settings.units.imperial",
+          "settings.mapShape.label",
+          "settings.mapShape.flat",
+          "settings.mapShape.globe",
+          "settings.zoomButtons.label",
+          "settings.zoomButtons.description",
+          "settings.privacy.heading",
+          "settings.privacy.link",
+        ]),
+      );
+      for (const call of services.fakes.messages.calls) {
+        expect(call.params).toEqual({});
+      }
+    });
   });
 });
