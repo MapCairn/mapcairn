@@ -520,10 +520,11 @@ interface OverFrame {
 
 /**
  * Records, on every animation frame while `action` runs and for a few frames
- * after it, whether the credits popover is over the bottom-centre slot. A
- * sample is also read from a ResizeObserver callback that runs after
- * `MapChrome`'s own in the same frame, so it is the state the frame is about
- * to draw.
+ * after it, whether the credits popover is over the bottom-centre slot. Every
+ * sample is read from a ResizeObserver callback that runs after `MapChrome`'s
+ * own in the same frame, so it is the state the frame is about to draw. A read
+ * from a task between frames is not used: under load it can run after a slot
+ * has changed and before the frame's layout step, a state no frame shows.
  */
 async function overFramesDuring(
   page: Page,
@@ -536,7 +537,6 @@ async function overFramesDuring(
       withSlot: 0,
       over: [] as { frame: number; popover: Box; centre: Box }[],
     };
-    const channel = new MessageChannel();
     const read = (selector: string) => {
       const rect = document.querySelector(selector)?.getBoundingClientRect();
       return rect && rect.width > 0 && rect.height > 0
@@ -566,6 +566,21 @@ async function overFramesDuring(
       }
     };
     const observer = new ResizeObserver(sample);
+    // A one-pixel probe whose width changes on every animation frame, so a
+    // ResizeObserver callback runs in each frame's rendering update, after
+    // layout and after `MapChrome`'s own observer, and before the frame paints.
+    // A read from a task between two frames can see a slot that has just come
+    // or gone before that observer has lifted the popover, which no frame draws.
+    const probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.position = "fixed";
+    probe.style.visibility = "hidden";
+    probe.style.pointerEvents = "none";
+    probe.style.height = "1px";
+    probe.style.width = "1px";
+    document.body.append(probe);
+    const frameObserver = new ResizeObserver(sample);
+    frameObserver.observe(probe);
     const watched = new Set<Element>();
     const watch = () => {
       for (const target of document.querySelectorAll(
@@ -583,15 +598,16 @@ async function overFramesDuring(
     });
     watch();
     const heartbeat = () => {
-      sample();
-      if (state.running) {
-        requestAnimationFrame(() => channel.port2.postMessage(null));
-      } else {
+      if (!state.running) {
         observer.disconnect();
+        frameObserver.disconnect();
+        probe.remove();
+        return;
       }
+      probe.style.width = probe.style.width === "1px" ? "2px" : "1px";
+      requestAnimationFrame(heartbeat);
     };
-    channel.port1.onmessage = heartbeat;
-    channel.port2.postMessage(null);
+    requestAnimationFrame(heartbeat);
     (window as unknown as { __over: typeof state }).__over = state;
   });
   await action();
