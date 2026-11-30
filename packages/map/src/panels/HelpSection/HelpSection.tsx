@@ -6,7 +6,7 @@ import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../../services";
 import type { HeadingLevel } from "../Section";
-import { host } from "./HelpSection.css";
+import { elementHost } from "../Section/Section.css";
 import type { HelpSectionElement } from "./HelpSectionElement";
 import type { HelpAbout } from "./helpAbout";
 import { helpContent } from "./helpContent";
@@ -97,7 +97,7 @@ export function HelpSection({
   return (
     <PrivatePart<HelpSectionElement>
       tag={elements.value.help}
-      className={host}
+      className={elementHost}
       elementRef={element}
       configure={(help) => {
         help.headingId = headingId;

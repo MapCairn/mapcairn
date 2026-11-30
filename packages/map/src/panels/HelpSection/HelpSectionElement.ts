@@ -8,6 +8,7 @@ import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
 import { type HeadingLevel, nextHeadingLevel } from "../Section/headingLevel";
 import { link, prose, subsection } from "../Section/Section.css";
 import {
+  sectionHeading,
   sectionTemplate,
   subheadingTemplate,
 } from "../Section/sectionTemplate";
@@ -51,9 +52,7 @@ export class HelpSectionElement extends PrivateElement {
 
   /** The section's heading, which a parent may focus. Null before it is drawn. */
   get heading(): HTMLHeadingElement | null {
-    const headings =
-      this.querySelectorAll<HTMLHeadingElement>("h2, h3, h4, h5, h6");
-    return Array.from(headings).find(({ id }) => id === this.headingId) ?? null;
+    return sectionHeading(this, this.headingId);
   }
 
   protected override render(): unknown {

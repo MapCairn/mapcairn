@@ -3,6 +3,12 @@
 import { focusRing, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
+/**
+ * The element that draws a section. It adds no box: the section is laid out as
+ * a child of the sheet's content, as it was before it was an element.
+ */
+export const elementHost = style({ display: "contents" });
+
 /** One titled block of the sheet: a heading, then its content, stacked. */
 export const section = style({
   display: "flex",

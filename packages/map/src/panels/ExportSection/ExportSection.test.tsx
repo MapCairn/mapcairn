@@ -6,15 +6,18 @@ import {
   FAKE_VECTOR_BASEMAP,
   FakeMapAdapter,
   FakeMapHost,
+  FakeMessageCatalogue,
   MapEngineError,
 } from "@mapcairn/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../../host";
+import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { ExportSection } from "./ExportSection";
+import { ExportSection, type ExportSectionProps } from "./ExportSection";
 
 const polite = () => screen.getByTestId("live-region-polite").textContent;
 const assertive = () => screen.getByTestId("live-region-assertive").textContent;
@@ -180,6 +183,195 @@ describe("ExportSection", () => {
     expect(screen.getByRole("button", { name: "Save image" })).toHaveAttribute(
       "aria-disabled",
       "true",
+    );
+  });
+});
+
+describe("ExportSection hand-offs to its element", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function renderSection(
+    props: Partial<ExportSectionProps> = {},
+    options: { mapless?: boolean; messages?: FakeMessageCatalogue } = {},
+  ) {
+    const adapter = new FakeMapAdapter();
+    void adapter.mount(new FakeMapHost(), {
+      basemap: FAKE_VECTOR_BASEMAP,
+      reducedMotion: true,
+      view: DEFAULT_FAKE_VIEW,
+    });
+    const services = createFakeServices(
+      options.messages ? { messages: options.messages } : {},
+    );
+    const wrap = (next: ExportSectionProps, mapless: boolean) => (
+      <ServicesProvider services={services}>
+        <LiveRegionProvider>
+          <MapContext.Provider
+            value={testMapContext({ adapter: mapless ? null : adapter })}
+          >
+            <ExportSection {...next} />
+          </MapContext.Provider>
+        </LiveRegionProvider>
+      </ServicesProvider>
+    );
+    const view = render(wrap(props, options.mapless ?? false));
+    return {
+      adapter,
+      ...view,
+      rerenderWith: (next: ExportSectionProps, mapless = false) =>
+        view.rerender(wrap(next, mapless)),
+    };
+  }
+
+  it("follows the heading level it is given, and when it changes", () => {
+    const { rerenderWith } = renderSection({ headingLevel: 4 });
+    expect(
+      screen.getByRole("heading", { name: "Save image", level: 4 }),
+    ).toBeInTheDocument();
+
+    rerenderWith({ headingLevel: 5 });
+
+    expect(
+      screen.getByRole("heading", { name: "Save image", level: 5 }),
+    ).toBeInTheDocument();
+  });
+
+  it("speaks the catalogue's language", () => {
+    renderSection(
+      {},
+      {
+        messages: new FakeMessageCatalogue({
+          overrides: {
+            "panels.export.title": "Stoor beeld",
+            "panels.export.save": "Stoor die beeld",
+          },
+        }),
+      },
+    );
+
+    expect(
+      screen.getByRole("region", { name: "Stoor beeld" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Stoor die beeld" }),
+    ).toBeInTheDocument();
+  });
+
+  it("enables the button when a map arrives, and disables it when the map goes", () => {
+    const { rerenderWith } = renderSection({}, { mapless: true });
+    expect(screen.getByTestId("save-image-button")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+
+    rerenderWith({});
+    expect(screen.getByTestId("save-image-button")).not.toHaveAttribute(
+      "aria-disabled",
+    );
+
+    rerenderWith({}, true);
+    expect(screen.getByTestId("save-image-button")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  it("asks for no image when the map has not started", () => {
+    const { adapter } = renderSection({}, { mapless: true });
+    vi.spyOn(adapter, "toImage");
+
+    fireEvent.click(screen.getByTestId("save-image-button"));
+
+    expect(adapter.toImage).not.toHaveBeenCalled();
+  });
+
+  it("gives the sheet the heading to focus, as soon as the section is drawn", () => {
+    const seen: (HTMLElement | null)[] = [];
+    const headingRef = (drawn: HTMLHeadingElement | null) => {
+      seen.push(drawn);
+    };
+
+    renderSection({ headingRef });
+
+    const heading = screen.getByRole("heading", { name: "Save image" });
+    expect(seen.at(-1)).toBe(heading);
+    heading.focus();
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it("fills an object ref with the heading, hands over the new one when the level changes, and clears it when it goes", () => {
+    const headingRef = createRef<HTMLHeadingElement>();
+    const { rerenderWith, unmount } = renderSection({
+      headingRef,
+      headingLevel: 3,
+    });
+    expect(headingRef.current).toBe(
+      screen.getByRole("heading", { name: "Save image", level: 3 }),
+    );
+
+    rerenderWith({ headingRef, headingLevel: 4 });
+    expect(headingRef.current).toBe(
+      screen.getByRole("heading", { name: "Save image", level: 4 }),
+    );
+
+    unmount();
+    expect(headingRef.current).toBeNull();
+  });
+
+  it("does not call a callback ref again when the section re-renders with the same props", () => {
+    const headingRef = vi.fn();
+    const { rerenderWith } = renderSection({ headingRef });
+    expect(headingRef).toHaveBeenCalledTimes(1);
+
+    rerenderWith({ headingRef });
+    rerenderWith({ headingRef });
+
+    expect(headingRef).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not draw the element again when it re-renders with equal inputs", () => {
+    const loaded = privateElements.state();
+    const tag = loaded.status === "ready" ? loaded.value.export : "";
+    const prototype = customElements.get(tag)?.prototype as {
+      render: () => unknown;
+    };
+    const drawing = vi.spyOn(prototype, "render");
+    const { rerenderWith } = renderSection({ credits: "© A" });
+    const drawn = drawing.mock.calls.length;
+
+    rerenderWith({ credits: "© A" });
+    rerenderWith({ credits: "© A" });
+
+    expect(drawing.mock.calls.length).toBe(drawn);
+    rerenderWith({ headingLevel: 4 });
+    expect(drawing.mock.calls.length).toBeGreaterThan(drawn);
+    drawing.mockRestore();
+  });
+
+  it("draws nothing until the private elements have arrived, then draws", () => {
+    const state = vi
+      .spyOn(privateElements, "state")
+      .mockReturnValue({ status: "loading" });
+    const seen: (HTMLElement | null)[] = [];
+    const headingRef = (drawn: HTMLHeadingElement | null) => {
+      seen.push(drawn);
+    };
+    const { rerenderWith } = renderSection({ headingRef });
+
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(screen.queryByTestId("save-image-button")).toBeNull();
+    expect(seen.at(-1)).toBeNull();
+
+    state.mockRestore();
+    rerenderWith({ headingRef });
+
+    expect(
+      screen.getByRole("region", { name: "Save image" }),
+    ).toBeInTheDocument();
+    expect(seen.at(-1)).toBe(
+      screen.getByRole("heading", { name: "Save image" }),
     );
   });
 });
