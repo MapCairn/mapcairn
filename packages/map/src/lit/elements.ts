@@ -5,6 +5,8 @@
  * which needs a browser: only `privateElements` imports it, with a dynamic
  * `import()`.
  */
+import { defineFeatureCard } from "../layers/FeatureCardElement";
+import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
@@ -19,6 +21,8 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
     export: defineExportSection(),
+    featureCard: defineFeatureCard(),
+    featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),

@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { render } from "lit";
+import { html as staticHtml } from "lit/static-html.js";
+import { describe, expect, it } from "vitest";
+import type { HeadingLevel } from "./headingLevel";
+import {
+  headingTag,
+  sectionTemplate,
+  subheadingTemplate,
+} from "./sectionTemplate";
+
+const LEVELS: readonly HeadingLevel[] = [2, 3, 4, 5, 6];
+
+function draw(template: Parameters<typeof render>[0]): HTMLElement {
+  const host = document.createElement("div");
+  render(template, host);
+  return host;
+}
+
+describe("headingTag", () => {
+  it.each(LEVELS)("is the h%i tag, bound in a static template", (level) => {
+    const tag = headingTag(level);
+    const host = draw(staticHtml`<${tag}>Title</${tag}>`);
+
+    expect(host.firstElementChild?.localName).toBe(`h${level}`);
+  });
+
+  it.each(LEVELS)(
+    "is the tag sectionTemplate and subheadingTemplate draw at level %i",
+    (level) => {
+      const section = draw(
+        sectionTemplate({
+          headingId: "h",
+          level,
+          title: "T",
+          testId: "t",
+          content: subheadingTemplate(level, "Sub"),
+        }),
+      );
+
+      expect(section.querySelector("[id='h']")?.localName).toBe(`h${level}`);
+      expect(section.querySelectorAll(`h${level}`)).toHaveLength(2);
+    },
+  );
+});
