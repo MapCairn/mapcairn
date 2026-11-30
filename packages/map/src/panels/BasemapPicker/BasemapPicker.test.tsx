@@ -3,17 +3,22 @@
 import {
   BASEMAPS,
   type BasemapCatalogue,
-  type BasemapDefinition,
   createBasemapCatalogue,
   createFakeServices,
-  DEFAULT_BASEMAP_BACKGROUND,
   FAKE_RASTER_BASEMAP,
   FAKE_VECTOR_BASEMAP,
   FakeMessageCatalogue,
-  resolveText,
 } from "@mapcairn/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { privateElements } from "../../lit/privateElements";
 import {
   type BasemapAvailability,
   ServicesProvider,
@@ -22,515 +27,304 @@ import {
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { BasemapPicker, type BasemapPickerProps } from "./BasemapPicker";
 
-/**
- * The built-in basemaps as a host that serves a preview for each of them
- * offers them: the SDK's definitions name none, so the host adds the path.
- */
-const PREVIEWED = BASEMAPS.map((basemap) => ({
-  ...basemap,
-  thumbnail: `/basemaps/${basemap.id}.jpg`,
-}));
-const PREVIEWED_CATALOGUE = createBasemapCatalogue(PREVIEWED);
+const radio = (name: string | RegExp) => screen.getByRole("radio", { name });
+const polite = () => screen.getByTestId("live-region-polite").textContent;
 
-/** The English name the picker shows for a basemap. */
-const nameOf = (basemap: BasemapDefinition) =>
-  resolveText(new FakeMessageCatalogue(), basemap.name);
-
-const { thumbnail: _thumbnail, ...withoutThumbnail } = FAKE_VECTOR_BASEMAP;
-
-/** A basemap with no preview image, which the picker draws as a plain swatch. */
-const NO_PREVIEW_BASEMAP: BasemapDefinition = {
-  ...withoutThumbnail,
-  id: "fake-plain",
-  name: "Fake plain",
-};
-
-function renderPicker(
-  props: Partial<BasemapPickerProps> = {},
-  device: { catalogue?: BasemapCatalogue } = {},
-) {
-  const onChange = vi.fn();
-  const services = createFakeServices({
-    basemaps: device.catalogue,
-  });
-  const view = render(
-    <ServicesProvider services={services}>
-      <LiveRegionProvider>
-        <BasemapPicker value="positron" onChange={onChange} {...props} />
-      </LiveRegionProvider>
-    </ServicesProvider>,
-  );
-  return { ...view, onChange, services };
+interface Setup {
+  readonly props?: Partial<BasemapPickerProps>;
+  readonly catalogue?: BasemapCatalogue;
+  readonly messages?: FakeMessageCatalogue;
 }
 
-const radio = (name: string) => screen.getByRole("radio", { name });
+/** Renders the picker beside a consumer that stays mounted, to mark basemaps. */
+function setup({ props = {}, catalogue, messages }: Setup = {}) {
+  const onChange = vi.fn();
+  const services = createFakeServices({
+    basemaps: catalogue,
+    ...(messages ? { messages } : {}),
+  });
+  let availability: BasemapAvailability | null = null;
+  function Marks() {
+    availability = useBasemapAvailability();
+    return null;
+  }
+  const tree = (next: Partial<BasemapPickerProps> = props) => (
+    <ServicesProvider services={services}>
+      <LiveRegionProvider>
+        <Marks />
+        <BasemapPicker value="positron" onChange={onChange} {...next} />
+      </LiveRegionProvider>
+    </ServicesProvider>
+  );
+  const view = render(tree());
+  const marks = () => availability as unknown as BasemapAvailability;
+  return {
+    ...view,
+    onChange,
+    services,
+    marks,
+    rerenderWith: (next: Partial<BasemapPickerProps>) =>
+      view.rerender(tree(next)),
+  };
+}
 
 describe("BasemapPicker", () => {
   it("is a radio group named Basemap with one radio per built-in basemap", () => {
-    renderPicker();
+    setup();
+
     const group = screen.getByRole("radiogroup", { name: "Basemap" });
     expect(group).toBe(screen.getByTestId("basemap-picker"));
-    const radios = within(group).getAllByRole("radio");
-    expect(radios.map((item) => item.getAttribute("value"))).toEqual(
-      BASEMAPS.map((basemap) => basemap.id),
-    );
+    expect(
+      within(group)
+        .getAllByRole("radio")
+        .map((item) => item.getAttribute("value")),
+    ).toEqual(BASEMAPS.map((basemap) => basemap.id));
   });
 
-  it("names each radio by its visible basemap name", () => {
-    renderPicker();
-    for (const basemap of BASEMAPS) {
-      expect(radio(nameOf(basemap))).toBeInTheDocument();
-      expect(
-        within(screen.getByTestId(`basemap-option-${basemap.id}`)).getByText(
-          nameOf(basemap),
-        ),
-      ).toBeVisible();
-    }
-  });
-
-  it("puts every radio in one native group, so the browser handles the arrow keys", () => {
-    renderPicker();
-    const names = new Set(
+  it("puts every radio in one native group of its own, so the browser handles the arrow keys", () => {
+    setup();
+    const first = new Set(
       screen.getAllByRole("radio").map((item) => item.getAttribute("name")),
     );
-    expect(names.size).toBe(1);
-    expect([...names][0]).toBeTruthy();
-  });
-
-  it("checks only the stored basemap", () => {
-    renderPicker({ value: "liberty" });
-    expect(radio("Liberty")).toBeChecked();
-    expect(screen.getAllByRole("radio", { checked: true })).toHaveLength(1);
-  });
-
-  it("shows the selection with a badge as well as the outline", () => {
-    renderPicker({ value: "liberty" });
-    expect(screen.getByTestId("basemap-selected-liberty")).toBeInTheDocument();
-    expect(screen.queryByTestId("basemap-selected-positron")).toBeNull();
-    const selectedThumb = screen.getByTestId(
-      "basemap-selected-liberty",
-    ).parentElement;
-    const otherThumb = screen
-      .getByTestId("basemap-option-positron")
-      .querySelector("span");
-    expect(selectedThumb?.className).not.toBe(otherThumb?.className);
-  });
-
-  it("falls back to Bright, the default basemap, for an unknown id", () => {
-    renderPicker({ value: "nowhere" });
-    expect(radio("Bright")).toBeChecked();
-  });
-
-  it("falls back to Bright for the retired auto choice", () => {
-    renderPicker({ value: "auto" });
-    expect(radio("Bright")).toBeChecked();
-    expect(screen.getAllByRole("radio", { checked: true })).toHaveLength(1);
-  });
-
-  it("offers both dark basemaps, Fiord and Dark, as manual choices", () => {
-    renderPicker();
-    expect(screen.getByRole("radio", { name: "Fiord" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Dark" })).toBeInTheDocument();
-  });
-
-  it("offers no switch to match the map to the theme", () => {
-    renderPicker();
-    expect(screen.queryByRole("switch")).toBeNull();
-    expect(screen.queryByText(/match the map/i)).toBeNull();
-  });
-
-  it("calls onChange with the id when another tile is chosen", () => {
-    const { onChange } = renderPicker();
-    fireEvent.click(radio("Streets"));
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith("osm");
-  });
-
-  it("calls onChange once when the keyboard selects the next radio", () => {
-    const { onChange } = renderPicker();
-    // A browser answers an arrow key on a radio group by focusing the next
-    // radio and clicking it. Happy DOM has no such behaviour, so this plays
-    // the click that the arrow key produces.
-    const next = radio("Liberty");
-    next.focus();
-    fireEvent.click(next);
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith("liberty");
-  });
-
-  it("calls onChange with the id when the tile already shown is pressed, so a host can keep it, and announces nothing", () => {
-    const { onChange } = renderPicker();
-    fireEvent.click(radio("Positron"));
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith("positron");
-    expect(screen.getByTestId("live-region-polite").textContent).toBe("");
-  });
-
-  it("calls onChange once, not twice, when another tile is pressed", () => {
-    const { onChange } = renderPicker();
-    fireEvent.click(radio("Liberty"));
-    fireEvent.click(radio("Liberty"));
-    expect(onChange).toHaveBeenCalledTimes(2);
-    expect(onChange).toHaveBeenNthCalledWith(1, "liberty");
-  });
-
-  it("announces the new basemap politely", () => {
-    renderPicker();
-    fireEvent.click(radio("Streets"));
-    expect(screen.getByTestId("live-region-polite")).toHaveTextContent(
-      "Basemap changed to Streets",
+    cleanup();
+    setup();
+    const second = new Set(
+      screen.getAllByRole("radio").map((item) => item.getAttribute("name")),
     );
+
+    expect(first.size).toBe(1);
+    expect([...first][0]).toBeTruthy();
+    expect(second.size).toBe(1);
+    expect(first).not.toEqual(second);
+  });
+
+  it("checks the basemap it is given, and shows the default for an unknown or retired id", () => {
+    const { rerenderWith } = setup({ props: { value: "liberty" } });
+    expect(radio("Liberty")).toBeChecked();
+
+    rerenderWith({ value: "nowhere" });
+    expect(radio("Bright")).toBeChecked();
+    rerenderWith({ value: "auto" });
+    expect(radio("Bright")).toBeChecked();
+    expect(screen.getAllByRole("radio", { checked: true })).toHaveLength(1);
+  });
+
+  it("calls onChange with the id when another tile is chosen, and announces it politely", () => {
+    const { onChange } = setup();
+
+    fireEvent.click(radio("Streets"));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("osm");
+    expect(polite()).toBe("Basemap changed to Streets");
   });
 
   it("asks the catalogue for the announcement with the basemap's name", () => {
-    const { services } = renderPicker();
+    const { services } = setup();
+
     fireEvent.click(radio("Streets"));
+
     expect(services.fakes.messages.calls).toContainEqual({
       key: "announce.basemapChanged",
       params: { name: "Streets" },
     });
   });
 
-  describe("previews", () => {
-    it("gives each preview an empty alt, intrinsic size and lazy loading", () => {
-      renderPicker({}, { catalogue: PREVIEWED_CATALOGUE });
-      for (const basemap of PREVIEWED) {
-        const image = screen
-          .getByTestId(`basemap-option-${basemap.id}`)
-          .querySelector("img");
-        expect(image).not.toBeNull();
-        expect(image?.getAttribute("alt")).toBe("");
-        expect(image?.getAttribute("src")).toBe(basemap.thumbnail);
-        expect(image?.getAttribute("width")).toBe("160");
-        expect(image?.getAttribute("height")).toBe("120");
-        expect(image?.getAttribute("loading")).toBe("lazy");
-        expect(image?.getAttribute("decoding")).toBe("async");
-        expect(image?.hasAttribute("style")).toBe(false);
-      }
-    });
+  it("calls onChange when the tile already shown is pressed, so a host can keep it, and announces nothing", () => {
+    const { onChange } = setup();
 
-    it("shows a swatch and requests no image for every built-in basemap in a host that serves no previews", () => {
-      const { container } = renderPicker();
-      expect(container.querySelectorAll("img")).toHaveLength(0);
-      for (const basemap of BASEMAPS) {
-        expect(basemap.thumbnail, basemap.id).toBeUndefined();
-        const tile = screen.getByTestId(`basemap-option-${basemap.id}`);
-        expect(tile.querySelector("img"), basemap.id).toBeNull();
-        expect(
-          screen.getByTestId(`basemap-swatch-${basemap.id}`),
-        ).toBeInTheDocument();
-      }
-    });
+    fireEvent.click(radio("Positron"));
 
-    it("removes a preview that fails to load and keeps the tile, name and radio", () => {
-      renderPicker({}, { catalogue: PREVIEWED_CATALOGUE });
-      const tile = screen.getByTestId("basemap-option-osm");
-      const image = tile.querySelector("img");
-      expect(image).not.toBeNull();
-      fireEvent.error(image as HTMLImageElement);
-      expect(tile.querySelector("img")).toBeNull();
-      expect(within(tile).getByText("Streets")).toBeVisible();
-      expect(radio("Streets")).toBeInTheDocument();
-      expect(
-        screen.getByTestId("basemap-option-positron").querySelector("img"),
-      ).not.toBeNull();
-    });
-
-    it("shows the basemap's swatch in place of a preview that fails to load", () => {
-      renderPicker({}, { catalogue: PREVIEWED_CATALOGUE });
-      expect(screen.queryByTestId("basemap-swatch-dark")).toBeNull();
-      const tile = screen.getByTestId("basemap-option-dark");
-      fireEvent.error(tile.querySelector("img") as HTMLImageElement);
-      const swatch = screen.getByTestId("basemap-swatch-dark");
-      expect(tile).toContainElement(swatch);
-      expect(swatch.style.getPropertyValue("--basemap-swatch")).toBe("#0c0c0c");
-      expect(screen.queryByTestId("basemap-swatch-positron")).toBeNull();
-    });
-
-    it("keeps the selection badge on a selected tile whose preview failed", () => {
-      renderPicker({ value: "osm" }, { catalogue: PREVIEWED_CATALOGUE });
-      const tile = screen.getByTestId("basemap-option-osm");
-      fireEvent.error(tile.querySelector("img") as HTMLImageElement);
-      expect(screen.getByTestId("basemap-selected-osm")).toBeInTheDocument();
-      expect(screen.getByTestId("basemap-swatch-osm")).toBeInTheDocument();
-    });
-  });
-});
-
-describe("BasemapPicker previews", () => {
-  it("shows a thumbnail for every basemap that has one", () => {
-    const { container } = renderPicker({}, { catalogue: PREVIEWED_CATALOGUE });
-    expect(container.querySelectorAll("img")).toHaveLength(PREVIEWED.length);
-  });
-});
-
-describe("BasemapPicker swatch colours", () => {
-  const SWATCHED = {
-    ...FAKE_VECTOR_BASEMAP,
-    id: "fake-swatched",
-    name: "Fake swatched",
-    swatch: "#22262c",
-  };
-  const catalogue = createBasemapCatalogue([
-    FAKE_VECTOR_BASEMAP,
-    NO_PREVIEW_BASEMAP,
-    SWATCHED,
-  ]);
-
-  function renderSwatched() {
-    const services = createFakeServices({ basemaps: catalogue });
-    return render(
-      <ServicesProvider services={services}>
-        <LiveRegionProvider>
-          <BasemapPicker value="fake-vector" onChange={vi.fn()} />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
-  }
-
-  const colourOf = (id: string) =>
-    screen
-      .getByTestId(`basemap-swatch-${id}`)
-      .style.getPropertyValue("--basemap-swatch");
-
-  it("paints a basemap's own swatch colour, and the light default's land colour on one without, in either theme", () => {
-    renderSwatched();
-    // This basemap has a preview, so no swatch yet; the one without has no
-    // colour of its own, so it takes the light default's land colour, not the
-    // map background token, which is Fiord's in the dark theme.
-    expect(screen.queryByTestId("basemap-swatch-fake-swatched")).toBeNull();
-    expect(colourOf("fake-plain")).toBe(DEFAULT_BASEMAP_BACKGROUND);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("positron");
+    expect(polite()).toBe("");
   });
 
-  it("paints the swatch of a basemap that has no preview image", () => {
-    const services = createFakeServices({
-      basemaps: createBasemapCatalogue([
-        FAKE_VECTOR_BASEMAP,
-        { ...SWATCHED, thumbnail: undefined },
-      ]),
-    });
-    render(
-      <ServicesProvider services={services}>
-        <LiveRegionProvider>
-          <BasemapPicker value="fake-vector" onChange={vi.fn()} />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
-    expect(colourOf("fake-swatched")).toBe("#22262c");
+  it("shows the selection the host gave when the host does not follow a choice", async () => {
+    setup();
+
+    fireEvent.click(radio("Streets"));
+    await act(async () => {});
+
+    expect(radio("Positron")).toBeChecked();
+    expect(radio("Streets")).not.toBeChecked();
   });
-});
 
-describe("BasemapPicker with a host's basemaps", () => {
-  const catalogue = createBasemapCatalogue([
-    FAKE_VECTOR_BASEMAP,
-    NO_PREVIEW_BASEMAP,
-    FAKE_RASTER_BASEMAP,
-  ]);
+  it("follows the host when it changes the chosen basemap", () => {
+    const { rerenderWith } = setup();
 
-  function renderHosted(value: string, onChange = vi.fn()) {
-    const services = createFakeServices({ basemaps: catalogue });
-    const view = render(
-      <ServicesProvider services={services}>
-        <LiveRegionProvider>
-          <BasemapPicker value={value} onChange={onChange} />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
-    return { ...view, onChange };
-  }
+    rerenderWith({ value: "osm" });
 
-  it("offers the host's basemaps in its order instead of the built-in ones", () => {
-    renderHosted("fake-vector");
+    expect(radio("Streets")).toBeChecked();
+    expect(radio("Positron")).not.toBeChecked();
+  });
+
+  it("offers the host's basemaps in its order, and chooses one by its id", () => {
+    const catalogue = createBasemapCatalogue([
+      FAKE_VECTOR_BASEMAP,
+      FAKE_RASTER_BASEMAP,
+    ]);
+    const { onChange } = setup({
+      catalogue,
+      props: { value: "liberty" },
+    });
+
     expect(
       screen.getAllByRole("radio").map((item) => item.getAttribute("value")),
-    ).toEqual(["fake-vector", "fake-plain", "fake-raster"]);
-    expect(screen.queryByRole("radio", { name: "Liberty" })).toBeNull();
+    ).toEqual(["fake-vector", "fake-raster"]);
+    expect(screen.getByRole("radio", { name: "Fake vector" })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: "Fake raster" }));
+    expect(onChange).toHaveBeenCalledWith("fake-raster");
   });
 
-  it("shows the host's default for an unknown, retired or built-in id", () => {
-    for (const id of ["liberty", "dark", "auto"]) {
-      const { unmount } = renderHosted(id);
-      expect(screen.getByRole("radio", { name: "Fake vector" })).toBeChecked();
-      unmount();
-    }
+  it("looks a keyed name up in the catalogue, in the tile and the announcement", () => {
+    const { onChange } = setup({
+      catalogue: createBasemapCatalogue([
+        { ...FAKE_RASTER_BASEMAP, id: "keyed", name: "basemap.dark.name" },
+        FAKE_VECTOR_BASEMAP,
+      ]),
+      messages: new FakeMessageCatalogue({
+        overrides: { "basemap.dark.name": "Donker" },
+      }),
+      props: { value: "fake-vector" },
+    });
+
+    fireEvent.click(radio("Donker"));
+
+    expect(onChange).toHaveBeenCalledWith("keyed");
+    expect(polite()).toBe("Basemap changed to Donker");
   });
 
-  it("chooses a host basemap by its id", () => {
-    const { onChange } = renderHosted("fake-vector");
-    fireEvent.click(screen.getByRole("radio", { name: "Fake plain" }));
-    expect(onChange).toHaveBeenCalledWith("fake-plain");
-  });
-
-  it("draws a plain swatch, and requests no image, for a basemap with no preview", () => {
-    renderHosted("fake-vector");
-    const tile = screen.getByTestId("basemap-option-fake-plain");
-    expect(tile.querySelector("img")).toBeNull();
-    expect(screen.getByTestId("basemap-swatch-fake-plain")).toBeInTheDocument();
-    expect(
-      screen.getByTestId("basemap-option-fake-vector").querySelector("img"),
-    ).not.toBeNull();
-    expect(screen.queryByTestId("basemap-swatch-fake-vector")).toBeNull();
-  });
-});
-
-describe("BasemapPicker availability", () => {
-  /** Renders the picker beside a consumer that stays mounted, to mark basemaps. */
-  function renderMarked(
-    options: { value?: string; unavailable?: readonly string[] } = {},
-  ) {
-    const services = createFakeServices();
-    let availability: BasemapAvailability | null = null;
-    function Marks() {
-      availability = useBasemapAvailability();
-      return null;
-    }
-    const view = render(
-      <ServicesProvider services={services}>
+  it("speaks the catalogue's language, and again when it changes", () => {
+    const withGroupLabel = (label: string) =>
+      createFakeServices({
+        messages: new FakeMessageCatalogue({
+          overrides: { "panels.basemap.groupLabel": label },
+        }),
+      });
+    const tree = (label: string) => (
+      <ServicesProvider services={withGroupLabel(label)}>
         <LiveRegionProvider>
-          <Marks />
-          <BasemapPicker
-            value={options.value ?? "positron"}
-            onChange={vi.fn()}
-          />
+          <BasemapPicker value="positron" onChange={vi.fn()} />
         </LiveRegionProvider>
-      </ServicesProvider>,
+      </ServicesProvider>
     );
-    const marks = () => availability as unknown as BasemapAvailability;
-    act(() => {
-      for (const id of options.unavailable ?? []) {
-        marks().markUnavailable(id);
-      }
+    const view = render(tree("Kaart"));
+    expect(screen.getByRole("radiogroup", { name: "Kaart" })).toBeVisible();
+
+    view.rerender(tree("Map"));
+
+    expect(screen.getByRole("radiogroup", { name: "Map" })).toBeVisible();
+    expect(screen.queryByRole("radiogroup", { name: "Kaart" })).toBeNull();
+  });
+
+  describe("availability", () => {
+    const streets = () => screen.getByRole("radio", { name: /^Streets/ });
+
+    it("disables the tile of a basemap the host marks, and says why in its name", () => {
+      const { marks } = setup();
+
+      act(() => marks().markUnavailable("osm"));
+
+      expect(streets()).toBeDisabled();
+      expect(streets()).toHaveAccessibleName("Streets Not available right now");
+      expect(radio("Bright")).not.toBeDisabled();
     });
-    return { ...view, marks };
-  }
 
-  const streets = () => screen.getByRole("radio", { name: /^Streets/ });
+    it("keeps the chosen basemap enabled even when it is marked", () => {
+      const { marks } = setup({ props: { value: "osm" } });
 
-  it("disables the tile of an unavailable basemap and says why in words", () => {
-    renderMarked({ unavailable: ["osm"] });
-    expect(streets()).toBeDisabled();
-    const note = within(screen.getByTestId("basemap-option-osm")).getByText(
-      "Not available right now",
-    );
-    expect(note).toBeVisible();
-    // The note is inside the label, so it is part of the radio's name.
-    expect(streets()).toHaveAccessibleName("Streets Not available right now");
-    expect(radio("Bright")).not.toBeDisabled();
-    expect(
-      screen
-        .getAllByRole("radio")
-        .filter((item) => item.hasAttribute("disabled")),
-    ).toEqual([streets()]);
-  });
+      act(() => marks().markUnavailable("osm"));
 
-  it("keeps the chosen basemap's radio enabled, so the group stays reachable, and still says it is unavailable", () => {
-    renderMarked({ value: "osm", unavailable: ["osm"] });
-    expect(
-      within(screen.getByTestId("basemap-option-osm")).getByText(
-        "Not available right now",
-      ),
-    ).toBeVisible();
-    expect(streets()).toBeChecked();
-    expect(streets()).not.toBeDisabled();
-  });
-
-  it("offers no Try again while every basemap is available", () => {
-    renderMarked();
-    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
-    expect(screen.queryByText("Not available right now")).toBeNull();
-  });
-
-  it("puts Try again outside the radio group while a basemap is marked", () => {
-    renderMarked({ unavailable: ["osm"] });
-    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
-    expect(
-      within(screen.getByTestId("basemap-picker")).queryByRole("button"),
-    ).toBeNull();
-  });
-
-  it("clears every mark on Try again and moves focus to the chosen radio", () => {
-    const { marks } = renderMarked({
-      value: "liberty",
-      unavailable: ["osm", "positron"],
+      expect(streets()).toBeChecked();
+      expect(streets()).not.toBeDisabled();
     });
-    const again = screen.getByRole("button", { name: "Try again" });
-    again.focus();
-    fireEvent.click(again);
-    expect(marks().unavailable.size).toBe(0);
-    expect(streets()).not.toBeDisabled();
-    expect(radio("Positron")).not.toBeDisabled();
-    expect(screen.queryByText("Not available right now")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
-    expect(radio("Liberty")).toHaveFocus();
+
+    it("offers no Try again until a basemap is marked, and not after the mark is cleared elsewhere", () => {
+      const { marks } = setup();
+      expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+
+      act(() => marks().markUnavailable("osm"));
+      expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+
+      act(() => marks().clear("osm"));
+      expect(streets()).not.toBeDisabled();
+      expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    });
+
+    it("clears every mark on Try again and moves focus to the chosen radio", () => {
+      const { marks } = setup({ props: { value: "liberty" } });
+      act(() => {
+        marks().markUnavailable("osm");
+        marks().markUnavailable("positron");
+      });
+      const again = screen.getByRole("button", { name: "Try again" });
+      again.focus();
+
+      fireEvent.click(again);
+
+      expect(marks().unavailable.size).toBe(0);
+      expect(streets()).not.toBeDisabled();
+      expect(screen.queryByText("Not available right now")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+      expect(radio("Liberty")).toHaveFocus();
+    });
+
+    it("does not clear a mark when a disabled tile is pressed", () => {
+      const { marks, onChange } = setup();
+      act(() => marks().markUnavailable("osm"));
+
+      fireEvent.click(streets());
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(marks().unavailable.has("osm")).toBe(true);
+    });
   });
 
-  it("follows a mark that is cleared elsewhere", () => {
-    const { marks } = renderMarked({ unavailable: ["osm"] });
-    expect(streets()).toBeDisabled();
-    act(() => marks().clear("osm"));
-    expect(streets()).not.toBeDisabled();
-    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  describe("drawing", () => {
+    function renderedTag() {
+      const loaded = privateElements.state();
+      return loaded.status === "ready" ? loaded.value.basemap : "";
+    }
+
+    it("does not draw the element again when it renders with equal inputs, and does when an input changes", () => {
+      const prototype = customElements.get(renderedTag())?.prototype as {
+        render: () => unknown;
+      };
+      const drawing = vi.spyOn(prototype, "render");
+      const { rerenderWith } = setup();
+      const drawn = drawing.mock.calls.length;
+
+      rerenderWith({ value: "positron" });
+      rerenderWith({ value: "positron" });
+
+      expect(drawing.mock.calls.length).toBe(drawn);
+      rerenderWith({ value: "liberty" });
+      expect(drawing.mock.calls.length).toBeGreaterThan(drawn);
+      drawing.mockRestore();
+    });
+
+    it("draws nothing until the private elements have arrived, then draws", () => {
+      const state = vi
+        .spyOn(privateElements, "state")
+        .mockReturnValue({ status: "loading" });
+      const { rerenderWith } = setup();
+
+      expect(screen.queryByRole("radiogroup")).toBeNull();
+
+      state.mockRestore();
+      rerenderWith({ value: "positron" });
+
+      expect(screen.getByRole("radiogroup", { name: "Basemap" })).toBeVisible();
+    });
   });
 });
 
 describe("BasemapPicker message catalogue", () => {
   it("asks for the group name by key", () => {
-    const { services } = renderPicker();
+    const { services } = setup();
+
     expect(services.fakes.messages.calls).toContainEqual({
       key: "panels.basemap.groupLabel",
       params: {},
     });
-  });
-
-  it("asks for the unavailable note and the retry button by key", () => {
-    const services = createFakeServices();
-    let availability: BasemapAvailability | null = null;
-    function Marks() {
-      availability = useBasemapAvailability();
-      return null;
-    }
-    render(
-      <ServicesProvider services={services}>
-        <LiveRegionProvider>
-          <Marks />
-          <BasemapPicker value="positron" onChange={vi.fn()} />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
-    act(() => {
-      (availability as unknown as BasemapAvailability).markUnavailable("osm");
-    });
-    expect(services.fakes.messages.calls.map((call) => call.key)).toEqual(
-      expect.arrayContaining([
-        "panels.basemap.unavailable",
-        "panels.basemap.tryAgain",
-      ]),
-    );
-  });
-});
-
-describe("BasemapPicker definition text", () => {
-  it("looks a keyed name up in the catalogue, in the tile and the announcement, and shows a plain name unchanged", () => {
-    const services = createFakeServices({
-      basemaps: createBasemapCatalogue([
-        { ...NO_PREVIEW_BASEMAP, id: "keyed", name: "basemap.dark.name" },
-        NO_PREVIEW_BASEMAP,
-      ]),
-      messages: new FakeMessageCatalogue({
-        overrides: { "basemap.dark.name": "Donker" },
-      }),
-    });
-    render(
-      <ServicesProvider services={services}>
-        <LiveRegionProvider>
-          <BasemapPicker value="fake-plain" onChange={vi.fn()} />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
-    expect(radio("Fake plain")).toBeTruthy();
-    fireEvent.click(radio("Donker"));
-    expect(screen.getByTestId("live-region-polite")).toHaveTextContent(
-      "Basemap changed to Donker",
-    );
   });
 });

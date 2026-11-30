@@ -5,6 +5,7 @@
  * which needs a browser: only `privateElements` imports it, with a dynamic
  * `import()`.
  */
+import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
@@ -15,6 +16,7 @@ import type { PrivateElementTags } from "./privateElements";
 /** Defines the private elements and gives the names they were defined under. */
 export function definePrivateElements(): PrivateElementTags {
   return {
+    basemap: defineBasemapPicker(),
     export: defineExportSection(),
     help: defineHelpSection(),
     segmented: defineSegmentedControl(),

@@ -88,7 +88,7 @@ const EXEMPT = new Map<string, string>([
     "the props are the component's own anchor attributes, and its `href` comes after the spread and replaces any",
   ],
   [
-    "panels/BasemapPicker/BasemapPicker.tsx: src={preview} is not checked in its function",
+    "panels/BasemapPicker/BasemapPickerElement.ts: src={loadable} is not checked in its function",
     "an image's `src` never runs script, and a thumbnail is an image address that a basemap definition of the host gives",
   ],
 ]);

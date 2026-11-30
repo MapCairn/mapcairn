@@ -1,39 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  announceBasemap,
-  type BasemapDefinition,
-  DEFAULT_BASEMAP_BACKGROUND,
-} from "@mapcairn/core";
-import { Check } from "@phosphor-icons/react";
-import { useCallback, useId, useRef, useState } from "react";
+import { announceBasemap } from "@mapcairn/core";
+import { useId, useMemo } from "react";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import {
   useBasemapAvailability,
   useBasemaps,
   useMessages,
   useResolveText,
 } from "../../services";
-import { Button } from "../../ui/Button";
-import { Icon } from "../../ui/Icon";
 import { useAnnounce } from "../../ui/LiveRegion";
-import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
-import {
-  badge,
-  badgeIcon,
-  dataNote,
-  grid,
-  image,
-  name,
-  retry,
-  swatch,
-  swatchColourVar,
-  thumb,
-  tile,
-} from "./BasemapPicker.css";
-
-/** Intrinsic size of a basemap preview, in CSS pixels. Reserves the space before load. */
-const THUMB_WIDTH = 160;
-const THUMB_HEIGHT = 120;
+import { elementHost } from "../Section/Section.css";
+import type { BasemapPickerElement } from "./BasemapPickerElement";
+import { basemapPickerContent } from "./basemapPickerContent";
 
 /** Props for {@link BasemapPicker}. */
 export interface BasemapPickerProps {
@@ -77,171 +57,45 @@ export interface BasemapPickerProps {
  *   chosen one. While any basemap is marked, a "Try again" button under the
  *   group clears every mark, so the map judges a basemap again when it is
  *   chosen, and moves focus to the chosen radio, because the button goes.
+ *
+ *   The picker is drawn by a private element (`BasemapPickerElement`); this
+ *   part looks every word up (`basemapPickerContent`), announces a choice and
+ *   hands the element its content and callbacks.
  */
 export function BasemapPicker({ value, onChange }: BasemapPickerProps) {
   const groupName = useId();
   const announce = useAnnounce();
   const catalogue = useBasemaps();
-  const { t } = useMessages();
+  const messages = useMessages();
   const resolve = useResolveText();
-  const shownId = catalogue.resolve(value).id;
   const { unavailable, clear } = useBasemapAvailability();
-  const group = useRef<HTMLDivElement>(null);
+  const elements = useLoadedPrivateElements();
+  // A new object would draw the picker again on every commit, so the content
+  // is rebuilt only when what it is made of changes.
+  const content = useMemo(
+    () => basemapPickerContent(messages, catalogue, value, unavailable),
+    [messages, catalogue, value, unavailable],
+  );
 
-  // Clearing the marks removes this button, so focus moves to the chosen
-  // radio instead of being lost with it.
-  const tryAgain = () => {
-    clear();
-    group.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+  const choose = (id: string) => {
+    announce(announceBasemap(resolve(catalogue.resolve(id).name)));
+    onChange(id);
   };
 
-  const choose = (basemap: BasemapDefinition) => {
-    announce(announceBasemap(resolve(basemap.name)));
-    onChange(basemap.id);
-  };
-
-  // The tile already shown gives no change event, so its press is reported
-  // here, without an announcement: nothing about the map changed.
-  const keep = (basemap: BasemapDefinition) => onChange(basemap.id);
-
+  if (elements.status !== "ready") {
+    return null;
+  }
   return (
-    <>
-      <div
-        ref={group}
-        role="radiogroup"
-        aria-label={t("panels.basemap.groupLabel", {})}
-        className={grid}
-        data-testid="basemap-picker"
-      >
-        {catalogue.basemaps.map((basemap) => (
-          <BasemapTile
-            key={basemap.id}
-            basemap={basemap}
-            groupName={groupName}
-            selected={basemap.id === shownId}
-            unavailable={unavailable.has(basemap.id)}
-            onChoose={() => choose(basemap)}
-            onKeep={() => keep(basemap)}
-          />
-        ))}
-      </div>
-      {unavailable.size > 0 ? (
-        <div className={retry}>
-          <Button
-            variant="quiet"
-            onClick={tryAgain}
-            data-testid="basemap-try-again"
-          >
-            {t("panels.basemap.tryAgain", {})}
-          </Button>
-        </div>
-      ) : null}
-    </>
-  );
-}
-
-interface BasemapTileProps {
-  readonly basemap: BasemapDefinition;
-  readonly groupName: string;
-  readonly selected: boolean;
-  /**
-   * The basemap's provider is not working right now. The tile says so, and is
-   * disabled unless it is the chosen one, which stays enabled so the group is
-   * never left with a checked radio the keyboard cannot reach.
-   */
-  readonly unavailable: boolean;
-  /** Called when this tile is chosen. */
-  readonly onChoose: () => void;
-  /** Called when this tile is pressed while it is already the chosen one. */
-  readonly onKeep: () => void;
-}
-
-function BasemapTile({
-  basemap,
-  groupName,
-  selected,
-  unavailable,
-  onChoose,
-  onKeep,
-}: BasemapTileProps) {
-  const { t } = useMessages();
-  const resolve = useResolveText();
-  const [failed, setFailed] = useState(false);
-  const preview = basemap.thumbnail;
-  const showSwatch = preview === undefined || failed;
-  // A ref callback with a listener, not an onError prop, which the a11y lint
-  // rejects on a non-interactive element.
-  const watchImage = useCallback((node: HTMLImageElement | null) => {
-    if (!node) {
-      return;
-    }
-    const fail = () => setFailed(true);
-    node.addEventListener("error", fail);
-    return () => node.removeEventListener("error", fail);
-  }, []);
-  // The basemap's own swatch colour, through a custom property. One with none
-  // is a light map, so it shows the light default's land colour in both themes
-  // (the map background token follows the theme and would turn it dark).
-  const swatchColour = basemap.swatch ?? DEFAULT_BASEMAP_BACKGROUND;
-  const paintSwatch = useCallback(
-    (element: HTMLElement | null) => {
-      if (!element) {
-        return;
-      }
-      element.style.setProperty(swatchColourVar, swatchColour);
-    },
-    [swatchColour],
-  );
-  return (
-    <label className={tile} data-testid={`basemap-option-${basemap.id}`}>
-      <input
-        type="radio"
-        className={visuallyHidden}
-        name={groupName}
-        value={basemap.id}
-        checked={selected}
-        disabled={unavailable && !selected}
-        onChange={onChoose}
-        onClick={selected ? onKeep : undefined}
-      />
-      <span className={thumb({ selected, unavailable })}>
-        {showSwatch ? (
-          <span
-            className={swatch}
-            ref={paintSwatch}
-            data-testid={`basemap-swatch-${basemap.id}`}
-          />
-        ) : null}
-        {showSwatch ? null : (
-          <img
-            className={image}
-            src={preview}
-            alt=""
-            width={THUMB_WIDTH}
-            height={THUMB_HEIGHT}
-            loading="lazy"
-            decoding="async"
-            ref={watchImage}
-          />
-        )}
-        {selected ? (
-          <span
-            className={badge}
-            data-testid={`basemap-selected-${basemap.id}`}
-          >
-            <Icon icon={Check} className={badgeIcon} />
-          </span>
-        ) : null}
-      </span>
-      <span className={name({ selected })}>{resolve(basemap.name)}</span>
-      {unavailable ? (
-        <span
-          className={dataNote}
-          data-testid={`basemap-unavailable-note-${basemap.id}`}
-        >
-          {t("panels.basemap.unavailable", {})}
-        </span>
-      ) : null}
-    </label>
+    <PrivatePart<BasemapPickerElement>
+      tag={elements.value.basemap}
+      className={elementHost}
+      configure={(picker) => {
+        picker.groupName = groupName;
+        picker.content = content;
+        picker.choose = choose;
+        picker.keep = onChange;
+        picker.retry = () => clear();
+      }}
+    />
   );
 }
