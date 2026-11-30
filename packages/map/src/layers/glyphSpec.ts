@@ -8,8 +8,24 @@ import {
   isShapeStyle,
   type LegendEntry,
   type MessageCatalogue,
+  resolveText,
 } from "@mapcairn/core";
 import type { MarkerGlyphProps, ShapeGlyphProps } from "./glyphGeometry";
+
+/**
+ * The words for the class a feature falls in, such as `Orange alert` or
+ * `10 to 99`, written in `catalogue`'s language.
+ */
+export function featureClass(
+  definition: FeedLayerDefinition,
+  fields: Readonly<Record<string, FieldValue>>,
+  catalogue: MessageCatalogue,
+): string {
+  const { style } = definition;
+  return isShapeStyle(style)
+    ? evaluateShapeStyle(style, fields, catalogue).label
+    : resolveText(catalogue, evaluatePointStyle(style, fields).label);
+}
 
 /** Which glyph to draw and with what: a shape (polygon or line) or a marker. */
 export type GlyphSpec =

@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { useId } from "react";
 import {
+  hatchPrefix,
   type PatternMarks,
   type ShapeGlyphProps,
   shapeGlyphGeometry,
@@ -30,7 +31,7 @@ function Marks({ marks }: { marks: PatternMarks }) {
  * the Lit `shapeGlyphTemplate` draws from too.
  */
 export function ShapeGlyph(props: ShapeGlyphProps) {
-  const patternId = `mapcairn-hatch-${useId().replaceAll(":", "")}`;
+  const patternId = hatchPrefix(useId());
   const geometry = shapeGlyphGeometry(props);
   const { box, line, hatch } = geometry;
   return (

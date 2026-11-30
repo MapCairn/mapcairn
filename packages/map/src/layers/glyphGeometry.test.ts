@@ -2,9 +2,20 @@
 // Copyright MapCairn contributors
 import { tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { markerGlyphGeometry, shapeGlyphGeometry } from "./glyphGeometry";
+import {
+  hatchPrefix,
+  markerGlyphGeometry,
+  shapeGlyphGeometry,
+} from "./glyphGeometry";
 
 const { edge, halo, edgeWidth, haloWidth } = tokenValues.dataMarker;
+
+describe("hatchPrefix", () => {
+  it("makes a page-wide id stem from a unique id, without the colons of a React id that a url(#...) cannot hold", () => {
+    expect(hatchPrefix(":r5:")).toBe("mapcairn-hatch-r5");
+    expect(hatchPrefix("card-3")).toBe("mapcairn-hatch-card-3");
+  });
+});
 
 describe("shapeGlyphGeometry", () => {
   it("sizes the swatch and resolves the colour from the palette", () => {

@@ -29,6 +29,40 @@ const PATTERN_CELL = 6;
 /** How far a shape's corners reach past its radius. */
 const SHAPE_REACH = 1.15;
 
+/** The default outline width of an area swatch, in swatch pixels. */
+const AREA_STROKE = 1.5;
+
+/** The default width of a line swatch, in swatch pixels. */
+const LINE_STROKE = 3;
+
+/** How far an area's box sits in from the swatch's edge, so its outline is not clipped. */
+const BOX_INSET = 1.5;
+
+/** How far a line sits in from the swatch's ends. */
+const LINE_INSET = 2;
+
+/** A stroke is centred on an outline, so one drawn around it is twice as wide to show this much. */
+const STROKE_BOTH_SIDES = 2;
+
+/** The strokes of the stripes and of the crosshatch in one cell, as a path. */
+const STRIPES_PATH = "M-1,1 L1,-1 M0,6 L6,0 M5,7 L7,5";
+const CROSSHATCH_PATH = `${STRIPES_PATH} M-1,5 L1,7 M0,0 L6,6 M5,-1 L7,1`;
+const STRIPES_STROKE = 1;
+const CROSSHATCH_STROKE = 0.8;
+
+/** The dot of the dots pattern: centred in the cell. */
+const DOT_CENTRE = PATTERN_CELL / 2;
+const DOT_RADIUS = 1.1;
+
+/** How a marker shape's size relates to its radius. */
+const SQUARE_HALF_SIDE = 0.86;
+const DIAMOND_REACH = 1.13;
+const TRIANGLE_SIDE = 1.1;
+/** An equilateral triangle's apex sits twice as far above its centre as its base sits below it, and the base is the side over this. */
+const SQRT_3 = Math.sqrt(3);
+/** The triangle is moved down by this part of the radius, so it looks centred. */
+const TRIANGLE_NUDGE = 0.15;
+
 /** The dash array of a line style, in swatch pixels. */
 const DASH_ARRAY: Readonly<Record<LineDash, string | undefined>> = {
   solid: undefined,
@@ -115,24 +149,39 @@ export interface ShapeGlyphGeometry {
   };
 }
 
+/**
+ * The start of the `id` of a hatching pattern, from an id that is unique on the
+ * page (a React `useId`, or an element's heading id). A colon is dropped,
+ * because it breaks a `url(#...)` reference.
+ */
+export function hatchPrefix(uniqueId: string): string {
+  return `mapcairn-hatch-${uniqueId.replaceAll(":", "")}`;
+}
+
 function patternMarks(pattern: Exclude<FillPattern, "solid">): PatternMarks {
   switch (pattern) {
     case "stripes":
       return {
         kind: "path",
-        d: "M-1,1 L1,-1 M0,6 L6,0 M5,7 L7,5",
+        d: STRIPES_PATH,
         stroke: edge,
-        strokeWidth: 1,
+        strokeWidth: STRIPES_STROKE,
       };
     case "crosshatch":
       return {
         kind: "path",
-        d: "M-1,1 L1,-1 M0,6 L6,0 M5,7 L7,5 M-1,5 L1,7 M0,0 L6,6 M5,-1 L7,1",
+        d: CROSSHATCH_PATH,
         stroke: edge,
-        strokeWidth: 0.8,
+        strokeWidth: CROSSHATCH_STROKE,
       };
     case "dots":
-      return { kind: "dot", cx: 3, cy: 3, r: 1.1, fill: edge };
+      return {
+        kind: "dot",
+        cx: DOT_CENTRE,
+        cy: DOT_CENTRE,
+        r: DOT_RADIUS,
+        fill: edge,
+      };
   }
 }
 
@@ -158,7 +207,8 @@ export function shapeGlyphGeometry({
   dash = "solid",
   width,
 }: ShapeGlyphProps): ShapeGlyphGeometry {
-  const stroke = Math.min(width ?? (swatch === "area" ? 1.5 : 3), MAX_STROKE);
+  const defaultStroke = swatch === "area" ? AREA_STROKE : LINE_STROKE;
+  const stroke = Math.min(width ?? defaultStroke, MAX_STROKE);
   return {
     width: SWATCH_WIDTH,
     height: SWATCH_HEIGHT,
@@ -172,12 +222,16 @@ export function shapeGlyphGeometry({
     dashArray: DASH_ARRAY[dash],
     hatch: hatchFor(swatch, pattern),
     box: {
-      x: 1.5,
-      y: 1.5,
-      width: SWATCH_WIDTH - 3,
-      height: SWATCH_HEIGHT - 3,
+      x: BOX_INSET,
+      y: BOX_INSET,
+      width: SWATCH_WIDTH - 2 * BOX_INSET,
+      height: SWATCH_HEIGHT - 2 * BOX_INSET,
     },
-    line: { x1: 2, x2: SWATCH_WIDTH - 2, y: SWATCH_HEIGHT / 2 },
+    line: {
+      x1: LINE_INSET,
+      x2: SWATCH_WIDTH - LINE_INSET,
+      y: SWATCH_HEIGHT / 2,
+    },
   };
 }
 
@@ -211,7 +265,7 @@ function markerOutline(shape: MarkerShape, r: number): MarkerOutline {
     case "circle":
       return { kind: "circle", r };
     case "square": {
-      const half = r * 0.86;
+      const half = r * SQUARE_HALF_SIDE;
       return {
         kind: "rect",
         x: -half,
@@ -221,16 +275,16 @@ function markerOutline(shape: MarkerShape, r: number): MarkerOutline {
       };
     }
     case "diamond": {
-      const d = r * 1.13;
+      const d = r * DIAMOND_REACH;
       return {
         kind: "polygon",
         points: `0,${-d} ${d},0 0,${d} ${-d},0`,
       };
     }
     case "triangle": {
-      const side = r * 1.1;
-      const top = -side * (2 / Math.sqrt(3)) + r * 0.15;
-      const base = side / Math.sqrt(3) + r * 0.15;
+      const side = r * TRIANGLE_SIDE;
+      const top = -side * (2 / SQRT_3) + r * TRIANGLE_NUDGE;
+      const base = side / SQRT_3 + r * TRIANGLE_NUDGE;
       return {
         kind: "polygon",
         points: `0,${top} ${side},${base} ${-side},${base}`,
@@ -258,8 +312,8 @@ export function markerGlyphGeometry({
     halo,
     edge,
     fill: paletteColour(colour),
-    haloStroke: 2 * (edgeWidth + haloWidth),
-    edgeStroke: 2 * edgeWidth,
+    haloStroke: STROKE_BOTH_SIDES * (edgeWidth + haloWidth),
+    edgeStroke: STROKE_BOTH_SIDES * edgeWidth,
     outline: markerOutline(shape, radius),
   };
 }

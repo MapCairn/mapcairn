@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 import {
   ArrowClockwise,
-  ArrowLeft,
   ArrowUUpLeft,
   ArrowUUpRight,
   Bicycle,
@@ -54,7 +53,6 @@ import type { IconComponent } from "../parts/Icon/Icon";
 export const APP_ICONS: Readonly<Record<string, IconComponent>> = {
   Bicycle,
   Car,
-  ArrowLeft,
   Check,
   CaretDown,
   CaretLeft,

@@ -1,34 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  evaluatePointStyle,
-  evaluateShapeStyle,
-  type FeedLayerDefinition,
-  type FieldValue,
-  isShapeStyle,
-  type LegendEntry,
-  type MessageCatalogue,
-  resolveText,
+import type {
+  FeedLayerDefinition,
+  FieldValue,
+  LegendEntry,
 } from "@mapcairn/core";
 import { useMessages } from "../services";
 import { featureGlyphSpec, type GlyphSpec, legendGlyphSpec } from "./glyphSpec";
 import { MarkerGlyph } from "./MarkerGlyph";
 import { ShapeGlyph } from "./ShapeGlyph";
 
-/**
- * The words for the class a feature falls in, such as `Orange alert` or
- * `10 to 99`, written in `catalogue`'s language.
- */
-export function featureClass(
-  definition: FeedLayerDefinition,
-  fields: Readonly<Record<string, FieldValue>>,
-  catalogue: MessageCatalogue,
-): string {
-  const { style } = definition;
-  return isShapeStyle(style)
-    ? evaluateShapeStyle(style, fields, catalogue).label
-    : resolveText(catalogue, evaluatePointStyle(style, fields).label);
-}
+export { featureClass } from "./glyphSpec";
 
 /** Props for {@link FeatureGlyph}. */
 export interface FeatureGlyphProps {

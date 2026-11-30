@@ -79,6 +79,43 @@ test.describe("identify at a tap", () => {
     await expect(page.getByTestId("feature-choices-heading")).toBeFocused();
   });
 
+  test("draws the list and the card in private elements that add no box, so each sits in the Layers section as before", async ({
+    page,
+    mapPage,
+  }) => {
+    const service = await mockIdentifyData(page);
+    service.set("flood", "found");
+    service.set("rain", "found");
+    await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTRE}`);
+    await mapPage.host.click();
+
+    const listHost = page.getByTestId("feature-choices").locator("xpath=..");
+    expect(await listHost.evaluate((element) => element.localName)).toMatch(
+      /^mapcairn-feature-choices-\d+$/,
+    );
+    await expect(listHost).toHaveCSS("display", "contents");
+    expect(
+      await listHost.evaluate(
+        (element) => element.parentElement?.dataset.testid,
+      ),
+    ).toBe("sheet-section-layers");
+
+    await page
+      .getByTestId("feature-choices-row")
+      .filter({ hasText: "Rain gauge 7" })
+      .click();
+    const cardHost = page.getByTestId("feature-card").locator("xpath=..");
+    expect(await cardHost.evaluate((element) => element.localName)).toMatch(
+      /^mapcairn-feature-card-\d+$/,
+    );
+    await expect(cardHost).toHaveCSS("display", "contents");
+    expect(
+      await cardHost.evaluate(
+        (element) => element.parentElement?.dataset.testid,
+      ),
+    ).toBe("sheet-section-layers");
+  });
+
   test("says when nothing was found, and opens nothing", async ({
     page,
     mapPage,

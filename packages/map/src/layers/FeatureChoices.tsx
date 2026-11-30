@@ -1,19 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  type FormatterRegistry,
-  isFeedLayer,
-  resolveText,
-} from "@mapcairn/core";
-import { X } from "@phosphor-icons/react";
-import { type Ref, useId } from "react";
+import type { FormatterRegistry } from "@mapcairn/core";
+import { type Ref, useId, useMemo, useRef } from "react";
+import { PrivatePart } from "../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../lit/usePrivateElements";
+import { elementHost } from "../panels/Section/Section.css";
+import { useSectionHeadingRef } from "../panels/Section/useSectionHeadingRef";
 import { useMessages } from "../services";
-import { IconButton } from "../ui/IconButton";
-import { Isolate } from "../ui/Isolate";
-import { VisuallyHidden } from "../ui/VisuallyHidden";
-import { FeatureGlyph } from "./FeatureGlyph";
-import { featureTitle } from "./featureTitle";
-import * as styles from "./Layers.css";
+import type { FeatureChoicesElement } from "./FeatureChoicesElement";
+import { featureChoicesView } from "./featureChoicesView";
 import type { DataLayers, SelectedFeature } from "./useDataLayers";
 
 /** Props for {@link FeatureChoices}. */
@@ -33,6 +28,11 @@ export interface FeatureChoicesProps {
  * list, so the same list is reachable with the keyboard and a screen reader.
  * A row for a feature found by a tap on a tile layer has no glyph, since it
  * has no style to draw one from.
+ *
+ * @remarks Drawn by a private element (`FeatureChoicesElement`). This part
+ *   looks up every word (`featureChoicesView`) and hands the element the view
+ *   and what to do with a choice. The view is rebuilt only when what it reads
+ *   changes, so a commit that changes none of it draws nothing.
  */
 export function FeatureChoices({
   layers,
@@ -43,84 +43,43 @@ export function FeatureChoices({
 }: FeatureChoicesProps) {
   const headingId = useId();
   const messages = useMessages();
-  const { t } = messages;
-  const Heading = `h${headingLevel}` as const;
-  const context = { now: layers.now(), catalogue: messages };
+  const elements = useLoadedPrivateElements();
+  const element = useRef<FeatureChoicesElement>(null);
+  const { now } = layers;
+  const view = useMemo(
+    () => featureChoicesView({ choices, formatters, messages, now: now() }),
+    [choices, formatters, messages, now],
+  );
+  useSectionHeadingRef(headingRef, element, elements.status, headingLevel);
+
+  if (elements.status !== "ready") {
+    return null;
+  }
   return (
-    <section
-      className={styles.card}
-      aria-labelledby={headingId}
-      data-testid="feature-choices"
-    >
-      <div className={styles.cardHeader}>
-        <Heading
-          id={headingId}
-          ref={headingRef}
-          tabIndex={-1}
-          className={styles.cardHeading}
-          data-testid="feature-choices-heading"
-        >
-          {messages.plural("layers.choices.heading", {
-            count: choices.length,
-          })}
-        </Heading>
-        <IconButton
-          label={t("layers.choices.close", {})}
-          icon={X}
-          size="compact"
-          data-testid="feature-choices-close"
-          onClick={() => {
-            const [first] = choices;
-            if (first) {
-              layers.select(first.layer.definition.id, null);
-            }
-          }}
-        />
-      </div>
-      <p className={styles.muted}>{t("layers.choices.hint", {})}</p>
-      <ul className={styles.rows}>
-        {choices.map(({ layer, feature }) => {
-          const { definition } = layer;
-          const title = featureTitle(definition, feature, formatters, context);
-          return (
-            <li
-              key={`${definition.id}\u0000${feature.id}`}
-              className={styles.rowItem}
-            >
-              <button
-                type="button"
-                className={styles.row}
-                data-testid="feature-choices-row"
-                onClick={() =>
-                  layers.select(definition.id, feature.id, {
-                    focus: true,
-                    keepChoices: true,
-                  })
-                }
-              >
-                {isFeedLayer(definition) ? (
-                  <FeatureGlyph
-                    definition={definition}
-                    fields={feature.fields}
-                    maxRadius={8}
-                  />
-                ) : null}
-                <span className={styles.rowText}>
-                  <span className={styles.rowTitle}>
-                    <Isolate>{title}</Isolate>
-                  </span>
-                  <span className={styles.rowSecondary}>
-                    {resolveText(messages, definition.name)}
-                  </span>
-                </span>
-                <VisuallyHidden>
-                  , {t("layers.choices.openDetails", {})}
-                </VisuallyHidden>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <PrivatePart<FeatureChoicesElement>
+      tag={elements.value.featureChoices}
+      className={elementHost}
+      elementRef={element}
+      configure={(list) => {
+        list.headingId = headingId;
+        list.headingLevel = headingLevel;
+        list.view = view;
+        list.close = () => {
+          const [first] = choices;
+          if (first) {
+            layers.select(first.layer.definition.id, null);
+          }
+        };
+        list.choose = (index) => {
+          const chosen = choices[index];
+          if (chosen) {
+            layers.select(chosen.layer.definition.id, chosen.feature.id, {
+              focus: true,
+              keepChoices: true,
+            });
+          }
+        };
+      }}
+    />
   );
 }

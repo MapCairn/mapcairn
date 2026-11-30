@@ -362,7 +362,7 @@ describe("the addresses the map writes into the page", () => {
       "panels/SettingsSection/SettingsSection.tsx",
       "panels/HelpSection/HelpSectionElement.ts",
       "chrome/Attribution/Attribution.tsx",
-      "layers/FeatureCard.tsx",
+      "layers/FeatureCardElement.ts",
       "host/MapView.tsx",
     ]) {
       expect(names).toContain(expected);

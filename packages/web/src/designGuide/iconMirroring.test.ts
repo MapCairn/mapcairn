@@ -47,7 +47,6 @@ describe("ICON_MIRRORING", () => {
       .filter(([, { decision }]) => decision === "mirrors")
       .map(([name]) => name);
     expect(mirrored.sort()).toEqual([
-      "ArrowLeft",
       "ArrowUUpLeft",
       "ArrowUUpRight",
       "CaretLeft",

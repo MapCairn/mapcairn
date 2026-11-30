@@ -51,8 +51,10 @@
     "icons": {
       "from": "@phosphor-icons/core",
       "names": [
+        "arrow-left",
         "check",
         "circle-notch",
+        "crosshair",
         "download-simple",
         "gear",
         "gps-fix",
@@ -63,7 +65,9 @@
         "plus",
         "polygon",
         "ruler",
-        "stack"
+        "stack",
+        "warning",
+        "x"
       ]
     }
   },

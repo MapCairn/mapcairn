@@ -3,26 +3,17 @@
 import {
   createFakeServices,
   FakeMessageCatalogue,
-  type LayerDefinition,
   type LegendEntry,
-  legendFor,
-  SAMPLE_ALERT_LAYER,
-  SAMPLE_AREA_LAYER,
-  SAMPLE_HEATMAP_LAYER,
-  SAMPLE_LINE_LAYER,
-  SAMPLE_TILE_LAYER,
 } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
 import { render as renderReact } from "@testing-library/react";
-import { type nothing, render as renderLit, type TemplateResult } from "lit";
+import { render as renderLit, type TemplateResult } from "lit";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ServicesProvider } from "../services";
 import { LegendGlyph } from "./FeatureGlyph";
-import type { GlyphSpec } from "./glyphSpec";
+import { legendGlyphSpec } from "./glyphSpec";
 import { glyphTemplate } from "./glyphTemplate";
-import { LayerKey } from "./LayerKey";
-import { layerKeyTemplate } from "./layerKeyTemplate";
 import { MarkerGlyph } from "./MarkerGlyph";
 import { markerGlyphTemplate } from "./markerGlyphTemplate";
 import { ShapeGlyph } from "./ShapeGlyph";
@@ -31,7 +22,7 @@ import { shapeGlyphTemplate } from "./shapeGlyphTemplate";
 const { edge, halo } = tokenValues.dataMarker;
 const hosts: HTMLElement[] = [];
 
-function drawLit(template: TemplateResult | typeof nothing): HTMLElement {
+function drawLit(template: TemplateResult): HTMLElement {
   const host = document.createElement("div");
   document.body.append(host);
   hosts.push(host);
@@ -51,29 +42,40 @@ function drawReact(ui: ReactElement): HTMLElement {
 }
 
 /**
- * The element tree as text, attributes sorted and comments left out, with every
- * hatch id made equal, so a Lit drawing and a React drawing compare by what
- * they put on the page.
+ * The element tree as text, attributes sorted and comments left out, with each
+ * hatch id named by the order it first appears in (`HATCH1`, `HATCH2`), so a
+ * Lit drawing and a React drawing compare by what they put on the page: the
+ * ids need not be equal, but each `url(#...)` must point at the same pattern
+ * as in the other drawing, and no two patterns may share one.
  */
-function canon(node: Node): string {
+function canon(node: Node, ids: Map<string, string>): string {
   if (node.nodeType === Node.TEXT_NODE) {
     return node.textContent ?? "";
   }
   if (!(node instanceof Element)) {
     return "";
   }
+  const named = (value: string) =>
+    value.replace(/mapcairn-hatch-[\w-]+/g, (id) => {
+      if (!ids.has(id)) {
+        ids.set(id, `HATCH${ids.size + 1}`);
+      }
+      return ids.get(id) ?? id;
+    });
   const attributes = [...node.attributes]
-    .map(
-      ({ name, value }) =>
-        `${name}="${value.replace(/mapcairn-hatch-[\w-]+/g, "HATCH")}"`,
-    )
+    .map(({ name, value }) => `${name}="${named(value)}"`)
     .sort()
     .join(" ");
-  const children = [...node.childNodes].map(canon).join("");
+  const children = [...node.childNodes]
+    .map((child) => canon(child, ids))
+    .join("");
   return `<${node.tagName} ${attributes}>${children}</${node.tagName}>`;
 }
 
-const canonOf = (host: HTMLElement) => [...host.childNodes].map(canon).join("");
+const canonOf = (host: HTMLElement) => {
+  const ids = new Map<string, string>();
+  return [...host.childNodes].map((child) => canon(child, ids)).join("");
+};
 
 afterEach(() => {
   for (const host of hosts.splice(0)) {
@@ -304,28 +306,27 @@ describe("a Lit glyph and the React one", () => {
   ];
 
   it.each(entries)("draw $label alike", (entry) => {
-    const spec: GlyphSpec =
-      entry.swatch === "area" || entry.swatch === "line"
-        ? {
-            kind: "shape",
-            swatch: entry.swatch,
-            colour: entry.colour,
-            pattern: entry.pattern,
-            dash: entry.dash,
-            width: entry.width,
-          }
-        : {
-            kind: "marker",
-            shape: entry.shape,
-            colour: entry.colour,
-            radius: entry.radius,
-          };
-
-    const lit = canonOf(drawLit(glyphTemplate(spec, patternId)));
+    const lit = canonOf(
+      drawLit(glyphTemplate(legendGlyphSpec(entry), patternId)),
+    );
     const react = canonOf(drawReact(<LegendGlyph entry={entry} />));
 
     expect(lit).toBe(react);
     expect(lit).toContain("<svg");
+  });
+
+  it("draw a hatched glyph alike, down to which pattern its fill refers to", () => {
+    const lit = canonOf(
+      drawLit(
+        shapeGlyphTemplate(
+          { swatch: "area", colour: "blue", pattern: "dots" },
+          patternId,
+        ),
+      ),
+    );
+
+    expect(lit).toContain('id="HATCH1"');
+    expect(lit).toContain('fill="url(#HATCH1)"');
   });
 
   it("draw a shape by its own template alike", () => {
@@ -358,140 +359,4 @@ describe("a Lit glyph and the React one", () => {
 
     expect(lit).toBe(react);
   });
-});
-
-describe("layerKeyTemplate", () => {
-  const messages = new FakeMessageCatalogue();
-  const entriesOf = (definition: LayerDefinition) =>
-    legendFor(definition, messages).entries;
-  const draw = (
-    definition: LayerDefinition,
-    options: Partial<Parameters<typeof layerKeyTemplate>[0]> = {},
-  ) =>
-    drawLit(
-      layerKeyTemplate({
-        entries: entriesOf(definition),
-        label: "Key for Sample alerts",
-        testId: "key-alerts",
-        idPrefix: "mapcairn-hatch-key",
-        ...options,
-      }),
-    );
-
-  it("is a list named by the caller, with a glyph and the words for each entry", () => {
-    const host = draw(SAMPLE_ALERT_LAYER);
-    const list = host.querySelector("ul");
-    const rows = [...host.querySelectorAll("li")];
-
-    expect(list?.getAttribute("aria-label")).toBe("Key for Sample alerts");
-    expect(list?.getAttribute("data-testid")).toBe("key-alerts");
-    expect(rows.length).toBeGreaterThan(1);
-    expect(rows.map((row) => row.textContent?.trim())).toEqual(
-      entriesOf(SAMPLE_ALERT_LAYER).map((entry) => entry.label),
-    );
-    for (const row of rows) {
-      expect(row.querySelector("svg")).not.toBeNull();
-    }
-  });
-
-  it("names a heatmap's steps in words", () => {
-    const host = draw(SAMPLE_HEATMAP_LAYER);
-
-    expect(
-      [...host.querySelectorAll("li")].map((row) => row.textContent),
-    ).toEqual(SAMPLE_HEATMAP_LAYER.heatmap.words);
-  });
-
-  it("draws nothing for a layer whose definition has no key", () => {
-    const host = draw(SAMPLE_TILE_LAYER);
-
-    expect(host.querySelector("ul")).toBeNull();
-    expect(host.textContent?.trim()).toBe("");
-  });
-
-  it("arranges the rows side by side by default and one to a line when stacked", () => {
-    const wrapped = draw(SAMPLE_ALERT_LAYER);
-    const stacked = draw(SAMPLE_ALERT_LAYER, { layout: "stacked" });
-
-    expect(stacked.querySelector("ul")?.className).not.toBe(
-      wrapped.querySelector("ul")?.className,
-    );
-    expect(stacked.querySelector("li")?.className).not.toBe(
-      wrapped.querySelector("li")?.className,
-    );
-  });
-
-  it("gives every hatched row its own pattern id under the prefix", () => {
-    const host = draw(SAMPLE_AREA_LAYER, { idPrefix: "mapcairn-hatch-k1" });
-    const ids = [...host.querySelectorAll("pattern")].map(({ id }) => id);
-
-    expect(ids.length).toBeGreaterThan(1);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ids) {
-      expect(id.startsWith("mapcairn-hatch-k1")).toBe(true);
-    }
-    for (const hatch of host.querySelectorAll("[data-part='hatch']")) {
-      const ref = hatch.getAttribute("fill")?.slice(5, -1);
-      expect(host.querySelectorAll(`[id="${ref}"]`)).toHaveLength(1);
-    }
-  });
-
-  it("keeps a long translated interval unit in both layouts", () => {
-    const sourceColour = SAMPLE_AREA_LAYER.style.colour;
-    if (sourceColour.kind !== "intervals") {
-      throw new Error("The sample area layer must use intervals.");
-    }
-    const definition = {
-      ...SAMPLE_AREA_LAYER,
-      style: {
-        ...SAMPLE_AREA_LAYER.style,
-        colour: {
-          ...sourceColour,
-          unit: { key: "sample.area.unit", text: " per km²" },
-        },
-      },
-    };
-    const unit = ` ${"translatedunit".repeat(12)}`;
-    const translated = new FakeMessageCatalogue({
-      layerTemplates: { "sample.area.unit": unit },
-    });
-
-    for (const layout of ["wrap", "stacked"] as const) {
-      const host = drawLit(
-        layerKeyTemplate({
-          entries: legendFor(definition, translated).entries,
-          label: "Key",
-          testId: "k",
-          idPrefix: "mapcairn-hatch-t",
-          layout,
-        }),
-      );
-      expect(host.querySelector("li")?.textContent).toContain(unit);
-    }
-  });
-
-  it.each([
-    ["an alert layer", SAMPLE_ALERT_LAYER],
-    ["an area layer", SAMPLE_AREA_LAYER],
-    ["a line layer", SAMPLE_LINE_LAYER],
-    ["a heatmap layer", SAMPLE_HEATMAP_LAYER],
-  ] as const)(
-    "draws %s as the React key does, wrapped and stacked",
-    (_, definition) => {
-      for (const layout of ["wrap", "stacked"] as const) {
-        const lit = draw(definition, { layout });
-        const react = drawReact(
-          <LayerKey
-            definition={definition}
-            label="Key for Sample alerts"
-            testId="key-alerts"
-            layout={layout}
-          />,
-        );
-
-        expect(canonOf(lit)).toBe(canonOf(react));
-        expect(canonOf(lit)).toContain("<UL");
-      }
-    },
-  );
 });

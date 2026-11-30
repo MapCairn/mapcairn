@@ -4,7 +4,6 @@ import { type LayerDefinition, legendFor } from "@mapcairn/core";
 import { useMessages } from "../services";
 import { LegendGlyph } from "./FeatureGlyph";
 import * as styles from "./Layers.css";
-import type { LayerKeyLayout } from "./layerKeyTemplate";
 
 /** Props for {@link LayerKey}. */
 export interface LayerKeyProps {
@@ -22,7 +21,8 @@ export interface LayerKeyProps {
   readonly layout?: LayerKeyLayout;
 }
 
-export type { LayerKeyLayout } from "./layerKeyTemplate";
+/** How a {@link LayerKey} arranges its rows. */
+export type LayerKeyLayout = "wrap" | "stacked";
 
 /**
  * A layer's key: one row for each colour, shape or class its style draws,
