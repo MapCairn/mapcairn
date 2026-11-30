@@ -6,6 +6,8 @@
  * `import()`.
  */
 import { defineDateTimeControl } from "../layers/DateTimeControlElement";
+import { defineFeatureCard } from "../layers/FeatureCardElement";
+import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
 import { defineSaveFeatures } from "../layers/SaveFeaturesElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
@@ -22,6 +24,8 @@ export function definePrivateElements(): PrivateElementTags {
     basemap: defineBasemapPicker(),
     dateTime: defineDateTimeControl(),
     export: defineExportSection(),
+    featureCard: defineFeatureCard(),
+    featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
     saveFeatures: defineSaveFeatures(),
     segmented: defineSegmentedControl(),

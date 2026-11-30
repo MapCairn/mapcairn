@@ -1,44 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { MarkerShape, PaletteSlot } from "@mapcairn/core";
-import { tokenValues } from "@mapcairn/theme";
+import {
+  type MarkerGlyphProps,
+  type MarkerOutline,
+  markerGlyphGeometry,
+} from "./glyphGeometry";
 import * as styles from "./Layers.css";
-import { paletteColour } from "./mapFeatures";
 
-const { edge, halo, edgeWidth, haloWidth } = tokenValues.dataMarker;
+export type { MarkerGlyphProps } from "./glyphGeometry";
 
-/** How far a shape's corners reach past its radius. */
-const SHAPE_REACH = 1.15;
-
-/** Props for {@link MarkerGlyph}. */
-export interface MarkerGlyphProps {
-  /** The marker's shape: circle, square, triangle or diamond. */
-  readonly shape: MarkerShape;
-  /** The palette slot the marker is filled with. */
-  readonly colour: PaletteSlot;
-  /** The radius the map draws it at, in CSS pixels. */
-  readonly radius: number;
-}
-
-/** The SVG for a shape of radius `r` centred on the origin. */
-function ShapePath({ shape, r }: { shape: MarkerShape; r: number }) {
-  switch (shape) {
+/** The SVG for one shape centred on the origin. */
+function Outline({ outline }: { outline: MarkerOutline }) {
+  switch (outline.kind) {
     case "circle":
-      return <circle r={r} />;
-    case "square": {
-      const half = r * 0.86;
-      return <rect x={-half} y={-half} width={half * 2} height={half * 2} />;
-    }
-    case "diamond": {
-      const d = r * 1.13;
-      return <polygon points={`0,${-d} ${d},0 0,${d} ${-d},0`} />;
-    }
-    case "triangle": {
-      const side = r * 1.1;
-      const top = -side * (2 / Math.sqrt(3)) + r * 0.15;
-      const base = side / Math.sqrt(3) + r * 0.15;
-      return <polygon points={`0,${top} ${side},${base} ${-side},${base}`} />;
-    }
+      return <circle r={outline.r} />;
+    case "rect":
+      return (
+        <rect
+          x={outline.x}
+          y={outline.y}
+          width={outline.width}
+          height={outline.height}
+        />
+      );
+    case "polygon":
+      return <polygon points={outline.points} />;
   }
 }
 
@@ -48,30 +34,37 @@ function ShapePath({ shape, r }: { shape: MarkerShape; r: number }) {
  * dark edge over a white halo, which shows on a light surface (the edge) and
  * a dark one (the halo) alike. Decorative: the words beside it carry the
  * meaning. Colours are SVG attributes, not styles, so they need nothing from
- * the Content-Security-Policy.
+ * the Content-Security-Policy. The numbers come from `markerGlyphGeometry`,
+ * which the Lit `markerGlyphTemplate` draws from too.
  */
-export function MarkerGlyph({ shape, colour, radius }: MarkerGlyphProps) {
-  // A diamond's and a triangle's corners reach past the radius.
-  const extent = Math.ceil(radius * SHAPE_REACH + edgeWidth + haloWidth);
-  const size = extent * 2;
+export function MarkerGlyph(props: MarkerGlyphProps) {
+  const geometry = markerGlyphGeometry(props);
   return (
     <svg
       className={styles.glyph}
-      width={size}
-      height={size}
-      viewBox={`${-extent} ${-extent} ${size} ${size}`}
+      width={geometry.size}
+      height={geometry.size}
+      viewBox={geometry.viewBox}
       aria-hidden="true"
       focusable="false"
       strokeLinejoin="round"
     >
-      <g fill={halo} stroke={halo} strokeWidth={2 * (edgeWidth + haloWidth)}>
-        <ShapePath shape={shape} r={radius} />
+      <g
+        fill={geometry.halo}
+        stroke={geometry.halo}
+        strokeWidth={geometry.haloStroke}
+      >
+        <Outline outline={geometry.outline} />
       </g>
-      <g fill={edge} stroke={edge} strokeWidth={2 * edgeWidth}>
-        <ShapePath shape={shape} r={radius} />
+      <g
+        fill={geometry.edge}
+        stroke={geometry.edge}
+        strokeWidth={geometry.edgeStroke}
+      >
+        <Outline outline={geometry.outline} />
       </g>
-      <g fill={paletteColour(colour)}>
-        <ShapePath shape={shape} r={radius} />
+      <g fill={geometry.fill}>
+        <Outline outline={geometry.outline} />
       </g>
     </svg>
   );

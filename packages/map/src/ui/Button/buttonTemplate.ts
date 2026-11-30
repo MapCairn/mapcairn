@@ -3,7 +3,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { drawIcon, type IconDrawing } from "../../lit/drawIcon";
 import { CIRCLE_NOTCH_ICON } from "../../lit/icons.generated";
-import { icon as iconClass, spinning } from "../Icon/Icon.css";
+import { icon as iconClass, mirroredInRtl, spinning } from "../Icon/Icon.css";
 import { button } from "./Button.css";
 
 /** What {@link buttonTemplate} draws. */
@@ -26,8 +26,20 @@ export interface ButtonTemplateOptions {
    * clicks do nothing.
    */
   readonly disabled?: boolean;
+  /**
+   * Flips the icon when the page reads right to left, for one that points
+   * along the reading direction, such as a back arrow.
+   */
+  readonly mirrorInRtl?: boolean;
   /** The button's `data-testid`. */
   readonly testId?: string;
+}
+
+/** The classes of the leading icon, in the order the React `Icon` writes them. */
+function iconClasses(busy: boolean, mirrorInRtl: boolean): string {
+  return [iconClass, busy ? spinning : "", mirrorInRtl ? mirroredInRtl : ""]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /**
@@ -36,8 +48,9 @@ export interface ButtonTemplateOptions {
  * and disabled behaviour (`aria-busy` and `aria-disabled` only when set, and
  * a click that does nothing, with the button still focusable). It does not
  * `preventDefault` on a click it ignores, as the React `Button` does, because
- * it is always `type="button"` and has no default action to stop. It has no
- * right-to-left mirroring yet: a Lit parent that needs it adds it here.
+ * it is always `type="button"` and has no default action to stop. An icon that
+ * points along the reading direction is flipped in right-to-left text with
+ * `mirrorInRtl`, as the React `Button` does.
  */
 export function buttonTemplate({
   variant,
@@ -46,6 +59,7 @@ export function buttonTemplate({
   icon,
   busy = false,
   disabled = false,
+  mirrorInRtl = false,
   testId,
 }: ButtonTemplateOptions): TemplateResult {
   const leading = busy ? CIRCLE_NOTCH_ICON : icon;
@@ -62,5 +76,5 @@ export function buttonTemplate({
     aria-disabled=${disabled ? "true" : nothing}
     data-testid=${testId ?? nothing}
     @click=${onPress}
-  >${leading ? drawIcon(leading, busy ? `${iconClass} ${spinning}` : iconClass) : nothing}${label}</button>`;
+  >${leading ? drawIcon(leading, iconClasses(busy, mirrorInRtl)) : nothing}${label}</button>`;
 }

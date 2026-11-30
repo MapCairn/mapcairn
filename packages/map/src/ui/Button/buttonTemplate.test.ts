@@ -6,7 +6,7 @@ import {
   CIRCLE_NOTCH_ICON,
   DOWNLOAD_SIMPLE_ICON,
 } from "../../lit/icons.generated";
-import { icon, spinning } from "../Icon/Icon.css";
+import { icon, mirroredInRtl, spinning } from "../Icon/Icon.css";
 import { button } from "./Button.css";
 import { type ButtonTemplateOptions, buttonTemplate } from "./buttonTemplate";
 
@@ -116,6 +116,24 @@ describe("buttonTemplate", () => {
       `${icon} ${spinning}`,
     );
     expect(target.textContent?.trim()).toBe("Save image");
+  });
+
+  it("flips its icon in right-to-left text only when asked", () => {
+    expect(
+      draw({ icon: DOWNLOAD_SIMPLE_ICON, mirrorInRtl: true })
+        .querySelector("svg")
+        ?.getAttribute("class"),
+    ).toBe(`${icon} ${mirroredInRtl}`);
+    expect(
+      draw({ icon: DOWNLOAD_SIMPLE_ICON })
+        .querySelector("svg")
+        ?.getAttribute("class"),
+    ).toBe(icon);
+    expect(
+      draw({ icon: DOWNLOAD_SIMPLE_ICON, mirrorInRtl: true, busy: true })
+        .querySelector("svg")
+        ?.getAttribute("class"),
+    ).toBe(`${icon} ${spinning} ${mirroredInRtl}`);
   });
 
   it("draws a loader while busy even when it had no icon", () => {

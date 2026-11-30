@@ -109,6 +109,8 @@ describe("two copies of the package on one page", () => {
     expect(second.segmented).not.toBe(tags.segmented);
     expect(second.help).not.toBe(tags.help);
     expect(second.export).not.toBe(tags.export);
+    expect(second.featureCard).not.toBe(tags.featureCard);
+    expect(second.featureChoices).not.toBe(tags.featureChoices);
     expect(second.basemap).not.toBe(tags.basemap);
     expect(second.dateTime).not.toBe(tags.dateTime);
     expect(second.saveFeatures).not.toBe(tags.saveFeatures);

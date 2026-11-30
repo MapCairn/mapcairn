@@ -18,6 +18,15 @@ const HEADING_TAGS = {
   6: literal`h6`,
 } as const satisfies Record<HeadingLevel, unknown>;
 
+/**
+ * The fixed tag literal for a heading level, to bind in a `lit/static-html`
+ * template. Every Lit heading takes its tag here, so nothing a caller passes
+ * becomes markup.
+ */
+export function headingTag(level: HeadingLevel) {
+  return HEADING_TAGS[level];
+}
+
 /** What {@link sectionTemplate} draws. */
 export interface SectionTemplateOptions {
   /** The heading's id, which names the section. Unique on the page. */
@@ -44,7 +53,7 @@ export function sectionTemplate({
   testId,
   content,
 }: SectionTemplateOptions): TemplateResult {
-  const tag = HEADING_TAGS[level];
+  const tag = headingTag(level);
   return html`<section
     class=${styles.section}
     aria-labelledby=${headingId}
@@ -73,6 +82,6 @@ export function subheadingTemplate(
   level: HeadingLevel,
   text: string,
 ): TemplateResult {
-  const tag = HEADING_TAGS[level];
+  const tag = headingTag(level);
   return staticHtml`<${tag} class=${styles.subheading}>${text}</${tag}>`;
 }
