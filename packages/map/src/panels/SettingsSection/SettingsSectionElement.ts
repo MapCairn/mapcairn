@@ -13,6 +13,7 @@ import {
   type PropertyValues,
 } from "lit";
 import { drawIcon } from "../../lit/drawIcon";
+import { FocusClaim } from "../../lit/focusClaim";
 import {
   ARROW_CLOCKWISE_ICON,
   INFO_ICON,
@@ -45,7 +46,6 @@ import {
   sectionTemplate,
   subheadingTemplate,
 } from "../Section/sectionTemplate";
-import { FocusHandoff } from "./focusHandoff";
 import {
   field,
   fieldLabel,
@@ -135,11 +135,8 @@ export class SettingsSectionElement extends SectionElement {
     this.chooseLanguage?.(value),
   );
   readonly #zoom = this.#switch();
-  /** Set while this element is drawing, which is when it removes what had focus. */
-  #drawing = false;
-  readonly #handoff = new FocusHandoff(() => {
-    void this.#focusSelectedLanguage();
-  });
+  readonly #claim = new FocusClaim();
+  #wasFailing = false;
 
   constructor() {
     super();
@@ -196,16 +193,17 @@ export class SettingsSectionElement extends SectionElement {
    * person moving on.
    */
   protected override update(changed: PropertyValues): void {
-    this.#drawing = true;
-    try {
-      super.update(changed);
-    } finally {
-      this.#drawing = false;
-    }
+    this.#claim.during(() => super.update(changed));
   }
 
+  /** Focus goes to the selected language when the failure goes and Try again had focus. */
   protected override updated(): void {
-    this.#handoff.update(this.languageFailure !== undefined);
+    const failing = this.languageFailure !== undefined;
+    const gone = this.#wasFailing && !failing;
+    this.#wasFailing = failing;
+    if (gone && this.#claim.settle(false)) {
+      void this.#focusSelectedLanguage();
+    }
   }
 
   protected override render(): unknown {
@@ -281,8 +279,8 @@ export class SettingsSectionElement extends SectionElement {
     return html`<div
       class=${languageStatus}
       data-testid="language-status"
-      @focusin=${() => this.#handoff.gainedFocus()}
-      @focusout=${() => this.#handoff.lostFocus(this.#drawing)}
+      @focusin=${() => this.#claim.gained()}
+      @focusout=${() => this.#claim.lost()}
     ><span class=${languageStatusError}>${drawIcon(WARNING_ICON, iconClass)}${failure.text}</span>${buttonTemplate(
       {
         variant: "secondary",
