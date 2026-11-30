@@ -161,15 +161,16 @@ describe("HelpSection", () => {
           overrides: {
             "panels.help.title": "Hulp",
             "keyHelp.keys.arrowKeys": "Pyltoetse",
+            "keyHelp.map.pan": "Skuif die kaart",
           },
         }),
       },
     );
 
     expect(screen.getByRole("region", { name: "Hulp" })).toBeInTheDocument();
-    expect(
-      within(screen.getByTestId("help-keyboard")).getByText("Pyltoetse"),
-    ).toBeInTheDocument();
+    const keyboard = within(screen.getByTestId("help-keyboard"));
+    expect(keyboard.getByText("Pyltoetse")).toBeInTheDocument();
+    expect(keyboard.getByText("Skuif die kaart")).toBeInTheDocument();
   });
 
   it("gives the sheet the heading to focus, as soon as the section is drawn", () => {

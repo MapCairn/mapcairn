@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue } from "@mapcairn/core";
+import {
+  DRAW_KEY_HELP,
+  FakeMessageCatalogue,
+  MAP_KEY_HELP,
+  resolveText,
+} from "@mapcairn/core";
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
@@ -12,6 +17,7 @@ import { type HelpContentOptions, helpContent } from "./helpContent";
 
 const tags = definePrivateElements();
 const english = new FakeMessageCatalogue();
+const words = (text: string) => resolveText(english, text);
 
 const ALL: HelpContentOptions = {
   finePointer: true,
@@ -118,23 +124,48 @@ describe("the private help element", () => {
     ).toBeNull();
   });
 
-  it("lists each shortcut as a term and its description", async () => {
+  it("lists every shortcut as a term and its description, in the order of the map's keys", async () => {
     await mountHelp();
 
     const keyboard = within(screen.getByTestId("help-keyboard"));
-    const terms = keyboard.getAllByRole("term").map((term) => term.textContent);
-    const definitions = keyboard
-      .getAllByRole("definition")
-      .map((definition) => definition.textContent);
-    expect(terms).toContain("Arrow keys");
-    expect(terms).toContain("P");
-    expect(definitions).toHaveLength(terms.length);
     expect(
-      within(screen.getByTestId("help-drawing")).getAllByRole("term").length,
-    ).toBeGreaterThan(0);
+      keyboard.getAllByRole("term").map((term) => term.textContent),
+    ).toEqual(MAP_KEY_HELP.map((entry) => words(entry.keys)));
+    expect(
+      keyboard
+        .getAllByRole("definition")
+        .map((definition) => definition.textContent),
+    ).toEqual(MAP_KEY_HELP.map((entry) => words(entry.description)));
   });
 
-  it("draws only the topics its content has", async () => {
+  it("lists the drawing shortcuts, in order, in a subsection of their own", async () => {
+    await mountHelp();
+
+    const drawing = within(screen.getByTestId("help-drawing"));
+    expect(
+      screen.getByRole("heading", { name: "Drawing", level: 4 }),
+    ).toBeInTheDocument();
+    expect(
+      drawing.getAllByRole("term").map((term) => term.textContent),
+    ).toEqual(DRAW_KEY_HELP.map((entry) => words(entry.keys)));
+    expect(
+      drawing
+        .getAllByRole("definition")
+        .map((definition) => definition.textContent),
+    ).toEqual(DRAW_KEY_HELP.map((entry) => words(entry.description)));
+  });
+
+  it("keeps the arrow keys in the Keyboard subsection and lists the rotation shortcuts", async () => {
+    await mountHelp();
+
+    expect(
+      within(screen.getByTestId("help-keyboard")).getByText("Arrow keys"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Rotate the map")).toBeInTheDocument();
+    expect(screen.getByText("Home or 0")).toBeInTheDocument();
+  });
+
+  it("draws only the topics its content has, and says nothing of a keyboard on a touch screen", async () => {
     await mountHelp({
       options: { finePointer: false, hasSearch: false, hasTour: false },
     });
@@ -142,18 +173,30 @@ describe("the private help element", () => {
     expect(screen.queryByTestId("help-keyboard")).toBeNull();
     expect(screen.queryByTestId("help-drawing")).toBeNull();
     expect(screen.queryByTestId("help-search")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Keyboard" })).toBeNull();
     expect(screen.queryByRole("term")).toBeNull();
+    expect(screen.queryByText(/keyboard shortcuts/i)).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Accessibility" }),
     ).toBeInTheDocument();
   });
 
-  it("says what search takes, as the catalogue words it", async () => {
+  it("says that search takes coordinates as well as place names, and that they stay on the device", async () => {
     await mountHelp();
 
-    expect(screen.getByTestId("help-search")).toHaveTextContent(
-      "a place name or coordinates",
-    );
+    const search = screen.getByTestId("help-search");
+    expect(
+      screen.getByRole("heading", { name: "Search", level: 4 }),
+    ).toBeInTheDocument();
+    expect(search).toHaveTextContent("a place name or coordinates");
+    expect(search).toHaveTextContent("-26.2041, 28.0473");
+    expect(search).toHaveTextContent("26.2041° S, 28.0473° E");
+    expect(search).toHaveTextContent(/UTM/);
+    expect(search).toHaveTextContent(/MGRS/);
+    expect(search).toHaveTextContent("then press Enter or Search");
+    expect(search).toHaveTextContent("a decimal point or a degree sign");
+    expect(search).toHaveTextContent("not sent to the geocoder");
+    expect(search).toHaveTextContent("loads map tiles for that area");
   });
 
   describe("the tour", () => {
@@ -316,9 +359,9 @@ describe("the private help element", () => {
     await mountHelp();
 
     const region = screen.getByTestId("sheet-section-help");
-    expect(
-      screen.getByText(/MapCairn aims to meet WCAG 2\.2 level AA/),
-    ).toBeInTheDocument();
+    const text =
+      "MapCairn aims to meet WCAG 2.2 level AA. Every action that uses a gesture, such as a long press or a drag, also has a button or a keyboard shortcut.";
+    expect(screen.getByText(text)).toBeInTheDocument();
     expect(region.querySelector("a")).toBeNull();
     expect(region.textContent).not.toMatch(/@/);
   });

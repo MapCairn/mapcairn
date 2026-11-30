@@ -38,7 +38,7 @@ export class HelpSectionElement extends PrivateElement {
   declare content: HelpContent;
   /** The host's About block, if it has one. */
   declare about: HelpAbout | undefined;
-  /** Called when a person asks for the tour; the tour's button is drawn only with one. */
+  /** Called when a person asks for the tour. Whether the button is drawn follows `content`; a click with none set does nothing. */
   startTour: (() => void) | undefined = undefined;
 
   constructor() {

@@ -123,13 +123,19 @@ describe("helpContent", () => {
 
   it("speaks in the language the catalogue has", () => {
     const catalogue = new FakeMessageCatalogue({
-      overrides: { "keyHelp.keys.arrowKeys": "Pyltoetse" },
+      overrides: {
+        "keyHelp.keys.arrowKeys": "Pyltoetse",
+        "keyHelp.map.pan": "Skuif die kaart",
+      },
     });
 
     const keyboard = helpContent(catalogue, ALL).subsections.find(
       (subsection) => subsection.testId === "help-keyboard",
     );
 
-    expect(keyboard?.shortcuts?.[0]?.keys).toBe("Pyltoetse");
+    expect(keyboard?.shortcuts?.[0]).toEqual({
+      keys: "Pyltoetse",
+      description: "Skuif die kaart",
+    });
   });
 });
