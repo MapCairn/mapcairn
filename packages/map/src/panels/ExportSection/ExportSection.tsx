@@ -6,15 +6,7 @@ import {
   type MapAdapter,
   type MapImageDrawing,
 } from "@mapcairn/core";
-import {
-  type Ref,
-  useContext,
-  useId,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type Ref, useContext, useId, useMemo, useRef, useState } from "react";
 import { MapContext } from "../../host";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
@@ -22,6 +14,7 @@ import { useMessages } from "../../services";
 import { useAnnounce } from "../../ui/LiveRegion";
 import type { HeadingLevel } from "../Section";
 import { elementHost } from "../Section/Section.css";
+import { useSectionHeadingRef } from "../Section/useSectionHeadingRef";
 import type { ExportSectionElement } from "./ExportSectionElement";
 import { exportContent } from "./exportContent";
 import { filenameFor, imageOptions, saveBlob } from "./saveImage";
@@ -67,15 +60,7 @@ export function ExportSection({
   const element = useRef<ExportSectionElement>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  // The heading is inside the element, drawn by the time this effect runs. It
-  // is handed over again only when it can be a different node: the elements
-  // arriving, or a new level, which draws a new tag.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the elements arriving and the level are the triggers; the heading is read from the element as it is then.
-  useImperativeHandle(
-    headingRef,
-    () => element.current?.heading ?? (null as unknown as HTMLHeadingElement),
-    [elements.status, headingLevel],
-  );
+  useSectionHeadingRef(headingRef, element, elements.status, headingLevel);
   // A new object would draw the section again on every commit, so the words
   // are rebuilt only when the catalogue changes.
   const content = useMemo(() => exportContent(messages), [messages]);

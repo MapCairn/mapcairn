@@ -34,7 +34,9 @@ export interface ButtonTemplateOptions {
  * A text button, as the React `Button` draws it: the same recipe, so the two
  * look alike, `type="button"` so it never submits a form, and the same busy
  * and disabled behaviour (`aria-busy` and `aria-disabled` only when set, and
- * a click that does nothing, with the button still focusable). It has no
+ * a click that does nothing, with the button still focusable). It does not
+ * `preventDefault` on a click it ignores, as the React `Button` does, because
+ * it is always `type="button"` and has no default action to stop. It has no
  * right-to-left mirroring yet: a Lit parent that needs it adds it here.
  */
 export function buttonTemplate({

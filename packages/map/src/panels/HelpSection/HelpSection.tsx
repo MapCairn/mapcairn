@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { MapKeyOptions } from "@mapcairn/core";
-import { type Ref, useId, useImperativeHandle, useMemo, useRef } from "react";
+import { type Ref, useId, useMemo, useRef } from "react";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../../services";
 import type { HeadingLevel } from "../Section";
 import { elementHost } from "../Section/Section.css";
+import { useSectionHeadingRef } from "../Section/useSectionHeadingRef";
 import type { HelpSectionElement } from "./HelpSectionElement";
 import type { HelpAbout } from "./helpAbout";
 import { helpContent } from "./helpContent";
@@ -70,15 +71,7 @@ export function HelpSection({
   const element = useRef<HelpSectionElement>(null);
   const hasTour = onStartTour !== undefined;
   const { pin, identify, drawing } = shortcuts;
-  // The heading is inside the element, drawn by the time this effect runs. It
-  // is handed over again only when it can be a different node: the elements
-  // arriving, or a new level, which draws a new tag.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the elements arriving and the level are the triggers; the heading is read from the element as it is then.
-  useImperativeHandle(
-    headingRef,
-    () => element.current?.heading ?? (null as unknown as HTMLHeadingElement),
-    [elements.status, headingLevel],
-  );
+  useSectionHeadingRef(headingRef, element, elements.status, headingLevel);
   // A new object would draw the section again on every commit, so the content
   // is rebuilt only when what it is made of changes.
   const content = useMemo(

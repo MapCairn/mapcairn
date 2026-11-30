@@ -278,13 +278,22 @@ describe("ExportSection hand-offs to its element", () => {
     );
   });
 
-  it("asks for no image when the map has not started", () => {
-    const { adapter } = renderSection({}, { mapless: true });
-    vi.spyOn(adapter, "toImage");
+  it("saves nothing and says nothing when the button is pressed before the map has started", async () => {
+    const created = vi.spyOn(URL, "createObjectURL");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderSection({}, { mapless: true });
 
     fireEvent.click(screen.getByTestId("save-image-button"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(adapter.toImage).not.toHaveBeenCalled();
+    expect(created).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled();
+    expect(polite()).toBe("");
+    expect(assertive()).toBe("");
+    expect(screen.queryByTestId("export-error")).toBeNull();
+    expect(screen.getByTestId("save-image-button")).not.toHaveAttribute(
+      "aria-busy",
+    );
   });
 
   it("gives the sheet the heading to focus, as soon as the section is drawn", () => {

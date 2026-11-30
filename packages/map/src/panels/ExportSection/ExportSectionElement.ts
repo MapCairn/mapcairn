@@ -2,11 +2,11 @@
 // Copyright MapCairn contributors
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { DOWNLOAD_SIMPLE_ICON } from "../../lit/icons.generated";
-import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
+import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
-import type { HeadingLevel } from "../Section/headingLevel";
 import { prose } from "../Section/Section.css";
-import { sectionHeading, sectionTemplate } from "../Section/sectionTemplate";
+import { SectionElement } from "../Section/SectionElement";
+import { sectionTemplate } from "../Section/sectionTemplate";
 import type { ExportContent } from "./exportContent";
 
 /**
@@ -16,20 +16,14 @@ import type { ExportContent } from "./exportContent";
  * its parent, which owns the map, the announcements and whether a save is under
  * way, and is told when a person presses the button by the `save` callback.
  */
-export class ExportSectionElement extends PrivateElement {
+export class ExportSectionElement extends SectionElement {
   static override properties: PropertyDeclarations = {
-    headingId: { attribute: false },
-    headingLevel: { attribute: false },
     content: { attribute: false },
     busy: { attribute: false },
     disabled: { attribute: false },
     failed: { attribute: false },
   };
 
-  /** The heading's id, which names the section. Unique on the page. */
-  declare headingId: string;
-  /** The heading level. */
-  declare headingLevel: HeadingLevel;
   /** The section's words. */
   declare content: ExportContent;
   /** Whether an image is being made: the button shows it and ignores a press. */
@@ -43,17 +37,10 @@ export class ExportSectionElement extends PrivateElement {
 
   constructor() {
     super();
-    this.headingId = "";
-    this.headingLevel = 3;
     this.content = { title: "", description: "", save: "", error: "" };
     this.busy = false;
     this.disabled = false;
     this.failed = false;
-  }
-
-  /** The section's heading, which a parent may focus. Null before it is drawn. */
-  get heading(): HTMLHeadingElement | null {
-    return sectionHeading(this, this.headingId);
   }
 
   protected override render(): unknown {

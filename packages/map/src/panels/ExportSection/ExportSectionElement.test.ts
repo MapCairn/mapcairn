@@ -122,7 +122,7 @@ describe("the private export element", () => {
       expect(target.hasAttribute("aria-disabled")).toBe(false);
     });
 
-    it("saves once for each click", async () => {
+    it("calls save for each click", async () => {
       const save = vi.fn();
       await mountExport({ save });
 
