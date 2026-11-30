@@ -11,6 +11,7 @@ import {
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services/ServicesProvider";
 import { StandInsContext } from "../../services/standIns";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
@@ -193,6 +194,46 @@ describe("PinSection", () => {
           "tools.pin.lookupNote",
         ]),
       );
+    });
+
+    it("does not draw the element again when it re-renders with equal inputs", () => {
+      const loaded = privateElements.state();
+      const tag = loaded.status === "ready" ? loaded.value.pin : "";
+      const prototype = customElements.get(tag)?.prototype as {
+        render: () => unknown;
+      };
+      const drawing = vi.spyOn(prototype, "render");
+      const { rerenderWith } = setup();
+      const drawn = drawing.mock.calls.length;
+
+      rerenderWith({ position: { ...POSITION } });
+      rerenderWith({ position: { ...POSITION } });
+
+      expect(drawing.mock.calls.length).toBe(drawn);
+      rerenderWith({ position: MOVED });
+      expect(drawing.mock.calls.length).toBeGreaterThan(drawn);
+      drawing.mockRestore();
+    });
+
+    it("draws nothing until the private elements have arrived, then draws", () => {
+      const state = vi
+        .spyOn(privateElements, "state")
+        .mockReturnValue({ status: "loading" });
+      const seen: (HTMLElement | null)[] = [];
+      const headingRef = (drawn: HTMLHeadingElement | null) => {
+        seen.push(drawn);
+      };
+      const { rerenderWith } = setup({ headingRef });
+
+      expect(screen.queryByRole("region")).toBeNull();
+      expect(screen.queryByTestId("drop-pin-button")).toBeNull();
+      expect(seen.at(-1)).toBeNull();
+
+      state.mockRestore();
+      rerenderWith({ headingRef });
+
+      expect(screen.getByRole("region", { name: "Pin" })).toBeInTheDocument();
+      expect(seen.at(-1)).toBe(screen.getByRole("heading", { name: "Pin" }));
     });
 
     it("has no inline styles", () => {
