@@ -223,9 +223,9 @@ The first release with a package that npm does not have yet (the adapter `@mapca
 
 Which packages are new decides how the run behaves, and the umbrella and the adapter are the two cases:
 
-- **Both new in the same release (`rc.3`).** The adapter pins `core` at the release's version and the umbrella pins the adapter. The packages the job publishes do not depend on either new one, so it publishes the four packages npm has, then fails naming both. The maintainer uploads the adapter first (it pins `core` at the new version, which is public by then), then the umbrella, then re-runs the failed jobs.
+- **Both new in the same release (`rc.3`).** The adapter pins `core` at the release's version and the umbrella pins the adapter. The packages the job publishes do not depend on either new one, so it publishes the three other packages (`core`, `theme` and `map`), then fails naming both. The maintainer uploads the adapter first (it pins `core` at the new version, which is public by then), then the umbrella, then re-runs the failed jobs.
 - **A new package that an existing package pins, in a later release.** For example the adapter is new and the umbrella, already on npm at an older version, depends on it, so the umbrella at this version is not on npm yet. The job publishes `core`, `theme` and `map`, skips the umbrella (it depends on the adapter), and fails naming the adapter and the skipped umbrella. The adapter's pins now exist, so the check in step 4 can pass: the maintainer uploads the adapter by hand, then re-runs the failed jobs, which publish the umbrella from CI.
-- **A package that nothing in the release depends on, or no new package.** Nothing is skipped. With no new package, every package is published in order; with only the umbrella new, the other five are published and the job fails naming it.
+- **A package that nothing in the release depends on, or no new package.** Nothing is skipped. With no new package, every package is published in order; with only the umbrella new, the other four are published and the job fails naming it.
 
 ## Rollback
 

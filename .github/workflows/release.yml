@@ -378,7 +378,7 @@ jobs:
     runs-on: ubuntu-latest
     # Every package waits up to about 10 minutes for the registry after its
     # publish (CONFIRM_DELAYS_MS in verifyRelease.mjs), plus the time of the
-    # registry reads and of the publish itself, six packages in a row, plus
+    # registry reads and of the publish itself, five packages in a row, plus
     # setup (releaseWorkflow.test.ts has the formula).
     timeout-minutes: 90
     permissions:
