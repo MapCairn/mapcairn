@@ -14,7 +14,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { type ReactNode, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FocusRegistryProvider, useFocusTarget } from "../../chrome";
 import {
   ChromeSurfaceContext,
@@ -435,6 +435,58 @@ describe("TourCard element", () => {
     expect(services.fakes.messages.calls).not.toContainEqual({
       key: "announce.tourSkipped",
       params: {},
+    });
+  });
+
+  it("leaves focus alone when its slot hides and there is no card to hold it", () => {
+    const { focusMap } = renderTour({ offer: false, hidden: false });
+    act(() => setTourHidden(true));
+    expect(card()).toBeNull();
+    expect(focusMap).not.toHaveBeenCalled();
+  });
+
+  it("holds a request for focus while the card is not drawn yet, and takes none", () => {
+    const state = vi
+      .spyOn(privateElements, "state")
+      .mockReturnValue({ status: "loading" });
+    renderTour({ offer: false });
+    act(() => latestStart());
+    expect(card()).toBeNull();
+    expect(document.activeElement).toBe(document.body);
+    state.mockRestore();
+  });
+
+  describe("scrolling a step's control into view", () => {
+    const original = HTMLElement.prototype.scrollIntoView;
+    afterEach(() => {
+      HTMLElement.prototype.scrollIntoView = original;
+    });
+
+    it("scrolls smoothly by default", () => {
+      const scrolled = vi.fn();
+      HTMLElement.prototype.scrollIntoView = scrolled;
+      renderTour();
+      fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+      expect(scrolled).toHaveBeenCalledExactlyOnceWith({
+        block: "nearest",
+        behavior: "smooth",
+      });
+      expect(scrolled.mock.contexts[0]).toBe(
+        screen.getByRole("button", { name: "Map options" }),
+      );
+    });
+
+    it("jumps when the person asks for less motion", () => {
+      const scrolled = vi.fn();
+      HTMLElement.prototype.scrollIntoView = scrolled;
+      const services = createFakeServices();
+      services.fakes.preferences.set({ reducedMotion: true });
+      renderTour({}, services);
+      fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+      expect(scrolled).toHaveBeenCalledExactlyOnceWith({
+        block: "nearest",
+        behavior: "auto",
+      });
     });
   });
 
