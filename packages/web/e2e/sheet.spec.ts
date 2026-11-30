@@ -199,7 +199,10 @@ test.describe("map options sheet on a phone", () => {
                 .querySelector(`[data-chrome="${slot}"]`)
                 ?.getBoundingClientRect();
               const bottom = (box?.y ?? 0) + (box?.height ?? 0);
+              // From the second frame: WebKit's first callback reads the slots
+              // before their lift, whatever the load.
               if (
+                frames > 0 &&
                 sheetTop !== undefined &&
                 sheetTop < viewport &&
                 bottom > sheetTop
