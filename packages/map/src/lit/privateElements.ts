@@ -8,6 +8,7 @@ export interface PrivateElementTags {
   readonly export: string;
   readonly help: string;
   readonly segmented: string;
+  readonly settings: string;
   readonly slider: string;
   readonly switch: string;
 }
