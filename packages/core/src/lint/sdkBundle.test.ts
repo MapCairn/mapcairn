@@ -214,11 +214,10 @@ describe("the files of @mapcairn/sdk/browser", () => {
       const exported = await import(
         /* @vite-ignore */ pathToFileURL(path.join(DIST, chunk ?? "")).href
       );
-      // The bundler gives the module's namespace a short name, so it is read by position.
-      const [namespace] = Object.values(exported) as [{ default: string }];
-      const text = namespace.default;
-      expect(Object.keys(exported)).toHaveLength(1);
-      expect(Object.keys(namespace)).toEqual(["default"]);
+      // The chunk's one export is `default`, the worker's text as a string.
+      expect(Object.keys(exported)).toEqual(["default"]);
+      expect(typeof exported.default).toBe("string");
+      const text = exported.default as string;
       expect(original.startsWith(text.trimEnd())).toBe(true);
       expect(text).not.toMatch(/\/\/# sourceMappingURL=\S+\s*$/);
       expect(original.length - text.length).toBeLessThan(200);
