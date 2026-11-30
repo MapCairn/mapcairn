@@ -92,6 +92,31 @@ describe("createSearchSession", () => {
     expect(services.fakes.search.searchCalls).toHaveLength(0);
   });
 
+  it("reads the provider and the catalogue it is handed afresh for each search", async () => {
+    const first = createFakeServices();
+    const second = createFakeServices();
+    let current = first;
+    const { session } = setup({
+      provider: () => current.search,
+      messages: () => current.messages,
+    });
+    await searchFor(session, "cape");
+    await searchFor(session, COORDINATES);
+    current = second;
+    await searchFor(session, "cairo");
+    await searchFor(session, "51.5, -0.12");
+    expect(first.fakes.search.searchCalls.map((c) => c.query)).toEqual([
+      "cape",
+    ]);
+    expect(second.fakes.search.searchCalls.map((c) => c.query)).toEqual([
+      "cairo",
+    ]);
+    const keys = (services: typeof first) =>
+      services.fakes.messages.calls.map((call) => call.key);
+    expect(keys(first)).toContain("search.coordinatesLabel");
+    expect(keys(second)).toContain("search.coordinatesLabel");
+  });
+
   it("exports the shortest searchable length", () => {
     expect(MIN_SEARCH_LENGTH).toBe(2);
   });
