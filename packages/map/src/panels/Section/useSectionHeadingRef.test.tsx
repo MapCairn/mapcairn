@@ -67,8 +67,9 @@ describe("useSectionHeadingRef", () => {
 
     element.heading = second;
     rerender({ level: 4, status: "ready" });
-    expect(callback).toHaveBeenCalledTimes(2);
-    expect(callback.mock.calls[1]?.[0]).toBe(second);
+    // React clears the old ref (null) before it hands the new heading over.
+    expect(callback.mock.calls.at(-1)?.[0]).toBe(second);
+    expect(callback.mock.calls.at(-2)?.[0]).toBeNull();
   });
 
   it("hands the heading over again when the elements arrive", () => {
