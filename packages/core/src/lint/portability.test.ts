@@ -10,6 +10,7 @@ import {
   findProblems,
   isChecked,
   isSystemSpecificScript,
+  main,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/portability-check.mjs";
 
@@ -205,6 +206,66 @@ describe("scripts/portability-check.mjs in a small repository", () => {
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("scripts/run.sh: use a Node script");
       expect(result.stderr).toContain("AGENTS.md:2: a macOS home path");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("reports a problem and returns 1 when called in this process", () => {
+    const root = repository();
+    try {
+      writeFileSync(path.join(root, "scripts", "run.sh"), "echo hi\n");
+      writeFileSync(path.join(root, "AGENTS.md"), "ok\ncd /Users/x\n");
+      git(root, "add", "-A");
+      const out: string[] = [];
+      const error: string[] = [];
+      expect(
+        main({
+          root,
+          log: (line: string) => out.push(line),
+          error: (line: string) => error.push(line),
+        }),
+      ).toBe(1);
+      expect(out).toEqual([]);
+      expect(error.join("\n")).toContain("AGENTS.md:2: a macOS home path");
+      expect(error.join("\n")).toContain("scripts/run.sh: use a Node script");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("reports success and returns 0 when called in this process", () => {
+    const root = repository();
+    try {
+      writeFileSync(path.join(root, "AGENTS.md"), "ok\n");
+      git(root, "add", "-A");
+      const out: string[] = [];
+      const error: string[] = [];
+      expect(
+        main({
+          root,
+          log: (line: string) => out.push(line),
+          error: (line: string) => error.push(line),
+        }),
+      ).toBe(0);
+      expect(out).toEqual(["portability: 1 files checked, none non-portable"]);
+      expect(error).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("skips a tracked file that is missing when called in this process", () => {
+    const root = repository();
+    try {
+      writeFileSync(path.join(root, "AGENTS.md"), "cd /Users/x\n");
+      git(root, "add", "-A");
+      rmSync(path.join(root, "AGENTS.md"));
+      const out: string[] = [];
+      expect(
+        main({ root, log: (line: string) => out.push(line), error: () => {} }),
+      ).toBe(0);
+      expect(out).toEqual(["portability: 0 files checked, none non-portable"]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

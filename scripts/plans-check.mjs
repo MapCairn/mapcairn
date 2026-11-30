@@ -69,6 +69,38 @@ export function runPlansCheck({ plans, states, log }) {
   return 0;
 }
 
+/**
+ * Reads every plan in a folder.
+ *
+ * @param {URL} [folder] The plans folder.
+ * @returns {{ file: string, text: string }[]}
+ */
+export function readPlans(folder = PLANS_URL) {
+  return readdirSync(folder)
+    .filter((file) => PLAN_FILE.test(file))
+    .map((file) => ({
+      file,
+      text: readFileSync(new URL(file, folder), "utf8"),
+    }));
+}
+
+/**
+ * Runs the plans check from the command line.
+ *
+ * @param {object} input
+ * @param {URL} [input.folder] The plans folder.
+ * @param {(args: string[]) => { status: number | null, stdout: string }} input.runGh Runs `gh`.
+ * @param {(line: string) => void} [input.log] Receives the notices and the warnings.
+ * @returns {number} The exit code, always 0.
+ */
+export function main({ folder = PLANS_URL, runGh, log = console.log }) {
+  return runPlansCheck({
+    plans: readPlans(folder),
+    states: readIssueStates(runGh),
+    log,
+  });
+}
+
 if (isEntryPoint(import.meta.url)) {
   const runGh = (args) =>
     spawnSync("gh", args, {
@@ -76,17 +108,5 @@ if (isEntryPoint(import.meta.url)) {
       maxBuffer: 16 * 1024 * 1024,
       timeout: GH_TIMEOUT_MS,
     });
-  const plans = readdirSync(PLANS_URL)
-    .filter((file) => PLAN_FILE.test(file))
-    .map((file) => ({
-      file,
-      text: readFileSync(new URL(file, PLANS_URL), "utf8"),
-    }));
-  process.exit(
-    runPlansCheck({
-      plans,
-      states: readIssueStates(runGh),
-      log: console.log,
-    }),
-  );
+  process.exit(main({ runGh }));
 }

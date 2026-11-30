@@ -12,6 +12,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+// @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+import { isEntryPoint } from "../../../../scripts/entryPoint.mjs";
 
 const HELPER = pathToFileURL(
   path.resolve(
@@ -76,5 +78,23 @@ describe("isEntryPoint", () => {
       'import "./probe.mjs";\n',
     );
     expect(run(path.join(folder, "real", "main.mjs"))).toBe("false");
+  });
+});
+
+describe("isEntryPoint, called in this process", () => {
+  const original = process.argv[1];
+
+  afterEach(() => {
+    (process.argv as unknown as unknown[])[1] = original;
+  });
+
+  it("is false when node was started with no script", () => {
+    (process.argv as unknown as unknown[])[1] = undefined;
+    expect(isEntryPoint(import.meta.url)).toBe(false);
+  });
+
+  it("is false when the entry cannot be resolved", () => {
+    process.argv[1] = path.join(tmpdir(), "mapcairn-no-entry.mjs");
+    expect(isEntryPoint(import.meta.url)).toBe(false);
   });
 });

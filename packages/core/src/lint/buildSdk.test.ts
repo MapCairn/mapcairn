@@ -26,6 +26,7 @@ import {
 } from "../../../../scripts/buildPackage.mjs";
 import {
   assertBuilt,
+  buildSdk,
   isStale,
   newestInput,
   newestSharedInput,
@@ -468,5 +469,111 @@ describe("assertBuilt", () => {
         ],
       },
     ]);
+  });
+});
+
+describe("buildSdk", () => {
+  /** Writes a manifest for each named SDK package. */
+  function writeManifests(names: readonly string[] = SDK_BUILD_ORDER): void {
+    for (const name of names) {
+      const folder = path.join(scratch, "packages", name);
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(
+        path.join(folder, "package.json"),
+        JSON.stringify({ name: `@mapcairn/${name}` }),
+      );
+    }
+  }
+
+  it("builds only the stale packages, in dependency order, and logs each", () => {
+    writeManifests();
+    const log: string[] = [];
+    const runs: { args: string[]; cwd: string }[] = [];
+    const built = buildSdk({
+      root: scratch,
+      stale: (folder: string) =>
+        folder.endsWith("core") || folder.endsWith("sdk"),
+      run: (_command: string, args: string[], options: { cwd: string }) => {
+        runs.push({ args, cwd: options.cwd });
+        return { status: 0 };
+      },
+      log: (line: string) => log.push(line),
+    });
+    expect(built).toEqual(["core", "sdk"]);
+    expect(log).toEqual(["Building @mapcairn/core", "Building @mapcairn/sdk"]);
+    expect(runs).toEqual([
+      {
+        args: [path.join(scratch, "scripts", "buildPackage.mjs")],
+        cwd: path.join(scratch, "packages/core"),
+      },
+      {
+        args: [path.join(scratch, "scripts", "buildPackage.mjs")],
+        cwd: path.join(scratch, "packages/sdk"),
+      },
+    ]);
+  });
+
+  it("builds every package when forced", () => {
+    writeManifests();
+    const built = buildSdk({
+      root: scratch,
+      force: true,
+      stale: () => false,
+      run: () => ({ status: 0 }),
+      log: () => {},
+    });
+    expect(built).toEqual(["core", "theme", "map", "adapter-maplibre", "sdk"]);
+  });
+
+  it("asks about the SDK packages a manifest depends on", () => {
+    writeManifests();
+    writeFileSync(
+      path.join(scratch, "packages/map/package.json"),
+      JSON.stringify({
+        name: "@mapcairn/map",
+        dependencies: { "@mapcairn/core": "1", "@mapcairn/theme": "1" },
+      }),
+    );
+    const asked: { folder: string; dependencies: string[] }[] = [];
+    buildSdk({
+      root: scratch,
+      stale: (folder: string, dependencies: string[]) => {
+        asked.push({ folder, dependencies });
+        return false;
+      },
+      run: () => ({ status: 0 }),
+      log: () => {},
+    });
+    expect(asked).toContainEqual({
+      folder: path.join(scratch, "packages/map"),
+      dependencies: [
+        path.join(scratch, "packages/core"),
+        path.join(scratch, "packages/theme"),
+      ],
+    });
+  });
+
+  it("throws when a package's build fails", () => {
+    writeManifests();
+    expect(() =>
+      buildSdk({
+        root: scratch,
+        force: true,
+        run: () => ({ status: 1 }),
+        log: () => {},
+      }),
+    ).toThrow("The build of @mapcairn/core failed.");
+  });
+
+  it("throws when a build ends without an exit status, as when it is killed by a signal", () => {
+    writeManifests();
+    expect(() =>
+      buildSdk({
+        root: scratch,
+        force: true,
+        run: () => ({ status: null }),
+        log: () => {},
+      }),
+    ).toThrow("The build of @mapcairn/core failed.");
   });
 });
