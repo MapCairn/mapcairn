@@ -3,6 +3,7 @@
 import {
   announceImageFailed,
   announceImageSaved,
+  type MapAdapter,
   type MapImageDrawing,
 } from "@mapcairn/core";
 import {
@@ -79,14 +80,11 @@ export function ExportSection({
   // are rebuilt only when the catalogue changes.
   const content = useMemo(() => exportContent(messages), [messages]);
 
-  const save = async () => {
-    if (!adapter) {
-      return;
-    }
+  const save = async (map: MapAdapter) => {
     setBusy(true);
     setFailed(false);
     try {
-      const image = await adapter.toImage(imageOptions(credits, drawing));
+      const image = await map.toImage(imageOptions(credits, drawing));
       saveBlob(image, filenameFor(new Date()));
       announce(announceImageSaved(), { priority: "polite" });
     } catch (error) {
@@ -113,7 +111,7 @@ export function ExportSection({
         section.busy = busy;
         section.disabled = !adapter;
         section.failed = failed;
-        section.save = save;
+        section.save = adapter ? () => void save(adapter) : undefined;
       }}
     />
   );
