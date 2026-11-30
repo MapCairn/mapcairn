@@ -1003,6 +1003,18 @@ describe("runApiBreakingCheck", () => {
     expect(lines.join("\n")).toContain("refactor!:");
   });
 
+  it("warns, and passes, on an unmarked breaking change when the severity is a warning", () => {
+    const { code, lines } = run(
+      "refactor: remove the data cost",
+      REMOVAL_BEFORE,
+      REMOVAL_AFTER,
+      { severity: "warning" },
+    );
+    expect(code).toBe(0);
+    expect(lines.join("\n")).toContain("::warning");
+    expect(lines.join("\n")).not.toContain("::error");
+  });
+
   it("passes the same removal when the title carries a !", () => {
     const { code, lines } = run(
       "refactor!: remove the data cost",

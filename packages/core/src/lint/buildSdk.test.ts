@@ -522,7 +522,7 @@ describe("buildSdk", () => {
       run: () => ({ status: 0 }),
       log: () => {},
     });
-    expect(built).toEqual(SDK_BUILD_ORDER);
+    expect(built).toEqual(["core", "theme", "map", "adapter-maplibre", "sdk"]);
   });
 
   it("asks about the SDK packages a manifest depends on", () => {
@@ -560,6 +560,18 @@ describe("buildSdk", () => {
         root: scratch,
         force: true,
         run: () => ({ status: 1 }),
+        log: () => {},
+      }),
+    ).toThrow("The build of @mapcairn/core failed.");
+  });
+
+  it("throws when a build ends without an exit status, as when it is killed by a signal", () => {
+    writeManifests();
+    expect(() =>
+      buildSdk({
+        root: scratch,
+        force: true,
+        run: () => ({ status: null }),
         log: () => {},
       }),
     ).toThrow("The build of @mapcairn/core failed.");

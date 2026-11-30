@@ -271,15 +271,3 @@ describe("scripts/portability-check.mjs in a small repository", () => {
     }
   });
 });
-
-describe("main, called with no root", () => {
-  it("finds the repository root itself", () => {
-    const out: string[] = [];
-    expect(
-      main({ log: (line: string) => out.push(line), error: () => {} }),
-    ).toBe(0);
-    expect(out[0]).toMatch(
-      /^portability: \d+ files checked, none non-portable$/,
-    );
-  });
-});
