@@ -16,11 +16,12 @@ import { FeatureCard } from "./FeatureCard";
 import { FeatureCardElement } from "./FeatureCardElement";
 import { FeatureChoices } from "./FeatureChoices";
 import { FeatureChoicesElement } from "./FeatureChoicesElement";
-import type {
-  DataLayerState,
-  DataLayers,
-  DetailState,
-  SelectedFeature,
+import {
+  type DataLayerState,
+  type DataLayers,
+  type DetailState,
+  type SelectedFeature,
+  useDataLayers,
 } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
@@ -291,6 +292,23 @@ describe("the feature card, drawn by its private element", () => {
     );
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("depends on a clock that the layers hook keeps the same function between renders, so the memo holds in the app", () => {
+    const clocks: (() => number)[] = [];
+    let bump: () => void = () => {};
+    function Harness() {
+      const [, setCount] = useState(0);
+      bump = () => setCount((count) => count + 1);
+      clocks.push(useDataLayers({}).now);
+      return null;
+    }
+    renderWith(<Harness />);
+
+    act(() => bump());
+
+    expect(clocks.length).toBeGreaterThan(1);
+    expect(new Set(clocks).size).toBe(1);
   });
 
   it("draws the element again only when what the card says changes, not on every commit", () => {

@@ -15,10 +15,7 @@ import { buttonTemplate } from "../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../ui/Icon/Icon.css";
 import { iconButtonTemplate } from "../ui/IconButton/iconButtonTemplate";
 import { visuallyHidden } from "../ui/VisuallyHidden/VisuallyHidden.css";
-import {
-  type CardHeadingLevel,
-  cardHeadingTemplate,
-} from "./cardHeadingTemplate";
+import { cardHeadingTemplate } from "./cardHeadingTemplate";
 import type { FeatureCardView } from "./featureCardView";
 import { hatchPrefix } from "./glyphGeometry";
 import { glyphTemplate } from "./glyphTemplate";
@@ -36,8 +33,6 @@ export class FeatureCardElement extends SectionElement {
     view: { attribute: false },
   };
 
-  /** The level of the card's heading, below the heading of the section that holds it. */
-  declare headingLevel: CardHeadingLevel;
   /** What the card says. */
   declare view: FeatureCardView | null;
   /** Called when a person closes the card. */
@@ -74,7 +69,6 @@ export class FeatureCardElement extends SectionElement {
         ${iconButtonTemplate({
           label: view.close,
           icon: X_ICON,
-          size: "compact",
           testId: "feature-card-close",
           onClick: () => this.close?.(),
         })}

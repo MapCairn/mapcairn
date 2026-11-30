@@ -49,14 +49,10 @@ describe("iconButtonTemplate", () => {
     expect(svg?.querySelector("path")?.getAttribute("d")).toBe(X_ICON.path);
   });
 
-  it("is 48 px by default and 44 px when compact, in the React button's classes", () => {
+  it("is the React button's compact size, 44 px, in its classes", () => {
     expect(draw().className).toBe(
-      iconButton({ size: "control", pressed: false }),
-    );
-    expect(draw({ size: "compact" }).className).toBe(
       iconButton({ size: "compact", pressed: false }),
     );
-    expect(draw({ size: "compact" }).className).not.toBe(draw().className);
   });
 
   it("carries its test id, and none when it has none", () => {

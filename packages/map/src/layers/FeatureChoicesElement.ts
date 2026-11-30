@@ -7,10 +7,7 @@ import { defineUnderFreeName } from "../lit/PrivateElement";
 import { SectionElement } from "../panels/Section/SectionElement";
 import { iconButtonTemplate } from "../ui/IconButton/iconButtonTemplate";
 import { visuallyHidden } from "../ui/VisuallyHidden/VisuallyHidden.css";
-import {
-  type CardHeadingLevel,
-  cardHeadingTemplate,
-} from "./cardHeadingTemplate";
+import { cardHeadingTemplate } from "./cardHeadingTemplate";
 import type {
   FeatureChoiceRow,
   FeatureChoicesView,
@@ -30,8 +27,6 @@ export class FeatureChoicesElement extends SectionElement {
     view: { attribute: false },
   };
 
-  /** The level of the list's heading, below the heading of the section that holds it. */
-  declare headingLevel: CardHeadingLevel;
   /** What the list says. */
   declare view: FeatureChoicesView | null;
   /** Called with the position of the row a person chose, in `view.rows`. */
@@ -64,7 +59,6 @@ export class FeatureChoicesElement extends SectionElement {
         ${iconButtonTemplate({
           label: view.close,
           icon: X_ICON,
-          size: "compact",
           testId: "feature-choices-close",
           onClick: () => this.close?.(),
         })}

@@ -7,6 +7,7 @@ import { useLoadedPrivateElements } from "../lit/usePrivateElements";
 import { elementHost } from "../panels/Section/Section.css";
 import { useSectionHeadingRef } from "../panels/Section/useSectionHeadingRef";
 import { useMessages } from "../services";
+import type { CardHeadingLevel } from "./cardHeadingTemplate";
 import type { FeatureChoicesElement } from "./FeatureChoicesElement";
 import { featureChoicesView } from "./featureChoicesView";
 import type { DataLayers, SelectedFeature } from "./useDataLayers";
@@ -17,7 +18,7 @@ export interface FeatureChoicesProps {
   /** The features found together, topmost first. */
   readonly choices: readonly SelectedFeature[];
   readonly formatters: FormatterRegistry;
-  readonly headingLevel: 3 | 4 | 5 | 6;
+  readonly headingLevel: CardHeadingLevel;
   readonly headingRef?: Ref<HTMLHeadingElement>;
 }
 

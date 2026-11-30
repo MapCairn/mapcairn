@@ -7,6 +7,7 @@ import { useLoadedPrivateElements } from "../lit/usePrivateElements";
 import { elementHost } from "../panels/Section/Section.css";
 import { useSectionHeadingRef } from "../panels/Section/useSectionHeadingRef";
 import { useMessages } from "../services";
+import type { CardHeadingLevel } from "./cardHeadingTemplate";
 import type { FeatureCardElement } from "./FeatureCardElement";
 import { featureCardView } from "./featureCardView";
 import type { DataLayers, SelectedFeature } from "./useDataLayers";
@@ -20,7 +21,7 @@ export interface FeatureCardProps {
   /** The formatters the layer's card template may name. */
   readonly formatters: FormatterRegistry;
   /** The level of the card's heading, below the heading of the section that holds it. */
-  readonly headingLevel: 3 | 4 | 5 | 6;
+  readonly headingLevel: CardHeadingLevel;
   /** Receives the card's heading element. */
   readonly headingRef?: Ref<HTMLHeadingElement>;
   /** Centres the map on the feature. */
@@ -39,8 +40,11 @@ export interface FeatureCardProps {
  * @remarks Drawn by a private element (`FeatureCardElement`). This part looks
  *   up every word (`featureCardView`) and hands the element the view and what
  *   to do when a person presses a button. The view is rebuilt only when what it
- *   reads changes, so a commit that changes none of it draws nothing; the time
- *   its formatters read is the time of that rebuild.
+ *   reads changes, so a commit that changes none of it draws nothing. The time
+ *   its formatters read (`layers.now`, which the layers hook keeps the same
+ *   function between renders) is the time of the last rebuild: a card left
+ *   open shows a `relative` time as of then, where the card before this read
+ *   the clock on every render.
  */
 export function FeatureCard({
   layers,

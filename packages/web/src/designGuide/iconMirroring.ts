@@ -29,6 +29,7 @@ const fixed = (reason: string): IconMirroring => ({
  * `mirrors`. DESIGN.md ("Right to left") has the rule.
  */
 export const ICON_MIRRORING: Readonly<Record<string, IconMirroring>> = {
+  ArrowLeft: mirrors("A back arrow points along the reading direction."),
   Bicycle: fixed("A pictogram of a thing, not a direction."),
   Car: fixed("A pictogram of a thing, not a direction."),
   Check: fixed("A tick means done in every direction."),
