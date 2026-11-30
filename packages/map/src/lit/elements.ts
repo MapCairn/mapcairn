@@ -5,6 +5,8 @@
  * which needs a browser: only `privateElements` imports it, with a dynamic
  * `import()`.
  */
+import { defineDateTimeControl } from "../layers/DateTimeControlElement";
+import { defineSaveFeatures } from "../layers/SaveFeaturesElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
@@ -18,8 +20,10 @@ import type { PrivateElementTags } from "./privateElements";
 export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
+    dateTime: defineDateTimeControl(),
     export: defineExportSection(),
     help: defineHelpSection(),
+    saveFeatures: defineSaveFeatures(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),
     slider: defineSlider(),

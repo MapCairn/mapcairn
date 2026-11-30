@@ -121,6 +121,29 @@ test.describe("half-hourly rainfall layer", () => {
       .toContain("2026-06-15T09:30:00Z");
   });
 
+  test("is drawn by an element that adds no box, so the group is laid out in the layer's own column", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await mapPage.goto(`#layers=${LAYER}`);
+    await mapPage.openMapOptions();
+
+    const host = page
+      .getByRole("group", { name: "Half hour shown" })
+      .locator("xpath=..");
+    expect(await host.evaluate((element) => element.localName)).toMatch(
+      /^mapcairn-date-time-\d+$/,
+    );
+    await expect(host).toHaveCSS("display", "contents");
+    const parentDisplay = await host.evaluate(
+      (element) =>
+        element.parentElement &&
+        getComputedStyle(element.parentElement).display,
+    );
+    expect(parentDisplay).toBe("flex");
+  });
+
   test("offers only half hours that exist on the newest day", async ({
     page,
     mapPage,

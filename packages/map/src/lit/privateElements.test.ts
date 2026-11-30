@@ -110,6 +110,8 @@ describe("two copies of the package on one page", () => {
     expect(second.help).not.toBe(tags.help);
     expect(second.export).not.toBe(tags.export);
     expect(second.basemap).not.toBe(tags.basemap);
+    expect(second.dateTime).not.toBe(tags.dateTime);
+    expect(second.saveFeatures).not.toBe(tags.saveFeatures);
     const first = customElements.get(tags.segmented);
     const other = customElements.get(second.segmented);
     expect(first).toBeDefined();
