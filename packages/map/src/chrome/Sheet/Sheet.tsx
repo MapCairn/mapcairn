@@ -295,8 +295,10 @@ export function Sheet({
     );
   }, [isSheet, heights, detent]);
 
-  // Publish the edges the bottom slots ride above or beside.
-  useEffect(() => {
+  // Publish the edges the bottom slots ride above or beside. Before paint, so
+  // the slots move in the frame the sheet does: after paint they could trail it
+  // by a frame or more when the first commit is slow.
+  useLayoutEffect(() => {
     if (open && isSheet) {
       publishSheetTop(viewport.height - heights[detent]);
       publishSheetDetent(detent);

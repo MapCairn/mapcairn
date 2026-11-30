@@ -44,6 +44,7 @@ describe("Slider", () => {
     const slider = screen.getByRole("slider", { name: "Opacity" });
     expect(slider.getAttribute("min")).toBe("0");
     expect(slider.getAttribute("max")).toBe("100");
+    expect(slider.getAttribute("step")).toBe("10");
     expect(slider).toHaveValue("30");
     expect(slider.getAttribute("aria-valuetext")).toBe("30%");
     expect(screen.getByTestId("opacity-value").textContent).toBe("30%");
@@ -95,7 +96,8 @@ describe("Slider", () => {
     await waitFor(() => expect(screen.getByRole("slider")).toHaveValue("80"));
   });
 
-  it("does not report a move when disabled", () => {
+  it("hands a disabled slider to the element as a disabled input, which takes no click", () => {
+    const onValueChange = vi.fn();
     render(
       <Slider
         label="Opacity"
@@ -104,12 +106,16 @@ describe("Slider", () => {
         step={1}
         value={10}
         disabled
-        onValueChange={vi.fn()}
+        onValueChange={onValueChange}
         formatValue={percent}
       />,
     );
 
+    screen.getByRole("slider").click();
+    screen.getByText("Opacity").click();
+
     expect(screen.getByRole("slider")).toBeDisabled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("passes data-testid to the wrapper and a class name through", () => {

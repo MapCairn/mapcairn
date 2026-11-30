@@ -96,9 +96,13 @@ export class SwitchElement extends PrivateElement {
     this.requestUpdate();
   }
 
-  /** Enter toggles too, as it did when the switch was a button. */
+  /**
+   * Enter toggles too, as it did when the switch was a button. A held key
+   * toggles once, and a key with a modifier is left to the browser.
+   */
   #keyDown(event: KeyboardEvent): void {
-    if (event.key !== "Enter") {
+    const modified = event.ctrlKey || event.metaKey || event.altKey;
+    if (event.key !== "Enter" || event.repeat || modified) {
       return;
     }
     event.preventDefault();

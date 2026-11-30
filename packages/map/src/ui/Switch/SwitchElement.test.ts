@@ -92,6 +92,38 @@ describe("the private switch element", () => {
     expect(other.defaultPrevented).toBe(false);
   });
 
+  it("toggles once for a held Enter", async () => {
+    const setChecked = vi.fn();
+    await mountSwitch({ setChecked });
+
+    for (const repeat of [false, true, true]) {
+      control().dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", repeat, bubbles: true }),
+      );
+    }
+
+    expect(setChecked).toHaveBeenCalledOnce();
+  });
+
+  it.each(["ctrlKey", "metaKey", "altKey"] as const)(
+    "leaves Enter with %s to the browser",
+    async (modifier) => {
+      const setChecked = vi.fn();
+      await mountSwitch({ setChecked });
+      const enter = new KeyboardEvent("keydown", {
+        key: "Enter",
+        [modifier]: true,
+        bubbles: true,
+        cancelable: true,
+      });
+
+      control().dispatchEvent(enter);
+
+      expect(setChecked).not.toHaveBeenCalled();
+      expect(enter.defaultPrevented).toBe(false);
+    },
+  );
+
   it("goes back to the state its parent keeps when the parent declines", async () => {
     const element = await mountSwitch({ setChecked: () => undefined });
 
@@ -102,9 +134,8 @@ describe("the private switch element", () => {
     expect(control().getAttribute("data-state")).toBe("unchecked");
   });
 
-  it("draws again when the parent turns it on after construction", async () => {
+  it("draws its state again when the parent turns it on after construction", async () => {
     const element = await mountSwitch();
-    expect(control().querySelector("svg")).toBeNull();
     expect(control().getAttribute("data-state")).toBe("unchecked");
 
     element.checked = true;

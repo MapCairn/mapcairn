@@ -28,7 +28,6 @@ export class SliderElement extends PrivateElement {
     max: { attribute: false },
     step: { attribute: false },
     value: { attribute: false },
-    formatValue: { attribute: false },
     disabled: { attribute: false },
     direction: { attribute: false },
     controlId: { attribute: false },
@@ -41,8 +40,13 @@ export class SliderElement extends PrivateElement {
   declare max: number;
   declare step: number;
   declare value: number;
-  /** Turns a value into the text shown and announced. */
-  declare formatValue: (value: number) => string;
+  /**
+   * Turns a value into the text shown and announced. Read at render, like the
+   * callbacks, and left out of `static properties`: a React parent hands a new
+   * arrow function on every commit, which must not draw the slider again. The
+   * text follows the next render that a label, range or value brings.
+   */
+  formatValue: (value: number) => string = String;
   declare disabled: boolean;
   /** The page's reading direction, which the range follows. */
   declare direction: "ltr" | "rtl";
@@ -60,7 +64,6 @@ export class SliderElement extends PrivateElement {
     this.max = 100;
     this.step = 1;
     this.value = 0;
-    this.formatValue = String;
     this.disabled = false;
     this.direction = "ltr";
     this.controlId = "";

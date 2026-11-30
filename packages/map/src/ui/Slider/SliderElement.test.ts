@@ -73,6 +73,34 @@ describe("the private slider element", () => {
     expect(slider()).toHaveValue("0.75");
   });
 
+  it("holds a value that only a range set before it allows", async () => {
+    // Outside the input's default 0 to 100, so a value set before the range is
+    // rounded to 100 and stays there.
+    await mountSlider({ min: 100, max: 200, step: 10, value: 150 });
+
+    expect(slider()).toHaveValue("150");
+  });
+
+  it("does not draw again when only the formatter is replaced", async () => {
+    const element = await mountSlider({ value: 40 });
+    const replaced = vi.fn(percent);
+
+    element.formatValue = replaced;
+    await element.updateComplete;
+
+    expect(replaced).not.toHaveBeenCalled();
+  });
+
+  it("uses the formatter it has at the next draw", async () => {
+    const element = await mountSlider({ value: 40 });
+
+    element.formatValue = (value) => `${value} px`;
+    element.value = 50;
+    await element.updateComplete;
+
+    expect(slider().getAttribute("aria-valuetext")).toBe("50 px");
+  });
+
   it("shows the formatted value as visible text", async () => {
     await mountSlider({ value: 30, testId: "opacity" });
 
@@ -115,12 +143,20 @@ describe("the private slider element", () => {
     expect(screen.getByTestId("opacity-value").textContent).toBe("80%");
   });
 
-  it("is disabled when told to, and reports nothing", async () => {
+  it("is a disabled input when told to, which takes no click on it or its label", async () => {
     const setValue = vi.fn();
-    await mountSlider({ disabled: true, setValue });
+    const element = await mountSlider({ disabled: true, setValue });
+
+    slider().click();
+    screen.getByText("Opacity").click();
 
     expect(slider()).toBeDisabled();
     expect(setValue).not.toHaveBeenCalled();
+    expect(slider()).toHaveValue("50");
+
+    element.disabled = false;
+    await element.updateComplete;
+    expect(slider()).toBeEnabled();
   });
 
   it("sets the fill from the value as a share of the range", async () => {
