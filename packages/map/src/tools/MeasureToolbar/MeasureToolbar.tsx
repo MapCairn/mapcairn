@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { ArrowUUpLeft, Crosshair, Trash } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useMemo } from "react";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useLandmarkName } from "../../host/useLandmarkName";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages } from "../../services";
-import { Button } from "../../ui/Button";
-import { IconButton } from "../../ui/IconButton";
-import { Isolate } from "../../ui/Isolate";
-import { SegmentedControl } from "../../ui/SegmentedControl";
-import { Surface } from "../../ui/Surface";
-import { VisuallyHidden } from "../../ui/VisuallyHidden";
-import * as styles from "./MeasureToolbar.css";
-import type { MeasureMode, UseMeasure } from "./useMeasure";
+import { elementHost } from "./MeasureToolbar.css";
+import type { MeasureToolbarElement } from "./MeasureToolbarElement";
+import { measureToolbarContent } from "./measureToolbarContent";
+import type { UseMeasure } from "./useMeasure";
 
 /** Props for {@link MeasureToolbar}. */
 export interface MeasureToolbarProps {
@@ -32,8 +30,12 @@ export interface MeasureToolbarProps {
  * On mount focus moves to its first button, because the person has just
  * chosen Measure and the next thing to do is here. The bottom-centre slot it
  * sits in is what the slots below it ride above.
- * @remarks The total is plain text. It is read out by the announcer after the
- *   points settle (see `useMeasure`), not by a live region of its own.
+ * @remarks The toolbar is drawn by a private element
+ *   (`MeasureToolbarElement`); this part looks up the words, keeps the
+ *   measurement state (`useMeasure`, which the map overlay shares) and hands
+ *   the element what it shows and a callback for each thing a person can do.
+ *   The total is plain text. It is read out by the announcer after the points
+ *   settle (see `useMeasure`), not by a live region of its own.
  *   The controls are all reachable with Tab rather than a single roving tab
  *   stop, which keeps the mode switch's own arrow keys unambiguous.
  *   The published edge is `getBoundingClientRect().top`, in viewport pixels,
@@ -46,78 +48,35 @@ export function MeasureToolbar({
   onDone,
 }: MeasureToolbarProps) {
   const { mode, points, readout, setMode, undo, clear } = measure;
-  const { t } = useMessages();
+  const messages = useMessages();
   const landmarkName = useLandmarkName("tools.measure.region");
-  const modeOptions = [
-    { value: "distance", label: t("tools.measure.distance", {}) },
-    { value: "area", label: t("tools.measure.area", {}) },
-  ] as const;
-  const rootRef = useRef<HTMLElement>(null);
-  const empty = points.length === 0;
-
-  useEffect(() => {
-    rootRef.current?.querySelector("button")?.focus();
-  }, []);
-
+  const direction = useReadingDirection();
+  const elements = useLoadedPrivateElements();
+  // A new object would draw the toolbar again on every commit, so the words
+  // are rebuilt only when the catalogue or the landmark's name changes.
+  const content = useMemo(
+    () => measureToolbarContent(messages, landmarkName),
+    [messages, landmarkName],
+  );
+  if (elements.status !== "ready") {
+    return null;
+  }
   return (
-    <section
-      ref={rootRef}
-      aria-label={landmarkName}
-      className={styles.root}
-      data-chrome="measure-toolbar"
-    >
-      <Surface
-        role="toolbar"
-        aria-label={t("tools.measure.label", {})}
-        className={styles.toolbar}
-        data-testid="measure-toolbar"
-      >
-        <div className={styles.row}>
-          <SegmentedControl
-            className={styles.modes}
-            label={t("tools.measure.label", {})}
-            options={modeOptions}
-            value={mode}
-            onValueChange={(next) => setMode(next as MeasureMode)}
-            data-testid="measure-mode"
-          />
-          <p className={styles.readout}>
-            <VisuallyHidden>{t("tools.measure.total", {})} </VisuallyHidden>
-            <span data-testid="measure-readout">
-              <Isolate>{readout}</Isolate>
-            </span>
-          </p>
-        </div>
-        <div className={styles.row}>
-          <div className={styles.actions}>
-            <IconButton
-              label={t("tools.addPointAtCentre", {})}
-              icon={Crosshair}
-              data-testid="measure-add-point"
-              onClick={onAddPointAtCentre}
-            />
-            <IconButton
-              label={t("tools.measure.undo", {})}
-              icon={ArrowUUpLeft}
-              mirrorInRtl
-              disabled={empty}
-              data-testid="measure-undo"
-              onClick={undo}
-            />
-            <IconButton
-              label={t("tools.measure.clear", {})}
-              icon={Trash}
-              disabled={empty}
-              data-testid="measure-clear"
-              onClick={clear}
-            />
-          </div>
-          <Button data-testid="measure-done" onClick={onDone}>
-            {t("tools.done", {})}
-          </Button>
-        </div>
-        <p className={styles.hint}>{t("tools.measure.hint", {})}</p>
-      </Surface>
-    </section>
+    <PrivatePart<MeasureToolbarElement>
+      tag={elements.value.measure}
+      className={elementHost}
+      configure={(toolbar) => {
+        toolbar.content = content;
+        toolbar.mode = mode;
+        toolbar.readout = readout;
+        toolbar.empty = points.length === 0;
+        toolbar.direction = direction;
+        toolbar.setMode = setMode;
+        toolbar.addPoint = onAddPointAtCentre;
+        toolbar.undo = undo;
+        toolbar.clear = clear;
+        toolbar.done = onDone;
+      }}
+    />
   );
 }

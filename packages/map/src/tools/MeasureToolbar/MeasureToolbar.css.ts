@@ -3,6 +3,12 @@
 import { tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
+/**
+ * The private element's own box, which has no layout of its own: the landmark
+ * inside it is laid out as a child of the slot the toolbar sits in.
+ */
+export const elementHost = style({ display: "contents" });
+
 /** The outer box, measured for the edge it publishes. The slot places it. */
 export const root = style({
   width: "100%",

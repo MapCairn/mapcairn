@@ -792,6 +792,32 @@ describe("MapChrome layout", () => {
       expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
+    it("reads where a toolbar sits through an element that adds no box, which has no place of its own", () => {
+      mount({
+        bottomCentre: (
+          <>
+            <div data-status-message="" data-testid="status">
+              message
+            </div>
+            <div style={{ display: "contents" }} data-testid="host">
+              <section data-testid="toolbar">toolbar</section>
+            </div>
+          </>
+        ),
+      });
+      resize(390, 800);
+      place("bottom-centre", 800 - 12 - 148, 148);
+      placeChild(screen.getByTestId("status"), 0, 40);
+      // An element with `display: contents` has no offset of its own: a
+      // browser reports 0.
+      placeChild(screen.getByTestId("host"), 0, 0);
+      placeChild(screen.getByTestId("toolbar"), 48, 100);
+      act(() => {
+        observers.trigger();
+      });
+      expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
+    });
+
     it("is the stack's own height when no status message is shown", () => {
       mount({ bottomCentre: <div data-testid="toolbar">toolbar</div> });
       resize(390, 800);

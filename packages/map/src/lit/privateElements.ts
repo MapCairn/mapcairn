@@ -7,6 +7,7 @@ export interface PrivateElementTags {
   readonly basemap: string;
   readonly export: string;
   readonly help: string;
+  readonly measure: string;
   readonly segmented: string;
   readonly settings: string;
   readonly slider: string;
