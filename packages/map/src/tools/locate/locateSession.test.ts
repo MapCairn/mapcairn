@@ -298,6 +298,26 @@ describe("createLocateSession", () => {
     expect(spoken).toEqual([]);
   });
 
+  it("drops a failure that arrives after cancel from a provider that ignores its signal", async () => {
+    let fail: (failure: unknown) => void = () => undefined;
+    const services = createFakeServices({
+      location: {
+        supportsWatch: false,
+        locate: () =>
+          new Promise((_resolve, reject) => {
+            fail = reject;
+          }),
+      },
+    });
+    const { session, spoken } = setup({}, services);
+    session.locate();
+    session.cancel();
+    fail(new LocationError("denied"));
+    await flush();
+    expect(session.getSnapshot().state).toBe("idle");
+    expect(spoken).toEqual([]);
+  });
+
   it("dispose aborts the request in flight and drops its result", async () => {
     const { session, services, spoken } = setup();
     const held = services.fakes.location.holdNext();
