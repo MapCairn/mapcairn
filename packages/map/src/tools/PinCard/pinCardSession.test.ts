@@ -186,44 +186,51 @@ describe("the pin card session", () => {
   });
 
   describe("telling the person where the address went", () => {
-    async function found() {
-      const context = setup();
-      context.search.setReverseResult(ADDRESS);
-      context.session.lookUp();
-      await settle();
-      return context;
-    }
+    const FOUND = { status: "found", text: "Here" } as const;
 
-    it("says nothing when focus moved to the address", async () => {
-      const { session, announce } = await found();
-      session.addressShown(true);
+    it("says nothing when focus moved to the address", () => {
+      const { session, announce } = setup();
+      session.addressShown(FOUND, true);
       expect(announce).not.toHaveBeenCalled();
     });
 
-    it("announces the address politely when focus did not move to it", async () => {
-      const { session, announce } = await found();
-      session.addressShown(false);
+    it("announces the address the card drew, politely, when focus did not move to it", () => {
+      const { session, announce } = setup();
+      session.addressShown(FOUND, false);
       expect(announce).toHaveBeenCalledExactlyOnceWith(
-        announceAddressFound("1 Main Street, Johannesburg"),
+        announceAddressFound("Here"),
         { priority: "polite" },
       );
     });
 
-    it("announces that there is none, politely, when focus did not move", async () => {
-      const { session, announce, search } = setup();
-      search.setReverseResult(null);
-      session.lookUp();
-      await settle();
-      session.addressShown(false);
+    it("announces that there is none, politely, when focus did not move", () => {
+      const { session, announce } = setup();
+      session.addressShown({ status: "none" }, false);
       expect(announce).toHaveBeenCalledExactlyOnceWith(
         announceAddressNotFound(),
         { priority: "polite" },
       );
     });
 
-    it("announces nothing when there is no answer to tell", () => {
+    it("says what the card drew, not what the session holds now", async () => {
+      const { session, announce, search } = setup();
+      search.setReverseResult(ADDRESS);
+      session.lookUp();
+      await settle();
+      session.addressShown(FOUND, false);
+      expect(announce).toHaveBeenCalledExactlyOnceWith(
+        announceAddressFound("Here"),
+        { priority: "polite" },
+      );
+    });
+
+    it.each([
+      ["idle", { status: "idle" }],
+      ["loading", { status: "loading" }],
+      ["error", { status: "error" }],
+    ] as const)("says nothing for a %s state", (_name, state) => {
       const { session, announce } = setup();
-      session.addressShown(false);
+      session.addressShown(state, false);
       expect(announce).not.toHaveBeenCalled();
     });
   });

@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { html, nothing, type PropertyDeclarations } from "lit";
+import {
+  html,
+  nothing,
+  type PropertyDeclarations,
+  type PropertyValues,
+} from "lit";
 import { html as staticHtml } from "lit/static-html.js";
 import { drawIcon } from "../../lit/drawIcon";
+import { FocusClaim } from "../../lit/focusClaim";
 import {
   CHECK_ICON,
   COPY_ICON,
@@ -12,6 +18,7 @@ import {
   WARNING_ICON,
 } from "../../lit/icons.generated";
 import { defineUnderFreeName } from "../../lit/PrivateElement";
+import type { AddressState } from "../../tools/PinCard/pinCardSession";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../../ui/Icon/Icon.css";
 import { nextHeadingLevel } from "../Section/headingLevel";
@@ -61,10 +68,15 @@ export class PinSectionElement extends SectionElement {
    * Called once for each address or "no address" the card has drawn, with
    * whether focus went to it, so that the parent says it aloud when it did not.
    */
-  addressShown: ((focused: boolean) => void) | undefined = undefined;
+  addressShown:
+    | ((address: AddressState, focused: boolean) => void)
+    | undefined = undefined;
 
   /** What the card last drew for the address, so an answer is told once. */
   #arrived: string | undefined = undefined;
+  readonly #claim = new FocusClaim();
+  /** Set when Look up address is pressed, until the answer is drawn. */
+  #pressed = false;
 
   constructor() {
     super();
@@ -134,20 +146,30 @@ export class PinSectionElement extends SectionElement {
   }
 
   /**
-   * The lookup button gives way to the address. When focus was on it, it is on
-   * the page's body by now, and moves to the address, which a screen reader
-   * reads; otherwise the parent says the address aloud.
+   * The lookup button gives way to the address. When focus was on it (or it
+   * was pressed and a browser gave it no focus) and focus has been left with
+   * nothing, focus moves to the address, which a screen reader reads;
+   * otherwise the parent says the address aloud.
    */
   #addressDrawn(): void {
-    const { body, activeElement } = this.ownerDocument;
-    const address = this.querySelector<HTMLElement>(
+    const shown = this.pin?.address;
+    const drawn = this.querySelector<HTMLElement>(
       '[data-testid="pin-address"]',
     );
-    const focused = activeElement === body && address !== null;
+    const mine = this.#claim.settle(this.#pressed);
+    this.#pressed = false;
+    const focused = mine && drawn !== null;
     if (focused) {
-      address.focus();
+      drawn.focus();
     }
-    this.addressShown?.(focused);
+    if (shown !== undefined) {
+      this.addressShown?.(shown, focused);
+    }
+  }
+
+  /** A browser blurs the focused button as the render takes it off the page, so the claim follows the render. */
+  protected override update(changed: PropertyValues): void {
+    this.#claim.during(() => super.update(changed));
   }
 
   #clear(): void {
@@ -203,7 +225,11 @@ export class PinSectionElement extends SectionElement {
       return nothing;
     }
     const noteId = `${this.headingId}-lookup-note`;
-    return html`<div class=${styles.lookup}>
+    return html`<div
+      class=${styles.lookup}
+      @focusin=${() => this.#claim.gained()}
+      @focusout=${() => this.#claim.lost()}
+    >
       ${buttonTemplate({
         variant: "secondary",
         label: status === "error" ? card.tryAgain : card.lookUp,
@@ -211,7 +237,10 @@ export class PinSectionElement extends SectionElement {
         busy: status === "loading",
         describedBy: noteId,
         testId: status === "error" ? "pin-lookup-retry" : "pin-lookup",
-        onClick: () => this.lookUp?.(),
+        onClick: () => {
+          this.#pressed = true;
+          this.lookUp?.();
+        },
       })}${
         status === "loading"
           ? html`<p class=${styles.address} data-testid="pin-address-loading">${card.lookingUp}</p>`

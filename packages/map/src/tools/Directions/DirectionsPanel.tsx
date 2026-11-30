@@ -1,21 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
-  AREA_MINUTES,
   type Bounds,
-  formatArea,
-  formatDistance,
-  formatDuration,
-  formatLatLng,
   type LatLng,
   MAX_DIRECTION_STOPS,
-  message,
-  routingErrorMessage,
-  stopLetter,
-  TRAVEL_MODES,
   type TravelMode,
-  travelModeLabel,
-  travelModeParticiple,
   type UnitSystem,
 } from "@mapcairn/core";
 import {
@@ -46,7 +35,21 @@ import { fillSlots, Isolate } from "../../ui/Isolate";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { VisuallyHidden } from "../../ui/VisuallyHidden";
 import * as styles from "./Directions.css";
+import {
+  areaButton,
+  areaOptions,
+  type ErrorContent,
+  errorContent,
+  loadingText,
+  modeOptions,
+  resultContent,
+  routeBusy,
+  type SlottedText,
+  stopRows,
+} from "./directionsContent";
 import { PlaceSearch } from "./PlaceSearch";
+import { resultShown, revealResult } from "./resultReveal";
+import { removeStopKeepingFocus } from "./stopFocus";
 import type { DirectionsOutcome, UseDirections } from "./useDirections";
 import { useFreeCentre } from "./useFreeCentre";
 
@@ -86,39 +89,16 @@ function ResultCard({
   units: UnitSystem;
 }) {
   const messages = useMessages();
-  const { t } = messages;
   const format = useFormatMessage();
-  const how = travelModeParticiple(result.mode);
-  if (result.kind === "area") {
+  const content = resultContent(messages, format, result, units);
+  if (content.kind === "area") {
     return (
       <div className={styles.result} data-testid="directions-result">
         <p className={styles.figures} data-testid="directions-figures">
-          {fillSlots(
-            t("common.followedBy", {
-              first: "{minutes}",
-              second: format(how),
-            }),
-            {
-              minutes: (
-                <Isolate>
-                  {format(
-                    message("duration.short.minute", {
-                      count: result.minutes,
-                    }),
-                  )}
-                </Isolate>
-              ),
-            },
-          )}
+          <Slotted text={content.figures} />
         </p>
         <p>
-          {fillSlots(t("tools.directions.reachesArea", { area: "{area}" }), {
-            area: (
-              <span data-testid="directions-area">
-                <Isolate>{formatArea(result.size, units, messages)}</Isolate>
-              </span>
-            ),
-          })}
+          <Slotted text={content.reach} testIds={{ area: "directions-area" }} />
         </p>
       </div>
     );
@@ -126,67 +106,78 @@ function ResultCard({
   return (
     <div className={styles.result} data-testid="directions-result">
       <p className={styles.figures} data-testid="directions-figures">
-        {fillSlots(
-          t("common.commaJoined", {
-            first: "{distance}",
-            second: "{duration}",
-          }),
-          {
-            distance: (
-              <Isolate>
-                {formatDistance(result.distance, units, messages)}
-              </Isolate>
-            ),
-            duration: (
-              <Isolate>{format(formatDuration(result.duration))}</Isolate>
-            ),
-          },
-        )}
+        <Slotted text={content.figures} />
       </p>
-      <p className={styles.hint}>
-        {messages.plural("tools.directions.routeSummary", {
-          mode: format(travelModeLabel(result.mode)),
-          how: format(how),
-          count: result.stops.length,
-        })}
-      </p>
-      {result.legs.length > 1 ? (
-        <ol
-          className={styles.legList}
-          aria-label={t("tools.directions.legs", {})}
-        >
-          {result.legs.map((leg, index) => (
+      <p className={styles.hint}>{content.summary}</p>
+      {content.legs ? (
+        <ol className={styles.legList} aria-label={content.legs.label}>
+          {content.legs.items.map((leg, index) => (
             <li
               // biome-ignore lint/suspicious/noArrayIndexKey: legs are positional.
               key={index}
               data-testid="directions-leg"
             >
-              {fillSlots(
-                t("tools.directions.leg", {
-                  from: stopLetter(index),
-                  to: stopLetter(index + 1),
-                  distance: "{distance}",
-                  duration: "{duration}",
-                }),
-                {
-                  distance: (
-                    <Isolate>
-                      {formatDistance(leg.properties.distance, units, messages)}
-                    </Isolate>
-                  ),
-                  duration: (
-                    <Isolate>
-                      {format(formatDuration(leg.properties.duration))}
-                    </Isolate>
-                  ),
-                },
-              )}
+              <Slotted text={leg} />
             </li>
           ))}
         </ol>
       ) : null}
     </div>
   );
+}
+
+function ErrorStatus({
+  error,
+  onRetry,
+}: {
+  error: ErrorContent;
+  onRetry: () => void;
+}) {
+  const { t } = useMessages();
+  return (
+    <div className={styles.group} data-testid="directions-error">
+      <p className={styles.statusLine}>
+        <Icon icon={Warning} className={styles.errorIcon} />
+        <span>{error.message}</span>
+      </p>
+      {error.retryable ? (
+        <div className={styles.actions}>
+          <Button
+            variant="secondary"
+            data-testid="directions-retry"
+            onClick={onRetry}
+          >
+            {t("tools.tryAgain", {})}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * A sentence with each of its figures in an isolate, so the figure keeps its
+ * order inside right-to-left text. `testIds` names a slot's wrapper for the
+ * specs that read it.
+ */
+function Slotted({
+  text,
+  testIds = {},
+}: {
+  text: SlottedText;
+  testIds?: Readonly<Record<string, string>>;
+}) {
+  const slots: Record<string, ReactNode> = {};
+  for (const [name, value] of Object.entries(text.slots)) {
+    const isolated = <Isolate>{value}</Isolate>;
+    const testId = testIds[name];
+    slots[name] = testId ? (
+      <span data-testid={testId}>{isolated}</span>
+    ) : (
+      isolated
+    );
+  }
+  return <>{fillSlots(text.template, slots)}</>;
 }
 
 /**
@@ -228,18 +219,12 @@ export function DirectionsPanel({
   const busy = state.status === "loading";
   const full = !directions.canAddStop;
   const needsTwo = stops.length < 2;
+  const rows = stopRows(messages, stops);
 
-  // A result appears below the buttons that asked for it, which on a short
-  // sheet may be out of sight. `start`, not `nearest`: the bottom sheet's
-  // scroll box is always full height and reaches below the screen, so a result
-  // that is inside the box but off screen counts as already in view.
-  const shown = state.status === "done" || state.status === "error";
+  const shown = resultShown(state);
   useEffect(() => {
     if (shown) {
-      resultRef.current?.scrollIntoView?.({
-        block: "start",
-        behavior: reducedMotion ? "auto" : "smooth",
-      });
+      revealResult(resultRef.current, reducedMotion);
     }
   }, [shown, reducedMotion]);
 
@@ -251,8 +236,7 @@ export function DirectionsPanel({
   };
 
   const remove = (id: string) => {
-    directions.removeStop(id);
-    stopsHeading.current?.focus();
+    removeStopKeepingFocus(directions.removeStop, id, stopsHeading.current);
   };
 
   return (
@@ -269,53 +253,44 @@ export function DirectionsPanel({
         <p className={styles.hint}>{t("tools.directions.stopsHint", {})}</p>
         {stops.length > 0 ? (
           <ol className={styles.stopList} data-testid="directions-stops">
-            {stops.map((stop, index) => {
-              const letter = stopLetter(index);
-              return (
-                <li
-                  key={stop.id}
-                  className={styles.stopRow}
-                  data-testid="directions-stop-row"
-                >
-                  <span className={styles.badge} aria-hidden="true">
-                    {letter}
-                  </span>
-                  <span className={styles.stopName}>
-                    <VisuallyHidden>
-                      {t("tools.directions.stopPrefix", { letter })}{" "}
-                    </VisuallyHidden>
-                    {stop.label === undefined ? (
-                      <Isolate figure>{formatLatLng(stop.position)}</Isolate>
-                    ) : (
-                      <Isolate>{stop.label}</Isolate>
-                    )}
-                  </span>
-                  <span className={styles.stopActions}>
-                    <IconButton
-                      label={t("tools.directions.moveUp", { letter })}
-                      icon={CaretUp}
-                      size="compact"
-                      disabled={index === 0}
-                      onClick={() => directions.moveStop(stop.id, -1)}
-                    />
-                    <IconButton
-                      label={t("tools.directions.moveDown", { letter })}
-                      icon={CaretDown}
-                      size="compact"
-                      disabled={index === stops.length - 1}
-                      onClick={() => directions.moveStop(stop.id, 1)}
-                    />
-                    <IconButton
-                      label={t("tools.directions.remove", { letter })}
-                      icon={X}
-                      size="compact"
-                      data-testid="directions-remove"
-                      onClick={() => remove(stop.id)}
-                    />
-                  </span>
-                </li>
-              );
-            })}
+            {rows.map((row) => (
+              <li
+                key={row.id}
+                className={styles.stopRow}
+                data-testid="directions-stop-row"
+              >
+                <span className={styles.badge} aria-hidden="true">
+                  {row.letter}
+                </span>
+                <span className={styles.stopName}>
+                  <VisuallyHidden>{row.prefix} </VisuallyHidden>
+                  <Isolate figure={row.name.figure}>{row.name.text}</Isolate>
+                </span>
+                <span className={styles.stopActions}>
+                  <IconButton
+                    label={row.moveUp.label}
+                    icon={CaretUp}
+                    size="compact"
+                    disabled={row.moveUp.disabled}
+                    onClick={() => directions.moveStop(row.id, -1)}
+                  />
+                  <IconButton
+                    label={row.moveDown.label}
+                    icon={CaretDown}
+                    size="compact"
+                    disabled={row.moveDown.disabled}
+                    onClick={() => directions.moveStop(row.id, 1)}
+                  />
+                  <IconButton
+                    label={row.remove.label}
+                    icon={X}
+                    size="compact"
+                    data-testid="directions-remove"
+                    onClick={() => remove(row.id)}
+                  />
+                </span>
+              </li>
+            ))}
           </ol>
         ) : null}
         <div className={styles.actions}>
@@ -356,9 +331,9 @@ export function DirectionsPanel({
         </VisuallyHidden>
         <SegmentedControl
           label={t("tools.directions.travelMode", {})}
-          options={TRAVEL_MODES.map((value) => ({
+          options={modeOptions(format).map(({ value, label }) => ({
             value,
-            label: format(travelModeLabel(value)),
+            label,
             icon: <Icon icon={MODE_ICONS[value]} />,
           }))}
           value={mode}
@@ -369,7 +344,7 @@ export function DirectionsPanel({
           <Button
             icon={Path}
             disabled={needsTwo}
-            busy={state.status === "loading" && state.request === "route"}
+            busy={routeBusy(state)}
             data-testid="directions-get-route"
             onClick={directions.requestRoute}
           >
@@ -404,29 +379,23 @@ export function DirectionsPanel({
         </Heading>
         <p className={styles.hint}>{t("tools.directions.areaHint", {})}</p>
         <div className={styles.actions} data-testid="directions-area-actions">
-          {AREA_MINUTES.map((minutes) => (
-            <Button
-              key={minutes}
-              variant="secondary"
-              disabled={stops.length < 1}
-              busy={
-                state.status === "loading" &&
-                state.request === "area" &&
-                state.minutes === minutes
-              }
-              aria-pressed={
-                directions.result?.kind === "area" &&
-                directions.result.minutes === minutes
-              }
-              aria-label={messages.plural("tools.directions.showArea", {
-                count: minutes,
-              })}
-              data-testid={`directions-area-${minutes}`}
-              onClick={() => directions.requestArea(minutes)}
-            >
-              {messages.plural("duration.short.minute", { count: minutes })}
-            </Button>
-          ))}
+          {areaOptions(messages).map(({ minutes, label, description }) => {
+            const { busy: working, pressed } = areaButton(state, minutes);
+            return (
+              <Button
+                key={minutes}
+                variant="secondary"
+                disabled={stops.length < 1}
+                busy={working}
+                aria-pressed={pressed}
+                aria-label={description}
+                data-testid={`directions-area-${minutes}`}
+                onClick={() => directions.requestArea(minutes)}
+              >
+                {label}
+              </Button>
+            );
+          })}
         </div>
         <p className={styles.hint} data-testid="directions-note">
           {note ?? t("tools.directions.note", {})}
@@ -436,31 +405,14 @@ export function DirectionsPanel({
       <div ref={resultRef} data-testid="directions-status">
         {state.status === "loading" ? (
           <p className={styles.hint} data-testid="directions-loading">
-            {state.request === "route"
-              ? t("tools.directions.findingRoute", {})
-              : t("tools.directions.findingArea", {})}
+            {loadingText(messages, state.request)}
           </p>
         ) : null}
         {state.status === "error" ? (
-          <div className={styles.group} data-testid="directions-error">
-            <p className={styles.statusLine}>
-              <Icon icon={Warning} className={styles.errorIcon} />
-              <span>
-                {format(routingErrorMessage(state.kind, state.request))}
-              </span>
-            </p>
-            {state.kind === "network" || state.kind === "rate-limited" ? (
-              <div className={styles.actions}>
-                <Button
-                  variant="secondary"
-                  data-testid="directions-retry"
-                  onClick={directions.retry}
-                >
-                  {t("tools.tryAgain", {})}
-                </Button>
-              </div>
-            ) : null}
-          </div>
+          <ErrorStatus
+            error={errorContent(format, state.kind, state.request)}
+            onRetry={directions.retry}
+          />
         ) : null}
         {state.status === "done" ? (
           <ResultCard result={state.result} units={settings.units} />

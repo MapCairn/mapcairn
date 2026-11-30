@@ -171,7 +171,6 @@ export function PinSection({
         section.headingLevel = headingLevel;
         section.content = content;
         section.pin = view;
-        section.pin = view;
         section.dropPin = onDropPin;
         section.lookUp = session.lookUp;
         section.copy = () => void session.copy();

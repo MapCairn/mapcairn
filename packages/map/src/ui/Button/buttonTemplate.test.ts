@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { render } from "lit";
+import { html, render } from "lit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CIRCLE_NOTCH_ICON,
@@ -141,6 +141,30 @@ describe("buttonTemplate", () => {
         .querySelector("svg")
         ?.getAttribute("class"),
     ).toBe(`${icon} ${spinning} ${mirroredInRtl}`);
+  });
+
+  it("adds a class after its own, as the React Button does, and nothing when it has none", () => {
+    expect(draw({ className: "extra" }).className).toBe(
+      `${button({ variant: "secondary" })} extra`,
+    );
+    expect(draw().className).toBe(button({ variant: "secondary" }));
+  });
+
+  it("is named by its own label when it is given one, which the visible text begins", () => {
+    const target = draw({ label: "Undo", ariaLabel: "Undo turning off 3" });
+
+    expect(target.getAttribute("aria-label")).toBe("Undo turning off 3");
+    expect(target.textContent).toBe("Undo");
+    expect(draw().hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("draws a label that is a template, so a part of it can have its own class", () => {
+    const target = draw({
+      label: html`Turn off all<span class="count">3 on</span>`,
+    });
+
+    expect(target.textContent).toBe("Turn off all3 on");
+    expect(target.querySelector(".count")?.textContent).toBe("3 on");
   });
 
   it("draws a loader while busy even when it had no icon", () => {

@@ -5,6 +5,7 @@ import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
+import type { AddressState } from "../../tools/PinCard/pinCardSession";
 import type { PinSectionElement } from "./PinSectionElement";
 import { type PinCardView, pinSectionContent } from "./pinSectionContent";
 
@@ -24,7 +25,7 @@ interface Calls {
   readonly lookUp: () => void;
   readonly copy: () => void;
   readonly clear: () => void;
-  readonly addressShown: (focused: boolean) => void;
+  readonly addressShown: (address: AddressState, focused: boolean) => void;
 }
 
 function calls(): Calls {
@@ -379,17 +380,50 @@ describe("the private pin section element", () => {
       await show(element, FOUND);
 
       expect(document.activeElement).toBe(screen.getByTestId("pin-address"));
-      expect(given.addressShown).toHaveBeenCalledExactlyOnceWith(true);
+      expect(given.addressShown).toHaveBeenCalledExactlyOnceWith(
+        FOUND.address,
+        true,
+      );
     });
 
     it("leaves focus where it is, and says so, when it is on something else", async () => {
       const { element, calls: given } = await mountPin(VIEW);
+      lookupButton().focus();
       clearButton().focus();
 
       await show(element, FOUND);
 
       expect(document.activeElement).toBe(clearButton());
-      expect(given.addressShown).toHaveBeenCalledExactlyOnceWith(false);
+      expect(given.addressShown).toHaveBeenCalledExactlyOnceWith(
+        FOUND.address,
+        false,
+      );
+    });
+
+    it("announces, and does not take focus, when focus is on the page but the button never had it", async () => {
+      const { element, calls: given } = await mountPin(VIEW);
+      expect(document.activeElement).toBe(document.body);
+
+      await show(element, FOUND);
+
+      expect(document.activeElement).toBe(document.body);
+      expect(given.addressShown).toHaveBeenCalledExactlyOnceWith(
+        FOUND.address,
+        false,
+      );
+    });
+
+    it("counts a press that a browser gave no focus as the button having it", async () => {
+      const { element, calls: given } = await mountPin(VIEW);
+      lookupButton().click();
+
+      await show(element, FOUND);
+
+      expect(document.activeElement).toBe(screen.getByTestId("pin-address"));
+      expect(given.addressShown).toHaveBeenCalledExactlyOnceWith(
+        FOUND.address,
+        true,
+      );
     });
 
     it("does the same for no address", async () => {
@@ -399,7 +433,10 @@ describe("the private pin section element", () => {
       await show(element, { ...VIEW, address: { status: "none" } });
 
       expect(document.activeElement).toBe(screen.getByTestId("pin-address"));
-      expect(given.addressShown).toHaveBeenCalledExactlyOnceWith(true);
+      expect(given.addressShown).toHaveBeenCalledExactlyOnceWith(
+        { status: "none" },
+        true,
+      );
     });
 
     it("says nothing while looking up or after a failure, which the session announces itself", async () => {

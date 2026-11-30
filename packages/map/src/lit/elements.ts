@@ -5,8 +5,10 @@
  * which needs a browser: only `privateElements` imports it, with a dynamic
  * `import()`.
  */
+import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
+import { defineTurnOffRow } from "../layers/TurnOffRowElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
@@ -23,6 +25,7 @@ import type { PrivateElementTags } from "./privateElements";
 export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
+    catalogueStatus: defineCatalogueStatus(),
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
@@ -34,5 +37,6 @@ export function definePrivateElements(): PrivateElementTags {
     shapes: defineShapesSection(),
     slider: defineSlider(),
     switch: defineSwitch(),
+    turnOffRow: defineTurnOffRow(),
   };
 }

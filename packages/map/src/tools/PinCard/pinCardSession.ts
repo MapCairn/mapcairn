@@ -65,11 +65,11 @@ export interface PinCardSession {
   /** Writes the pin's coordinates to the clipboard and says whether it worked. */
   readonly copy: () => Promise<void>;
   /**
-   * Called once the card has drawn a found address or "no address". It says the
-   * result aloud, unless `focused` is true because focus went to it, which a
-   * screen reader reads.
+   * Called once the card has drawn `address`, a found address or "no address".
+   * It says that result aloud, unless `focused` is true because focus went to
+   * it, which a screen reader reads. Any other state says nothing.
    */
-  readonly addressShown: (focused: boolean) => void;
+  readonly addressShown: (address: AddressState, focused: boolean) => void;
   /**
    * Goes back to not looked up and not copied for the pin as it is now, and
    * drops a lookup or a copy still in flight. Call it when the pin moves, goes
@@ -203,8 +203,7 @@ export function createPinCardSession(
         priority: result.ok ? "polite" : "assertive",
       });
     },
-    addressShown(focused) {
-      const { address } = snapshot;
+    addressShown(address, focused) {
       if (focused) {
         return;
       }

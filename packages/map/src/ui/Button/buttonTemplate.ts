@@ -10,8 +10,18 @@ import { button } from "./Button.css";
 export interface ButtonTemplateOptions {
   /** The fill, as the React `Button` takes it. */
   readonly variant: "primary" | "secondary" | "quiet";
-  /** The visible text, which names the button. */
-  readonly label: string;
+  /**
+   * The visible text, which names the button. A template lets part of it have
+   * its own class, such as a count in lighter type.
+   */
+  readonly label: string | TemplateResult;
+  /**
+   * The accessible name, when it says more than the visible text. It must
+   * begin with the visible text.
+   */
+  readonly ariaLabel?: string;
+  /** A class added after the button's own. */
+  readonly className?: string;
   /** Called on a click, unless the button is disabled or busy. */
   readonly onClick: () => void;
   /** A leading icon, from `icons.generated`. */
@@ -57,6 +67,8 @@ function iconClasses(busy: boolean, mirrorInRtl: boolean): string {
 export function buttonTemplate({
   variant,
   label,
+  ariaLabel,
+  className,
   onClick,
   icon,
   busy = false,
@@ -66,6 +78,7 @@ export function buttonTemplate({
   describedBy,
 }: ButtonTemplateOptions): TemplateResult {
   const leading = busy ? CIRCLE_NOTCH_ICON : icon;
+  const recipe = button({ variant });
   const onPress = () => {
     if (disabled || busy) {
       return;
@@ -74,7 +87,8 @@ export function buttonTemplate({
   };
   return html`<button
     type="button"
-    class=${button({ variant })}
+    class=${className ? `${recipe} ${className}` : recipe}
+    aria-label=${ariaLabel ?? nothing}
     aria-busy=${busy ? "true" : nothing}
     aria-disabled=${disabled ? "true" : nothing}
     aria-describedby=${describedBy ?? nothing}

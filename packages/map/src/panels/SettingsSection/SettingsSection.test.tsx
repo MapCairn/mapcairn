@@ -29,7 +29,7 @@ import type { SettingsSectionElement } from "./SettingsSectionElement";
 /*
  * What Settings draws is in `SettingsSectionElement.test.ts`, what it says and
  * which parts it has in `settingsContent.test.ts`, and the language rules in
- * `languageControl.test.ts` and `focusHandoff.test.ts`. These cases cover what
+ * `languageControl.test.ts` and `lit/focusClaim.test.ts`. These cases cover what
  * the React part reads from the services, hands the element, and does with what
  * the element reports. The controls inside the element draw a microtask after
  * it does, so each case lets them.
