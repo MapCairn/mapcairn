@@ -232,7 +232,7 @@ An enabled layer that a refresh no longer lists is turned off, its request is ab
 
 The Layers section says "Loading layers" while the first list loads. A failed load shows "Layers could not be loaded." with a Try again button. A list with no layers shows "No layers are available.", except for a host whose catalogue was ready and empty from the start, which has no Layers section. Layers the catalogue left out show as "1 layer could not be shown" or "3 layers could not be shown". A refresh that fails keeps the last list and shows "Layers could not be updated. Showing the last list." with Try again. Each change is announced once, as one message, in this order: the layers turned off, the layers in the address that are not available, the skipped count, then "Layers updated: 1 added, 1 removed." (a part that is zero is left out, and the first list is not an update). "Loading layers" is announced only while a layer named in the address is waiting. A failed load or a failed refresh is its own assertive message. The reference site shows none of this, because its static catalogue is ready on the first render.
 
-In releases after `0.2.0`, `<mapcairn-map>` draws no line above the layers (`0.2.0`'s React interface drew one, and its instructions move to a migration guide that is not written yet), so nothing in the map says the data is open or public. A host behind a login says what its layers are in its own page.
+In releases after `0.2.0`, `<mapcairn-map>` draws no line above the layers (`0.2.0`'s React interface drew one, and [the migration guide](migrate-to-the-element.md) covers the move), so nothing in the map says the data is open or public. A host behind a login says what its layers are in its own page.
 
 ## What the tests cover
 

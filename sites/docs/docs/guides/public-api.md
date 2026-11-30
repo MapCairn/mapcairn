@@ -9,7 +9,7 @@ description: What counts as public in the SDK packages, how it is reported and w
 
 What counts as public across the five packages (`@mapcairn/core`, `@mapcairn/map`, `@mapcairn/theme`, the MapLibre adapter `@mapcairn/adapter-maplibre` and the umbrella `@mapcairn/sdk` that re-exports them), so you know what you can rely on and how a change is classed for a release. The release scripts and reviewers use this guide as their rule.
 
-`@mapcairn/map` exports the definition of the `<mapcairn-map>` element, the types of the element and its handle, and the server skeleton of the controls. The interface inside the element, its components and its hooks, is private. `0.2.0` was released with six packages, including `@mapcairn/react`, and exported that interface; the release after it has neither, and `@mapcairn/react` is not in its release set. The element route is described for that release, which is not published yet. The instructions for using `0.2.0`'s React exports move to a migration guide, which is not written yet.
+`@mapcairn/map` exports the definition of the `<mapcairn-map>` element, the types of the element and its handle, and the server skeleton of the controls. The interface inside the element, its components and its hooks, is private. `0.2.0` was released with six packages, including `@mapcairn/react`, and exported that interface; the release after it has neither, and `@mapcairn/react` is not in its release set. The element route is described for that release, which is not published yet. [Migrate from 0.2.0 to the map element](migrate-to-the-element.md) says what replaced each of `0.2.0`'s React exports.
 
 ## What counts as public
 
