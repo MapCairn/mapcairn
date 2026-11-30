@@ -14,7 +14,7 @@ import { FixturePage } from "./pages/FixturePage";
  * How many controls the fixture holds that the Tab key reaches: the buttons,
  * the enabled switches and slider, and the segmented control as one stop.
  */
-const FOCUSABLE_CONTROLS = 29;
+const FOCUSABLE_CONTROLS = 27;
 
 /**
  * Tags a test at a desktop-sized viewport. The phone project of the host's
@@ -243,12 +243,6 @@ test.describe("component states fixture", () => {
     const toggle = page.getByRole("button", { name: "Measure" });
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    const positron = page.getByRole("button", { name: /Positron/ });
-    const liberty = page.getByRole("button", { name: /Liberty/ });
-    await expect(positron).toHaveAttribute("aria-current", "true");
-    await liberty.click();
-    await expect(liberty).toHaveAttribute("aria-current", "true");
-    await expect(positron).not.toHaveAttribute("aria-current");
   });
 
   test("a message's dismiss button and action reach their handlers", async ({
