@@ -81,6 +81,19 @@ describe("the private help element", () => {
     expect(document.activeElement).toBe(heading);
   });
 
+  it("finds its heading by its id, and has none before it has drawn or when the id is not on it", async () => {
+    const undrawn = document.createElement(tags.help) as HelpSectionElement;
+    expect(undrawn.heading).toBeNull();
+
+    const element = await mountHelp();
+    element.headingId = "somewhere-else";
+    // Not yet drawn again: no heading carries the new id.
+    expect(element.heading).toBeNull();
+    await element.updateComplete;
+
+    expect(element.heading?.id).toBe("somewhere-else");
+  });
+
   it("draws its subheadings one level below the heading", async () => {
     await mountHelp();
 
