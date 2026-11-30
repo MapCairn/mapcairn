@@ -296,7 +296,7 @@ describe("the coverage floors", () => {
     expect(unexplained).toEqual([]);
   });
 
-  it("holds exactly the ten guard scripts to the line floor on their own", () => {
+  it("holds every guard script to the line floor on its own", () => {
     const entry = config.match(/"scripts\/\{([^"]+)\}\.mjs":\s*\{([^}]*)\}/);
     expect(entry?.[2]).toMatch(/lines: 80,\s*perFile: true/);
     const listed = (entry?.[1] ?? "")
@@ -315,10 +315,15 @@ describe("the coverage floors", () => {
         "agents/port",
         "agents/thread",
         "agents/web-guidance",
+        "apiBreakingCheck",
         "apiReports",
+        "buildSdk",
+        "entryPoint",
         "harmony/scan",
         "licenceHeaders",
         "moved-guides-check",
+        "plans-check",
+        "portability-check",
         "qualityBarCheck",
       ].sort(),
     );

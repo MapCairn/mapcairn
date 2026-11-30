@@ -108,32 +108,39 @@ export function findProblems(text) {
   return problems;
 }
 
-/** Reports every problem in the tracked files and exits 1 if there is one. */
-function main() {
-  const root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
-    encoding: "utf8",
-  }).trim();
+/**
+ * Reports every problem in the tracked files.
+ *
+ * @param {object} [options]
+ * @param {string} [options.root] The repository root; found with git when left out.
+ * @param {(line: string) => void} [options.log] Receives the success line.
+ * @param {(line: string) => void} [options.error] Receives the report.
+ * @returns {number} 0 when there is no problem, otherwise 1.
+ */
+export function main({ root, log = console.log, error = console.error } = {}) {
+  const repository =
+    root ??
+    execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      encoding: "utf8",
+    }).trim();
   const files = execFileSync("git", ["ls-files", "-z"], {
-    cwd: root,
+    cwd: repository,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   })
     .split("\0")
-    .filter((file) => file !== "" && existsSync(join(root, file)));
+    .filter((file) => file !== "" && existsSync(join(repository, file)));
   const tracked = files.filter(isChecked);
   const scripts = files
     .filter(isSystemSpecificScript)
     .map((path) => `${path}: use a Node script (.mjs)`);
-  const reports = [...scripts, ...checkedReports(root, tracked)];
+  const reports = [...scripts, ...checkedReports(repository, tracked)];
   if (reports.length > 0) {
-    console.error(
-      `portability: ${reports.length} problem(s)\n${reports.join("\n")}`,
-    );
-    process.exit(1);
+    error(`portability: ${reports.length} problem(s)\n${reports.join("\n")}`);
+    return 1;
   }
-  console.log(
-    `portability: ${tracked.length} files checked, none non-portable`,
-  );
+  log(`portability: ${tracked.length} files checked, none non-portable`);
+  return 0;
 }
 
 /** One report line for each problem in the files. */
@@ -146,5 +153,5 @@ function checkedReports(root, tracked) {
 }
 
 if (isEntryPoint(import.meta.url)) {
-  main();
+  process.exit(main());
 }

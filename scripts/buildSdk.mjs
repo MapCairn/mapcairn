@@ -158,24 +158,35 @@ export function assertBuilt(name, { root = REPO, stale = isStale } = {}) {
  * Builds every SDK package that is out of date, in dependency order, and
  * returns the names it built.
  *
- * @param {{ force?: boolean }} [options] `force` builds every package.
+ * @param {object} [options]
+ * @param {boolean} [options.force] Builds every package.
+ * @param {string} [options.root] The repository root.
+ * @param {(folder: string, dependencyFolders: string[]) => boolean} [options.stale] Replaces {@link isStale}.
+ * @param {typeof spawnSync} [options.run] Replaces `spawnSync`.
+ * @param {(line: string) => void} [options.log] Receives the progress line.
  * @returns {string[]}
  */
-export function buildSdk({ force = false } = {}) {
+export function buildSdk({
+  force = false,
+  root = REPO,
+  stale = isStale,
+  run = spawnSync,
+  log = console.log,
+} = {}) {
   const built = [];
   for (const name of SDK_BUILD_ORDER) {
-    const folder = path.join(REPO, "packages", name);
+    const folder = path.join(root, "packages", name);
     const manifest = JSON.parse(
       readFileSync(path.join(folder, "package.json"), "utf8"),
     );
     const dependencyFolders = sdkDependenciesOf(manifest).map((dependency) =>
-      path.join(REPO, "packages", dependency),
+      path.join(root, "packages", dependency),
     );
-    if (force || isStale(folder, dependencyFolders)) {
-      console.log(`Building ${manifest.name}`);
-      const result = spawnSync(
+    if (force || stale(folder, dependencyFolders)) {
+      log(`Building ${manifest.name}`);
+      const result = run(
         process.execPath,
-        [path.join(REPO, "scripts", "buildPackage.mjs")],
+        [path.join(root, "scripts", "buildPackage.mjs")],
         { cwd: folder, stdio: "inherit" },
       );
       if (result.status !== 0) {

@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   checkPlans,
+  main,
+  readPlans,
   runPlansCheck,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/plans-check.mjs";
@@ -104,5 +110,71 @@ describe("runPlansCheck", () => {
     expect(code).toBe(0);
     expect(out).toHaveLength(1);
     expect(out[0]).toMatch(/^plans check: issue states were not checked/);
+  });
+});
+
+describe("readPlans", () => {
+  it("reads the numbered plan files and leaves the README and other files out", () => {
+    const folder = mkdtempSync(path.join(tmpdir(), "mapcairn-plans-"));
+    try {
+      writeFileSync(path.join(folder, "0001-a.md"), "# A\n");
+      writeFileSync(path.join(folder, "README.md"), "# Plans\n");
+      writeFileSync(path.join(folder, "notes.txt"), "notes\n");
+      expect(readPlans(pathToFileURL(`${folder}/`))).toEqual([
+        { file: "0001-a.md", text: "# A\n" },
+      ]);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("main", () => {
+  function plansFolder(): string {
+    const folder = mkdtempSync(path.join(tmpdir(), "mapcairn-plans-"));
+    writeFileSync(
+      path.join(folder, "0006-f.md"),
+      "# Plan\n\nStatus: in progress. Tracking issue: #6.\n",
+    );
+    return folder;
+  }
+
+  it("reads the plans and the issue states and prints each warning", () => {
+    const folder = plansFolder();
+    try {
+      const out: string[] = [];
+      const code = main({
+        folder: pathToFileURL(`${folder}/`),
+        runGh: () => ({
+          status: 0,
+          stdout: JSON.stringify([{ number: 6, state: "CLOSED" }]),
+        }),
+        log: (line: string) => out.push(line),
+      });
+      expect(code).toBe(0);
+      expect(out).toEqual([
+        expect.stringMatching(
+          /^plans check: warning: docs\/plans\/0006-f\.md: tracking issue #6/,
+        ),
+      ]);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it("says the states were not checked when gh fails", () => {
+    const folder = plansFolder();
+    try {
+      const out: string[] = [];
+      const code = main({
+        folder: pathToFileURL(`${folder}/`),
+        runGh: () => ({ status: 1, stdout: "" }),
+        log: (line: string) => out.push(line),
+      });
+      expect(code).toBe(0);
+      expect(out[0]).toMatch(/^plans check: issue states were not checked/);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });
