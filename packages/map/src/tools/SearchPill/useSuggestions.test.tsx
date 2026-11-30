@@ -6,7 +6,7 @@ import {
   type SearchResult,
 } from "@mapcairn/core";
 import { act, renderHook } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { type ReactNode, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../../services/ServicesProvider";
 import {
@@ -350,6 +350,43 @@ describe("useSuggestions", () => {
     expect(result.current).toEqual([]);
     expect(fake.suggestCalls).toHaveLength(0);
     expect(announce).not.toHaveBeenCalled();
+  });
+
+  it("asks once under StrictMode, which mounts its effects twice", async () => {
+    const services = createFakeServices();
+    services.fakes.suggestions.setDefaultResults([CAPE_TOWN]);
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <StrictMode>
+        <ServicesProvider services={services}>{children}</ServicesProvider>
+      </StrictMode>
+    );
+    const { result } = renderHook(() => useSuggestions("cape", true), {
+      wrapper,
+    });
+    await advance(SUGGEST_DEBOUNCE_MS);
+    expect(services.fakes.suggestions.suggestCalls).toHaveLength(1);
+    expect(result.current).toEqual([CAPE_TOWN]);
+  });
+
+  it("asks the new provider when the services change under a settled text", async () => {
+    const first = createFakeServices();
+    const second = createFakeServices();
+    second.fakes.suggestions.setDefaultResults([CAPRICORN]);
+    let services = first;
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <ServicesProvider services={services}>{children}</ServicesProvider>
+    );
+    const { result, rerender } = renderHook(
+      () => useSuggestions("cape", true),
+      { wrapper },
+    );
+    await advance(SUGGEST_DEBOUNCE_MS);
+    services = second;
+    rerender();
+    await advance(SUGGEST_DEBOUNCE_MS);
+    expect(first.fakes.suggestions.suggestCalls).toHaveLength(1);
+    expect(second.fakes.suggestions.suggestCalls).toHaveLength(1);
+    expect(result.current).toEqual([CAPRICORN]);
   });
 
   describe("when the service fails", () => {
