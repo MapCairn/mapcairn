@@ -138,10 +138,10 @@ function startsElement(expr, i) {
     return false;
   }
   let p = i - 1;
-  while (p >= 0 && /\s/.test(expr[p])) {
+  while (p >= 0 && /\s/.test(expr[p] ?? "")) {
     p -= 1;
   }
-  return p < 0 || !/[\w)\]]/.test(expr[p]);
+  return p < 0 || !/[\w)\]]/.test(expr[p] ?? "");
 }
 
 /**
@@ -236,6 +236,9 @@ function branches(expr) {
   let i = 0;
   while (i < expr.length) {
     const c = expr[i];
+    if (c === undefined) {
+      break;
+    }
     if (c === "<" && startsElement(expr, i)) {
       i = skipElement(expr, i);
       continue;
@@ -309,7 +312,7 @@ export function branchValues(expr) {
     return [trimmed];
   }
   return pieces
-    .filter((_piece, index) => !TESTED_BEFORE.has(operators[index]))
+    .filter((_piece, index) => !TESTED_BEFORE.has(operators[index] ?? ""))
     .flatMap(branchValues);
 }
 
@@ -332,7 +335,8 @@ export function literalValue(value) {
 export function literalCopyIn(expr) {
   return branchValues(expr)
     .map(literalText)
-    .filter((text) => text !== undefined && isCopy(text));
+    .filter((text) => text !== undefined)
+    .filter((text) => isCopy(text));
 }
 
 /**
@@ -350,9 +354,14 @@ export function findHardcodedCopy(source) {
       lineStarts.push(k + 1);
     }
   }
+  /** @param {number} index @returns {number} */
   const lineOf = (index) => {
     let line = 0;
-    while (line + 1 < lineStarts.length && lineStarts[line + 1] <= index) {
+    while (line + 1 < lineStarts.length) {
+      const next = lineStarts[line + 1];
+      if (next === undefined || next > index) {
+        break;
+      }
       line += 1;
     }
     return line + 1;
@@ -360,6 +369,7 @@ export function findHardcodedCopy(source) {
   /** @type {Finding[]} */
   const findings = [];
 
+  /** @param {string} raw @param {number} at */
   const addText = (raw, at) => {
     const text = raw.replace(/\s+/g, " ").trim();
     if (text && isCopy(text)) {
@@ -368,11 +378,13 @@ export function findHardcodedCopy(source) {
     }
   };
 
+  /** @param {import("../harmony/lex.mjs").JsxTag} tag */
   const checkAttributes = (tag) => {
     for (const attr of tag.attrs) {
       if (!COPY_ATTRIBUTES.has(attr.name)) {
         continue;
       }
+      /** @type {string[]} */
       let texts = [];
       if (attr.kind === "string") {
         texts = [attr.value].filter(isCopy);
@@ -390,7 +402,11 @@ export function findHardcodedCopy(source) {
     }
   };
 
-  /** Reads a `{...}` child: a bare literal or its branches count as copy. */
+  /**
+   * Reads a `{...}` child: a bare literal or its branches count as copy.
+   * @param {number} start
+   * @returns {number}
+   */
   const readContainer = (start) => {
     const end = skipContainer(code, start);
     for (const text of literalCopyIn(code.slice(start + 1, end - 1))) {
@@ -400,10 +416,15 @@ export function findHardcodedCopy(source) {
     return end;
   };
 
-  /** Reads the children of an open element or fragment; returns the end. */
+  /**
+   * Reads the children of an open element or fragment; returns the end.
+   * @param {number} from
+   * @returns {number}
+   */
   const readChildren = (from) => {
     let i = from;
     let textStart = from;
+    /** @param {number} to */
     const flush = (to) => addText(code.slice(textStart, to), textStart);
     while (i < code.length) {
       const c = code[i];
@@ -430,6 +451,10 @@ export function findHardcodedCopy(source) {
     return code.length;
   };
 
+  /**
+   * @param {import("../harmony/lex.mjs").JsxTag} tag
+   * @returns {number}
+   */
   const readElement = (tag) => {
     checkAttributes(tag);
     const opening = code.slice(tag.start, tag.end);
@@ -440,12 +465,17 @@ export function findHardcodedCopy(source) {
     return tag.selfClosing ? tag.end : readChildren(tag.end);
   };
 
-  /** Finds elements and fragments in plain code, and reads each one. */
+  /**
+   * Finds elements and fragments in plain code, and reads each one.
+   * @param {number} from
+   * @param {number} to
+   */
   function scanCode(from, to) {
     let i = from;
     while (i < to) {
-      if (code[i] === "<" && byStart.has(i)) {
-        i = readElement(byStart.get(i));
+      const tag = byStart.get(i);
+      if (code[i] === "<" && tag !== undefined) {
+        i = readElement(tag);
       } else if (code[i] === "<" && code[i + 1] === ">") {
         i = readChildren(i + 2);
       } else {
@@ -504,6 +534,11 @@ function litAttributeCopy(attr) {
  * @returns {Finding[]}
  */
 function litNodeCopy(node) {
+  /**
+   * @param {string} raw
+   * @param {number} line
+   * @returns {Finding}
+   */
   const textFinding = (raw, line) => ({
     line,
     kind: /** @type {const} */ ("text"),
@@ -582,6 +617,7 @@ export function findCopyIn(file, source) {
 export function listCopyFiles(root = REPO_ROOT) {
   /** @type {string[]} */
   const out = [];
+  /** @param {string} dir */
   const walk = (dir) => {
     for (const entry of readdirSync(path.join(root, dir), {
       withFileTypes: true,

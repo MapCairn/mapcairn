@@ -378,6 +378,7 @@ async function assess({ github, core, target, ownerId, signatures }, pull) {
  */
 async function waitingPullsForHead(setting, pull) {
   const { github, target } = setting;
+  /** @type {{ number: number, head?: { sha?: string } }[]} */
   const open = await github.paginate(github.rest.pulls.list, {
     ...target,
     state: "open",
@@ -506,11 +507,13 @@ async function check({ github, context, core }, pull) {
  * @returns {Promise<void>}
  */
 async function setStatus(github, repo, sha, status, targetUrl) {
-  const { data: existing } = await github.rest.repos.listCommitStatusesForRef({
+  const { data } = await github.rest.repos.listCommitStatusesForRef({
     ...repo,
     ref: sha,
     per_page: 100,
   });
+  /** @type {{ context?: string, state?: string, description?: string }[]} */
+  const existing = data;
   const newest = existing.find((item) => item.context === STATUS_CONTEXT);
   if (
     newest?.state === status.state &&

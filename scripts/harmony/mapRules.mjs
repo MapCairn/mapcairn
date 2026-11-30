@@ -46,7 +46,7 @@ function refusedNames(clause) {
   return clause
     .replace(/^[^{]*\{|\}$/g, "")
     .split(",")
-    .map((part) => part.trim().split(/\s+as\s+/)[0])
+    .map((part) => part.trim().split(/\s+as\s+/)[0] ?? "")
     .filter((name) => REFUSED_FROM_LIT.has(name));
 }
 
@@ -61,12 +61,15 @@ function refusedNames(clause) {
 function checkLitImports(code, lineAt, report) {
   for (const match of code.matchAll(FROM_LIT)) {
     const [, typeOnly, clause, from] = match;
+    if (clause === undefined) {
+      continue;
+    }
     const names = typeOnly ? [] : refusedNames(clause);
     if (names.length > 0) {
       report(
         "lit-import",
         lineAt(match.index),
-        `"${names.join(", ")}" from "${from}" is not used in packages/map: styles are vanilla-extract classes, and no string becomes markup. A module that needs one takes an entry in scripts/harmony/allowlist.mjs with the reason.`,
+        `"${names.join(", ")}" from "${from ?? ""}" is not used in packages/map: styles are vanilla-extract classes, and no string becomes markup. A module that needs one takes an entry in scripts/harmony/allowlist.mjs with the reason.`,
       );
     }
   }
