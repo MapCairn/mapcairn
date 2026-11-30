@@ -64,7 +64,7 @@ The exact names are settled in steps 4 to 9, each with its API report. The outli
 
 The browser specs hold these through every step: accessible names and roles, keyboard behaviour and focus return, announced text, `data-testid`, `data-chrome` and `data-state`, the `aria-controls` link from the end stack to the sheet, two maps on one page with distinct ids and landmarks, and no inline style or script under the strict policy. Saved and shared formats are read and written unchanged: the shared-link hash (view, basemap, layers), the saved last view, the basemap choice and `tourSeen` with its version. The host's specs for each move with the behaviour.
 
-Known changes to specs: `theme-override` loses its tooltip tests and `a11y` its tooltip test, because the component is removed; the rest of `theme-override` stops selecting Radix's popper; `app-shell` stops matching React hydration errors; `design.spec.ts` and the design guide's two-map demo are rewritten in step 11.
+Known changes to specs: no spec depends on the removed tooltip or on Radix any more, so `theme-override`, `a11y` and `app-shell` need no rewrite; `design.spec.ts` and the design guide's two-map demo are rewritten in step 11.
 
 **Component states.** Today the design guide shows every primitive in every state, and its specs check keyboard reach, focus rings and forced colours. The primitives become private, so those checks move to a fixture page built inside `packages/map` for tests only, with its own Playwright project, in step 11. It is not exported. The reference site's design guide keeps the tokens and shows the element.
 

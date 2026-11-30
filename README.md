@@ -128,6 +128,7 @@ default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: bl
 ```
 
 [Content Security Policy](https://docs.mapcairn.com/guides/content-security-policy/) says what each directive is for, including when `worker-src` needs `blob:`.
+
 [Show a real map](https://docs.mapcairn.com/guides/extending/#show-a-real-map) says what the adapter needs from another bundler and from a server-rendered build. A test compiles `main.tsx` as written, and the release's consumer check builds this page's blocks as written and draws the map from them in Chromium under the policy line above. Plain Vite and Chromium only: other bundlers and browsers are not tried.
 
 [`examples/embed`](examples/embed/README.md) is a larger app on the fakes: two themed maps drawn with the `<mapcairn-map>` element, with a search provider and layers of its own and a WebMCP tool, written against `core`, `map` and `theme` directly, so that CI proves their entry points. A test fails if the app above imports a name that its package's public API report does not list, and another compiles the block as an outside app would write it. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) lists what an app provides around it, including the font, which the app above leaves to the system. Whether the SDK should ship base styles or stable alias properties for theming is not decided.
