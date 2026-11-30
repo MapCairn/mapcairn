@@ -1,0 +1,266 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  type FormatterRegistry,
+  isFeedLayer,
+  isHeatmapLayer,
+  isShapeStyle,
+  isVectorTileLayer,
+  type LayerDefinition,
+  type LayerFeature,
+  type MapAdapter,
+  type MessageCatalogue,
+  tileUrl,
+} from "@mapcairn/core";
+import {
+  paletteColour,
+  toMapFeatures,
+  toMapHeatmap,
+  toMapVector,
+  toStyledShapes,
+  toVectorHeatmaps,
+} from "./mapFeatures";
+import type { DataLayerState, DetailState } from "./useDataLayers";
+
+/**
+ * The map id of the affected area. Definition ids cannot contain a colon,
+ * so it never meets a layer's own id.
+ */
+export const DETAIL_LAYER_ID = ":detail";
+
+/**
+ * What was last handed to the adapter under one map id, to skip redrawing it
+ * unchanged. A layer is also drawn again when its definition is another
+ * object, so a refreshed list that replaces a definition redraws it even when
+ * its URL, controls and features are the same. `partitionDefinitions` keeps
+ * the old object for a definition that did not change, so a refresh that
+ * changes nothing redraws nothing.
+ */
+export interface Drawn {
+  /** The definition the layer was drawn from, compared by identity. */
+  readonly definition?: LayerDefinition;
+  readonly features?: readonly LayerFeature[];
+  readonly tiles?: string;
+  readonly opacity?: number;
+  /** The control values a heatmap or vector layer was drawn with. */
+  readonly controls?: DataLayerState["controls"];
+  /**
+   * The catalogue a polygon or line layer's labels were written with, compared
+   * by identity: a figure in a label is written for the language, so another
+   * catalogue draws them again.
+   */
+  readonly catalogue?: MessageCatalogue;
+}
+
+/** Everything drawn, by map id: what a draw pass returns and the next one compares with. */
+export type DrawnLayers = ReadonlyMap<string, Drawn>;
+
+/** What a draw pass needs besides the layers: the time, and what words and figures in labels are written with. */
+export interface DrawContext {
+  /** The time the layers are drawn for, in milliseconds. */
+  readonly now: number;
+  /** The formatters label templates may name. */
+  readonly formatters: FormatterRegistry;
+  /** The message catalogue, for the figures in a polygon or line layer's labels. */
+  readonly catalogue: MessageCatalogue;
+}
+
+/**
+ * The map id of one heatmap source layer of a vector tile definition. Ids
+ * with a colon never meet a layer's own id.
+ */
+function heatmapId(layerId: string, index: number): string {
+  return `${layerId}:heatmap:${index}`;
+}
+
+function opacityOf(layer: DataLayerState): number {
+  const control = layer.definition.controls.find((c) => c.kind === "opacity");
+  const value = control ? Number(layer.controls[control.id]) : 1;
+  return Number.isFinite(value) ? value : 1;
+}
+
+/**
+ * Hands one enabled layer to the adapter, unless it is unchanged. Returns
+ * what is drawn, by map id: one id for most layers, and one more for each
+ * heatmap source layer of a vector tile layer.
+ */
+function draw(
+  adapter: MapAdapter,
+  layer: DataLayerState,
+  previous: (id: string) => Drawn | undefined,
+  { now, formatters, catalogue }: DrawContext,
+): [string, Drawn][] {
+  const { definition } = layer;
+  const own = previous(definition.id);
+  const replaced = own?.definition !== definition;
+  if (isHeatmapLayer(definition)) {
+    if (layer.features.length === 0) {
+      return [];
+    }
+    if (
+      replaced ||
+      own.features !== layer.features ||
+      own.controls !== layer.controls
+    ) {
+      adapter.setHeatmapLayer(
+        definition.id,
+        toMapHeatmap(definition, layer.features, layer.controls),
+      );
+    }
+    return [
+      [
+        definition.id,
+        { definition, features: layer.features, controls: layer.controls },
+      ],
+    ];
+  }
+  if (isVectorTileLayer(definition)) {
+    if (replaced || own.controls !== layer.controls) {
+      adapter.setVectorLayer(
+        definition.id,
+        toMapVector(definition, layer.controls, now),
+      );
+    }
+    const heatmaps = toVectorHeatmaps(definition, layer.controls, now);
+    let index = 0;
+    const drawnHeatmaps = definition.sourceLayers.flatMap(
+      (sourceLayer, position): [string, Drawn][] => {
+        if (!("heatmap" in sourceLayer)) {
+          return [];
+        }
+        const id = heatmapId(definition.id, position);
+        const heatmap = heatmaps[index];
+        index += 1;
+        const before = previous(id);
+        if (
+          heatmap &&
+          (before?.definition !== definition ||
+            before.controls !== layer.controls)
+        ) {
+          adapter.setHeatmapLayer(id, heatmap);
+        }
+        return [[id, { definition, controls: layer.controls }]];
+      },
+    );
+    return [
+      [definition.id, { definition, controls: layer.controls }],
+      ...drawnHeatmaps,
+    ];
+  }
+  if (isFeedLayer(definition)) {
+    if (layer.features.length === 0) {
+      return [];
+    }
+    const { style } = definition;
+    // Only a polygon or line layer's labels depend on the language.
+    const wrongLanguage = isShapeStyle(style) && own?.catalogue !== catalogue;
+    if (replaced || own.features !== layer.features || wrongLanguage) {
+      if (isShapeStyle(style)) {
+        adapter.setStyledShapes(
+          definition.id,
+          toStyledShapes(
+            { ...definition, style },
+            layer.features,
+            formatters,
+            now,
+            catalogue,
+          ),
+        );
+      } else {
+        adapter.setFeatureLayer(
+          definition.id,
+          toMapFeatures(style, layer.features),
+        );
+      }
+    }
+    return [
+      [
+        definition.id,
+        {
+          definition,
+          features: layer.features,
+          ...(isShapeStyle(style) ? { catalogue } : {}),
+        },
+      ],
+    ];
+  }
+  const tiles = tileUrl(definition, layer.controls, now);
+  const opacity = opacityOf(layer);
+  if (replaced || own.tiles !== tiles || own.opacity !== opacity) {
+    adapter.setTileLayer(definition.id, {
+      tiles,
+      tileSize: definition.source.tileSize,
+      maxzoom: definition.source.maxzoom,
+      bounds: definition.source.bounds,
+      opacity,
+    });
+  }
+  return [[definition.id, { definition, tiles, opacity }]];
+}
+
+/**
+ * Brings the adapter in step with the layers: draws each enabled layer that
+ * changed since `previous`, removes what is no longer drawn, and draws or
+ * removes the affected area. Returns what is drawn now, which the next pass
+ * takes as `previous`. Nothing here names a layer: each is drawn from its
+ * definition.
+ */
+export function drawLayers(
+  adapter: MapAdapter,
+  states: readonly DataLayerState[],
+  detail: DetailState | null,
+  previous: DrawnLayers,
+  context: DrawContext,
+): Map<string, Drawn> {
+  const next = new Map<string, Drawn>();
+  for (const layer of states) {
+    if (!layer.enabled) {
+      continue;
+    }
+    const drawnNow = draw(
+      adapter,
+      layer,
+      (mapId) => previous.get(mapId),
+      context,
+    );
+    for (const [id, result] of drawnNow) {
+      next.set(id, result);
+    }
+  }
+  for (const id of previous.keys()) {
+    if (!next.has(id) && id !== DETAIL_LAYER_ID) {
+      adapter.removeLayer(id);
+    }
+  }
+  const detailLayer = states.find(
+    (layer) => layer.definition.id === detail?.layerId,
+  )?.definition;
+  if (
+    detail?.status === "shown" &&
+    detailLayer &&
+    isFeedLayer(detailLayer) &&
+    detailLayer.detail
+  ) {
+    const own = previous.get(DETAIL_LAYER_ID);
+    if (own?.features !== detail.shapes || own.definition !== detailLayer) {
+      adapter.setShapeLayer(DETAIL_LAYER_ID, {
+        geometries: detail.shapes.map((shape) => shape.geometry),
+        colour: paletteColour(detailLayer.detail.colour),
+      });
+    }
+    next.set(DETAIL_LAYER_ID, {
+      definition: detailLayer,
+      features: detail.shapes,
+    });
+  } else if (previous.has(DETAIL_LAYER_ID)) {
+    adapter.removeLayer(DETAIL_LAYER_ID);
+  }
+  return next;
+}
+
+/** Removes everything a draw pass left on the map, for when the layers go away. */
+export function clearDrawn(adapter: MapAdapter, drawn: DrawnLayers): void {
+  for (const id of drawn.keys()) {
+    adapter.removeLayer(id);
+  }
+}
