@@ -156,14 +156,26 @@ function removeFencedCode(text) {
     const plain = line.replace(/^(?:[ \t]*>)*[ \t]*/, "");
     if (fence) {
       const close = /^(([`~])\2{2,})[ \t]*$/.exec(plain);
-      if (close && close[2] === fence.char && close[1].length >= fence.length) {
-        fence = null;
+      if (close) {
+        const run = close[1];
+        const char = close[2];
+        if (
+          run !== undefined &&
+          char === fence.char &&
+          run.length >= fence.length
+        ) {
+          fence = null;
+        }
       }
       continue;
     }
     const open = /^(([`~])\2{2,})/.exec(plain);
     if (open) {
-      fence = { char: open[2], length: open[1].length };
+      const run = open[1];
+      const char = open[2];
+      if (run !== undefined && char !== undefined) {
+        fence = { char, length: run.length };
+      }
       continue;
     }
     kept.push(line);

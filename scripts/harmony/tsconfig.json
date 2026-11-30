@@ -1,0 +1,10 @@
+{
+  // The harmony scripts are written for `strictNullChecks`, so they are checked
+  // with `strict` on (#939). `scripts/tsconfig.json` leaves this folder out.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "strict": true
+  },
+  "include": ["./**/*.mjs"],
+  "exclude": []
+}

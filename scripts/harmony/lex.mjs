@@ -105,6 +105,9 @@ function readCode(source, from, onComment, oneGroup) {
   let i = from;
   while (i < source.length) {
     const c = source[i];
+    if (c === undefined) {
+      break;
+    }
     const comment = commentEnd(source, i);
     if (comment > i) {
       onComment(i, comment);
@@ -193,7 +196,8 @@ export function lineFinder(code) {
     let hi = starts.length - 1;
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
-      if (starts[mid] <= index) {
+      const start = starts[mid];
+      if (start !== undefined && start <= index) {
         lo = mid;
       } else {
         hi = mid - 1;
@@ -254,6 +258,9 @@ export function tokenize(code, from = 0, to = code.length) {
   let i = from;
   while (i < to) {
     const c = code[i];
+    if (c === undefined) {
+      break;
+    }
     if (c === "\n") {
       line += 1;
       i += 1;
@@ -305,13 +312,13 @@ export function tokenize(code, from = 0, to = code.length) {
       (c === "." && /[0-9]/.test(code[i + 1] ?? ""))
     ) {
       const start = i;
-      while (i < to && /[0-9._a-zA-Z]/.test(code[i])) {
+      while (i < to && /[0-9._a-zA-Z]/.test(code[i] ?? "")) {
         i += 1;
       }
       tokens.push({ t: "num", v: code.slice(start, i), i: start, line });
     } else if (/[A-Za-z_$]/.test(c)) {
       const start = i;
-      while (i < to && /[A-Za-z0-9_$]/.test(code[i])) {
+      while (i < to && /[A-Za-z0-9_$]/.test(code[i] ?? "")) {
         i += 1;
       }
       tokens.push({ t: "id", v: code.slice(start, i), i: start, line });
@@ -339,12 +346,26 @@ export function tokenize(code, from = 0, to = code.length) {
  * @property {number} ruleEnd Offset of that rule's closing `}`.
  */
 
-/** Converts `font-size` to `fontSize`. */
+/**
+ * Upper-cases the letter after a hyphen.
+ * @param {string} _match
+ * @param {string} letter
+ * @returns {string}
+ */
+function upperCaseLetter(_match, letter) {
+  return letter.toUpperCase();
+}
+
+/**
+ * Converts `font-size` to `fontSize`.
+ * @param {string} key
+ * @returns {string}
+ */
 function camel(key) {
   if (key.startsWith("--")) {
     return key;
   }
-  return key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+  return key.replace(/-([a-z])/g, upperCaseLetter);
 }
 
 /**
@@ -363,6 +384,9 @@ export function extractDeclarations(tokens, code) {
   const closers = new Map();
   for (let k = 0; k < tokens.length; k += 1) {
     const tok = tokens[k];
+    if (tok === undefined) {
+      continue;
+    }
     if (tok.t === "p" && tok.v === "{") {
       stack.push(tok.i);
     } else if (tok.t === "p" && tok.v === "}") {
@@ -376,6 +400,9 @@ export function extractDeclarations(tokens, code) {
   const open = [];
   for (let k = 0; k < tokens.length; k += 1) {
     const tok = tokens[k];
+    if (tok === undefined) {
+      continue;
+    }
     if (tok.t === "p" && tok.v === "{") {
       const before = tokens[k - 1];
       open.push({ pos: tok.i, keyed: before?.t === "p" && before.v === ":" });
@@ -403,7 +430,9 @@ export function extractDeclarations(tokens, code) {
       continue;
     }
     let depth = 0;
+    /** @type {string[]} */
     const parts = [];
+    /** @type {string[]} */
     const exprs = [];
     let chain = "";
     const flush = () => {
@@ -415,6 +444,9 @@ export function extractDeclarations(tokens, code) {
     };
     for (let m = k + 2; m < tokens.length; m += 1) {
       const v = tokens[m];
+      if (v === undefined) {
+        break;
+      }
       if (v.t === "p") {
         if (v.v === "(" || v.v === "[" || v.v === "{") {
           depth += 1;
@@ -443,13 +475,25 @@ export function extractDeclarations(tokens, code) {
       }
     }
     flush();
-    const parentStart = open[open.length - 1].pos;
+    const parent = open[open.length - 1];
+    if (parent === undefined) {
+      continue;
+    }
+    const parentStart = parent.pos;
     // The whole style rule: climb out of nested selector and media objects.
     let rootIndex = open.length - 1;
-    while (rootIndex > 0 && open[rootIndex].keyed) {
+    while (rootIndex > 0) {
+      const enclosing = open[rootIndex];
+      if (enclosing === undefined || !enclosing.keyed) {
+        break;
+      }
       rootIndex -= 1;
     }
-    const ruleStart = open[rootIndex].pos;
+    const root = open[rootIndex];
+    if (root === undefined) {
+      continue;
+    }
+    const ruleStart = root.pos;
     found.push({
       key: tok.v,
       prop: camel(tok.v),
@@ -497,11 +541,15 @@ export function findJsxTags(code) {
   const re = /<([A-Za-z][A-Za-z0-9_.:-]*)(?=[\s/>])/g;
   for (let match = re.exec(code); match !== null; match = re.exec(code)) {
     const start = match.index;
+    const name = match[1];
+    if (name === undefined) {
+      continue;
+    }
     let p = start - 1;
-    while (p >= 0 && /\s/.test(code[p])) {
+    while (p >= 0 && /\s/.test(code[p] ?? "")) {
       p -= 1;
     }
-    const prev = p >= 0 ? code[p] : "";
+    const prev = p >= 0 ? (code[p] ?? "") : "";
     const beforeWord = code.slice(Math.max(0, p - 6), p + 1);
     const jsxPosition =
       prev === "" ||
@@ -510,7 +558,7 @@ export function findJsxTags(code) {
     if (!jsxPosition) {
       continue;
     }
-    const tag = parseTag(code, start, match[1], lineOf);
+    const tag = parseTag(code, start, name, lineOf);
     if (tag) {
       tags.push(tag);
       re.lastIndex = Math.max(re.lastIndex, start + match[0].length);
@@ -533,7 +581,7 @@ function parseTag(code, start, name, lineOf) {
   /** @type {JsxAttribute[]} */
   const attrs = [];
   while (i < n) {
-    while (i < n && /\s/.test(code[i])) {
+    while (i < n && /\s/.test(code[i] ?? "")) {
       i += 1;
     }
     const c = code[i];
@@ -576,7 +624,7 @@ function parseTag(code, start, name, lineOf) {
     const attrName = nameMatch[0];
     const attrIndex = i;
     i += attrName.length;
-    while (i < n && /\s/.test(code[i])) {
+    while (i < n && /\s/.test(code[i] ?? "")) {
       i += 1;
     }
     if (code[i] !== "=") {
@@ -590,11 +638,14 @@ function parseTag(code, start, name, lineOf) {
       continue;
     }
     i += 1;
-    while (i < n && /\s/.test(code[i])) {
+    while (i < n && /\s/.test(code[i] ?? "")) {
       i += 1;
     }
     if (code[i] === '"' || code[i] === "'") {
       const quote = code[i];
+      if (quote === undefined) {
+        return undefined;
+      }
       const end = code.indexOf(quote, i + 1);
       if (end === -1) {
         return undefined;
@@ -639,7 +690,11 @@ export function parseTagAt(code, start) {
   if (!match) {
     return undefined;
   }
-  return parseTag(code, start, match[1], (index) => {
+  const name = match[1];
+  if (name === undefined) {
+    return undefined;
+  }
+  return parseTag(code, start, name, (index) => {
     let line = 1;
     for (let k = 0; k < index; k += 1) {
       if (code[k] === "\n") {

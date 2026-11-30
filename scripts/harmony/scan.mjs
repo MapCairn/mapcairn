@@ -45,7 +45,9 @@ const SKIP_PATHS = new Set(["examples/browser/mapcairn"]);
  * @returns {string[]} Repository relative paths with forward slashes.
  */
 export function listSourceFiles(root = REPO_ROOT) {
+  /** @type {string[]} */
   const out = [];
+  /** @param {string} dir */
   const walk = (dir) => {
     for (const entry of readdirSync(path.join(root, dir), {
       withFileTypes: true,
@@ -115,6 +117,7 @@ export function applyAllowList(violations, linesOf, allowList = ALLOW_LIST) {
  */
 export function scanRepo({ root = REPO_ROOT, allowList = ALLOW_LIST } = {}) {
   const cache = new Map();
+  /** @param {string} file @returns {string[]} */
   const linesOf = (file) => cache.get(file) ?? [];
   const all = [];
   let scanned = 0;
