@@ -34,6 +34,7 @@ class StyleMap {
   minZoom = 0;
   maxZoom = 22;
   readonly calls: string[] = [];
+  readonly sourceSpecs = new Map<string, unknown>();
 
   constructor(layers: FakeLayer[], sources: string[]) {
     this.layers = layers;
@@ -63,6 +64,7 @@ class StyleMap {
   addSource(id: string, spec: unknown) {
     this.calls.push(`addSource:${id}:${JSON.stringify(spec)}`);
     this.sources.add(id);
+    this.sourceSpecs.set(id, spec);
   }
 
   addLayer(layer: FakeLayer, before?: string) {
@@ -145,6 +147,7 @@ describe("styleFor", () => {
   });
 
   it("validates every inline basemap style the adapter builds", () => {
+    let validated = 0;
     for (const basemap of BASEMAPS) {
       const style = styleFor(basemap);
       if (basemap.source.kind === "raster") {
@@ -153,10 +156,12 @@ describe("styleFor", () => {
           validateStyleMin(style as StyleSpecification),
           basemap.id,
         ).toEqual([]);
+        validated += 1;
       } else {
         expect(typeof style, basemap.id).toBe("string");
       }
     }
+    expect(validated).toBeGreaterThan(0);
   });
 
   it("validates the inline style of a raster basemap", () => {
@@ -201,16 +206,11 @@ describe("composeHybrid", () => {
   it("builds imagery and ground layers that validate", () => {
     const map = labelStyle();
     composeHybrid(map.asMap(), FAKE_HYBRID_BASEMAP);
+    const imagery = map.sourceSpecs.get(IMAGERY_ID);
+    expect(imagery).toBeDefined();
     const style = {
       version: 8,
-      sources: {
-        [IMAGERY_ID]: {
-          type: "raster",
-          tiles: ["https://imagery.example/{z}/{y}/{x}.jpg"],
-          tileSize: 256,
-          maxzoom: 14,
-        },
-      },
+      sources: { [IMAGERY_ID]: imagery },
       layers: map.layers.filter(
         (layer) => layer.id === IMAGERY_ID || layer.id === "basemap-ground",
       ),
