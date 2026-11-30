@@ -13,6 +13,7 @@ export interface PrivateElementTags {
   readonly saveFeatures: string;
   readonly segmented: string;
   readonly settings: string;
+  readonly shapes: string;
   readonly slider: string;
   readonly switch: string;
 }

@@ -15,9 +15,8 @@ export const listRow = style({
 });
 
 /**
- * The row body: a div, or a full-width button when the row is actionable.
- * Selection adds a tint here, and a check icon in the markup, so it never
- * relies on colour.
+ * The row body: a full-width button. Selection adds a tint here, and a check
+ * icon in the markup, so it never relies on colour.
  */
 export const row = primitiveRecipe({
   base: {
@@ -39,25 +38,20 @@ export const row = primitiveRecipe({
     lineHeight: tokens.type.body.lineHeight,
     letterSpacing: tokens.type.body.tracking,
     textAlign: "start",
-  },
-  variants: {
-    actionable: {
-      true: {
-        cursor: "pointer",
+    cursor: "pointer",
+    selectors: {
+      "&:focus-visible": focusRing,
+      "&:active": { backgroundColor: tokens.color.hairline },
+    },
+    "@media": {
+      "(hover: hover)": {
         selectors: {
-          "&:focus-visible": focusRing,
-          "&:active": { backgroundColor: tokens.color.hairline },
-        },
-        "@media": {
-          "(hover: hover)": {
-            selectors: {
-              "&:hover": { backgroundColor: tokens.color.hairline },
-            },
-          },
+          "&:hover": { backgroundColor: tokens.color.hairline },
         },
       },
-      false: {},
     },
+  },
+  variants: {
     selected: {
       true: {
         backgroundColor: tokens.color.accentTint,
@@ -75,7 +69,7 @@ export const row = primitiveRecipe({
       false: {},
     },
   },
-  defaultVariants: { actionable: false, selected: false },
+  defaultVariants: { selected: false },
 });
 
 /** Wraps the label and secondary text so they stack and take the free width. */
@@ -92,14 +86,6 @@ export const secondary = style({
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
-});
-
-/** The trailing slot, such as a value or a badge. */
-export const trailing = style({
-  display: "flex",
-  alignItems: "center",
-  flexShrink: 0,
-  color: tokens.color.textMuted,
 });
 
 /** The selected check. */
