@@ -51,6 +51,7 @@
     "icons": {
       "from": "@phosphor-icons/core",
       "names": [
+        "arrow-clockwise",
         "check",
         "circle-notch",
         "download-simple",
@@ -63,7 +64,8 @@
         "plus",
         "polygon",
         "ruler",
-        "stack"
+        "stack",
+        "warning"
       ]
     }
   },
