@@ -125,6 +125,7 @@ import {
   latestPublished,
   migrationNotes,
   runStep,
+  strandedPackages,
   upgradeFromArgument,
   upgradePlan,
   upgradeProblems,
@@ -821,6 +822,26 @@ function assertOneCopyOfEach(app, installOutput) {
   ];
   if (problems.length > 0) {
     throw new Error(problems.join("\n"));
+  }
+}
+
+/**
+ * Fails when the upgraded app still holds a MapCairn package the packed set
+ * lacks, such as one the latest release had and this release removed.
+ *
+ * @param {string} app The upgraded app.
+ * @returns {void}
+ */
+function assertNoStrandedPackage(app) {
+  const installed = JSON.parse(
+    readFileSync(path.join(app, "node_modules", ".package-lock.json"), "utf8"),
+  );
+  const stranded = strandedPackages({
+    packages: installed.packages,
+    current: SDK_NAMES,
+  });
+  if (stranded.length > 0) {
+    throw new Error(stranded.join("\n"));
   }
 }
 
@@ -1894,6 +1915,7 @@ function checkUpgrade({ root, packed, versions, plan, notes }) {
     }),
   );
   assertOneCopyOfEach(app, install(app, []));
+  assertNoStrandedPackage(app);
   const after = buildBrowserPage(app);
   if (after.ok) {
     return [

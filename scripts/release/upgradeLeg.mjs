@@ -218,6 +218,37 @@ export function upgradeProblems({ output, notes, version }) {
   return { problems, documented: [...documented] };
 }
 
+/** A MapCairn package in a lockfile's `packages` keys, at any depth. */
+const INSTALLED_OWN_PACKAGE = /(?:^|\/)node_modules\/(@mapcairn\/[^/]+)$/;
+
+/**
+ * The MapCairn packages an upgraded app still holds that the packed set does
+ * not have. A package the latest release had and the new set lacks (it was
+ * removed) is no part of the app's manifest, so the install must drop it with
+ * the old umbrella; one that stays is the old release's copy, and the app would
+ * build against it instead of what is being released.
+ *
+ * @param {{ packages: Record<string, unknown>, current: string[] }} input
+ *   `packages` is the `packages` map of the app's `node_modules/.package-lock.json`;
+ *   `current` the names of the packed packages.
+ * @returns {string[]} One line for each package left behind.
+ */
+export function strandedPackages({ packages, current }) {
+  const installed = new Set();
+  for (const key of Object.keys(packages)) {
+    const match = INSTALLED_OWN_PACKAGE.exec(key);
+    if (match !== null) {
+      installed.add(match[1]);
+    }
+  }
+  return [...installed]
+    .filter((name) => !current.includes(name))
+    .map(
+      (name) =>
+        `${name} is still installed, but the packed set has no such package: the upgrade left the old release's copy behind`,
+    );
+}
+
 /**
  * The version `--upgrade-from` names in the command line.
  *

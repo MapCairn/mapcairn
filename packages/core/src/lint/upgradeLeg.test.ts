@@ -12,6 +12,7 @@ import {
   latestFromRegistry,
   migrationNotes,
   runStep,
+  strandedPackages,
   UPGRADE_HEADING,
   upgradeFromArgument,
   upgradePlan,
@@ -439,6 +440,51 @@ describe("a deliberately breaking export change", () => {
     });
     expect(result.problems).toEqual([]);
     expect(result.documented).toEqual(["oldHelper"]);
+  });
+});
+
+describe("strandedPackages", () => {
+  const current = ["@mapcairn/core", "@mapcairn/sdk"];
+
+  it("reports a MapCairn package the last release had that is still installed after the upgrade", () => {
+    expect(
+      strandedPackages({
+        packages: {
+          "node_modules/@mapcairn/core": {},
+          "node_modules/@mapcairn/sdk": {},
+          "node_modules/@mapcairn/react": {},
+        },
+        current,
+      }),
+    ).toEqual([
+      "@mapcairn/react is still installed, but the packed set has no such package: the upgrade left the old release's copy behind",
+    ]);
+  });
+
+  it("finds a stranded copy nested under another package, once", () => {
+    expect(
+      strandedPackages({
+        packages: {
+          "node_modules/@mapcairn/sdk": {},
+          "node_modules/@mapcairn/sdk/node_modules/@mapcairn/react": {},
+          "node_modules/other/node_modules/@mapcairn/react": {},
+        },
+        current,
+      }),
+    ).toHaveLength(1);
+  });
+
+  it("is empty when every installed MapCairn package is in the packed set", () => {
+    expect(
+      strandedPackages({
+        packages: {
+          "node_modules/@mapcairn/core": {},
+          "node_modules/react": {},
+          "node_modules/@types/react": {},
+        },
+        current,
+      }),
+    ).toEqual([]);
   });
 });
 
