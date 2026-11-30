@@ -31,21 +31,19 @@ An app that already used only `@mapcairn/core`, `@mapcairn/theme` and the MapLib
 
 ## What was removed
 
-The groups below come from the difference between the API reports of `0.2.0` and this repository: 293 exports of `@mapcairn/map` and 9 of `@mapcairn/react`. A `...Props` type goes with its component and a `Use...` type with its hook, and both are counted. Every name is listed in the section the table points to. `@mapcairn/core`, `@mapcairn/theme` and `@mapcairn/adapter-maplibre` lost no export.
+The groups below, with their counts, come from the difference between the API reports of `0.2.0` and this repository: 293 exports of `@mapcairn/map` and 9 of `@mapcairn/react`. A `...Props` type goes with its component and a `Use...` type with its hook, and both are counted. Every name is listed in the section each item points to. `@mapcairn/core`, `@mapcairn/theme` and `@mapcairn/adapter-maplibre` lost no export.
 
-| Group of removed exports                                                       | Count | Section                                                               |
-| ------------------------------------------------------------------------------ | ----- | --------------------------------------------------------------------- |
-| `MapView` and `MapChrome`, with their props                                    | 4     | [The composed interface](#the-composed-interface)                     |
-| Providers and contexts, such as `ServicesProvider` and `MapContext`            | 18    | [The composed interface](#the-composed-interface)                     |
-| Interface components, their props and the types of their props                 | 80    | [Single components and primitives](#single-components-and-primitives) |
-| Primitives, such as `Button` and `Switch`, with their props                    | 40    | [Single components and primitives](#single-components-and-primitives) |
-| Hooks, every export that starts with `use`                                     | 48    | [Hooks](#hooks)                                                       |
-| The state, result and option types of the hooks                                | 49    | [Hooks](#hooks)                                                       |
-| Constants, every export written in capitals                                    | 27    | [Helpers and constants](#helpers-and-constants)                       |
-| Helper functions                                                               | 16    | [Helpers and constants](#helpers-and-constants)                       |
-| The four skeleton components and their props                                   | 8     | [The skeleton](#the-skeleton)                                         |
-| `ScaleBar` (the component), `ScaleBarProps` and `TourStep`                     | 3     | [Names that moved to core](#names-that-moved-to-core)                 |
-| The nine exports of `@mapcairn/react`, and the `./react` entry of the umbrella | 9     | [The React package](#the-react-package)                               |
+- `MapView` and `MapChrome`, with their props (4): [the composed interface](#the-composed-interface).
+- Providers and contexts, such as `ServicesProvider` and `MapContext` (18): [the composed interface](#the-composed-interface).
+- Interface components, their props and the types of their props (80): [single components and primitives](#single-components-and-primitives).
+- Primitives, such as `Button` and `Switch`, with their props (40): [single components and primitives](#single-components-and-primitives).
+- Hooks, every export that starts with `use` (48): [hooks](#hooks).
+- The state, result and option types of the hooks (49): [hooks](#hooks).
+- Constants, every export written in capitals (27): [helpers and constants](#helpers-and-constants).
+- Helper functions (16): [helpers and constants](#helpers-and-constants).
+- The four skeleton components and their props (8): [the skeleton](#the-skeleton).
+- `ScaleBar` (the component), `ScaleBarProps` and `TourStep` (3): [names that moved to core](#names-that-moved-to-core).
+- The nine exports of `@mapcairn/react`, and the `./react` entry of the umbrella (9): [the React package](#the-react-package).
 
 ## The composed interface
 
@@ -57,7 +55,6 @@ Before, in `0.2.0`:
 
 ```tsx no-check
 import {
-  createFakeServices,
   defaultBasemapFor,
   FocusRegistryProvider,
   LiveRegionProvider,
@@ -70,6 +67,7 @@ import {
   useMap,
   useTheme,
 } from "@mapcairn/sdk";
+import type { ReactNode } from "react";
 
 function App() {
   return (
@@ -166,10 +164,10 @@ export function MapScreen() {
 Where each part of the composed interface went:
 
 - **`ServicesProvider`.** The `services` property of the element. `LiveRegionProvider`, `TooltipProvider`, `FocusRegistryProvider`, `SelectionProvider` and the other providers and contexts have no replacement, because the element makes what it needs inside. Give a selection store as `services.selection`.
-- **`MapView`'s `initialView`.** The `latitude`, `longitude`, `zoom` and `bearing` attributes, or the `view` property.
-- **`MapView`'s `basemap`.** The `basemap` attribute. Without it the element draws the default basemap for the theme. Later, `chooseBasemap(id)` picks one as a person does.
+- **`MapView`'s `initialView`.** The `latitude`, `longitude`, `zoom` and `bearing` attributes, or the `view` property. They are the first-visit default: the link that `services.url` reads and the settings `services.settings` saved (`lastView`) win over them, as the "What the map reads and writes" part of [the map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) says.
+- **`MapView`'s `basemap`.** The `basemap` attribute, also a first-visit default that the link and the saved `basemapId` win over. Without it the element draws the default basemap for the theme. Later, `chooseBasemap(id)` picks one as a person does.
 - **`MapView`'s `id`.** The `region-id` attribute.
-- **`onViewChange`, `onClick` and `onEngineError`.** The events `mapcairn-view-change`, `mapcairn-click` and `mapcairn-error`, shown below. A basemap that fails to load is dealt with inside the element, which says so over the map with a Use previous basemap button, so the `onBasemap...` callbacks have no replacement.
+- **`onViewChange`, `onClick`, `onEngineError` and the `onFeatureTap` of `MapDataLayers`.** The events `mapcairn-view-change`, `mapcairn-click`, `mapcairn-error` and `mapcairn-feature-tap`, shown below. A basemap that fails to load is dealt with inside the element, which says so over the map with a Use previous basemap button, so the `onBasemap...` callbacks have no replacement.
 - **`MapChrome`'s slots.** The search box is the `search` tool, and the sheet, the end buttons, the measure, draw, directions and locate tools and Settings are the other names in the `tools` attribute. Zoom, the compass, the credits and the scale are always drawn. The `tour` slot is the `tour` property. A mark and name above the sheet's title go in the `brand` node of the element. The `bottomStart` and `bottomCentre` slots, and `keyHelp`, `cursor` and the pointer and key callbacks of `MapView`, have no equivalent: put your own content beside the element.
 - **Children of `MapView`, such as `MapDataLayers` and `MapDirections`.** The `layers` property or the layer catalogue in `services`, and the `directions` tool with `services.routing`.
 
@@ -184,6 +182,9 @@ export function followMap(map: MapCairnMapElement): void {
   });
   map.addEventListener("mapcairn-click", (event) => {
     console.log(event.detail.lat, event.detail.lng);
+  });
+  map.addEventListener("mapcairn-feature-tap", (event) => {
+    console.log(event.detail.hits.length);
   });
   map.addEventListener("mapcairn-error", (event) => {
     console.warn(event.detail.message);
@@ -238,10 +239,10 @@ Who is affected: an app with components of its own that called the hooks of the 
 
 What to change: it depends on what the hook read.
 
-- **A service or a catalogue:** `useServices`, `useOptionalServices`, `useBasemaps`, `useLayers`, `useLanguages`, `useSelectionStore`, `useFeatureQuery`, `useSearchProvider`, `useSuggestionProvider`, `useRoutingProvider`, `useLocationProvider`, `useClipboard`, `useFileOpener`, `useFileSaver`, `useMapAdapterFactory`, `useThemeSource` and `useUrlState`. Read the member of the `services` object your app built, such as `services.search` or `services.selection`. You made that object, so you already hold it.
-- **Settings, preferences, theme and network:** `useSettings`, `usePreferences`, `useTheme` and `useOnline`. Read `services.settings` and `services.preferences`, and for the shown theme call `resolveTheme` of `@mapcairn/core` with `services.theme`.
-- **Text and language:** `useMessages`, `useOptionalMessages`, `useFormatMessage`, `useResolveText` and `useLanguageLoad`. Make a message store with `createMessageStore`, which you can also give the element as `messageStore`, and read text with `formatMessage` and `resolveText` of `@mapcairn/core`.
-- **The map and the interface's state:** `useAnnounce`, `useBasemapAvailability`, `useChromeLayout`, `useDataLayers`, `useDirections`, `useDraw`, `useFeatureSelection`, `useFocusElement`, `useFocusReturn`, `useFocusTarget`, `useFreeCentre`, `useIdentifyFeedback`, `useLocate`, `useLongPress`, `useMap`, `useMeasure`, `usePlacement`, `useReverseAddress`, `useSearch`, `useSelection`, `useSuggestions` and `useTour`. Use the element: its attributes, properties and events, its `layersState` store and its handle. The hooks about focus, layout, announcements and placement have no replacement.
+- For a service or a catalogue: `useServices`, `useOptionalServices`, `useBasemaps`, `useLayers`, `useLanguages`, `useSelectionStore`, `useFeatureQuery`, `useSearchProvider`, `useSuggestionProvider`, `useRoutingProvider`, `useLocationProvider`, `useClipboard`, `useFileOpener`, `useFileSaver`, `useMapAdapterFactory`, `useThemeSource` and `useUrlState`. Read the member of the `services` object your app built, such as `services.search` or `services.selection`. You made that object, so you already hold it.
+- For settings, preferences, theme and network: `useSettings`, `usePreferences`, `useTheme` and `useOnline`. Read `services.settings` and `services.preferences`, and for the shown theme call `resolveTheme` of `@mapcairn/core` with `services.theme`. `useSettings().update(patch)` wrote through `services.settings.set(patch)`, which you call yourself. `useTheme` also applied the shown theme to the page through the theme source; the element does that itself, through `services.theme`, so your app calls `services.theme.apply(theme)` only for its own parts of the page. A person's or your app's choice of theme is `services.settings.set({ theme })` or the element's `theme` attribute.
+- For text and language: `useMessages`, `useOptionalMessages`, `useFormatMessage`, `useResolveText` and `useLanguageLoad`. Make a message store with `createMessageStore`, which you can also give the element as `messageStore`, and read text with `formatMessage` and `resolveText` of `@mapcairn/core`.
+- For the map and the interface's state: `useAnnounce`, `useBasemapAvailability`, `useChromeLayout`, `useDataLayers`, `useDirections`, `useDraw`, `useFeatureSelection`, `useFocusElement`, `useFocusReturn`, `useFocusTarget`, `useFreeCentre`, `useIdentifyFeedback`, `useLocate`, `useLongPress`, `useMap`, `useMeasure`, `usePlacement`, `useReverseAddress`, `useSearch`, `useSelection`, `useSuggestions` and `useTour`. Use the element: its attributes, properties and events, its `layersState` store and its handle. The hooks about focus, layout, announcements and placement have no replacement.
 
 `services.basemaps`, `services.languages`, `services.selection` and `services.featureQuery` are optional. `useBasemaps` returned `BUILT_IN_BASEMAP_CATALOGUE` of `@mapcairn/core` when the app gave no basemaps.
 
@@ -431,14 +432,12 @@ export function scaleText(scale: ScaleBar): string {
 
 Who is affected: an app that listed `@mapcairn/react`, imported from `@mapcairn/sdk/react`, which re-exported it, or imported one of its names from the root of `@mapcairn/sdk`, which re-exported it too. The package is not in the release set any more, and the umbrella has no `./react` entry.
 
-What to change: take what you used from the place the table names, and remove `@mapcairn/react` from your dependencies. Its hooks were small, and nothing in the SDK needs them as public exports.
+What to change: take what you used from the place the list below names, and remove `@mapcairn/react` from your dependencies. Its hooks were small, and nothing in the SDK needs them as public exports.
 
-| `@mapcairn/react` export                                                                                                                                         | What to use in `0.3.0`                                                                                                                                              |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useReadingDirection`                                                                                                                                            | Your own hook over `dir` on `<html>`, shown below                                                                                                                   |
-| `ReadingDirection`                                                                                                                                               | The same type from `@mapcairn/core` or the root of `@mapcairn/sdk`                                                                                                  |
-| `useLatestRef`                                                                                                                                                   | `useRef` and a layout effect, shown below                                                                                                                           |
-| `useModelContextTool`, `isModelContextSupported`, `ModelContextProvider`, `ModelContextToolContentBlock`, `ModelContextToolDefinition`, `ModelContextToolResult` | Registration code of your own, shown below. A public registration is planned for a later release, in [issue 1098](https://github.com/MapCairn/mapcairn/issues/1098) |
+- `useReadingDirection`: your own hook over `dir` on `<html>`, shown below.
+- `ReadingDirection`: the same type from `@mapcairn/core` or the root of `@mapcairn/sdk`.
+- `useLatestRef`: `useRef` and a layout effect, shown below.
+- `useModelContextTool`, `isModelContextSupported`, `ModelContextProvider`, `ModelContextToolContentBlock`, `ModelContextToolDefinition` and `ModelContextToolResult`: registration code of your own, shown below. A public registration is planned for a later release, in [issue 1098](https://github.com/MapCairn/mapcairn/issues/1098).
 
 Before, in `0.2.0`:
 
@@ -482,14 +481,14 @@ export function useLatestRef<T>(value: T): RefObject<T> {
 }
 ```
 
-A WebMCP tool is registered on `document.modelContext`, where a browser has one. `registerModelContextTool` does nothing without it, logs a registration the browser refuses and returns the function that removes the tool. [`examples/embed/src/modelContext.ts`](https://github.com/MapCairn/mapcairn/blob/main/examples/embed/src/modelContext.ts) has a fuller version, which also catches a refusal thrown at once, with a React hook over it that re-registers a tool only when its name changes:
+A WebMCP tool is registered on `document.modelContext`, where a browser has one. `registerModelContextTool` does nothing without it, logs a registration the browser refuses, whether it rejects or throws at once, as `useModelContextTool` of `0.2.0` did, and returns the function that removes the tool. The `execute` function receives the tool's input, as in `0.2.0`. [`examples/embed/src/modelContext.ts`](https://github.com/MapCairn/mapcairn/blob/main/examples/embed/src/modelContext.ts) has a similar function, for a tool that takes no input, with a React hook over it that re-registers a tool only when its name changes:
 
 ```ts check
 export interface ToolDefinition {
   readonly name: string;
   readonly description: string;
   readonly inputSchema: Readonly<Record<string, unknown>>;
-  readonly execute: () => Promise<{
+  readonly execute: (input: unknown) => Promise<{
     readonly content: readonly { readonly type: "text"; readonly text: string }[];
   }>;
 }
@@ -504,11 +503,15 @@ interface ModelContext {
 export function registerModelContextTool(definition: ToolDefinition): () => void {
   const controller = new AbortController();
   const modelContext = Reflect.get(document, "modelContext") as ModelContext | undefined;
-  modelContext
-    ?.registerTool(definition, { signal: controller.signal })
-    .catch((error: unknown) => {
-      console.error(`registerTool was refused for "${definition.name}"`, error);
-    });
+  try {
+    modelContext
+      ?.registerTool(definition, { signal: controller.signal })
+      .catch((error: unknown) => {
+        console.error(`registerTool was refused for "${definition.name}"`, error);
+      });
+  } catch (error) {
+    console.error(`registerTool threw for "${definition.name}"`, error);
+  }
   return () => controller.abort();
 }
 ```
