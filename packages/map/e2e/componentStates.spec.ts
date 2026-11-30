@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
   axeViolations,
   findLongMotion,
@@ -279,15 +279,22 @@ test.describe("component states fixture", () => {
     await option.focus();
     await page.keyboard.press("Space");
     await expect(option).toBeChecked();
+    await page.keyboard.press("Enter");
+    await expect(option).not.toBeChecked();
+    await page.keyboard.press("Enter");
+    await expect(option).toBeChecked();
 
     const slider = page.getByRole("slider", { name: "Overlay opacity" });
     await slider.focus();
     await page.keyboard.press("ArrowRight");
-    await expect(slider).toHaveAttribute("aria-valuenow", "65");
+    await expect(slider).toHaveValue("65");
+    await expect(slider).toHaveAttribute("aria-valuetext", "65%");
+    await page.keyboard.press("ArrowDown");
+    await expect(slider).toHaveValue("60");
     await page.keyboard.press("Home");
-    await expect(slider).toHaveAttribute("aria-valuenow", "0");
+    await expect(slider).toHaveValue("0");
     await page.keyboard.press("End");
-    await expect(slider).toHaveAttribute("aria-valuenow", "100");
+    await expect(slider).toHaveValue("100");
 
     const metric = fixture.unitsControl.getByRole("radio", { name: "Metric" });
     const imperial = fixture.unitsControl.getByRole("radio", {
@@ -300,6 +307,78 @@ test.describe("component states fixture", () => {
     await expect(metric).toBeChecked();
     await page.keyboard.press("Space");
     await expect(imperial).toBeChecked();
+  });
+
+  test("a switch is a checkbox and a slider a range input, each named by its label", async ({
+    page,
+  }) => {
+    await new FixturePage(page).goto();
+    const option = page.getByRole("switch", { name: "Example option" });
+    await expect(option).toHaveAttribute("type", "checkbox");
+    await expect(option).toHaveAttribute("data-state", "unchecked");
+    await option.click();
+    await expect(option).toHaveAttribute("data-state", "checked");
+    // Clicking the text toggles it too, because the label is a real one.
+    await page.getByText("Example option", { exact: true }).click();
+    await expect(option).not.toBeChecked();
+
+    const slider = page.getByRole("slider", { name: "Overlay opacity" });
+    await expect(slider).toHaveAttribute("type", "range");
+    await expect(slider).toHaveValue("60");
+  });
+
+  test("a slider pages with Page Up and Page Down, by more than a step", async ({
+    page,
+  }) => {
+    await new FixturePage(page).goto();
+    const slider = page.getByRole("slider", { name: "Overlay opacity" });
+    await slider.focus();
+    // The browser's own paging, a tenth of the range in Chromium: two steps of
+    // five from 60.
+    await page.keyboard.press("PageUp");
+    await expect(slider).toHaveValue("70");
+    await page.keyboard.press("PageDown");
+    await expect(slider).toHaveValue("60");
+  });
+
+  test("a slider follows a right-to-left page", async ({ page }) => {
+    await new FixturePage(page).goto();
+    const slider = page.getByRole("slider", { name: "Overlay opacity" });
+    // The engine does not report the styles of a range input's own track, so
+    // the stylesheet is read: the track fills from the left, and from the right
+    // under a right-to-left page.
+    const fillDirections = () =>
+      page.evaluate(() => {
+        const directions: Record<string, string | undefined> = {};
+        const rules = [...document.styleSheets].flatMap((sheet) => [
+          ...sheet.cssRules,
+        ]);
+        for (const rule of rules) {
+          if (
+            !(rule instanceof CSSStyleRule) ||
+            !rule.selectorText.endsWith("::-webkit-slider-runnable-track")
+          ) {
+            continue;
+          }
+          const key = rule.selectorText.includes('[dir="rtl"]') ? "rtl" : "ltr";
+          directions[key] = /to (left|right)/.exec(
+            rule.style.backgroundImage,
+          )?.[1];
+        }
+        return directions;
+      });
+    expect(await fillDirections()).toEqual({ ltr: "right", rtl: "left" });
+    await page.evaluate(() =>
+      document.documentElement.setAttribute("dir", "rtl"),
+    );
+    await expect(slider.locator("xpath=ancestor::*[@dir][1]")).toHaveAttribute(
+      "dir",
+      "rtl",
+    );
+    // The range starts from the right, so the left arrow raises the value.
+    await slider.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(slider).toHaveValue("65");
   });
 
   test("never scrolls sideways at 320px wide", async ({ page }) => {
@@ -449,6 +528,26 @@ test.describe("component states fixture accessibility @a11y", () => {
     expect(await horizontalOverflow(page)).toEqual([]);
     const result = await findMissingFocusRings(page, 160);
     expect(result.missing).toEqual([]);
+  });
+
+  test("forced colours keep a switch's state apart by more than colour @a11y", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await new FixturePage(page).goto();
+    const track = (name: string) =>
+      page
+        .getByRole("switch", { name })
+        .locator("xpath=following-sibling::span");
+    const fill = (locator: Locator) =>
+      locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const off = track("Example option");
+    const on = track("Show zoom buttons");
+    // The state is told by more than colour: the checked track fills in a
+    // colour of its own and its thumb carries a tick the unchecked one lacks.
+    expect(await fill(on)).not.toBe(await fill(off));
+    await expect(on.locator("svg")).toHaveCount(1);
+    await expect(off.locator("svg")).toHaveCount(0);
   });
 
   test("more contrast passes axe @a11y", async ({ page }) => {

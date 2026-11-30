@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 
-import { Check } from "@phosphor-icons/react";
-import * as RadixSwitch from "@radix-ui/react-switch";
 import { useId } from "react";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import * as styles from "./Switch.css";
+import type { SwitchElement } from "./SwitchElement";
 
 /** Props for {@link Switch}. */
 export interface SwitchProps {
@@ -25,14 +26,20 @@ export interface SwitchProps {
 }
 
 /**
- * A labelled on/off switch built on the Radix Switch primitive. The label is a
- * real `label` element tied to the control, so clicking the text toggles it,
- * and the optional description is exposed through `aria-describedby`.
+ * A labelled on/off switch: a checkbox with `role="switch"`, drawn by a private
+ * Lit element. The label is a real `label` element tied to the control, so
+ * clicking the text toggles it, and the optional description is exposed
+ * through `aria-describedby`. Space and Enter toggle it.
  *
  * The on state is shown three ways: the thumb slides, the track fills with the
  * accent, and the thumb carries a tick, so it never relies on colour alone.
  * The row is at least 48px tall, and the control itself, not only its row,
  * is a target at least 44px tall around the smaller visible track.
+ *
+ * @remarks Part of it is fetched apart. Inside a `MapView` mounted in the
+ *   browser, which loads that before it draws anything, the switch is there
+ *   from its first render. Anywhere else it asks for the load itself and
+ *   appears when it has arrived, and a server's markup holds nothing for it.
  */
 export function Switch({
   label,
@@ -44,40 +51,23 @@ export function Switch({
   "data-testid": testId,
 }: SwitchProps) {
   const id = useId();
-  const descriptionId = `${id}-description`;
+  const elements = useLoadedPrivateElements();
+  if (elements.status !== "ready") {
+    return null;
+  }
   return (
-    <div
+    <PrivatePart<SwitchElement>
+      tag={elements.value.switch}
       className={className ? `${styles.row} ${className}` : styles.row}
-      data-disabled={disabled}
-      data-testid={testId ? `${testId}-row` : undefined}
-    >
-      <div className={styles.text}>
-        <label className={styles.label} htmlFor={id}>
-          {label}
-        </label>
-        {description ? (
-          <span className={styles.description} id={descriptionId}>
-            {description}
-          </span>
-        ) : null}
-      </div>
-      <RadixSwitch.Root
-        id={id}
-        className={styles.control}
-        checked={checked}
-        onCheckedChange={onCheckedChange}
-        disabled={disabled}
-        aria-describedby={description ? descriptionId : undefined}
-        data-testid={testId}
-      >
-        <span className={styles.track}>
-          <RadixSwitch.Thumb className={styles.thumb}>
-            {checked ? (
-              <Check aria-hidden="true" className={styles.tick} />
-            ) : null}
-          </RadixSwitch.Thumb>
-        </span>
-      </RadixSwitch.Root>
-    </div>
+      configure={(element) => {
+        element.label = label;
+        element.description = description;
+        element.checked = checked;
+        element.disabled = disabled;
+        element.controlId = id;
+        element.testId = testId;
+        element.setChecked = onCheckedChange;
+      }}
+    />
   );
 }

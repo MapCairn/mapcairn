@@ -5,6 +5,8 @@ import { createLazyDefinition } from "./lazyDefinition";
 /** The tag names this copy of the package defined its private elements under. */
 export interface PrivateElementTags {
   readonly segmented: string;
+  readonly slider: string;
+  readonly switch: string;
 }
 
 /**

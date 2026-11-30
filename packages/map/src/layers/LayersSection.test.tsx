@@ -646,8 +646,9 @@ describe("LayersSection", () => {
       const radius = screen.getByTestId("layer-control-sample-heat-radius");
       expect(radius).toHaveTextContent("Radius");
       expect(radius).toHaveTextContent("20 px");
-      fireEvent.keyDown(within(radius).getByRole("slider"), {
-        key: "ArrowRight",
+      // A range input's own keys are the browser's, so the test moves it.
+      fireEvent.input(within(radius).getByRole("slider"), {
+        target: { value: "22" },
       });
       await waitFor(() =>
         expect(layers().layers[0]?.controls.radius).toBe("22"),
@@ -1087,7 +1088,7 @@ describe("LayersSection", () => {
     const slider = within(
       screen.getByTestId("layer-control-sample-imagery-opacity"),
     ).getByRole("slider");
-    fireEvent.keyDown(slider, { key: "ArrowLeft" });
+    fireEvent.input(slider, { target: { value: "0.75" } });
     expect(
       layers().layers.find((l) => l.definition.id === "sample-imagery")
         ?.controls.opacity,

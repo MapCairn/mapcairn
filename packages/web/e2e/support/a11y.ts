@@ -89,8 +89,8 @@ export function inspectControls(page: Page): Promise<ControlReport> {
       if (label) {
         return label;
       }
-      // Every labelable element (a button too, as Radix switches are) takes
-      // its name from a <label for>.
+      // Every labelable element (a button too) takes its name from a
+      // <label for>.
       if ("labels" in element && element.labels instanceof NodeList) {
         const labels = [...(element.labels as NodeListOf<HTMLLabelElement>)]
           .map((entry) => entry.textContent?.trim() ?? "")
@@ -222,25 +222,17 @@ export async function findMissingFocusRings(
         );
       }
       // A ring may be drawn on the element or on its ::after layer (the map
-      // region draws it there, above the engine canvas). A slider thumb's box
-      // and a switch's box are their 44px hit areas, so `Slider` rings the
-      // visible circle inside it and `Switch` rings the visible track.
+      // region draws it there, above the engine canvas).
       const ringed = (style: CSSStyleDeclaration) =>
         (style.outlineStyle !== "none" &&
           Number.parseFloat(style.outlineWidth) >= 2) ||
         (style.boxShadow !== "none" && style.boxShadow !== "");
-      const role = element.getAttribute("role");
-      const innerVisual =
-        role === "slider" || role === "switch"
-          ? element.firstElementChild
-          : null;
       return {
         key: path.join("/"),
         label: `${element.tagName.toLowerCase()} "${(element.getAttribute("aria-label") ?? element.textContent ?? "").trim().slice(0, 40)}"`,
         visible:
           ringed(getComputedStyle(element)) ||
-          ringed(getComputedStyle(element, "::after")) ||
-          (innerVisual !== null && ringed(getComputedStyle(innerVisual))),
+          ringed(getComputedStyle(element, "::after")),
       };
     });
     if (focused === null) {

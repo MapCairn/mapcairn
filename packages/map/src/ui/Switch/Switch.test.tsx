@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Switch } from "./Switch";
+
+/*
+ * The switch's own behaviour is in `SwitchElement.test.ts`. These cases cover
+ * what the React part hands the element and takes back from it.
+ */
 
 function Controlled({ initial = false }: { initial?: boolean }) {
   const [checked, setChecked] = useState(initial);
@@ -18,16 +23,50 @@ function Controlled({ initial = false }: { initial?: boolean }) {
 }
 
 describe("Switch", () => {
-  it("exposes a switch role named by its visible label", () => {
+  it("hands the label, description and state to the element", () => {
     render(
-      <Switch label="Show scale" checked={false} onCheckedChange={vi.fn()} />,
+      <Switch
+        label="Show scale"
+        description="Adds a distance bar to the map."
+        checked
+        onCheckedChange={vi.fn()}
+      />,
     );
+
     const control = screen.getByRole("switch", { name: "Show scale" });
-    expect(control.getAttribute("aria-checked")).toBe("false");
-    expect(screen.getByText("Show scale").tagName).toBe("LABEL");
+    expect(control).toBeChecked();
+    expect(control).toHaveAccessibleDescription(
+      "Adds a distance bar to the map.",
+    );
   });
 
-  it("toggles when the label is clicked", () => {
+  it("reports the next state to its parent, which keeps it", async () => {
+    render(<Controlled />);
+    const control = screen.getByRole("switch");
+    const state = () => control.getAttribute("data-state");
+
+    control.click();
+    // `data-state` is drawn from what the parent kept, not from the box.
+    await waitFor(() => expect(state()).toBe("checked"));
+    expect(control).toBeChecked();
+
+    screen.getByText("Show scale").click();
+    await waitFor(() => expect(state()).toBe("unchecked"));
+    expect(control).not.toBeChecked();
+  });
+
+  it("follows the checked prop when the parent changes it", () => {
+    const { rerender } = render(
+      <Switch label="Show scale" checked={false} onCheckedChange={vi.fn()} />,
+    );
+    expect(screen.getByRole("switch")).not.toBeChecked();
+
+    rerender(<Switch label="Show scale" checked onCheckedChange={vi.fn()} />);
+
+    expect(screen.getByRole("switch")).toBeChecked();
+  });
+
+  it("stays as the parent has it when the parent ignores a click", async () => {
     const onCheckedChange = vi.fn();
     render(
       <Switch
@@ -36,72 +75,14 @@ describe("Switch", () => {
         onCheckedChange={onCheckedChange}
       />,
     );
-    fireEvent.click(screen.getByText("Show scale"));
+
+    screen.getByRole("switch").click();
+
     expect(onCheckedChange).toHaveBeenCalledWith(true);
+    await waitFor(() => expect(screen.getByRole("switch")).not.toBeChecked());
   });
 
-  it("toggles from the keyboard with Space", () => {
-    render(<Controlled />);
-    const control = screen.getByRole("switch");
-    control.focus();
-    // Radix renders a button, so Space activates it as a click.
-    fireEvent.click(control);
-    expect(control.getAttribute("aria-checked")).toBe("true");
-    fireEvent.click(control);
-    expect(control.getAttribute("aria-checked")).toBe("false");
-  });
-
-  it("is a native button that is reachable by Tab and takes Enter and Space", () => {
-    render(<Controlled />);
-    const control = screen.getByRole("switch");
-    expect(control.tagName).toBe("BUTTON");
-    expect(control.getAttribute("type")).toBe("button");
-    expect(control.hasAttribute("tabindex")).toBe(false);
-  });
-
-  it("reflects the controlled checked state in aria and data attributes", () => {
-    render(<Controlled initial />);
-    const control = screen.getByRole("switch");
-    expect(control.getAttribute("aria-checked")).toBe("true");
-    expect(control.getAttribute("data-state")).toBe("checked");
-  });
-
-  it("shows a tick on the thumb only when on, so the state is not colour or position alone", () => {
-    const { rerender } = render(
-      <Switch label="Show scale" checked={false} onCheckedChange={vi.fn()} />,
-    );
-    expect(screen.getByRole("switch").querySelector("svg")).toBeNull();
-    rerender(<Switch label="Show scale" checked onCheckedChange={vi.fn()} />);
-    const tick = screen.getByRole("switch").querySelector("svg");
-    expect(tick).not.toBeNull();
-    expect(tick?.getAttribute("aria-hidden")).toBe("true");
-  });
-
-  it("describes the control with the description text", () => {
-    render(
-      <Switch
-        label="Show scale"
-        description="Adds a distance bar to the map."
-        checked={false}
-        onCheckedChange={vi.fn()}
-      />,
-    );
-    const control = screen.getByRole("switch", { name: "Show scale" });
-    expect(control).toHaveAccessibleDescription(
-      "Adds a distance bar to the map.",
-    );
-  });
-
-  it("has no description relation when no description is given", () => {
-    render(
-      <Switch label="Show scale" checked={false} onCheckedChange={vi.fn()} />,
-    );
-    expect(screen.getByRole("switch").hasAttribute("aria-describedby")).toBe(
-      false,
-    );
-  });
-
-  it("does not toggle when disabled", () => {
+  it("does not report a toggle when disabled", () => {
     const onCheckedChange = vi.fn();
     render(
       <Switch
@@ -111,22 +92,24 @@ describe("Switch", () => {
         onCheckedChange={onCheckedChange}
       />,
     );
-    const control = screen.getByRole("switch");
-    expect(control).toBeDisabled();
-    fireEvent.click(control);
-    fireEvent.click(screen.getByText("Show scale"));
+
+    screen.getByRole("switch").click();
+    screen.getByText("Show scale").click();
+
+    expect(screen.getByRole("switch")).toBeDisabled();
     expect(onCheckedChange).not.toHaveBeenCalled();
   });
 
-  it("gives each instance its own label association", () => {
+  it("gives each switch its own label association", () => {
     render(
       <>
         <Switch label="One" checked={false} onCheckedChange={vi.fn()} />
         <Switch label="Two" checked onCheckedChange={vi.fn()} />
       </>,
     );
-    expect(screen.getByRole("switch", { name: "One" })).toBeTruthy();
-    expect(screen.getByRole("switch", { name: "Two" })).toBeTruthy();
+
+    expect(screen.getByRole("switch", { name: "One" })).not.toBeChecked();
+    expect(screen.getByRole("switch", { name: "Two" })).toBeChecked();
   });
 
   it("passes data-testid to the control and a class name to the row", () => {
@@ -139,6 +122,7 @@ describe("Switch", () => {
         className="extra"
       />,
     );
+
     expect(screen.getByTestId("scale")).toBe(screen.getByRole("switch"));
     expect(screen.getByTestId("scale-row").className).toContain("extra");
   });

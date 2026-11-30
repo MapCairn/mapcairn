@@ -503,40 +503,43 @@ describe("zoom buttons", () => {
 
   it("is on by default with a fine pointer", () => {
     renderSettings({ finePointer: true });
-    expect(zoomSwitch()).toHaveAttribute("aria-checked", "true");
+    expect(zoomSwitch()).toBeChecked();
   });
 
   it("is off by default on touch", () => {
     renderSettings({ finePointer: false });
-    expect(zoomSwitch()).toHaveAttribute("aria-checked", "false");
+    expect(zoomSwitch()).not.toBeChecked();
   });
 
   it("follows the device default live while nothing is stored", () => {
     const { preferences } = renderSettings({ finePointer: true });
     act(() => preferences.set({ finePointer: false }));
-    expect(zoomSwitch()).toHaveAttribute("aria-checked", "false");
+    expect(zoomSwitch()).not.toBeChecked();
   });
 
   it("stores an explicit true when turned on, and keeps it on every device", () => {
     const { settings, preferences } = renderSettings({ finePointer: false });
     fireEvent.click(zoomSwitch());
     expect(settings.get().zoomButtons).toBe(true);
-    expect(zoomSwitch()).toHaveAttribute("aria-checked", "true");
+    // `data-state` is drawn from what the settings kept; the box turns itself.
+    expect(zoomSwitch()).toHaveAttribute("data-state", "checked");
     act(() => preferences.set({ finePointer: true }));
     act(() => preferences.set({ finePointer: false }));
-    expect(zoomSwitch()).toHaveAttribute("aria-checked", "true");
+    expect(zoomSwitch()).toHaveAttribute("data-state", "checked");
+    expect(zoomSwitch()).toBeChecked();
   });
 
   it("stores an explicit false when turned off with a fine pointer", () => {
     const { settings } = renderSettings({ finePointer: true });
     fireEvent.click(zoomSwitch());
     expect(settings.get().zoomButtons).toBe(false);
-    expect(zoomSwitch()).toHaveAttribute("aria-checked", "false");
+    expect(zoomSwitch()).toHaveAttribute("data-state", "unchecked");
+    expect(zoomSwitch()).not.toBeChecked();
   });
 
   it("shows a stored false even with a fine pointer", () => {
     renderSettings({ finePointer: true, initial: { zoomButtons: false } });
-    expect(zoomSwitch()).toHaveAttribute("aria-checked", "false");
+    expect(zoomSwitch()).not.toBeChecked();
   });
 
   it("is toggled by clicking its label", () => {
