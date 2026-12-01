@@ -5,7 +5,6 @@ export * from "./Chip";
 export * from "./Icon";
 export * from "./IconButton";
 export * from "./LiveRegion";
-export * from "./SegmentedControl";
 export * from "./SkipLink";
 export * from "./Slider";
 export * from "./StatusMessage";

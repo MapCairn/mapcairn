@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { Bounds, LatLng, TravelMode } from "@mapcairn/core";
-import {
-  Bicycle,
-  Car,
-  Footprints,
-  Path,
-  Trash,
-  Warning,
-} from "@phosphor-icons/react";
-import { type ReactNode, useEffect, useId, useMemo, useRef } from "react";
+import type { Bounds, LatLng } from "@mapcairn/core";
+import { useId, useMemo } from "react";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import {
@@ -20,37 +13,13 @@ import {
   useSettings,
 } from "../../services";
 import { useAnyStandIn } from "../../services/standIns";
-import { Button } from "../../ui/Button";
-import { Icon } from "../../ui/Icon";
 import { useAnnounce } from "../../ui/LiveRegion";
-import { SegmentedControl } from "../../ui/SegmentedControl";
-import { VisuallyHidden } from "../../ui/VisuallyHidden";
 import * as styles from "./Directions.css";
-import type { DirectionsResultElement } from "./DirectionsResultElement";
-import type { DirectionsStopsElement } from "./DirectionsStopsElement";
-import {
-  areaButton,
-  areaOptions,
-  type ErrorContent,
-  errorContent,
-  loadingText,
-  modeOptions,
-  resultContent,
-  routeBusy,
-  stopsContent,
-} from "./directionsContent";
-import type { PlaceSearchElement } from "./PlaceSearchElement";
+import type { DirectionsPanelElement } from "./DirectionsPanelElement";
+import { panelContent, panelStatus, stopsContent } from "./directionsContent";
 import { placeSearchContent } from "./placeSearchContent";
-import { resultShown, revealResult } from "./resultReveal";
-import { removeStopKeepingFocus } from "./stopFocus";
 import type { UseDirections } from "./useDirections";
 import { useFreeCentre } from "./useFreeCentre";
-
-const MODE_ICONS: Readonly<Record<TravelMode, typeof Car>> = {
-  drive: Car,
-  walk: Footprints,
-  cycle: Bicycle,
-};
 
 /** Props for {@link DirectionsPanel}. */
 export interface DirectionsPanelProps {
@@ -70,38 +39,9 @@ export interface DirectionsPanelProps {
    * the catalogue's `tools.directions.note`, which does not name the service.
    * A host names its routing service here.
    */
-  readonly note?: ReactNode;
+  readonly note?: string;
   /** The level of the group headings, one below the sheet's title. Defaults to 3. */
   readonly headingLevel?: 3 | 4;
-}
-
-function ErrorStatus({
-  error,
-  onRetry,
-}: {
-  error: ErrorContent;
-  onRetry: () => void;
-}) {
-  const { t } = useMessages();
-  return (
-    <div className={styles.group} data-testid="directions-error">
-      <p className={styles.statusLine}>
-        <Icon icon={Warning} className={styles.errorIcon} />
-        <span>{error.message}</span>
-      </p>
-      {error.retryable ? (
-        <div className={styles.actions}>
-          <Button
-            variant="secondary"
-            data-testid="directions-retry"
-            onClick={onRetry}
-          >
-            {t("tools.tryAgain", {})}
-          </Button>
-        </div>
-      ) : null}
-    </div>
-  );
 }
 
 /**
@@ -109,6 +49,11 @@ function ErrorStatus({
  * by tapping the map, at the map centre, from a place search or from the
  * dropped pin, and reordered or removed with buttons), the way of travelling,
  * "Get route", the travel time areas and the result.
+ *
+ * The panel is drawn by a private element (`DirectionsPanelElement`). This
+ * part reads the services and the map, looks up the words and passes the
+ * actions on. It is absent until the private elements have loaded, which
+ * `MapView` waits for before it draws anything.
  *
  * @remarks Every action a pointer can do has a button: adding a stop at the
  *   map centre stands in for a tap on the map, and Move up, Move down and
@@ -133,44 +78,29 @@ export function DirectionsPanel({
   const { reducedMotion } = usePreferences();
   const hasPlaceSearch = !useAnyStandIn("search");
   const centre = useFreeCentre();
-  const stopsElement = useRef<DirectionsStopsElement>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
-  const Heading = `h${headingLevel}` as const;
-  const stopsId = useId();
-  const searchId = useId();
-  const routeId = useId();
+  const direction = useReadingDirection();
   const searchProvider = useSearchProvider();
   const announce = useAnnounce();
-  const areaId = useId();
-  const { state, stops, mode } = directions;
-  const busy = state.status === "loading";
-  const full = !directions.canAddStop;
-  const needsTwo = stops.length < 2;
+  const idPrefix = useId();
   const elements = useLoadedPrivateElements();
+  const { state, stops, mode } = directions;
+  const full = !directions.canAddStop;
   const hasPin = pin !== null;
-  // A new object would draw the group again on every commit.
+  // A new object would draw the panel again on every commit, so each set of
+  // words is rebuilt only when what it depends on changes.
+  const words = useMemo(
+    () => panelContent(messages, format, note),
+    [messages, format, note],
+  );
   const stopsWords = useMemo(
     () => stopsContent(messages, stops, { full, hasPin }),
     [messages, stops, full, hasPin],
   );
   const searchWords = useMemo(() => placeSearchContent(messages), [messages]);
-  const outcome = state.status === "done" ? state.result : null;
-  // A new object would draw the card again on every commit, so the words are
-  // rebuilt only when what they depend on changes.
-  const resultWords = useMemo(
-    () =>
-      outcome === null
-        ? null
-        : resultContent(messages, format, outcome, settings.units),
-    [messages, format, outcome, settings.units],
+  const status = useMemo(
+    () => panelStatus(messages, format, state, settings.units),
+    [messages, format, state, settings.units],
   );
-
-  const shown = resultShown(state);
-  useEffect(() => {
-    if (shown) {
-      revealResult(resultRef.current, reducedMotion);
-    }
-  }, [shown, reducedMotion]);
 
   const addAtCentre = () => {
     const position = centre.position();
@@ -185,156 +115,40 @@ export function DirectionsPanel({
     }
   };
 
-  const remove = (id: string) => {
-    removeStopKeepingFocus(
-      directions.removeStop,
-      id,
-      stopsElement.current?.heading ?? null,
-    );
-  };
-
+  if (elements.status !== "ready") {
+    return null;
+  }
   return (
-    <div className={styles.panel} data-testid="directions-panel">
-      {elements.status === "ready" ? (
-        <PrivatePart<DirectionsStopsElement>
-          tag={elements.value.directionsStops}
-          className={styles.elementHost}
-          elementRef={stopsElement}
-          configure={(group) => {
-            group.headingId = stopsId;
-            group.headingLevel = headingLevel;
-            group.content = stopsWords;
-            group.addAtCentre = addAtCentre;
-            group.addPin = addPin;
-            group.moveStop = directions.moveStop;
-            group.removeStop = remove;
-          }}
-        />
-      ) : null}
-
-      <section className={styles.group} aria-labelledby={routeId}>
-        {/* The controls name themselves, and the room matters on a half-height sheet. */}
-        <VisuallyHidden as={Heading} id={routeId}>
-          {t("tools.directions.route", {})}
-        </VisuallyHidden>
-        <SegmentedControl
-          label={t("tools.directions.travelMode", {})}
-          options={modeOptions(format).map(({ value, label }) => ({
-            value,
-            label,
-            icon: <Icon icon={MODE_ICONS[value]} />,
-          }))}
-          value={mode}
-          onValueChange={(next) => directions.setMode(next as TravelMode)}
-          data-testid="directions-mode"
-        />
-        <div className={styles.actions}>
-          <Button
-            icon={Path}
-            disabled={needsTwo}
-            busy={routeBusy(state)}
-            data-testid="directions-get-route"
-            onClick={directions.requestRoute}
-          >
-            {t("tools.directions.getRoute", {})}
-          </Button>
-          {busy ? (
-            <Button
-              variant="quiet"
-              data-testid="directions-cancel"
-              onClick={directions.cancel}
-            >
-              {t("tools.directions.cancel", {})}
-            </Button>
-          ) : null}
-        </div>
-        {needsTwo ? (
-          <p className={styles.hint}>{t("tools.directions.needTwo", {})}</p>
-        ) : null}
-      </section>
-
-      {hasPlaceSearch && elements.status === "ready" ? (
-        <PrivatePart<PlaceSearchElement>
-          tag={elements.value.placeSearch}
-          className={styles.elementHost}
-          configure={(search) => {
-            search.headingId = searchId;
-            search.headingLevel = headingLevel;
-            search.content = searchWords;
-            search.full = full;
-            search.searchProvider = searchProvider;
-            search.messages = messages;
-            search.announce = announce;
-            search.getBias = getBias;
-            search.addStop = directions.addStop;
-          }}
-        />
-      ) : null}
-
-      <section className={styles.group} aria-labelledby={areaId}>
-        <Heading id={areaId} className={styles.groupHeading}>
-          {t("tools.directions.areaHeading", {})}
-        </Heading>
-        <p className={styles.hint}>{t("tools.directions.areaHint", {})}</p>
-        <div className={styles.actions} data-testid="directions-area-actions">
-          {areaOptions(messages).map(({ minutes, label, description }) => {
-            const { busy: working, pressed } = areaButton(state, minutes);
-            return (
-              <Button
-                key={minutes}
-                variant="secondary"
-                disabled={stops.length < 1}
-                busy={working}
-                aria-pressed={pressed}
-                aria-label={description}
-                data-testid={`directions-area-${minutes}`}
-                onClick={() => directions.requestArea(minutes)}
-              >
-                {label}
-              </Button>
-            );
-          })}
-        </div>
-        <p className={styles.hint} data-testid="directions-note">
-          {note ?? t("tools.directions.note", {})}
-        </p>
-      </section>
-
-      <div ref={resultRef} data-testid="directions-status">
-        {state.status === "loading" ? (
-          <p className={styles.hint} data-testid="directions-loading">
-            {loadingText(messages, state.request)}
-          </p>
-        ) : null}
-        {state.status === "error" ? (
-          <ErrorStatus
-            error={errorContent(format, state.kind, state.request)}
-            onRetry={directions.retry}
-          />
-        ) : null}
-        {resultWords !== null && elements.status === "ready" ? (
-          <PrivatePart<DirectionsResultElement>
-            tag={elements.value.directionsResult}
-            className={styles.elementHost}
-            configure={(card) => {
-              card.content = resultWords;
-            }}
-          />
-        ) : null}
-      </div>
-
-      {stops.length > 0 ? (
-        <div className={styles.actions}>
-          <Button
-            variant="quiet"
-            icon={Trash}
-            data-testid="directions-clear"
-            onClick={directions.clear}
-          >
-            {t("tools.directions.clear", {})}
-          </Button>
-        </div>
-      ) : null}
-    </div>
+    <PrivatePart<DirectionsPanelElement>
+      tag={elements.value.directionsPanel}
+      className={styles.elementHost}
+      configure={(panel) => {
+        panel.idPrefix = idPrefix;
+        panel.headingLevel = headingLevel;
+        panel.content = words;
+        panel.stopsWords = stopsWords;
+        panel.searchWords = hasPlaceSearch ? searchWords : null;
+        panel.status = status;
+        panel.state = state;
+        panel.mode = mode;
+        panel.direction = direction;
+        panel.reducedMotion = reducedMotion;
+        panel.searchProvider = searchProvider;
+        panel.messages = messages;
+        panel.announce = announce;
+        panel.getBias = getBias;
+        panel.addAtCentre = addAtCentre;
+        panel.addPin = addPin;
+        panel.moveStop = directions.moveStop;
+        panel.removeStop = directions.removeStop;
+        panel.addStop = directions.addStop;
+        panel.setMode = directions.setMode;
+        panel.requestRoute = directions.requestRoute;
+        panel.requestArea = directions.requestArea;
+        panel.retry = directions.retry;
+        panel.cancel = directions.cancel;
+        panel.clear = directions.clear;
+      }}
+    />
   );
 }

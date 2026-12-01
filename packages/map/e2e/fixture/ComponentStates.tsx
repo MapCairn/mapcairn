@@ -12,17 +12,20 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { type ReactNode, useState } from "react";
+import { PrivatePart } from "../../src/lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../src/lit/usePrivateElements";
 import {
   Button,
   Chip,
   IconButton,
-  SegmentedControl,
   Slider,
   StatusMessage,
   Surface,
   Switch,
   VisuallyHidden,
 } from "../../src/ui";
+import * as segmented from "../../src/ui/SegmentedControl/SegmentedControl.css";
+import type { SegmentedControlElement } from "../../src/ui/SegmentedControl/SegmentedControlElement";
 import type { ComponentName } from "./componentNames";
 import * as styles from "./fixture.css";
 
@@ -315,6 +318,39 @@ function SliderDemo() {
   );
 }
 
+/**
+ * The private segmented control, drawn as a React part draws a private
+ * element: no React component wraps it.
+ */
+function SegmentedStates({
+  label,
+  options,
+  value,
+  onChoose,
+  disabled = false,
+}: {
+  readonly label: string;
+  readonly options: SegmentedControlElement["options"];
+  readonly value: string;
+  readonly onChoose: (value: string) => void;
+  readonly disabled?: boolean;
+}) {
+  const elements = useLoadedPrivateElements();
+  return elements.status === "ready" ? (
+    <PrivatePart<SegmentedControlElement>
+      tag={elements.value.segmented}
+      className={`${segmented.group} ${styles.fullWidth}`}
+      configure={(control) => {
+        control.label = label;
+        control.options = options;
+        control.value = value;
+        control.disabled = disabled;
+        control.choose = onChoose;
+      }}
+    />
+  ) : null;
+}
+
 function SegmentedControlDemo() {
   const [units, setUnits] = useState("metric");
   return (
@@ -324,27 +360,25 @@ function SegmentedControlDemo() {
     >
       <ul className={styles.states}>
         <State label="Default" wide>
-          <SegmentedControl
-            className={styles.fullWidth}
+          <SegmentedStates
             label="Units"
             options={[
               { value: "metric", label: "Metric" },
               { value: "imperial", label: "Imperial" },
             ]}
             value={units}
-            onValueChange={setUnits}
+            onChoose={setUnits}
           />
         </State>
         <State label="Disabled" wide>
-          <SegmentedControl
-            className={styles.fullWidth}
+          <SegmentedStates
             label="Distance units"
             options={[
               { value: "km", label: "Kilometres" },
               { value: "mi", label: "Miles" },
             ]}
             value="km"
-            onValueChange={keep}
+            onChoose={keep}
             disabled
           />
         </State>
