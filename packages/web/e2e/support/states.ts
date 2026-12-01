@@ -308,15 +308,40 @@ export async function advanceTourTo(
 }
 
 /**
- * Waits until no `[data-chrome]` box moves between two reads a frame apart
- * (with reduced motion the sheet and slots move without animation, but the
- * layout still settles over a few ResizeObserver rounds).
+ * Waits until no `[data-chrome]` box moves between two reads, each taken after
+ * a frame the browser has drawn and with every animation that ends finished.
+ * The layout settles over a few ResizeObserver rounds, and a transition holds
+ * its box at the start until the browser draws the frame that starts it, which
+ * on a busy machine can be late. That includes the 0.01 ms transitions of
+ * reduced motion.
+ *
+ * @remarks `requestAnimationFrame` cannot show that a frame was drawn: under
+ *   the clock that `fastCredits` installs it is a timer. The clock leaves
+ *   `IntersectionObserver` alone, and an observer first reports when the
+ *   browser next updates the rendering.
  */
 export async function waitForStableLayout(page: Page): Promise<void> {
   const read = () =>
     page.evaluate(async () => {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const underWay = () =>
+        document.getAnimations().filter(
+          (animation) =>
+            animation.playState === "running" &&
+            // An endless animation never finishes, and moves no slot.
+            animation.effect?.getComputedTiming().endTime !==
+              Number.POSITIVE_INFINITY,
+        );
+      await new Promise<void>((resolve) => {
+        const observer = new IntersectionObserver(() => {
+          observer.disconnect();
+          resolve();
+        });
+        observer.observe(document.documentElement);
+      });
+      for (let moving = underWay(); moving.length > 0; moving = underWay()) {
+        // A transition that another one replaces rejects, which is as final.
+        await Promise.allSettled(moving.map((animation) => animation.finished));
+      }
       return [...document.querySelectorAll("[data-chrome]")]
         .map((element) => {
           const box = element.getBoundingClientRect();
