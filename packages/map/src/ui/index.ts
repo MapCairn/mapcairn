@@ -3,7 +3,6 @@
 export * from "./Button";
 export * from "./Chip";
 export * from "./ControlGroup";
-export * from "./EmptyState";
 export * from "./Icon";
 export * from "./IconButton";
 export * from "./Isolate";
