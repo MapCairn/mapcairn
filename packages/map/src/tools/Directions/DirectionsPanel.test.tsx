@@ -11,7 +11,7 @@ import {
   MAX_DIRECTION_STOPS,
   type SearchResult,
 } from "@mapcairn/core";
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -19,7 +19,13 @@ import {
   testChromeLayout,
   testMapContext,
 } from "../../chrome/MapChrome/chromeTestHarness";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../../reactElementTestHarness";
 import { ActiveMessagesContext } from "../../services/activeMessages";
+import { StandInsContext } from "../../services/standIns";
 import { DirectionsPanel } from "./DirectionsPanel";
 import { useDirections } from "./useDirections";
 
@@ -27,6 +33,15 @@ const DEFAULT_DIRECTIONS_NOTE = EN_GB_CATALOGUE["tools.directions.note"];
 
 const PARIS: LatLng = { lat: 48.8566, lng: 2.3522 };
 const NAIROBI: LatLng = { lat: -1.2921, lng: 36.8219 };
+
+drawElementsWithEvents();
+
+/** Renders as `renderChrome` does, with the elements the panel composes drawn. */
+function draw(...args: Parameters<typeof renderChrome>) {
+  const view = renderChrome(...args);
+  drawPendingElements();
+  return view;
+}
 
 function Harness({
   pin = null,
@@ -59,7 +74,7 @@ function setup(
   } = {},
   services = createFakeServices(),
 ) {
-  const view = renderChrome(<Harness {...props} />, {
+  const view = draw(<Harness {...props} />, {
     services,
     layout: testChromeLayout(),
   });
@@ -256,7 +271,7 @@ describe("adding a stop by search", () => {
 
 describe("the place search group", () => {
   it("is a region named by its heading, at the level the panel is given", () => {
-    renderChrome(<Harness headingLevel={4} />, {
+    draw(<Harness headingLevel={4} />, {
       services: createFakeServices(),
       layout: testChromeLayout(),
     });
@@ -323,7 +338,7 @@ describe("the place search group", () => {
         </ActiveMessagesContext.Provider>
       );
     }
-    renderChrome(<Switchable />, {
+    draw(<Switchable />, {
       services: createFakeServices(),
       layout: testChromeLayout(),
     });
@@ -548,7 +563,7 @@ describe("the result card's units", () => {
 
 describe("the stops group", () => {
   it("is a region named by its heading, at the level the panel is given", () => {
-    renderChrome(<Harness headingLevel={4} />, {
+    draw(<Harness headingLevel={4} />, {
       services: createFakeServices(),
       layout: testChromeLayout(),
     });
@@ -567,7 +582,7 @@ describe("the stops group", () => {
       setPin = update;
       return <Harness pin={pin} />;
     }
-    renderChrome(<Pinned />, {
+    draw(<Pinned />, {
       services: createFakeServices(),
       layout: testChromeLayout(),
     });
@@ -600,7 +615,7 @@ describe("the stops group", () => {
         </ActiveMessagesContext.Provider>
       );
     }
-    renderChrome(<Switchable />, {
+    draw(<Switchable />, {
       services: createFakeServices(),
       layout: testChromeLayout(),
     });
@@ -638,7 +653,7 @@ describe("the result card's language", () => {
       );
     }
     const services = createFakeServices();
-    renderChrome(<Switchable />, { services, layout: testChromeLayout() });
+    draw(<Switchable />, { services, layout: testChromeLayout() });
     addCentreStops(2);
     click("Get route");
     await flush();
@@ -745,7 +760,7 @@ describe("a travel time area", () => {
 describe("the map centre the panel uses", () => {
   it("is the middle of the part of the map the bottom sheet leaves free", () => {
     const adapter = new FakeMapAdapter();
-    renderChrome(<Harness />, {
+    draw(<Harness />, {
       map: testMapContext({ adapter }),
       layout: testChromeLayout({ viewport: { width: 390, height: 800 } }),
     });
@@ -758,7 +773,7 @@ describe("the map centre the panel uses", () => {
 
   it("is beside the side panel on a wide screen", () => {
     const adapter = new FakeMapAdapter();
-    renderChrome(<Harness />, {
+    draw(<Harness />, {
       map: testMapContext({ adapter }),
       layout: testChromeLayout({
         layout: "panel",
@@ -770,6 +785,72 @@ describe("the map centre the panel uses", () => {
     expect(screen.getByTestId("directions-stop-row")).toHaveTextContent(
       formatLatLng(adapter.unproject({ x: 846, y: 360 })),
     );
+  });
+});
+
+describe("what the panel hands its element besides", () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute("dir");
+  });
+
+  it("shows the way of travelling the person chose as the chosen one", () => {
+    setup();
+    fireEvent.click(screen.getByRole("radio", { name: "Walk" }));
+    expect(screen.getByRole("radio", { name: "Walk" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Drive" })).not.toBeChecked();
+  });
+
+  it("writes its own words again when the note or the catalogue changes", () => {
+    const afrikaans = new FakeMessageCatalogue({
+      language: "af",
+      overrides: { "tools.directions.getRoute": "Kry roete" },
+    });
+    let change: (next: {
+      note?: string;
+      messages?: FakeMessageCatalogue;
+    }) => void = () => {};
+    function Switchable() {
+      const [{ note, messages }, update] = useState<{
+        note?: string;
+        messages?: FakeMessageCatalogue;
+      }>({});
+      change = update;
+      return (
+        <ActiveMessagesContext.Provider value={messages ?? null}>
+          <Harness note={note} />
+        </ActiveMessagesContext.Provider>
+      );
+    }
+    draw(<Switchable />, { layout: testChromeLayout() });
+
+    act(() => change({ note: "Sends the stops." }));
+    expect(screen.getByTestId("directions-note")).toHaveTextContent(
+      "Sends the stops.",
+    );
+
+    act(() => change({ messages: afrikaans }));
+    expect(screen.getByTestId("directions-get-route")).toHaveTextContent(
+      "Kry roete",
+    );
+  });
+
+  it("hands the page's reading direction to the travel mode switch", () => {
+    document.documentElement.setAttribute("dir", "rtl");
+    setup();
+    expect(
+      screen.getByRole("radiogroup", { name: "Travel mode" }),
+    ).toHaveAttribute("dir", "rtl");
+  });
+
+  it("leaves the place search out where the search provider only stands in", () => {
+    draw(
+      <StandInsContext.Provider value={new Set(["search"])}>
+        <Harness />
+      </StandInsContext.Provider>,
+      { layout: testChromeLayout() },
+    );
+    expect(screen.queryByTestId("directions-search-input")).toBeNull();
+    expect(screen.getByTestId("directions-get-route")).toBeInTheDocument();
   });
 });
 

@@ -167,6 +167,12 @@ describe("buttonTemplate", () => {
     expect(target.querySelector(".count")?.textContent).toBe("3 on");
   });
 
+  it("says whether it is pressed, both ways, only when it is told", () => {
+    expect(draw({ pressed: true }).getAttribute("aria-pressed")).toBe("true");
+    expect(draw({ pressed: false }).getAttribute("aria-pressed")).toBe("false");
+    expect(draw().hasAttribute("aria-pressed")).toBe(false);
+  });
+
   it("draws a loader while busy even when it had no icon", () => {
     expect(pathOf(draw({ busy: true }))).toBe(CIRCLE_NOTCH_ICON.path);
   });

@@ -120,6 +120,33 @@ export interface ErrorContent {
   readonly retryable: boolean;
 }
 
+/** Every word of the panel that does not depend on the directions. */
+export interface PanelContent {
+  /** The route group's heading, which is not shown. */
+  readonly routeHeading: string;
+  /** The travel mode switch's accessible name. */
+  readonly travelMode: string;
+  readonly modes: readonly ModeOption[];
+  readonly getRoute: string;
+  readonly cancel: string;
+  /** Says a route needs two stops. */
+  readonly needTwo: string;
+  readonly areaHeading: string;
+  readonly areaHint: string;
+  readonly areas: readonly AreaOption[];
+  /** What a request sends and to whom. */
+  readonly note: string;
+  readonly tryAgain: string;
+  readonly clear: string;
+}
+
+/** What the panel's status block shows. */
+export type PanelStatus =
+  | { readonly kind: "none" }
+  | { readonly kind: "loading"; readonly text: string }
+  | { readonly kind: "error"; readonly error: ErrorContent }
+  | { readonly kind: "result"; readonly content: ResultContent };
+
 /** The failures a second request may get past. A route that cannot be found stays so. */
 const RETRYABLE: ReadonlySet<DirectionsFailure> = new Set([
   "network",
@@ -349,4 +376,55 @@ export function resultContent(
   return result.kind === "route"
     ? routeContent(messages, format, result, units)
     : areaContent(messages, format, result, units);
+}
+
+/**
+ * The panel's fixed words, looked up by key. A host's own `note` takes the
+ * place of the catalogue's, which does not name the service.
+ */
+export function panelContent(
+  messages: MessageCatalogue,
+  format: Format,
+  note: string | undefined,
+): PanelContent {
+  const { t } = messages;
+  return {
+    routeHeading: t("tools.directions.route", {}),
+    travelMode: t("tools.directions.travelMode", {}),
+    modes: modeOptions(format),
+    getRoute: t("tools.directions.getRoute", {}),
+    cancel: t("tools.directions.cancel", {}),
+    needTwo: t("tools.directions.needTwo", {}),
+    areaHeading: t("tools.directions.areaHeading", {}),
+    areaHint: t("tools.directions.areaHint", {}),
+    areas: areaOptions(messages),
+    note: note ?? t("tools.directions.note", {}),
+    tryAgain: t("tools.tryAgain", {}),
+    clear: t("tools.directions.clear", {}),
+  };
+}
+
+/** What the status block says of where the directions stand. */
+export function panelStatus(
+  messages: MessageCatalogue,
+  format: Format,
+  state: DirectionsState,
+  units: UnitSystem,
+): PanelStatus {
+  switch (state.status) {
+    case "idle":
+      return { kind: "none" };
+    case "loading":
+      return { kind: "loading", text: loadingText(messages, state.request) };
+    case "error":
+      return {
+        kind: "error",
+        error: errorContent(format, state.kind, state.request),
+      };
+    case "done":
+      return {
+        kind: "result",
+        content: resultContent(messages, format, state.result, units),
+      };
+  }
 }

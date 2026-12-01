@@ -166,6 +166,21 @@ for (const viewport of VIEWPORTS) {
         );
       });
 
+      test("draws the panel with an element that adds no box, so it is laid out as a child of what holds it", async ({
+        page,
+        mapPage,
+      }) => {
+        await mapPage.goto(START);
+        await openDirections(mapPage);
+
+        await expect(panel(page)).toBeVisible();
+        const host = panel(page).locator("xpath=..");
+        expect(await host.evaluate((element) => element.localName)).toMatch(
+          /^mapcairn-directions-panel-\d+$/,
+        );
+        await expect(host).toHaveCSS("display", "contents");
+      });
+
       test("draws the stops with an element that adds no box, so their group is laid out as a child of the panel", async ({
         page,
         mapPage,

@@ -16,6 +16,8 @@ import {
   errorContent,
   loadingText,
   modeOptions,
+  panelContent,
+  panelStatus,
   resultContent,
   routeBusy,
   stopRows,
@@ -404,6 +406,75 @@ describe("resultContent for an area", () => {
     expect(calls).toContainEqual({
       key: "common.followedBy",
       params: { first: "{minutes}", second: "cycling" },
+    });
+  });
+});
+
+describe("panelContent", () => {
+  it("looks up every fixed word of the panel by key", () => {
+    const { messages, format } = setup();
+
+    expect(panelContent(messages, format, undefined)).toEqual({
+      routeHeading: "Route",
+      travelMode: "Travel mode",
+      modes: modeOptions(format),
+      getRoute: "Get route",
+      cancel: "Cancel",
+      needTwo: "Add at least two stops to get a route.",
+      areaHeading: messages.t("tools.directions.areaHeading", {}),
+      areaHint: messages.t("tools.directions.areaHint", {}),
+      areas: areaOptions(messages),
+      note: messages.t("tools.directions.note", {}),
+      tryAgain: "Try again",
+      clear: "Clear directions",
+    });
+  });
+
+  it("takes the host's own note in place of the catalogue's", () => {
+    const { messages, format, calls } = setup();
+
+    expect(panelContent(messages, format, "Sends the stops.").note).toBe(
+      "Sends the stops.",
+    );
+    expect(calls.map((call) => call.key)).not.toContain(
+      "tools.directions.note",
+    );
+  });
+});
+
+describe("panelStatus", () => {
+  const status = (state: DirectionsState) => {
+    const { messages, format } = setup();
+    return panelStatus(messages, format, state, "metric");
+  };
+
+  it("shows nothing while idle", () => {
+    expect(status({ status: "idle" })).toEqual({ kind: "none" });
+  });
+
+  it("says what is being found while a request runs", () => {
+    expect(status({ status: "loading", request: "area", minutes: 5 })).toEqual({
+      kind: "loading",
+      text: loadingText(setup().messages, "area"),
+    });
+  });
+
+  it("words a failure for its request", () => {
+    expect(
+      status({ status: "error", request: "route", kind: "network" }),
+    ).toEqual({
+      kind: "error",
+      error: errorContent(setup().format, "network", "route"),
+    });
+  });
+
+  it("words a result in the units given", () => {
+    const { messages, format } = setup();
+    const state: DirectionsState = { status: "done", result: area };
+
+    expect(panelStatus(messages, format, state, "imperial")).toEqual({
+      kind: "result",
+      content: resultContent(messages, format, area, "imperial"),
     });
   });
 });

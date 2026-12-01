@@ -17,9 +17,11 @@ export interface ButtonTemplateOptions {
   readonly label: string | TemplateResult;
   /**
    * The accessible name, when it says more than the visible text. It must
-   * begin with the visible text.
+   * hold the visible text (label in name), at its start where the words allow.
    */
   readonly ariaLabel?: string;
+  /** Makes the button a toggle: `aria-pressed` says which way, both ways. */
+  readonly pressed?: boolean;
   /** A class added after the button's own. */
   readonly className?: string;
   /** Called on a click, unless the button is disabled or busy. */
@@ -76,6 +78,7 @@ export function buttonTemplate({
   mirrorInRtl = false,
   testId,
   describedBy,
+  pressed,
 }: ButtonTemplateOptions): TemplateResult {
   const leading = busy ? CIRCLE_NOTCH_ICON : icon;
   const recipe = button({ variant });
@@ -91,6 +94,7 @@ export function buttonTemplate({
     aria-label=${ariaLabel ?? nothing}
     aria-busy=${busy ? "true" : nothing}
     aria-disabled=${disabled ? "true" : nothing}
+    aria-pressed=${pressed === undefined ? nothing : String(pressed)}
     aria-describedby=${describedBy ?? nothing}
     data-testid=${testId ?? nothing}
     @click=${onPress}
