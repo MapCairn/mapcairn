@@ -48,8 +48,13 @@ export function SheetFrame({ parts, section, pinCardRef }: SheetFrameProps) {
     () => ({ focusCard: () => element.current?.focusCard() }),
     [],
   );
+  // Noted on every commit, with or without the element, so a section that was
+  // open while the elements loaded is not new when they arrive.
+  const noted = useRef<SheetSection>(undefined);
   useEffect(() => {
-    element.current?.arrive();
+    const opened = section === noted.current ? undefined : section;
+    noted.current = section;
+    element.current?.arrive(opened);
   });
 
   if (elements.status !== "ready") {
@@ -65,7 +70,6 @@ export function SheetFrame({ parts, section, pinCardRef }: SheetFrameProps) {
         content.messages = messages;
         content.announce = announce;
         content.reducedMotion = reducedMotion;
-        content.section = section;
         content.parts = parts;
       }}
     />

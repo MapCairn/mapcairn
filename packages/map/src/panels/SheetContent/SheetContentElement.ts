@@ -112,18 +112,14 @@ export class SheetContentElement extends PrivateElement {
 
   /** Says what happened, through the page's one live region. */
   announce: Announce = () => {};
-  /**
-   * The section to bring into view when {@link SheetContentElement.arrive} is
-   * next called, if it is not the one it was last called for.
-   */
-  section: SheetSection | undefined = undefined;
   /** Whether the person prefers reduced motion, read when a section scrolls. */
   reducedMotion = false;
 
   readonly #composed = new ComposedElements();
   readonly #bound = new Map<SheetPartName, Bound>();
   readonly #drawn = new Set<SheetPartName>();
-  #arrivedAt: SheetSection | undefined = undefined;
+  /** How many moves to a section have been asked for. */
+  #moves = 0;
 
   constructor() {
     super();
@@ -133,23 +129,28 @@ export class SheetContentElement extends PrivateElement {
   }
 
   /**
-   * Does what follows a change once the content has drawn: brings a new
-   * `section` into view, then has the Layers section answer a tap on the map.
-   * Only a change of section moves focus and scroll, so a parent unmounts the
-   * content when the sheet closes. The card a tap opened takes focus after the
-   * section's heading, and its scroll is the one that lasts.
+   * Does what follows a change once the content has drawn: brings `section`
+   * into view, then has the Layers section answer a tap on the map. The card a
+   * tap opened takes focus after the section's heading, and its scroll is the
+   * one that lasts.
    *
    * The parent calls this after its own work for the same change, not the
    * element from its render: a sheet focuses its title as it opens, and this
    * must be asked before that to leave the title its focus.
+   *
+   * @param section The section the sheet has just been asked for. The parent
+   *   passes it only when it changes, because only a change moves focus and
+   *   scroll, and unmounts the content when the sheet closes.
    */
-  arrive(): void {
-    const { section } = this;
-    const changed = section !== this.#arrivedAt;
-    this.#arrivedAt = section;
+  arrive(section?: SheetSection): void {
     const held = this.ownerDocument.activeElement;
-    void this.updateComplete.then(() => {
-      if (changed && section !== undefined) {
+    if (section !== undefined) {
+      this.#moves += 1;
+    }
+    const move = this.#moves;
+    this.#onceDrawn(() => {
+      // A move asked for since takes this one's place.
+      if (section !== undefined && move === this.#moves) {
         arriveAtHeading(
           sectionHeading(this, this.#headingId(section)),
           held,
@@ -165,9 +166,22 @@ export class SheetContentElement extends PrivateElement {
    * read. It comes after a move to a section asked for before it.
    */
   focusCard(): void {
-    void this.updateComplete.then(() =>
+    this.#onceDrawn(() =>
       this.#composed.get<PinSectionElement>("pin")?.focusCard(),
     );
+  }
+
+  /**
+   * Acts once this and all it composes have drawn, unless the content has left
+   * the page by then: nothing there can take focus, and a tap answered there
+   * would be used up, so its card would not take focus when the sheet reopens.
+   */
+  #onceDrawn(act: () => void): void {
+    void this.updateComplete.then(() => {
+      if (this.isConnected) {
+        act();
+      }
+    });
   }
 
   override disconnectedCallback(): void {

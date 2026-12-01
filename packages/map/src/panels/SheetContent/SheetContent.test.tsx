@@ -12,6 +12,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef, useEffect, useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useDataLayers } from "../../layers";
+import { privateElements } from "../../lit/privateElements";
 import {
   actAndDraw as act,
   drawElementsWithEvents,
@@ -461,6 +462,24 @@ describe("SheetContent section focus", () => {
 
     expect(screen.getByRole("heading", { name: "Sheet title" })).toHaveFocus();
     expect(scrollIntoView.mock.contexts[0]).toBe(heading("Settings"));
+  });
+
+  it("does not move to a section it opened on while the elements were loading, once they arrive", async () => {
+    const loading = vi
+      .spyOn(privateElements, "state")
+      .mockReturnValue({ status: "loading" });
+    const { update } = renderContent({ props: { section: "settings" } });
+    const title = screen.getByRole("heading", { name: "Map options" });
+    title.tabIndex = -1;
+    title.focus();
+
+    loading.mockRestore();
+    update({ section: "settings" });
+    await settle();
+
+    expect(heading("Settings")).not.toHaveFocus();
+    expect(title).toHaveFocus();
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
   it("hands the parent a way to focus the pin's card", async () => {

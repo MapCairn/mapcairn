@@ -2,10 +2,13 @@
 // Copyright MapCairn contributors
 import {
   BUILT_IN_BASEMAP_CATALOGUE,
+  createFakeServices,
+  createFormatterRegistry,
   FakeClipboard,
   FakeMessageCatalogue,
   FakeSearchProvider,
   MemorySettingsStore,
+  type SheetSection,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENGLISH_MESSAGES } from "../../services/englishMessages";
@@ -295,11 +298,94 @@ describe("the sheet content element", () => {
 describe("arriving at a section", () => {
   const both = (): SheetParts => ({ pin: pinPart(), help: helpPart() });
 
-  async function arrive(element: SheetContentElement) {
-    element.arrive();
+  async function arrive(element: SheetContentElement, section?: SheetSection) {
+    element.arrive(section);
     await element.updateComplete;
     await element.updateComplete;
   }
+
+  /** A layers state with a tap on the map waiting; it draws no section. */
+  function tapped() {
+    const consumeFocus = vi.fn();
+    const layers = {
+      focusPending: true,
+      selected: null,
+      choices: [{}],
+      consumeFocus,
+      layers: [],
+      catalogue: {
+        status: "ready",
+        awaited: false,
+        skipped: 0,
+        refresh: "idle",
+      },
+    } as unknown as NonNullable<SheetParts["layers"]>["layers"];
+    const part: SheetParts["layers"] = {
+      layers,
+      online: true,
+      formatters: createFormatterRegistry(),
+      geometry: {
+        layout: "sheet",
+        viewport: { width: 400, height: 800 },
+        panelEdge: null,
+      },
+      showTurnOffAll: true,
+      map: null,
+      reducedMotion: false,
+      saver: createFakeServices().fileSaver,
+    };
+    return { part, consumeFocus };
+  }
+
+  it("answers a tap once the content has drawn", async () => {
+    const { part, consumeFocus } = tapped();
+    const element = await draw({ layers: part });
+
+    await arrive(element);
+
+    expect(consumeFocus).toHaveBeenCalled();
+  });
+
+  it("leaves a tap unanswered when the content has left the page, so its card is not lost", async () => {
+    const { part, consumeFocus } = tapped();
+    const element = await draw({ layers: part });
+
+    element.arrive("help");
+    element.remove();
+    await element.updateComplete;
+    await element.updateComplete;
+
+    expect(consumeFocus).not.toHaveBeenCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("asks nothing of the pin's card once the content has left the page", async () => {
+    const element = await draw(both());
+    const card = element.querySelector('[data-testid="sheet-section-pin"]')
+      ?.parentElement as unknown as { focusCard: () => void };
+    const focus = vi.spyOn(card, "focusCard");
+
+    element.focusCard();
+    element.remove();
+    await element.updateComplete;
+    await element.updateComplete;
+
+    expect(focus).not.toHaveBeenCalled();
+  });
+
+  it("goes only to the last section asked for before it could move", async () => {
+    const element = await draw(both());
+
+    element.arrive("help");
+    element.arrive("pin");
+    element.arrive();
+    await element.updateComplete;
+    await element.updateComplete;
+
+    expect(heading(element, "Pin")).toHaveFocus();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(heading(element, "Pin"));
+  });
 
   it("does nothing without a section", async () => {
     const element = await draw(both());
@@ -310,10 +396,8 @@ describe("arriving at a section", () => {
   });
 
   it("focuses the section's heading and scrolls it to the top", async () => {
-    const element = await draw(both(), (made) => {
-      made.section = "help";
-    });
-    await arrive(element);
+    const element = await draw(both());
+    await arrive(element, "help");
 
     expect(heading(element, "Help")).toHaveFocus();
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
@@ -326,10 +410,9 @@ describe("arriving at a section", () => {
 
   it("scrolls without animation under reduced motion", async () => {
     const element = await draw(both(), (made) => {
-      made.section = "help";
       made.reducedMotion = true;
     });
-    await arrive(element);
+    await arrive(element, "help");
 
     expect(scrollIntoView).toHaveBeenCalledWith({
       block: "start",
@@ -337,17 +420,14 @@ describe("arriving at a section", () => {
     });
   });
 
-  it("moves only when the section changes", async () => {
-    const element = await draw(both(), (made) => {
-      made.section = "help";
-    });
-    await arrive(element);
+  it("moves only when it is given a section", async () => {
+    const element = await draw(both());
+    await arrive(element, "help");
     (document.activeElement as HTMLElement).blur();
     await arrive(element);
     expect(document.body).toHaveFocus();
 
-    element.section = "pin";
-    await arrive(element);
+    await arrive(element, "pin");
     expect(heading(element, "Pin")).toHaveFocus();
     expect(scrollIntoView).toHaveBeenCalledTimes(2);
   });
@@ -355,11 +435,9 @@ describe("arriving at a section", () => {
   it("leaves focus where the parent moved it after asking, and still scrolls", async () => {
     const title = document.createElement("button");
     document.body.append(title);
-    const element = await draw(both(), (made) => {
-      made.section = "help";
-    });
+    const element = await draw(both());
 
-    element.arrive();
+    element.arrive("help");
     title.focus();
     await element.updateComplete;
     await element.updateComplete;
@@ -369,21 +447,17 @@ describe("arriving at a section", () => {
   });
 
   it("does nothing for a section it does not draw", async () => {
-    const element = await draw(both(), (made) => {
-      made.section = "layers";
-    });
-    await arrive(element);
+    const element = await draw(both());
+    await arrive(element, "layers");
 
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(document.body).toHaveFocus();
   });
 
   it("focuses the pin's card after the section it arrived at", async () => {
-    const element = await draw(both(), (made) => {
-      made.section = "pin";
-    });
+    const element = await draw(both());
 
-    element.arrive();
+    element.arrive("pin");
     element.focusCard();
 
     await vi.waitFor(() =>
