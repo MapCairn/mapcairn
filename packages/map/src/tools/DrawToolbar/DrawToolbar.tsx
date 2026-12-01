@@ -1,39 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  type DrawKind,
-  type DrawShape,
-  hintFor,
-  type MessageCatalogue,
-} from "@mapcairn/core";
-import {
-  ArrowUUpLeft,
-  ArrowUUpRight,
-  CaretLeft,
-  CaretRight,
-  Check,
-  Crosshair,
-  Minus,
-  MinusCircle,
-  Plus,
-  PlusCircle,
-  Shapes,
-  Trash,
-  Warning,
-  X,
-} from "@phosphor-icons/react";
-import { type KeyboardEvent, useCallback, useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFocusTarget } from "../../chrome/focusRegistry";
-import { useScrollEdges } from "../../chrome/useScrollEdges";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useLandmarkName } from "../../host/useLandmarkName";
-import { useFormatMessage, useMessages } from "../../services";
-import { Button } from "../../ui/Button";
-import { Icon } from "../../ui/Icon";
-import { IconButton } from "../../ui/IconButton";
-import { SegmentedControl } from "../../ui/SegmentedControl";
-import { Surface } from "../../ui/Surface";
-import { VisuallyHidden } from "../../ui/VisuallyHidden";
-import * as styles from "./DrawToolbar.css";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
+import { useMessages } from "../../services";
+import { elementHost } from "./DrawToolbar.css";
+import type { DrawToolbarElement } from "./DrawToolbarElement";
+import { drawToolbarContent, selectedGroupOf } from "./drawToolbarContent";
 import type { UseDraw } from "./useDraw";
 
 /** Props for {@link DrawToolbar}. */
@@ -44,140 +20,6 @@ export interface DrawToolbarProps {
   readonly onDone: () => void;
   /** Called by "Shapes and export", which opens the list of shapes in the sheet. */
   readonly onOpenShapes: () => void;
-}
-
-function modeOptions(
-  t: MessageCatalogue["t"],
-): readonly { value: DrawKind; label: string }[] {
-  return [
-    { value: "point", label: t("tools.draw.mode.point", {}) },
-    { value: "line", label: t("tools.draw.mode.line", {}) },
-    { value: "polygon", label: t("tools.draw.mode.polygon", {}) },
-    { value: "circle", label: t("tools.draw.mode.circle", {}) },
-  ];
-}
-
-/** The keys the selected shape's group handles itself, because its buttons do not use them. */
-const GROUP_KEYS = new Set([
-  "ArrowLeft",
-  "ArrowRight",
-  "ArrowUp",
-  "ArrowDown",
-  "Delete",
-  "Backspace",
-  "[",
-  "]",
-]);
-
-function selectedGroupLabel(
-  messages: MessageCatalogue,
-  shape: DrawShape,
-  vertex: number | null,
-): string {
-  if (shape.kind !== "line" && shape.kind !== "polygon") {
-    return shape.label;
-  }
-  const total = shape.vertices.length;
-  return vertex === null
-    ? messages.plural("tools.draw.selectedPoints", {
-        label: shape.label,
-        count: total,
-      })
-    : messages.t("tools.draw.selectedPoint", {
-        label: shape.label,
-        index: vertex + 1,
-        total,
-      });
-}
-
-interface SelectedGroupProps {
-  readonly draw: UseDraw;
-  readonly shape: DrawShape;
-}
-
-/**
- * The controls for the selected shape: step between its points, move one to
- * the map centre, add or remove one, or change a circle's radius. Each is a
- * single tap, and the arrow keys move the selected point.
- */
-function SelectedGroup({ draw, shape }: SelectedGroupProps) {
-  const messages = useMessages();
-  const { t } = messages;
-  const vertex = draw.selection?.vertex ?? null;
-  const path = shape.kind === "line" || shape.kind === "polygon";
-  const circle = shape.kind === "circle";
-  const hasVertex = vertex !== null;
-  return (
-    <fieldset
-      className={styles.group}
-      data-testid="draw-selected-group"
-      data-draw-group=""
-    >
-      <legend className={styles.groupLabel} data-testid="draw-selected-label">
-        {selectedGroupLabel(messages, shape, vertex)}
-      </legend>
-      <div className={styles.actions}>
-        {path ? (
-          <>
-            <IconButton
-              label={t("tools.draw.previousPoint", {})}
-              icon={CaretLeft}
-              mirrorInRtl
-              data-testid="draw-vertex-prev"
-              onClick={() => draw.stepVertex(-1)}
-            />
-            <IconButton
-              label={t("tools.draw.nextPoint", {})}
-              icon={CaretRight}
-              mirrorInRtl
-              data-testid="draw-vertex-next"
-              onClick={() => draw.stepVertex(1)}
-            />
-          </>
-        ) : null}
-        {path ? (
-          <>
-            <IconButton
-              label={t("tools.draw.insertPoint", {})}
-              icon={PlusCircle}
-              disabled={!hasVertex}
-              data-testid="draw-vertex-insert"
-              onClick={draw.insertAtCentre}
-            />
-            <IconButton
-              label={t("tools.draw.removePoint", {})}
-              icon={MinusCircle}
-              disabled={!hasVertex}
-              data-testid="draw-vertex-remove"
-              onClick={draw.removeVertex}
-            />
-          </>
-        ) : null}
-        {circle ? (
-          <>
-            <IconButton
-              label={t("tools.draw.smallerRadius", {})}
-              icon={Minus}
-              data-testid="draw-radius-smaller"
-              onClick={() => draw.scaleRadius(1 / 1.1)}
-            />
-            <IconButton
-              label={t("tools.draw.largerRadius", {})}
-              icon={Plus}
-              data-testid="draw-radius-larger"
-              onClick={() => draw.scaleRadius(1.1)}
-            />
-            <IconButton
-              label={t("tools.draw.radiusToCentre", {})}
-              icon={Crosshair}
-              data-testid="draw-radius-centre"
-              onClick={draw.setRadiusToCentre}
-            />
-          </>
-        ) : null}
-      </div>
-    </fieldset>
-  );
 }
 
 /**
@@ -203,182 +45,75 @@ function SelectedGroup({ draw, shape }: SelectedGroupProps) {
  *   button keeps the width of the longer label and its check mark in both
  *   states, so the row does not wrap, and the toolbar does not change height,
  *   when the label changes.
+ *
+ *   The toolbar is drawn by a private element (`DrawToolbarElement`); this
+ *   part looks up the words, keeps the drawing state (`useDraw`, which the map
+ *   overlay shares) and hands the element what it shows and a callback for
+ *   each thing a person can do.
  */
 export function DrawToolbar({ draw, onDone, onOpenShapes }: DrawToolbarProps) {
-  const rootRef = useRef<HTMLElement>(null);
-  const format = useFormatMessage();
-  const { t } = useMessages();
+  const toolbarRef = useRef<DrawToolbarElement>(null);
+  const messages = useMessages();
   const landmarkName = useLandmarkName("tools.draw.region");
+  const direction = useReadingDirection();
   const registerShapes = useFocusTarget("draw-shapes");
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  useScrollEdges(scrollerRef);
-
-  // Coming back from the sheet, focus is put on the Shapes button before this
-  // runs, and the toolbar leaves it there. In a map view a server drew, the
-  // shape switch may still be loading, so the first button takes focus.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || root.contains(root.ownerDocument.activeElement)) {
-      return;
-    }
-    const chosen = root.querySelector<HTMLElement>(
-      '[role="radio"][data-state="on"]',
-    );
-    (chosen ?? root.querySelector("button"))?.focus();
-  }, []);
-
-  const setRoot = useCallback(
-    (root: HTMLElement | null) => {
-      rootRef.current = root;
-      registerShapes(
-        root?.querySelector<HTMLElement>('[data-focus-target="draw-shapes"]') ??
-          null,
-      );
-    },
-    [registerShapes],
+  const elements = useLoadedPrivateElements();
+  // A new object would draw the toolbar again on every commit, so the words
+  // are rebuilt only when the catalogue or the landmark's name changes.
+  const content = useMemo(
+    () => drawToolbarContent(messages, landmarkName),
+    [messages, landmarkName],
   );
 
-  const { draft, selected, mode } = draw;
+  // The Shapes button is the element's own node, so it exists once the element
+  // (a child, whose layout effect ran first) has drawn.
+  useLayoutEffect(() => {
+    registerShapes(toolbarRef.current?.shapesButton ?? null);
+  });
+  useEffect(() => () => registerShapes(null), [registerShapes]);
+
+  if (elements.status !== "ready") {
+    return null;
+  }
+  const { draft, selected, selection } = draw;
   const drawing = draft !== null;
-
-  const toolbarKeys = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.defaultPrevented) {
-      return;
-    }
-    // Escape and the undo keys work anywhere in the toolbar. The arrow, delete
-    // and bracket keys are the selected shape's group's, because the shape
-    // switch beside it uses the arrows itself.
-    const inGroup =
-      event.target instanceof Element &&
-      event.target.closest("[data-draw-group]") !== null;
-    const handled =
-      event.key === "Escape" ||
-      event.ctrlKey ||
-      event.metaKey ||
-      (inGroup && GROUP_KEYS.has(event.key));
-    if (handled && draw.keyCommand(event)) {
-      event.preventDefault();
-    }
-  };
-
-  const addLabel =
-    draw.selection?.vertex != null
-      ? t("tools.draw.movePoint", {})
-      : t("tools.addPointAtCentre", {});
-  const finishLabel = t("tools.draw.finish", {});
-  const doneLabel = t("tools.done", {});
-  const [primaryLabel, otherLabel] = drawing
-    ? [finishLabel, doneLabel]
-    : [doneLabel, finishLabel];
-  const removeLabel = drawing
-    ? t("tools.draw.cancelShape", {})
-    : t("tools.draw.deleteShape", {});
-
+  const vertex = selection?.vertex ?? null;
+  const group = selectedGroupOf(messages, selected, drawing, vertex);
   return (
-    <section
-      ref={setRoot}
-      aria-label={landmarkName}
-      className={styles.root}
-      data-chrome="draw-toolbar"
-    >
-      <Surface
-        role="toolbar"
-        aria-label={t("tools.draw.toolbar", {})}
-        className={styles.toolbar}
-        data-testid="draw-toolbar"
-        onKeyDown={toolbarKeys}
-      >
-        <div
-          ref={scrollerRef}
-          className={styles.scroller}
-          data-testid="draw-toolbar-scroll"
-        >
-          <div className={styles.modesRow}>
-            <SegmentedControl
-              className={styles.modes}
-              label={t("tools.draw.shapeToDraw", {})}
-              options={modeOptions(t)}
-              value={mode}
-              onValueChange={(next) => draw.setMode(next as DrawKind)}
-              data-testid="draw-mode"
-            />
-          </div>
-          <p className={styles.readout}>
-            <span className={styles.status} data-testid="draw-status">
-              {draw.status}
-            </span>
-            {draw.measure ? (
-              <span className={styles.measure} data-testid="draw-measure">
-                <VisuallyHidden>, </VisuallyHidden>
-                {draw.measure}
-              </span>
-            ) : null}
-          </p>
-          {draw.issueMessage ? (
-            <p className={styles.issue} data-testid="draw-issue">
-              <Icon icon={Warning} />
-              <span>{draw.issueMessage}</span>
-            </p>
-          ) : null}
-          <div className={styles.actionsRow}>
-            <div className={styles.actions}>
-              <IconButton
-                label={addLabel}
-                icon={Crosshair}
-                data-testid="draw-add-point"
-                onClick={draw.placeAtCentre}
-              />
-              <IconButton
-                label={t("tools.draw.undo", {})}
-                icon={ArrowUUpLeft}
-                mirrorInRtl
-                disabled={!draw.canUndo}
-                data-testid="draw-undo"
-                onClick={draw.undo}
-              />
-              <IconButton
-                label={t("tools.draw.redo", {})}
-                icon={ArrowUUpRight}
-                mirrorInRtl
-                disabled={!draw.canRedo}
-                data-testid="draw-redo"
-                onClick={draw.redo}
-              />
-              <IconButton
-                label={removeLabel}
-                icon={drawing ? X : Trash}
-                disabled={!drawing && selected === null}
-                data-testid="draw-remove"
-                onClick={drawing ? draw.cancel : draw.deleteSelected}
-              />
-              <IconButton
-                label={t("tools.draw.shapesAndExport", {})}
-                icon={Shapes}
-                data-focus-target="draw-shapes"
-                data-testid="draw-shapes"
-                onClick={onOpenShapes}
-              />
-            </div>
-            <Button
-              icon={Check}
-              data-testid="draw-done"
-              onClick={drawing ? draw.finish : onDone}
-            >
-              <span className={styles.primaryLabel} data-reserve={otherLabel}>
-                {primaryLabel}
-              </span>
-            </Button>
-          </div>
-          {selected && selected.kind !== "point" && !drawing ? (
-            <SelectedGroup draw={draw} shape={selected} />
-          ) : null}
-          <p className={styles.hint}>
-            {selected && !drawing
-              ? t("tools.draw.selectedHint", {})
-              : format(hintFor(mode))}
-          </p>
-        </div>
-      </Surface>
-    </section>
+    <PrivatePart<DrawToolbarElement>
+      tag={elements.value.draw}
+      className={elementHost}
+      elementRef={toolbarRef}
+      configure={(toolbar) => {
+        toolbar.content = content;
+        toolbar.mode = draw.mode;
+        toolbar.status = draw.status;
+        toolbar.measure = draw.measure;
+        toolbar.issue = draw.issueMessage;
+        toolbar.drawing = drawing;
+        toolbar.selected = selected !== null;
+        toolbar.vertexSelected = vertex !== null;
+        toolbar.canUndo = draw.canUndo;
+        toolbar.canRedo = draw.canRedo;
+        toolbar.groupKind = group.kind;
+        toolbar.groupLabel = group.label;
+        toolbar.direction = direction;
+        toolbar.setMode = draw.setMode;
+        toolbar.addPoint = draw.placeAtCentre;
+        toolbar.undo = draw.undo;
+        toolbar.redo = draw.redo;
+        toolbar.cancel = draw.cancel;
+        toolbar.deleteSelected = draw.deleteSelected;
+        toolbar.openShapes = onOpenShapes;
+        toolbar.finish = draw.finish;
+        toolbar.done = onDone;
+        toolbar.stepVertex = draw.stepVertex;
+        toolbar.insertPoint = draw.insertAtCentre;
+        toolbar.removePoint = draw.removeVertex;
+        toolbar.scaleRadius = draw.scaleRadius;
+        toolbar.radiusToCentre = draw.setRadiusToCentre;
+        toolbar.keyCommand = draw.keyCommand;
+      }}
+    />
   );
 }

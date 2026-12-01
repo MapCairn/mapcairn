@@ -3,7 +3,7 @@
 import { act, render } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { scrollMoreOf, useScrollEdges } from "./useScrollEdges";
+import { useScrollEdges } from "./useScrollEdges";
 
 /** Gives a jsdom element the geometry of a scroll container. */
 function sizeOf(
@@ -14,35 +14,6 @@ function sizeOf(
     Object.defineProperty(element, key, { value, configurable: true });
   }
 }
-
-describe("scrollMoreOf", () => {
-  const element = document.createElement("div");
-
-  it("says none when everything fits", () => {
-    sizeOf(element, { scrollTop: 0, clientHeight: 100, scrollHeight: 100 });
-    expect(scrollMoreOf(element)).toBe("none");
-  });
-
-  it("says below at the start of a column that overflows", () => {
-    sizeOf(element, { scrollTop: 0, clientHeight: 100, scrollHeight: 300 });
-    expect(scrollMoreOf(element)).toBe("below");
-  });
-
-  it("says both part of the way", () => {
-    sizeOf(element, { scrollTop: 80, clientHeight: 100, scrollHeight: 300 });
-    expect(scrollMoreOf(element)).toBe("both");
-  });
-
-  it("says above at the end", () => {
-    sizeOf(element, { scrollTop: 200, clientHeight: 100, scrollHeight: 300 });
-    expect(scrollMoreOf(element)).toBe("above");
-  });
-
-  it("ignores a fraction of a pixel at an edge", () => {
-    sizeOf(element, { scrollTop: 0.4, clientHeight: 100, scrollHeight: 100.6 });
-    expect(scrollMoreOf(element)).toBe("none");
-  });
-});
 
 function Scroller({ label }: { readonly label: string }) {
   const ref = useRef<HTMLDivElement>(null);

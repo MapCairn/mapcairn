@@ -14,6 +14,7 @@ import { defineExportSection } from "../panels/ExportSection/ExportSectionElemen
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
+import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { defineTourCard } from "../tools/Tour/TourCardElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
@@ -26,6 +27,7 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
     catalogueStatus: defineCatalogueStatus(),
+    draw: defineDrawToolbar(),
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),

@@ -27,6 +27,8 @@ export interface IconButtonTemplateOptions {
   readonly mirrorInRtl?: boolean;
   /** The button's `data-testid`. */
   readonly testId?: string;
+  /** The name of the control focus returns to when a surface closes, written as `data-focus-target`. */
+  readonly focusTarget?: string;
 }
 
 /**
@@ -44,6 +46,7 @@ export function iconButtonTemplate({
   disabled = false,
   mirrorInRtl = false,
   testId,
+  focusTarget,
 }: IconButtonTemplateOptions): TemplateResult {
   const onPress = () => {
     if (disabled) {
@@ -60,6 +63,7 @@ export function iconButtonTemplate({
     aria-label=${label}
     aria-disabled=${disabled ? "true" : nothing}
     data-testid=${testId ?? nothing}
+    data-focus-target=${focusTarget ?? nothing}
     @click=${onPress}
   >${drawIcon(icon, glyphClass)}</button>`;
 }
