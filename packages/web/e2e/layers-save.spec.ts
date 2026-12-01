@@ -58,6 +58,27 @@ test.describe("saving a layer's features", () => {
     );
   });
 
+  test("is drawn by an element that adds no box, so the group is laid out in the layer's own column", async ({
+    mapPage,
+  }) => {
+    const section = mapPage.layersSection;
+    await section.getByRole("switch", { name: "Saveable" }).click();
+
+    const host = section
+      .getByTestId("layer-save-catalogue-save")
+      .locator("xpath=..");
+    expect(await host.evaluate((element) => element.localName)).toMatch(
+      /^mapcairn-save-features-\d+$/,
+    );
+    await expect(host).toHaveCSS("display", "contents");
+    const parentDisplay = await host.evaluate(
+      (element) =>
+        element.parentElement &&
+        getComputedStyle(element.parentElement).display,
+    );
+    expect(parentDisplay).toBe("flex");
+  });
+
   test("saves GeoJSON from the keyboard and announces it", async ({
     page,
     mapPage,
