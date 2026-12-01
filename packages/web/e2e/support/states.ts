@@ -308,40 +308,32 @@ export async function advanceTourTo(
 }
 
 /**
- * Waits until no `[data-chrome]` box moves between two reads, each taken after
- * a frame the browser has drawn and with every animation that ends finished.
- * The layout settles over a few ResizeObserver rounds, and a transition holds
- * its box at the start until the browser draws the frame that starts it, which
- * on a busy machine can be late. That includes the 0.01 ms transitions of
- * reduced motion.
+ * Waits until no `[data-chrome]` box moves between two reads, each taken two
+ * animation frames on and once the animations then running that have an end are
+ * over (with reduced motion the transitions last 0.01 ms, but the layout still
+ * settles over a few ResizeObserver rounds). A transition holds its box at the
+ * start until the browser draws the frame that starts it, which on a busy
+ * machine can be late, so reads of a box that has yet to move would agree.
+ * Fails if the layout has not settled in 5 seconds.
  *
- * @remarks `requestAnimationFrame` cannot show that a frame was drawn: under
- *   the clock that `fastCredits` installs it is a timer. The clock leaves
- *   `IntersectionObserver` alone, and an observer first reports when the
- *   browser next updates the rendering.
+ * @remarks Under the clock that `fastCredits` installs,
+ *   `requestAnimationFrame` is a timer, so the two frames do not show that the
+ *   browser has drawn one. A change that waits for a drawn frame and starts no
+ *   transition can still be missed there.
  */
 export async function waitForStableLayout(page: Page): Promise<void> {
   const read = () =>
     page.evaluate(async () => {
-      const underWay = () =>
-        document.getAnimations().filter(
-          (animation) =>
-            animation.playState === "running" &&
-            // An endless animation never finishes, and moves no slot.
-            animation.effect?.getComputedTiming().endTime !==
-              Number.POSITIVE_INFINITY,
-        );
-      await new Promise<void>((resolve) => {
-        const observer = new IntersectionObserver(() => {
-          observer.disconnect();
-          resolve();
-        });
-        observer.observe(document.documentElement);
-      });
-      for (let moving = underWay(); moving.length > 0; moving = underWay()) {
-        // A transition that another one replaces rejects, which is as final.
-        await Promise.allSettled(moving.map((animation) => animation.finished));
-      }
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const ending = document.getAnimations().filter(
+        // An endless animation, such as a spinner, never finishes.
+        (animation) =>
+          animation.effect?.getComputedTiming().endTime !==
+          Number.POSITIVE_INFINITY,
+      );
+      // A transition that is cancelled rejects, and is over all the same.
+      await Promise.allSettled(ending.map((animation) => animation.finished));
       return [...document.querySelectorAll("[data-chrome]")]
         .map((element) => {
           const box = element.getBoundingClientRect();
@@ -349,7 +341,8 @@ export async function waitForStableLayout(page: Page): Promise<void> {
         })
         .join("|");
     });
-  let previous = await read();
+  // Every read is inside the poll, whose timeout also ends a read that hangs.
+  let previous: string | undefined;
   await expect
     .poll(
       async () => {
@@ -358,7 +351,11 @@ export async function waitForStableLayout(page: Page): Promise<void> {
         previous = next;
         return settled;
       },
-      { intervals: [50, 100, 100, 200], timeout: 5_000 },
+      {
+        intervals: [50, 100, 100, 200],
+        message: "the layout never settled",
+        timeout: 5_000,
+      },
     )
     .toBe(true);
 }
