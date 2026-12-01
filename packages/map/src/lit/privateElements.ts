@@ -11,6 +11,7 @@ export interface PrivateElementTags {
   readonly featureChoices: string;
   readonly help: string;
   readonly measure: string;
+  readonly search: string;
   readonly segmented: string;
   readonly settings: string;
   readonly shapes: string;

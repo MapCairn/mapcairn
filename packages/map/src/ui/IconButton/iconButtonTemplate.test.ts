@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import { render } from "lit";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { X_ICON } from "../../lit/icons.generated";
-import { icon as iconClass, mirroredInRtl } from "../Icon/Icon.css";
+import { CIRCLE_NOTCH_ICON, X_ICON } from "../../lit/icons.generated";
+import { icon as iconClass, mirroredInRtl, spinning } from "../Icon/Icon.css";
 import { iconButton, iconSlot } from "./IconButton.css";
 import {
   type IconButtonTemplateOptions,
@@ -99,7 +99,33 @@ describe("iconButtonTemplate", () => {
     ).toBe(`${iconClass} ${iconSlot} ${mirroredInRtl}`);
   });
 
-  it("has no style attribute and no pressed or busy state", () => {
+  it("does nothing on a click while busy, says so with aria-busy and swaps its icon for a spinning loader", () => {
+    const onClick = vi.fn();
+    const target = draw({ onClick, busy: true });
+
+    target.click();
+
+    expect(onClick).not.toHaveBeenCalled();
+    expect(target.getAttribute("aria-busy")).toBe("true");
+    expect(target.hasAttribute("aria-disabled")).toBe(false);
+    const svg = target.querySelector("svg");
+    expect(svg?.querySelector("path")?.getAttribute("d")).toBe(
+      CIRCLE_NOTCH_ICON.path,
+    );
+    expect(svg?.getAttribute("class")).toBe(
+      `${iconClass} ${iconSlot} ${spinning}`,
+    );
+  });
+
+  it("calls the action when neither disabled nor busy is set", () => {
+    const onClick = vi.fn();
+
+    draw({ onClick, disabled: false, busy: false }).click();
+
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("has no style attribute and no pressed or busy state by default", () => {
     const target = draw();
 
     expect(target.hasAttribute("style")).toBe(false);

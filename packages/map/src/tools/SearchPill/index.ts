@@ -2,4 +2,3 @@
 // Copyright MapCairn contributors
 export * from "./SearchPill";
 export * from "./useSearch";
-export * from "./useSuggestions";

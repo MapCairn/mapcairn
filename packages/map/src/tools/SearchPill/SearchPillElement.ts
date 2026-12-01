@@ -1,0 +1,521 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import type {
+  Bounds,
+  MessageCatalogue,
+  SearchProvider,
+  SearchResult,
+  SuggestionProvider,
+} from "@mapcairn/core";
+import { html, nothing, type PropertyDeclarations } from "lit";
+import { live } from "lit/directives/live.js";
+import { drawIcon } from "../../lit/drawIcon";
+import {
+  CARET_RIGHT_ICON,
+  MAGNIFYING_GLASS_ICON,
+  X_ICON,
+} from "../../lit/icons.generated";
+import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
+import { buttonTemplate } from "../../ui/Button/buttonTemplate";
+import { icon as iconClass, mirroredInRtl } from "../../ui/Icon/Icon.css";
+import { iconButtonTemplate } from "../../ui/IconButton/iconButtonTemplate";
+import type { Announce } from "../../ui/LiveRegion";
+import { surface } from "../../ui/Surface/Surface.css";
+import {
+  chevron,
+  input as inputClass,
+  listbox as listboxClass,
+  message,
+  option as optionClass,
+  optionLabel,
+  optionSecondary,
+  optionText,
+  panel,
+  pill,
+  root,
+} from "./SearchPill.css";
+import { listedOptions, nextActiveIndex } from "./searchCombobox";
+import type { SearchPillContent } from "./searchPillContent";
+import {
+  createSearchSession,
+  MIN_SEARCH_LENGTH,
+  type SearchSession,
+  type SearchState,
+} from "./searchSession";
+import {
+  createSuggestionsSession,
+  type SuggestionsSession,
+} from "./suggestionsSession";
+
+let listboxes = 0;
+
+/** What the next draw shows, read from the sessions and the element's own state. */
+interface View {
+  readonly query: string;
+  readonly state: SearchState;
+  readonly suggestions: readonly SearchResult[];
+  /** What the listbox holds: the results, or the suggestions while nothing is submitted. */
+  readonly options: readonly SearchResult[];
+  /** The active option's index in `options`, or -1. */
+  readonly activeIndex: number;
+  /** Whether the listbox (or a message under it) is open. */
+  readonly expanded: boolean;
+}
+
+/**
+ * Keeps the pointer from moving focus off the input when it presses a button
+ * or an option, so the box keeps its caret and the list stays open. A press in
+ * the box itself, or on the text of the panel, is left alone.
+ */
+function keepFocus(event: MouseEvent): void {
+  if (
+    event.target instanceof Element &&
+    event.target.closest("button, [role='option']") !== null
+  ) {
+    event.preventDefault();
+  }
+}
+
+/** Whether `input` has focus in the document or shadow root that holds it. */
+function hasFocus(input: HTMLInputElement): boolean {
+  const scope = input.getRootNode() as Document | ShadowRoot;
+  return scope.activeElement === input;
+}
+
+/**
+ * The floating search pill, drawn as a private element: a `search` landmark
+ * holding a 48 px pill with an ARIA 1.2 combobox, a Clear button and a Search
+ * button, and below it the panel with the listbox of options and the text
+ * states (searching, nothing found, unavailable with Retry). The input, the
+ * listbox and every option are in this one light-DOM tree, so `aria-controls`
+ * and `aria-activedescendant` name nodes that resolve in it.
+ *
+ * It owns the search and the suggestions: it makes a search session and a
+ * suggestions session (`searchSession`, `suggestionsSession`) and reads them,
+ * with the open list, the active option, whether the box has focus and the
+ * label of the last pick, which are its own state. Its parent hands it the
+ * words (`searchPillContent`), the two providers, the catalogue and the
+ * announcer, which the sessions read as they need them, and callbacks for what
+ * a person did: `onSelect` for a picked place, `onFocus` and `onBlur` for the
+ * input. Set the providers, the catalogue and the announcer before the first
+ * draw.
+ *
+ * The geocoder searches only on submit (Enter, or the Search button), never as
+ * the person types, because the OpenStreetMap Foundation's Nominatim policy
+ * forbids client-side autocomplete. When there is a suggestion provider the
+ * listbox also holds suggestions for the text as it is typed.
+ *
+ * Keyboard, following the WAI-ARIA Authoring Practices "list" combobox:
+ * - Options never take focus: the input keeps it and `aria-activedescendant`
+ *   names the active option.
+ * - ArrowDown and ArrowUp move the active option, wrapping at the ends, and
+ *   open a closed list that has something to show. They are the only keys that
+ *   move between options.
+ * - Home and End are left to the browser to move the caret, and clear the
+ *   active option.
+ * - Enter selects the active option. With none it submits the text, or
+ *   reopens the list when it already holds that text's results. A search that
+ *   finds exactly one place goes to it with no list, while the box still has
+ *   focus.
+ * - Escape closes the list, then clears the text, then reaches the page.
+ * - Keys pressed during IME composition are left alone.
+ */
+export class SearchPillElement extends PrivateElement {
+  static override properties: PropertyDeclarations = {
+    content: { attribute: false },
+    suggestionProvider: { attribute: false },
+  };
+
+  /** Every word of the pill. */
+  declare content: SearchPillContent;
+  /** The provider to ask for suggestions as the text is typed, or `undefined` for a host with none. */
+  declare suggestionProvider: SuggestionProvider | undefined;
+  /** The provider that finds places for a submitted search. */
+  declare searchProvider: SearchProvider;
+  /** The catalogue that words a coordinate result and tells coordinate text from a name. */
+  declare messages: MessageCatalogue;
+  /** Speaks a message through the app-wide announcer. */
+  declare announce: Announce;
+
+  /** Returns the box to favour results inside, read once as each search starts. */
+  getBias: (() => Bounds | undefined) | undefined = undefined;
+  /** Called with the place a person picked, or that a search found alone. */
+  onSelect: ((result: SearchResult) => void) | undefined = undefined;
+  /** Called when the input gains focus. */
+  onFocus: (() => void) | undefined = undefined;
+  /** Called when the input loses focus, even to a button of the pill. */
+  onBlur: (() => void) | undefined = undefined;
+
+  readonly #search: SearchSession = createSearchSession({
+    provider: () => this.searchProvider,
+    announce: () => this.announce,
+    messages: () => this.messages,
+    getBias: () => this.getBias?.(),
+    onPick: () => (result) => this.#takeIfFocused(result),
+  });
+  readonly #suggestions: SuggestionsSession = createSuggestionsSession({
+    announce: () => this.announce,
+    messages: () => this.messages,
+  });
+  /** Named by the element's own tag, which is free of every other copy's. */
+  readonly #listboxId = `${this.localName}-listbox-${++listboxes}`;
+
+  #stopListening: readonly (() => void)[] = [];
+  #listOpen = false;
+  #focused = false;
+  /** The label a pick filled in, until the text changes. */
+  #pickedLabel: string | null = null;
+  /** The active option belongs to one list of options; a new list resets it. */
+  #active: {
+    readonly options: readonly SearchResult[];
+    readonly index: number;
+  } | null = null;
+
+  constructor() {
+    super();
+    this.content = {
+      landmarkName: "",
+      places: "",
+      clear: "",
+      submit: "",
+      suggestions: "",
+      results: "",
+      searching: "",
+      nothingMatched: "",
+      unavailable: "",
+      retry: "",
+    };
+    this.suggestionProvider = undefined;
+  }
+
+  /** The text box, once the pill has drawn it, else null. */
+  get input(): HTMLInputElement | null {
+    return this.querySelector<HTMLInputElement>("input");
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    const redraw = () => this.requestUpdate();
+    this.#stopListening = [
+      this.#search.subscribe(redraw),
+      this.#suggestions.subscribe(redraw),
+    ];
+    this.requestUpdate();
+  }
+
+  /**
+   * Stops what is in flight. A search that was under way is dropped with its
+   * text kept, so the pill is not left busy when it is put back.
+   */
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    for (const stop of this.#stopListening) {
+      stop();
+    }
+    this.#stopListening = [];
+    this.#search.settle(this.#search.getSnapshot().query);
+    this.#suggestions.dispose();
+  }
+
+  protected override willUpdate(): void {
+    const { query, state } = this.#search.getSnapshot();
+    this.#suggestions.update({
+      query,
+      enabled:
+        this.#focused && state.status === "idle" && query !== this.#pickedLabel,
+      provider: this.suggestionProvider,
+    });
+  }
+
+  protected override render(): unknown {
+    const { content } = this;
+    const { query, state, options, activeIndex, expanded } = this.#view();
+    const optionId = (index: number) => `${this.#listboxId}-option-${index}`;
+    return html`<div
+      role="search"
+      aria-label=${content.landmarkName}
+      class=${root}
+      data-chrome="search-pill"
+      data-testid="search-pill"
+      @mousedown=${keepFocus}
+      @focusout=${this.#onFocusOut}
+    >
+      <div class=${`${surface({ variant: "floating", radius: "pill" })} ${pill}`}>
+        <input
+          class=${inputClass}
+          type="text"
+          role="combobox"
+          aria-label=${content.places}
+          aria-autocomplete="list"
+          aria-expanded=${String(expanded)}
+          aria-controls=${this.#listboxId}
+          aria-activedescendant=${expanded && activeIndex >= 0 ? optionId(activeIndex) : nothing}
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          placeholder=${content.places}
+          .value=${live(query)}
+          data-testid="location-search-input"
+          @input=${this.#onInput}
+          @keydown=${this.#onKeyDown}
+          @focus=${this.#onFocus}
+          @blur=${this.#onBlur}
+        />
+        ${
+          query === ""
+            ? nothing
+            : iconButtonTemplate({
+                label: content.clear,
+                icon: X_ICON,
+                testId: "location-search-clear",
+                onClick: () => this.#clear(),
+              })
+        }
+        ${iconButtonTemplate({
+          label: content.submit,
+          icon: MAGNIFYING_GLASS_ICON,
+          disabled: query.trim().length < MIN_SEARCH_LENGTH,
+          busy: state.status === "loading",
+          testId: "location-search-submit",
+          onClick: () => this.#submitFromButton(),
+        })}
+      </div>
+      <div
+        class=${`${surface({ variant: "floating", radius: "control" })} ${panel}`}
+        ?hidden=${!expanded}
+        data-chrome="search-results"
+        data-testid="location-search-panel"
+      >
+        <div
+          id=${this.#listboxId}
+          role="listbox"
+          aria-label=${state.status === "idle" ? content.suggestions : content.results}
+          class=${listboxClass}
+          data-testid="location-search-results"
+        >${options.map((result, index) => this.#optionTemplate(result, optionId(index), index === activeIndex))}</div>
+        ${state.status === "loading" ? html`<div class=${message}>${content.searching}</div>` : nothing}
+        ${state.status === "empty" ? html`<div class=${message}>${content.nothingMatched}</div>` : nothing}
+        ${
+          state.status === "error"
+            ? html`<div class=${message}>
+                <span>${content.unavailable}</span>
+                ${buttonTemplate({
+                  variant: "quiet",
+                  label: content.retry,
+                  testId: "location-search-retry",
+                  onClick: () => this.#retry(),
+                })}
+              </div>`
+            : nothing
+        }
+      </div>
+    </div>`;
+  }
+
+  #optionTemplate(result: SearchResult, id: string, active: boolean): unknown {
+    return html`<div
+      id=${id}
+      role="option"
+      aria-selected=${String(active)}
+      class=${optionClass}
+      data-testid="location-search-option"
+      @click=${() => this.#select(result)}
+    ><span class=${optionText}><span class=${optionLabel}><bdi>${result.label}</bdi></span>${
+      result.secondaryLabel
+        ? html`<span class=${optionSecondary}><bdi>${result.secondaryLabel}</bdi></span>`
+        : nothing
+    }</span>${
+      active
+        ? drawIcon(CARET_RIGHT_ICON, `${iconClass} ${mirroredInRtl} ${chevron}`)
+        : nothing
+    }</div>`;
+  }
+
+  #view(): View {
+    const { query, state } = this.#search.getSnapshot();
+    const { suggestions } = this.#suggestions.getSnapshot();
+    const options = listedOptions(state, suggestions);
+    const active = this.#active;
+    const activeIndex =
+      active !== null &&
+      active.options === options &&
+      active.index < options.length
+        ? active.index
+        : -1;
+    const expanded =
+      this.#listOpen && (state.status !== "idle" || suggestions.length > 0);
+    return { query, state, suggestions, options, activeIndex, expanded };
+  }
+
+  /** The box shows the result's label, the list is shut, and the host goes to the place. */
+  #take(result: SearchResult): void {
+    this.#pickedLabel = result.label;
+    this.#listOpen = false;
+    this.#active = null;
+    this.onSelect?.(result);
+    this.requestUpdate();
+  }
+
+  /**
+   * Goes to the only result of a search, but only while the box still has
+   * focus: a person who has moved on to another control is not pulled back by
+   * an answer that arrives late, and sees the list instead.
+   */
+  #takeIfFocused(result: SearchResult): boolean {
+    const { input } = this;
+    if (input === null || !hasFocus(input)) {
+      return false;
+    }
+    this.#take(result);
+    return true;
+  }
+
+  #select(result: SearchResult): void {
+    this.#search.settle(result.label);
+    this.#take(result);
+  }
+
+  /**
+   * Searches for the text, or shows the outcome already found for it. The list
+   * is opened first, so a search that is answered at once and goes straight to
+   * its place (a coordinate pair) shuts it again.
+   */
+  #submit(): void {
+    this.#listOpen = true;
+    this.#active = null;
+    this.#search.submit();
+    this.requestUpdate();
+  }
+
+  #submitFromButton(): void {
+    this.#submit();
+    this.input?.focus();
+  }
+
+  #retry(): void {
+    this.#search.retry();
+    this.input?.focus();
+  }
+
+  #clear(): void {
+    this.#search.clear();
+    this.#listOpen = false;
+    this.#active = null;
+    this.requestUpdate();
+    this.input?.focus();
+  }
+
+  readonly #onInput = (event: Event): void => {
+    this.#search.setQuery((event.target as HTMLInputElement).value);
+    this.#pickedLabel = null;
+    this.#focused = true;
+    this.#listOpen = true;
+    this.#active = null;
+    this.requestUpdate();
+  };
+
+  readonly #onFocus = (): void => {
+    this.#focused = true;
+    this.#listOpen = true;
+    this.requestUpdate();
+    this.onFocus?.();
+  };
+
+  /** Reports the input's own blur, which also happens when focus moves to a button of the pill. */
+  readonly #onBlur = (): void => {
+    this.onBlur?.();
+  };
+
+  /** Closes the list when focus leaves the whole search, not when it moves between its own controls. */
+  readonly #onFocusOut = (event: FocusEvent): void => {
+    const search = event.currentTarget as HTMLElement;
+    if (search.contains(event.relatedTarget as Node | null)) {
+      return;
+    }
+    this.#focused = false;
+    this.#listOpen = false;
+    this.#active = null;
+    this.requestUpdate();
+  };
+
+  readonly #onKeyDown = (event: KeyboardEvent): void => {
+    if (event.isComposing) {
+      return;
+    }
+    switch (event.key) {
+      case "ArrowDown":
+        this.#onArrow(event, "ArrowDown");
+        return;
+      case "ArrowUp":
+        this.#onArrow(event, "ArrowUp");
+        return;
+      case "Home":
+      case "End":
+        this.#active = null;
+        this.requestUpdate();
+        return;
+      case "Enter":
+        this.#onEnter(event);
+        return;
+      case "Escape":
+        this.#onEscape(event);
+        return;
+      default:
+    }
+  };
+
+  #onArrow(event: KeyboardEvent, key: "ArrowDown" | "ArrowUp"): void {
+    const { state, suggestions, options, activeIndex, expanded } = this.#view();
+    if (state.status === "idle" && suggestions.length === 0) {
+      return;
+    }
+    event.preventDefault();
+    this.#listOpen = true;
+    if (options.length > 0) {
+      const from = expanded ? activeIndex : -1;
+      this.#active = {
+        options,
+        index: nextActiveIndex(key, from, options.length),
+      };
+    }
+    this.requestUpdate();
+  }
+
+  #onEnter(event: KeyboardEvent): void {
+    event.preventDefault();
+    const { options, activeIndex, expanded } = this.#view();
+    const result = expanded ? options[activeIndex] : undefined;
+    if (result) {
+      this.#select(result);
+      return;
+    }
+    this.#submit();
+  }
+
+  /** Closes the list; with it already closed, clears the text; then lets Escape reach the page. */
+  #onEscape(event: KeyboardEvent): void {
+    const { query, expanded } = this.#view();
+    if (expanded) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.#listOpen = false;
+      this.#active = null;
+      this.requestUpdate();
+      return;
+    }
+    if (query !== "") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.#search.clear();
+    }
+  }
+}
+
+let tag: string | undefined;
+
+/** Defines the element once for this copy of the package, and names it. */
+export function defineSearchPill(): string {
+  tag ??= defineUnderFreeName("search", SearchPillElement);
+  return tag;
+}

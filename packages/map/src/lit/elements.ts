@@ -15,6 +15,7 @@ import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
+import { defineSearchPill } from "../tools/SearchPill/SearchPillElement";
 import { defineTourCard } from "../tools/Tour/TourCardElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
@@ -31,6 +32,7 @@ export function definePrivateElements(): PrivateElementTags {
     featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
     measure: defineMeasureToolbar(),
+    search: defineSearchPill(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),
     shapes: defineShapesSection(),
