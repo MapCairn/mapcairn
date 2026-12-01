@@ -115,9 +115,10 @@ test.describe("vector tiles that declare their encoding", () => {
     await mapPage.focusMap();
     await page.keyboard.press("+");
     await expect(status).toHaveCount(0);
-    await expect(mapPage.politeAnnouncer).toContainText(
-      "Sample tiles: imagery is showing again.",
-    );
+    // The zoom level is announced after this, so the region may hold it by now.
+    await expect
+      .poll(() => mapPage.announcements())
+      .toContain("Sample tiles: imagery is showing again.");
   });
 
   test("keeps the layer in the saved image", async ({ page, mapPage }) => {

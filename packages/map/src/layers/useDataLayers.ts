@@ -231,8 +231,10 @@ export interface DataLayers {
    * Records that a tile loaded for the `tiles` a layer had reported slow or
    * with no tiles, or a vector layer reported in another format, which
    * `MapDataLayers` calls from the adapter's report. The
-   * layer's status goes and the layer says so once, politely. A recovery for
-   * any other tiles, or for a layer that is not showing the status, is ignored.
+   * layer's status goes and the layer says so once, politely, in a message
+   * that is kept, so a later one such as the zoom level cannot replace it. A
+   * recovery for any other tiles, or for a layer that is not showing the
+   * status, is ignored.
    */
   reportTilesRecovered(id: string, tiles: string): void;
   /**
@@ -1129,6 +1131,7 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
       }));
       announce(announceTilesRecovered(textOrMessage(definition.name)), {
         priority: "polite",
+        keep: true,
       });
     },
     [announce, byId],
