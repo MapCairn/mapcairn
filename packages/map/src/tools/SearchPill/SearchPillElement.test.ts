@@ -436,6 +436,7 @@ describe("the private search pill element", () => {
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
       expect(fireEvent.mouseDown(searchButton())).toBe(false);
+      await act.focus(searchButton());
 
       await act.click(searchButton());
 
@@ -562,6 +563,7 @@ describe("the private search pill element", () => {
       services.fakes.search.setDefaultResults([CAPE_TOWN, CAPRICORN]);
       const retry = screen.getByTestId("location-search-retry");
       expect(fireEvent.mouseDown(retry)).toBe(false);
+      await act.focus(retry);
 
       await act.click(retry);
 
@@ -1474,6 +1476,23 @@ describe("the private search pill element", () => {
       await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS * 2);
 
       expect(services.fakes.suggestions.suggestCalls).toHaveLength(0);
+    });
+
+    it("is not left busy by a search it dropped when it is put back", async () => {
+      const { element, services } = await mountPill();
+      services.fakes.search.holdNext();
+      const act = user(element);
+      await act.search("cape");
+      expect(searchButton().getAttribute("aria-busy")).toBe("true");
+      const parent = element.parentElement as HTMLElement;
+
+      element.remove();
+      parent.append(element);
+      await element.updateComplete;
+
+      expect(searchButton().hasAttribute("aria-busy")).toBe(false);
+      expect(input().value).toBe("cape");
+      expect(screen.queryByText("Searching...")).toBeNull();
     });
 
     it("works again when it is put back, with the text it had", async () => {

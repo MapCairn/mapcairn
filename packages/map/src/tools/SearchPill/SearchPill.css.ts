@@ -4,13 +4,6 @@ import { focusRing, tokens, zLayer } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
 /**
- * The private element that draws the pill adds no box of its own, so the
- * wrapper is laid out as a child of the chrome's top-start slot, as it was
- * before.
- */
-export const elementHost = style({ display: "contents" });
-
-/**
  * The wrapper: the pill and, below it, the results panel in normal flow. The
  * slot that holds it owns its position, so nothing here is absolute.
  */
@@ -178,3 +171,10 @@ export const message = style({
 globalStyle(`${listbox} + ${message}`, {
   borderBlockStart: `1px solid ${tokens.color.hairline}`,
 });
+
+/**
+ * The private element that draws the pill adds no box of its own, so the
+ * wrapper is laid out as a child of the chrome's top-start slot, as it was
+ * before.
+ */
+export const elementHost = style({ display: "contents" });

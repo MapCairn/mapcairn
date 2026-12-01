@@ -8,8 +8,6 @@ import type {
   SuggestionProvider,
 } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
-import { live } from "lit/directives/live.js";
-import { drawIcon } from "../../lit/drawIcon";
 import {
   CARET_RIGHT_ICON,
   MAGNIFYING_GLASS_ICON,
@@ -17,7 +15,7 @@ import {
 } from "../../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
-import { icon as iconClass, mirroredInRtl } from "../../ui/Icon/Icon.css";
+import { iconTemplate } from "../../ui/Icon/iconTemplate";
 import { iconButtonTemplate } from "../../ui/IconButton/iconButtonTemplate";
 import type { Announce } from "../../ui/LiveRegion";
 import { surface } from "../../ui/Surface/Surface.css";
@@ -255,7 +253,7 @@ export class SearchPillElement extends PrivateElement {
           spellcheck="false"
           enterkeyhint="search"
           placeholder=${content.places}
-          .value=${live(query)}
+          .value=${query}
           data-testid="location-search-input"
           @input=${this.#onInput}
           @keydown=${this.#onKeyDown}
@@ -327,7 +325,11 @@ export class SearchPillElement extends PrivateElement {
         : nothing
     }</span>${
       active
-        ? drawIcon(CARET_RIGHT_ICON, `${iconClass} ${mirroredInRtl} ${chevron}`)
+        ? iconTemplate({
+            icon: CARET_RIGHT_ICON,
+            mirrorInRtl: true,
+            className: chevron,
+          })
         : nothing
     }</div>`;
   }
@@ -378,8 +380,8 @@ export class SearchPillElement extends PrivateElement {
 
   /**
    * Searches for the text, or shows the outcome already found for it. The list
-   * is opened first, so a search that is answered at once and goes straight to
-   * its place (a coordinate pair) shuts it again.
+   * is opened before the search starts, so one that is answered at once and
+   * goes straight to its place (a coordinate pair) leaves it shut.
    */
   #submit(): void {
     this.#listOpen = true;
