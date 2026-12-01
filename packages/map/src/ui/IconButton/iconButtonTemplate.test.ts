@@ -138,5 +138,25 @@ describe("iconButtonTemplate", () => {
     expect(target.hasAttribute("style")).toBe(false);
     expect(target.hasAttribute("aria-pressed")).toBe(false);
     expect(target.hasAttribute("aria-busy")).toBe(false);
+    expect(target.hasAttribute("aria-expanded")).toBe(false);
+    expect(target.hasAttribute("aria-controls")).toBe(false);
+  });
+
+  it.each([true, false])(
+    "says whether what it opens is open (%s), and what that is",
+    (expanded) => {
+      const target = draw({ expanded, controls: "credits-1" });
+
+      expect(target.getAttribute("aria-expanded")).toBe(String(expanded));
+      expect(target.getAttribute("aria-controls")).toBe("credits-1");
+    },
+  );
+
+  it("adds a class after the recipe's, to override it", () => {
+    const target = draw({ className: "on-map" });
+
+    expect(target.className).toBe(
+      `${iconButton({ size: "compact", pressed: false })} on-map`,
+    );
   });
 });

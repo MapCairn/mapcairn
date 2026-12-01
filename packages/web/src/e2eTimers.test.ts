@@ -38,7 +38,7 @@ describe("the browser tests' copies of the app's timers", () => {
       TILE_LAYER_SLOW_MS: e2eTimers.TILE_LAYER_SLOW_MS,
     }).toEqual({
       ATTRIBUTION_HOLD_MAX_MS: declaredMs(
-        "chrome/Attribution/Attribution.tsx",
+        "chrome/Attribution/creditsSession.ts",
         "ATTRIBUTION_HOLD_MAX_MS",
       ),
       CONNECTION_SETTLE_MS: declaredMs(
@@ -55,7 +55,7 @@ describe("the browser tests' copies of the app's timers", () => {
       ),
       VIEW_SETTLE_MS: declaredMs("layers/MapDataLayers.tsx", "VIEW_SETTLE_MS"),
       SCALE_BAR_IDLE_MS: declaredMs(
-        "chrome/MapReadout/MapReadout.tsx",
+        "chrome/MapReadout/scaleFade.ts",
         "SCALE_BAR_IDLE_MS",
       ),
       SUGGEST_DEBOUNCE_MS: declaredMs(

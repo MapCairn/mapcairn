@@ -14,11 +14,12 @@ export interface IsolateTemplateOptions {
 }
 
 /**
- * Keeps a run of text in its own bidirectional context, as the React
- * `Isolate` does: a `bdi`, which takes its direction from its first strong
- * letter unless `figure` is set. Use it for a figure or a name that is not
- * catalogue copy, such as a distance, a duration or a place name in a
- * sentence.
+ * Keeps a run of text in its own bidirectional context: a `bdi`, which takes
+ * its direction from its first strong letter unless `figure` is set. Use it for
+ * a figure or a name that is not catalogue copy, such as a distance, a
+ * duration or a place name in a sentence. In right-to-left text these would
+ * otherwise reorder, because the neighbouring punctuation and numbers take the
+ * direction of the paragraph.
  */
 export function isolateTemplate(
   content: string,

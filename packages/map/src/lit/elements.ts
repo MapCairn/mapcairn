@@ -5,6 +5,8 @@
  * which needs a browser: only `privateElements` imports it, with a dynamic
  * `import()`.
  */
+import { defineCredits } from "../chrome/Attribution/CreditsElement";
+import { defineReadout } from "../chrome/MapReadout/ReadoutElement";
 import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
 import { defineDateTimeControl } from "../layers/DateTimeControlElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
@@ -37,6 +39,7 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
     catalogueStatus: defineCatalogueStatus(),
+    credits: defineCredits(),
     directionsResult: defineDirectionsResult(),
     directionsStops: defineDirectionsStops(),
     dateTime: defineDateTimeControl(),
@@ -50,6 +53,7 @@ export function definePrivateElements(): PrivateElementTags {
     measure: defineMeasureToolbar(),
     pin: definePinSection(),
     placeSearch: definePlaceSearch(),
+    readout: defineReadout(),
     saveFeatures: defineSaveFeatures(),
     search: defineSearchPill(),
     segmented: defineSegmentedControl(),

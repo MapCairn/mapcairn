@@ -35,6 +35,12 @@ export interface IconButtonTemplateOptions {
   readonly testId?: string;
   /** The name of the control focus returns to when a surface closes, written as `data-focus-target`. */
   readonly focusTarget?: string;
+  /** Sets `aria-expanded` for a button that opens a popover or panel. */
+  readonly expanded?: boolean;
+  /** Sets `aria-controls` to the id of the element it opens or changes. */
+  readonly controls?: string;
+  /** A class added after the recipe's, to override it (DESIGN.md, "Overriding a primitive"). */
+  readonly className?: string;
 }
 
 /**
@@ -43,8 +49,8 @@ export interface IconButtonTemplateOptions {
  * drawn only when set, and a click then does nothing with the button still
  * focusable. While `busy` it shows a spinning loader in place of the icon,
  * sets `aria-busy` and ignores a click, as the React `IconButton` does. It has
- * no pressed or expanded state yet: a Lit parent that needs one adds it here,
- * as `buttonTemplate` took its options.
+ * no pressed state yet: a Lit parent that needs one adds it here, as
+ * `buttonTemplate` took its options.
  */
 export function iconButtonTemplate({
   label,
@@ -56,6 +62,9 @@ export function iconButtonTemplate({
   mirrorInRtl = false,
   testId,
   focusTarget,
+  expanded,
+  controls,
+  className,
 }: IconButtonTemplateOptions): TemplateResult {
   const onPress = () => {
     if (disabled || busy) {
@@ -71,10 +80,13 @@ export function iconButtonTemplate({
   ]
     .filter(Boolean)
     .join(" ");
+  const recipe = iconButton({ size, pressed: false });
   return html`<button
     type="button"
-    class=${iconButton({ size, pressed: false })}
+    class=${className === undefined ? recipe : `${recipe} ${className}`}
     aria-label=${label}
+    aria-expanded=${expanded ?? nothing}
+    aria-controls=${controls ?? nothing}
     aria-disabled=${disabled ? "true" : nothing}
     aria-busy=${busy ? "true" : nothing}
     data-testid=${testId ?? nothing}

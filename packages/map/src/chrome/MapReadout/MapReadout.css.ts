@@ -124,3 +124,6 @@ export const zoomLevel = style({
 
 /** The drawn "z 12.4", kept out of a copy of the text, which carries the hidden "Zoom 12.4" instead. */
 export const unselectable = style({ userSelect: "none" });
+
+/** The private element's own box: none, so its content is the slot's child. */
+export const elementHost = style({ display: "contents" });

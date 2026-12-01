@@ -1388,6 +1388,29 @@ describe("pointer position", () => {
     );
   });
 
+  it("keeps it when the readout's content is not React's own, as a private element's is not", async () => {
+    const onPointerMove = vi.fn();
+    const { host } = await setup({ onPointerMove });
+    render(<div data-testid="element-host" />);
+    const readout = document.createElement("section");
+    readout.setAttribute("data-chrome", "map-readout");
+    screen.getByTestId("element-host").append(readout);
+    fireEvent.pointerMove(host(), {
+      pointerType: "mouse",
+      clientX: 20,
+      clientY: 30,
+    });
+    // As a browser sends it: React makes its leave event from `pointerout`, and
+    // would report the nearest element it drew as the one the pointer went to.
+    fireEvent.pointerOut(host(), {
+      pointerType: "mouse",
+      relatedTarget: readout,
+    });
+    flushFrames();
+    expect(onPointerMove).toHaveBeenCalledTimes(1);
+    expect(onPointerMove).not.toHaveBeenCalledWith(null);
+  });
+
   it("ignores touch, and does nothing without a handler or an engine", async () => {
     const onPointerMove = vi.fn();
     const { host } = await setup({ onPointerMove });
