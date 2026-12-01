@@ -8,7 +8,7 @@ import {
   SAMPLE_LAYERS,
 } from "@mapcairn/core";
 import { render, screen } from "@testing-library/react";
-import { createRef, type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChromeLayoutProvider } from "../chrome/layoutContext";
@@ -19,12 +19,13 @@ import {
 import { MapContext } from "../host";
 import { privateElements } from "../lit/privateElements";
 import { elementHost } from "../panels/Section/Section.css";
+import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
 import { drawPendingElements } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { LayersSection, type LayersSectionProps } from "./LayersSection";
 import type { LayersSectionElement } from "./LayersSectionElement";
 import { type DataLayers, useDataLayers } from "./useDataLayers";
+import type { LayersPartProps as LayersSectionProps } from "./useLayersPart";
 
 const announce = vi.hoisted(() => vi.fn());
 vi.mock("../ui/LiveRegion", async (original) => ({
@@ -176,21 +177,6 @@ describe("the Layers section, drawn by its private element", () => {
     expect(element().intro).toBeUndefined();
   });
 
-  it("hands the heading to the ref, at the level asked, and again when a hidden section appears", () => {
-    const headingRef = createRef<HTMLHeadingElement>();
-    const catalogue = new FakeLayerCatalogue();
-    const view = setup({ headingRef, headingLevel: 4 }, { catalogue });
-    expect(headingRef.current).toBeNull();
-    expect(screen.queryByRole("region", { name: "Layers" })).toBeNull();
-
-    catalogue.setState({ status: "loading" });
-    view.rerenderWith({ headingRef, headingLevel: 4 });
-
-    expect(headingRef.current).toBe(
-      screen.getByRole("heading", { name: "Layers", level: 4 }),
-    );
-  });
-
   it("gives two sections ids of their own", () => {
     function Two() {
       const layers = useDataLayers();
@@ -227,14 +213,21 @@ describe("the Layers section, drawn by its private element", () => {
     expect(view.layers().now).toBe(first);
   });
 
-  it("answers a tap after the parent's own effect, so the card takes focus from the heading the sheet focused", async () => {
-    /** As the sheet: focuses the section it opens on, in an effect of its own. */
+  it("answers a tap after the parent's own effect, so the card takes focus from the title the sheet focused", async () => {
+    /** As the sheet: focuses its title as it opens, in an effect of its own. */
     function Sheet({ layers }: { readonly layers: DataLayers }) {
-      const heading = useRef<HTMLHeadingElement>(null);
+      const title = useRef<HTMLHeadingElement>(null);
       useEffect(() => {
-        heading.current?.focus();
+        title.current?.focus();
       }, []);
-      return <LayersSection layers={layers} headingRef={heading} />;
+      return (
+        <>
+          <h2 ref={title} tabIndex={-1}>
+            Map options
+          </h2>
+          <LayersSection layers={layers} />
+        </>
+      );
     }
     const services = createFakeServices({
       layers: new FakeLayerCatalogue(SAMPLE_LAYERS),

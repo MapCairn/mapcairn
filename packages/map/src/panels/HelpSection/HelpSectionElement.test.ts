@@ -11,8 +11,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
 import { button } from "../../ui/Button/Button.css";
-import type { HelpAbout } from "./HelpSection";
 import type { HelpSectionElement } from "./HelpSectionElement";
+import type { HelpAbout } from "./helpAbout";
 import { type HelpContentOptions, helpContent } from "./helpContent";
 
 const tags = definePrivateElements();

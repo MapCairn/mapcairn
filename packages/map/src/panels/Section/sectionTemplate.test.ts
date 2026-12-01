@@ -45,6 +45,34 @@ describe("headingTag", () => {
   );
 });
 
+describe("sectionTemplate", () => {
+  function pin(level: HeadingLevel = 3) {
+    return draw(
+      sectionTemplate({
+        headingId: "pin-heading",
+        level,
+        title: "Pin",
+        testId: "pin",
+        content: subheadingTemplate(6, "Body"),
+      }),
+    );
+  }
+
+  it("draws a section named by its heading, with its content inside and the test id on it", () => {
+    const section = pin().querySelector("section") as HTMLElement;
+    const heading = section.querySelector("h3") as HTMLElement;
+
+    expect(section.getAttribute("aria-labelledby")).toBe(heading.id);
+    expect(heading.textContent).toBe("Pin");
+    expect(section.textContent).toContain("Body");
+    expect(section.dataset.testid).toBe("pin");
+  });
+
+  it("makes the heading focusable from script but not from the keyboard", () => {
+    expect(pin().querySelector("h3")?.getAttribute("tabindex")).toBe("-1");
+  });
+});
+
 describe("sectionTemplate while busy", () => {
   const region = (busy?: boolean) =>
     draw(

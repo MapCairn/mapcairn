@@ -10,14 +10,20 @@ import {
   MapEngineError,
 } from "@mapcairn/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../../host";
 import { privateElements } from "../../lit/privateElements";
+import {
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { ExportSection, type ExportSectionProps } from "./ExportSection";
+import { ExportPart } from "../SheetContent/sheetPartHarness";
+import type { ExportPartProps } from "./useExportPart";
+
+drawElementsWithEvents();
 
 const polite = () => screen.getByTestId("live-region-polite").textContent;
 const assertive = () => screen.getByTestId("live-region-assertive").textContent;
@@ -44,7 +50,7 @@ function setup(
         <MapContext.Provider
           value={testMapContext({ adapter: props.mapless ? null : adapter })}
         >
-          <ExportSection
+          <ExportPart
             credits={props.credits ?? "© Example | MapLibre"}
             drawing={props.drawing}
           />
@@ -52,6 +58,7 @@ function setup(
       </LiveRegionProvider>
     </ServicesProvider>,
   );
+  drawPendingElements();
   return { adapter, services, ...view };
 }
 
@@ -135,9 +142,10 @@ describe("ExportSection", () => {
       }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Save image" }));
-    expect(screen.getByRole("button", { name: "Save image" })).toHaveAttribute(
-      "aria-busy",
-      "true",
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Save image" }),
+      ).toHaveAttribute("aria-busy", "true"),
     );
     fireEvent.click(screen.getByRole("button", { name: "Save image" }));
     expect(adapter.toImage).toHaveBeenCalledTimes(1);
@@ -193,7 +201,7 @@ describe("ExportSection hand-offs to its element", () => {
   });
 
   function renderSection(
-    props: Partial<ExportSectionProps> = {},
+    props: ExportPartProps = {},
     options: { mapless?: boolean; messages?: FakeMessageCatalogue } = {},
   ) {
     const adapter = new FakeMapAdapter();
@@ -205,38 +213,28 @@ describe("ExportSection hand-offs to its element", () => {
     const services = createFakeServices(
       options.messages ? { messages: options.messages } : {},
     );
-    const wrap = (next: ExportSectionProps, mapless: boolean) => (
+    const wrap = (next: ExportPartProps, mapless: boolean) => (
       <ServicesProvider services={services}>
         <LiveRegionProvider>
           <MapContext.Provider
             value={testMapContext({ adapter: mapless ? null : adapter })}
           >
-            <ExportSection {...next} />
+            <ExportPart {...next} />
           </MapContext.Provider>
         </LiveRegionProvider>
       </ServicesProvider>
     );
     const view = render(wrap(props, options.mapless ?? false));
+    drawPendingElements();
     return {
       adapter,
       ...view,
-      rerenderWith: (next: ExportSectionProps, mapless = false) =>
-        view.rerender(wrap(next, mapless)),
+      rerenderWith: (next: ExportPartProps, mapless = false) => {
+        view.rerender(wrap(next, mapless));
+        drawPendingElements();
+      },
     };
   }
-
-  it("follows the heading level it is given, and when it changes", () => {
-    const { rerenderWith } = renderSection({ headingLevel: 4 });
-    expect(
-      screen.getByRole("heading", { name: "Save image", level: 4 }),
-    ).toBeInTheDocument();
-
-    rerenderWith({ headingLevel: 5 });
-
-    expect(
-      screen.getByRole("heading", { name: "Save image", level: 5 }),
-    ).toBeInTheDocument();
-  });
 
   it("speaks the catalogue's language", () => {
     renderSection(
@@ -296,50 +294,6 @@ describe("ExportSection hand-offs to its element", () => {
     );
   });
 
-  it("gives the sheet the heading to focus, as soon as the section is drawn", () => {
-    const seen: (HTMLElement | null)[] = [];
-    const headingRef = (drawn: HTMLHeadingElement | null) => {
-      seen.push(drawn);
-    };
-
-    renderSection({ headingRef });
-
-    const heading = screen.getByRole("heading", { name: "Save image" });
-    expect(seen.at(-1)).toBe(heading);
-    heading.focus();
-    expect(document.activeElement).toBe(heading);
-  });
-
-  it("fills an object ref with the heading, hands over the new one when the level changes, and clears it when it goes", () => {
-    const headingRef = createRef<HTMLHeadingElement>();
-    const { rerenderWith, unmount } = renderSection({
-      headingRef,
-      headingLevel: 3,
-    });
-    expect(headingRef.current).toBe(
-      screen.getByRole("heading", { name: "Save image", level: 3 }),
-    );
-
-    rerenderWith({ headingRef, headingLevel: 4 });
-    expect(headingRef.current).toBe(
-      screen.getByRole("heading", { name: "Save image", level: 4 }),
-    );
-
-    unmount();
-    expect(headingRef.current).toBeNull();
-  });
-
-  it("does not call a callback ref again when the section re-renders with the same props", () => {
-    const headingRef = vi.fn();
-    const { rerenderWith } = renderSection({ headingRef });
-    expect(headingRef).toHaveBeenCalledTimes(1);
-
-    rerenderWith({ headingRef });
-    rerenderWith({ headingRef });
-
-    expect(headingRef).toHaveBeenCalledTimes(1);
-  });
-
   it("does not draw the element again when it re-renders with equal inputs", () => {
     const loaded = privateElements.state();
     const tag = loaded.status === "ready" ? loaded.value.export : "";
@@ -354,7 +308,7 @@ describe("ExportSection hand-offs to its element", () => {
     rerenderWith({ credits: "© A" });
 
     expect(drawing.mock.calls.length).toBe(drawn);
-    rerenderWith({ headingLevel: 4 });
+    rerenderWith({ credits: "© A" }, true);
     expect(drawing.mock.calls.length).toBeGreaterThan(drawn);
     drawing.mockRestore();
   });
@@ -363,25 +317,17 @@ describe("ExportSection hand-offs to its element", () => {
     const state = vi
       .spyOn(privateElements, "state")
       .mockReturnValue({ status: "loading" });
-    const seen: (HTMLElement | null)[] = [];
-    const headingRef = (drawn: HTMLHeadingElement | null) => {
-      seen.push(drawn);
-    };
-    const { rerenderWith } = renderSection({ headingRef });
+    const { rerenderWith } = renderSection();
 
     expect(screen.queryByRole("region")).toBeNull();
     expect(screen.queryByTestId("save-image-button")).toBeNull();
-    expect(seen.at(-1)).toBeNull();
 
     state.mockRestore();
-    rerenderWith({ headingRef });
+    rerenderWith({});
 
     expect(
       screen.getByRole("region", { name: "Save image" }),
     ).toBeInTheDocument();
-    expect(seen.at(-1)).toBe(
-      screen.getByRole("heading", { name: "Save image" }),
-    );
   });
 });
 

@@ -3,7 +3,6 @@
 export * from "./IdentifyStatus";
 export * from "./identifyFeedback";
 export * from "./LayerKey";
-export * from "./LayersSection";
 export * from "./MapDataLayers";
 export * from "./MapKey";
 export * from "./MarkerGlyph";

@@ -11,26 +11,26 @@ import {
   type MessageCatalogue,
   type Settings,
 } from "@mapcairn/core";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
-import { createRef } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+} from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { SettingsSection, type SettingsSectionProps } from "./SettingsSection";
+import { SettingsPart } from "../SheetContent/sheetPartHarness";
 import type { SettingsSectionElement } from "./SettingsSectionElement";
+import type { SettingsPartProps } from "./useSettingsPart";
+
+drawElementsWithEvents();
 
 /*
  * What Settings draws is in `SettingsSectionElement.test.ts`, what it says and
  * which parts it has in `settingsContent.test.ts`, and the language rules in
  * `languageControl.test.ts` and `lit/focusClaim.test.ts`. These cases cover what
- * the React part reads from the services, hands the element, and does with what
+ * the section reads from the services, hands the element, and does with what
  * the element reports. The controls inside the element draw a microtask after
  * it does, so each case lets them.
  */
@@ -41,7 +41,7 @@ interface Options {
   readonly finePointer?: boolean;
   readonly persistent?: boolean;
   readonly initial?: Partial<Settings>;
-  readonly props?: SettingsSectionProps;
+  readonly props?: SettingsPartProps;
   readonly languages?: readonly LanguageOption[];
   readonly messages?: FakeMessageCatalogue;
   readonly browserLanguages?: readonly string[];
@@ -71,10 +71,10 @@ async function renderSettings({
       ? createLanguageCatalogue(languages, "en-GB", load)
       : undefined,
   });
-  const wrap = (next: SettingsSectionProps | undefined) => (
+  const wrap = (next: SettingsPartProps | undefined) => (
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <SettingsSection {...next} />
+        <SettingsPart {...next} />
       </LiveRegionProvider>
     </ServicesProvider>
   );
@@ -85,7 +85,7 @@ async function renderSettings({
     settings,
     preferences,
     services,
-    rerenderWith: async (next: SettingsSectionProps) => {
+    rerenderWith: async (next: SettingsPartProps) => {
       view.rerender(wrap(next));
       await settle();
     },
@@ -137,98 +137,20 @@ describe("SettingsSection", () => {
       ).toBeInTheDocument();
     });
 
-    it("follows the heading level it is given, and when it changes", async () => {
-      const { rerenderWith } = await renderSettings({
-        props: { headingLevel: 4 },
-      });
-      expect(
-        screen.getByRole("heading", { name: "Privacy", level: 5 }),
-      ).toBeInTheDocument();
-
-      await rerenderWith({ headingLevel: 5 });
-
-      expect(
-        screen.getByRole("heading", { name: "Settings", level: 5 }),
-      ).toBeInTheDocument();
-    });
-
-    it("gives the sheet the heading to focus, as soon as the section is drawn", async () => {
-      const seen: (HTMLElement | null)[] = [];
-      const headingRef = (drawn: HTMLHeadingElement | null) => {
-        seen.push(drawn);
-      };
-
-      await renderSettings({ props: { headingRef } });
-
-      const heading = screen.getByRole("heading", {
-        name: "Settings",
-        level: 3,
-      });
-      expect(seen.at(-1)).toBe(heading);
-      heading.focus();
-      expect(document.activeElement).toBe(heading);
-    });
-
-    it("does not call a callback ref again when the section re-renders with the same props", async () => {
-      const headingRef = vi.fn();
-      const { rerenderWith } = await renderSettings({ props: { headingRef } });
-      expect(headingRef).toHaveBeenCalledTimes(1);
-
-      await rerenderWith({ headingRef });
-      await rerenderWith({ headingRef });
-
-      expect(headingRef).toHaveBeenCalledTimes(1);
-    });
-
-    it("fills an object ref with the heading, and hands over the new one when its level changes", async () => {
-      const headingRef = createRef<HTMLHeadingElement>();
-      const { rerenderWith } = await renderSettings({
-        props: { headingRef },
-      });
-      expect(headingRef.current).toBe(
-        screen.getByRole("heading", { name: "Settings", level: 3 }),
-      );
-
-      await rerenderWith({ headingRef, headingLevel: 4 });
-
-      expect(headingRef.current).toBe(
-        screen.getByRole("heading", { name: "Settings", level: 4 }),
-      );
-    });
-
-    it("clears the heading ref when it goes", async () => {
-      const headingRef = createRef<HTMLHeadingElement>();
-      const { unmount } = await renderSettings({ props: { headingRef } });
-
-      unmount();
-
-      expect(headingRef.current).toBeNull();
-    });
-
     it("draws nothing until the private elements have arrived, then draws", async () => {
       const state = vi
         .spyOn(privateElements, "state")
         .mockReturnValue({ status: "loading" });
-      const seen: (HTMLElement | null)[] = [];
-      const headingRef = (drawn: HTMLHeadingElement | null) => {
-        seen.push(drawn);
-      };
-      const { rerenderWith } = await renderSettings({
-        props: { headingRef },
-      });
+      const { rerenderWith } = await renderSettings();
 
       expect(screen.queryByTestId("sheet-section-settings")).toBeNull();
-      expect(seen.at(-1)).toBeNull();
 
       state.mockRestore();
-      await rerenderWith({ headingRef });
+      await rerenderWith({});
 
       expect(
         screen.getByRole("region", { name: "Settings" }),
       ).toBeInTheDocument();
-      expect(seen.at(-1)).toBe(
-        screen.getByRole("heading", { name: "Settings" }),
-      );
     });
 
     it("is drawn by an element that adds no box", async () => {

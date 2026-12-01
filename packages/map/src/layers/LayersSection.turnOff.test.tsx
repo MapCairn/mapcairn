@@ -12,13 +12,13 @@ import {
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
 import {
   actAndDraw as act,
   drawElementsWithEvents,
   drawPendingElements,
 } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
-import { LayersSection } from "./LayersSection";
 import {
   type DataLayers,
   UNDO_TIMEOUT_MS,

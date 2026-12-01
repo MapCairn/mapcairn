@@ -1,23 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { isSettingsSection, type SheetSection } from "@mapcairn/core";
-import { type Ref, useEffect, useRef } from "react";
-import { useLatestRef } from "../../hooks/useLatestRef";
-import { type DataLayers, LayersSection } from "../../layers";
-import { useMessages, usePreferences } from "../../services";
+import type { Ref } from "react";
+import type { DataLayers } from "../../layers/useDataLayers";
+import { useLayersPart } from "../../layers/useLayersPart";
 import { drawingForImage, type UseDraw } from "../../tools/DrawToolbar";
-import { BasemapPicker } from "../BasemapPicker";
-import { ExportSection } from "../ExportSection";
-import {
-  type HelpAbout,
-  HelpSection,
-  type HelpShortcuts,
-} from "../HelpSection";
-import { type PinCardHandle, type PinDetails, PinSection } from "../PinSection";
-import { Section } from "../Section";
-import { SettingsSection } from "../SettingsSection";
-import { ShapesSection } from "../ShapesSection";
-import { content } from "./SheetContent.css";
+import { useBasemapPart } from "../BasemapPicker/useBasemapPart";
+import { useExportPart } from "../ExportSection/useExportPart";
+import type { HelpAbout } from "../HelpSection/helpAbout";
+import type { HelpShortcuts } from "../HelpSection/helpBinding";
+import { useHelpPart } from "../HelpSection/useHelpPart";
+import type { PinDetails } from "../PinSection/pinBinding";
+import { usePinPart } from "../PinSection/usePinPart";
+import { useSettingsPart } from "../SettingsSection/useSettingsPart";
+import { useShapesPart } from "../ShapesSection/useShapesPart";
+import { type PinCardHandle, SheetFrame } from "./SheetFrame";
 
 /** Props for {@link SheetContent}. */
 export interface SheetContentProps {
@@ -75,25 +72,9 @@ export interface SheetContentProps {
   readonly shortcuts?: HelpShortcuts;
 }
 
-/**
- * Everything inside the sheet, under its own h2 title, each part a `section`
- * named by an h3. For the `settings` and `help` sections that is Settings
- * and Help. Otherwise it is Basemap, Pin, Layers (only when the host has
- * layers or a catalogue that loads), Shapes (only when the host offers drawing) and Save image.
- */
-export function SheetContent({
-  basemapId,
-  onBasemapChange,
-  pin,
-  onDropPin,
-  pinCardRef,
+/** Settings and Help. */
+function SettingsContent({
   section,
-  layers,
-  draw,
-  onShowOnMap,
-  showTurnOffAll,
-  intro,
-  imageCredits,
   privacyHref,
   privacyNote,
   onStartTour,
@@ -101,82 +82,63 @@ export function SheetContent({
   hasSearch,
   shortcuts,
 }: SheetContentProps) {
-  const { reducedMotion } = usePreferences();
-  const { t } = useMessages();
-  const headings = useRef<Partial<Record<SheetSection, HTMLElement | null>>>(
-    {},
+  const settings = useSettingsPart({ privacyHref, privacyNote });
+  const help = useHelpPart({
+    startTour: onStartTour,
+    about,
+    hasSearch,
+    shortcuts,
+  });
+  return <SheetFrame section={section} parts={{ settings, help }} />;
+}
+
+/** Basemap, Pin, Layers, Shapes and Save image. */
+function MapOptionsContent({
+  section,
+  basemapId,
+  onBasemapChange,
+  pin,
+  onDropPin,
+  pinCardRef,
+  layers,
+  draw,
+  onShowOnMap,
+  showTurnOffAll,
+  intro,
+  imageCredits,
+}: SheetContentProps) {
+  const parts = {
+    basemap: useBasemapPart({ value: basemapId, onChange: onBasemapChange }),
+    pin: usePinPart({ pin, dropPin: onDropPin }),
+    layers: useLayersPart({ layers, onShowOnMap, showTurnOffAll, intro }),
+    shapes: useShapesPart(draw),
+    export: useExportPart({
+      credits: imageCredits,
+      drawing: draw ? drawingForImage(draw.shapes) : undefined,
+    }),
+  };
+  return <SheetFrame section={section} parts={parts} pinCardRef={pinCardRef} />;
+}
+
+/**
+ * Everything inside the sheet, under its own h2 title, each part a `section`
+ * named by an h3. For the `settings` and `help` sections that is Settings
+ * and Help. Otherwise it is Basemap, Pin, Layers (only when the host has
+ * layers or a catalogue that loads), Shapes (only when the host offers drawing) and Save image.
+ *
+ * @remarks It is drawn by a private element (`SheetContentElement`). This
+ *   component and the ones it chooses between only read the services, the map
+ *   and the chrome, and hand the element what each part is drawn from.
+ */
+export function SheetContent(props: SheetContentProps) {
+  return isSettingsSection(props.section ?? null) ? (
+    <SettingsContent {...props} />
+  ) : (
+    <MapOptionsContent {...props} />
   );
+}
 
-  // Only a change of section moves focus and scroll, not a change in motion
-  // preference, so it is read through the render that ran it.
-  const reducedMotionRef = useLatestRef(reducedMotion);
-  useEffect(() => {
-    const heading = section ? headings.current[section] : null;
-    if (!heading) {
-      return;
-    }
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({
-      block: "start",
-      behavior: reducedMotionRef.current ? "auto" : "smooth",
-    });
-  }, [section, reducedMotionRef]);
-
-  const headingRef =
-    (target: SheetSection) => (element: HTMLElement | null) => {
-      headings.current[target] = element;
-    };
-
-  if (isSettingsSection(section ?? null)) {
-    return (
-      <div className={content} data-testid="sheet-content">
-        <SettingsSection
-          privacyHref={privacyHref}
-          privacyNote={privacyNote}
-          headingRef={headingRef("settings")}
-        />
-        <HelpSection
-          headingRef={headingRef("help")}
-          onStartTour={onStartTour}
-          about={about}
-          hasSearch={hasSearch}
-          shortcuts={shortcuts}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div className={content} data-testid="sheet-content">
-      <Section
-        title={t("panels.basemap.title", {})}
-        headingRef={headingRef("basemap")}
-        data-testid="sheet-section-basemap"
-      >
-        <BasemapPicker value={basemapId} onChange={onBasemapChange} />
-      </Section>
-      <PinSection
-        pin={pin}
-        onDropPin={onDropPin}
-        headingRef={headingRef("pin")}
-        cardRef={pinCardRef}
-      />
-      {layers ? (
-        <LayersSection
-          layers={layers}
-          headingRef={headingRef("layers")}
-          onShowOnMap={onShowOnMap}
-          showTurnOffAll={showTurnOffAll}
-          intro={intro}
-        />
-      ) : null}
-      {draw ? (
-        <ShapesSection draw={draw} headingRef={headingRef("shapes")} />
-      ) : null}
-      <ExportSection
-        credits={imageCredits}
-        drawing={draw ? drawingForImage(draw.shapes) : undefined}
-      />
-    </div>
-  );
+/** The sheet's content for a map whose only part is the drawing: the Shapes section alone. */
+export function ShapesContent({ draw }: { readonly draw: UseDraw }) {
+  return <SheetFrame parts={{ shapes: useShapesPart(draw) }} />;
 }
