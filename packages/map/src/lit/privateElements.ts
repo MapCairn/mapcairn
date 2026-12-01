@@ -8,6 +8,7 @@ export interface PrivateElementTags {
   readonly catalogueStatus: string;
   readonly directionsResult: string;
   readonly dateTime: string;
+  readonly draw: string;
   readonly export: string;
   readonly featureCard: string;
   readonly featureChoices: string;

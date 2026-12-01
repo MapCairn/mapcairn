@@ -18,6 +18,7 @@ import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElement";
+import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { defineTourCard } from "../tools/Tour/TourCardElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
@@ -32,6 +33,7 @@ export function definePrivateElements(): PrivateElementTags {
     catalogueStatus: defineCatalogueStatus(),
     directionsResult: defineDirectionsResult(),
     dateTime: defineDateTimeControl(),
+    draw: defineDrawToolbar(),
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
