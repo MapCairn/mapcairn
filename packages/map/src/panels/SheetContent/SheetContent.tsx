@@ -1,20 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { isSettingsSection, type SheetSection } from "@mapcairn/core";
+import type { SheetSection } from "@mapcairn/core";
 import type { Ref } from "react";
 import type { DataLayers } from "../../layers/useDataLayers";
-import { useLayersPart } from "../../layers/useLayersPart";
-import { drawingForImage, type UseDraw } from "../../tools/DrawToolbar";
-import { useBasemapPart } from "../BasemapPicker/useBasemapPart";
-import { useExportPart } from "../ExportSection/useExportPart";
+import type { UseDraw } from "../../tools/DrawToolbar";
 import type { HelpAbout } from "../HelpSection/helpAbout";
 import type { HelpShortcuts } from "../HelpSection/helpBinding";
-import { useHelpPart } from "../HelpSection/useHelpPart";
 import type { PinDetails } from "../PinSection/pinBinding";
-import { usePinPart } from "../PinSection/usePinPart";
-import { useSettingsPart } from "../SettingsSection/useSettingsPart";
 import { useShapesPart } from "../ShapesSection/useShapesPart";
 import { type PinCardHandle, SheetFrame } from "./SheetFrame";
+import { useSheetContentParts } from "./useSheetContentParts";
 
 /** Props for {@link SheetContent}. */
 export interface SheetContentProps {
@@ -72,54 +67,6 @@ export interface SheetContentProps {
   readonly shortcuts?: HelpShortcuts;
 }
 
-/** Settings and Help. */
-function SettingsContent({
-  section,
-  privacyHref,
-  privacyNote,
-  onStartTour,
-  about,
-  hasSearch,
-  shortcuts,
-}: SheetContentProps) {
-  const settings = useSettingsPart({ privacyHref, privacyNote });
-  const help = useHelpPart({
-    startTour: onStartTour,
-    about,
-    hasSearch,
-    shortcuts,
-  });
-  return <SheetFrame section={section} parts={{ settings, help }} />;
-}
-
-/** Basemap, Pin, Layers, Shapes and Save image. */
-function MapOptionsContent({
-  section,
-  basemapId,
-  onBasemapChange,
-  pin,
-  onDropPin,
-  pinCardRef,
-  layers,
-  draw,
-  onShowOnMap,
-  showTurnOffAll,
-  intro,
-  imageCredits,
-}: SheetContentProps) {
-  const parts = {
-    basemap: useBasemapPart({ value: basemapId, onChange: onBasemapChange }),
-    pin: usePinPart({ pin, dropPin: onDropPin }),
-    layers: useLayersPart({ layers, onShowOnMap, showTurnOffAll, intro }),
-    shapes: useShapesPart(draw),
-    export: useExportPart({
-      credits: imageCredits,
-      drawing: draw ? drawingForImage(draw.shapes) : undefined,
-    }),
-  };
-  return <SheetFrame section={section} parts={parts} pinCardRef={pinCardRef} />;
-}
-
 /**
  * Everything inside the sheet, under its own h2 title, each part a `section`
  * named by an h3. For the `settings` and `help` sections that is Settings
@@ -127,14 +74,17 @@ function MapOptionsContent({
  * layers or a catalogue that loads), Shapes (only when the host offers drawing) and Save image.
  *
  * @remarks It is drawn by a private element (`SheetContentElement`). This
- *   component and the ones it chooses between only read the services, the map
- *   and the chrome, and hand the element what each part is drawn from.
+ *   component only hands the element what `useSheetContentParts` returns, and
+ *   the element stays as the sheet moves between its two groups.
  */
 export function SheetContent(props: SheetContentProps) {
-  return isSettingsSection(props.section ?? null) ? (
-    <SettingsContent {...props} />
-  ) : (
-    <MapOptionsContent {...props} />
+  const parts = useSheetContentParts(props);
+  return (
+    <SheetFrame
+      section={props.section}
+      parts={parts}
+      pinCardRef={props.pinCardRef}
+    />
   );
 }
 

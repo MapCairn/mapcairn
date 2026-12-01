@@ -175,6 +175,31 @@ describe("SheetContent structure", () => {
     expect(screen.getByRole("heading", { name: "Basemap" })).toHaveFocus();
   });
 
+  it("keeps one content element as the groups swap, with every id still its own", async () => {
+    const { update, container } = renderContent({
+      props: { section: "basemap" },
+    });
+    const host = screen.getByTestId("sheet-content").parentElement;
+    for (const section of ["settings", "basemap"] as const) {
+      update({ section });
+      await act(async () => {});
+      expect(screen.getByTestId("sheet-content").parentElement).toBe(host);
+      const ids = [...container.querySelectorAll("[id]")].map(({ id }) => id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+
+  it("focuses the card of a pin asked for as the content leaves Settings", async () => {
+    const pinCardRef = createRef<PinCardHandle>();
+    const { update } = renderContent({
+      props: { section: "settings", pinCardRef },
+    });
+    await act(async () => {});
+    update({ section: "pin", pin: PIN });
+    await act(async () => pinCardRef.current?.focusCard());
+    expect(screen.getByTestId("pin-card-heading")).toHaveFocus();
+  });
+
   it("keeps the section headings at h3, with subheadings no deeper than h4", () => {
     // Help has h4 subheadings; the options sections have none.
     const deepest = { basemap: 3, help: 4 } as const;
