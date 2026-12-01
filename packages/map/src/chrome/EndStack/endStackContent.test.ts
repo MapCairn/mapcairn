@@ -9,7 +9,11 @@ describe("endStackContent", () => {
     const { messages } = createFakeServices().fakes;
 
     const content = endStackContent(
-      { ...messages, t: (key) => `<${key}>` },
+      {
+        ...messages,
+        language: messages.language,
+        t: (key: string) => `<${key}>`,
+      },
       "Map tools (Pine)",
     );
 
