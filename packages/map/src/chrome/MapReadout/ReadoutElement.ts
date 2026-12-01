@@ -17,20 +17,18 @@ import {
 } from "./readoutContent";
 import { createScaleFade } from "./scaleFade";
 
+// A space between two tags in these templates is text of the page, which a copy
+// and a reading of the text carry. So tags meet, and lines break inside them.
 function scaleTemplate({ label, spokenLabel }: ScaleContent): unknown {
   return html`<div
     role="img"
     aria-label=${spokenLabel}
     data-chrome="scale-bar"
     class=${styles.scaleBar}
-  >
-    <span>${isolateTemplate(label)}</span>
-    <div class=${styles.track} data-testid="scale-bar-track">
-      <span class=${styles.line}></span>
-      <span class=${styles.tickStart}></span>
-      <span class=${styles.tickEnd}></span>
-    </div>
-  </div>`;
+  ><span>${isolateTemplate(label)}</span><div
+    class=${styles.track}
+    data-testid="scale-bar-track"
+  ><span class=${styles.line}></span><span class=${styles.tickStart}></span><span class=${styles.tickEnd}></span></div></div>`;
 }
 
 // The line is inline text, so no space may come between its parts: a copy of it
@@ -121,10 +119,9 @@ export class ReadoutElement extends PrivateElement {
       data-testid="map-readout"
       class=${styles.readout}
       @pointerleave=${this.#onPointerLeave}
-    >
-      ${scale === null ? nothing : scaleTemplate(scale)}
-      ${coordinates === null ? nothing : coordinatesTemplate(coordinates)}
-    </section>`;
+    >${scale === null ? nothing : scaleTemplate(scale)}${
+      coordinates === null ? nothing : coordinatesTemplate(coordinates)
+    }</section>`;
   }
 
   /** Lit draws an element that has left the page too, which must start nothing. */
@@ -132,22 +129,29 @@ export class ReadoutElement extends PrivateElement {
     if (!this.isConnected) {
       return;
     }
-    const host = this.hostElement;
-    this.#focusWatch.sync(host, () => this.#watchFocus(host));
+    this.#followMapFocus(this.hostElement);
     this.#updateFade();
     this.#sizeTrack();
   }
 
-  /** A map that replaces another starts with no focus known to be in it. */
-  #watchFocus(host: HTMLElement | null): () => void {
-    this.#mapHasKeyboardFocus = false;
+  #followMapFocus(host: HTMLElement | null): void {
     if (host === null) {
-      return () => {};
+      this.#focusWatch.stop();
+      return;
     }
-    return watchKeyboardFocus(host, (keyboardFocus) => {
+    this.#focusWatch.sync(host, () => this.#watchFocus(host));
+  }
+
+  /** Letting go of a map forgets that focus was in it. */
+  #watchFocus(host: HTMLElement): () => void {
+    const stop = watchKeyboardFocus(host, (keyboardFocus) => {
       this.#mapHasKeyboardFocus = keyboardFocus;
       this.#updateFade();
     });
+    return () => {
+      stop();
+      this.#mapHasKeyboardFocus = false;
+    };
   }
 
   #updateFade(): void {

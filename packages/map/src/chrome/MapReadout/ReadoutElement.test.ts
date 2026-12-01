@@ -93,10 +93,17 @@ describe("the private readout element", () => {
 
     const bar = screen.getByRole("img", { name: "Scale: 200 metres" });
     expect(bar.getAttribute("data-chrome")).toBe("scale-bar");
-    expect(bar.textContent?.trim()).toBe("200 m");
+    expect(bar.textContent).toBe("200 m");
     expect(screen.getByText("200 m").tagName).toBe("BDI");
     expect(screen.getByText("200 m").hasAttribute("dir")).toBe(false);
     expect(idle()).toBe("false");
+  });
+
+  it("holds only the words and figures as text, with no space from its template", async () => {
+    await mountReadout();
+
+    expect(readout().textContent).toBe(`200 m${POSITION}z 12.4, Zoom 12.4`);
+    expect(screen.getByTestId("scale-bar-track").textContent).toBe("");
   });
 
   it("sizes the bar through CSS custom properties, and again when the scale changes", async () => {
@@ -266,6 +273,20 @@ describe("the readout element's scale bar fading", () => {
     expect(idle()).toBe("true");
     focusIn(second);
     expect(idle()).toBe("false");
+  });
+
+  it("forgets a map's focus when the map goes and none replaces it", async () => {
+    vi.useFakeTimers();
+    const host = mapHost();
+    const element = await mountReadout({ hostElement: host });
+    focusIn(host);
+    vi.advanceTimersByTime(SCALE_BAR_IDLE_MS);
+    expect(idle()).toBe("false");
+
+    await set(element, { hostElement: null });
+    vi.advanceTimersByTime(SCALE_BAR_IDLE_MS);
+
+    expect(idle()).toBe("true");
   });
 
   it("starts nothing when it left before its first draw", async () => {

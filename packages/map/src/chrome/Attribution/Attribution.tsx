@@ -34,8 +34,8 @@ export interface AttributionProps {
   /**
    * A link to the host's About page, listed after the credits, so a visitor
    * who arrives on the map from a shared link can find the product behind it.
-   * The credits button is on every screen, so the link is always one press
-   * away. It opens in the same tab.
+   * Wherever the credits button is drawn, the link is one press away. It
+   * opens in the same tab.
    */
   readonly aboutLink?: AttributionAboutLink;
 }
@@ -69,13 +69,15 @@ export interface AttributionProps {
  *   The popover closes on Escape, on a second press of the button, on a
  *   pointer down outside it, and when the map moves; if focus was inside it,
  *   focus goes back to the button with an explicit `focus()` (Safari does not
- *   focus buttons on click). The credits are always reachable through the
- *   button; nothing here hides or removes them.
+ *   focus buttons on click). Once drawn, the credits are reachable through the
+ *   button, and nothing here hides or removes them.
  *
  *   The credits are drawn by a private element (`CreditsElement`), which keeps
  *   their state. This part looks up the words and hands the element what it
- *   must know of the map. Reads the map with `useMap()`, so it must sit inside
- *   the map context.
+ *   must know of the map. It draws nothing until the private elements have
+ *   loaded, so a view a server drew has no credits button before then, and
+ *   none if they cannot be loaded. Reads the map with `useMap()`, so it must
+ *   sit inside the map context.
  */
 export function Attribution({
   basemap,

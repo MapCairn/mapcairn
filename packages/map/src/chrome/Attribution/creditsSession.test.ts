@@ -151,6 +151,51 @@ describe("the credits' first showing", () => {
     expect(session.state).toMatchObject({ open: true, intro: false });
   });
 
+  it("closes at once, with no fade, on a press of the button", () => {
+    const { session, zooms } = setUp();
+
+    session.toggle();
+
+    expect(session.state).toMatchObject({
+      open: false,
+      intro: false,
+      fading: false,
+    });
+    expect(vi.getTimerCount()).toBe(0);
+    expect(zooms.listeners.size).toBe(0);
+  });
+
+  it("is left open for the rest of its time by a hold set after it began", () => {
+    const { session, update } = setUp();
+    vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS / 5);
+
+    update({ introHeld: true });
+
+    expect(session.state).toMatchObject({ open: true, fading: false });
+    vi.advanceTimersByTime((ATTRIBUTION_INTRO_MS * 4) / 5 - 1);
+    expect(session.state).toMatchObject({ open: true, fading: false });
+    vi.advanceTimersByTime(1);
+    expect(session.state.fading).toBe(true);
+  });
+
+  it("gives way to an untimed popover after two presses, with the map started", () => {
+    const { session, zooms } = setUp();
+
+    session.toggle();
+    session.toggle();
+    vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS * 3);
+
+    expect(session.state).toMatchObject({
+      open: true,
+      intro: false,
+      fading: false,
+      requests: 1,
+      showings: 2,
+    });
+    expect(vi.getTimerCount()).toBe(0);
+    expect(zooms.listeners.size).toBe(0);
+  });
+
   it("is shown only once", () => {
     const { session, update } = setUp();
     vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS + ATTRIBUTION_FADE_MS);

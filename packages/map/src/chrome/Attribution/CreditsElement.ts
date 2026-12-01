@@ -163,6 +163,7 @@ export class CreditsElement extends PrivateElement {
       return nothing;
     }
     const { open, fading, held, introStarted } = this.#session.state;
+    // No space between tags: it would be text of the page.
     return html`<div
       class=${styles.root}
       data-chrome="attribution"
@@ -170,31 +171,26 @@ export class CreditsElement extends PrivateElement {
       data-intro-held=${held && !introStarted ? "true" : nothing}
       @keydown=${this.#onKeyDown}
       @focusin=${this.#onFocusIn}
-    >
-      ${iconButtonTemplate({
-        label: content.buttonLabel,
-        icon: INFO_ICON,
-        className: styles.onMapIcon,
-        expanded: open && !fading,
-        controls: this.regionId,
-        onClick: () => this.#press(),
-      })}
-      <section
-        id=${this.regionId}
-        aria-label=${content.regionName}
-        tabindex="-1"
-        ?hidden=${!open}
-        data-chrome="attribution-popover"
-        data-closing=${fading ? "true" : nothing}
-        class=${styles.popover}
-      >
-        <ul class=${styles.list}>${repeat(
-          content.entries,
-          (entry) => entry.text,
-          creditLine,
-        )}${aboutLine(content.about)}</ul>
-      </section>
-    </div>`;
+    >${iconButtonTemplate({
+      label: content.buttonLabel,
+      icon: INFO_ICON,
+      className: styles.onMapIcon,
+      expanded: open && !fading,
+      controls: this.regionId,
+      onClick: () => this.#press(),
+    })}<section
+      id=${this.regionId}
+      aria-label=${content.regionName}
+      tabindex="-1"
+      ?hidden=${!open}
+      data-chrome="attribution-popover"
+      data-closing=${fading ? "true" : nothing}
+      class=${styles.popover}
+    ><ul class=${styles.list}>${repeat(
+      content.entries,
+      (entry) => entry.text,
+      creditLine,
+    )}${aboutLine(content.about)}</ul></section></div>`;
   }
 
   protected override updated(): void {

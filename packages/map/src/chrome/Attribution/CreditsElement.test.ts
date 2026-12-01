@@ -137,6 +137,17 @@ describe("the private credits element", () => {
     expect(element.innerHTML).not.toMatch(/style=/);
   });
 
+  it("holds only the credits as text, with no space from its template", async () => {
+    const element = await collapsed();
+    const credits = [
+      ...CONTENT.entries.map((entry) => entry.text),
+      "About MapCairn",
+    ].join("");
+
+    expect(popover(element).textContent).toBe(credits);
+    expect(element.textContent).toBe(credits);
+  });
+
   it("is a collapsed button that controls a hidden region named as it is told", async () => {
     const element = await collapsed({
       content: { ...CONTENT, regionName: "Map credits (Pine)" },
