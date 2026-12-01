@@ -28,11 +28,13 @@ import {
   usePreferences,
   useSettings,
 } from "../../services";
+import { useSearchProvider } from "../../services/hooks";
 import { useAnyStandIn } from "../../services/standIns";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
 import { IconButton } from "../../ui/IconButton";
 import { Isolate } from "../../ui/Isolate";
+import { useAnnounce } from "../../ui/LiveRegion";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { VisuallyHidden } from "../../ui/VisuallyHidden";
 import * as styles from "./Directions.css";
@@ -48,7 +50,8 @@ import {
   routeBusy,
   stopRows,
 } from "./directionsContent";
-import { PlaceSearch } from "./PlaceSearch";
+import type { PlaceSearchElement } from "./PlaceSearchElement";
+import { placeSearchContent } from "./placeSearchContent";
 import { resultShown, revealResult } from "./resultReveal";
 import { removeStopKeepingFocus } from "./stopFocus";
 import type { UseDirections } from "./useDirections";
@@ -68,8 +71,9 @@ export interface DirectionsPanelProps {
   readonly pin: LatLng | null;
   /**
    * Returns the box to favour in the place search, usually the visible map.
-   * Optional, and passed to {@link useSearch}, whose note on what a bias
-   * sends applies.
+   * Optional, and read once as each search starts. A host that passes it sends
+   * that box to its geocoder with every search, which can show where the
+   * person is, so its privacy text must say so.
    */
   readonly getBias?: () => Bounds | undefined;
   /**
@@ -144,7 +148,10 @@ export function DirectionsPanel({
   const resultRef = useRef<HTMLDivElement>(null);
   const Heading = `h${headingLevel}` as const;
   const stopsId = useId();
+  const searchId = useId();
   const routeId = useId();
+  const searchProvider = useSearchProvider();
+  const announce = useAnnounce();
   const areaId = useId();
   const { state, stops, mode } = directions;
   const busy = state.status === "loading";
@@ -152,6 +159,7 @@ export function DirectionsPanel({
   const needsTwo = stops.length < 2;
   const rows = stopRows(messages, stops);
   const elements = useLoadedPrivateElements();
+  const searchWords = useMemo(() => placeSearchContent(messages), [messages]);
   const outcome = state.status === "done" ? state.result : null;
   // A new object would draw the card again on every commit, so the words are
   // rebuilt only when what they depend on changes.
@@ -307,11 +315,21 @@ export function DirectionsPanel({
         ) : null}
       </section>
 
-      {hasPlaceSearch ? (
-        <PlaceSearch
-          directions={directions}
-          getBias={getBias}
-          headingLevel={headingLevel}
+      {hasPlaceSearch && elements.status === "ready" ? (
+        <PrivatePart<PlaceSearchElement>
+          tag={elements.value.placeSearch}
+          className={styles.elementHost}
+          configure={(search) => {
+            search.headingId = searchId;
+            search.headingLevel = headingLevel;
+            search.content = searchWords;
+            search.full = full;
+            search.searchProvider = searchProvider;
+            search.messages = messages;
+            search.announce = announce;
+            search.getBias = getBias;
+            search.addStop = directions.addStop;
+          }}
         />
       ) : null}
 

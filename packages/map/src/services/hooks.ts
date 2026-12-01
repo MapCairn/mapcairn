@@ -47,7 +47,7 @@ export function useMapAdapterFactory(): MapAdapterFactory {
   return useServices().createMapAdapter;
 }
 
-/** The place search provider. Debounce and cancellation live in `useSearch`, not here. */
+/** The place search provider. Cancellation lives in the search session (`createSearchSession`), not here. */
 export function useSearchProvider(): SearchProvider {
   return useServices().search;
 }
