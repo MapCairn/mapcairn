@@ -386,17 +386,20 @@ describe("EndStack", () => {
     );
 
     it.each(["onMapOptions", "onMeasure", "onLocate", "onSettings"] as const)(
-      "needs one control less room without %s",
+      "needs one control less room without %s, and no less than that",
       (handler) => {
         const needed = endStackMinHeightForZoom(false, false, false, 3);
-        renderChrome(
-          part(
-            { directions: undefined, onDraw: undefined, [handler]: undefined },
-            surface(needed),
-          ),
-        );
-
+        const three = {
+          directions: undefined,
+          onDraw: undefined,
+          [handler]: undefined,
+        };
+        const { rerenderChrome } = renderChrome(part(three, surface(needed)));
         expect(zoomGroup()).toBeInTheDocument();
+
+        rerenderChrome(part(three, surface(needed - 1)));
+
+        expect(zoomGroup()).toBeNull();
       },
     );
 
