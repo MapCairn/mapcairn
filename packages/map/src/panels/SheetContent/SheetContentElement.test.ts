@@ -5,6 +5,7 @@ import {
   FakeClipboard,
   FakeMessageCatalogue,
   FakeSearchProvider,
+  MemorySettingsStore,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENGLISH_MESSAGES } from "../../services/englishMessages";
@@ -48,6 +49,20 @@ function pinPart(search = new FakeSearchProvider()) {
 
 function helpPart(): NonNullable<SheetParts["help"]> {
   return { finePointer: false, hasSearch: true, shortcuts: {} };
+}
+
+function settingsPart(): NonNullable<SheetParts["settings"]> {
+  return {
+    theme: "system",
+    setTheme: vi.fn(),
+    settings: new MemorySettingsStore().get(),
+    update: vi.fn(),
+    persistent: true,
+    finePointer: true,
+    offered: [],
+    direction: "ltr",
+    privacyHref: "",
+  };
 }
 
 function exportPart(): NonNullable<SheetParts["export"]> {
@@ -178,6 +193,86 @@ describe("the sheet content element", () => {
     element.remove();
 
     expect(signals.map((signal) => signal?.aborted)).toEqual([true, true]);
+  });
+
+  it("says it has drawn only once the controls its sections compose have", async () => {
+    const element = await draw({ help: helpPart() });
+    const section = element.querySelector('[data-testid="sheet-section-help"]')
+      ?.parentElement as Element;
+    let finish: () => void = () => {};
+    Object.defineProperty(section, "updateComplete", {
+      value: new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+    });
+    let done = false;
+
+    const asked = element.updateComplete.then(() => {
+      done = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(done).toBe(false);
+    finish();
+    await asked;
+
+    expect(done).toBe(true);
+  });
+
+  it("puts the card back to not looked up when the search provider changes, and drops the lookup in flight", async () => {
+    const search = new FakeSearchProvider();
+    let signal: AbortSignal | undefined;
+    vi.spyOn(search, "reverse").mockImplementation((_point, options) => {
+      signal = options?.signal;
+      return new Promise(() => {});
+    });
+    const part = pinPart(search);
+    const element = await draw({ pin: part });
+    element
+      .querySelector<HTMLButtonElement>('[data-testid="pin-lookup"]')
+      ?.click();
+
+    element.parts = { pin: { ...part, search: new FakeSearchProvider() } };
+    await element.updateComplete;
+
+    expect(signal?.aborted).toBe(true);
+    expect(
+      element.querySelector('[data-testid="pin-address-loading"]'),
+    ).toBeNull();
+  });
+
+  it("follows the host's lookup note when it changes", async () => {
+    const part = pinPart();
+    const noted = (lookupNote: string): SheetParts => ({
+      pin: { ...part, pin: { ...part.pin, lookupNote } },
+    });
+    const element = await draw(noted("First note."));
+
+    element.parts = noted("Second note.");
+    await element.updateComplete;
+
+    expect(
+      element.querySelector('[data-testid="pin-lookup-note"]')?.textContent,
+    ).toBe("Second note.");
+  });
+
+  it("says a failed language load once, however often it draws", async () => {
+    const announce = vi.fn();
+    const settings: SheetParts["settings"] = {
+      ...settingsPart(),
+      offered: [
+        { tag: "en-GB", label: "English" },
+        { tag: "af", label: "Afrikaans" },
+      ],
+      languageLoad: { failed: "af", retrying: false, retry: vi.fn() },
+    };
+    const element = await draw({ settings }, (made) => {
+      made.announce = announce;
+    });
+
+    element.parts = { settings: { ...settings } };
+    await element.updateComplete;
+
+    expect(announce).toHaveBeenCalledTimes(1);
   });
 
   it("draws again when a part's own state changes", async () => {
