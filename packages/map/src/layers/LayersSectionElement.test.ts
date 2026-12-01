@@ -925,7 +925,7 @@ describe("LayersSectionElement", () => {
       expect(byTestId("feature-card")).toBeNull();
     });
 
-    it("writes its relative times as of when it is opened, not of an earlier card", async () => {
+    it("is a fresh element once it has been closed, so nothing of the earlier card is kept", async () => {
       const element = await mount({ layers: open() });
       const card = () => document.querySelector("article")?.parentElement;
       const first = card();
