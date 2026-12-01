@@ -10,7 +10,6 @@ export const COMPONENT_NAMES = [
   "ControlGroup",
   "Button",
   "Chip",
-  "EmptyState",
   "StatusMessage",
   "Switch",
   "Slider",
