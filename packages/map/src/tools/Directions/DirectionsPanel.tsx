@@ -26,9 +26,9 @@ import {
   useFormatMessage,
   useMessages,
   usePreferences,
+  useSearchProvider,
   useSettings,
 } from "../../services";
-import { useSearchProvider } from "../../services/hooks";
 import { useAnyStandIn } from "../../services/standIns";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";

@@ -116,8 +116,9 @@ export class PlaceSearchElement extends SectionElement {
   }
 
   /**
-   * Stops listening and drops a search that was under way with its text kept,
-   * so the group is not left busy if it is put back.
+   * Stops listening, so a re-join does not stack listeners, and drops a search
+   * that was under way with its text kept, so the group is not left busy if it
+   * is put back.
    */
   override disconnectedCallback(): void {
     super.disconnectedCallback();
