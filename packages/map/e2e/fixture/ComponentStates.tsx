@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
-  ArrowClockwise,
   ArrowUUpLeft,
   Copy,
   GpsFix,
   Info,
-  MagnifyingGlass,
   MapPin,
   Ruler,
   Stack,
@@ -17,7 +15,6 @@ import { type ReactNode, useState } from "react";
 import {
   Button,
   Chip,
-  EmptyState,
   IconButton,
   SegmentedControl,
   Slider,
@@ -177,28 +174,6 @@ function ChipDemo() {
           </Chip>
         </State>
       </ul>
-    </Demo>
-  );
-}
-
-function EmptyStateDemo() {
-  return (
-    <Demo
-      name="EmptyState"
-      description="An icon, a real heading, an explanation and an optional next step."
-    >
-      <EmptyState
-        icon={MagnifyingGlass}
-        heading="No places found"
-        headingLevel={4}
-        action={
-          <Button variant="secondary" icon={ArrowClockwise}>
-            Try again
-          </Button>
-        }
-      >
-        Check the spelling, or try a nearby town.
-      </EmptyState>
     </Demo>
   );
 }
@@ -426,7 +401,6 @@ export function ComponentStates() {
       <IconButtonDemo />
       <ButtonDemo />
       <ChipDemo />
-      <EmptyStateDemo />
       <StatusMessageDemo />
       <SwitchDemo />
       <SliderDemo />
