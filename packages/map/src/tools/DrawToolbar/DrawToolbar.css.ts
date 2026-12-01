@@ -5,6 +5,12 @@ import { globalStyle, style } from "@vanilla-extract/css";
 import { scrollFade } from "../../chrome/scrollFade.css";
 import { TOOLBAR_MAX_SCREEN_SHARE_CSS } from "./toolbarCap";
 
+/**
+ * The private element's own box, which has no layout of its own: the landmark
+ * inside it is laid out as a child of the slot the toolbar sits in.
+ */
+export const elementHost = style({ display: "contents" });
+
 /** The outer box, measured for the edge it publishes. The slot places it. */
 export const root = style({
   width: "100%",

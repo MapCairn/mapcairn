@@ -6,8 +6,10 @@
  * `import()`.
  */
 import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
+import { defineDateTimeControl } from "../layers/DateTimeControlElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
+import { defineSaveFeatures } from "../layers/SaveFeaturesElement";
 import { defineTurnOffRow } from "../layers/TurnOffRowElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
@@ -15,6 +17,8 @@ import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
+import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElement";
+import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { defineSearchPill } from "../tools/SearchPill/SearchPillElement";
 import { defineTourCard } from "../tools/Tour/TourCardElement";
@@ -28,12 +32,16 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
     catalogueStatus: defineCatalogueStatus(),
+    directionsResult: defineDirectionsResult(),
+    dateTime: defineDateTimeControl(),
+    draw: defineDrawToolbar(),
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
     measure: defineMeasureToolbar(),
     pin: definePinSection(),
+    saveFeatures: defineSaveFeatures(),
     search: defineSearchPill(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),

@@ -33,6 +33,8 @@ export interface IconButtonTemplateOptions {
   readonly mirrorInRtl?: boolean;
   /** The button's `data-testid`. */
   readonly testId?: string;
+  /** The name of the control focus returns to when a surface closes, written as `data-focus-target`. */
+  readonly focusTarget?: string;
 }
 
 /**
@@ -53,6 +55,7 @@ export function iconButtonTemplate({
   busy = false,
   mirrorInRtl = false,
   testId,
+  focusTarget,
 }: IconButtonTemplateOptions): TemplateResult {
   const onPress = () => {
     if (disabled || busy) {
@@ -75,6 +78,7 @@ export function iconButtonTemplate({
     aria-disabled=${disabled ? "true" : nothing}
     aria-busy=${busy ? "true" : nothing}
     data-testid=${testId ?? nothing}
+    data-focus-target=${focusTarget ?? nothing}
     @click=${onPress}
   >${drawIcon(busy ? CIRCLE_NOTCH_ICON : icon, glyphClass)}</button>`;
 }

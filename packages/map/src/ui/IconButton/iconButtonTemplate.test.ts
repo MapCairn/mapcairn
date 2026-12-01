@@ -62,6 +62,13 @@ describe("iconButtonTemplate", () => {
     expect(draw().hasAttribute("data-testid")).toBe(false);
   });
 
+  it("names the control focus can come back to with data-focus-target, and has none by default", () => {
+    expect(draw({ focusTarget: "draw-shapes" }).dataset.focusTarget).toBe(
+      "draw-shapes",
+    );
+    expect(draw().hasAttribute("data-focus-target")).toBe(false);
+  });
+
   it("calls onClick on a click", () => {
     const onClick = vi.fn();
 
