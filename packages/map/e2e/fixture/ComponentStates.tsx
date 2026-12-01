@@ -12,6 +12,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { type ReactNode, useState } from "react";
+import { useReadingDirection } from "../../src/hooks/useReadingDirection";
 import { PrivatePart } from "../../src/lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../src/lit/usePrivateElements";
 import {
@@ -336,6 +337,7 @@ function SegmentedStates({
   readonly disabled?: boolean;
 }) {
   const elements = useLoadedPrivateElements();
+  const direction = useReadingDirection();
   return elements.status === "ready" ? (
     <PrivatePart<SegmentedControlElement>
       tag={elements.value.segmented}
@@ -345,6 +347,7 @@ function SegmentedStates({
         control.options = options;
         control.value = value;
         control.disabled = disabled;
+        control.direction = direction;
         control.choose = onChoose;
       }}
     />
