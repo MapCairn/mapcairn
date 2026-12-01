@@ -7,12 +7,14 @@ export interface PrivateElementTags {
   readonly basemap: string;
   readonly catalogueStatus: string;
   readonly directionsResult: string;
+  readonly dateTime: string;
   readonly export: string;
   readonly featureCard: string;
   readonly featureChoices: string;
   readonly help: string;
   readonly measure: string;
   readonly pin: string;
+  readonly saveFeatures: string;
   readonly segmented: string;
   readonly settings: string;
   readonly shapes: string;

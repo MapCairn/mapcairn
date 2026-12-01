@@ -53,6 +53,7 @@ import {
 } from "@mapcairn/core";
 import { overlayPlacement } from "../../host/overlays/geometry";
 import type { Announce } from "../../ui/LiveRegion";
+import { createAbortable, createSessionStore } from "../sessionPlumbing";
 
 /**
  * How long a moved vertex must stay still before the new measure is announced, in milliseconds.
@@ -355,12 +356,11 @@ function initialState(encoded: string | undefined, reduce: Reducer): DrawState {
  *   the session is made, so a render that is thrown away leaves nothing behind.
  */
 export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
-  const listeners = new Set<() => void>();
   let reducer: { messages: MessageCatalogue; reduce: Reducer } | null = null;
   let running = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let spoken: DrawState["lastEvent"] = null;
-  let importAbort: AbortController | null = null;
+  const importRequest = createAbortable();
   let offeredText: string | null = null;
   let press: HandlePress | null = null;
   let pressCount = 0;
@@ -373,20 +373,14 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     return reducer.reduce(state, action);
   }
 
-  let snapshot: DrawSessionSnapshot = {
-    state: initialState(inputs.linkedShapes(), reduce),
-    hoveredHandle: null,
-    feedback: null,
-    importFeedback: null,
-    wktAxisOrder: "lng-lat",
-  };
-
-  function show(next: DrawSessionSnapshot): void {
-    snapshot = next;
-    for (const listener of [...listeners]) {
-      listener();
-    }
-  }
+  const { getSnapshot, subscribe, show } =
+    createSessionStore<DrawSessionSnapshot>({
+      state: initialState(inputs.linkedShapes(), reduce),
+      hoveredHandle: null,
+      feedback: null,
+      importFeedback: null,
+      wktAxisOrder: "lng-lat",
+    });
 
   function cancelAnnouncement(): void {
     if (timer !== null) {
@@ -401,7 +395,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     if (!running) {
       return;
     }
-    const { lastEvent, shapes } = snapshot.state;
+    const { lastEvent, shapes } = getSnapshot().state;
     const text = announceDrawEvent(lastEvent, shapes, inputs.units());
     if (!text) {
       return;
@@ -417,16 +411,16 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
   }
 
   function dispatch(action: DrawAction): void {
-    const before = snapshot.state;
+    const before = getSnapshot().state;
     const state = reduce(before, action);
     if (state === before) {
       return;
     }
     if (state.shapes === before.shapes) {
-      show({ ...snapshot, state });
+      show({ ...getSnapshot(), state });
     } else {
       offeredText = null;
-      show({ ...snapshot, state, feedback: null, importFeedback: null });
+      show({ ...getSnapshot(), state, feedback: null, importFeedback: null });
     }
     if (state.lastEvent !== before.lastEvent) {
       announceLastEvent();
@@ -441,7 +435,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
 
   function report(kind: DrawFeedback["kind"], said: Message): void {
     show({
-      ...snapshot,
+      ...getSnapshot(),
       feedback: { kind, text: formatMessage(inputs.messages(), said) },
     });
     say(said, kind);
@@ -453,7 +447,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     readAs?: WktAxisOrder,
   ): void {
     show({
-      ...snapshot,
+      ...getSnapshot(),
       importFeedback: {
         kind,
         text: formatMessage(inputs.messages(), said),
@@ -468,7 +462,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
   }
 
   function select(shapeId: string, vertex?: number | null): void {
-    const shape = snapshot.state.shapes.find(
+    const shape = getSnapshot().state.shapes.find(
       (candidate) => candidate.id === shapeId,
     );
     // A point or a circle has one vertex that matters: its centre.
@@ -482,7 +476,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
   }
 
   function moveSelectedTo(at: LatLng): void {
-    const current = snapshot.state.selection;
+    const current = getSnapshot().state.selection;
     if (current && current.vertex !== null) {
       dispatch({
         type: "moveVertex",
@@ -502,7 +496,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     if (!at) {
       return;
     }
-    if (snapshot.state.selection?.vertex != null) {
+    if (getSnapshot().state.selection?.vertex != null) {
       moveSelectedTo(at);
     } else {
       addPoint(at);
@@ -511,7 +505,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
 
   function nudge(dx: number, dy: number): void {
     const adapter = inputs.getAdapter();
-    const current = snapshot.state;
+    const current = getSnapshot().state;
     const shape = selectedShape(current);
     const vertex = current.selection?.vertex ?? null;
     const from = shape && vertex !== null ? shape.vertices[vertex] : undefined;
@@ -529,7 +523,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
   }
 
   function setRadius(metres: number, key?: string): void {
-    const shape = selectedShape(snapshot.state);
+    const shape = selectedShape(getSnapshot().state);
     if (shape?.kind === "circle") {
       dispatch({
         type: "setRadius",
@@ -545,7 +539,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       return;
     }
     const adapter = inputs.getAdapter();
-    const current = snapshot.state;
+    const current = getSnapshot().state;
     if (adapter && !draftOf(current)) {
       const hit = pickShape(
         current.shapes,
@@ -588,8 +582,8 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     }
     const action =
       drag.phase === "end"
-        ? tapAction(current, drag, snapshot.state, inputs.projection())
-        : moveAction(current, drag, snapshot.state);
+        ? tapAction(current, drag, getSnapshot().state, inputs.projection())
+        : moveAction(current, drag, getSnapshot().state);
     if (action) {
       dispatch(action);
     }
@@ -599,7 +593,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     if (!inputs.active()) {
       return false;
     }
-    const command = drawKeyCommand(snapshot.state, event);
+    const command = drawKeyCommand(getSnapshot().state, event);
     if (!command) {
       return false;
     }
@@ -618,7 +612,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     mimeType: string,
     build: (shapes: readonly DrawShape[]) => string,
   ): Promise<void> {
-    const ready = exportableShapes(snapshot.state.shapes);
+    const ready = exportableShapes(getSnapshot().state.shapes);
     if (ready.length === 0) {
       report("error", message("tools.draw.nothingToExport", {}));
       return;
@@ -639,7 +633,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
   }
 
   async function copyLink(): Promise<void> {
-    const current = snapshot.state.shapes;
+    const current = getSnapshot().state.shapes;
     const encoded = encodeShapes(current);
     const leftOut = unsharableShapes(current).length;
     if (encoded === null) {
@@ -687,7 +681,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       return null;
     }
     if (
-      snapshot.state.shapes.length + result.shapes.length >
+      getSnapshot().state.shapes.length + result.shapes.length >
       MAX_DRAWING_SHAPES
     ) {
       reportImport(
@@ -697,7 +691,8 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       return null;
     }
     const total =
-      exportableShapes(snapshot.state.shapes).length + result.shapes.length;
+      exportableShapes(getSnapshot().state.shapes).length +
+      result.shapes.length;
     dispatch({ type: "import", shapes: result.shapes });
     reportImport(
       "success",
@@ -716,9 +711,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     if (!opener) {
       return null;
     }
-    importAbort?.abort();
-    const controller = new AbortController();
-    importAbort = controller;
+    const controller = importRequest.next();
     let text: string;
     try {
       // Opened before any await, so the browser still sees the press.
@@ -735,26 +728,21 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       }
       return null;
     }
-    return importText(text, snapshot.wktAxisOrder);
+    return importText(text, getSnapshot().wktAxisOrder);
   }
 
   return {
-    getSnapshot: () => snapshot,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    getSnapshot,
+    subscribe,
     start() {
       running = true;
-      if (snapshot.state.lastEvent !== spoken) {
+      if (getSnapshot().state.lastEvent !== spoken) {
         announceLastEvent();
       }
       return () => {
         running = false;
         cancelAnnouncement();
-        importAbort?.abort();
+        importRequest.abort();
       };
     },
     setMode: (kind) => dispatch({ type: "setMode", kind }),
@@ -767,7 +755,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     finish: () => dispatch({ type: "finish" }),
     cancel: () => dispatch({ type: "cancel" }),
     discardDraft() {
-      if (draftOf(snapshot.state)) {
+      if (draftOf(getSnapshot().state)) {
         dispatch({ type: "cancel" });
       }
     },
@@ -775,7 +763,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     deselect: () => dispatch({ type: "deselect" }),
     stepVertex: (delta) => dispatch({ type: "stepVertex", delta }),
     removeVertex() {
-      const current = snapshot.state.selection;
+      const current = getSnapshot().state.selection;
       if (current && current.vertex !== null) {
         dispatch({
           type: "removeVertex",
@@ -786,7 +774,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     },
     insertAtCentre() {
       const at = centre();
-      const current = snapshot.state.selection;
+      const current = getSnapshot().state.selection;
       if (at && current && current.vertex !== null) {
         dispatch({
           type: "insertVertex",
@@ -797,7 +785,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       }
     },
     deleteSelected() {
-      const current = snapshot.state.selection;
+      const current = getSnapshot().state.selection;
       if (current) {
         dispatch({ type: "deleteShape", shapeId: current.shapeId });
       }
@@ -805,7 +793,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     deleteShape: (shapeId) => dispatch({ type: "deleteShape", shapeId }),
     clear: () => dispatch({ type: "clear" }),
     setRadiusToCentre() {
-      const shape = selectedShape(snapshot.state);
+      const shape = selectedShape(getSnapshot().state);
       const at = centre();
       const middle = shape?.vertices[0];
       if (shape?.kind === "circle" && at && middle) {
@@ -813,7 +801,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       }
     },
     scaleRadius(factor) {
-      const shape = selectedShape(snapshot.state);
+      const shape = selectedShape(getSnapshot().state);
       if (shape?.kind === "circle" && shape.radiusMetres !== undefined) {
         setRadius(shape.radiusMetres * factor, "radius-scale");
       }
@@ -821,8 +809,8 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     onMapClick,
     onHandleDrag,
     onHandleHover(id) {
-      if (snapshot.hoveredHandle !== id) {
-        show({ ...snapshot, hoveredHandle: id });
+      if (getSnapshot().hoveredHandle !== id) {
+        show({ ...getSnapshot(), hoveredHandle: id });
       }
     },
     keyCommand,
@@ -836,16 +824,16 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     importFile,
     setWktAxisOrder(order) {
       offeredText = null;
-      const { importFeedback } = snapshot;
+      const { importFeedback } = getSnapshot();
       show({
-        ...snapshot,
+        ...getSnapshot(),
         wktAxisOrder: order,
         importFeedback: importFeedback?.readAs ? null : importFeedback,
       });
     },
     rereadImport(order) {
-      if (snapshot.wktAxisOrder !== order) {
-        show({ ...snapshot, wktAxisOrder: order });
+      if (getSnapshot().wktAxisOrder !== order) {
+        show({ ...getSnapshot(), wktAxisOrder: order });
       }
       return offeredText === null ? null : importText(offeredText, order);
     },
