@@ -314,14 +314,14 @@ describe("the private search pill element", () => {
       expect(panel().hidden).toBe(true);
     });
 
-    it("shows one result as a list of one when the host takes none by itself", async () => {
-      const { element, services } = await mountPill();
+    it("shows one result as a list of one, and goes nowhere, while the box has no focus", async () => {
+      const { element, services, onSelect } = await mountPill();
       services.fakes.search.setDefaultResults([CAPRICORN]);
-      element.onSelect = undefined;
 
       await user(element).search("capricorn");
 
       expect(optionTexts()).toEqual(["Capricorn"]);
+      expect(onSelect).not.toHaveBeenCalled();
     });
 
     it("renders only the latest results when typing continues", async () => {
@@ -443,6 +443,14 @@ describe("the private search pill element", () => {
       expect(services.fakes.search.searchCalls).toHaveLength(1);
       expect(expanded()).toBe("true");
       expect(document.activeElement).toBe(input());
+    });
+
+    it("treats text of only spaces as too short to search", async () => {
+      const { element } = await mountPill();
+
+      await user(element).type("   ");
+
+      expect(searchButton().getAttribute("aria-disabled")).toBe("true");
     });
 
     it("lets a mouse press in the box itself through, so the box takes focus and a caret", async () => {
@@ -1284,6 +1292,17 @@ describe("the private search pill element", () => {
       expect(services.fakes.suggestions.suggestCalls).toHaveLength(0);
     });
 
+    it("asks nothing once the text has been submitted, even for text that settles afterwards", async () => {
+      const { act, services } = await withSuggestions(CAPE_TOWN);
+      await act.focus(input());
+      await act.type("cap");
+
+      await act.press("Enter");
+      await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS * 3);
+
+      expect(services.fakes.suggestions.suggestCalls).toHaveLength(0);
+    });
+
     it("keeps the geocoder's results when Enter is pressed while a suggestion request is still pending", async () => {
       const { act, element, services } = await withSuggestions(CAPE_TOWN);
       services.fakes.search.setDefaultResults([CAPRICORN, CAPE_AGULHAS]);
@@ -1425,6 +1444,24 @@ describe("the private search pill element", () => {
       expect(optionTexts()).toEqual(["Cape TownWestern Cape, South Africa"]);
     });
 
+    it("drops the active option when another list of the same length replaces the one it was in", async () => {
+      const { act, element } = await withSuggestions(CAPE_TOWN);
+      const other = createFakeServices();
+      other.fakes.suggestions.setDefaultResults([CAPRICORN]);
+      await act.focus(input());
+      await act.typeAndWait("cap");
+      await act.press("ArrowDown");
+      expect(activeId()).toBe(options()[0]?.id);
+
+      element.suggestionProvider = other.suggestions;
+      await settle(element);
+      await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS);
+      await settle(element);
+
+      expect(optionTexts()).toEqual(["Capricorn"]);
+      expect(activeId()).toBeNull();
+    });
+
     it("shows nothing and keeps Enter working when the provider fails", async () => {
       const { act, services } = await withSuggestions();
       services.fakes.suggestions.failWith("failed");
@@ -1451,17 +1488,18 @@ describe("the private search pill element", () => {
   });
 
   describe("when it leaves the page", () => {
-    it("drops an answer that arrives after it was removed, and does not go to it", async () => {
-      const { element, services, onSelect } = await mountPill();
+    it("drops an answer that arrives after it was removed: nothing is announced and nothing is gone to", async () => {
+      const { element, services, onSelect, spoken } = await mountPill();
       const held = services.fakes.search.holdNext();
       const act = user(element);
       await act.focus(input());
       await act.search("cape");
 
       element.remove();
-      held.resolve([CAPE_TOWN]);
+      held.resolve([CAPE_TOWN, CAPRICORN]);
       await vi.advanceTimersByTimeAsync(0);
 
+      expect(spoken).toEqual([]);
       expect(onSelect).not.toHaveBeenCalled();
     });
 
@@ -1476,6 +1514,26 @@ describe("the private search pill element", () => {
       await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS * 2);
 
       expect(services.fakes.suggestions.suggestCalls).toHaveLength(0);
+    });
+
+    it("forgets that it had focus, so it asks for no suggestions and shows no list when it is put back", async () => {
+      const { element, services } = await mountPill();
+      services.fakes.suggestions.setDefaultResults([CAPE_TOWN]);
+      const act = user(element);
+      await act.focus(input());
+      await act.typeAndWait("cap");
+      expect(expanded()).toBe("true");
+      const calls = services.fakes.suggestions.suggestCalls.length;
+      const parent = element.parentElement as HTMLElement;
+
+      element.remove();
+      parent.append(element);
+      await settle(element);
+      await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS * 2);
+
+      expect(services.fakes.suggestions.suggestCalls).toHaveLength(calls);
+      expect(expanded()).toBe("false");
+      expect(options()).toHaveLength(0);
     });
 
     it("is not left busy by a search it dropped when it is put back", async () => {

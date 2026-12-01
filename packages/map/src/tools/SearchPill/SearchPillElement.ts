@@ -95,8 +95,10 @@ function hasFocus(input: HTMLInputElement): boolean {
  * words (`searchPillContent`), the two providers, the catalogue and the
  * announcer, which the sessions read as they need them, and callbacks for what
  * a person did: `onSelect` for a picked place, `onFocus` and `onBlur` for the
- * input. Set the providers, the catalogue and the announcer before the first
- * draw.
+ * input. Set `onSelect`, the providers, the catalogue and the announcer before
+ * the first draw. The catalogue, the announcer and the search provider are
+ * plain fields, read when a search or a suggestion needs them, so changing one
+ * redraws nothing: a parent that changes the catalogue sets `content` with it.
  *
  * The geocoder searches only on submit (Enter, or the Search button), never as
  * the person types, because the OpenStreetMap Foundation's Nominatim policy
@@ -138,7 +140,7 @@ export class SearchPillElement extends PrivateElement {
   /** Returns the box to favour results inside, read once as each search starts. */
   getBias: (() => Bounds | undefined) | undefined = undefined;
   /** Called with the place a person picked, or that a search found alone. */
-  onSelect: ((result: SearchResult) => void) | undefined = undefined;
+  declare onSelect: (result: SearchResult) => void;
   /** Called when the input gains focus. */
   onFocus: (() => void) | undefined = undefined;
   /** Called when the input loses focus, even to a button of the pill. */
@@ -202,8 +204,10 @@ export class SearchPillElement extends PrivateElement {
   }
 
   /**
-   * Stops what is in flight. A search that was under way is dropped with its
-   * text kept, so the pill is not left busy when it is put back.
+   * Stops what is in flight and forgets the focus and the open list. A search
+   * that was under way is dropped with its text kept, so the pill is not left
+   * busy, asking for suggestions or showing a list when it is put back: it
+   * has no focus then, and a focus event brings the list back.
    */
   override disconnectedCallback(): void {
     super.disconnectedCallback();
@@ -211,6 +215,9 @@ export class SearchPillElement extends PrivateElement {
       stop();
     }
     this.#stopListening = [];
+    this.#focused = false;
+    this.#listOpen = false;
+    this.#active = null;
     this.#search.settle(this.#search.getSnapshot().query);
     this.#suggestions.dispose();
   }
@@ -247,7 +254,7 @@ export class SearchPillElement extends PrivateElement {
           aria-autocomplete="list"
           aria-expanded=${String(expanded)}
           aria-controls=${this.#listboxId}
-          aria-activedescendant=${expanded && activeIndex >= 0 ? optionId(activeIndex) : nothing}
+          aria-activedescendant=${activeIndex >= 0 ? optionId(activeIndex) : nothing}
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
@@ -355,7 +362,7 @@ export class SearchPillElement extends PrivateElement {
     this.#pickedLabel = result.label;
     this.#listOpen = false;
     this.#active = null;
-    this.onSelect?.(result);
+    this.onSelect(result);
     this.requestUpdate();
   }
 
