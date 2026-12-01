@@ -29,6 +29,7 @@ import {
   type UnitSystem,
 } from "@mapcairn/core";
 import type { Announce, AnnounceOptions } from "../../ui/LiveRegion";
+import { createAbortable, createSessionStore } from "../sessionPlumbing";
 
 /** The failures a person is told about. A cancelled request is never one of them. */
 export type DirectionsFailure = Exclude<RoutingErrorKind, "aborted">;
@@ -217,23 +218,15 @@ function describeOutcome(
 export function createDirectionsSession(
   inputs: DirectionsSessionInputs,
 ): DirectionsSession {
-  const listeners = new Set<() => void>();
-  let snapshot: DirectionsSnapshot = { stops: [], mode: "drive", state: IDLE };
-  let controller: AbortController | null = null;
+  const { getSnapshot, subscribe, show } =
+    createSessionStore<DirectionsSnapshot>({
+      stops: [],
+      mode: "drive",
+      state: IDLE,
+    });
+  const inFlight = createAbortable();
   let lastRequest: Request | null = null;
   let nextId = 0;
-
-  function show(next: DirectionsSnapshot): void {
-    snapshot = next;
-    for (const listener of [...listeners]) {
-      listener();
-    }
-  }
-
-  function abort(): void {
-    controller?.abort();
-    controller = null;
-  }
 
   function say(said: Message, options: AnnounceOptions): void {
     inputs.announce()(said, options);
@@ -241,25 +234,22 @@ export function createDirectionsSession(
 
   /** A result belongs to its stops and mode, so a change of either ends the request and the result. */
   function showChanged(change: Partial<DirectionsSnapshot>): void {
-    abort();
-    show({ ...snapshot, ...change, state: IDLE });
+    inFlight.abort();
+    show({ ...getSnapshot(), ...change, state: IDLE });
   }
 
   async function run(request: Request): Promise<void> {
     const service = inputs.provider();
-    const places = snapshot.stops;
-    const mode = snapshot.mode;
+    const { stops: places, mode } = getSnapshot();
     const startable =
       request.kind === "route" ? places.length >= 2 : places.length >= 1;
     if (!service || !startable) {
       return;
     }
-    abort();
-    const own = new AbortController();
-    controller = own;
+    const own = inFlight.next();
     lastRequest = request;
     show({
-      ...snapshot,
+      ...getSnapshot(),
       state:
         request.kind === "area"
           ? { status: "loading", request: "area", minutes: request.minutes }
@@ -270,7 +260,7 @@ export function createDirectionsSession(
       if (own.signal.aborted) {
         return;
       }
-      show({ ...snapshot, state: { status: "done", result: outcome } });
+      show({ ...getSnapshot(), state: { status: "done", result: outcome } });
       say(describeOutcome(outcome, inputs.units()), POLITE);
     } catch (error) {
       if (own.signal.aborted) {
@@ -279,11 +269,11 @@ export function createDirectionsSession(
       const kind: RoutingErrorKind =
         error instanceof RoutingError ? error.kind : "network";
       if (kind === "aborted") {
-        show({ ...snapshot, state: IDLE });
+        show({ ...getSnapshot(), state: IDLE });
         return;
       }
       show({
-        ...snapshot,
+        ...getSnapshot(),
         state: { status: "error", request: request.kind, kind },
       });
       say(announceRoutingError(kind, request.kind), ASSERTIVE);
@@ -291,15 +281,10 @@ export function createDirectionsSession(
   }
 
   return {
-    getSnapshot: () => snapshot,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    getSnapshot,
+    subscribe,
     addStop(position, label) {
-      if (!stopsHaveRoom(snapshot.stops)) {
+      if (!stopsHaveRoom(getSnapshot().stops)) {
         say(announceStopLimit(MAX_DIRECTION_STOPS), POLITE);
         return;
       }
@@ -308,12 +293,12 @@ export function createDirectionsSession(
         label === undefined
           ? { id: `stop-${nextId}`, position }
           : { id: `stop-${nextId}`, position, label };
-      const stops = addStop(snapshot.stops, stop);
+      const stops = addStop(getSnapshot().stops, stop);
       showChanged({ stops });
       say(announceStopAdded(stops.length - 1, stops.length), POLITE);
     },
     removeStop(id) {
-      const current = snapshot.stops;
+      const current = getSnapshot().stops;
       const index = current.findIndex((stop) => stop.id === id);
       const stops = removeStop(current, id);
       if (stops === current) {
@@ -323,8 +308,8 @@ export function createDirectionsSession(
       say(announceStopRemoved(index), POLITE);
     },
     moveStop(id, direction) {
-      const stops = moveStop(snapshot.stops, id, direction);
-      if (stops === snapshot.stops) {
+      const stops = moveStop(getSnapshot().stops, id, direction);
+      if (stops === getSnapshot().stops) {
         return;
       }
       showChanged({ stops });
@@ -332,7 +317,7 @@ export function createDirectionsSession(
       say(announceStopMoved(index, stops.length), POLITE);
     },
     setMode(mode) {
-      if (snapshot.mode === mode) {
+      if (getSnapshot().mode === mode) {
         return;
       }
       showChanged({ mode });
@@ -349,11 +334,11 @@ export function createDirectionsSession(
       }
     },
     cancel() {
-      if (snapshot.state.status !== "loading") {
+      if (getSnapshot().state.status !== "loading") {
         return;
       }
-      abort();
-      show({ ...snapshot, state: IDLE });
+      inFlight.abort();
+      show({ ...getSnapshot(), state: IDLE });
       say(announceRoutingCancelled(), POLITE);
     },
     clear() {
@@ -361,6 +346,6 @@ export function createDirectionsSession(
       lastRequest = null;
       say(announceDirectionsCleared(), POLITE);
     },
-    dispose: abort,
+    dispose: inFlight.abort,
   };
 }
