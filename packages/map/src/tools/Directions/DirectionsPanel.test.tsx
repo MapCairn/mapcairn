@@ -11,12 +11,14 @@ import {
   type SearchResult,
 } from "@mapcairn/core";
 import { act, fireEvent, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   renderChrome,
   testChromeLayout,
   testMapContext,
 } from "../../chrome/MapChrome/chromeTestHarness";
+import { ActiveMessagesContext } from "../../services/activeMessages";
 import { DirectionsPanel } from "./DirectionsPanel";
 import { useDirections } from "./useDirections";
 
@@ -436,6 +438,46 @@ describe("the result card's units", () => {
     const after = screen.getByTestId("directions-figures").textContent ?? "";
     expect(after).toMatch(/mi/);
     expect(after).not.toBe(before);
+  });
+});
+
+describe("the result card's language", () => {
+  it("writes the card again in the new language when the active catalogue changes, with no new request", async () => {
+    const afrikaans = new FakeMessageCatalogue({
+      language: "af",
+      overrides: {
+        "tools.directions.routeSummary":
+          "Roete deur {count}|Roete deur {count}",
+      },
+    });
+    let useLanguage: (messages: FakeMessageCatalogue | null) => void = () => {};
+    function Switchable() {
+      const [messages, setMessages] = useState<FakeMessageCatalogue | null>(
+        null,
+      );
+      useLanguage = setMessages;
+      return (
+        <ActiveMessagesContext.Provider value={messages}>
+          <Harness />
+        </ActiveMessagesContext.Provider>
+      );
+    }
+    const services = createFakeServices();
+    renderChrome(<Switchable />, { services, layout: testChromeLayout() });
+    addCentreStops(2);
+    click("Get route");
+    await flush();
+    expect(screen.getByTestId("directions-result")).not.toHaveTextContent(
+      "Roete deur",
+    );
+
+    act(() => useLanguage(afrikaans));
+    await flush();
+
+    expect(screen.getByTestId("directions-result")).toHaveTextContent(
+      "Roete deur 2",
+    );
+    expect(services.fakes.routing.routeCalls).toHaveLength(1);
   });
 });
 

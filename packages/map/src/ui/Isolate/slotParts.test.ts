@@ -29,4 +29,28 @@ describe("slotParts", () => {
   it("keeps an isolate control that is not around a slot", () => {
     expect(slotParts("⁨plain⁩")).toEqual([{ text: "⁨plain⁩" }]);
   });
+
+  it("keeps adjacent slots apart, with empty text between them", () => {
+    expect(slotParts("{a}{b}")).toEqual([
+      { text: "" },
+      { slot: "a" },
+      { text: "" },
+      { slot: "b" },
+      { text: "" },
+    ]);
+  });
+
+  it("returns one empty piece of text for an empty string", () => {
+    expect(slotParts("")).toEqual([{ text: "" }]);
+  });
+
+  it("names a slot each time it appears", () => {
+    expect(slotParts("{a} or {a}")).toEqual([
+      { text: "" },
+      { slot: "a" },
+      { text: " or " },
+      { slot: "a" },
+      { text: "" },
+    ]);
+  });
 });
