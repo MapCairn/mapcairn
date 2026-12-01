@@ -10,11 +10,34 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { ExampleApp } from "./ExampleApp";
 import { EXAMPLE_THEMES } from "./exampleThemes";
 
 const warn = vi.spyOn(console, "warn");
+
+/** The most the first load of the interface, compiled as it is asked for, may take on a busy machine. */
+const FIRST_LOAD_TIMEOUT_MS = 30_000;
+
+// A map draws once the part of its interface that is fetched apart is in. Only
+// the first load here is slow, so it is made once, outside any test's own limit.
+beforeAll(async () => {
+  render(<ExampleApp />);
+  await screen.findByRole(
+    "region",
+    { name: "Map (Pine)" },
+    { timeout: FIRST_LOAD_TIMEOUT_MS },
+  );
+  cleanup();
+}, FIRST_LOAD_TIMEOUT_MS);
 
 beforeEach(() => {
   warn.mockImplementation(() => undefined);
