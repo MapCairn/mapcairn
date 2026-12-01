@@ -5,7 +5,6 @@ import {
   type LatLng,
   MAX_DIRECTION_STOPS,
   type TravelMode,
-  type UnitSystem,
 } from "@mapcairn/core";
 import {
   Bicycle,
@@ -20,7 +19,9 @@ import {
   Warning,
   X,
 } from "@phosphor-icons/react";
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useRef } from "react";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import {
   useFormatMessage,
   useMessages,
@@ -31,10 +32,11 @@ import { useAnyStandIn } from "../../services/standIns";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
 import { IconButton } from "../../ui/IconButton";
-import { fillSlots, Isolate } from "../../ui/Isolate";
+import { Isolate } from "../../ui/Isolate";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { VisuallyHidden } from "../../ui/VisuallyHidden";
 import * as styles from "./Directions.css";
+import type { DirectionsResultElement } from "./DirectionsResultElement";
 import {
   areaButton,
   areaOptions,
@@ -44,13 +46,12 @@ import {
   modeOptions,
   resultContent,
   routeBusy,
-  type SlottedText,
   stopRows,
 } from "./directionsContent";
 import { PlaceSearch } from "./PlaceSearch";
 import { resultShown, revealResult } from "./resultReveal";
 import { removeStopKeepingFocus } from "./stopFocus";
-import type { DirectionsOutcome, UseDirections } from "./useDirections";
+import type { UseDirections } from "./useDirections";
 import { useFreeCentre } from "./useFreeCentre";
 
 const MODE_ICONS: Readonly<Record<TravelMode, typeof Car>> = {
@@ -81,51 +82,6 @@ export interface DirectionsPanelProps {
   readonly headingLevel?: 3 | 4;
 }
 
-function ResultCard({
-  result,
-  units,
-}: {
-  result: DirectionsOutcome;
-  units: UnitSystem;
-}) {
-  const messages = useMessages();
-  const format = useFormatMessage();
-  const content = resultContent(messages, format, result, units);
-  if (content.kind === "area") {
-    return (
-      <div className={styles.result} data-testid="directions-result">
-        <p className={styles.figures} data-testid="directions-figures">
-          <Slotted text={content.figures} />
-        </p>
-        <p>
-          <Slotted text={content.reach} testIds={{ area: "directions-area" }} />
-        </p>
-      </div>
-    );
-  }
-  return (
-    <div className={styles.result} data-testid="directions-result">
-      <p className={styles.figures} data-testid="directions-figures">
-        <Slotted text={content.figures} />
-      </p>
-      <p className={styles.hint}>{content.summary}</p>
-      {content.legs ? (
-        <ol className={styles.legList} aria-label={content.legs.label}>
-          {content.legs.items.map((leg, index) => (
-            <li
-              // biome-ignore lint/suspicious/noArrayIndexKey: legs are positional.
-              key={index}
-              data-testid="directions-leg"
-            >
-              <Slotted text={leg} />
-            </li>
-          ))}
-        </ol>
-      ) : null}
-    </div>
-  );
-}
-
 function ErrorStatus({
   error,
   onRetry,
@@ -153,31 +109,6 @@ function ErrorStatus({
       ) : null}
     </div>
   );
-}
-
-/**
- * A sentence with each of its figures in an isolate, so the figure keeps its
- * order inside right-to-left text. `testIds` names a slot's wrapper for the
- * specs that read it.
- */
-function Slotted({
-  text,
-  testIds = {},
-}: {
-  text: SlottedText;
-  testIds?: Readonly<Record<string, string>>;
-}) {
-  const slots: Record<string, ReactNode> = {};
-  for (const [name, value] of Object.entries(text.slots)) {
-    const isolated = <Isolate>{value}</Isolate>;
-    const testId = testIds[name];
-    slots[name] = testId ? (
-      <span data-testid={testId}>{isolated}</span>
-    ) : (
-      isolated
-    );
-  }
-  return <>{fillSlots(text.template, slots)}</>;
 }
 
 /**
@@ -220,6 +151,17 @@ export function DirectionsPanel({
   const full = !directions.canAddStop;
   const needsTwo = stops.length < 2;
   const rows = stopRows(messages, stops);
+  const elements = useLoadedPrivateElements();
+  const outcome = state.status === "done" ? state.result : null;
+  // A new object would draw the card again on every commit, so the words are
+  // rebuilt only when what they depend on changes.
+  const resultWords = useMemo(
+    () =>
+      outcome === null
+        ? null
+        : resultContent(messages, format, outcome, settings.units),
+    [messages, format, outcome, settings.units],
+  );
 
   const shown = resultShown(state);
   useEffect(() => {
@@ -414,8 +356,14 @@ export function DirectionsPanel({
             onRetry={directions.retry}
           />
         ) : null}
-        {state.status === "done" ? (
-          <ResultCard result={state.result} units={settings.units} />
+        {resultWords !== null && elements.status === "ready" ? (
+          <PrivatePart<DirectionsResultElement>
+            tag={elements.value.directionsResult}
+            className={styles.elementHost}
+            configure={(card) => {
+              card.content = resultWords;
+            }}
+          />
         ) : null}
       </div>
 

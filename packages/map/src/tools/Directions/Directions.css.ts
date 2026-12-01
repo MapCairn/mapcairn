@@ -203,3 +203,9 @@ export const errorIcon = style({
   flexShrink: 0,
   color: tokens.color.danger,
 });
+
+/**
+ * The result card's element. It adds no box of its own, so the card inside is
+ * laid out as a child of the status block, as it was before.
+ */
+export const elementHost = style({ display: "contents" });

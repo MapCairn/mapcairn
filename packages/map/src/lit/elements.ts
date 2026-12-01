@@ -17,6 +17,7 @@ import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
+import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElement";
 import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { defineTourCard } from "../tools/Tour/TourCardElement";
@@ -30,6 +31,7 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
     catalogueStatus: defineCatalogueStatus(),
+    directionsResult: defineDirectionsResult(),
     dateTime: defineDateTimeControl(),
     draw: defineDrawToolbar(),
     export: defineExportSection(),
