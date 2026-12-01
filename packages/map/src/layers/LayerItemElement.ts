@@ -125,22 +125,6 @@ export class LayerItemElement extends PrivateElement {
     this.outcome = null;
   }
 
-  /**
-   * Draws this and then the controls it composes, at once. The React part
-   * calls it as it commits, and the item's switch and controls are the
-   * item's own controls, so they must be there when it returns, as they would
-   * with markup of React's own: a person's turn-on, and the focus left on the
-   * switch, are in the same commit as the controls it brings.
-   */
-  override flush(): void {
-    super.flush();
-    for (const control of [this.#enabled, ...this.#drawn]) {
-      if (control.isConnected) {
-        control.flush();
-      }
-    }
-  }
-
   /** Resolves when this and the controls it draws have drawn. */
   protected override async getUpdateComplete(): Promise<boolean> {
     const done = await super.getUpdateComplete();

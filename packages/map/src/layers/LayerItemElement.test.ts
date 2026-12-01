@@ -180,22 +180,6 @@ describe("the private layer item element", () => {
       expect(enableSwitch(first.element).id).toBe(":a:-enabled");
       expect(enableSwitch(second.element).id).toBe(":b:-enabled");
     });
-
-    it("draws the switch and the controls at once when flushed, as React's markup would be", () => {
-      const element = document.createElement(
-        tags.layerItem,
-      ) as LayerItemElement;
-      element.view = viewOf(layerOf(SAMPLE_FEED_LAYER));
-      document.body.append(element);
-
-      element.flush();
-
-      expect(enableSwitch(element)).toBeInTheDocument();
-      expect(
-        within(element).getByRole("radiogroup", { name: "Period" }),
-      ).toBeInTheDocument();
-      element.remove();
-    });
   });
 
   describe("the status line", () => {

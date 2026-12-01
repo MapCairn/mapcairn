@@ -20,12 +20,20 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
+import {
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { LayersSection } from "./LayersSection";
 import { useDataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
+
+// The layer item draws its switch and controls a microtask after its own
+// nodes; these tests query at once.
+drawElementsWithEvents();
 const ALLOWED: LayerDefinition = { ...SAMPLE_FEED_LAYER, saveFeatures: true };
 
 function setup(definitions: readonly LayerDefinition[], now = NOW) {
@@ -47,6 +55,7 @@ function setup(definitions: readonly LayerDefinition[], now = NOW) {
       </LiveRegionProvider>
     </ServicesProvider>,
   );
+  drawPendingElements();
   return {
     source: services.fakes.layerSource,
     saver: services.fakes.fileSaver,

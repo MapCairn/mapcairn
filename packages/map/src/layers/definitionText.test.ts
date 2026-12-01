@@ -19,8 +19,8 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { reconcile } from "./catalogueReconcile";
-import { featureClass } from "./FeatureGlyph";
 import { featureTitle } from "./featureTitle";
+import { featureClass } from "./glyphSpec";
 import { type IdentifyAnswer, outcomeOf } from "./identifyRun";
 import { outcomeOfFailure, outcomeOfFeatures } from "./loadOutcome";
 import { reportZoomLimits } from "./loadReport";

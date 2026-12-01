@@ -70,12 +70,6 @@ export function LayerItem({
   const elements = useLoadedPrivateElements();
   const [showAll, setShowAll] = useState(false);
   const [outcome, setOutcome] = useState<string | null>(null);
-  // Turning the layer off takes its list and its save buttons off the page, so
-  // they start afresh when it is turned on.
-  if (!enabled && (showAll || outcome !== null)) {
-    setShowAll(false);
-    setOutcome(null);
-  }
   const now = layers.now();
   const clock = clockKey(definition, now);
   // The clock changes on every render, but what it decides is the range of
@@ -87,6 +81,15 @@ export function LayerItem({
     () => layerItemView({ layer, messages, online, formatters, now, showAll }),
     [layer, messages, online, formatters, clock, showAll],
   );
+
+  // Turning the layer off takes its list off the page, and the save buttons go
+  // with it or when no features are left to save, so each starts afresh.
+  if (!enabled && showAll) {
+    setShowAll(false);
+  }
+  if (view.details?.save == null && outcome !== null) {
+    setOutcome(null);
+  }
 
   const changeDay = (controlId: string, day: string) => {
     const control = definition.controls.find(

@@ -19,6 +19,10 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../lit/privateElements";
 import { elementHost } from "../panels/Section/Section.css";
+import {
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { LayerItem, type LayerItemProps } from "./LayerItem";
@@ -28,6 +32,9 @@ import type { LayerItemView } from "./layerItemView";
 import type { DataLayerState, DataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
+
+// The item draws its switch and controls a microtask after its own nodes.
+drawElementsWithEvents();
 const MINUTE = 60_000;
 const SAVABLE: LayerDefinition = { ...SAMPLE_FEED_LAYER, saveFeatures: true };
 const FEATURES = [samplePoint("a"), samplePoint("b")];
@@ -90,6 +97,7 @@ function setup(layer: DataLayerState, options: Setup = {}) {
     </ServicesProvider>
   );
   const view = render(tree(layer, layers));
+  drawPendingElements();
   return {
     layers,
     onShow,
@@ -97,7 +105,10 @@ function setup(layer: DataLayerState, options: Setup = {}) {
     rerenderWith: (
       next: DataLayerState,
       nextLayers: ReturnType<typeof fakeLayers> = layers,
-    ) => view.rerender(tree(next, nextLayers)),
+    ) => {
+      view.rerender(tree(next, nextLayers));
+      drawPendingElements();
+    },
   };
 }
 
@@ -243,6 +254,26 @@ describe("LayerItem", () => {
       rerenderWith({ ...layer, status: { kind: "loading" } });
 
       expect(element().view).not.toBe(first);
+    });
+
+    it("draws the new status when only the layer's status changes", () => {
+      const layer = layerOf(SAMPLE_FEED_LAYER);
+      const { rerenderWith } = setup(layer);
+      expect(
+        screen.queryByTestId("layer-status-sample-points"),
+      ).not.toBeInTheDocument();
+
+      rerenderWith({ ...layer, status: { kind: "loading" } });
+
+      expect(
+        screen.getByTestId("layer-status-sample-points"),
+      ).toHaveTextContent("Loading");
+
+      rerenderWith({ ...layer, status: { kind: "error", error: "network" } });
+
+      expect(
+        screen.getByRole("button", { name: "Try again" }),
+      ).toBeInTheDocument();
     });
 
     it("does not draw the element again when it re-renders with equal inputs", () => {
@@ -540,7 +571,7 @@ describe("LayerItem", () => {
       );
     });
 
-    it("keeps the outcome while there is nothing to save, and shows it again with the buttons", async () => {
+    it("forgets the outcome once there is nothing to save, so the buttons come back without it", async () => {
       const { rerenderWith } = setup(savable());
       fireEvent.click(screen.getByTestId("layer-save-geojson-sample-points"));
       await screen.findByTestId("layer-save-status-sample-points");
@@ -550,8 +581,8 @@ describe("LayerItem", () => {
       rerenderWith(savable());
 
       expect(
-        within(group()).getByTestId("layer-save-status-sample-points"),
-      ).toBeInTheDocument();
+        within(group()).queryByTestId("layer-save-status-sample-points"),
+      ).toBeNull();
     });
 
     it("forgets the outcome when the layer is turned off and on", async () => {

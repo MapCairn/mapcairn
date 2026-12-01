@@ -5,8 +5,6 @@ import { type GlyphSpec, legendGlyphSpec } from "./glyphSpec";
 import { MarkerGlyph } from "./MarkerGlyph";
 import { ShapeGlyph } from "./ShapeGlyph";
 
-export { featureClass } from "./glyphSpec";
-
 /** The glyph for one line of a legend. */
 export function LegendGlyph({ entry }: { readonly entry: LegendEntry }) {
   return <GlyphFromSpec spec={legendGlyphSpec(entry)} />;

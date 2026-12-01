@@ -10,8 +10,13 @@ import {
   SAMPLE_TILE_LAYER,
   tileUrl,
 } from "@mapcairn/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { LayersSection } from "./LayersSection";
@@ -22,6 +27,10 @@ import {
 } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
+
+// The layer item draws its switch and controls a microtask after its own
+// nodes; these tests query at once.
+drawElementsWithEvents();
 
 const HINT = "Tap the map to see details for this layer.";
 const CAP = `Only the first ${MAX_IDENTIFY_LAYERS} layers are asked on one tap.`;
@@ -52,6 +61,7 @@ function setup(definitions: readonly LayerDefinition[]) {
       </LiveRegionProvider>
     </ServicesProvider>,
   );
+  drawPendingElements();
   return { ...view, layers: () => handle.current as DataLayers };
 }
 

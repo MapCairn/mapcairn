@@ -12,7 +12,8 @@ import { render as renderBare } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { ServicesProvider } from "../services";
-import { featureClass, LegendGlyph } from "./FeatureGlyph";
+import { LegendGlyph } from "./FeatureGlyph";
+import { featureClass } from "./glyphSpec";
 
 const catalogue = new FakeMessageCatalogue();
 
