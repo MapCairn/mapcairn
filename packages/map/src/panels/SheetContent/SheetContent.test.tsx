@@ -9,8 +9,9 @@ import {
   SAMPLE_FEED_LAYER,
 } from "@mapcairn/core";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { createRef, useEffect, useRef } from "react";
+import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { PinCardHandle } from "../../chrome/Sheet";
 import { useDataLayers } from "../../layers";
 import { privateElements } from "../../lit/privateElements";
 import {
@@ -24,9 +25,8 @@ import { LiveRegionProvider } from "../../ui/LiveRegion";
 import {
   ShapesContent,
   SheetContent,
-  type SheetContentProps,
-} from "./SheetContent";
-import type { PinCardHandle } from "./SheetFrame";
+  type SheetContentHarnessProps as SheetContentProps,
+} from "./sheetPartHarness";
 
 drawElementsWithEvents();
 
@@ -52,7 +52,6 @@ function tree(
   return (
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <h2>Map options</h2>
         <WithLayers {...props} />
       </LiveRegionProvider>
     </ServicesProvider>
@@ -382,17 +381,20 @@ describe("SheetContent section focus", () => {
   /** The content moves focus once all it composes has drawn. */
   const settle = () => act(async () => {});
 
+  /** The sheet's own title, which takes focus as the sheet opens. */
+  const sheetTitle = () => screen.getByRole("heading", { level: 2 });
+
   it("does nothing without a section", async () => {
     renderContent();
     await settle();
     expect(scrollIntoView).not.toHaveBeenCalled();
-    expect(document.body).toHaveFocus();
+    expect(sheetTitle()).toHaveFocus();
   });
 
-  it("focuses and scrolls to the section it opens on", async () => {
+  it("scrolls to the section it opens on, and leaves the sheet's title its focus", async () => {
     renderContent({ props: { section: "settings" } });
     await settle();
-    expect(heading("Settings")).toHaveFocus();
+    expect(sheetTitle()).toHaveFocus();
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     expect(scrollIntoView.mock.contexts[0]).toBe(heading("Settings"));
     expect(scrollIntoView).toHaveBeenCalledWith({
@@ -404,7 +406,7 @@ describe("SheetContent section focus", () => {
   it("scrolls without animation under reduced motion", async () => {
     renderContent({ props: { section: "help" }, reducedMotion: true });
     await settle();
-    expect(heading("Help")).toHaveFocus();
+    expect(scrollIntoView.mock.contexts[0]).toBe(heading("Help"));
     expect(scrollIntoView).toHaveBeenCalledWith({
       block: "start",
       behavior: "auto",
@@ -414,7 +416,7 @@ describe("SheetContent section focus", () => {
   it("moves to a new section when the prop changes", async () => {
     const { update } = renderContent({ props: { section: "basemap" } });
     await settle();
-    expect(heading("Basemap")).toHaveFocus();
+    expect(sheetTitle()).toHaveFocus();
     update({ section: "pin" });
     await settle();
     expect(heading("Pin")).toHaveFocus();
@@ -432,20 +434,20 @@ describe("SheetContent section focus", () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
-  it("focuses the Layers heading when layers exist", async () => {
+  it("scrolls to the Layers heading when layers exist", async () => {
     renderContent({
       props: { section: "layers" },
       layers: [SAMPLE_FEED_LAYER],
     });
     await settle();
-    expect(heading("Layers")).toHaveFocus();
+    expect(scrollIntoView.mock.contexts[0]).toBe(heading("Layers"));
   });
 
   it("does nothing for the Layers section when there are no layers", async () => {
     renderContent({ props: { section: "layers" } });
     await settle();
     expect(scrollIntoView).not.toHaveBeenCalled();
-    expect(document.body).toHaveFocus();
+    expect(sheetTitle()).toHaveFocus();
   });
 
   it("moves focus off a section and back to none without error", async () => {
@@ -456,55 +458,27 @@ describe("SheetContent section focus", () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
-  it("leaves focus with a parent that focuses its title as the content opens", async () => {
-    function Sheet() {
-      const title = useRef<HTMLHeadingElement>(null);
-      useEffect(() => {
-        title.current?.focus();
-      }, []);
-      return (
-        <>
-          <h2 ref={title} tabIndex={-1}>
-            Sheet title
-          </h2>
-          <SheetContent
-            section="settings"
-            basemapId="liberty"
-            onBasemapChange={vi.fn()}
-            onDropPin={vi.fn()}
-          />
-        </>
-      );
-    }
-    render(
-      <ServicesProvider services={createFakeServices()}>
-        <LiveRegionProvider>
-          <Sheet />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
+  it("leaves the sheet's title its focus as the content opens, and scrolls to the section", async () => {
+    renderContent({ props: { section: "settings" } });
     await settle();
 
-    expect(screen.getByRole("heading", { name: "Sheet title" })).toHaveFocus();
+    expect(sheetTitle()).toHaveFocus();
     expect(scrollIntoView.mock.contexts[0]).toBe(heading("Settings"));
   });
 
-  it("does not move to a section it opened on while the elements were loading, once they arrive", async () => {
+  it("draws nothing while the elements are loading, and then opens on its section as any sheet does", async () => {
     const loading = vi
       .spyOn(privateElements, "state")
       .mockReturnValue({ status: "loading" });
     const { update } = renderContent({ props: { section: "settings" } });
-    const title = screen.getByRole("heading", { name: "Map options" });
-    title.tabIndex = -1;
-    title.focus();
+    expect(screen.queryByRole("dialog")).toBeNull();
 
     loading.mockRestore();
     update({ section: "settings" });
     await settle();
 
-    expect(heading("Settings")).not.toHaveFocus();
-    expect(title).toHaveFocus();
-    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(sheetTitle()).toHaveFocus();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
   it("hands the parent a way to focus the pin's card", async () => {
@@ -556,6 +530,7 @@ describe("SheetContent message catalogue", () => {
         onDropPin: vi.fn(),
       }),
     );
+    drawPendingElements();
     expect(services.fakes.messages.calls).toContainEqual({
       key: "panels.basemap.title",
       params: {},

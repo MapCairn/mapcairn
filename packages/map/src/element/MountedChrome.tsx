@@ -22,7 +22,7 @@ import {
   FocusRegistryProvider,
   MapChrome,
   MapReadout,
-  Sheet,
+  type PinCardHandle,
   useChromeLayout,
   useFocusReturn,
 } from "../chrome";
@@ -35,10 +35,8 @@ import {
   MapKey,
   useIdentifyFeedback,
 } from "../layers";
-import { type PinCardHandle, ShapesContent, SheetContent } from "../panels";
 import { useMessages, useRoutingProvider, useSettings } from "../services";
 import {
-  DirectionsPanel,
   DrawToolbar,
   MeasureToolbar,
   SearchPill,
@@ -48,7 +46,6 @@ import {
   type UseMeasure,
 } from "../tools";
 import { useAnnounce } from "../ui";
-import { useBrandRow } from "./BrandSlot";
 import { type HostContent, useHostText } from "./hostText";
 import {
   MountedBanners,
@@ -56,8 +53,9 @@ import {
   useReportLocateError,
   useReportTileError,
 } from "./MountedBanners";
+import { MountedSheet } from "./MountedSheet";
 import { useMountedTour } from "./MountedTour";
-import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
+import { asksLayers } from "./mountedShortcuts";
 import { routeCredits } from "./routeCredits";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
@@ -186,7 +184,6 @@ function ChromeSlots({
       map.adapter?.zoomOut();
     }
   };
-  const brandRow = useBrandRow(brand);
   const text = useHostText(content);
   const { settings } = useSettings();
   const messages = useMessages();
@@ -202,14 +199,8 @@ function ChromeSlots({
     controller.getState,
   );
   const tourParts = useMountedTour(controller, state.tour, content.tour);
-  const {
-    measuring,
-    drawing,
-    basemapId,
-    chosenBasemapId,
-    basemapFailure,
-    pinFocusRequest,
-  } = state;
+  const { measuring, drawing, basemapId, basemapFailure, pinFocusRequest } =
+    state;
   const hasMapOptions = tools.has("map-options");
   const hasSheet =
     hasMapOptions ||
@@ -288,8 +279,9 @@ function ChromeSlots({
   // Focus goes back to the opener once an explicitly closed surface is gone.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the surface is the trigger; the controller says whether focus moves.
   useEffect(returnFocus, [state.surface.surface]);
-  // A newly dropped pin takes focus on its card's heading. This parent effect
-  // runs after the sheet's own, so it wins over the sheet's title.
+  // A newly dropped pin takes focus on its card's heading. The sheet asks the
+  // content for it once the card has drawn, after the title took focus, so it
+  // wins over the sheet's title.
   useEffect(() => {
     if (pinFocusRequest > 0) {
       pinActions.current?.focusCard();
@@ -308,49 +300,6 @@ function ChromeSlots({
   const credits = directions.result
     ? routeCredits(routing?.credits, messages, layers.credits)
     : layers.credits;
-  const sheetBody = (shown: MapControllerState) => {
-    if (shown.directionsOpen) {
-      return (
-        <DirectionsPanel
-          directions={directions}
-          pin={shown.pin}
-          note={text.routingNote}
-        />
-      );
-    }
-    if (shown.sheetGroup === "map-options" && !hasMapOptions) {
-      return <ShapesContent draw={draw} />;
-    }
-    return (
-      <SheetContent
-        section={shown.sheetSection}
-        basemapId={chosenBasemapId}
-        onBasemapChange={controller.chooseBasemap}
-        onShowOnMap={controller.revealMap}
-        imageCredits={creditsLine(basemaps.resolve(basemapId), credits)}
-        pin={
-          shown.pin
-            ? {
-                position: shown.pin,
-                onClear: controller.clearPin,
-                lookupNote: text.pinLookupNote,
-              }
-            : undefined
-        }
-        onDropPin={controller.dropPinAtCentre}
-        pinCardRef={pinActions}
-        layers={hasLayers ? layers : undefined}
-        draw={tools.has("draw") ? draw : undefined}
-        intro=""
-        privacyHref={text.privacyHref}
-        privacyNote={text.privacyNote}
-        about={text.about}
-        onStartTour={tourParts.start}
-        hasSearch={tools.has("search")}
-        shortcuts={mountedShortcuts(tools, hasLayers)}
-      />
-    );
-  };
 
   return (
     <MapChrome
@@ -452,16 +401,21 @@ function ChromeSlots({
       }
       sheet={
         hasSheet ? (
-          <Sheet
+          <MountedSheet
             id={sheetId}
-            testId="map-options-sheet"
-            open={state.sheetOpen}
             title={sheetTitle()}
-            detent={state.sheetDetent}
-            onDetentChange={controller.setDetent}
-            onModalChange={controller.setSheetModal}
-            onClose={controller.closeSheet}
-            brand={brandRow}
+            controller={controller}
+            state={state}
+            tools={tools}
+            hasLayers={hasLayers}
+            layers={layers}
+            draw={draw}
+            directions={directions}
+            text={text}
+            imageCredits={creditsLine(basemaps.resolve(basemapId), credits)}
+            onStartTour={tourParts.start}
+            brand={brand}
+            pinCardRef={pinActions}
             restoreFocus={() => {
               // A resumed measure toolbar takes focus once its switch has
               // drawn, unless something has taken it first, so the effect
@@ -470,9 +424,7 @@ function ChromeSlots({
                 returnFocus();
               }
             }}
-          >
-            {state.sheetOpen ? sheetBody(state) : null}
-          </Sheet>
+          />
         ) : undefined
       }
     />

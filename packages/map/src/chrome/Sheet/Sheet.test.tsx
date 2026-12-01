@@ -6,8 +6,18 @@ import {
   type SheetDetent,
 } from "@mapcairn/core";
 import { act, fireEvent, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import type { ChromeLayoutValue } from "../layoutContext";
 import {
@@ -19,12 +29,16 @@ import {
   stubResizeObserver,
   testChromeLayout,
 } from "../MapChrome/chromeTestHarness";
-import { Sheet, type SheetProps } from "./Sheet";
+import { type PinCardHandle, Sheet, type SheetProps } from "./Sheet";
 
 const VIEWPORT = { width: 390, height: 800 };
 const HEIGHTS = computeDetentHeights({
   viewportHeight: VIEWPORT.height,
   insetBottom: 0,
+});
+
+beforeAll(async () => {
+  await privateElements.define();
 });
 
 /** Animation frames queued by the component, flushed by the test. */
@@ -80,12 +94,6 @@ function setup(
       onDetentChange: vi.fn(),
       onModalChange: vi.fn(),
       restoreFocus: vi.fn(),
-      children: (
-        <>
-          <button type="button">First option</button>
-          <button type="button">Last option</button>
-        </>
-      ),
       ...overrides,
     },
     layout: testChromeLayout({
@@ -122,6 +130,10 @@ function handle(): HTMLElement {
   return screen.getByRole("button", { name: "Resize panel" });
 }
 
+function closeButton(): HTMLElement {
+  return screen.getByRole("button", { name: "Close" });
+}
+
 function offset(): number {
   return Number.parseFloat(sheet().style.getPropertyValue("--sheet-offset"));
 }
@@ -142,7 +154,15 @@ describe("Sheet in the sheet layout", () => {
     expect(state.props.onModalChange).toHaveBeenLastCalledWith(false);
   });
 
-  it("moves focus to the heading on open and calls restoreFocus after close", () => {
+  it("takes its test id from the one given, and from its id without one", () => {
+    mount(setup({ testId: "another" }));
+    expect(screen.getByTestId("another")).toHaveAttribute(
+      "id",
+      "map-options-sheet",
+    );
+  });
+
+  it("moves focus to the heading on open and calls restoreFocus after close", async () => {
     const state = setup({ open: false });
     const { rerenderChrome } = mount(state);
     expect(sheet()).toHaveAttribute("inert");
@@ -154,7 +174,7 @@ describe("Sheet in the sheet layout", () => {
     );
     expect(sheet()).not.toHaveAttribute("inert");
 
-    rerenderChrome(ui(state, { open: false }));
+    await act(async () => rerenderChrome(ui(state, { open: false })));
     expect(state.props.restoreFocus).toHaveBeenCalledOnce();
     expect(sheet()).toHaveAttribute("inert");
   });
@@ -163,8 +183,8 @@ describe("Sheet in the sheet layout", () => {
     for (const detent of ["peek", "half", "full"] as const) {
       const state = setup({ detent });
       const { unmount } = mount(state);
-      fireEvent.click(screen.getByRole("button", { name: "Close" }));
-      fireEvent.keyDown(screen.getByText("First option"), { key: "Escape" });
+      fireEvent.click(closeButton());
+      fireEvent.keyDown(screen.getByRole("heading"), { key: "Escape" });
       expect(state.props.onClose).toHaveBeenCalledTimes(2);
       unmount();
     }
@@ -205,9 +225,8 @@ describe("Sheet in the sheet layout", () => {
     expect(sheet()).toHaveAttribute("aria-modal", "true");
     expect(state.props.onModalChange).toHaveBeenLastCalledWith(true);
 
-    const last = screen.getByText("Last option");
-    last.focus();
-    const forward = fireEvent.keyDown(last, { key: "Tab" });
+    closeButton().focus();
+    const forward = fireEvent.keyDown(closeButton(), { key: "Tab" });
     expect(forward).toBe(false);
     expect(document.activeElement).toBe(handle());
 
@@ -216,7 +235,7 @@ describe("Sheet in the sheet layout", () => {
       shiftKey: true,
     });
     expect(backward).toBe(false);
-    expect(document.activeElement).toBe(last);
+    expect(document.activeElement).toBe(closeButton());
 
     // From the heading (not in the tab order), Shift+Tab wraps to the end.
     screen.getByRole("heading").focus();
@@ -224,7 +243,7 @@ describe("Sheet in the sheet layout", () => {
       key: "Tab",
       shiftKey: true,
     });
-    expect(document.activeElement).toBe(last);
+    expect(document.activeElement).toBe(closeButton());
 
     // Tab inside the range is left to the browser.
     handle().focus();
@@ -255,21 +274,19 @@ describe("Sheet in the sheet layout", () => {
     // Shift+Tab past the first control reaches the start sentinel, which
     // hands focus to the last control.
     start.focus();
-    expect(document.activeElement).toBe(screen.getByText("Last option"));
+    expect(document.activeElement).toBe(closeButton());
 
     // The sentinels are not ends of the keyboard loop themselves.
-    const last = screen.getByText("Last option");
-    last.focus();
-    fireEvent.keyDown(last, { key: "Tab" });
+    closeButton().focus();
+    fireEvent.keyDown(closeButton(), { key: "Tab" });
     expect(document.activeElement).toBe(handle());
   });
 
   it("leaves Tab alone below full", () => {
     const state = setup({ detent: "half" });
     mount(state);
-    const last = screen.getByText("Last option");
-    last.focus();
-    expect(fireEvent.keyDown(last, { key: "Tab" })).toBe(true);
+    closeButton().focus();
+    expect(fireEvent.keyDown(closeButton(), { key: "Tab" })).toBe(true);
     expect(sheet().querySelector("[data-focus-sentinel]")).toBeNull();
   });
 
@@ -320,6 +337,25 @@ describe("Sheet in the sheet layout", () => {
     rerenderChrome(ui(state, { open: true }));
     unmount();
     expect(state.layout.publishSheetTop).toHaveBeenLastCalledWith(null);
+  });
+
+  it("follows the chrome's height, so the detents are taken from the container's", () => {
+    const state = setup({ detent: "half" });
+    const { rerenderChrome } = mount(state);
+    const taller = computeDetentHeights({
+      viewportHeight: 1000,
+      insetBottom: 0,
+    });
+    rerenderChrome(ui(state), {
+      layout: testChromeLayout({
+        viewport: { width: 390, height: 1000 },
+        publishSheetTop: state.layout.publishSheetTop,
+      }),
+    });
+    expect(state.layout.publishSheetTop).toHaveBeenLastCalledWith(
+      1000 - taller.half,
+    );
+    expect(offset()).toBe(taller.full - taller.half);
   });
 
   describe("dragging", () => {
@@ -422,7 +458,7 @@ describe("Sheet in the sheet layout", () => {
     it("drags from the header too, but not from the Close button", () => {
       const state = setup({ detent: "half" });
       mount(state);
-      press(screen.getByRole("button", { name: "Close" }), 400);
+      press(closeButton(), 400);
       expect(sheet()).not.toHaveAttribute("data-dragging");
       press(screen.getByRole("heading"), 400);
       expect(sheet()).toHaveAttribute("data-dragging", "true");
@@ -724,10 +760,9 @@ describe("Sheet in the panel layout", () => {
     const { rerenderChrome } = mount(state);
     rerenderChrome(ui(state, { open: true }));
     expect(document.activeElement).toBe(screen.getByRole("heading"));
-    const last = screen.getByText("Last option");
-    last.focus();
-    expect(fireEvent.keyDown(last, { key: "Tab" })).toBe(true);
-    fireEvent.keyDown(last, { key: "Escape" });
+    closeButton().focus();
+    expect(fireEvent.keyDown(closeButton(), { key: "Tab" })).toBe(true);
+    fireEvent.keyDown(closeButton(), { key: "Escape" });
     expect(state.props.onClose).toHaveBeenCalledOnce();
   });
 
@@ -763,7 +798,7 @@ describe("Sheet in the panel layout", () => {
 });
 
 describe("Sheet server rendering", () => {
-  it("renders no style attribute", () => {
+  it("renders nothing, because the sheet is drawn in a browser", () => {
     const html = renderToString(
       <ServicesProvider services={createFakeServices()}>
         <Sheet
@@ -773,18 +808,19 @@ describe("Sheet server rendering", () => {
           onClose={() => {}}
           detent={"half" satisfies SheetDetent}
           onDetentChange={() => {}}
-        >
-          content
-        </Sheet>
+        />
       </ServicesProvider>,
     );
-    expect(html).toContain("Map options");
-    expect(html).not.toMatch(/style=/);
+    expect(html).toBe("");
   });
 });
 
 describe("Sheet brand", () => {
-  const brand = <svg data-testid="host-brand" />;
+  function brandNode(): HTMLElement {
+    const node = document.createElement("div");
+    node.innerHTML = '<svg data-testid="host-brand"></svg>';
+    return node;
+  }
 
   it("draws no brand row without a brand", () => {
     mount(setup({}, { layout: "panel" }));
@@ -793,7 +829,7 @@ describe("Sheet brand", () => {
 
   it("draws the host's brand in a decorative row above the title, in both layouts", () => {
     for (const layout of ["panel", "sheet"] as const) {
-      const { unmount } = mount(setup({ brand }, { layout }));
+      const { unmount } = mount(setup({ brand: brandNode() }, { layout }));
       const row = screen.getByTestId("sheet-brand");
       expect(row).toContainElement(screen.getByTestId("host-brand"));
       expect(row).toHaveAttribute("aria-hidden", "true");
@@ -806,7 +842,7 @@ describe("Sheet brand", () => {
   });
 
   it("leaves the accessible name to the title, with nothing to focus in the brand row", () => {
-    mount(setup({ brand }, { layout: "panel" }));
+    mount(setup({ brand: brandNode() }, { layout: "panel" }));
     expect(
       screen.getByRole("complementary", { name: "Map options" }),
     ).toBeInTheDocument();
@@ -816,8 +852,17 @@ describe("Sheet brand", () => {
   });
 
   it("marks the detent on the surface, so the stylesheet can leave the row out at peek", () => {
-    mount(setup({ brand, detent: "peek" }));
+    mount(setup({ brand: brandNode(), detent: "peek" }));
     expect(sheet()).toHaveAttribute("data-detent", "peek");
+  });
+});
+
+describe("Sheet pin card", () => {
+  it("hands the parent a way to ask for the pin card, which does nothing while none is drawn", () => {
+    const pinCardRef = createRef<PinCardHandle>();
+    mount(setup({ pinCardRef }));
+    expect(() => pinCardRef.current?.focusCard()).not.toThrow();
+    expect(pinCardRef.current).not.toBeNull();
   });
 });
 

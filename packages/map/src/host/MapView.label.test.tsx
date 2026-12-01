@@ -10,8 +10,10 @@ import { FocusRegistryProvider } from "../chrome/focusRegistry";
 import { MapChrome } from "../chrome/MapChrome";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapReadout } from "../chrome/MapReadout";
+import { drawPendingElements } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
-import { DirectionsPanel, useDirections } from "../tools/Directions";
+import { useDirections } from "../tools/Directions";
+import { DirectionsPanel } from "../tools/Directions/directionsPanelHarness";
 import { DrawToolbar, useDraw } from "../tools/DrawToolbar";
 import { MeasureToolbar, useMeasure } from "../tools/MeasureToolbar";
 import { SearchPill } from "../tools/SearchPill";
@@ -235,6 +237,7 @@ describe("MapView label", () => {
       </ServicesProvider>,
     );
 
+    drawPendingElements();
     const ids = [...document.querySelectorAll("[id]")].map(
       (element) => element.id,
     );

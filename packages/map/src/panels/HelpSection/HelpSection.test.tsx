@@ -109,7 +109,8 @@ describe("HelpSection", () => {
 
   it("offers the tour only with a way to start it, and starts it on a click", () => {
     const { rerenderWith } = renderHelp();
-    expect(screen.queryByRole("button")).toBeNull();
+    const content = screen.getByTestId("sheet-content");
+    expect(content.querySelector("button")).toBeNull();
     const onStartTour = vi.fn();
 
     rerenderWith({ startTour: onStartTour });

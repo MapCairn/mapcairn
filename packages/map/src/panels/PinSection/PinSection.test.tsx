@@ -15,6 +15,7 @@ import {
 } from "@testing-library/react";
 import { createRef, type ReactNode, type Ref } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { PinCardHandle } from "../../chrome/Sheet";
 import { privateElements } from "../../lit/privateElements";
 import {
   actAndDraw as act,
@@ -24,8 +25,7 @@ import {
 import { ServicesProvider } from "../../services/ServicesProvider";
 import { StandInsContext } from "../../services/standIns";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import type { PinCardHandle } from "../SheetContent";
-import { PinPart } from "../SheetContent/sheetPartHarness";
+import { leaveTitle, PinPart } from "../SheetContent/sheetPartHarness";
 
 drawElementsWithEvents();
 
@@ -235,8 +235,11 @@ describe("PinSection", () => {
     });
 
     it("has no inline styles", () => {
-      const { container } = setup();
-      expect(container.querySelectorAll("[style]")).toHaveLength(0);
+      setup();
+      // The sheet places itself with CSSOM properties, which the section does not.
+      expect(
+        screen.getByTestId("sheet-content").querySelectorAll("[style]"),
+      ).toHaveLength(0);
     });
   });
 
@@ -252,6 +255,7 @@ describe("PinSection", () => {
     it("moves focus to the card's heading when the sheet asks, and does nothing without a pin", async () => {
       const cardRef = createRef<PinCardHandle>();
       const { rerenderWith } = setup({ position: null, cardRef });
+      leaveTitle();
       await act(async () => cardRef.current?.focusCard());
       expect(document.body).toHaveFocus();
       rerenderWith({ position: POSITION });
