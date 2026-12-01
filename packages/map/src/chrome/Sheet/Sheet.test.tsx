@@ -3,6 +3,8 @@
 import {
   computeDetentHeights,
   createFakeServices,
+  FakeClipboard,
+  FakeSearchProvider,
   type SheetDetent,
 } from "@mapcairn/core";
 import { act, fireEvent, screen } from "@testing-library/react";
@@ -18,6 +20,7 @@ import {
   vi,
 } from "vitest";
 import { privateElements } from "../../lit/privateElements";
+import { drawPendingElements } from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
 import type { ChromeLayoutValue } from "../layoutContext";
 import {
@@ -863,6 +866,33 @@ describe("Sheet pin card", () => {
     mount(setup({ pinCardRef }));
     expect(() => pinCardRef.current?.focusCard()).not.toThrow();
     expect(pinCardRef.current).not.toBeNull();
+  });
+
+  it("moves focus to the pin's card when the parent asks, after the title took it", async () => {
+    const pinCardRef = createRef<PinCardHandle>();
+    const state = setup({
+      pinCardRef,
+      body: {
+        content: {
+          parts: {
+            pin: {
+              pin: { position: { lat: 1, lng: 2 }, onClear: vi.fn() },
+              dropPin: vi.fn(),
+              search: new FakeSearchProvider(),
+              clipboard: new FakeClipboard(),
+              canCopy: true,
+              canLookUp: true,
+            },
+          },
+        },
+      },
+    });
+    mount(state);
+    drawPendingElements();
+    expect(screen.getByRole("heading", { level: 2 })).toHaveFocus();
+    await act(async () => pinCardRef.current?.focusCard());
+    drawPendingElements();
+    expect(screen.getByTestId("pin-card-heading")).toHaveFocus();
   });
 });
 

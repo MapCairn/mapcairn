@@ -452,8 +452,17 @@ export class SheetElement extends PrivateElement {
    */
   #publish(): void {
     const showing = this.open && this.#isSheet;
+    // A callback it is given later is told the current values, as an effect
+    // that depends on it was.
     this.#published(
-      [showing, this.detent, this.#heights, this.viewportHeight],
+      [
+        showing,
+        this.detent,
+        this.#heights,
+        this.viewportHeight,
+        this.publishSheetTop,
+        this.publishSheetDetent,
+      ],
       () => {
         if (showing) {
           this.publishSheetTop?.(
@@ -506,7 +515,7 @@ export class SheetElement extends PrivateElement {
 
   #reportModal(): void {
     const modal = this.#modal;
-    this.#modalReported([modal], () => {
+    this.#modalReported([modal, this.onModalChange], () => {
       this.onModalChange?.(modal);
       return true;
     });
@@ -546,7 +555,12 @@ export class SheetElement extends PrivateElement {
     if (!this.open && this.#wasOpen) {
       // After the commit that closed it, so a control that came back with the
       // sheet's closing (a resumed toolbar) is on the page to take focus.
-      queueMicrotask(() => this.restoreFocus?.());
+      // Not for a sheet that has been opened again or has left the page since.
+      queueMicrotask(() => {
+        if (this.isConnected && !this.open) {
+          this.restoreFocus?.();
+        }
+      });
     }
     this.#wasOpen = this.open;
   }
@@ -608,11 +622,17 @@ export class SheetElement extends PrivateElement {
       cancelAnimationFrame(this.#frame);
       this.#frame = null;
     }
-    this.#drag = null;
+    if (this.#drag !== null) {
+      this.#endDrag(this.#drag);
+    }
     this.publishSheetTop?.(null);
     this.publishSheetDetent?.(null);
     this.publishPanelEdge?.(null);
     this.#edgeOf = undefined;
+    // Back on the page it is a sheet that opens, as one that is mounted again is.
+    this.#wasOpen = false;
+    this.#announcedDetent = null;
+    this.#notedSection = undefined;
     this.#placed([], () => true);
     this.#published([], () => true);
     this.#modalReported([], () => true);

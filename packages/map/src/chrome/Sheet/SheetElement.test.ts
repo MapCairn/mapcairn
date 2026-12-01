@@ -3,6 +3,7 @@
 import {
   announceDetent,
   BUILT_IN_BASEMAP_CATALOGUE,
+  computeDetentHeights,
   createFakeServices,
   FakeClipboard,
   FakeSearchProvider,
@@ -29,12 +30,19 @@ const VIEWPORT_HEIGHT = 800;
 
 /** Animation frames the element asked for, run by the test. */
 let frames: FrameRequestCallback[];
+let now: number;
+const HEIGHTS = computeDetentHeights({
+  viewportHeight: VIEWPORT_HEIGHT,
+  insetBottom: 0,
+});
 let cancelFrame: ReturnType<typeof vi.fn>;
 let scrollIntoView: ReturnType<typeof vi.fn>;
 const originalScroll = Element.prototype.scrollIntoView;
 
 beforeEach(() => {
   frames = [];
+  now = 1000;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
   cancelFrame = vi.fn();
   scrollIntoView = vi.fn();
   Element.prototype.scrollIntoView = scrollIntoView as never;
@@ -208,15 +216,100 @@ describe("the private sheet element", () => {
       expect(calls.restoreFocus).toHaveBeenCalledTimes(2);
     });
 
-    it("keeps focus where it is when it is moved on the page, and leaves nothing to restore", async () => {
+    it("is a new opening when it is moved on the page while open: the title takes focus, and nothing is restored", async () => {
       const { element, calls } = await mountSheet();
       handle().focus();
       const parent = document.createElement("div");
       document.body.append(parent);
       parent.append(element);
       await element.updateComplete;
+      await Promise.resolve();
       expect(calls.restoreFocus).not.toHaveBeenCalled();
-      expect(title()).not.toHaveFocus();
+      expect(title()).toHaveFocus();
+    });
+
+    it("restores nothing when it is added again closed after it left open", async () => {
+      const { element, calls } = await mountSheet();
+      element.remove();
+      element.open = false;
+      document.body.append(element);
+      await element.updateComplete;
+      await Promise.resolve();
+      expect(calls.restoreFocus).not.toHaveBeenCalled();
+      expect(document.body).toHaveFocus();
+    });
+
+    it("asks the content for its section again when it is added again open, as a new sheet does", async () => {
+      const body = {
+        content: {
+          parts: { basemap: basemapPart() },
+          section: "basemap" as const,
+        },
+      };
+      const { element } = await mountSheet({ body });
+      await element.updateComplete;
+      element.remove();
+      scrollIntoView.mockClear();
+      document.body.append(element);
+      await element.updateComplete;
+      await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalledOnce());
+      expect(title()).toHaveFocus();
+    });
+
+    it("announces no detent it was away for when it is added again", async () => {
+      const { element, calls } = await mountSheet({ detent: "half" });
+      element.remove();
+      element.detent = "full";
+      document.body.append(element);
+      await element.updateComplete;
+      expect(calls.announce).not.toHaveBeenCalled();
+    });
+
+    describe("restoring after it closes", () => {
+      it("waits until the commit that closed it is over: not at once, and then once", async () => {
+        const { element, calls } = await mountSheet();
+        element.open = false;
+        element.flush();
+        expect(calls.restoreFocus).not.toHaveBeenCalled();
+        await Promise.resolve();
+        expect(calls.restoreFocus).toHaveBeenCalledOnce();
+      });
+
+      it("finds a control that came back in the same commit, which is on the page and can take focus", async () => {
+        const { element, calls } = await mountSheet();
+        const returned = document.createElement("button");
+        returned.id = "returned";
+        calls.restoreFocus.mockImplementation(() => {
+          document.getElementById("returned")?.focus();
+        });
+        element.open = false;
+        element.flush();
+        // What else the page draws in the commit that closes the sheet.
+        document.body.append(returned);
+        await Promise.resolve();
+        expect(returned).toHaveFocus();
+        returned.remove();
+      });
+
+      it("does not restore for a sheet that was opened again before the commit was over", async () => {
+        const { element, calls } = await mountSheet();
+        element.open = false;
+        element.flush();
+        element.open = true;
+        element.flush();
+        await Promise.resolve();
+        expect(calls.restoreFocus).not.toHaveBeenCalled();
+        expect(title()).toHaveFocus();
+      });
+
+      it("does not restore for a sheet that left the page before the commit was over", async () => {
+        const { element, calls } = await mountSheet();
+        element.open = false;
+        element.flush();
+        element.remove();
+        await Promise.resolve();
+        expect(calls.restoreFocus).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -408,6 +501,28 @@ describe("the private sheet element", () => {
       expect(half).not.toBe("0px");
     });
 
+    it("hands the current values to a callback it is given later, as a new one asks", async () => {
+      const { element, calls } = await mountSheet({ detent: "full" });
+      const top = calls.publishSheetTop.mock.lastCall?.[0];
+      const publishSheetTop = vi.fn();
+      const publishSheetDetent = vi.fn();
+      const onModalChange = vi.fn();
+      Object.assign(element, {
+        publishSheetTop,
+        publishSheetDetent,
+        onModalChange,
+      });
+      element.requestUpdate();
+      await element.updateComplete;
+      expect(publishSheetTop).toHaveBeenCalledExactlyOnceWith(top);
+      expect(publishSheetDetent).toHaveBeenCalledExactlyOnceWith("full");
+      expect(onModalChange).toHaveBeenCalledExactlyOnceWith(true);
+      element.requestUpdate();
+      await element.updateComplete;
+      expect(publishSheetTop).toHaveBeenCalledOnce();
+      expect(onModalChange).toHaveBeenCalledOnce();
+    });
+
     it("lets go of everything when it leaves the page, and takes it up when it returns", async () => {
       const { element, calls } = await mountSheet({ detent: "half" });
       element.remove();
@@ -452,6 +567,21 @@ describe("the private sheet element", () => {
       expect(observers.active).toBe(0);
     });
 
+    it("watches the new node when the surface is replaced, and lets the old one go", async () => {
+      const observers = stubResizeObserver();
+      const { element, calls } = await mountSheet({ layout: "panel" });
+      const old = surface();
+      const replacement = old.cloneNode(true) as HTMLElement;
+      Object.defineProperty(replacement, "offsetLeft", { value: 20 });
+      Object.defineProperty(replacement, "offsetWidth", { value: 300 });
+      old.replaceWith(replacement);
+      await set(element, { heading: "Another title" });
+      expect(observers.active).toBe(1);
+      expect(observers.isObserved(old)).toBe(false);
+      expect(observers.isObserved(replacement)).toBe(true);
+      expect(calls.publishPanelEdge).toHaveBeenLastCalledWith(320);
+    });
+
     it("stops watching when it leaves the page, and watches again when it returns", async () => {
       const observers = stubResizeObserver();
       const { element, calls } = await mountSheet({ layout: "panel" });
@@ -488,21 +618,24 @@ describe("the private sheet element", () => {
       const published = calls.publishSheetTop.mock.calls.length;
       element.remove();
       expect(cancelFrame).toHaveBeenCalledExactlyOnceWith(1);
-      const afterLeaving = calls.publishSheetTop.mock.calls.length;
+      // Leaving clears the edge once, and the frame that was cancelled adds nothing.
+      expect(calls.publishSheetTop.mock.calls.length).toBe(published + 1);
+      expect(calls.publishSheetTop).toHaveBeenLastCalledWith(null);
       for (const frame of frames) {
         frame(0);
       }
-      expect(calls.publishSheetTop.mock.calls.length).toBe(afterLeaving);
-      expect(afterLeaving).toBeGreaterThan(published - 1);
+      expect(calls.publishSheetTop.mock.calls.length).toBe(published + 1);
     });
 
-    it("is over when the sheet leaves the page, so a press that follows starts a new one", async () => {
+    it("is over when the sheet leaves the page: it is not left dragging, and a press that follows starts a new one", async () => {
       const { element } = await mountSheet({ detent: "half" });
       press(handle(), 400);
       fireEvent.pointerMove(handle(), { pointerId: 1, clientY: 360 });
+      expect(surface()).toHaveAttribute("data-dragging", "true");
       element.remove();
       document.body.append(element);
       await element.updateComplete;
+      expect(surface()).not.toHaveAttribute("data-dragging");
       press(handle(), 400);
       expect(surface()).toHaveAttribute("data-dragging", "true");
     });
@@ -514,6 +647,158 @@ describe("the private sheet element", () => {
       const dragged = surface().style.getPropertyValue("--sheet-offset");
       await set(element, { heading: "Another title" });
       expect(surface().style.getPropertyValue("--sheet-offset")).toBe(dragged);
+    });
+
+    describe("when it ends", () => {
+      const offset = () =>
+        Number.parseFloat(surface().style.getPropertyValue("--sheet-offset"));
+      function move(clientY: number, after = 16) {
+        now += after;
+        fireEvent.pointerMove(handle(), { pointerId: 1, clientY });
+      }
+      function release(clientY: number) {
+        fireEvent.pointerUp(handle(), { pointerId: 1, clientY });
+      }
+
+      it("snaps to the detent the sheet was left nearest, publishes it and reports it", async () => {
+        const { calls } = await mountSheet({ detent: "half" });
+        press(handle(), 400);
+        move(120, 400);
+        release(120);
+        expect(surface()).not.toHaveAttribute("data-dragging");
+        expect(offset()).toBe(0);
+        expect(calls.publishSheetTop).toHaveBeenLastCalledWith(
+          VIEWPORT_HEIGHT - HEIGHTS.full,
+        );
+        expect(calls.onDetentChange).toHaveBeenCalledExactlyOnceWith("full");
+      });
+
+      it("takes a fast flick as a fling to the next detent in its direction", async () => {
+        const { calls } = await mountSheet({ detent: "half" });
+        press(handle(), 400);
+        move(420, 10);
+        move(460, 10);
+        release(460);
+        expect(calls.onDetentChange).toHaveBeenCalledExactlyOnceWith("peek");
+        expect(offset()).toBe(HEIGHTS.full - HEIGHTS.peek);
+      });
+
+      it("reports nothing and settles back when the drag ends where it began", async () => {
+        const { calls } = await mountSheet({ detent: "half" });
+        press(handle(), 400);
+        move(300, 500);
+        move(400, 500);
+        release(400);
+        expect(calls.onDetentChange).not.toHaveBeenCalled();
+        expect(offset()).toBe(HEIGHTS.full - HEIGHTS.half);
+      });
+
+      it("counts a press that moved 4 px as a tap, and one that moved 5 px as a drag", async () => {
+        const tap = await mountSheet({ detent: "half" });
+        press(handle(), 400);
+        move(396);
+        release(396);
+        // A tap: it cycles with the click that follows, and the top goes back.
+        fireEvent.click(handle(), { detail: 1 });
+        expect(tap.calls.onDetentChange).toHaveBeenCalledExactlyOnceWith(
+          "full",
+        );
+        expect(tap.calls.publishSheetTop).toHaveBeenCalledWith(
+          VIEWPORT_HEIGHT - HEIGHTS.half,
+        );
+        unmountElements();
+
+        const drag = await mountSheet({ detent: "half" });
+        press(handle(), 400);
+        move(395);
+        release(395);
+        // A drag: the click that follows it is not a tap.
+        fireEvent.click(handle(), { detail: 1 });
+        expect(drag.calls.onDetentChange).not.toHaveBeenCalled();
+      });
+
+      it("settles back on its detent when the pointer is cancelled, reporting nothing", async () => {
+        const { calls } = await mountSheet({ detent: "half" });
+        press(handle(), 400);
+        move(200, 300);
+        fireEvent.pointerCancel(handle(), { pointerId: 1 });
+        expect(surface()).not.toHaveAttribute("data-dragging");
+        expect(offset()).toBe(HEIGHTS.full - HEIGHTS.half);
+        expect(calls.publishSheetTop).toHaveBeenLastCalledWith(
+          VIEWPORT_HEIGHT - HEIGHTS.half,
+        );
+        expect(calls.onDetentChange).not.toHaveBeenCalled();
+      });
+
+      it("settles back when the pointer capture is lost, and ignores another pointer's loss and a loss after a release", async () => {
+        const { calls } = await mountSheet({ detent: "half" });
+        press(handle(), 400);
+        move(300, 100);
+        fireEvent.lostPointerCapture(handle(), { pointerId: 2 });
+        expect(surface()).toHaveAttribute("data-dragging", "true");
+        fireEvent.lostPointerCapture(handle(), { pointerId: 1 });
+        expect(surface()).not.toHaveAttribute("data-dragging");
+        expect(offset()).toBe(HEIGHTS.full - HEIGHTS.half);
+        fireEvent.lostPointerCapture(handle(), { pointerId: 1 });
+        release(300);
+        expect(calls.onDetentChange).not.toHaveBeenCalled();
+      });
+
+      it("does not take the click after a drag from the handle for a tap, and still cycles from the keyboard", async () => {
+        const { calls } = await mountSheet({ detent: "half" });
+        press(handle(), 400);
+        move(430, 16);
+        release(430);
+        expect(calls.onDetentChange).toHaveBeenCalledExactlyOnceWith("peek");
+        fireEvent.click(handle(), { detail: 1 });
+        expect(calls.onDetentChange).toHaveBeenCalledTimes(1);
+        fireEvent.click(handle(), { detail: 0 });
+        expect(calls.onDetentChange).toHaveBeenCalledTimes(2);
+      });
+
+      it("leaves the handle's click alone after a drag from the title, which is not followed by one", async () => {
+        const { calls } = await mountSheet({ detent: "half" });
+        press(title(), 400);
+        move(430, 16);
+        fireEvent.pointerUp(title(), { pointerId: 1, clientY: 430 });
+        expect(calls.onDetentChange).toHaveBeenCalledTimes(1);
+        fireEvent.click(handle(), { detail: 1 });
+        expect(calls.onDetentChange).toHaveBeenCalledTimes(2);
+      });
+
+      it("announces the detent the sheet takes after a drag, once the parent hands it back", async () => {
+        const { element, calls } = await mountSheet({ detent: "half" });
+        press(handle(), 400);
+        move(120, 400);
+        release(120);
+        expect(calls.announce).not.toHaveBeenCalled();
+        await set(element, { detent: "full" });
+        expect(calls.announce).toHaveBeenCalledExactlyOnceWith(
+          announceDetent("full"),
+        );
+      });
+
+      it("ignores a drag in the panel layout, and a press of a mouse's secondary button", async () => {
+        const panel = await mountSheet({ layout: "panel" });
+        fireEvent.pointerDown(title(), {
+          pointerId: 1,
+          button: 0,
+          clientY: 400,
+          pointerType: "touch",
+        });
+        expect(surface()).not.toHaveAttribute("data-dragging");
+        unmountElements();
+        const sheet = await mountSheet({ detent: "half" });
+        fireEvent.pointerDown(handle(), {
+          pointerId: 1,
+          button: 2,
+          clientY: 400,
+          pointerType: "mouse",
+        });
+        expect(surface()).not.toHaveAttribute("data-dragging");
+        expect(panel.calls.onDetentChange).not.toHaveBeenCalled();
+        expect(sheet.calls.onDetentChange).not.toHaveBeenCalled();
+      });
     });
   });
 
