@@ -14,6 +14,7 @@ import { defineTurnOffRow } from "../layers/TurnOffRowElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
+import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
@@ -34,6 +35,7 @@ export function definePrivateElements(): PrivateElementTags {
     featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
     measure: defineMeasureToolbar(),
+    pin: definePinSection(),
     saveFeatures: defineSaveFeatures(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),

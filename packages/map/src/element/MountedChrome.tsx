@@ -35,7 +35,7 @@ import {
   MapKey,
   useIdentifyFeedback,
 } from "../layers";
-import { ShapesSection, SheetContent } from "../panels";
+import { type PinCardHandle, ShapesSection, SheetContent } from "../panels";
 import { content as sheetContent } from "../panels/SheetContent/SheetContent.css";
 import { useMessages, useRoutingProvider, useSettings } from "../services";
 import {
@@ -57,7 +57,6 @@ import {
   useReportLocateError,
   useReportTileError,
 } from "./MountedBanners";
-import { MountedPinCard, type PinCardHandle } from "./MountedPinCard";
 import { useMountedTour } from "./MountedTour";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import { routeCredits } from "./routeCredits";
@@ -334,18 +333,17 @@ function ChromeSlots({
         onBasemapChange={controller.chooseBasemap}
         onShowOnMap={controller.revealMap}
         imageCredits={creditsLine(basemaps.resolve(basemapId), credits)}
-        hasPin={shown.pin !== null}
-        onDropPin={controller.dropPinAtCentre}
-        pinCard={
-          shown.pin ? (
-            <MountedPinCard
-              ref={pinActions}
-              position={shown.pin}
-              onClear={controller.clearPin}
-              lookupNote={text.pinLookupNote}
-            />
-          ) : undefined
+        pin={
+          shown.pin
+            ? {
+                position: shown.pin,
+                onClear: controller.clearPin,
+                lookupNote: text.pinLookupNote,
+              }
+            : undefined
         }
+        onDropPin={controller.dropPinAtCentre}
+        pinCardRef={pinActions}
         layers={hasLayers ? layers : undefined}
         draw={tools.has("draw") ? draw : undefined}
         intro=""

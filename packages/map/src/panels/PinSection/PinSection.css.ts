@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { focusRing, tokens } from "@mapcairn/theme";
-import { style, styleVariants } from "@vanilla-extract/css";
+import { style } from "@vanilla-extract/css";
 
 /** The card body. The sheet or peek that holds it provides the surface. */
 export const card = style({
@@ -18,51 +18,18 @@ export const card = style({
   letterSpacing: tokens.type.body.tracking,
 });
 
-/** Heading and the optional close button. */
-export const header = style({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: tokens.space.sm,
-});
-
-const headingBase = style({
+/**
+ * The card's heading, in the body step: it is a subheading of the Pin section,
+ * whose own heading is larger. It is focusable by script only, so the sheet
+ * can move focus here.
+ */
+export const cardHeading = style({
   margin: 0,
   fontWeight: tokens.type.weight.semibold,
+  fontSize: tokens.type.body.size,
+  lineHeight: tokens.type.body.lineHeight,
+  letterSpacing: tokens.type.body.tracking,
   selectors: { "&:focus-visible": focusRing },
-});
-
-/**
- * The heading, by its level so the size follows the outline: the title step at
- * level 2, the large step at 3 (the sheet's section headings) and the body
- * step at 4 (a subheading). It is focusable by script only, so a host can move
- * focus here.
- */
-export const heading = styleVariants({
-  2: [
-    headingBase,
-    {
-      fontSize: tokens.type.title.size,
-      lineHeight: tokens.type.title.lineHeight,
-      letterSpacing: tokens.type.title.tracking,
-    },
-  ],
-  3: [
-    headingBase,
-    {
-      fontSize: tokens.type.large.size,
-      lineHeight: tokens.type.large.lineHeight,
-      letterSpacing: tokens.type.large.tracking,
-    },
-  ],
-  4: [
-    headingBase,
-    {
-      fontSize: tokens.type.body.size,
-      lineHeight: tokens.type.body.lineHeight,
-      letterSpacing: tokens.type.body.tracking,
-    },
-  ],
 });
 
 /** The coordinates, selectable so they can be copied by hand. */
