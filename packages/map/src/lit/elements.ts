@@ -6,8 +6,10 @@
  * `import()`.
  */
 import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
+import { defineDateTimeControl } from "../layers/DateTimeControlElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
+import { defineSaveFeatures } from "../layers/SaveFeaturesElement";
 import { defineTurnOffRow } from "../layers/TurnOffRowElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
@@ -27,12 +29,14 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
     catalogueStatus: defineCatalogueStatus(),
+    dateTime: defineDateTimeControl(),
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
     measure: defineMeasureToolbar(),
     pin: definePinSection(),
+    saveFeatures: defineSaveFeatures(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),
     shapes: defineShapesSection(),

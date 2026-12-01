@@ -1269,7 +1269,7 @@ describe("LayersSection", () => {
           .map((option) => option.textContent);
       expect(labels()).toHaveLength(13);
       expect(labels().at(-1)).toBe("06:00");
-      fireEvent.change(date, { target: { value: "2026-11-01" } });
+      fireEvent.input(date, { target: { value: "2026-11-01" } });
       expect(timeOf(layers)).toBe("2026-11-01t0600");
       expect(labels()).toHaveLength(48);
       expect(labels()[0]).toBe("00:00");
@@ -1287,9 +1287,9 @@ describe("LayersSection", () => {
         key: "format.day",
         params: { date: new Date("2026-11-09T00:00:00Z") },
       });
-      fireEvent.change(date, { target: { value: "2026-11-08" } });
+      fireEvent.input(date, { target: { value: "2026-11-08" } });
       fireEvent.change(time, { target: { value: "2026-11-08t2130" } });
-      fireEvent.change(date, { target: { value: "2026-11-09" } });
+      fireEvent.input(date, { target: { value: "2026-11-09" } });
       await waitFor(() =>
         expect(calls.map((call) => call.key)).toContain("announce.timeMoved"),
       );
@@ -1297,39 +1297,39 @@ describe("LayersSection", () => {
 
     it("changes the time, and moves a time not out yet back to the newest, saying so", async () => {
       const { time, date, layers, group } = open();
-      fireEvent.change(date, { target: { value: "2026-11-08" } });
+      fireEvent.input(date, { target: { value: "2026-11-08" } });
       fireEvent.change(time, { target: { value: "2026-11-08t2130" } });
       expect(timeOf(layers)).toBe("2026-11-08t2130");
       expect(group).toHaveTextContent(
         "Showing 21:30 to 22:00 UTC on 8 November 2026.",
       );
-      fireEvent.change(date, { target: { value: "2026-11-09" } });
+      fireEvent.input(date, { target: { value: "2026-11-09" } });
       expect(timeOf(layers)).toBe("2026-11-09t0600");
       await waitFor(() =>
         expect(screen.getByTestId("live-region-polite")).toHaveTextContent(
           "Time moved to 06:00 UTC on 9 November 2026, the nearest available.",
         ),
       );
-      fireEvent.change(date, { target: { value: "" } });
+      fireEvent.input(date, { target: { value: "" } });
       expect(timeOf(layers)).toBe("2026-11-09t0600");
     });
 
     it("keeps a day being typed as a draft until it is one the provider has, and says nothing meanwhile", async () => {
       const { time, date, layers } = open();
-      fireEvent.change(date, { target: { value: "2026-11-01" } });
+      fireEvent.input(date, { target: { value: "2026-11-01" } });
       fireEvent.change(time, { target: { value: "2026-11-01t2130" } });
       fireEvent.focus(date);
       // Typing a year digit by digit passes through years nobody means.
       for (const draft of ["0002-11-05", "0020-11-05", "0202-11-05"]) {
-        fireEvent.change(date, { target: { value: draft } });
+        fireEvent.input(date, { target: { value: draft } });
         expect(date).toHaveValue(draft);
         expect(timeOf(layers)).toBe("2026-11-01t2130");
       }
-      fireEvent.change(date, { target: { value: "2025-11-05" } });
+      fireEvent.input(date, { target: { value: "2025-11-05" } });
       expect(timeOf(layers)).toBe("2025-11-05t2130");
-      fireEvent.change(date, { target: { value: "2029-11-05" } });
+      fireEvent.input(date, { target: { value: "2029-11-05" } });
       fireEvent.blur(date);
-      expect(date).toHaveValue("2025-11-05");
+      await waitFor(() => expect(date).toHaveValue("2025-11-05"));
       expect(timeOf(layers)).toBe("2025-11-05t2130");
       expect(screen.getByTestId("live-region-polite")).not.toHaveTextContent(
         "Time moved",
