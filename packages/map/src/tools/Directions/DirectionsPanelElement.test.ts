@@ -333,11 +333,28 @@ describe("the private directions panel element", () => {
     );
     byId("directions-cancel").click();
     expect(handlers.cancel).toHaveBeenCalledOnce();
+    expect(byId("directions-get-route")).toHaveFocus();
 
     await change(element, { stops: [STOP, OTHER] });
     expect(queried("directions-cancel")).toBeNull();
     expect(queried("directions-loading")).toBeNull();
     expect(byId("directions-status").textContent).toBe("");
+  });
+
+  it("hands focus to the area button for an area request that is cancelled or tried again", async () => {
+    const { element } = await mountPanel({
+      stops: [STOP],
+      state: { status: "loading", request: "area", minutes: 15 },
+    });
+    byId("directions-cancel").click();
+    expect(byId("directions-area-15")).toHaveFocus();
+
+    await change(element, {
+      stops: [STOP],
+      state: { status: "error", request: "area", minutes: 10, kind: "network" },
+    });
+    byId("directions-retry").click();
+    expect(byId("directions-area-10")).toHaveFocus();
   });
 
   it("shows a failure with its icon, and Try again only where asking again may work", async () => {
@@ -356,6 +373,7 @@ describe("the private directions panel element", () => {
     );
     byId("directions-retry").click();
     expect(handlers.retry).toHaveBeenCalledOnce();
+    expect(byId("directions-get-route")).toHaveFocus();
 
     await change(element, {
       state: { status: "error", request: "route", kind: "no-route" },
@@ -386,6 +404,7 @@ describe("the private directions panel element", () => {
     ).toBe(TRASH_ICON.path);
     byId("directions-clear").click();
     expect(handlers.clear).toHaveBeenCalledOnce();
+    expect(screen.getByRole("heading", { name: "Stops" })).toHaveFocus();
   });
 
   it("hands the stops group's presses on", async () => {

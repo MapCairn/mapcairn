@@ -614,6 +614,7 @@ describe("createDirectionsSession", () => {
       expect(session.getSnapshot().state).toEqual({
         status: "error",
         request: "area",
+        minutes: 30,
         kind: "no-route",
       });
       expect(spoken[0]?.text).toMatch(/Nothing is reachable/);

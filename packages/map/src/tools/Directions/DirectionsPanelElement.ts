@@ -39,6 +39,7 @@ import {
   type SegmentedControlElement,
 } from "../../ui/SegmentedControl/SegmentedControlElement";
 import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
+import { actKeepingFocus } from "./actKeepingFocus";
 import {
   actions,
   elementHost,
@@ -72,7 +73,6 @@ import {
 } from "./PlaceSearchElement";
 import type { PlaceSearchContent } from "./placeSearchContent";
 import { resultShown, revealResult } from "./resultReveal";
-import { removeStopKeepingFocus } from "./stopFocus";
 
 /** A way of travelling's icon as a node the segmented control places, hidden from assistive technology. */
 function modeIcon(drawing: IconDrawing): HTMLElement {
@@ -98,7 +98,8 @@ function modeIcon(drawing: IconDrawing): HTMLElement {
  * appears, and when the motion preference changes while one is on show, it
  * brings the status block into view, once all it composes has drawn, because
  * what is above the block sets how far there is to scroll. Removing a stop
- * puts focus on the Stops heading.
+ * or pressing Clear puts focus on the Stops heading, and Cancel and Try again
+ * put it on the button that asked, so focus is never left with the button that went away.
  */
 export class DirectionsPanelElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
@@ -253,6 +254,11 @@ export class DirectionsPanelElement extends PrivateElement {
     return parts;
   }
 
+  /** The Stops heading, which stays while Clear directions comes and goes. */
+  #stopsHeading(): HTMLElement | null {
+    return this.querySelector<HTMLElement>(`[id="${this.idPrefix}-stops"]`);
+  }
+
   #stops(): DirectionsStopsElement {
     const stops = this.#composed.take<DirectionsStopsElement>(
       "stops",
@@ -266,11 +272,7 @@ export class DirectionsPanelElement extends PrivateElement {
     stops.addPin = () => this.addPin?.();
     stops.moveStop = (id, by) => this.moveStop?.(id, by);
     stops.removeStop = (id) =>
-      removeStopKeepingFocus(
-        (removed) => this.removeStop?.(removed),
-        id,
-        stops.heading,
-      );
+      actKeepingFocus(() => this.removeStop?.(id), stops.heading);
     return stops;
   }
 
@@ -293,12 +295,30 @@ export class DirectionsPanelElement extends PrivateElement {
     )}${this.state.status === "loading" ? this.#cancelButton() : nothing}</div>${needsTwo ? html`<p class=${hint}>${content.needTwo}</p>` : nothing}</section>`;
   }
 
+  /**
+   * The control the person used to ask: the button of the travel time for an
+   * area request, which needs one stop, and Get route otherwise. It stays
+   * while Cancel and Try again come and go.
+   */
+  #requestControl(): HTMLElement | null {
+    const { state } = this;
+    const area =
+      (state.status === "loading" || state.status === "error") &&
+      state.request === "area" &&
+      state.minutes !== undefined;
+    const testId = area
+      ? `directions-area-${state.minutes}`
+      : "directions-get-route";
+    return this.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+  }
+
   #cancelButton(): TemplateResult {
     return buttonTemplate({
       variant: "quiet",
       label: this.content.cancel,
       testId: "directions-cancel",
-      onClick: () => this.cancel?.(),
+      onClick: () =>
+        actKeepingFocus(() => this.cancel?.(), this.#requestControl()),
     });
   }
 
@@ -376,7 +396,8 @@ export class DirectionsPanelElement extends PrivateElement {
       variant: "secondary",
       label: this.content.tryAgain,
       testId: "directions-retry",
-      onClick: () => this.retry?.(),
+      onClick: () =>
+        actKeepingFocus(() => this.retry?.(), this.#requestControl()),
     })}</div>`;
   }
 
@@ -389,7 +410,8 @@ export class DirectionsPanelElement extends PrivateElement {
       icon: TRASH_ICON,
       label: this.content.clear,
       testId: "directions-clear",
-      onClick: () => this.clear?.(),
+      onClick: () =>
+        actKeepingFocus(() => this.clear?.(), this.#stopsHeading()),
     })}</div>`;
   }
 

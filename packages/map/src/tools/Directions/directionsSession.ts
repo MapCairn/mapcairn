@@ -82,6 +82,8 @@ export type DirectionsState =
   | {
       readonly status: "error";
       readonly request: RoutingRequestKind;
+      /** The travel time of an area request, so Try again can hand focus back to its button. */
+      readonly minutes?: number;
       readonly kind: DirectionsFailure;
     };
 
@@ -274,7 +276,15 @@ export function createDirectionsSession(
       }
       show({
         ...getSnapshot(),
-        state: { status: "error", request: request.kind, kind },
+        state:
+          request.kind === "area"
+            ? {
+                status: "error",
+                request: "area",
+                minutes: request.minutes,
+                kind,
+              }
+            : { status: "error", request: "route", kind },
       });
       say(announceRoutingError(kind, request.kind), ASSERTIVE);
     }

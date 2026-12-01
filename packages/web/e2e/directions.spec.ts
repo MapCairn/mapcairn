@@ -548,6 +548,73 @@ test.describe("directions failures", () => {
   });
 });
 
+test.describe("directions focus when a pressed button goes away", () => {
+  let routing: RoutingScript;
+
+  test.beforeEach(async ({ page, mapPage }) => {
+    routing = await mockRoutingService(page);
+    await mapPage.goto(START);
+    await openDirections(mapPage);
+    await addTwoStopsAtCentre(page, mapPage);
+  });
+
+  test("Cancel hands focus to Get route", async ({ page }) => {
+    routing.delayMs = 1500;
+    await getRoute(page).click();
+    await expect(page.getByTestId("directions-loading")).toBeVisible();
+    await page.getByTestId("directions-cancel").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("directions-cancel")).toHaveCount(0);
+    await expect(getRoute(page)).toBeFocused();
+  });
+
+  test("Try again hands focus to Get route", async ({ page }) => {
+    routing.mode = "busy";
+    await getRoute(page).click();
+    await expect(page.getByTestId("directions-retry")).toBeVisible();
+    routing.mode = "ok";
+    await page.getByTestId("directions-retry").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("directions-result")).toBeVisible();
+    await expect(page.getByTestId("directions-retry")).toHaveCount(0);
+    await expect(getRoute(page)).toBeFocused();
+  });
+
+  test("Cancel and Try again hand focus to the area button for an area request", async ({
+    page,
+  }) => {
+    const area = page.getByTestId("directions-area-10");
+    routing.delayMs = 1500;
+    await area.click();
+    await expect(page.getByTestId("directions-loading")).toBeVisible();
+    await page.getByTestId("directions-cancel").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("directions-cancel")).toHaveCount(0);
+    await expect(area).toBeFocused();
+
+    routing.delayMs = 0;
+    routing.mode = "busy";
+    await area.click();
+    await expect(page.getByTestId("directions-retry")).toBeVisible();
+    routing.mode = "ok";
+    await page.getByTestId("directions-retry").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("directions-retry")).toHaveCount(0);
+    await expect(area).toBeFocused();
+  });
+
+  test("Clear directions hands focus to the Stops heading", async ({
+    page,
+  }) => {
+    await getRoute(page).click();
+    await expect(page.getByTestId("directions-result")).toBeVisible();
+    await page.getByTestId("directions-clear").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("directions-clear")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Stops" })).toBeFocused();
+  });
+});
+
 test.describe("directions by keyboard", () => {
   test("every step works without a pointer", async ({ page, mapPage }) => {
     const routing = await mockRoutingService(page);
