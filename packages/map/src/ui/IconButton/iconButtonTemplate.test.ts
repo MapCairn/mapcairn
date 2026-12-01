@@ -4,7 +4,7 @@ import { render } from "lit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CIRCLE_NOTCH_ICON, X_ICON } from "../../lit/icons.generated";
 import { icon as iconClass, mirroredInRtl, spinning } from "../Icon/Icon.css";
-import { iconButton, iconSlot } from "./IconButton.css";
+import { iconButton, iconSlot, pressedBar } from "./IconButton.css";
 import {
   type IconButtonTemplateOptions,
   iconButtonTemplate,
@@ -149,6 +149,20 @@ describe("iconButtonTemplate", () => {
 
       expect(target.getAttribute("aria-expanded")).toBe(String(expanded));
       expect(target.getAttribute("aria-controls")).toBe("credits-1");
+    },
+  );
+
+  it.each([true, false])(
+    "is a toggle when told whether it is pressed (%s), as the React button is",
+    (pressed) => {
+      const target = draw({ pressed });
+
+      expect(target.getAttribute("aria-pressed")).toBe(String(pressed));
+      expect(target.className).toBe(iconButton({ size: "compact", pressed }));
+      const bar = target.querySelector(`.${pressedBar}`);
+      expect(bar !== null).toBe(pressed);
+      expect(bar?.getAttribute("aria-hidden") ?? "true").toBe("true");
+      expect(target.textContent).toBe("");
     },
   );
 

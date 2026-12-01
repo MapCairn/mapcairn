@@ -93,8 +93,9 @@ function useRegistry(): FocusRegistryValue {
 }
 
 /**
- * Returns a ref callback to put on the control that opens a surface, so focus
- * can come back to it: `<IconButton ref={useFocusTarget("map-options")} />`.
+ * Returns a callback that registers the control that opens a surface, so focus
+ * can come back to it. It takes the control, or null to release the name, so it
+ * works as a ref and with the node a private element drew.
  */
 export function useFocusTarget(
   name: FocusName,

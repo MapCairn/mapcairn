@@ -11,6 +11,7 @@ export interface PrivateElementTags {
   readonly directionsStops: string;
   readonly dateTime: string;
   readonly draw: string;
+  readonly endStack: string;
   readonly export: string;
   readonly featureCard: string;
   readonly featureChoices: string;

@@ -16,7 +16,7 @@ function fade(start: boolean, end: boolean): string {
 /**
  * For a scroll container whose scrollbar is hidden: fades the edge that has
  * more content behind it, so a control cut off there reads as "scroll for
- * more" and not as the end of the group. `useScrollEdges` sets
+ * more" and not as the end of the group. `scrollEdges` sets
  * `data-scroll-more` on the container. The fade is a mask, so it takes no room
  * and the controls under it stay clickable. Where forced colours are active
  * the mask is removed, so every edge is at full strength, and the browser's
