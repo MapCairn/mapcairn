@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { isSettingsSection, type SheetSection } from "@mapcairn/core";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type Ref, useEffect, useRef } from "react";
 import { useLatestRef } from "../../hooks/useLatestRef";
 import { type DataLayers, LayersSection } from "../../layers";
 import { useMessages, usePreferences } from "../../services";
@@ -13,7 +13,7 @@ import {
   HelpSection,
   type HelpShortcuts,
 } from "../HelpSection";
-import { PinSection } from "../PinSection";
+import { type PinCardHandle, type PinDetails, PinSection } from "../PinSection";
 import { Section } from "../Section";
 import { SettingsSection } from "../SettingsSection";
 import { ShapesSection } from "../ShapesSection";
@@ -25,10 +25,12 @@ export interface SheetContentProps {
   readonly basemapId: string;
   /** Called with the basemap id the user chose. */
   readonly onBasemapChange: (id: string) => void;
-  /** Whether a pin is on the map. */
-  readonly hasPin: boolean;
+  /** The pin on the map, drawn as a card in the Pin section. Without one the section has no card and no note. */
+  readonly pin?: PinDetails;
   /** Drops a pin at the centre of the map. */
   readonly onDropPin: () => void;
+  /** Receives what can be asked of the pin's card, which is there while a pin is. */
+  readonly pinCardRef?: Ref<PinCardHandle>;
   /**
    * The section to bring into view, which also picks what the sheet holds:
    * Settings and Help for `settings` and `help`, and Basemap, Pin, Layers,
@@ -38,8 +40,6 @@ export interface SheetContentProps {
    * nothing, so the caller should unmount the content when the sheet closes.
    */
   readonly section?: SheetSection;
-  /** The pin's details, shown inside the Pin section. */
-  readonly pinCard?: ReactNode;
   /**
    * The data layers, from `useDataLayers`. Without it, or for a host whose
    * catalogue was ready with no layers at mount, there is no Layers section;
@@ -84,10 +84,10 @@ export interface SheetContentProps {
 export function SheetContent({
   basemapId,
   onBasemapChange,
-  hasPin,
+  pin,
   onDropPin,
+  pinCardRef,
   section,
-  pinCard,
   layers,
   draw,
   onShowOnMap,
@@ -156,12 +156,11 @@ export function SheetContent({
         <BasemapPicker value={basemapId} onChange={onBasemapChange} />
       </Section>
       <PinSection
-        hasPin={hasPin}
+        pin={pin}
         onDropPin={onDropPin}
         headingRef={headingRef("pin")}
-      >
-        {pinCard}
-      </PinSection>
+        cardRef={pinCardRef}
+      />
       {layers ? (
         <LayersSection
           layers={layers}

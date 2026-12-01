@@ -56,6 +56,13 @@ describe("buttonTemplate", () => {
     );
   });
 
+  it("is described by the element it names, and by none when it names none", () => {
+    expect(
+      draw({ describedBy: "note-1" }).getAttribute("aria-describedby"),
+    ).toBe("note-1");
+    expect(draw().hasAttribute("aria-describedby")).toBe(false);
+  });
+
   it("calls the action once for each click", () => {
     const onClick = vi.fn();
     const target = draw({ onClick });
