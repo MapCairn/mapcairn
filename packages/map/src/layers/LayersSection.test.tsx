@@ -26,7 +26,6 @@ import {
   tileUrl,
 } from "@mapcairn/core";
 import {
-  act,
   fireEvent,
   render,
   screen,
@@ -41,12 +40,21 @@ import {
   testMapContext,
 } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { LayersSection, SHOW_ON_MAP_MIN_ZOOM } from "./LayersSection";
 import { type DataLayers, useDataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
+
+// The layer item draws its switch and controls a microtask after its own
+// nodes; these tests query at once.
+drawElementsWithEvents();
 
 function setup(
   definitions: readonly LayerDefinition[] = SAMPLE_LAYERS,
@@ -87,10 +95,14 @@ function setup(
     </ServicesProvider>
   );
   const view = render(tree(chrome));
+  drawPendingElements();
   return {
     ...view,
     /** Re-renders with new chrome facts, such as the side panel having measured. */
-    withChrome: (next: typeof chrome) => view.rerender(tree(next)),
+    withChrome: (next: typeof chrome) => {
+      view.rerender(tree(next));
+      drawPendingElements();
+    },
     /** Shows or hides the section, as the sheet opening and closing does. */
     showSection: (shown: boolean) => act(() => visible.set(shown)),
     adapter,
@@ -889,6 +901,7 @@ describe("LayersSection", () => {
         </LiveRegionProvider>
       </ServicesProvider>,
     );
+    drawPendingElements();
     toggle("sample-points", "Sample points");
     fireEvent.click(await screen.findByTestId("layer-list-row"));
     expect(
@@ -1079,8 +1092,8 @@ describe("LayersSection", () => {
     const date = screen.getByTestId("layer-control-sample-imagery-date");
     expect(date).toHaveAttribute("min", "2024-02-29");
     expect(date).toHaveAttribute("max", "2026-11-08");
-    fireEvent.change(date, { target: { value: "2025-05-05" } });
-    fireEvent.change(date, { target: { value: "" } });
+    fireEvent.input(date, { target: { value: "2025-05-05" } });
+    fireEvent.input(date, { target: { value: "" } });
     expect(
       layers().layers.find((l) => l.definition.id === "sample-imagery")
         ?.controls.date,

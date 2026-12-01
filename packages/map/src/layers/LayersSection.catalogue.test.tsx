@@ -12,12 +12,21 @@ import {
   SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
 } from "@mapcairn/core";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { LayersSection, type LayersSectionProps } from "./LayersSection";
 import { useDataLayers } from "./useDataLayers";
+
+// The layer item draws its switch and controls a microtask after its own
+// nodes; these tests query at once.
+drawElementsWithEvents();
 
 const DEFAULT_INTRO =
   "Open data from public providers. Nothing is requested until you turn a layer on.";
@@ -43,6 +52,7 @@ function show(
       </LiveRegionProvider>
     </ServicesProvider>,
   );
+  drawPendingElements();
   return { ...view, services };
 }
 
