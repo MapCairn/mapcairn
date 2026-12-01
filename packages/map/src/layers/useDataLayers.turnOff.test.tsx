@@ -518,7 +518,7 @@ describe("useDataLayers Undo timing", () => {
     });
   });
 
-  it("does not keep what the tile status says, which is the map's news and not the person's action", () => {
+  it("does not keep that no imagery was found, the map's news, but keeps the recovery that ends it", () => {
     const view = setup();
     act(() => view.result.current.setEnabled(IMAGERY, true));
     const imagery = () =>
@@ -527,10 +527,10 @@ describe("useDataLayers Undo timing", () => {
     announce.mockClear();
     act(() => view.result.current.reportTilesUnavailable(IMAGERY, tiles));
     act(() => view.result.current.reportTilesRecovered(IMAGERY, tiles));
-    expect(announce).toHaveBeenCalledTimes(2);
-    for (const [, options] of announce.mock.calls) {
-      expect(options).toEqual({ priority: "polite" });
-    }
+    expect(announce.mock.calls.map(([, options]) => options)).toEqual([
+      { priority: "polite" },
+      { priority: "polite", keep: true },
+    ]);
   });
 
   it("gives a replacing batch its own full time", () => {

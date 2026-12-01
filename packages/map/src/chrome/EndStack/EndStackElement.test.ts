@@ -483,6 +483,18 @@ describe("the private end stack element", () => {
       expect(section.dataset.scrollMore).toBe("below");
     });
 
+    it("watches the new column when its words are taken away and handed back", async () => {
+      const element = await mountStack();
+
+      await set(element, { content: null });
+      await set(element, { content: CONTENT });
+      overflow(stack());
+      stack().scrollTop = 300;
+      stack().dispatchEvent(new Event("scroll"));
+
+      expect(stack().dataset.scrollMore).toBe("above");
+    });
+
     it("starts no watch when it is drawn after it has left the page", async () => {
       const made = watchObservers();
       const element = document.createElement(tags.endStack) as EndStackElement;

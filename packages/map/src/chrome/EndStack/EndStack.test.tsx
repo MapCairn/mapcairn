@@ -307,6 +307,18 @@ describe("EndStack", () => {
         expect(focusMap).toHaveBeenCalledOnce();
       },
     );
+
+    it("releases the one tool that goes, and still returns to Measure", () => {
+      const { rerenderChrome } = renderChrome(part());
+      rerenderChrome(part({ onMapOptions: undefined }));
+
+      focusMap.mockClear();
+      fireEvent.click(screen.getByText("back to map-options"));
+      expect(focusMap).toHaveBeenCalledOnce();
+
+      fireEvent.click(screen.getByText("back to measure"));
+      expect(button("Measure distance and area")).toHaveFocus();
+    });
   });
 
   describe("the zoom group", () => {
@@ -419,6 +431,22 @@ describe("EndStack", () => {
       rerenderChrome(part({}, surface(needed + 50, needed - 1)));
       expect(zoomGroup()).toBeNull();
       expect(stack().dataset.zoomYielded).toBe("true");
+    });
+
+    it("keeps the same Zoom in button, and its focus, when a message comes and goes", () => {
+      const tall = endStackMinHeightForZoom(false, true, true) + 50;
+      const short = tall - 150;
+      const { rerenderChrome } = renderChrome(part({}, surface(tall, tall)));
+      const zoomIn = button("Zoom in");
+      zoomIn.focus();
+
+      rerenderChrome(part({}, surface(short, tall)));
+      expect(button("Zoom in")).toBe(zoomIn);
+      expect(zoomIn).toHaveFocus();
+
+      rerenderChrome(part({}, surface(tall, tall)));
+      expect(button("Zoom in")).toBe(zoomIn);
+      expect(zoomIn).toHaveFocus();
     });
 
     it("falls back to the stack's own height where none is given", () => {
