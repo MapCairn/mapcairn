@@ -123,34 +123,35 @@ export class DirectionsStopsElement extends SectionElement {
     </section>`;
   }
 
+  /**
+   * One stop. The parts are written with no space between them, so the row's
+   * text reads as it did when React drew it: the letter, the prefix and the
+   * name run together, and the buttons add none.
+   */
   #row(item: StopRowContent): TemplateResult {
-    return html`<li class=${stopRow} data-testid="directions-stop-row">
-      <span class=${badge} aria-hidden="true">${item.letter}</span>
-      <span class=${stopName}><span class=${visuallyHidden}>${item.prefix} </span>${isolateTemplate(item.name.text, { figure: item.name.figure })}</span>
-      <span class=${stopActions}>
-        ${iconButtonTemplate({
-          label: item.moveUp.label,
-          icon: CARET_UP_ICON,
-          size: "compact",
-          disabled: item.moveUp.disabled,
-          onClick: () => this.moveStop?.(item.id, -1),
-        })}
-        ${iconButtonTemplate({
-          label: item.moveDown.label,
-          icon: CARET_DOWN_ICON,
-          size: "compact",
-          disabled: item.moveDown.disabled,
-          onClick: () => this.moveStop?.(item.id, 1),
-        })}
-        ${iconButtonTemplate({
-          label: item.remove.label,
-          icon: X_ICON,
-          size: "compact",
-          testId: "directions-remove",
-          onClick: () => this.removeStop?.(item.id),
-        })}
-      </span>
-    </li>`;
+    const name = isolateTemplate(item.name.text, { figure: item.name.figure });
+    const moveUp = iconButtonTemplate({
+      label: item.moveUp.label,
+      icon: CARET_UP_ICON,
+      size: "compact",
+      disabled: item.moveUp.disabled,
+      onClick: () => this.moveStop?.(item.id, -1),
+    });
+    const moveDown = iconButtonTemplate({
+      label: item.moveDown.label,
+      icon: CARET_DOWN_ICON,
+      size: "compact",
+      disabled: item.moveDown.disabled,
+      onClick: () => this.moveStop?.(item.id, 1),
+    });
+    const remove = iconButtonTemplate({
+      label: item.remove.label,
+      icon: X_ICON,
+      size: "compact",
+      testId: "directions-remove",
+      onClick: () => this.removeStop?.(item.id),
+    });
+    return html`<li class=${stopRow} data-testid="directions-stop-row"><span class=${badge} aria-hidden="true">${item.letter}</span><span class=${stopName}><span class=${visuallyHidden}>${item.prefix} </span>${name}</span><span class=${stopActions}>${moveUp}${moveDown}${remove}</span></li>`;
   }
 }
 

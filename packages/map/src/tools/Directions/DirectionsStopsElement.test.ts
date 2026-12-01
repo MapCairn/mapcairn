@@ -123,6 +123,7 @@ describe("the private directions stops element", () => {
     expect(rows[0]?.querySelector(`.${styles.stopName}`)?.textContent).toBe(
       "Stop A: Place A",
     );
+    expect(rows[0]?.textContent).toBe("AStop A: Place A");
   });
 
   it("isolates each name, and keeps a coordinate in order left to right", async () => {
