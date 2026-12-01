@@ -333,6 +333,7 @@ describe("the private directions panel element", () => {
     );
     byId("directions-cancel").click();
     expect(handlers.cancel).toHaveBeenCalledOnce();
+    expect(byId("directions-get-route")).toHaveFocus();
 
     await change(element, { stops: [STOP, OTHER] });
     expect(queried("directions-cancel")).toBeNull();
@@ -356,6 +357,7 @@ describe("the private directions panel element", () => {
     );
     byId("directions-retry").click();
     expect(handlers.retry).toHaveBeenCalledOnce();
+    expect(byId("directions-get-route")).toHaveFocus();
 
     await change(element, {
       state: { status: "error", request: "route", kind: "no-route" },
@@ -386,6 +388,7 @@ describe("the private directions panel element", () => {
     ).toBe(TRASH_ICON.path);
     byId("directions-clear").click();
     expect(handlers.clear).toHaveBeenCalledOnce();
+    expect(screen.getByRole("heading", { name: "Stops" })).toHaveFocus();
   });
 
   it("hands the stops group's presses on", async () => {
