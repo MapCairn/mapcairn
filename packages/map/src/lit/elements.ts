@@ -19,6 +19,7 @@ import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElement";
+import { definePlaceSearch } from "../tools/Directions/PlaceSearchElement";
 import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { defineSearchPill } from "../tools/SearchPill/SearchPillElement";
@@ -43,6 +44,7 @@ export function definePrivateElements(): PrivateElementTags {
     layerItem: defineLayerItem(),
     measure: defineMeasureToolbar(),
     pin: definePinSection(),
+    placeSearch: definePlaceSearch(),
     saveFeatures: defineSaveFeatures(),
     search: defineSearchPill(),
     segmented: defineSegmentedControl(),

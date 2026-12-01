@@ -274,7 +274,7 @@ flowchart TD
   adapter["NominatimSearchProvider<br/>in packages/web/src/adapters"]
   create["createServices()<br/>real adapters, then the test seam,<br/>then options.overrides"]
   provider["services of the map element<br/>set in app/HostMap.tsx"]
-  hook["useSearch, useSettings, ...<br/>hooks in packages/map"]
+  hook["useMessages, useSettings, ...<br/>hooks in packages/map"]
   port --> adapter
   adapter --> create
   create --> provider
@@ -285,7 +285,7 @@ flowchart TD
 2. Write the fake in `packages/core/src/fakes` and the contract suite in `packages/core/src/contracts`.
 3. Write the real adapter in `packages/web/src/adapters`, passing the same suite. Helpers that more than one adapter uses (reading media queries, fetching and reading JSON) live in `packages/web/src/adapters/shared`. The MapLibre adapter is the exception: it is the package `packages/adapter-maplibre`, which depends on `core` and `theme` only, keeps its event emitter beside it, and runs the same contract suite over a scripted engine.
 4. Register it in `createServices()`. An optional port whose data belongs to the host, as the selection and the feature query do, is not built there: list it in `HOST_SUPPLIED_PORT_NAMES` (`packages/core/src/contracts/portRegistry.ts`) and the host supplies it.
-5. Read it in the ui through a typed hook (`useSettings`, `useSearch` and so on).
+5. Read it in the ui through a typed hook (`useSettings`, `useMessages` and so on).
 
 ## How tests substitute services
 

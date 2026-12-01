@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import type {
+  Bounds,
+  LatLng,
+  MessageCatalogue,
+  SearchProvider,
+  SearchResult,
+} from "@mapcairn/core";
+import {
+  html,
+  nothing,
+  type PropertyDeclarations,
+  type TemplateResult,
+} from "lit";
+import { html as staticHtml } from "lit/static-html.js";
+import { MAGNIFYING_GLASS_ICON, WARNING_ICON } from "../../lit/icons.generated";
+import { defineUnderFreeName } from "../../lit/PrivateElement";
+import { SectionElement } from "../../panels/Section/SectionElement";
+import { headingTag } from "../../panels/Section/sectionTemplate";
+import { buttonTemplate } from "../../ui/Button/buttonTemplate";
+import { iconTemplate } from "../../ui/Icon/iconTemplate";
+import type { Announce } from "../../ui/LiveRegion";
+import {
+  createSearchSession,
+  MIN_SEARCH_LENGTH,
+  type SearchSession,
+} from "../SearchPill/searchSession";
+import {
+  errorIcon,
+  group,
+  groupHeading,
+  hint,
+  resultList,
+  searchInput,
+  searchRow,
+  statusLine,
+} from "./Directions.css";
+import { addPlaceLabel, type PlaceSearchContent } from "./placeSearchContent";
+
+/**
+ * The Directions place search, drawn as a private element: a `section` named
+ * by its heading, holding a named form with a text box and a Search button,
+ * and below them the places found as buttons that add a stop, or a line that
+ * nothing matched or that search is unavailable, with Retry.
+ *
+ * It owns the search: it makes a search session (`searchSession`) and reads
+ * it. Its parent hands it the words (`placeSearchContent`), the provider, the
+ * catalogue and the announcer, which the session reads as it needs them, and
+ * `addStop` for the place a person chose. Set the ports and `addStop` before
+ * the first draw. The provider, the catalogue and the announcer are plain
+ * fields read when a search needs them, so changing one redraws nothing: a
+ * parent that changes the catalogue sets `content` with it, which redraws the
+ * place buttons in the new words.
+ *
+ * Nothing is sent while the text is typed, because the OpenStreetMap
+ * Foundation's Nominatim policy forbids client-side autocomplete: the form
+ * submits, by Enter or the button, and only a chosen result adds a stop.
+ * While `full` is set no stop can be added, so the Search button and the
+ * place buttons are `aria-disabled` and do nothing, and Enter does not search.
+ * A place that was chosen empties the box and the list.
+ */
+export class PlaceSearchElement extends SectionElement {
+  static override properties: PropertyDeclarations = {
+    ...SectionElement.properties,
+    content: { attribute: false },
+    full: { attribute: false },
+  };
+
+  /** Every fixed word of the group. */
+  declare content: PlaceSearchContent;
+  /** Whether no more stops fit, which disables searching and adding. */
+  declare full: boolean;
+  /** The provider that finds places for a submitted search. */
+  declare searchProvider: SearchProvider;
+  /** The catalogue that words a coordinate result and each place button. */
+  declare messages: MessageCatalogue;
+  /** Speaks a message through the app-wide announcer. */
+  declare announce: Announce;
+
+  /** Returns the box to favour results inside, read once as each search starts. */
+  getBias: (() => Bounds | undefined) | undefined = undefined;
+  /** Called with the centre and the label of the place a person chose. */
+  addStop: ((centre: LatLng, label: string) => void) | undefined = undefined;
+
+  readonly #search: SearchSession = createSearchSession({
+    provider: () => this.searchProvider,
+    announce: () => this.announce,
+    messages: () => this.messages,
+    getBias: () => this.getBias?.(),
+    onPick: () => undefined,
+  });
+
+  #stopListening: (() => void) | undefined = undefined;
+
+  constructor() {
+    super();
+    this.content = {
+      heading: "",
+      form: "",
+      input: "",
+      placeholder: "",
+      submit: "",
+      nothingMatched: "",
+      unavailable: "",
+      retry: "",
+      placesFound: "",
+    };
+    this.full = false;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.#stopListening = this.#search.subscribe(() => this.requestUpdate());
+    this.requestUpdate();
+  }
+
+  /**
+   * Stops listening, so a re-join does not stack listeners, and drops a search
+   * that was under way with its text kept, so the group is not left busy if it
+   * is put back.
+   */
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#stopListening?.();
+    this.#stopListening = undefined;
+    this.#search.settle(this.#search.getSnapshot().query);
+  }
+
+  protected override render(): unknown {
+    const { content, full } = this;
+    const { query, state } = this.#search.getSnapshot();
+    const tag = headingTag(this.headingLevel);
+    return html`<section class=${group} aria-labelledby=${this.headingId}>
+      ${staticHtml`<${tag} id=${this.headingId} tabindex="-1" class=${groupHeading}>${content.heading}</${tag}>`}
+      <form
+        aria-label=${content.form}
+        class=${group}
+        @submit=${this.#onSubmit}
+      >
+        <div class=${searchRow}>
+          <input
+            class=${searchInput}
+            type="text"
+            aria-label=${content.input}
+            placeholder=${content.placeholder}
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            .value=${query}
+            data-testid="directions-search-input"
+            @input=${this.#onInput}
+          />
+          ${buttonTemplate({
+            variant: "secondary",
+            icon: MAGNIFYING_GLASS_ICON,
+            label: content.submit,
+            disabled: query.trim().length < MIN_SEARCH_LENGTH || full,
+            busy: state.status === "loading",
+            testId: "directions-search-submit",
+            onClick: () => this.#submit(),
+          })}
+        </div>
+        ${state.status === "empty" ? html`<p class=${hint}>${content.nothingMatched}</p>` : nothing}
+        ${state.status === "error" ? this.#unavailable() : nothing}
+        ${state.status === "results" && state.results.length > 0 ? this.#places(state.results) : nothing}
+      </form>
+    </section>`;
+  }
+
+  #unavailable(): TemplateResult {
+    const { content } = this;
+    return html`<p class=${statusLine}>${iconTemplate({ icon: WARNING_ICON, className: errorIcon })}<span>${content.unavailable}</span>${buttonTemplate(
+      {
+        variant: "quiet",
+        label: content.retry,
+        onClick: () => this.#search.retry(),
+      },
+    )}</p>`;
+  }
+
+  #places(places: readonly SearchResult[]): TemplateResult {
+    return html`<ul
+      class=${resultList}
+      aria-label=${this.content.placesFound}
+      data-testid="directions-search-results"
+    >
+      ${places.map(
+        (place) =>
+          html`<li>${buttonTemplate({
+            variant: "quiet",
+            label: addPlaceLabel(this.messages, place),
+            disabled: this.full,
+            testId: "directions-search-result",
+            onClick: () => this.#choose(place),
+          })}</li>`,
+      )}
+    </ul>`;
+  }
+
+  #choose(place: SearchResult): void {
+    this.addStop?.(place.centre, place.label);
+    this.#search.clear();
+  }
+
+  /** Searches for the text, unless no stop can be added: the person is told by the disabled button. */
+  #submit(): void {
+    if (this.full) {
+      return;
+    }
+    this.#search.submit();
+  }
+
+  readonly #onSubmit = (event: Event): void => {
+    event.preventDefault();
+    this.#submit();
+  };
+
+  readonly #onInput = (event: Event): void => {
+    this.#search.setQuery((event.target as HTMLInputElement).value);
+  };
+}
+
+let tag: string | undefined;
+
+/** Defines the element once for this copy of the package, and names it. */
+export function definePlaceSearch(): string {
+  tag ??= defineUnderFreeName("place-search", PlaceSearchElement);
+  return tag;
+}

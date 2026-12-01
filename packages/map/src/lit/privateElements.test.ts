@@ -110,6 +110,7 @@ describe("two copies of the package on one page", () => {
     expect(second.help).not.toBe(tags.help);
     expect(second.directionsResult).not.toBe(tags.directionsResult);
     expect(second.pin).not.toBe(tags.pin);
+    expect(second.placeSearch).not.toBe(tags.placeSearch);
     expect(second.export).not.toBe(tags.export);
     expect(second.featureCard).not.toBe(tags.featureCard);
     expect(second.featureChoices).not.toBe(tags.featureChoices);
