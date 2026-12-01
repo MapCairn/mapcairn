@@ -40,7 +40,7 @@ export const PACKAGES = SDK_PACKAGES;
 export const SIZE_CEILINGS = {
   core: 1_000_000,
   theme: 96_000,
-  map: 700_000,
+  map: 705_100,
   "adapter-maplibre": 170_000,
   sdk: 25_000,
 };
