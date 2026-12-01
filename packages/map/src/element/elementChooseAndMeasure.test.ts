@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { createFakeServices, MemorySettingsStore } from "@mapcairn/core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { defineMapCairnElement } from "./defineMapCairnElement";
 import { destroyMounted, harness } from "./elementTestHarness";
 import type { MapCairnMapElement } from "./elementTypes";
@@ -27,6 +27,21 @@ function drawnElement(tools: string) {
   });
   return { element, settings, adapters: tool.adapters };
 }
+
+/** The most the first load of the interface, compiled as it is asked for, may take on a busy machine. */
+const FIRST_LOAD_TIMEOUT_MS = 30_000;
+
+// Only the first map here waits for the code that is fetched apart, so one is
+// drawn outside any test's own limit.
+beforeAll(async () => {
+  const { element } = drawnElement("map-options");
+  document.body.append(element);
+  await vi.waitFor(() => expect(element.map).toBeDefined(), {
+    timeout: FIRST_LOAD_TIMEOUT_MS,
+  });
+  destroyMounted();
+  element.remove();
+}, FIRST_LOAD_TIMEOUT_MS);
 
 describe("chooseBasemap on the element", () => {
   it("saves the choice through the map it draws", async () => {

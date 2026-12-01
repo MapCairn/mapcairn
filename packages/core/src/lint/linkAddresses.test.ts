@@ -377,8 +377,13 @@ describe("the addresses the map writes into the page", () => {
   );
 
   it("keeps each exemption pointing at a finding that is still there", () => {
+    // A finding starts with its file's name, so only those files are read
+    // again: parsing the whole tree a second time outlasts a busy machine.
+    const exempted = FILES.filter(({ name }) =>
+      [...EXEMPT.keys()].some((finding) => finding.startsWith(`${name}:`)),
+    );
     const all = new Set(
-      FILES.flatMap(({ name, text }) => addressProblems(text, name, false)),
+      exempted.flatMap(({ name, text }) => addressProblems(text, name, false)),
     );
     for (const exempt of EXEMPT.keys()) {
       expect(all.has(exempt), exempt).toBe(true);

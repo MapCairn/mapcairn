@@ -18,7 +18,7 @@ import {
   samplePoint,
 } from "@mapcairn/core";
 import { defineMapCairnElement } from "@mapcairn/map";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bundleDefaults } from "./services";
 import {
   button,
@@ -32,6 +32,19 @@ import {
 } from "./testSupport";
 
 afterEach(destroyMounted);
+
+/** The most the first load of the interface, compiled as it is asked for, may take on a busy machine. */
+const FIRST_LOAD_TIMEOUT_MS = 30_000;
+
+// Only the first map here waits for the code that is fetched apart, so one is
+// drawn outside any test's own limit.
+beforeAll(async () => {
+  const element = container();
+  const handle = mountOn(element, harness());
+  await drawn(handle);
+  await button(element, "Zoom in");
+  destroyMounted();
+}, FIRST_LOAD_TIMEOUT_MS);
 
 const FEATURE: LayerFeature = samplePoint("a", { value: 3, kind: "keep" });
 const SAVEABLE = { ...SAMPLE_FEED_LAYER, saveFeatures: true as const };
