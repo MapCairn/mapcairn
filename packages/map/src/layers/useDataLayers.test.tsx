@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  announceZoom,
   createFakeServices,
   createLanguageCatalogue,
   FakeLayerCatalogue,
@@ -22,7 +23,8 @@ import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
-import { LiveRegionProvider } from "../ui/LiveRegion";
+import { LiveRegionProvider, useAnnounce } from "../ui/LiveRegion";
+import { THROTTLE_MS } from "../ui/LiveRegion/announcer";
 import { type UseDataLayersOptions, useDataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
@@ -1120,6 +1122,45 @@ describe("useDataLayers", () => {
         );
         await settleAnnouncer();
         expect(polite()).not.toContain("showing again");
+      });
+
+      it("speaks the recovery in its turn when a zoom message follows while it waits", async () => {
+        const services = createFakeServices({
+          layers: new FakeLayerCatalogue([...SAMPLE_LAYERS, SAMPLE_TIME_LAYER]),
+        });
+        const { result } = renderHook(
+          () => ({
+            layers: useDataLayers({ now: () => NOW }),
+            announce: useAnnounce(),
+          }),
+          {
+            wrapper: ({ children }: { children: ReactNode }) => (
+              <ServicesProvider services={services}>
+                <LiveRegionProvider>{children}</LiveRegionProvider>
+              </ServicesProvider>
+            ),
+          },
+        );
+        act(() => result.current.layers.setEnabled("sample-imagery", true));
+        await settleAnnouncer();
+        act(() =>
+          result.current.layers.reportTilesUnavailable(
+            "sample-imagery",
+            IMAGERY_TILES,
+          ),
+        );
+        // Inside the window the first message opened, so the recovery waits.
+        act(() =>
+          result.current.layers.reportTilesRecovered(
+            "sample-imagery",
+            IMAGERY_TILES,
+          ),
+        );
+        act(() => result.current.announce(announceZoom(8)));
+        await act(() => vi.advanceTimersByTimeAsync(THROTTLE_MS));
+        expect(polite()).toBe("Sample imagery: imagery is showing again.");
+        await act(() => vi.advanceTimersByTimeAsync(THROTTLE_MS));
+        expect(polite()).toBe("Zoom level 8");
       });
 
       it("leaves another layer's status alone, and one for tiles it is no longer set to", async () => {

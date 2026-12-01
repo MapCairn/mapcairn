@@ -95,7 +95,7 @@ describe("a vector tile layer whose tiles are in another format", () => {
     expect(status()).toBe("on");
     expect(announce).toHaveBeenCalledExactlyOnceWith(
       "Sample districts: imagery is showing again.",
-      { priority: "polite" },
+      { priority: "polite", keep: true },
     );
     act(() => result.current.reportTilesRecovered(VECTOR, TILES));
     expect(announce).toHaveBeenCalledTimes(1);
