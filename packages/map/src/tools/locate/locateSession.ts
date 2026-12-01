@@ -13,6 +13,7 @@ import {
   type UnitSystem,
 } from "@mapcairn/core";
 import type { Announce } from "../../ui/LiveRegion";
+import { createAbortable, createSessionStore } from "../sessionPlumbing";
 
 /** What is shown while a fix is being found, as a message to format. */
 const LOCATING_MESSAGE = message("tools.locate.locating", {});
@@ -84,21 +85,8 @@ const IDLE: LocateSnapshot = {
 export function createLocateSession(
   inputs: LocateSessionInputs,
 ): LocateSession {
-  const listeners = new Set<() => void>();
-  let snapshot = IDLE;
-  let controller: AbortController | null = null;
-
-  function show(next: LocateSnapshot): void {
-    snapshot = next;
-    for (const listener of [...listeners]) {
-      listener();
-    }
-  }
-
-  function abort(): void {
-    controller?.abort();
-    controller = null;
-  }
+  const { getSnapshot, subscribe, show } = createSessionStore(IDLE);
+  const request = createAbortable();
 
   function found(fix: LocationFix): void {
     const said = announceLocationFound(fix.accuracyMetres, inputs.units());
@@ -127,17 +115,10 @@ export function createLocateSession(
   }
 
   return {
-    getSnapshot: () => snapshot,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    getSnapshot,
+    subscribe,
     locate() {
-      abort();
-      const own = new AbortController();
-      controller = own;
+      const own = request.next();
       show({
         state: "locating",
         fix: null,
@@ -161,9 +142,9 @@ export function createLocateSession(
         );
     },
     cancel() {
-      abort();
+      request.abort();
       show(IDLE);
     },
-    dispose: abort,
+    dispose: request.abort,
   };
 }
