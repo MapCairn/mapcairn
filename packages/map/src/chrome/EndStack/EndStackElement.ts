@@ -183,6 +183,8 @@ export class EndStackElement extends PrivateElement {
   protected override updated(): void {
     const section = this.querySelector("section");
     if (!this.isConnected || section === null) {
+      // A column drawn later is a new node, so the watch must not outlive this one.
+      this.#edgeWatch.stop();
       return;
     }
     section.style.setProperty("--chrome-bearing", `${this.bearing}deg`);
