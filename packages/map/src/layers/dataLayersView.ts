@@ -39,10 +39,15 @@ function sortable(value: FieldValue | undefined): number | string | null {
   return null;
 }
 
+/**
+ * The order of two values in a list that runs `direction` (1 ascending, -1
+ * descending). A value that does not sort goes last either way.
+ */
 function compare(
   a: FieldValue | undefined,
   b: FieldValue | undefined,
   collator: Intl.Collator,
+  direction: 1 | -1,
 ): number {
   const left = sortable(a);
   const right = sortable(b);
@@ -50,22 +55,19 @@ function compare(
     if (left === right) {
       return 0;
     }
-    // A missing value sorts last.
     return left === null ? 1 : -1;
   }
   if (typeof left === "number" && typeof right === "number") {
-    return left - right;
+    return direction * (left - right);
   }
-  return collator.compare(String(left), String(right));
+  return direction * collator.compare(String(left), String(right));
 }
 
 /**
  * A feed layer's features in the order of its chosen sort (the first sort when
  * `sortId` names none), or `features` itself for a layer with no list sorts or
- * that is not a feed. A feature whose sort field is undefined or null stays
- * last whichever way the list runs. A value that is neither a number nor text
- * (a boolean) sorts after the others when the list runs ascending, and before
- * them when it runs descending.
+ * that is not a feed. A feature whose sort field holds no value that sorts
+ * (none, null or a boolean) stays last whichever way the list runs.
  */
 export function sortFeatures(
   definition: LayerDefinition,
@@ -82,13 +84,9 @@ export function sortFeatures(
     return features;
   }
   const direction = sort.direction === "desc" ? -1 : 1;
-  return [...features].sort((a, b) => {
-    const order = compare(a.fields[sort.field], b.fields[sort.field], collator);
-    // Undefined and null stay last whichever way the list runs.
-    const missing =
-      a.fields[sort.field] == null || b.fields[sort.field] == null;
-    return missing ? order : order * direction;
-  });
+  return [...features].sort((a, b) =>
+    compare(a.fields[sort.field], b.fields[sort.field], collator, direction),
+  );
 }
 
 /** The status of a tile layer that is on: a wrong format outranks unavailable, which outranks slow, which outranks nothing reported. */

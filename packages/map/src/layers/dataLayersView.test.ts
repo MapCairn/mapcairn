@@ -140,15 +140,15 @@ describe("sortFeatures", () => {
     ).toEqual(["b", "a"]);
   });
 
-  it("puts a boolean after the numbers when ascending, and before them when descending", () => {
+  it("keeps a boolean, which does not sort, last whichever way the list runs", () => {
     const features = [item("flag", { size: true }), item("n", { size: 1 })];
     expect(ids(sortFeatures(BY_SIZE, features, "size", ENGLISH))).toEqual([
       "n",
       "flag",
     ]);
     expect(ids(sortFeatures(BY_SIZE_DESC, features, "size", ENGLISH))).toEqual([
-      "flag",
       "n",
+      "flag",
     ]);
   });
 
