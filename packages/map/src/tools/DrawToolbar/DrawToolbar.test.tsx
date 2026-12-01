@@ -7,16 +7,25 @@ import {
   FakeMessageCatalogue,
   type LatLng,
 } from "@mapcairn/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { FocusRegistryProvider } from "../../chrome/focusRegistry";
 import {
-  ChromeLayoutProvider,
-  type ChromeLayoutValue,
-} from "../../chrome/layoutContext";
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  FocusRegistryProvider,
+  useFocusReturn,
+} from "../../chrome/focusRegistry";
+import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
+import { MapContext } from "../../host";
+import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { DrawToolbar } from "./DrawToolbar";
+import { elementHost } from "./DrawToolbar.css";
 import { type UseDraw, useDraw } from "./useDraw";
 
 const CENTRE: LatLng = { lat: 48.8566, lng: 2.3522 };
@@ -39,43 +48,62 @@ const OPTIONS = {
 
 let drawApi: UseDraw;
 let adapter: FakeMapAdapter;
+let restoreFocus: (name: "draw-shapes" | null) => void;
 const onDone = vi.fn();
 const onOpenShapes = vi.fn();
 const focusMap = vi.fn();
 
-function Harness({ active = true }: { active?: boolean }) {
+interface HarnessProps {
+  readonly onDoneProp?: () => void;
+}
+
+function Probe() {
+  restoreFocus = useFocusReturn();
+  return null;
+}
+
+function Harness({ onDoneProp = onDone }: HarnessProps) {
   const api = useDraw({
     units: "metric",
-    active,
+    active: true,
     getAdapter: () => adapter,
   });
   drawApi = api;
-  return <DrawToolbar draw={api} onDone={onDone} onOpenShapes={onOpenShapes} />;
+  return (
+    <>
+      <Probe />
+      <DrawToolbar draw={api} onDone={onDoneProp} onOpenShapes={onOpenShapes} />
+    </>
+  );
 }
 
-const layout: ChromeLayoutValue = {
-  layout: "sheet",
-  viewport: { width: 400, height: 800 },
-  finePointer: true,
-  panelEdge: null,
-  publishSheetTop: () => undefined,
-};
-
-async function renderToolbar(services = createFakeServices()) {
+async function renderToolbar(services = createFakeServices(), label?: string) {
   adapter = new FakeMapAdapter();
   await adapter.mount(new FakeMapHost(), OPTIONS);
-  const view = render(
+  const tree = (props: HarnessProps) => (
     <ServicesProvider services={services}>
       <LiveRegionProvider>
         <FocusRegistryProvider focusMap={focusMap}>
-          <ChromeLayoutProvider value={layout}>
-            <Harness />
-          </ChromeLayoutProvider>
+          <MapContext.Provider value={testMapContext({ label })}>
+            <Harness {...props} />
+          </MapContext.Provider>
         </FocusRegistryProvider>
       </LiveRegionProvider>
-    </ServicesProvider>,
+    </ServicesProvider>
   );
-  return { ...view, services };
+  const view = render(tree({}));
+  await drawn();
+  return {
+    ...view,
+    services,
+    rerenderWith: (props: HarnessProps) => view.rerender(tree(props)),
+  };
+}
+
+/** The toolbar and the switch it draws a microtask later. */
+async function drawn() {
+  await screen.findByRole("toolbar", { name: "Draw" });
+  await screen.findByRole("radiogroup", { name: "Shape to draw" });
 }
 
 function draw(...points: LatLng[]) {
@@ -94,41 +122,114 @@ beforeEach(() => {
   focusMap.mockReset();
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("DrawToolbar", () => {
-  it("is a toolbar named Draw inside a landmark named Drawing, with focus on the shape type", async () => {
+  it("draws the private element, whose own box has no layout, in a landmark named Drawing", async () => {
     await renderToolbar();
-    expect(screen.getByRole("region", { name: "Drawing" })).toBeInTheDocument();
+
+    const region = screen.getByRole("region", { name: "Drawing" });
+    const host = region.parentElement;
+    expect(host?.localName).toMatch(/^mapcairn-draw-\d+$/);
+    expect(host?.className).toBe(elementHost);
+    expect(region).toHaveAttribute("data-chrome", "draw-toolbar");
     expect(screen.getByRole("toolbar", { name: "Draw" })).toBe(
       screen.getByTestId("draw-toolbar"),
     );
-    expect(screen.getByRole("radio", { name: "Polygon" })).toHaveFocus();
+  });
+
+  it("names the landmark with the map's label, so two maps have two", async () => {
+    await renderToolbar(createFakeServices(), "Trail");
+
     expect(
-      screen.getByRole("radiogroup", { name: "Shape to draw" }),
+      screen.getByRole("region", { name: "Drawing (Trail)" }),
     ).toBeInTheDocument();
   });
 
-  it("changes what is drawn from the shape switch", async () => {
+  it("draws nothing until the private elements have arrived, then draws", async () => {
+    const state = vi
+      .spyOn(privateElements, "state")
+      .mockReturnValue({ status: "loading" });
+    adapter = new FakeMapAdapter();
+    await adapter.mount(new FakeMapHost(), OPTIONS);
+    const services = createFakeServices();
+    const tree = () => (
+      <ServicesProvider services={services}>
+        <LiveRegionProvider>
+          <FocusRegistryProvider focusMap={focusMap}>
+            <Harness />
+          </FocusRegistryProvider>
+        </LiveRegionProvider>
+      </ServicesProvider>
+    );
+    const { rerender } = render(tree());
+
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(screen.queryByTestId("draw-toolbar")).toBeNull();
+
+    state.mockRestore();
+    rerender(tree());
+    await drawn();
+    expect(screen.getByRole("region", { name: "Drawing" })).toBeTruthy();
+  });
+
+  it("moves focus to the shape type on mount", async () => {
     await renderToolbar();
+
+    await waitFor(() =>
+      expect(screen.getByRole("radio", { name: "Polygon" })).toHaveFocus(),
+    );
+  });
+
+  it("changes what is drawn from the shape switch, and its hint follows", async () => {
+    await renderToolbar();
+
     fireEvent.click(screen.getByRole("radio", { name: "Circle" }));
+
     expect(drawApi.mode).toBe("circle");
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole("radio", { name: "Circle" })
+          .getAttribute("aria-checked"),
+      ).toBe("true"),
+    );
     expect(screen.getByText(/set the radius/)).toBeInTheDocument();
   });
 
   it("asks the catalogue for the hint of the mode, by key", async () => {
     const { services } = await renderToolbar();
+
     expect(services.fakes.messages.calls).toContainEqual({
       key: "draw.hint.polygon",
       params: {},
     });
   });
 
-  it("shows the name and measures of the shape being drawn, with a hint", async () => {
+  it("hands the switch the page's reading direction", async () => {
+    document.documentElement.setAttribute("dir", "rtl");
+    try {
+      const { unmount } = await renderToolbar();
+      expect(
+        screen.getByRole("radiogroup", { name: "Shape to draw" }),
+      ).toHaveAttribute("dir", "rtl");
+      unmount();
+    } finally {
+      document.documentElement.removeAttribute("dir");
+    }
+  });
+
+  it("shows the name and measures of the shape being drawn", async () => {
     await renderToolbar();
     expect(screen.getByTestId("draw-status")).toHaveTextContent(
       "Nothing drawn yet",
     );
     expect(screen.queryByTestId("draw-measure")).toBeNull();
+
     draw(...TRIANGLE);
+
     expect(screen.getByTestId("draw-status")).toHaveTextContent(
       "Polygon 1, 3 points",
     );
@@ -138,7 +239,9 @@ describe("DrawToolbar", () => {
   describe("the buttons", () => {
     it("adds a point at the map centre", async () => {
       await renderToolbar();
+
       fireEvent.click(button("Add point at map centre"));
+
       expect(drawApi.draft?.vertices).toHaveLength(1);
     });
 
@@ -148,8 +251,10 @@ describe("DrawToolbar", () => {
       fireEvent.click(button("Finish"));
       fireEvent.click(button("Next point"));
       expect(button("Move point to map centre")).toBeInTheDocument();
+
       adapter.setView({ center: p(2.5, 48.9) });
       fireEvent.click(button("Move point to map centre"));
+
       expect(drawApi.shapes[0]?.vertices[0]?.lng).toBeCloseTo(2.5, 4);
     });
 
@@ -158,55 +263,70 @@ describe("DrawToolbar", () => {
       expect(button("Undo")).toHaveAttribute("aria-disabled", "true");
       expect(button("Redo")).toHaveAttribute("aria-disabled", "true");
       draw(...TRIANGLE.slice(0, 2));
+      expect(button("Undo")).not.toHaveAttribute("aria-disabled");
+
       fireEvent.click(button("Undo"));
       expect(drawApi.draft?.vertices).toHaveLength(1);
+      expect(button("Redo")).not.toHaveAttribute("aria-disabled");
       fireEvent.click(button("Redo"));
+
       expect(drawApi.draft?.vertices).toHaveLength(2);
     });
 
-    it("is one button for Finish and Done, so focus stays on it", async () => {
+    it("is one button for Finish and Done, which calls onDone only when no shape is being drawn", async () => {
       await renderToolbar();
       const primary = screen.getByTestId("draw-done");
       expect(primary).toHaveTextContent("Done");
       fireEvent.click(primary);
       expect(onDone).toHaveBeenCalledTimes(1);
+
       draw(...TRIANGLE);
       expect(screen.getByTestId("draw-done")).toBe(primary);
       expect(primary).toHaveTextContent("Finish");
       fireEvent.click(primary);
+
       expect(drawApi.draft).toBeNull();
       expect(primary).toHaveTextContent("Done");
       expect(onDone).toHaveBeenCalledTimes(1);
-    });
-
-    it("reserves the room of the other label, so the button keeps its width when the label changes", async () => {
-      await renderToolbar();
-      const reserved = () =>
-        screen.getByTestId("draw-done").querySelector("[data-reserve]");
-      expect(reserved()).toHaveAttribute("data-reserve", "Finish");
-      draw(...TRIANGLE);
-      expect(reserved()).toHaveAttribute("data-reserve", "Done");
     });
 
     it("is one button for Cancel and Delete, disabled until there is a shape", async () => {
       await renderToolbar();
       const remove = screen.getByTestId("draw-remove");
       expect(remove).toHaveAttribute("aria-disabled", "true");
+      fireEvent.click(remove);
       draw(...TRIANGLE);
       expect(remove).toHaveAccessibleName("Cancel shape");
       fireEvent.click(remove);
       expect(drawApi.shapes).toEqual([]);
+
       draw(...TRIANGLE);
       fireEvent.click(button("Finish"));
       expect(remove).toHaveAccessibleName("Delete shape");
       fireEvent.click(remove);
+
       expect(drawApi.shapes).toEqual([]);
     });
 
     it("opens the list of shapes", async () => {
       await renderToolbar();
+
       fireEvent.click(button("Shapes and export"));
+
       expect(onOpenShapes).toHaveBeenCalledTimes(1);
+    });
+
+    it("uses the callbacks of the latest render", async () => {
+      const first = vi.fn();
+      const second = vi.fn();
+      const { rerenderWith } = await renderToolbar();
+      rerenderWith({ onDoneProp: first });
+      rerenderWith({ onDoneProp: second });
+
+      fireEvent.click(button("Done"));
+
+      expect(first).not.toHaveBeenCalled();
+      expect(second).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -220,11 +340,12 @@ describe("DrawToolbar", () => {
     it("appears for a finished line or polygon, named by the shape and its points", async () => {
       await withTriangle();
       const group = screen.getByTestId("draw-selected-group");
-      expect(group.tagName.toLowerCase()).toBe("fieldset");
       expect(screen.getByRole("group", { name: /Polygon 1, 3 points/ })).toBe(
         group,
       );
+
       fireEvent.click(button("Next point"));
+
       expect(screen.getByTestId("draw-selected-label")).toHaveTextContent(
         "Polygon 1, point 1 of 3",
       );
@@ -232,67 +353,51 @@ describe("DrawToolbar", () => {
 
     it("steps back and forward through the points", async () => {
       await withTriangle();
+
       fireEvent.click(button("Previous point"));
       expect(drawApi.selection?.vertex).toBe(2);
       fireEvent.click(button("Next point"));
+
       expect(drawApi.selection?.vertex).toBe(0);
     });
 
     it("disables adding and removing a point until one is selected", async () => {
-      await withTriangle();
+      await renderToolbar();
+      draw(p(2.35, 48.85), p(2.36, 48.85), p(2.36, 48.86), p(2.35, 48.86));
+      fireEvent.click(button("Finish"));
       expect(button("Remove point")).toHaveAttribute("aria-disabled", "true");
+      fireEvent.click(button("Remove point"));
+      expect(drawApi.shapes[0]?.vertices).toHaveLength(4);
+
       fireEvent.click(button("Next point"));
+
       expect(button("Remove point")).not.toHaveAttribute("aria-disabled");
+      fireEvent.click(button("Remove point"));
+      expect(drawApi.shapes[0]?.vertices).toHaveLength(3);
     });
 
     it("inserts a point after the selected one at the map centre", async () => {
       await withTriangle();
       fireEvent.click(button("Next point"));
+
       fireEvent.click(button("Add point after this one at map centre"));
+
       expect(drawApi.shapes[0]?.vertices).toHaveLength(4);
     });
 
-    it("moves the selected point with the arrow keys from inside the group", async () => {
-      await withTriangle();
-      fireEvent.click(button("Next point"));
-      const before = adapter.project(drawApi.shapes[0]?.vertices[0] as LatLng);
-      fireEvent.keyDown(button("Next point"), { key: "ArrowRight" });
-      const after = adapter.project(drawApi.shapes[0]?.vertices[0] as LatLng);
-      expect(after.x - before.x).toBeCloseTo(8, 3);
-    });
-
-    it("removes the selected point with Delete, and steps with the bracket keys", async () => {
-      await renderToolbar();
-      draw(p(2.35, 48.85), p(2.36, 48.85), p(2.36, 48.86), p(2.35, 48.86));
-      fireEvent.click(button("Finish"));
-      fireEvent.click(button("Next point"));
-      fireEvent.keyDown(button("Next point"), { key: "]" });
-      expect(drawApi.selection?.vertex).toBe(1);
-      fireEvent.keyDown(button("Next point"), { key: "Delete" });
-      expect(drawApi.shapes[0]?.vertices).toHaveLength(3);
-    });
-
-    it("leaves the arrow keys to the shape switch", async () => {
-      await withTriangle();
-      fireEvent.click(button("Next point"));
-      const before = drawApi.shapes[0]?.vertices[0];
-      fireEvent.keyDown(screen.getByRole("radio", { name: "Polygon" }), {
-        key: "ArrowRight",
-      });
-      expect(drawApi.shapes[0]?.vertices[0]).toEqual(before);
-    });
-
-    it("shows a circle's radius buttons", async () => {
+    it("shows a circle's radius buttons, each acting on the radius", async () => {
       await renderToolbar();
       fireEvent.click(screen.getByRole("radio", { name: "Circle" }));
       draw(p(2.3, 48.85), p(2.31, 48.85));
       const before = drawApi.shapes[0]?.radiusMetres ?? 0;
+
       fireEvent.click(button("Larger radius"));
       expect(drawApi.shapes[0]?.radiusMetres).toBeCloseTo(before * 1.1, 3);
       fireEvent.click(button("Smaller radius"));
       expect(drawApi.shapes[0]?.radiusMetres).toBeCloseTo(before, 3);
       adapter.setView({ center: p(2.35, 48.85) });
       fireEvent.click(button("Set radius to map centre"));
+
       expect(drawApi.shapes[0]?.radiusMetres).toBeGreaterThan(before * 3);
     });
 
@@ -302,8 +407,12 @@ describe("DrawToolbar", () => {
       draw(CENTRE);
       expect(screen.queryByTestId("draw-selected-group")).toBeNull();
       expect(button("Add point at map centre")).toBeInTheDocument();
+
       act(() => drawApi.select(drawApi.shapes[0]?.id ?? ""));
+
       expect(button("Move point to map centre")).toBeInTheDocument();
+      expect(screen.queryByTestId("draw-selected-group")).toBeNull();
+      expect(screen.getByText(/Drag a point to move it/)).toBeInTheDocument();
     });
 
     it("tells the person when an edit made the shape invalid", async () => {
@@ -314,75 +423,124 @@ describe("DrawToolbar", () => {
       fireEvent.click(button("Next point"));
       fireEvent.click(button("Next point"));
       fireEvent.click(button("Next point"));
+
       act(() => drawApi.moveSelectedTo(p(-3, 1)));
+
       expect(screen.getByTestId("draw-issue")).toHaveTextContent("cross");
     });
   });
 
   describe("keys", () => {
-    it("undoes with Control and Z from anywhere in the toolbar", async () => {
-      await renderToolbar();
-      draw(...TRIANGLE.slice(0, 2));
+    function press(target: Element, init: KeyboardEventInit): KeyboardEvent {
       const event = new KeyboardEvent("keydown", {
-        key: "z",
-        ctrlKey: true,
         bubbles: true,
         cancelable: true,
+        ...init,
       });
       act(() => {
-        button("Add point at map centre").dispatchEvent(event);
+        target.dispatchEvent(event);
       });
-      expect(event.defaultPrevented).toBe(true);
+      return event;
+    }
+
+    it("undoes with Control and Z from anywhere in the toolbar, and with Command and Z", async () => {
+      await renderToolbar();
+      draw(...TRIANGLE);
+
+      const control = press(button("Add point at map centre"), {
+        key: "z",
+        ctrlKey: true,
+      });
+      expect(control.defaultPrevented).toBe(true);
+      expect(drawApi.draft?.vertices).toHaveLength(2);
+
+      const command = press(button("Shapes and export"), {
+        key: "z",
+        metaKey: true,
+      });
+      expect(command.defaultPrevented).toBe(true);
       expect(drawApi.draft?.vertices).toHaveLength(1);
     });
 
     it("steps back with Escape, and leaves Escape alone when there is nothing to step back from", async () => {
       await renderToolbar();
       draw(...TRIANGLE.slice(0, 2));
-      const first = new KeyboardEvent("keydown", {
-        key: "Escape",
-        bubbles: true,
-        cancelable: true,
-      });
-      act(() => {
-        button("Undo").dispatchEvent(first);
-      });
+
+      const first = press(button("Undo"), { key: "Escape" });
       expect(first.defaultPrevented).toBe(true);
       expect(drawApi.draft).toBeNull();
-      const second = new KeyboardEvent("keydown", {
-        key: "Escape",
-        bubbles: true,
-        cancelable: true,
-      });
-      act(() => {
-        button("Undo").dispatchEvent(second);
-      });
+
+      const second = press(button("Undo"), { key: "Escape" });
       expect(second.defaultPrevented).toBe(false);
     });
 
-    it("ignores a key a handler before it already took", async () => {
+    it("moves the selected point with the arrow keys from inside the group", async () => {
       await renderToolbar();
-      draw(...TRIANGLE.slice(0, 2));
-      const toolbar = screen.getByTestId("draw-toolbar");
-      const event = new KeyboardEvent("keydown", {
-        key: "Escape",
-        bubbles: true,
-        cancelable: true,
+      draw(...TRIANGLE);
+      fireEvent.click(button("Finish"));
+      fireEvent.click(button("Next point"));
+      const before = adapter.project(drawApi.shapes[0]?.vertices[0] as LatLng);
+
+      const event = press(button("Next point"), { key: "ArrowRight" });
+
+      const after = adapter.project(drawApi.shapes[0]?.vertices[0] as LatLng);
+      expect(event.defaultPrevented).toBe(true);
+      expect(after.x - before.x).toBeCloseTo(8, 3);
+    });
+
+    it("removes the selected point with Delete, and steps with the bracket keys", async () => {
+      await renderToolbar();
+      draw(p(2.35, 48.85), p(2.36, 48.85), p(2.36, 48.86), p(2.35, 48.86));
+      fireEvent.click(button("Finish"));
+      fireEvent.click(button("Next point"));
+
+      press(button("Next point"), { key: "]" });
+      expect(drawApi.selection?.vertex).toBe(1);
+      press(button("Next point"), { key: "Delete" });
+
+      expect(drawApi.shapes[0]?.vertices).toHaveLength(3);
+    });
+
+    it("leaves the arrow keys to the shape switch", async () => {
+      await renderToolbar();
+      draw(...TRIANGLE);
+      fireEvent.click(button("Finish"));
+      fireEvent.click(button("Next point"));
+      const before = drawApi.shapes[0]?.vertices[0];
+
+      press(screen.getByRole("radio", { name: "Polygon" }), {
+        key: "ArrowRight",
       });
-      event.preventDefault();
-      act(() => {
-        toolbar.dispatchEvent(event);
-      });
-      expect(drawApi.draft).not.toBeNull();
+
+      expect(drawApi.shapes[0]?.vertices[0]).toEqual(before);
     });
   });
 
   describe("focus return", () => {
-    it("registers its Shapes button for focus to come back to", async () => {
+    it("registers its Shapes button, so closing the sheet puts focus back on it", async () => {
       await renderToolbar();
-      expect(
-        within(screen.getByTestId("draw-toolbar")).getByTestId("draw-shapes"),
-      ).toHaveAttribute("data-focus-target", "draw-shapes");
+      screen.getByRole("radio", { name: "Polygon" }).focus();
+
+      act(() => restoreFocus("draw-shapes"));
+
+      expect(button("Shapes and export")).toHaveFocus();
+      expect(focusMap).not.toHaveBeenCalled();
+    });
+
+    it("lets go of the Shapes button when the toolbar leaves, so focus goes to the map", async () => {
+      const { rerender } = await renderToolbar();
+      rerender(
+        <ServicesProvider services={createFakeServices()}>
+          <FocusRegistryProvider focusMap={focusMap}>
+            <Probe />
+          </FocusRegistryProvider>
+        </ServicesProvider>,
+      );
+      expect(screen.queryByTestId("draw-toolbar")).toBeNull();
+
+      act(() => restoreFocus("draw-shapes"));
+
+      expect(focusMap).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -399,7 +557,9 @@ describe("DrawToolbar", () => {
         },
       });
       await renderToolbar(createFakeServices({ messages }));
+
       draw(...TRIANGLE.slice(0, 2));
+
       expect(screen.getByRole("button", { name: "Ontdoen" })).toBeTruthy();
       expect(screen.getByRole("radio", { name: "Sirkel" })).toBeTruthy();
       expect(screen.getByTestId("draw-status")).toHaveTextContent(
@@ -421,5 +581,23 @@ describe("DrawToolbar", () => {
           .at(-1)?.params,
       ).toEqual({ label: "Veelhoek 1", count: 2 });
     });
+  });
+
+  it("does not draw the element again when it renders with equal inputs", async () => {
+    const loaded = privateElements.state();
+    const tag = loaded.status === "ready" ? loaded.value.draw : "";
+    const prototype = customElements.get(tag)?.prototype as {
+      render: () => unknown;
+    };
+    const drawing = vi.spyOn(prototype, "render");
+    const { rerenderWith } = await renderToolbar();
+    const first = drawing.mock.calls.length;
+
+    rerenderWith({});
+    rerenderWith({});
+
+    expect(drawing.mock.calls.length).toBe(first);
+    draw(...TRIANGLE.slice(0, 1));
+    expect(drawing.mock.calls.length).toBeGreaterThan(first);
   });
 });

@@ -18,7 +18,10 @@ import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
+import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElement";
+import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
+import { defineSearchPill } from "../tools/SearchPill/SearchPillElement";
 import { defineTourCard } from "../tools/Tour/TourCardElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
@@ -30,7 +33,9 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
     catalogueStatus: defineCatalogueStatus(),
+    directionsResult: defineDirectionsResult(),
     dateTime: defineDateTimeControl(),
+    draw: defineDrawToolbar(),
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
@@ -39,6 +44,7 @@ export function definePrivateElements(): PrivateElementTags {
     measure: defineMeasureToolbar(),
     pin: definePinSection(),
     saveFeatures: defineSaveFeatures(),
+    search: defineSearchPill(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),
     shapes: defineShapesSection(),

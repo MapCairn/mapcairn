@@ -144,6 +144,28 @@ for (const viewport of VIEWPORTS) {
           .toContainEqual(expect.stringMatching(/^Route found, .+ driving$/));
       });
 
+      test("draws the result with an element that adds no box, so its card is laid out as a child of the status block", async ({
+        page,
+        mapPage,
+      }) => {
+        await mapPage.goto(START);
+        await openDirections(mapPage);
+        await addTwoStopsAtCentre(page, mapPage);
+        await getRoute(page).click();
+
+        const card = page.getByTestId("directions-result");
+        await expect(card).toBeVisible();
+        const host = card.locator("xpath=..");
+        expect(await host.evaluate((element) => element.localName)).toMatch(
+          /^mapcairn-directions-result-\d+$/,
+        );
+        await expect(host).toHaveCSS("display", "contents");
+        await expect(host.locator("xpath=..")).toHaveAttribute(
+          "data-testid",
+          "directions-status",
+        );
+      });
+
       test("brings the result into the visible part of the screen after Get route", async ({
         page,
         mapPage,

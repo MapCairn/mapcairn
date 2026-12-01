@@ -2,7 +2,8 @@
 // Copyright MapCairn contributors
 import { html, nothing, type TemplateResult } from "lit";
 import { drawIcon, type IconDrawing } from "../../lit/drawIcon";
-import { icon as iconClass, mirroredInRtl } from "../Icon/Icon.css";
+import { CIRCLE_NOTCH_ICON } from "../../lit/icons.generated";
+import { icon as iconClass, mirroredInRtl, spinning } from "../Icon/Icon.css";
 import { iconButton, iconSlot } from "./IconButton.css";
 
 /** What {@link iconButtonTemplate} draws. */
@@ -21,20 +22,29 @@ export interface IconButtonTemplateOptions {
    */
   readonly disabled?: boolean;
   /**
+   * Shows a spinning loader in place of the icon and sets `aria-busy`. Clicks
+   * are ignored while busy.
+   */
+  readonly busy?: boolean;
+  /**
    * Flips the icon when the page reads right to left, for one that points
    * along the reading direction, such as an undo arrow.
    */
   readonly mirrorInRtl?: boolean;
   /** The button's `data-testid`. */
   readonly testId?: string;
+  /** The name of the control focus returns to when a surface closes, written as `data-focus-target`. */
+  readonly focusTarget?: string;
 }
 
 /**
  * A button that shows only an icon, as the React `IconButton` draws it: the
  * same recipe, `type="button"` and the icon in its slot. `aria-disabled` is
  * drawn only when set, and a click then does nothing with the button still
- * focusable. It has no pressed, busy or expanded state yet: a Lit parent that
- * needs one adds it here, as `buttonTemplate` took its options.
+ * focusable. While `busy` it shows a spinning loader in place of the icon,
+ * sets `aria-busy` and ignores a click, as the React `IconButton` does. It has
+ * no pressed or expanded state yet: a Lit parent that needs one adds it here,
+ * as `buttonTemplate` took its options.
  */
 export function iconButtonTemplate({
   label,
@@ -42,24 +52,33 @@ export function iconButtonTemplate({
   onClick,
   size = "compact",
   disabled = false,
+  busy = false,
   mirrorInRtl = false,
   testId,
+  focusTarget,
 }: IconButtonTemplateOptions): TemplateResult {
   const onPress = () => {
-    if (disabled) {
+    if (disabled || busy) {
       return;
     }
     onClick();
   };
-  const glyphClass = mirrorInRtl
-    ? `${iconClass} ${iconSlot} ${mirroredInRtl}`
-    : `${iconClass} ${iconSlot}`;
+  const glyphClass = [
+    iconClass,
+    iconSlot,
+    busy ? spinning : "",
+    mirrorInRtl ? mirroredInRtl : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return html`<button
     type="button"
     class=${iconButton({ size, pressed: false })}
     aria-label=${label}
     aria-disabled=${disabled ? "true" : nothing}
+    aria-busy=${busy ? "true" : nothing}
     data-testid=${testId ?? nothing}
+    data-focus-target=${focusTarget ?? nothing}
     @click=${onPress}
-  >${drawIcon(icon, glyphClass)}</button>`;
+  >${drawIcon(busy ? CIRCLE_NOTCH_ICON : icon, glyphClass)}</button>`;
 }
