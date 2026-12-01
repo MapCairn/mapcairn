@@ -99,7 +99,7 @@ function modeIcon(drawing: IconDrawing): HTMLElement {
  * brings the status block into view, once all it composes has drawn, because
  * what is above the block sets how far there is to scroll. Removing a stop
  * or pressing Clear puts focus on the Stops heading, and Cancel and Try again
- * put it on Get route, so focus is never left with the button that went away.
+ * put it on the button that asked, so focus is never left with the button that went away.
  */
 export class DirectionsPanelElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
@@ -254,14 +254,16 @@ export class DirectionsPanelElement extends PrivateElement {
     return parts;
   }
 
-  #stopsGroup: DirectionsStopsElement | undefined;
+  /** The Stops heading, which stays while Clear directions comes and goes. */
+  #stopsHeading(): HTMLElement | null {
+    return this.querySelector<HTMLElement>(`[id="${this.idPrefix}-stops"]`);
+  }
 
   #stops(): DirectionsStopsElement {
     const stops = this.#composed.take<DirectionsStopsElement>(
       "stops",
       defineDirectionsStops,
     );
-    this.#stopsGroup = stops;
     stops.className = elementHost;
     stops.headingId = `${this.idPrefix}-stops`;
     stops.headingLevel = this.headingLevel;
@@ -293,11 +295,21 @@ export class DirectionsPanelElement extends PrivateElement {
     )}${this.state.status === "loading" ? this.#cancelButton() : nothing}</div>${needsTwo ? html`<p class=${hint}>${content.needTwo}</p>` : nothing}</section>`;
   }
 
-  /** Get route, which stays while Cancel and Try again come and go. */
-  #getRoute(): HTMLElement | null {
-    return this.querySelector<HTMLElement>(
-      '[data-testid="directions-get-route"]',
-    );
+  /**
+   * The control the person used to ask: the button of the travel time for an
+   * area request, which needs one stop, and Get route otherwise. It stays
+   * while Cancel and Try again come and go.
+   */
+  #requestControl(): HTMLElement | null {
+    const { state } = this;
+    const area =
+      (state.status === "loading" || state.status === "error") &&
+      state.request === "area" &&
+      state.minutes !== undefined;
+    const testId = area
+      ? `directions-area-${state.minutes}`
+      : "directions-get-route";
+    return this.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
   }
 
   #cancelButton(): TemplateResult {
@@ -305,7 +317,8 @@ export class DirectionsPanelElement extends PrivateElement {
       variant: "quiet",
       label: this.content.cancel,
       testId: "directions-cancel",
-      onClick: () => actKeepingFocus(() => this.cancel?.(), this.#getRoute()),
+      onClick: () =>
+        actKeepingFocus(() => this.cancel?.(), this.#requestControl()),
     });
   }
 
@@ -383,7 +396,8 @@ export class DirectionsPanelElement extends PrivateElement {
       variant: "secondary",
       label: this.content.tryAgain,
       testId: "directions-retry",
-      onClick: () => actKeepingFocus(() => this.retry?.(), this.#getRoute()),
+      onClick: () =>
+        actKeepingFocus(() => this.retry?.(), this.#requestControl()),
     })}</div>`;
   }
 
@@ -397,10 +411,7 @@ export class DirectionsPanelElement extends PrivateElement {
       label: this.content.clear,
       testId: "directions-clear",
       onClick: () =>
-        actKeepingFocus(
-          () => this.clear?.(),
-          this.#stopsGroup?.heading ?? null,
-        ),
+        actKeepingFocus(() => this.clear?.(), this.#stopsHeading()),
     })}</div>`;
   }
 

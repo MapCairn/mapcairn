@@ -341,6 +341,22 @@ describe("the private directions panel element", () => {
     expect(byId("directions-status").textContent).toBe("");
   });
 
+  it("hands focus to the area button for an area request that is cancelled or tried again", async () => {
+    const { element } = await mountPanel({
+      stops: [STOP],
+      state: { status: "loading", request: "area", minutes: 15 },
+    });
+    byId("directions-cancel").click();
+    expect(byId("directions-area-15")).toHaveFocus();
+
+    await change(element, {
+      stops: [STOP],
+      state: { status: "error", request: "area", minutes: 10, kind: "network" },
+    });
+    byId("directions-retry").click();
+    expect(byId("directions-area-10")).toHaveFocus();
+  });
+
   it("shows a failure with its icon, and Try again only where asking again may work", async () => {
     const { element, handlers } = await mountPanel({ state: FAILED });
     const error = byId("directions-error");

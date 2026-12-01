@@ -405,6 +405,7 @@ describe("travel time area", () => {
     expect(result.current.state).toEqual({
       status: "error",
       request: "area",
+      minutes: 30,
       kind: "no-route",
     });
     expect(await assertive()).toMatch(/Nothing is reachable/);
