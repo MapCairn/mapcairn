@@ -239,7 +239,6 @@ describe("the Layers section, drawn by its private element", () => {
     const services = createFakeServices({
       layers: new FakeLayerCatalogue(SAMPLE_LAYERS),
     });
-    services.fakes.layerSource.setFeatures("sample-points", []);
     const choice = {
       layer: { definition: SAMPLE_LAYERS[0] },
       feature: {
