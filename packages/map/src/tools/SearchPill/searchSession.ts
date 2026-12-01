@@ -17,6 +17,7 @@ import {
   type SearchResult,
 } from "@mapcairn/core";
 import type { Announce } from "../../ui/LiveRegion";
+import { createAbortable, createSessionStore } from "../sessionPlumbing";
 
 /**
  * The fewest characters (after trimming) that a submitted search needs.
@@ -103,25 +104,12 @@ const EMPTY: SearchSnapshot = { query: "", state: IDLE };
 export function createSearchSession(
   inputs: SearchSessionInputs,
 ): SearchSession {
-  const listeners = new Set<() => void>();
-  let snapshot = EMPTY;
-  let controller: AbortController | null = null;
+  const { getSnapshot, subscribe, show } = createSessionStore(EMPTY);
+  const inFlight = createAbortable();
   let lastAnnounced: string | null = null;
 
-  function show(next: SearchSnapshot): void {
-    snapshot = next;
-    for (const listener of [...listeners]) {
-      listener();
-    }
-  }
-
   function showState(state: SearchState): void {
-    show({ query: snapshot.query, state });
-  }
-
-  function abort(): void {
-    controller?.abort();
-    controller = null;
+    show({ query: getSnapshot().query, state });
   }
 
   function announceOnce(
@@ -178,14 +166,13 @@ export function createSearchSession(
   }
 
   async function run(text: string): Promise<void> {
-    abort();
+    inFlight.abort();
     const coordinates = coordinateSearchResult(text, inputs.messages());
     if (coordinates !== null) {
       showResults([coordinates], announceCoordinateResult(coordinates.label));
       return;
     }
-    const own = new AbortController();
-    controller = own;
+    const own = inFlight.next();
     showState({ status: "loading" });
     try {
       const results = await inputs.provider().search(text, {
@@ -210,26 +197,21 @@ export function createSearchSession(
   }
 
   function settle(query: string): void {
-    abort();
+    inFlight.abort();
     lastAnnounced = null;
     show({ query, state: IDLE });
   }
 
   function trimmedQuery(): string | null {
-    const trimmed = snapshot.query.trim();
+    const trimmed = getSnapshot().query.trim();
     return trimmed.length < MIN_SEARCH_LENGTH ? null : trimmed;
   }
 
   return {
-    getSnapshot: () => snapshot,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    getSnapshot,
+    subscribe,
     setQuery(query) {
-      abort();
+      inFlight.abort();
       if (query.trim().length < MIN_SEARCH_LENGTH) {
         lastAnnounced = null;
       }
@@ -242,7 +224,7 @@ export function createSearchSession(
       }
       // Any state but idle or error belongs to this same text: setQuery and
       // settle are the only ways the text changes, and both return to idle.
-      const { status } = snapshot.state;
+      const { status } = getSnapshot().state;
       if (status !== "idle" && status !== "error") {
         return;
       }
@@ -257,10 +239,9 @@ export function createSearchSession(
       if (text === null) {
         return;
       }
-      abort();
       lastAnnounced = null;
       void run(text);
     },
-    dispose: abort,
+    dispose: inFlight.abort,
   };
 }
