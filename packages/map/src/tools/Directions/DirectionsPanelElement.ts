@@ -74,12 +74,6 @@ import type { PlaceSearchContent } from "./placeSearchContent";
 import { resultShown, revealResult } from "./resultReveal";
 import { removeStopKeepingFocus } from "./stopFocus";
 
-const MODE_ICONS: Readonly<Record<TravelMode, IconDrawing>> = {
-  drive: CAR_ICON,
-  walk: FOOTPRINTS_ICON,
-  cycle: BICYCLE_ICON,
-};
-
 /** A way of travelling's icon as a node the segmented control places, hidden from assistive technology. */
 function modeIcon(drawing: IconDrawing): HTMLElement {
   const node = document.createElement("span");
@@ -177,7 +171,12 @@ export class DirectionsPanelElement extends PrivateElement {
 
   readonly #composed = new ComposedElements();
   readonly #modes = this.#modeSwitch();
-  readonly #modeIcons = new Map<TravelMode, HTMLElement>();
+  /** Each way of travelling's icon, made once so the switch keeps the same nodes. */
+  readonly #modeIcons: Readonly<Record<TravelMode, HTMLElement>> = {
+    drive: modeIcon(CAR_ICON),
+    walk: modeIcon(FOOTPRINTS_ICON),
+    cycle: modeIcon(BICYCLE_ICON),
+  };
   /** The motion preference a result on show was brought into view with, or undefined with none on show. */
   #revealedWith: boolean | undefined = undefined;
 
@@ -229,7 +228,7 @@ export class DirectionsPanelElement extends PrivateElement {
     control.options = this.content.modes.map(({ value, label }) => ({
       value,
       label,
-      icon: this.#iconFor(value),
+      icon: this.#modeIcons[value],
     }));
     control.value = this.mode;
     control.direction = this.direction;
@@ -407,15 +406,6 @@ export class DirectionsPanelElement extends PrivateElement {
       this.querySelector('[data-testid="directions-status"]'),
       this.reducedMotion,
     );
-  }
-
-  #iconFor(mode: TravelMode): HTMLElement {
-    let node = this.#modeIcons.get(mode);
-    if (node === undefined) {
-      node = modeIcon(MODE_ICONS[mode]);
-      this.#modeIcons.set(mode, node);
-    }
-    return node;
   }
 
   /** The travel mode switch of this copy of the package, reporting through `choose`. */
