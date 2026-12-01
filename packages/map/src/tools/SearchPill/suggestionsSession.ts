@@ -12,6 +12,7 @@ import {
   type SuggestionProvider,
 } from "@mapcairn/core";
 import type { Announce } from "../../ui/LiveRegion";
+import { createAbortable, createSessionStore } from "../sessionPlumbing";
 
 /** How long the text must stay unchanged before suggestions are asked for. */
 export const SUGGEST_DEBOUNCE_MS = 275;
@@ -126,30 +127,24 @@ interface Key {
 export function createSuggestionsSession(
   inputs: SuggestionsSessionInputs,
 ): SuggestionsSession {
-  const listeners = new Set<() => void>();
-  let snapshot = EMPTY;
+  const store = createSessionStore(EMPTY);
+  const inFlight = createAbortable();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let controller: AbortController | null = null;
   let current: Key | null = null;
   let failures = 0;
   let pausedUntil = 0;
   let toldUnavailable = false;
 
   function show(suggestions: readonly SearchResult[]): void {
-    if (suggestions === snapshot.suggestions) {
-      return;
-    }
-    snapshot = { suggestions };
-    for (const listener of [...listeners]) {
-      listener();
+    if (suggestions !== store.getSnapshot().suggestions) {
+      store.show({ suggestions });
     }
   }
 
   function cancel(): void {
     clearTimeout(timer);
     timer = undefined;
-    controller?.abort();
-    controller = null;
+    inFlight.abort();
   }
 
   function polite(message: Parameters<Announce>[0]): void {
@@ -210,13 +205,8 @@ export function createSuggestionsSession(
   }
 
   return {
-    getSnapshot: () => snapshot,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    getSnapshot: store.getSnapshot,
+    subscribe: store.subscribe,
     update({ query, enabled, provider }) {
       const text = query.trim();
       if (
@@ -233,8 +223,7 @@ export function createSuggestionsSession(
         show(NONE);
         return;
       }
-      const own = new AbortController();
-      controller = own;
+      const own = inFlight.next();
       timer = setTimeout(() => {
         timer = undefined;
         void request(provider, text, own);
