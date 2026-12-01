@@ -361,7 +361,7 @@ describe("the addresses the map writes into the page", () => {
     for (const expected of [
       "panels/SettingsSection/SettingsSectionElement.ts",
       "panels/HelpSection/HelpSectionElement.ts",
-      "chrome/Attribution/Attribution.tsx",
+      "chrome/Attribution/CreditsElement.ts",
       "layers/FeatureCardElement.ts",
       "host/MapView.tsx",
     ]) {
@@ -491,16 +491,16 @@ describe("the scan itself", () => {
 
   it("fails when the credit link's check is removed from the file that also checks its About link", () => {
     const real = FILES.find(
-      ({ name }) => name === "chrome/Attribution/Attribution.tsx",
+      ({ name }) => name === "chrome/Attribution/CreditsElement.ts",
     );
     const text = real?.text ?? "";
-    expect(addressProblems(text, "Attribution.tsx")).toEqual([]);
+    expect(addressProblems(text, "CreditsElement.ts")).toEqual([]);
     const broken = text.replace(
-      "entry.href && isWebAddress(entry.href)",
-      "entry.href",
+      "href !== undefined && isWebAddress(href)",
+      "href !== undefined",
     );
     expect(broken).not.toBe(text);
-    expect(addressProblems(broken, "Attribution.tsx")).toHaveLength(1);
+    expect(addressProblems(broken, "CreditsElement.ts")).toHaveLength(1);
   });
 
   it("fails when a check is removed from a real file that has two links", () => {

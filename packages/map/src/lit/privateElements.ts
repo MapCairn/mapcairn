@@ -6,6 +6,7 @@ import { createLazyDefinition } from "./lazyDefinition";
 export interface PrivateElementTags {
   readonly basemap: string;
   readonly catalogueStatus: string;
+  readonly credits: string;
   readonly directionsResult: string;
   readonly directionsStops: string;
   readonly dateTime: string;
@@ -19,6 +20,7 @@ export interface PrivateElementTags {
   readonly measure: string;
   readonly pin: string;
   readonly placeSearch: string;
+  readonly readout: string;
   readonly saveFeatures: string;
   readonly search: string;
   readonly segmented: string;

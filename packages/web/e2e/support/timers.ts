@@ -14,10 +14,10 @@ export const LONG_PRESS_DELAY_MS = 500;
 /** `VIEW_SETTLE_MS` in `packages/map/src/layers/MapDataLayers.tsx`. */
 export const VIEW_SETTLE_MS = 400;
 
-/** `SCALE_BAR_IDLE_MS` in `packages/map/src/chrome/MapReadout/MapReadout.tsx`. */
+/** `SCALE_BAR_IDLE_MS` in `packages/map/src/chrome/MapReadout/scaleFade.ts`. */
 export const SCALE_BAR_IDLE_MS = 2_000;
 
-/** `ATTRIBUTION_HOLD_MAX_MS` in `packages/map/src/chrome/Attribution/Attribution.tsx`. */
+/** `ATTRIBUTION_HOLD_MAX_MS` in `packages/map/src/chrome/Attribution/creditsSession.ts`. */
 export const ATTRIBUTION_HOLD_MAX_MS = 30_000;
 
 /** `TILE_LAYER_SLOW_MS` in `packages/adapter-maplibre/src/tileLayerTraffic.ts`. */
