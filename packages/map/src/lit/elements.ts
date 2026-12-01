@@ -10,6 +10,7 @@ import { defineDateTimeControl } from "../layers/DateTimeControlElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
 import { defineLayerItem } from "../layers/LayerItemElement";
+import { defineLayersSection } from "../layers/LayersSectionElement";
 import { defineSaveFeatures } from "../layers/SaveFeaturesElement";
 import { defineTurnOffRow } from "../layers/TurnOffRowElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
@@ -44,6 +45,7 @@ export function definePrivateElements(): PrivateElementTags {
     featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
     layerItem: defineLayerItem(),
+    layersSection: defineLayersSection(),
     measure: defineMeasureToolbar(),
     pin: definePinSection(),
     placeSearch: definePlaceSearch(),

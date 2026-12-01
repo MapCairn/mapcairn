@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { computeDetentHeights } from "@mapcairn/core";
-import { describe, expect, it } from "vitest";
+import {
+  boundsAroundPoint,
+  computeDetentHeights,
+  FakeMapAdapter,
+  sampleArea,
+  samplePoint,
+} from "@mapcairn/core";
+import { describe, expect, it, vi } from "vitest";
 import {
   coveredPadding,
   FIT_MAX_ZOOM,
@@ -11,6 +17,12 @@ import {
   REVEAL_DETENT,
   type RevealGeometry,
   revealOffset,
+  revealPoint,
+  SHOW_ON_MAP_MIN_ZOOM,
+  scrollToTop,
+  showFeatureOnMap,
+  type TapState,
+  tappedCard,
 } from "./reveal";
 
 const PHONE: RevealGeometry = {
@@ -219,5 +231,157 @@ describe("revealOffset", () => {
     // Half of 100 is 50px of map above the sheet; 64px clearance cannot fit.
     expect(revealOffset({ x: 50, y: 25 }, small)).toBeNull();
     expect(revealOffset({ x: 50, y: 80 }, small)).not.toBeNull();
+  });
+});
+
+describe("tappedCard", () => {
+  const selected = {} as NonNullable<TapState["selected"]>;
+  const choices = [selected];
+  const state: TapState = { focusPending: true, selected, choices: null };
+
+  it("is the card of the selected feature, which wins over the list it was opened from", () => {
+    expect(tappedCard(state, PHONE)).toBe("card");
+    expect(tappedCard({ ...state, choices }, PHONE)).toBe("card");
+  });
+
+  it("is the list when a tap found several features", () => {
+    expect(tappedCard({ ...state, selected: null, choices }, PHONE)).toBe(
+      "choices",
+    );
+  });
+
+  it("is nothing when no tap asks, or there is nothing to show", () => {
+    expect(tappedCard({ ...state, focusPending: false }, PHONE)).toBeNull();
+    expect(tappedCard({ ...state, selected: null }, PHONE)).toBeNull();
+  });
+
+  it("waits for the side panel to say where it ends, and no longer", () => {
+    expect(tappedCard(state, { ...DESKTOP, panelEdge: null })).toBeNull();
+    expect(tappedCard(state, DESKTOP)).toBe("card");
+  });
+});
+
+describe("scrollToTop", () => {
+  it.each([
+    [false, "smooth"],
+    [true, "auto"],
+  ])(
+    "brings the element to the top, with reduced motion %s scrolling %s",
+    (reducedMotion, behavior) => {
+      const scrollIntoView = vi.fn();
+      scrollToTop({ scrollIntoView } as unknown as HTMLElement, reducedMotion);
+      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+        block: "start",
+        behavior,
+      });
+    },
+  );
+
+  it("does nothing without an element, or one that cannot scroll", () => {
+    expect(() => {
+      scrollToTop(null, false);
+      scrollToTop({} as HTMLElement, false);
+    }).not.toThrow();
+  });
+});
+
+describe("revealPoint", () => {
+  const geometry: RevealGeometry = {
+    layout: "sheet",
+    viewport: { width: 800, height: 600 },
+    panelEdge: null,
+  };
+  const at = (center: { lat: number; lng: number }) => {
+    const map = new FakeMapAdapter();
+    map.setView({ center, zoom: 5 });
+    return { map, pan: vi.spyOn(map, "panBy") };
+  };
+
+  it("pans a point from behind the sheet to the middle of what shows", () => {
+    const { map, pan } = at({ lat: 20, lng: 10 });
+    revealPoint(map, { lat: 20, lng: 10 }, geometry);
+    expect(pan).toHaveBeenCalledExactlyOnceWith(0, 150);
+  });
+
+  it("leaves a point that already shows where it is", () => {
+    const { map, pan } = at({ lat: 20, lng: 10 });
+    revealPoint(map, map.unproject({ x: 400, y: 100 }), geometry);
+    expect(pan).not.toHaveBeenCalled();
+  });
+});
+
+describe("showFeatureOnMap", () => {
+  const geometry: RevealGeometry = {
+    layout: "sheet",
+    viewport: { width: 800, height: 600 },
+    panelEdge: null,
+  };
+  const spies = () => {
+    const map = new FakeMapAdapter();
+    return {
+      map,
+      fit: vi.spyOn(map, "fitBounds"),
+      set: vi.spyOn(map, "setView"),
+    };
+  };
+  const point = samplePoint("a", {}, [10, 20]);
+  const area = sampleArea("zone", {}, [2.35, 48.85], 2);
+
+  it("fits a shape whole, clear of the sheet, the search pill, the end stack and the map key", () => {
+    const { map, fit } = spies();
+    const keyed = { ...geometry, mapKeyClearance: 340 };
+    showFeatureOnMap(map, area, keyed);
+    expect(fit).toHaveBeenCalledTimes(1);
+    expect(fit.mock.calls[0]?.[0]).toEqual({
+      west: expect.closeTo(0.35),
+      east: expect.closeTo(4.35),
+      south: expect.any(Number),
+      north: expect.any(Number),
+    });
+    expect(fit.mock.calls[0]?.[1]).toEqual({ padding: fitPadding(keyed) });
+  });
+
+  it("centres a point in what the sheet leaves free, from no closer than the regional zoom", () => {
+    const { map, fit } = spies();
+    showFeatureOnMap(map, point, geometry);
+    expect(fit).toHaveBeenCalledExactlyOnceWith(
+      boundsAroundPoint({ lat: 20, lng: 10 }, 50),
+      {
+        maxZoom: SHOW_ON_MAP_MIN_ZOOM,
+        padding: coveredPadding(geometry),
+      },
+    );
+    expect(map.getView().center.lat).toBeCloseTo(20);
+  });
+
+  it("keeps a closer zoom", () => {
+    const { map, fit } = spies();
+    map.setView({ zoom: 9 });
+    showFeatureOnMap(map, point, geometry);
+    expect(fit.mock.calls[0]?.[1]?.maxZoom).toBe(9);
+  });
+
+  it("only centres the point where there is no map size to keep clear of", () => {
+    const { map, fit, set } = spies();
+    showFeatureOnMap(map, point, {
+      ...geometry,
+      viewport: { width: 0, height: 0 },
+    });
+    expect(fit).not.toHaveBeenCalled();
+    expect(set).toHaveBeenCalledExactlyOnceWith({
+      center: { lat: 20, lng: 10 },
+      zoom: SHOW_ON_MAP_MIN_ZOOM,
+    });
+  });
+
+  it("does nothing for a feature with no coordinates", () => {
+    const { map, fit, set } = spies();
+    showFeatureOnMap(
+      map,
+      { ...point, geometry: { type: "LineString", coordinates: [] } },
+      geometry,
+    );
+    expect(fit).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
   });
 });

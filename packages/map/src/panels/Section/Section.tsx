@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { type HTMLAttributes, type ReactNode, type Ref, useId } from "react";
 import type { HeadingLevel } from "./headingLevel";
-import { heading, section, subheading } from "./Section.css";
+import { heading, section } from "./Section.css";
 
 export { type HeadingLevel, nextHeadingLevel } from "./headingLevel";
 
@@ -53,18 +53,4 @@ export function Section({
       {children}
     </section>
   );
-}
-
-/** Props for {@link Subheading}. */
-export interface SubheadingProps {
-  /** The level of the heading, normally one below its section's. */
-  readonly level: HeadingLevel;
-  /** The heading's text. */
-  readonly children: ReactNode;
-}
-
-/** A heading for a group inside a section, such as Privacy or Keyboard. */
-export function Subheading({ level, children }: SubheadingProps) {
-  const Heading = `h${level}` as const;
-  return <Heading className={subheading}>{children}</Heading>;
 }

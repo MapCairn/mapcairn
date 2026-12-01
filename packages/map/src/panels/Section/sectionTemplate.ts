@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { html, type nothing, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { literal, html as staticHtml } from "lit/static-html.js";
 import type { HeadingLevel } from "./headingLevel";
 import * as styles from "./Section.css";
@@ -39,6 +39,8 @@ export interface SectionTemplateOptions {
   readonly testId: string;
   /** The content below the heading: a template, nothing, or a list of either. */
   readonly content: TemplateResult | typeof nothing | readonly TemplateResult[];
+  /** Marks the section `aria-busy` while true; otherwise it carries no such attribute. */
+  readonly busy?: boolean;
 }
 
 /**
@@ -52,10 +54,12 @@ export function sectionTemplate({
   title,
   testId,
   content,
+  busy = false,
 }: SectionTemplateOptions): TemplateResult {
   const tag = headingTag(level);
   return html`<section
     class=${styles.section}
+    aria-busy=${busy ? "true" : nothing}
     aria-labelledby=${headingId}
     data-testid=${testId}
   >
@@ -77,7 +81,7 @@ export function sectionHeading(
   return Array.from(headings).find(({ id }) => id === headingId) ?? null;
 }
 
-/** A heading for a group inside a section, as the React `Subheading` draws it. */
+/** A heading for a group inside a section, such as Privacy or Keyboard. */
 export function subheadingTemplate(
   level: HeadingLevel,
   text: string,

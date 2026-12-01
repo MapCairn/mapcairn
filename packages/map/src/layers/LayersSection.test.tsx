@@ -47,7 +47,8 @@ import {
 } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { LayersSection, SHOW_ON_MAP_MIN_ZOOM } from "./LayersSection";
+import { LayersSection } from "./LayersSection";
+import { SHOW_ON_MAP_MIN_ZOOM } from "./reveal";
 import { type DataLayers, useDataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
@@ -459,7 +460,10 @@ describe("LayersSection", () => {
     const list = await screen.findByTestId("layer-list-sample-points");
     expect(within(list).getAllByTestId("layer-list-row")).toHaveLength(50);
     fireEvent.click(within(list).getByRole("button", { name: "Show all 60" }));
-    expect(within(list).getAllByTestId("layer-list-row")).toHaveLength(60);
+    // Which rows show is the section's own state, drawn in a microtask.
+    await waitFor(() =>
+      expect(within(list).getAllByTestId("layer-list-row")).toHaveLength(60),
+    );
   });
 
   it("shows the card's lines, a safe link, and the disclaimer, and closes", async () => {

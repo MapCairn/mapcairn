@@ -2,31 +2,32 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  createFormatterRegistry,
   FakeLayerCatalogue,
   FakeMessageCatalogue,
   type IdentifiableLayerDefinition,
   type LayerDefinition,
   SAMPLE_FEED_LAYER,
   SAMPLE_IDENTIFY_LAYER,
-  SAMPLE_TILE_LAYER,
   samplePoint,
 } from "@mapcairn/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { FeatureCard } from "./FeatureCard";
-import { FeatureChoices } from "./FeatureChoices";
-import {
-  type DataLayerState,
-  type DataLayers,
-  useDataLayers,
-} from "./useDataLayers";
+import { LayersSection } from "./LayersSection";
+import { type DataLayers, useDataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const TAP = { latlng: { lat: -33.9, lng: 18.4 }, zoom: 10 };
-const formatters = createFormatterRegistry();
+
+// The layer item draws its switch and controls a microtask after its own
+// nodes; these tests query at once.
+drawElementsWithEvents();
 
 const FLOOD: IdentifiableLayerDefinition = {
   ...SAMPLE_IDENTIFY_LAYER,
@@ -56,25 +57,7 @@ function setup(
   function Harness() {
     const layers = useDataLayers({ now: () => NOW });
     handle.current = layers;
-    if (layers.selected) {
-      return (
-        <FeatureCard
-          layers={layers}
-          selected={layers.selected}
-          formatters={formatters}
-          headingLevel={4}
-          onShowOnMap={() => {}}
-        />
-      );
-    }
-    return layers.choices ? (
-      <FeatureChoices
-        layers={layers}
-        choices={layers.choices}
-        formatters={formatters}
-        headingLevel={4}
-      />
-    ) : null;
+    return <LayersSection layers={layers} />;
   }
   render(
     <ServicesProvider services={services}>
@@ -83,6 +66,7 @@ function setup(
       </LiveRegionProvider>
     </ServicesProvider>,
   );
+  drawPendingElements();
   const layers = () => handle.current as DataLayers;
   return {
     source: services.fakes.layerSource,
@@ -145,24 +129,6 @@ describe("a card for an identified feature", () => {
     await view.tap(FLOOD.id);
     fireEvent.click(screen.getByTestId("feature-card-close"));
     expect(screen.queryByTestId("feature-card")).toBeNull();
-  });
-
-  it("renders nothing for a layer whose features have no card", () => {
-    const { container } = render(
-      <ServicesProvider services={createFakeServices()}>
-        <FeatureCard
-          layers={{} as DataLayers}
-          selected={{
-            layer: { definition: SAMPLE_TILE_LAYER } as DataLayerState,
-            feature: samplePoint("a"),
-          }}
-          formatters={formatters}
-          headingLevel={4}
-          onShowOnMap={() => {}}
-        />
-      </ServicesProvider>,
-    );
-    expect(container).toBeEmptyDOMElement();
   });
 
   it("still shows a feed feature's glyph and class line", async () => {

@@ -3,11 +3,18 @@
 
 import type { ReadingDirection } from "@mapcairn/core";
 import {
+  type Bounds,
+  boundsAroundPoint,
   type ChromeLayout,
   computeDetentHeights,
+  type LatLng,
+  type LayerFeature,
+  type MapAdapter,
   type MapFitOptions,
   type SheetDetent,
 } from "@mapcairn/core";
+import { featureBounds, featurePosition } from "./mapFeatures";
+import type { DataLayers } from "./useDataLayers";
 
 /**
  * The detent a bottom sheet rests at when a feature is shown, so its card and
@@ -179,4 +186,114 @@ function keyPadding(geometry: RevealGeometry, top: number): number {
   }
   const bottom = geometry.mapKeyClearance + FIT_CLEARANCE_PX;
   return geometry.viewport.height - top - bottom >= FIT_MIN_MAP_PX ? bottom : 0;
+}
+
+/**
+ * The closest "Show on map" zooms out to: far enough to see the region.
+ *
+ * @internal
+ */
+export const SHOW_ON_MAP_MIN_ZOOM = 5;
+
+/** Half the side, in metres, of the box "Show on map" fits around a point. Small enough that the fit always ends at the zoom cap. */
+const SHOW_ON_MAP_RADIUS_METRES = 50;
+
+/** What showing something clear of the chrome asks of the map. */
+export type RevealMap = Pick<
+  MapAdapter,
+  "fitBounds" | "getView" | "panBy" | "project" | "setView"
+>;
+
+/** What {@link tappedCard} reads of the layers state. */
+export type TapState = Pick<
+  DataLayers,
+  "choices" | "focusPending" | "selected"
+>;
+
+/**
+ * What a tap on the map asks the section to bring up: the selected feature's
+ * card, which wins over the list it was opened from, or the list of what the
+ * tap found. Null when no tap is waiting or there is nothing to show, and
+ * while the side panel has not yet said where it ends, so the point is not
+ * moved to a place the panel may cover.
+ */
+export function tappedCard(
+  { focusPending, selected, choices }: TapState,
+  { layout, panelEdge }: RevealGeometry,
+): "card" | "choices" | null {
+  if (!focusPending || (layout === "panel" && panelEdge === null)) {
+    return null;
+  }
+  if (selected) {
+    return "card";
+  }
+  return choices ? "choices" : null;
+}
+
+/** Scrolls an element to the top of what scrolls it, at once for a person who prefers reduced motion. */
+export function scrollToTop(
+  element: Element | null,
+  reducedMotion: boolean,
+): void {
+  element?.scrollIntoView?.({
+    block: "start",
+    behavior: reducedMotion ? "auto" : "smooth",
+  });
+}
+
+/** Pans so a point is not hidden by the sheet or side panel; one that shows is left where it is. */
+export function revealPoint(
+  map: RevealMap,
+  position: LatLng,
+  geometry: RevealGeometry,
+): void {
+  const offset = revealOffset(map.project(position), geometry);
+  if (offset) {
+    map.panBy(offset.dx, offset.dy);
+  }
+}
+
+/** Whether a box has any width or height, so a single point is not fitted as a shape. */
+function hasExtent(bounds: Bounds): boolean {
+  return bounds.east > bounds.west || bounds.north > bounds.south;
+}
+
+/** Centres a point in what the sheet or side panel leaves free, no further out than {@link SHOW_ON_MAP_MIN_ZOOM}. */
+function centreOn(
+  map: RevealMap,
+  position: LatLng,
+  geometry: RevealGeometry,
+): void {
+  const zoom = Math.max(map.getView().zoom, SHOW_ON_MAP_MIN_ZOOM);
+  const padding = coveredPadding(geometry);
+  if (!padding) {
+    map.setView({ center: position, zoom });
+    return;
+  }
+  // A fit with padding centres the point in what the sheet leaves free.
+  map.fitBounds(boundsAroundPoint(position, SHOW_ON_MAP_RADIUS_METRES), {
+    maxZoom: zoom,
+    padding,
+  });
+}
+
+/**
+ * What "Show on map" does with the map: a polygon or line is shown whole,
+ * clear of the sheet or side panel, and a point is centred in what they leave
+ * free. A feature with no coordinates moves nothing.
+ */
+export function showFeatureOnMap(
+  map: RevealMap,
+  feature: LayerFeature,
+  geometry: RevealGeometry,
+): void {
+  const bounds = featureBounds(feature);
+  if (bounds && hasExtent(bounds)) {
+    map.fitBounds(bounds, { padding: fitPadding(geometry) });
+    return;
+  }
+  const position = featurePosition(feature);
+  if (position) {
+    centreOn(map, position, geometry);
+  }
 }

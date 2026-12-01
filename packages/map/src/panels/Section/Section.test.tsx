@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { nextHeadingLevel, Section, Subheading } from "./Section";
+import { nextHeadingLevel, Section } from "./Section";
 
 describe("Section", () => {
   it("is a region named by an h3 by default", () => {
@@ -45,15 +45,6 @@ describe("Section", () => {
     const region = screen.getByTestId("pin");
     expect(region.tagName).toBe("SECTION");
     expect(region.className).toContain("extra");
-  });
-});
-
-describe("Subheading", () => {
-  it("renders a heading at the given level", () => {
-    render(<Subheading level={5}>Privacy</Subheading>);
-    expect(
-      screen.getByRole("heading", { name: "Privacy", level: 5 }),
-    ).toBeInTheDocument();
   });
 });
 

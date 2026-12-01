@@ -11,6 +11,7 @@ import {
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useDataLayers } from "../../layers";
+import { drawPendingElements } from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { SheetContent, type SheetContentProps } from "./SheetContent";
@@ -64,6 +65,8 @@ function renderContent({
     ...props,
   };
   const view = render(tree(services, base));
+  // The Layers section composes its buttons, drawn a microtask after it.
+  drawPendingElements();
   return {
     ...view,
     onBasemapChange,

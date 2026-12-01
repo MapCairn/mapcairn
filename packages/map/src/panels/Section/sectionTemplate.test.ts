@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { render } from "lit";
+import { nothing, render } from "lit";
 import { html as staticHtml } from "lit/static-html.js";
 import { describe, expect, it } from "vitest";
 import type { HeadingLevel } from "./headingLevel";
@@ -41,6 +41,31 @@ describe("headingTag", () => {
 
       expect(section.querySelector("[id='h']")?.localName).toBe(`h${level}`);
       expect(section.querySelectorAll(`h${level}`)).toHaveLength(2);
+    },
+  );
+});
+
+describe("sectionTemplate while busy", () => {
+  const region = (busy?: boolean) =>
+    draw(
+      sectionTemplate({
+        headingId: "h",
+        level: 3,
+        title: "T",
+        testId: "t",
+        content: nothing,
+        busy,
+      }),
+    ).firstElementChild;
+
+  it("marks the section busy", () => {
+    expect(region(true)?.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it.each([false, undefined])(
+    "has no aria-busy when busy is %s, not a false one",
+    (busy) => {
+      expect(region(busy)?.hasAttribute("aria-busy")).toBe(false);
     },
   );
 });
