@@ -8,12 +8,12 @@ import {
   SAMPLE_AREA_LAYER,
   SAMPLE_LINE_LAYER,
 } from "@mapcairn/core";
-import { tokenValues } from "@mapcairn/theme";
 import { render as renderBare } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { ServicesProvider } from "../services";
-import { FeatureGlyph, featureClass, LegendGlyph } from "./FeatureGlyph";
+import { LegendGlyph } from "./FeatureGlyph";
+import { featureClass } from "./glyphSpec";
 
 const catalogue = new FakeMessageCatalogue();
 
@@ -42,40 +42,6 @@ describe("featureClass", () => {
     );
     expect(featureClass(SAMPLE_LINE_LAYER, { kind: "side" }, catalogue)).toBe(
       "Side route",
-    );
-  });
-});
-
-describe("FeatureGlyph", () => {
-  it("draws a point as its marker", () => {
-    const { container } = render(
-      <FeatureGlyph
-        definition={SAMPLE_ALERT_LAYER}
-        fields={{ level: "Red" }}
-      />,
-    );
-    expect(container.querySelector("svg g[fill]")).not.toBeNull();
-    expect(container.querySelector("[data-part='fill']")).toBeNull();
-  });
-
-  it("draws an area with its fill and pattern, and a line with its stroke", () => {
-    const area = render(
-      <FeatureGlyph definition={SAMPLE_AREA_LAYER} fields={{ density: 250 }} />,
-    ).container;
-    expect(area.querySelector("svg")).toHaveAttribute(
-      "data-pattern",
-      "crosshatch",
-    );
-    const line = render(
-      <FeatureGlyph definition={SAMPLE_LINE_LAYER} fields={{ kind: "side" }} />,
-    ).container;
-    expect(line.querySelector("[data-part='line']")).toHaveAttribute(
-      "stroke",
-      tokenValues.dataPalette.blue,
-    );
-    expect(line.querySelector("[data-part='line']")).toHaveAttribute(
-      "stroke-dasharray",
-      "4 3",
     );
   });
 });

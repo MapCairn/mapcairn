@@ -131,11 +131,11 @@ Shapes across the antimeridian: a buffer that would cross it is refused, a shape
 
 ## Time-based data
 
-| Capability                                          | Status                   | Evidence                                                     | Tracked by |
-| --------------------------------------------------- | ------------------------ | ------------------------------------------------------------ | ---------- |
-| Date and date-time controls that fill a layer's URL | has                      | `DateTimeControl`, [Layer definitions](layer-definitions.md) | none       |
-| Playing a layer through its dates                   | lacks                    | none                                                         | [#182]     |
-| Layers that refresh on a timer                      | out of scope by decision | `ROADMAP.md`, "Live refresh of layers"                       | none       |
+| Capability                                          | Status                   | Evidence                                                            | Tracked by |
+| --------------------------------------------------- | ------------------------ | ------------------------------------------------------------------- | ---------- |
+| Date and date-time controls that fill a layer's URL | has                      | `DateTimeControlElement`, [Layer definitions](layer-definitions.md) | none       |
+| Playing a layer through its dates                   | lacks                    | none                                                                | [#182]     |
+| Layers that refresh on a timer                      | out of scope by decision | `ROADMAP.md`, "Live refresh of layers"                              | none       |
 
 ## Printing and export
 

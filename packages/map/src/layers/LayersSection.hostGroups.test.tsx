@@ -9,12 +9,21 @@ import {
   SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
 } from "@mapcairn/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { LayersSection } from "./LayersSection";
 import { useDataLayers } from "./useDataLayers";
+
+// The layer item draws its switch and controls a microtask after its own
+// nodes; these tests query at once.
+drawElementsWithEvents();
 
 const ENGLISH = new FakeMessageCatalogue();
 const AFRIKAANS = new FakeMessageCatalogue({
@@ -52,6 +61,7 @@ function setup(definitions: readonly LayerDefinition[]) {
       </LiveRegionProvider>
     </ServicesProvider>,
   );
+  drawPendingElements();
   return { services, catalogue };
 }
 
