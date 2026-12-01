@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 /**
- * Test support: the sheet's content with one part alone, read from the
- * services and the map as {@link SheetContent} reads it, so a test of one
- * section runs its real hook, binding and element. The section is composed, so
- * a test that queries at once lets it draw (`drawPendingElements`). The app
- * never imports this.
+ * Test support: the sheet, open, with one part alone or with the content the
+ * app draws, read from the services and the map as the app reads them, so a
+ * test of one section runs its real hook, binding and element inside the real
+ * sheet. The section is composed, so a test that queries at once lets it draw
+ * (`drawPendingElements`). The app never imports this.
  */
 
+import type { SheetSection } from "@mapcairn/core";
+import { type Ref, useId } from "react";
+import { type PinCardHandle, Sheet } from "../../chrome/Sheet";
 import {
   type LayersPartProps,
   useLayersPart,
 } from "../../layers/useLayersPart";
+import { useMessages } from "../../services";
 import type { UseDraw } from "../../tools/DrawToolbar";
 import {
   type BasemapPartProps,
@@ -28,44 +32,102 @@ import {
   useSettingsPart,
 } from "../SettingsSection/useSettingsPart";
 import { useShapesPart } from "../ShapesSection/useShapesPart";
-import { SheetFrame, type SheetFrameProps } from "./SheetFrame";
+import type { SheetContentProps } from "./sheetContentProps";
+import type { SheetParts } from "./sheetParts";
+import { useSheetContentParts } from "./useSheetContentParts";
+
+const noop = () => {};
+
+/**
+ * Takes focus off the sheet's title, which has it as the sheet opens, so a
+ * test of focus inside a section starts where a person who has gone elsewhere
+ * would be.
+ */
+export function leaveTitle(): void {
+  (document.activeElement as HTMLElement | null)?.blur();
+}
+
+/** What {@link PartsSheet} draws. */
+interface PartsSheetProps {
+  readonly parts: SheetParts;
+  readonly section?: SheetSection;
+  readonly pinCardRef?: Ref<PinCardHandle>;
+}
+
+/** The open sheet, holding the parts. */
+function PartsSheet({ parts, section, pinCardRef }: PartsSheetProps) {
+  const id = useId();
+  const { t } = useMessages();
+  return (
+    <Sheet
+      id={id}
+      open
+      title={t("app.sheetTitle.mapOptions", {})}
+      detent="half"
+      onClose={noop}
+      onDetentChange={noop}
+      body={{ content: { parts, section } }}
+      pinCardRef={pinCardRef}
+    />
+  );
+}
+
+/** What {@link SheetContent} is told: what the app tells the content, and the pin card's handle. */
+export type SheetContentHarnessProps = SheetContentProps &
+  Pick<PartsSheetProps, "pinCardRef">;
+
+/** The sheet's content as the app draws it, in an open sheet. */
+export function SheetContent({
+  pinCardRef,
+  ...props
+}: SheetContentHarnessProps) {
+  const parts = useSheetContentParts(props);
+  return (
+    <PartsSheet parts={parts} section={props.section} pinCardRef={pinCardRef} />
+  );
+}
+
+/** The Shapes section alone, as a map whose only sheet content is the drawing has it. */
+export function ShapesContent({ draw }: { readonly draw: UseDraw }) {
+  return <PartsSheet parts={{ shapes: useShapesPart(draw) }} />;
+}
 
 /** The Basemap section alone. */
 export function BasemapPart(props: BasemapPartProps) {
-  return <SheetFrame parts={{ basemap: useBasemapPart(props) }} />;
+  return <PartsSheet parts={{ basemap: useBasemapPart(props) }} />;
 }
 
 /** The Pin section alone. */
 export function PinPart({
   pinCardRef,
   ...props
-}: PinPartProps & Pick<SheetFrameProps, "pinCardRef">) {
+}: PinPartProps & Pick<PartsSheetProps, "pinCardRef">) {
   return (
-    <SheetFrame parts={{ pin: usePinPart(props) }} pinCardRef={pinCardRef} />
+    <PartsSheet parts={{ pin: usePinPart(props) }} pinCardRef={pinCardRef} />
   );
 }
 
 /** The Layers section alone. */
 export function LayersPart(props: LayersPartProps) {
-  return <SheetFrame parts={{ layers: useLayersPart(props) }} />;
+  return <PartsSheet parts={{ layers: useLayersPart(props) }} />;
 }
 
 /** The Shapes section alone. */
 export function ShapesPart({ draw }: { readonly draw: UseDraw }) {
-  return <SheetFrame parts={{ shapes: useShapesPart(draw) }} />;
+  return <PartsSheet parts={{ shapes: useShapesPart(draw) }} />;
 }
 
 /** The Save image section alone. */
 export function ExportPart(props: ExportPartProps) {
-  return <SheetFrame parts={{ export: useExportPart(props) }} />;
+  return <PartsSheet parts={{ export: useExportPart(props) }} />;
 }
 
 /** The Settings section alone. */
 export function SettingsPart(props: SettingsPartProps) {
-  return <SheetFrame parts={{ settings: useSettingsPart(props) }} />;
+  return <PartsSheet parts={{ settings: useSettingsPart(props) }} />;
 }
 
 /** The Help section alone. */
 export function HelpPart(props: HelpPartProps) {
-  return <SheetFrame parts={{ help: useHelpPart(props) }} />;
+  return <PartsSheet parts={{ help: useHelpPart(props) }} />;
 }

@@ -26,7 +26,7 @@ import {
 } from "../../reactElementTestHarness";
 import { ActiveMessagesContext } from "../../services/activeMessages";
 import { StandInsContext } from "../../services/standIns";
-import { DirectionsPanel } from "./DirectionsPanel";
+import { DirectionsPanel } from "./directionsPanelHarness";
 import { useDirections } from "./useDirections";
 
 const DEFAULT_DIRECTIONS_NOTE = EN_GB_CATALOGUE["tools.directions.note"];

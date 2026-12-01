@@ -8,7 +8,16 @@ import {
 } from "@mapcairn/core";
 import { act, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui";
 import { type ChromeLayoutValue, useChromeLayout } from "../layoutContext";
@@ -1217,6 +1226,10 @@ describe("chrome internals outside a MapChrome", () => {
 });
 
 describe("MapChrome with a real Sheet", () => {
+  beforeAll(async () => {
+    await privateElements.define();
+  });
+
   function SheetHarness({ detent }: { detent: SheetDetent }) {
     return (
       <Sheet
@@ -1226,9 +1239,7 @@ describe("MapChrome with a real Sheet", () => {
         detent={detent}
         onClose={() => {}}
         onDetentChange={() => {}}
-      >
-        content
-      </Sheet>
+      />
     );
   }
 

@@ -19,6 +19,12 @@ const closedVisibility = {
 } as const;
 
 /**
+ * The sheet element's own box: it takes no room, so the surface is laid out
+ * against the chrome slot as it was before the sheet was an element.
+ */
+export const elementHost = style({ display: "contents" });
+
+/**
  * The sheet or side panel: one element styled by `data-layout`, so its
  * content stays mounted when a rotation or resize changes the layout.
  * Attribute selectors keep these rules above the shared surface look.

@@ -9,7 +9,7 @@ import { useHelpPart } from "../HelpSection/useHelpPart";
 import { usePinPart } from "../PinSection/usePinPart";
 import { useSettingsPart } from "../SettingsSection/useSettingsPart";
 import { useShapesPart } from "../ShapesSection/useShapesPart";
-import type { SheetContentProps } from "./SheetContent";
+import type { SheetContentProps } from "./sheetContentProps";
 import type { SheetParts } from "./sheetParts";
 
 /**

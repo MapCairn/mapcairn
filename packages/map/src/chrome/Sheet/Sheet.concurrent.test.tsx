@@ -2,13 +2,18 @@
 // Copyright MapCairn contributors
 import { act } from "@testing-library/react";
 import { Suspense, startTransition, use, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { privateElements } from "../../lit/privateElements";
 import { ChromeLayoutProvider } from "../layoutContext";
 import { ChromeSurfaceContext } from "../MapChrome/chromeSurface";
 import { renderChrome, testChromeLayout } from "../MapChrome/chromeTestHarness";
 import { Sheet } from "./Sheet";
 
 const NEVER = new Promise<never>(() => {});
+
+beforeAll(async () => {
+  await privateElements.define();
+});
 
 describe("Sheet when a render is not committed", () => {
   it("clears the sheet edge through the publisher that was committed, not one from a render that was thrown away", async () => {
@@ -48,9 +53,7 @@ describe("Sheet when a render is not committed", () => {
                 onClose={vi.fn()}
                 detent="half"
                 onDetentChange={vi.fn()}
-              >
-                <button type="button">Option</button>
-              </Sheet>
+              />
             </ChromeSurfaceContext.Provider>
           </ChromeLayoutProvider>
           <Suspender suspended={abandoned} />

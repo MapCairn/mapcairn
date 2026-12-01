@@ -8,6 +8,7 @@
 import { defineCredits } from "../chrome/Attribution/CreditsElement";
 import { defineEndStack } from "../chrome/EndStack/EndStackElement";
 import { defineReadout } from "../chrome/MapReadout/ReadoutElement";
+import { defineSheet } from "../chrome/Sheet/SheetElement";
 import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
 import { defineDateTimeControl } from "../layers/DateTimeControlElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
@@ -63,6 +64,7 @@ export function definePrivateElements(): PrivateElementTags {
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),
     shapes: defineShapesSection(),
+    sheet: defineSheet(),
     sheetContent: defineSheetContent(),
     slider: defineSlider(),
     switch: defineSwitch(),

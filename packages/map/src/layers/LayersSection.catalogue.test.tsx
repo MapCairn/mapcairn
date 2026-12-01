@@ -14,7 +14,10 @@ import {
 } from "@mapcairn/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
+import {
+  LayersPart as LayersSection,
+  leaveTitle,
+} from "../panels/SheetContent/sheetPartHarness";
 import {
   actAndDraw as act,
   drawElementsWithEvents,
@@ -248,6 +251,7 @@ describe("the Layers section when the catalogue fails", () => {
   it("leaves focus alone when Try again goes without having had it", () => {
     const catalogue = loadingCatalogue();
     show(catalogue);
+    leaveTitle();
     readyWith(catalogue, { refresh: "failed" });
     readyWith(catalogue);
     expect(screen.getByRole("heading", { name: "Layers" })).not.toHaveFocus();
