@@ -43,11 +43,13 @@ import type { StopRowContent, StopsContent } from "./directionsContent";
  *
  * It holds no copy and keeps no stops: its parent hands it the words and rows
  * (`stopsContent`) and is told by the callback properties what a person did.
- * Each row is keyed by its stop's id, so a row that moves keeps its nodes. A button that cannot be used
- * (the first stop's Move up, an adding button while the list is full) is
- * `aria-disabled` and stays focusable, and a press does nothing. The heading
- * is the same node on every draw and can take script focus, which the parent
- * gives it when a Remove takes the focused button away.
+ * Each row is keyed by its stop's id, so a row that moves keeps its nodes. A
+ * button that cannot be used (the first stop's Move up, the last stop's Move
+ * down, an adding button while the list is full) is `aria-disabled` and stays
+ * focusable, and a press does nothing. The heading can take script focus,
+ * which the parent gives it when a Remove takes the focused button away. It is
+ * the same node while the level and the id stay the same; a new level draws
+ * a new tag.
  */
 export class DirectionsStopsElement extends SectionElement {
   static override properties: PropertyDeclarations = {
