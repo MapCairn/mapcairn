@@ -29,7 +29,7 @@ export const CONNECTION_SETTLE_MS = 1_500;
 /** `IDENTIFY_FEEDBACK_MS` in `packages/map/src/layers/identifyFeedback.ts`. */
 export const IDENTIFY_FEEDBACK_MS = 400;
 
-/** `SUGGEST_DEBOUNCE_MS` in `packages/map/src/tools/SearchPill/useSuggestions.ts`. */
+/** `SUGGEST_DEBOUNCE_MS` in `packages/map/src/tools/SearchPill/suggestionsSession.ts`. */
 export const SUGGEST_DEBOUNCE_MS = 275;
 
 /**

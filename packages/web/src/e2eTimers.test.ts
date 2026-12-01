@@ -59,7 +59,7 @@ describe("the browser tests' copies of the app's timers", () => {
         "SCALE_BAR_IDLE_MS",
       ),
       SUGGEST_DEBOUNCE_MS: declaredMs(
-        "tools/SearchPill/useSuggestions.ts",
+        "tools/SearchPill/suggestionsSession.ts",
         "SUGGEST_DEBOUNCE_MS",
       ),
       TILE_LAYER_SLOW_MS,
