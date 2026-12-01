@@ -1,23 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  type Bounds,
-  type LatLng,
-  MAX_DIRECTION_STOPS,
-  type TravelMode,
-} from "@mapcairn/core";
+import type { Bounds, LatLng, TravelMode } from "@mapcairn/core";
 import {
   Bicycle,
   Car,
-  CaretDown,
-  CaretUp,
-  Crosshair,
   Footprints,
-  MapPin,
   Path,
   Trash,
   Warning,
-  X,
 } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useId, useMemo, useRef } from "react";
 import { PrivatePart } from "../../lit/PrivatePart";
@@ -32,13 +22,12 @@ import {
 import { useAnyStandIn } from "../../services/standIns";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
-import { IconButton } from "../../ui/IconButton";
-import { Isolate } from "../../ui/Isolate";
 import { useAnnounce } from "../../ui/LiveRegion";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { VisuallyHidden } from "../../ui/VisuallyHidden";
 import * as styles from "./Directions.css";
 import type { DirectionsResultElement } from "./DirectionsResultElement";
+import type { DirectionsStopsElement } from "./DirectionsStopsElement";
 import {
   areaButton,
   areaOptions,
@@ -48,7 +37,7 @@ import {
   modeOptions,
   resultContent,
   routeBusy,
-  stopRows,
+  stopsContent,
 } from "./directionsContent";
 import type { PlaceSearchElement } from "./PlaceSearchElement";
 import { placeSearchContent } from "./placeSearchContent";
@@ -144,7 +133,7 @@ export function DirectionsPanel({
   const { reducedMotion } = usePreferences();
   const hasPlaceSearch = !useAnyStandIn("search");
   const centre = useFreeCentre();
-  const stopsHeading = useRef<HTMLHeadingElement>(null);
+  const stopsElement = useRef<DirectionsStopsElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const Heading = `h${headingLevel}` as const;
   const stopsId = useId();
@@ -157,8 +146,13 @@ export function DirectionsPanel({
   const busy = state.status === "loading";
   const full = !directions.canAddStop;
   const needsTwo = stops.length < 2;
-  const rows = stopRows(messages, stops);
   const elements = useLoadedPrivateElements();
+  const hasPin = pin !== null;
+  // A new object would draw the group again on every commit.
+  const stopsWords = useMemo(
+    () => stopsContent(messages, stops, { full, hasPin }),
+    [messages, stops, full, hasPin],
+  );
   const searchWords = useMemo(() => placeSearchContent(messages), [messages]);
   const outcome = state.status === "done" ? state.result : null;
   // A new object would draw the card again on every commit, so the words are
@@ -185,94 +179,38 @@ export function DirectionsPanel({
     }
   };
 
+  const addPin = () => {
+    if (pin) {
+      directions.addStop(pin, t("tools.directions.droppedPin", {}));
+    }
+  };
+
   const remove = (id: string) => {
-    removeStopKeepingFocus(directions.removeStop, id, stopsHeading.current);
+    removeStopKeepingFocus(
+      directions.removeStop,
+      id,
+      stopsElement.current?.heading ?? null,
+    );
   };
 
   return (
     <div className={styles.panel} data-testid="directions-panel">
-      <section className={styles.group} aria-labelledby={stopsId}>
-        <Heading
-          id={stopsId}
-          ref={stopsHeading}
-          tabIndex={-1}
-          className={styles.groupHeading}
-        >
-          {t("tools.directions.stops", {})}
-        </Heading>
-        <p className={styles.hint}>{t("tools.directions.stopsHint", {})}</p>
-        {stops.length > 0 ? (
-          <ol className={styles.stopList} data-testid="directions-stops">
-            {rows.map((row) => (
-              <li
-                key={row.id}
-                className={styles.stopRow}
-                data-testid="directions-stop-row"
-              >
-                <span className={styles.badge} aria-hidden="true">
-                  {row.letter}
-                </span>
-                <span className={styles.stopName}>
-                  <VisuallyHidden>{row.prefix} </VisuallyHidden>
-                  <Isolate figure={row.name.figure}>{row.name.text}</Isolate>
-                </span>
-                <span className={styles.stopActions}>
-                  <IconButton
-                    label={row.moveUp.label}
-                    icon={CaretUp}
-                    size="compact"
-                    disabled={row.moveUp.disabled}
-                    onClick={() => directions.moveStop(row.id, -1)}
-                  />
-                  <IconButton
-                    label={row.moveDown.label}
-                    icon={CaretDown}
-                    size="compact"
-                    disabled={row.moveDown.disabled}
-                    onClick={() => directions.moveStop(row.id, 1)}
-                  />
-                  <IconButton
-                    label={row.remove.label}
-                    icon={X}
-                    size="compact"
-                    data-testid="directions-remove"
-                    onClick={() => remove(row.id)}
-                  />
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : null}
-        <div className={styles.actions}>
-          <Button
-            variant="secondary"
-            icon={Crosshair}
-            disabled={full}
-            data-testid="directions-add-centre"
-            onClick={addAtCentre}
-          >
-            {t("tools.directions.addAtCentre", {})}
-          </Button>
-          {pin ? (
-            <Button
-              variant="secondary"
-              icon={MapPin}
-              disabled={full}
-              data-testid="directions-add-pin"
-              onClick={() =>
-                directions.addStop(pin, t("tools.directions.droppedPin", {}))
-              }
-            >
-              {t("tools.directions.addPin", {})}
-            </Button>
-          ) : null}
-        </div>
-        {full ? (
-          <p className={styles.hint}>
-            {t("tools.directions.full", { max: MAX_DIRECTION_STOPS })}
-          </p>
-        ) : null}
-      </section>
+      {elements.status === "ready" ? (
+        <PrivatePart<DirectionsStopsElement>
+          tag={elements.value.directionsStops}
+          className={styles.elementHost}
+          elementRef={stopsElement}
+          configure={(group) => {
+            group.headingId = stopsId;
+            group.headingLevel = headingLevel;
+            group.content = stopsWords;
+            group.addAtCentre = addAtCentre;
+            group.addPin = addPin;
+            group.moveStop = directions.moveStop;
+            group.removeStop = remove;
+          }}
+        />
+      ) : null}
 
       <section className={styles.group} aria-labelledby={routeId}>
         {/* The controls name themselves, and the room matters on a half-height sheet. */}

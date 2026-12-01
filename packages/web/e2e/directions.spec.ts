@@ -166,6 +166,26 @@ for (const viewport of VIEWPORTS) {
         );
       });
 
+      test("draws the stops with an element that adds no box, so their group is laid out as a child of the panel", async ({
+        page,
+        mapPage,
+      }) => {
+        await mapPage.goto(START);
+        await openDirections(mapPage);
+
+        const group = page.getByRole("region", { name: "Stops" });
+        await expect(group).toBeVisible();
+        const host = group.locator("xpath=..");
+        expect(await host.evaluate((element) => element.localName)).toMatch(
+          /^mapcairn-directions-stops-\d+$/,
+        );
+        await expect(host).toHaveCSS("display", "contents");
+        await expect(host.locator("xpath=..")).toHaveAttribute(
+          "data-testid",
+          "directions-panel",
+        );
+      });
+
       test("draws the place search with an element that adds no box, so its group is laid out as a child of the panel", async ({
         page,
         mapPage,

@@ -19,6 +19,7 @@ import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElement";
+import { defineDirectionsStops } from "../tools/Directions/DirectionsStopsElement";
 import { definePlaceSearch } from "../tools/Directions/PlaceSearchElement";
 import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
@@ -35,6 +36,7 @@ export function definePrivateElements(): PrivateElementTags {
     basemap: defineBasemapPicker(),
     catalogueStatus: defineCatalogueStatus(),
     directionsResult: defineDirectionsResult(),
+    directionsStops: defineDirectionsStops(),
     dateTime: defineDateTimeControl(),
     draw: defineDrawToolbar(),
     export: defineExportSection(),

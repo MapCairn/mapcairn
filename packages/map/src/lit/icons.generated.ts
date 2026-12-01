@@ -27,6 +27,12 @@ export const ARROW_U_UP_RIGHT_ICON = {
   path: "M170.34,130.34,204.69,96H88a48,48,0,0,0,0,96h88a8,8,0,0,1,0,16H88A64,64,0,0,1,88,80H204.69L170.34,45.66a8,8,0,0,1,11.32-11.32l48,48a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32-11.32Z",
 } as const;
 
+/** The `caret-down` icon. */
+export const CARET_DOWN_ICON = {
+  viewBox: "0 0 256 256",
+  path: "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+} as const;
+
 /** The `caret-left` icon. */
 export const CARET_LEFT_ICON = {
   viewBox: "0 0 256 256",
@@ -37,6 +43,12 @@ export const CARET_LEFT_ICON = {
 export const CARET_RIGHT_ICON = {
   viewBox: "0 0 256 256",
   path: "M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z",
+} as const;
+
+/** The `caret-up` icon. */
+export const CARET_UP_ICON = {
+  viewBox: "0 0 256 256",
+  path: "M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z",
 } as const;
 
 /** The `check` icon. */

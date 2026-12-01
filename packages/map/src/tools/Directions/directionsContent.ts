@@ -7,6 +7,7 @@ import {
   formatDistance,
   formatDuration,
   formatLatLng,
+  MAX_DIRECTION_STOPS,
   type Message,
   type MessageCatalogue,
   message,
@@ -151,6 +152,52 @@ export function stopRows(
       remove: { label: t("tools.directions.remove", { letter }) },
     };
   });
+}
+
+/** The Stops group: its words, its rows and the buttons that add a stop. */
+export interface StopsContent {
+  /** The group's heading. */
+  readonly heading: string;
+  /** What to do to add a stop. */
+  readonly hint: string;
+  /** The rows of the list, none while there are no stops. */
+  readonly rows: readonly StopRowContent[];
+  /** The text of the button that adds a stop at the map centre. */
+  readonly addAtCentre: string;
+  /** The text of the button that adds the dropped pin, or null when there is no pin. */
+  readonly addPin: string | null;
+  /** Whether no stop can be added: the adding buttons are disabled. */
+  readonly full: boolean;
+  /** Says no more stops fit, or null while they do. */
+  readonly fullHint: string | null;
+}
+
+/** What {@link stopsContent} reads besides the stops. */
+export interface StopsOptions {
+  /** Whether the list holds as many stops as it can. */
+  readonly full: boolean;
+  /** Whether a pin has been dropped, which can be added as a stop. */
+  readonly hasPin: boolean;
+}
+
+/** The Stops group, with every word looked up by key. */
+export function stopsContent(
+  messages: MessageCatalogue,
+  stops: readonly DirectionStop[],
+  { full, hasPin }: StopsOptions,
+): StopsContent {
+  const { t } = messages;
+  return {
+    heading: t("tools.directions.stops", {}),
+    hint: t("tools.directions.stopsHint", {}),
+    rows: stopRows(messages, stops),
+    addAtCentre: t("tools.directions.addAtCentre", {}),
+    addPin: hasPin ? t("tools.directions.addPin", {}) : null,
+    full,
+    fullHint: full
+      ? t("tools.directions.full", { max: MAX_DIRECTION_STOPS })
+      : null,
+  };
 }
 
 /** The ways of travelling, in the order the choice shows them. */
