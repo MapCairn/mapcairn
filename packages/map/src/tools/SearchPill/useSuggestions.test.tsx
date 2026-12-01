@@ -6,7 +6,8 @@ import {
   type SearchResult,
 } from "@mapcairn/core";
 import { act, renderHook } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { type ReactNode, StrictMode } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../../services/ServicesProvider";
 import {
@@ -14,8 +15,8 @@ import {
   SUGGEST_COOLDOWN_MS,
   SUGGEST_DEBOUNCE_MS,
   SUGGEST_FAILURE_LIMIT,
-  useSuggestions,
-} from "./useSuggestions";
+} from "./suggestionsSession";
+import { useSuggestions } from "./useSuggestions";
 
 const announce = vi.hoisted(() => vi.fn());
 const messages = vi.hoisted(() => [] as unknown[]);
@@ -350,6 +351,58 @@ describe("useSuggestions", () => {
     expect(result.current).toEqual([]);
     expect(fake.suggestCalls).toHaveLength(0);
     expect(announce).not.toHaveBeenCalled();
+  });
+
+  it("asks once under StrictMode, which mounts its effects twice", async () => {
+    const services = createFakeServices();
+    services.fakes.suggestions.setDefaultResults([CAPE_TOWN]);
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <StrictMode>
+        <ServicesProvider services={services}>{children}</ServicesProvider>
+      </StrictMode>
+    );
+    const { result } = renderHook(() => useSuggestions("cape", true), {
+      wrapper,
+    });
+    await advance(SUGGEST_DEBOUNCE_MS);
+    expect(services.fakes.suggestions.suggestCalls).toHaveLength(1);
+    expect(result.current).toEqual([CAPE_TOWN]);
+  });
+
+  it("renders on the server with no suggestions and asks nothing", () => {
+    const services = createFakeServices();
+    services.fakes.suggestions.setDefaultResults([CAPE_TOWN]);
+    function Count() {
+      return <p>{useSuggestions("cape", true).length}</p>;
+    }
+    const html = renderToString(
+      <ServicesProvider services={services}>
+        <Count />
+      </ServicesProvider>,
+    );
+    expect(html).toBe("<p>0</p>");
+    expect(services.fakes.suggestions.suggestCalls).toHaveLength(0);
+  });
+
+  it("asks the new provider when the services change under a settled text", async () => {
+    const first = createFakeServices();
+    const second = createFakeServices();
+    second.fakes.suggestions.setDefaultResults([CAPRICORN]);
+    let services = first;
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <ServicesProvider services={services}>{children}</ServicesProvider>
+    );
+    const { result, rerender } = renderHook(
+      () => useSuggestions("cape", true),
+      { wrapper },
+    );
+    await advance(SUGGEST_DEBOUNCE_MS);
+    services = second;
+    rerender();
+    await advance(SUGGEST_DEBOUNCE_MS);
+    expect(first.fakes.suggestions.suggestCalls).toHaveLength(1);
+    expect(second.fakes.suggestions.suggestCalls).toHaveLength(1);
+    expect(result.current).toEqual([CAPRICORN]);
   });
 
   describe("when the service fails", () => {

@@ -3,6 +3,12 @@
 import { focusRing, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
+/**
+ * The private element that draws the card adds no box of its own, so the card
+ * is laid out as a child of the chrome's tour slot, as it was before.
+ */
+export const elementHost = style({ display: "contents" });
+
 /** The card: heading, progress, text and a row of buttons, stacked. */
 export const card = style({
   display: "flex",

@@ -11,7 +11,7 @@ import { FocusRegistryProvider, useFocusReturn } from "../../chrome";
 import { ServicesProvider } from "../../services/ServicesProvider";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { SearchPill, type SearchPillProps } from "./SearchPill";
-import { SUGGEST_DEBOUNCE_MS } from "./useSuggestions";
+import { SUGGEST_DEBOUNCE_MS } from "./suggestionsSession";
 
 const CAPE_TOWN: SearchResult = {
   id: "ct",
