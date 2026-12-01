@@ -15,9 +15,9 @@ import { type ReactNode, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { LayersSection } from "./LayersSection";
 import { useDataLayers } from "./useDataLayers";
 
 const options = {

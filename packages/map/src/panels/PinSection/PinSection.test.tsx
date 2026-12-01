@@ -8,18 +8,39 @@ import {
   type SearchResult,
   type Services,
 } from "@mapcairn/core";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import {
+  fireEvent,
+  render as renderTree,
+  screen,
+} from "@testing-library/react";
+import { createRef, type ReactNode, type Ref } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services/ServicesProvider";
 import { StandInsContext } from "../../services/standIns";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import {
-  type PinCardHandle,
-  PinSection,
-  type PinSectionProps,
-} from "./PinSection";
+import type { PinCardHandle } from "../SheetContent";
+import { PinPart } from "../SheetContent/sheetPartHarness";
+
+drawElementsWithEvents();
+
+/** Testing Library's render, which also draws the elements it brings in, as a re-render does. */
+function render(node: ReactNode) {
+  const view = renderTree(node);
+  drawPendingElements();
+  return {
+    ...view,
+    rerender: (next: ReactNode) => {
+      view.rerender(next);
+      drawPendingElements();
+    },
+  };
+}
 
 const POSITION: LatLng = { lat: -26.2041, lng: 28.0473 };
 const MOVED: LatLng = { lat: -33.9, lng: 18.4 };
@@ -38,9 +59,7 @@ interface Options {
   readonly onClear?: () => void;
   readonly lookupNote?: string;
   readonly onDropPin?: () => void;
-  readonly headingLevel?: PinSectionProps["headingLevel"];
-  readonly headingRef?: PinSectionProps["headingRef"];
-  readonly cardRef?: PinSectionProps["cardRef"];
+  readonly cardRef?: Ref<PinCardHandle>;
 }
 
 function tree(services: Fakes, options: Options = {}, standIns?: Set<string>) {
@@ -48,7 +67,7 @@ function tree(services: Fakes, options: Options = {}, standIns?: Set<string>) {
   const section = (
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <PinSection
+        <PinPart
           pin={
             position === null
               ? undefined
@@ -58,10 +77,8 @@ function tree(services: Fakes, options: Options = {}, standIns?: Set<string>) {
                   lookupNote: options.lookupNote,
                 }
           }
-          onDropPin={options.onDropPin ?? vi.fn()}
-          headingLevel={options.headingLevel}
-          headingRef={options.headingRef}
-          cardRef={options.cardRef}
+          dropPin={options.onDropPin ?? vi.fn()}
+          pinCardRef={options.cardRef}
         />
       </LiveRegionProvider>
     </ServicesProvider>
@@ -122,19 +139,6 @@ describe("PinSection", () => {
       expect(
         screen.getByRole("heading", { name: "Pin", level: 3 }),
       ).toBeInTheDocument();
-    });
-
-    it("follows the heading level it is given", () => {
-      setup({ position: null, headingLevel: 4 });
-      expect(screen.getByRole("heading", { level: 4 })).toBeInTheDocument();
-    });
-
-    it("hands the heading to the sheet", () => {
-      const headingRef = createRef<HTMLHeadingElement>();
-      setup({ position: null, headingRef });
-      expect(headingRef.current).toBe(
-        screen.getByRole("heading", { name: "Pin" }),
-      );
     });
 
     it("drops a pin from the button, with or without a pin on the map", () => {
@@ -219,21 +223,15 @@ describe("PinSection", () => {
       const state = vi
         .spyOn(privateElements, "state")
         .mockReturnValue({ status: "loading" });
-      const seen: (HTMLElement | null)[] = [];
-      const headingRef = (drawn: HTMLHeadingElement | null) => {
-        seen.push(drawn);
-      };
-      const { rerenderWith } = setup({ headingRef });
+      const { rerenderWith } = setup();
 
       expect(screen.queryByRole("region")).toBeNull();
       expect(screen.queryByTestId("drop-pin-button")).toBeNull();
-      expect(seen.at(-1)).toBeNull();
 
       state.mockRestore();
-      rerenderWith({ headingRef });
+      rerenderWith({});
 
       expect(screen.getByRole("region", { name: "Pin" })).toBeInTheDocument();
-      expect(seen.at(-1)).toBe(screen.getByRole("heading", { name: "Pin" }));
     });
 
     it("has no inline styles", () => {
@@ -251,13 +249,13 @@ describe("PinSection", () => {
       expect(seen).toEqual([screen.getByRole("heading", { name: "Pin" })]);
     });
 
-    it("moves focus to the card's heading when the sheet asks, and does nothing without a pin", () => {
+    it("moves focus to the card's heading when the sheet asks, and does nothing without a pin", async () => {
       const cardRef = createRef<PinCardHandle>();
       const { rerenderWith } = setup({ position: null, cardRef });
-      expect(() => cardRef.current?.focusCard()).not.toThrow();
+      await act(async () => cardRef.current?.focusCard());
       expect(document.body).toHaveFocus();
       rerenderWith({ position: POSITION });
-      act(() => cardRef.current?.focusCard());
+      await act(async () => cardRef.current?.focusCard());
       expect(
         screen.getByRole("heading", { name: "Dropped pin" }),
       ).toHaveFocus();

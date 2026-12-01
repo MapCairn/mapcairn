@@ -9,12 +9,25 @@ import {
   SAMPLE_FEED_LAYER,
 } from "@mapcairn/core";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { createRef, useEffect, useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useDataLayers } from "../../layers";
-import { drawPendingElements } from "../../reactElementTestHarness";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
+import { useDraw } from "../../tools/DrawToolbar";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { SheetContent, type SheetContentProps } from "./SheetContent";
+import {
+  ShapesContent,
+  SheetContent,
+  type SheetContentProps,
+} from "./SheetContent";
+import type { PinCardHandle } from "./SheetFrame";
+
+drawElementsWithEvents();
 
 const PIN = { position: { lat: -26.2, lng: 28.04 }, onClear: vi.fn() };
 
@@ -71,8 +84,10 @@ function renderContent({
     ...view,
     onBasemapChange,
     onDropPin,
-    update: (next: Partial<SheetContentProps>) =>
-      view.rerender(tree(services, { ...base, ...next })),
+    update: (next: Partial<SheetContentProps>) => {
+      view.rerender(tree(services, { ...base, ...next }));
+      drawPendingElements();
+    },
   };
 }
 
@@ -147,12 +162,14 @@ describe("SheetContent structure", () => {
     }
   });
 
-  it("swaps the groups when the section moves between them", () => {
+  it("swaps the groups when the section moves between them", async () => {
     const { update } = renderContent({ props: { section: "basemap" } });
     update({ section: "settings" });
+    await act(async () => {});
     expect(sectionHeadings()).toEqual(["Settings", "Help"]);
     expect(screen.getByRole("heading", { name: "Settings" })).toHaveFocus();
     update({ section: "basemap" });
+    await act(async () => {});
     expect(sectionHeadings()).toEqual(["Basemap", "Pin", "Save image"]);
     expect(screen.getByRole("heading", { name: "Basemap" })).toHaveFocus();
   });
@@ -336,15 +353,19 @@ describe("SheetContent section focus", () => {
 
   const heading = (name: string) =>
     screen.getByRole("heading", { name, level: 3 });
+  /** The content moves focus once all it composes has drawn. */
+  const settle = () => act(async () => {});
 
-  it("does nothing without a section", () => {
+  it("does nothing without a section", async () => {
     renderContent();
+    await settle();
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(document.body).toHaveFocus();
   });
 
-  it("focuses and scrolls to the section it opens on", () => {
+  it("focuses and scrolls to the section it opens on", async () => {
     renderContent({ props: { section: "settings" } });
+    await settle();
     expect(heading("Settings")).toHaveFocus();
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     expect(scrollIntoView.mock.contexts[0]).toBe(heading("Settings"));
@@ -354,8 +375,9 @@ describe("SheetContent section focus", () => {
     });
   });
 
-  it("scrolls without animation under reduced motion", () => {
+  it("scrolls without animation under reduced motion", async () => {
     renderContent({ props: { section: "help" }, reducedMotion: true });
+    await settle();
     expect(heading("Help")).toHaveFocus();
     expect(scrollIntoView).toHaveBeenCalledWith({
       block: "start",
@@ -363,41 +385,120 @@ describe("SheetContent section focus", () => {
     });
   });
 
-  it("moves to a new section when the prop changes", () => {
+  it("moves to a new section when the prop changes", async () => {
     const { update } = renderContent({ props: { section: "basemap" } });
+    await settle();
     expect(heading("Basemap")).toHaveFocus();
     update({ section: "pin" });
+    await settle();
     expect(heading("Pin")).toHaveFocus();
     expect(scrollIntoView).toHaveBeenCalledTimes(2);
     expect(scrollIntoView.mock.contexts[1]).toBe(heading("Pin"));
   });
 
-  it("does not steal focus again on a re-render with the same section", () => {
+  it("does not steal focus again on a re-render with the same section", async () => {
     const { update } = renderContent({ props: { section: "help" } });
+    await settle();
     (document.activeElement as HTMLElement).blur();
     update({ pin: PIN });
+    await settle();
     expect(document.body).toHaveFocus();
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
-  it("focuses the Layers heading when layers exist", () => {
+  it("focuses the Layers heading when layers exist", async () => {
     renderContent({
       props: { section: "layers" },
       layers: [SAMPLE_FEED_LAYER],
     });
+    await settle();
     expect(heading("Layers")).toHaveFocus();
   });
 
-  it("does nothing for the Layers section when there are no layers", () => {
+  it("does nothing for the Layers section when there are no layers", async () => {
     renderContent({ props: { section: "layers" } });
+    await settle();
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(document.body).toHaveFocus();
   });
 
-  it("moves focus off a section and back to none without error", () => {
+  it("moves focus off a section and back to none without error", async () => {
     const { update } = renderContent({ props: { section: "pin" } });
+    await settle();
     update({ section: undefined });
+    await settle();
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves focus with a parent that focuses its title as the content opens", async () => {
+    function Sheet() {
+      const title = useRef<HTMLHeadingElement>(null);
+      useEffect(() => {
+        title.current?.focus();
+      }, []);
+      return (
+        <>
+          <h2 ref={title} tabIndex={-1}>
+            Sheet title
+          </h2>
+          <SheetContent
+            section="settings"
+            basemapId="liberty"
+            onBasemapChange={vi.fn()}
+            onDropPin={vi.fn()}
+          />
+        </>
+      );
+    }
+    render(
+      <ServicesProvider services={createFakeServices()}>
+        <LiveRegionProvider>
+          <Sheet />
+        </LiveRegionProvider>
+      </ServicesProvider>,
+    );
+    await settle();
+
+    expect(screen.getByRole("heading", { name: "Sheet title" })).toHaveFocus();
+    expect(scrollIntoView.mock.contexts[0]).toBe(heading("Settings"));
+  });
+
+  it("hands the parent a way to focus the pin's card", async () => {
+    const pinCardRef = createRef<PinCardHandle>();
+    renderContent({ props: { pin: PIN, pinCardRef } });
+
+    await act(async () => pinCardRef.current?.focusCard());
+
+    expect(screen.getByTestId("pin-card-heading")).toHaveFocus();
+  });
+});
+
+describe("the content of a map whose only part is the drawing", () => {
+  function Drawing() {
+    const draw = useDraw({
+      units: "metric",
+      active: true,
+      getAdapter: () => null,
+    });
+    return <ShapesContent draw={draw} />;
+  }
+
+  it("is the Shapes section alone, in the sheet's content", () => {
+    render(
+      <ServicesProvider services={createFakeServices()}>
+        <LiveRegionProvider>
+          <Drawing />
+        </LiveRegionProvider>
+      </ServicesProvider>,
+    );
+    drawPendingElements();
+
+    const content = within(screen.getByTestId("sheet-content"));
+    expect(
+      content
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["Shapes"]);
   });
 });
 

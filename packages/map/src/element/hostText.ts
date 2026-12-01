@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { type MessageCatalogue, resolveText } from "@mapcairn/core";
-import type { HelpAbout } from "../panels/HelpSection";
+import type { HelpAbout } from "../panels/HelpSection/helpAbout";
 import { useMessages } from "../services";
 import type { MapCairnOptions, MountLink } from "./types";
 

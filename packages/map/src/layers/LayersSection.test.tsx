@@ -40,6 +40,7 @@ import {
   testMapContext,
 } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
+import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
 import {
   actAndDraw as act,
   drawElementsWithEvents,
@@ -47,7 +48,7 @@ import {
 } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { LayersSection } from "./LayersSection";
+
 import { SHOW_ON_MAP_MIN_ZOOM } from "./reveal";
 import { type DataLayers, useDataLayers } from "./useDataLayers";
 

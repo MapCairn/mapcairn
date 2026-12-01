@@ -14,6 +14,7 @@ import {
 } from "@mapcairn/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
 import {
   actAndDraw as act,
   drawElementsWithEvents,
@@ -21,8 +22,8 @@ import {
 } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { LayersSection, type LayersSectionProps } from "./LayersSection";
 import { useDataLayers } from "./useDataLayers";
+import type { LayersPartProps as LayersSectionProps } from "./useLayersPart";
 
 // The layer item draws its switch and controls a microtask after its own
 // nodes; these tests query at once.

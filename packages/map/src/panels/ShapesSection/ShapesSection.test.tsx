@@ -9,8 +9,7 @@ import {
   MemorySettingsStore,
   type Services,
 } from "@mapcairn/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { type ComponentProps, createRef, type Ref } from "react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChromeLayoutProvider } from "../../chrome/layoutContext";
 import {
@@ -20,11 +19,18 @@ import {
 import { MapContext } from "../../host";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
 import { privateElements } from "../../lit/privateElements";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
 import { StandInsContext } from "../../services/standIns";
 import { type UseDraw, useDraw } from "../../tools/DrawToolbar";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { ShapesSection } from "./ShapesSection";
+import { ShapesPart } from "../SheetContent/sheetPartHarness";
+
+drawElementsWithEvents();
 
 const p = (lng: number, lat: number): LatLng => ({ lat, lng });
 const TRIANGLE = [p(2.35, 48.85), p(2.36, 48.85), p(2.35, 48.86)];
@@ -35,32 +41,30 @@ afterEach(() => {
   document.documentElement.removeAttribute("dir");
 });
 
-function Harness({ headingLevel }: { headingLevel?: 3 | 4 }) {
+function Harness() {
   const draw = useDraw({
     units: "metric",
     active: true,
     getAdapter: () => null,
   });
   drawApi = draw;
-  return (
-    <ShapesSection draw={draw} {...(headingLevel ? { headingLevel } : {})} />
-  );
+  return <ShapesPart draw={draw} />;
 }
 
 function renderSection(
   services: FakeServices = createFakeServices(),
-  headingLevel?: 3 | 4,
   adapter: FakeMapAdapter | null = null,
 ) {
   render(
     <ServicesProvider services={services}>
       <LiveRegionProvider>
         <MapContext.Provider value={testMapContext({ adapter })}>
-          <Harness headingLevel={headingLevel} />
+          <Harness />
         </MapContext.Provider>
       </LiveRegionProvider>
     </ServicesProvider>,
   );
+  drawPendingElements();
   return services;
 }
 
@@ -90,13 +94,6 @@ describe("ShapesSection", () => {
     );
     expect(
       screen.getByRole("heading", { name: "Shapes", level: 3 }),
-    ).toBeInTheDocument();
-  });
-
-  it("follows the heading level it is given", () => {
-    renderSection(createFakeServices(), 4);
-    expect(
-      screen.getByRole("heading", { name: "Export", level: 5 }),
     ).toBeInTheDocument();
   });
 
@@ -210,7 +207,7 @@ describe("ShapesSection", () => {
   it("imports a file from its button, lists the shapes and fits the map to them", async () => {
     const adapter = new FakeMapAdapter();
     const fit = vi.spyOn(adapter, "fitBounds");
-    const services = renderSection(createFakeServices(), undefined, adapter);
+    const services = renderSection(createFakeServices(), adapter);
     expect(
       screen.getByRole("heading", { name: "Import", level: 4 }),
     ).toBeInTheDocument();
@@ -255,6 +252,7 @@ describe("ShapesSection", () => {
         </LiveRegionProvider>
       </ServicesProvider>,
     );
+    drawPendingElements();
     fireEvent.click(screen.getByTestId("shapes-import"));
     await act(async () => {
       services.fakes.fileOpener.choose(POINTS_FILE);
@@ -268,7 +266,7 @@ describe("ShapesSection", () => {
   it("shows why a file was refused, and fits nothing", async () => {
     const adapter = new FakeMapAdapter();
     const fit = vi.spyOn(adapter, "fitBounds");
-    const services = renderSection(createFakeServices(), undefined, adapter);
+    const services = renderSection(createFakeServices(), adapter);
     fireEvent.click(screen.getByTestId("shapes-import"));
     await act(async () => {
       services.fakes.fileOpener.choose({ name: "a.txt", text: "hello" });
@@ -462,66 +460,33 @@ describe("ShapesSection hand-offs to its element", () => {
     vi.restoreAllMocks();
   });
 
-  function Part({
-    headingRef,
-    headingLevel,
-  }: {
-    headingRef?: Ref<HTMLHeadingElement>;
-    headingLevel?: 3 | 4;
-  }) {
-    const draw = useDraw({
-      units: "metric",
-      active: true,
-      getAdapter: () => null,
-    });
-    drawApi = draw;
-    return (
-      <ShapesSection
-        draw={draw}
-        headingRef={headingRef}
-        {...(headingLevel ? { headingLevel } : {})}
-      />
-    );
-  }
-
   function renderPart(
-    props: ComponentProps<typeof Part> = {},
     options: {
       services?: FakeServices;
       standIns?: ReadonlySet<keyof Services>;
     } = {},
   ) {
     const services = options.services ?? createFakeServices();
-    const wrap = (next: ComponentProps<typeof Part>) => (
+    const wrap = () => (
       <ServicesProvider services={services}>
         <StandInsContext.Provider value={options.standIns ?? new Set()}>
           <LiveRegionProvider>
-            <Part {...next} />
+            <Harness />
           </LiveRegionProvider>
         </StandInsContext.Provider>
       </ServicesProvider>
     );
-    const view = render(wrap(props));
+    const view = render(wrap());
+    drawPendingElements();
     return {
       services,
       ...view,
-      rerenderWith: (next: ComponentProps<typeof Part>) =>
-        view.rerender(wrap(next)),
+      rerenderAgain: () => {
+        view.rerender(wrap());
+        drawPendingElements();
+      },
     };
   }
-
-  it("follows the heading level it is given, and when it changes", () => {
-    const { rerenderWith } = renderPart({ headingLevel: 4 });
-    expect(
-      screen.getByRole("heading", { name: "Shapes", level: 4 }),
-    ).toBeInTheDocument();
-
-    rerenderWith({ headingLevel: 3 });
-
-    expect(
-      screen.getByRole("heading", { name: "Shapes", level: 3 }),
-    ).toBeInTheDocument();
-  });
 
   it("speaks the catalogue's language, in the section, the rows and the measures", () => {
     const messages = new FakeMessageCatalogue({
@@ -531,7 +496,7 @@ describe("ShapesSection hand-offs to its element", () => {
         "panels.shapes.unfinished": "{label}, onvoltooid",
       },
     });
-    renderPart({}, { services: createFakeServices({ messages }) });
+    renderPart({ services: createFakeServices({ messages }) });
     act(() => drawApi.setMode("line"));
     act(() => drawApi.addPoint(p(2.3, 48.8)));
 
@@ -544,14 +509,11 @@ describe("ShapesSection hand-offs to its element", () => {
 
   it("writes the measures in the units chosen in the settings", () => {
     const measures = (units: "metric" | "imperial") => {
-      const { unmount } = renderPart(
-        {},
-        {
-          services: createFakeServices({
-            settings: new MemorySettingsStore({ initial: { units } }),
-          }),
-        },
-      );
+      const { unmount } = renderPart({
+        services: createFakeServices({
+          settings: new MemorySettingsStore({ initial: { units } }),
+        }),
+      });
       finishTriangle();
       const text = screen.getByTestId("shapes-row").textContent;
       unmount();
@@ -561,24 +523,6 @@ describe("ShapesSection hand-offs to its element", () => {
     expect(measures("imperial")).not.toBe(measures("metric"));
   });
 
-  it("gives the sheet the heading to focus, hands over the new one when the level changes, and clears it when it goes", () => {
-    const headingRef = createRef<HTMLHeadingElement>();
-    const { rerenderWith, unmount } = renderPart({ headingRef });
-    expect(headingRef.current).toBe(
-      screen.getByRole("heading", { name: "Shapes", level: 3 }),
-    );
-    headingRef.current?.focus();
-    expect(document.activeElement).toBe(headingRef.current);
-
-    rerenderWith({ headingRef, headingLevel: 4 });
-    expect(headingRef.current).toBe(
-      screen.getByRole("heading", { name: "Shapes", level: 4 }),
-    );
-
-    unmount();
-    expect(headingRef.current).toBeNull();
-  });
-
   it("does not draw the element again when it re-renders with equal inputs, and does when the words change", () => {
     const loaded = privateElements.state();
     const tag = loaded.status === "ready" ? loaded.value.shapes : "";
@@ -586,14 +530,14 @@ describe("ShapesSection hand-offs to its element", () => {
       render: () => unknown;
     };
     const drawing = vi.spyOn(prototype, "render");
-    const { rerenderWith } = renderPart();
+    const { rerenderAgain } = renderPart();
     const drawn = drawing.mock.calls.length;
 
-    rerenderWith({});
-    rerenderWith({});
+    rerenderAgain();
+    rerenderAgain();
 
     expect(drawing.mock.calls.length).toBe(drawn);
-    rerenderWith({ headingLevel: 4 });
+    finishTriangle();
     expect(drawing.mock.calls.length).toBeGreaterThan(drawn);
   });
 
@@ -601,19 +545,19 @@ describe("ShapesSection hand-offs to its element", () => {
     const state = vi
       .spyOn(privateElements, "state")
       .mockReturnValue({ status: "loading" });
-    const { rerenderWith } = renderPart();
+    const { rerenderAgain } = renderPart();
 
     expect(screen.queryByRole("region")).toBeNull();
     expect(screen.queryByTestId("shapes-clear")).toBeNull();
 
     state.mockRestore();
-    rerenderWith({});
+    rerenderAgain();
 
     expect(screen.getByRole("region", { name: "Shapes" })).toBeInTheDocument();
   });
 
   it("offers no link and says so in the note when the clipboard or the address only stands in", () => {
-    renderPart({}, { standIns: new Set<keyof Services>(["clipboard"]) });
+    renderPart({ standIns: new Set<keyof Services>(["clipboard"]) });
 
     expect(screen.queryByTestId("shapes-copy-link")).toBeNull();
     expect(screen.getByText(/nothing is uploaded/)).toBeInTheDocument();
@@ -621,7 +565,7 @@ describe("ShapesSection hand-offs to its element", () => {
   });
 
   it("offers no link when only the address stands in", () => {
-    renderPart({}, { standIns: new Set<keyof Services>(["url"]) });
+    renderPart({ standIns: new Set<keyof Services>(["url"]) });
 
     expect(screen.queryByTestId("shapes-copy-link")).toBeNull();
   });

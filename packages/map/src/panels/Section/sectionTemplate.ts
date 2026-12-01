@@ -44,9 +44,9 @@ export interface SectionTemplateOptions {
 }
 
 /**
- * A titled block of the sheet, as the React `Section` draws it: a `section`
- * named by its heading, which takes focus from script. The same classes, so
- * the two look alike while sections move over one at a time.
+ * A titled block of the sheet: a `section` named by its heading, which takes
+ * focus from script. Every section is drawn with it, so headings, spacing and
+ * naming stay uniform.
  */
 export function sectionTemplate({
   headingId,

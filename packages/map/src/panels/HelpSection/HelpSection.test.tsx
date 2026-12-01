@@ -6,25 +6,27 @@ import {
   FakeMessageCatalogue,
 } from "@mapcairn/core";
 import { render, screen, within } from "@testing-library/react";
-import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
-import { ServicesProvider } from "../../services";
-import type { HeadingLevel } from "../Section";
 import {
-  type HelpAbout,
-  HelpSection,
-  type HelpSectionProps,
-} from "./HelpSection";
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../../reactElementTestHarness";
+import { ServicesProvider } from "../../services";
+import { HelpPart } from "../SheetContent/sheetPartHarness";
+import type { HelpAbout } from "./helpAbout";
+import type { HelpPartProps } from "./useHelpPart";
 
 /*
  * What Help draws is in `HelpSectionElement.test.ts`, and which topics it has
  * and their words are in `helpContent.test.ts`. These cases cover what the
- * React part hands the element, and what it hands back to the sheet.
+ * sheet's content reads and hands the element.
  */
 
+drawElementsWithEvents();
+
 function renderHelp(
-  props: HelpSectionProps = {},
+  props: HelpPartProps = {},
   options: { finePointer?: boolean; messages?: FakeMessageCatalogue } = {},
 ) {
   const services = createFakeServices({
@@ -33,15 +35,19 @@ function renderHelp(
     }),
     ...(options.messages ? { messages: options.messages } : {}),
   });
-  const wrap = (next: HelpSectionProps) => (
+  const wrap = (next: HelpPartProps) => (
     <ServicesProvider services={services}>
-      <HelpSection {...next} />
+      <HelpPart {...next} />
     </ServicesProvider>
   );
   const view = render(wrap(props));
+  drawPendingElements();
   return {
     ...view,
-    rerenderWith: (next: HelpSectionProps) => view.rerender(wrap(next)),
+    rerenderWith: (next: HelpPartProps) => {
+      view.rerender(wrap(next));
+      drawPendingElements();
+    },
   };
 }
 
@@ -63,22 +69,6 @@ describe("HelpSection", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Keyboard", level: 4 }),
-    ).toBeInTheDocument();
-  });
-
-  it("follows the heading level it is given, and when it changes", () => {
-    const { rerenderWith } = renderHelp({ headingLevel: 4 });
-    expect(
-      screen.getByRole("heading", { name: "Help", level: 4 }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Keyboard", level: 5 }),
-    ).toBeInTheDocument();
-
-    rerenderWith({ headingLevel: 5 as HeadingLevel });
-
-    expect(
-      screen.getByRole("heading", { name: "Help", level: 5 }),
     ).toBeInTheDocument();
   });
 
@@ -122,7 +112,7 @@ describe("HelpSection", () => {
     expect(screen.queryByRole("button")).toBeNull();
     const onStartTour = vi.fn();
 
-    rerenderWith({ onStartTour });
+    rerenderWith({ startTour: onStartTour });
     screen.getByRole("button", { name: "Take the tour" }).click();
 
     expect(onStartTour).toHaveBeenCalledOnce();
@@ -131,9 +121,9 @@ describe("HelpSection", () => {
   it("calls the latest tour callback after a rerender", () => {
     const first = vi.fn();
     const second = vi.fn();
-    const { rerenderWith } = renderHelp({ onStartTour: first });
+    const { rerenderWith } = renderHelp({ startTour: first });
 
-    rerenderWith({ onStartTour: second });
+    rerenderWith({ startTour: second });
     screen.getByRole("button", { name: "Take the tour" }).click();
 
     expect(first).not.toHaveBeenCalled();
@@ -173,31 +163,6 @@ describe("HelpSection", () => {
     expect(keyboard.getByText("Skuif die kaart")).toBeInTheDocument();
   });
 
-  it("gives the sheet the heading to focus, as soon as the section is drawn", () => {
-    const seen: (HTMLElement | null)[] = [];
-    const headingRef = (drawn: HTMLHeadingElement | null) => {
-      seen.push(drawn);
-    };
-
-    renderHelp({ headingRef });
-
-    const heading = screen.getByRole("heading", { name: "Help", level: 3 });
-    expect(seen.at(-1)).toBe(heading);
-    heading.focus();
-    expect(document.activeElement).toBe(heading);
-  });
-
-  it("does not call a callback ref again when the section re-renders with the same props", () => {
-    const headingRef = vi.fn();
-    const { rerenderWith } = renderHelp({ headingRef });
-    expect(headingRef).toHaveBeenCalledTimes(1);
-
-    rerenderWith({ headingRef });
-    rerenderWith({ headingRef });
-
-    expect(headingRef).toHaveBeenCalledTimes(1);
-  });
-
   it("does not draw the element again when it re-renders with equal inputs", () => {
     const loaded = privateElements.state();
     const tag = loaded.status === "ready" ? loaded.value.help : "";
@@ -217,53 +182,17 @@ describe("HelpSection", () => {
     drawing.mockRestore();
   });
 
-  it("fills an object ref with the heading", () => {
-    const headingRef = createRef<HTMLHeadingElement>();
-
-    renderHelp({ headingRef });
-
-    expect(headingRef.current).toBe(
-      screen.getByRole("heading", { name: "Help", level: 3 }),
-    );
-  });
-
-  it("hands over the new heading when its level changes", () => {
-    const headingRef = createRef<HTMLHeadingElement>();
-    const { rerenderWith } = renderHelp({ headingRef, headingLevel: 3 });
-
-    rerenderWith({ headingRef, headingLevel: 4 });
-
-    expect(headingRef.current).toBe(
-      screen.getByRole("heading", { name: "Help", level: 4 }),
-    );
-  });
-
   it("draws nothing until the private elements have arrived, then draws", () => {
     const state = vi
       .spyOn(privateElements, "state")
       .mockReturnValue({ status: "loading" });
-    const seen: (HTMLElement | null)[] = [];
-    const headingRef = (drawn: HTMLHeadingElement | null) => {
-      seen.push(drawn);
-    };
-    const { container, rerenderWith } = renderHelp({ headingRef });
+    const { container, rerenderWith } = renderHelp();
 
     expect(container).toBeEmptyDOMElement();
-    expect(seen.at(-1)).toBeNull();
 
     state.mockRestore();
-    rerenderWith({ headingRef });
+    rerenderWith({});
 
     expect(screen.getByRole("region", { name: "Help" })).toBeInTheDocument();
-    expect(seen.at(-1)).toBe(screen.getByRole("heading", { name: "Help" }));
-  });
-
-  it("clears the heading ref when it goes", () => {
-    const headingRef = createRef<HTMLHeadingElement>();
-    const { unmount } = renderHelp({ headingRef });
-
-    unmount();
-
-    expect(headingRef.current).toBeNull();
   });
 });

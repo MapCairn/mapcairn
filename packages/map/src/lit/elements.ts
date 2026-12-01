@@ -19,6 +19,7 @@ import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
 import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
+import { defineSheetContent } from "../panels/SheetContent/SheetContentElement";
 import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElement";
 import { defineDirectionsStops } from "../tools/Directions/DirectionsStopsElement";
 import { definePlaceSearch } from "../tools/Directions/PlaceSearchElement";
@@ -54,6 +55,7 @@ export function definePrivateElements(): PrivateElementTags {
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),
     shapes: defineShapesSection(),
+    sheetContent: defineSheetContent(),
     slider: defineSlider(),
     switch: defineSwitch(),
     tour: defineTourCard(),

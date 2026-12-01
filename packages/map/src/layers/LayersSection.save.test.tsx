@@ -20,13 +20,13 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
+import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
 import {
   drawElementsWithEvents,
   drawPendingElements,
 } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { LayersSection } from "./LayersSection";
 import { useDataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);

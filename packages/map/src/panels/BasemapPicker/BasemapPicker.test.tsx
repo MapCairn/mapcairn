@@ -10,7 +10,6 @@ import {
   FakeMessageCatalogue,
 } from "@mapcairn/core";
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -20,18 +19,26 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
 import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../../reactElementTestHarness";
+import {
   type BasemapAvailability,
   ServicesProvider,
   useBasemapAvailability,
 } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { BasemapPicker, type BasemapPickerProps } from "./BasemapPicker";
+import { BasemapPart } from "../SheetContent/sheetPartHarness";
+import type { BasemapPartProps } from "./useBasemapPart";
+
+drawElementsWithEvents();
 
 const radio = (name: string | RegExp) => screen.getByRole("radio", { name });
 const polite = () => screen.getByTestId("live-region-polite").textContent;
 
 interface Setup {
-  readonly props?: Partial<BasemapPickerProps>;
+  readonly props?: Partial<BasemapPartProps>;
   readonly catalogue?: BasemapCatalogue;
   readonly messages?: FakeMessageCatalogue;
 }
@@ -48,23 +55,26 @@ function setup({ props = {}, catalogue, messages }: Setup = {}) {
     availability = useBasemapAvailability();
     return null;
   }
-  const tree = (next: Partial<BasemapPickerProps> = props) => (
+  const tree = (next: Partial<BasemapPartProps> = props) => (
     <ServicesProvider services={services}>
       <LiveRegionProvider>
         <Marks />
-        <BasemapPicker value="positron" onChange={onChange} {...next} />
+        <BasemapPart value="positron" onChange={onChange} {...next} />
       </LiveRegionProvider>
     </ServicesProvider>
   );
   const view = render(tree());
+  drawPendingElements();
   const marks = () => availability as unknown as BasemapAvailability;
   return {
     ...view,
     onChange,
     services,
     marks,
-    rerenderWith: (next: Partial<BasemapPickerProps>) =>
-      view.rerender(tree(next)),
+    rerenderWith: (next: Partial<BasemapPartProps>) => {
+      view.rerender(tree(next));
+      drawPendingElements();
+    },
   };
 }
 
@@ -203,14 +213,16 @@ describe("BasemapPicker", () => {
     const tree = (label: string) => (
       <ServicesProvider services={withGroupLabel(label)}>
         <LiveRegionProvider>
-          <BasemapPicker value="positron" onChange={vi.fn()} />
+          <BasemapPart value="positron" onChange={vi.fn()} />
         </LiveRegionProvider>
       </ServicesProvider>
     );
     const view = render(tree("Kaart"));
+    drawPendingElements();
     expect(screen.getByRole("radiogroup", { name: "Kaart" })).toBeVisible();
 
     view.rerender(tree("Map"));
+    drawPendingElements();
 
     expect(screen.getByRole("radiogroup", { name: "Map" })).toBeVisible();
     expect(screen.queryByRole("radiogroup", { name: "Kaart" })).toBeNull();

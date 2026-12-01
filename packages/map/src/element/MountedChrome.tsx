@@ -35,8 +35,7 @@ import {
   MapKey,
   useIdentifyFeedback,
 } from "../layers";
-import { type PinCardHandle, ShapesSection, SheetContent } from "../panels";
-import { content as sheetContent } from "../panels/SheetContent/SheetContent.css";
+import { type PinCardHandle, ShapesContent, SheetContent } from "../panels";
 import { useMessages, useRoutingProvider, useSettings } from "../services";
 import {
   DirectionsPanel,
@@ -320,11 +319,7 @@ function ChromeSlots({
       );
     }
     if (shown.sheetGroup === "map-options" && !hasMapOptions) {
-      return (
-        <div className={sheetContent} data-testid="sheet-content">
-          <ShapesSection draw={draw} />
-        </div>
-      );
+      return <ShapesContent draw={draw} />;
     }
     return (
       <SheetContent

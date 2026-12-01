@@ -24,6 +24,7 @@ export interface PrivateElementTags {
   readonly segmented: string;
   readonly settings: string;
   readonly shapes: string;
+  readonly sheetContent: string;
   readonly slider: string;
   readonly switch: string;
   readonly tour: string;
