@@ -85,24 +85,33 @@ describe("useDataLayers with a catalogue that loads", () => {
 });
 
 describe("server rendering a catalogue", () => {
-  it("renders the section of a static catalogue, and leaves each layer's switch to the client", () => {
+  // The section is a private element, which is drawn once the browser has
+  // loaded it, so a server's markup holds none of it.
+  const ABSENT = [
+    "mapcairn-layers-section",
+    "sheet-section-layers",
+    "Open data from public providers",
+    "Loading layers",
+    "aria-busy",
+    SAMPLE_FEED_LAYER.name as string,
+  ];
+
+  it("leaves the section of a static catalogue to the client", () => {
     const html = renderToString(
       treeFor(createStaticLayerCatalogue(SAMPLE_LAYERS, options)),
     );
-    expect(html).toContain("Open data from public providers");
-    // A layer is named by its switch, a private element that is drawn once the
-    // browser has loaded it.
-    expect(html).not.toContain(SAMPLE_FEED_LAYER.name);
+    for (const absent of ABSENT) {
+      expect(html).not.toContain(absent);
+    }
   });
 
-  it("renders a runtime catalogue as loading, with the section marked busy, no layers and no request", () => {
+  it("renders a runtime catalogue as loading, with no section, no layers and no request", () => {
     const { catalogue, load } = runtimeCatalogue();
     expect(catalogue.getState()).toEqual({ status: "loading" });
     const html = renderToString(treeFor(catalogue));
-    expect(html).not.toContain(SAMPLE_FEED_LAYER.name);
-    // The status is a private element, drawn once the browser has loaded it.
-    expect(html).not.toContain("Loading layers");
-    expect(html).toContain('aria-busy="true"');
+    for (const absent of ABSENT) {
+      expect(html).not.toContain(absent);
+    }
     expect(load).not.toHaveBeenCalled();
   });
 
@@ -126,6 +135,7 @@ describe("server rendering a catalogue", () => {
       createStaticLayerCatalogue(SAMPLE_LAYERS, options),
     );
     expect(container.textContent).toContain(SAMPLE_FEED_LAYER.name);
+    expect(container.textContent).toContain("Open data from public providers");
     expect(recoverable).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
     container.remove();
@@ -138,7 +148,12 @@ describe("server rendering a catalogue", () => {
       client.catalogue,
     );
     expect(container.textContent).not.toContain(SAMPLE_FEED_LAYER.name);
+    const section = () =>
+      container.querySelector("[data-testid='sheet-section-layers']");
+    expect(section()).toHaveAttribute("aria-busy", "true");
+    expect(section()).toHaveTextContent("Loading layers");
     await act(async () => client.resolve(SAMPLE_LAYERS));
+    expect(section()).not.toHaveAttribute("aria-busy");
     expect(container.textContent).toContain(SAMPLE_FEED_LAYER.name);
     expect(recoverable).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();

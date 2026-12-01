@@ -40,9 +40,14 @@ export function drawPendingElements(): void {
     if (waiting.length === 0) {
       return;
     }
-    for (const element of waiting) {
-      (element as unknown as { performUpdate(): void }).performUpdate();
-    }
+    // In `act`, because an element that reports as it draws (a turn-off row
+    // that takes focus holds the Undo countdown) updates React's state, which
+    // must be committed before the test goes on.
+    act(() => {
+      for (const element of waiting) {
+        (element as unknown as { performUpdate(): void }).performUpdate();
+      }
+    });
   }
 }
 

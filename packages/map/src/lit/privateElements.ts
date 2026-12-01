@@ -15,6 +15,7 @@ export interface PrivateElementTags {
   readonly featureChoices: string;
   readonly help: string;
   readonly layerItem: string;
+  readonly layersSection: string;
   readonly measure: string;
   readonly pin: string;
   readonly placeSearch: string;
