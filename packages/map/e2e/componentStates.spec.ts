@@ -14,7 +14,7 @@ import { FixturePage } from "./pages/FixturePage";
  * How many controls the fixture holds that the Tab key reaches: the buttons,
  * the enabled switches and slider, and the segmented control as one stop.
  */
-const FOCUSABLE_CONTROLS = 27;
+const FOCUSABLE_CONTROLS = 22;
 
 /**
  * Tags a test at a desktop-sized viewport. The phone project of the host's
@@ -188,14 +188,6 @@ test.describe("component states fixture", () => {
     await expect(
       fixture.demo("EmptyState").getByRole("button", { name: "Try again" }),
     ).toBeVisible();
-    const group = fixture.demo("ControlGroup");
-    await expect(group.getByRole("group", { name: "Zoom" })).toBeVisible();
-    await expect(
-      group.getByRole("button", { name: "Show the centre" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await expect(
-      group.getByRole("button", { name: "Zoom in" }),
-    ).not.toHaveAttribute("aria-pressed");
     const chips = fixture.demo("Chip");
     await expect(
       chips.getByRole("button", { name: "Streets" }),

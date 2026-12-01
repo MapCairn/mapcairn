@@ -4,14 +4,10 @@ import {
   ArrowClockwise,
   ArrowUUpLeft,
   Copy,
-  Crosshair,
   GpsFix,
   Info,
   MagnifyingGlass,
   MapPin,
-  Minus,
-  NavigationArrow,
-  Plus,
   Ruler,
   Stack,
   Trash,
@@ -21,7 +17,6 @@ import { type ReactNode, useState } from "react";
 import {
   Button,
   Chip,
-  ControlGroup,
   EmptyState,
   IconButton,
   SegmentedControl,
@@ -111,31 +106,6 @@ function IconButtonDemo() {
         </State>
         <State label="Compact">
           <IconButton label="Close" icon={X} size="compact" />
-        </State>
-      </ul>
-    </Demo>
-  );
-}
-
-function ControlGroupDemo() {
-  return (
-    <Demo
-      name="ControlGroup"
-      description="Icon buttons stacked on one floating surface. A plain group, so it adds no arrow-key behaviour."
-    >
-      <ul className={styles.states}>
-        <State label="Zoom">
-          <ControlGroup label="Zoom">
-            <IconButton label="Zoom in" icon={Plus} />
-            <IconButton label="Zoom out" icon={Minus} />
-          </ControlGroup>
-        </State>
-        <State label="Map tools, one pressed">
-          <ControlGroup label="Map tools">
-            <IconButton label="Map options" icon={Stack} />
-            <IconButton label="Show the centre" icon={Crosshair} pressed />
-            <IconButton label="Reset north" icon={NavigationArrow} />
-          </ControlGroup>
         </State>
       </ul>
     </Demo>
@@ -454,7 +424,6 @@ export function ComponentStates() {
   return (
     <>
       <IconButtonDemo />
-      <ControlGroupDemo />
       <ButtonDemo />
       <ChipDemo />
       <EmptyStateDemo />

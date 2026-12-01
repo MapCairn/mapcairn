@@ -6,6 +6,7 @@
  * `import()`.
  */
 import { defineCredits } from "../chrome/Attribution/CreditsElement";
+import { defineEndStack } from "../chrome/EndStack/EndStackElement";
 import { defineReadout } from "../chrome/MapReadout/ReadoutElement";
 import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
 import { defineDateTimeControl } from "../layers/DateTimeControlElement";
@@ -44,6 +45,7 @@ export function definePrivateElements(): PrivateElementTags {
     directionsStops: defineDirectionsStops(),
     dateTime: defineDateTimeControl(),
     draw: defineDrawToolbar(),
+    endStack: defineEndStack(),
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),

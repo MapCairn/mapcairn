@@ -79,3 +79,10 @@ export const skeletonZoom = style({
     "(hover: hover) and (pointer: fine)": { display: "contents" },
   },
 });
+
+/**
+ * The private element makes no box, so its section is laid out as the slot's
+ * child. It is last because the server skeleton shares the class names
+ * generated before it.
+ */
+export const elementHost = style({ display: "contents" });

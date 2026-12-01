@@ -1,25 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { shouldShowZoomButtons } from "@mapcairn/core";
-import {
-  Gear,
-  GpsFix,
-  Minus,
-  NavigationArrow,
-  Path,
-  Plus,
-  Polygon,
-  Ruler,
-  Stack,
-} from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useLandmarkName } from "../../host/useLandmarkName";
+import { PrivatePart } from "../../lit/PrivatePart";
+import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences, useSettings } from "../../services";
-import { ControlGroup, IconButton, Surface } from "../../ui";
 import { useFocusTarget } from "../focusRegistry";
 import { useChromeSurface } from "../MapChrome/chromeSurface";
-import { useScrollEdges } from "../useScrollEdges";
-import * as styles from "./EndStack.css";
+import { elementHost } from "./EndStack.css";
+import type { EndStackElement } from "./EndStackElement";
+import { endStackContent } from "./endStackContent";
 import { endStackMinHeightForZoom } from "./endStackHeight";
 
 /** The Directions button, shown only when the host offers directions. */
@@ -95,9 +86,11 @@ export interface EndStackProps {
  * needs, and the group left out when none is shown) and the "Zoom
  * controls" group. The zoom group is never placed anywhere else.
  *
- * @remarks The zoom group follows `shouldShowZoomButtons`: the user's
- *   setting wins; otherwise it shows for a fine pointer unless the height
- *   `MapChrome` measured for the stack is too short. At a zoom limit the
+ * @remarks The stack is drawn by a private element (`EndStackElement`); this
+ *   part looks up the words, decides whether the zoom group shows and hands
+ *   the element what it shows. The zoom group follows `shouldShowZoomButtons`:
+ *   the user's setting wins; otherwise it shows for a fine pointer unless the
+ *   height `MapChrome` measured for the stack is too short. At a zoom limit the
  *   button is `aria-disabled` but stays focusable. Map options, Measure,
  *   Directions, Draw shapes and Settings register as focus targets, so
  *   closing their surfaces returns focus to them. The stack does not read the
@@ -124,26 +117,47 @@ export function EndStack({
   onZoomIn,
   onZoomOut,
 }: EndStackProps) {
-  const rootRef = useRef<HTMLElement>(null);
+  const stackRef = useRef<EndStackElement>(null);
   const registerMapOptions = useFocusTarget("map-options");
   const registerSettings = useFocusTarget("settings");
   const registerMeasure = useFocusTarget("measure");
   const registerDirections = useFocusTarget("directions");
   const registerDraw = useFocusTarget("draw");
   const { settings } = useSettings();
-  const { t } = useMessages();
+  const messages = useMessages();
   const landmarkName = useLandmarkName("chrome.endStack.label");
   const { finePointer } = usePreferences();
   const { endStackMaxHeight, endStackZoomHeight } = useChromeSurface();
+  const elements = useLoadedPrivateElements();
+  // A new object would draw the stack again on every commit.
+  const content = useMemo(
+    () => endStackContent(messages, landmarkName),
+    [messages, landmarkName],
+  );
 
-  const showCompass = bearing !== 0;
+  // The buttons are the element's own nodes, so they exist once the element (a
+  // child, whose layout effect ran first) has drawn. A button that goes with
+  // its tool is released, and the registry ignores one that has left the page,
+  // so nothing is undone when the stack goes.
+  useLayoutEffect(() => {
+    const stack = stackRef.current;
+    registerMapOptions(stack?.focusTargetButton("map-options") ?? null);
+    registerMeasure(stack?.focusTargetButton("measure") ?? null);
+    registerDirections(stack?.focusTargetButton("directions") ?? null);
+    registerDraw(stack?.focusTargetButton("draw") ?? null);
+    registerSettings(stack?.focusTargetButton("settings") ?? null);
+  });
+
+  if (elements.status !== "ready") {
+    return null;
+  }
   const zoom = shouldShowZoomButtons({
     setting: settings.zoomButtons,
     finePointer,
     availableHeight:
       endStackZoomHeight ?? endStackMaxHeight ?? Number.POSITIVE_INFINITY,
     minHeightForZoom: endStackMinHeightForZoom(
-      showCompass,
+      bearing !== 0,
       directions !== undefined,
       onDraw !== undefined,
       [onMapOptions, onMeasure, onLocate, onSettings].filter(
@@ -151,163 +165,43 @@ export function EndStack({
       ).length,
     ),
   });
-  const showMainControls =
-    onMapOptions !== undefined ||
-    onMeasure !== undefined ||
-    directions !== undefined ||
-    onDraw !== undefined ||
-    onLocate !== undefined ||
-    onSettings !== undefined;
-
-  // IconButton takes no ref, so the buttons are found through the stack. A
-  // button that appears or goes (a host changing what it passes) is registered
-  // or released as it does.
-  const hasMapOptions = onMapOptions !== undefined;
-  const hasMeasure = onMeasure !== undefined;
-  const hasDirections = directions !== undefined;
-  const hasDraw = onDraw !== undefined;
-  const hasSettings = onSettings !== undefined;
-  useEffect(() => {
-    const root = rootRef.current;
-    const find = (target: string) =>
-      root?.querySelector<HTMLElement>(`[data-focus-target="${target}"]`) ??
-      null;
-    registerMapOptions(hasMapOptions ? find("map-options") : null);
-    registerMeasure(hasMeasure ? find("measure") : null);
-    registerDirections(hasDirections ? find("directions") : null);
-    registerDraw(hasDraw ? find("draw") : null);
-    registerSettings(hasSettings ? find("settings") : null);
-    return () => {
-      registerMapOptions(null);
-      registerMeasure(null);
-      registerDirections(null);
-      registerDraw(null);
-      registerSettings(null);
-    };
-  }, [
-    hasMapOptions,
-    hasMeasure,
-    hasDirections,
-    hasDraw,
-    hasSettings,
-    registerMapOptions,
-    registerMeasure,
-    registerDirections,
-    registerDraw,
-    registerSettings,
-  ]);
-
-  useEffect(() => {
-    rootRef.current?.style.setProperty("--chrome-bearing", `${bearing}deg`);
-  }, [bearing]);
-  useScrollEdges(rootRef);
-
   return (
-    <section
-      ref={rootRef}
-      aria-label={landmarkName}
-      data-testid="end-stack"
-      data-zoom-yielded={zoom.yieldedToHeight ? "true" : "false"}
-      className={styles.stack}
-    >
-      {showCompass ? (
-        <Surface
-          radius="control"
-          data-chrome="end-stack-compass"
-          className={styles.compassSurface}
-        >
-          <IconButton
-            label={t("chrome.endStack.resetBearing", {})}
-            icon={NavigationArrow}
-            className={styles.compass}
-            onClick={onResetBearing}
-          />
-        </Surface>
-      ) : null}
-      {showMainControls ? (
-        <ControlGroup
-          label={t("chrome.endStack.controls", {})}
-          data-chrome="end-stack-controls"
-          className={styles.group}
-        >
-          {onMapOptions ? (
-            <IconButton
-              label={t("chrome.endStack.mapOptions", {})}
-              icon={Stack}
-              expanded={mapOptionsOpen}
-              controls={mapOptionsControls}
-              data-focus-target="map-options"
-              onClick={onMapOptions}
-            />
-          ) : null}
-          {onMeasure ? (
-            <IconButton
-              label={t("chrome.endStack.measure", {})}
-              icon={Ruler}
-              pressed={measuring}
-              data-focus-target="measure"
-              onClick={onMeasure}
-            />
-          ) : null}
-          {directions ? (
-            <IconButton
-              label={t("chrome.endStack.directions", {})}
-              icon={Path}
-              pressed={directions.active}
-              controls={directions.controls}
-              data-focus-target="directions"
-              onClick={directions.onToggle}
-            />
-          ) : null}
-          {onDraw ? (
-            <IconButton
-              label={t("chrome.endStack.draw", {})}
-              icon={Polygon}
-              pressed={drawing}
-              data-focus-target="draw"
-              onClick={onDraw}
-            />
-          ) : null}
-          {onLocate ? (
-            <IconButton
-              label={t("chrome.endStack.locate", {})}
-              icon={GpsFix}
-              busy={locating}
-              onClick={onLocate}
-            />
-          ) : null}
-          {onSettings ? (
-            <IconButton
-              label={t("chrome.endStack.settings", {})}
-              icon={Gear}
-              expanded={settingsOpen}
-              controls={settingsControls}
-              data-focus-target="settings"
-              onClick={onSettings}
-            />
-          ) : null}
-        </ControlGroup>
-      ) : null}
-      {zoom.show ? (
-        <ControlGroup
-          label={t("chrome.endStack.zoomControls", {})}
-          data-chrome="end-stack-zoom"
-          className={styles.group}
-        >
-          <IconButton
-            label={t("chrome.endStack.zoomIn", {})}
-            icon={Plus}
-            disabled={!canZoomIn}
-            onClick={onZoomIn}
-          />
-          <IconButton
-            label={t("chrome.endStack.zoomOut", {})}
-            icon={Minus}
-            disabled={!canZoomOut}
-            onClick={onZoomOut}
-          />
-        </ControlGroup>
-      ) : null}
-    </section>
+    <PrivatePart<EndStackElement>
+      tag={elements.value.endStack}
+      className={elementHost}
+      elementRef={stackRef}
+      configure={(stack) => {
+        stack.content = content;
+        stack.bearing = bearing;
+        stack.hasMapOptions = onMapOptions !== undefined;
+        stack.mapOptionsOpen = mapOptionsOpen;
+        stack.mapOptionsControls = mapOptionsControls;
+        stack.hasMeasure = onMeasure !== undefined;
+        stack.measuring = measuring;
+        stack.hasDirections = directions !== undefined;
+        stack.directionsActive = directions?.active === true;
+        stack.directionsControls = directions?.controls;
+        stack.hasDraw = onDraw !== undefined;
+        stack.drawing = drawing;
+        stack.hasLocate = onLocate !== undefined;
+        stack.locating = locating;
+        stack.hasSettings = onSettings !== undefined;
+        stack.settingsOpen = settingsOpen;
+        stack.settingsControls = settingsControls;
+        stack.canZoomIn = canZoomIn;
+        stack.canZoomOut = canZoomOut;
+        stack.showZoom = zoom.show;
+        stack.zoomYielded = zoom.yieldedToHeight;
+        stack.resetBearing = onResetBearing;
+        stack.toggleMapOptions = onMapOptions;
+        stack.toggleMeasure = onMeasure;
+        stack.toggleDirections = directions?.onToggle;
+        stack.toggleDraw = onDraw;
+        stack.locate = onLocate;
+        stack.toggleSettings = onSettings;
+        stack.zoomIn = onZoomIn;
+        stack.zoomOut = onZoomOut;
+      }}
+    />
   );
 }

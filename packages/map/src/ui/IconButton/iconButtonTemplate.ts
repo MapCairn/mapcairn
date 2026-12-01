@@ -4,7 +4,7 @@ import { html, nothing, type TemplateResult } from "lit";
 import { drawIcon, type IconDrawing } from "../../lit/drawIcon";
 import { CIRCLE_NOTCH_ICON } from "../../lit/icons.generated";
 import { icon as iconClass, mirroredInRtl, spinning } from "../Icon/Icon.css";
-import { iconButton, iconSlot } from "./IconButton.css";
+import { iconButton, iconSlot, pressedBar } from "./IconButton.css";
 
 /** What {@link iconButtonTemplate} draws. */
 export interface IconButtonTemplateOptions {
@@ -39,6 +39,11 @@ export interface IconButtonTemplateOptions {
   readonly expanded?: boolean;
   /** Sets `aria-controls` to the id of the element it opens or changes. */
   readonly controls?: string;
+  /**
+   * Makes it a toggle. Draws `aria-pressed` and a shape change (tinted fill
+   * plus a bar under the icon). Leave undefined for a plain action button.
+   */
+  readonly pressed?: boolean;
   /** A class added after the recipe's, to override it (DESIGN.md, "Overriding a primitive"). */
   readonly className?: string;
 }
@@ -48,9 +53,8 @@ export interface IconButtonTemplateOptions {
  * same recipe, `type="button"` and the icon in its slot. `aria-disabled` is
  * drawn only when set, and a click then does nothing with the button still
  * focusable. While `busy` it shows a spinning loader in place of the icon,
- * sets `aria-busy` and ignores a click, as the React `IconButton` does. It has
- * no pressed state yet: a Lit parent that needs one adds it here, as
- * `buttonTemplate` took its options.
+ * sets `aria-busy` and ignores a click, as the React `IconButton` does. A
+ * button told whether it is `pressed` is a toggle, as the React one is.
  */
 export function iconButtonTemplate({
   label,
@@ -64,6 +68,7 @@ export function iconButtonTemplate({
   focusTarget,
   expanded,
   controls,
+  pressed,
   className,
 }: IconButtonTemplateOptions): TemplateResult {
   const onPress = () => {
@@ -80,11 +85,16 @@ export function iconButtonTemplate({
   ]
     .filter(Boolean)
     .join(" ");
-  const recipe = iconButton({ size, pressed: false });
+  const recipe = iconButton({ size, pressed: pressed === true });
+  const bar =
+    pressed === true
+      ? html`<span class=${pressedBar} aria-hidden="true"></span>`
+      : nothing;
   return html`<button
     type="button"
     class=${className === undefined ? recipe : `${recipe} ${className}`}
     aria-label=${label}
+    aria-pressed=${pressed ?? nothing}
     aria-expanded=${expanded ?? nothing}
     aria-controls=${controls ?? nothing}
     aria-disabled=${disabled ? "true" : nothing}
@@ -92,5 +102,5 @@ export function iconButtonTemplate({
     data-testid=${testId ?? nothing}
     data-focus-target=${focusTarget ?? nothing}
     @click=${onPress}
-  >${drawIcon(busy ? CIRCLE_NOTCH_ICON : icon, glyphClass)}</button>`;
+  >${drawIcon(busy ? CIRCLE_NOTCH_ICON : icon, glyphClass)}${bar}</button>`;
 }
