@@ -11,6 +11,7 @@ export interface PrivateElementTags {
   readonly featureCard: string;
   readonly featureChoices: string;
   readonly help: string;
+  readonly layerItem: string;
   readonly measure: string;
   readonly pin: string;
   readonly saveFeatures: string;

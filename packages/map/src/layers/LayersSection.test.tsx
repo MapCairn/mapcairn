@@ -1079,8 +1079,8 @@ describe("LayersSection", () => {
     const date = screen.getByTestId("layer-control-sample-imagery-date");
     expect(date).toHaveAttribute("min", "2024-02-29");
     expect(date).toHaveAttribute("max", "2026-11-08");
-    fireEvent.change(date, { target: { value: "2025-05-05" } });
-    fireEvent.change(date, { target: { value: "" } });
+    fireEvent.input(date, { target: { value: "2025-05-05" } });
+    fireEvent.input(date, { target: { value: "" } });
     expect(
       layers().layers.find((l) => l.definition.id === "sample-imagery")
         ?.controls.date,
