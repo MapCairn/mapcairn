@@ -7,6 +7,7 @@ export interface PrivateElementTags {
   readonly basemap: string;
   readonly catalogueStatus: string;
   readonly directionsResult: string;
+  readonly directionsStops: string;
   readonly dateTime: string;
   readonly export: string;
   readonly featureCard: string;

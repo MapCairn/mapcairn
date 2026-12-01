@@ -27,9 +27,24 @@ const DEFAULT_DIRECTIONS_NOTE = EN_GB_CATALOGUE["tools.directions.note"];
 const PARIS: LatLng = { lat: 48.8566, lng: 2.3522 };
 const NAIROBI: LatLng = { lat: -1.2921, lng: 36.8219 };
 
-function Harness({ pin = null, note }: { pin?: LatLng | null; note?: string }) {
+function Harness({
+  pin = null,
+  note,
+  headingLevel,
+}: {
+  pin?: LatLng | null;
+  note?: string;
+  headingLevel?: 3 | 4;
+}) {
   const directions = useDirections("metric");
-  return <DirectionsPanel directions={directions} pin={pin} note={note} />;
+  return (
+    <DirectionsPanel
+      directions={directions}
+      pin={pin}
+      note={note}
+      headingLevel={headingLevel}
+    />
+  );
 }
 
 function setup(
@@ -438,6 +453,76 @@ describe("the result card's units", () => {
     const after = screen.getByTestId("directions-figures").textContent ?? "";
     expect(after).toMatch(/mi/);
     expect(after).not.toBe(before);
+  });
+});
+
+describe("the stops group", () => {
+  it("is a region named by its heading, at the level the panel is given", () => {
+    renderChrome(<Harness headingLevel={4} />, {
+      services: createFakeServices(),
+      layout: testChromeLayout(),
+    });
+
+    const heading = screen.getByRole("heading", { name: "Stops", level: 4 });
+    expect(screen.getByRole("region", { name: "Stops" })).toContainElement(
+      heading,
+    );
+    expect(heading.id).not.toBe("");
+  });
+
+  it("offers the dropped pin as soon as there is one, and stops offering it when it goes", () => {
+    let setPin: (pin: LatLng | null) => void = () => {};
+    function Pinned() {
+      const [pin, update] = useState<LatLng | null>(null);
+      setPin = update;
+      return <Harness pin={pin} />;
+    }
+    renderChrome(<Pinned />, {
+      services: createFakeServices(),
+      layout: testChromeLayout(),
+    });
+    expect(screen.queryByTestId("directions-add-pin")).toBeNull();
+
+    act(() => setPin(PARIS));
+    expect(screen.getByTestId("directions-add-pin")).toBeInTheDocument();
+
+    act(() => setPin(null));
+    expect(screen.queryByTestId("directions-add-pin")).toBeNull();
+  });
+
+  it("writes the heading and the rows again when the active catalogue changes", () => {
+    const afrikaans = new FakeMessageCatalogue({
+      language: "af",
+      overrides: {
+        "tools.directions.stops": "Stoppe",
+        "tools.directions.stopPrefix": "Stop {letter} is:",
+      },
+    });
+    let useLanguage: (messages: FakeMessageCatalogue | null) => void = () => {};
+    function Switchable() {
+      const [messages, setMessages] = useState<FakeMessageCatalogue | null>(
+        null,
+      );
+      useLanguage = setMessages;
+      return (
+        <ActiveMessagesContext.Provider value={messages}>
+          <Harness />
+        </ActiveMessagesContext.Provider>
+      );
+    }
+    renderChrome(<Switchable />, {
+      services: createFakeServices(),
+      layout: testChromeLayout(),
+    });
+    click("Add stop at map centre");
+    expect(screen.getByRole("heading", { name: "Stops" })).toBeInTheDocument();
+
+    act(() => useLanguage(afrikaans));
+
+    expect(screen.getByRole("heading", { name: "Stoppe" })).toBeInTheDocument();
+    expect(screen.getByTestId("directions-stop-row")).toHaveTextContent(
+      "Stop A is:",
+    );
   });
 });
 

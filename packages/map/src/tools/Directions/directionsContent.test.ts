@@ -19,6 +19,7 @@ import {
   resultContent,
   routeBusy,
   stopRows,
+  stopsContent,
 } from "./directionsContent";
 import type {
   AreaOutcome,
@@ -148,6 +149,54 @@ describe("stopRows", () => {
       key: "tools.directions.remove",
       params: { letter: "A" },
     });
+  });
+});
+
+describe("stopsContent", () => {
+  it("words the heading, the hint and the button for the stops and the rows", () => {
+    const { messages } = setup();
+    const content = stopsContent(messages, STOPS, {
+      full: false,
+      hasPin: false,
+    });
+    expect(content.heading).toBe("Stops");
+    expect(content.hint).toMatch(/Tap the map to add a stop/);
+    expect(content.addAtCentre).toBe("Add stop at map centre");
+    expect(content.rows).toEqual(stopRows(messages, STOPS));
+  });
+
+  it("offers the dropped pin only when there is one", () => {
+    const { messages } = setup();
+    expect(
+      stopsContent(messages, [], { full: false, hasPin: false }).addPin,
+    ).toBeNull();
+    expect(
+      stopsContent(messages, [], { full: false, hasPin: true }).addPin,
+    ).toBe("Add dropped pin");
+  });
+
+  it("says the list is full, and disables adding, only when it is", () => {
+    const { messages } = setup();
+    const open = stopsContent(messages, STOPS, { full: false, hasPin: true });
+    expect(open.full).toBe(false);
+    expect(open.fullHint).toBeNull();
+    const full = stopsContent(messages, STOPS, { full: true, hasPin: true });
+    expect(full.full).toBe(true);
+    expect(full.fullHint).toMatch(/\d+/);
+  });
+
+  it("asks the catalogue by key", () => {
+    const { messages, calls } = setup();
+    stopsContent(messages, [], { full: true, hasPin: true });
+    for (const key of [
+      "tools.directions.stops",
+      "tools.directions.stopsHint",
+      "tools.directions.addAtCentre",
+      "tools.directions.addPin",
+      "tools.directions.full",
+    ]) {
+      expect(calls.map((call) => call.key)).toContain(key);
+    }
   });
 });
 
