@@ -523,7 +523,7 @@ describe("ShapesSection hand-offs to its element", () => {
     expect(measures("imperial")).not.toBe(measures("metric"));
   });
 
-  it("does not draw the element again when it re-renders with equal inputs, and does when the words change", () => {
+  it("does not draw the element again when it re-renders with equal inputs, and does when the shapes change", () => {
     const loaded = privateElements.state();
     const tag = loaded.status === "ready" ? loaded.value.shapes : "";
     const prototype = customElements.get(tag)?.prototype as {
