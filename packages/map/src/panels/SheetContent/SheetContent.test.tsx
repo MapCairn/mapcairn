@@ -15,6 +15,8 @@ import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { SheetContent, type SheetContentProps } from "./SheetContent";
 
+const PIN = { position: { lat: -26.2, lng: 28.04 }, onClear: vi.fn() };
+
 interface Options {
   readonly props?: Partial<SheetContentProps>;
   readonly layers?: LayerDefinition[];
@@ -58,7 +60,6 @@ function renderContent({
   const base: SheetContentProps = {
     basemapId: "liberty",
     onBasemapChange,
-    hasPin: false,
     onDropPin,
     ...props,
   };
@@ -218,14 +219,12 @@ describe("SheetContent pin, settings and help", () => {
     );
     expect(onDropPin).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("A pin is on the map.")).toBeNull();
-    update({ hasPin: true });
+    update({ pin: PIN });
     expect(screen.getByText("A pin is on the map.")).toBeInTheDocument();
   });
 
   it("renders the pin card inside the Pin section", () => {
-    renderContent({
-      props: { hasPin: true, pinCard: <div data-testid="pin-card">Card</div> },
-    });
+    renderContent({ props: { pin: PIN } });
     expect(
       within(screen.getByRole("region", { name: "Pin" })).getByTestId(
         "pin-card",
@@ -373,7 +372,7 @@ describe("SheetContent section focus", () => {
   it("does not steal focus again on a re-render with the same section", () => {
     const { update } = renderContent({ props: { section: "help" } });
     (document.activeElement as HTMLElement).blur();
-    update({ hasPin: true });
+    update({ pin: PIN });
     expect(document.body).toHaveFocus();
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
@@ -406,7 +405,6 @@ describe("SheetContent message catalogue", () => {
       tree(services, {
         basemapId: "liberty",
         onBasemapChange: vi.fn(),
-        hasPin: false,
         onDropPin: vi.fn(),
       }),
     );
