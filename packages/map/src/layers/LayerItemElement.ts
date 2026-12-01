@@ -9,6 +9,7 @@ import {
 } from "lit";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
+import { ComposedElements } from "../lit/composedElements";
 import { drawIcon } from "../lit/drawIcon";
 import {
   ARROW_CLOCKWISE_ICON,
@@ -111,11 +112,8 @@ export class LayerItemElement extends PrivateElement {
   /** Called with the file type of the save button a person pressed. */
   save: ((type: FeatureFileFormat) => void) | undefined = undefined;
 
-  readonly #enabled = this.#make<SwitchElement>(defineSwitch());
-  /** The controls this element made, by what they are for, so a render finds the same one again. */
-  readonly #controls = new Map<string, PrivateElement>();
-  /** The ones the last render drew. */
-  #drawn: PrivateElement[] = [];
+  /** The switch and the controls, by what they are for. */
+  readonly #composed = new ComposedElements();
 
   constructor() {
     super();
@@ -128,10 +126,7 @@ export class LayerItemElement extends PrivateElement {
   /** Resolves when this and the controls it draws have drawn. */
   protected override async getUpdateComplete(): Promise<boolean> {
     const done = await super.getUpdateComplete();
-    const drawn = [this.#enabled, ...this.#drawn].filter(
-      (control) => control.isConnected,
-    );
-    await Promise.all(drawn.map((control) => control.updateComplete));
+    await this.#composed.settled();
     return done;
   }
 
@@ -140,40 +135,16 @@ export class LayerItemElement extends PrivateElement {
     if (view === null) {
       return nothing;
     }
-    this.#drawn = [];
+    this.#composed.begin();
     const switchNode = this.#switch(view);
     const details =
       view.details === null ? nothing : this.#details(view.id, view.details);
-    this.#forgetUndrawn();
+    this.#composed.end();
     return html`${switchNode}${details}`;
   }
 
-  #make<T extends HTMLElement>(name: string): T {
-    return document.createElement(name) as T;
-  }
-
-  /** The control for `key`, made when it is first needed and the same node after, and noted as drawn. */
-  #control<T extends PrivateElement>(key: string, name: string): T {
-    let control = this.#controls.get(key) as T | undefined;
-    if (control === undefined) {
-      control = this.#make<T>(name);
-      this.#controls.set(key, control);
-    }
-    this.#drawn.push(control);
-    return control;
-  }
-
-  /** Lets go of a control the last render did not draw, so it starts afresh when it comes back. */
-  #forgetUndrawn(): void {
-    for (const [key, control] of this.#controls) {
-      if (!this.#drawn.includes(control)) {
-        this.#controls.delete(key);
-      }
-    }
-  }
-
   #switch({ name, description, enabled }: LayerItemView): SwitchElement {
-    const control = this.#enabled;
+    const control = this.#composed.take<SwitchElement>("enabled", defineSwitch);
     control.className = switchRow;
     control.label = name;
     control.description = description;
@@ -261,9 +232,9 @@ export class LayerItemElement extends PrivateElement {
   }
 
   #segmented(key: string, choice: Choice): SegmentedControlElement {
-    const control = this.#control<SegmentedControlElement>(
+    const control = this.#composed.take<SegmentedControlElement>(
       key,
-      defineSegmentedControl(),
+      defineSegmentedControl,
     );
     control.className = group;
     control.label = choice.label;
@@ -278,9 +249,9 @@ export class LayerItemElement extends PrivateElement {
   #controlSwitch(
     control: Extract<ControlView, { kind: "switch" }>,
   ): SwitchElement {
-    const node = this.#control<SwitchElement>(
+    const node = this.#composed.take<SwitchElement>(
       `switch:${control.id}`,
-      defineSwitch(),
+      defineSwitch,
     );
     node.className = switchRow;
     node.label = control.label;
@@ -294,9 +265,9 @@ export class LayerItemElement extends PrivateElement {
   }
 
   #slider(control: SliderView): SliderElement {
-    const node = this.#control<SliderElement>(
+    const node = this.#composed.take<SliderElement>(
       `slider:${control.id}`,
-      defineSlider(),
+      defineSlider,
     );
     node.className = root;
     node.label = control.label;
@@ -342,9 +313,9 @@ export class LayerItemElement extends PrivateElement {
     testId: string,
     control: Extract<ControlView, { kind: "datetime" }>,
   ): DateTimeControlElement {
-    const node = this.#control<DateTimeControlElement>(
+    const node = this.#composed.take<DateTimeControlElement>(
       `datetime:${control.id}`,
-      defineDateTimeControl(),
+      defineDateTimeControl,
     );
     node.className = elementHost;
     node.content = control.content;
@@ -416,9 +387,9 @@ export class LayerItemElement extends PrivateElement {
     if (save === null) {
       return nothing;
     }
-    const node = this.#control<SaveFeaturesElement>(
+    const node = this.#composed.take<SaveFeaturesElement>(
       "save",
-      defineSaveFeatures(),
+      defineSaveFeatures,
     );
     node.className = elementHost;
     node.layerId = id;

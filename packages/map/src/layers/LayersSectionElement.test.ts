@@ -310,6 +310,26 @@ describe("LayersSectionElement", () => {
       expect(new Set(ids).size).toBe(ids.length);
     });
 
+    it("completes its update only once what it composes has drawn, even an item that draws late", async () => {
+      // Lit's own hook for putting a draw off: the item draws a task later.
+      const prototype = LayerItemElement.prototype as unknown as {
+        scheduleUpdate(): unknown;
+      };
+      const draw = prototype.scheduleUpdate;
+      vi.spyOn(prototype, "scheduleUpdate").mockImplementation(async function (
+        this: unknown,
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        return draw.call(this);
+      });
+      const element = await mount();
+      element.layers = layersState([layerOf(SAMPLE_FEED_LAYER)]);
+
+      await element.updateComplete;
+
+      expect(document.querySelector("[role='switch']")).not.toBeNull();
+    });
+
     it("gives each item an id prefix of its own", async () => {
       await mount({
         layers: layersState([
@@ -1003,6 +1023,19 @@ describe("LayersSectionElement", () => {
       ]);
     });
 
+    it("names a group's action by the heading its layers have now, in the same language", async () => {
+      const element = await mount({ layers: both() });
+
+      await update(element, {
+        layers: layersState([
+          layerOf({ ...SAMPLE_FEED_LAYER, group: "Renamed" }),
+          layerOf(SAMPLE_TILE_LAYER),
+        ]),
+      });
+
+      expect(button("Turn off 1 in Renamed")).toBeDefined();
+    });
+
     it("turns off a group's layers and says which group asked", async () => {
       const layers = both();
       await mount({ layers });
@@ -1062,6 +1095,29 @@ describe("LayersSectionElement", () => {
       });
 
       expect(element.heading).toHaveFocus();
+    });
+
+    it("says the list is empty only when an awaited list holds no layers", async () => {
+      const awaited = {
+        status: "ready",
+        skipped: 0,
+        refresh: "idle",
+        failed: false,
+        awaited: true,
+      } as const;
+      const element = await mount({
+        layers: layersState([], { catalogue: awaited }),
+      });
+      expect(get("catalogue-status")).toHaveTextContent(
+        "No layers are available.",
+      );
+
+      await update(element, {
+        layers: layersState([layerOf(SAMPLE_FEED_LAYER)], {
+          catalogue: awaited,
+        }),
+      });
+      expect(byTestId("catalogue-status")).toBeNull();
     });
 
     it("counts the definitions left out", async () => {
@@ -1204,6 +1260,9 @@ describe("LayersSectionElement", () => {
       const element = await mount({ layers: before, reducedMotion: true });
 
       all("layer-list-row")[0]?.click();
+      // The section draws again for a reason of its own first, as it does
+      // when a save answers: that is not the state that follows.
+      element.requestUpdate();
       await element.updateComplete;
       expect(scroll).not.toHaveBeenCalled();
 
