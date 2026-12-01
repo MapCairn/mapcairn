@@ -111,6 +111,7 @@ describe("two copies of the package on one page", () => {
     expect(second.directionsResult).not.toBe(tags.directionsResult);
     expect(second.directionsStops).not.toBe(tags.directionsStops);
     expect(second.pin).not.toBe(tags.pin);
+    expect(second.placeSearch).not.toBe(tags.placeSearch);
     expect(second.export).not.toBe(tags.export);
     expect(second.featureCard).not.toBe(tags.featureCard);
     expect(second.featureChoices).not.toBe(tags.featureChoices);
@@ -119,6 +120,7 @@ describe("two copies of the package on one page", () => {
     expect(second.turnOffRow).not.toBe(tags.turnOffRow);
     expect(second.dateTime).not.toBe(tags.dateTime);
     expect(second.saveFeatures).not.toBe(tags.saveFeatures);
+    expect(second.layerItem).not.toBe(tags.layerItem);
     expect(second.tour).not.toBe(tags.tour);
     const first = customElements.get(tags.segmented);
     const other = customElements.get(second.segmented);

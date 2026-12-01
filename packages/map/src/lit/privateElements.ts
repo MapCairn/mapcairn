@@ -9,13 +9,17 @@ export interface PrivateElementTags {
   readonly directionsResult: string;
   readonly directionsStops: string;
   readonly dateTime: string;
+  readonly draw: string;
   readonly export: string;
   readonly featureCard: string;
   readonly featureChoices: string;
   readonly help: string;
+  readonly layerItem: string;
   readonly measure: string;
   readonly pin: string;
+  readonly placeSearch: string;
   readonly saveFeatures: string;
+  readonly search: string;
   readonly segmented: string;
   readonly settings: string;
   readonly shapes: string;

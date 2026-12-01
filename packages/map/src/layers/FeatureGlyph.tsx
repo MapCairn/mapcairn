@@ -1,47 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type {
-  FeedLayerDefinition,
-  FieldValue,
-  LegendEntry,
-} from "@mapcairn/core";
-import { useMessages } from "../services";
-import { featureGlyphSpec, type GlyphSpec, legendGlyphSpec } from "./glyphSpec";
+import type { LegendEntry } from "@mapcairn/core";
+import { type GlyphSpec, legendGlyphSpec } from "./glyphSpec";
 import { MarkerGlyph } from "./MarkerGlyph";
 import { ShapeGlyph } from "./ShapeGlyph";
-
-export { featureClass } from "./glyphSpec";
-
-/** Props for {@link FeatureGlyph}. */
-export interface FeatureGlyphProps {
-  readonly definition: FeedLayerDefinition;
-  readonly fields: Readonly<Record<string, FieldValue>>;
-  /** Draws a point's marker at exactly this radius, instead of the map's. */
-  readonly radius?: number;
-  /** Otherwise draws it at the map's radius, but no larger than this. */
-  readonly maxRadius?: number;
-}
-
-/**
- * The picture of how the map draws one feature, from its layer's style: its
- * marker for a point, its fill or stroke for a polygon or line.
- */
-export function FeatureGlyph({
-  definition,
-  fields,
-  radius,
-  maxRadius,
-}: FeatureGlyphProps) {
-  const messages = useMessages();
-  return (
-    <GlyphFromSpec
-      spec={featureGlyphSpec(definition, fields, messages, {
-        radius,
-        maxRadius,
-      })}
-    />
-  );
-}
 
 /** The glyph for one line of a legend. */
 export function LegendGlyph({ entry }: { readonly entry: LegendEntry }) {

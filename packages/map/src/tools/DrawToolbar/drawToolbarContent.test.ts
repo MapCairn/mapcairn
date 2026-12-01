@@ -1,0 +1,223 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  type DrawShape,
+  FakeMessageCatalogue,
+  type LatLng,
+} from "@mapcairn/core";
+import { describe, expect, it } from "vitest";
+import {
+  drawToolbarContent,
+  selectedGroupLabel,
+  selectedGroupOf,
+} from "./drawToolbarContent";
+
+const at = (lng: number, lat: number): LatLng => ({ lat, lng });
+
+function shape(
+  kind: DrawShape["kind"],
+  vertices: readonly LatLng[],
+  done = true,
+): DrawShape {
+  return {
+    id: "s1",
+    kind,
+    label: "Shape 1",
+    vertices,
+    done,
+  } as DrawShape;
+}
+
+const TRIANGLE = [at(0, 0), at(1, 0), at(0, 1)];
+
+describe("drawToolbarContent", () => {
+  it("says every word of the toolbar, with the landmark's name as it was given", () => {
+    const content = drawToolbarContent(
+      new FakeMessageCatalogue(),
+      "Drawing of Hiking",
+    );
+
+    expect(content).toEqual({
+      landmarkName: "Drawing of Hiking",
+      label: "Draw",
+      shapeToDraw: "Shape to draw",
+      modes: [
+        { value: "point", label: "Point" },
+        { value: "line", label: "Line" },
+        { value: "polygon", label: "Polygon" },
+        { value: "circle", label: "Circle" },
+      ],
+      addPoint: "Add point at map centre",
+      movePoint: "Move point to map centre",
+      undo: "Undo",
+      redo: "Redo",
+      cancelShape: "Cancel shape",
+      deleteShape: "Delete shape",
+      shapesAndExport: "Shapes and export",
+      finish: "Finish",
+      done: "Done",
+      previousPoint: "Previous point",
+      nextPoint: "Next point",
+      insertPoint: "Add point after this one at map centre",
+      removePoint: "Remove point",
+      smallerRadius: "Smaller radius",
+      largerRadius: "Larger radius",
+      radiusToCentre: "Set radius to map centre",
+      hints: {
+        point: "Tap the map to place a point, or use Add point at map centre.",
+        line: "Tap the map to add points, then Finish. Or use Add point at map centre.",
+        polygon:
+          "Tap the map to add corners, then Finish. Or use Add point at map centre.",
+        circle:
+          "Tap the centre, then a second point to set the radius. Or use Add point at map centre.",
+      },
+      selectedHint:
+        "Drag a point to move it, or use the arrow keys. Escape steps back.",
+    });
+  });
+
+  it("looks each word up by its own key, in the catalogue's language", () => {
+    const messages = new FakeMessageCatalogue({
+      language: "af",
+      overrides: {
+        "tools.draw.toolbar": "Teken",
+        "tools.draw.shapeToDraw": "Vorm",
+        "tools.draw.mode.point": "Punt",
+        "tools.draw.mode.line": "Lyn",
+        "tools.draw.mode.polygon": "Veelhoek",
+        "tools.draw.mode.circle": "Sirkel",
+        "tools.addPointAtCentre": "Voeg punt by",
+        "tools.draw.movePoint": "Skuif punt",
+        "tools.draw.undo": "Ontdoen",
+        "tools.draw.redo": "Herdoen",
+        "tools.draw.cancelShape": "Kanselleer",
+        "tools.draw.deleteShape": "Vee vorm uit",
+        "tools.draw.shapesAndExport": "Vorms",
+        "tools.draw.finish": "Voltooi",
+        "tools.done": "Klaar",
+        "tools.draw.previousPoint": "Vorige",
+        "tools.draw.nextPoint": "Volgende",
+        "tools.draw.insertPoint": "Voeg in",
+        "tools.draw.removePoint": "Verwyder",
+        "tools.draw.smallerRadius": "Kleiner",
+        "tools.draw.largerRadius": "Groter",
+        "tools.draw.radiusToCentre": "Radius",
+        "tools.draw.selectedHint": "Gekies",
+      },
+    });
+
+    const content = drawToolbarContent(messages, "Teken");
+
+    expect(content.label).toBe("Teken");
+    expect(content.shapeToDraw).toBe("Vorm");
+    expect(content.modes.map((mode) => mode.label)).toEqual([
+      "Punt",
+      "Lyn",
+      "Veelhoek",
+      "Sirkel",
+    ]);
+    expect(content.addPoint).toBe("Voeg punt by");
+    expect(content.movePoint).toBe("Skuif punt");
+    expect(content.undo).toBe("Ontdoen");
+    expect(content.redo).toBe("Herdoen");
+    expect(content.cancelShape).toBe("Kanselleer");
+    expect(content.deleteShape).toBe("Vee vorm uit");
+    expect(content.shapesAndExport).toBe("Vorms");
+    expect(content.finish).toBe("Voltooi");
+    expect(content.done).toBe("Klaar");
+    expect(content.previousPoint).toBe("Vorige");
+    expect(content.nextPoint).toBe("Volgende");
+    expect(content.insertPoint).toBe("Voeg in");
+    expect(content.removePoint).toBe("Verwyder");
+    expect(content.smallerRadius).toBe("Kleiner");
+    expect(content.largerRadius).toBe("Groter");
+    expect(content.radiusToCentre).toBe("Radius");
+    expect(content.selectedHint).toBe("Gekies");
+  });
+
+  it("asks for the hint of every kind by its key, so a mode change needs no catalogue", () => {
+    const messages = new FakeMessageCatalogue();
+
+    drawToolbarContent(messages, "Drawing");
+
+    const keys = messages.calls.map((call) => call.key);
+    for (const kind of ["point", "line", "polygon", "circle"]) {
+      expect(keys).toContain(`draw.hint.${kind}`);
+    }
+  });
+});
+
+describe("selectedGroupLabel", () => {
+  const messages = new FakeMessageCatalogue();
+
+  it("names a line or polygon by its label and how many points it has", () => {
+    expect(selectedGroupLabel(messages, shape("polygon", TRIANGLE), null)).toBe(
+      "Shape 1, 3 points",
+    );
+  });
+
+  it("uses the singular for one point", () => {
+    expect(selectedGroupLabel(messages, shape("line", [at(0, 0)]), null)).toBe(
+      "Shape 1, 1 point",
+    );
+  });
+
+  it("names the selected point, counting from one", () => {
+    expect(selectedGroupLabel(messages, shape("polygon", TRIANGLE), 1)).toBe(
+      "Shape 1, point 2 of 3",
+    );
+  });
+
+  it("uses a circle's label alone", () => {
+    expect(
+      selectedGroupLabel(
+        messages,
+        { ...shape("circle", [at(0, 0)]), radiusMetres: 5 } as DrawShape,
+        0,
+      ),
+    ).toBe("Shape 1");
+  });
+});
+
+describe("selectedGroupOf", () => {
+  const messages = new FakeMessageCatalogue();
+
+  it("has no group while nothing is selected", () => {
+    expect(selectedGroupOf(messages, null, false, null)).toEqual({
+      kind: "none",
+      label: "",
+    });
+  });
+
+  it("has no group while a shape is being drawn", () => {
+    expect(
+      selectedGroupOf(messages, shape("polygon", TRIANGLE), true, null),
+    ).toEqual({ kind: "none", label: "" });
+  });
+
+  it("has no group for a point", () => {
+    expect(
+      selectedGroupOf(messages, shape("point", [at(0, 0)]), false, 0),
+    ).toEqual({ kind: "none", label: "" });
+  });
+
+  it("is a path group for a line and a polygon, named by the shape", () => {
+    expect(
+      selectedGroupOf(messages, shape("line", TRIANGLE), false, null),
+    ).toEqual({ kind: "path", label: "Shape 1, 3 points" });
+    expect(
+      selectedGroupOf(messages, shape("polygon", TRIANGLE), false, 2),
+    ).toEqual({ kind: "path", label: "Shape 1, point 3 of 3" });
+  });
+
+  it("is a circle group for a circle", () => {
+    expect(
+      selectedGroupOf(
+        messages,
+        { ...shape("circle", [at(0, 0)]), radiusMetres: 5 } as DrawShape,
+        false,
+        0,
+      ),
+    ).toEqual({ kind: "circle", label: "Shape 1" });
+  });
+});

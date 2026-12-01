@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  type Bounds,
   createFakeServices,
   EN_GB_CATALOGUE,
   FakeMapAdapter,
@@ -31,10 +32,12 @@ function Harness({
   pin = null,
   note,
   headingLevel,
+  getBias,
 }: {
   pin?: LatLng | null;
   note?: string;
   headingLevel?: 3 | 4;
+  getBias?: () => Bounds | undefined;
 }) {
   const directions = useDirections("metric");
   return (
@@ -43,12 +46,17 @@ function Harness({
       pin={pin}
       note={note}
       headingLevel={headingLevel}
+      getBias={getBias}
     />
   );
 }
 
 function setup(
-  props: { pin?: LatLng | null; note?: string } = {},
+  props: {
+    pin?: LatLng | null;
+    note?: string;
+    getBias?: () => Bounds | undefined;
+  } = {},
   services = createFakeServices(),
 ) {
   const view = renderChrome(<Harness {...props} />, {
@@ -186,7 +194,7 @@ describe("adding a stop by search", () => {
     const { services } = setup();
     services.fakes.search.setDefaultResults([RESULT]);
     const input = screen.getByTestId("directions-search-input");
-    fireEvent.change(input, { target: { value: "Nairobi" } });
+    fireEvent.input(input, { target: { value: "Nairobi" } });
     expect(screen.queryByTestId("directions-search-results")).toBeNull();
     fireEvent.submit(input.closest("form") as HTMLFormElement);
     await flush();
@@ -201,7 +209,7 @@ describe("adding a stop by search", () => {
   it("adds a typed coordinate pair as a stop without asking the geocoder", async () => {
     const { services } = setup();
     const input = screen.getByTestId("directions-search-input");
-    fireEvent.change(input, { target: { value: "-26.2041, 28.0473" } });
+    fireEvent.input(input, { target: { value: "-26.2041, 28.0473" } });
     fireEvent.submit(input.closest("form") as HTMLFormElement);
     await flush();
     expect(services.fakes.search.searchCalls).toHaveLength(0);
@@ -213,7 +221,7 @@ describe("adding a stop by search", () => {
 
   it("will not search for a single character", () => {
     setup();
-    fireEvent.change(screen.getByTestId("directions-search-input"), {
+    fireEvent.input(screen.getByTestId("directions-search-input"), {
       target: { value: "N" },
     });
     expect(screen.getByTestId("directions-search-submit")).toHaveAttribute(
@@ -225,14 +233,14 @@ describe("adding a stop by search", () => {
   it("says when nothing matched, and when search is unavailable with a retry", async () => {
     const { services } = setup();
     const input = screen.getByTestId("directions-search-input");
-    fireEvent.change(input, { target: { value: "Nowhere" } });
+    fireEvent.input(input, { target: { value: "Nowhere" } });
     fireEvent.submit(input.closest("form") as HTMLFormElement);
     await flush();
     expect(
       screen.getByText("Nothing matched that search."),
     ).toBeInTheDocument();
     services.fakes.search.failWith("failed");
-    fireEvent.change(input, { target: { value: "Nowhere again" } });
+    fireEvent.input(input, { target: { value: "Nowhere again" } });
     fireEvent.submit(input.closest("form") as HTMLFormElement);
     await flush();
     expect(
@@ -243,6 +251,88 @@ describe("adding a stop by search", () => {
     click("Retry");
     await flush();
     expect(screen.getByTestId("directions-search-result")).toBeInTheDocument();
+  });
+});
+
+describe("the place search group", () => {
+  it("is a region named by its heading, at the level the panel is given", () => {
+    renderChrome(<Harness headingLevel={4} />, {
+      services: createFakeServices(),
+      layout: testChromeLayout(),
+    });
+
+    const heading = screen.getByRole("heading", {
+      name: "Add a stop by search",
+      level: 4,
+    });
+    expect(
+      screen.getByRole("region", { name: "Add a stop by search" }),
+    ).toContainElement(heading);
+  });
+
+  it("reads the box to favour from the panel's getBias when a search starts", async () => {
+    const bias: Bounds = { west: 1, south: 2, east: 3, north: 4 };
+    const getBias = vi.fn(() => bias);
+    const { services } = setup({ getBias });
+    const input = screen.getByTestId("directions-search-input");
+    fireEvent.input(input, { target: { value: "Nairobi" } });
+    fireEvent.submit(input.closest("form") as HTMLFormElement);
+    await flush();
+
+    expect(getBias).toHaveBeenCalledOnce();
+    expect(services.fakes.search.searchCalls[0]?.options).toMatchObject({
+      bias,
+    });
+  });
+
+  it("will not search, and its place buttons add nothing, once no more stops fit", async () => {
+    const { services } = setup();
+    services.fakes.search.setDefaultResults([
+      { id: "nairobi", label: "Nairobi", centre: NAIROBI },
+    ]);
+    const input = screen.getByTestId("directions-search-input");
+    fireEvent.input(input, { target: { value: "Nairobi" } });
+    fireEvent.submit(input.closest("form") as HTMLFormElement);
+    await flush();
+    addCentreStops(MAX_DIRECTION_STOPS);
+
+    expect(screen.getByTestId("directions-search-submit")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByTestId("directions-search-result")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  it("writes its words again when the active catalogue changes", () => {
+    const afrikaans = new FakeMessageCatalogue({
+      language: "af",
+      overrides: { "tools.directions.searchHeading": "Soek 'n stop" },
+    });
+    let useLanguage: (messages: FakeMessageCatalogue | null) => void = () => {};
+    function Switchable() {
+      const [messages, setMessages] = useState<FakeMessageCatalogue | null>(
+        null,
+      );
+      useLanguage = setMessages;
+      return (
+        <ActiveMessagesContext.Provider value={messages}>
+          <Harness />
+        </ActiveMessagesContext.Provider>
+      );
+    }
+    renderChrome(<Switchable />, {
+      services: createFakeServices(),
+      layout: testChromeLayout(),
+    });
+
+    act(() => useLanguage(afrikaans));
+
+    expect(
+      screen.getByRole("heading", { name: "Soek 'n stop" }),
+    ).toBeInTheDocument();
   });
 });
 

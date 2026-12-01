@@ -9,6 +9,7 @@ import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
 import { defineDateTimeControl } from "../layers/DateTimeControlElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
+import { defineLayerItem } from "../layers/LayerItemElement";
 import { defineSaveFeatures } from "../layers/SaveFeaturesElement";
 import { defineTurnOffRow } from "../layers/TurnOffRowElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
@@ -19,7 +20,10 @@ import { defineSettingsSection } from "../panels/SettingsSection/SettingsSection
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElement";
 import { defineDirectionsStops } from "../tools/Directions/DirectionsStopsElement";
+import { definePlaceSearch } from "../tools/Directions/PlaceSearchElement";
+import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
 import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
+import { defineSearchPill } from "../tools/SearchPill/SearchPillElement";
 import { defineTourCard } from "../tools/Tour/TourCardElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
@@ -34,13 +38,17 @@ export function definePrivateElements(): PrivateElementTags {
     directionsResult: defineDirectionsResult(),
     directionsStops: defineDirectionsStops(),
     dateTime: defineDateTimeControl(),
+    draw: defineDrawToolbar(),
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
     help: defineHelpSection(),
+    layerItem: defineLayerItem(),
     measure: defineMeasureToolbar(),
     pin: definePinSection(),
+    placeSearch: definePlaceSearch(),
     saveFeatures: defineSaveFeatures(),
+    search: defineSearchPill(),
     segmented: defineSegmentedControl(),
     settings: defineSettingsSection(),
     shapes: defineShapesSection(),

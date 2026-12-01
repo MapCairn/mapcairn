@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  type DrawKind,
+  type DrawShape,
+  formatMessage,
+  hintFor,
+  type MessageCatalogue,
+} from "@mapcairn/core";
+
+/** One choice of the shape switch. */
+export interface DrawModeContent {
+  /** The kind of shape a person chooses. */
+  readonly value: DrawKind;
+  /** The visible text, which names the choice. */
+  readonly label: string;
+}
+
+/** Every word the draw toolbar says that does not depend on the shapes. */
+export interface DrawToolbarContent {
+  /** The name of the landmark the toolbar sits in. */
+  readonly landmarkName: string;
+  /** The name of the toolbar. */
+  readonly label: string;
+  /** The name of the shape switch. */
+  readonly shapeToDraw: string;
+  /** Point, Line, Polygon, then Circle. */
+  readonly modes: readonly DrawModeContent[];
+  /** The name of the button that adds a point at the map centre. */
+  readonly addPoint: string;
+  /** The name of that button while a point is selected, when it moves the point. */
+  readonly movePoint: string;
+  /** The name of the undo button. */
+  readonly undo: string;
+  /** The name of the redo button. */
+  readonly redo: string;
+  /** The name of the remove button while a shape is being drawn. */
+  readonly cancelShape: string;
+  /** The name of the remove button otherwise. */
+  readonly deleteShape: string;
+  /** The name of the button that opens the list of shapes. */
+  readonly shapesAndExport: string;
+  /** The text of the primary button while a shape is being drawn. */
+  readonly finish: string;
+  /** The text of the primary button otherwise. */
+  readonly done: string;
+  /** The name of the button that selects the previous point. */
+  readonly previousPoint: string;
+  /** The name of the button that selects the next point. */
+  readonly nextPoint: string;
+  /** The name of the button that adds a point after the selected one. */
+  readonly insertPoint: string;
+  /** The name of the button that removes the selected point. */
+  readonly removePoint: string;
+  /** The name of the button that shrinks a circle. */
+  readonly smallerRadius: string;
+  /** The name of the button that grows a circle. */
+  readonly largerRadius: string;
+  /** The name of the button that sets a circle's radius to the map centre. */
+  readonly radiusToCentre: string;
+  /** The instruction line for each kind of shape to draw. */
+  readonly hints: Readonly<Record<DrawKind, string>>;
+  /** The instruction line while a shape is selected. */
+  readonly selectedHint: string;
+}
+
+const KINDS: readonly DrawKind[] = ["point", "line", "polygon", "circle"];
+
+/**
+ * What the draw toolbar says, looked up in the catalogue key by key, so the
+ * element it is drawn by holds no copy and calls no catalogue. The landmark's
+ * name comes from the caller because it depends on the map's label. The hint of
+ * every kind is looked up here, so a change of kind needs no catalogue.
+ */
+export function drawToolbarContent(
+  messages: MessageCatalogue,
+  landmarkName: string,
+): DrawToolbarContent {
+  const { t } = messages;
+  return {
+    landmarkName,
+    label: t("tools.draw.toolbar", {}),
+    shapeToDraw: t("tools.draw.shapeToDraw", {}),
+    modes: KINDS.map((value) => ({
+      value,
+      label: t(`tools.draw.mode.${value}`, {}),
+    })),
+    addPoint: t("tools.addPointAtCentre", {}),
+    movePoint: t("tools.draw.movePoint", {}),
+    undo: t("tools.draw.undo", {}),
+    redo: t("tools.draw.redo", {}),
+    cancelShape: t("tools.draw.cancelShape", {}),
+    deleteShape: t("tools.draw.deleteShape", {}),
+    shapesAndExport: t("tools.draw.shapesAndExport", {}),
+    finish: t("tools.draw.finish", {}),
+    done: t("tools.done", {}),
+    previousPoint: t("tools.draw.previousPoint", {}),
+    nextPoint: t("tools.draw.nextPoint", {}),
+    insertPoint: t("tools.draw.insertPoint", {}),
+    removePoint: t("tools.draw.removePoint", {}),
+    smallerRadius: t("tools.draw.smallerRadius", {}),
+    largerRadius: t("tools.draw.largerRadius", {}),
+    radiusToCentre: t("tools.draw.radiusToCentre", {}),
+    hints: {
+      point: formatMessage(messages, hintFor("point")),
+      line: formatMessage(messages, hintFor("line")),
+      polygon: formatMessage(messages, hintFor("polygon")),
+      circle: formatMessage(messages, hintFor("circle")),
+    },
+    selectedHint: t("tools.draw.selectedHint", {}),
+  };
+}
+
+/** What the selected shape's group of controls is for. */
+export type DrawGroupKind = "none" | "path" | "circle";
+
+/** The selected shape's group of controls: which, and its name. */
+export interface DrawGroupView {
+  /** `path` steps between points, `circle` sets the radius, `none` draws no group. */
+  readonly kind: DrawGroupKind;
+  /** The group's name, such as "Polygon 1, point 2 of 3". Empty for `none`. */
+  readonly label: string;
+}
+
+/** The group's name: the shape, and how many points or which one is selected. */
+export function selectedGroupLabel(
+  messages: MessageCatalogue,
+  shape: DrawShape,
+  vertex: number | null,
+): string {
+  if (shape.kind !== "line" && shape.kind !== "polygon") {
+    return shape.label;
+  }
+  const total = shape.vertices.length;
+  return vertex === null
+    ? messages.plural("tools.draw.selectedPoints", {
+        label: shape.label,
+        count: total,
+      })
+    : messages.t("tools.draw.selectedPoint", {
+        label: shape.label,
+        index: vertex + 1,
+        total,
+      });
+}
+
+const NO_GROUP: DrawGroupView = { kind: "none", label: "" };
+
+/**
+ * The group of controls for the selected shape, if it has one: a line or a
+ * polygon that is finished, or a circle. A point has none, and nothing is
+ * grouped while a shape is being drawn.
+ */
+export function selectedGroupOf(
+  messages: MessageCatalogue,
+  selected: DrawShape | null,
+  drawing: boolean,
+  vertex: number | null,
+): DrawGroupView {
+  if (selected === null || drawing || selected.kind === "point") {
+    return NO_GROUP;
+  }
+  return {
+    kind: selected.kind === "circle" ? "circle" : "path",
+    label: selectedGroupLabel(messages, selected, vertex),
+  };
+}

@@ -402,18 +402,21 @@ describe("a map view a server has drawn, before its interface has loaded", () =>
     page.close();
   });
 
-  it("gives a tool opened before the load its focus, and keeps it there", async () => {
+  it("draws a tool opened before the load once it has loaded, with focus on its chosen shape type", async () => {
     const page = await hydratedColdPage();
 
     act(() => screen.getByRole("button", { name: "Open Draw" }).click());
-    const first = screen.getByTestId("draw-add-point");
+    expect(screen.queryByTestId("draw-toolbar")).toBeNull();
     expect(screen.queryByRole("radio")).toBeNull();
-    expect(document.activeElement).toBe(first);
 
     await page.cold.load();
 
     expect(screen.getByRole("radio", { name: "Point" })).toBeInTheDocument();
-    expect(document.activeElement).toBe(first);
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("radio", { checked: true }),
+      ),
+    );
     page.close();
   });
 
