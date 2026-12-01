@@ -124,13 +124,12 @@ describe("the private end stack element", () => {
   it("draws every button at the 48 px control size", async () => {
     await mountStack({ bearing: 20 });
 
-    for (const found of screen.getAllByRole("button")) {
-      expect(found.className).toContain(
-        iconButton({ size: "control", pressed: false }).split(" ")[0],
-      );
-      expect(found.className).toContain(
-        iconButton({ size: "control", pressed: false }).split(" ")[1],
-      );
+    const buttons = screen.getAllByRole("button");
+    expect(buttons).toHaveLength(9);
+    // None is pressed, and only the compass adds a class after the recipe's.
+    const recipe = iconButton({ size: "control", pressed: false });
+    for (const found of buttons) {
+      expect(found.className.startsWith(recipe)).toBe(true);
     }
   });
 
