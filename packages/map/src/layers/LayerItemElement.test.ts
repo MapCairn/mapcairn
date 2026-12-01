@@ -317,6 +317,25 @@ describe("the private layer item element", () => {
       );
     });
 
+    it("gives a segmented control the page's reading direction, the sort control too", async () => {
+      const features = sorted(2);
+      const { element } = await mountItem(
+        layerOf(SAMPLE_FEED_LAYER, {
+          controls: { window: "day", small: "false" },
+          features,
+          sorted: features,
+          sortId: "newest",
+        }),
+        { direction: "rtl" },
+      );
+
+      const groups = within(element).getAllByRole("radiogroup");
+      expect(groups).toHaveLength(2);
+      for (const group of groups) {
+        expect(group).toHaveAttribute("dir", "rtl");
+      }
+    });
+
     it("draws a disabled segmented control that reports nothing", async () => {
       const definition: LayerDefinition = {
         ...SAMPLE_FEED_LAYER,
