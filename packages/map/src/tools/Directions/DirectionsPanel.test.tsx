@@ -414,6 +414,31 @@ describe("getting a route", () => {
   });
 });
 
+describe("the result card's units", () => {
+  it("writes the distance again when the units setting changes, with no new request", async () => {
+    const { services } = setup();
+    services.fakes.routing.setRoute({
+      features: [],
+      distance: 16_090,
+      duration: 900,
+    });
+    addCentreStops(2);
+    click("Get route");
+    await flush();
+    const before = screen.getByTestId("directions-figures").textContent ?? "";
+    expect(before).toMatch(/km/);
+
+    act(() => {
+      services.settings.set({ units: "imperial" });
+    });
+    await flush();
+
+    const after = screen.getByTestId("directions-figures").textContent ?? "";
+    expect(after).toMatch(/mi/);
+    expect(after).not.toBe(before);
+  });
+});
+
 describe("figures in the catalogue's numbering system", () => {
   const withNumbering = (numberingSystem?: string) =>
     createFakeServices({
