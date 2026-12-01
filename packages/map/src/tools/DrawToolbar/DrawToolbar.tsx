@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFocusTarget } from "../../chrome/focusRegistry";
 import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useLandmarkName } from "../../host/useLandmarkName";
@@ -66,11 +66,11 @@ export function DrawToolbar({ draw, onDone, onOpenShapes }: DrawToolbarProps) {
   );
 
   // The Shapes button is the element's own node, so it exists once the element
-  // (a child, whose layout effect ran first) has drawn.
+  // (a child, whose layout effect ran first) has drawn. The registry ignores a
+  // control that has left the page, so nothing is undone when the toolbar goes.
   useLayoutEffect(() => {
     registerShapes(toolbarRef.current?.shapesButton ?? null);
   });
-  useEffect(() => () => registerShapes(null), [registerShapes]);
 
   if (elements.status !== "ready") {
     return null;

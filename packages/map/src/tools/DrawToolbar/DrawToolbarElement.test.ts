@@ -9,6 +9,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
+import { TRASH_ICON, X_ICON } from "../../lit/icons.generated";
 import { mirroredInRtl } from "../../ui/Icon/Icon.css";
 import { iconButton } from "../../ui/IconButton/IconButton.css";
 import { primaryLabel } from "./DrawToolbar.css";
@@ -341,6 +342,21 @@ describe("the private draw toolbar element", () => {
       expect(deleteSelected).toHaveBeenCalledTimes(1);
     });
 
+    it("draws a cross while a shape is being drawn and a bin otherwise", async () => {
+      const element = await mountToolbar();
+      const icon = () =>
+        screen
+          .getByTestId("draw-remove")
+          .querySelector("path")
+          ?.getAttribute("d");
+      expect(icon()).toBe(TRASH_ICON.path);
+
+      element.drawing = true;
+      await settled(element);
+
+      expect(icon()).toBe(X_ICON.path);
+    });
+
     it("opens the list of shapes, and names itself as the control focus comes back to", async () => {
       const openShapes = vi.fn();
       const element = await mountToolbar({}, { openShapes });
@@ -472,9 +488,14 @@ describe("the private draw toolbar element", () => {
         expect(() => fireEvent.click(button(name))).not.toThrow();
       }
       expect(() => fireEvent.click(radio("Circle"))).not.toThrow();
-      expect(() =>
-        fireEvent.keyDown(button("Undo"), { key: "z", ctrlKey: true }),
-      ).not.toThrow();
+      const undoKey = new KeyboardEvent("keydown", {
+        key: "z",
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      expect(() => button("Undo").dispatchEvent(undoKey)).not.toThrow();
+      expect(undoKey.defaultPrevented).toBe(false);
     });
   });
 
