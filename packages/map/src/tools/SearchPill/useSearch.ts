@@ -72,7 +72,7 @@ export interface UseSearch {
  * provider, so it sends no request. Nothing is sent to the geocoder while
  * they type, as the OpenStreetMap Foundation's Nominatim policy forbids
  * client-side autocomplete; suggestions as they type come from a separate
- * provider (see `useSuggestions`).
+ * provider (see `createSuggestionsSession`).
  *
  * A thin reader of the plain `createSearchSession` module, which owns the
  * `AbortController`, the requests, the state and the announcements: each

@@ -32,6 +32,26 @@ function renderPine() {
   return within(screen.getByTestId("map-pine"));
 }
 
+/**
+ * Types text into the first map's search box and waits for the pill to draw
+ * its Search button as available, which it does a microtask after the input.
+ */
+async function typeSearch(pine: ReturnType<typeof renderPine>, text: string) {
+  fireEvent.input(
+    await pine.findByRole("combobox", { name: "Search places" }),
+    {
+      target: { value: text },
+    },
+  );
+  await waitFor(() => {
+    expect(
+      pine
+        .getByRole("button", { name: "Search" })
+        .getAttribute("aria-disabled"),
+    ).toBeNull();
+  });
+}
+
 describe("ExampleApp", () => {
   it("shows two maps, each in a wrapper with its own theme class and its own ids", async () => {
     render(<ExampleApp />);
@@ -92,10 +112,7 @@ describe("ExampleApp", () => {
   it("finds an invented place through the example's own search provider", async () => {
     const pine = renderPine();
 
-    fireEvent.change(
-      await pine.findByRole("combobox", { name: "Search places" }),
-      { target: { value: "Cairn" } },
-    );
+    await typeSearch(pine, "Cairn");
     fireEvent.click(pine.getByRole("button", { name: "Search" }));
 
     // One place matches, so the search goes to it: no list, and the box names it.
@@ -114,10 +131,7 @@ describe("ExampleApp", () => {
   it("says when its search finds nothing", async () => {
     const pine = renderPine();
 
-    fireEvent.change(
-      await pine.findByRole("combobox", { name: "Search places" }),
-      { target: { value: "Nowhere" } },
-    );
+    await typeSearch(pine, "Nowhere");
     fireEvent.click(pine.getByRole("button", { name: "Search" }));
 
     expect(await screen.findByText(/No results/)).toBeTruthy();
@@ -126,7 +140,7 @@ describe("ExampleApp", () => {
   it("suggests places as the text is typed, from its own suggestion provider", async () => {
     const pine = renderPine();
 
-    fireEvent.change(
+    fireEvent.input(
       await pine.findByRole("combobox", { name: "Search places" }),
       { target: { value: "Ben" } },
     );

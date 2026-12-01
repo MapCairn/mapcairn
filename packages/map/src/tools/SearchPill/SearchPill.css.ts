@@ -171,3 +171,10 @@ export const message = style({
 globalStyle(`${listbox} + ${message}`, {
   borderBlockStart: `1px solid ${tokens.color.hairline}`,
 });
+
+/**
+ * The private element that draws the pill adds no box of its own, so the
+ * wrapper is laid out as a child of the chrome's top-start slot, as it was
+ * before.
+ */
+export const elementHost = style({ display: "contents" });
