@@ -42,8 +42,8 @@ export interface FeatureGlyphSize {
 
 /**
  * How the map draws one feature, from its layer's style: its marker for a
- * point, its fill or stroke for a polygon or line. The React `FeatureGlyph`
- * and the Lit templates both draw what this says.
+ * point, its fill or stroke for a polygon or line. The Lit templates draw
+ * what this says.
  */
 export function featureGlyphSpec(
   definition: FeedLayerDefinition,

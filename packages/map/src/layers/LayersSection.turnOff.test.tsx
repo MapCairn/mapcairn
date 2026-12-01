@@ -9,9 +9,14 @@ import {
   SAMPLE_LAYERS,
   SAMPLE_TILE_LAYER,
 } from "@mapcairn/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  actAndDraw as act,
+  drawElementsWithEvents,
+  drawPendingElements,
+} from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LayersSection } from "./LayersSection";
 import {
@@ -28,6 +33,10 @@ vi.mock("../ui/LiveRegion", async () => {
 });
 
 const NOW = Date.UTC(2026, 10, 9, 12);
+
+// The layer item draws its switch and controls a microtask after its own
+// nodes; these tests query at once.
+drawElementsWithEvents();
 const FEED = SAMPLE_FEED_LAYER.id;
 const ALERTS = SAMPLE_ALERT_LAYER.id;
 const IMAGERY = SAMPLE_TILE_LAYER.id;
@@ -60,6 +69,7 @@ function setup({
       <Harness />
     </ServicesProvider>,
   );
+  drawPendingElements();
   const layers = () => handle.current as DataLayers;
   return {
     ...view,
