@@ -75,9 +75,11 @@ export function usePointerPosition(
         }
       },
       onPointerLeave: (event) => {
+        // The browser's own target: React's leave event names the nearest
+        // element React drew, which is above what a private element draws.
         if (
           event.pointerType === "touch" ||
-          isCursorReadout(event.relatedTarget)
+          isCursorReadout(event.nativeEvent.relatedTarget)
         ) {
           return;
         }

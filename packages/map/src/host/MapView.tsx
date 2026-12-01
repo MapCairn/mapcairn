@@ -410,7 +410,9 @@ function DrawnMapView({
  * - A server renders the empty region and `chrome`, and the view that hydrates
  *   that markup keeps it and starts the engine without waiting. In releases
  *   after `0.2.0` a segmented control in it is absent from the server's markup
- *   and is drawn once that part has arrived.
+ *   and is drawn once that part has arrived. So are the map readout and the
+ *   map credits: a view a server drew has them only once the private elements
+ *   in that part load.
  * - If that part cannot be loaded, the view shows a notice that the map could
  *   not start, in a region named as the map is, in place of anything it had
  *   drawn. A view mounted in the browser does the same when the part has not

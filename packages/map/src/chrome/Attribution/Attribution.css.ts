@@ -172,3 +172,8 @@ export const link = style({
     "&:focus-visible": focusRing,
   },
 });
+
+// Last in the file: a style added earlier renumbers the class names after it,
+// which the server skeleton shares.
+/** The private element's own box: none, so its content is the slot's child. */
+export const elementHost = style({ display: "contents" });
