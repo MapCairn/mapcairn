@@ -38,7 +38,6 @@ export function useMountedTour(
       <TourCard
         tour={{
           state: view.state,
-          steps: tour.steps,
           step: view.step,
           focusRequest: view.focusRequest,
           start: controller.takeTour,

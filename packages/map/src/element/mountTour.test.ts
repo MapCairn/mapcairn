@@ -3,6 +3,7 @@
 /** The first-visit tour a page gives a mounted map, as data. */
 import { MemorySettingsStore, type Services } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CLEAR_MS, THROTTLE_MS } from "../ui/LiveRegion/announcer";
 import {
   button,
   container,
@@ -167,8 +168,56 @@ describe("taking the tour", () => {
         "That is the tour",
       ),
     );
+    // Closing the ending is not skipping the tour, so nothing says it was.
+    // The announcer clears its text, so the page is watched as it changes.
+    const body = element.ownerDocument.body;
+    let said = "";
+    const watcher = new MutationObserver(() => {
+      said += body.textContent;
+    });
+    watcher.observe(body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
     await pressIn(element.querySelector(CARD) as HTMLElement, "Close");
     await vi.waitFor(() => expect(element.querySelector(CARD)).toBeNull());
+    await new Promise((resolve) =>
+      setTimeout(resolve, THROTTLE_MS + CLEAR_MS * 2),
+    );
+    watcher.disconnect();
+    expect(said).not.toContain("Tour skipped.");
+  });
+
+  it("takes focus to the card's heading when the tour starts and again on Next", async () => {
+    const { element } = await mounted({ tour });
+    await pressIn(await find(element, CARD), "Take the tour");
+    await vi.waitFor(() =>
+      expect(element.ownerDocument.activeElement?.textContent).toBe(
+        "Turn on a layer",
+      ),
+    );
+    await pressIn(element.querySelector(CARD) as HTMLElement, "Next");
+    await vi.waitFor(() =>
+      expect(element.ownerDocument.activeElement?.textContent).toBe(
+        "Find a place",
+      ),
+    );
+  });
+
+  it("leaves Map options open when the tour is taken from the welcome card", async () => {
+    const { element } = await mounted({ tour });
+    (await button(element, "Map options")).click();
+    await find(element, '[data-testid="sheet-section-basemap"]');
+    await pressIn(await find(element, CARD), "Take the tour");
+    await vi.waitFor(() =>
+      expect(element.querySelector(`${CARD} h2`)?.textContent).toBe(
+        "Turn on a layer",
+      ),
+    );
+    expect(
+      element.querySelector('[data-testid="sheet-section-basemap"]'),
+    ).not.toBeNull();
   });
 
   it("puts the card against the side the step names, and the start side when it names none", async () => {
@@ -253,6 +302,11 @@ describe("taking the tour", () => {
     await pressIn(await find(element, CARD), "Skip");
     await vi.waitFor(() => expect(element.querySelector(CARD)).toBeNull());
     expect(settings.get().tourSeen).toBe(2);
+    await vi.waitFor(() =>
+      expect(element.ownerDocument.body.textContent).toContain(
+        "Tour skipped. Help, in Settings, can start it again.",
+      ),
+    );
   });
 
   it("is skipped by Escape, which the card takes and the map does not take again", async () => {
@@ -297,6 +351,10 @@ describe("Help", () => {
         "Turn on a layer",
       ),
     );
+    // The tour points at the map, so Help's own panel gives way to it.
+    expect(
+      element.querySelector('[data-testid="sheet-section-help"]'),
+    ).toBeNull();
   });
 
   it("offers none when the page has no tour", async () => {
