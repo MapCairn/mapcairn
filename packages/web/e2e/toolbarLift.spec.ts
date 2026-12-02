@@ -128,7 +128,12 @@ async function offFramesDuring(
     // A slot that changes size after the observers' first round in a frame is
     // reported to no observer until the next frame, and the browser says so
     // with this error once the frame's rounds are done and before it is drawn.
-    // A sample here sees the slot that no observer has answered.
+    // A sample here sees the slot that no observer has answered. That is the
+    // only frame that can paint a stale lift and that the samples above miss,
+    // so sampling at this error, not on every frame, is enough; it is an
+    // ordinary window error event, and no fixture fails a test on it. The
+    // heartbeat below samples after each frame is drawn, which catches a
+    // slot that drifts with no size change at all.
     const onLoopError = (event: ErrorEvent) => {
       if (event.message.includes("ResizeObserver loop")) {
         sample(true);
