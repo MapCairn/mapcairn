@@ -252,6 +252,16 @@ describe("the draw tool on a mounted map", () => {
     await gone(mounted.element, TOOLBAR);
   });
 
+  it("leaves the map's keys alone while the tool is closed", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    const map = await region(mounted.element);
+
+    expect(press(map, " ").defaultPrevented).toBe(false);
+
+    await startDrawing(mounted);
+    expect(press(map, " ").defaultPrevented).toBe(true);
+  });
+
   it("closes with Escape from the toolbar, with focus back on Draw", async () => {
     const mounted = await drawnMap({ tools: ["draw"] });
     const opener = await startDrawing(mounted);

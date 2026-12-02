@@ -12,8 +12,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MapView } from "../../host/MapView";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
+import { useDraw } from "../sessionHooksHarness";
 import { DrawMapBindings } from "./DrawMapBindings";
-import { type UseDraw, useDraw } from "./useDraw";
+import type { UseDraw } from "./useDraw";
 
 const VIEW = { center: { lat: 10, lng: 20 }, zoom: 6, bearing: 0 };
 const p = (lng: number, lat: number): LatLng => ({ lat, lng });

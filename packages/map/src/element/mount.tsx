@@ -167,6 +167,12 @@ export function mountMapCairn(
     services,
     messageStore,
     label: valid.label,
+    draw: {
+      active: () => controller.getState().drawing,
+      getAdapter: () => tap.mountedAdapter() ?? null,
+      linkedShapes: () =>
+        valid.tools.has("draw") ? controller.linkedShapes : undefined,
+    },
   });
   const letGo = () => {
     sessions.dispose();
@@ -207,7 +213,6 @@ export function mountMapCairn(
               content={options}
               onNoticeAction={() => emit("noticeaction", { notice: "engine" })}
               bridge={bridge}
-              getAdapter={() => tap.mountedAdapter() ?? null}
               onViewChange={(view: ViewState) => {
                 tap.rememberView(view);
                 controller.viewChanged(view);

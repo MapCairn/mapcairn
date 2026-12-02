@@ -15,6 +15,11 @@ import {
   type DirectionsSession,
 } from "../tools/Directions/directionsSession";
 import {
+  createDrawSession,
+  type DrawSession,
+  type DrawSessionInputs,
+} from "../tools/DrawToolbar/drawSession";
+import {
   createLocateSession,
   type LocateSession,
 } from "../tools/locate/locateSession";
@@ -29,6 +34,16 @@ import {
   type LiveAnnouncer,
 } from "../ui/LiveRegion/liveAnnouncer";
 
+/**
+ * What the drawing reads from the rest of the map, which the mount holds and
+ * the services do not: whether the tool is open, the adapter that is drawing,
+ * and the shapes the shared link carries.
+ */
+export type MountDrawInputs = Pick<
+  DrawSessionInputs,
+  "active" | "getAdapter" | "linkedShapes"
+>;
+
 /** What one mounted map's sessions are made from. */
 export interface MountSessionsInputs {
   /** The services the map draws with. */
@@ -37,12 +52,14 @@ export interface MountSessionsInputs {
   readonly messageStore: MessageStore;
   /** The map's label, which starts what its sessions announce, or undefined for none. */
   readonly label: string | undefined;
+  /** What the drawing reads from the controller and the adapter. */
+  readonly draw: MountDrawInputs;
 }
 
 /**
  * What one mounted map holds outside its interface: the announcer behind its
- * live regions and the sessions of the tools that need nothing from the map
- * itself. The mount makes it once and disposes it; the interface only reads it.
+ * live regions and the sessions of its tools. The mount makes it once and
+ * disposes it; the interface reads it, and starts the drawing's announcing.
  */
 export interface MountSessions {
   /** The map's live regions' announcer, for the part that draws the regions. */
@@ -55,6 +72,12 @@ export interface MountSessions {
   readonly directions: DirectionsSession;
   /** The person's location. It leaves an error to the banner, which reports it. */
   readonly locate: LocateSession;
+  /**
+   * The shapes. It announces nothing until the interface starts it
+   * (`draw.start()`), once the live regions are drawn, and stops what it has
+   * waiting when the interface stops it.
+   */
+  readonly draw: DrawSession;
   /** Stops the sessions, the announcer and everything the mount follows. */
   readonly dispose: () => void;
 }
@@ -67,6 +90,7 @@ export function createMountSessions({
   services,
   messageStore,
   label,
+  draw: drawInputs,
 }: MountSessionsInputs): MountSessions {
   // A store follows its services only while something listens to it.
   const stopStore = messageStore.subscribe(() => {});
@@ -94,6 +118,17 @@ export function createMountSessions({
     timeoutMs: () => undefined,
     announceErrors: () => false,
   });
+  const draw = createDrawSession({
+    ...drawInputs,
+    messages: catalogue,
+    units,
+    announce: () => announce,
+    projection: () => services.settings.get().projection,
+    fileSaver: () => services.fileSaver,
+    clipboard: () => services.clipboard,
+    url: () => services.url,
+    fileOpener: () => services.fileOpener,
+  });
   const stopSettings = services.settings.subscribe(() => {
     measure.setUnits(units());
   });
@@ -103,6 +138,7 @@ export function createMountSessions({
     measure,
     directions,
     locate,
+    draw,
     dispose: () => {
       stopSettings();
       measure.dispose();

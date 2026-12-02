@@ -8,5 +8,5 @@ export {
   type DrawFeedback,
   type UseDraw,
   type UseDrawOptions,
-  useDraw,
+  useDrawOf,
 } from "./useDraw";

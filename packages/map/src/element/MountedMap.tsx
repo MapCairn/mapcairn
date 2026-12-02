@@ -4,7 +4,6 @@ import {
   type BasemapCatalogue,
   DRAW_KEY_HELP,
   type LatLng,
-  type MapAdapter,
   type MapEngineError,
   type MapFeatureTap,
   type ViewState,
@@ -26,10 +25,10 @@ import {
   DrawMapBindings,
   MapDirections,
   useDirectionsOf,
+  useDrawOf,
   useLocateOf,
   useMeasureOf,
 } from "../tools";
-import { useDrawOver } from "../tools/DrawToolbar/useDraw";
 import type { HostContent } from "./hostText";
 import type { InterfaceBridge } from "./interfaceBridge";
 import { MountedChrome } from "./MountedChrome";
@@ -44,8 +43,11 @@ import { WebGlUnavailable } from "./WebGlUnavailable";
 export interface MountedMapProps {
   /** The map's own controller, which holds what the interface does. */
   readonly controller: MapController;
-  /** The measurement, the stops and the person's location, which the mount holds. */
-  readonly sessions: Pick<MountSessions, "measure" | "directions" | "locate">;
+  /** The measurement, the shapes, the stops and the person's location, which the mount holds. */
+  readonly sessions: Pick<
+    MountSessions,
+    "measure" | "draw" | "directions" | "locate"
+  >;
   readonly basemaps: BasemapCatalogue;
   readonly label: string | undefined;
   /** The id of the map region, if the page gave one. */
@@ -61,8 +63,6 @@ export interface MountedMapProps {
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers. The sheet lists them when it is a tool. */
   readonly hasLayers: boolean;
-  /** The adapter that is drawing, or null, for what drawing reads at the map's centre. */
-  readonly getAdapter: () => MapAdapter | null;
   readonly onViewChange: (view: ViewState) => void;
   readonly onClick: (position: LatLng) => void;
   readonly onFeatureTap: (tap: MapFeatureTap) => void;
@@ -91,8 +91,9 @@ function layersStateOf(
  * the scale, and the tools the page named. A tool that is not named gets no
  * handler, so its button, box or overlay is not drawn. What the surfaces, the
  * pin, the basemap and a click on the map do is the controller's. The
- * measurement, the shapes, the stops, the layers and the person's location
- * live here, so the overlays and the chrome read one copy.
+ * measurement, the shapes, the stops and the person's location are the
+ * mount's, and the layers live here, so the overlays and the chrome read one
+ * copy.
  *
  * @remarks What those tools announce starts with the map's label, which the
  * mount puts on `sessions.announce`, so `MapView` does not add it again.
@@ -109,7 +110,6 @@ export function MountedMap({
   onNoticeAction,
   tools,
   hasLayers,
-  getAdapter,
   onViewChange,
   onClick,
   onFeatureTap,
@@ -130,10 +130,10 @@ export function MountedMap({
     );
   // Which basemaps are down is shared with the picker, which disables them.
   const { unavailable, markUnavailable, clear } = useBasemapAvailability();
-  const draw = useDrawOver(
-    { units: settings.units, active: drawing, getAdapter },
-    () => (tools.has("draw") ? controller.linkedShapes : undefined),
-  );
+  const draw = useDrawOf(sessions.draw, {
+    units: settings.units,
+    active: drawing,
+  });
   const directions = useDirectionsOf(sessions.directions);
   const layersSession = useDataLayersSession({
     initial: controller.linkedLayers,

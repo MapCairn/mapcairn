@@ -13,7 +13,6 @@ import {
   editHandlesFor,
   formatShapeMeasure,
   type LatLng,
-  type MapAdapter,
   type MapClickEvent,
   type MapEditHandle,
   type MapHandleDrag,
@@ -24,33 +23,21 @@ import {
   validateShape,
   type WktAxisOrder,
 } from "@mapcairn/core";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { useLatestRef } from "../../hooks/useLatestRef";
-import {
-  useClipboard,
-  useFileOpener,
-  useFileSaver,
-  useFormatMessage,
-  useMessages,
-  useSettings,
-  useUrlState,
-} from "../../services";
-import { useAnnounce } from "../../ui/LiveRegion";
-import { createDrawSession, type DrawFeedback } from "./drawSession";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useFormatMessage, useMessages, useSettings } from "../../services";
+import type { DrawFeedback, DrawSession } from "./drawSession";
 
 export { DRAW_ANNOUNCE_DELAY_MS, type DrawFeedback } from "./drawSession";
 
-/** Options for {@link useDraw}. */
+/** Options for {@link useDrawOf}. */
 export interface UseDrawOptions {
-  /** The unit system for the readout and the announcements. */
+  /** The unit system for the readout. */
   readonly units: UnitSystem;
-  /** Whether the Draw tool is open. Handles, clicks and keys only work then. */
+  /** Whether the Draw tool is open. Handles show only then. */
   readonly active: boolean;
-  /** Returns the mounted adapter, or null. Read when a position or the map centre is needed. */
-  readonly getAdapter: () => MapAdapter | null;
 }
 
-/** What {@link useDraw} returns. */
+/** What {@link useDrawOf} returns. */
 export interface UseDraw {
   /** The draw state as the reducer holds it: the shapes, the mode, the selection and the undo history. */
   readonly state: DrawState;
@@ -192,14 +179,20 @@ function statusText(
 
 /**
  * The state of the Draw tool: the shapes, what is selected, undo, and every
- * way to change them, by pointer and by keyboard.
+ * way to change them, by pointer and by keyboard, read from a session that
+ * something else made.
  *
  * @remarks The shapes and every change to them live in a plain
- *   `createDrawSession` (`drawSession.ts`), which this hook reads with
- *   `useSyncExternalStore`; the pure rules live in core (`drawReducer` and
- *   friends). The hook hands the session the latest catalogue, units, ports
- *   and adapter, and works out what the toolbar shows from them: the line of
- *   status, the measure, the handles and why a shape is not valid.
+ *   `createDrawSession` (`drawSession.ts`), which the map's mount makes and
+ *   keeps (`createMountSessions`) with the catalogue, units, ports and adapter
+ *   it reads when it needs them. This hook reads the session with
+ *   `useSyncExternalStore` and works out what the toolbar shows from it: the
+ *   line of status, the measure, the handles and why a shape is not valid. The
+ *   pure rules live in core (`drawReducer` and friends).
+ *
+ *   It starts the session while the component is mounted and stops it after,
+ *   so nothing is announced before the interface is drawn: a drawing loaded
+ *   from a link is announced once, then.
  *
  *   Shapes belong to the app, not to the toolbar, so they stay on the map when
  *   the tool closes. Nothing is stored, and nothing reaches the address bar:
@@ -210,51 +203,13 @@ function statusText(
  *   vertex many times is announced once, {@link DRAW_ANNOUNCE_DELAY_MS} after
  *   it settles, and a refusal is announced assertively.
  */
-export function useDraw(input: UseDrawOptions): UseDraw {
-  const url = useUrlState();
-  return useDrawOver(input, () => url.read().shapes);
-}
-
-/**
- * {@link useDraw} over the shapes its caller read from the shared link, for a
- * mounted map: its controller reads the link once, and a map with no draw tool
- * loads no shape and says nothing about one. The package's entry point does not
- * export it.
- *
- * @param linkedShapes - Returns the text the link carries, if any. Read once.
- */
-export function useDrawOver(
-  { units, active, getAdapter }: UseDrawOptions,
-  linkedShapes: () => string | undefined,
+export function useDrawOf(
+  session: DrawSession,
+  { units, active }: UseDrawOptions,
 ): UseDraw {
-  const announceRef = useLatestRef(useAnnounce());
   const messages = useMessages();
-  const messagesRef = useLatestRef(messages);
   const format = useFormatMessage();
-  const unitsRef = useLatestRef(units);
-  const activeRef = useLatestRef(active);
-  const getAdapterRef = useLatestRef(getAdapter);
-  const fileSaverRef = useLatestRef(useFileSaver());
-  const clipboardRef = useLatestRef(useClipboard());
-  const urlRef = useLatestRef(useUrlState());
-  const fileOpenerRef = useLatestRef(useFileOpener());
   const { projection } = useSettings().settings;
-  const projectionRef = useLatestRef(projection);
-  const [session] = useState(() =>
-    createDrawSession({
-      messages: () => messagesRef.current,
-      units: () => unitsRef.current,
-      announce: () => announceRef.current,
-      active: () => activeRef.current,
-      getAdapter: () => getAdapterRef.current(),
-      projection: () => projectionRef.current,
-      fileSaver: () => fileSaverRef.current,
-      clipboard: () => clipboardRef.current,
-      url: () => urlRef.current,
-      fileOpener: () => fileOpenerRef.current,
-      linkedShapes,
-    }),
-  );
   const { state, hoveredHandle, feedback, importFeedback, wktAxisOrder } =
     useSyncExternalStore(
       session.subscribe,

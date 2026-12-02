@@ -26,7 +26,8 @@ import {
 } from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
 import { StandInsContext } from "../../services/standIns";
-import { type UseDraw, useDraw } from "../../tools/DrawToolbar";
+import type { UseDraw } from "../../tools/DrawToolbar";
+import { useDraw } from "../../tools/sessionHooksHarness";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { ShapesPart } from "../SheetContent/sheetPartHarness";
 

@@ -9,7 +9,7 @@ import { useAnyStandIn } from "../../services/standIns";
 import type { UseDraw } from "../../tools/DrawToolbar";
 import type { ShapesInputs } from "./shapesBinding";
 
-/** What the Shapes section is drawn from, for the drawing from `useDraw`, or nothing without one. */
+/** What the Shapes section is drawn from, for the drawing from `useDrawOf`, or nothing without one. */
 export function useShapesPart(
   draw: UseDraw | undefined,
 ): ShapesInputs | undefined {

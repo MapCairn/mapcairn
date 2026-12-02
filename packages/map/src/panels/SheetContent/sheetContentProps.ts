@@ -40,7 +40,7 @@ export interface SheetContentProps {
    */
   readonly layers?: DataLayers;
   /**
-   * The drawing, from `useDraw`. Without it there is no Shapes section.
+   * The drawing, from `useDrawOf`. Without it there is no Shapes section.
    */
   readonly draw?: UseDraw;
   /** Called after "Show on map" in the Layers section, so the host can make room for the map. */
