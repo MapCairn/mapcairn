@@ -61,6 +61,26 @@ test.describe("the map key", () => {
     await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
   });
 
+  test("is drawn by an element that adds no box, so its panel is laid out as a child of the map-key slot", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await page.setViewportSize(DESKTOP);
+    await openApp(mapPage, TWO_KEYED);
+
+    await expect(mapPage.mapKey).toBeVisible();
+    const host = mapPage.mapKey.locator("xpath=..");
+    expect(await host.evaluate((element) => element.localName)).toMatch(
+      /^mapcairn-map-key-\d+$/,
+    );
+    await expect(host).toHaveCSS("display", "contents");
+    await expect(host.locator("xpath=..")).toHaveAttribute(
+      "data-chrome",
+      "map-key",
+    );
+  });
+
   test("shows no key when no layer that is on has one", async ({
     page,
     mapPage,
