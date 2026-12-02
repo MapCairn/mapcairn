@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useLatestRef } from "../../hooks/useLatestRef";
 import { useMap } from "../../host/MapContext";
+import { bindDrawToAdapter, type DrawMapBinding } from "./drawMapBinding";
 import type { UseDraw } from "./useDraw";
 
 /** Props for {@link DrawMapBindings}. */
@@ -21,26 +23,28 @@ export interface DrawMapBindingsProps {
 export function DrawMapBindings({ draw }: DrawMapBindingsProps) {
   const { adapter } = useMap();
   const { handles, onHandleDrag, onHandleHover } = draw;
-
-  useEffect(() => {
-    adapter?.setEditHandles(handles);
-  }, [adapter, handles]);
+  const handlesRef = useLatestRef(handles);
+  const bindingRef = useRef<DrawMapBinding | null>(null);
 
   useEffect(() => {
     if (!adapter) {
       return;
     }
-    const stops = [
-      adapter.on("handleDrag", onHandleDrag),
-      adapter.on("handleHover", onHandleHover),
-    ];
+    const binding = bindDrawToAdapter(adapter, {
+      handles: handlesRef.current,
+      onHandleDrag,
+      onHandleHover,
+    });
+    bindingRef.current = binding;
     return () => {
-      for (const stop of stops) {
-        stop();
-      }
-      adapter.setEditHandles([]);
+      bindingRef.current = null;
+      binding.dispose();
     };
-  }, [adapter, onHandleDrag, onHandleHover]);
+  }, [adapter, handlesRef, onHandleDrag, onHandleHover]);
+
+  useEffect(() => {
+    bindingRef.current?.setHandles(handles);
+  }, [handles]);
 
   return null;
 }
