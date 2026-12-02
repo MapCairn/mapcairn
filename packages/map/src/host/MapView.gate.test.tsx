@@ -38,9 +38,8 @@ async function coldPage() {
   const core = await import("@mapcairn/core");
   const { ServicesProvider } = await import("../services");
   const { LiveRegionProvider } = await import("../ui/LiveRegion");
-  const { MeasureToolbar, useMeasure } = await import(
-    "../tools/MeasureToolbar"
-  );
+  const { MeasureToolbar } = await import("../tools/MeasureToolbar");
+  const { useMeasure } = await import("../tools/sessionHooksHarness");
   const { DrawToolbar, useDraw } = await import("../tools/DrawToolbar");
   const { FocusRegistryProvider } = await import("../chrome/focusRegistry");
   const { MapView } = await import("./MapView");

@@ -88,6 +88,20 @@ describe("createLocateSession", () => {
     ]);
   });
 
+  it("asks the catalogue for the fix and for its accuracy, by key and parameters", async () => {
+    const { session, services } = setup();
+    session.locate();
+    await flush();
+    expect(services.fakes.messages.calls).toContainEqual({
+      key: "units.metre",
+      params: { count: 25 },
+    });
+    expect(services.fakes.messages.calls).toContainEqual({
+      key: "announce.locationFound",
+      params: { accuracy: "25 metres" },
+    });
+  });
+
   it("is locating, with the catalogue's text, while the fix is slow", async () => {
     const { session, services, spoken } = setup();
     const held = services.fakes.location.holdNext();

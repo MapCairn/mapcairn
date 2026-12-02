@@ -13,7 +13,6 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { MapController } from "../controller/types";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { MapViewInternal } from "../host/MapView";
-import { useAnnouncementFormat } from "../host/useAnnouncementFormat";
 import {
   type DataLayerState,
   MapDataLayers,
@@ -26,16 +25,16 @@ import { useBasemapAvailability, useSettings, useTheme } from "../services";
 import {
   DrawMapBindings,
   MapDirections,
-  useDirections,
-  useLocate,
-  useMeasure,
+  useDirectionsOf,
+  useLocateOf,
+  useMeasureOf,
 } from "../tools";
 import { useDrawOver } from "../tools/DrawToolbar/useDraw";
-import { LiveRegionScope } from "../ui";
 import type { HostContent } from "./hostText";
 import type { InterfaceBridge } from "./interfaceBridge";
 import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
+import type { MountSessions } from "./mountSessions";
 import type { MapLayersState } from "./stores";
 import { ToolOverlays } from "./ToolOverlays";
 import type { MapTool } from "./tools";
@@ -45,6 +44,8 @@ import { WebGlUnavailable } from "./WebGlUnavailable";
 export interface MountedMapProps {
   /** The map's own controller, which holds what the interface does. */
   readonly controller: MapController;
+  /** The measurement, the stops and the person's location, which the mount holds. */
+  readonly sessions: Pick<MountSessions, "measure" | "directions" | "locate">;
   readonly basemaps: BasemapCatalogue;
   readonly label: string | undefined;
   /** The id of the map region, if the page gave one. */
@@ -93,20 +94,12 @@ function layersStateOf(
  * measurement, the shapes, the stops, the layers and the person's location
  * live here, so the overlays and the chrome read one copy.
  *
- * @remarks What those tools announce starts with the map's label, so the label
- * is put on announcements here, above their hooks, and not again by `MapView`.
+ * @remarks What those tools announce starts with the map's label, which the
+ * mount puts on `sessions.announce`, so `MapView` does not add it again.
  */
-export function MountedMap(props: MountedMapProps) {
-  const format = useAnnouncementFormat(props.label);
-  return (
-    <LiveRegionScope format={format}>
-      <MountedMapBody {...props} />
-    </LiveRegionScope>
-  );
-}
-
-function MountedMapBody({
+export function MountedMap({
   controller,
+  sessions,
   basemaps,
   label,
   regionId,
@@ -141,14 +134,14 @@ function MountedMapBody({
     { units: settings.units, active: drawing, getAdapter },
     () => (tools.has("draw") ? controller.linkedShapes : undefined),
   );
-  const directions = useDirections(settings.units);
+  const directions = useDirectionsOf(sessions.directions);
   const layersSession = useDataLayersSession({
     initial: controller.linkedLayers,
   });
   const layers = useDataLayersOf(layersSession);
   const selection = useFeatureSelection(layers);
-  const measure = useMeasure(settings.units);
-  const locate = useLocate(settings.units, { announceErrors: false });
+  const measure = useMeasureOf(sessions.measure, settings.units);
+  const locate = useLocateOf(sessions.locate);
   useEffect(() => {
     controller.layersChanged(layers.urlValue);
   }, [controller, layers.urlValue]);
