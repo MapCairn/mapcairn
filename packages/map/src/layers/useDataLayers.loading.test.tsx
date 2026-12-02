@@ -19,8 +19,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
-import { useDataLayers } from "./dataLayersHarness";
-import type { UseDataLayersOptions } from "./useDataLayers";
+import { type UseDataLayersOptions, useDataLayers } from "./dataLayersHarness";
 
 const announce = vi.hoisted(() => vi.fn());
 vi.mock("../ui/LiveRegion", async () => {

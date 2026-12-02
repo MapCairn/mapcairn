@@ -29,13 +29,10 @@ import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
+import { useDataLayersSession } from "./dataLayersHarness";
 import { MapDataLayers } from "./MapDataLayers";
 import { paletteColour } from "./mapFeatures";
-import {
-  type DataLayers,
-  useDataLayersOf,
-  useDataLayersSession,
-} from "./useDataLayers";
+import { type DataLayers, useDataLayersOf } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 

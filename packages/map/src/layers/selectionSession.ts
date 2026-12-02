@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  createFormatterRegistry,
   type FeatureRef,
   type FeatureSelection,
   type FormatterRegistry,
@@ -30,6 +31,27 @@ import type { DataLayerState } from "./useDataLayers";
 const NO_SNAPSHOTS: SelectionSnapshots = new Map();
 const NO_ENTRIES: readonly SelectedEntry[] = [];
 const NO_LAYERS: readonly DataLayerState[] = [];
+
+/** The formatters card templates may name, when the host gives none of its own. */
+export const DEFAULT_FORMATTERS = createFormatterRegistry();
+
+/** A change that does nothing: the methods of {@link NO_SELECTION_STORE}. */
+const DO_NOTHING = () => undefined;
+const NO_REFS: readonly FeatureRef[] = Object.freeze([]);
+
+/**
+ * Stands in while the host supplies no store, so a session is made either way.
+ * It holds nothing and refuses every addition (its limit is zero).
+ */
+export const NO_SELECTION_STORE: FeatureSelection = {
+  limit: 0,
+  getState: () => NO_REFS,
+  subscribe: () => DO_NOTHING,
+  add: DO_NOTHING,
+  remove: DO_NOTHING,
+  replace: DO_NOTHING,
+  clear: DO_NOTHING,
+};
 
 /** What a selection holds apart from the layers: the references, select mode and the kept features. */
 export interface SelectionSnapshot {

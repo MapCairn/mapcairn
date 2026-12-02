@@ -17,8 +17,7 @@ import {
   MapDataLayers,
   SelectionProvider,
   useDataLayersOf,
-  useDataLayersSession,
-  useFeatureSelection,
+  useFeatureSelectionOf,
 } from "../layers";
 import { useBasemapAvailability, useSettings, useTheme } from "../services";
 import {
@@ -43,10 +42,10 @@ import { WebGlUnavailable } from "./WebGlUnavailable";
 export interface MountedMapProps {
   /** The map's own controller, which holds what the interface does. */
   readonly controller: MapController;
-  /** The measurement, the shapes, the stops and the person's location, which the mount holds. */
+  /** The measurement, the shapes, the stops, the person's location, the layers and the selected set, which the mount holds. */
   readonly sessions: Pick<
     MountSessions,
-    "measure" | "draw" | "directions" | "locate"
+    "measure" | "draw" | "directions" | "locate" | "layers" | "selection"
   >;
   readonly basemaps: BasemapCatalogue;
   readonly label: string | undefined;
@@ -91,8 +90,8 @@ function layersStateOf(
  * the scale, and the tools the page named. A tool that is not named gets no
  * handler, so its button, box or overlay is not drawn. What the surfaces, the
  * pin, the basemap and a click on the map do is the controller's. The
- * measurement, the shapes, the stops and the person's location are the
- * mount's, and the layers live here, so the overlays and the chrome read one
+ * measurement, the shapes, the stops, the person's location, the layers and
+ * the selected set are the mount's, so the overlays and the chrome read one
  * copy.
  *
  * @remarks What those tools announce starts with the map's label, which the
@@ -135,11 +134,8 @@ export function MountedMap({
     active: drawing,
   });
   const directions = useDirectionsOf(sessions.directions);
-  const layersSession = useDataLayersSession({
-    initial: controller.linkedLayers,
-  });
-  const layers = useDataLayersOf(layersSession);
-  const selection = useFeatureSelection(layers);
+  const layers = useDataLayersOf(sessions.layers);
+  const selection = useFeatureSelectionOf(sessions.selection, layers);
   const measure = useMeasureOf(sessions.measure, settings.units);
   const locate = useLocateOf(sessions.locate);
   useEffect(() => {
@@ -248,7 +244,7 @@ export function MountedMap({
       >
         {hasLayers ? (
           <MapDataLayers
-            session={layersSession}
+            session={sessions.layers}
             ignoreTaps={takesTaps}
             onFeatureTap={(featureTap) => {
               if (identifies) {

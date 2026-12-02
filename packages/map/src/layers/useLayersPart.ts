@@ -15,7 +15,7 @@ const DEFAULT_FORMATTERS = createFormatterRegistry();
 export interface LayersPartProps
   extends Pick<LayersInputs, "intro" | "onShowOnMap">,
     Partial<Pick<LayersInputs, "formatters" | "showTurnOffAll">> {
-  /** The layers state, from `useDataLayers`. Without it there is no part. */
+  /** The layers state, from `useDataLayersOf`. Without it there is no part. */
   readonly layers?: DataLayers;
 }
 

@@ -4,29 +4,119 @@ import {
   createFakeServices,
   FakeLayerCatalogue,
   type FakeServices,
+  type FormatterRegistry,
   type LayerDefinition,
+  type LayersUrlState,
   SAMPLE_LAYERS,
 } from "@mapcairn/core";
+import { useState } from "react";
+import { useLatestRef } from "../hooks/useLatestRef";
+import {
+  useMessages,
+  useOnline,
+  useSelectionStore,
+  useServices,
+} from "../services";
 import type { Announce, AnnounceOptions } from "../ui/LiveRegion";
+import { useAnnounce } from "../ui/LiveRegion";
 import { englishAnnounce } from "../ui/LiveRegion/englishAnnounce";
+import {
+  createDataLayersSession,
+  type DataLayersSession,
+} from "./dataLayersSession";
 import { initialState, type SessionState } from "./dataLayersState";
 import {
-  type DataLayers,
-  type UseDataLayersOptions,
-  useDataLayersOf,
-  useDataLayersSession,
-} from "./useDataLayers";
+  createSelectionSession,
+  DEFAULT_FORMATTERS,
+  NO_SELECTION_STORE,
+} from "./selectionSession";
+import { type DataLayers, useDataLayersOf } from "./useDataLayers";
+import {
+  type FeatureSelectionState,
+  useFeatureSelectionOf,
+} from "./useFeatureSelection";
 
 /** The clock the data layers tests read. */
 export const NOW = Date.UTC(2026, 10, 9, 12);
 
+/** Options for {@link useDataLayersSession}. */
+export interface UseDataLayersOptions {
+  /** Layers and control values from a permalink. */
+  readonly initial?: LayersUrlState;
+  /** The clock. Defaults to `Date.now`. Give one that stays the same for the component's life. */
+  readonly now?: () => number;
+}
+
 /**
- * A session made, connected and read as `DataLayers` in one call, for a test
- * that wants only the layers' state and actions. The app makes the session
- * with `useDataLayersSession` and hands it on, so it needs no such call.
+ * A data layers session made once, over the tree's services, announcer and
+ * online state, for a test of a part that wants a session of its own. The
+ * map's mount makes the session itself (`createMountSessions`) and hands it on.
+ */
+export function useDataLayersSession(
+  options: UseDataLayersOptions = {},
+): DataLayersSession {
+  const { layers: catalogue, layerSource } = useServices();
+  const latest = useLatestRef({
+    announce: useAnnounce(),
+    online: useOnline(),
+    now: options.now ?? Date.now,
+  });
+  const [session] = useState(() =>
+    createDataLayersSession({
+      catalogue,
+      layerSource,
+      initial: options.initial,
+      now: () => latest.current.now(),
+      announce: () => latest.current.announce,
+      isOffline: () => !latest.current.online,
+    }),
+  );
+  return session;
+}
+
+/**
+ * A session made and read as `DataLayers` in one call, which connects it while
+ * the component is mounted, for a test that wants only the layers' state and
+ * actions.
  */
 export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   return useDataLayersOf(useDataLayersSession(options));
+}
+
+/** Options for {@link useFeatureSelection}. */
+export interface UseFeatureSelectionOptions {
+  /** The formatters card templates may name, for the titles in messages. Defaults to the built-ins. */
+  readonly formatters?: FormatterRegistry;
+}
+
+/**
+ * A selection session made once over the tree's store (one that holds nothing
+ * when it has none), announcer and catalogue, and read as the selected set,
+ * for a test of a part that wants a session of its own. The map's mount makes
+ * the session itself.
+ */
+export function useFeatureSelection(
+  layers: DataLayers,
+  options: UseFeatureSelectionOptions = {},
+): FeatureSelectionState | null {
+  const { formatters = DEFAULT_FORMATTERS } = options;
+  const store = useSelectionStore();
+  const latest = useLatestRef({
+    announce: useAnnounce(),
+    messages: useMessages(),
+    formatters,
+    now: layers.now,
+  });
+  const [session] = useState(() =>
+    createSelectionSession({
+      store: store ?? NO_SELECTION_STORE,
+      announce: () => latest.current.announce,
+      messages: () => latest.current.messages,
+      formatters: () => latest.current.formatters,
+      now: () => latest.current.now(),
+    }),
+  );
+  return useFeatureSelectionOf(session, layers);
 }
 
 /**

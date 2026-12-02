@@ -6,12 +6,17 @@ import {
   createMessageStore,
   DEFAULT_FAKE_FIX,
   encodeShapes,
+  FakeLayerCatalogue,
   FakeMapAdapter,
   FakeMapHost,
   FakeMessageCatalogue,
+  type FakeServices,
+  type FeatureRef,
   type LatLng,
   type MapAdapter,
   type MessageStore,
+  SAMPLE_FEED_LAYER,
+  samplePoint,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRAW_ANNOUNCE_DELAY_MS } from "../tools/DrawToolbar/drawSession";
@@ -20,6 +25,7 @@ import { THROTTLE_MS } from "../ui/LiveRegion/announcer";
 import {
   createMountSessions,
   type MountDrawInputs,
+  type MountLayersInputs,
   type MountSessions,
 } from "./mountSessions";
 
@@ -58,16 +64,31 @@ const DRAW: MountDrawInputs = {
   linkedShapes: () => undefined,
 };
 
-function setup(label?: string, draw: Partial<MountDrawInputs> = {}) {
-  const services = createFakeServices();
+/** What the controller gives the layers: no link. */
+const LAYERS: MountLayersInputs = { initial: undefined };
+
+function setup(
+  label?: string,
+  draw: Partial<MountDrawInputs> = {},
+  services: FakeServices = createFakeServices(),
+  layers: MountLayersInputs = LAYERS,
+) {
   const messageStore = createMessageStore(services);
   const sessions = createMountSessions({
     services,
     messageStore,
     label,
     draw: { ...DRAW, ...draw },
+    layers,
   });
   return { services, messageStore, sessions };
+}
+
+/** Services whose layer catalogue holds the feed layer, with the selection store they come with. */
+function withFeedLayer(): FakeServices {
+  return createFakeServices({
+    layers: new FakeLayerCatalogue([SAMPLE_FEED_LAYER]),
+  });
 }
 
 /** A mounted fake adapter, with its view at {@link CENTRE}. */
@@ -156,6 +177,7 @@ describe("createMountSessions", () => {
         messageStore: store,
         label: undefined,
         draw: DRAW,
+        layers: LAYERS,
       });
       services.fakes.location.holdNext();
       locate.locate();
@@ -383,6 +405,7 @@ describe("createMountSessions", () => {
         messageStore: createMessageStore(services),
         label: undefined,
         draw: DRAW,
+        layers: LAYERS,
       });
       draw.setMode("polygon");
 
@@ -424,6 +447,181 @@ describe("createMountSessions", () => {
         services.fakes.fileOpener.cancel();
         await imported;
       });
+    });
+  });
+
+  describe("the layers", () => {
+    const FEED = SAMPLE_FEED_LAYER.id;
+
+    it("starts what it announces with the map's label", async () => {
+      const { services, sessions } = setup("Harbour", {}, withFeedLayer());
+      services.fakes.layerSource.setFeatures(FEED, [samplePoint("a")]);
+      sessions.layers.connect();
+
+      sessions.layers.setEnabled(FEED, true);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(polite(sessions)).toMatch(/^Harbour: /);
+    });
+
+    it("takes its layers from the services' catalogue", () => {
+      const { sessions } = setup(undefined, {}, withFeedLayer());
+
+      expect(
+        sessions.layers.getSnapshot().definitions.map(({ id }) => id),
+      ).toEqual([FEED]);
+    });
+
+    it("takes the layers a link carries, as the controller read them", () => {
+      const { sessions } = setup(undefined, {}, withFeedLayer(), {
+        initial: { enabled: [FEED], controls: {} },
+      });
+
+      expect(sessions.layers.getSnapshot().state.enabled).toEqual([FEED]);
+    });
+
+    it("loads a feed layer from the services' layer source", async () => {
+      const { services, sessions } = setup(undefined, {}, withFeedLayer());
+      sessions.layers.connect();
+
+      sessions.layers.setEnabled(FEED, true);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(services.fakes.layerSource.requests).toHaveLength(1);
+    });
+
+    it("words a failed load as offline when the device preferences say so", async () => {
+      const { services, sessions } = setup(undefined, {}, withFeedLayer());
+      const source = services.fakes.layerSource;
+      source.fail(FEED, "network");
+      const release = source.hold();
+      sessions.layers.connect();
+      sessions.layers.setEnabled(FEED, true);
+      services.fakes.preferences.set({ online: false });
+
+      release();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(
+        sessions.layers.getSnapshot().state.results[FEED]?.status,
+      ).toMatchObject({ kind: "error", offline: true });
+    });
+
+    it("reads the clock as it is when asked", () => {
+      const { sessions } = setup(undefined, {}, withFeedLayer());
+
+      vi.setSystemTime(Date.UTC(2026, 10, 9, 12));
+      expect(sessions.layers.now()).toBe(Date.UTC(2026, 10, 9, 12));
+
+      vi.setSystemTime(Date.UTC(2026, 10, 9, 15));
+      expect(sessions.layers.now()).toBe(Date.UTC(2026, 10, 9, 15));
+    });
+  });
+
+  describe("the selection", () => {
+    const FEED = SAMPLE_FEED_LAYER.id;
+    const REF: FeatureRef = { layerId: FEED, featureId: "a" };
+
+    /** The feed layer, on, holding the features, as the interface gives them to the session. */
+    function feedLayer(
+      features = [samplePoint("a")],
+      title = SAMPLE_FEED_LAYER.card.title,
+    ) {
+      const definition = {
+        ...SAMPLE_FEED_LAYER,
+        card: { ...SAMPLE_FEED_LAYER.card, title },
+      };
+      return {
+        layerStates: [
+          {
+            definition,
+            enabled: true,
+            controls: {},
+            status: { kind: "on" as const },
+            features,
+            sortId: "",
+            sorted: features,
+          },
+        ],
+        catalogueReady: true,
+      };
+    }
+
+    function selecting(label?: string, services = withFeedLayer()) {
+      const made = setup(label, {}, services);
+      made.sessions.selection.setLayers(feedLayer());
+      return made;
+    }
+
+    it("keeps the selected set in the services' store", () => {
+      const { services, sessions } = selecting();
+
+      sessions.selection.toggle(REF);
+
+      expect(services.fakes.selection.getState()).toEqual([REF]);
+    });
+
+    it("starts what it announces with the map's label", () => {
+      const { sessions } = selecting("Harbour");
+
+      sessions.selection.toggle(REF);
+
+      expect(polite(sessions)).toBe("Harbour: Added Point a. 1 selected.");
+    });
+
+    it("words what it announces in the language the store has loaded", () => {
+      const services = createFakeServices({
+        messages: ENGLISH,
+        layers: new FakeLayerCatalogue([SAMPLE_FEED_LAYER]),
+        languages: createLanguageCatalogue(
+          [
+            { tag: "en-GB", label: "English" },
+            { tag: "af", label: "Afrikaans" },
+          ],
+          "en-GB",
+          () =>
+            new FakeMessageCatalogue({
+              language: "af",
+              overrides: {
+                "announce.featureSelected": "Bygevoeg {title}. {total} gekies.",
+              },
+            }),
+        ),
+      });
+      services.fakes.settings.set({ language: "af" });
+      const { sessions } = selecting(undefined, services);
+
+      sessions.selection.toggle(REF);
+
+      expect(polite(sessions)).toBe("Bygevoeg Point a. 1 gekies.");
+    });
+
+    it("words a title with the clock as it is and the built-in formatters", () => {
+      vi.setSystemTime(Date.UTC(2026, 10, 9, 12));
+      const { sessions } = setup(undefined, {}, withFeedLayer());
+      sessions.selection.setLayers(
+        feedLayer(
+          [
+            samplePoint("a", {
+              updated: new Date(Date.UTC(2026, 10, 9, 9)).toISOString(),
+            }),
+          ],
+          "{updated|relative}",
+        ),
+      );
+
+      sessions.selection.toggle(REF);
+
+      expect(polite(sessions)).toBe("Added 3 hours ago. 1 selected.");
+    });
+
+    it("holds nothing when the host gives no store", () => {
+      const services = { ...withFeedLayer(), selection: undefined };
+      const { sessions } = setup(undefined, {}, services as FakeServices);
+
+      sessions.selection.toggle(REF);
+
+      expect(sessions.selection.getSnapshot().refs).toEqual([]);
     });
   });
 
@@ -497,6 +695,7 @@ describe("createMountSessions", () => {
         messageStore,
         label: undefined,
         draw: DRAW,
+        layers: LAYERS,
       });
       expect(stop).not.toHaveBeenCalled();
 
