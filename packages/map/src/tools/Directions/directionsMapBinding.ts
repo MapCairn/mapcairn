@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  type LayerGeometry,
+  type MapAdapter,
+  type MapFitOptions,
+  routeBounds,
+} from "@mapcairn/core";
+import { tokenValues } from "@mapcairn/theme";
+import { FIT_MAX_ZOOM } from "../../layers/reveal";
+import type { DirectionsOutcome } from "./useDirections";
+
+/**
+ * Map ids of what directions draws. Definition ids cannot contain a colon, so they never meet a layer's.
+ *
+ * @internal
+ */
+export const ROUTE_CASING_LAYER_ID = ":route-casing";
+/**
+ * Map id of the route line.
+ *
+ * @internal
+ */
+export const ROUTE_LAYER_ID = ":route";
+/**
+ * Map id of the travel-time area.
+ *
+ * @internal
+ */
+export const AREA_LAYER_ID = ":area";
+
+/** Width of the route line, in pixels, and of the white casing under it. */
+const ROUTE_WIDTH_PX = 5;
+const ROUTE_CASING_WIDTH_PX = 9;
+
+/** The part of the map adapter the directions binding talks to. */
+export type DirectionsBindingAdapter = Pick<
+  MapAdapter,
+  "setShapeLayer" | "removeLayer" | "fitBounds"
+>;
+
+/** A live connection between the directions result and one map adapter. */
+export interface DirectionsBinding {
+  /**
+   * Draws the result and fits the map to it, replacing what was drawn before.
+   * Does nothing for the result it already shows, or once stopped.
+   */
+  readonly show: (result: DirectionsOutcome | null) => void;
+  /** Takes everything it drew off the map. Safe to call twice. */
+  readonly stop: () => void;
+}
+
+/**
+ * Connects directions to a live map without drawing anything of its own: it
+ * draws a route as a line with a white casing, or a travel-time area as an
+ * outlined, tinted shape, through the adapter's shape layers, and fits the map
+ * to it. The engine draws the shapes, so they stay sharp while the map moves
+ * and come back after a basemap swap. It has no React or DOM, so the React
+ * `MapDirections` and a Lit part can share it.
+ *
+ * @param padding - Read once for each new result, when the map is fitted, so a
+ *   panel that moves afterwards does not move the map.
+ */
+export function createDirectionsBinding(
+  adapter: DirectionsBindingAdapter,
+  padding: () => NonNullable<MapFitOptions["padding"]>,
+): DirectionsBinding {
+  let shown: DirectionsOutcome | null = null;
+  let stopped = false;
+
+  function clear(): void {
+    adapter.removeLayer(ROUTE_CASING_LAYER_ID);
+    adapter.removeLayer(ROUTE_LAYER_ID);
+    adapter.removeLayer(AREA_LAYER_ID);
+  }
+
+  function draw(result: DirectionsOutcome): void {
+    const colour = tokenValues.dataPalette.blue;
+    if (result.kind === "route") {
+      // The port's positions are readonly pairs; the features hold plain arrays.
+      const geometries = result.legs.map(
+        (leg) => leg.geometry as unknown as LayerGeometry,
+      );
+      adapter.setShapeLayer(ROUTE_CASING_LAYER_ID, {
+        geometries,
+        colour: tokenValues.dataMarker.halo,
+        lineWidth: ROUTE_CASING_WIDTH_PX,
+      });
+      adapter.setShapeLayer(ROUTE_LAYER_ID, {
+        geometries,
+        colour,
+        lineWidth: ROUTE_WIDTH_PX,
+      });
+      return;
+    }
+    adapter.setShapeLayer(AREA_LAYER_ID, {
+      geometries: result.features.map(
+        (feature) => feature.geometry as unknown as LayerGeometry,
+      ),
+      colour,
+    });
+  }
+
+  function fitTo(result: DirectionsOutcome): void {
+    const bounds = routeBounds(
+      result.kind === "route" ? result.legs : result.features,
+    );
+    if (!bounds) {
+      return;
+    }
+    adapter.fitBounds(bounds, { maxZoom: FIT_MAX_ZOOM, padding: padding() });
+  }
+
+  return {
+    show(result) {
+      if (stopped || result === shown) {
+        return;
+      }
+      shown = result;
+      clear();
+      if (!result) {
+        return;
+      }
+      draw(result);
+      fitTo(result);
+    },
+    stop() {
+      if (stopped) {
+        return;
+      }
+      stopped = true;
+      shown = null;
+      clear();
+    },
+  };
+}
