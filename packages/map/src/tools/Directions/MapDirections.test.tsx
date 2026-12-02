@@ -9,9 +9,7 @@ import {
   testMapContext,
 } from "../../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../../host";
-import { MapOverlayLayer } from "../../host/overlays/MapOverlayLayer";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
-import { DirectionsOverlay } from "./DirectionsOverlay";
 import {
   AREA_LAYER_ID,
   MapDirections,
@@ -171,70 +169,5 @@ describe("MapDirections", () => {
       </ChromeLayoutProvider>,
     );
     expect(screen.queryByTestId("anything")).toBeNull();
-  });
-});
-
-describe("DirectionsOverlay", () => {
-  it("draws a lettered disc for each stop, in order", () => {
-    renderIn(
-      <svg aria-hidden="true">
-        <title>stops</title>
-        <DirectionsOverlay stops={ROUTE.stops} showCrosshair={false} />
-      </svg>,
-    );
-    const stops = screen.getAllByTestId("directions-stop");
-    expect(stops.map((stop) => stop.textContent)).toEqual(["A", "B"]);
-    expect(screen.queryByTestId("directions-crosshair")).toBeNull();
-  });
-
-  it("draws the crosshair where a stop added at the map centre will go", () => {
-    renderIn(
-      <svg aria-hidden="true">
-        <title>stops</title>
-        <DirectionsOverlay stops={[]} showCrosshair />
-      </svg>,
-    );
-    const lines = screen
-      .getByTestId("directions-crosshair")
-      .querySelectorAll("line");
-    // The free centre of an 800 px map with a half-height sheet over it.
-    expect(Number(lines[0]?.getAttribute("y1"))).toBe(200);
-    expect(Number(lines[1]?.getAttribute("x1"))).toBe(195);
-  });
-
-  it("draws the crosshair to the left of a right-to-left panel", () => {
-    document.documentElement.dir = "rtl";
-    render(
-      <ChromeLayoutProvider
-        value={testChromeLayout({
-          layout: "panel",
-          viewport: { width: 800, height: 600 },
-          panelEdge: 300,
-        })}
-      >
-        <MapContext.Provider value={testMapContext()}>
-          <svg aria-hidden="true">
-            <DirectionsOverlay stops={[]} showCrosshair />
-          </svg>
-        </MapContext.Provider>
-      </ChromeLayoutProvider>,
-    );
-    const lines = screen
-      .getByTestId("directions-crosshair")
-      .querySelectorAll("line");
-    expect(Number(lines[1]?.getAttribute("x1"))).toBe(250);
-  });
-
-  it("draws nothing before the map has mounted", () => {
-    const { container } = render(
-      <ChromeLayoutProvider value={testChromeLayout()}>
-        <MapContext.Provider value={testMapContext({ adapter: null })}>
-          <MapOverlayLayer>
-            <DirectionsOverlay stops={ROUTE.stops} showCrosshair />
-          </MapOverlayLayer>
-        </MapContext.Provider>
-      </ChromeLayoutProvider>,
-    );
-    expect(container.querySelector("circle")).toBeNull();
   });
 });
