@@ -9,6 +9,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusElement, useFocusReturn } from "../../chrome/focusRegistry";
 import { useChromeSurface } from "../../chrome/MapChrome/chromeSurface";
+import type { MapController, TourView } from "../../controller/types";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../../services";
@@ -38,6 +39,29 @@ export interface TourCardTour {
   readonly skip: () => void;
   /** Closes the ending card. */
   readonly close: () => void;
+}
+
+/**
+ * The card's view of the tour, from what the controller holds: the tour's
+ * view and its four actions, the welcome card's Start being `takeTour`, which
+ * leaves whatever is open as it is.
+ */
+export function tourCardTour(
+  view: TourView,
+  controller: Pick<
+    MapController,
+    "takeTour" | "nextTourStep" | "skipTour" | "closeTour"
+  >,
+): TourCardTour {
+  return {
+    state: view.state,
+    step: view.step,
+    focusRequest: view.focusRequest,
+    start: controller.takeTour,
+    next: controller.nextTourStep,
+    skip: controller.skipTour,
+    close: controller.closeTour,
+  };
 }
 
 /** Props for {@link TourCard}. */

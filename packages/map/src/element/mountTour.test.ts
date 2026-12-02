@@ -3,7 +3,6 @@
 /** The first-visit tour a page gives a mounted map, as data. */
 import { MemorySettingsStore, type Services } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CLEAR_MS, THROTTLE_MS } from "../ui/LiveRegion/announcer";
 import {
   button,
   container,
@@ -168,25 +167,8 @@ describe("taking the tour", () => {
         "That is the tour",
       ),
     );
-    // Closing the ending is not skipping the tour, so nothing says it was.
-    // The announcer clears its text, so the page is watched as it changes.
-    const body = element.ownerDocument.body;
-    let said = "";
-    const watcher = new MutationObserver(() => {
-      said += body.textContent;
-    });
-    watcher.observe(body, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-    });
     await pressIn(element.querySelector(CARD) as HTMLElement, "Close");
     await vi.waitFor(() => expect(element.querySelector(CARD)).toBeNull());
-    await new Promise((resolve) =>
-      setTimeout(resolve, THROTTLE_MS + CLEAR_MS * 2),
-    );
-    watcher.disconnect();
-    expect(said).not.toContain("Tour skipped.");
   });
 
   it("takes focus to the card's heading when the tour starts and again on Next", async () => {

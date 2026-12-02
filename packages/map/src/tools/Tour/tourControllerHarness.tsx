@@ -10,7 +10,7 @@ import { createMapController } from "../../controller/createMapController";
 import type { MapController } from "../../controller/types";
 import { useServices } from "../../services";
 import { useAnnounce } from "../../ui/LiveRegion";
-import type { TourCardTour } from "./TourCard";
+import { type TourCardTour, tourCardTour } from "./TourCard";
 
 /** What {@link useControlledTour} is given. */
 export interface ControlledTourOptions {
@@ -31,6 +31,9 @@ export function layersOn(...ids: string[]): LayersUrlState {
  * state it is given in the page and not against a copy of it. The controller
  * announces through the page's announcer, as the mounted chrome connects it.
  * A tour that is not offered is one whose version the settings already hold.
+ * The controller is made once and disposed on unmount, so under `StrictMode`
+ * (which runs the effects twice) a disposed controller would be reused: tests
+ * that use it do not render in `StrictMode`.
  *
  * @returns The controller, to do what the person does, and the card's props.
  */
@@ -66,22 +69,13 @@ export function useControlledTour({ steps, version }: ControlledTourOptions): {
       }),
     [controller, announce],
   );
+  // Apart from the connection, which follows the announcer, so a new announcer
+  // does not dispose a controller the card is still reading.
   useLayoutEffect(() => () => controller.dispose(), [controller]);
   const { tour } = useSyncExternalStore(
     controller.subscribe,
     controller.getState,
     controller.getState,
   );
-  return {
-    controller,
-    tour: {
-      state: tour.state,
-      step: tour.step,
-      focusRequest: tour.focusRequest,
-      start: controller.takeTour,
-      next: controller.nextTourStep,
-      skip: controller.skipTour,
-      close: controller.closeTour,
-    },
-  };
+  return { controller, tour: tourCardTour(tour, controller) };
 }
