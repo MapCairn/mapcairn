@@ -173,6 +173,18 @@ describe("a chrome session that has measured", () => {
     expect(cssVar(chromeVars.width)).toBe("390px");
   });
 
+  it("writes what was waiting at the next settling once its reader has gone", () => {
+    resize(390, 800);
+    const unsubscribe = session.subscribe(() => {});
+    session.drawn(session.getState());
+    resize(1024, 768);
+    expect(cssVar(chromeVars.width)).toBe("390px");
+
+    unsubscribe();
+    observers.trigger();
+    expect(cssVar(chromeVars.width)).toBe("1024px");
+  });
+
   it("writes at once what changes while the drawn state stays, such as the search pill's edge", () => {
     resize(390, 800);
     session.subscribe(() => {});
