@@ -2,18 +2,14 @@
 // Copyright MapCairn contributors
 import type { SheetSection } from "@mapcairn/core";
 import type { Ref } from "react";
-import { type PinCardHandle, Sheet, type SheetBody } from "../chrome";
+import type { PinCardHandle, SheetBody } from "../chrome";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { DataLayers } from "../layers";
 import { useSheetContentParts } from "../panels";
 import { useShapesPart } from "../panels/ShapesSection/useShapesPart";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
-import {
-  type DirectionsPanelInputs,
-  type UseDirections,
-  type UseDraw,
-  useDirectionsPart,
-} from "../tools";
+import type { DirectionsPanelInputs, UseDirections, UseDraw } from "../tools";
+import { ChromeSheet, useChromeDirectionsPart } from "./ChromeParts";
 import type { HostText } from "./hostText";
 import { mountedShortcuts } from "./mountedShortcuts";
 import type { MapTool } from "./tools";
@@ -71,7 +67,7 @@ export function MountedSheet({
   pinCardRef,
   restoreFocus,
 }: MountedSheetProps) {
-  const directionsInputs = useDirectionsPart({
+  const directionsInputs = useChromeDirectionsPart({
     directions,
     pin: state.pin,
     note: text.routingNote,
@@ -104,7 +100,7 @@ export function MountedSheet({
   const shapesOnly =
     state.sheetGroup === "map-options" && !tools.has("map-options");
   return (
-    <Sheet
+    <ChromeSheet
       id={id}
       testId="map-options-sheet"
       open={state.sheetOpen}

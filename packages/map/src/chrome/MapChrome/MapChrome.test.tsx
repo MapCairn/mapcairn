@@ -22,7 +22,7 @@ import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui";
 import { type ChromeLayoutValue, useChromeLayout } from "../layoutContext";
-import { Sheet } from "../Sheet";
+import { Sheet, useSheetFeed } from "../Sheet";
 import { type ChromeSurfaceValue, useChromeSurface } from "./chromeSurface";
 import {
   mockRect,
@@ -1349,8 +1349,10 @@ describe("MapChrome with a real Sheet", () => {
   });
 
   function SheetHarness({ detent }: { detent: SheetDetent }) {
+    const feed = useSheetFeed();
     return (
       <Sheet
+        {...feed}
         id="options"
         open
         title="Map options"
