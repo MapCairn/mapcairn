@@ -488,4 +488,72 @@ describe("createMapEngineSession", () => {
     session.getSnapshot().focusMap();
     expect(document.activeElement).toBe(host);
   });
+
+  it("hears nothing from an engine after it was taken down, even one that keeps its listeners", async () => {
+    const { session, host, slot, adapters, calls } = rig(
+      () => new StubbornAdapter(),
+    );
+    session.attach(host, slot);
+    await settle();
+    session.detach();
+    const adapter = adapters[0] as FakeMapAdapter;
+    adapter.simulateBasemapUnavailable();
+    adapter.simulateFatalError();
+    adapter.simulateTileError();
+    expect(calls.unavailable).toEqual([]);
+    expect(calls.engineErrors).toEqual([]);
+    expect(session.getSnapshot().error).toBeNull();
+    expect(session.getSnapshot().tileError).toBe(false);
+  });
+
+  it("keeps only the latest mount when it is taken down and started again while one is in flight", async () => {
+    const { session, host, slot, adapters, calls } = rig();
+    session.attach(host, slot);
+    session.detach();
+    session.attach(host, slot);
+    await settle();
+    expect(adapters).toHaveLength(2);
+    expect(slot.children).toHaveLength(1);
+    expect(session.getSnapshot().adapter).toBe(adapters[1]);
+    expect(calls.adapterChanges).toEqual([adapters[1]]);
+  });
+
+  it("does nothing on retry while a mount is in flight and has not failed", async () => {
+    const { session, host, slot, adapters } = rig();
+    session.attach(host, slot);
+    session.getSnapshot().retry();
+    await settle();
+    expect(adapters).toHaveLength(1);
+    expect(session.getSnapshot().adapter).toBe(adapters[0]);
+  });
+
+  it("holds what it is told before it is attached, and mounts with it", async () => {
+    const { session, host, slot, adapters, inputs } = rig();
+    session.update(inputs({ basemap: FAKE_VECTOR_BASEMAP }));
+    expect(adapters).toHaveLength(0);
+    expect(session.getSnapshot().minZoom).toBe(FAKE_VECTOR_BASEMAP.minZoom);
+    session.attach(host, slot);
+    await settle();
+    expect(adapters).toHaveLength(1);
+    expect(adapters[0]?.getMinZoom()).toBe(FAKE_VECTOR_BASEMAP.minZoom);
+  });
+
+  it("ends a pending long press before it tells the view change", async () => {
+    const order: string[] = [];
+    const { session, host, slot, adapters } = rig(undefined, {
+      onMoveEnd: () => order.push("move end"),
+      onViewChange: () => order.push("view change"),
+    });
+    session.attach(host, slot);
+    await settle();
+    adapters[0]?.setView({ zoom: 11 });
+    expect(order).toEqual(["move end", "view change"]);
+  });
 });
+
+/** An adapter whose `destroy` leaves its listeners, as an engine might. */
+class StubbornAdapter extends FakeMapAdapter {
+  override destroy(): void {
+    // Nothing is cleared: the session must stop listening itself.
+  }
+}

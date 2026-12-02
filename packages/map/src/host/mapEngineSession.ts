@@ -36,8 +36,14 @@ export interface MapEngineConfig {
 export interface MapEngineInputs {
   /** Builds the adapter for each mount. A new one mounts again. */
   readonly createAdapter: () => MapAdapter;
+  /**
+   * The basemap to draw. A different one is swapped in on the mounted engine,
+   * or, once a mount has failed to load a basemap, mounted again.
+   */
   readonly basemap: BasemapDefinition;
+  /** Whether the engine animates its moves: off when the person asks for less motion. */
   readonly reducedMotion: boolean;
+  /** The shape to draw the map as, flat or a globe, which the overlays read. */
   readonly projection: MapProjection;
   readonly onViewChange?: (view: ViewState) => void;
   readonly onEngineError?: (
@@ -76,7 +82,12 @@ export interface MapEngineSession {
   getSnapshot(): MapEngineState;
   /** Calls `listener` after each change. Returns the function that stops it. */
   subscribe(listener: () => void): () => void;
-  /** Takes what is true now: a new basemap, motion or shape is applied at once. */
+  /**
+   * Takes what is true now: a new basemap, motion or shape is applied at once.
+   * The snapshot takes a new projection or basemap in this call, so a reader
+   * that calls it after drawing (React's layout effect) draws the old shape for
+   * one render before the synchronous re-render that shows the new one.
+   */
   update(inputs: MapEngineInputs): void;
   /**
    * Starts the engine in a fresh element in `slot`, and watches `host` for its
@@ -354,17 +365,12 @@ export function createMapEngineSession(
       // mount has resolved (MapLibre fires `load` and the first `idle` in one
       // render), when nothing here knows what is drawn yet.
       next.on("basemapUnavailable", (unavailable) => {
-        if (!cancelled) {
-          inputs.onBasemapUnavailable?.(unavailable);
-        }
+        inputs.onBasemapUnavailable?.(unavailable);
       }),
       next.on("userZoom", () => {
         inputs.onUserZoom();
       }),
       next.on("fatalError", (engineError) => {
-        if (cancelled) {
-          return;
-        }
         error = engineError;
         emit();
         inputs.onEngineError?.(engineError, inputs.basemap);
