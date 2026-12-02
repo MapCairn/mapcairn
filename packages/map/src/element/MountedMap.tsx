@@ -46,7 +46,7 @@ export interface MountedMapProps {
   /** The map's own controller, which holds what the interface does. */
   readonly controller: MapController;
   /** The measurement, the stops and the person's location, which the mount holds. */
-  readonly sessions: MountSessions;
+  readonly sessions: Pick<MountSessions, "measure" | "directions" | "locate">;
   readonly basemaps: BasemapCatalogue;
   readonly label: string | undefined;
   /** The id of the map region, if the page gave one. */
