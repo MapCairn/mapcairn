@@ -1530,6 +1530,33 @@ describe("unmount", () => {
   });
 });
 
+describe("what the engine is given by the page", () => {
+  it("calls the callback of the latest render", async () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { adapter, rerender } = await setup({ onViewChange: first });
+    rerender({ onViewChange: second });
+    act(() => {
+      adapter().setView({ zoom: 11 });
+    });
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+  });
+
+  it("mounts the engine again when the services build their adapters another way", async () => {
+    const first = createFakeServices();
+    const second = createFakeServices();
+    const onValue = () => {};
+    const view = render(tree(first, {}, onValue));
+    await settle();
+    view.rerender(tree(second, {}, onValue));
+    await settle();
+    expect(first.fakes.maps[0]?.destroyed).toBe(true);
+    expect(second.fakes.maps).toHaveLength(1);
+    expect(second.fakes.maps[0]?.mountCount).toBe(1);
+  });
+});
+
 function Counter({ onRender }: { onRender: () => void }) {
   useMap();
   onRender();
