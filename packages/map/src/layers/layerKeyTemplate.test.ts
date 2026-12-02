@@ -10,7 +10,13 @@ import {
 } from "@mapcairn/core";
 import { render } from "lit";
 import { afterEach, describe, expect, it } from "vitest";
-import { legend, legendEntry, legendLabel } from "./Layers.css";
+import {
+  legend,
+  legendEntry,
+  legendEntryStacked,
+  legendLabel,
+  legendStacked,
+} from "./Layers.css";
 import { layerKeyTemplate } from "./layerKeyTemplate";
 
 const messages = new FakeMessageCatalogue();
@@ -18,7 +24,12 @@ const hosts: HTMLElement[] = [];
 
 function draw(
   definition: Parameters<typeof legendFor>[0],
-  options: { label?: string; testId?: string; patternPrefix?: string } = {},
+  options: {
+    label?: string;
+    testId?: string;
+    patternPrefix?: string;
+    layout?: "wrap" | "stacked";
+  } = {},
 ): HTMLElement {
   const host = document.createElement("div");
   document.body.append(host);
@@ -29,6 +40,7 @@ function draw(
       label: options.label ?? "Key for Sample alerts",
       testId: options.testId ?? "key-alerts",
       patternPrefix: options.patternPrefix ?? "key",
+      layout: options.layout,
     }),
     host,
   );
@@ -70,6 +82,69 @@ describe("layerKeyTemplate", () => {
     expect(rows.map((row) => row.textContent)).toEqual(
       SAMPLE_HEATMAP_LAYER.heatmap.words,
     );
+  });
+
+  it("holds nothing but its rows, so the list's text is the words and nothing between them", () => {
+    const host = draw(SAMPLE_ALERT_LAYER);
+
+    const list = host.querySelector("ul") as HTMLUListElement;
+    expect(
+      [...list.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE),
+    ).toEqual([]);
+    expect([...list.children].every((row) => row.localName === "li")).toBe(
+      true,
+    );
+  });
+
+  it("arranges the rows side by side by default and one to a line when stacked", () => {
+    const wrapped = draw(SAMPLE_ALERT_LAYER);
+    const stacked = draw(SAMPLE_ALERT_LAYER, { layout: "stacked" });
+
+    expect(wrapped.querySelector("ul")?.className).toBe(legend);
+    expect(wrapped.querySelector("li")?.className).toBe(legendEntry);
+    expect(stacked.querySelector("ul")?.className).toBe(legendStacked);
+    expect(stacked.querySelector("li")?.className).toBe(legendEntryStacked);
+    expect(stacked.querySelectorAll("li").length).toBe(
+      wrapped.querySelectorAll("li").length,
+    );
+  });
+
+  it("keeps a long translated interval unit in both legend layouts", () => {
+    const sourceColour = SAMPLE_AREA_LAYER.style.colour;
+    if (sourceColour.kind !== "intervals") {
+      throw new Error("The sample area layer must use intervals.");
+    }
+    const definition = {
+      ...SAMPLE_AREA_LAYER,
+      style: {
+        ...SAMPLE_AREA_LAYER.style,
+        colour: {
+          ...sourceColour,
+          unit: { key: "sample.area.unit", text: " per km²" },
+        },
+      },
+    };
+    const unit = ` ${"translatedunit".repeat(12)}`;
+    const translated = new FakeMessageCatalogue({
+      layerTemplates: { "sample.area.unit": unit },
+    });
+
+    for (const layout of ["wrap", "stacked"] as const) {
+      const host = document.createElement("div");
+      document.body.append(host);
+      hosts.push(host);
+      render(
+        layerKeyTemplate({
+          entries: legendFor(definition, translated).entries,
+          label: "Key",
+          testId: "k",
+          patternPrefix: "k",
+          layout,
+        }),
+        host,
+      );
+      expect(host.querySelector("li")?.textContent).toContain(unit);
+    }
   });
 
   it("draws nothing for a layer whose definition has no key", () => {

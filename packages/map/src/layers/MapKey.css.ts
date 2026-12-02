@@ -134,3 +134,6 @@ export const when = style({
   ...small,
   fontVariantNumeric: "tabular-nums",
 });
+
+/** The private element's own box: none, so its panel is the slot's child. */
+export const elementHost = style({ display: "contents" });
