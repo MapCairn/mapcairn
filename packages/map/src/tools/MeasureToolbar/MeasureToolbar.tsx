@@ -13,7 +13,7 @@ import type { UseMeasure } from "./useMeasure";
 
 /** Props for {@link MeasureToolbar}. */
 export interface MeasureToolbarProps {
-  /** The measurement state from `useMeasure`. */
+  /** The measurement state from `useMeasureOf`. */
   readonly measure: UseMeasure;
   /** Called by "Add point at map centre", the keyboard and single-tap way to place a point. */
   readonly onAddPointAtCentre: () => void;
@@ -32,10 +32,10 @@ export interface MeasureToolbarProps {
  * sits in is what the slots below it ride above.
  * @remarks The toolbar is drawn by a private element
  *   (`MeasureToolbarElement`); this part looks up the words, keeps the
- *   measurement state (`useMeasure`, which the map overlay shares) and hands
+ *   measurement state (`useMeasureOf`, which the map overlay shares) and hands
  *   the element what it shows and a callback for each thing a person can do.
  *   The total is plain text. It is read out by the announcer after the points
- *   settle (see `useMeasure`), not by a live region of its own.
+ *   settle (see `createMeasureSession`), not by a live region of its own.
  *   The controls are all reachable with Tab rather than a single roving tab
  *   stop, which keeps the mode switch's own arrow keys unambiguous.
  */

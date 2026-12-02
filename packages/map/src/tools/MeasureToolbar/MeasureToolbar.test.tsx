@@ -19,9 +19,10 @@ import { MapContext } from "../../host";
 import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
+import { useMeasure } from "../sessionHooksHarness";
 import { MeasureToolbar } from "./MeasureToolbar";
 import { elementHost } from "./MeasureToolbar.css";
-import { type UseMeasure, useMeasure } from "./useMeasure";
+import type { UseMeasure } from "./useMeasure";
 
 const ORIGIN: LatLng = { lat: 0, lng: 0 };
 const ONE_DEGREE_EAST: LatLng = { lat: 0, lng: 1 };

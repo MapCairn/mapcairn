@@ -1,31 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type {
-  LocationErrorKind,
-  LocationFix,
-  UnitSystem,
-} from "@mapcairn/core";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { useLatestRef } from "../../hooks/useLatestRef";
-import { useFormatMessage, useLocationProvider } from "../../services/hooks";
-import { useAnnounce } from "../../ui/LiveRegion";
-import { createLocateSession, type LocateState } from "./locateSession";
+import type { LocationErrorKind, LocationFix } from "@mapcairn/core";
+import { useSessionSnapshot } from "../../hooks/useSessionSnapshot";
+import type { LocateSession, LocateState } from "./locateSession";
 
 export type { LocateState } from "./locateSession";
 
-/** Options for {@link useLocate}. */
-export interface UseLocateOptions {
-  /** Passed to the provider, which decides its own default when absent. */
-  readonly timeoutMs?: number;
-  /**
-   * Whether to announce errors through the announcer. Defaults to true. Pass
-   * false when the app shows `message` in an error `StatusMessage`, which is
-   * an alert itself, so the error is spoken once. A fix is always announced.
-   */
-  readonly announceErrors?: boolean;
-}
-
-/** What {@link useLocate} returns. */
+/** What {@link useLocateOf} returns. */
 export interface UseLocate {
   /** Whether a request is idle, running, has found a fix or failed. */
   readonly state: LocateState;
@@ -55,45 +36,14 @@ export interface UseLocate {
 }
 
 /**
- * Finds the user's location through the services' `LocationProvider`, one
- * request at a time. Each request has its own `AbortController`, aborted by
- * a newer request, by `cancel` and on unmount; a cancelled request never
- * changes state or announces anything.
- *
- * The outcome is announced through the app-wide announcer, and `message`
- * carries the same wording for the visible status.
- * @remarks Announcing and showing the same error means a screen reader may
- *   hear it twice if the app puts `message` in an alert `StatusMessage`;
- *   pass `announceErrors: false` in that case.
+ * Reads the person's location from a `LocateSession` that the map's mount
+ * makes and keeps. The session finds it through the services'
+ * `LocationProvider`, one request at a time, aborts a request that a newer
+ * one, `cancel` or the map's removal replaces, and announces a fix. It leaves
+ * an error to the map's banner, so a screen reader hears it once.
  */
-export function useLocate(
-  units: UnitSystem,
-  { timeoutMs, announceErrors = true }: UseLocateOptions = {},
-): UseLocate {
-  const providerRef = useLatestRef(useLocationProvider());
-  const announceRef = useLatestRef(useAnnounce());
-  const formatRef = useLatestRef(useFormatMessage());
-  const unitsRef = useLatestRef(units);
-  const timeoutRef = useLatestRef(timeoutMs);
-  const announceErrorsRef = useLatestRef(announceErrors);
-  const [session] = useState(() =>
-    createLocateSession({
-      provider: () => providerRef.current,
-      announce: () => announceRef.current,
-      format: () => formatRef.current,
-      units: () => unitsRef.current,
-      timeoutMs: () => timeoutRef.current,
-      announceErrors: () => announceErrorsRef.current,
-    }),
-  );
-  const snapshot = useSyncExternalStore(
-    session.subscribe,
-    session.getSnapshot,
-    session.getSnapshot,
-  );
-
-  useEffect(() => session.dispose, [session]);
-
+export function useLocateOf(session: LocateSession): UseLocate {
+  const snapshot = useSessionSnapshot(session);
   return {
     state: snapshot.state,
     fix: snapshot.fix,

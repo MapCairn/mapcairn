@@ -5,16 +5,13 @@ import {
   type LatLng,
   canAddStop as stopsHaveRoom,
   type TravelMode,
-  type UnitSystem,
 } from "@mapcairn/core";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { useLatestRef } from "../../hooks/useLatestRef";
+import { useSessionSnapshot } from "../../hooks/useSessionSnapshot";
 import { useRoutingProvider } from "../../services/hooks";
-import { useAnnounce } from "../../ui/LiveRegion";
-import {
-  createDirectionsSession,
-  type DirectionsOutcome,
-  type DirectionsState,
+import type {
+  DirectionsOutcome,
+  DirectionsSession,
+  DirectionsState,
 } from "./directionsSession";
 
 export type {
@@ -25,7 +22,7 @@ export type {
   RouteOutcome,
 } from "./directionsSession";
 
-/** What {@link useDirections} returns. */
+/** What {@link useDirectionsOf} returns. */
 export interface UseDirections {
   /** Whether the host provides a routing service. Without one the tool is not offered. */
   readonly available: boolean;
@@ -60,35 +57,16 @@ export interface UseDirections {
 }
 
 /**
- * The state of one set of directions, read from a plain
- * `createDirectionsSession`, which holds the stops, the travel mode, the
- * request and its abort, and the announcements. A request is aborted on
- * unmount.
- *
- * @param units - The unit system for the announcements.
+ * The state of one set of directions, read from a `DirectionsSession` that the
+ * map's mount makes and keeps. The session holds the stops, the travel mode,
+ * the request and its abort, and the announcements; the mount aborts a request
+ * that is running when the map is removed.
  */
-export function useDirections(units: UnitSystem): UseDirections {
-  const provider = useRoutingProvider();
-  const providerRef = useLatestRef(provider);
-  const announceRef = useLatestRef(useAnnounce());
-  const unitsRef = useLatestRef(units);
-  const [session] = useState(() =>
-    createDirectionsSession({
-      provider: () => providerRef.current,
-      announce: () => announceRef.current,
-      units: () => unitsRef.current,
-    }),
-  );
-  const { stops, mode, state } = useSyncExternalStore(
-    session.subscribe,
-    session.getSnapshot,
-    session.getSnapshot,
-  );
-
-  useEffect(() => session.dispose, [session]);
-
+export function useDirectionsOf(session: DirectionsSession): UseDirections {
+  const available = useRoutingProvider() !== undefined;
+  const { stops, mode, state } = useSessionSnapshot(session);
   return {
-    available: provider !== undefined,
+    available,
     stops,
     mode,
     state,
