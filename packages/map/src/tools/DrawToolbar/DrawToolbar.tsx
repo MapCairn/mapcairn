@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { useFocusTarget } from "../../chrome/focusRegistry";
+import type { FocusTargets } from "../../chrome/focusTargets";
 import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useLandmarkName } from "../../host/useLandmarkName";
 import { PrivatePart } from "../../lit/PrivatePart";
@@ -14,6 +14,8 @@ import type { UseDraw } from "./useDraw";
 
 /** Props for {@link DrawToolbar}. */
 export interface DrawToolbarProps {
+  /** The chrome's focus targets, where the Shapes button registers itself. */
+  readonly focus: FocusTargets;
   /** The drawing state from `useDrawOf`. */
   readonly draw: UseDraw;
   /** Called by "Done". */
@@ -51,12 +53,16 @@ export interface DrawToolbarProps {
  *   map overlay shares) and hands the element what it shows and a callback for
  *   each thing a person can do.
  */
-export function DrawToolbar({ draw, onDone, onOpenShapes }: DrawToolbarProps) {
+export function DrawToolbar({
+  focus,
+  draw,
+  onDone,
+  onOpenShapes,
+}: DrawToolbarProps) {
   const toolbarRef = useRef<DrawToolbarElement>(null);
   const messages = useMessages();
   const landmarkName = useLandmarkName("tools.draw.region");
   const direction = useReadingDirection();
-  const registerShapes = useFocusTarget("draw-shapes");
   const elements = useLoadedPrivateElements();
   // A new object would draw the toolbar again on every commit, so the words
   // are rebuilt only when the catalogue or the landmark's name changes.
@@ -69,7 +75,7 @@ export function DrawToolbar({ draw, onDone, onOpenShapes }: DrawToolbarProps) {
   // (a child, whose layout effect ran first) has drawn. The registry ignores a
   // control that has left the page, so nothing is undone when the toolbar goes.
   useLayoutEffect(() => {
-    registerShapes(toolbarRef.current?.shapesButton ?? null);
+    focus.register("draw-shapes", toolbarRef.current?.shapesButton ?? null);
   });
 
   if (elements.status !== "ready") {

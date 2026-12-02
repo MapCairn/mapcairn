@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { endStackContent } from "../chrome/EndStack/endStackContent";
 import { endStackMinHeightForZoom } from "../chrome/EndStack/endStackHeight";
-import { FocusRegistryProvider } from "../chrome/focusRegistry";
+import { createFocusTargets } from "../chrome/focusTargets";
 import { ChromeLayoutProvider } from "../chrome/layoutContext";
 import {
   ChromeSurfaceContext,
@@ -110,19 +110,18 @@ describe("ChromeEndStack", () => {
     "Map tools",
   );
   const stack = () => (
-    <FocusRegistryProvider focusMap={vi.fn()}>
-      <ChromeEndStack
-        content={words}
-        zoomButtons={null}
-        finePointer
-        bearing={0}
-        onResetBearing={() => {}}
-        canZoomIn
-        canZoomOut
-        onZoomIn={() => {}}
-        onZoomOut={() => {}}
-      />
-    </FocusRegistryProvider>
+    <ChromeEndStack
+      focus={createFocusTargets(vi.fn())}
+      content={words}
+      zoomButtons={null}
+      finePointer
+      bearing={0}
+      onResetBearing={() => {}}
+      canZoomIn
+      canZoomOut
+      onZoomIn={() => {}}
+      onZoomOut={() => {}}
+    />
   );
   const zoomGroup = () =>
     screen.queryByRole("group", { name: "Zoom controls" });
@@ -248,9 +247,18 @@ describe("ChromeTourCard", () => {
   };
   const ENDING = { heading: "Tour finished", text: "Help can start it again." };
 
+  const focus = createFocusTargets(vi.fn());
+
   function Card() {
     const { tour } = useControlledTour({ steps: STEPS, version: 2 });
-    return <ChromeTourCard tour={tour} welcome={WELCOME} ending={ENDING} />;
+    return (
+      <ChromeTourCard
+        focus={focus}
+        tour={tour}
+        welcome={WELCOME}
+        ending={ENDING}
+      />
+    );
   }
 
   let services = createFakeServices();
@@ -261,9 +269,7 @@ describe("ChromeTourCard", () => {
   const tree = (tourHidden: boolean) => (
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <FocusRegistryProvider focusMap={vi.fn()}>
-          {withSurface(surface({ tourHidden }), <Card />)}
-        </FocusRegistryProvider>
+        {withSurface(surface({ tourHidden }), <Card />)}
       </LiveRegionProvider>
     </ServicesProvider>
   );

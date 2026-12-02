@@ -20,10 +20,9 @@ import {
   Attribution,
   creditsContent,
   endStackContent,
-  FocusRegistryProvider,
   MapChrome,
   type PinCardHandle,
-  useFocusReturn,
+  useFocusTargets,
 } from "../chrome";
 import type { SheetGroup } from "../controller/surfaces";
 import type { MapController, MapControllerState } from "../controller/types";
@@ -128,19 +127,11 @@ export interface MountedChromeProps {
 /**
  * Everything floating over one mounted map, laid out by `MapChrome`: the
  * always-present zoom, compass, credits and scale, and what the tools add. The
- * focus registry sits here, and focus is moved here: the controller only says
- * which control it goes back to.
+ * focus targets are made here and handed to the parts that register a control,
+ * and focus is moved here: the controller only says which control it goes
+ * back to.
  */
-export function MountedChrome(props: MountedChromeProps) {
-  const map = useMap();
-  return (
-    <FocusRegistryProvider focusMap={map.focusMap}>
-      <ChromeSlots {...props} />
-    </FocusRegistryProvider>
-  );
-}
-
-function ChromeSlots({
+export function MountedChrome({
   background,
   controller,
   basemaps,
@@ -177,7 +168,7 @@ function ChromeSlots({
   const routing = useRoutingProvider();
   const sheetId = useId();
   const creditsId = useId();
-  const restoreFocus = useFocusReturn();
+  const focus = useFocusTargets(map.focusMap);
   const announce = useAnnounce();
   const pinActions = useRef<PinCardHandle>(null);
   const state = useSyncExternalStore(
@@ -185,7 +176,7 @@ function ChromeSlots({
     controller.getState,
     controller.getState,
   );
-  const tourParts = useMountedTour(controller, state.tour, content.tour);
+  const tourParts = useMountedTour(controller, focus, state.tour, content.tour);
   const { measuring, drawing, basemapId, basemapFailure, pinFocusRequest } =
     state;
   const hasMapOptions = tools.has("map-options");
@@ -260,7 +251,7 @@ function ChromeSlots({
   const returnFocus = () => {
     const back = controller.takeFocusReturn();
     if (back) {
-      restoreFocus(back.target);
+      focus.restore(back.target);
     }
   };
   // Focus goes back to the opener once an explicitly closed surface is gone.
@@ -331,6 +322,7 @@ function ChromeSlots({
       topStart={
         tools.has("search") ? (
           <SearchPill
+            focus={focus}
             onSelect={showPick}
             onFocus={controller.searchFocused}
             onBlur={controller.searchBlurred}
@@ -339,6 +331,7 @@ function ChromeSlots({
       }
       endStack={
         <ChromeEndStack
+          focus={focus}
           content={endStackWords}
           zoomButtons={settings.zoomButtons}
           finePointer={finePointer}
@@ -418,6 +411,7 @@ function ChromeSlots({
             {lookingUp ? <IdentifyStatus onCancel={cancelIdentify} /> : null}
             {drawing ? (
               <DrawToolbar
+                focus={focus}
                 draw={draw}
                 onDone={controller.finishDraw}
                 onOpenShapes={controller.openShapes}

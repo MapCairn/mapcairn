@@ -7,7 +7,7 @@ import {
   type TourStep,
 } from "@mapcairn/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useFocusElement, useFocusReturn } from "../../chrome/focusRegistry";
+import type { FocusTargets } from "../../chrome/focusTargets";
 import type { MapController, TourView } from "../../controller/types";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
@@ -65,6 +65,11 @@ export function tourCardTour(
 
 /** Props for {@link TourCard}. */
 export interface TourCardProps {
+  /**
+   * The chrome's focus targets: the card rings the control a step names, and
+   * gives focus up to the map when it closes or hides with focus inside it.
+   */
+  readonly focus: FocusTargets;
   /** The tour state and actions, from the controller. */
   readonly tour: TourCardTour;
   /** The welcome card, offered on a first visit. */
@@ -106,12 +111,16 @@ function holdsFocus(card: Element | null): boolean {
  *   slot shows, because an inert element cannot take it. While a step is current, its control carries
  *   `data-tour-highlight` and is scrolled into view.
  */
-export function TourCard({ tour, welcome, ending, hidden }: TourCardProps) {
+export function TourCard({
+  focus: { restore: restoreFocus, element: elementFor },
+  tour,
+  welcome,
+  ending,
+  hidden,
+}: TourCardProps) {
   const cardRef = useRef<TourCardElement>(null);
   const handledFocus = useRef(0);
   const [announced, setAnnounced] = useState(false);
-  const restoreFocus = useFocusReturn();
-  const elementFor = useFocusElement();
   const announce = useAnnounce();
   const { reducedMotion } = usePreferences();
   const messages = useMessages();

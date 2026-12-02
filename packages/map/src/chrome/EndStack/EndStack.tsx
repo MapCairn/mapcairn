@@ -4,11 +4,20 @@ import { shouldShowZoomButtons } from "@mapcairn/core";
 import { useLayoutEffect, useRef } from "react";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { useFocusTarget } from "../focusRegistry";
+import type { FocusName, FocusTargets } from "../focusTargets";
 import { elementHost } from "./EndStack.css";
 import type { EndStackElement } from "./EndStackElement";
 import type { EndStackContent } from "./endStackContent";
 import { endStackMinHeightForZoom } from "./endStackHeight";
+
+/** The buttons of the stack that open a surface, which register as focus targets. */
+const END_STACK_TARGETS: readonly FocusName[] = [
+  "map-options",
+  "measure",
+  "directions",
+  "draw",
+  "settings",
+];
 
 /** The Directions button, shown only when the host offers directions. */
 export interface EndStackDirections {
@@ -22,6 +31,11 @@ export interface EndStackDirections {
 
 /** Props for {@link EndStack}. The app passes map state from `useMap()`. */
 export interface EndStackProps {
+  /**
+   * The chrome's focus targets, where the buttons that open surfaces register
+   * themselves so closing a surface can put focus back on one.
+   */
+  readonly focus: FocusTargets;
   /**
    * Every word of the stack, with the landmark's name. Hand over the same
    * object until a word changes, or the stack draws again on every commit.
@@ -112,6 +126,7 @@ export interface EndStackProps {
  *   map; the app passes its state in.
  */
 export function EndStack({
+  focus,
   content,
   zoomButtons,
   finePointer,
@@ -137,11 +152,6 @@ export function EndStack({
   onZoomOut,
 }: EndStackProps) {
   const stackRef = useRef<EndStackElement>(null);
-  const registerMapOptions = useFocusTarget("map-options");
-  const registerSettings = useFocusTarget("settings");
-  const registerMeasure = useFocusTarget("measure");
-  const registerDirections = useFocusTarget("directions");
-  const registerDraw = useFocusTarget("draw");
   const elements = useLoadedPrivateElements();
 
   // The buttons are the element's own nodes, so they exist once the element (a
@@ -150,11 +160,9 @@ export function EndStack({
   // so nothing is undone when the stack goes.
   useLayoutEffect(() => {
     const stack = stackRef.current;
-    registerMapOptions(stack?.focusTargetButton("map-options") ?? null);
-    registerMeasure(stack?.focusTargetButton("measure") ?? null);
-    registerDirections(stack?.focusTargetButton("directions") ?? null);
-    registerDraw(stack?.focusTargetButton("draw") ?? null);
-    registerSettings(stack?.focusTargetButton("settings") ?? null);
+    for (const name of END_STACK_TARGETS) {
+      focus.register(name, stack?.focusTargetButton(name) ?? null);
+    }
   });
 
   if (elements.status !== "ready") {
