@@ -1,0 +1,537 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  type Bounds,
+  createFakeServices,
+  FakeLayerCatalogue,
+  type IdentifyTarget,
+  type LayerDefinition,
+  type LayersUrlState,
+  SAMPLE_ALERT_LAYER,
+  SAMPLE_FEED_LAYER,
+  SAMPLE_IDENTIFY_LAYER,
+  SAMPLE_QUERY_LAYER,
+  SAMPLE_TILE_LAYER,
+  SAMPLE_VECTOR_LAYER,
+  samplePoint,
+} from "@mapcairn/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AnnounceOptions } from "../ui/LiveRegion";
+import { englishAnnounce } from "../ui/LiveRegion/englishAnnounce";
+import { NOW, settled } from "./dataLayersHarness";
+import { createDataLayersSession } from "./dataLayersSession";
+import { UNDO_TIMEOUT_MS } from "./undoCountdown";
+
+const FEED = SAMPLE_FEED_LAYER.id;
+const ALERTS = SAMPLE_ALERT_LAYER.id;
+const QUERY = SAMPLE_QUERY_LAYER.id;
+const IMAGERY = SAMPLE_TILE_LAYER.id;
+const VECTOR = SAMPLE_VECTOR_LAYER.id;
+const RAIN: LayerDefinition = {
+  ...SAMPLE_IDENTIFY_LAYER,
+  id: "rain",
+  name: "Rainfall",
+};
+const AREA: Bounds = { west: 2.2, south: 48.8, east: 2.5, north: 48.95 };
+const WIDER_AREA: Bounds = { west: 2.0, south: 48.65, east: 2.6, north: 49.1 };
+const TAP: IdentifyTarget = { latlng: { lat: -33.9, lng: 18.4 }, zoom: 10 };
+const IMAGERY_TILES = "https://tiles.test/2026-11-08/{z}/{y}/{x}.jpg";
+
+interface Said {
+  readonly text: string;
+  readonly options: AnnounceOptions | undefined;
+}
+
+function setup(
+  definitions: readonly LayerDefinition[] = [SAMPLE_FEED_LAYER],
+  initial?: LayersUrlState,
+) {
+  const catalogue = new FakeLayerCatalogue(definitions);
+  const services = createFakeServices({ layers: catalogue });
+  const source = services.fakes.layerSource;
+  const spoken: Said[] = [];
+  const announce = englishAnnounce((text, options) => {
+    spoken.push({ text, options });
+  });
+  const session = createDataLayersSession({
+    catalogue,
+    layerSource: source,
+    initial,
+    now: () => NOW,
+    announce: () => announce,
+    isOffline: () => false,
+  });
+  const stop = session.connect();
+  return {
+    catalogue,
+    session,
+    source,
+    stop,
+    said: () => [...spoken],
+    state: () => session.getSnapshot().state,
+  };
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("createDataLayersSession", () => {
+  it("starts with every layer off and asks for nothing", async () => {
+    const { source, state } = setup([SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER]);
+    await settled();
+    expect(state().enabled).toEqual([]);
+    expect(source.requests).toHaveLength(0);
+  });
+
+  it("keeps the same snapshot until something it holds changes, and tells its subscribers when it does", () => {
+    const { session } = setup();
+    const listener = vi.fn();
+    const stop = session.subscribe(listener);
+    const first = session.getSnapshot();
+    expect(session.getSnapshot()).toBe(first);
+    session.setEnabled(FEED, true);
+    expect(session.getSnapshot()).not.toBe(first);
+    expect(listener).toHaveBeenCalled();
+    stop();
+  });
+
+  it("asks for nothing until it is connected, then for what the layers that are on want", async () => {
+    const catalogue = new FakeLayerCatalogue([SAMPLE_FEED_LAYER]);
+    const services = createFakeServices({ layers: catalogue });
+    const source = services.fakes.layerSource;
+    source.setFeatures(FEED, [samplePoint("a")]);
+    const session = createDataLayersSession({
+      catalogue,
+      layerSource: source,
+      initial: { enabled: [FEED], controls: {} },
+      now: () => NOW,
+      announce: () => englishAnnounce(() => {}),
+      isOffline: () => false,
+    });
+    await settled();
+    expect(source.requests).toHaveLength(0);
+    const stop = session.connect();
+    expect(source.requests).toHaveLength(1);
+    stop();
+  });
+
+  describe("loading", () => {
+    it("loads a feed layer when it is turned on, shows what it found and says so once", async () => {
+      const { session, source, said, state } = setup();
+      source.setFeatures(FEED, [samplePoint("a"), samplePoint("b")]);
+      session.setEnabled(FEED, true);
+      expect(state().results[FEED]?.status).toEqual({ kind: "loading" });
+      await settled();
+      expect(state().results[FEED]?.status).toMatchObject({
+        kind: "ready",
+        count: 2,
+      });
+      expect(said()).toHaveLength(1);
+      expect(said()[0]?.options).toEqual({ priority: "polite" });
+    });
+
+    it("makes one request for a turn-on that also says it is on", async () => {
+      const { session, source } = setup([SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER]);
+      source.setFeatures(FEED, [samplePoint("a")]);
+      session.setEnabled(FEED, true);
+      session.setEnabled(IMAGERY, true);
+      await settled();
+      expect(source.requests).toHaveLength(1);
+    });
+
+    it("loads again on a control change, cancelling the request for the earlier address", async () => {
+      const { session, source } = setup();
+      source.setFeatures(FEED, [samplePoint("a")]);
+      const release = source.hold();
+      session.setEnabled(FEED, true);
+      session.setControl(FEED, "window", "hour");
+      release();
+      await settled();
+      expect(source.requests.map((request) => request.signal?.aborted)).toEqual(
+        [true, false],
+      );
+    });
+
+    it("loads again on retry", async () => {
+      const { session, source } = setup();
+      source.fail(FEED, "network");
+      session.setEnabled(FEED, true);
+      await settled();
+      source.setFeatures(FEED, [samplePoint("a")]);
+      session.retry(FEED);
+      await settled();
+      expect(source.requests).toHaveLength(2);
+      expect(session.getSnapshot().state.results[FEED]?.status).toMatchObject({
+        kind: "ready",
+      });
+    });
+
+    it("asks a query layer for a window once a view is set, and not again for a view inside it", async () => {
+      const { session, source } = setup([SAMPLE_QUERY_LAYER]);
+      source.setFeatures(QUERY, [samplePoint("a")]);
+      session.setEnabled(QUERY, true);
+      session.setView(AREA, 12);
+      await settled();
+      expect(source.requests).toHaveLength(1);
+      session.setView(AREA, 12);
+      await settled();
+      expect(source.requests).toHaveLength(1);
+      session.setView(WIDER_AREA, 12);
+      await settled();
+      expect(source.requests).toHaveLength(2);
+    });
+
+    it("says a layer outside its zoom window which way to zoom, once", async () => {
+      const { session, said } = setup([SAMPLE_VECTOR_LAYER]);
+      session.setEnabled(VECTOR, true);
+      const afterOn = said().length;
+      session.setView(AREA, 1);
+      session.setView(WIDER_AREA, 1);
+      expect(said()).toHaveLength(afterOn + 1);
+      expect(said().at(-1)?.options).toEqual({ priority: "polite" });
+    });
+
+    it("cancels the requests in flight when it stops, and starts afresh when connected again", async () => {
+      const { session, source, stop, state } = setup();
+      source.setFeatures(FEED, [samplePoint("a")]);
+      const release = source.hold();
+      session.setEnabled(FEED, true);
+      stop();
+      release();
+      await settled();
+      expect(source.requests[0]?.signal?.aborted).toBe(true);
+      expect(state().results[FEED]?.status).toEqual({ kind: "loading" });
+      const stopAgain = session.connect();
+      await settled();
+      expect(source.requests).toHaveLength(2);
+      expect(state().results[FEED]?.status).toMatchObject({ kind: "ready" });
+      stopAgain();
+    });
+  });
+
+  describe("the Undo offer", () => {
+    function withTwoOn() {
+      vi.useFakeTimers();
+      const made = setup([SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER]);
+      made.session.setEnabled(FEED, true);
+      made.session.setEnabled(IMAGERY, true);
+      made.session.turnOff([FEED, IMAGERY]);
+      return made;
+    }
+
+    it("turns layers off as one change, says so once and offers Undo", () => {
+      const { session, said, state } = withTwoOn();
+      expect(state().enabled).toEqual([]);
+      expect(state().undo).toMatchObject({ ids: [FEED, IMAGERY] });
+      expect(said().at(-1)?.options).toEqual({
+        priority: "polite",
+        keep: true,
+      });
+      expect(session.getSnapshot().state.undo).not.toBeNull();
+    });
+
+    it("lets the offer go after UNDO_TIMEOUT_MS", () => {
+      const { state } = withTwoOn();
+      vi.advanceTimersByTime(UNDO_TIMEOUT_MS - 1);
+      expect(state().undo).not.toBeNull();
+      vi.advanceTimersByTime(1);
+      expect(state().undo).toBeNull();
+    });
+
+    it("waits while the pointer or focus holds it, and counts the full time again once both let go", () => {
+      const { session, state } = withTwoOn();
+      session.holdUndo("pointer");
+      session.holdUndo("focus");
+      vi.advanceTimersByTime(UNDO_TIMEOUT_MS * 2);
+      expect(state().undo).not.toBeNull();
+      session.releaseUndo("pointer");
+      vi.advanceTimersByTime(UNDO_TIMEOUT_MS * 2);
+      expect(state().undo).not.toBeNull();
+      session.releaseUndo("focus");
+      vi.advanceTimersByTime(UNDO_TIMEOUT_MS - 1);
+      expect(state().undo).not.toBeNull();
+      vi.advanceTimersByTime(1);
+      expect(state().undo).toBeNull();
+    });
+
+    it("holds nothing back once it stops", () => {
+      const { stop, state } = withTwoOn();
+      stop();
+      vi.advanceTimersByTime(UNDO_TIMEOUT_MS * 2);
+      expect(state().undo).not.toBeNull();
+    });
+
+    it("turns the layers back on in one change and says so", () => {
+      const { session, said, state } = withTwoOn();
+      session.undoTurnOff();
+      expect(state().enabled).toEqual([FEED, IMAGERY]);
+      expect(state().undo).toBeNull();
+      expect(said().at(-1)?.options).toEqual({
+        priority: "polite",
+        keep: true,
+      });
+    });
+  });
+
+  describe("the catalogue", () => {
+    it("turns off a layer that goes, aborts its request and says so once", async () => {
+      const { catalogue, source, said, state } = setup(
+        [SAMPLE_FEED_LAYER, SAMPLE_ALERT_LAYER],
+        { enabled: [FEED], controls: {} },
+      );
+      source.hold();
+      const before = said().length;
+      const signal = source.requests[0]?.signal;
+      expect(signal?.aborted).toBe(false);
+      catalogue.setLayers([SAMPLE_ALERT_LAYER]);
+      expect(signal?.aborted).toBe(true);
+      expect(state().enabled).toEqual([]);
+      expect(said()).toHaveLength(before + 1);
+      catalogue.setLayers([SAMPLE_ALERT_LAYER]);
+      expect(said()).toHaveLength(before + 1);
+    });
+
+    it("takes the layers in when a catalogue that was loading becomes ready, and waits for them meanwhile", () => {
+      const catalogue = new FakeLayerCatalogue();
+      catalogue.setState({ status: "loading" });
+      const services = createFakeServices({ layers: catalogue });
+      const session = createDataLayersSession({
+        catalogue,
+        layerSource: services.fakes.layerSource,
+        initial: { enabled: [FEED], controls: {} },
+        now: () => NOW,
+        announce: () => englishAnnounce(() => {}),
+        isOffline: () => false,
+      });
+      const stop = session.connect();
+      expect(session.getSnapshot().definitions).toEqual([]);
+      expect(session.getSnapshot().state.enabled).toEqual([]);
+      catalogue.setLayers([SAMPLE_FEED_LAYER]);
+      expect(session.getSnapshot().definitions).toEqual([SAMPLE_FEED_LAYER]);
+      expect(session.getSnapshot().state.enabled).toEqual([FEED]);
+      stop();
+    });
+
+    it("takes a list that arrived between the first read and connecting", () => {
+      const catalogue = new FakeLayerCatalogue([]);
+      const services = createFakeServices({ layers: catalogue });
+      const session = createDataLayersSession({
+        catalogue,
+        layerSource: services.fakes.layerSource,
+        now: () => NOW,
+        announce: () => englishAnnounce(() => {}),
+        isOffline: () => false,
+      });
+      catalogue.setLayers([SAMPLE_FEED_LAYER]);
+      const stop = session.connect();
+      expect(session.getSnapshot().definitions).toEqual([SAMPLE_FEED_LAYER]);
+      stop();
+    });
+
+    it("stops following the catalogue once it stops", () => {
+      const { catalogue, session, stop } = setup([SAMPLE_FEED_LAYER]);
+      stop();
+      catalogue.setLayers([]);
+      expect(session.getSnapshot().definitions).toEqual([SAMPLE_FEED_LAYER]);
+    });
+
+    it("asks the catalogue to load again only when its load failed", () => {
+      const { catalogue, session } = setup();
+      session.retryCatalogue();
+      expect(catalogue.refreshes).toBe(0);
+      catalogue.setState({ status: "failed", reason: "network" });
+      session.retryCatalogue();
+      expect(catalogue.refreshes).toBe(1);
+    });
+  });
+
+  describe("tile reports", () => {
+    it("records tiles that are slow once, and clears them when a tile loads", () => {
+      const { session, said, state } = setup([SAMPLE_TILE_LAYER]);
+      session.setEnabled(IMAGERY, true);
+      const before = said().length;
+      session.reportTilesSlow(IMAGERY, IMAGERY_TILES);
+      session.reportTilesSlow(IMAGERY, IMAGERY_TILES);
+      expect(state().tilesSlow[IMAGERY]).toBe(IMAGERY_TILES);
+      expect(said()).toHaveLength(before + 1);
+      session.reportTilesRecovered(IMAGERY, IMAGERY_TILES);
+      expect(state().tilesSlow[IMAGERY]).toBeUndefined();
+      expect(said()).toHaveLength(before + 2);
+    });
+
+    it("checks a report against the layer's tiles now, and against whether it is on", () => {
+      const { session, state } = setup([SAMPLE_TILE_LAYER]);
+      session.reportTilesUnavailable(IMAGERY, IMAGERY_TILES);
+      session.setEnabled(IMAGERY, true);
+      session.reportTilesUnavailable(IMAGERY, "https://tiles.test/other");
+      expect(state().tilesUnavailable).toEqual({});
+      session.reportTilesUnavailable(IMAGERY, IMAGERY_TILES);
+      expect(state().tilesUnavailable[IMAGERY]).toBe(IMAGERY_TILES);
+    });
+
+    it("replaces slow with unavailable for the same tiles", () => {
+      const { session, state } = setup([SAMPLE_TILE_LAYER]);
+      session.setEnabled(IMAGERY, true);
+      session.reportTilesSlow(IMAGERY, IMAGERY_TILES);
+      session.reportTilesUnavailable(IMAGERY, IMAGERY_TILES);
+      expect(state().tilesSlow[IMAGERY]).toBeUndefined();
+      expect(state().tilesUnavailable[IMAGERY]).toBe(IMAGERY_TILES);
+    });
+  });
+
+  describe("cards, lists and the affected area", () => {
+    it("opens a card, and closes it with null", async () => {
+      const { session, source, state } = setup();
+      source.setFeatures(FEED, [samplePoint("a")]);
+      session.setEnabled(FEED, true);
+      await settled();
+      session.select(FEED, "a", { focus: true });
+      expect(state().selection).toMatchObject({
+        layerId: FEED,
+        featureId: "a",
+      });
+      expect(state().focusRequest).toBe(1);
+      session.consumeFocus();
+      expect(state().focusHandled).toBe(1);
+      session.select(FEED, null);
+      expect(state().selection).toBeNull();
+    });
+
+    it("opens the list of features found together, says how many, and goes back to it", async () => {
+      const { session, source, said, state } = setup();
+      source.setFeatures(FEED, [samplePoint("a"), samplePoint("b")]);
+      session.setEnabled(FEED, true);
+      await settled();
+      const before = said().length;
+      session.choose([
+        { layerId: FEED, featureId: "a" },
+        { layerId: FEED, featureId: "b" },
+        { layerId: FEED, featureId: "a" },
+        { layerId: FEED, featureId: "missing" },
+      ]);
+      expect(state().choices).toHaveLength(2);
+      expect(said()).toHaveLength(before + 1);
+      session.select(FEED, "a", { keepChoices: true });
+      session.backToChoices({ focus: true });
+      expect(state().selection).toBeNull();
+      expect(state().choices).toHaveLength(2);
+      expect(state().focusRequest).toBe(1);
+    });
+
+    it("asks for the affected area of a feature, closes it and cancels its request", async () => {
+      const { session, source, state } = setup([SAMPLE_ALERT_LAYER]);
+      source.setFeatures(ALERTS, [
+        samplePoint("a", { area: "https://alerts.test/shape/a" }),
+      ]);
+      source.setDetail(ALERTS, [samplePoint("shape")]);
+      session.setEnabled(ALERTS, true);
+      await settled();
+      const release = source.hold();
+      session.showDetail(ALERTS, "a");
+      expect(state().detail?.status).toBe("loading");
+      session.hideDetail();
+      expect(source.detailRequests[0]?.signal?.aborted).toBe(true);
+      release();
+      await settled();
+      expect(state().detail).toBeNull();
+    });
+
+    it("cancels the affected area's request when it stops", async () => {
+      const { session, source, stop } = setup([SAMPLE_ALERT_LAYER]);
+      source.setFeatures(ALERTS, [
+        samplePoint("a", { area: "https://alerts.test/shape/a" }),
+      ]);
+      source.setDetail(ALERTS, [samplePoint("shape")]);
+      session.setEnabled(ALERTS, true);
+      await settled();
+      source.hold();
+      session.showDetail(ALERTS, "a");
+      stop();
+      expect(source.detailRequests[0]?.signal?.aborted).toBe(true);
+    });
+
+    it("cancels the affected area's request when its layer is turned off", async () => {
+      const { session, source } = setup([SAMPLE_ALERT_LAYER]);
+      source.setFeatures(ALERTS, [
+        samplePoint("a", { area: "https://alerts.test/shape/a" }),
+      ]);
+      source.setDetail(ALERTS, [samplePoint("shape")]);
+      session.setEnabled(ALERTS, true);
+      await settled();
+      source.hold();
+      session.showDetail(ALERTS, "a");
+      session.setEnabled(ALERTS, false);
+      expect(source.detailRequests[0]?.signal?.aborted).toBe(true);
+    });
+  });
+
+  describe("a tap", () => {
+    it("cancels the lookup of a layer that is turned off meanwhile", async () => {
+      const { session, source, state } = setup([RAIN], {
+        enabled: ["rain"],
+        controls: {},
+      });
+      source.setIdentified("rain", [samplePoint("a")]);
+      const release = source.holdIdentify("rain");
+      const lookup = session.identifyAt(TAP);
+      expect(state().identifying).toBe(true);
+      session.setEnabled("rain", false);
+      expect(source.identifyRequests[0]?.signal?.aborted).toBe(true);
+      release();
+      expect(await lookup).toBeNull();
+      expect(state().selection).toBeNull();
+    });
+
+    it("is cancelled when the session stops", async () => {
+      const { session, source, stop } = setup([RAIN], {
+        enabled: ["rain"],
+        controls: {},
+      });
+      source.setIdentified("rain", [samplePoint("a")]);
+      const release = source.holdIdentify("rain");
+      const lookup = session.identifyAt(TAP);
+      stop();
+      expect(source.identifyRequests[0]?.signal?.aborted).toBe(true);
+      release();
+      expect(await lookup).toBeNull();
+    });
+
+    it("opens the card of what it finds", async () => {
+      const { session, source, state } = setup([RAIN], {
+        enabled: ["rain"],
+        controls: {},
+      });
+      source.setIdentified("rain", [samplePoint("a")]);
+      expect(await session.identifyAt(TAP)).toEqual({ asked: 1, found: 1 });
+      expect(state().selection).toMatchObject({ layerId: "rain" });
+    });
+
+    it("is cancelled by opening a card, and says whether there was one to cancel", async () => {
+      const { session, source, state } = setup([RAIN, SAMPLE_FEED_LAYER], {
+        enabled: ["rain", FEED],
+        controls: {},
+      });
+      source.setFeatures(FEED, [samplePoint("a")]);
+      await settled();
+      source.setIdentified("rain", [samplePoint("z")]);
+      const release = source.holdIdentify("rain");
+      const lookup = session.identifyAt(TAP);
+      session.select(FEED, "a");
+      release();
+      expect(await lookup).toBeNull();
+      expect(state().selection).toMatchObject({ layerId: FEED });
+      expect(session.cancelIdentify()).toBe(false);
+    });
+  });
+
+  it("says a layer is on before it says the layer is outside its zoom window", () => {
+    const { session, said } = setup([SAMPLE_VECTOR_LAYER]);
+    session.setView(AREA, 1);
+    session.setEnabled(VECTOR, true);
+    expect(said().map(({ options }) => options)).toEqual([
+      { priority: "polite", keep: true },
+      { priority: "polite" },
+    ]);
+  });
+});

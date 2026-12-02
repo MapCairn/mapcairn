@@ -72,6 +72,7 @@ describe("layers", () => {
         SAMPLE_TILE_LAYER.id,
       ),
     );
+    await vi.waitFor(() => expect(toggle).toBeChecked());
     toggle.click();
     await vi.waitFor(() =>
       expect(tools.adapters[0]?.drawnLayers()).toEqual([]),
