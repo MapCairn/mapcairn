@@ -2,6 +2,8 @@
 // Copyright MapCairn contributors
 import {
   DEFAULT_FAKE_VIEW,
+  type DrawShape,
+  editHandlesFor,
   FAKE_VECTOR_BASEMAP,
   FakeMapAdapter,
   type LayerGeometry,
@@ -33,6 +35,7 @@ afterEach(() => {
 
 const NOTHING: ToolOverlaysProps = {
   selected: null,
+  drawn: null,
   accuracy: null,
   measure: null,
   directions: { stops: [], showCrosshair: false },
@@ -106,6 +109,35 @@ describe("ToolOverlays", () => {
       }),
     );
     expect(screen.getByTestId("selection-marker")).toBeInTheDocument();
+  });
+
+  it("hands the element the drawn shapes, their handles and the hovered handle", () => {
+    const shape: DrawShape = {
+      id: "shape-1",
+      kind: "line",
+      label: "Line 1",
+      vertices: [POINT, { lat: 10.5, lng: 20.5 }],
+      done: true,
+    };
+    const selection = { shapeId: shape.id, vertex: null };
+    render(
+      overlays({
+        drawn: {
+          shapes: [shape],
+          selection,
+          handles: editHandlesFor([shape], selection),
+          hoveredHandle: "shape-1:v:0",
+        },
+      }),
+    );
+    expect(screen.getByTestId("draw-overlay")).toBeInTheDocument();
+    expect(screen.getAllByTestId("draw-shape")).toHaveLength(1);
+    expect(
+      screen
+        .getAllByTestId("draw-handle")
+        .find((handle) => handle.getAttribute("data-hovered") === "true")
+        ?.getAttribute("data-handle-id"),
+    ).toBe("shape-1:v:0");
   });
 
   it("marks the selected set from the selection the page keeps, and nothing without one", async () => {

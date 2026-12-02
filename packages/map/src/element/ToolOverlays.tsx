@@ -16,6 +16,8 @@ import { useFreeCentre } from "../tools/Directions/useFreeCentre";
 export interface ToolOverlaysProps {
   /** The feature whose card is open, ringed on the map, or null for none. */
   readonly selected: OverlayScene["selected"];
+  /** The draw tool's shapes, handles and preview, or null when there are no shapes. */
+  readonly drawn: OverlayScene["drawn"];
   /** The circle round a found location, or null for none. */
   readonly accuracy: OverlayScene["accuracy"];
   /** The measuring tool's points while it is open, or null. */
@@ -33,12 +35,12 @@ export interface ToolOverlaysProps {
  * The React side of the map overlays the private element draws. It reads the
  * map, the selection and where the chrome leaves the map free, and hands the
  * private element (`OverlaysElement`) what it draws as React commits, so a
- * mark never trails the map by a frame. Put it inside `MapView`, after
- * `MapOverlayLayer`, so its layer stacks above that one. It draws nothing
- * until the map is mounted and the private elements have loaded.
+ * mark never trails the map by a frame. Put it inside `MapView`. It draws
+ * nothing until the map is mounted and the private elements have loaded.
  */
 export function ToolOverlays({
   selected,
+  drawn,
   accuracy,
   measure,
   directions,
@@ -62,6 +64,7 @@ export function ToolOverlays({
           projection,
           selected,
           highlights,
+          drawn,
           accuracy,
           measure,
           directions: {

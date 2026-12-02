@@ -12,7 +12,6 @@ import {
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { MapController } from "../controller/types";
 import { useLatestRef } from "../hooks/useLatestRef";
-import { DrawOverlay, MapOverlayLayer } from "../host";
 import { MapViewInternal } from "../host/MapView";
 import { useAnnouncementFormat } from "../host/useAnnouncementFormat";
 import {
@@ -266,20 +265,19 @@ function MountedMapBody({
             }}
           />
         ) : null}
-        <MapOverlayLayer>
-          {draw.shapes.length > 0 ? (
-            <DrawOverlay
-              shapes={draw.shapes}
-              selection={draw.selection}
-              handles={draw.handles}
-              hoveredHandle={draw.hoveredHandle}
-              hover={drawing ? (cursor ?? undefined) : undefined}
-              testId="draw-overlay"
-            />
-          ) : null}
-        </MapOverlayLayer>
         <ToolOverlays
           selected={layers.selected?.feature ?? null}
+          drawn={
+            draw.shapes.length > 0
+              ? {
+                  shapes: draw.shapes,
+                  selection: draw.selection,
+                  handles: draw.handles,
+                  hoveredHandle: draw.hoveredHandle,
+                  hover: drawing ? (cursor ?? undefined) : undefined,
+                }
+              : null
+          }
           accuracy={
             tools.has("locate") && locate.fix
               ? {
