@@ -148,6 +148,16 @@ describe("createDirectionsBinding", () => {
     expect(fit).not.toHaveBeenCalled();
   });
 
+  it("draws and fits again for a new result object, even one equal to the last", () => {
+    const { adapter, binding } = bound();
+    binding.show(ROUTE);
+    const set = vi.spyOn(adapter, "setShapeLayer");
+    const fit = vi.spyOn(adapter, "fitBounds");
+    binding.show({ ...ROUTE });
+    expect(set).toHaveBeenCalledTimes(2);
+    expect(fit).toHaveBeenCalledTimes(1);
+  });
+
   it("does not fit a result that has no places to fit to", () => {
     const { adapter, binding } = bound();
     const fit = vi.spyOn(adapter, "fitBounds");
