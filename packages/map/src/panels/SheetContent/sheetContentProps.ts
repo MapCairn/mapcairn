@@ -34,7 +34,7 @@ export interface SheetContentProps {
    */
   readonly section?: SheetSection;
   /**
-   * The data layers, from `useDataLayers`. Without it, or for a host whose
+   * The data layers, from `useDataLayersOf`. Without it, or for a host whose
    * catalogue was ready with no layers at mount, there is no Layers section;
    * a catalogue that loads shows its state there (loading, failed, empty).
    */

@@ -9,7 +9,7 @@ const SelectionContext = createContext<FeatureSelectionState | undefined>(
 
 /** Props for {@link SelectionProvider}. */
 export interface SelectionProviderProps {
-  /** What {@link useFeatureSelection} returned: null when the host has no store. */
+  /** What {@link useFeatureSelectionOf} returned: null when the host has no store. */
   readonly selection: FeatureSelectionState | null;
   /** The components that read the selection. */
   readonly children?: ReactNode;
@@ -17,7 +17,7 @@ export interface SelectionProviderProps {
 
 /**
  * Hands the selected set down to the components that show or change it, so
- * none needs a prop for it. Put it where the host calls `useFeatureSelection`,
+ * none needs a prop for it. Put it where the host calls `useFeatureSelectionOf`,
  * around the map and the sheet. With `selection` null it provides nothing, so
  * a host with no store passes the hook's result as it is.
  */

@@ -173,6 +173,7 @@ export function mountMapCairn(
       linkedShapes: () =>
         valid.tools.has("draw") ? controller.linkedShapes : undefined,
     },
+    layers: { initial: controller.linkedLayers },
   });
   const letGo = () => {
     sessions.dispose();

@@ -6,15 +6,10 @@ import type {
   LayerAttribution,
   LayersUrlState,
 } from "@mapcairn/core";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { useLatestRef } from "../hooks/useLatestRef";
-import { useMessages, useOnline, useServices } from "../services";
-import { useAnnounce } from "../ui/LiveRegion";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useMessages } from "../services";
 import { type CatalogueView, catalogueView } from "./catalogueView";
-import {
-  createDataLayersSession,
-  type DataLayersSession,
-} from "./dataLayersSession";
+import type { DataLayersSession } from "./dataLayersSession";
 import {
   choicesOf,
   creditsOf,
@@ -244,23 +239,6 @@ export interface DataLayers {
   hideDetail(): void;
 }
 
-/** Options for {@link useDataLayersSession}. */
-export interface UseDataLayersOptions {
-  /**
-   * Layers and control values from a permalink. Control values are resolved
-   * against each layer's definition, so an invalid one becomes the default.
-   * A layer the catalogue has not got is dropped. A catalogue that is still
-   * loading has no layers yet, so the link's layers wait for its first list
-   * and stay in {@link DataLayers.urlValue} meanwhile; one that is not there
-   * when the list arrives is dropped then, and said once, for good. The ids
-   * the link carried past its limit (`initial.dropped`) are said in the same
-   * message.
-   */
-  readonly initial?: LayersUrlState;
-  /** The clock. Defaults to `Date.now`. Give one that stays the same for the section's life. */
-  readonly now?: () => number;
-}
-
 /**
  * The state of every data layer and the actions on it, driven entirely by
  * the definitions in the catalogue: nothing here names a layer. It reads the
@@ -284,48 +262,16 @@ export interface UseDataLayersOptions {
  *   tiles, and its recovery, politely. Turning a layer off clears its features, its open card
  *   and its affected area.
  *
- *   The state and the effects are a `createDataLayersSession`; this hook
- *   makes it once and connects it while the component is mounted, so loads,
- *   countdowns and announcements go on whether or not anything reads the
- *   state. {@link useDataLayersOf} reads it as {@link DataLayers}, and
- *   `MapDataLayers` draws it. The services
- *   (the layer catalogue and the layer source) and `options.initial` are
- *   fixed for the section's life: the session is made once, and the element's
- *   mount gives one set of services for as long as it lasts. A language change
- *   changes the messages, not the services. `options.now` is a clock that
- *   stays the same for the section's life, as `Date.now` does; a different
- *   one is only picked up after the next commit.
- */
-export function useDataLayersSession(
-  options: UseDataLayersOptions = {},
-): DataLayersSession {
-  const { layers: catalogue, layerSource } = useServices();
-  const latest = useLatestRef({
-    announce: useAnnounce(),
-    online: useOnline(),
-    now: options.now ?? Date.now,
-  });
-  // The session is made once, so it keeps the services and the link it began with.
-  const [session] = useState(() =>
-    createDataLayersSession({
-      catalogue,
-      layerSource,
-      initial: options.initial,
-      now: () => latest.current.now(),
-      announce: () => latest.current.announce,
-      isOffline: () => !latest.current.online,
-    }),
-  );
-  useEffect(() => session.connect(), [session]);
-  return session;
-}
-
-/**
- * Reads a data layers session as {@link DataLayers}: its snapshot as a store,
- * with the layers' state worked out for the language, and the session's
- * actions. It does not connect the session.
+ *   The state and the effects are a `createDataLayersSession`, which the
+ *   map's mount makes once (`createMountSessions`) over the services (the
+ *   layer catalogue and the layer source) and the link's layers, fixed for the
+ *   map's life. This hook reads it as {@link DataLayers} and connects it while
+ *   the component is mounted, so loads, countdowns and announcements go on
+ *   whether or not anything reads the state, and none starts before the
+ *   interface is drawn. `MapDataLayers` draws it.
  */
 export function useDataLayersOf(session: DataLayersSession): DataLayers {
+  useEffect(() => session.connect(), [session]);
   const { language } = useMessages();
   const collator = useMemo(() => new Intl.Collator(language), [language]);
   const {
