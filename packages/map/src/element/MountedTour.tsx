@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { ReactNode } from "react";
+import type { FocusTargets } from "../chrome/focusTargets";
 import type { MapController, TourView } from "../controller/types";
 import { useMap } from "../host";
 import { tourCardTour } from "../tools";
@@ -26,6 +27,7 @@ export interface TourParts {
  */
 export function useMountedTour(
   controller: MapController,
+  focus: FocusTargets,
   view: TourView,
   tour: MountTour | undefined,
 ): TourParts {
@@ -37,6 +39,7 @@ export function useMountedTour(
   return {
     card: shown ? (
       <ChromeTourCard
+        focus={focus}
         tour={tourCardTour(view, controller)}
         welcome={tour.welcome}
         ending={tour.ending}

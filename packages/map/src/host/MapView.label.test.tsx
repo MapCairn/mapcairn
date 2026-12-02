@@ -4,7 +4,7 @@ import { createFakeServices, FAKE_RASTER_BASEMAP } from "@mapcairn/core";
 import { act, render, screen, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { FocusRegistryProvider } from "../chrome/focusRegistry";
+import { createFocusTargets } from "../chrome/focusTargets";
 import { MapChrome } from "../chrome/MapChrome";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapReadout } from "../chrome/MapReadout";
@@ -25,6 +25,7 @@ import { MapView, MapViewInternal } from "./MapView";
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const noop = () => undefined;
+const focus = createFocusTargets(noop);
 
 /**
  * The chrome a host puts over a map: every part that reads its landmark's name
@@ -39,28 +40,29 @@ function Chrome({ background }: { readonly background: React.ReactNode }) {
     getAdapter: () => null,
   });
   return (
-    <FocusRegistryProvider focusMap={noop}>
-      <MapChrome
-        background={background}
-        modal={false}
-        mainLandmark={false}
-        topStart={<SearchPill onSelect={noop} />}
-        bottomStart={
-          <MapReadout units="metric" latlng={null} showZoom={false} />
-        }
-        bottomCentre={
-          <>
-            <MeasureToolbar
-              measure={measure}
-              onAddPointAtCentre={noop}
-              onDone={noop}
-            />
-            <DrawToolbar draw={draw} onDone={noop} onOpenShapes={noop} />
-          </>
-        }
-        sheet={null}
-      />
-    </FocusRegistryProvider>
+    <MapChrome
+      background={background}
+      modal={false}
+      mainLandmark={false}
+      topStart={<SearchPill focus={focus} onSelect={noop} />}
+      bottomStart={<MapReadout units="metric" latlng={null} showZoom={false} />}
+      bottomCentre={
+        <>
+          <MeasureToolbar
+            measure={measure}
+            onAddPointAtCentre={noop}
+            onDone={noop}
+          />
+          <DrawToolbar
+            focus={focus}
+            draw={draw}
+            onDone={noop}
+            onOpenShapes={noop}
+          />
+        </>
+      }
+      sheet={null}
+    />
   );
 }
 
@@ -210,10 +212,8 @@ describe("MapView label", () => {
       <ServicesProvider services={createFakeServices()}>
         <LiveRegionProvider>
           <MapContext.Provider value={testMapContext()}>
-            <FocusRegistryProvider focusMap={noop}>
-              <Panel />
-              <Panel />
-            </FocusRegistryProvider>
+            <Panel />
+            <Panel />
           </MapContext.Provider>
         </LiveRegionProvider>
       </ServicesProvider>,

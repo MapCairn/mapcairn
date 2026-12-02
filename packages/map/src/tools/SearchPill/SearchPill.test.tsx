@@ -7,7 +7,7 @@ import {
 } from "@mapcairn/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FocusRegistryProvider, useFocusReturn } from "../../chrome";
+import { createFocusTargets, type FocusTargets } from "../../chrome";
 import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../../host";
 import { privateElements } from "../../lit/privateElements";
@@ -31,11 +31,6 @@ const CAPRICORN: SearchResult = {
 
 let restoreFocus: (name: "search") => void = () => undefined;
 
-function RestoreProbe() {
-  restoreFocus = useFocusReturn();
-  return null;
-}
-
 interface Setup {
   readonly services?: ReturnType<typeof createFakeServices>;
   readonly label?: string;
@@ -46,21 +41,18 @@ interface Setup {
 
 function tree(
   { services, label, props, withoutPill = false }: Setup,
-  focusMap: () => void,
+  focus: FocusTargets,
 ) {
   return (
     <ServicesProvider services={services ?? createFakeServices()}>
       <LiveRegionProvider>
         <MapContext.Provider value={testMapContext({ label })}>
-          <FocusRegistryProvider focusMap={focusMap}>
-            <RestoreProbe />
-            <button type="button" data-testid="outside">
-              Outside
-            </button>
-            {withoutPill ? null : (
-              <SearchPill onSelect={() => undefined} {...props} />
-            )}
-          </FocusRegistryProvider>
+          <button type="button" data-testid="outside">
+            Outside
+          </button>
+          {withoutPill ? null : (
+            <SearchPill focus={focus} onSelect={() => undefined} {...props} />
+          )}
         </MapContext.Provider>
       </LiveRegionProvider>
     </ServicesProvider>
@@ -70,12 +62,14 @@ function tree(
 /** Renders the pill and waits for the private element to draw it. */
 async function setup(config: Setup = {}) {
   const focusMap = vi.fn();
-  const view = render(tree(config, focusMap));
+  const focus = createFocusTargets(focusMap);
+  restoreFocus = focus.restore;
+  const view = render(tree(config, focus));
   await screen.findByRole("search");
   return {
     ...view,
     focusMap,
-    rerenderWith: (next: Setup) => view.rerender(tree(next, focusMap)),
+    rerenderWith: (next: Setup) => view.rerender(tree(next, focus)),
   };
 }
 
@@ -121,13 +115,13 @@ describe("SearchPill", () => {
     const state = vi
       .spyOn(privateElements, "state")
       .mockReturnValue({ status: "loading" });
-    const focusMap = vi.fn();
-    const { rerender } = render(tree({}, focusMap));
+    const focus = createFocusTargets(vi.fn());
+    const { rerender } = render(tree({}, focus));
 
     expect(screen.queryByRole("search")).toBeNull();
 
     state.mockRestore();
-    rerender(tree({}, focusMap));
+    rerender(tree({}, focus));
     expect(await screen.findByRole("search")).toBeTruthy();
   });
 

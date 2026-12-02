@@ -41,7 +41,7 @@ async function coldPage() {
   const { MeasureToolbar } = await import("../tools/MeasureToolbar");
   const { useDraw, useMeasure } = await import("../tools/sessionHooksHarness");
   const { DrawToolbar } = await import("../tools/DrawToolbar");
-  const { FocusRegistryProvider } = await import("../chrome/focusRegistry");
+  const { createFocusTargets } = await import("../chrome/focusTargets");
   const { MapView } = await import("./MapView");
   const { privateElements } = await import("../lit/privateElements");
   const { ELEMENTS_LOAD_TIMEOUT_MS } = await import("./useWaitedTooLong");
@@ -51,6 +51,7 @@ async function coldPage() {
       adapters.push(adapter);
     }),
   });
+  const focus = createFocusTargets(() => undefined);
   function Toolbar() {
     return (
       <MeasureToolbar
@@ -63,6 +64,7 @@ async function coldPage() {
   function Draw() {
     return (
       <DrawToolbar
+        focus={focus}
         draw={useDraw({
           units: "metric",
           active: true,
@@ -77,9 +79,7 @@ async function coldPage() {
   function DrawOpener() {
     const [open, setOpen] = useState(false);
     return open ? (
-      <FocusRegistryProvider focusMap={() => undefined}>
-        <Draw />
-      </FocusRegistryProvider>
+      <Draw />
     ) : (
       <button type="button" onClick={() => setOpen(true)}>
         Open Draw

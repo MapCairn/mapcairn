@@ -14,7 +14,7 @@ import {
 } from "@testing-library/react";
 import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FocusRegistryProvider, useFocusTarget } from "../../chrome";
+import { createFocusTargets, type FocusTargets } from "../../chrome";
 import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
@@ -51,13 +51,20 @@ let latestStart: () => void = () => {};
 let setTourHidden: (hidden: boolean) => void = () => {};
 
 /** Plays the chrome's part: tells the card whether its slot is hidden. */
-function Harness({ initiallyHidden }: { initiallyHidden: boolean }) {
+function Harness({
+  initiallyHidden,
+  focus,
+}: {
+  initiallyHidden: boolean;
+  focus: FocusTargets;
+}) {
   const { controller, tour } = useControlledTour({ steps: STEPS, version: 2 });
   const [hidden, setHidden] = useState(initiallyHidden);
   setTourHidden = setHidden;
   const layers = useRef<string[]>([]);
   latestStart = controller.startTour;
-  const register = useFocusTarget("map-options");
+  const register = (button: HTMLButtonElement | null) =>
+    focus.register("map-options", button);
   return (
     <>
       <button type="button" ref={register}>
@@ -77,6 +84,7 @@ function Harness({ initiallyHidden }: { initiallyHidden: boolean }) {
       </button>
       {tour.state.status === "off" ? null : (
         <TourCard
+          focus={focus}
           tour={tour}
           welcome={WELCOME}
           ending={ENDING}
@@ -92,6 +100,7 @@ function renderTour(
   services = createFakeServices(),
 ) {
   const focusMap = vi.fn();
+  const focus = createFocusTargets(focusMap);
   if (options.offer === false) {
     // A visitor who answered this version is not offered the tour again.
     services.settings.set({ tourSeen: 2 });
@@ -99,13 +108,11 @@ function renderTour(
   const view = render(
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <FocusRegistryProvider focusMap={focusMap}>
-          <Harness initiallyHidden={options.hidden ?? false} />
-        </FocusRegistryProvider>
+        <Harness initiallyHidden={options.hidden ?? false} focus={focus} />
       </LiveRegionProvider>
     </ServicesProvider>,
   );
-  return { ...view, services, focusMap };
+  return { ...view, services, focusMap, focus };
 }
 
 const polite = () => screen.getByTestId("live-region-polite").textContent;
@@ -345,9 +352,7 @@ describe("TourCard element", () => {
     view.rerender(
       <ServicesProvider services={view.services}>
         <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={view.focusMap}>
-            <Harness initiallyHidden={false} />
-          </FocusRegistryProvider>
+          <Harness initiallyHidden={false} focus={view.focus} />
         </LiveRegionProvider>
       </ServicesProvider>,
     );
@@ -364,9 +369,7 @@ describe("TourCard element", () => {
     view.rerender(
       <ServicesProvider services={view.services}>
         <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={view.focusMap}>
-            <Harness initiallyHidden={false} />
-          </FocusRegistryProvider>
+          <Harness initiallyHidden={false} focus={view.focus} />
         </LiveRegionProvider>
       </ServicesProvider>,
     );
@@ -489,6 +492,7 @@ describe("TourCard keyed words", () => {
     },
   ];
 
+  const focus = createFocusTargets(vi.fn());
   function KeyedHarness() {
     const { controller, tour } = useControlledTour({
       steps: KEYED_STEPS,
@@ -500,6 +504,7 @@ describe("TourCard keyed words", () => {
           Focus search
         </button>
         <TourCard
+          focus={focus}
           tour={tour}
           welcome={{
             heading: "app.tour.welcome.heading",
@@ -530,9 +535,7 @@ describe("TourCard keyed words", () => {
     render(
       <ServicesProvider services={createFakeServices({ messages })}>
         <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={vi.fn()}>
-            <KeyedHarness />
-          </FocusRegistryProvider>
+          <KeyedHarness />
         </LiveRegionProvider>
       </ServicesProvider>,
     );
@@ -585,9 +588,7 @@ describe("TourCard keyed words", () => {
     render(
       <ServicesProvider services={createFakeServices({ messages })}>
         <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={vi.fn()}>
-            <Reverse />
-          </FocusRegistryProvider>
+          <Reverse />
         </LiveRegionProvider>
       </ServicesProvider>,
     );

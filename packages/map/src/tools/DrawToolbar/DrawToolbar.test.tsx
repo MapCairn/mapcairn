@@ -15,10 +15,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  FocusRegistryProvider,
-  useFocusReturn,
-} from "../../chrome/focusRegistry";
+import { createFocusTargets } from "../../chrome/focusTargets";
 import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../../host";
 import { privateElements } from "../../lit/privateElements";
@@ -49,18 +46,13 @@ const OPTIONS = {
 
 let drawApi: UseDraw;
 let adapter: FakeMapAdapter;
-let restoreFocus: (name: "draw-shapes" | null) => void;
 const onDone = vi.fn();
 const onOpenShapes = vi.fn();
 const focusMap = vi.fn();
+const focus = createFocusTargets(() => focusMap());
 
 interface HarnessProps {
   readonly onDoneProp?: () => void;
-}
-
-function Probe() {
-  restoreFocus = useFocusReturn();
-  return null;
 }
 
 function Harness({ onDoneProp = onDone }: HarnessProps) {
@@ -71,10 +63,12 @@ function Harness({ onDoneProp = onDone }: HarnessProps) {
   });
   drawApi = api;
   return (
-    <>
-      <Probe />
-      <DrawToolbar draw={api} onDone={onDoneProp} onOpenShapes={onOpenShapes} />
-    </>
+    <DrawToolbar
+      focus={focus}
+      draw={api}
+      onDone={onDoneProp}
+      onOpenShapes={onOpenShapes}
+    />
   );
 }
 
@@ -84,11 +78,9 @@ async function renderToolbar(services = createFakeServices(), label?: string) {
   const tree = (props: HarnessProps) => (
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <FocusRegistryProvider focusMap={focusMap}>
-          <MapContext.Provider value={testMapContext({ label })}>
-            <Harness {...props} />
-          </MapContext.Provider>
-        </FocusRegistryProvider>
+        <MapContext.Provider value={testMapContext({ label })}>
+          <Harness {...props} />
+        </MapContext.Provider>
       </LiveRegionProvider>
     </ServicesProvider>
   );
@@ -159,9 +151,7 @@ describe("DrawToolbar", () => {
     const tree = () => (
       <ServicesProvider services={services}>
         <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={focusMap}>
-            <Harness />
-          </FocusRegistryProvider>
+          <Harness />
         </LiveRegionProvider>
       </ServicesProvider>
     );
@@ -522,7 +512,7 @@ describe("DrawToolbar", () => {
       await renderToolbar();
       screen.getByRole("radio", { name: "Polygon" }).focus();
 
-      act(() => restoreFocus("draw-shapes"));
+      act(() => focus.restore("draw-shapes"));
 
       expect(button("Shapes and export")).toHaveFocus();
       expect(focusMap).not.toHaveBeenCalled();
@@ -532,14 +522,12 @@ describe("DrawToolbar", () => {
       const { rerender } = await renderToolbar();
       rerender(
         <ServicesProvider services={createFakeServices()}>
-          <FocusRegistryProvider focusMap={focusMap}>
-            <Probe />
-          </FocusRegistryProvider>
+          {null}
         </ServicesProvider>,
       );
       expect(screen.queryByTestId("draw-toolbar")).toBeNull();
 
-      act(() => restoreFocus("draw-shapes"));
+      act(() => focus.restore("draw-shapes"));
 
       expect(focusMap).toHaveBeenCalledTimes(1);
     });

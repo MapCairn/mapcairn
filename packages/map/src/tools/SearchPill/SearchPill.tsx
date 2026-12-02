@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { Bounds, SearchResult } from "@mapcairn/core";
 import { useCallback, useMemo } from "react";
-import { useFocusTarget } from "../../chrome/focusRegistry";
+import type { FocusTargets } from "../../chrome/focusTargets";
 import { useLandmarkName } from "../../host/useLandmarkName";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
@@ -18,6 +18,8 @@ import { searchPillContent } from "./searchPillContent";
 
 /** Props for {@link SearchPill}. */
 export interface SearchPillProps {
+  /** The chrome's focus targets, where the input registers itself. */
+  readonly focus: FocusTargets;
   /** Called when the user picks a result, by click, tap or Enter. */
   readonly onSelect: (result: SearchResult) => void;
   /**
@@ -35,9 +37,9 @@ export interface SearchPillProps {
 
 /**
  * The floating search pill: a 48px pill holding an ARIA 1.2 combobox and a
- * Search button, with the results in a listbox just below it. It must be
- * rendered inside a `FocusRegistryProvider`, which it tells where the input is
- * so that closing the search surface can return focus to it.
+ * Search button, with the results in a listbox just below it. It tells the
+ * `focus` targets where the input is, so that closing the search surface can
+ * return focus to it.
  *
  * @remarks The pill is drawn by a private element (`SearchPillElement`), which
  *   also owns the search, the suggestions, the open list and the active option
@@ -50,6 +52,7 @@ export interface SearchPillProps {
  *   autocomplete.
  */
 export function SearchPill({
+  focus,
   onSelect,
   getBias,
   onFocus,
@@ -60,7 +63,6 @@ export function SearchPill({
   const searchProvider = useSearchProvider();
   const suggestionProvider = useSuggestionProvider();
   const announce = useAnnounce();
-  const registerFocus = useFocusTarget("search");
   const elements = useLoadedPrivateElements();
   // A new object would draw the pill again on every commit, so the words are
   // rebuilt only when the catalogue or the landmark's name changes.
@@ -71,8 +73,9 @@ export function SearchPill({
   // The focus registry is told about the input, not the element, which has no
   // box of its own for the tour to ring or scroll to.
   const registerInput = useCallback(
-    (pill: SearchPillElement | null) => registerFocus(pill?.input ?? null),
-    [registerFocus],
+    (pill: SearchPillElement | null) =>
+      focus.register("search", pill?.input ?? null),
+    [focus],
   );
   if (elements.status !== "ready") {
     return null;

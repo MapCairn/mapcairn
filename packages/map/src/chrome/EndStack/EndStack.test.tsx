@@ -9,7 +9,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
-import { FocusRegistryProvider, useFocusReturn } from "../focusRegistry";
+import { createFocusTargets } from "../focusTargets";
 import { renderChrome } from "../MapChrome/chromeTestHarness";
 import { EndStack, type EndStackProps } from "./EndStack";
 import { elementHost } from "./EndStack.css";
@@ -37,6 +37,7 @@ const WORDS = endStackContent(messages, "Map tools");
 
 function props(overrides: Partial<EndStackProps> = {}): EndStackProps {
   return {
+    focus,
     content: WORDS,
     zoomButtons: null,
     finePointer: true,
@@ -78,22 +79,22 @@ const TARGETS: readonly FocusTarget[] = [
 
 /** A button for each focus target, and where focus went when none was registered. */
 function Restorers() {
-  const restore = useFocusReturn();
   return TARGETS.map((target) => (
-    <button key={target} type="button" onClick={() => restore(target)}>
+    <button key={target} type="button" onClick={() => focus.restore(target)}>
       back to {target}
     </button>
   ));
 }
 
 const focusMap = vi.fn();
+const focus = createFocusTargets(() => focusMap());
 
 function part(overrides: Partial<EndStackProps> = {}) {
   return (
-    <FocusRegistryProvider focusMap={focusMap}>
+    <>
       <EndStack {...props(overrides)} />
       <Restorers />
-    </FocusRegistryProvider>
+    </>
   );
 }
 
@@ -129,11 +130,7 @@ describe("EndStack", () => {
   });
 
   it("draws nothing on a server, and no style attribute", () => {
-    const html = renderToString(
-      <FocusRegistryProvider focusMap={focusMap}>
-        <EndStack {...props()} />
-      </FocusRegistryProvider>,
-    );
+    const html = renderToString(<EndStack {...props()} />);
 
     expect(html).not.toContain("end-stack");
     expect(html).not.toMatch(/style=/);
