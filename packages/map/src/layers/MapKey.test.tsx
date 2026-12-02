@@ -39,6 +39,8 @@ interface Viewport {
 
 const DESKTOP: Viewport = { width: 1280, height: 720 };
 const PHONE: Viewport = { width: 390, height: 844 };
+/** Names that tell the keys of one page apart, as many as a test draws. */
+const KEY_NAMES = ["first", "second"] as const;
 
 function setup(
   options: {
@@ -69,9 +71,8 @@ function setup(
   function Harness() {
     const layers = useDataLayers({ now: () => Date.UTC(2026, 10, 9, 12) });
     handle.current = layers;
-    return Array.from({ length: keys }, (_, index) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: a fixed count of identical keys
-      <MapKey key={index} layers={layers} {...props} />
+    return KEY_NAMES.slice(0, keys).map((name) => (
+      <MapKey key={name} layers={layers} {...props} />
     ));
   }
   const map = testMapContext({ adapter: new FakeMapAdapter() });
