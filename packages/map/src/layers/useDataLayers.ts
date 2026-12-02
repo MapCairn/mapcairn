@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
-  announceDetailError,
-  announceDetailShown,
   announceFeaturesFound,
-  announceIdentified,
   announceLayerOn,
   announceLayersTurnedBackOn,
   announceLayersTurnedOff,
@@ -44,7 +41,6 @@ import {
   tilesOf,
   withControl,
   withEnabled,
-  withIdentified,
   withLayersOff,
   withLoading,
   withOpened,
@@ -61,15 +57,10 @@ import {
   turnedOffOf,
   urlValueOf,
 } from "./dataLayersView";
-import {
-  askableLayers,
-  IdentifyRun,
-  identifiableLayers,
-  MAX_IDENTIFY_LAYERS,
-  outcomeOf,
-  stillCurrent,
-} from "./identifyRun";
-import { errorKind, type LayerStatus } from "./layerStatus";
+import { createDetailRequest } from "./detailRequest";
+import { identifiableLayers } from "./identifyRun";
+import { createIdentifyTap, type IdentifyResult } from "./identifyTap";
+import type { LayerStatus } from "./layerStatus";
 import type {
   DataLayerState,
   DetailState,
@@ -98,18 +89,11 @@ export type {
   CatalogueView,
   DataLayerState,
   DetailState,
+  IdentifyResult,
   LayerStatus,
   SelectedFeature,
   TurnedOff,
 };
-
-/** What a tap that asked raster layers came to. */
-export interface IdentifyResult {
-  /** How many layers were asked. Zero when none could be, and then nothing was requested. */
-  readonly asked: number;
-  /** How many features the layers that answered found, in all. */
-  readonly found: number;
-}
 
 /** What can hold the countdown to an Undo offer's expiry: the pointer over its status, or focus inside it. */
 export type UndoHolder = "pointer" | "focus";
@@ -409,13 +393,28 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   /** The window each query layer last asked for, remembered once its request is committed. */
   const queryWindows = useRef(new Map<string, Bounds>());
   const announcedStates = useRef<AnnouncedStates>(new Map());
-  const detailRequest = useRef<AbortController | null>(null);
-  /** The tap in flight, if there is one. */
-  const identifyRun = useRef<IdentifyRun | null>(null);
 
   const byId = useMemo(
     () => new Map(definitions.map((definition) => [definition.id, definition])),
     [definitions],
+  );
+  const latest = useLatestRef({ announce, definitions, now, layerSource });
+  const [detailRequest] = useState(() =>
+    createDetailRequest({
+      layerSource,
+      update: setState,
+      announce: () => latest.current.announce,
+    }),
+  );
+  const [identifyTap] = useState(() =>
+    createIdentifyTap({
+      layerSource,
+      getState: () => stateRef.current,
+      update: setState,
+      definitions: () => latest.current.definitions,
+      now: () => latest.current.now(),
+      announce: () => latest.current.announce,
+    }),
   );
 
   const wanted = wantedLoads({
@@ -453,11 +452,7 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
     .join("\n");
   // biome-ignore lint/correctness/useExhaustiveDependencies: the signature is the trigger; everything else is read through refs or is stable.
   useEffect(() => {
-    identifyRun.current?.abortStale(
-      new Map(
-        identifiable.map(({ definition, tiles }) => [definition.id, tiles]),
-      ),
-    );
+    identifyTap.abortStale();
   }, [identifiableSignature]);
 
   // Remembers the windows asked for, and forgets those of layers that no
@@ -544,23 +539,25 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
         request.controller.abort();
       }
       requests.current.clear();
-      detailRequest.current?.abort();
-      identifyRun.current?.cancel();
-      identifyRun.current = null;
+      identifyTap.dispose();
+      detailRequest.abort();
     },
-    [],
+    [detailRequest, identifyTap],
   );
 
   /** Drops what the hook holds outside the state for these layers: their open request for an affected area, and what they last said. */
-  const forgetLayers = useCallback((ids: ReadonlySet<string>) => {
-    const detail = stateRef.current.detail;
-    if (detail && ids.has(detail.layerId)) {
-      detailRequest.current?.abort();
-    }
-    for (const id of ids) {
-      announcedStates.current.delete(id);
-    }
-  }, []);
+  const forgetLayers = useCallback(
+    (ids: ReadonlySet<string>) => {
+      const detail = stateRef.current.detail;
+      if (detail && ids.has(detail.layerId)) {
+        detailRequest.abort();
+      }
+      for (const id of ids) {
+        announcedStates.current.delete(id);
+      }
+    },
+    [detailRequest],
+  );
 
   // Says a change to the catalogue, once, and lets go of what the layers that
   // went had in flight. The change is in the state, not in the render that
@@ -575,14 +572,14 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
     // The change already closed the affected area of a layer that went, so no
     // request for an area should stay open.
     if (stateRef.current.detail === null) {
-      detailRequest.current?.abort();
+      detailRequest.abort();
     }
     forgetLayers(new Set(notice.gone));
     announce(notice.message, {
       priority: notice.priority,
       keep: notice.keep,
     });
-  }, [notice, forgetLayers, announce]);
+  }, [notice, forgetLayers, announce, detailRequest]);
 
   const setEnabled = useCallback(
     (id: string, enabled: boolean) => {
@@ -790,19 +787,7 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
     }));
   }, []);
 
-  /** Cancels the tap in flight, and reports whether there was one. */
-  const cancelIdentify = useCallback((): boolean => {
-    const run = identifyRun.current;
-    if (!run) {
-      return false;
-    }
-    identifyRun.current = null;
-    run.cancel();
-    setState((previous) =>
-      previous.identifying ? { ...previous, identifying: false } : previous,
-    );
-    return true;
-  }, []);
+  const cancelIdentify = identifyTap.cancel;
 
   const select = useCallback(
     (
@@ -884,69 +869,7 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
     [announce, cancelIdentify, select],
   );
 
-  const identifyAt = useCallback(
-    async (
-      target: IdentifyTarget,
-      identifyOptions: { readonly focus?: boolean } = {},
-    ): Promise<IdentifyResult | null> => {
-      cancelIdentify();
-      const current = stateRef.current;
-      const available = askableLayers(
-        identifiableLayers({
-          definitions,
-          enabled: current.enabled,
-          controls: current.controls,
-          now: now(),
-        }),
-        current.tilesUnavailable,
-        target.latlng,
-      );
-      const asking = available.slice(0, MAX_IDENTIFY_LAYERS);
-      if (asking.length === 0) {
-        return { asked: 0, found: 0 };
-      }
-      const run = new IdentifyRun();
-      identifyRun.current = run;
-      setState((previous) => ({ ...previous, identifying: true }));
-      const answers = await Promise.all(
-        asking.map((layer) => run.ask(layerSource, layer, target, now())),
-      );
-      if (identifyRun.current !== run) {
-        return null;
-      }
-      identifyRun.current = null;
-      // A layer turned off or re-timed while another was still held may have
-      // answered before the change, and its answer no longer describes the map.
-      const latest = stateRef.current;
-      const shown = new Map(
-        identifiableLayers({
-          definitions,
-          enabled: latest.enabled,
-          controls: latest.controls,
-          now: now(),
-        }).map(({ definition, tiles }) => [definition.id, tiles]),
-      );
-      const outcome = outcomeOf(stillCurrent(answers, shown), available.length);
-      if (!outcome) {
-        setState((previous) => ({ ...previous, identifying: false }));
-        return null;
-      }
-      setState((previous) =>
-        withIdentified(
-          previous,
-          outcome.entries,
-          outcome.hits,
-          identifyOptions.focus === true,
-        ),
-      );
-      const said = announceIdentified(outcome.report);
-      if (said) {
-        announce(said.message, { priority: said.priority, keep: true });
-      }
-      return { asked: outcome.report.asked, found: outcome.report.found };
-    },
-    [announce, cancelIdentify, definitions, layerSource, now],
-  );
+  const identifyAt = identifyTap.identifyAt;
 
   const backToChoices = useCallback(
     (backOptions: { readonly focus?: boolean } = {}) => {
@@ -986,11 +909,7 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
     );
   }, []);
 
-  const hideDetail = useCallback(() => {
-    detailRequest.current?.abort();
-    detailRequest.current = null;
-    setState((previous) => ({ ...previous, detail: null }));
-  }, []);
+  const hideDetail = detailRequest.hide;
 
   const showDetail = useCallback(
     (layerId: string, featureId: string) => {
@@ -998,45 +917,11 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
       const feature = stateRef.current.results[layerId]?.features.find(
         (item) => item.id === featureId,
       );
-      if (!definition || !feature) {
-        return;
+      if (definition && feature) {
+        detailRequest.show(definition, feature);
       }
-      detailRequest.current?.abort();
-      const controller = new AbortController();
-      detailRequest.current = controller;
-      const finish = (detail: Partial<DetailState>) => {
-        if (detailRequest.current !== controller) {
-          return;
-        }
-        setState((previous) =>
-          previous.detail
-            ? { ...previous, detail: { ...previous.detail, ...detail } }
-            : previous,
-        );
-      };
-      setState((previous) => ({
-        ...previous,
-        detail: { layerId, featureId, status: "loading", shapes: [] },
-      }));
-      layerSource
-        .loadDetail({ definition, feature, signal: controller.signal })
-        .then(
-          (shapes) => {
-            finish({ status: "shown", shapes });
-            announce(announceDetailShown(String(feature.fields.title ?? "")), {
-              priority: "polite",
-            });
-          },
-          (error: unknown) => {
-            if (errorKind(error) === "aborted" || controller.signal.aborted) {
-              return;
-            }
-            finish({ status: "error", shapes: [] });
-            announce(announceDetailError(), { priority: "assertive" });
-          },
-        );
     },
-    [announce, byId, layerSource],
+    [byId, detailRequest],
   );
 
   const layers = useMemo(
