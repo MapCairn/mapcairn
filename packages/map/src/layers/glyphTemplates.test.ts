@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { LegendEntry } from "@mapcairn/core";
+import { DEFAULT_BASEMAP_BACKGROUND, type LegendEntry } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
 import { render as renderLit, type TemplateResult } from "lit";
 import { afterEach, describe, expect, it } from "vitest";
@@ -123,9 +123,7 @@ describe("shapeGlyphTemplate", () => {
     const ground = svg.querySelector("[data-part='ground']");
 
     expect(parts.slice(0, 2)).toEqual(["ground", "fill"]);
-    expect(ground?.getAttribute("fill")).toBe(
-      tokenValues.representativeBackdrops.defaultBasemap,
-    );
+    expect(ground?.getAttribute("fill")).toBe(DEFAULT_BASEMAP_BACKGROUND);
     expect(ground?.hasAttribute("fill-opacity")).toBe(false);
   });
 

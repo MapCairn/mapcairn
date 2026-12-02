@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type {
-  FillPattern,
-  LineDash,
-  MarkerShape,
-  PaletteSlot,
+import {
+  DEFAULT_BASEMAP_BACKGROUND,
+  type FillPattern,
+  type LineDash,
+  type MarkerShape,
+  type PaletteSlot,
 } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
 import { paletteColour } from "./mapFeatures";
 
 const { edge, halo, edgeWidth, haloWidth } = tokenValues.dataMarker;
-const { representativeBackdrops } = tokenValues;
 
 const SWATCH_WIDTH = 28;
 const SWATCH_HEIGHT = 16;
@@ -21,7 +21,12 @@ const MAX_STROKE = 6;
 /** How much wider than the line its white casing is drawn. */
 const CASING_EXTRA = 3;
 
-/** Opacity of an area swatch's fill, close to the map's own fill so the key looks like the map. */
+/**
+ * Opacity of an area swatch's fill. A layer sets its own fill opacity and a
+ * legend entry does not carry it, so this stands between the map's default
+ * (`DEFAULT_FILL_OPACITY`, 0.55) and the 0.65 of the one filled layer the
+ * host ships.
+ */
 const AREA_FILL_OPACITY = 0.7;
 
 /** The side of one hatching cell, in swatch pixels. */
@@ -128,7 +133,10 @@ export interface ShapeGlyphGeometry {
   readonly edge: string;
   readonly halo: string;
   readonly fillOpacity: number;
-  /** The light ground an area's fill is drawn over, as the map draws it on light land. */
+  /**
+   * The land colour of the default light basemap, drawn under an area's fill
+   * in both themes so the swatch shows the fill over a light basemap.
+   */
   readonly ground: string;
   /** The outline or line width, capped to fit. */
   readonly stroke: number;
@@ -199,9 +207,8 @@ function hatchFor(
 }
 
 /**
- * The numbers and colours of a polygon or line swatch: shared by the React
- * `ShapeGlyph` and the Lit `shapeGlyphTemplate`, so the two draw the same
- * picture.
+ * The numbers and colours of a polygon or line swatch, drawn by the Lit
+ * `shapeGlyphTemplate`.
  */
 export function shapeGlyphGeometry({
   swatch,
@@ -220,7 +227,7 @@ export function shapeGlyphGeometry({
     edge,
     halo,
     fillOpacity: AREA_FILL_OPACITY,
-    ground: representativeBackdrops.defaultBasemap,
+    ground: DEFAULT_BASEMAP_BACKGROUND,
     stroke,
     casingStroke: stroke + CASING_EXTRA,
     dashArray: DASH_ARRAY[dash],
@@ -298,8 +305,8 @@ function markerOutline(shape: MarkerShape, r: number): MarkerOutline {
 }
 
 /**
- * The numbers and colours of a marker swatch: shared by the React
- * `MarkerGlyph` and the Lit `markerGlyphTemplate`. A diamond's and a
+ * The numbers and colours of a marker swatch, drawn by the Lit
+ * `markerGlyphTemplate`. A diamond's and a
  * triangle's corners reach past the radius, so the picture makes room for
  * them, the edge and the halo.
  */

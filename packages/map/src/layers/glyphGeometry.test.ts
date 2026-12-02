@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { PaletteSlot } from "@mapcairn/core";
+import { DEFAULT_BASEMAP_BACKGROUND, type PaletteSlot } from "@mapcairn/core";
 import {
   compositeOver,
   contrastRatio,
@@ -44,7 +44,7 @@ describe("shapeGlyphGeometry", () => {
   });
 
   describe("area ground", () => {
-    const { defaultBasemap } = tokenValues.representativeBackdrops;
+    const defaultBasemap = DEFAULT_BASEMAP_BACKGROUND;
     const { themeValues } = tokenValues;
     const panels = (theme: "light" | "dark") => [
       themeValues[theme].opaque.surface,
