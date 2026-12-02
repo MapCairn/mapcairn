@@ -248,6 +248,15 @@ for (const { language, motion } of SETTINGS) {
             "at the first measure",
           )
           .toEqual([]);
+        // The first measure left the pointer over the map, so the readout shows
+        // its cursor coordinates. They go when the browser reports the pointer
+        // as off the map, which can land in the middle of the frames recorded
+        // below and shrinks the readout there. Park the pointer on the toolbar
+        // and wait for them to go first.
+        await mapPage.drawToolbar.hover();
+        await expect(
+          page.locator('[data-chrome="cursor-coordinates"]'),
+        ).toHaveCount(0);
         const heightBefore = (await mapPage.drawToolbar.boundingBox())?.height;
         expect
           .soft(
