@@ -13,11 +13,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MapContext } from "../../host";
 import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
-import {
-  renderChrome,
-  testChromeLayout,
-  testMapContext,
-} from "../MapChrome/chromeTestHarness";
+import { renderChrome, testMapContext } from "../MapChrome/chromeTestHarness";
 import { MapReadout } from "./MapReadout";
 import { elementHost } from "./MapReadout.css";
 import type { ReadoutElement } from "./ReadoutElement";
@@ -32,8 +28,6 @@ afterEach(() => {
 });
 
 const LATLNG = { lat: -26.2041, lng: 28.0473 };
-const sheet = testChromeLayout({ layout: "sheet" });
-const panel = testChromeLayout({ layout: "panel" });
 
 function adapterAtZoom(zoom: number): FakeMapAdapter {
   const adapter = new FakeMapAdapter();
@@ -48,13 +42,12 @@ function mapOf(adapter: FakeMapAdapter, label?: string) {
 type Props = Partial<ComponentProps<typeof MapReadout>>;
 
 const part = (props: Props = {}) => (
-  <MapReadout units="metric" latlng={null} {...props} />
+  <MapReadout units="metric" latlng={null} showZoom={false} {...props} />
 );
 
-function renderReadout(props: Props = {}, layout = panel, zoom = 12.4) {
-  return renderChrome(part(props), {
+function renderReadout(props: Props = {}, zoom = 12.4) {
+  return renderChrome(part({ showZoom: true, ...props }), {
     map: testMapContext({ view: { ...DEFAULT_FAKE_VIEW, zoom } }),
-    layout,
   });
 }
 
@@ -123,26 +116,19 @@ describe("MapReadout", () => {
   });
 
   it.each([
-    ["in the side panel layout", panel, undefined, true],
-    ["not in the sheet layout", sheet, undefined, false],
-    ["when told to, even in the sheet layout", sheet, true, true],
-    [
-      "not when told not to, even in the side panel layout",
-      panel,
-      false,
-      false,
-    ],
-  ])("shows the zoom %s", (_name, layout, showZoom, shown) => {
-    renderReadout({ latlng: LATLNG, showZoom }, layout);
+    ["when told to", true],
+    ["not when told not to", false],
+  ])("shows the zoom %s", (_name, showZoom) => {
+    renderReadout({ latlng: LATLNG, showZoom });
 
-    expect(screen.queryByText("z 12.4") !== null).toBe(shown);
+    expect(screen.queryByText("z 12.4") !== null).toBe(showZoom);
     expect(screen.getByText(formatLatLng(LATLNG))).toBeInTheDocument();
   });
 
   it("follows zoom changes", () => {
     const { rerenderChrome } = renderReadout();
 
-    rerenderChrome(part(), {
+    rerenderChrome(part({ showZoom: true }), {
       map: testMapContext({ view: { ...DEFAULT_FAKE_VIEW, zoom: 13 } }),
     });
 
@@ -155,7 +141,6 @@ describe("MapReadout", () => {
     const adapter = adapterAtZoom(12);
     const { rerenderChrome } = renderChrome(part(), {
       map: mapOf(adapter),
-      layout: sheet,
     });
     vi.advanceTimersByTime(SCALE_BAR_IDLE_MS);
     expect(image()).toHaveAttribute("data-idle", "true");

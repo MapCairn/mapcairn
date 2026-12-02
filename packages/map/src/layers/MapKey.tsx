@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { useId, useMemo } from "react";
-import { useChromeLayout } from "../chrome/layoutContext";
 import { PrivatePart } from "../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../lit/usePrivateElements";
 import { useMessages } from "../services";
@@ -14,6 +13,8 @@ import type { DataLayers } from "./useDataLayers";
 export interface MapKeyProps {
   /** The layers state, whose enabled layers the key lists. */
   readonly layers: DataLayers;
+  /** The size of the chrome, in CSS pixels, which decides how the key starts. */
+  readonly viewport: { readonly width: number; readonly height: number };
   /**
    * Whether the key starts minimised. Left out, a phone in either orientation
    * starts it minimised (the viewport is narrower than the bottom sheet's
@@ -43,9 +44,8 @@ export interface MapKeyProps {
  *   that is unique on the page. The element is absent until the private
  *   elements have loaded.
  */
-export function MapKey({ layers, defaultMinimised }: MapKeyProps) {
+export function MapKey({ layers, viewport, defaultMinimised }: MapKeyProps) {
   const idPrefix = useId();
-  const { viewport } = useChromeLayout();
   const messages = useMessages();
   const elements = useLoadedPrivateElements();
   // A new object would draw the key again on every commit, so the words are

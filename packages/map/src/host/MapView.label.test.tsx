@@ -45,7 +45,9 @@ function Chrome({ background }: { readonly background: React.ReactNode }) {
         modal={false}
         mainLandmark={false}
         topStart={<SearchPill onSelect={noop} />}
-        bottomStart={<MapReadout units="metric" latlng={null} />}
+        bottomStart={
+          <MapReadout units="metric" latlng={null} showZoom={false} />
+        }
         bottomCentre={
           <>
             <MeasureToolbar
