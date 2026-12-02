@@ -14,16 +14,20 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { useContext, useMemo } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createFocusTargets } from "../../chrome/focusTargets";
 import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { MapContext } from "../../host";
+import { landmarkName } from "../../host/useLandmarkName";
 import { privateElements } from "../../lit/privateElements";
-import { ServicesProvider } from "../../services";
+import { ServicesProvider, useMessages } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { useDraw } from "../sessionHooksHarness";
 import { DrawToolbar } from "./DrawToolbar";
 import { elementHost } from "./DrawToolbar.css";
+import { drawToolbarContent } from "./drawToolbarContent";
 import type { UseDraw } from "./useDraw";
 
 const CENTRE: LatLng = { lat: 48.8566, lng: 2.3522 };
@@ -55,6 +59,7 @@ interface HarnessProps {
   readonly onDoneProp?: () => void;
 }
 
+/** Plays the chrome's part: words the toolbar and reads the page's direction, as `MountedChrome` does. */
 function Harness({ onDoneProp = onDone }: HarnessProps) {
   const api = useDraw({
     units: "metric",
@@ -62,9 +67,22 @@ function Harness({ onDoneProp = onDone }: HarnessProps) {
     getAdapter: () => adapter,
   });
   drawApi = api;
+  const messages = useMessages();
+  const label = useContext(MapContext)?.label;
+  const content = useMemo(
+    () =>
+      drawToolbarContent(
+        messages,
+        landmarkName(messages, "tools.draw.region", label),
+      ),
+    [messages, label],
+  );
   return (
     <DrawToolbar
       focus={focus}
+      content={content}
+      messages={messages}
+      direction={useReadingDirection()}
       draw={api}
       onDone={onDoneProp}
       onOpenShapes={onOpenShapes}

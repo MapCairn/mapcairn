@@ -70,7 +70,7 @@ export function SearchPill({
     () => searchPillContent(messages, searchName),
     [messages, searchName],
   );
-  // The focus registry is told about the input, not the element, which has no
+  // The focus targets are told about the input, not the element, which has no
   // box of its own for the tour to ring or scroll to.
   const registerInput = useCallback(
     (pill: SearchPillElement | null) =>

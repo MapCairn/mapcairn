@@ -1,21 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useLayoutEffect, useMemo, useRef } from "react";
+import type { MessageCatalogue, ReadingDirection } from "@mapcairn/core";
+import { useLayoutEffect, useRef } from "react";
 import type { FocusTargets } from "../../chrome/focusTargets";
-import { useReadingDirection } from "../../hooks/useReadingDirection";
-import { useLandmarkName } from "../../host/useLandmarkName";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { useMessages } from "../../services";
 import { elementHost } from "./DrawToolbar.css";
 import type { DrawToolbarElement } from "./DrawToolbarElement";
-import { drawToolbarContent, selectedGroupOf } from "./drawToolbarContent";
+import { type DrawToolbarContent, selectedGroupOf } from "./drawToolbarContent";
 import type { UseDraw } from "./useDraw";
 
 /** Props for {@link DrawToolbar}. */
 export interface DrawToolbarProps {
   /** The chrome's focus targets, where the Shapes button registers itself. */
   readonly focus: FocusTargets;
+  /**
+   * Every word of the toolbar that does not depend on the shapes, with the
+   * landmark's name (`drawToolbarContent`). Hand over the same object until a
+   * word changes, or the toolbar draws again on every commit.
+   */
+  readonly content: DrawToolbarContent;
+  /** The catalogue the selected shape's group and its words are looked up in. */
+  readonly messages: MessageCatalogue;
+  /** The page's reading direction, which the switch's arrow keys follow. */
+  readonly direction: ReadingDirection;
   /** The drawing state from `useDrawOf`. */
   readonly draw: UseDraw;
   /** Called by "Done". */
@@ -49,27 +57,22 @@ export interface DrawToolbarProps {
  *   when the label changes.
  *
  *   The toolbar is drawn by a private element (`DrawToolbarElement`); this
- *   part looks up the words, takes the drawing state (`useDrawOf`, which the
- *   map overlay shares) and hands the element what it shows and a callback for
- *   each thing a person can do.
+ *   part takes its words, the catalogue and the reading direction as
+ *   properties, takes the drawing state (`useDrawOf`, which the map overlay
+ *   shares) and hands the element what it shows and a callback for each thing
+ *   a person can do.
  */
 export function DrawToolbar({
   focus,
+  content,
+  messages,
+  direction,
   draw,
   onDone,
   onOpenShapes,
 }: DrawToolbarProps) {
   const toolbarRef = useRef<DrawToolbarElement>(null);
-  const messages = useMessages();
-  const landmarkName = useLandmarkName("tools.draw.region");
-  const direction = useReadingDirection();
   const elements = useLoadedPrivateElements();
-  // A new object would draw the toolbar again on every commit, so the words
-  // are rebuilt only when the catalogue or the landmark's name changes.
-  const content = useMemo(
-    () => drawToolbarContent(messages, landmarkName),
-    [messages, landmarkName],
-  );
 
   // The Shapes button is the element's own node, so it exists once the element
   // (a child, whose layout effect ran first) has drawn. The registry ignores a

@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useId, useMemo } from "react";
 import { PrivatePart } from "../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../lit/usePrivateElements";
-import { useMessages } from "../services";
 import { elementHost } from "./MapKey.css";
 import type { MapKeyElement } from "./MapKeyElement";
-import { mapKeyContent } from "./mapKeyContent";
-import type { DataLayers } from "./useDataLayers";
+import type { MapKeyContent } from "./mapKeyContent";
 
 /** Props for {@link MapKey}. */
 export interface MapKeyProps {
-  /** The layers state, whose enabled layers the key lists. */
-  readonly layers: DataLayers;
+  /**
+   * The words and rows of the key, for the layers that are on
+   * (`mapKeyContent`), or null while none has a key. Hand over the same
+   * object until a layer or a word changes, or the key draws again on every
+   * commit.
+   */
+  readonly content: MapKeyContent | null;
+  /** An id prefix that is unique on the page, for the ids the key's parts name each other by. */
+  readonly idPrefix: string;
   /** The size of the chrome, in CSS pixels, which decides how the key starts. */
   readonly viewport: { readonly width: number; readonly height: number };
   /**
@@ -38,22 +42,19 @@ export interface MapKeyProps {
  *   other floating elements and caps its height. The minimised state is held
  *   in memory, so it lasts for the visit but not a reload. The button's name
  *   is "Key, 3 layers" open and minimised, and `aria-expanded` says which.
- *   The key is drawn by a private element (`MapKeyElement`); this part looks
- *   up the words (`mapKeyContent`) and hands the element them with the
+ *   The key is drawn by a private element (`MapKeyElement`); this part hands
+ *   the element the words and rows it is given (`mapKeyContent`) with the
  *   chrome's viewport, the host's choice of how it starts and an id prefix
  *   that is unique on the page. The element is absent until the private
  *   elements have loaded.
  */
-export function MapKey({ layers, viewport, defaultMinimised }: MapKeyProps) {
-  const idPrefix = useId();
-  const messages = useMessages();
+export function MapKey({
+  content,
+  idPrefix,
+  viewport,
+  defaultMinimised,
+}: MapKeyProps) {
   const elements = useLoadedPrivateElements();
-  // A new object would draw the key again on every commit, so the words are
-  // rebuilt only when the layers or the catalogue change.
-  const content = useMemo(
-    () => mapKeyContent(layers.layers, messages),
-    [layers.layers, messages],
-  );
   if (elements.status !== "ready") {
     return null;
   }

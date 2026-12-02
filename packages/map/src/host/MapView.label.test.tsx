@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFakeServices, FAKE_RASTER_BASEMAP } from "@mapcairn/core";
+import {
+  createFakeServices,
+  createMessageCatalogue,
+  EN_GB_CATALOGUE,
+  FAKE_RASTER_BASEMAP,
+} from "@mapcairn/core";
 import { act, render, screen, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -12,7 +17,9 @@ import { drawPendingElements } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { DirectionsPanel } from "../tools/Directions/directionsPanelHarness";
 import { DrawToolbar } from "../tools/DrawToolbar";
+import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
 import { MeasureToolbar } from "../tools/MeasureToolbar";
+import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
 import { SearchPill } from "../tools/SearchPill";
 import {
   useDirections,
@@ -22,17 +29,30 @@ import {
 import { LiveRegionProvider, useAnnounce } from "../ui";
 import { MapContext } from "./MapContext";
 import { MapView, MapViewInternal } from "./MapView";
+import { landmarkName } from "./useLandmarkName";
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const noop = () => undefined;
 const focus = createFocusTargets(noop);
+const MESSAGES = createMessageCatalogue(
+  "en-GB",
+  EN_GB_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
 
 /**
- * The chrome a host puts over a map: every part that reads its landmark's name
- * itself. The end stack and the credits are given theirs, so
- * `mountLandmarkLabels.test.ts` covers those.
+ * The chrome a host puts over a map: the parts that read their landmark's name
+ * themselves, and the toolbars, which are given theirs as the mount gives
+ * them (`landmarkName` with the map's label). The end stack and the credits
+ * are covered by `mountLandmarkLabels.test.ts`.
  */
-function Chrome({ background }: { readonly background: React.ReactNode }) {
+function Chrome({
+  background,
+  label,
+}: {
+  readonly background: React.ReactNode;
+  readonly label: string | undefined;
+}) {
   const measure = useMeasure("metric");
   const draw = useDraw({
     units: "metric",
@@ -49,12 +69,23 @@ function Chrome({ background }: { readonly background: React.ReactNode }) {
       bottomCentre={
         <>
           <MeasureToolbar
+            content={measureToolbarContent(
+              MESSAGES,
+              landmarkName(MESSAGES, "tools.measure.region", label),
+            )}
+            direction="ltr"
             measure={measure}
             onAddPointAtCentre={noop}
             onDone={noop}
           />
           <DrawToolbar
             focus={focus}
+            content={drawToolbarContent(
+              MESSAGES,
+              landmarkName(MESSAGES, "tools.draw.region", label),
+            )}
+            messages={MESSAGES}
+            direction="ltr"
             draw={draw}
             onDone={noop}
             onOpenShapes={noop}
@@ -72,7 +103,7 @@ function LabelledMap({ label }: { readonly label?: string }) {
       initialView={VIEW}
       basemap={FAKE_RASTER_BASEMAP}
       label={label}
-      chrome={(background) => <Chrome background={background} />}
+      chrome={(background) => <Chrome background={background} label={label} />}
     />
   );
 }

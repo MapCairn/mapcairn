@@ -11,7 +11,7 @@ import {
   type TourStep,
 } from "@mapcairn/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { endStackContent } from "../chrome/EndStack/endStackContent";
 import { endStackMinHeightForZoom } from "../chrome/EndStack/endStackHeight";
@@ -28,6 +28,7 @@ import {
 } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
 import { useDataLayers } from "../layers/dataLayersHarness";
+import { mapKeyContent } from "../layers/mapKeyContent";
 import { privateElements } from "../lit/privateElements";
 import { ServicesProvider } from "../services";
 import { useControlledTour } from "../tools/Tour/tourControllerHarness";
@@ -109,9 +110,10 @@ describe("ChromeEndStack", () => {
     createMessageCatalogue("en-GB", EN_GB_CATALOGUE, EN_GB_CATALOGUE),
     "Map tools",
   );
+  const focus = createFocusTargets(vi.fn());
   const stack = () => (
     <ChromeEndStack
-      focus={createFocusTargets(vi.fn())}
+      focus={focus}
       content={words}
       zoomButtons={null}
       finePointer
@@ -185,6 +187,12 @@ describe("ChromeEndStack", () => {
 });
 
 describe("ChromeMapKey", () => {
+  const MESSAGES = createMessageCatalogue(
+    "en-GB",
+    EN_GB_CATALOGUE,
+    EN_GB_CATALOGUE,
+  );
+
   function Key() {
     const layers = useDataLayers({ now: () => Date.UTC(2026, 10, 9, 12) });
     return (
@@ -195,7 +203,13 @@ describe("ChromeMapKey", () => {
         >
           Turn on
         </button>
-        <ChromeMapKey layers={layers} />
+        <ChromeMapKey
+          content={useMemo(
+            () => mapKeyContent(layers.layers, MESSAGES),
+            [layers.layers],
+          )}
+          idPrefix="key"
+        />
       </>
     );
   }

@@ -1,18 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useMemo } from "react";
-import { useReadingDirection } from "../../hooks/useReadingDirection";
-import { useLandmarkName } from "../../host/useLandmarkName";
+import type { ReadingDirection } from "@mapcairn/core";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { useMessages } from "../../services";
 import { elementHost } from "./MeasureToolbar.css";
 import type { MeasureToolbarElement } from "./MeasureToolbarElement";
-import { measureToolbarContent } from "./measureToolbarContent";
+import type { MeasureToolbarContent } from "./measureToolbarContent";
 import type { UseMeasure } from "./useMeasure";
 
 /** Props for {@link MeasureToolbar}. */
 export interface MeasureToolbarProps {
+  /**
+   * Every word of the toolbar, with the landmark's name
+   * (`measureToolbarContent`). Hand over the same object until a word
+   * changes, or the toolbar draws again on every commit.
+   */
+  readonly content: MeasureToolbarContent;
+  /** The page's reading direction, which the switch's arrow keys follow. */
+  readonly direction: ReadingDirection;
   /** The measurement state from `useMeasureOf`. */
   readonly measure: UseMeasure;
   /** Called by "Add point at map centre", the keyboard and single-tap way to place a point. */
@@ -31,30 +36,24 @@ export interface MeasureToolbarProps {
  * chosen Measure and the next thing to do is here. The bottom-centre slot it
  * sits in is what the slots below it ride above.
  * @remarks The toolbar is drawn by a private element
- *   (`MeasureToolbarElement`); this part looks up the words, keeps the
- *   measurement state (`useMeasureOf`, which the map overlay shares) and hands
- *   the element what it shows and a callback for each thing a person can do.
+ *   (`MeasureToolbarElement`); this part takes its words and the reading
+ *   direction as properties, takes the measurement state (`useMeasureOf`,
+ *   which the map overlay shares) and hands the element what it shows and a
+ *   callback for each thing a person can do.
  *   The total is plain text. It is read out by the announcer after the points
  *   settle (see `createMeasureSession`), not by a live region of its own.
  *   The controls are all reachable with Tab rather than a single roving tab
  *   stop, which keeps the mode switch's own arrow keys unambiguous.
  */
 export function MeasureToolbar({
+  content,
+  direction,
   measure,
   onAddPointAtCentre,
   onDone,
 }: MeasureToolbarProps) {
   const { mode, points, readout, setMode, undo, clear } = measure;
-  const messages = useMessages();
-  const landmarkName = useLandmarkName("tools.measure.region");
-  const direction = useReadingDirection();
   const elements = useLoadedPrivateElements();
-  // A new object would draw the toolbar again on every commit, so the words
-  // are rebuilt only when the catalogue or the landmark's name changes.
-  const content = useMemo(
-    () => measureToolbarContent(messages, landmarkName),
-    [messages, landmarkName],
-  );
   if (elements.status !== "ready") {
     return null;
   }

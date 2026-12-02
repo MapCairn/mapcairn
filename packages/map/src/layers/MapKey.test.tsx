@@ -12,16 +12,18 @@ import {
   SAMPLE_TILE_LAYER,
 } from "@mapcairn/core";
 import { act, render, screen } from "@testing-library/react";
+import { useMemo } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
 import { privateElements } from "../lit/privateElements";
-import { ServicesProvider } from "../services";
+import { ServicesProvider, useMessages } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { useDataLayers } from "./dataLayersHarness";
 import { MapKey, type MapKeyProps } from "./MapKey";
 import { elementHost } from "./MapKey.css";
+import { mapKeyContent } from "./mapKeyContent";
 import type { DataLayers } from "./useDataLayers";
 
 beforeAll(async () => {
@@ -67,8 +69,19 @@ function setup(
   function Harness({ current }: { readonly current: Viewport }) {
     const layers = useDataLayers({ now: () => Date.UTC(2026, 10, 9, 12) });
     handle.current = layers;
+    const catalogue = useMessages();
+    const content = useMemo(
+      () => mapKeyContent(layers.layers, catalogue),
+      [layers.layers, catalogue],
+    );
     return KEY_NAMES.slice(0, keys).map((name) => (
-      <MapKey key={name} layers={layers} viewport={current} {...props} />
+      <MapKey
+        key={name}
+        content={content}
+        idPrefix={`key-${name}`}
+        viewport={current}
+        {...props}
+      />
     ));
   }
   const map = testMapContext({ adapter: new FakeMapAdapter() });
@@ -205,14 +218,15 @@ describe("MapKey", () => {
     });
   });
 
-  it("hands each key an id prefix of its own, so two on a page never share an id", () => {
+  it("names its parts from the id prefix it is given, so two on a page never share an id", () => {
     const { turnOn } = setup({ keys: 2 });
     turnOn(SAMPLE_FEED_LAYER.id);
 
     const regions = screen.getAllByRole("region", { name: "Map key" });
     const ids = regions.map((key) => key.getAttribute("aria-labelledby"));
     expect(ids).toHaveLength(2);
-    expect(new Set(ids).size).toBe(2);
+    expect(ids[0]).toContain("key-first");
+    expect(ids[1]).toContain("key-second");
     for (const id of ids) {
       expect(document.querySelectorAll(`[id="${id}"]`)).toHaveLength(1);
     }
@@ -222,10 +236,7 @@ describe("MapKey", () => {
     const html = renderToString(
       <ServicesProvider services={createFakeServices()}>
         <MapContext.Provider value={testMapContext()}>
-          <MapKey
-            layers={{ layers: [] } as unknown as DataLayers}
-            viewport={DESKTOP}
-          />
+          <MapKey content={null} idPrefix="key" viewport={DESKTOP} />
         </MapContext.Provider>
       </ServicesProvider>,
     );

@@ -13,15 +13,19 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { useContext, useMemo } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { MapContext } from "../../host";
+import { landmarkName } from "../../host/useLandmarkName";
 import { privateElements } from "../../lit/privateElements";
-import { ServicesProvider } from "../../services";
+import { ServicesProvider, useMessages } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { useMeasure } from "../sessionHooksHarness";
 import { MeasureToolbar } from "./MeasureToolbar";
 import { elementHost } from "./MeasureToolbar.css";
+import { measureToolbarContent } from "./measureToolbarContent";
 import type { UseMeasure } from "./useMeasure";
 
 const ORIGIN: LatLng = { lat: 0, lng: 0 };
@@ -42,8 +46,20 @@ function Harness({
 }: HarnessProps) {
   const measure = useMeasure(units);
   measureApi = measure;
+  const messages = useMessages();
+  const label = useContext(MapContext)?.label;
+  const content = useMemo(
+    () =>
+      measureToolbarContent(
+        messages,
+        landmarkName(messages, "tools.measure.region", label),
+      ),
+    [messages, label],
+  );
   return (
     <MeasureToolbar
+      content={content}
+      direction={useReadingDirection()}
       measure={measure}
       onAddPointAtCentre={onAddPointAtCentre}
       onDone={onDone}
