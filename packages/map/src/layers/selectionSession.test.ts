@@ -46,7 +46,7 @@ function layerState(
   };
 }
 
-/** The feed layer on with these features, and the alerts layer off. */
+/** The feed layer, the alerts layer and the imagery layer, each on with these features. */
 const feed = (...ids: string[]) =>
   layerState(
     SAMPLE_FEED_LAYER,
