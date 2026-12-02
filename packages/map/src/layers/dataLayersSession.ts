@@ -160,6 +160,7 @@ export interface DataLayersSession extends DataLayersActions {
    * follows it, makes the loads the layers that are on ask for, and counts
    * down the Undo offer. Returns how to stop, which cancels every request and
    * the countdown. It can be called again after it stopped, and starts afresh.
+   * One reader connects it: connecting again before it stopped follows twice.
    */
   readonly connect: () => () => void;
 }

@@ -91,9 +91,14 @@ export interface SelectionSession {
   readonly getSnapshot: () => SelectionSnapshot;
   /** Calls `listener` after each change to the snapshot. Returns how to stop. */
   readonly subscribe: (listener: () => void) => () => void;
+  /** Whether the host gave a store. Without one the map offers no selection. */
+  readonly hasStore: boolean;
+  /** The most references the store holds. */
+  readonly limit: number;
   /**
    * Follows the host's store, taking its references again first in case they
-   * changed since the session was made. Returns how to stop following.
+   * changed since the session was made. Returns how to stop following. One
+   * reader connects it: connecting again before it stopped follows twice.
    */
   readonly connect: () => () => void;
   /**
@@ -230,6 +235,8 @@ export function createSelectionSession(
   return {
     getSnapshot: store.getSnapshot,
     subscribe: store.subscribe,
+    hasStore: host !== NO_SELECTION_STORE,
+    limit: host.limit,
     connect() {
       follow();
       return host.subscribe(follow);

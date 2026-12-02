@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 import type { FeatureRef } from "@mapcairn/core";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { useSelectionStore } from "../services";
 import type { SelectedEntry } from "./selectionResolve";
 import type { SelectionSession } from "./selectionSession";
 import type { DataLayers } from "./useDataLayers";
@@ -62,7 +61,6 @@ export function useFeatureSelectionOf(
   session: SelectionSession,
   layers: DataLayers,
 ): FeatureSelectionState | null {
-  const hostStore = useSelectionStore();
   const { selecting } = useSyncExternalStore(
     session.subscribe,
     session.getSnapshot,
@@ -80,10 +78,10 @@ export function useFeatureSelectionOf(
   const entries = session.entriesFor(layerStates);
   return useMemo(
     () =>
-      hostStore
+      session.hasStore
         ? {
             entries,
-            limit: hostStore.limit,
+            limit: session.limit,
             selecting,
             setSelecting: session.setSelecting,
             toggle: session.toggle,
@@ -92,6 +90,6 @@ export function useFeatureSelectionOf(
             clear: session.clear,
           }
         : null,
-    [hostStore, session, entries, selecting],
+    [session, entries, selecting],
   );
 }

@@ -622,6 +622,14 @@ describe("createMountSessions", () => {
       sessions.selection.toggle(REF);
 
       expect(sessions.selection.getSnapshot().refs).toEqual([]);
+      expect(sessions.selection.hasStore).toBe(false);
+    });
+
+    it("says it has the services' store, and its limit", () => {
+      const { services, sessions } = selecting();
+
+      expect(sessions.selection.hasStore).toBe(true);
+      expect(sessions.selection.limit).toBe(services.fakes.selection.limit);
     });
   });
 

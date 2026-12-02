@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFormatterRegistry } from "@mapcairn/core";
 import { useContext } from "react";
 import { useChromeLayout } from "../chrome/layoutContext";
 import { useReadingDirection } from "../hooks/useReadingDirection";
 import { MapContext } from "../host";
 import { useFileSaver, usePreferences } from "../services";
 import type { LayersInputs } from "./layersBinding";
+import { DEFAULT_FORMATTERS } from "./selectionSession";
 import type { DataLayers } from "./useDataLayers";
-
-const DEFAULT_FORMATTERS = createFormatterRegistry();
 
 /** What the Layers section is told from outside the sheet's content. */
 export interface LayersPartProps

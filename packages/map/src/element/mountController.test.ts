@@ -9,9 +9,11 @@ import {
   createMessageCatalogue,
   EN_GB_CATALOGUE,
   emptyLayerCatalogue,
+  FakeLayerCatalogue,
   type FakeMapAdapter,
   formatMessage,
   type LatLng,
+  MemoryFeatureSelection,
   MemorySettingsStore,
   MemoryUrlState,
   SAMPLE_TILE_LAYER,
@@ -323,6 +325,49 @@ describe("what a mounted map keeps", () => {
     handle.setView(LINKED, { animate: false });
     await vi.waitFor(() => expect(state.url.read().view).toEqual(LINKED));
     expect(state.url.read().layers?.enabled).toEqual([id]);
+  });
+
+  it("follows the layer catalogue and the selection while it is drawn, and stops following when it is destroyed", async () => {
+    let following = 0;
+    const count = <
+      T extends {
+        getState(): unknown;
+        subscribe(listener: () => void): () => void;
+      },
+    >(
+      source: T,
+    ): T => ({
+      ...source,
+      getState: source.getState.bind(source),
+      subscribe: (listener: () => void) => {
+        following += 1;
+        const stop = source.subscribe(listener);
+        return () => {
+          following -= 1;
+          stop();
+        };
+      },
+    });
+    const tools = harness();
+    const handle = mountOn(
+      container(),
+      {
+        ...tools,
+        dependencies: {
+          ...tools.dependencies,
+          decorateServices: (services: Services) => ({
+            ...services,
+            layers: count(new FakeLayerCatalogue([SAMPLE_TILE_LAYER])),
+            selection: count(new MemoryFeatureSelection()),
+          }),
+        },
+      },
+      {},
+    );
+    await drawn(handle);
+    expect(following).toBeGreaterThan(0);
+    handle.destroy();
+    await vi.waitFor(() => expect(following).toBe(0));
   });
 
   it("leaves a link's layers out of the link without Map options, which shows no layer", async () => {

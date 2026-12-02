@@ -81,7 +81,8 @@ export interface MountSessionsInputs {
 /**
  * What one mounted map holds outside its interface: the announcer behind its
  * live regions and the sessions of its tools. The mount makes it once and
- * disposes it; the interface reads it, and starts the drawing's announcing.
+ * disposes it; the interface reads it, starts the drawing's announcing, and
+ * starts and stops the layers and the selection.
  */
 export interface MountSessions {
   /** The map's live regions' announcer, for the part that draws the regions. */
@@ -111,7 +112,11 @@ export interface MountSessions {
    * layers as they change.
    */
   readonly selection: SelectionSession;
-  /** Stops the sessions, the announcer and everything the mount follows. */
+  /**
+   * Stops the measurement, the directions, the location, the announcer and
+   * everything the mount follows. The layers and the selection start and stop
+   * with the interface (the reader's effects), so this does not touch them.
+   */
   readonly dispose: () => void;
 }
 

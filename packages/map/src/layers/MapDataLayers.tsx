@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  createFormatterRegistry,
-  type FormatterRegistry,
-  type MapFeatureTap,
-} from "@mapcairn/core";
+import type { FormatterRegistry, MapFeatureTap } from "@mapcairn/core";
 import { useEffect, useRef } from "react";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useMap } from "../host";
@@ -14,8 +10,7 @@ import {
   createMapDataLayersBinding,
   type MapDataLayersBinding,
 } from "./mapDataLayersBinding";
-
-const DEFAULT_FORMATTERS = createFormatterRegistry();
+import { DEFAULT_FORMATTERS } from "./selectionSession";
 
 /** Props for {@link MapDataLayers}. */
 export interface MapDataLayersProps {
