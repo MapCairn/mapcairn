@@ -34,6 +34,7 @@ import { defineSearchPill } from "../tools/SearchPill/SearchPillElement";
 import { defineTourCard } from "../tools/Tour/TourCardElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
+import { defineStatusMessage } from "../ui/StatusMessage/StatusMessageElement";
 import { defineSwitch } from "../ui/Switch/SwitchElement";
 import type { PrivateElementTags } from "./privateElements";
 
@@ -67,6 +68,7 @@ export function definePrivateElements(): PrivateElementTags {
     sheet: defineSheet(),
     sheetContent: defineSheetContent(),
     slider: defineSlider(),
+    status: defineStatusMessage(),
     switch: defineSwitch(),
     tour: defineTourCard(),
     turnOffRow: defineTurnOffRow(),

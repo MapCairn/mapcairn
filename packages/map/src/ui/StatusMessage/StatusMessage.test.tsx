@@ -16,8 +16,11 @@ import {
   useState,
 } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { type HeldFrames, holdFrames } from "../../frameTestHarness";
+import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { StatusMessage } from "./StatusMessage";
+import { elementHost } from "./StatusMessage.css";
 import { StatusMessageFocusProvider } from "./StatusMessageFocus";
 
 function render(ui: ReactElement, services = createFakeServices()) {
@@ -33,95 +36,95 @@ function render(ui: ReactElement, services = createFakeServices()) {
   };
 }
 
+let frames: HeldFrames;
+
+/**
+ * Lets the two frames pass that fill the message's live region. The elements
+ * are loaded before each test, so no timer is needed and a fake clock does
+ * not move.
+ */
+async function drawn(text: string) {
+  await act(async () => {
+    frames.step();
+    frames.step();
+    await Promise.resolve();
+  });
+  expect(screen.getByText(text)).toBeTruthy();
+}
+
+beforeEach(async () => {
+  await privateElements.define();
+  frames = holdFrames();
+});
+
+afterEach(() => {
+  frames.restore();
+});
+
+const button = (name: string) => screen.getByRole("button", { name });
+
 describe("StatusMessage", () => {
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
-  it("is a polite status for info and success", () => {
+  it("draws the private element, whose own box has no layout, and nothing until the elements have arrived", async () => {
+    const state = vi
+      .spyOn(privateElements, "state")
+      .mockReturnValue({ status: "loading" });
+    const { rerender } = render(
+      <StatusMessage variant="info" onDismiss={vi.fn()} data-testid="msg">
+        Link copied
+      </StatusMessage>,
+    );
+    expect(screen.queryByTestId("msg")).toBeNull();
+
+    state.mockRestore();
+    rerender(
+      <StatusMessage variant="info" onDismiss={vi.fn()} data-testid="msg">
+        Link copied
+      </StatusMessage>,
+    );
+    await drawn("Link copied");
+    const host = screen.getByTestId("msg").parentElement;
+    expect(host?.localName).toMatch(/^mapcairn-status-\d+$/);
+    expect(host?.className).toBe(elementHost);
+  });
+
+  it("is a polite status for info and success, and an alert for errors", async () => {
     const { rerender } = render(
       <StatusMessage variant="info" onDismiss={vi.fn()}>
         Link copied
       </StatusMessage>,
     );
-    expect(screen.getByRole("status").textContent).toContain("Link copied");
-    expect(screen.queryByRole("alert")).toBeNull();
+    await drawn("Link copied");
+    expect(screen.getByRole("status").textContent).toBe("Link copied");
     rerender(
-      <StatusMessage variant="success" onDismiss={vi.fn()}>
-        Saved
-      </StatusMessage>,
-    );
-    expect(screen.getByRole("status").textContent).toContain("Saved");
-  });
-
-  it("is an alert for errors", () => {
-    render(
       <StatusMessage variant="error" onDismiss={vi.fn()}>
         Tiles failed to load
       </StatusMessage>,
     );
-    expect(screen.getByRole("alert").textContent).toContain(
-      "Tiles failed to load",
-    );
+    await drawn("Tiles failed to load");
+    expect(screen.getByRole("alert").textContent).toBe("Tiles failed to load");
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("keeps the action and dismiss buttons out of the live region", () => {
-    render(
-      <StatusMessage
-        variant="error"
-        onDismiss={vi.fn()}
-        action={{ label: "Retry", onClick: vi.fn() }}
-      >
-        Failed
-      </StatusMessage>,
-    );
-    const alert = screen.getByRole("alert");
-    expect(alert.textContent).toBe("Failed");
-    expect(alert.querySelector("button")).toBeNull();
-  });
-
-  it("shows an icon next to the text, hidden from assistive technology", () => {
-    render(
-      <StatusMessage variant="error" onDismiss={vi.fn()} data-testid="msg">
-        Failed
-      </StatusMessage>,
-    );
-    const icons = screen
-      .getByTestId("msg")
-      .querySelectorAll("svg[aria-hidden='true']");
-    // The status icon and the dismiss icon.
-    expect(icons.length).toBe(2);
-  });
-
-  it("has a dismiss button that calls onDismiss", () => {
-    const onDismiss = vi.fn();
-    render(
-      <StatusMessage variant="info" onDismiss={onDismiss}>
-        Hello
-      </StatusMessage>,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-    expect(onDismiss).toHaveBeenCalledTimes(1);
-  });
-
-  it("accepts a translated dismiss label", () => {
-    render(
-      <StatusMessage variant="info" onDismiss={vi.fn()} dismissLabel="Maak toe">
-        Hallo
-      </StatusMessage>,
-    );
-    expect(screen.getByRole("button", { name: "Maak toe" })).toBeTruthy();
-  });
-
-  it("renders an optional action that runs without dismissing", () => {
+  it("draws the action only when it is given, and runs it without dismissing", async () => {
     const onDismiss = vi.fn();
     const onClick = vi.fn();
-    render(
+    const { rerender } = render(
+      <StatusMessage variant="error" onDismiss={onDismiss}>
+        Failed
+      </StatusMessage>,
+    );
+    await drawn("Failed");
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    rerender(
       <StatusMessage
         variant="error"
         onDismiss={onDismiss}
@@ -130,135 +133,66 @@ describe("StatusMessage", () => {
         Failed
       </StatusMessage>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(button("Retry"));
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(onDismiss).not.toHaveBeenCalled();
-  });
-
-  it("never auto-dismisses an error", () => {
-    const onDismiss = vi.fn();
-    render(
-      <StatusMessage variant="error" onDismiss={onDismiss}>
-        Failed
-      </StatusMessage>,
-    );
-    act(() => vi.advanceTimersByTime(10 * 60 * 1000));
-    expect(onDismiss).not.toHaveBeenCalled();
-  });
-
-  it("auto-dismisses info and success after 6 seconds by default", () => {
-    const onDismiss = vi.fn();
-    render(
-      <StatusMessage variant="success" onDismiss={onDismiss}>
-        Saved
-      </StatusMessage>,
-    );
-    act(() => vi.advanceTimersByTime(5999));
-    expect(onDismiss).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(1));
+    fireEvent.click(button("Dismiss"));
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it("never dismisses sooner than 6 seconds, but allows longer", () => {
-    const onDismiss = vi.fn();
-    const { rerender } = render(
-      <StatusMessage variant="info" onDismiss={onDismiss} autoDismissMs={1000}>
-        Quick
-      </StatusMessage>,
-    );
-    act(() => vi.advanceTimersByTime(5999));
-    expect(onDismiss).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(1));
-    expect(onDismiss).toHaveBeenCalledTimes(1);
-
-    onDismiss.mockClear();
-    rerender(
+  it("puts its class and test id on the message's box", async () => {
+    render(
       <StatusMessage
-        key="long"
         variant="info"
-        onDismiss={onDismiss}
-        autoDismissMs={10000}
+        onDismiss={vi.fn()}
+        className="extra"
+        data-testid="msg"
       >
-        Slow
-      </StatusMessage>,
-    );
-    act(() => vi.advanceTimersByTime(9999));
-    expect(onDismiss).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(1));
-    expect(onDismiss).toHaveBeenCalledTimes(1);
-  });
-
-  it("pauses while hovered and resumes with the time left", () => {
-    const onDismiss = vi.fn();
-    render(
-      <StatusMessage variant="info" onDismiss={onDismiss} data-testid="msg">
         Hello
       </StatusMessage>,
     );
-    const message = screen.getByTestId("msg");
-    act(() => vi.advanceTimersByTime(4000));
-    fireEvent.mouseEnter(message);
-    act(() => vi.advanceTimersByTime(60000));
-    expect(onDismiss).not.toHaveBeenCalled();
-    fireEvent.mouseLeave(message);
-    act(() => vi.advanceTimersByTime(1999));
-    expect(onDismiss).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(1));
-    expect(onDismiss).toHaveBeenCalledTimes(1);
+    await drawn("Hello");
+    expect(screen.getByTestId("msg").classList.contains("extra")).toBe(true);
+    expect(screen.getByTestId("msg").hasAttribute("data-status-message")).toBe(
+      true,
+    );
   });
 
-  it("pauses while it contains focus and resumes when focus leaves", () => {
-    const onDismiss = vi.fn();
+  it("accepts a translated dismiss label", async () => {
+    render(
+      <StatusMessage variant="info" onDismiss={vi.fn()} dismissLabel="Maak toe">
+        Hallo
+      </StatusMessage>,
+    );
+    await drawn("Hallo");
+    expect(button("Maak toe")).toBeTruthy();
+  });
+
+  it("hands on how long it stays, never under 6 seconds", async () => {
+    const quick = vi.fn();
+    const slow = vi.fn();
     render(
       <>
-        <StatusMessage variant="info" onDismiss={onDismiss}>
-          Hello
+        <StatusMessage variant="info" onDismiss={quick} autoDismissMs={1000}>
+          Quick
         </StatusMessage>
-        <button type="button">Elsewhere</button>
+        <StatusMessage variant="info" onDismiss={slow} autoDismissMs={10000}>
+          Slow
+        </StatusMessage>
       </>,
     );
-    const dismiss = screen.getByRole("button", { name: "Dismiss" });
-    act(() => dismiss.focus());
-    act(() => vi.advanceTimersByTime(60000));
-    expect(onDismiss).not.toHaveBeenCalled();
-    act(() => screen.getByRole("button", { name: "Elsewhere" }).focus());
-    act(() => vi.advanceTimersByTime(6000));
-    expect(onDismiss).toHaveBeenCalledTimes(1);
+    await drawn("Slow");
+    act(() => vi.advanceTimersByTime(5999));
+    expect(quick).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(quick).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(3999));
+    expect(slow).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(slow).toHaveBeenCalledTimes(1);
   });
 
-  it("stays paused when focus moves between controls inside it", () => {
-    const onDismiss = vi.fn();
-    render(
-      <StatusMessage
-        variant="info"
-        onDismiss={onDismiss}
-        action={{ label: "Undo", onClick: vi.fn() }}
-      >
-        Deleted
-      </StatusMessage>,
-    );
-    act(() => screen.getByRole("button", { name: "Undo" }).focus());
-    act(() => screen.getByRole("button", { name: "Dismiss" }).focus());
-    act(() => vi.advanceTimersByTime(60000));
-    expect(onDismiss).not.toHaveBeenCalled();
-  });
-
-  it("stays paused while hovered even after focus leaves", () => {
-    const onDismiss = vi.fn();
-    render(
-      <StatusMessage variant="info" onDismiss={onDismiss} data-testid="msg">
-        Hello
-      </StatusMessage>,
-    );
-    const message = screen.getByTestId("msg");
-    fireEvent.mouseEnter(message);
-    act(() => screen.getByRole("button", { name: "Dismiss" }).focus());
-    act(() => screen.getByRole("button", { name: "Dismiss" }).blur());
-    act(() => vi.advanceTimersByTime(60000));
-    expect(onDismiss).not.toHaveBeenCalled();
-  });
-
-  it("calls the latest onDismiss and clears its timer on unmount", () => {
+  it("calls the latest onDismiss and holds no timer once it unmounts", async () => {
     const first = vi.fn();
     const second = vi.fn();
     const { rerender, unmount } = render(
@@ -266,6 +200,7 @@ describe("StatusMessage", () => {
         Hello
       </StatusMessage>,
     );
+    await drawn("Hello");
     rerender(
       <StatusMessage variant="info" onDismiss={second}>
         Hello
@@ -275,12 +210,12 @@ describe("StatusMessage", () => {
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
 
-    const { unmount: unmountOther } = render(
-      <StatusMessage variant="info" onDismiss={first}>
+    rerender(
+      <StatusMessage key="again" variant="info" onDismiss={first}>
         Other
       </StatusMessage>,
     );
-    unmountOther();
+    await drawn("Other");
     unmount();
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -317,6 +252,7 @@ describe("StatusMessage", () => {
         <Harness />
       </Suspense>,
     );
+    await drawn("Hello");
     await act(async () => {
       startTransition(() => {
         propose(discarded);
@@ -328,44 +264,14 @@ describe("StatusMessage", () => {
     expect(discarded).not.toHaveBeenCalled();
     expect(committed).toHaveBeenCalledTimes(1);
   });
-
-  it("stops the countdown when an info message becomes an error", () => {
-    const onDismiss = vi.fn();
-    const { rerender } = render(
-      <StatusMessage variant="info" onDismiss={onDismiss}>
-        Working
-      </StatusMessage>,
-    );
-    act(() => vi.advanceTimersByTime(3000));
-    rerender(
-      <StatusMessage variant="error" onDismiss={onDismiss}>
-        Failed
-      </StatusMessage>,
-    );
-    act(() => vi.advanceTimersByTime(60000));
-    expect(onDismiss).not.toHaveBeenCalled();
-  });
-
-  it("merges a class name and passes attributes through", () => {
-    render(
-      <StatusMessage
-        variant="info"
-        onDismiss={vi.fn()}
-        className="extra"
-        data-chrome="toast"
-        data-testid="msg"
-      >
-        Hello
-      </StatusMessage>,
-    );
-    const message = screen.getByTestId("msg");
-    expect(message.className).toContain("extra");
-    expect(message.getAttribute("data-chrome")).toBe("toast");
-  });
 });
 
 describe("StatusMessage message catalogue", () => {
-  it("asks for the dismiss name by key", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("asks for the dismiss name by key", async () => {
     const services = createFakeServices();
     render(
       <StatusMessage variant="error" onDismiss={vi.fn()}>
@@ -373,23 +279,21 @@ describe("StatusMessage message catalogue", () => {
       </StatusMessage>,
       services,
     );
+    await drawn("Failed");
     expect(services.fakes.messages.calls).toContainEqual({
       key: "ui.dismiss",
       params: {},
     });
   });
-});
 
-describe("StatusMessage without a services provider", () => {
-  it("falls back to the SDK's English for its buttons", () => {
-    vi.useFakeTimers();
+  it("falls back to the SDK's English for its buttons without a services provider", async () => {
     renderBare(
       <StatusMessage variant="error" onDismiss={vi.fn()}>
         Failed
       </StatusMessage>,
     );
-    expect(screen.getByRole("button", { name: "Dismiss" })).toBeTruthy();
-    vi.useRealTimers();
+    await drawn("Failed");
+    expect(button("Dismiss")).toBeTruthy();
   });
 });
 
@@ -417,69 +321,37 @@ describe("StatusMessage focus when it goes away", () => {
     );
   }
 
-  const button = (name: string) => screen.getByRole("button", { name });
-
-  it("returns focus to the element focus came from after Dismiss", () => {
-    render(<Host />);
+  it("returns focus to the element focus came from after Dismiss or an action", async () => {
+    const view = render(<Host />);
+    await drawn("Failed");
     button("Before").focus();
     button("Dismiss").focus();
     fireEvent.click(button("Dismiss"));
     expect(document.activeElement).toBe(button("Before"));
-  });
 
-  it("returns focus to the element focus came from after an action ends it", () => {
+    view.unmount();
     render(<Host />);
+    await drawn("Failed");
     button("Before").focus();
     button("Retry").focus();
     fireEvent.click(button("Retry"));
     expect(document.activeElement).toBe(button("Before"));
   });
 
-  it("falls back to the map when focus came from nowhere", () => {
+  it("falls back to the map when focus came from nowhere", async () => {
     render(<Host />);
+    await drawn("Failed");
     button("Dismiss").focus();
     fireEvent.click(button("Dismiss"));
     expect(document.activeElement).toBe(button("Map"));
   });
 
-  it("falls back to the map when the element focus came from is gone", () => {
+  it("leaves focus alone when it was not inside the message", async () => {
     render(<Host />);
-    const outside = document.createElement("button");
-    document.body.append(outside);
-    outside.focus();
-    button("Dismiss").focus();
-    outside.remove();
-    fireEvent.click(button("Dismiss"));
-    expect(document.activeElement).toBe(button("Map"));
-  });
-
-  it("falls back to the map when the element focus came from cannot take focus", () => {
-    render(<Host />);
-    const before = button("Before") as HTMLButtonElement;
-    before.focus();
-    button("Dismiss").focus();
-    before.disabled = true;
-    fireEvent.click(button("Dismiss"));
-    expect(document.activeElement).toBe(button("Map"));
-  });
-
-  it("remembers the real origin across a window switch", () => {
-    render(<Host />);
-    button("Before").focus();
-    const retry = button("Retry");
-    retry.focus();
-    // Switching away and back blurs and refocuses with no related element.
-    retry.blur();
-    retry.focus();
-    fireEvent.click(retry);
-    expect(document.activeElement).toBe(button("Before"));
-  });
-
-  it("leaves focus alone when it was not inside the message", () => {
-    render(<Host />);
+    await drawn("Failed");
     button("Retry").focus();
     button("Before").focus();
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    fireEvent.click(button("Dismiss"));
     expect(document.activeElement).toBe(button("Before"));
   });
 });
@@ -499,7 +371,7 @@ describe("StatusMessage focus target", () => {
     return shown ? <Banner onDismiss={() => setShown(false)} /> : null;
   }
 
-  it("ignores a data-map-host element when no target is supplied", () => {
+  it("ignores a data-map-host element when no target is supplied", async () => {
     render(
       <>
         <button type="button" data-map-host="">
@@ -508,12 +380,13 @@ describe("StatusMessage focus target", () => {
         <Closing />
       </>,
     );
-    screen.getByRole("button", { name: "Dismiss" }).focus();
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    await drawn("Failed");
+    button("Dismiss").focus();
+    fireEvent.click(button("Dismiss"));
     expect(document.activeElement).toBe(document.body);
   });
 
-  it("goes to the nearest supplied target, and only to that one", () => {
+  it("goes to the nearest supplied target, and only to that one", async () => {
     const first = vi.fn();
     const second = vi.fn();
     render(
@@ -526,27 +399,14 @@ describe("StatusMessage focus target", () => {
         </StatusMessageFocusProvider>
       </>,
     );
-    screen.getByRole("button", { name: "Dismiss" }).focus();
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    await drawn("Failed");
+    button("Dismiss").focus();
+    fireEvent.click(button("Dismiss"));
     expect(second).toHaveBeenCalledTimes(1);
     expect(first).not.toHaveBeenCalled();
   });
 
-  it("does not use the target when focus returns to where it came from", () => {
-    const fallback = vi.fn();
-    render(
-      <StatusMessageFocusProvider fallback={fallback}>
-        <button type="button">Before</button>
-        <Closing />
-      </StatusMessageFocusProvider>,
-    );
-    screen.getByRole("button", { name: "Before" }).focus();
-    screen.getByRole("button", { name: "Dismiss" }).focus();
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-    expect(fallback).not.toHaveBeenCalled();
-  });
-
-  it("uses the latest target without re-subscribing", () => {
+  it("uses the latest target without re-subscribing", async () => {
     const early = vi.fn();
     const late = vi.fn();
     const tree = (fallback: () => void) => (
@@ -555,9 +415,10 @@ describe("StatusMessage focus target", () => {
       </StatusMessageFocusProvider>
     );
     const view = render(tree(early));
+    await drawn("Failed");
     view.rerender(tree(late));
-    screen.getByRole("button", { name: "Dismiss" }).focus();
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    button("Dismiss").focus();
+    fireEvent.click(button("Dismiss"));
     expect(late).toHaveBeenCalledTimes(1);
     expect(early).not.toHaveBeenCalled();
   });

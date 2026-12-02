@@ -14,7 +14,7 @@ export interface IconButtonTemplateOptions {
   readonly icon: IconDrawing;
   /** Called on a click, unless the button is disabled. */
   readonly onClick: () => void;
-  /** `compact` is 44 px and `control` is 48 px, as the React `IconButton` has them. Defaults to `compact`. */
+  /** `compact` is 44 px and `control` is 48 px, in px. Defaults to `compact`. */
   readonly size?: "control" | "compact";
   /**
    * Disables the action with `aria-disabled`. The button stays focusable so
@@ -49,12 +49,11 @@ export interface IconButtonTemplateOptions {
 }
 
 /**
- * A button that shows only an icon, as the React `IconButton` draws it: the
- * same recipe, `type="button"` and the icon in its slot. `aria-disabled` is
- * drawn only when set, and a click then does nothing with the button still
- * focusable. While `busy` it shows a spinning loader in place of the icon,
- * sets `aria-busy` and ignores a click, as the React `IconButton` does. A
- * button told whether it is `pressed` is a toggle, as the React one is.
+ * A button that shows only an icon: the recipe, `type="button"` and the icon
+ * in its slot. `aria-disabled` is drawn only when set, and a click then does
+ * nothing with the button still focusable. While `busy` it shows a spinning
+ * loader in place of the icon, sets `aria-busy` and ignores a click. A button
+ * told whether it is `pressed` is a toggle.
  */
 export function iconButtonTemplate({
   label,

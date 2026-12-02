@@ -5,6 +5,12 @@ import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
 
 /**
+ * The private element's own box, which has no layout of its own: the message
+ * inside it is laid out as a child of the slot it sits in.
+ */
+export const elementHost = style({ display: "contents" });
+
+/**
  * A toast or banner. The error colours override the surface's own background
  * and border, which sit in a lower cascade layer.
  */
