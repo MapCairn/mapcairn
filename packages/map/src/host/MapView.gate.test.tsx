@@ -39,8 +39,8 @@ async function coldPage() {
   const { ServicesProvider } = await import("../services");
   const { LiveRegionProvider } = await import("../ui/LiveRegion");
   const { MeasureToolbar } = await import("../tools/MeasureToolbar");
-  const { useMeasure } = await import("../tools/sessionHooksHarness");
-  const { DrawToolbar, useDraw } = await import("../tools/DrawToolbar");
+  const { useDraw, useMeasure } = await import("../tools/sessionHooksHarness");
+  const { DrawToolbar } = await import("../tools/DrawToolbar");
   const { FocusRegistryProvider } = await import("../chrome/focusRegistry");
   const { MapView } = await import("./MapView");
   const { privateElements } = await import("../lit/privateElements");

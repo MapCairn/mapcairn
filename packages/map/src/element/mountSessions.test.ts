@@ -5,18 +5,31 @@ import {
   createLanguageCatalogue,
   createMessageStore,
   DEFAULT_FAKE_FIX,
+  encodeShapes,
+  FakeMapAdapter,
+  FakeMapHost,
   FakeMessageCatalogue,
+  type LatLng,
+  type MapAdapter,
   type MessageStore,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DRAW_ANNOUNCE_DELAY_MS } from "../tools/DrawToolbar/drawSession";
 import { MEASURE_ANNOUNCE_DELAY_MS } from "../tools/MeasureToolbar/measureSession";
 import { THROTTLE_MS } from "../ui/LiveRegion/announcer";
-import { createMountSessions } from "./mountSessions";
+import {
+  createMountSessions,
+  type MountDrawInputs,
+  type MountSessions,
+} from "./mountSessions";
 
 const ENGLISH = new FakeMessageCatalogue({ language: "en-GB" });
 const AFRIKAANS = new FakeMessageCatalogue({
   language: "af",
-  overrides: { "tools.locate.locating": "Soek tans jou plek..." },
+  overrides: {
+    "tools.locate.locating": "Soek tans jou plek...",
+    "draw.shapeLabel.polygon": "Veelhoek {serial}",
+  },
 });
 const LINE = [
   { lat: 10, lng: 10 },
@@ -31,11 +44,59 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function setup(label?: string) {
+const CENTRE: LatLng = { lat: 48.8566, lng: 2.3522 };
+const TRIANGLE: readonly LatLng[] = [
+  { lat: 48.85, lng: 2.35 },
+  { lat: 48.85, lng: 2.36 },
+  { lat: 48.86, lng: 2.35 },
+];
+
+/** What the controller and the tap give the drawing, when a test has no map. */
+const DRAW: MountDrawInputs = {
+  active: () => true,
+  getAdapter: () => null,
+  linkedShapes: () => undefined,
+};
+
+function setup(label?: string, draw: Partial<MountDrawInputs> = {}) {
   const services = createFakeServices();
   const messageStore = createMessageStore(services);
-  const sessions = createMountSessions({ services, messageStore, label });
+  const sessions = createMountSessions({
+    services,
+    messageStore,
+    label,
+    draw: { ...DRAW, ...draw },
+  });
   return { services, messageStore, sessions };
+}
+
+/** A mounted fake adapter, with its view at {@link CENTRE}. */
+async function mountedAdapter(): Promise<MapAdapter> {
+  const adapter = new FakeMapAdapter();
+  await adapter.mount(new FakeMapHost(), {
+    basemap: {
+      id: "x",
+      name: "X",
+      source: { kind: "vector", styleUrl: "https://x.test/style" },
+      minZoom: 0,
+      maxZoom: 20,
+      thumbnail: "",
+      attribution: [],
+      appearance: "light",
+    },
+    reducedMotion: true,
+    view: { center: CENTRE, zoom: 14, bearing: 0 },
+  });
+  return adapter;
+}
+
+/** Draws the triangle as a finished polygon, and lets what it announces go out. */
+async function drawnTriangle(sessions: MountSessions): Promise<void> {
+  for (const at of TRIANGLE) {
+    sessions.draw.addPoint(at);
+  }
+  sessions.draw.finish();
+  await vi.advanceTimersByTimeAsync(DRAW_ANNOUNCE_DELAY_MS);
 }
 
 const polite = (sessions: { live: { getTexts: () => { polite: string } } }) =>
@@ -94,6 +155,7 @@ describe("createMountSessions", () => {
         services,
         messageStore: store,
         label: undefined,
+        draw: DRAW,
       });
       services.fakes.location.holdNext();
       locate.locate();
@@ -182,6 +244,156 @@ describe("createMountSessions", () => {
     });
   });
 
+  describe("the drawing", () => {
+    it("starts what it announces with the map's label, once it is started", async () => {
+      const { sessions } = setup("Harbour");
+      sessions.draw.start();
+
+      await drawnTriangle(sessions);
+
+      expect(polite(sessions)).toMatch(/^Harbour: /);
+    });
+
+    it("words an announcement in the units shown", async () => {
+      const { services, sessions } = setup();
+      sessions.draw.start();
+      services.fakes.settings.set({ units: "imperial" });
+
+      await drawnTriangle(sessions);
+
+      expect(polite(sessions)).toMatch(/acres|feet|miles/);
+    });
+
+    it("works only while the controller says the tool is open", () => {
+      let open = false;
+      const { sessions } = setup(undefined, { active: () => open });
+
+      sessions.draw.onMapClick({ latlng: CENTRE, point: { x: 0, y: 0 } });
+      expect(sessions.draw.getSnapshot().state.shapes).toHaveLength(0);
+
+      open = true;
+      sessions.draw.onMapClick({ latlng: CENTRE, point: { x: 0, y: 0 } });
+      expect(sessions.draw.getSnapshot().state.shapes).toHaveLength(1);
+    });
+
+    it("places a point at the centre of the map that is drawing", async () => {
+      const adapter = await mountedAdapter();
+      const { sessions } = setup(undefined, { getAdapter: () => adapter });
+      sessions.draw.setMode("point");
+
+      sessions.draw.placeAtCentre();
+
+      expect(sessions.draw.getSnapshot().state.shapes[0]?.vertices).toEqual([
+        CENTRE,
+      ]);
+    });
+
+    it("loads the shapes a link carries, read once when it is made", () => {
+      const encoded = encodeShapes([
+        {
+          id: "a",
+          kind: "polygon",
+          label: "Linked",
+          done: true,
+          vertices: [...TRIANGLE],
+        },
+      ]);
+      const linkedShapes = vi.fn(() => encoded ?? undefined);
+
+      const { sessions } = setup(undefined, { linkedShapes });
+
+      expect(sessions.draw.getSnapshot().state.shapes[0]?.vertices).toEqual(
+        TRIANGLE,
+      );
+      expect(linkedShapes).toHaveBeenCalledTimes(1);
+    });
+
+    it("puts the vertex of a tap on a midpoint on the great circle when the setting is a globe", () => {
+      const { services, sessions } = setup();
+      services.fakes.settings.set({ projection: "globe" });
+      sessions.draw.setMode("line");
+      sessions.draw.addPoint({ lat: 51.5, lng: -0.1 });
+      sessions.draw.addPoint({ lat: 40.7, lng: -74 });
+      sessions.draw.finish();
+      const id = sessions.draw.getSnapshot().state.shapes[0]?.id ?? "";
+
+      for (const phase of ["start", "end"] as const) {
+        sessions.draw.onHandleDrag({
+          id: `${id}:m:1`,
+          phase,
+          latlng: { lat: 0, lng: 0 },
+          moved: false,
+        });
+      }
+
+      // London to New York bows north to 52.36 N, not the 46.1 N average.
+      expect(
+        sessions.draw.getSnapshot().state.shapes[0]?.vertices[1]?.lat,
+      ).toBeCloseTo(52.36, 1);
+    });
+
+    it("names a new shape in the language the store has loaded", () => {
+      const services = createFakeServices({
+        messages: ENGLISH,
+        languages: createLanguageCatalogue(
+          [
+            { tag: "en-GB", label: "English" },
+            { tag: "af", label: "Afrikaans" },
+          ],
+          "en-GB",
+          () => AFRIKAANS,
+        ),
+      });
+      services.fakes.settings.set({ language: "af" });
+      const { draw } = createMountSessions({
+        services,
+        messageStore: createMessageStore(services),
+        label: undefined,
+        draw: DRAW,
+      });
+      draw.setMode("polygon");
+
+      draw.addPoint(CENTRE);
+
+      expect(draw.getSnapshot().state.shapes[0]?.label).toBe("Veelhoek 1");
+    });
+
+    describe("the ports", () => {
+      it("saves an export through the services' file saver", async () => {
+        const { services, sessions } = setup();
+        await drawnTriangle(sessions);
+
+        await sessions.draw.exportGeoJson();
+
+        expect(services.fakes.fileSaver.saved[0]?.filename).toBe(
+          "mapcairn-shapes.geojson",
+        );
+      });
+
+      it("copies a link through the services' clipboard, from the services' address", async () => {
+        const { services, sessions } = setup();
+        services.fakes.url.write({ basemapId: "positron" });
+        await drawnTriangle(sessions);
+
+        await sessions.draw.copyLink();
+
+        expect(services.fakes.clipboard.written[0]).toContain(
+          "#basemap=positron&shapes=",
+        );
+      });
+
+      it("asks for a file through the services' file opener", async () => {
+        const { services, sessions } = setup();
+
+        const imported = sessions.draw.importFile();
+
+        expect(services.fakes.fileOpener.waiting).toBe(true);
+        services.fakes.fileOpener.cancel();
+        await imported;
+      });
+    });
+  });
+
   describe("dispose", () => {
     it("aborts a location request that is running", async () => {
       const { services, sessions } = setup();
@@ -251,6 +463,7 @@ describe("createMountSessions", () => {
         services,
         messageStore,
         label: undefined,
+        draw: DRAW,
       });
       expect(stop).not.toHaveBeenCalled();
 

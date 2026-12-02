@@ -8,7 +8,7 @@ import type { UseDraw } from "./useDraw";
 
 /** Props for {@link DrawMapBindings}. */
 export interface DrawMapBindingsProps {
-  /** The drawing state from `useDraw`. */
+  /** The drawing state from `useDrawOf`. */
   readonly draw: UseDraw;
 }
 

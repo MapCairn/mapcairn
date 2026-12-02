@@ -24,9 +24,10 @@ import { MapContext } from "../../host";
 import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
+import { useDraw } from "../sessionHooksHarness";
 import { DrawToolbar } from "./DrawToolbar";
 import { elementHost } from "./DrawToolbar.css";
-import { type UseDraw, useDraw } from "./useDraw";
+import type { UseDraw } from "./useDraw";
 
 const CENTRE: LatLng = { lat: 48.8566, lng: 2.3522 };
 const p = (lng: number, lat: number): LatLng => ({ lat, lng });

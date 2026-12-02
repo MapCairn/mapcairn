@@ -14,7 +14,7 @@ import type { UseDraw } from "./useDraw";
 
 /** Props for {@link DrawToolbar}. */
 export interface DrawToolbarProps {
-  /** The drawing state from `useDraw`. */
+  /** The drawing state from `useDrawOf`. */
   readonly draw: UseDraw;
   /** Called by "Done". */
   readonly onDone: () => void;
@@ -47,8 +47,8 @@ export interface DrawToolbarProps {
  *   when the label changes.
  *
  *   The toolbar is drawn by a private element (`DrawToolbarElement`); this
- *   part looks up the words, keeps the drawing state (`useDraw`, which the map
- *   overlay shares) and hands the element what it shows and a callback for
+ *   part looks up the words, takes the drawing state (`useDrawOf`, which the
+ *   map overlay shares) and hands the element what it shows and a callback for
  *   each thing a person can do.
  */
 export function DrawToolbar({ draw, onDone, onOpenShapes }: DrawToolbarProps) {
