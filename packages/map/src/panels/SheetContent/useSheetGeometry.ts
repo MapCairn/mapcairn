@@ -9,7 +9,7 @@ export interface SheetGeometry {
   /** Where the chrome covers the map, and the page's reading direction. */
   readonly geometry: RevealGeometry;
   /** How far up from the bottom edge the map key reaches while it shows, or null. */
-  readonly mapKeyClearance?: number | null;
+  readonly mapKeyClearance: number | null | undefined;
 }
 
 /**

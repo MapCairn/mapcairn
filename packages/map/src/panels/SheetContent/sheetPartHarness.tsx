@@ -11,17 +11,20 @@
 import type { SheetSection } from "@mapcairn/core";
 import { type Ref, useContext, useId } from "react";
 import { type PinCardHandle, Sheet } from "../../chrome/Sheet";
+import {
+  type SheetServices,
+  sheetServicesOf,
+} from "../../element/sheetServices";
 import { MapContext } from "../../host";
 import type { LayersInputs } from "../../layers/layersBinding";
 import { type LayersPartValues, layersPart } from "../../layers/layersPart";
 import {
-  useFileOpener,
-  useFileSaver,
   useMessages,
   usePreferences,
+  useServices,
   useSettings,
 } from "../../services";
-import { useAnyStandIn } from "../../services/standIns";
+import { StandInsContext } from "../../services/standIns";
 import type { UseDraw } from "../../tools/DrawToolbar";
 import {
   type BasemapPartProps,
@@ -58,7 +61,7 @@ export interface LayersPartProps
 function useLayersPart(props: LayersPartProps): LayersInputs | undefined {
   // Read optionally, so the section also renders outside a map.
   const map = useContext(MapContext)?.adapter ?? null;
-  const saver = useFileSaver();
+  const { saver } = useSheetServices();
   const { reducedMotion, online } = usePreferences();
   const { geometry, mapKeyClearance } = useSheetGeometry();
   return layersPart({
@@ -77,15 +80,20 @@ function useShapesPart(draw: UseDraw | undefined): ShapesInputs | undefined {
   const { settings } = useSettings();
   const map = useContext(MapContext)?.adapter ?? null;
   const { geometry } = useSheetGeometry();
+  const { canImport, canCopyLink } = useSheetServices();
   return shapesPart({
     draw,
     units: settings.units,
-    canImport: useFileOpener() !== undefined,
-    // A link needs a clipboard to reach the person and an address to point at.
-    canCopyLink: !useAnyStandIn("clipboard", "url"),
+    canImport,
+    canCopyLink,
     map,
     geometry,
   });
+}
+
+/** The sheet's services as the mount settles them, from the services and stand-ins in context. */
+function useSheetServices(): SheetServices {
+  return sheetServicesOf(useServices(), useContext(StandInsContext));
 }
 
 /**

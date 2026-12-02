@@ -102,6 +102,9 @@ export function MountedSheet({
     geometry,
     mapKeyClearance,
   });
+  // The Shapes section is the draw tool's: without the tool there is none, in
+  // the shapes-only body too (which, without Map options, only that tool's
+  // button opens).
   const shapes = shapesPart({
     draw: tools.has("draw") ? draw : undefined,
     units,
