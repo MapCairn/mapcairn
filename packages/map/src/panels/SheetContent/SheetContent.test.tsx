@@ -20,7 +20,7 @@ import {
   drawPendingElements,
 } from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
-import { useDraw } from "../../tools/DrawToolbar";
+import { useDraw } from "../../tools/sessionHooksHarness";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import {
   ShapesContent,

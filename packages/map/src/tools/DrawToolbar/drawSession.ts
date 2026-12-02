@@ -123,10 +123,6 @@ export interface DrawSessionSnapshot {
  * What a draw session reads each time it needs it, so a caller can hand over
  * the latest value (the catalogue, the units, the announcer, a port) without
  * rebuilding the session.
- *
- * @remarks `useDraw` reads these through latest-value getters that update in a
- *   layout effect, so a child's layout effect that dispatches in the commit
- *   where the catalogue changes would see the previous catalogue.
  */
 export interface DrawSessionInputs {
   /** The catalogue that names new shapes and words what the session reports. */
