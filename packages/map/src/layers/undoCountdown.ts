@@ -10,46 +10,16 @@ import type { UndoOffer } from "./layerTypes";
 export const UNDO_TIMEOUT_MS = 10_000;
 
 /**
- * The countdown to an Undo offer's expiry. It counts from when the offer is
- * made, waits while the offer is held (see `UndoHold`) and starts again from
- * the full wait when it is let go. It belongs to the data layers, not to the
- * status that shows the offer: that unmounts when the sheet closes, and a
- * stale offer must not be there when it opens again.
+ * Starts the wait for an Undo offer to expire and calls `expire` with the offer
+ * once, when `UNDO_TIMEOUT_MS` has passed. Returns a function that stops the
+ * wait. The data layers hold the countdown, not the status that shows the
+ * offer: that unmounts when the sheet closes, and a stale offer must not be
+ * there when it opens again.
  */
-export class UndoCountdown {
-  readonly #expire: (offer: UndoOffer) => void;
-  #timer: ReturnType<typeof setTimeout> | undefined;
-  #disposed = false;
-
-  /** @param expire Called with the offer when its time is up. */
-  constructor(expire: (offer: UndoOffer) => void) {
-    this.#expire = expire;
-  }
-
-  /**
-   * Follows the offer and whether it is held: the previous wait is dropped,
-   * and a new one starts for an offer that is not held. With no offer, or one
-   * that is held, nothing counts.
-   */
-  sync(offer: UndoOffer | null, held: boolean): void {
-    this.#stop();
-    if (!offer || held || this.#disposed) {
-      return;
-    }
-    this.#timer = setTimeout(() => {
-      this.#timer = undefined;
-      this.#expire(offer);
-    }, UNDO_TIMEOUT_MS);
-  }
-
-  /** Stops the countdown for good: it can no longer be armed. */
-  dispose(): void {
-    this.#disposed = true;
-    this.#stop();
-  }
-
-  #stop(): void {
-    clearTimeout(this.#timer);
-    this.#timer = undefined;
-  }
+export function startUndoCountdown(
+  offer: UndoOffer,
+  expire: (offer: UndoOffer) => void,
+): () => void {
+  const timer = setTimeout(() => expire(offer), UNDO_TIMEOUT_MS);
+  return () => clearTimeout(timer);
 }

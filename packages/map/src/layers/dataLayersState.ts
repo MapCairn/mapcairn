@@ -139,7 +139,7 @@ function without<T>(
 }
 
 /** The state with the open card, the entries in a list of choices and the affected area of these layers closed. */
-export function withoutOpenIn(
+function withoutOpenIn(
   state: SessionState,
   ids: ReadonlySet<string>,
 ): SessionState {
@@ -161,7 +161,7 @@ export function withoutOpenIn(
  * failed, their open card, their entries in a list of choices and their
  * affected area.
  */
-export function withoutTraces(
+function withoutTraces(
   state: SessionState,
   ids: ReadonlySet<string>,
 ): SessionState {

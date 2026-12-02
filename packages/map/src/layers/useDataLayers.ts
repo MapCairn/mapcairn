@@ -90,7 +90,7 @@ import {
   type WantedLoad,
   wantedLoads,
 } from "./loadRequests";
-import { UndoCountdown } from "./undoCountdown";
+import { startUndoCountdown } from "./undoCountdown";
 
 export { IDENTIFY_TIMEOUT_MS, MAX_IDENTIFY_LAYERS } from "./identifyRun";
 export { UNDO_TIMEOUT_MS } from "./undoCountdown";
@@ -530,11 +530,12 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   });
   const undoHeld = undoHolds.pointer || undoHolds.focus;
   useEffect(() => {
-    const countdown = new UndoCountdown((expired) =>
+    if (!offer || undoHeld) {
+      return;
+    }
+    return startUndoCountdown(offer, (expired) =>
       setState((previous) => withoutOffer(previous, expired)),
     );
-    countdown.sync(offer, undoHeld);
-    return () => countdown.dispose();
   }, [offer, undoHeld]);
 
   useEffect(

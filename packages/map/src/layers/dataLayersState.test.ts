@@ -149,7 +149,7 @@ describe("withoutOffer", () => {
 describe("withControl", () => {
   it("resolves the value against the definition, so an invalid one becomes the default", () => {
     const next = withControl(started(), SAMPLE_TILE_LAYER, "opacity", "7", NOW);
-    expect(next.controls[TILES]?.opacity).not.toBe("7");
+    expect(next.controls[TILES]?.opacity).toBe("0.8");
     const valid = withControl(
       started(),
       SAMPLE_TILE_LAYER,
@@ -323,6 +323,38 @@ describe("applyCatalogue", () => {
     );
     expect(next.enabled).toEqual([TILES]);
     expect(next.notice?.gone).toEqual([FEED]);
+  });
+
+  it("trims an Undo offer to the layers a refresh keeps, so a removed one is not turned on", () => {
+    const offer = { ids: [FEED, TILES], group: "Imagery" };
+    const next = applyCatalogue(
+      { ...started(), undo: offer },
+      ready([SAMPLE_TILE_LAYER]),
+      true,
+      NOW,
+    );
+    expect(next.undo).toEqual({ ids: [TILES], group: "Imagery" });
+  });
+
+  it("lets an Undo offer go when a refresh removes every layer in it", () => {
+    const next = applyCatalogue(
+      { ...started(), undo: { ids: [FEED], group: null } },
+      ready([SAMPLE_TILE_LAYER]),
+      true,
+      NOW,
+    );
+    expect(next.undo).toBeNull();
+  });
+
+  it("keeps an Undo offer when a refresh removes none of its layers", () => {
+    const offer = { ids: [TILES], group: null };
+    const next = applyCatalogue(
+      { ...started(), undo: offer },
+      ready([SAMPLE_TILE_LAYER, SAMPLE_FEED_LAYER]),
+      true,
+      NOW,
+    );
+    expect(next.undo).toBe(offer);
   });
 
   it("takes a list in once: the same state again changes no choice", () => {
