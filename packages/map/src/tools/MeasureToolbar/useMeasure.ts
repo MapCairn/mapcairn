@@ -1,20 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LatLng, UnitSystem } from "@mapcairn/core";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { useLatestRef } from "../../hooks/useLatestRef";
+import { useSessionSnapshot } from "../../hooks/useSessionSnapshot";
 import { useMessages } from "../../services";
-import { useAnnounce } from "../../ui/LiveRegion";
 import {
-  createMeasureSession,
   type MeasureMode,
+  type MeasureSession,
   measureReadout,
 } from "./measureSession";
 
 export type { MeasureMode } from "./measureSession";
 export { MEASURE_ANNOUNCE_DELAY_MS } from "./measureSession";
 
-/** What {@link useMeasure} returns. */
+/** What {@link useMeasureOf} returns. */
 export interface UseMeasure {
   /** Whether the points make an open line (`distance`) or a closed area (`area`). */
   readonly mode: MeasureMode;
@@ -41,34 +39,20 @@ export interface UseMeasure {
 }
 
 /**
- * The state of one measurement, from a `MeasureSession` that holds it outside
- * React: the points the user has placed, the mode and the total, worked out
- * with the core geodesic maths (WGS 84, not flat pixels).
- *
- * The total is announced through the app-wide announcer only after the points
- * have been still for `MEASURE_ANNOUNCE_DELAY_MS`, so adding points in quick
- * succession or dragging a vertex gives one announcement at the end, not one
- * per change. Nothing is announced before there is a total.
- * @param units - The unit system for the readout and the announcement.
+ * The state of one measurement, read from a `MeasureSession` that the map's
+ * mount makes and keeps: the points the user has placed, the mode and the
+ * total, worked out with the core geodesic maths (WGS 84, not flat pixels).
+ * The session announces the total after the points have been still, and it
+ * follows the units itself; this only words the readout.
+ * @param session - The measurement to read.
+ * @param units - The unit system for the readout.
  */
-export function useMeasure(units: UnitSystem): UseMeasure {
-  const announceRef = useLatestRef(useAnnounce());
+export function useMeasureOf(
+  session: MeasureSession,
+  units: UnitSystem,
+): UseMeasure {
   const messages = useMessages();
-  const [session] = useState(() =>
-    createMeasureSession({ announce: () => announceRef.current, units }),
-  );
-  const snapshot = useSyncExternalStore(
-    session.subscribe,
-    session.getSnapshot,
-    session.getSnapshot,
-  );
-
-  // A change of units is told to the session, which waits again to announce.
-  useEffect(() => {
-    session.setUnits(units);
-  }, [session, units]);
-  useEffect(() => session.dispose, [session]);
-
+  const snapshot = useSessionSnapshot(session);
   return {
     ...snapshot,
     readout: measureReadout(snapshot, units, messages),

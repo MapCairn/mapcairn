@@ -7,7 +7,7 @@ import {
   type LayerFeature,
   type LayerSource,
 } from "@mapcairn/core";
-import { createAbortable } from "../tools/sessionPlumbing";
+import { createAbortable } from "../session/sessionPlumbing";
 import type { Announce } from "../ui/LiveRegion";
 import type { SessionState } from "./dataLayersState";
 import { errorKind } from "./layerStatus";

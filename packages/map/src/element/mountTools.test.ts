@@ -184,6 +184,30 @@ describe("the locate tool", () => {
     );
   });
 
+  it("stops asking for the location when the map is removed", async () => {
+    const provider = locationProvider();
+    let signal: AbortSignal | undefined;
+    (provider.locate as ReturnType<typeof vi.fn>).mockImplementation(
+      (options?: { signal?: AbortSignal }) => {
+        signal = options?.signal;
+        return new Promise(() => {});
+      },
+    );
+    const element = container();
+    const handle = mountOn(element, harness(), {
+      tools: ["locate"],
+      services: { location: provider },
+    });
+    await drawn(handle);
+    (await button(element, "Locate me")).click();
+    await vi.waitFor(() => expect(signal).toBeDefined());
+    expect(signal?.aborted).toBe(false);
+
+    handle.destroy();
+
+    expect(signal?.aborted).toBe(true);
+  });
+
   it("fits a very coarse fix to a capped circle, at the closest zoom and with padding", async () => {
     const provider = locationProvider();
     (provider.locate as ReturnType<typeof vi.fn>).mockResolvedValue({

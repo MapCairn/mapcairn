@@ -55,6 +55,18 @@ export function useMessageStoreState(store: MessageStore): MessageStoreState {
 }
 
 /**
+ * The catalogue the ui speaks, given what a message store holds: the store's
+ * while the host offers languages, and else the services' own, which no store
+ * state replaces.
+ */
+export function activeMessages(
+  { messages, languages }: Pick<Services, "messages" | "languages">,
+  state: MessageStoreState,
+): MessageCatalogue {
+  return languages === undefined ? messages : state.messages;
+}
+
+/**
  * Keeps the catalogue the ui speaks, in one place for the whole tree, so a
  * language loads once however many components read it. It reads `core`'s
  * message store (see `createMessageStore`), which it makes from the services
@@ -89,16 +101,15 @@ export function ActiveMessagesProvider({
       ownStore.setServices({ messages, languages, settings, preferences });
     }
   }, [pageStore, ownStore, messages, languages, settings, preferences]);
-  const { messages: active, failed, retrying } = useMessageStoreState(store);
+  const state = useMessageStoreState(store);
+  const { failed, retrying } = state;
   const load = useMemo(
     () => ({ failed, retrying, retry: store.retry }),
     [failed, retrying, store],
   );
 
   return (
-    <ActiveMessagesContext.Provider
-      value={languages === undefined ? messages : active}
-    >
+    <ActiveMessagesContext.Provider value={activeMessages(services, state)}>
       <LanguageLoadContext.Provider
         value={languages === undefined ? null : load}
       >
