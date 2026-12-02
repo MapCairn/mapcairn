@@ -1,26 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { FocusTarget } from "@mapcairn/core";
 import {
   createContext,
   type ReactNode,
   useCallback,
   useContext,
-  useMemo,
-  useRef,
+  useState,
 } from "react";
 import { useLatestRef } from "../hooks/useLatestRef";
+import {
+  createFocusTargets,
+  type FocusName,
+  type FocusTargets,
+} from "./focusTargets";
 
-/** The controls focus can return to when a surface closes. */
-export type FocusName = FocusTarget;
+export type { FocusName } from "./focusTargets";
 
-interface FocusRegistryValue {
-  register(name: FocusName, element: HTMLElement | null): void;
-  restore(name: FocusName | null): void;
-  element(name: FocusName): HTMLElement | null;
-}
-
-const FocusRegistryContext = createContext<FocusRegistryValue | null>(null);
+const FocusRegistryContext = createContext<FocusTargets | null>(null);
 
 /** Props for {@link FocusRegistryProvider}. */
 export interface FocusRegistryProviderProps {
@@ -31,58 +27,28 @@ export interface FocusRegistryProviderProps {
 }
 
 /**
- * Remembers the elements that open surfaces, so closing a surface can put
- * focus back on the control that opened it, or on the map when that control is
- * gone. Safari does not focus buttons on click, so focus is always moved with
- * an explicit `focus()` call.
+ * Gives the chrome below it one set of focus targets (`createFocusTargets`),
+ * which remembers the controls that open surfaces so closing a surface can put
+ * focus back on the one that opened it.
  */
 export function FocusRegistryProvider({
   focusMap,
   children,
 }: FocusRegistryProviderProps) {
-  const elements = useRef(new Map<FocusName, HTMLElement>());
   const focusMapRef = useLatestRef(focusMap);
-
-  const register = useCallback(
-    (name: FocusName, target: HTMLElement | null) => {
-      if (target) {
-        elements.current.set(name, target);
-      } else {
-        elements.current.delete(name);
-      }
-    },
-    [],
-  );
-
-  const restore = useCallback(
-    (name: FocusName | null) => {
-      const element = name ? elements.current.get(name) : undefined;
-      if (element?.isConnected) {
-        element.focus();
-        return;
-      }
+  const [targets] = useState(() =>
+    createFocusTargets(() => {
       focusMapRef.current();
-    },
-    [focusMapRef],
-  );
-
-  const element = useCallback((name: FocusName) => {
-    const found = elements.current.get(name);
-    return found?.isConnected ? found : null;
-  }, []);
-
-  const value = useMemo(
-    () => ({ register, restore, element }),
-    [register, restore, element],
+    }),
   );
   return (
-    <FocusRegistryContext.Provider value={value}>
+    <FocusRegistryContext.Provider value={targets}>
       {children}
     </FocusRegistryContext.Provider>
   );
 }
 
-function useRegistry(): FocusRegistryValue {
+function useRegistry(): FocusTargets {
   const value = useContext(FocusRegistryContext);
   if (!value) {
     throw new Error(
