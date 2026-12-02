@@ -75,11 +75,11 @@ function haloPath(
  * An outline: the whole closed path while all of it is in sight, otherwise
  * the runs of visible points, each as an open line.
  */
-function outline(path: PlacedPath, className: string) {
+function outline(path: PlacedPath, className: string): TemplateResult<2> {
   if (path.closed && path.whole) {
     return haloPath(path.pixels, true, className);
   }
-  return visibleRuns(path).map((run) => haloPath(run, false, className));
+  return svg`${visibleRuns(path).map((run) => haloPath(run, false, className))}`;
 }
 
 function shapeClass(shape: DrawShape, selected: boolean): string {
@@ -115,7 +115,7 @@ function shapeTemplate(
       ? svg`<circle data-testid="draw-shape" data-shape-id=${shape.id} data-kind=${shape.kind} data-selected=${selectedMark} data-done=${doneMark} class=${selected ? styles.drawPointSelected : styles.drawPoint} cx=${roundPixel(at.x)} cy=${roundPixel(at.y)} r=${DRAW_POINT_RADIUS_PX}></circle>`
       : nothing;
   }
-  const group = (inside: unknown): OverlayDrawing =>
+  const group = (inside: OverlayDrawing): OverlayDrawing =>
     svg`<g data-testid="draw-shape" data-shape-id=${shape.id} data-kind=${shape.kind} data-selected=${selectedMark} data-done=${doneMark}>${inside}</g>`;
   if (shape.kind === "line") {
     return shape.vertices.length >= 2
@@ -151,14 +151,21 @@ function previewTemplate(
   if (draft.kind === "circle") {
     const radius = distanceMetres(first, hover);
     return radius > 0
-      ? svg`${outline(placePath(circleRing(first, radius, PREVIEW_RING_STEPS), true, placement), styles.measurePreview)}`
+      ? outline(
+          placePath(
+            circleRing(first, radius, PREVIEW_RING_STEPS),
+            true,
+            placement,
+          ),
+          styles.measurePreview,
+        )
       : nothing;
   }
   const path =
     draft.kind === "polygon" && draft.vertices.length >= 2
       ? [last, hover, first]
       : [last, hover];
-  return svg`${outline(placePath(path, false, placement), styles.measurePreview)}`;
+  return outline(placePath(path, false, placement), styles.measurePreview);
 }
 
 /** One handle: a circle for a vertex, a small one for a midpoint and a square for a radius. */

@@ -202,6 +202,33 @@ describe("drawTemplate", () => {
     expect(Number(midpoint?.getAttribute("r"))).toBe(4);
   });
 
+  it("draws a hovered midpoint, and a vertex that is both selected and hovered, two pixels larger", async () => {
+    const selection = { shapeId: "shape-1", vertex: 1 };
+    const handles = editHandlesFor([POLYGON], selection);
+    const midpointId = handles.find((handle) => handle.kind === "midpoint")?.id;
+    const hoveredMidpoint = await drawn({
+      shapes: [POLYGON],
+      selection,
+      handles,
+      hoveredHandle: midpointId ?? null,
+    });
+    const midpoint = handlesIn(hoveredMidpoint.svg).find(
+      (el) => el.getAttribute("data-handle-id") === midpointId,
+    );
+    expect(Number(midpoint?.getAttribute("r"))).toBe(6);
+    expect(midpoint?.getAttribute("data-hovered")).toBe("true");
+    const both = await drawn({
+      shapes: [POLYGON],
+      selection,
+      handles,
+      hoveredHandle: "shape-1:v:1",
+    });
+    const vertex = handlesIn(both.svg).find(
+      (el) => el.getAttribute("data-handle-id") === "shape-1:v:1",
+    );
+    expect(Number(vertex?.getAttribute("r"))).toBe(12);
+  });
+
   it("draws a circle's radius handle as a square", async () => {
     const selection = { shapeId: "shape-4", vertex: null };
     const { svg } = await drawn({
@@ -233,36 +260,74 @@ describe("drawTemplate", () => {
   });
 
   describe("preview", () => {
-    it("draws a dashed edge to the pointer for a line being drawn", async () => {
-      const { svg } = await drawn({
+    const PREVIEW = '[class*="measurePreview"]';
+    const previewsIn = (svg: SVGSVGElement, tag: string) => [
+      ...svg.querySelectorAll(`${tag}${PREVIEW}`),
+    ];
+    const pointsOf = (el: Element | undefined) =>
+      (el?.getAttribute("points") ?? "")
+        .split(" ")
+        .map((pair) => pair.split(",").map(Number) as [number, number]);
+
+    it("draws a dashed edge from the last vertex to the pointer for a line being drawn", async () => {
+      const hover = p(21, 11);
+      const { svg, adapter } = await drawn({
         shapes: [{ ...LINE, done: false }],
-        hover: p(21, 11),
+        hover,
       });
-      expect(svg.querySelectorAll("polyline").length).toBeGreaterThan(2);
+      const [edge, ...others] = previewsIn(svg, "polyline");
+      expect(others).toEqual([]);
+      const [from, to] = pointsOf(edge);
+      const last = adapter.project(LINE.vertices[1] as LatLng);
+      const at = adapter.project(hover);
+      expect(from?.[0]).toBeCloseTo(last.x, 1);
+      expect(from?.[1]).toBeCloseTo(last.y, 1);
+      expect(to?.[0]).toBeCloseTo(at.x, 1);
+      expect(to?.[1]).toBeCloseTo(at.y, 1);
     });
 
     it("closes back to the first vertex for a polygon being drawn", async () => {
-      const { svg } = await drawn({
+      const hover = p(21, 11);
+      const { svg, adapter } = await drawn({
         shapes: [{ ...POLYGON, done: false }],
-        hover: p(21, 11),
+        hover,
       });
-      const previews = [...svg.querySelectorAll("polyline")].filter(
-        (el) => (el.getAttribute("points") ?? "").split(" ").length === 3,
+      const points = pointsOf(previewsIn(svg, "polyline")[0]);
+      const [last, first] = [POLYGON.vertices[2], POLYGON.vertices[0]].map(
+        (position) => adapter.project(position as LatLng),
       );
-      expect(previews.length).toBeGreaterThan(0);
+      const at = adapter.project(hover);
+      expect(points).toHaveLength(3);
+      expect(points[0]?.[0]).toBeCloseTo(last?.x ?? Number.NaN, 1);
+      expect(points[1]?.[0]).toBeCloseTo(at.x, 1);
+      expect(points[1]?.[1]).toBeCloseTo(at.y, 1);
+      expect(points[2]?.[0]).toBeCloseTo(first?.x ?? Number.NaN, 1);
+      expect(points[2]?.[1]).toBeCloseTo(first?.y ?? Number.NaN, 1);
     });
 
-    it("draws a ring for a circle being drawn, but nothing at its own centre", async () => {
+    it("draws a ring through the pointer for a circle being drawn, but nothing at its own centre", async () => {
       const draft = { ...CIRCLE, radiusMetres: undefined, done: false };
       const away = await drawn({ shapes: [draft], hover: p(20.2, 10) });
-      expect(away.svg.querySelectorAll("polygon").length).toBeGreaterThan(0);
-      const centre = await drawn({ shapes: [draft], hover: p(20, 10) });
-      expect(centre.svg.querySelectorAll("polygon")).toHaveLength(0);
+      const [ring, ...others] = previewsIn(away.svg, "polygon");
+      expect(others).toEqual([]);
+      const points = pointsOf(ring);
+      expect(points).toHaveLength(48);
+      const centre = away.adapter.project(p(20, 10));
+      const through = away.adapter.project(p(20.2, 10));
+      const reach = Math.max(...points.map(([x]) => x ?? 0)) - centre.x;
+      expect(reach).toBeCloseTo(through.x - centre.x, 0);
+      const middle = await drawn({ shapes: [draft], hover: p(20, 10) });
+      expect(previewsIn(middle.svg, "polygon")).toHaveLength(0);
     });
 
     it("draws no preview without a pointer or without a shape being drawn", async () => {
       const finished = await drawn({ shapes: [POLYGON], hover: p(21, 11) });
       expect(finished.svg.querySelectorAll("polyline")).toHaveLength(0);
+      const empty = await drawn({
+        shapes: [{ ...LINE, vertices: [], done: false }],
+        hover: p(21, 11),
+      });
+      expect(empty.svg.querySelectorAll("polyline")).toHaveLength(0);
       const noPointer = await drawn({
         shapes: [{ ...LINE, done: false }],
       });
