@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { resolveText } from "@mapcairn/core";
+import { type MessageCatalogue, resolveText } from "@mapcairn/core";
 import type { BasemapFailureView } from "../controller/types";
-import { useMessages } from "../services";
 import { StatusMessage } from "../ui";
 
 /** Props for {@link BasemapFailureNotice}. */
 export interface BasemapFailureNoticeProps {
   readonly failure: BasemapFailureView;
+  /** The words, from the catalogue the map uses. */
+  readonly messages: MessageCatalogue;
   /** Goes back to the basemap the map kept. Dismissing the notice does the same. */
   readonly onGoBack: () => void;
 }
@@ -20,9 +21,9 @@ export interface BasemapFailureNoticeProps {
  */
 export function BasemapFailureNotice({
   failure,
+  messages,
   onGoBack,
 }: BasemapFailureNoticeProps) {
-  const messages = useMessages();
   const { t } = messages;
   return (
     <StatusMessage
