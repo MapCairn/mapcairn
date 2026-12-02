@@ -642,7 +642,11 @@ describe("the waiting line", () => {
     expect(status(mounted.element)).toBeNull();
     await vi.advanceTimersByTimeAsync(1);
     await drawNow();
-    expect(status(mounted.element)?.textContent).toContain(LINE);
+    expect(status(mounted.element)).not.toBeNull();
+    // The line fills its text two animation frames after it is drawn.
+    await vi.waitFor(() =>
+      expect(status(mounted.element)?.textContent).toContain(LINE),
+    );
   });
 
   it("shows for the I key too", async () => {
