@@ -42,7 +42,6 @@ import {
   withControl,
   withEnabled,
   withLayersOff,
-  withLoading,
   withOpened,
   withoutOffer,
   withUndone,
@@ -60,6 +59,7 @@ import {
 import { createDetailRequest } from "./detailRequest";
 import { identifiableLayers } from "./identifyRun";
 import { createIdentifyTap, type IdentifyResult } from "./identifyTap";
+import { createLayerLoads } from "./layerLoads";
 import type { LayerStatus } from "./layerStatus";
 import type {
   DataLayerState,
@@ -67,20 +67,8 @@ import type {
   SelectedFeature,
   TurnedOff,
 } from "./layerTypes";
-import { loadOutcome } from "./loadOutcome";
-import {
-  type AnnouncedStates,
-  type LimitedLayer,
-  reportLoad,
-  reportZoomLimits,
-} from "./loadReport";
-import {
-  planLoads,
-  rememberWindows,
-  viewZoomLimit,
-  type WantedLoad,
-  wantedLoads,
-} from "./loadRequests";
+import type { LimitedLayer } from "./loadReport";
+import { viewZoomLimit, wantedLoads } from "./loadRequests";
 import { startUndoCountdown } from "./undoCountdown";
 
 export { IDENTIFY_TIMEOUT_MS, MAX_IDENTIFY_LAYERS } from "./identifyRun";
@@ -385,20 +373,26 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   useLayoutEffect(() => {
     stateRef.current = state;
   }, [state]);
-  const requests = useRef(
-    new Map<string, { key: string; controller: AbortController }>(),
-  );
-  /** The request key each layer last settled for, so a settled layer is not loaded again. */
-  const loadedKeys = useRef(new Map<string, string>());
-  /** The window each query layer last asked for, remembered once its request is committed. */
-  const queryWindows = useRef(new Map<string, Bounds>());
-  const announcedStates = useRef<AnnouncedStates>(new Map());
-
   const byId = useMemo(
     () => new Map(definitions.map((definition) => [definition.id, definition])),
     [definitions],
   );
-  const latest = useLatestRef({ announce, definitions, now, layerSource });
+  const latest = useLatestRef({
+    announce,
+    definitions,
+    now,
+    isOffline,
+    layerSource,
+  });
+  const [loads] = useState(() =>
+    createLayerLoads({
+      layerSource,
+      update: setState,
+      now: () => latest.current.now(),
+      isOffline: () => latest.current.isOffline(),
+      announce: () => latest.current.announce,
+    }),
+  );
   const [detailRequest] = useState(() =>
     createDetailRequest({
       layerSource,
@@ -423,7 +417,7 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
     controls: state.controls,
     retries: state.retries,
     view: state.view,
-    windows: queryWindows.current,
+    windows: loads.windows,
     now: now(),
   });
   const signature = wanted.map(({ id, key }) => `${id} ${key}`).join("\n");
@@ -459,59 +453,17 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   // longer ask (turned off, or too far out). It runs after every commit: that
   // is cheap, and it needs no dependency list to keep in step with `wanted`.
   useEffect(() => {
-    rememberWindows(queryWindows.current, wanted);
+    loads.remember(wanted);
   });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the signatures are the triggers; everything else is read through refs or is stable.
   useEffect(() => {
-    reportZoomLimits(limited, announcedStates.current, announce);
+    loads.reportZoomLimits(limited);
   }, [limitedSignature]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the signature is the trigger; everything else is read through refs or is stable.
   useEffect(() => {
-    /** Starts one load, shows the layer as loading, and settles it when the source answers. */
-    const startLoad = (load: WantedLoad) => {
-      const { id, key, definition } = load;
-      const controller = new AbortController();
-      requests.current.set(id, { key, controller });
-      setState((current) => withLoading(current, load));
-      void loadOutcome(
-        layerSource,
-        load,
-        now,
-        controller.signal,
-        isOffline,
-      ).then((outcome) => {
-        // A load that was cancelled or replaced meanwhile is neither shown nor said.
-        if (!outcome || requests.current.get(id)?.controller !== controller) {
-          return;
-        }
-        requests.current.delete(id);
-        loadedKeys.current.set(id, key);
-        setState((current) => ({
-          ...current,
-          results: { ...current.results, [id]: outcome.result },
-        }));
-        reportLoad(
-          definition,
-          outcome.spoken,
-          announcedStates.current,
-          announce,
-        );
-      });
-    };
-
-    const plan = planLoads(wanted, requests.current, loadedKeys.current);
-    for (const id of plan.cancel) {
-      requests.current.get(id)?.controller.abort();
-      requests.current.delete(id);
-    }
-    for (const id of plan.forget) {
-      loadedKeys.current.delete(id);
-    }
-    for (const load of plan.start) {
-      startLoad(load);
-    }
+    loads.sync(wanted);
   }, [signature]);
 
   // The offer to undo lets go after UNDO_TIMEOUT_MS, counted from when it was
@@ -535,14 +487,11 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
 
   useEffect(
     () => () => {
-      for (const request of requests.current.values()) {
-        request.controller.abort();
-      }
-      requests.current.clear();
+      loads.dispose();
       identifyTap.dispose();
       detailRequest.abort();
     },
-    [detailRequest, identifyTap],
+    [detailRequest, identifyTap, loads],
   );
 
   /** Drops what the hook holds outside the state for these layers: their open request for an affected area, and what they last said. */
@@ -552,11 +501,9 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
       if (detail && ids.has(detail.layerId)) {
         detailRequest.abort();
       }
-      for (const id of ids) {
-        announcedStates.current.delete(id);
-      }
+      loads.forget(ids);
     },
-    [detailRequest],
+    [detailRequest, loads],
   );
 
   // Says a change to the catalogue, once, and lets go of what the layers that

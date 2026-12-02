@@ -371,6 +371,21 @@ describe("useDataLayers loading", () => {
         expect(said()).toEqual(["Sample query: 2 shown on the map."]);
       });
 
+      it("says what it found again once it is turned off and on", async () => {
+        const { result, source } = query();
+        source.setFeatures("sample-query", items(2));
+        act(() => result.current.setEnabled("sample-query", true));
+        act(() => result.current.setView(AREA, 12));
+        await waitFor(() => expect(said()).toHaveLength(1));
+        act(() => result.current.setEnabled("sample-query", false));
+        act(() => result.current.setEnabled("sample-query", true));
+        await waitFor(() => expect(said()).toHaveLength(2));
+        expect(said()).toEqual([
+          "Sample query: 2 shown on the map.",
+          "Sample query: 2 shown on the map.",
+        ]);
+      });
+
       it("says again when what it shows changes between loaded, capped and loaded", async () => {
         const { result, source } = query();
         source.setFeatures("sample-query", items(4));
