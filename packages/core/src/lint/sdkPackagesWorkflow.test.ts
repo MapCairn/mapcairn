@@ -41,13 +41,51 @@ describe("the SDK packages job in sdk-packages.yml", () => {
     expect(job).toContain("run: npm run consumer:check");
   });
 
-  it("installs the repository's own Chromium before the consumer check, which fails without it", () => {
+  it("installs the repository's own Chromium and WebKit before the consumer check, which fails without them", () => {
     const install = job.indexOf(
-      "run: npx --no-install playwright install --with-deps chromium",
+      "npx --no-install playwright install --with-deps chromium webkit",
     );
     expect(install).toBeGreaterThan(-1);
     expect(install).toBeLessThan(job.indexOf("run: npm run consumer:check"));
     expect(job.indexOf("run: npm ci --ignore-scripts")).toBeLessThan(install);
+  });
+
+  /*
+   * Issue 1240: the browser download took 34 seconds to 3 minutes on normal
+   * runs and 8 to 10 minutes when it stalled, and a stall used up the job's
+   * limit and cancelled it. A stalled attempt must be cut short and tried again
+   * inside the job's limit.
+   */
+  describe("the browser install", () => {
+    const step = job.slice(
+      job.indexOf("- name: Install Chromium and WebKit"),
+      job.indexOf("- name: Install the tarballs"),
+    );
+    const attempts = Number(/ATTEMPTS: (\d+)/.exec(step)?.[1]);
+    const attemptSeconds = Number(/ATTEMPT_SECONDS: (\d+)/.exec(step)?.[1]);
+    const jobMinutes = Number(/timeout-minutes: (\d+)/.exec(job)?.[1]);
+
+    it("cuts each attempt short with a limit, and kills what ignores it", () => {
+      expect(step).toMatch(
+        /timeout --kill-after=\d+ "\$ATTEMPT_SECONDS" npx --no-install playwright install --with-deps chromium webkit/,
+      );
+    });
+
+    it("tries again, and fails the step when every attempt fails", () => {
+      expect(attempts).toBeGreaterThan(1);
+      expect(step).toContain('for attempt in $(seq "$ATTEMPTS")');
+      expect(step).toContain("exit 0");
+      expect(step.trimEnd().endsWith("exit 1")).toBe(true);
+    });
+
+    it("keeps every attempt, a slow download and the other steps inside the job's limit", () => {
+      const normalMinutesOutsideTheInstall = 10;
+      const worstInstallMinutes = (attempts * attemptSeconds) / 60;
+      expect(attemptSeconds).toBeGreaterThan(180);
+      expect(jobMinutes).toBeGreaterThan(
+        worstInstallMinutes + normalMinutesOutsideTheInstall,
+      );
+    });
   });
 
   it("is the only job in its workflow, so the text above is all of it", () => {
