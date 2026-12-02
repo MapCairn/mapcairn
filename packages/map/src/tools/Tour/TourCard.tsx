@@ -8,7 +8,6 @@ import {
 } from "@mapcairn/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusElement, useFocusReturn } from "../../chrome/focusRegistry";
-import { useChromeSurface } from "../../chrome/MapChrome/chromeSurface";
 import type { MapController, TourView } from "../../controller/types";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
@@ -75,6 +74,12 @@ export interface TourCardProps {
   };
   /** The ending, after the last step. */
   readonly ending: TourCardCopy;
+  /**
+   * The card's slot is hidden (inert) because the sheet is modal or the bottom
+   * row has come up to it. The card takes no focus meanwhile, and gives focus
+   * up if it holds it.
+   */
+  readonly hidden: boolean;
 }
 
 /** Whether focus is inside the card now. */
@@ -101,7 +106,7 @@ function holdsFocus(card: Element | null): boolean {
  *   slot shows, because an inert element cannot take it. While a step is current, its control carries
  *   `data-tour-highlight` and is scrolled into view.
  */
-export function TourCard({ tour, welcome, ending }: TourCardProps) {
+export function TourCard({ tour, welcome, ending, hidden }: TourCardProps) {
   const cardRef = useRef<TourCardElement>(null);
   const handledFocus = useRef(0);
   const [announced, setAnnounced] = useState(false);
@@ -111,7 +116,6 @@ export function TourCard({ tour, welcome, ending }: TourCardProps) {
   const { reducedMotion } = usePreferences();
   const messages = useMessages();
   const elements = useLoadedPrivateElements();
-  const { tourHidden } = useChromeSurface();
   const { state, step, focusRequest } = tour;
   // A new object would draw the card again on every commit, so the words are
   // rebuilt only when what they depend on changes.
@@ -129,7 +133,7 @@ export function TourCard({ tour, welcome, ending }: TourCardProps) {
 
   useEffect(() => {
     const heading = cardRef.current?.heading;
-    if (focusRequest <= handledFocus.current || tourHidden || !heading) {
+    if (focusRequest <= handledFocus.current || hidden || !heading) {
       return;
     }
     heading.focus();
@@ -140,10 +144,10 @@ export function TourCard({ tour, welcome, ending }: TourCardProps) {
 
   // Runs before the browser applies `inert`, while focus is still in the card.
   useLayoutEffect(() => {
-    if (tourHidden && holdsFocus(cardRef.current)) {
+    if (hidden && holdsFocus(cardRef.current)) {
       restoreFocus(null);
     }
-  }, [tourHidden, restoreFocus]);
+  }, [hidden, restoreFocus]);
 
   const target = step?.target;
   useEffect(() => {

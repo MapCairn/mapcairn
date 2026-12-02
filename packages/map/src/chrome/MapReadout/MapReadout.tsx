@@ -7,7 +7,6 @@ import { useLandmarkName } from "../../host/useLandmarkName";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../../services";
-import { useChromeLayout } from "../layoutContext";
 import { elementHost } from "./MapReadout.css";
 import type { ReadoutElement } from "./ReadoutElement";
 import { readoutContent } from "./readoutContent";
@@ -22,13 +21,11 @@ export interface MapReadoutProps {
    */
   readonly latlng: LatLng | null;
   /**
-   * Whether to show the map's zoom level beside the coordinates. Left out, it
-   * follows the chrome layout: shown in the side panel layout and left out in
-   * the bottom sheet layout, which keeps the readout short on a small screen.
-   * Pass true or false to decide it yourself. The credits popover clears the
-   * readout either way.
+   * Whether to show the map's zoom level beside the coordinates. The chrome
+   * decides it from its layout, so the bottom sheet layout can keep the readout
+   * short on a small screen. The credits popover clears the readout either way.
    */
-  readonly showZoom?: boolean;
+  readonly showZoom: boolean;
   /**
    * Called when the pointer leaves the readout for anything but the map. The
    * map keeps the last position while the pointer moves from it onto the
@@ -46,8 +43,8 @@ export interface MapReadoutProps {
  * @remarks The readout is drawn by a private element (`ReadoutElement`),
  *   which fades the scale bar when it is idle. This part looks up the words,
  *   asks the map for its resolution and hands the element what it shows. It
- *   reads the map with `useMap()` and the layout with `useChromeLayout()`, so
- *   it must sit inside the map context and a `MapChrome`.
+ *   reads the map with `useMap()`, so it must sit inside the map context. It
+ *   reads nothing from the chrome: the layout reaches it as `showZoom`.
  */
 export function MapReadout({
   units,
@@ -56,12 +53,11 @@ export function MapReadout({
   onCursorLeave,
 }: MapReadoutProps) {
   const { adapter, view, hostElement } = useMap();
-  const { layout } = useChromeLayout();
   const { reducedMotion } = usePreferences();
   const messages = useMessages();
   const landmarkName = useLandmarkName("chrome.readout.label");
   const elements = useLoadedPrivateElements();
-  const zoom = (showZoom ?? layout === "panel") ? view.zoom : undefined;
+  const zoom = showZoom ? view.zoom : undefined;
   // The adapter stays the same object while the view moves, so it is asked on
   // each commit: its answer is what changes.
   const metresPerPixel = adapter?.metresPerPixel(view.center.lat) ?? null;

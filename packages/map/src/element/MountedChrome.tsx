@@ -6,7 +6,6 @@ import {
   type LatLng,
   type MessageKey,
   type SearchResult,
-  type UnitSystem,
 } from "@mapcairn/core";
 import {
   type ReactNode,
@@ -20,13 +19,10 @@ import {
 import {
   Attribution,
   creditsContent,
-  EndStack,
   endStackContent,
   FocusRegistryProvider,
   MapChrome,
-  MapReadout,
   type PinCardHandle,
-  useChromeLayout,
   useFocusReturn,
 } from "../chrome";
 import type { SheetGroup } from "../controller/surfaces";
@@ -36,7 +32,6 @@ import { landmarkName } from "../host/useLandmarkName";
 import {
   type DataLayers,
   IdentifyStatus,
-  MapKey,
   useIdentifyFeedback,
 } from "../layers";
 import {
@@ -55,6 +50,7 @@ import {
   type UseMeasure,
 } from "../tools";
 import { useAnnounce } from "../ui";
+import { ChromeEndStack, ChromeMapKey, ChromeReadout } from "./ChromeParts";
 import { connectionRetry } from "./connectionRetry";
 import { type HostContent, useHostText } from "./hostText";
 import { MountedBanners } from "./MountedBanners";
@@ -124,31 +120,6 @@ export interface MountedChromeProps {
   readonly cursor: LatLng | null;
   /** Says the pointer has left the map and the readout. */
   readonly onCursorLeave: () => void;
-}
-
-/** Props for {@link ChromeReadout}. */
-interface ChromeReadoutProps {
-  readonly units: UnitSystem;
-  readonly cursor: LatLng | null;
-  readonly onCursorLeave: () => void;
-}
-
-/**
- * The bottom-start readout. The cursor coordinates need a fine pointer. The
- * zoom level also needs the side panel layout, so a narrow window keeps the
- * coordinates but not the zoom, and a phone has neither: the readout stays as
- * short as the scale bar on a touch screen.
- */
-function ChromeReadout({ units, cursor, onCursorLeave }: ChromeReadoutProps) {
-  const { finePointer, layout } = useChromeLayout();
-  return (
-    <MapReadout
-      units={units}
-      latlng={finePointer ? cursor : null}
-      showZoom={finePointer && layout === "panel"}
-      onCursorLeave={onCursorLeave}
-    />
-  );
 }
 
 /**
@@ -352,7 +323,7 @@ function ChromeSlots({
       mainLandmark={mainLandmark}
       tour={tourParts.card}
       tourSide={tourParts.side}
-      mapKey={hasLayers ? <MapKey layers={layers} /> : undefined}
+      mapKey={hasLayers ? <ChromeMapKey layers={layers} /> : undefined}
       topStart={
         tools.has("search") ? (
           <SearchPill
@@ -363,7 +334,7 @@ function ChromeSlots({
         ) : undefined
       }
       endStack={
-        <EndStack
+        <ChromeEndStack
           content={endStackWords}
           zoomButtons={settings.zoomButtons}
           finePointer={finePointer}

@@ -10,10 +10,6 @@ import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
 import { FocusRegistryProvider, useFocusReturn } from "../focusRegistry";
-import {
-  ChromeSurfaceContext,
-  type ChromeSurfaceValue,
-} from "../MapChrome/chromeSurface";
 import { renderChrome } from "../MapChrome/chromeTestHarness";
 import { EndStack, type EndStackProps } from "./EndStack";
 import { elementHost } from "./EndStack.css";
@@ -44,6 +40,7 @@ function props(overrides: Partial<EndStackProps> = {}): EndStackProps {
     content: WORDS,
     zoomButtons: null,
     finePointer: true,
+    availableHeight: Number.POSITIVE_INFINITY,
     bearing: 0,
     onResetBearing: vi.fn(),
     mapOptionsOpen: false,
@@ -71,19 +68,6 @@ function props(overrides: Partial<EndStackProps> = {}): EndStackProps {
   };
 }
 
-function surface(
-  endStackMaxHeight: number | null,
-  endStackZoomHeight?: number | null,
-): ChromeSurfaceValue {
-  return {
-    publishSheetDetent: () => {},
-    publishPanelEdge: () => {},
-    endStackMaxHeight,
-    endStackZoomHeight,
-    tourHidden: false,
-  };
-}
-
 const TARGETS: readonly FocusTarget[] = [
   "map-options",
   "measure",
@@ -104,17 +88,12 @@ function Restorers() {
 
 const focusMap = vi.fn();
 
-function part(
-  overrides: Partial<EndStackProps> = {},
-  heights: ChromeSurfaceValue = surface(null),
-) {
+function part(overrides: Partial<EndStackProps> = {}) {
   return (
-    <ChromeSurfaceContext.Provider value={heights}>
-      <FocusRegistryProvider focusMap={focusMap}>
-        <EndStack {...props(overrides)} />
-        <Restorers />
-      </FocusRegistryProvider>
-    </ChromeSurfaceContext.Provider>
+    <FocusRegistryProvider focusMap={focusMap}>
+      <EndStack {...props(overrides)} />
+      <Restorers />
+    </FocusRegistryProvider>
   );
 }
 
@@ -361,24 +340,32 @@ describe("EndStack", () => {
 
     it("yields to a short stack by default, comes back with room, and stays when asked for", () => {
       const needed = endStackMinHeightForZoom(false, true, true);
-      const { rerenderChrome } = renderChrome(part({}, surface(needed - 1)));
+      const { rerenderChrome } = renderChrome(
+        part({ availableHeight: needed - 1 }),
+      );
       expect(zoomGroup()).toBeNull();
       expect(stack().dataset.zoomYielded).toBe("true");
 
-      rerenderChrome(part({}, surface(needed)));
+      rerenderChrome(part({ availableHeight: needed }));
       expect(zoomGroup()).toBeInTheDocument();
       expect(stack().dataset.zoomYielded).toBe("false");
 
-      rerenderChrome(part({ zoomButtons: true }, surface(10)));
+      rerenderChrome(part({ zoomButtons: true, availableHeight: 10 }));
+      expect(zoomGroup()).toBeInTheDocument();
+    });
+
+    it("has all the room it needs with no limit", () => {
+      renderChrome(part({ availableHeight: Number.POSITIVE_INFINITY }));
+
       expect(zoomGroup()).toBeInTheDocument();
     });
 
     it("needs more room while the compass shows", () => {
       renderChrome(
-        part(
-          { bearing: 30 },
-          surface(endStackMinHeightForZoom(false, true, true)),
-        ),
+        part({
+          bearing: 30,
+          availableHeight: endStackMinHeightForZoom(false, true, true),
+        }),
       );
 
       expect(zoomGroup()).toBeNull();
@@ -391,10 +378,13 @@ describe("EndStack", () => {
       "counts %s among what needs room",
       (_name, without, directions, draw) => {
         const needed = endStackMinHeightForZoom(false, directions, draw);
-        const { rerenderChrome } = renderChrome(part(without, surface(needed)));
+        const availableHeight = needed;
+        const { rerenderChrome } = renderChrome(
+          part({ ...without, availableHeight }),
+        );
         expect(zoomGroup()).toBeInTheDocument();
 
-        rerenderChrome(part({}, surface(needed)));
+        rerenderChrome(part({ availableHeight }));
 
         expect(zoomGroup()).toBeNull();
       },
@@ -409,55 +399,29 @@ describe("EndStack", () => {
           onDraw: undefined,
           [handler]: undefined,
         };
-        const { rerenderChrome } = renderChrome(part(three, surface(needed)));
+        const { rerenderChrome } = renderChrome(
+          part({ ...three, availableHeight: needed }),
+        );
         expect(zoomGroup()).toBeInTheDocument();
 
-        rerenderChrome(part(three, surface(needed - 1)));
+        rerenderChrome(part({ ...three, availableHeight: needed - 1 }));
 
         expect(zoomGroup()).toBeNull();
       },
     );
 
-    it("is judged by the height without status messages where one is given", () => {
+    it("keeps the same Zoom in button, and its focus, while the height changes without crossing the limit", () => {
       const needed = endStackMinHeightForZoom(false, true, true);
       const { rerenderChrome } = renderChrome(
-        part({}, surface(needed - 100, needed)),
+        part({ availableHeight: needed + 50 }),
       );
-      expect(zoomGroup()).toBeInTheDocument();
       const zoomIn = button("Zoom in");
       zoomIn.focus();
 
-      rerenderChrome(part({}, surface(needed + 50, needed)));
+      rerenderChrome(part({ availableHeight: needed }));
+
       expect(button("Zoom in")).toBe(zoomIn);
       expect(zoomIn).toHaveFocus();
-
-      rerenderChrome(part({}, surface(needed + 50, needed - 1)));
-      expect(zoomGroup()).toBeNull();
-      expect(stack().dataset.zoomYielded).toBe("true");
-    });
-
-    it("keeps the same Zoom in button, and its focus, when a message comes and goes", () => {
-      const tall = endStackMinHeightForZoom(false, true, true) + 50;
-      const short = tall - 150;
-      const { rerenderChrome } = renderChrome(part({}, surface(tall, tall)));
-      const zoomIn = button("Zoom in");
-      zoomIn.focus();
-
-      rerenderChrome(part({}, surface(short, tall)));
-      expect(button("Zoom in")).toBe(zoomIn);
-      expect(zoomIn).toHaveFocus();
-
-      rerenderChrome(part({}, surface(tall, tall)));
-      expect(button("Zoom in")).toBe(zoomIn);
-      expect(zoomIn).toHaveFocus();
-    });
-
-    it("falls back to the stack's own height where none is given", () => {
-      const needed = endStackMinHeightForZoom(false, true, true);
-
-      renderChrome(part({}, surface(needed - 1, null)));
-
-      expect(zoomGroup()).toBeNull();
     });
   });
 });

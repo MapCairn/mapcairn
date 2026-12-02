@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import type { MapController, TourView } from "../controller/types";
 import { useMap } from "../host";
-import { TourCard, tourCardTour } from "../tools";
+import { tourCardTour } from "../tools";
+import { ChromeTourCard } from "./ChromeParts";
 import type { MountTour } from "./types";
 
 /** What the chrome of a mounted map takes from its tour. */
@@ -35,7 +36,7 @@ export function useMountedTour(
   const shown = view.state.status !== "off" && !loading && error === null;
   return {
     card: shown ? (
-      <TourCard
+      <ChromeTourCard
         tour={tourCardTour(view, controller)}
         welcome={tour.welcome}
         ending={tour.ending}

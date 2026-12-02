@@ -11,8 +11,10 @@ import { createContext, useContext } from "react";
  *   bottom slots at full) and, in the panel layout, the panel's right edge
  *   (to move bottom-start clear of it). The `Sheet` publishes both here,
  *   next to the top edge it publishes through `useChromeLayout()`. Going the
- *   other way, `MapChrome` tells the `EndStack` how tall it may be, so the
- *   zoom group can yield on short screens.
+ *   other way, `MapChrome` says how tall the end stack may be and whether the
+ *   tour card's slot is hidden. The parts take those as properties: the glue
+ *   in `element/ChromeParts.tsx` reads them with `useEndStackHeight` and
+ *   `useTourHidden` and passes them on.
  */
 export interface ChromeSurfaceValue {
   /** The sheet publishes its detent while open in the sheet layout, else null. */
@@ -56,4 +58,19 @@ export const ChromeSurfaceContext =
  */
 export function useChromeSurface(): ChromeSurfaceValue {
   return useContext(ChromeSurfaceContext);
+}
+
+/**
+ * The height the end stack may judge its zoom group by: the height without
+ * status messages where the chrome gives one, else the stack's own, and no
+ * limit before the first measurement.
+ */
+export function useEndStackHeight(): number {
+  const { endStackMaxHeight, endStackZoomHeight } = useChromeSurface();
+  return endStackZoomHeight ?? endStackMaxHeight ?? Number.POSITIVE_INFINITY;
+}
+
+/** Whether the tour card's slot is hidden now. */
+export function useTourHidden(): boolean {
+  return useChromeSurface().tourHidden;
 }
