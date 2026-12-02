@@ -19,7 +19,7 @@ pnpm add @mapcairn/map @mapcairn/core @mapcairn/theme
 yarn add @mapcairn/map @mapcairn/core @mapcairn/theme
 ```
 
-`@mapcairn/core` and `@mapcairn/theme` are peer dependencies, listed in the install line because Yarn does not install peers; the examples below import from `core` too. React and React DOM 19 are peer dependencies as well, because the interface inside the element is still drawn with React, and your app already has them.
+`@mapcairn/core` and `@mapcairn/theme` are peer dependencies, listed in the install line because Yarn does not install peers; the examples below import from `core` too. The package has no React dependency, and the element needs no front-end framework: it is a standard custom element, tested in a plain HTML page and in a Vite app with React. Checks for Vue, Svelte and Angular are being added.
 
 The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported.
 

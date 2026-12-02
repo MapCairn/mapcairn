@@ -310,9 +310,7 @@ describe("the product page stands on its own", () => {
   });
 
   it("installs the umbrella from the default npm tag, as the README does, with no tag after the package name", async () => {
-    expect(INSTALL_COMMAND).toBe(
-      "npm install @mapcairn/sdk react react-dom maplibre-gl",
-    );
+    expect(INSTALL_COMMAND).toBe("npm install @mapcairn/sdk maplibre-gl");
     expect(README).toContain(INSTALL_COMMAND);
     expect(await markdownLoader().text()).not.toContain("@next");
     expect(await llmsLoader().text()).not.toContain("@next");
@@ -556,7 +554,7 @@ describe("the product page stands on its own", () => {
       "The reference site runs on it in production",
     );
     expect(ready).toHaveTextContent(
-      "The published packages are checked in a plain Vite and React app in Chromium. The reference site's browser tests run in Chromium and WebKit.",
+      "The published packages are checked in a plain HTML page and in a plain Vite and React app in Chromium. The reference site's browser tests run in Chromium and WebKit.",
     );
     // True of the latest release until one carries the browser route.
     expect(ready).toHaveTextContent(
@@ -587,10 +585,14 @@ describe("the product page stands on its own", () => {
     expect(fit).toHaveTextContent("a ready-made, accessible map interface");
   });
 
-  it("answers which frameworks it works with in the same words as the readiness text: React 19, a bundler that handles CSS, only Vite tried", () => {
+  it("answers which frameworks it works with in the same words as the readiness text: a custom element tested with plain HTML and React, a bundler that handles CSS, only Vite tried", () => {
     renderPage();
-    expect(section("Questions")).toHaveTextContent(
-      "React 19, with a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. Only Vite has been tried.",
+    const questions = section("Questions");
+    expect(questions).toHaveTextContent(
+      "It is tested in a plain HTML page and in a Vite app with React. Checks for Vue, Svelte and Angular are being added.",
+    );
+    expect(questions).toHaveTextContent(
+      "An app that builds its own bundle needs a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. Only Vite has been tried.",
     );
   });
 
@@ -968,8 +970,11 @@ describe("the embedding example", () => {
   });
 
   it("is the same three files in the walkthrough the page links, character for character", () => {
+    const viteApp = GET_STARTED.slice(
+      GET_STARTED.indexOf("\n## An app with Vite"),
+    );
     for (const { language, code } of EMBED_EXAMPLE_FILES) {
-      expect(codeBlocks(GET_STARTED, language)).toEqual([code]);
+      expect(codeBlocks(viteApp, language)).toEqual([code]);
     }
   });
 

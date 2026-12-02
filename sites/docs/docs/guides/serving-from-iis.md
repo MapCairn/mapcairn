@@ -13,13 +13,13 @@ Put a MapCairn map in a page that IIS serves, with no Node on the server, includ
 
 ## What exists today
 
-There are two ways to put the map on a page. A page that needs no build step can use `@mapcairn/sdk/browser`: a stylesheet and module scripts, copied from the package. It is not in `0.2.0` or any earlier release. [A map on a server-rendered page, without React](browser-route.md) says which files to copy and how to draw the map, and its [policy](content-security-policy.md#the-browser-route) differs from a bundle's in how the worker starts. For those files, skip "Build the bundle" below. "Media types", "Compression" and the response headers apply to them too. Only some of their names hold a hash, so give `browser.js`, `browser-element.js` and `browser.css` a lifetime you can wait out when you upgrade.
+There are two ways to put the map on a page. A page that needs no build step can use `@mapcairn/sdk/browser`: a stylesheet and module scripts, copied from the package. It is not in `0.2.0` or any earlier release. [A map on a plain or server-rendered page](browser-route.md) says which files to copy and how to draw the map, and its [policy](content-security-policy.md#the-browser-route) differs from a bundle's in how the worker starts. For those files, skip "Build the bundle" below. "Media types", "Compression" and the response headers apply to them too. Only some of their names hold a hash, so give `browser.js`, `browser-element.js` and `browser.css` a lifetime you can wait out when you upgrade.
 
 The rest of this section and "Build the bundle" are for a page that builds an entry of its own, which imports the SDK and registers the `<mapcairn-map>` element with `defineMapCairnElement`, as [`examples/embed`](https://github.com/MapCairn/mapcairn/blob/main/examples/embed/README.md) does. The element is in the release after `0.2.0`, which is not published yet.
 
 An app that builds its own entry installs `@mapcairn/sdk`, which holds the whole SDK. A real map needs the adapter, `@mapcairn/adapter-maplibre` (also at `@mapcairn/sdk/adapter-maplibre`), with `maplibre-gl` and a URL for the engine's worker that your server serves; [Show a real map](extending.md#show-a-real-map) has the steps. `examples/embed` runs on the SDK's fakes and draws no map.
 
-The packages are ESM only. `@mapcairn/theme/tokens.css` and `@mapcairn/map/styles.css` are plain CSS files, so no vanilla-extract plugin is needed, and React 19 and `react-dom` are peer dependencies of `@mapcairn/map`: the interface inside the element runs on them, and your entry need not import them.
+The packages are ESM only. `@mapcairn/theme/tokens.css` and `@mapcairn/map/styles.css` are plain CSS files, so no vanilla-extract plugin is needed, and `@mapcairn/map` has no React dependency.
 
 ## Build the bundle
 

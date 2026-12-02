@@ -14,15 +14,15 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16543/badge)](https://www.bestpractices.dev/projects/16543)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MapCairn/mapcairn/badge)](https://scorecard.dev/viewer/?uri=github.com/MapCairn/mapcairn)
 
-**MapCairn is an open-source SDK for maps that serve the public.** Five packages put an interface on MapLibre GL JS for teams building public-interest maps, such as open data and hazard maps, who would rather spend their time on the data than on the controls around it. The interface has search, measuring and drawing tools, a layers panel and a design system that targets WCAG 2.2 AA in a light and a dark theme. Open data layers are written as data, and every service the map talks to sits behind a small interface, so it can be replaced or faked in a test. The reference site has no accounts, sets no cookies and counts only cookieless page views ([`PRIVACY.md`](PRIVACY.md)), and it offers English and Afrikaans.
+**MapCairn is an open-source SDK for maps that serve the public.** Five packages put an interface on MapLibre GL JS for teams building public-interest maps, such as open data and hazard maps, who would rather spend their time on the data than on the controls around it. The interface is one standard custom element, `<mapcairn-map>`, so a page needs no front-end framework to use it, and a framework that supports custom elements can host it. It has search, measuring and drawing tools, a layers panel and a design system that targets WCAG 2.2 AA in a light and a dark theme. Open data layers are written as data, and every service the map talks to sits behind a small interface, so it can be replaced or faked in a test. The reference site has no accounts, sets no cookies and counts only cookieless page views ([`PRIVACY.md`](PRIVACY.md)), and it offers English and Afrikaans.
 
 This repository also holds the playground, a reference site built from the SDK's packages.
 
 ```bash
-npm install @mapcairn/sdk react react-dom maplibre-gl
+npm install @mapcairn/sdk maplibre-gl
 ```
 
-[`@mapcairn/sdk`](https://www.npmjs.com/package/@mapcairn/sdk) is the umbrella package on npm. It needs React 19, `maplibre-gl` 6.18 or later and an ESM bundler that handles CSS imports (tested with Vite), and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists what is tested, and [Embed a map](#embed-a-map) shows a whole app.
+[`@mapcairn/sdk`](https://www.npmjs.com/package/@mapcairn/sdk) is the umbrella package on npm. It needs `maplibre-gl` 6.18 or later, and an app that builds its own bundle needs an ESM bundler that handles CSS imports (tested with Vite) and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`. A page with no build step serves files copied from the package instead. The map is a standard custom element, so it is built to work wherever custom elements do. It is tested in a plain HTML page and in a Vite app with React. Checks for Vue, Svelte and Angular are being added. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists what is tested, and [Use the element in a plain HTML page](#use-the-element-in-a-plain-html-page) shows a whole page, and [Embed a map](#embed-a-map) a whole app with a bundler.
 
 <p>
   <picture>
@@ -35,13 +35,57 @@ The playground in its light and dark themes, with the earthquakes layer on and a
 
 **Status:** pre-1.0. While the version starts with `0.`, a minor release (the middle number) can contain a breaking change to the public API and a patch release (the last number) is not meant to, so a caret range takes patch releases but not the next minor release. The [changelog](CHANGELOG.md) names each breaking change the release finds, and [what counts as the public API](https://docs.mapcairn.com/guides/public-api/) says what is covered.
 
+## Use the element in a plain HTML page
+
+The shortest route is a page with no build step and no script of its own. Copy the files of `@mapcairn/sdk/browser` out of the installed package into a folder your site serves, here `mapcairn/`. These files are not in `0.2.0` or any earlier release.
+
+```bash
+mkdir -p mapcairn
+cp node_modules/@mapcairn/sdk/dist/browser.css node_modules/@mapcairn/sdk/dist/browser.js node_modules/@mapcairn/sdk/dist/browser-*.js mapcairn/
+```
+
+Then load the stylesheet and the module that registers the element, and write the tag:
+
+```html
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My map</title>
+    <link rel="stylesheet" href="/mapcairn/browser.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <script type="module" src="/mapcairn/browser-element.js"></script>
+  </head>
+  <body>
+    <mapcairn-map latitude="-33.92" longitude="18.42" zoom="11" label="Cape Town" tools="measure settings"></mapcairn-map>
+  </body>
+</html>
+```
+
+`page.css` gives the map its height and removes the body margin, because the SDK sets neither:
+
+```css
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+mapcairn-map {
+  height: 100%;
+}
+```
+
+This draws the built-in basemaps, zoom and compass controls, the credits, the scale, measuring and settings, and needs no provider. Besides the files you served, it requests only the basemap's files from `https://tiles.openfreemap.org`. [A map on a plain or server-rendered page](https://docs.mapcairn.com/guides/browser-route/) says which files to serve, how to give the element providers and layers, and which Content Security Policy to use, and [`examples/browser`](examples/browser/README.md) is a page that runs under it. A page with no build step also has `mountMap(element)`, a function that does the same from a script.
+
 ## Embed a map
 
-The install command at the top of this page installs `@mapcairn/sdk`. It is the one package most apps need: it holds the whole SDK, with one stylesheet and two import paths, the map element's definition from the root and the MapLibre adapter that draws the map from a subpath. React is a peer dependency and `maplibre-gl` is a required peer, because the adapter needs the engine, so a strict package manager wants both listed in that command.
+The install command at the top of this page installs `@mapcairn/sdk`. It is the one package most apps need: it holds the whole SDK, with one stylesheet and two import paths, the map element's definition from the root and the MapLibre adapter that draws the map from a subpath. `maplibre-gl` is a required peer, because the adapter needs the engine, so a strict package manager wants it listed in that command. The SDK has no React dependency.
 
-`@mapcairn/sdk` re-exports `core`, `map` and `theme` from its root, and the MapLibre adapter at `@mapcairn/sdk/adapter-maplibre`. Its root never imports the engine, so an app that does not import the subpath carries none. Its stylesheet is the three the packages ship, in order: tokens, the map's, the engine's. The individual packages are the advanced option, for a host that wants fewer dependencies: `core` has no React or browser dependency, `theme` installs without the interface, and the adapter is a package of its own (see [Packages](#packages)). [`packages/sdk/README.md`](packages/sdk/README.md) lists the entry points and says how to keep one copy of a package when you also list it directly.
+`@mapcairn/sdk` re-exports `core`, `map` and `theme` from its root, and the MapLibre adapter at `@mapcairn/sdk/adapter-maplibre`. Its root never imports the engine, so an app that does not import the subpath carries none. Its stylesheet is the three the packages ship, in order: tokens, the map's, the engine's. The individual packages are the advanced option, for a host that wants fewer dependencies: `core` has no browser dependency, `theme` installs without the interface, and the adapter is a package of its own (see [Packages](#packages)). [`packages/sdk/README.md`](packages/sdk/README.md) lists the entry points and says how to keep one copy of a package when you also list it directly.
 
-A map that shows is three files in a Vite project: the page, a style sheet that gives the map a height, and the entry file. Together they are a whole app. It draws a `<mapcairn-map>` element, with the interface around the map and a search box at the top, and builds its services with the MapLibre adapter. The adapter needs the URL of the engine's worker file, which in a Vite app is the bundler's own worker URL import.
+An app that builds its own bundle registers the same element and gives it its services as a property. A map that shows is three files in a Vite project: the page, a style sheet that gives the map a height, and the entry file. Together they are a whole app. It draws a `<mapcairn-map>` element, with the interface around the map and a search box at the top, and builds its services with the MapLibre adapter. The adapter needs the URL of the engine's worker file, which in a Vite app is the bundler's own worker URL import.
 
 `index.html`:
 
@@ -133,7 +177,7 @@ default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: bl
 
 [`examples/embed`](examples/embed/README.md) is a larger app on the fakes: two themed maps drawn with the `<mapcairn-map>` element, with a search provider and layers of its own and a WebMCP tool, written against `core`, `map` and `theme` directly, so that CI proves their entry points. A test fails if the app above imports a name that its package's public API report does not list, and another compiles the block as an outside app would write it. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) lists what an app provides around it, including the font, which the app above leaves to the system. Whether the SDK should ship base styles or stable alias properties for theming is not decided.
 
-The SDK does not depend on the playground's framework. The playground is a server-rendered React 19 app on React Router, Vite and Cloudflare Workers, but the SDK packages import neither React Router nor MapLibre, the one that uses React (`map`) takes it as a peer, and `examples/embed` is a plain Vite and React app. The SDK's styles are compiled to plain stylesheets, so it needs no vanilla-extract plugin and should render in any React 19 app whose bundler handles a CSS import, though no other framework has been tried here. A page without React can use `@mapcairn/sdk/browser`, a stylesheet and module scripts with `mountMap` and a `<mapcairn-map>` element, which is not in `0.2.0` or any earlier release; [A map on a server-rendered page, without React](https://docs.mapcairn.com/guides/browser-route/) says how, and [`examples/browser`](examples/browser/README.md) is a plain HTML page. `core` and the adapter also work without React and without the SDK's interface, as [`examples/headless`](examples/headless/README.md) shows in plain TypeScript. [Serving MapCairn from IIS](https://docs.mapcairn.com/guides/serving-from-iis/) covers serving the SDK from IIS and a server-rendered page; it was checked against Microsoft's documentation and not run on a Windows server.
+The SDK does not depend on a front-end framework, or on the playground's. `<mapcairn-map>` is a standard custom element: a page sets properties on it and listens to its `mapcairn-*` events, which any framework that supports custom elements can do, so the SDK is built to work wherever they do. Two setups are tested: plain JavaScript, in [`examples/browser`](examples/browser/README.md) and in the Vite app above, and React 19, in [`examples/embed`](examples/embed/README.md), a plain Vite and React app. In React, call `defineMapCairnElement()` before the first render, because React sets an object as a property only on an element that is already defined, and import `@mapcairn/sdk/browser/react-jsx` once to type the tag in JSX. Checks for Vue, Svelte and Angular are being added. The playground is a server-rendered React 19 app on React Router, Vite and Cloudflare Workers, and no SDK package imports React Router. The SDK's styles are compiled to plain stylesheets, so it needs no vanilla-extract plugin. `@mapcairn/sdk/browser` is the route for a page with no bundler, and is not in `0.2.0` or any earlier release; [A map on a plain or server-rendered page](https://docs.mapcairn.com/guides/browser-route/) says how. `core` and the adapter also work without the SDK's interface, as [`examples/headless`](examples/headless/README.md) shows in plain TypeScript. [Serving MapCairn from IIS](https://docs.mapcairn.com/guides/serving-from-iis/) covers serving the SDK from IIS and a server-rendered page; it was checked against Microsoft's documentation and not run on a Windows server.
 
 ## Try the playground
 
@@ -197,7 +241,7 @@ Feeds, polygons and lines with patterns, heatmaps, vector tiles and queries for 
 
 It fits a team that:
 
-- wants a complete, accessible map interface in its pages, as one element, rather than a blank canvas;
+- wants a complete, accessible map interface in its pages, as one standard custom element, rather than a blank canvas;
 - shows open data from providers the browser can reach directly, and wants each layer requested only when a person turns it on;
 - wants to test its map interface without a browser or WebGL, against fakes;
 - can offer its app's source, under AGPL-3.0-only (which allows commercial use), to the people who use it (see [Licence](#licence)).
@@ -238,7 +282,7 @@ npm run dev
 
 ## Packages
 
-Most apps install only `@mapcairn/sdk`. The packages inside it are published on their own too, and each is the advanced option, for a host that wants fewer dependencies or only one piece. A host that brings its own interface can use just `core` and the adapter, with no React: [Build a map without React](https://docs.mapcairn.com/guides/without-react/).
+Most apps install only `@mapcairn/sdk`. The packages inside it are published on their own too, and each is the advanced option, for a host that wants fewer dependencies or only one piece. A host that brings its own interface can use just `core` and the adapter: [Build a map without React](https://docs.mapcairn.com/guides/without-react/).
 
 | Package                                                             | Provides                                                                                                                                      |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -254,31 +298,31 @@ Most apps install only `@mapcairn/sdk`. The packages inside it are published on 
 
 The [documentation site](https://docs.mapcairn.com/) is built from [`sites/docs`](sites/docs) and served at its own hostname, `docs.mapcairn.com` ([plan 0017](docs/plans/0017-documentation-site.md)). Start with its [Get started](https://docs.mapcairn.com/get-started/) page. It also holds a page for each common task, the API reference generated from the packages, the roadmap, a changelog page for each release and a troubleshooting page, and it searches its own text in the browser. Its pages are available as Markdown, one file each, in [`/llms.txt`](https://docs.mapcairn.com/llms.txt) (an index with each page's size, and the full text split by area into files of at most 150,000 bytes; [`/llms-full.txt`](https://docs.mapcairn.com/llms-full.txt) lists those files and holds no page text), and as data in [`/pages.json`](https://docs.mapcairn.com/pages.json) and [`/api.json`](https://docs.mapcairn.com/api.json). The guides for people who use or extend the SDK or the reference site are its pages, and the links below go to them; the site builds its Architecture and Design system pages from `ARCHITECTURE.md` and `DESIGN.md`, which stay in the repository, cutting each by section into an overview and shorter pages. The rows with a file name are files in the repository.
 
-| Document                                                                               | Covers                                                                                                                  |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md)                                                   | Layers, ports and adapters, the map adapter, adding an adapter                                                          |
-| [`DESIGN.md`](DESIGN.md)                                                               | Tokens, layout slots, accessibility contracts and the lint rules                                                        |
-| [The public API](https://docs.mapcairn.com/guides/public-api/)                         | What counts as the SDK's public API beyond its exports, the API reports and how a change is classed                     |
-| [Embed a map](https://docs.mapcairn.com/guides/embed-a-map/)                           | What each part of the Get started app does, and a Content Security Policy to start from; the product page links it      |
-| [Extending MapCairn](https://docs.mapcairn.com/guides/extending/)                      | Embedding the SDK, and adding a basemap, a data layer, a search or routing provider, an adapter                         |
-| [Layer definitions](https://docs.mapcairn.com/guides/layer-definitions/)               | What a data layer definition holds, with a working example for each kind of layer                                       |
-| [What the AGPL means for your project](https://docs.mapcairn.com/guides/licence/)      | What the AGPL means for your project, for people who know MIT, Apache-2.0 and GPL-3.0                                   |
-| [Translate the SDK](https://docs.mapcairn.com/guides/translate-the-sdk/)               | Another language, a choice of languages, translating definitions, your own message-format library                       |
-| [Serving layers to MapCairn](https://docs.mapcairn.com/guides/serving-layers/)         | Which layer kind to serve from your own server, what each costs, and OGC API Features, WMS and WMTS layers              |
-| [Content Security Policy](https://docs.mapcairn.com/guides/content-security-policy/)   | The Content Security Policy a page hosting the SDK needs, and why                                                       |
-| [A map without React](https://docs.mapcairn.com/guides/browser-route/)                 | `@mapcairn/sdk/browser` on a plain or server-rendered page: the files to serve, the height and labels, fonts and limits |
-| [Serving MapCairn from IIS](https://docs.mapcairn.com/guides/serving-from-iis/)        | Serving a build of the SDK from IIS and from a server-rendered page such as a Razor page                                |
-| [Using the reference site](https://docs.mapcairn.com/guides/using-the-reference-site/) | Using the playground: search, saving the map, choosing between features, drawing, import and export                     |
-| [Capability matrix](https://docs.mapcairn.com/guides/capability-matrix/)               | What a GIS application needs, what MapCairn has, partly has or lacks, and the issue for each gap                        |
-| [Performance](https://docs.mapcairn.com/guides/performance/)                           | What was measured for Lighthouse, what was tried and what was left alone                                                |
-| [`docs/guides/product-captures.md`](docs/guides/product-captures.md)                   | How the product page's pictures of the playground are taken again, their budgets and their credits                      |
-| [`docs/guides/working-with-agents.md`](docs/guides/working-with-agents.md)             | Using a coding agent on this repository: what each one reads and how to start                                           |
-| [`docs/guides/personal-preferences.md`](docs/guides/personal-preferences.md)           | Keeping your own working style for a coding agent in a git-ignored file, not in the shared rules                        |
-| [`docs/plans/`](docs/plans/README.md)                                                  | Numbered plans for work not yet built                                                                                   |
-| [`GOVERNANCE.md`](.github/GOVERNANCE.md)                                               | The maintainer role, how decisions are made, and what is not yet covered                                                |
-| [`ROADMAP.md`](ROADMAP.md)                                                             | What the project intends to do in the next twelve months, and what it will not do                                       |
-| [`docs/assurance-case.md`](docs/assurance-case.md)                                     | Security requirements, trust boundaries, threat model and the evidence for each                                         |
-| [`AGENTS.md`](AGENTS.md)                                                               | Working rules for people and AI changing the code                                                                       |
+| Document                                                                                    | Covers                                                                                                             |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md)                                                        | Layers, ports and adapters, the map adapter, adding an adapter                                                     |
+| [`DESIGN.md`](DESIGN.md)                                                                    | Tokens, layout slots, accessibility contracts and the lint rules                                                   |
+| [The public API](https://docs.mapcairn.com/guides/public-api/)                              | What counts as the SDK's public API beyond its exports, the API reports and how a change is classed                |
+| [Embed a map](https://docs.mapcairn.com/guides/embed-a-map/)                                | What each part of the Get started app does, and a Content Security Policy to start from; the product page links it |
+| [Extending MapCairn](https://docs.mapcairn.com/guides/extending/)                           | Embedding the SDK, and adding a basemap, a data layer, a search or routing provider, an adapter                    |
+| [Layer definitions](https://docs.mapcairn.com/guides/layer-definitions/)                    | What a data layer definition holds, with a working example for each kind of layer                                  |
+| [What the AGPL means for your project](https://docs.mapcairn.com/guides/licence/)           | What the AGPL means for your project, for people who know MIT, Apache-2.0 and GPL-3.0                              |
+| [Translate the SDK](https://docs.mapcairn.com/guides/translate-the-sdk/)                    | Another language, a choice of languages, translating definitions, your own message-format library                  |
+| [Serving layers to MapCairn](https://docs.mapcairn.com/guides/serving-layers/)              | Which layer kind to serve from your own server, what each costs, and OGC API Features, WMS and WMTS layers         |
+| [Content Security Policy](https://docs.mapcairn.com/guides/content-security-policy/)        | The Content Security Policy a page hosting the SDK needs, and why                                                  |
+| [A map on a plain or server-rendered page](https://docs.mapcairn.com/guides/browser-route/) | `@mapcairn/sdk/browser`, with no build step: the files to serve, the height and labels, fonts and limits           |
+| [Serving MapCairn from IIS](https://docs.mapcairn.com/guides/serving-from-iis/)             | Serving a build of the SDK from IIS and from a server-rendered page such as a Razor page                           |
+| [Using the reference site](https://docs.mapcairn.com/guides/using-the-reference-site/)      | Using the playground: search, saving the map, choosing between features, drawing, import and export                |
+| [Capability matrix](https://docs.mapcairn.com/guides/capability-matrix/)                    | What a GIS application needs, what MapCairn has, partly has or lacks, and the issue for each gap                   |
+| [Performance](https://docs.mapcairn.com/guides/performance/)                                | What was measured for Lighthouse, what was tried and what was left alone                                           |
+| [`docs/guides/product-captures.md`](docs/guides/product-captures.md)                        | How the product page's pictures of the playground are taken again, their budgets and their credits                 |
+| [`docs/guides/working-with-agents.md`](docs/guides/working-with-agents.md)                  | Using a coding agent on this repository: what each one reads and how to start                                      |
+| [`docs/guides/personal-preferences.md`](docs/guides/personal-preferences.md)                | Keeping your own working style for a coding agent in a git-ignored file, not in the shared rules                   |
+| [`docs/plans/`](docs/plans/README.md)                                                       | Numbered plans for work not yet built                                                                              |
+| [`GOVERNANCE.md`](.github/GOVERNANCE.md)                                                    | The maintainer role, how decisions are made, and what is not yet covered                                           |
+| [`ROADMAP.md`](ROADMAP.md)                                                                  | What the project intends to do in the next twelve months, and what it will not do                                  |
+| [`docs/assurance-case.md`](docs/assurance-case.md)                                          | Security requirements, trust boundaries, threat model and the evidence for each                                    |
+| [`AGENTS.md`](AGENTS.md)                                                                    | Working rules for people and AI changing the code                                                                  |
 
 ## Contributing, security and conduct
 

@@ -58,6 +58,7 @@ default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: bl
 
 ## Next
 
+- [A map on a plain or server-rendered page](browser-route.md) draws the same element from files copied out of the package, with no build step and no bundler.
 - [Build a map without React](without-react.md) uses only `@mapcairn/core` and the MapLibre adapter, with an interface of your own.
 - [Extending MapCairn](extending.md) lists what an app provides around the SDK and how to add a basemap, a data layer, a search or routing provider, or an adapter of your own.
 - [`examples/embed`](https://github.com/MapCairn/mapcairn/blob/main/examples/embed/README.md) is a larger app on the fakes: two themed maps drawn with the `<mapcairn-map>` element, with layers, a search provider and a WebMCP tool of its own.

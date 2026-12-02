@@ -1,13 +1,13 @@
 ---
 
-title: A map on a server-rendered page, without React
-sidebar_label: Server-rendered page, no React
-description: Serve the files of @mapcairn/sdk/browser from your own site and draw a map with mountMap or the mapcairn-map element, with no React and no build step.
+title: A map on a plain or server-rendered page
+sidebar_label: Plain or server-rendered page
+description: Serve the files of @mapcairn/sdk/browser from your own site and draw a map with mountMap or the mapcairn-map element, with no build step.
 ---
 
-# A map on a server-rendered page, without React
+# A map on a plain or server-rendered page
 
-Put a map with the SDK's interface on a page that has no React and no build step: a plain HTML page, or a page your server renders. The page links a stylesheet and a module script, then calls `mountMap(element)` or writes a `<mapcairn-map>` tag. The files come from the `@mapcairn/sdk` package, at `@mapcairn/sdk/browser`.
+Put a map with the SDK's interface on a page that has no build step: a plain HTML page, or a page your server renders. The page links a stylesheet and a module script, then calls `mountMap(element)` or writes a `<mapcairn-map>` tag. The files come from the `@mapcairn/sdk` package, at `@mapcairn/sdk/browser`.
 
 `@mapcairn/sdk/browser` is not in `0.2.0` or any earlier release, so installing one of those gives you none of the files below.
 
@@ -46,15 +46,15 @@ The files are ES modules. There is no classic script, so load them with `<script
 
 [`examples/browser`](https://github.com/MapCairn/mapcairn/tree/main/examples/browser) is a whole page, and its `copyFiles.mjs` does the copy.
 
-A page that has a bundler but no React can import `@mapcairn/sdk/browser` instead of copying, with the stylesheet `@mapcairn/sdk/browser/styles.css`, or `@mapcairn/sdk/browser/element` for the tag alone. Vite needs no setting for it. With webpack and no CSS loader, link the stylesheet from the page.
+A page that has a bundler can import `@mapcairn/sdk/browser` instead of copying, with the stylesheet `@mapcairn/sdk/browser/styles.css`, or `@mapcairn/sdk/browser/element` for the tag alone. Vite needs no setting for it. With webpack and no CSS loader, link the stylesheet from the page.
 
 ### The packages that install beside them
 
-`npm install @mapcairn/sdk` also installs the other MapCairn packages, and `react`, `react-dom` and `maplibre-gl`, which are peers of the SDK. The peers install but are never loaded by your page: it loads only the files you copied, and you serve nothing else from `node_modules`.
+`npm install @mapcairn/sdk` also installs the other MapCairn packages, and `maplibre-gl`, which is a peer of the SDK. The peer installs but is never loaded by your page: it loads only the files you copied, and you serve nothing else from `node_modules`.
 
-In a folder used for nothing else, `npm install @mapcairn/sdk --omit=peer` leaves the three peers out. Do not use the flag in an existing project: it removes every package's peers, not only these, and the next plain `npm install` puts them back.
+In a folder used for nothing else, `npm install @mapcairn/sdk --omit=peer` leaves the peer out. Do not use the flag in an existing project: it removes every package's peers, not only this one, and the next plain `npm install` puts them back.
 
-The flag does not skip npm's version check. In a project that already depends on React 18, `npm install @mapcairn/sdk` stops with `ERESOLVE`, with or without `--omit=peer`, because the SDK's peer range is React and React DOM `^19.0.0`. Install into a separate folder, and copy the files from there.
+The flag does not skip npm's version check. In a project that already depends on a `maplibre-gl` older than the SDK's peer range, `^6.18.0`, `npm install @mapcairn/sdk` stops with `ERESOLVE`, with or without `--omit=peer`. Install into a separate folder, and copy the files from there.
 
 ## Draw the map
 
@@ -116,7 +116,7 @@ Load one copy of the files on a page. Two copies, from two folders or two versio
 
 ## Options, attributes and events
 
-`mountMap(element, options)` takes `view`, `basemaps`, `basemap`, `layers`, `languages`, `language`, `theme`, `label`, `tools`, `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink`, `engineNotice`, `tour` and `services`, all optional. In releases after `0.2.0`, not in `0.2.0` or any earlier release, `regionId` gives the map region an id, so a skip link your page drew before the map existed can point at it, and `mainLandmark` wraps the map in the page's `main` landmark, which it does not do by default because a page has one. Also in those releases, `notes` (privacy, routing and the pin lookup), `privacyHref`, `about` (the About block in Help), `creditsLink` and `engineNotice` take your own words and links as plain data, each text a message key or text as written; `engineNotice` is the notice for a map whose engine could not start or stopped, with a button only if you name one, which sends the `noticeaction` event (`mapcairn-notice-action` on the element) and nothing else, because the map does not decide what a reload reloads. `on("noticeaction", listener)` and the other events listed here then include it. The element's `mapcairn-notice-action` bubbles and is composed, so any script on the page can dispatch an event of that name: a handler that reloads should treat it as a request, not as proof that a person pressed the button. A link address you give (`privacyHref`, `about`, `creditsLink`) must be an `http` or `https` address (`about.link`) or also a path on your site (the others), or the map refuses the options with an error naming the property. A link to an `http` or `https` address sends your page's `Referer` unless your page's `Referrer-Policy` says otherwise. `tour` is a first-visit tour in your words (`version`, `steps`, a `welcome` card and an `ending`); this route keeps the settings in the page's memory, so the welcome card is not offered, and Help gains "Take the tour" to start it. The element has the region and landmark options as the `region-id` and `main-landmark` attributes, and a `brand` container for a mark and a name above the sheet's title, which is decoration: hidden from assistive technology and inert. It returns a handle with `ready`, `getView`, `setView`, `update`, `on` and `destroy`. The events are `viewchange`, `click`, `featuretap` and `error`, and, in releases after `0.2.0`, `noticeaction`. The [package README](https://github.com/MapCairn/mapcairn/blob/main/packages/sdk/README.md#a-page-with-no-react) describes the element's attributes, properties and events, and its TypeScript and JSX types.
+`mountMap(element, options)` takes `view`, `basemaps`, `basemap`, `layers`, `languages`, `language`, `theme`, `label`, `tools`, `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink`, `engineNotice`, `tour` and `services`, all optional. In releases after `0.2.0`, not in `0.2.0` or any earlier release, `regionId` gives the map region an id, so a skip link your page drew before the map existed can point at it, and `mainLandmark` wraps the map in the page's `main` landmark, which it does not do by default because a page has one. Also in those releases, `notes` (privacy, routing and the pin lookup), `privacyHref`, `about` (the About block in Help), `creditsLink` and `engineNotice` take your own words and links as plain data, each text a message key or text as written; `engineNotice` is the notice for a map whose engine could not start or stopped, with a button only if you name one, which sends the `noticeaction` event (`mapcairn-notice-action` on the element) and nothing else, because the map does not decide what a reload reloads. `on("noticeaction", listener)` and the other events listed here then include it. The element's `mapcairn-notice-action` bubbles and is composed, so any script on the page can dispatch an event of that name: a handler that reloads should treat it as a request, not as proof that a person pressed the button. A link address you give (`privacyHref`, `about`, `creditsLink`) must be an `http` or `https` address (`about.link`) or also a path on your site (the others), or the map refuses the options with an error naming the property. A link to an `http` or `https` address sends your page's `Referer` unless your page's `Referrer-Policy` says otherwise. `tour` is a first-visit tour in your words (`version`, `steps`, a `welcome` card and an `ending`); this route keeps the settings in the page's memory, so the welcome card is not offered, and Help gains "Take the tour" to start it. The element has the region and landmark options as the `region-id` and `main-landmark` attributes, and a `brand` container for a mark and a name above the sheet's title, which is decoration: hidden from assistive technology and inert. It returns a handle with `ready`, `getView`, `setView`, `update`, `on` and `destroy`. The events are `viewchange`, `click`, `featuretap` and `error`, and, in releases after `0.2.0`, `noticeaction`. The [package README](https://github.com/MapCairn/mapcairn/blob/main/packages/sdk/README.md#in-a-plain-html-page) describes the element's attributes, properties and events, and its TypeScript and JSX types.
 
 A mistake in a call, such as a tool name that is not one, throws a `MountMapError` whose message says what to change. The element sends it as a `mapcairn-error` event and logs it once.
 
@@ -184,4 +184,4 @@ The files find each other by relative address and make the worker themselves, so
 
 ## What was checked
 
-The release's consumer check packs the SDK, installs it, serves `examples/browser` from a plain static server under the policy above and draws the map in Chromium and WebKit, and in Firefox where it is installed. Firefox is not a [supported browser](supported-versions.md). It also imports `@mapcairn/sdk/browser` in an app that it builds, and draws it from a Vite development server, a Vite build and a webpack build. No server framework was run, and no front-end framework was tried with the element.
+The release's consumer check packs the SDK, installs it, serves `examples/browser` from a plain static server under the policy above and draws the map in Chromium and WebKit, and in Firefox where it is installed. Firefox is not a [supported browser](supported-versions.md). It also imports `@mapcairn/sdk/browser` in an app that it builds, and draws it from a Vite development server, a Vite build and a webpack build. No server framework was run. The element is also built and tested in a Vite app with React (`examples/embed`). Checks for Vue, Svelte and Angular are being added.

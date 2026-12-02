@@ -106,7 +106,7 @@ React 19 sets properties on a custom element and listens to its events, so the e
 
 ## What is not covered
 
-Rendering the map itself on the server, or producing a map image where no one is looking at the map, is not offered; the [capability matrix](../guides/capability-matrix.md) lists it as missing. A page that has no bundler can serve the files of `@mapcairn/sdk/browser` instead, which draw with defaults of their own: [A map on a server-rendered page, without React](../guides/browser-route.md).
+Rendering the map itself on the server, or producing a map image where no one is looking at the map, is not offered; the [capability matrix](../guides/capability-matrix.md) lists it as missing. A page that has no bundler can serve the files of `@mapcairn/sdk/browser` instead, which draw with defaults of their own: [A map on a plain or server-rendered page](../guides/browser-route.md).
 
 ## When it goes wrong
 

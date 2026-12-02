@@ -138,11 +138,9 @@ describe("README.md", () => {
 
   it("shows the umbrella's install and import before the example, using only names the example imports", () => {
     const install = fencedBlocks(README, "bash").filter((block) =>
-      block.includes("@mapcairn/sdk"),
+      block.startsWith("npm install"),
     );
-    expect(install).toEqual([
-      "npm install @mapcairn/sdk react react-dom maplibre-gl\n",
-    ]);
+    expect(install).toEqual(["npm install @mapcairn/sdk maplibre-gl\n"]);
     expect(README.indexOf(install[0] ?? "")).toBeLessThan(
       README.indexOf(snippet),
     );
@@ -168,8 +166,9 @@ describe("README.md", () => {
   });
 
   it("shows the page and its style sheet that main.tsx names, with a height and no margin", () => {
-    const [html = ""] = fencedBlocks(README, "html");
-    const [css = ""] = fencedBlocks(README, "css");
+    const section = README.slice(README.indexOf("\n## Embed a map"));
+    const [html = ""] = fencedBlocks(section, "html");
+    const [css = ""] = fencedBlocks(section, "css");
     expect(html).toContain('<div id="root"></div>');
     expect(html).toContain('src="/src/main.tsx"');
     expect(html).toContain('name="viewport"');
@@ -178,6 +177,59 @@ describe("README.md", () => {
     expect(css).toMatch(/html,\s*body,\s*#root\s*{[^}]*margin:\s*0/);
     expect(README.indexOf(html)).toBeLessThan(README.indexOf(snippet));
     expect(README.indexOf(css)).toBeLessThan(README.indexOf(snippet));
+  });
+
+  describe("plain HTML page", () => {
+    const heading = "\n## Use the element in a plain HTML page\n";
+    const start = README.indexOf(heading);
+    const section = README.slice(start, README.indexOf("\n## ", start + 1));
+    const [page = ""] = fencedBlocks(section, "html");
+
+    it("comes before the bundler example and the install line before both", () => {
+      expect(start).toBeGreaterThan(
+        README.indexOf("npm install @mapcairn/sdk"),
+      );
+      expect(start).toBeLessThan(README.indexOf("\n## Embed a map"));
+    });
+
+    it("loads the files that the browser entry points build, and no script of its own", () => {
+      expect(page).toContain('href="/mapcairn/browser.css"');
+      expect(page).toContain('src="/mapcairn/browser-element.js"');
+      expect(page).not.toMatch(/<script(?![^>]*\bsrc=)/);
+      expect(section).toContain("browser-*.js");
+      const exampleElement = readFileSync(
+        path.join(REPO, "examples/browser/element.html"),
+        "utf8",
+      );
+      expect(exampleElement).toContain("./mapcairn/browser.css");
+      expect(exampleElement).toContain("./mapcairn/browser-element.js");
+    });
+
+    it("writes only attributes and tools the element takes", () => {
+      const tag = /<mapcairn-map\s([^>]*)>/.exec(page)?.[1] ?? "";
+      const attributes = [...tag.matchAll(/([a-z-]+)="/g)].map(
+        (match) => match[1],
+      );
+      expect(attributes.length).toBeGreaterThan(0);
+      const element = readFileSync(
+        path.join(REPO, "packages/sdk/README.md"),
+        "utf8",
+      );
+      for (const attribute of attributes) {
+        expect(element, attribute).toContain(`\`${attribute}\``);
+      }
+      const tools = /tools="([^"]*)"/.exec(tag)?.[1]?.split(" ") ?? [];
+      expect(tools.length).toBeGreaterThan(0);
+      for (const tool of tools) {
+        expect(["measure", "settings"], tool).toContain(tool);
+      }
+    });
+
+    it("gives the map a height and says the files are not in 0.2.0", () => {
+      const [css = ""] = fencedBlocks(section, "css");
+      expect(css).toMatch(/mapcairn-map\s*{[^}]*height:\s*100%/);
+      expect(section).toContain("not in `0.2.0` or any earlier release");
+    });
   });
 
   it(
@@ -353,16 +405,13 @@ describe("README.md", () => {
 
   it("shows the install command under the intro, before the screenshot, with the requirements and a link to Embed a map beside it", () => {
     const intro = README.indexOf("This repository also holds the playground");
-    const install = README.indexOf(
-      "npm install @mapcairn/sdk react react-dom maplibre-gl",
-    );
+    const install = README.indexOf("npm install @mapcairn/sdk maplibre-gl");
     const screenshot = README.indexOf("docs/images/playground-light.png");
     expect(intro).toBeGreaterThan(-1);
     expect(install).toBeGreaterThan(intro);
     expect(install).toBeLessThan(screenshot);
     const beside = README.slice(install, screenshot);
     for (const requirement of [
-      "React 19",
       "`maplibre-gl` 6.18 or later",
       "Vite",
       "`bundler`, `node16` or `nodenext`",
@@ -376,9 +425,19 @@ describe("README.md", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(REPO, "packages/sdk/package.json"), "utf8"),
     ) as { readonly peerDependencies: Record<string, string> };
-    expect(manifest.peerDependencies.react).toMatch(/^\^19\./);
     expect(manifest.peerDependencies["maplibre-gl"]).toBe("^6.18.0");
   });
+
+  it.each(["packages/sdk/package.json", "packages/map/package.json"])(
+    "states no React install, because %s declares no React peer",
+    (file) => {
+      const { peerDependencies } = JSON.parse(
+        readFileSync(path.join(REPO, file), "utf8"),
+      ) as { readonly peerDependencies: Record<string, string> };
+      expect(peerDependencies.react).toBeUndefined();
+      expect(peerDependencies["react-dom"]).toBeUndefined();
+    },
+  );
 
   it("calls the repository checkout steps what they are, not a quick start", () => {
     expect(README).toContain("\n## Run the playground from source\n");

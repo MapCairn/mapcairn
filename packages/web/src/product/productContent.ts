@@ -258,12 +258,12 @@ export const BADGES: readonly Badge[] = [
 /** The accessible name of the list of badges. */
 export const BADGES_LABEL = "At a glance";
 
-/** The umbrella package and its three peers, as every package manager is asked to add them. */
-const INSTALL_PACKAGES = "@mapcairn/sdk react react-dom maplibre-gl";
+/** The umbrella package and its peer, as every package manager is asked to add them. */
+const INSTALL_PACKAGES = "@mapcairn/sdk maplibre-gl";
 
 /**
- * The install command the page leads with: the umbrella package and its three
- * peers, from npm's default tag, the same line as the README's. With the names
+ * The install command the page leads with: the umbrella package and its peer,
+ * from npm's default tag, the same line as the README's. With the names
  * of the package managers in `INSTALL_OPTIONS`, it is the one place the page
  * names npm.
  */
@@ -279,9 +279,9 @@ export const INSTALL_OPTIONS: readonly InstallOption[] = [
 
 /** What the command adds and what the SDK needs, from the umbrella package's `peerDependencies`; a test keeps the two in step. */
 export const INSTALL_REQUIREMENTS: Line = [
-  "It adds the SDK and its three peers. Needs React 19, ",
+  "It adds the SDK and its peer ",
   { code: "maplibre-gl" },
-  " 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
+  ", 6.18 or later. An app that builds its own bundle needs a bundler that handles CSS imports (tried with Vite).",
 ];
 
 /** The accessible name of the region that holds one manager's command. */
@@ -504,7 +504,7 @@ export const SECTIONS: readonly Section[] = [
             list: true,
             text: [
               [
-                "builds in React and wants a ready-made, accessible map interface;",
+                "wants a ready-made, accessible map interface that it places as one standard custom element, in plain HTML or in a framework;",
               ],
               [
                 "shows open data that the browser fetches straight from its provider, only when asked;",
@@ -607,7 +607,7 @@ export const SECTIONS: readonly Section[] = [
             heading: "What has been tried",
             text: [
               [
-                "The published packages are checked in a plain Vite and React app in Chromium. The reference site's browser tests run in Chromium and WebKit. Other frameworks and bundlers have not been tried.",
+                "The published packages are checked in a plain HTML page and in a plain Vite and React app in Chromium. The reference site's browser tests run in Chromium and WebKit. Checks for Vue, Svelte and Angular are being added. Other frameworks and bundlers have not been tried.",
               ],
             ],
           },
@@ -713,7 +713,10 @@ export const SECTIONS: readonly Section[] = [
             summary: "Which frameworks does it work with?",
             detail: [
               [
-                "React 19, with a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. Only Vite has been tried. The map engine is MapLibre GL JS, reached through an adapter.",
+                "It is a standard custom element, so it is built to work wherever custom elements do, and it needs no front-end framework. It is tested in a plain HTML page and in a Vite app with React. Checks for Vue, Svelte and Angular are being added.",
+              ],
+              [
+                "An app that builds its own bundle needs a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. Only Vite has been tried. The map engine is MapLibre GL JS, reached through an adapter.",
               ],
             ],
           },

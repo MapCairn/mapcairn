@@ -309,7 +309,8 @@ describe("the package.json descriptions npm search shows", () => {
   }
 
   it("name what each package is now, not what it was", () => {
-    expect(descriptionOf("map")).toContain("accessible React map interface");
+    expect(descriptionOf("map")).toContain("accessible map interface");
+    expect(descriptionOf("map")).toContain("custom element");
     expect(descriptionOf("theme")).toContain("no plugin needed");
     expect(descriptionOf("core")).toContain("no React, no browser globals");
   });
@@ -375,11 +376,11 @@ describe("the release guide's steps for the stable version", () => {
     for (const [file, literal] of [
       [
         "packages/core/src/lint/readme.test.ts",
-        "npm install @mapcairn/sdk react react-dom maplibre-gl",
+        "npm install @mapcairn/sdk maplibre-gl",
       ],
       [
         "packages/core/src/lint/packageReadmes.test.ts",
-        "npm install @mapcairn/map @mapcairn/core @mapcairn/react @mapcairn/theme",
+        "npm install @mapcairn/map @mapcairn/core @mapcairn/theme",
       ],
     ] as const) {
       expect(guide, file).toContain(file);

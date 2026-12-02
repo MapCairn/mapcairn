@@ -30,9 +30,9 @@ const REPO = path.resolve(
 export const PACKAGES = SDK_PACKAGES;
 
 /**
- * The most a tarball may weigh, in bytes of the packed `.tgz`. Set at about
- * one and a half times the size each package has, so a bundled dependency or a stray data
- * file fails and ordinary growth does not. Raising one is a deliberate edit
+ * The most a tarball may weigh, in bytes of the packed `.tgz`. Set at the
+ * measured size plus about 1%, rounded up to the next 1,000, so a bundled
+ * dependency or a stray data file fails. Raising one is a deliberate edit
  * in a pull request.
  *
  * @type {Record<string, number>}

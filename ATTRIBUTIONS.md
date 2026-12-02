@@ -94,7 +94,7 @@ The interface text is written in British English. The Afrikaans catalogue (`pack
 
 ## Software
 
-MapCairn is licensed under [AGPL-3.0](LICENSE). Each SDK package (`core`, `map`, `react` and `theme`) carries its own copy, and the reference host is in `packages/web`. Dependency licences are recorded in the installed packages' licence files.
+MapCairn is licensed under [AGPL-3.0](LICENSE). Each SDK package (`core`, `map`, `theme`, `adapter-maplibre` and `sdk`) carries its own copy, and the reference host is in `packages/web`. Dependency licences are recorded in the installed packages' licence files.
 
 Maps are drawn with [MapLibre GL JS](https://maplibre.org), which is licensed under the BSD 3-Clause licence.
 

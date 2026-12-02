@@ -43,11 +43,8 @@ function peerRanges(name: string): string[] {
 }
 
 describe("the supported versions guide", () => {
-  it("states the one React range every SDK package accepts", () => {
-    const ranges = [...peerRanges("react"), ...peerRanges("react-dom")];
-    expect(ranges.length).toBeGreaterThan(0);
-    expect(new Set(ranges).size).toBe(1);
-    expect(GUIDE).toContain(`\`react\` and \`react-dom\` \`${ranges[0]}\``);
+  it("states no React peer range, because the SDK packages need no front-end framework", () => {
+    expect(GUIDE).not.toMatch(/`react` and `react-dom` `/);
   });
 
   it("states the MapLibre range the adapter and the umbrella require", () => {
