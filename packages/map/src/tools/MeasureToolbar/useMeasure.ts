@@ -1,28 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  announceMeasureTotal,
-  formatArea,
-  formatDistance,
-  type LatLng,
-  measureLineDistance,
-  measurePolygonArea,
-  type UnitSystem,
-} from "@mapcairn/core";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import type { LatLng, UnitSystem } from "@mapcairn/core";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLatestRef } from "../../hooks/useLatestRef";
 import { useMessages } from "../../services";
 import { useAnnounce } from "../../ui/LiveRegion";
+import {
+  createMeasureSession,
+  type MeasureMode,
+  measureReadout,
+} from "./measureSession";
 
-/** What is being measured. */
-export type MeasureMode = "distance" | "area";
-
-/**
- * How long the points must stay still before the total is announced.
- *
- * @internal
- */
-export const MEASURE_ANNOUNCE_DELAY_MS = 800;
+export type { MeasureMode } from "./measureSession";
+export { MEASURE_ANNOUNCE_DELAY_MS } from "./measureSession";
 
 /** What {@link useMeasure} returns. */
 export interface UseMeasure {
@@ -51,83 +41,41 @@ export interface UseMeasure {
 }
 
 /**
- * The state of one measurement: the points the user has placed, the mode and
- * the total, worked out with the core geodesic maths (WGS 84, not flat
- * pixels).
+ * The state of one measurement, from a `MeasureSession` that holds it outside
+ * React: the points the user has placed, the mode and the total, worked out
+ * with the core geodesic maths (WGS 84, not flat pixels).
  *
  * The total is announced through the app-wide announcer only after the points
- * have been still for {@link MEASURE_ANNOUNCE_DELAY_MS}, so adding points in
- * quick succession or dragging a vertex gives one announcement at the end,
- * not one per change. Nothing is announced before there is a total.
+ * have been still for `MEASURE_ANNOUNCE_DELAY_MS`, so adding points in quick
+ * succession or dragging a vertex gives one announcement at the end, not one
+ * per change. Nothing is announced before there is a total.
  * @param units - The unit system for the readout and the announcement.
  */
 export function useMeasure(units: UnitSystem): UseMeasure {
-  const announce = useAnnounce();
-  const announceRef = useLatestRef(announce);
+  const announceRef = useLatestRef(useAnnounce());
   const messages = useMessages();
-  const [mode, setModeState] = useState<MeasureMode>("distance");
-  const [points, setPoints] = useState<readonly LatLng[]>([]);
+  const [session] = useState(() =>
+    createMeasureSession({ announce: () => announceRef.current, units }),
+  );
+  const snapshot = useSyncExternalStore(
+    session.subscribe,
+    session.getSnapshot,
+    session.getSnapshot,
+  );
 
-  const total = useMemo(() => {
-    // The maths takes [longitude, latitude], the reverse of LatLng.
-    const positions = points.map((point) => [point.lng, point.lat]);
-    if (mode === "distance") {
-      const kilometres = measureLineDistance(positions);
-      return kilometres === null ? null : kilometres * 1000;
-    }
-    return measurePolygonArea(positions);
-  }, [mode, points]);
-
-  const readout =
-    mode === "distance"
-      ? formatDistance(total ?? 0, units, messages)
-      : formatArea(total ?? 0, units, messages);
-
+  // A change of units is told to the session, which waits again to announce.
   useEffect(() => {
-    if (total === null) {
-      return;
-    }
-    const timer = setTimeout(() => {
-      announceRef.current(announceMeasureTotal(mode, total, units));
-    }, MEASURE_ANNOUNCE_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [mode, total, units, announceRef]);
-
-  const addPoint = useCallback((point: LatLng) => {
-    setPoints((current) => [...current, point]);
-  }, []);
-
-  const movePoint = useCallback((index: number, point: LatLng) => {
-    setPoints((current) =>
-      index < 0 || index >= current.length
-        ? current
-        : current.map((existing, at) => (at === index ? point : existing)),
-    );
-  }, []);
-
-  const undo = useCallback(() => {
-    setPoints((current) =>
-      current.length === 0 ? current : current.slice(0, -1),
-    );
-  }, []);
-
-  const clear = useCallback(() => {
-    setPoints((current) => (current.length === 0 ? current : []));
-  }, []);
-
-  const setMode = useCallback((next: MeasureMode) => {
-    setModeState(next);
-  }, []);
+    session.setUnits(units);
+  }, [session, units]);
+  useEffect(() => session.dispose, [session]);
 
   return {
-    mode,
-    points,
-    total,
-    readout,
-    addPoint,
-    movePoint,
-    undo,
-    clear,
-    setMode,
+    ...snapshot,
+    readout: measureReadout(snapshot, units, messages),
+    addPoint: session.addPoint,
+    movePoint: session.movePoint,
+    undo: session.undo,
+    clear: session.clear,
+    setMode: session.setMode,
   };
 }
