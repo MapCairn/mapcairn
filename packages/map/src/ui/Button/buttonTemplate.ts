@@ -8,7 +8,7 @@ import { button } from "./Button.css";
 
 /** What {@link buttonTemplate} draws. */
 export interface ButtonTemplateOptions {
-  /** The fill, as the React `Button` takes it. */
+  /** The fill. */
   readonly variant: "primary" | "secondary" | "quiet";
   /**
    * The visible text, which names the button. A template lets part of it have
@@ -57,14 +57,12 @@ function iconClasses(busy: boolean, mirrorInRtl: boolean): string {
 }
 
 /**
- * A text button, as the React `Button` draws it: the same recipe, so the two
- * look alike, `type="button"` so it never submits a form, and the same busy
- * and disabled behaviour (`aria-busy` and `aria-disabled` only when set, and
- * a click that does nothing, with the button still focusable). It does not
- * `preventDefault` on a click it ignores, as the React `Button` does, because
- * it is always `type="button"` and has no default action to stop. An icon that
- * points along the reading direction is flipped in right-to-left text with
- * `mirrorInRtl`, as the React `Button` does.
+ * A text button: the recipe, `type="button"` so it never submits a form, and
+ * the busy and disabled behaviour (`aria-busy` and `aria-disabled` only when
+ * set, and a click that does nothing, with the button still focusable). It
+ * does not `preventDefault` on a click it ignores, because it is always
+ * `type="button"` and has no default action to stop. An icon that points along
+ * the reading direction is flipped in right-to-left text with `mirrorInRtl`.
  */
 export function buttonTemplate({
   variant,

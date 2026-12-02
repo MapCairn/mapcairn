@@ -261,12 +261,7 @@ describe("THIRD-PARTY-NOTICES.md", () => {
 
   it("names what the bundle holds, each with its licence and text, and nothing it does not hold", () => {
     const text = notices();
-    for (const name of [
-      "react",
-      "react-dom",
-      "maplibre-gl",
-      "@phosphor-icons/react",
-    ]) {
+    for (const name of ["react", "react-dom", "maplibre-gl", "lit"]) {
       expect(text, name).toMatch(
         new RegExp(`^## ${name.replace("/", "\\/")} \\d`, "m"),
       );
@@ -274,6 +269,9 @@ describe("THIRD-PARTY-NOTICES.md", () => {
     expect(text).toMatch(/Licence: MIT/);
     expect(text).not.toMatch(/^## @mapcairn\//m);
     expect(text).not.toMatch(/^## vite /m);
+    // No private element draws a React icon, so the React icon package is not
+    // reached from the browser bundle's entry.
+    expect(text).not.toMatch(/^## @phosphor-icons\/react /m);
   });
 
   it("is generated at the build and left out of git", () => {

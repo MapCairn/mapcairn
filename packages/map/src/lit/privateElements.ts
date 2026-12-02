@@ -32,6 +32,7 @@ export interface PrivateElementTags {
   readonly sheet: string;
   readonly sheetContent: string;
   readonly slider: string;
+  readonly status: string;
   readonly switch: string;
   readonly tour: string;
   readonly turnOffRow: string;

@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-export * from "./Button";
 export * from "./Chip";
 export * from "./Icon";
-export * from "./IconButton";
 export * from "./LiveRegion";
 export * from "./SkipLink";
 export * from "./Slider";
