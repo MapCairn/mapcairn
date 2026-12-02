@@ -64,7 +64,7 @@ function cssVar(name: string): string {
 
 beforeEach(() => {
   observers = stubResizeObserver();
-  session = createChromeSession();
+  session = createChromeSession({ modal: false });
   root = document.createElement("div");
   document.body.append(root);
   for (const name of [
@@ -167,11 +167,15 @@ describe("a chrome session that has measured", () => {
     resize(390, 800, 68);
     expect(cssVar(chromeVars.bottomEndRise)).toBe("24px");
 
-    // Nothing resized, so nothing is measured: a stale value put back by a
-    // publication would show here as a different rise.
+    // Nothing resized and no lift moves, so nothing is measured: a rise put
+    // back by a settling would show here as a different value. Each
+    // publication is a change, so each one settles.
     root.style.setProperty(chromeVars.bottomEndRise, "99px");
-    session.publishSheetTop(null);
-    session.setModal(false);
+    const listener = vi.fn();
+    session.subscribe(listener);
+    session.setModal(true);
+    session.publishPanelEdge(380);
+    expect(listener).toHaveBeenCalled();
     expect(cssVar(chromeVars.bottomEndRise)).toBe("99px");
   });
 
@@ -277,6 +281,94 @@ describe("a chrome session that has measured", () => {
     expect(observers.active).toBeGreaterThan(0);
     detach();
     expect(observers.active).toBe(0);
+    detach = session.attach(root);
+  });
+
+  it("measures after being attached, detached and attached again, with one observer", () => {
+    detach();
+    detach = session.attach(root);
+    expect(observers.active).toBe(1);
+    resize(390, 800);
+    expect(session.getState().measured).toBe(true);
+    expect(cssVar(chromeVars.width)).toBe("390px");
+  });
+
+  it("starts with the tour card hidden when the sheet is modal from the start", () => {
+    expect(createChromeSession({ modal: true }).getState().tourHidden).toBe(
+      true,
+    );
+  });
+
+  it("hides the bottom slots at the full detent with no top edge published, and shows them at the half", () => {
+    resize(390, 800);
+    session.publishSheetDetent("full");
+    expect(session.getState().hideBottom).toBe(true);
+    session.publishSheetDetent("half");
+    expect(session.getState().hideBottom).toBe(false);
+  });
+});
+
+describe("a chrome session and the credits popover", () => {
+  /** Lets the page's mutation observers report. */
+  const reported = () => new Promise((resolve) => setTimeout(resolve));
+
+  function popoverIn(slot: HTMLElement): HTMLElement {
+    const popover = document.createElement("div");
+    popover.setAttribute("data-chrome", "attribution-popover");
+    slot.append(popover);
+    return popover;
+  }
+
+  function endSlot(): HTMLElement {
+    const slot = root.querySelector<HTMLElement>('[data-chrome="bottom-end"]');
+    if (!slot) {
+      throw new Error("No bottom-end slot");
+    }
+    return slot;
+  }
+
+  it("measures again when the popover moves by attribute, with no change of size", async () => {
+    resize(390, 800);
+    const popover = popoverIn(endSlot());
+    await reported();
+
+    // The container changes size without the observer saying so.
+    mockRect(root, { left: 0, top: 0, width: 400, height: 800 });
+    popover.setAttribute("data-placement", "beside");
+    await reported();
+    expect(cssVar(chromeVars.width)).toBe("400px");
+
+    mockRect(root, { left: 0, top: 0, width: 410, height: 800 });
+    popover.hidden = true;
+    await reported();
+    expect(cssVar(chromeVars.width)).toBe("410px");
+  });
+
+  it("watches a bottom-end slot that comes after it is attached", async () => {
+    const lateRoot = document.createElement("div");
+    document.body.append(lateRoot);
+    const late = createChromeSession({ modal: false });
+    const stop = late.attach(lateRoot);
+    mockRect(lateRoot, { left: 0, top: 0, width: 390, height: 800 });
+    const slot = document.createElement("div");
+    late.slotRef("bottom-end")(slot);
+    lateRoot.append(slot);
+    const popover = popoverIn(slot);
+    await reported();
+
+    mockRect(lateRoot, { left: 0, top: 0, width: 400, height: 800 });
+    popover.setAttribute("data-placement", "beside");
+    await reported();
+    expect(lateRoot.style.getPropertyValue(chromeVars.width)).toBe("400px");
+    stop();
+    lateRoot.remove();
+  });
+
+  it("stops watching the popover once detached", () => {
+    const disconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
+    detach();
+    expect(disconnect).toHaveBeenCalled();
+    disconnect.mockRestore();
     detach = session.attach(root);
   });
 });

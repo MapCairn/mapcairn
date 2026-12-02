@@ -110,7 +110,7 @@ class Session implements ChromeSession {
   #sheetTop: number | null = null;
   #sheetDetent: SheetDetent | null = null;
   #panelEdge: number | null = null;
-  #modal = false;
+  #modal: boolean;
   // The sideways shift the bottom-start slot is about to rest at, which the
   // measurement needs to tell whether a toolbar would cover the slot.
   #startShiftX = 0;
@@ -119,7 +119,12 @@ class Session implements ChromeSession {
   #lifts: BottomLifts = { start: 0, end: 0 };
   // The tour edge the map key was last placed against.
   #keyTourEdge: number | null = null;
-  #state: ChromeState = this.#stateOf(this.#settle());
+  #state: ChromeState;
+
+  constructor(modal: boolean) {
+    this.#modal = modal;
+    this.#state = this.#stateOf(this.#settle());
+  }
 
   getState = (): ChromeState => this.#state;
 
@@ -351,7 +356,14 @@ class Session implements ChromeSession {
   }
 }
 
-/** Makes a chrome session, which measures nothing until it is attached. */
-export function createChromeSession(): ChromeSession {
-  return new Session();
+/**
+ * Makes a chrome session, which measures nothing until it is attached.
+ *
+ * @param options.modal Whether the sheet is modal from the start, so a server
+ * and the first render keep the tour card's slot `inert`.
+ */
+export function createChromeSession(options: {
+  readonly modal: boolean;
+}): ChromeSession {
+  return new Session(options.modal);
 }

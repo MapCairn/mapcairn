@@ -129,7 +129,7 @@ export function MapChrome({
   const Background = mainLandmark ? "main" : "div";
   const rootRef = useRef<HTMLDivElement>(null);
   const { finePointer } = usePreferences();
-  const [session] = useState(createChromeSession);
+  const [session] = useState(() => createChromeSession({ modal }));
   const state = useSyncExternalStore(
     session.subscribe,
     session.getState,
