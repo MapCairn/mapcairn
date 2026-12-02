@@ -36,10 +36,11 @@ export interface ToolOverlaysProps {
 
 /**
  * The React side of the map overlays the private element draws. It reads the
- * map, the selection and, through `geometry`, where the chrome leaves the map free, and hands the
- * private element (`OverlaysElement`) what it draws as React commits, so a
- * mark never trails the map by a frame. Put it inside `MapView`. It draws
- * nothing until the map is mounted and the private elements have loaded.
+ * map, the selection and, through `geometry`, where the chrome leaves the map
+ * free, and hands the private element (`OverlaysElement`) what it draws as
+ * React commits, so a mark never trails the map by a frame. Put it inside
+ * `MapView`. It draws nothing until the map is mounted and the private
+ * elements have loaded.
  */
 export function ToolOverlays({
   selected,

@@ -30,7 +30,7 @@ import {
 } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { BasemapPart } from "../SheetContent/sheetPartHarness";
-import type { BasemapPartProps } from "./useBasemapPart";
+import type { BasemapPartProps } from "./basemapPart";
 
 drawElementsWithEvents();
 

@@ -15,7 +15,7 @@ import {
 import { ServicesProvider } from "../../services";
 import { HelpPart } from "../SheetContent/sheetPartHarness";
 import type { HelpAbout } from "./helpAbout";
-import type { HelpPartProps } from "./useHelpPart";
+import type { HelpPartProps } from "./helpPart";
 
 /*
  * What Help draws is in `HelpSectionElement.test.ts`, and which topics it has
