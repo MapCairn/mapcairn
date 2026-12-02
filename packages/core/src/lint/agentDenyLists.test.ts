@@ -402,7 +402,7 @@ describe("Claude Code, .claude/settings.json", () => {
     }
   });
 
-  it("holds only the publish rules and the reviewers' write guard, never a person's own permissions or an allowance for a release", () => {
+  it("holds only the publish rules and the reviewers' write guard, never a person's own permissions, and its one allowance is a CI job re-run", () => {
     const settings = readJson(".claude/settings.json");
     expect(Object.keys(settings).sort()).toEqual(["hooks", "permissions"]);
     expect(settings.hooks).toEqual({
@@ -420,8 +420,12 @@ describe("Claude Code, .claude/settings.json", () => {
       ],
     });
     expect(Object.keys(settings.permissions as object).sort()).toEqual([
+      "allow",
       "ask",
       "deny",
+    ]);
+    expect((settings.permissions as { allow: string[] }).allow).toEqual([
+      "Bash(gh run rerun *)",
     ]);
     expect(
       [...rules, ...askRules].filter((rule) => rule.includes("release.yml")),
