@@ -1,54 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { announceOffline, announceTileError } from "@mapcairn/core";
-import { useEffect } from "react";
+import {
+  announceOffline,
+  announceTileError,
+  formatMessage,
+  type MessageCatalogue,
+} from "@mapcairn/core";
 import type {
   BannerKind,
   BannersView,
   BasemapFailureView,
   MapController,
 } from "../controller/types";
-import { useMap } from "../host";
-import type { DataLayers } from "../layers";
-import { useFormatMessage, useMessages } from "../services";
 import type { UseLocate } from "../tools";
 import { StatusMessage } from "../ui";
 import { BasemapFailureNotice } from "./BasemapFailureNotice";
 import { EngineNotice } from "./EngineNotice";
 import type { ResolvedEngineNotice } from "./hostText";
-
-/** Tells the controller whether the map reports a tile that could not load. */
-export function useReportTileError(controller: MapController): void {
-  const { tileError } = useMap();
-  useEffect(() => {
-    controller.tileErrorChanged(tileError);
-  }, [controller, tileError]);
-}
-
-/** Tells the controller whether Locate me has failed, so it can rank its error with the other banners. */
-export function useReportLocateError(
-  controller: MapController,
-  failed: boolean,
-): void {
-  useEffect(() => {
-    controller.locateErrorChanged(failed);
-  }, [controller, failed]);
-}
-
-/**
- * Tells the controller why the map cannot run, when the page worded a notice
- * for it. Without one it reports none, so no empty banner is drawn.
- */
-export function useReportEngineError(
-  controller: MapController,
-  worded: boolean,
-): void {
-  const { error } = useMap();
-  const reason = worded ? (error?.reason ?? null) : null;
-  useEffect(() => {
-    controller.engineErrorChanged(reason);
-  }, [controller, reason]);
-}
 
 /** What {@link MountedBanners} reads and changes. */
 export interface MountedBannersProps {
@@ -59,7 +27,16 @@ export interface MountedBannersProps {
   /** The basemap that could not be drawn, if one failed. */
   readonly basemapFailure: BasemapFailureView | null;
   readonly locate: UseLocate;
-  readonly layers: DataLayers;
+  /** The words, from the catalogue the map uses. */
+  readonly messages: MessageCatalogue;
+  /** Asks the basemap's tiles again. */
+  readonly onRetryTiles: () => void;
+  /**
+   * Asks for everything that failed while the device was offline, or is
+   * undefined when nothing did, which leaves "Try again" off the notice that
+   * the device is back.
+   */
+  readonly onRetryEverything: (() => void) | undefined;
   /** The page's words for a map that cannot run, if it gave any. */
   readonly engineNotice: ResolvedEngineNotice | undefined;
   /** Says the notice's button was pressed. */
@@ -83,25 +60,13 @@ export function MountedBanners({
   banner: shown,
   basemapFailure,
   locate,
-  layers,
+  messages,
+  onRetryTiles,
+  onRetryEverything,
   engineNotice,
   onNoticeAction,
 }: MountedBannersProps) {
-  const map = useMap();
-  const messages = useMessages();
-  const format = useFormatMessage();
   const { t } = messages;
-  const failedLayers = layers.layers.filter(
-    ({ status }) => status.kind === "error" && status.error === "network",
-  );
-  const hasFailures = map.tileError || failedLayers.length > 0;
-  const retryEverything = () => {
-    map.retry();
-    for (const { definition } of failedLayers) {
-      layers.retry(definition.id);
-    }
-    controller.dismissConnectionNotice();
-  };
   return (
     <>
       {shown === "engine" && banners.engine && engineNotice ? (
@@ -118,17 +83,17 @@ export function MountedBanners({
           variant="info"
           data-testid="connection-notice"
           action={
-            banners.connection === "online" && hasFailures
+            banners.connection === "online" && onRetryEverything
               ? {
                   label: t("app.banner.tryAgain", {}),
-                  onClick: retryEverything,
+                  onClick: onRetryEverything,
                 }
               : undefined
           }
           onDismiss={controller.dismissConnectionNotice}
         >
           {banners.connection === "offline"
-            ? format(announceOffline())
+            ? formatMessage(messages, announceOffline())
             : t("app.banner.online", {})}
         </StatusMessage>
       ) : null}
@@ -136,15 +101,16 @@ export function MountedBanners({
         <StatusMessage
           variant="error"
           data-testid="tile-error"
-          action={{ label: t("app.banner.retry", {}), onClick: map.retry }}
+          action={{ label: t("app.banner.retry", {}), onClick: onRetryTiles }}
           onDismiss={controller.dismissTileError}
         >
-          {format(announceTileError())}
+          {formatMessage(messages, announceTileError())}
         </StatusMessage>
       ) : null}
       {shown === "basemap" && basemapFailure ? (
         <BasemapFailureNotice
           failure={basemapFailure}
+          messages={messages}
           onGoBack={controller.goBackBasemap}
         />
       ) : null}

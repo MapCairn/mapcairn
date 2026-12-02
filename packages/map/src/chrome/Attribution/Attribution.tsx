@@ -1,26 +1,34 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { BasemapDefinition, LayerAttribution } from "@mapcairn/core";
-import { useId, useMemo } from "react";
-import { useMap } from "../../host";
-import { useLandmarkName } from "../../host/useLandmarkName";
+import type { ViewState } from "@mapcairn/core";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { useMessages, usePreferences } from "../../services";
 import { elementHost } from "./Attribution.css";
 import type { CreditsElement } from "./CreditsElement";
-import { type AttributionAboutLink, creditsContent } from "./creditsContent";
+import type { CreditsContent } from "./creditsContent";
+import type { CreditsInputs } from "./creditsSession";
 
 export type { AttributionAboutLink } from "./creditsContent";
 
-const NO_CREDITS: readonly LayerAttribution[] = [];
-
 /** Props for {@link Attribution}. */
 export interface AttributionProps {
-  /** The active basemap. Its credits, plus the engine's, are listed. */
-  readonly basemap: BasemapDefinition;
-  /** Credits of the data layers that are on, listed after the map's own. */
-  readonly layerCredits?: readonly LayerAttribution[];
+  /**
+   * What the credits say: the active basemap's credits plus the engine's, the
+   * data layers' that are on and the host's About link, with the names of the
+   * button and the region. Hand over the same object until a word changes, or
+   * the credits draw again on every commit.
+   */
+  readonly content: CreditsContent;
+  /** The id of the credits region, which the button names in `aria-controls`. Unique to the map. */
+  readonly regionId: string;
+  /** The map has started, which the first showing waits for. */
+  readonly started: boolean;
+  /** Where the map is, so a move closes the credits. */
+  readonly view: ViewState;
+  /** The person prefers reduced motion, so the credits do not fade. */
+  readonly reducedMotion: boolean;
+  /** Subscribes to the zooms the person makes, which close the credits. */
+  readonly onUserZoom: CreditsInputs["onUserZoom"];
   /**
    * Holds the first showing back while the host has another card on the map
    * (its first-visit tour), so the two are not on screen together. The host
@@ -31,13 +39,6 @@ export interface AttributionProps {
    * as the first showing.
    */
   readonly introHeld?: boolean;
-  /**
-   * A link to the host's About page, listed after the credits, so a visitor
-   * who arrives on the map from a shared link can find the product behind it.
-   * Wherever the credits button is drawn, the link is one press away. It
-   * opens in the same tab.
-   */
-  readonly aboutLink?: AttributionAboutLink;
 }
 
 /**
@@ -73,36 +74,22 @@ export interface AttributionProps {
  *   button, and nothing here hides or removes them.
  *
  *   The credits are drawn by a private element (`CreditsElement`), which keeps
- *   their state. This part looks up the words and hands the element what it
- *   must know of the map. It draws nothing until the private elements have
- *   loaded, so a view a server drew has no credits button before then, and
- *   none if they cannot be loaded. Reads the map with `useMap()`, so it must
- *   sit inside the map context.
+ *   their state. This part hands the element the words and what it must know
+ *   of the map, all as properties: it reads neither the services nor the map.
+ *   It draws nothing until the private elements have loaded, so a view a
+ *   server drew has no credits button before then, and none if they cannot be
+ *   loaded.
  */
 export function Attribution({
-  basemap,
-  layerCredits = NO_CREDITS,
+  content,
+  regionId,
+  started,
+  view,
+  reducedMotion,
+  onUserZoom,
   introHeld = false,
-  aboutLink,
 }: AttributionProps) {
-  const { adapter, view, onUserZoom } = useMap();
-  const { reducedMotion } = usePreferences();
-  const messages = useMessages();
-  const regionName = useLandmarkName("chrome.attribution.label");
-  const regionId = useId();
   const elements = useLoadedPrivateElements();
-  // A new object would draw the credits again on every commit.
-  const content = useMemo(
-    () =>
-      creditsContent({
-        basemap,
-        layerCredits,
-        aboutLink,
-        messages,
-        regionName,
-      }),
-    [basemap, layerCredits, aboutLink, messages, regionName],
-  );
   if (elements.status !== "ready") {
     return null;
   }
@@ -113,7 +100,7 @@ export function Attribution({
       configure={(credits) => {
         credits.content = content;
         credits.regionId = regionId;
-        credits.started = adapter !== null;
+        credits.started = started;
         credits.view = view;
         credits.introHeld = introHeld;
         credits.reducedMotion = reducedMotion;
