@@ -11,7 +11,10 @@ import { useLatestRef } from "../hooks/useLatestRef";
 import { useMessages, useOnline, useServices } from "../services";
 import { useAnnounce } from "../ui/LiveRegion";
 import { type CatalogueView, catalogueView } from "./catalogueView";
-import { createDataLayersSession } from "./dataLayersSession";
+import {
+  createDataLayersSession,
+  type DataLayersSession,
+} from "./dataLayersSession";
 import {
   choicesOf,
   creditsOf,
@@ -291,9 +294,20 @@ export interface UseDataLayersOptions {
  *   one is only picked up after the next commit.
  */
 export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
+  return useDataLayersOf(useDataLayersSession(options));
+}
+
+/**
+ * Makes the data layers session once and connects it while the component is
+ * mounted, so what the session does (loads, countdowns, announcements) goes on
+ * whether or not anything reads its state. `useDataLayersOf` reads it as
+ * {@link DataLayers}, and `MapDataLayers` draws it. The options are read as
+ * {@link useDataLayers} says.
+ */
+export function useDataLayersSession(
+  options: UseDataLayersOptions = {},
+): DataLayersSession {
   const { layers: catalogue, layerSource } = useServices();
-  const { language } = useMessages();
-  const collator = useMemo(() => new Intl.Collator(language), [language]);
   const latest = useLatestRef({
     announce: useAnnounce(),
     online: useOnline(),
@@ -310,6 +324,18 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
       isOffline: () => !latest.current.online,
     }),
   );
+  useEffect(() => session.connect(), [session]);
+  return session;
+}
+
+/**
+ * Reads a data layers session as {@link DataLayers}: its snapshot as a store,
+ * with the layers' state worked out for the language, and the session's
+ * actions. It does not connect the session.
+ */
+export function useDataLayersOf(session: DataLayersSession): DataLayers {
+  const { language } = useMessages();
+  const collator = useMemo(() => new Intl.Collator(language), [language]);
   const {
     state,
     catalogue: catalogueState,
@@ -321,7 +347,6 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
     session.getSnapshot,
     session.getSnapshot,
   );
-  useEffect(() => session.connect(), [session]);
   const statusView = useMemo(
     () => catalogueView(catalogueState, awaited),
     [catalogueState, awaited],

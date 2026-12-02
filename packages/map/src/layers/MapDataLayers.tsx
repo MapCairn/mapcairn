@@ -3,8 +3,6 @@
 import {
   createFormatterRegistry,
   type FormatterRegistry,
-  hasZoomWindow,
-  isQueryLayer,
   type LayerFeature,
   type MapAdapter,
   type MapFeatureTap,
@@ -14,20 +12,21 @@ import { useLatestRef } from "../hooks/useLatestRef";
 import { useMap } from "../host";
 import { roundPixel } from "../host/overlays/geometry";
 import { useMessages } from "../services";
+import type { DataLayersSession } from "./dataLayersSession";
 import * as styles from "./Layers.css";
-import { clearDrawn, type DrawnLayers, drawLayers } from "./layerDrawing";
+import {
+  createMapDataLayersBinding,
+  type MapDataLayersBinding,
+} from "./mapDataLayersBinding";
 import { featureOutlines, featurePosition } from "./mapFeatures";
 import type { DataLayers } from "./useDataLayers";
 
 const DEFAULT_FORMATTERS = createFormatterRegistry();
 
-/** How long the map must stay still, in milliseconds, before layers that depend on its view are told it. */
-export const VIEW_SETTLE_MS = 400;
-
 /** Props for {@link MapDataLayers}. */
 export interface MapDataLayersProps {
-  /** The layers state whose enabled layers are drawn on the map. */
-  readonly layers: DataLayers;
+  /** The layers session whose enabled layers are drawn on the map. */
+  readonly session: DataLayersSession;
   /** Called after a tap on a point has selected it, so the app can open its card. */
   readonly onFeatureTap?: (tap: MapFeatureTap) => void;
   /** True while taps on the map mean something else, such as measuring. */
@@ -37,135 +36,48 @@ export interface MapDataLayersProps {
 }
 
 /**
- * Draws the layers that are on, and a shown affected area, through the map
- * adapter, and turns a tap on a point into an open card. Renders nothing; put
- * it inside `MapView`. Every layer is drawn from its definition, so nothing
- * here names one. What changed since the last pass is worked out by
- * `drawLayers`.
+ * Connects the layers session to the map adapter while the map is there: its
+ * layers that are on, and a shown affected area, are drawn, and a tap on a
+ * point becomes an open card. Renders nothing; put it inside `MapView`. The
+ * work is `createMapDataLayersBinding`'s, which has no React; this only
+ * starts it when the adapter appears and stops it when the adapter goes.
  */
 export function MapDataLayers({
-  layers,
+  session,
   onFeatureTap,
   ignoreTaps = false,
   formatters = DEFAULT_FORMATTERS,
 }: MapDataLayersProps) {
   const { adapter } = useMap();
   const messages = useMessages();
-  const drawn = useRef<DrawnLayers>(new Map());
-  const { now, layers: states, detail } = layers;
+  const options = { messages, formatters, ignoreTaps, onFeatureTap };
+  const latest = useLatestRef(options);
+  const bindingRef = useRef<MapDataLayersBinding | null>(null);
 
   useEffect(() => {
     if (!adapter) {
       return;
     }
-    drawn.current = drawLayers(adapter, states, detail, drawn.current, {
-      now,
+    const binding = createMapDataLayersBinding(
+      adapter,
+      session,
+      latest.current,
+    );
+    bindingRef.current = binding;
+    return () => {
+      bindingRef.current = null;
+      binding.stop();
+    };
+  }, [adapter, session, latest]);
+
+  useEffect(() => {
+    bindingRef.current?.update({
+      messages,
       formatters,
-      catalogue: messages,
+      ignoreTaps,
+      onFeatureTap,
     });
-  }, [adapter, states, detail, now, formatters, messages]);
-
-  useEffect(
-    () => () => {
-      if (adapter) {
-        clearDrawn(adapter, drawn.current);
-      }
-      drawn.current = new Map();
-    },
-    [adapter],
-  );
-
-  const latest = useLatestRef({
-    choose: layers.choose,
-    cancelIdentify: layers.cancelIdentify,
-    setView: layers.setView,
-    reportTilesSlow: layers.reportTilesSlow,
-    reportTilesUnavailable: layers.reportTilesUnavailable,
-    reportTilesWrongFormat: layers.reportTilesWrongFormat,
-    reportTilesRecovered: layers.reportTilesRecovered,
-    onFeatureTap,
-    ignoreTaps,
-  });
-  useEffect(() => {
-    if (!adapter) {
-      return;
-    }
-    const stopSlow = adapter.on("tileLayerSlow", ({ layerId, tiles }) => {
-      latest.current.reportTilesSlow(layerId, tiles);
-    });
-    const stopUnavailable = adapter.on(
-      "tileLayerUnavailable",
-      ({ layerId, tiles }) => {
-        latest.current.reportTilesUnavailable(layerId, tiles);
-      },
-    );
-    const stopWrongFormat = adapter.on(
-      "tileLayerWrongFormat",
-      ({ layerId, tiles }) => {
-        latest.current.reportTilesWrongFormat(layerId, tiles);
-      },
-    );
-    const stopRecovered = adapter.on(
-      "tileLayerRecovered",
-      ({ layerId, tiles }) => {
-        latest.current.reportTilesRecovered(layerId, tiles);
-      },
-    );
-    return () => {
-      stopSlow();
-      stopUnavailable();
-      stopWrongFormat();
-      stopRecovered();
-    };
-  }, [adapter, latest]);
-  // Once taps mean something else (measuring, say), a raster layer's answer to
-  // an earlier tap must not open a card over it.
-  useEffect(() => {
-    if (ignoreTaps) {
-      latest.current.cancelIdentify();
-    }
-  }, [ignoreTaps, latest]);
-  useEffect(() => {
-    if (!adapter) {
-      return;
-    }
-    return adapter.on("featureTap", (tap) => {
-      const current = latest.current;
-      if (current.ignoreTaps) {
-        return;
-      }
-      // One feature opens its card; several open a list to choose from. Either
-      // cancels a raster lookup in flight, so its late answer cannot replace it.
-      current.choose(tap.hits, { focus: true });
-      current.onFeatureTap?.(tap);
-    });
-  }, [adapter, latest]);
-
-  // Query layers ask for what is in view, and layers with a zoom window say
-  // which level to zoom to, so they are told once the map has settled (and
-  // straight away when one is turned on), never while it moves.
-  const needsView = states.some(
-    ({ enabled, definition }) =>
-      enabled && (isQueryLayer(definition) || hasZoomWindow(definition)),
-  );
-  useEffect(() => {
-    if (!adapter || !needsView) {
-      return;
-    }
-    const report = () => {
-      latest.current.setView(adapter.getBounds(), adapter.getView().zoom);
-    };
-    report();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const stop = adapter.on("moveEnd", () => {
-      clearTimeout(timer);
-      timer = setTimeout(report, VIEW_SETTLE_MS);
-    });
-    return () => {
-      clearTimeout(timer);
-      stop();
-    };
-  }, [adapter, needsView, latest]);
+  }, [messages, formatters, ignoreTaps, onFeatureTap]);
 
   return null;
 }
