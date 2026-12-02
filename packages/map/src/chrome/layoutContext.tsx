@@ -25,6 +25,16 @@ export interface ChromeLayoutValue {
   publishSheetTop(px: number | null): void;
 }
 
+/**
+ * Where the chrome leaves the map free: its layout, its size and the open
+ * panel's far edge. What the parts that keep clear of the sheet or the side
+ * panel take, as a property, so they read no context.
+ */
+export type ChromeGeometry = Pick<
+  ChromeLayoutValue,
+  "layout" | "viewport" | "panelEdge"
+>;
+
 /** Used outside a `MapChrome`, for example in unit tests of a single component. */
 const defaultValue: ChromeLayoutValue = {
   layout: "sheet",
@@ -62,4 +72,10 @@ export function ChromeLayoutProvider({
  */
 export function useChromeLayout(): ChromeLayoutValue {
   return useContext(ChromeLayoutContext);
+}
+
+/** Reads {@link ChromeGeometry} from the chrome layout, for a part that takes it as a property. */
+export function useChromeGeometry(): ChromeGeometry {
+  const { layout, viewport, panelEdge } = useChromeLayout();
+  return { layout, viewport, panelEdge };
 }

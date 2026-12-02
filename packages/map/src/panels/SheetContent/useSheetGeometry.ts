@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useChromeLayout } from "../../chrome/layoutContext";
+import { useChromeGeometry, useChromeLayout } from "../../chrome/layoutContext";
 import { useReadingDirection } from "../../hooks/useReadingDirection";
 import type { RevealGeometry } from "../../layers/reveal";
 
@@ -18,10 +18,10 @@ export interface SheetGeometry {
  * the parts as values. Outside the chrome it is the layout of a bare sheet.
  */
 export function useSheetGeometry(): SheetGeometry {
-  const { layout, viewport, panelEdge, mapKeyClearance } = useChromeLayout();
+  const { mapKeyClearance } = useChromeLayout();
   const direction = useReadingDirection();
   return {
-    geometry: { layout, viewport, panelEdge, direction },
+    geometry: { ...useChromeGeometry(), direction },
     mapKeyClearance,
   };
 }

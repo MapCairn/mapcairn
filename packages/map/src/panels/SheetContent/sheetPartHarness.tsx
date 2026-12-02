@@ -10,7 +10,7 @@
 
 import type { SheetSection } from "@mapcairn/core";
 import { type Ref, useContext, useId } from "react";
-import { type PinCardHandle, Sheet } from "../../chrome/Sheet";
+import { type PinCardHandle, Sheet, useSheetFeed } from "../../chrome/Sheet";
 import {
   type SheetServices,
   sheetServicesOf,
@@ -116,8 +116,10 @@ interface PartsSheetProps {
 function PartsSheet({ parts, section, pinCardRef }: PartsSheetProps) {
   const id = useId();
   const { t } = useMessages();
+  const feed = useSheetFeed();
   return (
     <Sheet
+      {...feed}
       id={id}
       open
       title={t("app.sheetTitle.mapOptions", {})}

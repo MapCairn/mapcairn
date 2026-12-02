@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { SheetDetent } from "@mapcairn/core";
+import type { ChromeLayout, SheetDetent } from "@mapcairn/core";
 import { type Ref, useId, useImperativeHandle, useMemo, useRef } from "react";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../../services";
 import { useAnnounce } from "../../ui";
-import { useChromeLayout } from "../layoutContext";
-import { useChromeSurface } from "../MapChrome/chromeSurface";
 import { elementHost } from "./Sheet.css";
 import type { SheetElement } from "./SheetElement";
 import type { SheetBody } from "./sheetBody";
@@ -63,6 +61,16 @@ export interface SheetProps {
    * while the Pin section is not drawn.
    */
   readonly pinCardRef?: Ref<PinCardHandle>;
+  /** Bottom sheet on narrow, tall screens, a side panel from 768px wide or under 500px tall. */
+  readonly layout: ChromeLayout;
+  /** The height of the chrome container, in CSS pixels, from which the detents are taken. */
+  readonly viewportHeight: number;
+  /** Publishes the sheet's top edge (px from the top of the chrome) so the bottom slots ride above it, and null when closed. */
+  readonly publishSheetTop: (px: number | null) => void;
+  /** Publishes the detent while open in the sheet layout, else null. */
+  readonly publishSheetDetent: (detent: SheetDetent | null) => void;
+  /** Publishes the panel's far edge while open in the panel layout, else null. */
+  readonly publishPanelEdge: (px: number | null) => void;
 }
 
 /**
@@ -73,8 +81,9 @@ export interface SheetProps {
  * @remarks It is drawn by a private element (`SheetElement`), which holds
  *   everything it does: focus, the modal Tab loop, Escape, dragging, the
  *   detents and their announcements, and the edges it publishes for the
- *   bottom slots. This part reads the layout, the words and the announcer and
- *   hands them over. It is absent until the private elements have loaded,
+ *   bottom slots. This part takes the layout and where to publish the
+ *   edges as properties, reads the words and the announcer and hands them
+ *   over. It is absent until the private elements have loaded,
  *   which `MapView` waits for before it draws anything, and it draws only in a
  *   browser.
  */
@@ -91,9 +100,12 @@ export function Sheet({
   brand,
   body = null,
   pinCardRef,
+  layout,
+  viewportHeight,
+  publishSheetTop,
+  publishSheetDetent,
+  publishPanelEdge,
 }: SheetProps) {
-  const { layout, viewport, publishSheetTop } = useChromeLayout();
-  const { publishSheetDetent, publishPanelEdge } = useChromeSurface();
   const announce = useAnnounce();
   const messages = useMessages();
   const { reducedMotion } = usePreferences();
@@ -123,7 +135,7 @@ export function Sheet({
         element.heading = title;
         element.layout = layout;
         element.detent = detent;
-        element.viewportHeight = viewport.height;
+        element.viewportHeight = viewportHeight;
         element.words = words;
         element.messages = messages;
         element.brand = brand;

@@ -23,16 +23,17 @@ import { privateElements } from "../../lit/privateElements";
 import { drawPendingElements } from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
 import type { ChromeLayoutValue } from "../layoutContext";
-import {
-  ChromeSurfaceContext,
-  type ChromeSurfaceValue,
-} from "../MapChrome/chromeSurface";
+import type { ChromeSurfaceValue } from "../MapChrome/chromeSurface";
 import {
   renderChrome,
   stubResizeObserver,
   testChromeLayout,
 } from "../MapChrome/chromeTestHarness";
 import { type PinCardHandle, Sheet, type SheetProps } from "./Sheet";
+import type { SheetFeed } from "./useSheetFeed";
+
+/** The properties of the sheet that do not come from the chrome. */
+type SheetOwnProps = Omit<SheetProps, keyof SheetFeed>;
 
 const VIEWPORT = { width: 390, height: 800 };
 const HEIGHTS = computeDetentHeights({
@@ -78,13 +79,13 @@ function flushFrames(): void {
 }
 
 interface Setup {
-  readonly props: SheetProps;
+  readonly props: SheetOwnProps;
   readonly layout: ChromeLayoutValue;
   readonly surface: ChromeSurfaceValue;
 }
 
 function setup(
-  overrides: Partial<SheetProps> = {},
+  overrides: Partial<SheetOwnProps> = {},
   layoutOverrides: Partial<ChromeLayoutValue> = {},
 ): Setup {
   return {
@@ -113,16 +114,26 @@ function setup(
   };
 }
 
-function ui({ props, surface }: Setup, next: Partial<SheetProps> = {}) {
+/** The sheet as the chrome feeds it from the layout and the surface. */
+function ui(
+  { props, layout, surface }: Setup,
+  next: Partial<SheetOwnProps> = {},
+) {
   return (
-    <ChromeSurfaceContext.Provider value={surface}>
-      <Sheet {...props} {...next} />
-    </ChromeSurfaceContext.Provider>
+    <Sheet
+      layout={layout.layout}
+      viewportHeight={layout.viewport.height}
+      publishSheetTop={layout.publishSheetTop}
+      publishSheetDetent={surface.publishSheetDetent}
+      publishPanelEdge={surface.publishPanelEdge}
+      {...props}
+      {...next}
+    />
   );
 }
 
 function mount(state: Setup) {
-  return renderChrome(ui(state), { layout: state.layout, map: null });
+  return renderChrome(ui(state), { map: null });
 }
 
 function sheet(): HTMLElement {
@@ -349,12 +360,15 @@ describe("Sheet in the sheet layout", () => {
       viewportHeight: 1000,
       insetBottom: 0,
     });
-    rerenderChrome(ui(state), {
-      layout: testChromeLayout({
-        viewport: { width: 390, height: 1000 },
-        publishSheetTop: state.layout.publishSheetTop,
+    rerenderChrome(
+      ui({
+        ...state,
+        layout: testChromeLayout({
+          viewport: { width: 390, height: 1000 },
+          publishSheetTop: state.layout.publishSheetTop,
+        }),
       }),
-    });
+    );
     expect(state.layout.publishSheetTop).toHaveBeenLastCalledWith(
       1000 - taller.half,
     );
@@ -811,6 +825,11 @@ describe("Sheet server rendering", () => {
           onClose={() => {}}
           detent={"half" satisfies SheetDetent}
           onDetentChange={() => {}}
+          layout="sheet"
+          viewportHeight={800}
+          publishSheetTop={() => {}}
+          publishSheetDetent={() => {}}
+          publishPanelEdge={() => {}}
         />
       </ServicesProvider>,
     );

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { useEffect, useRef } from "react";
-import { useChromeLayout } from "../../chrome/layoutContext";
+import type { ChromeGeometry } from "../../chrome/layoutContext";
 import { useLatestRef } from "../../hooks/useLatestRef";
 import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useMap } from "../../host";
@@ -16,6 +16,8 @@ import type { DirectionsOutcome } from "./useDirections";
 export interface MapDirectionsProps {
   /** The route or area to draw, or null for none. */
   readonly result: DirectionsOutcome | null;
+  /** What the sheet or side panel covers, so the map is fitted clear of it. */
+  readonly geometry: ChromeGeometry;
 }
 
 /**
@@ -24,9 +26,9 @@ export interface MapDirectionsProps {
  * sheet or side panel, as `createDirectionsBinding` does. Renders nothing; put
  * it inside `MapView`.
  */
-export function MapDirections({ result }: MapDirectionsProps) {
+export function MapDirections({ result, geometry }: MapDirectionsProps) {
   const { adapter } = useMap();
-  const { layout, viewport, panelEdge } = useChromeLayout();
+  const { layout, viewport, panelEdge } = geometry;
   const direction = useReadingDirection();
   const geometryRef = useLatestRef({ layout, viewport, panelEdge, direction });
   const resultRef = useLatestRef(result);

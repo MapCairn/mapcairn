@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { SheetSection, UnitSystem } from "@mapcairn/core";
 import type { Ref } from "react";
-import { type PinCardHandle, Sheet, type SheetBody } from "../chrome";
+import type { PinCardHandle, SheetBody } from "../chrome";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { DataLayers } from "../layers";
 import { layersPart } from "../layers/layersPart";
@@ -11,12 +11,8 @@ import { useSheetContentParts } from "../panels";
 import { shapesPart } from "../panels/ShapesSection/shapesPart";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
 import { useSheetGeometry } from "../panels/SheetContent/useSheetGeometry";
-import {
-  type DirectionsPanelInputs,
-  type UseDirections,
-  type UseDraw,
-  useDirectionsPart,
-} from "../tools";
+import type { DirectionsPanelInputs, UseDirections, UseDraw } from "../tools";
+import { ChromeSheet, useChromeDirectionsPart } from "./ChromeParts";
 import type { HostText } from "./hostText";
 import { mountedShortcuts } from "./mountedShortcuts";
 import type { SheetServices } from "./sheetServices";
@@ -113,7 +109,7 @@ export function MountedSheet({
     map,
     geometry,
   });
-  const directionsInputs = useDirectionsPart({
+  const directionsInputs = useChromeDirectionsPart({
     directions,
     pin: state.pin,
     note: text.routingNote,
@@ -144,7 +140,7 @@ export function MountedSheet({
   const shapesOnly =
     state.sheetGroup === "map-options" && !tools.has("map-options");
   return (
-    <Sheet
+    <ChromeSheet
       id={id}
       testId="map-options-sheet"
       open={state.sheetOpen}

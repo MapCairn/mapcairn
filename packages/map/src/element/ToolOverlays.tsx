@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { DirectionStop, LatLng } from "@mapcairn/core";
+import type { ChromeGeometry } from "../chrome/layoutContext";
 import { useMap } from "../host";
 import type {
   OverlayScene,
@@ -29,11 +30,13 @@ export interface ToolOverlaysProps {
   };
   /** Where the dropped pin's tip points, or null for no pin. */
   readonly pin: LatLng | null;
+  /** What the sheet or side panel covers, which decides where the crosshair is. */
+  readonly geometry: ChromeGeometry;
 }
 
 /**
  * The React side of the map overlays the private element draws. It reads the
- * map, the selection and where the chrome leaves the map free, and hands the
+ * map, the selection and, through `geometry`, where the chrome leaves the map free, and hands the
  * private element (`OverlaysElement`) what it draws as React commits, so a
  * mark never trails the map by a frame. Put it inside `MapView`. It draws
  * nothing until the map is mounted and the private elements have loaded.
@@ -45,9 +48,10 @@ export function ToolOverlays({
   measure,
   directions,
   pin,
+  geometry,
 }: ToolOverlaysProps) {
   const { adapter, view, projection } = useMap();
-  const { pixel } = useFreeCentre();
+  const { pixel } = useFreeCentre(geometry);
   const highlights = useSelection()?.entries ?? null;
   const elements = useLoadedPrivateElements();
   if (!adapter || elements.status !== "ready") {
