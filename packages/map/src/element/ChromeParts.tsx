@@ -5,12 +5,26 @@ import {
   EndStack,
   type EndStackProps,
   MapReadout,
+  Sheet,
+  type SheetFeed,
+  type SheetProps,
+  useChromeGeometry,
   useChromeLayout,
   useEndStackHeight,
+  useSheetFeed,
   useTourHidden,
 } from "../chrome";
 import { MapKey, type MapKeyProps } from "../layers";
-import { TourCard, type TourCardProps } from "../tools";
+import {
+  type DirectionsPanelInputs,
+  type DirectionsPartProps,
+  MapDirections,
+  type MapDirectionsProps,
+  TourCard,
+  type TourCardProps,
+  useDirectionsPart,
+} from "../tools";
+import { ToolOverlays, type ToolOverlaysProps } from "./ToolOverlays";
 
 /*
  * The parts that fill the chrome's slots take everything as properties. These
@@ -58,6 +72,34 @@ export function ChromeEndStack(props: Omit<EndStackProps, "availableHeight">) {
 export function ChromeMapKey(props: Omit<MapKeyProps, "viewport">) {
   const { viewport } = useChromeLayout();
   return <MapKey {...props} viewport={viewport} />;
+}
+
+/** The sheet, told the layout and where to publish the edges the bottom slots follow. */
+export function ChromeSheet(props: Omit<SheetProps, keyof SheetFeed>) {
+  const feed = useSheetFeed();
+  return <Sheet {...props} {...feed} />;
+}
+
+/** The map overlays, told what the sheet or side panel covers. */
+export function ChromeToolOverlays(props: Omit<ToolOverlaysProps, "geometry">) {
+  const geometry = useChromeGeometry();
+  return <ToolOverlays {...props} geometry={geometry} />;
+}
+
+/** Directions on the map, told what the sheet or side panel covers. */
+export function ChromeMapDirections(
+  props: Omit<MapDirectionsProps, "geometry">,
+) {
+  const geometry = useChromeGeometry();
+  return <MapDirections {...props} geometry={geometry} />;
+}
+
+/** What the Directions panel is drawn from, told what the sheet or side panel covers. */
+export function useChromeDirectionsPart(
+  props: Omit<DirectionsPartProps, "geometry">,
+): DirectionsPanelInputs {
+  const geometry = useChromeGeometry();
+  return useDirectionsPart({ ...props, geometry });
 }
 
 /** The tour card, told whether its slot is hidden. */

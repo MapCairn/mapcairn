@@ -4,9 +4,7 @@ import { act } from "@testing-library/react";
 import { Suspense, startTransition, use, useState } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
-import { ChromeLayoutProvider } from "../layoutContext";
-import { ChromeSurfaceContext } from "../MapChrome/chromeSurface";
-import { renderChrome, testChromeLayout } from "../MapChrome/chromeTestHarness";
+import { renderChrome } from "../MapChrome/chromeTestHarness";
 import { Sheet } from "./Sheet";
 
 const NEVER = new Promise<never>(() => {});
@@ -37,25 +35,19 @@ describe("Sheet when a render is not committed", () => {
       abandon = () => setAbandoned(true);
       return (
         <>
-          <ChromeLayoutProvider value={testChromeLayout({ publishSheetTop })}>
-            <ChromeSurfaceContext.Provider
-              value={{
-                publishSheetDetent: vi.fn(),
-                publishPanelEdge: vi.fn(),
-                endStackMaxHeight: null,
-                tourHidden: false,
-              }}
-            >
-              <Sheet
-                id="map-options-sheet"
-                open
-                title="Map options"
-                onClose={vi.fn()}
-                detent="half"
-                onDetentChange={vi.fn()}
-              />
-            </ChromeSurfaceContext.Provider>
-          </ChromeLayoutProvider>
+          <Sheet
+            id="map-options-sheet"
+            open
+            title="Map options"
+            onClose={vi.fn()}
+            detent="half"
+            onDetentChange={vi.fn()}
+            layout="sheet"
+            viewportHeight={800}
+            publishSheetTop={publishSheetTop}
+            publishSheetDetent={vi.fn()}
+            publishPanelEdge={vi.fn()}
+          />
           <Suspender suspended={abandoned} />
         </>
       );

@@ -12,11 +12,7 @@ import {
 } from "@mapcairn/core";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { ChromeLayoutProvider } from "../chrome/layoutContext";
-import {
-  testChromeLayout,
-  testMapContext,
-} from "../chrome/MapChrome/chromeTestHarness";
+import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext, type MapContextValue } from "../host";
 import { SelectionProvider } from "../layers";
 import type { SelectedEntry } from "../layers/selectionResolve";
@@ -40,6 +36,11 @@ const NOTHING: ToolOverlaysProps = {
   measure: null,
   directions: { stops: [], showCrosshair: false },
   pin: null,
+  geometry: {
+    layout: "sheet",
+    viewport: { width: 390, height: 800 },
+    panelEdge: null,
+  },
 };
 
 const POINT = { lat: 10, lng: 20 };
@@ -51,13 +52,9 @@ function overlays(
   context: Partial<MapContextValue> = {},
 ) {
   return (
-    <ChromeLayoutProvider
-      value={testChromeLayout({ viewport: { width: 390, height: 800 } })}
-    >
-      <MapContext.Provider value={testMapContext(context)}>
-        <ToolOverlays {...NOTHING} {...props} />
-      </MapContext.Provider>
-    </ChromeLayoutProvider>
+    <MapContext.Provider value={testMapContext(context)}>
+      <ToolOverlays {...NOTHING} {...props} />
+    </MapContext.Provider>
   );
 }
 
@@ -218,20 +215,17 @@ describe("ToolOverlays", () => {
   it("draws the directions crosshair to the left of a right-to-left panel", () => {
     document.documentElement.dir = "rtl";
     render(
-      <ChromeLayoutProvider
-        value={testChromeLayout({
-          layout: "panel",
-          viewport: { width: 800, height: 600 },
-          panelEdge: 300,
-        })}
-      >
-        <MapContext.Provider value={testMapContext()}>
-          <ToolOverlays
-            {...NOTHING}
-            directions={{ stops: [], showCrosshair: true }}
-          />
-        </MapContext.Provider>
-      </ChromeLayoutProvider>,
+      <MapContext.Provider value={testMapContext()}>
+        <ToolOverlays
+          {...NOTHING}
+          directions={{ stops: [], showCrosshair: true }}
+          geometry={{
+            layout: "panel",
+            viewport: { width: 800, height: 600 },
+            panelEdge: 300,
+          }}
+        />
+      </MapContext.Provider>,
     );
     const lines = screen
       .getByTestId("directions-crosshair")

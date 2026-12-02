@@ -2,11 +2,7 @@
 // Copyright MapCairn contributors
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ChromeLayoutProvider } from "../chrome/layoutContext";
-import {
-  testChromeLayout,
-  testMapContext,
-} from "../chrome/MapChrome/chromeTestHarness";
+import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
 import { ToolOverlays } from "./ToolOverlays";
 
@@ -17,18 +13,21 @@ vi.mock("../lit/usePrivateElements", () => ({
 describe("ToolOverlays while the private elements load", () => {
   it("draws nothing until they have arrived", () => {
     const { container } = render(
-      <ChromeLayoutProvider value={testChromeLayout()}>
-        <MapContext.Provider value={testMapContext()}>
-          <ToolOverlays
-            selected={null}
-            drawn={null}
-            accuracy={null}
-            measure={null}
-            directions={{ stops: [], showCrosshair: false }}
-            pin={{ lat: 10, lng: 20 }}
-          />
-        </MapContext.Provider>
-      </ChromeLayoutProvider>,
+      <MapContext.Provider value={testMapContext()}>
+        <ToolOverlays
+          selected={null}
+          drawn={null}
+          accuracy={null}
+          measure={null}
+          directions={{ stops: [], showCrosshair: false }}
+          pin={{ lat: 10, lng: 20 }}
+          geometry={{
+            layout: "sheet",
+            viewport: { width: 0, height: 0 },
+            panelEdge: null,
+          }}
+        />
+      </MapContext.Provider>,
     );
     expect(container).toBeEmptyDOMElement();
   });

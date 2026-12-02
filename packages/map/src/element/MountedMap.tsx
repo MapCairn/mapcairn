@@ -22,19 +22,18 @@ import {
 import { useBasemapAvailability, useSettings, useTheme } from "../services";
 import {
   DrawMapBindings,
-  MapDirections,
   useDirectionsOf,
   useDrawOf,
   useLocateOf,
   useMeasureOf,
 } from "../tools";
+import { ChromeMapDirections, ChromeToolOverlays } from "./ChromeParts";
 import type { HostContent } from "./hostText";
 import type { InterfaceBridge } from "./interfaceBridge";
 import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MountSessions } from "./mountSessions";
 import type { MapLayersState } from "./stores";
-import { ToolOverlays } from "./ToolOverlays";
 import type { MapTool } from "./tools";
 import { WebGlUnavailable } from "./WebGlUnavailable";
 
@@ -254,7 +253,7 @@ export function MountedMap({
             }}
           />
         ) : null}
-        <ToolOverlays
+        <ChromeToolOverlays
           selected={layers.selected?.feature ?? null}
           drawn={
             draw.shapes.length > 0
@@ -290,7 +289,7 @@ export function MountedMap({
           }}
           pin={pin}
         />
-        <MapDirections result={directions.result} />
+        <ChromeMapDirections result={directions.result} />
         <DrawMapBindings draw={draw} />
         <WebGlUnavailable />
       </MapViewInternal>
