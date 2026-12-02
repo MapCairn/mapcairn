@@ -877,6 +877,50 @@ describe("MapChrome layout", () => {
       expect(surfaceValue.endStackZoomHeight).toBe(648);
     });
 
+    it("reads a status message drawn through an element that adds no box, from the box it draws", () => {
+      mount({
+        bottomCentre: (
+          <>
+            <div style={{ display: "contents" }} data-testid="host">
+              <div data-status-message="" data-testid="status">
+                message
+              </div>
+            </div>
+            <div data-testid="toolbar">toolbar</div>
+          </>
+        ),
+      });
+      resize(390, 800);
+      place("bottom-centre", 800 - 12 - 148, 148);
+      placeChild(screen.getByTestId("host"), 0, 0);
+      placeChild(screen.getByTestId("status"), 0, 40);
+      placeChild(screen.getByTestId("toolbar"), 48, 100);
+      act(() => {
+        observers.trigger();
+      });
+      expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
+    });
+
+    it("is the stack's own height when the slot holds only a message drawn through an element that adds no box", () => {
+      mount({
+        bottomCentre: (
+          <div style={{ display: "contents" }} data-testid="host">
+            <div data-status-message="" data-testid="status">
+              message
+            </div>
+          </div>
+        ),
+      });
+      resize(390, 800);
+      place("bottom-centre", 800 - 12 - 40, 40);
+      placeChild(screen.getByTestId("host"), 0, 0);
+      placeChild(screen.getByTestId("status"), 0, 40);
+      act(() => {
+        observers.trigger();
+      });
+      expect(surfaceValue.endStackZoomHeight).toBe(744 - 12 - 72);
+    });
+
     it("is the stack's own height when no status message is shown", () => {
       mount({ bottomCentre: <div data-testid="toolbar">toolbar</div> });
       resize(390, 800);

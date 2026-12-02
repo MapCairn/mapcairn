@@ -143,7 +143,7 @@ describe("buttonTemplate", () => {
     ).toBe(`${icon} ${spinning} ${mirroredInRtl}`);
   });
 
-  it("adds a class after its own, as the React Button does, and nothing when it has none", () => {
+  it("adds a class after its own, and nothing when it has none", () => {
     expect(draw({ className: "extra" }).className).toBe(
       `${button({ variant: "secondary" })} extra`,
     );

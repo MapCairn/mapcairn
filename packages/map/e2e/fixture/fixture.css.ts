@@ -115,6 +115,9 @@ export const state = style({
   maxWidth: "100%",
 });
 
+/** Holds a Lit template the page draws for a state, and adds no box of its own. */
+export const templateHost = style({ display: "contents" });
+
 /** A state that needs the full width of the demo, such as a slider or a message. */
 export const wideState = style([state, { flex: "1 1 18rem" }]);
 

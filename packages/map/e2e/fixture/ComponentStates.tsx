@@ -1,30 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  ArrowUUpLeft,
-  Copy,
-  GpsFix,
-  Info,
-  MapPin,
-  Ruler,
-  Stack,
-  Trash,
-  X,
-} from "@phosphor-icons/react";
-import { type ReactNode, useState } from "react";
+import { Stack } from "@phosphor-icons/react";
+import { render, type TemplateResult } from "lit";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useReadingDirection } from "../../src/hooks/useReadingDirection";
+import {
+  ARROW_U_UP_LEFT_ICON,
+  COPY_ICON,
+  GPS_FIX_ICON,
+  INFO_ICON,
+  MAP_PIN_ICON,
+  RULER_ICON,
+  TRASH_ICON,
+  X_ICON,
+} from "../../src/lit/icons.generated";
 import { PrivatePart } from "../../src/lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../src/lit/usePrivateElements";
 import {
-  Button,
   Chip,
-  IconButton,
   Slider,
   StatusMessage,
   Surface,
   Switch,
   VisuallyHidden,
 } from "../../src/ui";
+import { buttonTemplate } from "../../src/ui/Button/buttonTemplate";
+import { iconButtonTemplate } from "../../src/ui/IconButton/iconButtonTemplate";
 import * as segmented from "../../src/ui/SegmentedControl/SegmentedControl.css";
 import type { SegmentedControlElement } from "../../src/ui/SegmentedControl/SegmentedControlElement";
 import type { ComponentName } from "./componentNames";
@@ -72,6 +73,21 @@ function Demo({
   );
 }
 
+/**
+ * Draws a Lit template the interface uses (a button or an icon button) in the
+ * page. The element's parts draw them from templates, so the fixture shows the
+ * same markup, with no box of its own.
+ */
+function Template({ template }: { readonly template: TemplateResult }) {
+  const host = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (host.current) {
+      render(template, host.current);
+    }
+  });
+  return <div ref={host} className={styles.templateHost} />;
+}
+
 function IconButtonDemo() {
   const [measuring, setMeasuring] = useState(true);
   return (
@@ -81,32 +97,69 @@ function IconButtonDemo() {
     >
       <ul className={styles.states}>
         <State label="Default">
-          <IconButton label="Copy coordinates" icon={Copy} />
+          <Template
+            template={iconButtonTemplate({
+              label: "Copy coordinates",
+              icon: COPY_ICON,
+              onClick: keep,
+              size: "control",
+            })}
+          />
         </State>
         <State label="Pressed (toggles)">
-          <IconButton
-            label="Measure"
-            icon={Ruler}
-            pressed={measuring}
-            onClick={() => setMeasuring((value) => !value)}
+          <Template
+            template={iconButtonTemplate({
+              label: "Measure",
+              icon: RULER_ICON,
+              size: "control",
+              pressed: measuring,
+              onClick: () => setMeasuring((value) => !value),
+            })}
           />
         </State>
         <State label="Expanded">
-          <IconButton label="Map credits" icon={Info} expanded />
+          <Template
+            template={iconButtonTemplate({
+              label: "Map credits",
+              icon: INFO_ICON,
+              size: "control",
+              expanded: true,
+              onClick: keep,
+            })}
+          />
         </State>
         <State label="Busy">
-          <IconButton label="Locate me" icon={GpsFix} busy />
+          <Template
+            template={iconButtonTemplate({
+              label: "Locate me",
+              icon: GPS_FIX_ICON,
+              size: "control",
+              busy: true,
+              onClick: keep,
+            })}
+          />
         </State>
         <State label="Disabled">
-          <IconButton
-            label="Undo last point"
-            icon={ArrowUUpLeft}
-            mirrorInRtl
-            disabled
+          <Template
+            template={iconButtonTemplate({
+              label: "Undo last point",
+              icon: ARROW_U_UP_LEFT_ICON,
+              size: "control",
+              mirrorInRtl: true,
+              disabled: true,
+              onClick: keep,
+            })}
           />
         </State>
         <State label="Compact">
-          <IconButton label="Close" icon={X} size="compact" />
+          <Template
+            template={iconButtonTemplate({
+              label: "Close",
+              icon: X_ICON,
+              size: "compact",
+              onClick: keep,
+            })}
+          />
         </State>
       </ul>
     </Demo>
@@ -121,25 +174,55 @@ function ButtonDemo() {
     >
       <ul className={styles.states}>
         <State label="Primary">
-          <Button icon={MapPin}>Drop pin</Button>
+          <Template
+            template={buttonTemplate({
+              variant: "primary",
+              label: "Drop pin",
+              icon: MAP_PIN_ICON,
+              onClick: keep,
+            })}
+          />
         </State>
         <State label="Secondary">
-          <Button variant="secondary" icon={Copy}>
-            Copy link
-          </Button>
+          <Template
+            template={buttonTemplate({
+              variant: "secondary",
+              label: "Copy link",
+              icon: COPY_ICON,
+              onClick: keep,
+            })}
+          />
         </State>
         <State label="Quiet">
-          <Button variant="quiet" icon={Trash}>
-            Clear
-          </Button>
+          <Template
+            template={buttonTemplate({
+              variant: "quiet",
+              label: "Clear",
+              icon: TRASH_ICON,
+              onClick: keep,
+            })}
+          />
         </State>
         <State label="Busy">
-          <Button busy>Searching</Button>
+          <Template
+            template={buttonTemplate({
+              variant: "primary",
+              label: "Searching",
+              busy: true,
+              onClick: keep,
+            })}
+          />
         </State>
         <State label="Disabled">
-          <Button disabled icon={Trash}>
-            Delete pin
-          </Button>
+          <Template
+            template={buttonTemplate({
+              variant: "primary",
+              label: "Delete pin",
+              icon: TRASH_ICON,
+              disabled: true,
+              onClick: keep,
+            })}
+          />
         </State>
       </ul>
     </Demo>
