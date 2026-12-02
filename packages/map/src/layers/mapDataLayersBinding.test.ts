@@ -7,6 +7,7 @@ import {
   type FeedLayerDefinition,
   type LayerDefinition,
   SAMPLE_AREA_LAYER,
+  SAMPLE_FEED_LAYER,
   SAMPLE_IDENTIFY_LAYER,
   SAMPLE_QUERY_LAYER,
   SAMPLE_TILE_LAYER,
@@ -142,6 +143,56 @@ describe("createMapDataLayersBinding", () => {
     expect(
       session.getSnapshot().state.tilesWrongFormat[SAMPLE_VECTOR_LAYER.id],
     ).toEqual(expect.any(String));
+  });
+
+  it("hands the session each tile report the map makes for a tile layer", () => {
+    const { adapter, session, bind } = setup();
+    bind();
+    session.setEnabled(IMAGERY, true);
+    const state = () => session.getSnapshot().state;
+    adapter.simulateTileLayerSlow(IMAGERY);
+    expect(state().tilesSlow[IMAGERY]).toEqual(expect.any(String));
+    adapter.simulateTileLayerFailure(IMAGERY);
+    expect(state().tilesUnavailable[IMAGERY]).toEqual(expect.any(String));
+    adapter.simulateTileLayerRecovery(IMAGERY);
+    expect(state().tilesUnavailable[IMAGERY]).toBeUndefined();
+  });
+
+  describe("a tap on a drawn feature", () => {
+    const POINTS = SAMPLE_FEED_LAYER.id;
+
+    async function drawnPoint(given: Partial<MapDataLayersOptions> = {}) {
+      const page = setup([SAMPLE_FEED_LAYER]);
+      const binding = page.bind({ ...page.options, ...given });
+      page.source.setFeatures(POINTS, [samplePoint("a")]);
+      page.session.setEnabled(POINTS, true);
+      await vi.waitFor(() => expect(drawnIds(page.adapter)).toEqual([POINTS]));
+      return { ...page, binding };
+    }
+
+    it("opens the feature's card through the session, and tells the app", async () => {
+      const onFeatureTap = vi.fn();
+      const { adapter, session } = await drawnPoint({ onFeatureTap });
+      adapter.simulateFeatureTap(POINTS, "a");
+      expect(session.getSnapshot().state.selection).toMatchObject({
+        layerId: POINTS,
+        featureId: "a",
+      });
+      expect(onFeatureTap).toHaveBeenCalledTimes(1);
+    });
+
+    it("does nothing while taps mean something else, and again once they do not", async () => {
+      const onFeatureTap = vi.fn();
+      const { adapter, session, binding, options } = await drawnPoint({
+        ignoreTaps: true,
+      });
+      adapter.simulateFeatureTap(POINTS, "a");
+      expect(session.getSnapshot().state.selection).toBeNull();
+      binding.update({ ...options, ignoreTaps: false, onFeatureTap });
+      adapter.simulateFeatureTap(POINTS, "a");
+      expect(session.getSnapshot().state.selection).not.toBeNull();
+      expect(onFeatureTap).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("a lookup in flight when taps start to mean something else", () => {

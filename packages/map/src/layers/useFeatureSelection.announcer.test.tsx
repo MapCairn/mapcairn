@@ -17,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { THROTTLE_MS } from "../ui/LiveRegion/announcer";
-import { useDataLayers } from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
 import { useFeatureSelection } from "./useFeatureSelection";
 
 /*

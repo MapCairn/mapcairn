@@ -19,11 +19,8 @@ import {
   drawPendingElements,
 } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
-import {
-  type DataLayers,
-  UNDO_TIMEOUT_MS,
-  useDataLayers,
-} from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
+import { type DataLayers, UNDO_TIMEOUT_MS } from "./useDataLayers";
 
 const announce = vi.hoisted(() => vi.fn());
 vi.mock("../ui/LiveRegion", async () => {

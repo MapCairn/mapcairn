@@ -10,9 +10,24 @@ import {
 import type { Announce, AnnounceOptions } from "../ui/LiveRegion";
 import { englishAnnounce } from "../ui/LiveRegion/englishAnnounce";
 import { initialState, type SessionState } from "./dataLayersState";
+import {
+  type DataLayers,
+  type UseDataLayersOptions,
+  useDataLayersOf,
+  useDataLayersSession,
+} from "./useDataLayers";
 
 /** The clock the data layers tests read. */
 export const NOW = Date.UTC(2026, 10, 9, 12);
+
+/**
+ * A session made, connected and read as `DataLayers` in one call, for a test
+ * that wants only the layers' state and actions. The app makes the session
+ * with `useDataLayersSession` and hands it on, so it needs no such call.
+ */
+export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
+  return useDataLayersOf(useDataLayersSession(options));
+}
 
 /**
  * Lets every promise that is already settled, or settles on its own, run its

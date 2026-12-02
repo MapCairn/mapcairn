@@ -18,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { DEDUPE_MS, THROTTLE_MS } from "../ui/LiveRegion/announcer";
-import { useDataLayers } from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const ALERTS = SAMPLE_ALERT_LAYER.id;

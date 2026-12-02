@@ -48,9 +48,9 @@ import {
 } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-
+import { useDataLayers } from "./dataLayersHarness";
 import { SHOW_ON_MAP_MIN_ZOOM } from "./reveal";
-import { type DataLayers, useDataLayers } from "./useDataLayers";
+import type { DataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 

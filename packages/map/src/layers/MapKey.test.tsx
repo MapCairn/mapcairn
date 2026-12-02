@@ -24,9 +24,10 @@ import { MapContext } from "../host";
 import { privateElements } from "../lit/privateElements";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
+import { useDataLayers } from "./dataLayersHarness";
 import { MapKey, type MapKeyProps } from "./MapKey";
 import { elementHost } from "./MapKey.css";
-import { type DataLayers, useDataLayers } from "./useDataLayers";
+import type { DataLayers } from "./useDataLayers";
 
 beforeAll(async () => {
   await privateElements.define();
