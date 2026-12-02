@@ -5,40 +5,16 @@ import {
   type FeatureRef,
   type FeatureSelection,
   type FormatterRegistry,
-  featureRefKey,
 } from "@mapcairn/core";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useMessages, useSelectionStore } from "../services";
 import { useAnnounce } from "../ui/LiveRegion";
-import { featureTitle } from "./featureTitle";
-import {
-  addedAnnouncement,
-  clearedAnnouncement,
-  removedAnnouncement,
-  type SelectionAnnouncement,
-  type TitleOf,
-} from "./selectionMessages";
-import {
-  reconcileSnapshots,
-  refsOfRemovedLayers,
-  resolveSelection,
-  type SelectedEntry,
-  type SelectionSnapshots,
-  selectableRefs,
-} from "./selectionResolve";
+import type { SelectedEntry } from "./selectionResolve";
+import { createSelectionSession } from "./selectionSession";
 import type { DataLayers } from "./useDataLayers";
 
 const DEFAULT_FORMATTERS = createFormatterRegistry();
-const NO_SNAPSHOTS: SelectionSnapshots = new Map();
-const NO_ENTRIES: readonly SelectedEntry[] = [];
 
 /** A change that does nothing: the methods of {@link NO_STORE}. */
 const DO_NOTHING = () => undefined;
@@ -91,7 +67,8 @@ export interface FeatureSelectionState {
 /**
  * The selected set as the ui shows it: the host's `FeatureSelection` store,
  * resolved against the layers, with the select-mode flag and one message to
- * the live region for each change a person makes.
+ * the live region for each change a person makes. A `SelectionSession` holds
+ * the state outside React and this hook reads it.
  *
  * Call it once, in the host beside `useDataLayers`, and hand the result down
  * with `SelectionProvider`: its state outlives the sheet's sections, which
@@ -121,159 +98,38 @@ export function useFeatureSelection(
   const { formatters = DEFAULT_FORMATTERS } = options;
   const hostStore = useSelectionStore();
   const store = hostStore ?? NO_STORE;
-  const announce = useAnnounce();
-  const messages = useMessages();
-  const refs = useSyncExternalStore(
-    store.subscribe,
-    store.getState,
-    store.getState,
-  );
-  const [selecting, setSelecting] = useState(false);
-  const [snapshots, setSnapshots] = useState(NO_SNAPSHOTS);
-  const layerStates = layers.layers;
-
-  useEffect(() => {
-    if (!hostStore) {
-      return;
-    }
-    setSnapshots((previous) => reconcileSnapshots(previous, refs, layerStates));
-  }, [hostStore, refs, layerStates]);
-
-  /**
-   * The entries of the last render. Resolving against them keeps every entry
-   * that did not change, so a map move, which makes new layer states with the
-   * same features, leaves `entries` and the state built from it as they were.
-   * A render React discards can leave a result here, which is harmless: it is
-   * only compared with by value.
-   */
-  const keptEntries = useRef(NO_ENTRIES);
-  const entries = useMemo(() => {
-    if (!hostStore) {
-      return NO_ENTRIES;
-    }
-    const next = resolveSelection(
-      refs,
-      layerStates,
-      snapshots,
-      keptEntries.current,
-    );
-    keptEntries.current = next;
-    return next;
-  }, [hostStore, refs, layerStates, snapshots]);
-
   const latest = useLatestRef({
-    layerStates,
-    snapshots,
+    announce: useAnnounce(),
+    messages: useMessages(),
     formatters,
     now: layers.now,
-    messages,
   });
-  const titleOf = useCallback<TitleOf>(
-    (ref) => {
-      const current = latest.current;
-      const [entry] = resolveSelection(
-        [ref],
-        current.layerStates,
-        current.snapshots,
-      );
-      return entry?.status === "shown"
-        ? featureTitle(entry.definition, entry.feature, current.formatters, {
-            now: current.now(),
-            catalogue: current.messages,
-          })
-        : null;
-    },
-    [latest],
-  );
-
-  /**
-   * Changes the store, then says what the change did, worked out from the set
-   * before and after it. The store gives no result, so a refused batch is told
-   * from one of duplicates by comparing the two sets.
-   */
-  const change = useCallback(
-    (
-      mutate: (selection: FeatureSelection) => void,
-      describe: (
-        before: readonly FeatureRef[],
-        after: readonly FeatureRef[],
-        selection: FeatureSelection,
-      ) => SelectionAnnouncement | null,
-    ) => {
-      const before = store.getState();
-      mutate(store);
-      const said = describe(before, store.getState(), store);
-      if (said) {
-        announce(said.message, said.options);
-      }
-    },
-    [store, announce],
-  );
-
-  const add = useCallback(
-    (requested: readonly FeatureRef[]) => {
-      const wanted = selectableRefs(requested, latest.current.layerStates);
-      change(
-        (selection) => selection.add(wanted),
-        (before, after, selection) =>
-          addedAnnouncement(wanted, before, after, selection.limit, titleOf),
-      );
-    },
-    [change, titleOf, latest],
-  );
-
-  const remove = useCallback(
-    (removed: readonly FeatureRef[]) =>
-      change(
-        (selection) => selection.remove(removed),
-        (before, after) => removedAnnouncement(before, after, titleOf),
-      ),
-    [change, titleOf],
-  );
-
-  const clear = useCallback(
+  const session = useMemo(
     () =>
-      change(
-        (selection) => selection.clear(),
-        (before) => clearedAnnouncement(before),
-      ),
-    [change],
+      createSelectionSession({
+        store,
+        announce: () => latest.current.announce,
+        messages: () => latest.current.messages,
+        formatters: () => latest.current.formatters,
+        now: () => latest.current.now(),
+      }),
+    [store, latest],
   );
-
-  /**
-   * The ids of the list the catalogue last held while it was ready: none
-   * until its first ready list. Loading and failed states leave it as it was,
-   * so a later list is compared with the last one that was ready.
-   */
-  const listedLayerIds = useRef<ReadonlySet<string> | null>(null);
+  const { selecting } = useSyncExternalStore(
+    session.subscribe,
+    session.getSnapshot,
+    session.getSnapshot,
+  );
+  const layerStates = layers.layers;
   const catalogueReady = layers.catalogue.status === "ready";
-  useEffect(() => {
-    if (!hostStore || !catalogueReady) {
-      return;
-    }
-    const before = listedLayerIds.current;
-    const now = new Set(layerStates.map((layer) => layer.definition.id));
-    listedLayerIds.current = now;
-    if (!before) {
-      return;
-    }
-    const removed = refsOfRemovedLayers(hostStore.getState(), before, now);
-    if (removed.length > 0) {
-      remove(removed);
-    }
-  }, [hostStore, catalogueReady, layerStates, remove]);
 
-  const toggle = useCallback(
-    (ref: FeatureRef) => {
-      const key = featureRefKey(ref);
-      const selected = store
-        .getState()
-        .some((held) => featureRefKey(held) === key);
-      (selected ? remove : add)([ref]);
-    },
-    [store, add, remove],
+  useEffect(() => session.connect(), [session]);
+  useEffect(
+    () => session.setLayers({ layerStates, catalogueReady }),
+    [session, layerStates, catalogueReady],
   );
 
+  const entries = session.entriesFor(layerStates);
   return useMemo(
     () =>
       hostStore
@@ -281,13 +137,13 @@ export function useFeatureSelection(
             entries,
             limit: hostStore.limit,
             selecting,
-            setSelecting,
-            toggle,
-            add,
-            remove,
-            clear,
+            setSelecting: session.setSelecting,
+            toggle: session.toggle,
+            add: session.add,
+            remove: session.remove,
+            clear: session.clear,
           }
         : null,
-    [hostStore, entries, selecting, toggle, add, remove, clear],
+    [hostStore, session, entries, selecting],
   );
 }

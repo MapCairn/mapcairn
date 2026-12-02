@@ -5,6 +5,7 @@ import {
   createFakeServices,
   createFormatterRegistry,
   FakeLayerCatalogue,
+  FakeMessageCatalogue,
   type FeatureRef,
   type FormatterRegistry,
   type LayerDefinition,
@@ -21,6 +22,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
 import { useDataLayers } from "./useDataLayers";
 import { useFeatureSelection } from "./useFeatureSelection";
+
+/*
+ * The selection's rules are tested on `createSelectionSession`
+ * (selectionSession.test.ts). These tests prove the hook wires a session to
+ * the store, the layers, the announcer and the catalogue.
+ */
 
 const announce = vi.hoisted(() => vi.fn());
 vi.mock("../ui/LiveRegion", async () => {
@@ -39,12 +46,6 @@ const ref = (layerId: string, featureId: string): FeatureRef => ({
   featureId,
 });
 
-/** What has been said aloud, in order, with its priority. */
-const said = () =>
-  announce.mock.calls.map(([message, options]) => [
-    message,
-    options?.priority ?? "polite",
-  ]);
 const saidMessages = () => announce.mock.calls.map(([message]) => message);
 
 interface SetupOptions {
@@ -53,6 +54,8 @@ interface SetupOptions {
   /** The state the catalogue is in at the first render, when it is not ready with `definitions`. */
   readonly catalogueState?: CatalogueState;
   readonly formatters?: FormatterRegistry;
+  /** The catalogue's language, when the test reads it. */
+  readonly language?: string;
 }
 
 function setup({
@@ -60,6 +63,7 @@ function setup({
   definitions = SAMPLE_LAYERS,
   catalogueState,
   formatters,
+  language,
 }: SetupOptions = {}) {
   const catalogue = new FakeLayerCatalogue(definitions);
   if (catalogueState) {
@@ -68,6 +72,7 @@ function setup({
   const services = createFakeServices({
     layers: catalogue,
     selection: store ?? undefined,
+    ...(language && { messages: new FakeMessageCatalogue({ language }) }),
   });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <ServicesProvider services={services}>{children}</ServicesProvider>
@@ -141,6 +146,18 @@ describe("useFeatureSelection state", () => {
     expect(view.selection().selecting).toBe(true);
     act(() => view.selection().setSelecting(false));
     expect(view.selection().selecting).toBe(false);
+  });
+
+  it("keeps the same actions from one render to the next", async () => {
+    const view = setup();
+    const first = view.selection();
+    await view.load(FEED, "a");
+    const second = view.selection();
+    expect(second.toggle).toBe(first.toggle);
+    expect(second.add).toBe(first.add);
+    expect(second.remove).toBe(first.remove);
+    expect(second.clear).toBe(first.clear);
+    expect(second.setSelecting).toBe(first.setSelecting);
   });
 
   it("resolves a selected reference to the feature its layer has loaded", async () => {
@@ -229,33 +246,9 @@ describe("useFeatureSelection when the map moves", () => {
     expect(view.selection().entries).toBe(before.entries);
     expect(view.selection()).toBe(before);
   });
-
-  it("makes new entries when a layer's features change", async () => {
-    const view = setup();
-    await view.load(FEED, "a");
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    const before = view.selection().entries;
-    view.services.fakes.layerSource.setFeatures(FEED, [
-      samplePoint("a", { title: "Renamed" }),
-    ]);
-    act(() => view.result.current.layers.setControl(FEED, "window", "hour"));
-    await waitFor(() => expect(view.selection().entries).not.toBe(before));
-  });
 });
 
 describe("useFeatureSelection when layers turn off", () => {
-  it("drops nothing: the references stay in the store and become not shown", async () => {
-    const view = setup();
-    await view.load(FEED, "a");
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    const held = view.store?.getState();
-    act(() => view.result.current.layers.setEnabled(FEED, false));
-    expect(view.store?.getState()).toBe(held);
-    expect(view.selection().entries).toEqual([
-      { status: "not-shown", ref: ref(FEED, "a") },
-    ]);
-  });
-
   it("drops nothing and says nothing of its own when several layers are turned off together", async () => {
     const view = setup();
     await view.load(FEED, "a");
@@ -310,63 +303,28 @@ describe("useFeatureSelection when a layer leaves the catalogue", () => {
     expect(saidOfSelection()).toEqual(["2 features removed. 1 selected."]);
   });
 
-  it("changes the store once for the whole drop", async () => {
-    const view = setup();
-    await view.load(FEED, "a", "b");
-    act(() => view.selection().add([ref(FEED, "a"), ref(FEED, "b")]));
-    const listener = vi.fn();
-    view.store?.subscribe(listener);
+  it("drops nothing while the catalogue is loading, nor when its first list arrives", () => {
+    const store = new MemoryFeatureSelection();
+    store.add([ref("never-listed", "a"), ref(FEED, "b")]);
+    const view = setup({ store, catalogueState: { status: "loading" } });
+    expect(store.getState()).toHaveLength(2);
     act(() => view.catalogue.setLayers(without(FEED)));
-    expect(listener).toHaveBeenCalledTimes(1);
-  });
-
-  it("drops the references to a layer that was off when it left", async () => {
-    const view = setup();
-    await view.load(FEED, "a");
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    act(() => view.result.current.layers.setEnabled(FEED, false));
-    expect(view.store?.getState()).toEqual([ref(FEED, "a")]);
-    act(() => view.catalogue.setLayers(without(FEED)));
-    expect(view.store?.getState()).toEqual([]);
-  });
-
-  it("drops the references of several layers that leave together in one message", async () => {
-    const view = setup();
-    await view.load(FEED, "a");
-    await view.load(ALERTS, "b");
-    act(() => view.selection().add([ref(FEED, "a"), ref(ALERTS, "b")]));
-    announce.mockClear();
-    act(() => view.catalogue.setLayers(without(FEED, ALERTS)));
-    expect(view.store?.getState()).toEqual([]);
-    expect(saidOfSelection()).toEqual(["2 features removed. 0 selected."]);
-  });
-
-  it("says nothing of its own when the layer that left had no selected references", async () => {
-    const view = setup();
-    await view.load(FEED, "a");
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    announce.mockClear();
-    act(() => view.catalogue.setLayers(without(ALERTS)));
-    expect(view.store?.getState()).toEqual([ref(FEED, "a")]);
+    expect(store.getState()).toEqual([
+      ref("never-listed", "a"),
+      ref(FEED, "b"),
+    ]);
     expect(saidOfSelection()).toEqual([]);
   });
 
-  it("drops nothing when a refresh brings the same layers, or a changed definition", async () => {
-    const view = setup();
-    await view.load(FEED, "a");
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    const held = view.store?.getState();
-    announce.mockClear();
-    act(() => view.catalogue.setLayers([...SAMPLE_LAYERS]));
-    act(() =>
-      view.catalogue.setLayers(
-        SAMPLE_LAYERS.map((layer) =>
-          layer.id === FEED ? { ...layer, name: "Changed" } : layer,
-        ),
-      ),
-    );
-    expect(view.store?.getState()).toBe(held);
-    expect(saidOfSelection()).toEqual([]);
+  it("drops nothing when the catalogue goes back to loading or fails", () => {
+    const store = new MemoryFeatureSelection();
+    store.add([ref(FEED, "a")]);
+    const view = setup({ store });
+    act(() => view.catalogue.setState({ status: "loading" }));
+    act(() => view.catalogue.setState({ status: "failed", reason: "network" }));
+    expect(store.getState()).toEqual([ref(FEED, "a")]);
+    act(() => view.catalogue.setLayers(SAMPLE_LAYERS));
+    expect(store.getState()).toEqual([ref(FEED, "a")]);
   });
 
   it("drops nothing when a refresh fails and the catalogue keeps its last list", async () => {
@@ -386,88 +344,19 @@ describe("useFeatureSelection when a layer leaves the catalogue", () => {
     expect(view.store?.getState()).toBe(held);
     expect(saidOfSelection()).toEqual([]);
   });
-
-  it("drops nothing at mount, whatever the store holds for a layer the catalogue lacks", () => {
-    const store = new MemoryFeatureSelection();
-    store.add([ref("never-listed", "a"), ref(FEED, "b")]);
-    const view = setup({ store });
-    expect(store.getState()).toEqual([
-      ref("never-listed", "a"),
-      ref(FEED, "b"),
-    ]);
-    expect(view.selection().entries).toHaveLength(2);
-    expect(announce).not.toHaveBeenCalled();
-  });
-
-  it("drops nothing while the catalogue is loading, nor when its first list arrives", () => {
-    const store = new MemoryFeatureSelection();
-    store.add([ref("never-listed", "a"), ref(FEED, "b")]);
-    const view = setup({ store, catalogueState: { status: "loading" } });
-    expect(store.getState()).toHaveLength(2);
-    act(() => view.catalogue.setLayers(without(FEED)));
-    expect(store.getState()).toEqual([
-      ref("never-listed", "a"),
-      ref(FEED, "b"),
-    ]);
-    expect(saidOfSelection()).toEqual([]);
-  });
-
-  it("drops a reference to a layer that leaves a later list, after a first load", () => {
-    const store = new MemoryFeatureSelection();
-    store.add([ref(FEED, "b")]);
-    const view = setup({ store, catalogueState: { status: "loading" } });
-    act(() => view.catalogue.setLayers(SAMPLE_LAYERS));
-    expect(store.getState()).toEqual([ref(FEED, "b")]);
-    act(() => view.catalogue.setLayers(without(FEED)));
-    expect(store.getState()).toEqual([]);
-  });
-
-  it("drops nothing when the catalogue goes back to loading or fails, and compares the next list with the last ready one", () => {
-    const store = new MemoryFeatureSelection();
-    store.add([ref(FEED, "a")]);
-    const view = setup({ store });
-    act(() => view.catalogue.setState({ status: "loading" }));
-    act(() => view.catalogue.setState({ status: "failed", reason: "network" }));
-    expect(store.getState()).toEqual([ref(FEED, "a")]);
-    act(() => view.catalogue.setLayers(SAMPLE_LAYERS));
-    expect(store.getState()).toEqual([ref(FEED, "a")]);
-    act(() => view.catalogue.setState({ status: "loading" }));
-    act(() => view.catalogue.setLayers(without(FEED)));
-    expect(store.getState()).toEqual([]);
-  });
-
-  it("drops nothing for a reference the store hydrates after the layer has left", () => {
-    const view = setup();
-    act(() => view.catalogue.setLayers(without(FEED)));
-    act(() => view.store?.replaceExternally([ref(FEED, "a")]));
-    expect(view.store?.getState()).toEqual([ref(FEED, "a")]);
-    expect(saidOfSelection()).toEqual([]);
-  });
-
-  it("drops the references again when the layer comes back and leaves a second time", async () => {
-    const view = setup();
-    await view.load(FEED, "a");
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    act(() => view.catalogue.setLayers(without(FEED)));
-    expect(view.store?.getState()).toEqual([]);
-    act(() => view.catalogue.setLayers(SAMPLE_LAYERS));
-    act(() => view.store?.replaceExternally([ref(FEED, "a")]));
-    act(() => view.catalogue.setLayers(without(FEED)));
-    expect(view.store?.getState()).toEqual([]);
-  });
 });
 
 describe("useFeatureSelection messages", () => {
-  it("names a feature it toggles on and off, with the total, once each", async () => {
+  it("names a feature it toggles on and off, with the total", async () => {
     const view = setup();
     await view.load(FEED, "a", "b");
     act(() => view.selection().toggle(ref(FEED, "a")));
     act(() => view.selection().toggle(ref(FEED, "b")));
     act(() => view.selection().toggle(ref(FEED, "a")));
-    expect(said()).toEqual([
-      ["Added Point a. 1 selected.", "polite"],
-      ["Added Point b. 2 selected.", "polite"],
-      ["Removed Point a. 1 selected.", "polite"],
+    expect(saidMessages()).toEqual([
+      "Added Point a. 1 selected.",
+      "Added Point b. 2 selected.",
+      "Removed Point a. 1 selected.",
     ]);
   });
 
@@ -487,71 +376,31 @@ describe("useFeatureSelection messages", () => {
     expect(saidMessages()).toEqual(["Added POINT A. 1 selected."]);
   });
 
-  it("counts several features added together in one message", async () => {
-    const view = setup();
-    await view.load(FEED, "a", "b", "c");
-    act(() =>
-      view.selection().add([ref(FEED, "a"), ref(FEED, "b"), ref(FEED, "c")]),
-    );
-    expect(said()).toEqual([["3 features added. 3 selected.", "polite"]]);
-  });
-
-  it("counts only the features that were new", async () => {
-    const view = setup();
-    await view.load(FEED, "a", "b");
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    announce.mockClear();
-    act(() => view.selection().add([ref(FEED, "a"), ref(FEED, "b")]));
-    expect(saidMessages()).toEqual(["Added Point b. 2 selected."]);
-  });
-
-  it("says nothing when every feature was already selected", async () => {
-    const view = setup();
+  it("gives the formatters the layers' clock and the catalogue", async () => {
+    const titled: LayerDefinition = {
+      ...SAMPLE_FEED_LAYER,
+      card: { ...SAMPLE_FEED_LAYER.card, title: "{title|context}" },
+    };
+    const view = setup({
+      definitions: [titled],
+      language: "fa",
+      formatters: createFormatterRegistry({
+        context: (_value, context) =>
+          `${context.now} ${context.catalogue.language}`,
+      }),
+    });
     await view.load(FEED, "a");
     act(() => view.selection().toggle(ref(FEED, "a")));
-    announce.mockClear();
-    act(() => view.selection().add([ref(FEED, "a"), ref(FEED, "a")]));
-    act(() => view.selection().add([]));
-    expect(announce).not.toHaveBeenCalled();
+    expect(saidMessages()).toEqual([`Added ${NOW} fa. 1 selected.`]);
   });
 
-  it("counts a feature it cannot name, in the singular", async () => {
-    const store = new MemoryFeatureSelection();
-    const view = setup({ store });
-    act(() => view.selection().add([ref(FEED, "never-loaded")]));
-    expect(saidMessages()).toEqual(["1 feature added. 1 selected."]);
-    announce.mockClear();
-    act(() => view.selection().remove([ref(FEED, "never-loaded")]));
-    expect(saidMessages()).toEqual(["1 feature removed. 0 selected."]);
-  });
-
-  it("counts several features removed together in one message", async () => {
-    const view = setup();
-    await view.load(FEED, "a", "b", "c");
-    act(() =>
-      view.selection().add([ref(FEED, "a"), ref(FEED, "b"), ref(FEED, "c")]),
-    );
-    announce.mockClear();
-    act(() => view.selection().remove([ref(FEED, "a"), ref(FEED, "b")]));
-    expect(said()).toEqual([["2 features removed. 1 selected.", "polite"]]);
-  });
-
-  it("says nothing when it removes what was not selected", async () => {
+  it("says when the selection was cleared", async () => {
     const view = setup();
     await view.load(FEED, "a");
-    act(() => view.selection().remove([ref(FEED, "a")]));
-    expect(announce).not.toHaveBeenCalled();
-  });
-
-  it("says when the selection was cleared, and nothing when it was already empty", async () => {
-    const view = setup();
-    await view.load(FEED, "a");
-    act(() => view.selection().clear());
-    expect(announce).not.toHaveBeenCalled();
     act(() => view.selection().toggle(ref(FEED, "a")));
     announce.mockClear();
     act(() => view.selection().clear());
-    expect(said()).toEqual([["Selection cleared.", "polite"]]);
+    expect(saidMessages()).toEqual(["Selection cleared."]);
     expect(view.selection().entries).toEqual([]);
   });
 
@@ -564,46 +413,11 @@ describe("useFeatureSelection messages", () => {
     const held = store.getState();
     act(() => view.selection().add([ref(FEED, "b"), ref(FEED, "c")]));
     expect(store.getState()).toBe(held);
-    expect(said()).toEqual([
-      ["The selection holds 2 at most. Nothing was added.", "assertive"],
+    expect(announce.mock.calls).toEqual([
+      [
+        "The selection holds 2 at most. Nothing was added.",
+        expect.objectContaining({ priority: "assertive" }),
+      ],
     ]);
-  });
-
-  it("refuses a toggle at the limit, and still lets a feature be removed", async () => {
-    const store = new MemoryFeatureSelection({ limit: 1 });
-    const view = setup({ store });
-    await view.load(FEED, "a", "b");
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    announce.mockClear();
-    act(() => view.selection().toggle(ref(FEED, "b")));
-    expect(store.getState()).toEqual([ref(FEED, "a")]);
-    expect(saidMessages()).toEqual([
-      "The selection holds 1 at most. Nothing was added.",
-    ]);
-    announce.mockClear();
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    expect(saidMessages()).toEqual(["Removed Point a. 0 selected."]);
-  });
-
-  it("reports the total of a store that hydrated past its limit", async () => {
-    const store = new MemoryFeatureSelection({ limit: 1 });
-    const view = setup({ store });
-    await view.load(FEED, "a", "b", "c");
-    act(() => store.replaceExternally([ref(FEED, "a"), ref(FEED, "b")]));
-    announce.mockClear();
-    act(() => view.selection().toggle(ref(FEED, "c")));
-    expect(saidMessages()).toEqual([
-      "The selection holds 1 at most. Nothing was added.",
-    ]);
-    act(() => view.selection().toggle(ref(FEED, "a")));
-    expect(saidMessages().at(-1)).toBe("Removed Point a. 1 selected.");
-  });
-
-  it("selects nothing in a layer that is not a feed layer, and says nothing", async () => {
-    const view = setup();
-    act(() => view.selection().toggle(ref(IMAGERY, "a")));
-    act(() => view.selection().add([ref("gone", "a")]));
-    expect(view.store?.getState()).toEqual([]);
-    expect(announce).not.toHaveBeenCalled();
   });
 });
