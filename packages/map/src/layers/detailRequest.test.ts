@@ -134,7 +134,8 @@ describe("createDetailRequest", () => {
     let answer: (shapes: readonly LayerFeature[]) => void = () => {};
     const detail = createDetailRequest({
       layerSource: {
-        ...source,
+        load: (request) => source.load(request),
+        identify: (request) => source.identify(request),
         loadDetail: () =>
           new Promise((resolve) => {
             answer = resolve;
