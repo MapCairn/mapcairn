@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { Stack } from "@phosphor-icons/react";
 import { render, type TemplateResult } from "lit";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useReadingDirection } from "../../src/hooks/useReadingDirection";
 import {
   ARROW_U_UP_LEFT_ICON,
@@ -16,18 +21,15 @@ import {
 } from "../../src/lit/icons.generated";
 import { PrivatePart } from "../../src/lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../src/lit/usePrivateElements";
-import {
-  Chip,
-  Slider,
-  StatusMessage,
-  Surface,
-  Switch,
-  VisuallyHidden,
-} from "../../src/ui";
+import { StatusMessage, VisuallyHidden } from "../../src/ui";
 import { buttonTemplate } from "../../src/ui/Button/buttonTemplate";
 import { iconButtonTemplate } from "../../src/ui/IconButton/iconButtonTemplate";
 import * as segmented from "../../src/ui/SegmentedControl/SegmentedControl.css";
 import type { SegmentedControlElement } from "../../src/ui/SegmentedControl/SegmentedControlElement";
+import * as slider from "../../src/ui/Slider/Slider.css";
+import type { SliderElement } from "../../src/ui/Slider/SliderElement";
+import * as switchStyles from "../../src/ui/Switch/Switch.css";
+import type { SwitchElement } from "../../src/ui/Switch/SwitchElement";
 import type { ComponentName } from "./componentNames";
 import * as styles from "./fixture.css";
 
@@ -229,42 +231,6 @@ function ButtonDemo() {
   );
 }
 
-function ChipDemo() {
-  const [satellite, setSatellite] = useState(false);
-  const [streets, setStreets] = useState(true);
-  return (
-    <Demo
-      name="Chip"
-      description="With an action it is a toggle button with aria-pressed and a check when on; without one it is a label."
-    >
-      <ul className={styles.states}>
-        <State label="Label">
-          <Chip>Vector</Chip>
-        </State>
-        <State label="Label with icon">
-          <Chip icon={Stack}>Raster</Chip>
-        </State>
-        <State label="Toggle, off">
-          <Chip
-            selected={satellite}
-            onClick={() => setSatellite((value) => !value)}
-          >
-            Satellite
-          </Chip>
-        </State>
-        <State label="Toggle, on">
-          <Chip
-            selected={streets}
-            onClick={() => setStreets((value) => !value)}
-          >
-            Streets
-          </Chip>
-        </State>
-      </ul>
-    </Demo>
-  );
-}
-
 function StatusMessageDemo() {
   const [dismissals, setDismissals] = useState(0);
   const [retries, setRetries] = useState(0);
@@ -310,6 +276,41 @@ function StatusMessageDemo() {
   );
 }
 
+/**
+ * The private switch, drawn as a React part draws a private element: no React
+ * component wraps it.
+ */
+function SwitchState({
+  label,
+  description,
+  checked,
+  onCheckedChange,
+  disabled = false,
+}: {
+  readonly label: string;
+  readonly description?: string;
+  readonly checked: boolean;
+  readonly onCheckedChange: (checked: boolean) => void;
+  readonly disabled?: boolean;
+}) {
+  const id = useId();
+  const elements = useLoadedPrivateElements();
+  return elements.status === "ready" ? (
+    <PrivatePart<SwitchElement>
+      tag={elements.value.switch}
+      className={`${switchStyles.row} ${styles.fullWidth}`}
+      configure={(control) => {
+        control.label = label;
+        control.description = description;
+        control.checked = checked;
+        control.disabled = disabled;
+        control.controlId = id;
+        control.setChecked = onCheckedChange;
+      }}
+    />
+  ) : null;
+}
+
 function SwitchDemo() {
   const [example, setExample] = useState(false);
   const [zoom, setZoom] = useState(true);
@@ -320,16 +321,14 @@ function SwitchDemo() {
     >
       <ul className={styles.states}>
         <State label="Off" wide>
-          <Switch
-            className={styles.fullWidth}
+          <SwitchState
             label="Example option"
             checked={example}
             onCheckedChange={setExample}
           />
         </State>
         <State label="On, with a description" wide>
-          <Switch
-            className={styles.fullWidth}
+          <SwitchState
             label="Show zoom buttons"
             description="Pinch and the plus and minus keys always work."
             checked={zoom}
@@ -337,8 +336,7 @@ function SwitchDemo() {
           />
         </State>
         <State label="Disabled, off" wide>
-          <Switch
-            className={styles.fullWidth}
+          <SwitchState
             label="Remember the view"
             checked={false}
             onCheckedChange={keep}
@@ -346,8 +344,7 @@ function SwitchDemo() {
           />
         </State>
         <State label="Disabled, on" wide>
-          <Switch
-            className={styles.fullWidth}
+          <SwitchState
             label="Use metric units"
             checked
             onCheckedChange={keep}
@@ -364,6 +361,52 @@ function percent(value: number): string {
   return `${value}%`;
 }
 
+/**
+ * The private slider, drawn as a React part draws a private element: no React
+ * component wraps it.
+ */
+function SliderState({
+  label,
+  min,
+  max,
+  step,
+  value,
+  onValueChange,
+  formatValue,
+  disabled = false,
+}: {
+  readonly label: string;
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly value: number;
+  readonly onValueChange: (value: number) => void;
+  readonly formatValue: (value: number) => string;
+  readonly disabled?: boolean;
+}) {
+  const id = useId();
+  const direction = useReadingDirection();
+  const elements = useLoadedPrivateElements();
+  return elements.status === "ready" ? (
+    <PrivatePart<SliderElement>
+      tag={elements.value.slider}
+      className={`${slider.root} ${styles.fullWidth}`}
+      configure={(control) => {
+        control.label = label;
+        control.min = min;
+        control.max = max;
+        control.step = step;
+        control.value = value;
+        control.formatValue = formatValue;
+        control.disabled = disabled;
+        control.direction = direction;
+        control.controlId = id;
+        control.setValue = onValueChange;
+      }}
+    />
+  ) : null;
+}
+
 function SliderDemo() {
   const [opacity, setOpacity] = useState(60);
   return (
@@ -373,8 +416,7 @@ function SliderDemo() {
     >
       <ul className={styles.states}>
         <State label="Default" wide>
-          <Slider
-            className={styles.fullWidth}
+          <SliderState
             label="Overlay opacity"
             min={0}
             max={100}
@@ -385,8 +427,7 @@ function SliderDemo() {
           />
         </State>
         <State label="Disabled" wide>
-          <Slider
-            className={styles.fullWidth}
+          <SliderState
             label="Label size"
             min={0}
             max={100}
@@ -473,33 +514,6 @@ function SegmentedControlDemo() {
   );
 }
 
-function SurfaceDemo() {
-  return (
-    <Demo
-      name="Surface"
-      description="The translucent, blurred surface every floating control sits on. Floating has the floating shadow, raised uses the raised colour, flat has neither."
-    >
-      <ul className={styles.states}>
-        <State label="Floating, control radius">
-          <Surface variant="floating" radius="control">
-            <p className={styles.surfaceSample}>Floating</p>
-          </Surface>
-        </State>
-        <State label="Raised, pill radius">
-          <Surface variant="raised" radius="pill">
-            <p className={styles.surfaceSample}>Raised</p>
-          </Surface>
-        </State>
-        <State label="Flat, sheet radius">
-          <Surface variant="flat" radius="sheet">
-            <p className={styles.surfaceSample}>Flat</p>
-          </Surface>
-        </State>
-      </ul>
-    </Demo>
-  );
-}
-
 function VisuallyHiddenDemo() {
   return (
     <Demo
@@ -520,12 +534,10 @@ export function ComponentStates() {
     <>
       <IconButtonDemo />
       <ButtonDemo />
-      <ChipDemo />
       <StatusMessageDemo />
       <SwitchDemo />
       <SliderDemo />
       <SegmentedControlDemo />
-      <SurfaceDemo />
       <VisuallyHiddenDemo />
     </>
   );
