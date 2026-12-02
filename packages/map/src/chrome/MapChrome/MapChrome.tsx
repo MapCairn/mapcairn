@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { useLatestRef } from "../../hooks/useLatestRef";
 import { usePreferences } from "../../services";
@@ -130,10 +129,20 @@ export function MapChrome({
   const rootRef = useRef<HTMLDivElement>(null);
   const { finePointer } = usePreferences();
   const [session] = useState(() => createChromeSession({ modal }));
-  const state = useSyncExternalStore(
-    session.subscribe,
-    session.getState,
-    session.getState,
+  const [state, setState] = useState(session.getState);
+  // Plain state, not `useSyncExternalStore`, which renders synchronously: from
+  // the session's ResizeObserver that render would run inside the observer's
+  // loop and carry any update already pending (the readout losing its cursor
+  // coordinates), and a slot it resized would be measured a frame late, after
+  // a frame painted with the bottom row moved and the map key where it was.
+  // Set from the observer, this state renders after the frame, as it did
+  // before the session; set from a layout effect, before paint.
+  useLayoutEffect(
+    () =>
+      session.subscribe(() => {
+        setState(session.getState());
+      }),
+    [session],
   );
 
   useLayoutEffect(() => {
