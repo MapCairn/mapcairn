@@ -145,6 +145,58 @@ describe("a chrome session that has measured", () => {
     expect(session.getState()).toBe(settled);
   });
 
+  it("writes what goes with a new state only once its reader has drawn it", () => {
+    resize(390, 800);
+    session.subscribe(() => {});
+    session.drawn(session.getState());
+
+    // The observer settles on the panel layout: the reader draws its grid a
+    // task later, so the properties that go with it wait for that.
+    resize(1024, 768);
+    const panel = session.getState();
+    expect(panel.layout).toBe("panel");
+    expect(cssVar(chromeVars.width)).toBe("390px");
+    expect(cssVar(chromeVars.endStackMaxHeight)).toBe(`${744 - 12 - 72}px`);
+
+    session.drawn(panel);
+    expect(cssVar(chromeVars.width)).toBe("1024px");
+    expect(cssVar(chromeVars.endStackMaxHeight)).toBe(`${712 - 12 - 72}px`);
+  });
+
+  it("waits for the newest state, not one drawn on the way", () => {
+    resize(390, 800);
+    session.subscribe(() => {});
+    const sheet = session.getState();
+    session.drawn(sheet);
+    resize(1024, 768);
+    session.drawn(sheet);
+    expect(cssVar(chromeVars.width)).toBe("390px");
+  });
+
+  it("writes what was waiting at the next settling once its reader has gone", () => {
+    resize(390, 800);
+    const unsubscribe = session.subscribe(() => {});
+    session.drawn(session.getState());
+    resize(1024, 768);
+    expect(cssVar(chromeVars.width)).toBe("390px");
+
+    unsubscribe();
+    observers.trigger();
+    expect(cssVar(chromeVars.width)).toBe("1024px");
+  });
+
+  it("writes at once what changes while the drawn state stays, such as the search pill's edge", () => {
+    resize(390, 800);
+    session.subscribe(() => {});
+    session.drawn(session.getState());
+    const state = session.getState();
+
+    place("top-start", 12, 88);
+    observers.trigger();
+    expect(session.getState()).toBe(state);
+    expect(cssVar(chromeVars.topStartBottom)).toBe("100px");
+  });
+
   it("stops telling a listener that has unsubscribed", () => {
     const listener = vi.fn();
     const unsubscribe = session.subscribe(listener);

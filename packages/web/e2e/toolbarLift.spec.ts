@@ -36,9 +36,10 @@ interface OffFrame {
  * that trails a toolbar that grows is over it (a negative space); one that
  * trails a toolbar that shrinks floats too high. A sample is read from a
  * ResizeObserver callback that runs after `MapChrome`'s own in the same frame,
- * so it is the state the frame is about to draw, and again once each frame has
- * been drawn, to see a slot that drifts afterwards (for example one that
- * slides).
+ * so it is the state the frame is about to draw, at the error the browser
+ * raises when a slot changed size too late in a frame for any observer to be
+ * told (also before it is drawn), and again once each frame has been drawn, to
+ * see a slot that drifts afterwards (for example one that slides).
  */
 async function offFramesDuring(
   mapPage: MapPage,
@@ -124,6 +125,21 @@ async function offFramesDuring(
     // size change after `MapChrome` has answered it and before the frame is
     // drawn: the state it reads is the one that would be painted.
     const observer = new ResizeObserver(() => sample(true));
+    // A slot that changes size after the observers' first round in a frame is
+    // reported to no observer until the next frame, and the browser says so
+    // with this error once the frame's rounds are done and before it is drawn.
+    // A sample here covers the one frame that no observer answers. The
+    // observer samples and the heartbeat below, after each frame is drawn,
+    // cover the rest; that the attributes and properties of one layout state
+    // are drawn together is the session's `drawn` gate, covered by its unit
+    // tests. The error is an ordinary window error event, and no fixture fails
+    // a test on it.
+    const onLoopError = (event: ErrorEvent) => {
+      if (event.message.includes("ResizeObserver loop")) {
+        sample(true);
+      }
+    };
+    window.addEventListener("error", onLoopError);
     const watched = new Set<Element>();
     const watch = () => {
       const targets = document.querySelectorAll(
@@ -147,6 +163,7 @@ async function offFramesDuring(
         requestAnimationFrame(() => channel.port2.postMessage(null));
       } else {
         observer.disconnect();
+        window.removeEventListener("error", onLoopError);
       }
     };
     channel.port1.onmessage = heartbeat;

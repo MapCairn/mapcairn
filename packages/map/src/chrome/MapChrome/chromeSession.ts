@@ -55,7 +55,8 @@ export interface ChromeState {
  * measures the container and its slots, settles where each one rests, and
  * writes that to the container as custom properties (`chromeVars`) through
  * CSSOM, never a `style` attribute, because production CSP is `style-src
- * 'self'`.
+ * 'self'`. A reader that subscribes must call `drawn` with each state it
+ * draws, or the properties that go with a state are never written.
  */
 export interface ChromeSession {
   /** What the chrome has settled on. The same object until something changes. */
@@ -83,6 +84,19 @@ export interface ChromeSession {
    * readout's height.
    */
   update(): void;
+  /**
+   * Says the reader has drawn `state`, which must be the object `getState()`
+   * returned: it is compared by identity. Every property a settling writes
+   * (the width, the search pill's edge, the end stack's cap and width, the
+   * bottom-end rooms, and the bottom row's lift and shift) waits until the
+   * reader has drawn the state it goes with, so a frame never shows them
+   * beside the layout, the hidden bottom row or a crowded slot of the state
+   * before. A change that leaves the drawn state as it is, such as the search
+   * pill's edge, is written at once, and so is every change while no one
+   * listens. A reader that subscribes must call this, or those properties are
+   * never written.
+   */
+  drawn(state: ChromeState): void;
   /** Whether the sheet is modal, which hides the tour card. */
   setModal(modal: boolean): void;
   /** The sheet's top edge in px from the container's top, or null when closed. */
@@ -119,11 +133,16 @@ class Session implements ChromeSession {
   #lifts: BottomLifts = { start: 0, end: 0 };
   // The tour edge the map key was last placed against.
   #keyTourEdge: number | null = null;
+  #settled: ChromeSettled;
   #state: ChromeState;
+  // The state the reader has drawn: the server's markup, then each it draws.
+  #drawn: ChromeState;
 
   constructor(modal: boolean) {
     this.#modal = modal;
-    this.#state = this.#stateOf(this.#settle());
+    this.#settled = this.#settle();
+    this.#state = this.#stateOf(this.#settled);
+    this.#drawn = this.#state;
   }
 
   getState = (): ChromeState => this.#state;
@@ -225,6 +244,11 @@ class Session implements ChromeSession {
     this.#settleAndPublish();
   };
 
+  drawn = (state: ChromeState): void => {
+    this.#drawn = state;
+    this.#writeVarsOnceDrawn();
+  };
+
   setModal = (modal: boolean): void => {
     if (this.#modal === modal) {
       return;
@@ -310,7 +334,7 @@ class Session implements ChromeSession {
    */
   #settleAndPublish(): void {
     const settled = this.#settle();
-    this.#writeVars(settled);
+    this.#settled = settled;
     const next = this.#stateOf(settled);
     if (!sameState(this.#state, next)) {
       this.#state = next;
@@ -318,6 +342,7 @@ class Session implements ChromeSession {
         listener();
       }
     }
+    this.#writeVarsOnceDrawn();
     const liftMoved =
       this.#lifts.start !== settled.lifts.start ||
       this.#lifts.end !== settled.lifts.end;
@@ -333,6 +358,14 @@ class Session implements ChromeSession {
       this.#startShiftX = settled.startShiftX;
     }
     this.update();
+  }
+
+  /** Writes the last settling's properties once its state is the one drawn, or at once while no one listens. */
+  #writeVarsOnceDrawn(): void {
+    if (this.#listeners.size > 0 && this.#drawn !== this.#state) {
+      return;
+    }
+    this.#writeVars(this.#settled);
   }
 
   /** Writes what slots and surfaces read, once there is a measurement. */
