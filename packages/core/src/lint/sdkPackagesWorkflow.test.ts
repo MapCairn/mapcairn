@@ -41,49 +41,84 @@ describe("the SDK packages job in sdk-packages.yml", () => {
     expect(job).toContain("run: npm run consumer:check");
   });
 
-  it("installs the repository's own Chromium and WebKit before the consumer check, which fails without them", () => {
-    const install = job.indexOf(
-      "npx --no-install playwright install --with-deps chromium webkit",
-    );
-    expect(install).toBeGreaterThan(-1);
-    expect(install).toBeLessThan(job.indexOf("run: npm run consumer:check"));
-    expect(job.indexOf("run: npm ci --ignore-scripts")).toBeLessThan(install);
-  });
+  /** The text of one step, from its name to the next step's `- name:` or `- if:`. */
+  function stepNamed(name: string): string {
+    const start = job.indexOf(`- name: ${name}`);
+    expect(start).toBeGreaterThan(-1);
+    const rest = job.slice(start + 1);
+    const end = rest.search(/\n {6}- (?:name|if|uses):/);
+    return end === -1 ? rest : rest.slice(0, end);
+  }
 
   /*
-   * Issue 1240: the browser download took 34 seconds to 3 minutes on normal
-   * runs and 8 to 10 minutes when it stalled, and a stall used up the job's
-   * limit and cancelled it. A stalled attempt must be cut short and tried again
-   * inside the job's limit.
+   * Issue 1240. The browsers need two installs that fail in different ways:
+   * the system libraries (apt, as root, through sudo) and the browser archives
+   * (a download as the runner user). The slow, stall-prone part is apt: runs
+   * were cancelled and cut short while `apt-get` waited on the mirror, and
+   * `timeout` cannot signal an apt-get that sudo started as root, so it kept
+   * the dpkg lock and every later attempt failed at once (run 46991541560).
    */
   describe("the browser install", () => {
-    const step = job.slice(
-      job.indexOf("- name: Install Chromium and WebKit"),
-      job.indexOf("- name: Install the tarballs"),
-    );
-    const attempts = Number(/ATTEMPTS: (\d+)/.exec(step)?.[1]);
-    const attemptSeconds = Number(/ATTEMPT_SECONDS: (\d+)/.exec(step)?.[1]);
+    const depsName = "Install the system libraries for Chromium and WebKit";
+    const downloadName = "Download Chromium and WebKit";
+    const deps = stepNamed(depsName);
+    const download = stepNamed(downloadName);
+    const attempts = Number(/ATTEMPTS: (\d+)/.exec(download)?.[1]);
+    const attemptSeconds = Number(/ATTEMPT_SECONDS: (\d+)/.exec(download)?.[1]);
     const jobMinutes = Number(/timeout-minutes: (\d+)/.exec(job)?.[1]);
 
-    it("cuts each attempt short with a limit, and kills what ignores it", () => {
-      expect(step).toMatch(
-        /timeout --kill-after=\d+ "\$ATTEMPT_SECONDS" npx --no-install playwright install --with-deps chromium webkit/,
+    it("installs the system libraries, then the browsers, after the dependencies and before the consumer check, which fails without them", () => {
+      const depsAt = job.indexOf(`- name: ${depsName}`);
+      const downloadAt = job.indexOf(`- name: ${downloadName}`);
+      expect(deps).toContain(
+        "run: npx --no-install playwright install-deps chromium webkit",
+      );
+      expect(download).toContain(
+        "npx --no-install playwright install chromium webkit",
+      );
+      expect(job.indexOf("run: npm ci --ignore-scripts")).toBeLessThan(depsAt);
+      expect(depsAt).toBeLessThan(downloadAt);
+      expect(downloadAt).toBeLessThan(
+        job.indexOf("run: npm run consumer:check"),
       );
     });
 
-    it("tries again, and fails the step when every attempt fails", () => {
-      expect(attempts).toBeGreaterThan(1);
-      expect(step).toContain('for attempt in $(seq "$ATTEMPTS")');
-      expect(step).toContain("exit 0");
-      expect(step.trimEnd().endsWith("exit 1")).toBe(true);
+    it("never cuts short or runs again a command that uses apt, which keeps the dpkg lock", () => {
+      expect(deps).not.toMatch(/timeout|for attempt|seq |while |until /);
+      expect(deps).not.toContain("--with-deps");
     });
 
-    it("keeps every attempt, a slow download and the other steps inside the job's limit", () => {
-      const normalMinutesOutsideTheInstall = 10;
-      const worstInstallMinutes = (attempts * attemptSeconds) / 60;
-      expect(attemptSeconds).toBeGreaterThan(180);
-      expect(jobMinutes).toBeGreaterThan(
-        worstInstallMinutes + normalMinutesOutsideTheInstall,
+    it("keeps apt out of the part that is cut short and tried again", () => {
+      expect(download).not.toMatch(/--with-deps|install-deps|sudo|apt/);
+    });
+
+    it("cuts each download attempt short with a limit, and kills what ignores it", () => {
+      expect(download).toMatch(
+        /timeout --kill-after=\d+ "\$ATTEMPT_SECONDS" npx --no-install playwright install chromium webkit/,
+      );
+    });
+
+    it("tries again only when the earlier attempt is over, and fails the step when every attempt fails", () => {
+      expect(attempts).toBeGreaterThan(1);
+      expect(download).toContain('for attempt in $(seq "$ATTEMPTS")');
+      expect(download).toContain("exit 0");
+      expect(download.trimEnd().endsWith("exit 1")).toBe(true);
+      expect(download).not.toMatch(/ & |&$|nohup|setsid|disown/m);
+    });
+
+    it("keeps a slow apt run, every download attempt and the other steps inside the job's limit", () => {
+      // Measured on runs of this job: the download took 8 to 12 seconds, apt 20
+      // to 60 seconds normally and about 15 minutes at the slowest mirror rate
+      // seen (170 KB/s for 152 MB); the other steps take about 4.6 minutes.
+      const slowestNormalDownloadSeconds = 15;
+      const slowAptMinutes = 15;
+      const normalMinutesOutsideTheInstall = 5;
+      const worstDownloadMinutes = (attempts * attemptSeconds) / 60;
+      expect(attemptSeconds).toBeGreaterThanOrEqual(
+        slowestNormalDownloadSeconds * 4,
+      );
+      expect(jobMinutes).toBeGreaterThanOrEqual(
+        slowAptMinutes + worstDownloadMinutes + normalMinutesOutsideTheInstall,
       );
     });
   });
