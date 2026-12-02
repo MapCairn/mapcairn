@@ -19,20 +19,18 @@ import { useMessages } from "../../services";
 import type { UseDraw } from "../../tools/DrawToolbar";
 import {
   type BasemapPartProps,
-  useBasemapPart,
-} from "../BasemapPicker/useBasemapPart";
-import {
-  type ExportPartProps,
-  useExportPart,
-} from "../ExportSection/useExportPart";
-import { type HelpPartProps, useHelpPart } from "../HelpSection/useHelpPart";
-import { type PinPartProps, usePinPart } from "../PinSection/usePinPart";
+  basemapPart,
+} from "../BasemapPicker/basemapPart";
+import { type ExportPartProps, exportPart } from "../ExportSection/exportPart";
+import { type HelpPartProps, helpPart } from "../HelpSection/helpPart";
+import { type PinPartProps, pinPart } from "../PinSection/pinPart";
 import {
   type SettingsPartProps,
-  useSettingsPart,
-} from "../SettingsSection/useSettingsPart";
+  settingsPart,
+} from "../SettingsSection/settingsPart";
 import { useShapesPart } from "../ShapesSection/useShapesPart";
 import type { SheetContentProps } from "./sheetContentProps";
+import { useSheetPartServices } from "./sheetPartServices";
 import type { SheetParts } from "./sheetParts";
 import { useSheetContentParts } from "./useSheetContentParts";
 
@@ -83,7 +81,7 @@ export function SheetContent({
   pinCardRef,
   ...props
 }: SheetContentHarnessProps) {
-  const parts = useSheetContentParts(props);
+  const parts = useSheetContentParts(props, useSheetPartServices());
   return (
     <PartsSheet parts={parts} section={props.section} pinCardRef={pinCardRef} />
   );
@@ -96,7 +94,11 @@ export function ShapesContent({ draw }: { readonly draw: UseDraw }) {
 
 /** The Basemap section alone. */
 export function BasemapPart(props: BasemapPartProps) {
-  return <PartsSheet parts={{ basemap: useBasemapPart(props) }} />;
+  return (
+    <PartsSheet
+      parts={{ basemap: basemapPart(props, useSheetPartServices().basemap) }}
+    />
+  );
 }
 
 /** The Pin section alone. */
@@ -105,7 +107,10 @@ export function PinPart({
   ...props
 }: PinPartProps & Pick<PartsSheetProps, "pinCardRef">) {
   return (
-    <PartsSheet parts={{ pin: usePinPart(props) }} pinCardRef={pinCardRef} />
+    <PartsSheet
+      parts={{ pin: pinPart(props, useSheetPartServices().pin) }}
+      pinCardRef={pinCardRef}
+    />
   );
 }
 
@@ -121,15 +126,27 @@ export function ShapesPart({ draw }: { readonly draw: UseDraw }) {
 
 /** The Save image section alone. */
 export function ExportPart(props: ExportPartProps) {
-  return <PartsSheet parts={{ export: useExportPart(props) }} />;
+  return (
+    <PartsSheet
+      parts={{ export: exportPart(props, useSheetPartServices().export) }}
+    />
+  );
 }
 
 /** The Settings section alone. */
 export function SettingsPart(props: SettingsPartProps) {
-  return <PartsSheet parts={{ settings: useSettingsPart(props) }} />;
+  return (
+    <PartsSheet
+      parts={{ settings: settingsPart(props, useSheetPartServices().settings) }}
+    />
+  );
 }
 
 /** The Help section alone. */
 export function HelpPart(props: HelpPartProps) {
-  return <PartsSheet parts={{ help: useHelpPart(props) }} />;
+  return (
+    <PartsSheet
+      parts={{ help: helpPart(props, useSheetPartServices().help) }}
+    />
+  );
 }

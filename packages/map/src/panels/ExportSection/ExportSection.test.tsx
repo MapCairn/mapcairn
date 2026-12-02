@@ -21,7 +21,7 @@ import {
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { ExportPart } from "../SheetContent/sheetPartHarness";
-import type { ExportPartProps } from "./useExportPart";
+import type { ExportPartProps } from "./exportPart";
 
 drawElementsWithEvents();
 

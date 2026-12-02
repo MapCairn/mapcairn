@@ -18,11 +18,12 @@ import { MapKey, type MapKeyProps } from "../layers";
 import {
   type DirectionsPanelInputs,
   type DirectionsPartProps,
+  directionsPart,
   MapDirections,
   type MapDirectionsProps,
   TourCard,
   type TourCardProps,
-  useDirectionsPart,
+  useDirectionsServices,
 } from "../tools";
 import { ToolOverlays, type ToolOverlaysProps } from "./ToolOverlays";
 
@@ -96,10 +97,10 @@ export function ChromeMapDirections(
 
 /** What the Directions panel is drawn from, told what the sheet or side panel covers. */
 export function useChromeDirectionsPart(
-  props: Omit<DirectionsPartProps, "geometry">,
+  props: DirectionsPartProps,
 ): DirectionsPanelInputs {
-  const geometry = useChromeGeometry();
-  return useDirectionsPart({ ...props, geometry });
+  const services = useDirectionsServices(useChromeGeometry());
+  return directionsPart(props, services);
 }
 
 /** The tour card, told whether its slot is hidden. */

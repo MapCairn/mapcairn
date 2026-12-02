@@ -22,7 +22,7 @@ import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { SettingsPart } from "../SheetContent/sheetPartHarness";
 import type { SettingsSectionElement } from "./SettingsSectionElement";
-import type { SettingsPartProps } from "./useSettingsPart";
+import type { SettingsPartProps } from "./settingsPart";
 
 drawElementsWithEvents();
 

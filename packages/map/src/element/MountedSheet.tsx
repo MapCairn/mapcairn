@@ -5,7 +5,7 @@ import type { Ref } from "react";
 import type { PinCardHandle, SheetBody } from "../chrome";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { DataLayers } from "../layers";
-import { useSheetContentParts } from "../panels";
+import { useSheetContentParts, useSheetPartServices } from "../panels";
 import { useShapesPart } from "../panels/ShapesSection/useShapesPart";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
 import type { DirectionsPanelInputs, UseDirections, UseDraw } from "../tools";
@@ -72,30 +72,34 @@ export function MountedSheet({
     pin: state.pin,
     note: text.routingNote,
   });
-  const parts = useSheetContentParts({
-    section: state.sheetSection,
-    basemapId: state.chosenBasemapId,
-    onBasemapChange: controller.chooseBasemap,
-    onShowOnMap: controller.revealMap,
-    imageCredits,
-    pin: state.pin
-      ? {
-          position: state.pin,
-          onClear: controller.clearPin,
-          lookupNote: text.pinLookupNote,
-        }
-      : undefined,
-    onDropPin: controller.dropPinAtCentre,
-    layers: hasLayers ? layers : undefined,
-    draw: tools.has("draw") ? draw : undefined,
-    intro: "",
-    privacyHref: text.privacyHref,
-    privacyNote: text.privacyNote,
-    about: text.about,
-    onStartTour,
-    hasSearch: tools.has("search"),
-    shortcuts: mountedShortcuts(tools, hasLayers),
-  });
+  const services = useSheetPartServices();
+  const parts = useSheetContentParts(
+    {
+      section: state.sheetSection,
+      basemapId: state.chosenBasemapId,
+      onBasemapChange: controller.chooseBasemap,
+      onShowOnMap: controller.revealMap,
+      imageCredits,
+      pin: state.pin
+        ? {
+            position: state.pin,
+            onClear: controller.clearPin,
+            lookupNote: text.pinLookupNote,
+          }
+        : undefined,
+      onDropPin: controller.dropPinAtCentre,
+      layers: hasLayers ? layers : undefined,
+      draw: tools.has("draw") ? draw : undefined,
+      intro: "",
+      privacyHref: text.privacyHref,
+      privacyNote: text.privacyNote,
+      about: text.about,
+      onStartTour,
+      hasSearch: tools.has("search"),
+      shortcuts: mountedShortcuts(tools, hasLayers),
+    },
+    services,
+  );
   const shapes = useShapesPart(draw);
   const shapesOnly =
     state.sheetGroup === "map-options" && !tools.has("map-options");
