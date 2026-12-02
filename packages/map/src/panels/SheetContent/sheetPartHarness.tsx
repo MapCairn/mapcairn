@@ -9,13 +9,19 @@
  */
 
 import type { SheetSection } from "@mapcairn/core";
-import { type Ref, useId } from "react";
+import { type Ref, useContext, useId } from "react";
 import { type PinCardHandle, Sheet } from "../../chrome/Sheet";
+import { MapContext } from "../../host";
+import type { LayersInputs } from "../../layers/layersBinding";
+import { type LayersPartValues, layersPart } from "../../layers/layersPart";
 import {
-  type LayersPartProps,
-  useLayersPart,
-} from "../../layers/useLayersPart";
-import { useMessages } from "../../services";
+  useFileOpener,
+  useFileSaver,
+  useMessages,
+  usePreferences,
+  useSettings,
+} from "../../services";
+import { useAnyStandIn } from "../../services/standIns";
 import type { UseDraw } from "../../tools/DrawToolbar";
 import {
   type BasemapPartProps,
@@ -31,12 +37,56 @@ import {
   type SettingsPartProps,
   useSettingsPart,
 } from "../SettingsSection/useSettingsPart";
-import { useShapesPart } from "../ShapesSection/useShapesPart";
+import type { ShapesInputs } from "../ShapesSection/shapesBinding";
+import { shapesPart } from "../ShapesSection/shapesPart";
 import type { SheetContentProps } from "./sheetContentProps";
 import type { SheetParts } from "./sheetParts";
 import { useSheetContentParts } from "./useSheetContentParts";
+import { useSheetGeometry } from "./useSheetGeometry";
 
 const noop = () => {};
+
+/** What the Layers section is told from outside, as a test gives it: the rest is read as the app reads it. */
+export interface LayersPartProps
+  extends Pick<LayersPartValues, "intro" | "onShowOnMap">,
+    Partial<Pick<LayersPartValues, "formatters" | "showTurnOffAll">> {
+  /** The layers state, from `useDataLayersOf`. Without it there is no part. */
+  readonly layers?: LayersPartValues["layers"];
+}
+
+/** The Layers part, with what the mount and the chrome hand the app's sheet read from the services, the map and the chrome. */
+function useLayersPart(props: LayersPartProps): LayersInputs | undefined {
+  // Read optionally, so the section also renders outside a map.
+  const map = useContext(MapContext)?.adapter ?? null;
+  const saver = useFileSaver();
+  const { reducedMotion, online } = usePreferences();
+  const { geometry, mapKeyClearance } = useSheetGeometry();
+  return layersPart({
+    ...props,
+    map,
+    saver,
+    reducedMotion,
+    online,
+    geometry,
+    mapKeyClearance,
+  });
+}
+
+/** The Shapes part for `draw`, with what the mount and the chrome hand the app's sheet read as it is read there. */
+function useShapesPart(draw: UseDraw | undefined): ShapesInputs | undefined {
+  const { settings } = useSettings();
+  const map = useContext(MapContext)?.adapter ?? null;
+  const { geometry } = useSheetGeometry();
+  return shapesPart({
+    draw,
+    units: settings.units,
+    canImport: useFileOpener() !== undefined,
+    // A link needs a clipboard to reach the person and an address to point at.
+    canCopyLink: !useAnyStandIn("clipboard", "url"),
+    map,
+    geometry,
+  });
+}
 
 /**
  * Takes focus off the sheet's title, which has it as the sheet opens, so a
@@ -72,16 +122,45 @@ function PartsSheet({ parts, section, pinCardRef }: PartsSheetProps) {
   );
 }
 
-/** What {@link SheetContent} is told: what the app tells the content, and the pin card's handle. */
-export type SheetContentHarnessProps = SheetContentProps &
-  Pick<PartsSheetProps, "pinCardRef">;
+/**
+ * What {@link SheetContent} is told: what the app tells the content, with the
+ * layers and the drawing as the hosts gave them (the parts are made here), and
+ * the pin card's handle.
+ */
+export type SheetContentHarnessProps = Omit<
+  SheetContentProps,
+  "layersPart" | "shapesPart" | "imageShapes"
+> &
+  LayersPartProps & { readonly draw?: UseDraw } & Pick<
+    PartsSheetProps,
+    "pinCardRef"
+  >;
 
 /** The sheet's content as the app draws it, in an open sheet. */
 export function SheetContent({
   pinCardRef,
+  layers,
+  draw,
+  onShowOnMap,
+  showTurnOffAll,
+  intro,
+  formatters,
   ...props
 }: SheetContentHarnessProps) {
-  const parts = useSheetContentParts(props);
+  const layersInputs = useLayersPart({
+    layers,
+    onShowOnMap,
+    showTurnOffAll,
+    intro,
+    formatters,
+  });
+  const shapesInputs = useShapesPart(draw);
+  const parts = useSheetContentParts({
+    ...props,
+    layersPart: layersInputs,
+    shapesPart: shapesInputs,
+    imageShapes: draw?.shapes,
+  });
   return (
     <PartsSheet parts={parts} section={props.section} pinCardRef={pinCardRef} />
   );

@@ -58,6 +58,7 @@ import { MountedSheet } from "./MountedSheet";
 import { useMountedTour } from "./MountedTour";
 import { asksLayers } from "./mountedShortcuts";
 import { routeCredits } from "./routeCredits";
+import type { SheetServices } from "./sheetServices";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
 import {
@@ -111,6 +112,8 @@ export interface MountedChromeProps {
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers, for the sheet's layers section. */
   readonly hasLayers: boolean;
+  /** What the sheet's Layers and Shapes sections reach the page with. */
+  readonly sheetServices: SheetServices;
   readonly layers: DataLayers;
   readonly measure: UseMeasure;
   readonly draw: UseDraw;
@@ -147,6 +150,7 @@ function ChromeSlots({
   onNoticeAction,
   tools,
   hasLayers,
+  sheetServices,
   layers,
   measure,
   draw,
@@ -167,7 +171,7 @@ function ChromeSlots({
   };
   const text = useHostText(content);
   const { settings } = useSettings();
-  const { finePointer, reducedMotion } = usePreferences();
+  const { finePointer, reducedMotion, online } = usePreferences();
   const messages = useMessages();
   const { t } = messages;
   const routing = useRoutingProvider();
@@ -434,6 +438,11 @@ function ChromeSlots({
             layers={layers}
             draw={draw}
             directions={directions}
+            map={map.adapter}
+            sheetServices={sheetServices}
+            online={online}
+            reducedMotion={reducedMotion}
+            units={settings.units}
             text={text}
             imageCredits={creditsLine(basemap, credits)}
             onStartTour={tourParts.start}

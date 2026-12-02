@@ -285,8 +285,15 @@ describe("a tap on the plain map", () => {
       expect(found).toBeDefined();
       return found as HTMLElement;
     });
+    const adapter = mounted.adapter();
+    const moves = [
+      vi.spyOn(adapter, "setView"),
+      vi.spyOn(adapter, "panBy"),
+      vi.spyOn(adapter, "fitBounds"),
+    ];
     reveal.click();
     await vi.waitFor(() => expect(detent()).toBe("half"));
+    expect(moves.some((move) => move.mock.calls.length > 0)).toBe(true);
   });
 
   it("opens the card of a tapped feature and tells the page, whatever the sheet was doing", async () => {

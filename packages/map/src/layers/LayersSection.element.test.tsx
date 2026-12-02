@@ -19,6 +19,7 @@ import {
 import { MapContext } from "../host";
 import { privateElements } from "../lit/privateElements";
 import { elementHost } from "../panels/Section/Section.css";
+import type { LayersPartProps as LayersSectionProps } from "../panels/SheetContent/sheetPartHarness";
 import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
 import { drawPendingElements } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
@@ -26,7 +27,6 @@ import { LiveRegionProvider } from "../ui/LiveRegion";
 import { useDataLayers } from "./dataLayersHarness";
 import type { LayersSectionElement } from "./LayersSectionElement";
 import type { DataLayers } from "./useDataLayers";
-import type { LayersPartProps as LayersSectionProps } from "./useLayersPart";
 
 const announce = vi.hoisted(() => vi.fn());
 vi.mock("../ui/LiveRegion", async (original) => ({

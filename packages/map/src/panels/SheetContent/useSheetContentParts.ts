@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { isSettingsSection } from "@mapcairn/core";
-import { useLayersPart } from "../../layers/useLayersPart";
 import { drawingForImage } from "../../tools/DrawToolbar";
 import { useBasemapPart } from "../BasemapPicker/useBasemapPart";
 import { useExportPart } from "../ExportSection/useExportPart";
 import { useHelpPart } from "../HelpSection/useHelpPart";
 import { usePinPart } from "../PinSection/usePinPart";
 import { useSettingsPart } from "../SettingsSection/useSettingsPart";
-import { useShapesPart } from "../ShapesSection/useShapesPart";
 import type { SheetContentProps } from "./sheetContentProps";
 import type { SheetParts } from "./sheetParts";
 
@@ -26,11 +24,9 @@ export function useSheetContentParts({
   onBasemapChange,
   pin,
   onDropPin,
-  layers,
-  draw,
-  onShowOnMap,
-  showTurnOffAll,
-  intro,
+  layersPart,
+  shapesPart,
+  imageShapes,
   imageCredits,
   privacyHref,
   privacyNote,
@@ -49,11 +45,11 @@ export function useSheetContentParts({
   const options: SheetParts = {
     basemap: useBasemapPart({ value: basemapId, onChange: onBasemapChange }),
     pin: usePinPart({ pin, dropPin: onDropPin }),
-    layers: useLayersPart({ layers, onShowOnMap, showTurnOffAll, intro }),
-    shapes: useShapesPart(draw),
+    layers: layersPart,
+    shapes: shapesPart,
     export: useExportPart({
       credits: imageCredits,
-      drawing: draw ? drawingForImage(draw.shapes) : undefined,
+      drawing: imageShapes ? drawingForImage(imageShapes) : undefined,
     }),
   };
   return isSettingsSection(section ?? null) ? { settings, help } : options;
