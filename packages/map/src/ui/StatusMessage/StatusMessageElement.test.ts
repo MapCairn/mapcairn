@@ -105,6 +105,24 @@ describe("the private status message element", () => {
       expect(screen.getByRole("status").textContent).toBe("Failed");
     });
 
+    it("does not count down or run out while its frames are held, as in a hidden tab, and starts once it holds its text", async () => {
+      const onDismiss = vi.fn();
+      const element = createMessage({ text: "Failed", onDismiss });
+      document.body.append(element);
+      element.flush();
+      advance(60000);
+      expect(onDismiss).not.toHaveBeenCalled();
+      expect(screen.getByRole("status").textContent).toBe("");
+      frames.step();
+      frames.step();
+      await element.updateComplete;
+      expect(screen.getByRole("status").textContent).toBe("Failed");
+      advance(5999);
+      expect(onDismiss).not.toHaveBeenCalled();
+      advance(1);
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
+
     it("holds no frame and fills nothing once it has left the page before the fill", async () => {
       const element = createMessage({ text: "Failed" });
       document.body.append(element);
@@ -367,6 +385,7 @@ describe("the private status message element", () => {
       before.focus();
       button("Dismiss").focus();
       fireEvent.click(button("Dismiss"));
+      await Promise.resolve();
       expect(document.activeElement).toBe(before);
     });
 
@@ -376,6 +395,7 @@ describe("the private status message element", () => {
       before.focus();
       button("Retry").focus();
       fireEvent.click(button("Retry"));
+      await Promise.resolve();
       expect(document.activeElement).toBe(before);
     });
 
@@ -384,6 +404,7 @@ describe("the private status message element", () => {
       await mountClosing(() => map.focus());
       button("Dismiss").focus();
       fireEvent.click(button("Dismiss"));
+      await Promise.resolve();
       expect(document.activeElement).toBe(map);
     });
 
@@ -395,6 +416,7 @@ describe("the private status message element", () => {
       button("Dismiss").focus();
       outside.remove();
       fireEvent.click(button("Dismiss"));
+      await Promise.resolve();
       expect(document.activeElement).toBe(map);
     });
 
@@ -406,6 +428,7 @@ describe("the private status message element", () => {
       button("Dismiss").focus();
       before.disabled = true;
       fireEvent.click(button("Dismiss"));
+      await Promise.resolve();
       expect(document.activeElement).toBe(map);
     });
 
@@ -419,6 +442,7 @@ describe("the private status message element", () => {
       retry.blur();
       retry.focus();
       fireEvent.click(retry);
+      await Promise.resolve();
       expect(document.activeElement).toBe(before);
     });
 
@@ -429,6 +453,7 @@ describe("the private status message element", () => {
       button("Retry").focus();
       button("Dismiss").focus();
       fireEvent.click(button("Dismiss"));
+      await Promise.resolve();
       expect(document.activeElement).toBe(before);
     });
 
@@ -440,7 +465,77 @@ describe("the private status message element", () => {
       const box = screen.getByRole("status").parentElement as HTMLElement;
       box.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
       element.remove();
+      await Promise.resolve();
       expect(document.activeElement).toBe(before);
+    });
+
+    it("does not hand focus back when the element is only moved, and keeps it where the move left it", async () => {
+      const before = place("Before");
+      const fallback = vi.fn();
+      const element = await mountClosing(fallback);
+      before.focus();
+      button("Dismiss").focus();
+      const parent = document.createElement("div");
+      document.body.append(parent);
+      parent.append(element);
+      await Promise.resolve();
+      expect(document.activeElement).not.toBe(before);
+      expect(fallback).not.toHaveBeenCalled();
+      element.remove();
+      await Promise.resolve();
+      expect(fallback).not.toHaveBeenCalled();
+      parent.remove();
+    });
+
+    it("keeps holding focus while the window is blurred, and hands it back when it goes", async () => {
+      const before = place("Before");
+      const onDismiss = vi.fn();
+      const element = await mountClosing();
+      element.onDismiss = onDismiss;
+      before.focus();
+      button("Dismiss").focus();
+      vi.spyOn(document, "hasFocus").mockReturnValue(false);
+      const box = screen.getByRole("status").parentElement as HTMLElement;
+      box.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+      advance(60000);
+      expect(onDismiss).not.toHaveBeenCalled();
+      vi.mocked(document.hasFocus).mockReturnValue(true);
+      element.onDismiss = () => element.remove();
+      element.remove();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(before);
+      vi.restoreAllMocks();
+    });
+
+    it("forgets where focus came from once it has left for good", async () => {
+      const before = place("Before");
+      const elsewhere = place("Elsewhere");
+      const fallback = vi.fn();
+      const element = await mountClosing(fallback);
+      before.focus();
+      button("Dismiss").focus();
+      elsewhere.focus();
+      (document.activeElement as HTMLElement).blur();
+      button("Dismiss").focus();
+      element.remove();
+      await Promise.resolve();
+      expect(document.activeElement).not.toBe(before);
+      expect(fallback).toHaveBeenCalledTimes(1);
+    });
+
+    it("forgets where focus came from once the person has clicked away to nothing", async () => {
+      const before = place("Before");
+      const fallback = vi.fn();
+      const element = await mountClosing(fallback);
+      before.focus();
+      button("Dismiss").focus();
+      (document.activeElement as HTMLElement).blur();
+      await Promise.resolve();
+      button("Dismiss").focus();
+      element.remove();
+      await Promise.resolve();
+      expect(document.activeElement).not.toBe(before);
+      expect(fallback).toHaveBeenCalledTimes(1);
     });
 
     it("leaves focus alone when the person moved on to nothing before it went", async () => {
@@ -455,6 +550,7 @@ describe("the private status message element", () => {
       (document.activeElement as HTMLElement).blur();
       await Promise.resolve();
       element.remove();
+      await Promise.resolve();
       expect(document.activeElement).toBe(document.body);
       expect(fallback).not.toHaveBeenCalled();
     });
@@ -466,6 +562,7 @@ describe("the private status message element", () => {
       button("Retry").focus();
       before.focus();
       fireEvent.click(button("Dismiss"));
+      await Promise.resolve();
       expect(document.activeElement).toBe(before);
       expect(fallback).not.toHaveBeenCalled();
     });
@@ -477,6 +574,7 @@ describe("the private status message element", () => {
       before.focus();
       button("Dismiss").focus();
       fireEvent.click(button("Dismiss"));
+      await Promise.resolve();
       expect(fallback).not.toHaveBeenCalled();
     });
 
@@ -487,6 +585,7 @@ describe("the private status message element", () => {
       element.focusFallback = late;
       button("Dismiss").focus();
       fireEvent.click(button("Dismiss"));
+      await Promise.resolve();
       expect(late).toHaveBeenCalledTimes(1);
       expect(early).not.toHaveBeenCalled();
     });
@@ -495,6 +594,7 @@ describe("the private status message element", () => {
       await mountClosing();
       button("Dismiss").focus();
       fireEvent.click(button("Dismiss"));
+      await Promise.resolve();
       expect(document.activeElement).toBe(document.body);
     });
   });

@@ -131,10 +131,19 @@ export class StatusMessageElement extends PrivateElement {
       cancelAnimationFrame(this.#fill);
       this.#fill = undefined;
     }
-    if (this.#focused || this.#blurredThisTurn) {
-      this.#focused = false;
-      this.#blurredThisTurn = false;
-      this.#returnFocus();
+    const heldFocus = this.#focused || this.#blurredThisTurn;
+    const origin = this.#cameFrom;
+    this.#focused = false;
+    this.#blurredThisTurn = false;
+    this.#cameFrom = null;
+    if (heldFocus) {
+      // A move within the page also disconnects the element, and then it stays
+      // and keeps focus where the move left it.
+      queueMicrotask(() => {
+        if (!this.isConnected) {
+          this.#returnFocus(origin);
+        }
+      });
     }
   }
 
@@ -207,18 +216,28 @@ export class StatusMessageElement extends PrivateElement {
 
   readonly #handleFocusOut = (event: FocusEvent): void => {
     const box = event.currentTarget as HTMLElement;
-    if (box.contains(event.relatedTarget as Node | null)) {
+    const { relatedTarget } = event;
+    if (box.contains(relatedTarget as Node | null)) {
+      return;
+    }
+    if (relatedTarget !== null) {
+      this.#cameFrom = null;
+      this.#setPause({ focused: false });
+      return;
+    }
+    // A window that loses focus blurs the control with no related target and
+    // keeps it as the page's focused one: the message still holds focus.
+    if (!document.hasFocus()) {
       return;
     }
     // A browser reports the blur of a focused control that is being taken off
     // the page just before the element goes, so for the rest of this turn the
-    // message still counts as the place focus was.
-    if (event.relatedTarget === null) {
-      this.#blurredThisTurn = true;
-      queueMicrotask(() => {
-        this.#blurredThisTurn = false;
-      });
-    }
+    // message still counts as the place focus was, and its origin is kept.
+    this.#blurredThisTurn = true;
+    queueMicrotask(() => {
+      this.#blurredThisTurn = false;
+      this.#cameFrom = null;
+    });
     this.#setPause({ focused: false });
   };
 
@@ -228,10 +247,15 @@ export class StatusMessageElement extends PrivateElement {
     this.#syncCountdown();
   }
 
-  /** Runs the countdown while an info or success message is on the page and nothing holds it. */
+  /**
+   * Runs the countdown while an info or success message is on the page, has
+   * its text (a hidden tab holds the frames that fill it, and a message must
+   * not run out unread) and nothing holds it.
+   */
   #syncCountdown(): void {
     const running =
       this.isConnected &&
+      this.#ready &&
       !this.#expired &&
       this.variant !== "error" &&
       !this.#hovered &&
@@ -270,8 +294,7 @@ export class StatusMessageElement extends PrivateElement {
   }
 
   /** Puts focus back where it came from, or on the fallback stop when it cannot go there. */
-  #returnFocus(): void {
-    const origin = this.#cameFrom;
+  #returnFocus(origin: HTMLElement | null): void {
     origin?.focus();
     if (origin && document.activeElement === origin) {
       return;

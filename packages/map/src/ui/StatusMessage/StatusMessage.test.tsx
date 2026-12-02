@@ -327,6 +327,7 @@ describe("StatusMessage focus when it goes away", () => {
     button("Before").focus();
     button("Dismiss").focus();
     fireEvent.click(button("Dismiss"));
+    await Promise.resolve();
     expect(document.activeElement).toBe(button("Before"));
 
     view.unmount();
@@ -335,6 +336,7 @@ describe("StatusMessage focus when it goes away", () => {
     button("Before").focus();
     button("Retry").focus();
     fireEvent.click(button("Retry"));
+    await Promise.resolve();
     expect(document.activeElement).toBe(button("Before"));
   });
 
@@ -343,6 +345,7 @@ describe("StatusMessage focus when it goes away", () => {
     await drawn("Failed");
     button("Dismiss").focus();
     fireEvent.click(button("Dismiss"));
+    await Promise.resolve();
     expect(document.activeElement).toBe(button("Map"));
   });
 
@@ -352,6 +355,7 @@ describe("StatusMessage focus when it goes away", () => {
     button("Retry").focus();
     button("Before").focus();
     fireEvent.click(button("Dismiss"));
+    await Promise.resolve();
     expect(document.activeElement).toBe(button("Before"));
   });
 });
@@ -383,6 +387,7 @@ describe("StatusMessage focus target", () => {
     await drawn("Failed");
     button("Dismiss").focus();
     fireEvent.click(button("Dismiss"));
+    await Promise.resolve();
     expect(document.activeElement).toBe(document.body);
   });
 
@@ -402,6 +407,7 @@ describe("StatusMessage focus target", () => {
     await drawn("Failed");
     button("Dismiss").focus();
     fireEvent.click(button("Dismiss"));
+    await Promise.resolve();
     expect(second).toHaveBeenCalledTimes(1);
     expect(first).not.toHaveBeenCalled();
   });
@@ -419,6 +425,7 @@ describe("StatusMessage focus target", () => {
     view.rerender(tree(late));
     button("Dismiss").focus();
     fireEvent.click(button("Dismiss"));
+    await Promise.resolve();
     expect(late).toHaveBeenCalledTimes(1);
     expect(early).not.toHaveBeenCalled();
   });
