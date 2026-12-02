@@ -727,7 +727,7 @@ export function bundleSizeProblems(
  * @param {number} [timeout] Milliseconds before it is cut off; none by default.
  * @returns {string} Its standard output.
  */
-function runNode(label, args, cwd, timeout) {
+export function runNode(label, args, cwd, timeout) {
   const result = spawnSync(process.execPath, args, {
     cwd,
     timeout,
@@ -778,7 +778,7 @@ function prepareApp(app, manifest, { umbrella = false } = {}) {
  *
  * @returns {string} What npm printed, standard output and error together.
  */
-function install(app, extra) {
+export function install(app, extra) {
   const result = runNpm(
     ["install", "--no-audit", "--no-fund", "--ignore-scripts", ...extra],
     { cwd: app },

@@ -1,0 +1,22 @@
+{
+  "name": "@mapcairn/example-vue",
+  "version": "1.0.0",
+  "description": "A one-page Vue app that draws a map with the <mapcairn-map> element from @mapcairn/sdk, bound with Vue's own template syntax",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix ../.. run build:sdk && vite",
+    "build": "npm --prefix ../.. run build:sdk && vite build",
+    "typecheck": "npm --prefix ../.. run build:sdk && tsc --noEmit"
+  },
+  "dependencies": {
+    "@mapcairn/sdk": "0.2.0",
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

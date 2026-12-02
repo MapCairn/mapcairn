@@ -26,6 +26,18 @@ The SDK packages declare no Node range (`engines`). The consumer check runs on t
 
 Working on MapCairn itself needs Node `>=24` and npm `>=11.0.0`, the `engines` in the root `package.json`. An app that only installs the SDK needs neither.
 
+## Frameworks
+
+`<mapcairn-map>` is a standard custom element, so it is not tied to a framework. The release's consumer check builds an app with a framework's own toolchain from the packed packages and draws it in Chromium under a strict Content-Security-Policy. What it covers today:
+
+| Framework        | What the check does                                                                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React 19         | Builds the README's quickstart with plain Vite and draws it; the repository's `examples/embed` is a React 19 app.                                                                                        |
+| Plain JavaScript | Serves `examples/browser` as a static page, and builds a page that imports the element with Vite and with webpack.                                                                                       |
+| Vue 3            | Builds `examples/vue`, which binds `basemaps`, `layers` and `services` as properties and the `zoom` attribute, listens for `mapcairn-view-change` and turns a layer on, and checks each one in the page. |
+
+Checks for Svelte and Angular are planned for the same release, and this page lists them once they run. Each check installs the newest release of its framework that the three-day minimum release age allows when it runs. It does not cover older versions of a framework.
+
 ## Browsers
 
 The browser tests of the reference site run in these projects:

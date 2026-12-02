@@ -62,7 +62,7 @@ jobs:
             exit 0
           fi
           changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
-          if grep -Eq '^(packages/(adapter-maplibre|core|map|theme|sdk)/|scripts/(release/|buildPackage\.mjs|buildSdk\.mjs|buildBundle\.mjs|buildInputs\.mjs|bundle[A-Za-z]+\.mjs|entryPoint\.mjs|shareDeclarations\.mjs|sdkPackages\.mjs|sdkLicences\.mjs|sdkLicences\.allowlist\.json)|package(-lock)?\.json|tsconfig\.base\.json|examples/(headless|browser)/|\.npmrc|\.github/workflows/sdk-packages\.yml)' <<<"$changed"; then
+          if grep -Eq '^(packages/(adapter-maplibre|core|map|theme|sdk)/|scripts/(release/|buildPackage\.mjs|buildSdk\.mjs|buildBundle\.mjs|buildInputs\.mjs|bundle[A-Za-z]+\.mjs|entryPoint\.mjs|shareDeclarations\.mjs|sdkPackages\.mjs|sdkLicences\.mjs|sdkLicences\.allowlist\.json)|package(-lock)?\.json|tsconfig\.base\.json|examples/(headless|browser|vue)/|\.npmrc|\.github/workflows/sdk-packages\.yml)' <<<"$changed"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -95,3 +95,10 @@ jobs:
       - name: Install the tarballs in an app outside the repository, render the chrome and draw a real map
         if: steps.changed.outputs.run == 'true'
         run: npm run consumer:check
+      # One app for each framework the project says it checks (`FRAMEWORKS` in
+      # scripts/release/frameworkLeg.mjs), installed from the packed tarballs,
+      # built with the framework's own toolchain and drawn in Chromium. It is a
+      # step of this job, not a job, so the required `SDK packages` check covers it.
+      - name: Install each framework example from the tarballs, build it and draw its map
+        if: steps.changed.outputs.run == 'true'
+        run: npm run consumer:frameworks

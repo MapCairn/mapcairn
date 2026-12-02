@@ -51,6 +51,7 @@
     "api:update": "npm run build:sdk && node scripts/apiReports.mjs update",
     "pack:check": "npm run build:sdk && node scripts/release/packCheck.mjs && node scripts/release/packTypes.mjs",
     "consumer:check": "npm run build:sdk && node scripts/release/consumerCheck.mjs",
+    "consumer:frameworks": "npm run build:sdk && node scripts/release/frameworkCheck.mjs",
     "typecheck": "npm run build:sdk && npm run typecheck --workspaces --if-present && npm run typecheck:scripts",
     "typecheck:scripts": "tsc -p scripts && tsc -p scripts/cla && tsc -p scripts/harmony",
     "test": "npm run build:sdk && vitest run",

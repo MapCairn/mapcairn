@@ -49,7 +49,7 @@ const REPO = path.resolve(
 const DRAW_TIMEOUT = 30 * 1000;
 
 /** Records what the page reports about itself, from before its first script. */
-const COLLECT_VIOLATIONS = `
+export const COLLECT_VIOLATIONS = `
   /** @type {any} */ (window).__violations = [];
   document.addEventListener("securitypolicyviolation", (event) => {
     /** @type {any} */ (window).__violations.push({
@@ -114,7 +114,7 @@ export function closeServer(server) {
  * @param {import("playwright-core").Locator} host The map region.
  * @returns {Promise<string[]>}
  */
-async function drawnFrameProblems(page, host) {
+export async function drawnFrameProblems(page, host) {
   const canvas = await page.locator("canvas.maplibregl-canvas").boundingBox();
   const region = await host.boundingBox();
   if (canvas === null || canvas.width === 0 || canvas.height === 0) {

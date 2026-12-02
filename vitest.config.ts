@@ -49,6 +49,7 @@ export default defineConfig({
         "scripts/release/browserRun.mjs",
         "scripts/release/bundleRun.mjs",
         "scripts/release/chunkRun.mjs",
+        "scripts/release/frameworkRun.mjs",
         "scripts/release/quickstartRun.mjs",
         "scripts/release/workerdRun.mjs",
         // Source files that are built and run inside a packed consumer app.

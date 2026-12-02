@@ -60,10 +60,12 @@ const ADAPTER_ENTRY_POINTS =
 
 /**
  * The umbrella package's own entry points (`@mapcairn/sdk`): one module for
- * the root and one for each subpath, and its compiled stylesheet.
+ * the root and one for each subpath, and its compiled stylesheets, the browser
+ * build's included (`@mapcairn/sdk/browser`, `/browser/element` and
+ * `/browser/styles.css`).
  */
 const UMBRELLA_ENTRY_POINTS =
-  "sdk/src/(index|core|coreContracts|map|adapterMaplibre|theme)\\.ts|sdk/dist/styles\\.css";
+  "sdk/src/(index|core|coreContracts|map|adapterMaplibre|theme)\\.ts|sdk/src/browser/(index|element/register)\\.ts|sdk/dist/(styles|browser)\\.css";
 
 /** Everything a site may import from `packages/`. */
 const SDK_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS}|${UMBRELLA_ENTRY_POINTS})$`;
@@ -382,7 +384,10 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "\\.test\\.(ts|tsx)$" },
+    // The swc parser reads TypeScript and JSX, not the single-file components
+    // of an example app on a framework (`.vue`), so those are left out. What
+    // they import is the framework's and the SDK's public entry points.
+    exclude: { path: "\\.test\\.(ts|tsx)$|\\.vue$" },
     // The swc parser keeps `import type` edges and tags them `type-only`,
     // which the ports-are-types-only rule and engine type imports rely on.
     // The default parser transpiles first and loses them.
