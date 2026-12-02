@@ -7,7 +7,6 @@ import type {
   PixelPoint,
   ViewState,
 } from "@mapcairn/core";
-import { useMap } from "../MapContext";
 
 /**
  * The on-screen radius, in pixels, of a distance on the ground.
@@ -41,16 +40,6 @@ export function overlayPlacement(
     project: (position) => map.project(position),
     isVisible: (position) => map.isVisible(position),
   };
-}
-
-/**
- * The placement every overlay uses: the live adapter, the current view and
- * the map shape, or null before the map has mounted. Read it inside the map
- * context.
- */
-export function usePlacement(): MapPlacement | null {
-  const { adapter, view, projection } = useMap();
-  return adapter ? overlayPlacement(adapter, view, projection) : null;
 }
 
 /** Rounds a pixel coordinate to two decimals, to keep SVG attributes short. */

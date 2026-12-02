@@ -43,6 +43,7 @@ async function sceneOf(
     projection: "flat",
     selected: null,
     highlights: null,
+    drawn: null,
     accuracy: null,
     measure: null,
     directions: NO_DIRECTIONS,
@@ -86,7 +87,7 @@ describe("the private overlays element", () => {
     expect(testIds(element)).toEqual(["directions-overlay"]);
   });
 
-  it("stacks the open card's ring, the selected set, the accuracy circle, the measurement, the directions and the pin in that order", async () => {
+  it("stacks the open card's ring, the selected set, the drawn shapes, the accuracy circle, the measurement, the directions and the pin in that order", async () => {
     const element = await mountOverlays(
       await sceneOf({
         selected: { id: "s", geometry: POINT_GEOMETRY, fields: {} },
@@ -98,6 +99,20 @@ describe("the private overlays element", () => {
             feature: { id: "h", geometry: POINT_GEOMETRY, fields: {} },
           },
         ],
+        drawn: {
+          shapes: [
+            {
+              id: "d",
+              kind: "point",
+              label: "Point 1",
+              vertices: [A],
+              done: true,
+            },
+          ],
+          selection: null,
+          handles: [],
+          hoveredHandle: null,
+        },
         accuracy: { center: A, accuracyMetres: 500 },
         measure: { points: [A, B], mode: "distance" },
         directions: {
@@ -111,6 +126,8 @@ describe("the private overlays element", () => {
       "selection-marker",
       "selection-highlights",
       "selection-highlight",
+      "draw-overlay",
+      "draw-shape",
       "accuracy-circle-halo",
       "accuracy-circle",
       "measure-overlay",

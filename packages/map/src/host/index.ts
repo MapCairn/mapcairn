@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 export * from "./MapContext";
 export { type MapCursor, MapView, type MapViewProps } from "./MapView";
-export * from "./overlays";
 export {
   LONG_PRESS_DELAY_MS,
   type MapLongPressEvent,
