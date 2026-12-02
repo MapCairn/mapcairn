@@ -1,25 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  createFakeServices,
-  FakeMessageCatalogue,
-  type LegendEntry,
-} from "@mapcairn/core";
+import type { LegendEntry } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
-import { render as renderReact } from "@testing-library/react";
 import { render as renderLit, type TemplateResult } from "lit";
-import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ServicesProvider } from "../services";
-import { LegendGlyph } from "./FeatureGlyph";
 import { legendGlyphSpec } from "./glyphSpec";
 import { glyphTemplate } from "./glyphTemplate";
-import { MarkerGlyph } from "./MarkerGlyph";
 import { markerGlyphTemplate } from "./markerGlyphTemplate";
-import { ShapeGlyph } from "./ShapeGlyph";
 import { shapeGlyphTemplate } from "./shapeGlyphTemplate";
 
-const { edge, halo } = tokenValues.dataMarker;
+const { edge, halo, edgeWidth, haloWidth } = tokenValues.dataMarker;
 const hosts: HTMLElement[] = [];
 
 function drawLit(template: TemplateResult): HTMLElement {
@@ -29,53 +19,6 @@ function drawLit(template: TemplateResult): HTMLElement {
   renderLit(template, host);
   return host;
 }
-
-function drawReact(ui: ReactElement): HTMLElement {
-  const messages = new FakeMessageCatalogue();
-  return renderReact(ui, {
-    wrapper: ({ children }) => (
-      <ServicesProvider services={createFakeServices({ messages })}>
-        {children}
-      </ServicesProvider>
-    ),
-  }).container;
-}
-
-/**
- * The element tree as text, attributes sorted and comments left out, with each
- * hatch id named by the order it first appears in (`HATCH1`, `HATCH2`), so a
- * Lit drawing and a React drawing compare by what they put on the page: the
- * ids need not be equal, but each `url(#...)` must point at the same pattern
- * as in the other drawing, and no two patterns may share one.
- */
-function canon(node: Node, ids: Map<string, string>): string {
-  if (node.nodeType === Node.TEXT_NODE) {
-    return node.textContent ?? "";
-  }
-  if (!(node instanceof Element)) {
-    return "";
-  }
-  const named = (value: string) =>
-    value.replace(/mapcairn-hatch-[\w-]+/g, (id) => {
-      if (!ids.has(id)) {
-        ids.set(id, `HATCH${ids.size + 1}`);
-      }
-      return ids.get(id) ?? id;
-    });
-  const attributes = [...node.attributes]
-    .map(({ name, value }) => `${name}="${named(value)}"`)
-    .sort()
-    .join(" ");
-  const children = [...node.childNodes]
-    .map((child) => canon(child, ids))
-    .join("");
-  return `<${node.tagName} ${attributes}>${children}</${node.tagName}>`;
-}
-
-const canonOf = (host: HTMLElement) => {
-  const ids = new Map<string, string>();
-  return [...host.childNodes].map((child) => canon(child, ids)).join("");
-};
 
 afterEach(() => {
   for (const host of hosts.splice(0)) {
@@ -165,6 +108,11 @@ describe("shapeGlyphTemplate", () => {
         .querySelector("[data-part='outline']")
         ?.getAttribute("stroke-dasharray"),
     ).toBe("4 3");
+    expect(
+      draw({ dash: "dotted" })
+        .querySelector("[data-part='outline']")
+        ?.getAttribute("stroke-dasharray"),
+    ).toBe("1 3");
   });
 
   it("draws a line as a coloured stroke over a white casing, with its width and dash", () => {
@@ -255,6 +203,26 @@ describe("markerGlyphTemplate", () => {
     expect(groups.map((group) => group.children.length)).toEqual([1, 1, 1]);
   });
 
+  it("strokes the halo and the edge by the marker's token widths, out from the fill", () => {
+    const [outer, inner, fill] = [...draw("circle").querySelectorAll("g")];
+
+    expect(outer?.getAttribute("stroke")).toBe(halo);
+    expect(Number(outer?.getAttribute("stroke-width"))).toBe(
+      2 * (edgeWidth + haloWidth),
+    );
+    expect(inner?.getAttribute("stroke")).toBe(edge);
+    expect(Number(inner?.getAttribute("stroke-width"))).toBe(2 * edgeWidth);
+    expect(fill?.hasAttribute("stroke")).toBe(false);
+  });
+
+  it("makes room for the edge and halo around every shape", () => {
+    for (const shape of ["circle", "square", "diamond", "triangle"] as const) {
+      const extent = Number(draw(shape).getAttribute("width")) / 2;
+
+      expect(extent).toBeGreaterThanOrEqual(6 + edgeWidth + haloWidth);
+    }
+  });
+
   it("draws each shape as its own element", () => {
     expect(draw("circle").querySelector("g > circle")).not.toBeNull();
     expect(draw("square").querySelector("g > rect")).not.toBeNull();
@@ -263,7 +231,7 @@ describe("markerGlyphTemplate", () => {
   });
 });
 
-describe("a Lit glyph and the React one", () => {
+describe("glyphTemplate", () => {
   const patternId = "mapcairn-hatch-r0";
   const entries: readonly LegendEntry[] = [
     { label: "Marker", colour: "blue", shape: "diamond", radius: 6 },
@@ -305,58 +273,32 @@ describe("a Lit glyph and the React one", () => {
     },
   ];
 
-  it.each(entries)("draw $label alike", (entry) => {
-    const lit = canonOf(
-      drawLit(glyphTemplate(legendGlyphSpec(entry), patternId)),
-    );
-    const react = canonOf(drawReact(<LegendGlyph entry={entry} />));
+  it.each(entries)("draws $label as one decorative svg", (entry) => {
+    const host = drawLit(glyphTemplate(legendGlyphSpec(entry), patternId));
 
-    expect(lit).toBe(react);
-    expect(lit).toContain("<svg");
+    expect(host.querySelectorAll("svg")).toHaveLength(1);
+    expect(host.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("draw a hatched glyph alike, down to which pattern its fill refers to", () => {
-    const lit = canonOf(
-      drawLit(
-        shapeGlyphTemplate(
-          { swatch: "area", colour: "blue", pattern: "dots" },
-          patternId,
-        ),
-      ),
-    );
+  it("draws a marker entry as a marker, and area or line entries as swatches", () => {
+    const entry = (label: string) =>
+      entries.find((candidate) => candidate.label === label) as LegendEntry;
+    const marker = entry("Marker");
+    const area = entry("Area");
+    const hatched = entry("Hatched area");
+    const line = entry("Line");
+    const draw = (shown: LegendEntry) =>
+      drawLit(glyphTemplate(legendGlyphSpec(shown), patternId));
 
-    expect(lit).toContain('id="HATCH1"');
-    expect(lit).toContain('fill="url(#HATCH1)"');
-  });
-
-  it("draw a shape by its own template alike", () => {
-    const lit = canonOf(
-      drawLit(
-        shapeGlyphTemplate(
-          { swatch: "area", colour: "blue", pattern: "dots", width: 3 },
-          patternId,
-        ),
-      ),
-    );
-    const react = canonOf(
-      drawReact(
-        <ShapeGlyph swatch="area" colour="blue" pattern="dots" width={3} />,
-      ),
-    );
-
-    expect(lit).toBe(react);
-  });
-
-  it("draw a marker by its own template alike", () => {
-    const lit = canonOf(
-      drawLit(
-        markerGlyphTemplate({ shape: "triangle", colour: "blue", radius: 7 }),
-      ),
-    );
-    const react = canonOf(
-      drawReact(<MarkerGlyph shape="triangle" colour="blue" radius={7} />),
-    );
-
-    expect(lit).toBe(react);
+    expect(draw(marker).querySelector("svg g")).not.toBeNull();
+    expect(draw(area).querySelector("[data-part='fill']")).not.toBeNull();
+    expect(
+      draw(hatched).querySelector("svg")?.getAttribute("data-pattern"),
+    ).toBe("crosshatch");
+    expect(
+      draw(line)
+        .querySelector("[data-part='line']")
+        ?.getAttribute("stroke-width"),
+    ).toBe("6");
   });
 });

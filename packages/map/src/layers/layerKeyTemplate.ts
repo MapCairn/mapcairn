@@ -4,7 +4,13 @@ import type { LegendEntry } from "@mapcairn/core";
 import { html, nothing, type TemplateResult } from "lit";
 import { legendGlyphSpec } from "./glyphSpec";
 import { glyphTemplate } from "./glyphTemplate";
-import { legend, legendEntry, legendLabel } from "./Layers.css";
+import {
+  legend,
+  legendEntry,
+  legendEntryStacked,
+  legendLabel,
+  legendStacked,
+} from "./Layers.css";
 
 /** What {@link layerKeyTemplate} draws. */
 export interface LayerKeyTemplateOptions {
@@ -20,13 +26,22 @@ export interface LayerKeyTemplateOptions {
    * start unique for each key it draws.
    */
   readonly patternPrefix: string;
+  /**
+   * How the rows sit: `wrap` (the default) side by side, wrapping as the line
+   * fills; `stacked` one to a line, with the glyphs in a fixed-width column so
+   * the words line up.
+   */
+  readonly layout?: LayerKeyLayout;
 }
+
+/** How a {@link layerKeyTemplate} arranges its rows. */
+export type LayerKeyLayout = "wrap" | "stacked";
 
 /**
  * A layer's key as a Lit template, the React `LayerKey`'s twin: one row for
  * each colour, shape or class its style draws, with the same glyph the map
- * uses and the words for it. It draws the side-by-side layout, which wraps as
- * the line fills; the stacked layout of the map key joins it when that moves.
+ * uses and the words for it, side by side where they fit or one to a line
+ * (`layout`). The list holds only its rows, so no text sits between them.
  * Nothing is drawn for a layer whose definition has no key.
  */
 export function layerKeyTemplate({
@@ -34,14 +49,14 @@ export function layerKeyTemplate({
   label,
   testId,
   patternPrefix,
+  layout = "wrap",
 }: LayerKeyTemplateOptions): TemplateResult | typeof nothing {
   if (entries.length === 0) {
     return nothing;
   }
-  return html`<ul class=${legend} aria-label=${label} data-testid=${testId}>
-    ${entries.map(
-      (entry, index) =>
-        html`<li class=${legendEntry}>${glyphTemplate(legendGlyphSpec(entry), `${patternPrefix}-${index}`)}<span class=${legendLabel}>${entry.label}</span></li>`,
-    )}
-  </ul>`;
+  const stacked = layout === "stacked";
+  return html`<ul class=${stacked ? legendStacked : legend} aria-label=${label} data-testid=${testId}>${entries.map(
+    (entry, index) =>
+      html`<li class=${stacked ? legendEntryStacked : legendEntry}>${glyphTemplate(legendGlyphSpec(entry), `${patternPrefix}-${index}`)}<span class=${legendLabel}>${entry.label}</span></li>`,
+  )}</ul>`;
 }

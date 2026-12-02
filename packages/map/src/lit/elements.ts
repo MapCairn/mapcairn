@@ -15,6 +15,7 @@ import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
 import { defineLayerItem } from "../layers/LayerItemElement";
 import { defineLayersSection } from "../layers/LayersSectionElement";
+import { defineMapKey } from "../layers/MapKeyElement";
 import { defineSaveFeatures } from "../layers/SaveFeaturesElement";
 import { defineTurnOffRow } from "../layers/TurnOffRowElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
@@ -55,6 +56,7 @@ export function definePrivateElements(): PrivateElementTags {
     help: defineHelpSection(),
     layerItem: defineLayerItem(),
     layersSection: defineLayersSection(),
+    mapKey: defineMapKey(),
     measure: defineMeasureToolbar(),
     pin: definePinSection(),
     placeSearch: definePlaceSearch(),

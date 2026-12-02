@@ -8,9 +8,26 @@ import {
   SAMPLE_LINE_LAYER,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { featureGlyphSpec, legendGlyphSpec } from "./glyphSpec";
+import { featureClass, featureGlyphSpec, legendGlyphSpec } from "./glyphSpec";
 
 const messages = new FakeMessageCatalogue();
+
+describe("featureClass", () => {
+  it("gives the words for a point's colour", () => {
+    expect(featureClass(SAMPLE_ALERT_LAYER, { level: "Red" }, messages)).toBe(
+      "Red alert",
+    );
+  });
+
+  it("gives the words for a polygon's or line's class", () => {
+    expect(featureClass(SAMPLE_AREA_LAYER, { density: 150 }, messages)).toBe(
+      "100 to 200 per km²",
+    );
+    expect(featureClass(SAMPLE_LINE_LAYER, { kind: "side" }, messages)).toBe(
+      "Side route",
+    );
+  });
+});
 
 describe("featureGlyphSpec", () => {
   it("gives a point its marker at the style's radius", () => {
