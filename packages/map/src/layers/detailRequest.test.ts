@@ -129,6 +129,28 @@ describe("createDetailRequest", () => {
     expect(harness.said()).toEqual([]);
   });
 
+  it("says nothing for an area that arrives after its request was aborted, even from a source that ignores the signal", async () => {
+    const { harness, source } = setup();
+    let answer: (shapes: readonly LayerFeature[]) => void = () => {};
+    const detail = createDetailRequest({
+      layerSource: {
+        ...source,
+        loadDetail: () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      },
+      update: harness.update,
+      announce: () => harness.announce,
+    });
+    detail.show(SAMPLE_ALERT_LAYER, FEATURE);
+    detail.abort();
+    answer([SHAPE]);
+    await settled();
+    expect(harness.getState().detail).toMatchObject({ status: "loading" });
+    expect(harness.said()).toEqual([]);
+  });
+
   it("does nothing on hide or abort when no request is in flight", () => {
     const { harness, detail } = setup();
     detail.abort();
