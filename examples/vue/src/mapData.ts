@@ -38,7 +38,7 @@ export const CAIRNS_LAYER_ID = "example-cairns";
 export const CAIRNS_LAYER: FeedLayerDefinition<PointStyle> = {
   id: CAIRNS_LAYER_ID,
   name: "Cairns",
-  description: "Three made-up cairns, served from memory.",
+  description: "Two made-up cairns, served from memory.",
   group: "Example",
   attribution: [{ text: "Example data", url: "https://example.org/" }],
   controls: [],

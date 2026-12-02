@@ -294,6 +294,12 @@
       "enabled": true
     }
   },
+  // Biome parses the whole of a Vue file, so a rule sees what its template
+  // uses. Without this it reads the script alone and flags an import or a
+  // variable that only the template uses as unused.
+  "html": {
+    "experimentalFullSupportEnabled": true
+  },
   "markdown": {
     "formatter": {
       "enabled": true,
@@ -492,19 +498,6 @@
       "includes": ["sites/docs/src/css/custom.css"],
       "linter": {
         "rules": { "style": { "noDescendingSpecificity": "off" } }
-      }
-    },
-    {
-      // Biome reads the script of a Vue file without its template, so an import
-      // or a variable the template uses looks unused. Each other rule applies.
-      "includes": ["**/*.vue"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noUnusedImports": "off",
-            "noUnusedVariables": "off"
-          }
-        }
       }
     }
   ],

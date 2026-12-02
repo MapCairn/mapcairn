@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { buildContentSecurityPolicy } from "../../../../examples/embed/src/contentSecurityPolicy";
 import {
   BROWSER_STYLE_URL,
+  blobWorkerProblems,
   browserPolicy,
   classifyRequest,
   colourProblems,
@@ -191,6 +192,30 @@ describe("workerProblems", () => {
       workerProblems(["https://cdn.example/maplibre-gl-worker.js"], PAGE),
     ).toHaveLength(1);
     expect(workerProblems([`blob:${PAGE}/uuid`], PAGE)).toHaveLength(1);
+  });
+});
+
+describe("blobWorkerProblems", () => {
+  it("accepts the self-contained build's worker, a blob of the page's origin", () => {
+    expect(blobWorkerProblems([`blob:${PAGE}/uuid`], PAGE)).toEqual([]);
+  });
+
+  it("fails when no worker started", () => {
+    expect(blobWorkerProblems([], PAGE)).toEqual([
+      expect.stringMatching(/no worker/i),
+    ]);
+  });
+
+  it("fails for a worker from a file, another origin or a blob of another origin", () => {
+    expect(
+      blobWorkerProblems([`${PAGE}/assets/maplibre-gl-worker-abc.js`], PAGE),
+    ).toHaveLength(1);
+    expect(
+      blobWorkerProblems(["https://cdn.example/worker.js"], PAGE),
+    ).toHaveLength(1);
+    expect(
+      blobWorkerProblems(["blob:https://cdn.example/uuid"], PAGE),
+    ).toHaveLength(1);
   });
 });
 

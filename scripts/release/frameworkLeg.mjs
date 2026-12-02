@@ -74,12 +74,6 @@ export const FRAMEWORK_CLAIM = [
 ];
 
 /**
- * The packages the umbrella needs as peers, which an app lists to have them at
- * the version the repository tests: left out, npm would install the newest.
- */
-export const FRAMEWORK_PEERS = ["react", "react-dom", "maplibre-gl"];
-
-/**
  * The locked version of a package: the one the example holds in its own
  * folder (a framework may need a version of its own), else the root's.
  *
@@ -101,22 +95,46 @@ function lockedVersion(lock, folder, name) {
 }
 
 /**
+ * The packages an app has to install for the umbrella: its required peers, the
+ * ones npm installs, but not an optional one or one of the SDK's own packages
+ * (the tarballs cover those).
+ *
+ * @param {Record<string, any>} umbrella The umbrella's parsed `package.json`.
+ * @returns {string[]}
+ */
+function requiredPeers(umbrella) {
+  const optional = umbrella.peerDependenciesMeta ?? {};
+  return Object.keys(umbrella.peerDependencies ?? {}).filter(
+    (name) => !name.startsWith("@mapcairn/") && !optional[name]?.optional,
+  );
+}
+
+/**
  * The throwaway app's `package.json`: the example's own manifest with the
  * umbrella from its tarball, and every packed package overridden, so the
- * umbrella's own dependencies take the tarballs too. Every other package, the
- * umbrella's peers included, is pinned to the version the root lockfile holds,
- * which this repository has already installed under the minimum release age and
- * tested, so a new release elsewhere cannot fail the check unseen. Its scripts
- * are dropped.
+ * umbrella's own dependencies take the tarballs too. Each package the app lists
+ * (the example's own and the umbrella's required peers, whatever they are) is
+ * pinned to the version the root lockfile holds, which this repository has
+ * already installed under the minimum release age and tested, so a new release
+ * of one of them cannot fail the check unseen. A dependency of one of those
+ * packages is resolved by npm as in any app. Its scripts are dropped.
  *
- * @param {{ example: Record<string, any>, folder: string, tarballs: Record<string, string>, lock: { packages?: Record<string, { version?: string }> } }} input
+ * @param {{ example: Record<string, any>, folder: string, tarballs: Record<string, string>, lock: { packages?: Record<string, { version?: string }> }, umbrella: Record<string, any> }} input
  *   `example` is the parsed `package.json` of the example and `folder` its
  *   folder from the repository root; `tarballs` maps a folder name such as
- *   `core` to its file in `../tarballs`; `lock` is the parsed root lockfile.
+ *   `core` to its file in `../tarballs`; `lock` is the parsed root lockfile;
+ *   `umbrella` is the parsed `package.json` of `@mapcairn/sdk`, which says what
+ *   it needs as peers.
  * @returns {Record<string, any>}
  * @throws When the example lists an SDK package other than the umbrella, the umbrella has no tarball, or a package is not in the lockfile.
  */
-export function frameworkManifest({ example, folder, tarballs, lock }) {
+export function frameworkManifest({
+  example,
+  folder,
+  tarballs,
+  lock,
+  umbrella: umbrellaManifest,
+}) {
   const file = (/** @type {string} */ name) =>
     `file:../tarballs/${tarballs[name]}`;
   const locked = (
@@ -150,7 +168,7 @@ export function frameworkManifest({ example, folder, tarballs, lock }) {
       [FRAMEWORK_PACKAGE]: file(umbrella),
       ...locked(example.dependencies),
       ...Object.fromEntries(
-        FRAMEWORK_PEERS.map((name) => [
+        requiredPeers(umbrellaManifest).map((name) => [
           name,
           lockedVersion(lock, folder, name),
         ]),

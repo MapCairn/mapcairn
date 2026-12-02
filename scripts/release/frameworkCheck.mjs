@@ -68,10 +68,17 @@ function installedVersion(app, name) {
 /**
  * Builds and draws one framework's example, as an app outside the repository.
  *
- * @param {{ root: string, tarballs: Record<string, string>, lock: Record<string, any>, framework: import("./frameworkLeg.mjs").Framework, executable: string }} input
+ * @param {{ root: string, tarballs: Record<string, string>, lock: Record<string, any>, umbrella: Record<string, any>, framework: import("./frameworkLeg.mjs").Framework, executable: string }} input
  * @returns {string[]} One line for each check.
  */
-function checkFramework({ root, tarballs, lock, framework, executable }) {
+function checkFramework({
+  root,
+  tarballs,
+  lock,
+  umbrella,
+  framework,
+  executable,
+}) {
   const started = Date.now();
   const source = path.join(REPO, framework.folder);
   const app = path.join(root, framework.name);
@@ -85,7 +92,7 @@ function checkFramework({ root, tarballs, lock, framework, executable }) {
   );
   writeFileSync(
     path.join(app, "package.json"),
-    `${JSON.stringify(frameworkManifest({ example, folder: framework.folder, tarballs, lock }), null, 2)}\n`,
+    `${JSON.stringify(frameworkManifest({ example, folder: framework.folder, tarballs, lock, umbrella }), null, 2)}\n`,
   );
   copyFileSync(path.join(REPO, ".npmrc"), path.join(app, ".npmrc"));
   install(app, []);
@@ -141,11 +148,15 @@ export function runFrameworkCheck() {
     const lock = JSON.parse(
       readFileSync(path.join(REPO, "package-lock.json"), "utf8"),
     );
+    const umbrella = JSON.parse(
+      readFileSync(path.join(REPO, "packages", "sdk", "package.json"), "utf8"),
+    );
     return FRAMEWORKS.flatMap((framework) =>
       checkFramework({
         root,
         tarballs,
         lock,
+        umbrella,
         framework,
         executable: String(executable),
       }),

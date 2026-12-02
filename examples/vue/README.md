@@ -6,7 +6,7 @@ A one-page Vue app that draws a map with the `<mapcairn-map>` element from `@map
 npm run dev -w @mapcairn/example-vue
 ```
 
-What it shows, and what the release's consumer check proves from the packed packages (`npm run consumer:frameworks`):
+What it shows, and what the `consumer:frameworks` check proves from the packed packages (`npm run consumer:frameworks`, a step of the `SDK packages` job in CI):
 
 - `main.ts` imports `@mapcairn/sdk/browser/element` and the stylesheet before `createApp(...).mount()`. An element that is not defined yet takes an object bound to it as text.
 - `vite.config.ts` tells the Vue plugin that `mapcairn-map` is a custom element (`isCustomElement`), so Vue does not look for a component of that name.

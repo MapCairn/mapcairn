@@ -60,12 +60,18 @@ const ADAPTER_ENTRY_POINTS =
 
 /**
  * The umbrella package's own entry points (`@mapcairn/sdk`): one module for
- * the root and one for each subpath, and its compiled stylesheets, the browser
- * build's included (`@mapcairn/sdk/browser`, `/browser/element` and
- * `/browser/styles.css`).
+ * the root and one for each subpath, and its compiled stylesheet.
  */
 const UMBRELLA_ENTRY_POINTS =
-  "sdk/src/(index|core|coreContracts|map|adapterMaplibre|theme)\\.ts|sdk/src/browser/(index|element/register)\\.ts|sdk/dist/(styles|browser)\\.css";
+  "sdk/src/(index|core|coreContracts|map|adapterMaplibre|theme)\\.ts|sdk/dist/styles\\.css";
+
+/**
+ * The umbrella's self-contained browser build, for an example app on a page
+ * with no bundler of its own to share the engine (`@mapcairn/sdk/browser`,
+ * `/browser/element` and `/browser/styles.css`). A site does not use it.
+ */
+const UMBRELLA_BROWSER_ENTRY_POINTS =
+  "sdk/src/browser/(index|element/register)\\.ts|sdk/dist/browser\\.css";
 
 /** Everything a site may import from `packages/`. */
 const SDK_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS}|${UMBRELLA_ENTRY_POINTS})$`;
@@ -74,7 +80,7 @@ const SDK_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_ST
  * Everything an example app may import from `packages/`: the above and the
  * MapLibre adapter package by name, for an example that uses it with no interface.
  */
-const EXAMPLE_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS}|${ADAPTER_ENTRY_POINTS}|${UMBRELLA_ENTRY_POINTS})$`;
+const EXAMPLE_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS}|${ADAPTER_ENTRY_POINTS}|${UMBRELLA_ENTRY_POINTS}|${UMBRELLA_BROWSER_ENTRY_POINTS})$`;
 
 module.exports = {
   forbidden: [
@@ -385,9 +391,11 @@ module.exports = {
   options: {
     doNotFollow: { path: "node_modules" },
     // The swc parser reads TypeScript and JSX, not the single-file components
-    // of an example app on a framework (`.vue`), so those are left out. What
-    // they import is the framework's and the SDK's public entry points.
-    exclude: { path: "\\.test\\.(ts|tsx)$|\\.vue$" },
+    // of an example app on a framework (`.vue`), so those are left out, and
+    // only under `examples/`: a `.vue` file anywhere else is still seen.
+    // What the examples' components import is the framework's and the SDK's
+    // public entry points.
+    exclude: { path: "\\.test\\.(ts|tsx)$|^examples/.*\\.vue$" },
     // The swc parser keeps `import type` edges and tags them `type-only`,
     // which the ports-are-types-only rule and engine type imports rely on.
     // The default parser transpiles first and loses them.

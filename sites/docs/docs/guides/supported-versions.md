@@ -28,7 +28,7 @@ Working on MapCairn itself needs Node `>=24` and npm `>=11.0.0`, the `engines` i
 
 ## Frameworks
 
-`<mapcairn-map>` is a standard custom element, so it is not tied to a framework. The release's consumer check builds an app with a framework's own toolchain from the packed packages and draws it in Chromium under a strict Content-Security-Policy. What it covers today:
+`<mapcairn-map>` is a standard custom element, so it is not tied to a framework. The repository's CI builds an app with a framework's own toolchain from the packed packages and draws it in Chromium under a strict Content-Security-Policy (React and plain JavaScript in the consumer check, Vue in a check of its own). What it covers today:
 
 | Framework        | What the check does                                                                                                                                                                                      |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

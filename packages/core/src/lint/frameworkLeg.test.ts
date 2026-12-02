@@ -49,13 +49,33 @@ const LOCK = {
 
 const FOLDER = "examples/vue";
 
-describe("frameworkManifest", () => {
-  const manifest = frameworkManifest({
+/** The umbrella's manifest as it is packed: three required peers and an optional one. */
+const UMBRELLA = {
+  peerDependencies: {
+    "maplibre-gl": "^6.18.0",
+    react: "^19.0.0",
+    "react-dom": "^19.0.0",
+    vitest: "^5.1.0",
+  },
+  peerDependenciesMeta: { vitest: { optional: true } },
+};
+
+/** The same inputs with a different umbrella, for the tests of its peers. */
+function manifestFor(
+  umbrella: Record<string, unknown>,
+  lock: { packages: Record<string, { version: string }> } = LOCK,
+) {
+  return frameworkManifest({
     example: EXAMPLE,
     folder: FOLDER,
     tarballs: TARBALLS,
-    lock: LOCK,
+    lock,
+    umbrella,
   });
+}
+
+describe("frameworkManifest", () => {
+  const manifest = manifestFor(UMBRELLA);
 
   it("installs the umbrella from its tarball and every other package at the version the lockfile holds", () => {
     expect(manifest.dependencies).toEqual({
@@ -71,16 +91,53 @@ describe("frameworkManifest", () => {
     expect(manifest.devDependencies).toEqual({ vite: "8.4.2" });
   });
 
+  it("pins only the required peers: an optional one is left out", () => {
+    expect(Object.keys(manifest.dependencies)).not.toContain("vitest");
+  });
+
+  it("takes its peers from the umbrella's manifest: an umbrella with no React gives an app with no React", () => {
+    const {
+      "node_modules/react": _react,
+      "node_modules/react-dom": _dom,
+      ...rest
+    } = LOCK.packages;
+    const withoutReact = manifestFor(
+      { peerDependencies: { "maplibre-gl": "^6.18.0" } },
+      { packages: rest },
+    );
+    expect(withoutReact.dependencies).toEqual({
+      "@mapcairn/sdk": "file:../tarballs/mapcairn-sdk-0.0.0.tgz",
+      vue: "3.5.46",
+      "maplibre-gl": "6.19.0",
+    });
+  });
+
+  it("takes no peers from an umbrella that has none", () => {
+    expect(Object.keys(manifestFor({}).dependencies)).toEqual([
+      "@mapcairn/sdk",
+      "vue",
+    ]);
+  });
+
+  it("leaves a peer that is one of the SDK's own packages to the tarball overrides", () => {
+    const own = manifestFor({
+      peerDependencies: { "@mapcairn/core": "0.2.0" },
+    });
+    expect(Object.keys(own.dependencies)).toEqual(["@mapcairn/sdk", "vue"]);
+  });
+
   it("fails when a package the example lists is not in the lockfile", () => {
     const { "node_modules/vue": _vue, ...without } = LOCK.packages;
-    expect(() =>
-      frameworkManifest({
-        example: EXAMPLE,
-        folder: FOLDER,
-        tarballs: TARBALLS,
-        lock: { packages: without },
-      }),
-    ).toThrow(/lockfile has no version of vue/);
+    expect(() => manifestFor(UMBRELLA, { packages: without })).toThrow(
+      /lockfile has no version of vue/,
+    );
+  });
+
+  it("fails when a required peer of the umbrella is not in the lockfile", () => {
+    const { "node_modules/maplibre-gl": _gl, ...without } = LOCK.packages;
+    expect(() => manifestFor(UMBRELLA, { packages: without })).toThrow(
+      /lockfile has no version of maplibre-gl/,
+    );
   });
 
   it("overrides every packed package, so the umbrella's own dependencies are tarballs too", () => {
@@ -111,6 +168,7 @@ describe("frameworkManifest", () => {
         folder: FOLDER,
         tarballs: TARBALLS,
         lock: LOCK,
+        umbrella: UMBRELLA,
       }),
     ).toThrow(/lists only @mapcairn\/sdk/);
   });
@@ -123,6 +181,7 @@ describe("frameworkManifest", () => {
         folder: FOLDER,
         tarballs: without,
         lock: LOCK,
+        umbrella: UMBRELLA,
       }),
     ).toThrow(/no tarball for sdk/);
   });
@@ -198,6 +257,16 @@ describe("pageProblems", () => {
     ]);
   });
 
+  it("accepts a zoom the engine rounded to the one asked for", () => {
+    expect(pageProblems({ ...GOOD_REPORT, elementZoom: 5.2 })).toEqual([]);
+  });
+
+  it("says when the element has no view to read a zoom from", () => {
+    expect(pageProblems({ ...GOOD_REPORT, elementZoom: null })).toEqual([
+      expect.stringContaining("its view is at null"),
+    ]);
+  });
+
   it.each([
     ["is missing", null],
     ["is off", { id: "example-cairns", enabled: false }],
@@ -235,10 +304,45 @@ describe("FRAMEWORKS", () => {
   );
 });
 
+describe("the SDK packages job", () => {
+  const workflow = readFileSync(
+    path.join(REPO, ".github/workflows/sdk-packages.yml"),
+    "utf8",
+  );
+  const filter = /grep -Eq '([^']+)'/.exec(workflow)?.[1];
+
+  it("runs when a file of any framework example changes", () => {
+    expect(filter).toBeDefined();
+    const changed = new RegExp(String(filter));
+    for (const framework of FRAMEWORKS as { folder: string }[]) {
+      expect(
+        changed.test(`${framework.folder}/src/main.ts`),
+        framework.folder,
+      ).toBe(true);
+    }
+  });
+});
+
 describe("FRAMEWORK_CLAIM", () => {
   const consumerCheck = readFileSync(
     path.join(REPO, "scripts/release/consumerCheck.mjs"),
     "utf8",
+  );
+
+  /** The sentence the documents say once every framework is checked. */
+  const CLAIM = "tested with React, Vue, Angular, Svelte and plain JavaScript";
+
+  it.each(["README.md", "sites/docs/docs/guides/supported-versions.md"])(
+    "%s does not make the five-framework claim while a framework is pending",
+    (file) => {
+      const pending = (FRAMEWORK_CLAIM as { pending?: boolean }[]).some(
+        (entry) => entry.pending === true,
+      );
+      if (!pending) {
+        return;
+      }
+      expect(readFileSync(path.join(REPO, file), "utf8")).not.toContain(CLAIM);
+    },
   );
 
   it("names the five frameworks the project says it checks, once each", () => {

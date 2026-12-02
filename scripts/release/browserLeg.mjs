@@ -175,6 +175,27 @@ export function workerProblems(urls, pageOrigin) {
 }
 
 /**
+ * The problems with the workers a page on the self-contained build started:
+ * that build runs the engine's worker from a `blob:` of the page's own origin,
+ * which `worker-src 'self' blob:` allows, so exactly that and nothing else.
+ *
+ * @param {string[]} urls The URL of each worker the page started.
+ * @param {string} pageOrigin
+ * @returns {string[]}
+ */
+export function blobWorkerProblems(urls, pageOrigin) {
+  if (urls.length === 0) {
+    return ["no worker started, so the engine drew nothing under the policy"];
+  }
+  return urls
+    .filter((url) => !url.startsWith(`blob:${pageOrigin}/`))
+    .map(
+      (url) =>
+        `the worker ${url} is not a blob of the page's own origin, which the self-contained build uses`,
+    );
+}
+
+/**
  * The problems a page reported about itself: each security policy violation,
  * each console error and each uncaught error. Any one fails the leg.
  *

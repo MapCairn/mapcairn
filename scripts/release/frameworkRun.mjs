@@ -21,36 +21,19 @@
  * The server listens on 127.0.0.1 only, on a port the system picks. The page
  * may reach its own origin; every other request is refused and fails the run.
  */
-import { createRequire } from "node:module";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "../entryPoint.mjs";
 import {
-  classifyRequest,
+  blobWorkerProblems,
   consumerStyle,
   requestProblems,
   violationProblems,
 } from "./browserLeg.mjs";
-import {
-  COLLECT_VIOLATIONS,
-  closeServer,
-  drawnFrameProblems,
-  serve,
-} from "./browserRun.mjs";
+import { waitForDrawnMap, withWatchedPage } from "./browserRun.mjs";
 import {
   FRAMEWORK_LAYER_ID,
   FRAMEWORK_ZOOM,
   pageProblems,
 } from "./frameworkLeg.mjs";
-
-const REPO = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "..",
-);
-
-/** How long the map may take to draw, in ms. */
-const DRAW_TIMEOUT = 30 * 1000;
 
 /** How long a framework's binding or listener may take to answer a click, in ms. */
 const REACTION_TIMEOUT = 10 * 1000;
@@ -108,161 +91,82 @@ function readReport(page) {
  * @returns {Promise<string[]>} One line for each check that passed.
  * @throws When anything the contract needs is missing, naming each problem.
  */
-export async function drawFramework(folder, executablePath) {
-  const { chromium } = createRequire(path.join(REPO, "package.json"))(
-    "playwright-core",
+export function drawFramework(folder, executablePath) {
+  return withWatchedPage(
+    { folder, executablePath, initScripts: [COLLECT_ERRORS] },
+    checkFrameworkPage,
   );
-  const server = await serve(path.resolve(folder));
-  /** @type {import("playwright-core").Browser | undefined} */
-  let browser;
-  const stop = () => {
-    void Promise.allSettled([browser?.close(), closeServer(server)]).finally(
-      () => process.exit(1),
-    );
-  };
-  process.once("SIGINT", stop);
-  process.once("SIGTERM", stop);
-  try {
-    browser = await chromium.launch({ executablePath });
-    const { port } = /** @type {import("node:net").AddressInfo} */ (
-      server.address()
-    );
-    const origin = `http://127.0.0.1:${port}`;
-    const context = await browser.newContext({
-      viewport: { width: 800, height: 600 },
-      serviceWorkers: "block",
-    });
-    await context.addInitScript(COLLECT_VIOLATIONS);
-    await context.addInitScript(COLLECT_ERRORS);
+}
 
-    /** @type {string[]} */
-    const requests = [];
-    /** @type {string[]} */
-    const workers = [];
-    /** @type {string[]} */
-    const consoleErrors = [];
-    /** @type {string[]} */
-    const pageErrors = [];
-    context.on("request", (request) => requests.push(request.url()));
-    await context.route(
-      (url) => classifyRequest(url.href, origin) !== "page",
-      (route) => route.abort("blockedbyclient"),
-    );
-    await context.route(`${origin}${STYLE_PATH}`, (route) =>
-      route.fulfill({
-        contentType: "application/json",
-        body: JSON.stringify(consumerStyle()),
-      }),
-    );
-    const page = await context.newPage();
-    page.on("worker", (worker) => workers.push(worker.url()));
-    page.on("console", (message) => {
-      if (message.type() === "error") {
-        consoleErrors.push(message.text());
-      }
-    });
-    page.on("pageerror", (error) => pageErrors.push(error.message));
+/**
+ * The checks of {@link drawFramework}, on its watched page.
+ *
+ * @param {import("./browserRun.mjs").WatchedPage} watched
+ * @returns {Promise<string[]>} One line for each check that passed.
+ * @throws When anything the contract needs is missing, naming each problem.
+ */
+async function checkFrameworkPage(watched) {
+  const {
+    origin,
+    context,
+    page,
+    requests,
+    workers,
+    consoleErrors,
+    pageErrors,
+  } = watched;
+  await context.route(`${origin}${STYLE_PATH}`, (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify(consumerStyle()),
+    }),
+  );
+  await page.goto(`${origin}/`, { waitUntil: "load" });
+  const { problems } = await waitForDrawnMap(watched);
 
-    await page.goto(`${origin}/`, { waitUntil: "load" });
+  await page.getByRole("button", { name: `Zoom to ${FRAMEWORK_ZOOM}` }).click();
+  await page
+    .getByTestId("reported-zoom")
+    .filter({ hasText: String(FRAMEWORK_ZOOM) })
+    .waitFor({ timeout: REACTION_TIMEOUT })
+    .catch(() => undefined);
+  await page.getByRole("button", { name: "Turn on the cairns layer" }).click();
+  await page
+    .waitForFunction(
+      (layerId) =>
+        /** @type {any} */ (document.querySelector("mapcairn-map"))?.layersState
+          ?.getState()
+          .layers.some(
+            (/** @type {{ id: string, enabled: boolean }} */ layer) =>
+              layer.id === layerId && layer.enabled,
+          ),
+      FRAMEWORK_LAYER_ID,
+      { timeout: REACTION_TIMEOUT },
+    )
+    .catch(() => undefined);
 
-    const host = page.locator("[data-map-host]");
-    try {
-      await page.waitForFunction(
-        () => {
-          const region = document.querySelector("[data-map-host]");
-          return (
-            region !== null &&
-            (region.getAttribute("data-state") === "error" ||
-              (region.getAttribute("aria-busy") === "false" &&
-                region.querySelector("canvas.maplibregl-canvas") !== null))
-          );
-        },
-        undefined,
-        { timeout: DRAW_TIMEOUT },
-      );
-    } catch (error) {
-      throw new Error(
-        [
-          `the map neither loaded nor reported an error within ${DRAW_TIMEOUT / 1000} s`,
-          ...violationProblems({
-            violations: await page.evaluate(
-              () => /** @type {any} */ (window).__violations,
-            ),
-            consoleErrors,
-            pageErrors,
-          }),
-          `requests: ${requests.join(", ")}`,
-          error instanceof Error ? error.message : String(error),
-        ].join("\n"),
-      );
-    }
-
-    /** @type {string[]} */
-    const problems = [];
-    if ((await host.getAttribute("data-state")) === "error") {
-      problems.push("the map reported an engine error instead of loading");
-    } else {
-      problems.push(...(await drawnFrameProblems(page, host)));
-    }
-
-    await page
-      .getByRole("button", { name: `Zoom to ${FRAMEWORK_ZOOM}` })
-      .click();
-    await page
-      .getByTestId("reported-zoom")
-      .filter({ hasText: String(FRAMEWORK_ZOOM) })
-      .waitFor({ timeout: REACTION_TIMEOUT })
-      .catch(() => undefined);
-    await page
-      .getByRole("button", { name: "Turn on the cairns layer" })
-      .click();
-    await page
-      .waitForFunction(
-        (layerId) =>
-          /** @type {any} */ (
-            document.querySelector("mapcairn-map")
-          )?.layersState
-            ?.getState()
-            .layers.some(
-              (/** @type {{ id: string, enabled: boolean }} */ layer) =>
-                layer.id === layerId && layer.enabled,
-            ),
-        FRAMEWORK_LAYER_ID,
-        { timeout: REACTION_TIMEOUT },
-      )
-      .catch(() => undefined);
-
-    problems.push(...pageProblems(await readReport(page)));
-    if (!workers.some((url) => url.startsWith(`blob:${origin}/`))) {
-      problems.push(
-        "the engine's worker did not start from a blob of the page",
-      );
-    }
-    problems.push(
-      ...requestProblems(requests, origin),
-      ...violationProblems({
-        violations: await page.evaluate(
-          () => /** @type {any} */ (window).__violations,
-        ),
-        consoleErrors,
-        pageErrors,
-      }),
-    );
-    if (problems.length > 0) {
-      throw new Error(problems.join("\n"));
-    }
-    return [
-      "the element was defined before the page mounted, and drew a frame whose pixel is the style's background colour: ok",
-      `basemaps and layers reached the element as properties, and binding the zoom to ${FRAMEWORK_ZOOM} moved the map and came back through mapcairn-view-change: ok`,
-      `${FRAMEWORK_LAYER_ID} was listed by layersState and on after setLayerEnabled: ok`,
-      "no request went anywhere but the page's own origin, and no Content-Security-Policy violation, console error, uncaught error or mapcairn-error: ok",
-    ];
-  } finally {
-    process.off("SIGINT", stop);
-    process.off("SIGTERM", stop);
-    await browser?.close();
-    await closeServer(server);
+  problems.push(
+    ...pageProblems(await readReport(page)),
+    ...blobWorkerProblems(workers, origin),
+    ...requestProblems(requests, origin),
+    ...violationProblems({
+      violations: await page.evaluate(
+        () => /** @type {any} */ (window).__violations,
+      ),
+      consoleErrors,
+      pageErrors,
+    }),
+  );
+  if (problems.length > 0) {
+    throw new Error(problems.join("\n"));
   }
+  return [
+    "the element was defined before the page mounted, and drew a frame whose pixel is the style's background colour: ok",
+    `basemaps and layers reached the element as properties, and binding the zoom to ${FRAMEWORK_ZOOM} moved the map and came back through mapcairn-view-change: ok`,
+    `${FRAMEWORK_LAYER_ID} was listed by layersState and on after setLayerEnabled: ok`,
+    "the engine's worker started from a blob of the page's own origin, and no request went anywhere but that origin: ok",
+    "no Content-Security-Policy violation, console error, uncaught error or mapcairn-error: ok",
+  ];
 }
 
 if (isEntryPoint(import.meta.url)) {

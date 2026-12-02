@@ -45,7 +45,11 @@ export default defineConfig({
         "scripts/harmony/cli.mjs",
         "scripts/release/notes.mjs",
         // Drive a real browser or workerd against packed packages; the
-        // `consumer:check` run in the release is their test.
+        // `consumer:check` run in the release is their test, and the
+        // `consumer:frameworks` step of the `SDK packages` job is the test of
+        // `frameworkRun.mjs`. That driver is only the browser steps of the page
+        // contract; what it decides from them (`pageProblems`, the worker and
+        // request checks) is in modules with tests of their own.
         "scripts/release/browserRun.mjs",
         "scripts/release/bundleRun.mjs",
         "scripts/release/chunkRun.mjs",
