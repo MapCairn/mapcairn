@@ -17,6 +17,7 @@ import {
 } from "../../layers/selectionTemplates";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { directionsOverlayTemplate } from "../../tools/Directions/directionsOverlayTemplate";
+import { type DrawScene, drawTemplate } from "./drawTemplates";
 import { overlayPlacement } from "./geometry";
 import * as styles from "./overlays.css";
 import {
@@ -38,6 +39,8 @@ export interface OverlayScene {
   readonly selected: LayerFeature | null;
   /** The selected set, marked on the map, or null when the host keeps no selection. */
   readonly highlights: readonly SelectedEntry[] | null;
+  /** The draw tool's shapes, handles and preview, or null when there are no shapes. */
+  readonly drawn: DrawScene | null;
   /** The circle round a found location, or null for none. */
   readonly accuracy: {
     readonly center: LatLng;
@@ -68,15 +71,13 @@ export interface OverlayScene {
  * so they follow the view, take the nearest copy of the world on a flat map
  * and leave out the far side of a globe. They stack in this order, the last on
  * top: the ring of the open card's feature, the selected set's marks, the
- * accuracy circle, the measurement, the directions, the pin.
+ * drawn shapes, the accuracy circle, the measurement, the directions, the pin.
  *
  * @remarks It names its marks and imports the directions and selection
- *   templates from `tools` and `layers`. That is a stepping stone: when
- *   `MapOverlayLayer` becomes an element and takes the other overlays over, it
- *   composes the marks it is handed and this element goes. Until slice 3 of
- *   that work lands, `layers` and `host/overlays` import each other (the
- *   selection templates use the overlay geometry; this element uses the
- *   templates), and the cycle ends then.
+ *   templates from `tools` and `layers`, so `layers` and `host/overlays` import
+ *   each other (the selection templates use the overlay geometry; this element
+ *   uses the templates). That is a stepping stone: the composition goes when
+ *   the tools hand the element their own templates.
  */
 export class OverlaysElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
@@ -101,6 +102,7 @@ export class OverlaysElement extends PrivateElement {
       projection,
       selected,
       highlights,
+      drawn,
       accuracy,
       measure,
       directions,
@@ -113,7 +115,7 @@ export class OverlaysElement extends PrivateElement {
       highlights
         ? selectionHighlightsTemplate(placement, map.getBounds(), highlights)
         : nothing
-    }${
+    }${drawn ? drawTemplate(placement, drawn, "draw-overlay") : nothing}${
       accuracy
         ? accuracyTemplate(
             placement,
