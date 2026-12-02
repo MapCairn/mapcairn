@@ -318,8 +318,11 @@ describe("the notice for a map that cannot run", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const handle = mountOn(element, tools, { engineNotice });
     await expect(handle.ready).rejects.toBeInstanceOf(MapEngineError);
-    expect((await find(element, notice)).textContent).toContain(
-      "The map could not start.",
+    // The element fills its text two animation frames after it is drawn.
+    await vi.waitFor(() =>
+      expect(element.querySelector(notice)?.textContent).toContain(
+        "The map could not start.",
+      ),
     );
   });
 
