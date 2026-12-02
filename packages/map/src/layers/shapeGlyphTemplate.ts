@@ -35,6 +35,13 @@ export function shapeGlyphTemplate(
   const body =
     props.swatch === "area"
       ? svg`<rect
+          data-part="ground"
+          x=${box.x}
+          y=${box.y}
+          width=${box.width}
+          height=${box.height}
+          fill=${geometry.ground}
+        ></rect><rect
           data-part="fill"
           x=${box.x}
           y=${box.y}

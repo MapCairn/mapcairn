@@ -10,6 +10,7 @@ import { tokenValues } from "@mapcairn/theme";
 import { paletteColour } from "./mapFeatures";
 
 const { edge, halo, edgeWidth, haloWidth } = tokenValues.dataMarker;
+const { representativeBackdrops } = tokenValues;
 
 const SWATCH_WIDTH = 28;
 const SWATCH_HEIGHT = 16;
@@ -127,6 +128,8 @@ export interface ShapeGlyphGeometry {
   readonly edge: string;
   readonly halo: string;
   readonly fillOpacity: number;
+  /** The light ground an area's fill is drawn over, as the map draws it on light land. */
+  readonly ground: string;
   /** The outline or line width, capped to fit. */
   readonly stroke: number;
   /** The width of a line's white casing. */
@@ -217,6 +220,7 @@ export function shapeGlyphGeometry({
     edge,
     halo,
     fillOpacity: AREA_FILL_OPACITY,
+    ground: representativeBackdrops.defaultBasemap,
     stroke,
     casingStroke: stroke + CASING_EXTRA,
     dashArray: DASH_ARRAY[dash],

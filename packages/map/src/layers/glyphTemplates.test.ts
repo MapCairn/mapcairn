@@ -115,6 +115,20 @@ describe("shapeGlyphTemplate", () => {
     ).toBe("1 3");
   });
 
+  it("backs an area with the light ground the map draws it on, under the fill", () => {
+    const svg = draw();
+    const parts = [...svg.querySelectorAll("[data-part]")].map((part) =>
+      part.getAttribute("data-part"),
+    );
+    const ground = svg.querySelector("[data-part='ground']");
+
+    expect(parts.slice(0, 2)).toEqual(["ground", "fill"]);
+    expect(ground?.getAttribute("fill")).toBe(
+      tokenValues.representativeBackdrops.defaultBasemap,
+    );
+    expect(ground?.hasAttribute("fill-opacity")).toBe(false);
+  });
+
   it("draws a line as a coloured stroke over a white casing, with its width and dash", () => {
     const svg = draw({
       swatch: "line",
@@ -126,6 +140,7 @@ describe("shapeGlyphTemplate", () => {
     const line = svg.querySelector("[data-part='line']");
 
     expect(svg.querySelector("[data-part='fill']")).toBeNull();
+    expect(svg.querySelector("[data-part='ground']")).toBeNull();
     expect(casing?.getAttribute("stroke")).toBe(halo);
     expect(casing?.getAttribute("stroke-width")).toBe("8");
     expect(casing?.hasAttribute("stroke-dasharray")).toBe(false);
