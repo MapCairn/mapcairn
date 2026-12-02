@@ -13,21 +13,15 @@ import {
   announceTilesUnavailable,
   announceTilesWrongFormat,
   type Bounds,
-  type CatalogueState,
-  type ControlValues,
   describeChosenTime,
   type IdentifyTarget,
-  isQueryLayer,
   isRasterTileLayer,
   isVectorTileLayer,
   type LayerAttribution,
-  type LayerDefinition,
   type LayersUrlState,
   loadsFeatures,
   readyLayers,
-  resolveControlValues,
   textOrMessage,
-  tileUrl,
 } from "@mapcairn/core";
 import {
   useCallback,
@@ -41,9 +35,22 @@ import {
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useMessages, useOnline, useServices } from "../services";
 import { useAnnounce } from "../ui/LiveRegion";
-import { type CatalogueMessage, catalogueNotice } from "./catalogueNotice";
-import { type Link, type Reconciled, reconcile } from "./catalogueReconcile";
 import { type CatalogueView, catalogueView, loadFailed } from "./catalogueView";
+import {
+  applyCatalogue,
+  type CatalogueNotice,
+  initialState,
+  reportedTilesFor,
+  tilesOf,
+  withControl,
+  withEnabled,
+  withIdentified,
+  withLayersOff,
+  withLoading,
+  withOpened,
+  withoutOffer,
+  withUndone,
+} from "./dataLayersState";
 import {
   choicesOf,
   creditsOf,
@@ -56,7 +63,6 @@ import {
 } from "./dataLayersView";
 import {
   askableLayers,
-  type IdentifiedEntry,
   IdentifyRun,
   identifiableLayers,
   MAX_IDENTIFY_LAYERS,
@@ -67,13 +73,8 @@ import { errorKind, type LayerStatus } from "./layerStatus";
 import type {
   DataLayerState,
   DetailState,
-  FeatureHit,
-  IdentifiedByLayer,
-  LayersViewState,
-  OpenSelection,
   SelectedFeature,
   TurnedOff,
-  UndoOffer,
 } from "./layerTypes";
 import { loadOutcome } from "./loadOutcome";
 import {
@@ -89,8 +90,10 @@ import {
   type WantedLoad,
   wantedLoads,
 } from "./loadRequests";
+import { UndoCountdown } from "./undoCountdown";
 
 export { IDENTIFY_TIMEOUT_MS, MAX_IDENTIFY_LAYERS } from "./identifyRun";
+export { UNDO_TIMEOUT_MS } from "./undoCountdown";
 export type {
   CatalogueView,
   DataLayerState,
@@ -99,13 +102,6 @@ export type {
   SelectedFeature,
   TurnedOff,
 };
-
-/**
- * How long the Undo after turning layers off stays on offer, in milliseconds.
- * It is not shorter than a status message's shortest stay, so there is time to
- * read it and to reach Undo by keyboard.
- */
-export const UNDO_TIMEOUT_MS = 10_000;
 
 /** What a tap that asked raster layers came to. */
 export interface IdentifyResult {
@@ -333,323 +329,6 @@ export interface UseDataLayersOptions {
   readonly now?: () => number;
 }
 
-interface State extends LayersViewState {
-  /** The link's layers that no list has answered for yet. */
-  readonly link: Link;
-  /** The list the choices were last reconciled with. */
-  readonly known: readonly LayerDefinition[];
-  /** The catalogue state last reconciled, so each change is applied once. */
-  readonly reconciled: CatalogueState | null;
-  /** What the last change to the catalogue asks the hook to say and forget once it is committed. */
-  readonly notice: CatalogueNotice | null;
-  readonly retries: Readonly<Record<string, number>>;
-  /**
-   * What each tile layer found at the last tap that answered for it. It sits
-   * apart from `results`, which feeds the list and the drawing, because these
-   * features are neither listed nor drawn and their ids are not stable.
-   */
-  readonly identified: IdentifiedByLayer;
-  /** A tap is waiting for the layers it asked. */
-  readonly identifying: boolean;
-  /**
-   * The open card's feature. Its snapshot keeps the card open when a query
-   * layer refreshes for another part of the map and no longer lists it.
-   */
-  readonly selection: OpenSelection | null;
-  readonly choices: readonly FeatureHit[] | null;
-  readonly focusRequest: number;
-  /** The `focusRequest` that has been acted on. */
-  readonly focusHandled: number;
-  readonly detail: DetailState | null;
-  /** The last batch turned off at once, for Undo. */
-  readonly undo: UndoOffer | null;
-}
-
-/** A change to the catalogue that is to be said aloud, and the layers that went with it. */
-interface CatalogueNotice extends CatalogueMessage {
-  /** The ids of the enabled layers that went. */
-  readonly gone: readonly string[];
-}
-
-/**
- * The offer without the layers a refresh removed from the catalogue, so a
- * layer that is listed again later is not one Undo would turn on. Null when
- * nothing is left.
- */
-function withoutRemoved(
-  offer: UndoOffer | null,
-  removed: readonly string[],
-): UndoOffer | null {
-  if (!offer || removed.length === 0) {
-    return offer;
-  }
-  const ids = offer.ids.filter((id) => !removed.includes(id));
-  return ids.length > 0 ? { ...offer, ids } : null;
-}
-
-/**
- * The state at mount: the link's layers wait, and are resolved at once when
- * the catalogue is ready already (a static one), as they are when a list
- * arrives later. `awaited` says the catalogue was not ready at mount, so its
- * list arrives later: only then is a link layer the list lacks said aloud, and
- * an empty list, because a host whose layers are there from the start has no
- * list to wait for.
- */
-function initialState(
-  initial: LayersUrlState | undefined,
-  catalogue: CatalogueState,
-  awaited: boolean,
-  now: number,
-): State {
-  return applyCatalogue(
-    {
-      enabled: [],
-      controls: {},
-      link: {
-        waiting: initial?.enabled ?? [],
-        controls: initial?.controls ?? {},
-        dropped: initial?.dropped,
-      },
-      known: [],
-      reconciled: null,
-      notice: null,
-      sorts: {},
-      results: {},
-      retries: {},
-      tilesUnavailable: {},
-      tilesSlow: {},
-      tilesWrongFormat: {},
-      identified: {},
-      identifying: false,
-      selection: null,
-      choices: null,
-      view: null,
-      focusRequest: 0,
-      focusHandled: 0,
-      detail: null,
-      undo: null,
-    },
-    catalogue,
-    awaited,
-    now,
-  );
-}
-
-/** The record without these layers' entries. */
-function without<T>(
-  record: Readonly<Record<string, T>>,
-  ids: ReadonlySet<string>,
-): Record<string, T> {
-  return Object.fromEntries(
-    Object.entries(record).filter(([id]) => !ids.has(id)),
-  );
-}
-
-/** The state with the open card, the entries in a list of choices and the affected area of these layers closed. */
-function withoutOpenIn(state: State, ids: ReadonlySet<string>): State {
-  const choices = state.choices?.filter((choice) => !ids.has(choice.layerId));
-  return {
-    ...state,
-    selection:
-      state.selection && ids.has(state.selection.layerId)
-        ? null
-        : state.selection,
-    choices: choices && choices.length > 0 ? choices : null,
-    detail: state.detail && ids.has(state.detail.layerId) ? null : state.detail,
-  };
-}
-
-/**
- * The state with what belongs to these layers cleared, for layers that are
- * turning on or off: what they loaded, what a tap found, tiles known to have
- * failed, their open card, their entries in a list of choices and their
- * affected area.
- */
-function withoutTraces(state: State, ids: ReadonlySet<string>): State {
-  return {
-    ...withoutOpenIn(state, ids),
-    results: without(state.results, ids),
-    identified: without(state.identified, ids),
-    tilesUnavailable: without(state.tilesUnavailable, ids),
-    tilesSlow: without(state.tilesSlow, ids),
-    tilesWrongFormat: without(state.tilesWrongFormat, ids),
-  };
-}
-
-/**
- * The state with these features open: one opens its card, several open the
- * list to choose from. `focus` asks for the card or list to take focus.
- */
-function withOpened(
-  state: State,
-  hits: readonly FeatureHit[],
-  focus: boolean,
-): State {
-  const [only] = hits;
-  return {
-    ...state,
-    selection: hits.length === 1 && only ? { ...only } : null,
-    choices: hits.length > 1 ? hits : null,
-    focusRequest: state.focusRequest + (focus ? 1 : 0),
-  };
-}
-
-/**
- * The state once a tap settled: the layers that answered keep what they
- * found, replacing what an earlier tap found, and what was found opens. When
- * nothing was found the card that is open stays, unless it points into a
- * layer that answered, whose features it was a feature of before.
- */
-function withIdentified(
-  state: State,
-  entries: Readonly<Record<string, IdentifiedEntry>>,
-  hits: readonly FeatureHit[],
-  focus: boolean,
-): State {
-  const settled = {
-    ...state,
-    identified: { ...state.identified, ...entries },
-    identifying: false,
-  };
-  return hits.length === 0
-    ? withoutOpenIn(settled, new Set(Object.keys(entries)))
-    : withOpened(settled, hits, focus);
-}
-
-/**
- * The state without what a tap found for a layer, once the tiles it asked
- * about are not the ones it shows now: the answer describes other imagery.
- * `tiles` is the URL the layer shows now, or null for a layer without tiles.
- */
-function withoutStaleIdentified(
-  state: State,
-  id: string,
-  tiles: string | null,
-): State {
-  const entry = state.identified[id];
-  return entry === undefined || entry.tiles === tiles
-    ? state
-    : {
-        ...withoutOpenIn(state, new Set([id])),
-        identified: without(state.identified, new Set([id])),
-      };
-}
-
-/**
- * Takes a ready list in, when it is a new one or a link layer is waiting for
- * it: the choices `reconcile` works out, the layers that went cleared as
- * turning them off clears them, and the list remembered as the one the
- * choices match. Anything else (the list already taken in, a loading or
- * failed catalogue) changes no choice, and has no result.
- */
-function takeIn(
-  state: State,
-  catalogue: CatalogueState,
-  now: number,
-): { readonly taken: State; readonly result: Reconciled | null } {
-  if (
-    catalogue.status !== "ready" ||
-    (catalogue.layers === state.known && state.link.waiting.length === 0)
-  ) {
-    return { taken: state, result: null };
-  }
-  const result = reconcile({
-    chosen: { enabled: state.enabled, controls: state.controls },
-    link: state.link,
-    known: state.known,
-    next: catalogue.layers,
-    now,
-  });
-  const gone = result.switchedOff.map(({ id }) => id);
-  return {
-    taken: {
-      ...(gone.length > 0 ? withoutTraces(state, new Set(gone)) : state),
-      ...result.chosen,
-      link: result.link,
-      known: catalogue.layers,
-      undo: withoutRemoved(state.undo, result.removed),
-    },
-    result,
-  };
-}
-
-/**
- * The state once it has taken in a catalogue state. Only a ready list changes
- * the choices (see `takeIn`): while the catalogue loads or has failed the
- * link's layers keep waiting. A list that is the one already taken in changes
- * no choice, though its skipped count or refresh state may. Whatever the state
- * says aloud is kept as a notice for the effect that says it (see
- * `catalogueNotice`), so every transition is said once.
- */
-function applyCatalogue(
-  state: State,
-  catalogue: CatalogueState,
-  awaited: boolean,
-  now: number,
-): State {
-  const { taken, result } = takeIn(state, catalogue, now);
-  const message = catalogueNotice({
-    previous: state.reconciled,
-    next: catalogue,
-    linkWaiting: state.link.waiting.length,
-    awaited,
-    change: result,
-  });
-  return {
-    ...taken,
-    reconciled: catalogue,
-    notice: message
-      ? { ...message, gone: result?.switchedOff.map(({ id }) => id) ?? [] }
-      : taken.notice,
-  };
-}
-
-/**
- * The state with a layer loading. A query layer keeps what it draws while the
- * next window loads; a feed clears its features.
- */
-function withLoading(state: State, load: WantedLoad): State {
-  const { id, definition } = load;
-  const kept = isQueryLayer(definition)
-    ? (state.results[id]?.features ?? [])
-    : [];
-  return {
-    ...state,
-    results: {
-      ...state.results,
-      [id]: { status: { kind: "loading" }, features: kept },
-    },
-  };
-}
-
-/** The tiles a raster or vector tile layer asks for with these controls, or null for any other layer. */
-function tilesOf(
-  definition: LayerDefinition,
-  controls: ControlValues,
-  now: number,
-): string | null {
-  return isRasterTileLayer(definition) || isVectorTileLayer(definition)
-    ? tileUrl(definition, controls, now)
-    : null;
-}
-
-/**
- * What is known of reported tiles (slow or unavailable) once the layer asks for
- * `tiles`: nothing, if they are not the ones that were reported.
- */
-function reportedTilesFor(
-  reported: State["tilesUnavailable"],
-  id: string,
-  tiles: string | null,
-): State["tilesUnavailable"] {
-  if (reported[id] === undefined || reported[id] === tiles) {
-    return reported;
-  }
-  const rest = { ...reported };
-  delete rest[id];
-  return rest;
-}
-
 /**
  * The state of every data layer and the actions on it, driven entirely by
  * the definitions in the catalogue: nothing here names a layer. It reads the
@@ -851,17 +530,11 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   });
   const undoHeld = undoHolds.pointer || undoHolds.focus;
   useEffect(() => {
-    if (!offer || undoHeld) {
-      return;
-    }
-    const timer = setTimeout(
-      () =>
-        setState((previous) =>
-          previous.undo === offer ? { ...previous, undo: null } : previous,
-        ),
-      UNDO_TIMEOUT_MS,
+    const countdown = new UndoCountdown((expired) =>
+      setState((previous) => withoutOffer(previous, expired)),
     );
-    return () => clearTimeout(timer);
+    countdown.sync(offer, undoHeld);
+    return () => countdown.dispose();
   }, [offer, undoHeld]);
 
   useEffect(
@@ -919,12 +592,7 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
       }
       const ids = new Set([id]);
       forgetLayers(ids);
-      setState((previous) => ({
-        ...withoutTraces(previous, ids),
-        enabled: enabled
-          ? [...previous.enabled, id]
-          : previous.enabled.filter((item) => item !== id),
-      }));
+      setState((previous) => withEnabled(previous, id, enabled));
       if (enabled && !loadsFeatures(definition)) {
         announce(announceLayerOn(textOrMessage(definition.name)), {
           priority: "polite",
@@ -945,11 +613,9 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
         return;
       }
       forgetLayers(leaving);
-      setState((previous) => ({
-        ...withoutTraces(previous, leaving),
-        enabled: previous.enabled.filter((id) => !leaving.has(id)),
-        undo: { ids: [...leaving], group: offOptions.group ?? null },
-      }));
+      setState((previous) =>
+        withLayersOff(previous, leaving, offOptions.group ?? null),
+      );
       announce(announceLayersTurnedOff(leaving.size), {
         priority: "polite",
         keep: true,
@@ -965,12 +631,8 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
     }
     const returning = stillOff(undo, enabled, byId);
     forgetLayers(new Set(returning));
-    setState((previous) => ({
-      ...previous,
-      // Read from `previous`, so two calls before a render add nothing twice.
-      enabled: [...previous.enabled, ...stillOff(undo, previous.enabled, byId)],
-      undo: null,
-    }));
+    // Read from `previous`, so two calls before a render add nothing twice.
+    setState((previous) => withUndone(previous, undo, byId));
     if (returning.length > 0) {
       announce(announceLayersTurnedBackOn(returning.length), {
         priority: "polite",
@@ -994,33 +656,9 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
       if (!definition) {
         return;
       }
-      setState((previous) => {
-        const controls = resolveControlValues(
-          definition,
-          { ...previous.controls[id], [controlId]: value },
-          now(),
-        );
-        const tiles = tilesOf(definition, controls, now());
-        return withoutStaleIdentified(
-          {
-            ...previous,
-            controls: { ...previous.controls, [id]: controls },
-            tilesUnavailable: reportedTilesFor(
-              previous.tilesUnavailable,
-              id,
-              tiles,
-            ),
-            tilesSlow: reportedTilesFor(previous.tilesSlow, id, tiles),
-            tilesWrongFormat: reportedTilesFor(
-              previous.tilesWrongFormat,
-              id,
-              tiles,
-            ),
-          },
-          id,
-          tiles,
-        );
-      });
+      setState((previous) =>
+        withControl(previous, definition, controlId, value, now()),
+      );
     },
     [byId, now],
   );
