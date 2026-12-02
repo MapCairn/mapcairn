@@ -1,29 +1,49 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFakeServices, type FocusTarget } from "@mapcairn/core";
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import {
+  createMessageCatalogue,
+  EN_GB_CATALOGUE,
+  type FocusTarget,
+} from "@mapcairn/core";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { MapContext } from "../../host";
 import { privateElements } from "../../lit/privateElements";
-import { ServicesProvider } from "../../services";
 import { FocusRegistryProvider, useFocusReturn } from "../focusRegistry";
 import {
   ChromeSurfaceContext,
   type ChromeSurfaceValue,
 } from "../MapChrome/chromeSurface";
-import { renderChrome, testMapContext } from "../MapChrome/chromeTestHarness";
+import { renderChrome } from "../MapChrome/chromeTestHarness";
 import { EndStack, type EndStackProps } from "./EndStack";
 import { elementHost } from "./EndStack.css";
 import type { EndStackElement } from "./EndStackElement";
+import { endStackContent } from "./endStackContent";
 import { endStackMinHeightForZoom } from "./endStackHeight";
 
 beforeAll(async () => {
   await privateElements.define();
 });
 
+const messages = createMessageCatalogue(
+  "en-GB",
+  EN_GB_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
+
+/**
+ * The stack's properties as the chrome builds them: a fine pointer and no
+ * setting, so the zoom group shows unless the stack is too short. The same
+ * words object is handed over each time, as the chrome does until a word
+ * changes. The stack reads neither the services nor the map.
+ */
+const WORDS = endStackContent(messages, "Map tools");
+
 function props(overrides: Partial<EndStackProps> = {}): EndStackProps {
   return {
+    content: WORDS,
+    zoomButtons: null,
+    finePointer: true,
     bearing: 0,
     onResetBearing: vi.fn(),
     mapOptionsOpen: false,
@@ -131,35 +151,30 @@ describe("EndStack", () => {
 
   it("draws nothing on a server, and no style attribute", () => {
     const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        <MapContext.Provider value={testMapContext()}>
-          <FocusRegistryProvider focusMap={focusMap}>
-            <EndStack {...props()} />
-          </FocusRegistryProvider>
-        </MapContext.Provider>
-      </ServicesProvider>,
+      <FocusRegistryProvider focusMap={focusMap}>
+        <EndStack {...props()} />
+      </FocusRegistryProvider>,
     );
 
     expect(html).not.toContain("end-stack");
     expect(html).not.toMatch(/style=/);
   });
 
-  it("names its landmark from the catalogue, with the map's label", () => {
-    const { services } = renderChrome(part(), {
-      map: testMapContext({ label: "Pine" }),
-    });
+  it("names its landmark and buttons from the words it is given", () => {
+    renderChrome(
+      part({
+        content: {
+          ...WORDS,
+          landmarkName: "Map tools (Pine)",
+          zoomIn: "Closer",
+        },
+      }),
+    );
 
     expect(screen.getByRole("region", { name: "Map tools (Pine)" })).toBe(
       stack(),
     );
-    expect(services.fakes.messages.calls).toContainEqual({
-      key: "chrome.endStack.label",
-      params: {},
-    });
-    expect(services.fakes.messages.calls).toContainEqual({
-      key: "chrome.endStack.zoomIn",
-      params: {},
-    });
+    expect(button("Closer")).toBeInTheDocument();
   });
 
   it("hands over the bearing", () => {
@@ -323,13 +338,10 @@ describe("EndStack", () => {
 
   describe("the zoom group", () => {
     it("shows for a fine pointer, and not by default on touch", () => {
-      const touch = createFakeServices();
-      touch.fakes.preferences.set({ finePointer: false });
-
       const { unmount } = renderChrome(part());
       expect(zoomGroup()).toBeInTheDocument();
       unmount();
-      renderChrome(part(), { services: touch });
+      renderChrome(part({ finePointer: false }));
 
       expect(zoomGroup()).toBeNull();
       expect(stack().dataset.zoomYielded).toBe("false");
@@ -341,11 +353,7 @@ describe("EndStack", () => {
     ])(
       "follows the setting %s whatever the pointer",
       (zoomButtons, finePointer) => {
-        const services = createFakeServices();
-        services.fakes.preferences.set({ finePointer });
-        services.fakes.settings.set({ zoomButtons });
-
-        renderChrome(part(), { services });
+        renderChrome(part({ zoomButtons, finePointer }));
 
         expect(zoomGroup() !== null).toBe(zoomButtons);
       },
@@ -353,9 +361,7 @@ describe("EndStack", () => {
 
     it("yields to a short stack by default, comes back with room, and stays when asked for", () => {
       const needed = endStackMinHeightForZoom(false, true, true);
-      const { services, rerenderChrome } = renderChrome(
-        part({}, surface(needed - 1)),
-      );
+      const { rerenderChrome } = renderChrome(part({}, surface(needed - 1)));
       expect(zoomGroup()).toBeNull();
       expect(stack().dataset.zoomYielded).toBe("true");
 
@@ -363,10 +369,7 @@ describe("EndStack", () => {
       expect(zoomGroup()).toBeInTheDocument();
       expect(stack().dataset.zoomYielded).toBe("false");
 
-      act(() => {
-        services.fakes.settings.set({ zoomButtons: true });
-      });
-      rerenderChrome(part({}, surface(10)));
+      rerenderChrome(part({ zoomButtons: true }, surface(10)));
       expect(zoomGroup()).toBeInTheDocument();
     });
 

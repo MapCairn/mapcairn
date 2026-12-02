@@ -14,7 +14,7 @@ import { FixturePage } from "./pages/FixturePage";
  * How many controls the fixture holds that the Tab key reaches: the buttons,
  * the enabled switches and slider, and the segmented control as one stop.
  */
-const FOCUSABLE_CONTROLS = 21;
+const FOCUSABLE_CONTROLS = 19;
 
 /**
  * Tags a test at a desktop-sized viewport. The phone project of the host's
@@ -182,16 +182,6 @@ test.describe("component states fixture", () => {
       /Search is not responding/,
     );
     await expect(messages.getByRole("status")).toHaveCount(2);
-    const chips = fixture.demo("Chip");
-    await expect(
-      chips.getByRole("button", { name: "Streets" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await expect(
-      chips.getByRole("button", { name: "Satellite" }),
-    ).toHaveAttribute("aria-pressed", "false");
-    await expect(chips.getByText("Vector", { exact: true })).toBeVisible();
-    await expect(chips.getByRole("button", { name: "Vector" })).toHaveCount(0);
-    await expect(chips.locator("[aria-pressed]")).toHaveCount(2);
     await expect(fixture.demo("VisuallyHidden")).toContainText(
       "along the measured line",
     );
@@ -222,10 +212,6 @@ test.describe("component states fixture", () => {
   test("the controls that hold state change state", async ({ page }) => {
     const fixture = new FixturePage(page);
     await fixture.goto();
-    const chip = page.getByRole("button", { name: "Satellite" });
-    await expect(chip).toHaveAttribute("aria-pressed", "false");
-    await chip.click();
-    await expect(chip).toHaveAttribute("aria-pressed", "true");
     const toggle = page.getByRole("button", { name: "Measure" });
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -424,18 +410,6 @@ test.describe("component states fixture", () => {
       stops.filter((stop) => !reached.has(stop.split(" ")[0] ?? "")),
     ).toEqual([]);
   });
-
-  test("the skip link is the first tab stop and moves focus to the content", async ({
-    page,
-  }) => {
-    const fixture = new FixturePage(page);
-    await fixture.goto();
-    await page.keyboard.press("Tab");
-    await expect(fixture.skipLink).toBeFocused();
-    await expect(fixture.skipLink).toBeInViewport();
-    await page.keyboard.press("Enter");
-    await expect(fixture.main).toBeFocused();
-  });
 });
 
 test.describe("component states fixture accessibility @a11y", () => {
@@ -473,8 +447,8 @@ test.describe("component states fixture accessibility @a11y", () => {
   test("every control shows a focus ring @a11y", async ({ page }) => {
     await new FixturePage(page).goto();
     const result = await findMissingFocusRings(page, 160);
-    // The skip link and every control the keyboard reaches.
-    expect(result.visited).toBe(FOCUSABLE_CONTROLS + 1);
+    // Every control the keyboard reaches.
+    expect(result.visited).toBe(FOCUSABLE_CONTROLS);
     expect(result.missing).toEqual([]);
   });
 

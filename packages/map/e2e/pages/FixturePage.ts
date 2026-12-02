@@ -13,16 +13,12 @@ const FIXTURE_PATH = "/";
 export class FixturePage {
   readonly page: Page;
   readonly heading: Locator;
-  readonly skipLink: Locator;
-  readonly main: Locator;
   /** The demo of the segmented control, which draws after its element has loaded. */
   readonly unitsControl: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.heading = page.getByRole("heading", { level: 1 });
-    this.skipLink = page.getByRole("link", { name: "Skip to content" });
-    this.main = page.getByTestId("component-states");
     this.unitsControl = page.getByRole("radiogroup", {
       name: "Units",
       exact: true,

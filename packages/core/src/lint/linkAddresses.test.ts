@@ -80,14 +80,6 @@ const CHECKS = new Set([
  */
 const EXEMPT = new Map<string, string>([
   [
-    "ui/SkipLink/SkipLink.tsx: href={an expression} is not checked in its function",
-    "the address is `#` and the id of a region on the same page, so it cannot leave the page",
-  ],
-  [
-    "ui/SkipLink/SkipLink.tsx: a spread of props onto <a>",
-    "the props are the component's own anchor attributes, and its `href` comes after the spread and replaces any",
-  ],
-  [
     "panels/BasemapPicker/BasemapPickerElement.ts: src={loadable} is not checked in its function",
     "an image's `src` never runs script, and a thumbnail is an image address that a basemap definition of the host gives",
   ],

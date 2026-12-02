@@ -76,7 +76,6 @@ export const POSITIONED_COMPONENTS = [
     kind: "Attribution popover",
   },
   { prefix: "packages/map/src/ui/VisuallyHidden/", kind: "VisuallyHidden" },
-  { prefix: "packages/map/src/ui/SkipLink/", kind: "SkipLink" },
   {
     prefix: "packages/web/src/parts/VisuallyHidden/",
     kind: "the host's VisuallyHidden",
@@ -93,11 +92,8 @@ export const LIVE_REGION_DIRS = [
   "packages/web/src/parts/LiveRegions/",
 ];
 
-/** The directories that may size or stroke an icon: the SDK's `Icon` and the host's own. */
-export const ICON_SIZING_DIRS = [
-  "packages/map/src/ui/Icon/",
-  "packages/web/src/parts/Icon/",
-];
+/** The directories that may size or stroke an icon in JSX: the host's own `Icon`. */
+export const ICON_SIZING_DIRS = ["packages/web/src/parts/Icon/"];
 
 /** Directories that may construct adapters and call `createServices`. */
 export const ADAPTER_WIRING_DIRS = [

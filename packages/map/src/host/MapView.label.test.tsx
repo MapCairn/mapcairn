@@ -4,8 +4,6 @@ import { createFakeServices, FAKE_RASTER_BASEMAP } from "@mapcairn/core";
 import { act, render, screen, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Attribution } from "../chrome/Attribution";
-import { EndStack } from "../chrome/EndStack";
 import { FocusRegistryProvider } from "../chrome/focusRegistry";
 import { MapChrome } from "../chrome/MapChrome";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
@@ -24,7 +22,11 @@ import { MapView, MapViewInternal } from "./MapView";
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const noop = () => undefined;
 
-/** The chrome a host puts over a map: every part that is a landmark. */
+/**
+ * The chrome a host puts over a map: every part that reads its landmark's name
+ * itself. The end stack and the credits are given theirs, so
+ * `mountLandmarkLabels.test.ts` covers those.
+ */
 function Chrome({ background }: { readonly background: React.ReactNode }) {
   const measure = useMeasure("metric");
   const draw = useDraw({
@@ -39,30 +41,7 @@ function Chrome({ background }: { readonly background: React.ReactNode }) {
         modal={false}
         mainLandmark={false}
         topStart={<SearchPill onSelect={noop} />}
-        endStack={
-          <EndStack
-            bearing={0}
-            onResetBearing={noop}
-            mapOptionsOpen={false}
-            mapOptionsControls="sheet"
-            onMapOptions={noop}
-            settingsOpen={false}
-            settingsControls="sheet"
-            onSettings={noop}
-            measuring={false}
-            onMeasure={noop}
-            locating={false}
-            onLocate={noop}
-            canZoomIn
-            canZoomOut
-            onZoomIn={noop}
-            onZoomOut={noop}
-          />
-        }
         bottomStart={<MapReadout units="metric" latlng={null} />}
-        bottomEnd={
-          <Attribution basemap={FAKE_RASTER_BASEMAP} layerCredits={[]} />
-        }
         bottomCentre={
           <>
             <MeasureToolbar
@@ -112,11 +91,9 @@ async function renderMaps(labels: readonly (string | undefined)[]) {
 const LANDMARKS: readonly { readonly role: string; readonly name: string }[] = [
   { role: "region", name: "Map" },
   { role: "search", name: "Search" },
-  { role: "region", name: "Map tools" },
   { role: "region", name: "Map scale" },
   { role: "region", name: "Measurement" },
   { role: "region", name: "Drawing" },
-  { role: "region", name: "Map credits" },
 ];
 
 describe("MapView label", () => {
@@ -161,7 +138,6 @@ describe("MapView label", () => {
   it("keeps the label out of controls that are not landmarks", async () => {
     await renderMaps(["Pine"]);
 
-    expect(screen.getByRole("button", { name: "Zoom in" })).toBeTruthy();
     expect(screen.getByRole("toolbar", { name: "Measure" })).toBeTruthy();
   });
 

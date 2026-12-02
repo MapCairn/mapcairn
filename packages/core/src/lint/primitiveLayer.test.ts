@@ -18,18 +18,10 @@ const MAP = path.join(REPO, "packages", "map");
  */
 const PRIMITIVES = [
   "Button/Button",
-  "Chip/Chip",
   "IconButton/IconButton",
   "ListRow/ListRow",
   "Surface/Surface",
 ] as const;
-
-/**
- * The primitives the built package holds. `Chip` is no longer reached from the
- * package's entry points (the interface inside the element does not use it), so
- * the build leaves it out and only its source is checked.
- */
-const BUILT_PRIMITIVES = PRIMITIVES.filter((module) => module !== "Chip/Chip");
 
 /**
  * Recipes that are a component's own style, not a primitive's, so they stay
@@ -102,7 +94,7 @@ describe("the primitives' cascade layer", () => {
       (rest, block) => rest.replace(block, ""),
       css,
     );
-    for (const module of BUILT_PRIMITIVES) {
+    for (const module of PRIMITIVES) {
       const folder = path.dirname(module);
       const name = path.basename(module);
       const built = readFileSync(
