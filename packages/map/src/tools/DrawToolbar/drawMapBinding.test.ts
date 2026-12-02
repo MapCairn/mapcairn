@@ -62,6 +62,18 @@ describe("bindDrawToAdapter", () => {
     expect(setEditHandles).toHaveBeenLastCalledWith([HANDLE_A, HANDLE_B]);
   });
 
+  it("does not give the adapter the handles it already has", () => {
+    const { adapter, setEditHandles } = stubAdapter();
+    const handles = [HANDLE_A];
+    const binding = bindDrawToAdapter(adapter, {
+      handles,
+      onHandleDrag: vi.fn(),
+      onHandleHover: vi.fn(),
+    });
+    binding.setHandles(handles);
+    expect(setEditHandles).toHaveBeenCalledTimes(1);
+  });
+
   it("passes a press on a handle and a hover to the tool", () => {
     const { adapter, listeners } = stubAdapter();
     const onHandleDrag = vi.fn();

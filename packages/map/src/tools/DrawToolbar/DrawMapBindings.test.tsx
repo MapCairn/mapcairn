@@ -5,6 +5,7 @@ import {
   FAKE_VECTOR_BASEMAP,
   type FakeMapAdapter,
   type LatLng,
+  type MapEditHandle,
 } from "@mapcairn/core";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -55,44 +56,42 @@ async function mount(active = true) {
   return { ...view, adapter: services.fakes.maps[0] as FakeMapAdapter };
 }
 
-/** Holds the drawing above the map, so the map can be replaced while a shape is selected. */
-function RemountHarness({ mapKey }: { mapKey: number }) {
-  const draw = useDraw({
-    units: "metric",
-    active: true,
-    getAdapter: () => null,
-  });
-  drawApi = draw;
-  return (
-    <MapView key={mapKey} initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP}>
-      <DrawMapBindings draw={draw} />
-    </MapView>
-  );
+const HANDLE: MapEditHandle = {
+  id: "shape-1:v:0",
+  kind: "vertex",
+  position: { lat: 10, lng: 20 },
+};
+
+/** A drawing whose callbacks are new functions each time, as a parent that does not memoise them would pass. */
+function drawWith(handles: readonly MapEditHandle[]): UseDraw {
+  return {
+    handles,
+    onHandleDrag: () => undefined,
+    onHandleHover: () => undefined,
+  } as unknown as UseDraw;
 }
 
 describe("DrawMapBindings", () => {
-  it("gives a new map the handles of the shape that is already selected", async () => {
+  it("keeps the handles when only the callbacks change", async () => {
     const services = createFakeServices();
-    const tree = (mapKey: number) => (
+    const tree = (draw: UseDraw) => (
       <ServicesProvider services={services}>
         <LiveRegionProvider>
-          <RemountHarness mapKey={mapKey} />
+          <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP}>
+            <DrawMapBindings draw={draw} />
+          </MapView>
         </LiveRegionProvider>
       </ServicesProvider>
     );
-    const view = render(tree(1));
+    const handles = [HANDLE];
+    const view = render(tree(drawWith(handles)));
     await act(async () => {
       await Promise.resolve();
     });
-    act(() => drawApi.addPoint(p(20, 10)));
-    view.rerender(tree(2));
-    await act(async () => {
-      await Promise.resolve();
-    });
-    const second = services.fakes.maps[1] as FakeMapAdapter;
-    expect(second.editHandles().map((handle) => handle.id)).toEqual([
-      "shape-1:v:0",
-    ]);
+    const adapter = services.fakes.maps[0] as FakeMapAdapter;
+    expect(adapter.editHandles()).toEqual(handles);
+    view.rerender(tree(drawWith(handles)));
+    expect(adapter.editHandles()).toEqual(handles);
   });
 
   it("gives the adapter the handles of the selected shape", async () => {

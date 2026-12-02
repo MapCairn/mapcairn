@@ -17,7 +17,7 @@ export interface DrawBindingInputs {
 
 /** A live connection between the draw tool and one adapter. */
 export interface DrawMapBinding {
-  /** Gives the adapter new handles. Does nothing once disposed. */
+  /** Gives the adapter new handles. Does nothing once disposed, or for the same array it already has. */
   readonly setHandles: (handles: readonly MapEditHandle[]) => void;
   /** Stops listening and takes the handles away, so a press on the bare map never starts a drag that nothing draws. Safe to call twice. */
   readonly dispose: () => void;
@@ -34,16 +34,19 @@ export function bindDrawToAdapter(
   { handles, onHandleDrag, onHandleHover }: DrawBindingInputs,
 ): DrawMapBinding {
   let disposed = false;
-  adapter.setEditHandles(handles);
+  let current = handles;
+  adapter.setEditHandles(current);
   const stops = [
     adapter.on("handleDrag", onHandleDrag),
     adapter.on("handleHover", onHandleHover),
   ];
   return {
     setHandles(next) {
-      if (!disposed) {
-        adapter.setEditHandles(next);
+      if (disposed || next === current) {
+        return;
       }
+      current = next;
+      adapter.setEditHandles(next);
     },
     dispose() {
       if (disposed) {
