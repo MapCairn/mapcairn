@@ -1103,15 +1103,17 @@ describe("harmony rule scoping", () => {
       scanSource("packages/map/src/ui/StatusMessage/StatusMessage.tsx", live),
     ).toEqual([]);
     expect(
-      scanSource("packages/map/src/ui/Button/Button.tsx", live),
+      scanSource("packages/map/src/ui/VisuallyHidden/VisuallyHidden.tsx", live),
     ).not.toEqual([]);
   });
 
-  it("allows icon sizing inside the Icon folder only", () => {
+  it("allows icon sizing inside the host's Icon folder only", () => {
     const sized = `import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = <MagnifyingGlass size={24} weight="bold" />;`;
-    expect(scanSource("packages/map/src/ui/Icon/Icon.tsx", sized)).toEqual([]);
+    expect(scanSource("packages/web/src/parts/Icon/Icon.tsx", sized)).toEqual(
+      [],
+    );
     expect(
-      scanSource("packages/map/src/ui/Button/Button.tsx", sized),
+      scanSource("packages/map/src/ui/StatusMessage/StatusMessage.tsx", sized),
     ).not.toEqual([]);
   });
 
