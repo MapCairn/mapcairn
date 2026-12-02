@@ -6,7 +6,7 @@ import {
   type FeatureSelection,
   type FormatterRegistry,
 } from "@mapcairn/core";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useMessages, useSelectionStore } from "../services";
 import { useAnnounce } from "../ui/LiveRegion";
@@ -67,8 +67,7 @@ export interface FeatureSelectionState {
 /**
  * The selected set as the ui shows it: the host's `FeatureSelection` store,
  * resolved against the layers, with the select-mode flag and one message to
- * the live region for each change a person makes. A `SelectionSession` holds
- * the state outside React and this hook reads it.
+ * the live region for each change a person makes.
  *
  * Call it once, in the host beside `useDataLayers`, and hand the result down
  * with `SelectionProvider`: its state outlives the sheet's sections, which
@@ -96,7 +95,8 @@ export function useFeatureSelection(
   options: UseFeatureSelectionOptions = {},
 ): FeatureSelectionState | null {
   const { formatters = DEFAULT_FORMATTERS } = options;
-  const hostStore = useSelectionStore();
+  // The session is made once, so the hook keeps to the store given at first render.
+  const [hostStore] = useState(useSelectionStore());
   const store = hostStore ?? NO_STORE;
   const latest = useLatestRef({
     announce: useAnnounce(),
@@ -104,16 +104,14 @@ export function useFeatureSelection(
     formatters,
     now: layers.now,
   });
-  const session = useMemo(
-    () =>
-      createSelectionSession({
-        store,
-        announce: () => latest.current.announce,
-        messages: () => latest.current.messages,
-        formatters: () => latest.current.formatters,
-        now: () => latest.current.now(),
-      }),
-    [store, latest],
+  const [session] = useState(() =>
+    createSelectionSession({
+      store,
+      announce: () => latest.current.announce,
+      messages: () => latest.current.messages,
+      formatters: () => latest.current.formatters,
+      now: () => latest.current.now(),
+    }),
   );
   const { selecting } = useSyncExternalStore(
     session.subscribe,
@@ -123,11 +121,11 @@ export function useFeatureSelection(
   const layerStates = layers.layers;
   const catalogueReady = layers.catalogue.status === "ready";
 
-  useEffect(() => session.connect(), [session]);
   useEffect(
     () => session.setLayers({ layerStates, catalogueReady }),
     [session, layerStates, catalogueReady],
   );
+  useEffect(() => session.connect(), [session]);
 
   const entries = session.entriesFor(layerStates);
   return useMemo(

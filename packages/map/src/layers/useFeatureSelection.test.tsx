@@ -132,6 +132,38 @@ describe("useFeatureSelection without a store", () => {
   });
 });
 
+describe("useFeatureSelection when the host gives another store later", () => {
+  it("keeps to the first store, with its selecting flag and its references", () => {
+    const first = new MemoryFeatureSelection({ limit: 3 });
+    const second = new MemoryFeatureSelection({ limit: 9 });
+    const servicesFor = (store: MemoryFeatureSelection) =>
+      createFakeServices({
+        layers: new FakeLayerCatalogue(SAMPLE_LAYERS),
+        selection: store,
+      });
+    let current = first;
+    const view = renderHook(
+      () => useFeatureSelection(useDataLayers({ now: () => NOW })),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <ServicesProvider services={servicesFor(current)}>
+            {children}
+          </ServicesProvider>
+        ),
+      },
+    );
+    act(() => view.result.current?.setSelecting(true));
+
+    current = second;
+    view.rerender();
+    second.replaceExternally([ref(FEED, "a")]);
+
+    expect(view.result.current?.limit).toBe(3);
+    expect(view.result.current?.selecting).toBe(true);
+    expect(view.result.current?.entries).toEqual([]);
+  });
+});
+
 describe("useFeatureSelection state", () => {
   it("starts empty with the store's limit, outside select mode", () => {
     const view = setup({ store: new MemoryFeatureSelection({ limit: 7 }) });
