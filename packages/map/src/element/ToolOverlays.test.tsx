@@ -1,14 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { FakeMapAdapter, type ViewState } from "@mapcairn/core";
+import {
+  DEFAULT_FAKE_VIEW,
+  FAKE_VECTOR_BASEMAP,
+  FakeMapAdapter,
+  type LayerGeometry,
+  SAMPLE_FEED_LAYER,
+  type ViewState,
+} from "@mapcairn/core";
 import { render, screen } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ChromeLayoutProvider } from "../chrome/layoutContext";
 import {
   testChromeLayout,
   testMapContext,
 } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext, type MapContextValue } from "../host";
+import { SelectionProvider } from "../layers";
+import type { SelectedEntry } from "../layers/selectionResolve";
+import type { FeatureSelectionState } from "../layers/useFeatureSelection";
 import { privateElements } from "../lit/privateElements";
 import { ToolOverlays, type ToolOverlaysProps } from "./ToolOverlays";
 
@@ -17,10 +27,12 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.documentElement.removeAttribute("dir");
 });
 
 const NOTHING: ToolOverlaysProps = {
+  selected: null,
   accuracy: null,
   measure: null,
   directions: { stops: [], showCrosshair: false },
@@ -28,6 +40,7 @@ const NOTHING: ToolOverlaysProps = {
 };
 
 const POINT = { lat: 10, lng: 20 };
+const POINT_GEOMETRY: LayerGeometry = { type: "Point", coordinates: [20, 10] };
 
 /** The overlays inside a map context, as a tree React can render again. */
 function overlays(
@@ -84,6 +97,57 @@ describe("ToolOverlays", () => {
       "area",
     );
     expect(screen.getByTestId("centre-crosshair")).toBeInTheDocument();
+  });
+
+  it("hands the element the feature whose card is open", () => {
+    render(
+      overlays({
+        selected: { id: "s", geometry: POINT_GEOMETRY, fields: {} },
+      }),
+    );
+    expect(screen.getByTestId("selection-marker")).toBeInTheDocument();
+  });
+
+  it("marks the selected set from the selection the page keeps, and nothing without one", async () => {
+    const adapter = new FakeMapAdapter();
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 800, 600),
+    );
+    await adapter.mount(document.createElement("div"), {
+      view: DEFAULT_FAKE_VIEW,
+      basemap: FAKE_VECTOR_BASEMAP,
+      reducedMotion: true,
+    });
+    const position = DEFAULT_FAKE_VIEW.center;
+    const entry: SelectedEntry = {
+      status: "shown",
+      ref: { layerId: SAMPLE_FEED_LAYER.id, featureId: "h" },
+      definition: SAMPLE_FEED_LAYER,
+      feature: {
+        id: "h",
+        geometry: { type: "Point", coordinates: [position.lng, position.lat] },
+        fields: {},
+      },
+    };
+    const selection: FeatureSelectionState = {
+      entries: [entry],
+      limit: 200,
+      selecting: false,
+      setSelecting: () => undefined,
+      toggle: () => undefined,
+      add: () => undefined,
+      remove: () => undefined,
+      clear: () => undefined,
+    };
+    const { unmount } = render(
+      <SelectionProvider selection={selection}>
+        {overlays({}, { adapter })}
+      </SelectionProvider>,
+    );
+    expect(screen.getAllByTestId("selection-highlight")).toHaveLength(1);
+    unmount();
+    render(overlays({}, { adapter }));
+    expect(screen.queryByTestId("selection-highlights")).toBeNull();
   });
 
   it("places the pin again as the view changes, as it commits", () => {

@@ -7,12 +7,15 @@ import type {
   OverlaysElement,
 } from "../host/overlays/OverlaysElement";
 import { layer } from "../host/overlays/overlays.css";
+import { useSelection } from "../layers";
 import { PrivatePart } from "../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../lit/usePrivateElements";
 import { useFreeCentre } from "../tools/Directions/useFreeCentre";
 
 /** Props for {@link ToolOverlays}. */
 export interface ToolOverlaysProps {
+  /** The feature whose card is open, ringed on the map, or null for none. */
+  readonly selected: OverlayScene["selected"];
   /** The circle round a found location, or null for none. */
   readonly accuracy: OverlayScene["accuracy"];
   /** The measuring tool's points while it is open, or null. */
@@ -27,14 +30,15 @@ export interface ToolOverlaysProps {
 }
 
 /**
- * The React side of the tool overlays: reads the map and where the chrome
- * leaves the map free, and hands the private element (`OverlaysElement`) what
- * it draws as React commits, so a mark never trails the map by a frame. Put it
- * inside `MapView`, after `MapOverlayLayer`, so its layer stacks above that
- * one. It draws nothing until the map is mounted and the private elements have
- * loaded.
+ * The React side of the map overlays the private element draws. It reads the
+ * map, the selection and where the chrome leaves the map free, and hands the
+ * private element (`OverlaysElement`) what it draws as React commits, so a
+ * mark never trails the map by a frame. Put it inside `MapView`, after
+ * `MapOverlayLayer`, so its layer stacks above that one. It draws nothing
+ * until the map is mounted and the private elements have loaded.
  */
 export function ToolOverlays({
+  selected,
   accuracy,
   measure,
   directions,
@@ -42,6 +46,7 @@ export function ToolOverlays({
 }: ToolOverlaysProps) {
   const { adapter, view, projection } = useMap();
   const { pixel } = useFreeCentre();
+  const highlights = useSelection()?.entries ?? null;
   const elements = useLoadedPrivateElements();
   if (!adapter || elements.status !== "ready") {
     return null;
@@ -55,6 +60,8 @@ export function ToolOverlays({
           map: adapter,
           view,
           projection,
+          selected,
+          highlights,
           accuracy,
           measure,
           directions: {

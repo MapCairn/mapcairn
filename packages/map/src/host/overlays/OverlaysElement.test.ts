@@ -4,9 +4,11 @@ import {
   FAKE_VECTOR_BASEMAP,
   FakeMapAdapter,
   type LatLng,
+  type LayerGeometry,
+  SAMPLE_FEED_LAYER,
   type ViewState,
 } from "@mapcairn/core";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
 import type { OverlayScene, OverlaysElement } from "./OverlaysElement";
@@ -16,6 +18,14 @@ const VIEW: ViewState = { center: { lat: 10, lng: 20 }, zoom: 6, bearing: 0 };
 const A: LatLng = { lat: 10, lng: 20 };
 const B: LatLng = { lat: 10.5, lng: 20.5 };
 const NO_DIRECTIONS = { stops: [], crosshairAt: null };
+const POINT_GEOMETRY: LayerGeometry = { type: "Point", coordinates: [20, 10] };
+
+beforeEach(() => {
+  // jsdom has no layout, so the fake map would be zero pixels wide and see nothing.
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 800, 600),
+  );
+});
 
 async function sceneOf(
   parts: Partial<OverlayScene> = {},
@@ -31,6 +41,8 @@ async function sceneOf(
     map,
     view,
     projection: "flat",
+    selected: null,
+    highlights: null,
     accuracy: null,
     measure: null,
     directions: NO_DIRECTIONS,
@@ -51,7 +63,10 @@ const testIds = (element: Element) =>
   );
 
 describe("the private overlays element", () => {
-  afterEach(unmountElements);
+  afterEach(() => {
+    unmountElements();
+    vi.restoreAllMocks();
+  });
 
   it("is hidden from assistive technology and holds one SVG", async () => {
     const element = await mountOverlays(await sceneOf());
@@ -71,9 +86,18 @@ describe("the private overlays element", () => {
     expect(testIds(element)).toEqual(["directions-overlay"]);
   });
 
-  it("stacks the accuracy circle, the measurement, the directions and the pin in that order", async () => {
+  it("stacks the open card's ring, the selected set, the accuracy circle, the measurement, the directions and the pin in that order", async () => {
     const element = await mountOverlays(
       await sceneOf({
+        selected: { id: "s", geometry: POINT_GEOMETRY, fields: {} },
+        highlights: [
+          {
+            status: "shown",
+            ref: { layerId: SAMPLE_FEED_LAYER.id, featureId: "h" },
+            definition: SAMPLE_FEED_LAYER,
+            feature: { id: "h", geometry: POINT_GEOMETRY, fields: {} },
+          },
+        ],
         accuracy: { center: A, accuracyMetres: 500 },
         measure: { points: [A, B], mode: "distance" },
         directions: {
@@ -84,6 +108,9 @@ describe("the private overlays element", () => {
       }),
     );
     expect(testIds(element)).toEqual([
+      "selection-marker",
+      "selection-highlights",
+      "selection-highlight",
       "accuracy-circle-halo",
       "accuracy-circle",
       "measure-overlay",
