@@ -288,8 +288,8 @@ describe("createMountSessions", () => {
       ]);
     });
 
-    it("loads the shapes a link carries, read once when it is made", () => {
-      const encoded = encodeShapes([
+    const linkedTriangle = () =>
+      encodeShapes([
         {
           id: "a",
           kind: "polygon",
@@ -297,8 +297,10 @@ describe("createMountSessions", () => {
           done: true,
           vertices: [...TRIANGLE],
         },
-      ]);
-      const linkedShapes = vi.fn(() => encoded ?? undefined);
+      ]) ?? undefined;
+
+    it("loads the shapes a link carries, read once when it is made", () => {
+      const linkedShapes = vi.fn(linkedTriangle);
 
       const { sessions } = setup(undefined, { linkedShapes });
 
@@ -306,6 +308,37 @@ describe("createMountSessions", () => {
         TRIANGLE,
       );
       expect(linkedShapes).toHaveBeenCalledTimes(1);
+    });
+
+    it("says nothing of a drawing loaded from a link until it is started, and then says it once", async () => {
+      const { sessions } = setup(undefined, { linkedShapes: linkedTriangle });
+      const heard: string[] = [];
+      sessions.live.subscribe(() => heard.push(polite(sessions)));
+
+      await vi.advanceTimersByTimeAsync(DRAW_ANNOUNCE_DELAY_MS * 2);
+      expect(heard).toEqual([]);
+      expect(sessions.live.getTexts()).toEqual({ polite: "", assertive: "" });
+
+      sessions.draw.start();
+      await vi.advanceTimersByTimeAsync(DRAW_ANNOUNCE_DELAY_MS * 2);
+
+      expect(heard).toHaveLength(1);
+      expect(heard[0]).not.toBe("");
+    });
+
+    it("says nothing of a change made before it is started, and says the last one when it is", async () => {
+      const { sessions } = setup();
+      const heard: string[] = [];
+      sessions.live.subscribe(() => heard.push(polite(sessions)));
+
+      sessions.draw.addPoint(TRIANGLE[0] as LatLng);
+      await vi.advanceTimersByTimeAsync(DRAW_ANNOUNCE_DELAY_MS * 2);
+      expect(heard).toEqual([]);
+
+      sessions.draw.start();
+      await vi.advanceTimersByTimeAsync(DRAW_ANNOUNCE_DELAY_MS * 2);
+
+      expect(heard).toHaveLength(1);
     });
 
     it("puts the vertex of a tap on a midpoint on the great circle when the setting is a globe", () => {
