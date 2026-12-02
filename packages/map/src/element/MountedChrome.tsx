@@ -13,12 +13,15 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useSyncExternalStore,
 } from "react";
 import {
   Attribution,
+  creditsContent,
   EndStack,
+  endStackContent,
   FocusRegistryProvider,
   MapChrome,
   MapReadout,
@@ -29,13 +32,19 @@ import {
 import type { SheetGroup } from "../controller/surfaces";
 import type { MapController, MapControllerState } from "../controller/types";
 import { useMap } from "../host";
+import { landmarkName } from "../host/useLandmarkName";
 import {
   type DataLayers,
   IdentifyStatus,
   MapKey,
   useIdentifyFeedback,
 } from "../layers";
-import { useMessages, useRoutingProvider, useSettings } from "../services";
+import {
+  useMessages,
+  usePreferences,
+  useRoutingProvider,
+  useSettings,
+} from "../services";
 import {
   DrawToolbar,
   MeasureToolbar,
@@ -46,19 +55,20 @@ import {
   type UseMeasure,
 } from "../tools";
 import { useAnnounce } from "../ui";
+import { connectionRetry } from "./connectionRetry";
 import { type HostContent, useHostText } from "./hostText";
-import {
-  MountedBanners,
-  useReportEngineError,
-  useReportLocateError,
-  useReportTileError,
-} from "./MountedBanners";
+import { MountedBanners } from "./MountedBanners";
 import { MountedSheet } from "./MountedSheet";
 import { useMountedTour } from "./MountedTour";
 import { asksLayers } from "./mountedShortcuts";
 import { routeCredits } from "./routeCredits";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
+import {
+  useReportEngineError,
+  useReportLocateError,
+  useReportTileError,
+} from "./useBannerReports";
 import { useShowFix } from "./useShowFix";
 import { useZoomAnnouncement } from "./useZoomAnnouncement";
 
@@ -186,10 +196,12 @@ function ChromeSlots({
   };
   const text = useHostText(content);
   const { settings } = useSettings();
+  const { finePointer, reducedMotion } = usePreferences();
   const messages = useMessages();
   const { t } = messages;
   const routing = useRoutingProvider();
   const sheetId = useId();
+  const creditsId = useId();
   const restoreFocus = useFocusReturn();
   const announce = useAnnounce();
   const pinActions = useRef<PinCardHandle>(null);
@@ -300,6 +312,38 @@ function ChromeSlots({
   const credits = directions.result
     ? routeCredits(routing?.credits, messages, layers.credits)
     : layers.credits;
+  const basemap = basemaps.resolve(basemapId);
+  // A new object would draw the part again on every commit.
+  const endStackWords = useMemo(
+    () =>
+      endStackContent(
+        messages,
+        landmarkName(messages, "chrome.endStack.label", map.label),
+      ),
+    [messages, map.label],
+  );
+  const creditsWords = useMemo(
+    () =>
+      creditsContent({
+        basemap,
+        layerCredits: credits,
+        aboutLink: text.creditsLink,
+        messages,
+        regionName: landmarkName(
+          messages,
+          "chrome.attribution.label",
+          map.label,
+        ),
+      }),
+    [basemap, credits, text.creditsLink, messages, map.label],
+  );
+  const retryEverything = connectionRetry({
+    tileError: map.tileError,
+    layers: layers.layers,
+    retryTiles: map.retry,
+    retryLayer: layers.retry,
+    done: controller.dismissConnectionNotice,
+  });
 
   return (
     <MapChrome
@@ -320,6 +364,9 @@ function ChromeSlots({
       }
       endStack={
         <EndStack
+          content={endStackWords}
+          zoomButtons={settings.zoomButtons}
+          finePointer={finePointer}
           bearing={map.view.bearing}
           onResetBearing={() => map.adapter?.resetBearing()}
           mapOptionsOpen={state.mapOptionsOpen}
@@ -362,10 +409,13 @@ function ChromeSlots({
       }
       bottomEnd={
         <Attribution
-          basemap={basemaps.resolve(basemapId)}
-          layerCredits={credits}
+          content={creditsWords}
+          regionId={creditsId}
+          started={map.adapter !== null}
+          view={map.view}
+          reducedMotion={reducedMotion}
+          onUserZoom={map.onUserZoom}
           introHeld={tourParts.holdsCredits}
-          aboutLink={text.creditsLink}
         />
       }
       bottomCentre={
@@ -377,7 +427,9 @@ function ChromeSlots({
               banner={state.banner}
               basemapFailure={basemapFailure}
               locate={locate}
-              layers={layers}
+              messages={messages}
+              onRetryTiles={map.retry}
+              onRetryEverything={retryEverything}
               engineNotice={text.engineNotice}
               onNoticeAction={onNoticeAction}
             />
@@ -412,7 +464,7 @@ function ChromeSlots({
             draw={draw}
             directions={directions}
             text={text}
-            imageCredits={creditsLine(basemaps.resolve(basemapId), credits)}
+            imageCredits={creditsLine(basemap, credits)}
             onStartTour={tourParts.start}
             brand={brand}
             pinCardRef={pinActions}

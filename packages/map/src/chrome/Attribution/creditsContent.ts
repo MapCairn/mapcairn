@@ -39,6 +39,12 @@ export interface CreditsContent {
 export interface CreditsContentInputs {
   readonly basemap: BasemapDefinition;
   readonly layerCredits: readonly LayerAttribution[];
+  /**
+   * A link to the host's About page, listed after the credits, so a visitor
+   * who arrives on the map from a shared link can find the product behind it.
+   * Wherever the credits button is drawn, the link is one press away. It
+   * opens in the same tab.
+   */
   readonly aboutLink: AttributionAboutLink | undefined;
   readonly messages: MessageCatalogue;
   readonly regionName: string;
