@@ -136,14 +136,16 @@ export function MapChrome({
   // coordinates), and a slot it resized would be measured a frame late, after
   // a frame painted with the bottom row moved and the map key where it was.
   // Set from the observer, this state renders after the frame, as it did
-  // before the session; set from a layout effect, before paint.
-  useLayoutEffect(
-    () =>
-      session.subscribe(() => {
-        setState(session.getState());
-      }),
-    [session],
-  );
+  // before the session; set from a layout effect, before paint. A slot's own
+  // layout effect runs before this one and can publish first, so the state is
+  // read once more as it subscribes.
+  useLayoutEffect(() => {
+    const unsubscribe = session.subscribe(() => {
+      setState(session.getState());
+    });
+    setState(session.getState());
+    return unsubscribe;
+  }, [session]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;

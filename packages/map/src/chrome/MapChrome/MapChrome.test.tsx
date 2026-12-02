@@ -7,6 +7,7 @@ import {
   type SheetDetent,
 } from "@mapcairn/core";
 import { act, render, screen } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { renderToString } from "react-dom/server";
 import {
   afterEach,
@@ -1049,6 +1050,21 @@ describe("MapChrome layout", () => {
     act(() => {
       surfaceValue.publishPanelEdge(372);
     });
+    expect(layoutValue.panelEdge).toBe(372);
+  });
+
+  it("tells the surfaces of a side panel edge published as a slot mounts, before the chrome listens", () => {
+    // A child's layout effect runs before the chrome's own, and with no
+    // ResizeObserver no measurement follows to tell the surfaces later.
+    vi.stubGlobal("ResizeObserver", undefined);
+    function PublishesOnMount() {
+      const { publishPanelEdge } = useChromeSurface();
+      useLayoutEffect(() => {
+        publishPanelEdge(372);
+      }, [publishPanelEdge]);
+      return null;
+    }
+    mount({ sheet: <PublishesOnMount /> });
     expect(layoutValue.panelEdge).toBe(372);
   });
 
