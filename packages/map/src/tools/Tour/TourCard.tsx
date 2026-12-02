@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { type DefinitionText, resolveText } from "@mapcairn/core";
+import {
+  type DefinitionText,
+  resolveText,
+  type TourState,
+  type TourStep,
+} from "@mapcairn/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusElement, useFocusReturn } from "../../chrome/focusRegistry";
 import { useChromeSurface } from "../../chrome/MapChrome/chromeSurface";
+import type { MapController, TourView } from "../../controller/types";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../../services";
@@ -11,14 +17,57 @@ import { useAnnounce } from "../../ui/LiveRegion";
 import { elementHost } from "./TourCard.css";
 import type { TourCardElement } from "./TourCardElement";
 import { type TourCardCopy, tourCardContent } from "./tourCardContent";
-import type { UseTour } from "./useTour";
 
 export type { TourCardCopy } from "./tourCardContent";
 
+/**
+ * Where the tour is and what the card can do about it: the controller's view of
+ * the tour and the controller's actions for the four buttons.
+ */
+export interface TourCardTour {
+  /** Where the tour is: `off`, `welcome`, `running` or `ended`. */
+  readonly state: TourState;
+  /** The current step while running, else null. */
+  readonly step: TourStep | null;
+  /** Grows each time the card's heading should take focus. */
+  readonly focusRequest: number;
+  /** Starts at the first step, from the welcome card. */
+  readonly start: () => void;
+  /** Goes to the next step, or to the ending after the last. */
+  readonly next: () => void;
+  /** Ends the tour from the welcome card or any step. */
+  readonly skip: () => void;
+  /** Closes the ending card. */
+  readonly close: () => void;
+}
+
+/**
+ * The card's view of the tour, from what the controller holds: the tour's
+ * view and its four actions, the welcome card's Start being `takeTour`, which
+ * leaves whatever is open as it is.
+ */
+export function tourCardTour(
+  view: TourView,
+  controller: Pick<
+    MapController,
+    "takeTour" | "nextTourStep" | "skipTour" | "closeTour"
+  >,
+): TourCardTour {
+  return {
+    state: view.state,
+    step: view.step,
+    focusRequest: view.focusRequest,
+    start: controller.takeTour,
+    next: controller.nextTourStep,
+    skip: controller.skipTour,
+    close: controller.closeTour,
+  };
+}
+
 /** Props for {@link TourCard}. */
 export interface TourCardProps {
-  /** The tour state and actions from `useTour`. */
-  readonly tour: UseTour;
+  /** The tour state and actions, from the controller. */
+  readonly tour: TourCardTour;
   /** The welcome card, offered on a first visit. */
   readonly welcome: TourCardCopy & {
     /** Read out once when the welcome card appears, which takes no focus. */

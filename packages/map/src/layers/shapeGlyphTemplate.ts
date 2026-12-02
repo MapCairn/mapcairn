@@ -16,10 +16,9 @@ function marksTemplate(marks: PatternMarks): TemplateResult {
 }
 
 /**
- * What a polygon or line looks like on the map, as a Lit template: the React
- * `ShapeGlyph`'s twin, drawn from the same `shapeGlyphGeometry` with the same
- * class, so the two look alike until the last React caller moves and the
- * React copy is deleted. Decorative, with colours and dashes as SVG
+ * What a polygon or line looks like on the map, as a Lit template, drawn from
+ * `shapeGlyphGeometry`. An area is drawn on the light ground, with its fill,
+ * hatching and outline over it. Decorative, with colours and dashes as SVG
  * attributes, never styles.
  *
  * @param patternId - The `id` of the hatching pattern, used only for a
@@ -35,6 +34,13 @@ export function shapeGlyphTemplate(
   const body =
     props.swatch === "area"
       ? svg`<rect
+          data-part="ground"
+          x=${box.x}
+          y=${box.y}
+          width=${box.width}
+          height=${box.height}
+          fill=${geometry.ground}
+        ></rect><rect
           data-part="fill"
           x=${box.x}
           y=${box.y}

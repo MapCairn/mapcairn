@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { tokenValues } from "@mapcairn/theme";
+import { DEFAULT_BASEMAP_BACKGROUND, type PaletteSlot } from "@mapcairn/core";
+import {
+  compositeOver,
+  contrastRatio,
+  parseColour,
+  tokenValues,
+} from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
 import {
   hatchPrefix,
@@ -34,6 +40,54 @@ describe("shapeGlyphGeometry", () => {
       fillOpacity: 0.7,
       box: { x: 1.5, y: 1.5, width: 25, height: 13 },
       line: { x1: 2, x2: 26, y: 8 },
+    });
+  });
+
+  describe("area ground", () => {
+    const defaultBasemap = DEFAULT_BASEMAP_BACKGROUND;
+    const { themeValues } = tokenValues;
+    const panels = (theme: "light" | "dark") => [
+      themeValues[theme].opaque.surface,
+      themeValues[theme].opaque.surfaceRaised,
+      themeValues[theme].contrastMore.surface,
+      compositeOver(
+        themeValues[theme].colour.surface,
+        theme === "light" ? "#ffffff" : "#000000",
+      ),
+    ];
+
+    it("is the light land the map draws a fill on, whatever the theme", () => {
+      expect(
+        shapeGlyphGeometry({ swatch: "area", colour: "blue" }).ground,
+      ).toBe(defaultBasemap);
+    });
+
+    it("sets the swatch off from a light panel by its edge, and from a dark panel by its ground, at 3:1 or better", () => {
+      for (const panel of panels("light")) {
+        expect(contrastRatio(edge, panel)).toBeGreaterThanOrEqual(3);
+      }
+      for (const panel of panels("dark")) {
+        expect(contrastRatio(defaultBasemap, panel)).toBeGreaterThanOrEqual(3);
+      }
+    });
+
+    it("sets every class's blended fill off from the ground or the edge by 3:1 or better", () => {
+      for (const [slot, colour] of Object.entries(tokenValues.dataPalette)) {
+        const { fill, fillOpacity, ground } = shapeGlyphGeometry({
+          swatch: "area",
+          colour: slot as PaletteSlot,
+        });
+        expect(fill, slot).toBe(colour);
+        const blended = compositeOver(
+          { ...parseColour(fill), a: fillOpacity },
+          ground,
+        );
+        const best = Math.max(
+          contrastRatio(blended, ground),
+          contrastRatio(blended, edge),
+        );
+        expect(best, slot).toBeGreaterThanOrEqual(3);
+      }
     });
   });
 

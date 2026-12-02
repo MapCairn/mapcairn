@@ -25,10 +25,9 @@ function outlineTemplate(outline: MarkerOutline): TemplateResult {
 }
 
 /**
- * The marker a layer draws for a feature, as a Lit template: the React
- * `MarkerGlyph`'s twin, drawn from the same `markerGlyphGeometry` with the
- * same class. The React copy is deleted with its last React caller.
- * Decorative, with colours as SVG attributes, never styles.
+ * The marker a layer draws for a feature, as a Lit template, drawn from
+ * `markerGlyphGeometry`. Decorative, with colours as SVG attributes, never
+ * styles.
  */
 export function markerGlyphTemplate(props: MarkerGlyphProps): TemplateResult {
   const geometry = markerGlyphGeometry(props);

@@ -5,6 +5,7 @@ import {
   FAKE_VECTOR_BASEMAP,
   type FakeMapAdapter,
   type LatLng,
+  type MapEditHandle,
 } from "@mapcairn/core";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -55,7 +56,44 @@ async function mount(active = true) {
   return { ...view, adapter: services.fakes.maps[0] as FakeMapAdapter };
 }
 
+const HANDLE: MapEditHandle = {
+  id: "shape-1:v:0",
+  kind: "vertex",
+  position: { lat: 10, lng: 20 },
+};
+
+/** A drawing whose callbacks are new functions each time, as a parent that does not memoise them would pass. */
+function drawWith(handles: readonly MapEditHandle[]): UseDraw {
+  return {
+    handles,
+    onHandleDrag: () => undefined,
+    onHandleHover: () => undefined,
+  } as unknown as UseDraw;
+}
+
 describe("DrawMapBindings", () => {
+  it("keeps the handles when only the callbacks change", async () => {
+    const services = createFakeServices();
+    const tree = (draw: UseDraw) => (
+      <ServicesProvider services={services}>
+        <LiveRegionProvider>
+          <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP}>
+            <DrawMapBindings draw={draw} />
+          </MapView>
+        </LiveRegionProvider>
+      </ServicesProvider>
+    );
+    const handles = [HANDLE];
+    const view = render(tree(drawWith(handles)));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const adapter = services.fakes.maps[0] as FakeMapAdapter;
+    expect(adapter.editHandles()).toEqual(handles);
+    view.rerender(tree(drawWith(handles)));
+    expect(adapter.editHandles()).toEqual(handles);
+  });
+
   it("gives the adapter the handles of the selected shape", async () => {
     const { adapter } = await mount();
     expect(adapter.editHandles()).toEqual([]);
