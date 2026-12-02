@@ -12,14 +12,7 @@ import {
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { MapController } from "../controller/types";
 import { useLatestRef } from "../hooks/useLatestRef";
-import {
-  AccuracyCircle,
-  CentreCrosshair,
-  DrawOverlay,
-  MapOverlayLayer,
-  MeasureOverlay,
-  PinMarker,
-} from "../host";
+import { DrawOverlay, MapOverlayLayer } from "../host";
 import { MapViewInternal } from "../host/MapView";
 import { useAnnouncementFormat } from "../host/useAnnouncementFormat";
 import {
@@ -34,7 +27,6 @@ import {
 } from "../layers";
 import { useBasemapAvailability, useSettings, useTheme } from "../services";
 import {
-  DirectionsOverlay,
   DrawMapBindings,
   MapDirections,
   useDirections,
@@ -48,6 +40,7 @@ import type { InterfaceBridge } from "./interfaceBridge";
 import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MapLayersState } from "./stores";
+import { ToolOverlays } from "./ToolOverlays";
 import type { MapTool } from "./tools";
 import { WebGlUnavailable } from "./WebGlUnavailable";
 
@@ -288,31 +281,31 @@ function MountedMapBody({
               testId="draw-overlay"
             />
           ) : null}
-          {tools.has("locate") && locate.fix ? (
-            <AccuracyCircle
-              center={locate.fix.position}
-              accuracyMetres={locate.fix.accuracyMetres}
-              testId="accuracy-circle"
-            />
-          ) : null}
-          {measuring ? (
-            <>
-              <MeasureOverlay
-                points={measure.points}
-                mode={measure.mode}
-                hover={cursor ?? undefined}
-                testId="measure-overlay"
-              />
-              <CentreCrosshair testId="centre-crosshair" />
-            </>
-          ) : null}
-          <DirectionsOverlay
-            stops={directions.stops}
-            showCrosshair={directionsOpen}
-            testId="directions-overlay"
-          />
-          {pin ? <PinMarker position={pin} testId="pin-marker" /> : null}
         </MapOverlayLayer>
+        <ToolOverlays
+          accuracy={
+            tools.has("locate") && locate.fix
+              ? {
+                  center: locate.fix.position,
+                  accuracyMetres: locate.fix.accuracyMetres,
+                }
+              : null
+          }
+          measure={
+            measuring
+              ? {
+                  points: measure.points,
+                  mode: measure.mode,
+                  hover: cursor ?? undefined,
+                }
+              : null
+          }
+          directions={{
+            stops: directions.stops,
+            showCrosshair: directionsOpen,
+          }}
+          pin={pin}
+        />
         <MapDirections result={directions.result} />
         <DrawMapBindings draw={draw} />
         <WebGlUnavailable />
