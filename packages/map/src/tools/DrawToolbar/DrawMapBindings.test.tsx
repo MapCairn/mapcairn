@@ -55,7 +55,46 @@ async function mount(active = true) {
   return { ...view, adapter: services.fakes.maps[0] as FakeMapAdapter };
 }
 
+/** Holds the drawing above the map, so the map can be replaced while a shape is selected. */
+function RemountHarness({ mapKey }: { mapKey: number }) {
+  const draw = useDraw({
+    units: "metric",
+    active: true,
+    getAdapter: () => null,
+  });
+  drawApi = draw;
+  return (
+    <MapView key={mapKey} initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP}>
+      <DrawMapBindings draw={draw} />
+    </MapView>
+  );
+}
+
 describe("DrawMapBindings", () => {
+  it("gives a new map the handles of the shape that is already selected", async () => {
+    const services = createFakeServices();
+    const tree = (mapKey: number) => (
+      <ServicesProvider services={services}>
+        <LiveRegionProvider>
+          <RemountHarness mapKey={mapKey} />
+        </LiveRegionProvider>
+      </ServicesProvider>
+    );
+    const view = render(tree(1));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => drawApi.addPoint(p(20, 10)));
+    view.rerender(tree(2));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const second = services.fakes.maps[1] as FakeMapAdapter;
+    expect(second.editHandles().map((handle) => handle.id)).toEqual([
+      "shape-1:v:0",
+    ]);
+  });
+
   it("gives the adapter the handles of the selected shape", async () => {
     const { adapter } = await mount();
     expect(adapter.editHandles()).toEqual([]);
