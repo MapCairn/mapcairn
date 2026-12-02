@@ -3,14 +3,26 @@
 import { describe, expect, it, vi } from "vitest";
 import { connectionRetry, type RetryableLayer } from "./connectionRetry";
 
-const failed = (id: string, error: string): RetryableLayer => ({
+const failed = (id: string, error: "network" | "invalid"): RetryableLayer => ({
   definition: { id },
   status: { kind: "error", error },
 });
 const loaded = (id: string): RetryableLayer => ({
   definition: { id },
-  status: { kind: "loaded" },
+  status: { kind: "ready", count: 1, updatedAt: 0 },
 });
+
+/** The status is the layer's own, so a reason or a kind it does not have is a type error. */
+const NOT_A_REASON: RetryableLayer = {
+  definition: { id: "a" },
+  // @ts-expect-error "server" is not a reason a layer fails for
+  status: { kind: "error", error: "server" },
+};
+const NOT_A_KIND: RetryableLayer = {
+  definition: { id: "a" },
+  // @ts-expect-error "loaded" is not a status kind
+  status: { kind: "loaded" },
+};
 
 function setup(
   overrides: { tileError?: boolean; layers?: readonly RetryableLayer[] } = {},
@@ -34,7 +46,11 @@ describe("connectionRetry", () => {
   });
 
   it("ignores a layer that failed for a reason other than the network", () => {
-    expect(setup({ layers: [failed("a", "server")] }).retry).toBeUndefined();
+    expect(setup({ layers: [failed("a", "invalid")] }).retry).toBeUndefined();
+  });
+
+  it("takes only statuses a layer can have", () => {
+    expect([NOT_A_REASON, NOT_A_KIND]).toHaveLength(2);
   });
 
   it("asks for the tiles, every layer that lacked a network, and then closes the notice", () => {

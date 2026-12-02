@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 
+import type { LayerDefinition } from "@mapcairn/core";
+import type { LayerStatus } from "../layers/layerStatus";
+
 /** The part of a data layer's state that decides whether it waits for a network. */
 export interface RetryableLayer {
-  readonly definition: { readonly id: string };
-  readonly status: { readonly kind: string; readonly error?: string };
+  readonly definition: Pick<LayerDefinition, "id">;
+  readonly status: LayerStatus;
 }
 
 /** What {@link connectionRetry} reads and calls. */
