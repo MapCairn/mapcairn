@@ -31,7 +31,9 @@ jobs:
   sdk-packages:
     name: SDK packages
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Normal runs take 6 to 9 minutes. The limit leaves room for every browser
+    # install attempt (see that step) and the rest of the job.
+    timeout-minutes: 25
     permissions:
       contents: read
     # This job installs from the registry and runs what it finds, and on a push
@@ -89,9 +91,27 @@ jobs:
         run: npm run pack:check
       # The repository's own Playwright, as the lockfile pins it. The leg that
       # draws a real map fails, rather than skips, when Chromium or WebKit is missing.
+      #
+      # The download takes 34 seconds to 3 minutes on a normal run and has
+      # stalled for 8 to 10 minutes, which used up the job's limit (issue 1240).
+      # Each attempt is cut short and tried again, so a stalled download costs
+      # one attempt and not the job. Three attempts of 240 seconds, the
+      # consumer check (about 3.5 minutes) and the steps around them stay inside
+      # the job's limit; `sdkPackagesWorkflow.test.ts` checks the sums.
       - name: Install Chromium and WebKit for the consumer check's real-map legs
         if: steps.changed.outputs.run == 'true'
-        run: npx --no-install playwright install --with-deps chromium webkit
+        env:
+          ATTEMPTS: 3
+          ATTEMPT_SECONDS: 240
+        shell: bash
+        run: |
+          for attempt in $(seq "$ATTEMPTS"); do
+            if timeout --kill-after=15 "$ATTEMPT_SECONDS" npx --no-install playwright install --with-deps chromium webkit; then
+              exit 0
+            fi
+            echo "Browser install attempt $attempt of $ATTEMPTS failed or timed out."
+          done
+          exit 1
       - name: Install the tarballs in an app outside the repository, render the chrome and draw a real map
         if: steps.changed.outputs.run == 'true'
         run: npm run consumer:check
