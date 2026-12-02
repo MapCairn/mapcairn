@@ -254,7 +254,7 @@ export interface UseDataLayersOptions {
    * message.
    */
   readonly initial?: LayersUrlState;
-  /** The clock. Defaults to `Date.now`. */
+  /** The clock. Defaults to `Date.now`. Give one that stays the same for the section's life. */
   readonly now?: () => number;
 }
 
@@ -264,8 +264,9 @@ export interface UseDataLayersOptions {
  * catalogue as a store, so the layers appear when a catalogue that loads
  * becomes ready; while it is loading or has failed there are none, and the
  * layers a link names wait for the first list. Each list that arrives is
- * reconciled with the choices in the same render, before anything is drawn
- * or requested: a layer that arrives has its controls' defaults, one that
+ * reconciled with the choices by the session, before the snapshot that
+ * carries it is published, so nothing is drawn or requested from a layer
+ * without them: a layer that arrives has its controls' defaults, one that
  * changed keeps the values that are still valid, and an enabled one that went
  * is turned off as `setEnabled(id, false)` turns it off and said once.
  *
@@ -281,7 +282,13 @@ export interface UseDataLayersOptions {
  *   and its affected area.
  *
  *   The state and the effects are a `createDataLayersSession`; this hook
- *   reads it as a store and connects it while it is mounted.
+ *   reads it as a store and connects it while it is mounted. The services
+ *   (the layer catalogue and the layer source) and `options.initial` are
+ *   fixed for the section's life: the session is made once, and the element's
+ *   mount gives one set of services for as long as it lasts. A language change
+ *   changes the messages, not the services. `options.now` is a clock that
+ *   stays the same for the section's life, as `Date.now` does; a different
+ *   one is only picked up after the next commit.
  */
 export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   const { layers: catalogue, layerSource } = useServices();

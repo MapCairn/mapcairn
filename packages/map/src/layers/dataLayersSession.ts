@@ -201,8 +201,10 @@ function unseen(): Seen {
  *   a tap's request for a layer that is off or has other tiles is aborted; the
  *   Undo offer lets go after `UNDO_TIMEOUT_MS` unless it is held; a change to
  *   the catalogue is said once. A call that does several things (turning on a
- *   layer and saying so) finishes before the effects run. Nothing here reads
- *   React or the DOM.
+ *   layer and saying so) finishes before the effects run. On the paths that
+ *   answer later (a tap, a load, an affected area) the effects run as the
+ *   answer settles, before the message that follows it, and no effect speaks
+ *   for those changes today. Nothing here reads React or the DOM.
  */
 export function createDataLayersSession(
   inputs: DataLayersSessionInputs,

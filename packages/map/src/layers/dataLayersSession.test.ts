@@ -53,19 +53,21 @@ function setup(
   const announce = englishAnnounce((text, options) => {
     spoken.push({ text, options });
   });
+  const knobs = { offline: false };
   const session = createDataLayersSession({
     catalogue,
     layerSource: source,
     initial,
     now: () => NOW,
     announce: () => announce,
-    isOffline: () => false,
+    isOffline: () => knobs.offline,
   });
   const stop = session.connect();
   return {
     catalogue,
     session,
     source,
+    knobs,
     stop,
     said: () => [...spoken],
     state: () => session.getSnapshot().state,
@@ -151,6 +153,31 @@ describe("createDataLayersSession", () => {
       expect(source.requests.map((request) => request.signal?.aborted)).toEqual(
         [true, false],
       );
+    });
+
+    it("words a failure as offline when the device was offline as the load failed", async () => {
+      const { session, source, knobs, state } = setup();
+      source.fail(FEED, "network");
+      const release = source.hold();
+      session.setEnabled(FEED, true);
+      knobs.offline = true;
+      release();
+      await settled();
+      expect(state().results[FEED]?.status).toMatchObject({
+        kind: "error",
+        offline: true,
+      });
+    });
+
+    it("words a failure as not offline when the device was online", async () => {
+      const { session, source, state } = setup();
+      source.fail(FEED, "network");
+      session.setEnabled(FEED, true);
+      await settled();
+      expect(state().results[FEED]?.status).toEqual({
+        kind: "error",
+        error: "network",
+      });
     });
 
     it("loads again on retry", async () => {
@@ -481,6 +508,18 @@ describe("createDataLayersSession", () => {
       release();
       expect(await lookup).toBeNull();
       expect(state().selection).toBeNull();
+    });
+
+    it("says one message for what its answers changed, and no effect adds another", async () => {
+      const wind: LayerDefinition = { ...RAIN, id: "wind", name: "Wind" };
+      const { session, source, said } = setup([RAIN, wind], {
+        enabled: ["rain", "wind"],
+        controls: {},
+      });
+      source.setIdentified("rain", [samplePoint("a")]);
+      source.setIdentified("wind", [samplePoint("b")]);
+      await session.identifyAt(TAP);
+      expect(said()).toHaveLength(1);
     });
 
     it("is cancelled when the session stops", async () => {
