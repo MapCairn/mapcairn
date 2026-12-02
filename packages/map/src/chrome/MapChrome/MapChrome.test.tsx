@@ -238,6 +238,15 @@ describe("MapChrome structure", () => {
     expect(html).toContain('data-layout="sheet"');
     expect(html).not.toMatch(/style=/);
   });
+
+  it("server-renders the tour card's slot inert while the sheet is modal", () => {
+    const html = renderToString(
+      <ServicesProvider services={createFakeServices()}>
+        {chrome({ modal: true, tour: <div>tour</div> })}
+      </ServicesProvider>,
+    );
+    expect(html).toMatch(/data-chrome="tour"[^>]*inert/);
+  });
 });
 
 describe("MapChrome layout", () => {
