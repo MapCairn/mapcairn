@@ -5,7 +5,6 @@ import { useLayoutEffect, useRef } from "react";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
 import { useFocusTarget } from "../focusRegistry";
-import { useChromeSurface } from "../MapChrome/chromeSurface";
 import { elementHost } from "./EndStack.css";
 import type { EndStackElement } from "./EndStackElement";
 import type { EndStackContent } from "./endStackContent";
@@ -35,6 +34,12 @@ export interface EndStackProps {
   readonly zoomButtons: boolean | null;
   /** The device has a fine pointer, which shows the zoom buttons by default. */
   readonly finePointer: boolean;
+  /**
+   * The height, in CSS pixels, the chrome leaves for the stack. Below the
+   * height the buttons need, the zoom group yields unless the setting forces
+   * it. Left out, the stack has all the room it needs.
+   */
+  readonly availableHeight?: number;
   /** Map bearing in degrees clockwise from north. */
   readonly bearing: number;
   /** Turns the map back to north. The compass button that calls it is shown only while the bearing is not zero. */
@@ -100,7 +105,7 @@ export interface EndStackProps {
  *   part decides whether the zoom group shows and hands the element what it
  *   shows, with the words it is given. The zoom group follows `shouldShowZoomButtons`:
  *   the user's setting wins; otherwise it shows for a fine pointer unless the
- *   height `MapChrome` measured for the stack is too short. At a zoom limit the
+ *   `availableHeight` the chrome measured for the stack is too short. At a zoom limit the
  *   button is `aria-disabled` but stays focusable. Map options, Measure,
  *   Directions, Draw shapes and Settings register as focus targets, so
  *   closing their surfaces returns focus to them. The stack does not read the
@@ -110,6 +115,7 @@ export function EndStack({
   content,
   zoomButtons,
   finePointer,
+  availableHeight = Number.POSITIVE_INFINITY,
   bearing,
   onResetBearing,
   mapOptionsOpen = false,
@@ -136,7 +142,6 @@ export function EndStack({
   const registerMeasure = useFocusTarget("measure");
   const registerDirections = useFocusTarget("directions");
   const registerDraw = useFocusTarget("draw");
-  const { endStackMaxHeight, endStackZoomHeight } = useChromeSurface();
   const elements = useLoadedPrivateElements();
 
   // The buttons are the element's own nodes, so they exist once the element (a
@@ -158,8 +163,7 @@ export function EndStack({
   const zoom = shouldShowZoomButtons({
     setting: zoomButtons,
     finePointer,
-    availableHeight:
-      endStackZoomHeight ?? endStackMaxHeight ?? Number.POSITIVE_INFINITY,
+    availableHeight,
     minHeightForZoom: endStackMinHeightForZoom(
       bearing !== 0,
       directions !== undefined,

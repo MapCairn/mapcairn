@@ -12,13 +12,9 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { type ReactNode, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FocusRegistryProvider, useFocusTarget } from "../../chrome";
-import {
-  ChromeSurfaceContext,
-  useChromeSurface,
-} from "../../chrome/MapChrome/chromeSurface";
 import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
@@ -52,8 +48,13 @@ const ENDING = { heading: "Tour finished", text: "Help can start it again." };
 
 let latestStart: () => void = () => {};
 
-function Harness() {
+let setTourHidden: (hidden: boolean) => void = () => {};
+
+/** Plays the chrome's part: tells the card whether its slot is hidden. */
+function Harness({ initiallyHidden }: { initiallyHidden: boolean }) {
   const { controller, tour } = useControlledTour({ steps: STEPS, version: 2 });
+  const [hidden, setHidden] = useState(initiallyHidden);
+  setTourHidden = setHidden;
   const layers = useRef<string[]>([]);
   latestStart = controller.startTour;
   const register = useFocusTarget("map-options");
@@ -75,29 +76,14 @@ function Harness() {
         Focus search
       </button>
       {tour.state.status === "off" ? null : (
-        <TourCard tour={tour} welcome={WELCOME} ending={ENDING} />
+        <TourCard
+          tour={tour}
+          welcome={WELCOME}
+          ending={ENDING}
+          hidden={hidden}
+        />
       )}
     </>
-  );
-}
-
-let setTourHidden: (hidden: boolean) => void = () => {};
-
-/** Plays the chrome's part: tells the card whether its slot is hidden. */
-function SurfaceHarness({
-  hidden,
-  children,
-}: {
-  hidden: boolean;
-  children: ReactNode;
-}) {
-  const [tourHidden, setHidden] = useState(hidden);
-  setTourHidden = setHidden;
-  const surface = useChromeSurface();
-  return (
-    <ChromeSurfaceContext.Provider value={{ ...surface, tourHidden }}>
-      {children}
-    </ChromeSurfaceContext.Provider>
   );
 }
 
@@ -114,9 +100,7 @@ function renderTour(
     <ServicesProvider services={services}>
       <LiveRegionProvider>
         <FocusRegistryProvider focusMap={focusMap}>
-          <SurfaceHarness hidden={options.hidden ?? false}>
-            <Harness />
-          </SurfaceHarness>
+          <Harness initiallyHidden={options.hidden ?? false} />
         </FocusRegistryProvider>
       </LiveRegionProvider>
     </ServicesProvider>,
@@ -362,9 +346,7 @@ describe("TourCard element", () => {
       <ServicesProvider services={view.services}>
         <LiveRegionProvider>
           <FocusRegistryProvider focusMap={view.focusMap}>
-            <SurfaceHarness hidden={false}>
-              <Harness />
-            </SurfaceHarness>
+            <Harness initiallyHidden={false} />
           </FocusRegistryProvider>
         </LiveRegionProvider>
       </ServicesProvider>,
@@ -383,9 +365,7 @@ describe("TourCard element", () => {
       <ServicesProvider services={view.services}>
         <LiveRegionProvider>
           <FocusRegistryProvider focusMap={view.focusMap}>
-            <SurfaceHarness hidden={false}>
-              <Harness />
-            </SurfaceHarness>
+            <Harness initiallyHidden={false} />
           </FocusRegistryProvider>
         </LiveRegionProvider>
       </ServicesProvider>,
@@ -530,6 +510,7 @@ describe("TourCard keyed words", () => {
             heading: "app.tour.ending.heading",
             text: "Plain ending text.",
           }}
+          hidden={false}
         />
       </>
     );

@@ -57,3 +57,18 @@ export const ChromeSurfaceContext =
 export function useChromeSurface(): ChromeSurfaceValue {
   return useContext(ChromeSurfaceContext);
 }
+
+/**
+ * The height the end stack may judge its zoom group by: the height without
+ * status messages where the chrome gives one, else the stack's own, and no
+ * limit before the first measurement.
+ */
+export function useEndStackHeight(): number {
+  const { endStackMaxHeight, endStackZoomHeight } = useChromeSurface();
+  return endStackZoomHeight ?? endStackMaxHeight ?? Number.POSITIVE_INFINITY;
+}
+
+/** Whether the tour card's slot is hidden now. */
+export function useTourHidden(): boolean {
+  return useChromeSurface().tourHidden;
+}

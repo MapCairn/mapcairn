@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
-  chooseLayout,
   createFakeServices,
   FakeLayerCatalogue,
   FakeMapAdapter,
@@ -15,11 +14,7 @@ import {
 import { act, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
-import { ChromeLayoutProvider } from "../chrome/layoutContext";
-import {
-  testChromeLayout,
-  testMapContext,
-} from "../chrome/MapChrome/chromeTestHarness";
+import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
 import { privateElements } from "../lit/privateElements";
 import { ServicesProvider } from "../services";
@@ -69,11 +64,11 @@ function setup(
     ...(messages ? { messages } : {}),
   });
   const handle: { current: DataLayers | null } = { current: null };
-  function Harness() {
+  function Harness({ current }: { readonly current: Viewport }) {
     const layers = useDataLayers({ now: () => Date.UTC(2026, 10, 9, 12) });
     handle.current = layers;
     return KEY_NAMES.slice(0, keys).map((name) => (
-      <MapKey key={name} layers={layers} {...props} />
+      <MapKey key={name} layers={layers} viewport={current} {...props} />
     ));
   }
   const map = testMapContext({ adapter: new FakeMapAdapter() });
@@ -81,14 +76,7 @@ function setup(
     <ServicesProvider services={services}>
       <LiveRegionProvider>
         <MapContext.Provider value={map}>
-          <ChromeLayoutProvider
-            value={testChromeLayout({
-              layout: chooseLayout(current),
-              viewport: current,
-            })}
-          >
-            <Harness />
-          </ChromeLayoutProvider>
+          <Harness current={current} />
         </MapContext.Provider>
       </LiveRegionProvider>
     </ServicesProvider>
@@ -234,9 +222,10 @@ describe("MapKey", () => {
     const html = renderToString(
       <ServicesProvider services={createFakeServices()}>
         <MapContext.Provider value={testMapContext()}>
-          <ChromeLayoutProvider value={testChromeLayout()}>
-            <MapKey layers={{ layers: [] } as unknown as DataLayers} />
-          </ChromeLayoutProvider>
+          <MapKey
+            layers={{ layers: [] } as unknown as DataLayers}
+            viewport={DESKTOP}
+          />
         </MapContext.Provider>
       </ServicesProvider>,
     );
