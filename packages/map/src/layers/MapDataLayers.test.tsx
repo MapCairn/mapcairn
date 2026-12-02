@@ -29,7 +29,7 @@ import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { MapDataLayers, SelectionMarker } from "./MapDataLayers";
+import { MapDataLayers } from "./MapDataLayers";
 import { VIEW_SETTLE_MS } from "./mapDataLayersBinding";
 import {
   type DataLayers,
@@ -61,16 +61,11 @@ function setup(
     handle.current = layers;
     ignore.set = setIgnoreTaps;
     return (
-      <>
-        <MapDataLayers
-          session={session}
-          onFeatureTap={onFeatureTap}
-          ignoreTaps={ignoreTaps}
-        />
-        <svg aria-hidden="true">
-          <SelectionMarker layers={layers} />
-        </svg>
-      </>
+      <MapDataLayers
+        session={session}
+        onFeatureTap={onFeatureTap}
+        ignoreTaps={ignoreTaps}
+      />
     );
   }
   const view = render(
@@ -568,53 +563,13 @@ describe("MapDataLayers", () => {
     ]);
   });
 
-  it("waits for the map before it draws or listens, and draws no ring without one", async () => {
-    const { adapter, layers, source, container } = setup({ mapless: true });
+  it("waits for the map before it draws or listens", async () => {
+    const { adapter, layers, source } = setup({ mapless: true });
     source.setFeatures("sample-points", [samplePoint("a")]);
     act(() => layers().setEnabled("sample-points", true));
     await waitFor(() => expect(layers().layers[0]?.features).toHaveLength(1));
     act(() => layers().select("sample-points", "a"));
     expect(adapter.drawnLayers()).toEqual([]);
-    expect(
-      container.querySelector("[data-testid='selection-marker']"),
-    ).toBeNull();
-  });
-
-  it("outlines the selected polygon or line in the overlay layer, and rings a point", async () => {
-    const { container, adapter, layers, source } = setup({
-      definitions: [SAMPLE_AREA_LAYER, SAMPLE_LINE_LAYER],
-    });
-    source.setFeatures("sample-areas", [sampleArea("p", { density: 10 })]);
-    source.setFeatures("sample-lines", [sampleLine("r", { kind: "main" })]);
-    act(() => layers().setEnabled("sample-areas", true));
-    act(() => layers().setEnabled("sample-lines", true));
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(2));
-    act(() => layers().select("sample-areas", "p"));
-    const marker = () =>
-      container.querySelector("[data-testid='selection-marker']");
-    expect(marker()?.querySelectorAll("path")).toHaveLength(2);
-    expect(marker()?.querySelector("circle")).toBeNull();
-    const [halo, ring] = [...(marker()?.querySelectorAll("path") ?? [])];
-    expect(halo?.getAttribute("d")).toBe(ring?.getAttribute("d"));
-    expect(halo?.getAttribute("d")).toMatch(/^M[\d.,-]+( L[\d.,-]+)+ Z$/);
-    act(() => layers().select("sample-lines", "r"));
-    expect(marker()?.querySelector("path")?.getAttribute("d")).not.toContain(
-      "Z",
-    );
-  });
-
-  it("rings the selected point in the overlay layer", async () => {
-    const { container, adapter, layers, source } = setup();
-    source.setFeatures("sample-points", [samplePoint("a")]);
-    act(() => layers().setEnabled("sample-points", true));
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
-    expect(
-      container.querySelector("[data-testid='selection-marker']"),
-    ).toBeNull();
-    act(() => layers().select("sample-points", "a"));
-    expect(
-      container.querySelector("[data-testid='selection-marker']"),
-    ).not.toBeNull();
   });
 });
 

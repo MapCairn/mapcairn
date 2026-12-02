@@ -18,8 +18,6 @@ import { useAnnouncementFormat } from "../host/useAnnouncementFormat";
 import {
   type DataLayerState,
   MapDataLayers,
-  SelectionHighlights,
-  SelectionMarker,
   SelectionProvider,
   useDataLayersOf,
   useDataLayersSession,
@@ -269,8 +267,6 @@ function MountedMapBody({
           />
         ) : null}
         <MapOverlayLayer>
-          <SelectionMarker layers={layers} />
-          <SelectionHighlights />
           {draw.shapes.length > 0 ? (
             <DrawOverlay
               shapes={draw.shapes}
@@ -283,6 +279,7 @@ function MountedMapBody({
           ) : null}
         </MapOverlayLayer>
         <ToolOverlays
+          selected={layers.selected?.feature ?? null}
           accuracy={
             tools.has("locate") && locate.fix
               ? {

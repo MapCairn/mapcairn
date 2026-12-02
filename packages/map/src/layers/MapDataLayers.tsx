@@ -3,23 +3,17 @@
 import {
   createFormatterRegistry,
   type FormatterRegistry,
-  type LayerFeature,
-  type MapAdapter,
   type MapFeatureTap,
 } from "@mapcairn/core";
 import { useEffect, useRef } from "react";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useMap } from "../host";
-import { roundPixel } from "../host/overlays/geometry";
 import { useMessages } from "../services";
 import type { DataLayersSession } from "./dataLayersSession";
-import * as styles from "./Layers.css";
 import {
   createMapDataLayersBinding,
   type MapDataLayersBinding,
 } from "./mapDataLayersBinding";
-import { featureOutlines, featurePosition } from "./mapFeatures";
-import type { DataLayers } from "./useDataLayers";
 
 const DEFAULT_FORMATTERS = createFormatterRegistry();
 
@@ -80,70 +74,4 @@ export function MapDataLayers({
   }, [messages, formatters, ignoreTaps, onFeatureTap]);
 
   return null;
-}
-
-/** An SVG path along a polygon's rings or a line, in map pixels, or null when it has none. */
-function outlinePath(
-  adapter: MapAdapter,
-  feature: LayerFeature,
-): string | null {
-  const outlines = featureOutlines(feature);
-  if (
-    !outlines.every(({ points }) => points.every((p) => adapter.isVisible(p)))
-  ) {
-    return null;
-  }
-  const parts = outlines.map(({ points, closed }) => {
-    const pixels = points.map((point) => {
-      const { x, y } = adapter.project(point);
-      return `${roundPixel(x)},${roundPixel(y)}`;
-    });
-    return `M${pixels.join(" L")}${closed ? " Z" : ""}`;
-  });
-  return parts.length > 0 ? parts.join(" ") : null;
-}
-
-/** Props for {@link SelectionMarker}. */
-export interface SelectionMarkerProps {
-  /** The layers state, which says which feature is selected. */
-  readonly layers: DataLayers;
-}
-
-/**
- * A ring around the point whose card is open, so the card and the map agree on which
- * one it is. Render it inside `MapOverlayLayer`; like every overlay it is a
- * picture of state the card already gives in words.
- */
-export function SelectionMarker({ layers }: SelectionMarkerProps) {
-  const { adapter } = useMap();
-  const feature = layers.selected?.feature;
-  if (!adapter || !feature) {
-    return null;
-  }
-  if (feature.geometry.type !== "Point") {
-    const path = outlinePath(adapter, feature);
-    return path ? (
-      <g data-testid="selection-marker">
-        <path className={styles.selectionHalo} d={path} />
-        <path className={styles.selectionRing} d={path} />
-      </g>
-    ) : null;
-  }
-  const position = featurePosition(feature);
-  if (!position) {
-    return null;
-  }
-  if (!adapter.isVisible(position)) {
-    return null;
-  }
-  const { x, y } = adapter.project(position);
-  return (
-    <g
-      transform={`translate(${roundPixel(x)} ${roundPixel(y)})`}
-      data-testid="selection-marker"
-    >
-      <circle className={styles.selectionHalo} r={16} />
-      <circle className={styles.selectionRing} r={16} />
-    </g>
-  );
 }

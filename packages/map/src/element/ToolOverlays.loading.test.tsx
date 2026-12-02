@@ -20,6 +20,7 @@ describe("ToolOverlays while the private elements load", () => {
       <ChromeLayoutProvider value={testChromeLayout()}>
         <MapContext.Provider value={testMapContext()}>
           <ToolOverlays
+            selected={null}
             accuracy={null}
             measure={null}
             directions={{ stops: [], showCrosshair: false }}

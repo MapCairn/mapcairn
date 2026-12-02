@@ -3,12 +3,18 @@
 import type {
   DirectionStop,
   LatLng,
+  LayerFeature,
   MapAdapter,
   MapProjection,
   PixelPoint,
   ViewState,
 } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations, svg } from "lit";
+import type { SelectedEntry } from "../../layers/selectionResolve";
+import {
+  selectionHighlightsTemplate,
+  selectionMarkerTemplate,
+} from "../../layers/selectionTemplates";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { directionsOverlayTemplate } from "../../tools/Directions/directionsOverlayTemplate";
 import { overlayPlacement } from "./geometry";
@@ -28,6 +34,10 @@ export interface OverlayScene {
   readonly view: ViewState;
   /** The shape of the map: a globe hides the far side. */
   readonly projection: MapProjection;
+  /** The feature whose card is open, ringed on the map, or null for none. */
+  readonly selected: LayerFeature | null;
+  /** The selected set, marked on the map, or null when the host keeps no selection. */
+  readonly highlights: readonly SelectedEntry[] | null;
   /** The circle round a found location, or null for none. */
   readonly accuracy: {
     readonly center: LatLng;
@@ -57,10 +67,11 @@ export interface OverlayScene {
  * distance, the location accuracy). The marks are placed through the map port,
  * so they follow the view, take the nearest copy of the world on a flat map
  * and leave out the far side of a globe. They stack in this order, the last on
- * top: the accuracy circle, the measurement, the directions, the pin.
+ * top: the ring of the open card's feature, the selected set's marks, the
+ * accuracy circle, the measurement, the directions, the pin.
  *
- * @remarks It names its five marks and imports the directions template from
- *   `tools`. That is a stepping stone: when `MapOverlayLayer` becomes an
+ * @remarks It names its marks and imports the directions and selection
+ *   templates from `tools` and `layers`. That is a stepping stone: when `MapOverlayLayer` becomes an
  *   element and takes the other overlays over, it composes the marks it is
  *   handed and this element goes.
  */
@@ -81,10 +92,25 @@ export class OverlaysElement extends PrivateElement {
     if (!this.scene) {
       return nothing;
     }
-    const { map, view, projection, accuracy, measure, directions, pin } =
-      this.scene;
+    const {
+      map,
+      view,
+      projection,
+      selected,
+      highlights,
+      accuracy,
+      measure,
+      directions,
+      pin,
+    } = this.scene;
     const placement = overlayPlacement(map, view, projection);
     return html`<svg class=${styles.canvas} aria-hidden="true" focusable="false">${
+      selected ? selectionMarkerTemplate(map, selected) : nothing
+    }${
+      highlights
+        ? selectionHighlightsTemplate(placement, map.getBounds(), highlights)
+        : nothing
+    }${
       accuracy
         ? accuracyTemplate(
             placement,
