@@ -1,15 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { createFakeServices } from "@mapcairn/core";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { type HeldFrames, holdFrames } from "../frameTestHarness";
 import { privateElements } from "../lit/privateElements";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { IdentifyStatus } from "./IdentifyStatus";
 
-beforeAll(async () => {
+let frames: HeldFrames;
+
+beforeEach(async () => {
   await privateElements.define();
+  frames = holdFrames();
+});
+
+afterEach(() => {
+  frames.restore();
 });
 
 function renderStatus(message: string, onCancel = vi.fn()) {
@@ -23,23 +31,29 @@ function renderStatus(message: string, onCancel = vi.fn()) {
   return onCancel;
 }
 
+/** Lets the two frames pass that fill the status element's live region. */
+async function drawn() {
+  await act(async () => {
+    frames.step();
+    frames.step();
+    await Promise.resolve();
+  });
+}
+
 describe("IdentifyStatus", () => {
   it("says the words it is given, as a status line", async () => {
     renderStatus("Looking up what is here");
+    await drawn();
 
-    // The element may draw its box before it has been given the words.
-    await waitFor(() =>
-      expect(screen.getByTestId("identify-status")).toHaveTextContent(
-        "Looking up what is here",
-      ),
+    expect(screen.getByTestId("identify-status")).toHaveTextContent(
+      "Looking up what is here",
     );
   });
 
   it("ends the lookup from the line's dismiss button", async () => {
     const onCancel = renderStatus("Looking up what is here");
+    await drawn();
 
-    // Once the words are drawn the element has been given its callbacks too.
-    await screen.findByText("Looking up what is here");
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
 
     expect(onCancel).toHaveBeenCalledOnce();
