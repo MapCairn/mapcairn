@@ -23,7 +23,7 @@ import {
 } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
 import { act, render, waitFor } from "@testing-library/react";
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
@@ -692,5 +692,39 @@ describe("MapDataLayers language", () => {
     view.rerender(tree(new FakeMessageCatalogue({ language: "de" })));
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(draw).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("MapDataLayers in StrictMode", () => {
+  it("draws a layer once it is turned on, listens once, and leaves nothing on the map after unmount", () => {
+    const services = createFakeServices({
+      layers: new FakeLayerCatalogue(SAMPLE_LAYERS),
+    });
+    const adapter = new FakeMapAdapter();
+    const draw = vi.spyOn(adapter, "setTileLayer");
+    const handle: { current: DataLayers | null } = { current: null };
+    function Harness() {
+      const session = useDataLayersSession({ now: () => NOW });
+      handle.current = useDataLayersOf(session);
+      return <MapDataLayers session={session} />;
+    }
+    const view = render(
+      <StrictMode>
+        <ServicesProvider services={services}>
+          <LiveRegionProvider>
+            <MapContext.Provider value={testMapContext({ adapter })}>
+              <Harness />
+            </MapContext.Provider>
+          </LiveRegionProvider>
+        </ServicesProvider>
+      </StrictMode>,
+    );
+    act(() => handle.current?.setEnabled("sample-imagery", true));
+    expect(adapter.drawnLayers().map(({ id }) => id)).toEqual([
+      "sample-imagery",
+    ]);
+    expect(draw).toHaveBeenCalledTimes(1);
+    view.unmount();
+    expect(adapter.drawnLayers()).toEqual([]);
   });
 });

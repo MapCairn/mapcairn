@@ -285,7 +285,8 @@ export interface UseDataLayersOptions {
  *   and its affected area.
  *
  *   The state and the effects are a `createDataLayersSession`; this hook
- *   reads it as a store and connects it while it is mounted. The services
+ *   makes it with {@link useDataLayersSession}, connects it while it is
+ *   mounted, and reads it as a store with {@link useDataLayersOf}. The services
  *   (the layer catalogue and the layer source) and `options.initial` are
  *   fixed for the section's life: the session is made once, and the element's
  *   mount gives one set of services for as long as it lasts. A language change

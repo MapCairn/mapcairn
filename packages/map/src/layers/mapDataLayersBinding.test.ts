@@ -7,10 +7,13 @@ import {
   type FeedLayerDefinition,
   type LayerDefinition,
   SAMPLE_AREA_LAYER,
+  SAMPLE_IDENTIFY_LAYER,
   SAMPLE_QUERY_LAYER,
   SAMPLE_TILE_LAYER,
+  SAMPLE_VECTOR_LAYER,
   type ShapeStyle,
   sampleArea,
+  samplePoint,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDataLayersHarness, NOW } from "./dataLayersHarness";
@@ -128,6 +131,48 @@ describe("createMapDataLayersBinding", () => {
       session.setEnabled(QUERY, false);
       adapter.setView({ center: { lat: 11, lng: 21 } });
       expect(vi.getTimerCount()).toBe(0);
+    });
+  });
+
+  it("hands the session a vector layer's tiles in another format, which the engine reports", () => {
+    const { adapter, session, bind } = setup([SAMPLE_VECTOR_LAYER]);
+    bind();
+    session.setEnabled(SAMPLE_VECTOR_LAYER.id, true);
+    adapter.simulateTileFormatFailure(SAMPLE_VECTOR_LAYER.id);
+    expect(
+      session.getSnapshot().state.tilesWrongFormat[SAMPLE_VECTOR_LAYER.id],
+    ).toEqual(expect.any(String));
+  });
+
+  describe("a lookup in flight when taps start to mean something else", () => {
+    const TAP = { latlng: { lat: -33.9, lng: 18.4 }, zoom: 10 };
+
+    function holdALookup() {
+      const page = setup([SAMPLE_IDENTIFY_LAYER]);
+      page.source.setIdentified(SAMPLE_IDENTIFY_LAYER.id, [samplePoint("a")]);
+      const release = page.source.holdIdentify(SAMPLE_IDENTIFY_LAYER.id);
+      page.session.setEnabled(SAMPLE_IDENTIFY_LAYER.id, true);
+      const pending = page.session.identifyAt(TAP);
+      return { ...page, pending, release };
+    }
+
+    it("is cancelled by a binding that starts while they do", async () => {
+      const { session, options, bind, pending, release } = holdALookup();
+      bind({ ...options, ignoreTaps: true });
+      expect(session.getSnapshot().state.identifying).toBe(false);
+      release();
+      expect(await pending).toBeNull();
+    });
+
+    it("is cancelled when they start to, and not by an update that leaves them as they were", async () => {
+      const { session, options, bind, pending, release } = holdALookup();
+      const binding = bind();
+      binding.update({ ...options, onFeatureTap: vi.fn() });
+      expect(session.getSnapshot().state.identifying).toBe(true);
+      binding.update({ ...options, ignoreTaps: true });
+      expect(session.getSnapshot().state.identifying).toBe(false);
+      release();
+      expect(await pending).toBeNull();
     });
   });
 
