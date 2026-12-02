@@ -313,6 +313,19 @@ describe("MapChrome layout", () => {
     expect(cssVar(chromeVars.bottomEndBesideRoom)).toBe(`${720 - 12 - 60}px`);
   });
 
+  it("writes the popover's rise in the observer's own callback, before React renders", () => {
+    mount();
+    resize(390, 800);
+    expect(cssVar(chromeVars.bottomEndRise)).toBe("0px");
+
+    // The readout grows as the cursor coordinates appear. No `act`: the rise
+    // must already be on the root when the callback returns, so the popover is
+    // never painted at the old rise beside the new readout.
+    place("bottom-start", 800 - 12 - 68, 68);
+    observers.trigger();
+    expect(cssVar(chromeVars.bottomEndRise)).toBe("24px");
+  });
+
   it("keeps the rise and measures the rooms from the lifted row while the sheet lifts it", () => {
     mount();
     resize(390, 800, 0, 68);

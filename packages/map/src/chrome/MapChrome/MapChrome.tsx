@@ -455,6 +455,20 @@ function mapKeyLiftAbove(
 }
 
 /**
+ * How much higher than the bottom-end slot the bottom row reaches, once each
+ * bottom slot has been lifted: the credits popover rises by this much.
+ */
+function bottomEndRiseAt(m: Measurements, lifts: BottomLifts): number {
+  if (m.bottomStartTop === null || m.bottomEndTop === null) {
+    return 0;
+  }
+  return Math.max(
+    0,
+    m.bottomEndTop + lifts.end - (m.bottomStartTop + lifts.start),
+  );
+}
+
+/**
  * Vertical room between the end stack and the bottom row, once each bottom
  * slot has been lifted. The end stack stops a gap above that row, and the
  * credits popover, which grows up from bottom-end and rises over the whole row
@@ -471,13 +485,7 @@ function verticalRoom(m: Measurements, lifts: BottomLifts) {
       bottomReserved: m.height - rowTop + CHROME_GAP_PX - CHROME_INSET_PX,
       inset: CHROME_INSET_PX,
     }),
-    bottomEndRise:
-      m.bottomStartTop === null || m.bottomEndTop === null
-        ? 0
-        : Math.max(
-            0,
-            m.bottomEndTop + lifts.end - (m.bottomStartTop + lifts.start),
-          ),
+    bottomEndRise: bottomEndRiseAt(m, lifts),
     bottomEndRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.endStackBottom),
     bottomEndBesideRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.topStartBottom),
   };
@@ -618,6 +626,9 @@ export function MapChrome({
   // The sideways shift the bottom-start slot is about to rest at, which the
   // measurement needs to tell whether a toolbar would cover the slot.
   const startShiftXRef = useRef(0);
+  // The lifts of the bottom slots the last render settled on, which the
+  // measuring callback needs to write the popover's rise before the next render.
+  const bottomLiftsRef = useRef<BottomLifts>({ start: 0, end: 0 });
 
   const observerRef = useRef<ResizeObserver | null>(null);
   const popoverChangesRef = useRef<MutationObserver | null>(null);
@@ -645,6 +656,12 @@ export function MapChrome({
       `${next.bottomEndRaise}px`,
     );
     root.style.setProperty(chromeVars.mapKeyRaise, `${next.mapKeyRaise}px`);
+    // The popover's rise follows the readout's height in the same frame, at
+    // the lifts the last render chose; that render writes it again below.
+    root.style.setProperty(
+      chromeVars.bottomEndRise,
+      `${bottomEndRiseAt(next, bottomLiftsRef.current)}px`,
+    );
     root.style.setProperty(
       chromeVars.popoverCentreRise,
       `${next.popoverCentreRise}px`,
@@ -877,6 +894,7 @@ export function MapChrome({
     set(chromeVars.topStartBottom, measurements.topStartBottom);
     set(chromeVars.endStackMaxHeight, endStackMaxHeight);
     set(chromeVars.endStackWidth, measurements.endStackWidth);
+    bottomLiftsRef.current = { start: lifts.start, end: lifts.end };
     set(chromeVars.bottomEndRise, bottomEndRise);
     set(chromeVars.bottomEndRoom, bottomEndRoom);
     set(chromeVars.bottomEndBesideRoom, bottomEndBesideRoom);
@@ -894,6 +912,8 @@ export function MapChrome({
     bottomEndRise,
     bottomEndRoom,
     bottomEndBesideRoom,
+    lifts.start,
+    lifts.end,
     startLayout.bottomStartTranslateX,
     sheetOnly.bottomStartTranslateY,
     update,
