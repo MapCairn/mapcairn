@@ -14,8 +14,8 @@
  * Everything happens in a temporary folder outside the repository, which is
  * removed at the end. It installs from the registry, so it needs a network, and
  * the repository's `.npmrc` (the three-day minimum release age) is copied
- * there, so each framework installs at the newest version its range allows
- * that is old enough.
+ * there. Each framework installs at the version the root lockfile holds, which
+ * this repository has already installed and tested.
  */
 import {
   copyFileSync,
@@ -68,10 +68,10 @@ function installedVersion(app, name) {
 /**
  * Builds and draws one framework's example, as an app outside the repository.
  *
- * @param {{ root: string, tarballs: Record<string, string>, framework: import("./frameworkLeg.mjs").Framework, executable: string }} input
+ * @param {{ root: string, tarballs: Record<string, string>, lock: Record<string, any>, framework: import("./frameworkLeg.mjs").Framework, executable: string }} input
  * @returns {string[]} One line for each check.
  */
-function checkFramework({ root, tarballs, framework, executable }) {
+function checkFramework({ root, tarballs, lock, framework, executable }) {
   const started = Date.now();
   const source = path.join(REPO, framework.folder);
   const app = path.join(root, framework.name);
@@ -85,7 +85,7 @@ function checkFramework({ root, tarballs, framework, executable }) {
   );
   writeFileSync(
     path.join(app, "package.json"),
-    `${JSON.stringify(frameworkManifest({ example, tarballs }), null, 2)}\n`,
+    `${JSON.stringify(frameworkManifest({ example, folder: framework.folder, tarballs, lock }), null, 2)}\n`,
   );
   copyFileSync(path.join(REPO, ".npmrc"), path.join(app, ".npmrc"));
   install(app, []);
@@ -138,10 +138,14 @@ export function runFrameworkCheck() {
     const copies = path.join(root, "tarballs");
     mkdirSync(copies);
     const tarballs = packTarballs(copies);
+    const lock = JSON.parse(
+      readFileSync(path.join(REPO, "package-lock.json"), "utf8"),
+    );
     return FRAMEWORKS.flatMap((framework) =>
       checkFramework({
         root,
         tarballs,
+        lock,
         framework,
         executable: String(executable),
       }),

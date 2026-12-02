@@ -36,7 +36,7 @@ Working on MapCairn itself needs Node `>=24` and npm `>=11.0.0`, the `engines` i
 | Plain JavaScript | Serves `examples/browser` as a static page, and builds a page that imports the element with Vite and with webpack.                                                                                       |
 | Vue 3            | Builds `examples/vue`, which binds `basemaps`, `layers` and `services` as properties and the `zoom` attribute, listens for `mapcairn-view-change` and turns a layer on, and checks each one in the page. |
 
-Checks for Svelte and Angular are planned for the same release, and this page lists them once they run. Each check installs the newest release of its framework that the three-day minimum release age allows when it runs. It does not cover older versions of a framework.
+Checks for Svelte and Angular are planned for the same release, and this page lists them once they run. Each check runs one version of its framework, the one the repository's lockfile holds, and does not cover older versions.
 
 ## Browsers
 

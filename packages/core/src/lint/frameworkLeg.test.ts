@@ -34,15 +34,53 @@ const EXAMPLE = {
   devDependencies: { vite: "^8.4.0" },
 };
 
-describe("frameworkManifest", () => {
-  const manifest = frameworkManifest({ example: EXAMPLE, tarballs: TARBALLS });
+/** The packages of the root lockfile the throwaway app takes versions from. */
+const LOCK = {
+  packages: {
+    "node_modules/vue": { version: "3.5.46" },
+    "node_modules/vite": { version: "8.4.0" },
+    "node_modules/react": { version: "19.3.1" },
+    "node_modules/react-dom": { version: "19.3.1" },
+    "node_modules/maplibre-gl": { version: "6.19.0" },
+    // A version the example holds on its own, which wins over the root's.
+    "examples/vue/node_modules/vite": { version: "8.4.2" },
+  },
+};
 
-  it("installs the umbrella from its tarball and keeps the example's own ranges for the rest", () => {
+const FOLDER = "examples/vue";
+
+describe("frameworkManifest", () => {
+  const manifest = frameworkManifest({
+    example: EXAMPLE,
+    folder: FOLDER,
+    tarballs: TARBALLS,
+    lock: LOCK,
+  });
+
+  it("installs the umbrella from its tarball and every other package at the version the lockfile holds", () => {
     expect(manifest.dependencies).toEqual({
       "@mapcairn/sdk": "file:../tarballs/mapcairn-sdk-0.0.0.tgz",
-      vue: "^3.5.46",
+      vue: "3.5.46",
+      react: "19.3.1",
+      "react-dom": "19.3.1",
+      "maplibre-gl": "6.19.0",
     });
-    expect(manifest.devDependencies).toEqual({ vite: "^8.4.0" });
+  });
+
+  it("takes a version the example holds on its own from its own folder first", () => {
+    expect(manifest.devDependencies).toEqual({ vite: "8.4.2" });
+  });
+
+  it("fails when a package the example lists is not in the lockfile", () => {
+    const { "node_modules/vue": _vue, ...without } = LOCK.packages;
+    expect(() =>
+      frameworkManifest({
+        example: EXAMPLE,
+        folder: FOLDER,
+        tarballs: TARBALLS,
+        lock: { packages: without },
+      }),
+    ).toThrow(/lockfile has no version of vue/);
   });
 
   it("overrides every packed package, so the umbrella's own dependencies are tarballs too", () => {
@@ -68,14 +106,24 @@ describe("frameworkManifest", () => {
       dependencies: { ...EXAMPLE.dependencies, "@mapcairn/core": "0.2.0" },
     };
     expect(() =>
-      frameworkManifest({ example: other, tarballs: TARBALLS }),
+      frameworkManifest({
+        example: other,
+        folder: FOLDER,
+        tarballs: TARBALLS,
+        lock: LOCK,
+      }),
     ).toThrow(/lists only @mapcairn\/sdk/);
   });
 
   it("fails when the umbrella has no tarball", () => {
     const { sdk: _sdk, ...without } = TARBALLS;
     expect(() =>
-      frameworkManifest({ example: EXAMPLE, tarballs: without }),
+      frameworkManifest({
+        example: EXAMPLE,
+        folder: FOLDER,
+        tarballs: without,
+        lock: LOCK,
+      }),
     ).toThrow(/no tarball for sdk/);
   });
 });
