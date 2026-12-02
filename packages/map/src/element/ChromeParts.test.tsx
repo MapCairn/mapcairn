@@ -12,7 +12,7 @@ import {
 } from "@mapcairn/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { endStackContent } from "../chrome/EndStack/endStackContent";
 import { endStackMinHeightForZoom } from "../chrome/EndStack/endStackHeight";
 import { FocusRegistryProvider } from "../chrome/focusRegistry";
@@ -158,6 +158,31 @@ describe("ChromeEndStack", () => {
 
     expect(zoomGroup()).toBeInTheDocument();
   });
+
+  it("keeps the same Zoom in button, and its focus, while a status message changes the stack's own height", () => {
+    const tall = needed + 150;
+    const { rerenderChrome } = renderChrome(
+      withSurface(
+        surface({ endStackMaxHeight: tall, endStackZoomHeight: needed }),
+        stack(),
+      ),
+    );
+    const zoomIn = screen.getByRole("button", { name: "Zoom in" });
+    zoomIn.focus();
+
+    rerenderChrome(
+      withSurface(
+        surface({
+          endStackMaxHeight: needed - 100,
+          endStackZoomHeight: needed,
+        }),
+        stack(),
+      ),
+    );
+
+    expect(screen.getByRole("button", { name: "Zoom in" })).toBe(zoomIn);
+    expect(zoomIn).toHaveFocus();
+  });
 });
 
 describe("ChromeMapKey", () => {
@@ -228,32 +253,40 @@ describe("ChromeTourCard", () => {
     return <ChromeTourCard tour={tour} welcome={WELCOME} ending={ENDING} />;
   }
 
+  let services = createFakeServices();
+  beforeEach(() => {
+    // Taking the tour stores that it was seen, so each test starts a new visit.
+    services = createFakeServices();
+  });
+  const tree = (tourHidden: boolean) => (
+    <ServicesProvider services={services}>
+      <LiveRegionProvider>
+        <FocusRegistryProvider focusMap={vi.fn()}>
+          {withSurface(surface({ tourHidden }), <Card />)}
+        </FocusRegistryProvider>
+      </LiveRegionProvider>
+    </ServicesProvider>
+  );
+  const heading = () => screen.getByRole("heading", { name: "Find a place" });
+
   function takeTour(tourHidden: boolean) {
-    render(
-      <ServicesProvider services={createFakeServices()}>
-        <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={vi.fn()}>
-            {withSurface(surface({ tourHidden }), <Card />)}
-          </FocusRegistryProvider>
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
+    const view = render(tree(tourHidden));
     fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+    return view;
   }
 
   it("takes focus for a step heading while its slot shows", () => {
     takeTour(false);
 
-    expect(document.activeElement).toBe(
-      screen.getByRole("heading", { name: "Find a place" }),
-    );
+    expect(document.activeElement).toBe(heading());
   });
 
-  it("takes no focus while its slot is hidden", () => {
-    takeTour(true);
+  it("takes no focus while its slot is hidden, and takes it once the slot shows", () => {
+    const view = takeTour(true);
+    expect(document.activeElement).not.toBe(heading());
 
-    expect(document.activeElement).not.toBe(
-      screen.getByRole("heading", { name: "Find a place" }),
-    );
+    view.rerender(tree(false));
+
+    expect(document.activeElement).toBe(heading());
   });
 });

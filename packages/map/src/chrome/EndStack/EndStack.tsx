@@ -37,9 +37,9 @@ export interface EndStackProps {
   /**
    * The height, in CSS pixels, the chrome leaves for the stack. Below the
    * height the buttons need, the zoom group yields unless the setting forces
-   * it. Left out, the stack has all the room it needs.
+   * it. Pass `Number.POSITIVE_INFINITY` for no limit.
    */
-  readonly availableHeight?: number;
+  readonly availableHeight: number;
   /** Map bearing in degrees clockwise from north. */
   readonly bearing: number;
   /** Turns the map back to north. The compass button that calls it is shown only while the bearing is not zero. */
@@ -115,7 +115,7 @@ export function EndStack({
   content,
   zoomButtons,
   finePointer,
-  availableHeight = Number.POSITIVE_INFINITY,
+  availableHeight,
   bearing,
   onResetBearing,
   mapOptionsOpen = false,

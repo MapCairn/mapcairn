@@ -40,6 +40,7 @@ function props(overrides: Partial<EndStackProps> = {}): EndStackProps {
     content: WORDS,
     zoomButtons: null,
     finePointer: true,
+    availableHeight: Number.POSITIVE_INFINITY,
     bearing: 0,
     onResetBearing: vi.fn(),
     mapOptionsOpen: false,
@@ -353,8 +354,8 @@ describe("EndStack", () => {
       expect(zoomGroup()).toBeInTheDocument();
     });
 
-    it("has all the room it needs where no height is given", () => {
-      renderChrome(part());
+    it("has all the room it needs with no limit", () => {
+      renderChrome(part({ availableHeight: Number.POSITIVE_INFINITY }));
 
       expect(zoomGroup()).toBeInTheDocument();
     });
