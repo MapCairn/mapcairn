@@ -1,65 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  announceFeaturesFound,
-  announceLayerOn,
-  announceLayersTurnedBackOn,
-  announceLayersTurnedOff,
-  announceTilesRecovered,
-  announceTilesSlow,
-  announceTilesUnavailable,
-  announceTilesWrongFormat,
-  type Bounds,
-  describeChosenTime,
-  type IdentifyTarget,
-  isRasterTileLayer,
-  isVectorTileLayer,
-  type LayerAttribution,
-  type LayersUrlState,
-  loadsFeatures,
-  readyLayers,
-  textOrMessage,
+import type {
+  Bounds,
+  IdentifyTarget,
+  LayerAttribution,
+  LayersUrlState,
 } from "@mapcairn/core";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useMessages, useOnline, useServices } from "../services";
 import { useAnnounce } from "../ui/LiveRegion";
-import { type CatalogueView, catalogueView, loadFailed } from "./catalogueView";
-import {
-  applyCatalogue,
-  type CatalogueNotice,
-  initialState,
-  reportedTilesFor,
-  tilesOf,
-  withControl,
-  withEnabled,
-  withLayersOff,
-  withOpened,
-  withoutOffer,
-  withUndone,
-} from "./dataLayersState";
+import { type CatalogueView, catalogueView } from "./catalogueView";
+import { createDataLayersSession } from "./dataLayersSession";
 import {
   choicesOf,
   creditsOf,
-  featuresFor,
   layerStates,
   selectedOf,
-  stillOff,
   turnedOffOf,
   urlValueOf,
 } from "./dataLayersView";
-import { createDetailRequest } from "./detailRequest";
-import { identifiableLayers } from "./identifyRun";
-import { createIdentifyTap, type IdentifyResult } from "./identifyTap";
-import { createLayerLoads } from "./layerLoads";
+import type { IdentifyResult } from "./identifyTap";
 import type { LayerStatus } from "./layerStatus";
 import type {
   DataLayerState,
@@ -67,9 +28,7 @@ import type {
   SelectedFeature,
   TurnedOff,
 } from "./layerTypes";
-import type { LimitedLayer } from "./loadReport";
-import { viewZoomLimit, wantedLoads } from "./loadRequests";
-import { startUndoCountdown } from "./undoCountdown";
+import type { UndoHolder } from "./undoCountdown";
 
 export { IDENTIFY_TIMEOUT_MS, MAX_IDENTIFY_LAYERS } from "./identifyRun";
 export { UNDO_TIMEOUT_MS } from "./undoCountdown";
@@ -81,10 +40,8 @@ export type {
   LayerStatus,
   SelectedFeature,
   TurnedOff,
+  UndoHolder,
 };
-
-/** What can hold the countdown to an Undo offer's expiry: the pointer over its status, or focus inside it. */
-export type UndoHolder = "pointer" | "focus";
 
 /** What {@link useDataLayers} returns: the layers' state and every action on them. */
 export interface DataLayers {
@@ -297,7 +254,7 @@ export interface UseDataLayersOptions {
    * message.
    */
   readonly initial?: LayersUrlState;
-  /** The clock. Defaults to `Date.now`. */
+  /** The clock. Defaults to `Date.now`. Give one that stays the same for the section's life. */
   readonly now?: () => number;
 }
 
@@ -307,8 +264,9 @@ export interface UseDataLayersOptions {
  * catalogue as a store, so the layers appear when a catalogue that loads
  * becomes ready; while it is loading or has failed there are none, and the
  * layers a link names wait for the first list. Each list that arrives is
- * reconciled with the choices in the same render, before anything is drawn
- * or requested: a layer that arrives has its controls' defaults, one that
+ * reconciled with the choices by the session, before the snapshot that
+ * carries it is published, so nothing is drawn or requested from a layer
+ * without them: a layer that arrives has its controls' defaults, one that
  * changed keeps the values that are still valid, and an enabled one that went
  * is turned off as `setEnabled(id, false)` turns it off and said once.
  *
@@ -322,580 +280,74 @@ export interface UseDataLayersOptions {
  *   region, failures assertively and a tile layer that is slow or has no
  *   tiles, and its recovery, politely. Turning a layer off clears its features, its open card
  *   and its affected area.
+ *
+ *   The state and the effects are a `createDataLayersSession`; this hook
+ *   reads it as a store and connects it while it is mounted. The services
+ *   (the layer catalogue and the layer source) and `options.initial` are
+ *   fixed for the section's life: the session is made once, and the element's
+ *   mount gives one set of services for as long as it lasts. A language change
+ *   changes the messages, not the services. `options.now` is a clock that
+ *   stays the same for the section's life, as `Date.now` does; a different
+ *   one is only picked up after the next commit.
  */
 export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   const { layers: catalogue, layerSource } = useServices();
   const { language } = useMessages();
   const collator = useMemo(() => new Intl.Collator(language), [language]);
-  const announce = useAnnounce();
-  const now = useCallback(() => (options.now ?? Date.now)(), [options.now]);
-  // Read when a load fails, not when it starts, and kept out of the load
-  // effect's dependencies so the connection coming and going starts no load.
-  const onlineRef = useLatestRef(useOnline());
-  const isOffline = useCallback(() => !onlineRef.current, [onlineRef]);
-  const catalogueState = useSyncExternalStore(
-    catalogue.subscribe,
-    catalogue.getState,
-    catalogue.getState,
+  const latest = useLatestRef({
+    announce: useAnnounce(),
+    online: useOnline(),
+    now: options.now ?? Date.now,
+  });
+  // The session is made once, so it keeps the services and the link it began with.
+  const [session] = useState(() =>
+    createDataLayersSession({
+      catalogue,
+      layerSource,
+      initial: options.initial,
+      now: () => latest.current.now(),
+      announce: () => latest.current.announce,
+      isOffline: () => !latest.current.online,
+    }),
   );
-  const definitions = readyLayers(catalogueState);
-  // Fixed at mount: only a catalogue that was not ready then makes a note of a
-  // link layer it does not have, or says its first list is empty.
-  const [awaited] = useState(catalogueState.status !== "ready");
-  const [stored, setState] = useState(() =>
-    initialState(options.initial, catalogueState, awaited, now()),
+  const {
+    state,
+    catalogue: catalogueState,
+    awaited,
+    definitions,
+    byId,
+  } = useSyncExternalStore(
+    session.subscribe,
+    session.getSnapshot,
+    session.getSnapshot,
   );
-  // A new catalogue state is taken in during this render, so no render sees
-  // its layers before their controls and choices are in step with them.
-  let state = stored;
-  if (stored.reconciled !== catalogueState) {
-    state = applyCatalogue(stored, catalogueState, awaited, now());
-    setState(state);
-  }
+  useEffect(() => session.connect(), [session]);
   const statusView = useMemo(
     () => catalogueView(catalogueState, awaited),
     [catalogueState, awaited],
   );
-  const retryCatalogue = useCallback(() => {
-    if (loadFailed(catalogue.getState())) {
-      void catalogue.refresh();
-    }
-  }, [catalogue]);
-  /**
-   * What the handlers below read. It follows the last committed state, set in
-   * a layout effect so a render React throws away (a transition that
-   * suspends) never leaves its state here, and before any effect of the
-   * same commit runs. A layout effect of a child that calls a handler in the
-   * same commit would still see the previous state; the handlers are only
-   * called from events and the map's callbacks.
-   */
-  const stateRef = useRef(state);
-  useLayoutEffect(() => {
-    stateRef.current = state;
-  }, [state]);
-  const byId = useMemo(
-    () => new Map(definitions.map((definition) => [definition.id, definition])),
-    [definitions],
-  );
-  const latest = useLatestRef({
-    announce,
-    definitions,
-    now,
-    isOffline,
-    layerSource,
-  });
-  const [loads] = useState(() =>
-    createLayerLoads({
-      layerSource,
-      update: setState,
-      now: () => latest.current.now(),
-      isOffline: () => latest.current.isOffline(),
-      announce: () => latest.current.announce,
-    }),
-  );
-  const [detailRequest] = useState(() =>
-    createDetailRequest({
-      layerSource,
-      update: setState,
-      announce: () => latest.current.announce,
-    }),
-  );
-  const [identifyTap] = useState(() =>
-    createIdentifyTap({
-      layerSource,
-      getState: () => stateRef.current,
-      update: setState,
-      definitions: () => latest.current.definitions,
-      now: () => latest.current.now(),
-      announce: () => latest.current.announce,
-    }),
-  );
-
-  const wanted = wantedLoads({
-    enabled: state.enabled,
-    definitions: byId,
-    controls: state.controls,
-    retries: state.retries,
-    view: state.view,
-    windows: loads.windows,
-    now: now(),
-  });
-  const signature = wanted.map(({ id, key }) => `${id} ${key}`).join("\n");
-
-  // Layers outside their zoom window, so each is told once which way to zoom.
-  const limited = state.enabled.flatMap((id): LimitedLayer[] => {
-    const definition = byId.get(id);
-    const limit = definition && viewZoomLimit(definition, state.view);
-    return definition && limit ? [{ definition, limit }] : [];
-  });
-  const limitedSignature = limited
-    .map(({ definition, limit }) => `${definition.id} ${limit.kind}`)
-    .join("\n");
-
-  // A tap's request for a layer that has been turned off, left the catalogue or
-  // changed its tiles in the meantime is aborted: what it would find describes
-  // imagery that is no longer shown.
-  const identifiable = identifiableLayers({
-    definitions,
-    enabled: state.enabled,
-    controls: state.controls,
-    now: now(),
-  });
-  const identifiableSignature = identifiable
-    .map(({ definition, tiles }) => `${definition.id} ${tiles}`)
-    .join("\n");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the signature is the trigger; everything else is read through refs or is stable.
-  useEffect(() => {
-    identifyTap.abortStale();
-  }, [identifiableSignature]);
-
-  // Remembers the windows asked for, and forgets those of layers that no
-  // longer ask (turned off, or too far out). It runs after every commit: that
-  // is cheap, and it needs no dependency list to keep in step with `wanted`.
-  useEffect(() => {
-    loads.remember(wanted);
-  });
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the signatures are the triggers; everything else is read through refs or is stable.
-  useEffect(() => {
-    loads.reportZoomLimits(limited);
-  }, [limitedSignature]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the signature is the trigger; everything else is read through refs or is stable.
-  useEffect(() => {
-    loads.sync(wanted);
-  }, [signature]);
-
-  // The offer to undo lets go after UNDO_TIMEOUT_MS, counted from when it was
-  // made, and waits while the person is on it. It is state, not a ui timer:
-  // the section unmounts when the sheet closes, and a stale offer must not
-  // be there when it opens again.
-  const offer = state.undo;
-  const [undoHolds, setUndoHolds] = useState<Record<UndoHolder, boolean>>({
-    pointer: false,
-    focus: false,
-  });
-  const undoHeld = undoHolds.pointer || undoHolds.focus;
-  useEffect(() => {
-    if (!offer || undoHeld) {
-      return;
-    }
-    return startUndoCountdown(offer, (expired) =>
-      setState((previous) => withoutOffer(previous, expired)),
-    );
-  }, [offer, undoHeld]);
-
-  useEffect(
-    () => () => {
-      loads.dispose();
-      identifyTap.dispose();
-      detailRequest.abort();
-    },
-    [detailRequest, identifyTap, loads],
-  );
-
-  /** Drops what the hook holds outside the state for these layers: their open request for an affected area, and what they last said. */
-  const forgetLayers = useCallback(
-    (ids: ReadonlySet<string>) => {
-      const detail = stateRef.current.detail;
-      if (detail && ids.has(detail.layerId)) {
-        detailRequest.abort();
-      }
-      loads.forget(ids);
-    },
-    [detailRequest, loads],
-  );
-
-  // Says a change to the catalogue, once, and lets go of what the layers that
-  // went had in flight. The change is in the state, not in the render that
-  // found it, so a render that React repeats or throws away says nothing.
-  const spokenNotice = useRef<CatalogueNotice | null>(null);
-  const notice = state.notice;
-  useEffect(() => {
-    if (!notice || spokenNotice.current === notice) {
-      return;
-    }
-    spokenNotice.current = notice;
-    // The change already closed the affected area of a layer that went, so no
-    // request for an area should stay open.
-    if (stateRef.current.detail === null) {
-      detailRequest.abort();
-    }
-    forgetLayers(new Set(notice.gone));
-    announce(notice.message, {
-      priority: notice.priority,
-      keep: notice.keep,
-    });
-  }, [notice, forgetLayers, announce, detailRequest]);
-
-  const setEnabled = useCallback(
-    (id: string, enabled: boolean) => {
-      const definition = byId.get(id);
-      const current = stateRef.current;
-      if (!definition || current.enabled.includes(id) === enabled) {
-        return;
-      }
-      const ids = new Set([id]);
-      forgetLayers(ids);
-      setState((previous) => withEnabled(previous, id, enabled));
-      if (enabled && !loadsFeatures(definition)) {
-        announce(announceLayerOn(textOrMessage(definition.name)), {
-          priority: "polite",
-          keep: true,
-        });
-      }
-    },
-    [announce, byId, forgetLayers],
-  );
-
-  const turnOff = useCallback(
-    (ids: readonly string[], offOptions: { readonly group?: string } = {}) => {
-      const current = stateRef.current;
-      const leaving = new Set(
-        ids.filter((id) => byId.has(id) && current.enabled.includes(id)),
-      );
-      if (leaving.size === 0) {
-        return;
-      }
-      forgetLayers(leaving);
-      setState((previous) =>
-        withLayersOff(previous, leaving, offOptions.group ?? null),
-      );
-      announce(announceLayersTurnedOff(leaving.size), {
-        priority: "polite",
-        keep: true,
-      });
-    },
-    [announce, byId, forgetLayers],
-  );
-
-  const undoTurnOff = useCallback(() => {
-    const { undo, enabled } = stateRef.current;
-    if (!undo) {
-      return;
-    }
-    const returning = stillOff(undo, enabled, byId);
-    forgetLayers(new Set(returning));
-    // Read from `previous`, so two calls before a render add nothing twice.
-    setState((previous) => withUndone(previous, undo, byId));
-    if (returning.length > 0) {
-      announce(announceLayersTurnedBackOn(returning.length), {
-        priority: "polite",
-        keep: true,
-      });
-    }
-  }, [announce, byId, forgetLayers]);
-
-  const holdUndo = useCallback(
-    (by: UndoHolder) => setUndoHolds((holds) => ({ ...holds, [by]: true })),
-    [],
-  );
-  const releaseUndo = useCallback(
-    (by: UndoHolder) => setUndoHolds((holds) => ({ ...holds, [by]: false })),
-    [],
-  );
-
-  const setControl = useCallback(
-    (id: string, controlId: string, value: string) => {
-      const definition = byId.get(id);
-      if (!definition) {
-        return;
-      }
-      setState((previous) =>
-        withControl(previous, definition, controlId, value, now()),
-      );
-    },
-    [byId, now],
-  );
-
-  const reportTilesSlow = useCallback(
-    (id: string, tiles: string) => {
-      const definition = byId.get(id);
-      const current = stateRef.current;
-      if (
-        !definition ||
-        !isRasterTileLayer(definition) ||
-        !current.enabled.includes(id) ||
-        current.tilesSlow[id] === tiles ||
-        current.tilesUnavailable[id] === tiles
-      ) {
-        return;
-      }
-      if (tilesOf(definition, current.controls[id] ?? {}, now()) !== tiles) {
-        return;
-      }
-      setState((previous) => ({
-        ...previous,
-        tilesSlow: { ...previous.tilesSlow, [id]: tiles },
-      }));
-      announce(announceTilesSlow(textOrMessage(definition.name)), {
-        priority: "polite",
-        keep: true,
-      });
-    },
-    [announce, byId, now],
-  );
-
-  const reportTilesUnavailable = useCallback(
-    (id: string, tiles: string) => {
-      const definition = byId.get(id);
-      const current = stateRef.current;
-      if (
-        !definition ||
-        !isRasterTileLayer(definition) ||
-        !current.enabled.includes(id) ||
-        current.tilesUnavailable[id] === tiles
-      ) {
-        return;
-      }
-      const controls = current.controls[id] ?? {};
-      if (tilesOf(definition, controls, now()) !== tiles) {
-        return;
-      }
-      setState((previous) => ({
-        ...previous,
-        tilesUnavailable: { ...previous.tilesUnavailable, [id]: tiles },
-        tilesSlow: reportedTilesFor(previous.tilesSlow, id, null),
-      }));
-      announce(
-        announceTilesUnavailable(
-          textOrMessage(definition.name),
-          describeChosenTime(definition, controls),
-        ),
-        { priority: "polite" },
-      );
-    },
-    [announce, byId, now],
-  );
-
-  const reportTilesWrongFormat = useCallback(
-    (id: string, tiles: string) => {
-      const definition = byId.get(id);
-      const current = stateRef.current;
-      if (
-        !definition ||
-        !isVectorTileLayer(definition) ||
-        !current.enabled.includes(id) ||
-        current.tilesWrongFormat[id] === tiles
-      ) {
-        return;
-      }
-      if (tilesOf(definition, current.controls[id] ?? {}, now()) !== tiles) {
-        return;
-      }
-      setState((previous) => ({
-        ...previous,
-        tilesWrongFormat: { ...previous.tilesWrongFormat, [id]: tiles },
-      }));
-      announce(announceTilesWrongFormat(textOrMessage(definition.name)), {
-        priority: "polite",
-      });
-    },
-    [announce, byId, now],
-  );
-
-  const reportTilesRecovered = useCallback(
-    (id: string, tiles: string) => {
-      const definition = byId.get(id);
-      const current = stateRef.current;
-      if (
-        !definition ||
-        (current.tilesUnavailable[id] !== tiles &&
-          current.tilesSlow[id] !== tiles &&
-          current.tilesWrongFormat[id] !== tiles)
-      ) {
-        return;
-      }
-      setState((previous) => ({
-        ...previous,
-        tilesUnavailable: reportedTilesFor(previous.tilesUnavailable, id, null),
-        tilesSlow: reportedTilesFor(previous.tilesSlow, id, null),
-        tilesWrongFormat: reportedTilesFor(previous.tilesWrongFormat, id, null),
-      }));
-      announce(announceTilesRecovered(textOrMessage(definition.name)), {
-        priority: "polite",
-        keep: true,
-      });
-    },
-    [announce, byId],
-  );
-
-  const setSort = useCallback((id: string, sortId: string) => {
-    setState((previous) => ({
-      ...previous,
-      sorts: { ...previous.sorts, [id]: sortId },
-    }));
-  }, []);
-
-  const retry = useCallback((id: string) => {
-    setState((previous) => ({
-      ...previous,
-      retries: { ...previous.retries, [id]: (previous.retries[id] ?? 0) + 1 },
-    }));
-  }, []);
-
-  const cancelIdentify = identifyTap.cancel;
-
-  const select = useCallback(
-    (
-      layerId: string,
-      featureId: string | null,
-      selectOptions: {
-        readonly focus?: boolean;
-        readonly keepChoices?: boolean;
-      } = {},
-    ) => {
-      // A card opened another way wins over a lookup still waiting: its late
-      // answer must not replace the card or take focus from it.
-      if (featureId !== null) {
-        cancelIdentify();
-      }
-      setState((previous) => {
-        const snapshot =
-          featureId === null
-            ? undefined
-            : featuresFor(
-                previous.identified,
-                layerId,
-                previous.results[layerId]?.features,
-              )?.find((item) => item.id === featureId);
-        return {
-          ...previous,
-          selection:
-            featureId === null
-              ? null
-              : { layerId, featureId, ...(snapshot ? { snapshot } : {}) },
-          choices:
-            featureId !== null && selectOptions.keepChoices
-              ? previous.choices
-              : null,
-          focusRequest: previous.focusRequest + (selectOptions.focus ? 1 : 0),
-        };
-      });
-    },
-    [cancelIdentify],
-  );
-
-  const choose = useCallback(
-    (
-      hits: readonly { readonly layerId: string; readonly featureId: string }[],
-      chooseOptions: { readonly focus?: boolean } = {},
-    ) => {
-      const { results } = stateRef.current;
-      const seen = new Set<string>();
-      const found = hits.filter((hit) => {
-        const key = `${hit.layerId}\u0000${hit.featureId}`;
-        if (
-          seen.has(key) ||
-          !results[hit.layerId]?.features.some(
-            (item) => item.id === hit.featureId,
-          )
-        ) {
-          return false;
-        }
-        seen.add(key);
-        return true;
-      });
-      const [only] = found;
-      if (!only) {
-        return;
-      }
-      if (found.length === 1) {
-        select(only.layerId, only.featureId, chooseOptions);
-        return;
-      }
-      cancelIdentify();
-      setState((previous) =>
-        withOpened(previous, found, chooseOptions.focus === true),
-      );
-      announce(announceFeaturesFound(found.length), {
-        priority: "polite",
-        keep: true,
-      });
-    },
-    [announce, cancelIdentify, select],
-  );
-
-  const identifyAt = identifyTap.identifyAt;
-
-  const backToChoices = useCallback(
-    (backOptions: { readonly focus?: boolean } = {}) => {
-      setState((previous) =>
-        previous.choices
-          ? {
-              ...previous,
-              selection: null,
-              detail: null,
-              focusRequest: previous.focusRequest + (backOptions.focus ? 1 : 0),
-            }
-          : previous,
-      );
-    },
-    [],
-  );
-
-  const setView = useCallback((area: Bounds, zoom: number) => {
-    setState((previous) => {
-      const last = previous.view;
-      return last &&
-        last.zoom === zoom &&
-        last.area.west === area.west &&
-        last.area.south === area.south &&
-        last.area.east === area.east &&
-        last.area.north === area.north
-        ? previous
-        : { ...previous, view: { area, zoom } };
-    });
-  }, []);
-
-  const consumeFocus = useCallback(() => {
-    setState((previous) =>
-      previous.focusHandled === previous.focusRequest
-        ? previous
-        : { ...previous, focusHandled: previous.focusRequest },
-    );
-  }, []);
-
-  const hideDetail = detailRequest.hide;
-
-  const showDetail = useCallback(
-    (layerId: string, featureId: string) => {
-      const definition = byId.get(layerId);
-      const feature = stateRef.current.results[layerId]?.features.find(
-        (item) => item.id === featureId,
-      );
-      if (definition && feature) {
-        detailRequest.show(definition, feature);
-      }
-    },
-    [byId, detailRequest],
-  );
+  const { now } = session;
 
   const layers = useMemo(
     () => layerStates(definitions, state, collator),
     [collator, definitions, state],
   );
-
   const selected = useMemo(
     () => selectedOf(layers, state.identified, state.selection),
     [layers, state.identified, state.selection],
   );
-
   const choices = useMemo(
     () => choicesOf(layers, state.identified, state.choices),
     [layers, state.identified, state.choices],
   );
-
   const turnedOff = useMemo(
-    () => turnedOffOf(offer, state.enabled, byId),
-    [offer, state.enabled, byId],
+    () => turnedOffOf(state.undo, state.enabled, byId),
+    [state.undo, state.enabled, byId],
   );
-
   const urlValue = useMemo(
     () => urlValueOf(state.enabled, state.controls, state.link),
     [state.enabled, state.controls, state.link],
   );
-
   const year = String(new Date(now()).getUTCFullYear());
   const credits = useMemo(
     () => creditsOf(state.enabled, byId, year),
@@ -905,37 +357,37 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
   return {
     layers,
     catalogue: statusView,
-    retryCatalogue,
+    retryCatalogue: session.retryCatalogue,
     selected,
     choices,
     detail: state.detail,
     focusRequest: state.focusRequest,
     focusPending: state.focusRequest > state.focusHandled,
-    consumeFocus,
+    consumeFocus: session.consumeFocus,
     urlValue,
     credits,
     now,
-    setEnabled,
-    turnOff,
+    setEnabled: session.setEnabled,
+    turnOff: session.turnOff,
     turnedOff,
-    undoTurnOff,
-    holdUndo,
-    releaseUndo,
-    setControl,
-    setSort,
-    retry,
-    reportTilesSlow,
-    reportTilesUnavailable,
-    reportTilesWrongFormat,
-    reportTilesRecovered,
-    select,
-    choose,
-    identifyAt,
-    cancelIdentify,
+    undoTurnOff: session.undoTurnOff,
+    holdUndo: session.holdUndo,
+    releaseUndo: session.releaseUndo,
+    setControl: session.setControl,
+    setSort: session.setSort,
+    retry: session.retry,
+    reportTilesSlow: session.reportTilesSlow,
+    reportTilesUnavailable: session.reportTilesUnavailable,
+    reportTilesWrongFormat: session.reportTilesWrongFormat,
+    reportTilesRecovered: session.reportTilesRecovered,
+    select: session.select,
+    choose: session.choose,
+    identifyAt: session.identifyAt,
+    cancelIdentify: session.cancelIdentify,
     identifying: state.identifying,
-    backToChoices,
-    setView,
-    showDetail,
-    hideDetail,
+    backToChoices: session.backToChoices,
+    setView: session.setView,
+    showDetail: session.showDetail,
+    hideDetail: session.hideDetail,
   };
 }

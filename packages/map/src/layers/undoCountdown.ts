@@ -2,6 +2,9 @@
 // Copyright MapCairn contributors
 import type { UndoOffer } from "./layerTypes";
 
+/** What can hold the countdown to an Undo offer's expiry: the pointer over its status, or focus inside it. */
+export type UndoHolder = "pointer" | "focus";
+
 /**
  * How long the Undo after turning layers off stays on offer, in milliseconds.
  * It is not shorter than a status message's shortest stay, so there is time to
