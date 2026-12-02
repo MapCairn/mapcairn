@@ -100,14 +100,20 @@ describe("useSheetPartServices", () => {
   });
 
   it("hands Help the device's pointer and Settings its own, with no languages when the host offers none", () => {
-    const fine = createFakeServices();
-    fine.fakes.preferences.set({ finePointer: false });
-    const parts = read({ services: fine });
+    const touch = createFakeServices();
+    touch.fakes.preferences.set({ finePointer: false });
+    const mouse = createFakeServices();
+    mouse.fakes.preferences.set({ finePointer: true });
 
-    expect(parts.help.finePointer).toBe(false);
-    expect(parts.settings.finePointer).toBe(false);
-    expect(parts.settings.offered).toEqual([]);
-    expect(parts.settings.persistent).toBe(fine.settings.persistent);
+    const onTouch = read({ services: touch });
+    const onMouse = read({ services: mouse });
+
+    expect(onTouch.help.finePointer).toBe(false);
+    expect(onTouch.settings.finePointer).toBe(false);
+    expect(onMouse.help.finePointer).toBe(true);
+    expect(onMouse.settings.finePointer).toBe(true);
+    expect(onTouch.settings.offered).toEqual([]);
+    expect(onTouch.settings.persistent).toBe(touch.settings.persistent);
   });
 
   it("hands the Save image section the map's engine, or none outside a map", () => {
