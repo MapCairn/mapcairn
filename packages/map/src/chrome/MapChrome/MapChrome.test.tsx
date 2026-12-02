@@ -318,12 +318,48 @@ describe("MapChrome layout", () => {
     resize(390, 800);
     expect(cssVar(chromeVars.bottomEndRise)).toBe("0px");
 
-    // The readout grows as the cursor coordinates appear. No `act`: the rise
-    // must already be on the root when the callback returns, so the popover is
-    // never painted at the old rise beside the new readout.
-    place("bottom-start", 800 - 12 - 68, 68);
-    observers.trigger();
+    // The readout grows as the cursor coordinates appear. The callback runs
+    // outside `act`, so React has not rendered when it returns: the rise must
+    // already be on the root, so the popover is never painted at the old rise
+    // beside the new readout.
+    const environment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    environment.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      place("bottom-start", 800 - 12 - 68, 68);
+      observers.trigger();
+      expect(cssVar(chromeVars.bottomEndRise)).toBe("24px");
+    } finally {
+      environment.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    act(() => {});
     expect(cssVar(chromeVars.bottomEndRise)).toBe("24px");
+  });
+
+  it("measures the rise again when a lift changes with no slot resized, and keeps the lifts for the next observer callback", () => {
+    mount();
+    resize(1440, 900, 0, 68);
+    span("bottom-start", 12, 112);
+    span("bottom-end", 1384, 44);
+    // The readout starts 24 px above the credits' slot.
+    expect(cssVar(chromeVars.bottomEndRise)).toBe("24px");
+
+    // A toolbar that reaches the end slot and not the readout lifts only the
+    // end slot, which then no longer sits below the readout's top.
+    place("bottom-centre", 900 - 12 - 150, 150, 400);
+    span("bottom-centre", 1000, 400);
+    act(() => {
+      observers.trigger();
+    });
+    expect(cssVar(chromeVars.bottomEndRaise)).toBe(`${-(150 + 12)}px`);
+    expect(cssVar(chromeVars.bottomEndRise)).toBe("0px");
+
+    // The readout grows again, through the observer alone: the rise is worked
+    // out at the lifts already in force, not at none.
+    place("bottom-start", 900 - 12 - 400, 400);
+    act(() => {
+      observers.trigger();
+    });
+    expect(cssVar(chromeVars.bottomEndRise)).toBe(`${400 - 44 - 162}px`);
   });
 
   it("keeps the rise and measures the rooms from the lifted row while the sheet lifts it", () => {
