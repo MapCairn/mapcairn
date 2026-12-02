@@ -1634,11 +1634,13 @@ describe("MapView as the focus target of a status message", () => {
     const dismiss = screen.getAllByRole("button", { name: "Dismiss" });
     dismiss[1]?.focus();
     fireEvent.click(dismiss[1] as HTMLElement);
+    await Promise.resolve();
     expect(document.activeElement).toBe(screen.getByTestId("two"));
     // Focus the first message from the page, not from the second map.
     (document.activeElement as HTMLElement).blur();
     dismiss[0]?.focus();
     fireEvent.click(dismiss[0] as HTMLElement);
+    await Promise.resolve();
     expect(document.activeElement).toBe(screen.getByTestId("one"));
   });
 });
