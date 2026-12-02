@@ -3,7 +3,6 @@
 import {
   createFakeServices,
   FakeMessageCatalogue,
-  type TourSnapshot,
   type TourStep,
 } from "@mapcairn/core";
 import {
@@ -13,7 +12,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FocusRegistryProvider, useFocusTarget } from "../../chrome";
 import {
@@ -25,7 +24,7 @@ import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { TourCard } from "./TourCard";
 import { elementHost } from "./TourCard.css";
-import { useTour } from "./useTour";
+import { layersOn, useControlledTour } from "./tourControllerHarness";
 
 const STEPS: readonly TourStep[] = [
   {
@@ -53,14 +52,10 @@ const ENDING = { heading: "Tour finished", text: "Help can start it again." };
 
 let latestStart: () => void = () => {};
 
-function Harness({ offer }: { offer: boolean }) {
-  const [snapshot, setSnapshot] = useState<TourSnapshot>({
-    layersOn: 0,
-    projection: "flat",
-    surface: "none",
-  });
-  const tour = useTour({ steps: STEPS, version: 2, offer, snapshot });
-  latestStart = tour.start;
+function Harness() {
+  const { controller, tour } = useControlledTour({ steps: STEPS, version: 2 });
+  const layers = useRef<string[]>([]);
+  latestStart = controller.startTour;
   const register = useFocusTarget("map-options");
   return (
     <>
@@ -69,21 +64,14 @@ function Harness({ offer }: { offer: boolean }) {
       </button>
       <button
         type="button"
-        onClick={() =>
-          setSnapshot((current) => ({
-            ...current,
-            layersOn: current.layersOn + 1,
-          }))
-        }
+        onClick={() => {
+          layers.current.push(`layer-${layers.current.length}`);
+          controller.layersChanged(layersOn(...layers.current));
+        }}
       >
         Turn a layer on
       </button>
-      <button
-        type="button"
-        onClick={() =>
-          setSnapshot((current) => ({ ...current, surface: "search" }))
-        }
-      >
+      <button type="button" onClick={controller.searchFocused}>
         Focus search
       </button>
       {tour.state.status === "off" ? null : (
@@ -118,12 +106,16 @@ function renderTour(
   services = createFakeServices(),
 ) {
   const focusMap = vi.fn();
+  if (options.offer === false) {
+    // A visitor who answered this version is not offered the tour again.
+    services.settings.set({ tourSeen: 2 });
+  }
   const view = render(
     <ServicesProvider services={services}>
       <LiveRegionProvider>
         <FocusRegistryProvider focusMap={focusMap}>
           <SurfaceHarness hidden={options.hidden ?? false}>
-            <Harness offer={options.offer ?? true} />
+            <Harness />
           </SurfaceHarness>
         </FocusRegistryProvider>
       </LiveRegionProvider>
@@ -371,7 +363,7 @@ describe("TourCard element", () => {
         <LiveRegionProvider>
           <FocusRegistryProvider focusMap={view.focusMap}>
             <SurfaceHarness hidden={false}>
-              <Harness offer />
+              <Harness />
             </SurfaceHarness>
           </FocusRegistryProvider>
         </LiveRegionProvider>
@@ -392,7 +384,7 @@ describe("TourCard element", () => {
         <LiveRegionProvider>
           <FocusRegistryProvider focusMap={view.focusMap}>
             <SurfaceHarness hidden={false}>
-              <Harness offer />
+              <Harness />
             </SurfaceHarness>
           </FocusRegistryProvider>
         </LiveRegionProvider>
@@ -518,25 +510,13 @@ describe("TourCard keyed words", () => {
   ];
 
   function KeyedHarness() {
-    const [snapshot, setSnapshot] = useState<TourSnapshot>({
-      layersOn: 0,
-      projection: "flat",
-      surface: "none",
-    });
-    const tour = useTour({
+    const { controller, tour } = useControlledTour({
       steps: KEYED_STEPS,
       version: 3,
-      offer: true,
-      snapshot,
     });
     return (
       <>
-        <button
-          type="button"
-          onClick={() =>
-            setSnapshot((current) => ({ ...current, surface: "search" }))
-          }
-        >
+        <button type="button" onClick={controller.searchFocused}>
           Focus search
         </button>
         <TourCard
@@ -603,28 +583,19 @@ describe("TourCard keyed words", () => {
       },
     });
     function Reverse() {
-      const [snapshot, setSnapshot] = useState<TourSnapshot>({
-        layersOn: 0,
-        projection: "flat",
-        surface: "none",
-      });
-      const tour = useTour({
+      const { controller } = useControlledTour({
         steps: [KEYED_STEPS[1] as TourStep, KEYED_STEPS[0] as TourStep],
         version: 3,
-        offer: true,
-        snapshot,
       });
       return (
         <>
           <button
             type="button"
-            onClick={() =>
-              setSnapshot((current) => ({ ...current, layersOn: 1 }))
-            }
+            onClick={() => controller.layersChanged(layersOn("layer"))}
           >
             Turn a layer on
           </button>
-          <button type="button" onClick={tour.start}>
+          <button type="button" onClick={controller.startTour}>
             Start
           </button>
         </>
