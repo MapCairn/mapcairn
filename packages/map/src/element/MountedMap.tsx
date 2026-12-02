@@ -33,6 +33,7 @@ import type { InterfaceBridge } from "./interfaceBridge";
 import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MountSessions } from "./mountSessions";
+import type { SheetServices } from "./sheetServices";
 import type { MapLayersState } from "./stores";
 import type { MapTool } from "./tools";
 import { WebGlUnavailable } from "./WebGlUnavailable";
@@ -61,6 +62,8 @@ export interface MountedMapProps {
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers. The sheet lists them when it is a tool. */
   readonly hasLayers: boolean;
+  /** What the sheet's Layers and Shapes sections reach the page with. */
+  readonly sheetServices: SheetServices;
   readonly onViewChange: (view: ViewState) => void;
   readonly onClick: (position: LatLng) => void;
   readonly onFeatureTap: (tap: MapFeatureTap) => void;
@@ -108,6 +111,7 @@ export function MountedMap({
   onNoticeAction,
   tools,
   hasLayers,
+  sheetServices,
   onViewChange,
   onClick,
   onFeatureTap,
@@ -231,6 +235,7 @@ export function MountedMap({
             onNoticeAction={onNoticeAction}
             tools={tools}
             hasLayers={hasLayers}
+            sheetServices={sheetServices}
             layers={layers}
             measure={measure}
             draw={draw}

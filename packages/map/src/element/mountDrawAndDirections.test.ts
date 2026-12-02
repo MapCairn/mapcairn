@@ -10,9 +10,11 @@ import {
   decodeShapes,
   emptyLayerCatalogue,
   FakeClipboard,
+  FakeFileOpener,
   FakeLayerSource,
   type FakeMapAdapter,
   FakeRoutingProvider,
+  MemorySettingsStore,
   MemoryUrlState,
   SAMPLE_FEED_LAYER,
   type Services,
@@ -501,6 +503,55 @@ describe("a shared link's shapes on a mounted map", () => {
       expect(section.textContent).toContain("nothing is uploaded.");
       expect(section.textContent).not.toContain("link");
     }
+  });
+});
+
+describe("the Shapes section's inputs on a mounted map", () => {
+  const linked = () => new MemoryUrlState({ shapes: LINKED_SHAPES });
+
+  async function shapesSection(
+    services: Partial<Services>,
+  ): Promise<HTMLElement> {
+    const mounted = await drawnMap(
+      { tools: ["draw"] },
+      { url: linked(), ...services },
+    );
+    await startDrawing(mounted);
+    (await testId(mounted.element, "draw-shapes")).click();
+    await testId(mounted.element, "shapes-export-geojson");
+    return mounted.element;
+  }
+
+  it("offers an import only where the page gave a file opener", async () => {
+    const without = await shapesSection({ fileOpener: undefined });
+    expect(without.querySelector('[data-testid="shapes-import"]')).toBeNull();
+    destroyMounted();
+    const given = await shapesSection({ fileOpener: new FakeFileOpener() });
+    await testId(given, "shapes-import");
+  });
+
+  it("fits the map to what an import added", async () => {
+    const fileOpener = new FakeFileOpener();
+    const mounted = await drawnMap(
+      { tools: ["draw"] },
+      { url: new MemoryUrlState(), fileOpener },
+    );
+    await startDrawing(mounted);
+    (await testId(mounted.element, "draw-shapes")).click();
+    const fit = vi.spyOn(mounted.adapter(), "fitBounds");
+    (await testId(mounted.element, "shapes-import")).click();
+    fileOpener.choose({ name: "a.wkt", text: "POINT (151.2 -33.9)" });
+    await vi.waitFor(() => expect(fit).toHaveBeenCalled());
+  });
+
+  it("shows lengths in the units the settings hold, and follows a change", async () => {
+    const settings = new MemorySettingsStore({ initial: { units: "metric" } });
+    const element = await shapesSection({ settings });
+    const row = () =>
+      element.querySelector('[data-testid="shapes-row"]')?.textContent ?? "";
+    await vi.waitFor(() => expect(row()).toMatch(/\bkm\b/));
+    settings.set({ units: "imperial" });
+    await vi.waitFor(() => expect(row()).toMatch(/\bmi\b/));
   });
 });
 

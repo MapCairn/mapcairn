@@ -5,13 +5,12 @@ import { useEffect, useState } from "react";
 import { useLatestRef } from "../hooks/useLatestRef";
 import {
   useClipboard,
-  useFileOpener,
-  useFileSaver,
   useMessages,
   useRoutingProvider,
   useSettings,
   useUrlState,
 } from "../services/hooks";
+import { useServices } from "../services/ServicesProvider";
 import { useAnnounce } from "../ui/LiveRegion";
 import { createDirectionsSession } from "./Directions/directionsSession";
 import {
@@ -84,10 +83,11 @@ export function useDraw({
   const unitsRef = useLatestRef(units);
   const activeRef = useLatestRef(active);
   const getAdapterRef = useLatestRef(getAdapter);
-  const fileSaverRef = useLatestRef(useFileSaver());
+  const services = useServices();
+  const fileSaverRef = useLatestRef(services.fileSaver);
   const clipboardRef = useLatestRef(useClipboard());
   const urlRef = useLatestRef(url);
-  const fileOpenerRef = useLatestRef(useFileOpener());
+  const fileOpenerRef = useLatestRef(services.fileOpener);
   const projectionRef = useLatestRef(useSettings().settings.projection);
   const [session] = useState(() =>
     createDrawSession({

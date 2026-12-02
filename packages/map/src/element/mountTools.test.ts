@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  FakeDevicePreferences,
+  FakeFileSaver,
+  FakeLayerSource,
   LocationError,
   type LocationProvider,
+  SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
   SearchError,
   type SearchProvider,
   type SearchResult,
+  type Services,
+  samplePoint,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -15,7 +21,9 @@ import {
   destroyMounted,
   drawn,
   harness,
+  mount,
   mountOn,
+  remember,
 } from "./elementTestHarness";
 import { MountMapError } from "./MountMapError";
 
@@ -547,6 +555,78 @@ describe("the sheet", () => {
     expect(element.textContent).not.toContain(
       "Open data from public providers",
     );
+  });
+
+  describe("on the page's services", () => {
+    const FEED = SAMPLE_FEED_LAYER.id;
+    const SAVEABLE = { ...SAMPLE_FEED_LAYER, saveFeatures: true };
+
+    async function layersSheet(
+      layerSource: FakeLayerSource,
+      services: Partial<Services>,
+    ) {
+      const element = container();
+      const tools = harness();
+      await drawn(
+        remember(
+          mount(
+            element,
+            {
+              tools: ["map-options"],
+              layers: [SAVEABLE],
+              services: { layerSource },
+            },
+            {
+              ...tools.dependencies,
+              decorateServices: (built: Services) => ({
+                ...built,
+                ...services,
+              }),
+            },
+          ),
+        ),
+      );
+      (await button(element, "Map options")).click();
+      const turnOn = await vi.waitFor(() => {
+        const found = element.querySelector<HTMLElement>(
+          `[data-testid="layer-${FEED}"] [role="switch"]`,
+        );
+        expect(found).not.toBeNull();
+        return found as HTMLElement;
+      });
+      turnOn.click();
+      return element;
+    }
+
+    it("saves a layer's features through the page's file saver", async () => {
+      const layerSource = new FakeLayerSource();
+      layerSource.setFeatures(FEED, [samplePoint("a")]);
+      const fileSaver = new FakeFileSaver();
+      const element = await layersSheet(layerSource, { fileSaver });
+      const save = await vi.waitFor(() => {
+        const found = element.querySelector<HTMLElement>(
+          `[data-testid="layer-save-geojson-${FEED}"]`,
+        );
+        expect(found).not.toBeNull();
+        return found as HTMLElement;
+      });
+      save.click();
+      await vi.waitFor(() => expect(fileSaver.saved).toHaveLength(1));
+    });
+
+    it("words a failed load as offline while the device preferences say so", async () => {
+      const layerSource = new FakeLayerSource();
+      layerSource.fail(FEED, "network");
+      const preferences = new FakeDevicePreferences();
+      preferences.set({ online: false });
+      const element = await layersSheet(layerSource, { preferences });
+      await vi.waitFor(() =>
+        expect(
+          element.querySelector(`[data-testid="layer-status-${FEED}"]`)
+            ?.textContent,
+        ).toMatch(/offline/i),
+      );
+    });
   });
 
   it("has no layers section when the page gave no layers", async () => {
