@@ -23,6 +23,7 @@ import { buildLayers } from "./layers";
 import { MountedMap } from "./MountedMap";
 import { MountMapError } from "./MountMapError";
 import { createMountSessions } from "./mountSessions";
+import { sheetServicesOf } from "./sheetServices";
 import { showResult } from "./showResult";
 import type { MapCairnOptions, MapHandle, MapHandleEvents } from "./types";
 import {
@@ -207,6 +208,7 @@ export function mountMapCairn(
               basemaps={valid.basemaps}
               tools={valid.tools}
               hasLayers={layers.present}
+              sheetServices={sheetServicesOf(services, standIns)}
               label={valid.label}
               regionId={valid.regionId}
               mainLandmark={valid.mainLandmark}

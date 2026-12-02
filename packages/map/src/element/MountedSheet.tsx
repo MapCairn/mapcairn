@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { SheetSection } from "@mapcairn/core";
+import type { SheetSection, UnitSystem } from "@mapcairn/core";
 import type { Ref } from "react";
 import type { PinCardHandle, SheetBody } from "../chrome";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { DataLayers } from "../layers";
+import { layersPart } from "../layers/layersPart";
+import type { RevealMap } from "../layers/reveal";
 import { useSheetContentParts } from "../panels";
-import { useShapesPart } from "../panels/ShapesSection/useShapesPart";
+import { shapesPart } from "../panels/ShapesSection/shapesPart";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
+import { useSheetGeometry } from "../panels/SheetContent/useSheetGeometry";
 import type { DirectionsPanelInputs, UseDirections, UseDraw } from "../tools";
 import { ChromeSheet, useChromeDirectionsPart } from "./ChromeParts";
 import type { HostText } from "./hostText";
 import { mountedShortcuts } from "./mountedShortcuts";
+import type { SheetServices } from "./sheetServices";
 import type { MapTool } from "./tools";
 
 /** What the sheet of one mounted map reads and changes. */
@@ -28,6 +32,16 @@ export interface MountedSheetProps {
   readonly layers: DataLayers;
   readonly draw: UseDraw;
   readonly directions: UseDirections;
+  /** The map's engine adapter once it exists, which "Show on map" and an import move. */
+  readonly map: RevealMap | null;
+  /** What the Layers and Shapes sections reach the page with. */
+  readonly sheetServices: SheetServices;
+  /** Whether the device says it is online, which words a failed layer load. */
+  readonly online: boolean | undefined;
+  /** Whether the person prefers reduced motion. */
+  readonly reducedMotion: boolean;
+  /** The units the Shapes section shows lengths and areas in. */
+  readonly units: UnitSystem;
   /** The words and links the page gave, resolved. */
   readonly text: HostText;
   /** The credits drawn into a saved map image. */
@@ -60,6 +74,11 @@ export function MountedSheet({
   layers,
   draw,
   directions,
+  map,
+  sheetServices,
+  online,
+  reducedMotion,
+  units,
   text,
   imageCredits,
   onStartTour,
@@ -67,6 +86,29 @@ export function MountedSheet({
   pinCardRef,
   restoreFocus,
 }: MountedSheetProps) {
+  const { geometry, mapKeyClearance } = useSheetGeometry();
+  const layersInputs = layersPart({
+    layers: hasLayers ? layers : undefined,
+    onShowOnMap: controller.revealMap,
+    intro: "",
+    map,
+    saver: sheetServices.saver,
+    reducedMotion,
+    online,
+    geometry,
+    mapKeyClearance,
+  });
+  // The Shapes section is the draw tool's: without the tool there is none, in
+  // the shapes-only body too (which, without Map options, only that tool's
+  // button opens).
+  const shapes = shapesPart({
+    draw: tools.has("draw") ? draw : undefined,
+    units,
+    canImport: sheetServices.canImport,
+    canCopyLink: sheetServices.canCopyLink,
+    map,
+    geometry,
+  });
   const directionsInputs = useChromeDirectionsPart({
     directions,
     pin: state.pin,
@@ -76,7 +118,6 @@ export function MountedSheet({
     section: state.sheetSection,
     basemapId: state.chosenBasemapId,
     onBasemapChange: controller.chooseBasemap,
-    onShowOnMap: controller.revealMap,
     imageCredits,
     pin: state.pin
       ? {
@@ -86,9 +127,9 @@ export function MountedSheet({
         }
       : undefined,
     onDropPin: controller.dropPinAtCentre,
-    layers: hasLayers ? layers : undefined,
-    draw: tools.has("draw") ? draw : undefined,
-    intro: "",
+    layersPart: layersInputs,
+    shapesPart: shapes,
+    imageShapes: tools.has("draw") ? draw.shapes : undefined,
     privacyHref: text.privacyHref,
     privacyNote: text.privacyNote,
     about: text.about,
@@ -96,7 +137,6 @@ export function MountedSheet({
     hasSearch: tools.has("search"),
     shortcuts: mountedShortcuts(tools, hasLayers),
   });
-  const shapes = useShapesPart(draw);
   const shapesOnly =
     state.sheetGroup === "map-options" && !tools.has("map-options");
   return (
