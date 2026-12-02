@@ -163,11 +163,11 @@ interface Measurements {
 }
 
 /**
- * Where a child of a slot starts in it. A private element that draws a child
- * of the slot has `display: contents`, so it has no offset of its own (a
- * browser reports 0) and the box it draws is what sits in the slot.
+ * The box a child of a slot lays out as. A private element that draws a child
+ * of the slot has `display: contents`, so it has no box or offset of its own
+ * (a browser reports 0) and the box it draws is what sits in the slot.
  */
-function placedTop(child: HTMLElement): number {
+function placedBox(child: HTMLElement): HTMLElement {
   let placed = child;
   while (getComputedStyle(placed).display === "contents") {
     const drawn = placed.firstElementChild;
@@ -176,31 +176,33 @@ function placedTop(child: HTMLElement): number {
     }
     placed = drawn;
   }
-  return placed.offsetTop;
+  return placed;
 }
 
 /**
  * How tall the status messages (`data-status-message`) of a slot are, with the
- * space after each, and whether they are all the slot holds.
+ * space after each, and whether they are all the slot holds. A message a
+ * private element draws is read from the box it draws.
  */
 function statusOf(slot: HTMLElement | undefined): {
   readonly statusHeight: number;
   readonly onlyStatus: boolean;
 } {
   const children = Array.from(slot?.children ?? []) as HTMLElement[];
-  const isStatus = (child: HTMLElement) =>
-    child.hasAttribute("data-status-message");
-  const statusHeight = children.reduce((sum, child, index) => {
-    if (!isStatus(child)) {
+  const placed = children.map(placedBox);
+  const isStatus = (drawn: HTMLElement) =>
+    drawn.hasAttribute("data-status-message");
+  const statusHeight = placed.reduce((sum, drawn, index) => {
+    if (!isStatus(drawn)) {
       return sum;
     }
-    const next = children[index + 1];
-    const end = next ? placedTop(next) : (slot?.offsetHeight ?? 0);
-    return sum + (end - child.offsetTop);
+    const next = placed[index + 1];
+    const end = next ? next.offsetTop : (slot?.offsetHeight ?? 0);
+    return sum + (end - drawn.offsetTop);
   }, 0);
   return {
     statusHeight,
-    onlyStatus: children.length > 0 && children.every(isStatus),
+    onlyStatus: placed.length > 0 && placed.every(isStatus),
   };
 }
 

@@ -49,7 +49,7 @@ describe("iconButtonTemplate", () => {
     expect(svg?.querySelector("path")?.getAttribute("d")).toBe(X_ICON.path);
   });
 
-  it("is the React button's compact size, 44 px, in its classes", () => {
+  it("is the compact size, 44 px, in its classes", () => {
     expect(draw().className).toBe(
       iconButton({ size: "compact", pressed: false }),
     );
@@ -75,6 +75,16 @@ describe("iconButtonTemplate", () => {
     draw({ onClick }).click();
 
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("does not act on pointer down or key down, only on the click a press ends in", () => {
+    const onClick = vi.fn();
+    const target = draw({ onClick });
+
+    target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it("is the control size, 48 px, when asked", () => {
@@ -153,7 +163,7 @@ describe("iconButtonTemplate", () => {
   );
 
   it.each([true, false])(
-    "is a toggle when told whether it is pressed (%s), as the React button is",
+    "is a toggle when told whether it is pressed (%s)",
     (pressed) => {
       const target = draw({ pressed });
 

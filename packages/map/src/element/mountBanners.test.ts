@@ -144,6 +144,12 @@ describe("the connection notice on a mounted map", () => {
     const { element, preferences } = await mounted();
     await connectionChanges(preferences, false);
     await appears(element, "connection-notice");
+    // The countdown starts once the message holds its text, a frame or two after it appears.
+    await vi.waitFor(() =>
+      expect(banner(element, "connection-notice")).toHaveTextContent(
+        "You are offline",
+      ),
+    );
     // A little short of the delay, as polling for the notice moved the clock on.
     await vi.advanceTimersByTimeAsync(AUTO_DISMISS_MS - 1000);
     expect(banner(element, "connection-notice")).not.toBeNull();
