@@ -76,7 +76,6 @@ export const POSITIONED_COMPONENTS = [
     kind: "Attribution popover",
   },
   { prefix: "packages/map/src/ui/VisuallyHidden/", kind: "VisuallyHidden" },
-  { prefix: "packages/map/src/ui/SkipLink/", kind: "SkipLink" },
   {
     prefix: "packages/web/src/parts/VisuallyHidden/",
     kind: "the host's VisuallyHidden",

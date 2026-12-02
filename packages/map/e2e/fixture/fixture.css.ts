@@ -123,10 +123,3 @@ export const wideState = style([state, { flex: "1 1 18rem" }]);
 
 /** Makes a demo fill the width of its state. */
 export const fullWidth = style({ width: "100%" });
-
-/** Text inside a Surface demo, padded so the surface shows around it. */
-export const surfaceSample = style({
-  margin: 0,
-  minWidth: "8rem",
-  padding: tokens.space.md,
-});

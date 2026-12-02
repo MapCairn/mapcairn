@@ -8,12 +8,10 @@
 export const COMPONENT_NAMES = [
   "IconButton",
   "Button",
-  "Chip",
   "StatusMessage",
   "Switch",
   "Slider",
   "SegmentedControl",
-  "Surface",
   "VisuallyHidden",
 ] as const;
 
