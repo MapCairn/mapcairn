@@ -10,8 +10,8 @@ import {
   measurePolygonArea,
   type UnitSystem,
 } from "@mapcairn/core";
+import { createSessionStore } from "../../session/sessionPlumbing";
 import type { Announce } from "../../ui/LiveRegion";
-import { createSessionStore } from "../sessionPlumbing";
 
 /** What is being measured. */
 export type MeasureMode = "distance" | "area";

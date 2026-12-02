@@ -7,7 +7,7 @@ import {
   featureRefKey,
   type MessageCatalogue,
 } from "@mapcairn/core";
-import { createSessionStore } from "../tools/sessionPlumbing";
+import { createSessionStore } from "../session/sessionPlumbing";
 import type { Announce } from "../ui/LiveRegion";
 import { featureTitle } from "./featureTitle";
 import {

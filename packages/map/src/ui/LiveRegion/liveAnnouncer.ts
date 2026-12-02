@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { formatMessage, type MessageCatalogue } from "@mapcairn/core";
-import { createSessionStore } from "../../tools/sessionPlumbing";
+import { createSessionStore } from "../../session/sessionPlumbing";
 import {
   type Announce,
   type AnnouncePriority,
