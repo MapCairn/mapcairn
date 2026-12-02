@@ -71,9 +71,12 @@ export interface OverlayScene {
  * accuracy circle, the measurement, the directions, the pin.
  *
  * @remarks It names its marks and imports the directions and selection
- *   templates from `tools` and `layers`. That is a stepping stone: when `MapOverlayLayer` becomes an
- *   element and takes the other overlays over, it composes the marks it is
- *   handed and this element goes.
+ *   templates from `tools` and `layers`. That is a stepping stone: when
+ *   `MapOverlayLayer` becomes an element and takes the other overlays over, it
+ *   composes the marks it is handed and this element goes. Until slice 3 of
+ *   that work lands, `layers` and `host/overlays` import each other (the
+ *   selection templates use the overlay geometry; this element uses the
+ *   templates), and the cycle ends then.
  */
 export class OverlaysElement extends PrivateElement {
   static override properties: PropertyDeclarations = {

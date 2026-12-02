@@ -11,55 +11,15 @@ import {
   type ViewState,
 } from "@mapcairn/core";
 import { contrastRatio, type ThemeName, tokenValues } from "@mapcairn/theme";
-import type { render as litRender } from "lit";
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { render } from "lit";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { overlayPlacement } from "../host/overlays/geometry";
 import type { OverlayDrawing } from "../host/overlays/overlayTemplates";
 import type { SelectedEntry } from "./selectionResolve";
-
-type Templates = typeof import("./selectionTemplates");
-
-// The package's test setup loads every private element, and with them the
-// templates, before this file's mock of `mapFeatures` is in place. Loading the
-// modules again gives the templates the counted functions.
-let render: typeof litRender;
-let selectionHighlightsTemplate: Templates["selectionHighlightsTemplate"];
-let selectionMarkerTemplate: Templates["selectionMarkerTemplate"];
-
-beforeAll(async () => {
-  vi.resetModules();
-  ({ render } = await import("lit"));
-  ({ selectionHighlightsTemplate, selectionMarkerTemplate } = await import(
-    "./selectionTemplates"
-  ));
-});
-
-const prepareCalls = vi.hoisted(() => ({
-  bounds: vi.fn(),
-  outlines: vi.fn(),
-}));
-vi.mock("./mapFeatures", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./mapFeatures")>();
-  return {
-    ...actual,
-    featureBounds: (...args: Parameters<typeof actual.featureBounds>) => {
-      prepareCalls.bounds(...args);
-      return actual.featureBounds(...args);
-    },
-    featureOutlines: (...args: Parameters<typeof actual.featureOutlines>) => {
-      prepareCalls.outlines(...args);
-      return actual.featureOutlines(...args);
-    },
-  };
-});
+import {
+  selectionHighlightsTemplate,
+  selectionMarkerTemplate,
+} from "./selectionTemplates";
 
 /** The numbers the template documents: how many features and how many vertices of each outline. */
 const MAX_HIGHLIGHTED_FEATURES = 200;
@@ -103,8 +63,6 @@ const LINE = shown("line", {
 });
 
 beforeEach(() => {
-  prepareCalls.bounds.mockClear();
-  prepareCalls.outlines.mockClear();
   // jsdom has no layout, so the fake map would be zero pixels wide and see nothing.
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 0, 800, 600),
@@ -242,7 +200,22 @@ describe("selectionHighlightsTemplate", () => {
   });
 
   it("works out bounds and outlines once for a feature, not again as the map moves", async () => {
-    const fresh = shown("fresh", RING);
+    // Preparing a feature reads its geometry; placing it again does not.
+    let geometryReads = 0;
+    const feature = featureOf("fresh", RING);
+    const counted: LayerFeature = {
+      ...feature,
+      get geometry() {
+        geometryReads += 1;
+        return RING;
+      },
+    };
+    const fresh: SelectedEntry = {
+      status: "shown",
+      ref: { layerId: LAYER.id, featureId: "fresh" },
+      definition: LAYER,
+      feature: counted,
+    };
     const first = await mapOf();
     expect(
       marks(
@@ -255,11 +228,8 @@ describe("selectionHighlightsTemplate", () => {
         ),
       ),
     ).toHaveLength(1);
-    const before = [
-      prepareCalls.bounds.mock.calls.length,
-      prepareCalls.outlines.mock.calls.length,
-    ];
-    expect(before).toEqual([1, 1]);
+    const before = geometryReads;
+    expect(before).toBeGreaterThan(1);
     const moved = await mapOf("flat", {
       center: { lat: 10.4, lng: 20.4 },
       zoom: 7,
@@ -276,10 +246,8 @@ describe("selectionHighlightsTemplate", () => {
         ),
       ),
     ).toHaveLength(1);
-    expect([
-      prepareCalls.bounds.mock.calls.length,
-      prepareCalls.outlines.mock.calls.length,
-    ]).toEqual(before);
+    // Only the check of whether it is a point reads it, once for each draw.
+    expect(geometryReads).toBe(before + 1);
   });
 
   it("draws nothing for a feature beyond the horizon of a globe, and a feature on the near side", async () => {
