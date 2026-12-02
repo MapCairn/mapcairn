@@ -46,9 +46,6 @@ export function createDetailRequest(
   function show(definition: LayerDefinition, feature: LayerFeature): void {
     const controller = request.next();
     const finish = (detail: Partial<DetailState>) => {
-      if (controller.signal.aborted) {
-        return;
-      }
       inputs.update((previous) =>
         previous.detail
           ? { ...previous, detail: { ...previous.detail, ...detail } }
@@ -68,6 +65,9 @@ export function createDetailRequest(
       .loadDetail({ definition, feature, signal: controller.signal })
       .then(
         (shapes) => {
+          if (controller.signal.aborted) {
+            return;
+          }
           finish({ status: "shown", shapes });
           inputs.announce()(
             announceDetailShown(String(feature.fields.title ?? "")),
