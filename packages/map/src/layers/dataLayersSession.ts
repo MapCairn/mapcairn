@@ -23,7 +23,7 @@ import {
   readyLayers,
   textOrMessage,
 } from "@mapcairn/core";
-import { createSessionStore } from "../tools/sessionPlumbing";
+import { createSessionStore } from "../session/sessionPlumbing";
 import type { Announce, AnnounceOptions } from "../ui/LiveRegion";
 import { loadFailed } from "./catalogueView";
 import {

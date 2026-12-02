@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  createMessageStore,
   emptyLayerCatalogue,
   type MapAdapter,
   type MapEngineError,
@@ -11,7 +12,7 @@ import { createRoot } from "react-dom/client";
 import { createMapController } from "../controller/createMapController";
 import { MountedServicesProvider } from "../services/MountedServicesProvider";
 import { StandInsContext } from "../services/standIns";
-import { LiveRegionProvider } from "../ui";
+import { LiveRegions } from "../ui";
 import { createAdapterTap } from "./adapterTap";
 import { ContainerLanguage } from "./ContainerLanguage";
 import { closeOnEscape } from "./closeOnEscape";
@@ -21,6 +22,7 @@ import { createInterfaceBridge } from "./interfaceBridge";
 import { buildLayers } from "./layers";
 import { MountedMap } from "./MountedMap";
 import { MountMapError } from "./MountMapError";
+import { createMountSessions } from "./mountSessions";
 import { showResult } from "./showResult";
 import type { MapCairnOptions, MapHandle, MapHandleEvents } from "./types";
 import {
@@ -160,7 +162,14 @@ export function mountMapCairn(
     ...built.services,
     createMapAdapter: tap.wrap(built.services.createMapAdapter),
   };
+  const messageStore = options.messageStore ?? createMessageStore(services);
+  const sessions = createMountSessions({
+    services,
+    messageStore,
+    label: valid.label,
+  });
   const letGo = () => {
+    sessions.dispose();
     controller.dispose();
     layers.dispose();
     built.dispose();
@@ -178,18 +187,16 @@ export function mountMapCairn(
       identifierPrefix: nextIdentifierPrefix(),
     });
     root.render(
-      <MountedServicesProvider
-        services={services}
-        messageStore={options.messageStore}
-      >
+      <MountedServicesProvider services={services} messageStore={messageStore}>
         <StandInsContext.Provider value={standIns}>
-          <LiveRegionProvider>
+          <LiveRegions live={sessions.live} announce={sessions.announce}>
             <ContainerLanguage
               element={element}
               writeDirection={!adopterSetDirection}
             />
             <MountedMap
               controller={controller}
+              sessions={sessions}
               basemaps={valid.basemaps}
               tools={valid.tools}
               hasLayers={layers.present}
@@ -214,7 +221,7 @@ export function mountMapCairn(
                 emit("error", error);
               }}
             />
-          </LiveRegionProvider>
+          </LiveRegions>
         </StandInsContext.Provider>
       </MountedServicesProvider>,
     );

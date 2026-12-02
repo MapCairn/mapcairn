@@ -11,8 +11,11 @@ import {
   type SearchResult,
   type SuggestionProvider,
 } from "@mapcairn/core";
+import {
+  createAbortable,
+  createSessionStore,
+} from "../../session/sessionPlumbing";
 import type { Announce } from "../../ui/LiveRegion";
-import { createAbortable, createSessionStore } from "../sessionPlumbing";
 
 /** How long the text must stay unchanged before suggestions are asked for. */
 export const SUGGEST_DEBOUNCE_MS = 275;
