@@ -20,11 +20,8 @@ import {
 } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import {
-  type DataLayers,
-  MAX_IDENTIFY_LAYERS,
-  useDataLayers,
-} from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
+import { type DataLayers, MAX_IDENTIFY_LAYERS } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 

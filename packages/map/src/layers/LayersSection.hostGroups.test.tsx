@@ -19,7 +19,7 @@ import {
 } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { useDataLayers } from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
 
 // The layer item draws its switch and controls a microtask after its own
 // nodes; these tests query at once.

@@ -24,7 +24,6 @@ import {
   samplePoint,
 } from "@mapcairn/core";
 import { act, render, waitFor } from "@testing-library/react";
-import { useMemo, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
@@ -32,7 +31,11 @@ import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { MapDataLayers } from "./MapDataLayers";
 import { paletteColour } from "./mapFeatures";
-import { type DataLayers, useDataLayers } from "./useDataLayers";
+import {
+  type DataLayers,
+  useDataLayersOf,
+  useDataLayersSession,
+} from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 
@@ -44,11 +47,10 @@ type DrawMethod =
   | "setTileLayer";
 
 /**
- * `MapDataLayers` over the real hook and a scripted catalogue. A test replaces
- * a layer's definition in two ways: `swap` hands the map a new definition
- * object while every control value and loaded feature stays the very same
- * object, so only the definition says the layer changed; `catalogue.setLayers`
- * is the real route, a refreshed list.
+ * `MapDataLayers` over the real session and a scripted catalogue. A test
+ * replaces a layer's definition by a refreshed list: `catalogue.setLayers`, or
+ * `swap` for one layer, where every control value and loaded feature stays the
+ * very same object, so only the definition says the layer changed.
  */
 function mount<Catalogue extends LayerCatalogue>(
   catalogue: Catalogue,
@@ -63,30 +65,11 @@ function mount<Catalogue extends LayerCatalogue>(
   for (const [id, shapes] of Object.entries(details)) {
     services.fakes.layerSource.setDetail(id, shapes);
   }
-  const handle: {
-    layers: DataLayers | null;
-    swap: (definition: LayerDefinition) => void;
-  } = { layers: null, swap: () => undefined };
+  const handle: { layers: DataLayers | null } = { layers: null };
   function Harness() {
-    const layers = useDataLayers({ now: () => NOW });
-    const [swapped, setSwapped] = useState<LayerDefinition | null>(null);
-    handle.layers = layers;
-    handle.swap = setSwapped;
-    const shown = useMemo(
-      () =>
-        swapped
-          ? {
-              ...layers,
-              layers: layers.layers.map((layer) =>
-                layer.definition.id === swapped.id
-                  ? { ...layer, definition: swapped }
-                  : layer,
-              ),
-            }
-          : layers,
-      [layers, swapped],
-    );
-    return <MapDataLayers layers={shown} />;
+    const session = useDataLayersSession({ now: () => NOW });
+    handle.layers = useDataLayersOf(session);
+    return <MapDataLayers session={session} />;
   }
   const tree = () => (
     <ServicesProvider services={services}>
@@ -102,7 +85,6 @@ function mount<Catalogue extends LayerCatalogue>(
     adapter,
     catalogue,
     layers: () => handle.layers as DataLayers,
-    swap: (definition: LayerDefinition) => act(() => handle.swap(definition)),
   };
 }
 
@@ -110,7 +92,19 @@ function setup(
   definitions: readonly LayerDefinition[],
   features: Readonly<Record<string, readonly LayerFeature[]>> = {},
 ) {
-  return mount(new FakeLayerCatalogue(definitions), features);
+  const catalogue = new FakeLayerCatalogue(definitions);
+  return {
+    ...mount(catalogue, features),
+    /** A refresh that lists `definition` in place of the layer with its id and keeps the rest as they were. */
+    swap: (definition: LayerDefinition) =>
+      act(() =>
+        catalogue.setLayers(
+          definitions.map((listed) =>
+            listed.id === definition.id ? definition : listed,
+          ),
+        ),
+      ),
+  };
 }
 
 /** A second layer, so a test can change the layers' state without touching the one it watches. */

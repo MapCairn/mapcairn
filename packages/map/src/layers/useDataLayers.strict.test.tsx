@@ -13,7 +13,8 @@ import { StrictMode } from "react";
 import { describe, expect, it } from "vitest";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { type DataLayers, useDataLayers } from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
+import type { DataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const AREA = { west: 2.2, south: 48.8, east: 2.5, north: 48.95 };

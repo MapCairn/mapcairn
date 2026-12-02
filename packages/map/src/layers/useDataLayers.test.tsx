@@ -25,7 +25,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider, useAnnounce } from "../ui/LiveRegion";
 import { THROTTLE_MS } from "../ui/LiveRegion/announcer";
-import { type UseDataLayersOptions, useDataLayers } from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
+import type { UseDataLayersOptions } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 /**

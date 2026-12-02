@@ -23,8 +23,9 @@ import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHar
 import { drawPendingElements } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
+import { useDataLayers } from "./dataLayersHarness";
 import type { LayersSectionElement } from "./LayersSectionElement";
-import { type DataLayers, useDataLayers } from "./useDataLayers";
+import type { DataLayers } from "./useDataLayers";
 import type { LayersPartProps as LayersSectionProps } from "./useLayersPart";
 
 const announce = vi.hoisted(() => vi.fn());

@@ -28,7 +28,8 @@ import {
   SelectionHighlights,
   SelectionMarker,
   SelectionProvider,
-  useDataLayers,
+  useDataLayersOf,
+  useDataLayersSession,
   useFeatureSelection,
 } from "../layers";
 import { useBasemapAvailability, useSettings, useTheme } from "../services";
@@ -151,7 +152,10 @@ function MountedMapBody({
     () => (tools.has("draw") ? controller.linkedShapes : undefined),
   );
   const directions = useDirections(settings.units);
-  const layers = useDataLayers({ initial: controller.linkedLayers });
+  const layersSession = useDataLayersSession({
+    initial: controller.linkedLayers,
+  });
+  const layers = useDataLayersOf(layersSession);
   const selection = useFeatureSelection(layers);
   const measure = useMeasure(settings.units);
   const locate = useLocate(settings.units, { announceErrors: false });
@@ -261,7 +265,7 @@ function MountedMapBody({
       >
         {hasLayers ? (
           <MapDataLayers
-            layers={layers}
+            session={layersSession}
             ignoreTaps={takesTaps}
             onFeatureTap={(featureTap) => {
               if (identifies) {

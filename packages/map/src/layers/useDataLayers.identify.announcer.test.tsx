@@ -15,7 +15,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider, useAnnounce } from "../ui/LiveRegion";
 import { type Announce, THROTTLE_MS } from "../ui/LiveRegion/announcer";
-import { IDENTIFY_TIMEOUT_MS, useDataLayers } from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
+import { IDENTIFY_TIMEOUT_MS } from "./useDataLayers";
 
 /*
  * These tests use the real announcer, through `LiveRegionProvider`, on fake

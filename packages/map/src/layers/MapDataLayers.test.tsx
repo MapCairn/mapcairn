@@ -23,18 +23,19 @@ import {
 } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
 import { act, render, waitFor } from "@testing-library/react";
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
+import { MapDataLayers, SelectionMarker } from "./MapDataLayers";
+import { VIEW_SETTLE_MS } from "./mapDataLayersBinding";
 import {
-  MapDataLayers,
-  SelectionMarker,
-  VIEW_SETTLE_MS,
-} from "./MapDataLayers";
-import { type DataLayers, useDataLayers } from "./useDataLayers";
+  type DataLayers,
+  useDataLayersOf,
+  useDataLayersSession,
+} from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 
@@ -54,14 +55,15 @@ function setup(
   const handle: { current: DataLayers | null } = { current: null };
   const ignore: { set: (ignoring: boolean) => void } = { set: () => {} };
   function Harness() {
-    const layers = useDataLayers({ now: () => NOW });
+    const session = useDataLayersSession({ now: () => NOW });
+    const layers = useDataLayersOf(session);
     const [ignoreTaps, setIgnoreTaps] = useState(props.ignoreTaps);
     handle.current = layers;
     ignore.set = setIgnoreTaps;
     return (
       <>
         <MapDataLayers
-          layers={layers}
+          session={session}
           onFeatureTap={onFeatureTap}
           ignoreTaps={ignoreTaps}
         />
@@ -631,9 +633,9 @@ describe("MapDataLayers language", () => {
     const adapter = new FakeMapAdapter();
     const handle: { current: DataLayers | null } = { current: null };
     function Harness() {
-      const layers = useDataLayers({ now: () => NOW });
-      handle.current = layers;
-      return <MapDataLayers layers={layers} />;
+      const session = useDataLayersSession({ now: () => NOW });
+      handle.current = useDataLayersOf(session);
+      return <MapDataLayers session={session} />;
     }
     const tree = (messages: FakeMessageCatalogue) => (
       <ServicesProvider services={{ ...services, messages }}>
@@ -670,9 +672,9 @@ describe("MapDataLayers language", () => {
     const draw = vi.spyOn(adapter, "setFeatureLayer");
     const handle: { current: DataLayers | null } = { current: null };
     function Harness() {
-      const layers = useDataLayers({ now: () => NOW });
-      handle.current = layers;
-      return <MapDataLayers layers={layers} />;
+      const session = useDataLayersSession({ now: () => NOW });
+      handle.current = useDataLayersOf(session);
+      return <MapDataLayers session={session} />;
     }
     const tree = (messages: FakeMessageCatalogue) => (
       <ServicesProvider services={{ ...services, messages }}>
@@ -690,5 +692,39 @@ describe("MapDataLayers language", () => {
     view.rerender(tree(new FakeMessageCatalogue({ language: "de" })));
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(draw).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("MapDataLayers in StrictMode", () => {
+  it("draws a layer once it is turned on, listens once, and leaves nothing on the map after unmount", () => {
+    const services = createFakeServices({
+      layers: new FakeLayerCatalogue(SAMPLE_LAYERS),
+    });
+    const adapter = new FakeMapAdapter();
+    const draw = vi.spyOn(adapter, "setTileLayer");
+    const handle: { current: DataLayers | null } = { current: null };
+    function Harness() {
+      const session = useDataLayersSession({ now: () => NOW });
+      handle.current = useDataLayersOf(session);
+      return <MapDataLayers session={session} />;
+    }
+    const view = render(
+      <StrictMode>
+        <ServicesProvider services={services}>
+          <LiveRegionProvider>
+            <MapContext.Provider value={testMapContext({ adapter })}>
+              <Harness />
+            </MapContext.Provider>
+          </LiveRegionProvider>
+        </ServicesProvider>
+      </StrictMode>,
+    );
+    act(() => handle.current?.setEnabled("sample-imagery", true));
+    expect(adapter.drawnLayers().map(({ id }) => id)).toEqual([
+      "sample-imagery",
+    ]);
+    expect(draw).toHaveBeenCalledTimes(1);
+    view.unmount();
+    expect(adapter.drawnLayers()).toEqual([]);
   });
 });

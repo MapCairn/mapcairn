@@ -12,7 +12,7 @@ import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
-import { useDataLayers } from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
 
 const announce = vi.hoisted(() => vi.fn());
 vi.mock("../ui/LiveRegion", async () => {

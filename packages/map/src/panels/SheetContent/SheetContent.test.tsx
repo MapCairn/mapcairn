@@ -12,7 +12,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PinCardHandle } from "../../chrome/Sheet";
-import { useDataLayers } from "../../layers";
+import { useDataLayers } from "../../layers/dataLayersHarness";
 import { privateElements } from "../../lit/privateElements";
 import {
   actAndDraw as act,

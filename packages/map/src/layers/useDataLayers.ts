@@ -11,7 +11,10 @@ import { useLatestRef } from "../hooks/useLatestRef";
 import { useMessages, useOnline, useServices } from "../services";
 import { useAnnounce } from "../ui/LiveRegion";
 import { type CatalogueView, catalogueView } from "./catalogueView";
-import { createDataLayersSession } from "./dataLayersSession";
+import {
+  createDataLayersSession,
+  type DataLayersSession,
+} from "./dataLayersSession";
 import {
   choicesOf,
   creditsOf,
@@ -43,7 +46,7 @@ export type {
   UndoHolder,
 };
 
-/** What {@link useDataLayers} returns: the layers' state and every action on them. */
+/** What {@link useDataLayersOf} returns: the layers' state and every action on them. */
 export interface DataLayers {
   /** Every registered layer, in catalogue order. Empty while the catalogue is loading or has failed. */
   readonly layers: readonly DataLayerState[];
@@ -122,7 +125,7 @@ export interface DataLayers {
   retry(id: string): void;
   /**
    * Records that a tile layer has had tiles asked for and none has loaded for
-   * a long while, which `MapDataLayers` calls from the adapter's report. `tiles`
+   * a long while, which the map binding calls from the adapter's report. `tiles`
    * is the template those tiles came from: a report for anything but the
    * layer's current tiles, or for a layer that is off, is ignored, as is one
    * for tiles the layer already reported as slow or unavailable. The layer then
@@ -134,7 +137,7 @@ export interface DataLayers {
   reportTilesSlow(id: string, tiles: string): void;
   /**
    * Records that the map settled with none of a tile layer's tiles loaded,
-   * which `MapDataLayers` calls from the adapter's report. `tiles` is the
+   * which the map binding calls from the adapter's report. `tiles` is the
    * template those tiles came from: a report for anything but the layer's
    * current tiles, or for a layer that is off, is ignored. The layer then
    * says so and announces it once, until its tiles change, it is turned off, or
@@ -144,7 +147,7 @@ export interface DataLayers {
   reportTilesUnavailable(id: string, tiles: string): void;
   /**
    * Records that the engine could not read the tiles of a vector tile layer in
-   * the encoding its source declares, which `MapDataLayers` calls from the
+   * the encoding its source declares, which the map binding calls from the
    * adapter's report. `tiles` is the template those tiles came from: a report
    * for anything but the layer's current tiles, for a layer that is off or for
    * a layer that is not a vector tile layer is ignored. The layer then says its
@@ -155,7 +158,7 @@ export interface DataLayers {
   /**
    * Records that a tile loaded for the `tiles` a layer had reported slow or
    * with no tiles, or a vector layer reported in another format, which
-   * `MapDataLayers` calls from the adapter's report. The
+   * the map binding calls from the adapter's report. The
    * layer's status goes and the layer says so once, politely, in a message
    * that is kept, so a later one such as the zoom level cannot replace it. A
    * recovery for any other tiles, or for a layer that is not showing the
@@ -241,7 +244,7 @@ export interface DataLayers {
   hideDetail(): void;
 }
 
-/** Options for {@link useDataLayers}. */
+/** Options for {@link useDataLayersSession}. */
 export interface UseDataLayersOptions {
   /**
    * Layers and control values from a permalink. Control values are resolved
@@ -282,7 +285,10 @@ export interface UseDataLayersOptions {
  *   and its affected area.
  *
  *   The state and the effects are a `createDataLayersSession`; this hook
- *   reads it as a store and connects it while it is mounted. The services
+ *   makes it once and connects it while the component is mounted, so loads,
+ *   countdowns and announcements go on whether or not anything reads the
+ *   state. {@link useDataLayersOf} reads it as {@link DataLayers}, and
+ *   `MapDataLayers` draws it. The services
  *   (the layer catalogue and the layer source) and `options.initial` are
  *   fixed for the section's life: the session is made once, and the element's
  *   mount gives one set of services for as long as it lasts. A language change
@@ -290,10 +296,10 @@ export interface UseDataLayersOptions {
  *   stays the same for the section's life, as `Date.now` does; a different
  *   one is only picked up after the next commit.
  */
-export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
+export function useDataLayersSession(
+  options: UseDataLayersOptions = {},
+): DataLayersSession {
   const { layers: catalogue, layerSource } = useServices();
-  const { language } = useMessages();
-  const collator = useMemo(() => new Intl.Collator(language), [language]);
   const latest = useLatestRef({
     announce: useAnnounce(),
     online: useOnline(),
@@ -310,6 +316,18 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
       isOffline: () => !latest.current.online,
     }),
   );
+  useEffect(() => session.connect(), [session]);
+  return session;
+}
+
+/**
+ * Reads a data layers session as {@link DataLayers}: its snapshot as a store,
+ * with the layers' state worked out for the language, and the session's
+ * actions. It does not connect the session.
+ */
+export function useDataLayersOf(session: DataLayersSession): DataLayers {
+  const { language } = useMessages();
+  const collator = useMemo(() => new Intl.Collator(language), [language]);
   const {
     state,
     catalogue: catalogueState,
@@ -321,7 +339,6 @@ export function useDataLayers(options: UseDataLayersOptions = {}): DataLayers {
     session.getSnapshot,
     session.getSnapshot,
   );
-  useEffect(() => session.connect(), [session]);
   const statusView = useMemo(
     () => catalogueView(catalogueState, awaited),
     [catalogueState, awaited],
