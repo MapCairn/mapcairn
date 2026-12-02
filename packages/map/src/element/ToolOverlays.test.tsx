@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { FakeMapAdapter } from "@mapcairn/core";
+import { FakeMapAdapter, type ViewState } from "@mapcairn/core";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ChromeLayoutProvider } from "../chrome/layoutContext";
@@ -8,7 +8,7 @@ import {
   testChromeLayout,
   testMapContext,
 } from "../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../host";
+import { MapContext, type MapContextValue } from "../host";
 import { privateElements } from "../lit/privateElements";
 import { ToolOverlays, type ToolOverlaysProps } from "./ToolOverlays";
 
@@ -27,34 +27,38 @@ const NOTHING: ToolOverlaysProps = {
   pin: null,
 };
 
-function renderOverlays(
+const POINT = { lat: 10, lng: 20 };
+
+/** The overlays inside a map context, as a tree React can render again. */
+function overlays(
   props: Partial<ToolOverlaysProps>,
-  options: { readonly adapter?: FakeMapAdapter | null } = {},
+  context: Partial<MapContextValue> = {},
 ) {
-  const adapter = options.adapter === undefined ? new FakeMapAdapter() : null;
-  return render(
+  return (
     <ChromeLayoutProvider
       value={testChromeLayout({ viewport: { width: 390, height: 800 } })}
     >
-      <MapContext.Provider value={testMapContext({ adapter })}>
+      <MapContext.Provider value={testMapContext(context)}>
         <ToolOverlays {...NOTHING} {...props} />
       </MapContext.Provider>
-    </ChromeLayoutProvider>,
+    </ChromeLayoutProvider>
   );
 }
 
 describe("ToolOverlays", () => {
   it("hands the element the pin and the directions stops it was given", () => {
-    renderOverlays({
-      pin: { lat: 10, lng: 20 },
-      directions: {
-        stops: [
-          { id: "a", position: { lat: 10, lng: 20 } },
-          { id: "b", position: { lat: 10.5, lng: 20.5 } },
-        ],
-        showCrosshair: false,
-      },
-    });
+    render(
+      overlays({
+        pin: POINT,
+        directions: {
+          stops: [
+            { id: "a", position: POINT },
+            { id: "b", position: { lat: 10.5, lng: 20.5 } },
+          ],
+          showCrosshair: false,
+        },
+      }),
+    );
     expect(screen.getByTestId("pin-marker")).toBeInTheDocument();
     expect(
       screen
@@ -64,8 +68,49 @@ describe("ToolOverlays", () => {
     expect(screen.queryByTestId("directions-crosshair")).toBeNull();
   });
 
+  it("hands the element the accuracy circle and the measurement", () => {
+    render(
+      overlays({
+        accuracy: { center: POINT, accuracyMetres: 500 },
+        measure: {
+          points: [POINT, { lat: 10.5, lng: 20.5 }],
+          mode: "area",
+        },
+      }),
+    );
+    expect(screen.getByTestId("accuracy-circle")).toBeInTheDocument();
+    expect(screen.getByTestId("measure-overlay")).toHaveAttribute(
+      "data-mode",
+      "area",
+    );
+    expect(screen.getByTestId("centre-crosshair")).toBeInTheDocument();
+  });
+
+  it("places the pin again as the view changes, as it commits", () => {
+    const adapter = new FakeMapAdapter();
+    const moved: ViewState = {
+      center: { lat: 10, lng: 21 },
+      zoom: 6,
+      bearing: 0,
+    };
+    const { rerender } = render(overlays({ pin: POINT }, { adapter }));
+    const before = screen.getByTestId("pin-marker").getAttribute("transform");
+    adapter.setView(moved);
+    rerender(overlays({ pin: POINT }, { adapter, view: moved }));
+    expect(screen.getByTestId("pin-marker").getAttribute("transform")).not.toBe(
+      before,
+    );
+  });
+
+  it("takes the pin away when it is cleared", () => {
+    const adapter = new FakeMapAdapter();
+    const { rerender } = render(overlays({ pin: POINT }, { adapter }));
+    rerender(overlays({ pin: null }, { adapter }));
+    expect(screen.queryByTestId("pin-marker")).toBeNull();
+  });
+
   it("draws the directions crosshair where a stop added at the map centre will go", () => {
-    renderOverlays({ directions: { stops: [], showCrosshair: true } });
+    render(overlays({ directions: { stops: [], showCrosshair: true } }));
     const lines = screen
       .getByTestId("directions-crosshair")
       .querySelectorAll("line");
@@ -99,10 +144,7 @@ describe("ToolOverlays", () => {
   });
 
   it("draws nothing before the map has mounted", () => {
-    const { container } = renderOverlays(
-      { pin: { lat: 10, lng: 20 } },
-      { adapter: null },
-    );
+    const { container } = render(overlays({ pin: POINT }, { adapter: null }));
     expect(container).toBeEmptyDOMElement();
   });
 });

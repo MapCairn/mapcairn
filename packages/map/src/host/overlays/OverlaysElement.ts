@@ -58,6 +58,11 @@ export interface OverlayScene {
  * so they follow the view, take the nearest copy of the world on a flat map
  * and leave out the far side of a globe. They stack in this order, the last on
  * top: the accuracy circle, the measurement, the directions, the pin.
+ *
+ * @remarks It names its five marks and imports the directions template from
+ *   `tools`. That is a stepping stone: when `MapOverlayLayer` becomes an
+ *   element and takes the other overlays over, it composes the marks it is
+ *   handed and this element goes.
  */
 export class OverlaysElement extends PrivateElement {
   static override properties: PropertyDeclarations = {

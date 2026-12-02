@@ -95,6 +95,27 @@ describe("the private overlays element", () => {
     ]);
   });
 
+  it("sizes the accuracy circle from the ground resolution at its latitude, and again at a new zoom", async () => {
+    const element = await mountOverlays(
+      await sceneOf({ accuracy: { center: A, accuracyMetres: 20_000 } }),
+    );
+    const radius = () =>
+      Number(
+        element
+          .querySelector('[data-testid="accuracy-circle"]')
+          ?.getAttribute("r"),
+      );
+    const scene = element.scene as OverlayScene;
+    expect(radius()).toBeCloseTo(20_000 / scene.map.metresPerPixel(A.lat), 1);
+    const before = radius();
+    element.scene = await sceneOf(
+      { accuracy: { center: A, accuracyMetres: 20_000 } },
+      { ...VIEW, zoom: VIEW.zoom + 1 },
+    );
+    await element.updateComplete;
+    expect(radius()).toBeCloseTo(before * 2, 1);
+  });
+
   it("places the marks again when it is given the view the map moved to", async () => {
     const element = await mountOverlays(await sceneOf({ pin: B }));
     const before = element

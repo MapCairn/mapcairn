@@ -169,6 +169,32 @@ describe("measureTemplate", () => {
     ).toBe(2);
   });
 
+  it("draws a closed area of three points as a fill and a halo and line outline, with vertices of the set radius", async () => {
+    const { placement } = await mapOf();
+    const svg = draw(measureTemplate(placement, [A, B, C], "area"));
+    expect(svg.querySelectorAll("polygon")).toHaveLength(3);
+    expect(svg.querySelector("polyline")).toBeNull();
+    const vertices = svg.querySelectorAll("circle");
+    expect(vertices).toHaveLength(3);
+    expect(vertices[0]?.getAttribute("r")).toBe("5");
+  });
+
+  it("previews the pointer from a single point of an area, with no fill", async () => {
+    const { placement } = await mapOf();
+    const svg = draw(measureTemplate(placement, [A], "area", C));
+    expect(svg.querySelector("polygon")).toBeNull();
+    const lines = svg.querySelectorAll("polyline");
+    expect(lines).toHaveLength(2);
+    expect(lines[1]?.getAttribute("points")?.split(" ")).toHaveLength(2);
+  });
+
+  it("does not fill the area when the pointer is beyond the horizon of a globe", async () => {
+    const { placement } = await mapOf("globe");
+    const svg = draw(measureTemplate(placement, [A, B, C], "area", FAR));
+    // Only the outline's halo and line: no fill under them.
+    expect(svg.querySelectorAll("polygon")).toHaveLength(2);
+  });
+
   it("draws no fill for an area while a vertex is hidden on a globe", async () => {
     const { placement } = await mapOf("globe");
     const svg = draw(measureTemplate(placement, [A, B, FAR], "area"));

@@ -11,7 +11,7 @@ const haloWidth = `calc(${tokens.space.xxs} + 2 * ${tokens.focus.innerWidth})`;
 const outlineWidth = tokens.focus.outerWidth;
 
 /**
- * The one overlay layer. It spans the map host and is one of the few
+ * An overlay layer: the React one and the private element's. It spans the map host and is one of the few
  * components allowed `position: absolute`. It never takes pointer events, so
  * the engine underneath keeps every gesture.
  */
@@ -23,7 +23,7 @@ export const layer = style({
   pointerEvents: "none",
 });
 
-/** The SVG canvas every overlay draws into. */
+/** The SVG canvas inside an overlay layer. */
 export const canvas = style({
   display: "block",
   width: "100%",
