@@ -527,6 +527,22 @@ describe("useDataLayers", () => {
     ).not.toContain("affected area");
   });
 
+  it("stops loading an affected area when the hook unmounts", async () => {
+    const { result, source, unmount } = setup();
+    source.setFeatures("sample-alerts", [
+      samplePoint("e1", { area: "https://alerts.test/area" }),
+    ]);
+    act(() => result.current.setEnabled("sample-alerts", true));
+    await waitFor(() =>
+      expect(layer(result, "sample-alerts").features).toHaveLength(1),
+    );
+    source.hold();
+    act(() => result.current.showDetail("sample-alerts", "e1"));
+    expect(source.detailRequests[0]?.signal?.aborted).toBe(false);
+    unmount();
+    expect(source.detailRequests[0]?.signal?.aborted).toBe(true);
+  });
+
   it("loads a selected feature's affected area on request, and hides it", async () => {
     const { result, source } = setup();
     const feature = samplePoint("e1", {
