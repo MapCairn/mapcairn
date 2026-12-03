@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { beforeAll, describe, expect, it } from "vitest";
+import { CreditsElement } from "../chrome/Attribution/CreditsElement";
+import { EndStackElement } from "../chrome/EndStack/EndStackElement";
+import { ReadoutElement } from "../chrome/MapReadout/ReadoutElement";
+import { SheetElement } from "../chrome/Sheet/SheetElement";
+import { OverlaysElement } from "../host/overlays/OverlaysElement";
+import { MapKeyElement } from "../layers/MapKeyElement";
+import { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement";
+import { MeasureToolbarElement } from "../tools/MeasureToolbar/MeasureToolbarElement";
+import { SearchPillElement } from "../tools/SearchPill/SearchPillElement";
+import { TourCardElement } from "../tools/Tour/TourCardElement";
+import { StatusMessageElement } from "../ui/StatusMessage/StatusMessageElement";
+import { definePrivateElements } from "./elements";
+import type { LeafElements, LeafKey } from "./leafPart";
+import type { PrivateElementTags } from "./privateElements";
+
+/**
+ * The class each leaf key names. Typed against `LeafElements`, so a class that
+ * is not the one the table gives a key does not compile.
+ */
+const classes: { readonly [Key in LeafKey]: new () => LeafElements[Key] } = {
+  credits: CreditsElement,
+  draw: DrawToolbarElement,
+  endStack: EndStackElement,
+  mapKey: MapKeyElement,
+  measure: MeasureToolbarElement,
+  overlays: OverlaysElement,
+  readout: ReadoutElement,
+  search: SearchPillElement,
+  sheet: SheetElement,
+  status: StatusMessageElement,
+  tour: TourCardElement,
+};
+
+let tags: PrivateElementTags;
+
+beforeAll(() => {
+  tags = definePrivateElements();
+});
+
+describe("LeafElements", () => {
+  it("gives every key the class its tag was defined with", () => {
+    for (const key of Object.keys(classes) as LeafKey[]) {
+      expect(customElements.get(tags[key]), key).toBe(classes[key]);
+    }
+  });
+});

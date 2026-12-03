@@ -9,6 +9,7 @@ import type { MapKeyElement } from "../layers/MapKeyElement";
 import type { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement";
 import type { MeasureToolbarElement } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import type { SearchPillElement } from "../tools/SearchPill/SearchPillElement";
+import type { TourCardElement } from "../tools/Tour/TourCardElement";
 import type { StatusMessageElement } from "../ui/StatusMessage/StatusMessageElement";
 import type { PrivateElementTags } from "./privateElements";
 
@@ -28,6 +29,7 @@ export interface LeafElements {
   readonly search: SearchPillElement;
   readonly sheet: SheetElement;
   readonly status: StatusMessageElement;
+  readonly tour: TourCardElement;
 }
 
 /** The keys of the private elements that have a {@link LeafPart}. */
