@@ -31,7 +31,7 @@ import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
 
 ### A page with no React
 
-`@mapcairn/sdk/browser` draws a map on a plain page or a server-rendered one, with no React written and no build step. It is not in `0.2.0` or any earlier release, so after an install of one of those the subpath and its files are not there. [A map on a server-rendered page, without React](https://docs.mapcairn.com/guides/browser-route/) is the guide. The `<mapcairn-map>` element is a standard custom element; no front-end framework has been tried with it.
+`@mapcairn/sdk/browser` draws a map on a plain page or a server-rendered one, with no React written and no build step. It is not in `0.2.0` or any earlier release, so after an install of one of those the subpath and its files are not there. [A map on a server-rendered page](https://docs.mapcairn.com/guides/browser-route/) is the guide. The `<mapcairn-map>` element is a standard custom element, so it works in any framework or none; CI draws a plain HTML page and a plain Vite app in a browser, and builds and tests a Vite app that draws it from React 19.
 
 Serve `browser.css`, `browser.js` and the `browser-*.js` files in `node_modules/@mapcairn/sdk/dist` from your own site, and give the map a height in CSS. The peers (`react`, `react-dom` and `maplibre-gl`) install but are never loaded by such a page, and their ranges are still checked: a project on React 18 gets `ERESOLVE` from npm. Give each of several maps on a page its own `label`. A tag is enough:
 

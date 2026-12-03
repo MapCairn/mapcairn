@@ -165,6 +165,21 @@ describe("README.md", () => {
     }
   });
 
+  it("names the browser-route guide by its title in every link to it", () => {
+    const guide = readFileSync(
+      path.join(REPO, "sites/docs/docs/guides/browser-route.md"),
+      "utf8",
+    );
+    const title = /^title: (.+)$/m.exec(guide)?.[1];
+    const names = [
+      ...README.matchAll(
+        /\[([^\]]+)\]\(https:\/\/docs\.mapcairn\.com\/guides\/browser-route\/\)/g,
+      ),
+    ].map((match) => match[1]);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((name) => name === title)).toBe(true);
+  });
+
   it("does not frame a framework as the only one that works, or claim a check that is not made", () => {
     const text = README.replace(/^```[\s\S]*?^```/gm, "");
     expect(text).not.toMatch(/Vue|Svelte|Angular/);
