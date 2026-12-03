@@ -162,6 +162,18 @@ describe("TourCard", () => {
     ).toBe("true");
   });
 
+  it("takes the ring off the control when the card goes in the middle of a step", () => {
+    renderTour();
+    fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+    const control = screen.getByRole("button", { name: "Map options" });
+    expect(control.getAttribute("data-tour-highlight")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Skip tour" }));
+
+    expect(card()).toBeNull();
+    expect(control.hasAttribute("data-tour-highlight")).toBe(false);
+  });
+
   it("advances when the person does the step, keeping their focus and announcing the next", async () => {
     renderTour();
     fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
