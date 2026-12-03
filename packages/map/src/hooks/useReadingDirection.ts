@@ -11,8 +11,8 @@ function serverDirection(): ReadingDirection {
 /**
  * The reading direction of the page ({@link pageReadingDirection}), for a
  * React reader. It is `"ltr"` on the server and during hydration, then follows
- * the page, including a change made while the page is open. Deletable once its
- * callers are not React.
+ * the page, including a change made while the page is open. It is the page's
+ * direction only, not the map element's own `dir` or `lang`.
  */
 export function useReadingDirection(): ReadingDirection {
   return useSyncExternalStore(

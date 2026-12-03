@@ -26,6 +26,15 @@ describe("pageReadingDirection.getSnapshot", () => {
     expect(pageReadingDirection.getSnapshot()).toBe("rtl");
   });
 
+  it("follows dir, not the language, which does not set a direction here", () => {
+    root.setAttribute("lang", "ar");
+    expect(pageReadingDirection.getSnapshot()).toBe("ltr");
+
+    root.setAttribute("dir", "rtl");
+    root.setAttribute("lang", "en");
+    expect(pageReadingDirection.getSnapshot()).toBe("rtl");
+  });
+
   it("is left to right for any other value of dir", () => {
     root.setAttribute("dir", "auto");
 
@@ -51,6 +60,9 @@ describe("pageReadingDirection.subscribe", () => {
     const listener = vi.fn();
     const stop = pageReadingDirection.subscribe(listener);
 
+    root.setAttribute("dir", "rtl");
+    await settled();
+    listener.mockClear();
     root.setAttribute("lang", "ar");
     await settled();
 
