@@ -3,8 +3,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /** The product page's h1, which says what MapCairn makes and what it is built on. */
-export const PRODUCT_HEADLINE =
-  "Accessible map interfaces for React and MapLibre";
+export const PRODUCT_HEADLINE = "An accessible map element for MapLibre";
 
 /** The name of the embedding excerpt's code region and of its copy button. */
 export const EXCERPT = "src/main.ts, an excerpt";
