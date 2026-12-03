@@ -17,7 +17,10 @@ import {
 import type { MapContextValue } from "../../host";
 import { ServicesProvider } from "../../services";
 import { StandInsContext } from "../../services/standIns";
-import { useDirectionsServices } from "./useDirectionsServices";
+import {
+  directionsServicesOf,
+  useDirectionsServices,
+} from "./useDirectionsServices";
 
 /** Reads the Directions services under the providers the services give, and the map it is told of. */
 function read(
@@ -84,5 +87,32 @@ describe("useDirectionsServices", () => {
     expect(
       read(undefined, undefined, testMapContext({ adapter: null })).centre(),
     ).toBeNull();
+  });
+});
+
+describe("directionsServicesOf", () => {
+  it("joins what the services say to the centre of the free map and the page's direction", () => {
+    const adapter = new FakeMapAdapter();
+    const reads = {
+      units: "imperial",
+      reducedMotion: true,
+      searchProvider: new FakeSearchProvider(),
+      hasPlaceSearch: false,
+    } as const;
+    const panel = testChromeLayout({
+      layout: "panel",
+      viewport: { width: 1000, height: 600 },
+      panelEdge: 400,
+    });
+
+    const services = directionsServicesOf(
+      reads,
+      panel,
+      { adapter, view: testMapContext().view },
+      "rtl",
+    );
+
+    expect(services).toMatchObject({ ...reads, direction: "rtl" });
+    expect(services.centre()).toEqual(adapter.unproject({ x: 300, y: 300 }));
   });
 });
