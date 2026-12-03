@@ -4,6 +4,7 @@ import {
   createFormatterRegistry,
   FakeMapAdapter,
   type MapEditHandle,
+  type MapHandleDrag,
   SAMPLE_TILE_LAYER,
   samplePoint,
 } from "@mapcairn/core";
@@ -102,17 +103,49 @@ describe("createMapBindings", () => {
     const { adapter, inputs } = setup();
     const first = vi.fn();
     const second = vi.fn();
+    const handles = [HANDLE];
     const bindings = createMapBindings(
       adapter,
-      inputs({ handles: [HANDLE], onHandleHover: first }),
+      inputs({ handles, onHandleHover: first }),
     );
+    const setEditHandles = vi.spyOn(adapter, "setEditHandles");
 
-    bindings.update(inputs({ handles: [HANDLE], onHandleHover: second }));
+    bindings.update(inputs({ handles, onHandleHover: second }));
     adapter.simulatePointerMove(HANDLE.position);
 
-    expect(adapter.editHandles()).toEqual([HANDLE]);
+    expect(setEditHandles).not.toHaveBeenCalled();
+    expect(adapter.editHandles()).toEqual(handles);
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledWith(HANDLE.id);
+  });
+
+  it("routes a press on a handle to the latest drag callback", () => {
+    const { adapter, inputs } = setup();
+    const first = vi.fn();
+    const second = vi.fn();
+    const withDrag = (onHandleDrag: (drag: MapHandleDrag) => void) => {
+      const given = inputs({ handles: [HANDLE] });
+      return { ...given, draw: { ...given.draw, onHandleDrag } };
+    };
+    const bindings = createMapBindings(adapter, withDrag(first));
+
+    bindings.update(withDrag(second));
+    adapter.simulatePointerDown(HANDLE.position);
+
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalled();
+  });
+
+  it("ignores new inputs once stopped", () => {
+    const { adapter, session, inputs } = setup();
+    const bindings = createMapBindings(adapter, inputs());
+    bindings.stop();
+
+    session.setEnabled(IMAGERY, true);
+    bindings.update(inputs({ handles: [HANDLE] }));
+
+    expect(adapter.editHandles()).toEqual([]);
+    expect(drawnIds(adapter)).toEqual([]);
   });
 
   it("takes in new layer options: a tap counts again once taps stop meaning something else", async () => {

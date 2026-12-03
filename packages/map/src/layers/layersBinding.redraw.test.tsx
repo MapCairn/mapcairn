@@ -25,7 +25,7 @@ import {
 } from "@mapcairn/core";
 import { act, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { MapDataLayers } from "../element/mapBindingsHarness";
+import { LayersBindingProbe } from "../element/mapBindingsTestHarness";
 import { ServicesProvider, useMessages } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { useDataLayersSession } from "./dataLayersHarness";
@@ -42,7 +42,7 @@ type DrawMethod =
   | "setTileLayer";
 
 /**
- * `MapDataLayers` over the real session and a scripted catalogue. A test
+ * The layers binding over the real session and a scripted catalogue. A test
  * replaces a layer's definition by a refreshed list: `catalogue.setLayers`, or
  * `swap` for one layer, where every control value and loaded feature stays the
  * very same object, so only the definition says the layer changed.
@@ -65,7 +65,7 @@ function mount<Catalogue extends LayerCatalogue>(
     const session = useDataLayersSession({ now: () => NOW });
     handle.layers = useDataLayersOf(session);
     return (
-      <MapDataLayers
+      <LayersBindingProbe
         adapter={adapter}
         messages={useMessages()}
         session={session}
@@ -195,7 +195,7 @@ const KINDS: readonly {
   },
 ];
 
-describe("MapDataLayers when a layer's definition is replaced", () => {
+describe("the layers binding when a layer's definition is replaced", () => {
   describe.each(KINDS)(
     "$kind",
     ({ definition, features, methods, replaced }) => {

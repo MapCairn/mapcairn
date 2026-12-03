@@ -20,8 +20,8 @@ import { useMapBindings } from "./useMapBindings";
 const NO_HANDLES: UseDraw["handles"] = [];
 const noop = () => undefined;
 
-/** Props for {@link MapDataLayers}. */
-export interface MapDataLayersProps {
+/** Props for {@link LayersBindingProbe}. */
+export interface LayersBindingProbeProps {
   readonly adapter: MapAdapter | null;
   readonly messages: MessageCatalogue;
   readonly session: DataLayersSession;
@@ -31,14 +31,14 @@ export interface MapDataLayersProps {
 }
 
 /** The layers session connected to the engine, and nothing else. */
-export function MapDataLayers({
+export function LayersBindingProbe({
   adapter,
   messages,
   session,
   onFeatureTap,
   ignoreTaps = false,
   formatters = DEFAULT_FORMATTERS,
-}: MapDataLayersProps) {
+}: LayersBindingProbeProps) {
   useMapBindings(adapter, {
     layers: {
       session,
@@ -54,7 +54,7 @@ export function MapDataLayers({
 }
 
 /** The draw tool connected to the engine, and nothing else. */
-export function DrawMapBindings({
+export function DrawBindingProbe({
   adapter,
   draw,
 }: {

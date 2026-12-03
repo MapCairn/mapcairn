@@ -28,7 +28,12 @@ export interface MapBindingsInputs {
 
 /** The map's engine's connections to the interface's sessions, as one object. */
 export interface MapBindings {
-  /** Takes in new inputs: new layer options, new handles, and new callbacks for the handles. */
+  /**
+   * Takes in new inputs: new layer options, new handles, and new callbacks for
+   * the handles. Does nothing once stopped. It cannot change the layers
+   * session or whether there is one: the owner makes new bindings for a
+   * different session, or when `layers` goes from null to a session or back.
+   */
   readonly update: (inputs: MapBindingsInputs) => void;
   /** Disconnects everything: the layers come off the map and the handles are taken away. Safe to call twice. */
   readonly stop: () => void;
@@ -49,6 +54,7 @@ export function createMapBindings(
   initial: MapBindingsInputs,
 ): MapBindings {
   let latest = initial;
+  let stopped = false;
   const layers = initial.layers
     ? createMapDataLayersBinding(
         adapter,
@@ -63,6 +69,9 @@ export function createMapBindings(
   });
   return {
     update(inputs) {
+      if (stopped) {
+        return;
+      }
       latest = inputs;
       if (inputs.layers) {
         layers?.update(inputs.layers.options);
@@ -70,6 +79,7 @@ export function createMapBindings(
       draw.setHandles(inputs.draw.handles);
     },
     stop() {
+      stopped = true;
       layers?.stop();
       draw.dispose();
     },

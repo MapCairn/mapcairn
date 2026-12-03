@@ -13,6 +13,10 @@ import {
  * Keeps the map's bindings (`createMapBindings`) for as long as the engine
  * exists: made when `adapter` appears or the layers session changes, stopped
  * when it goes, and given the new inputs after each render. It draws nothing.
+ *
+ * @remarks The new inputs, the callbacks for a handle among them, reach the
+ *   bindings in a passive effect, after the commit, so an event the engine
+ *   raises between the commit and that effect calls the previous callbacks.
  */
 export function useMapBindings(
   adapter: MapAdapter | null,
