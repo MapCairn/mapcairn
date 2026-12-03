@@ -98,6 +98,20 @@ describe("formatMgrs", () => {
     expect(back?.lng).toBeCloseTo(position.lng, 4);
   });
 
+  it("round-trips a point whose 100 km row starts below its band's central-meridian base", () => {
+    // Band E starts at 2 902 986 m on the central meridian, but at
+    // -63.9958052 degrees, 3 degrees west of zone 31's meridian, the
+    // northing is 2 899 999 m, in the row that starts at 2 800 000 m,
+    // below that base. Reading the row back needs the allowance for the
+    // grid's fall towards the zone edge.
+    const position = { lat: -63.9958052, lng: 0 };
+    const text = formatMgrs(position);
+    expect(text).toBe("31E CJ 53282 99999");
+    const back = parseCoordinates(text ?? "");
+    expect(back?.lat).toBeCloseTo(position.lat, 4);
+    expect(back?.lng).toBeCloseTo(position.lng, 4);
+  });
+
   it("refuses latitudes outside the UTM grid", () => {
     expect(formatMgrs({ lat: 84.0000001, lng: 0 })).toBeNull();
     expect(formatMgrs({ lat: 85, lng: 0 })).toBeNull();
