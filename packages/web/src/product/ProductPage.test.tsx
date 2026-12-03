@@ -83,14 +83,14 @@ const GET_STARTED = readFileSync(
 const GET_STARTED_URL = DOCS_URL;
 
 /** The name of the excerpt's code region and of its copy button. */
-const EXCERPT = "src/main.tsx, an excerpt";
+const EXCERPT = "src/main.ts, an excerpt";
 
 /** A release for the page to name, as the route's loader gives it. */
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
 
 /** The entry file of the embedding example, the one that holds the app. */
 const MAIN_CODE =
-  EMBED_EXAMPLE_FILES.find((file) => file.name === "src/main.tsx")?.code ?? "";
+  EMBED_EXAMPLE_FILES.find((file) => file.name === "src/main.ts")?.code ?? "";
 
 function renderPage(
   release: { readonly version: string; readonly date: string } = RELEASE,
@@ -952,28 +952,29 @@ function codeBlocks(markdown: string, language: string): string[] {
 }
 
 describe("the embedding example", () => {
-  // `packages/core/src/lint/readme.test.ts` type-checks the README's main.tsx
+  // `packages/core/src/lint/readme.test.ts` type-checks the README's main.ts
   // as an outside app would write it, so equal to the README is type-checked.
-  it("is the README's index.html, page.css and main.tsx, character for character", () => {
+  it("is the README's index.html, page.css and main.ts, character for character", () => {
     const code = (name: string) =>
       EMBED_EXAMPLE_FILES.find((file) => file.name === name)?.code;
     expect(EMBED_EXAMPLE_FILES.map((file) => file.name)).toEqual([
       "index.html",
       "src/page.css",
-      "src/main.tsx",
+      "src/main.ts",
     ]);
     expect(readmeBlocks("html")).toEqual([code("index.html")]);
     expect(readmeBlocks("css")).toEqual([code("src/page.css")]);
-    expect(readmeBlocks("tsx")).toEqual([code("src/main.tsx")]);
+    // The README's first `ts` block after the heading is the app; a layer example follows it.
+    expect(readmeBlocks("ts")[0]).toEqual(code("src/main.ts"));
   });
 
   it("is the same three files in the walkthrough the page links, character for character", () => {
     for (const { language, code } of EMBED_EXAMPLE_FILES) {
-      expect(codeBlocks(GET_STARTED, language)).toEqual([code]);
+      expect(codeBlocks(GET_STARTED, language)).toContain(code);
     }
   });
 
-  it("starts main.tsx with the Vite types line, and gives the map a height", () => {
+  it("starts main.ts with the Vite types line, and gives the map a height", () => {
     expect(
       MAIN_CODE.startsWith('/// <reference types="vite/client" />\n'),
     ).toBe(true);
@@ -1000,7 +1001,7 @@ describe("the embedding example", () => {
     expect(MAIN_CODE).toContain("createMapAdapter");
   });
 
-  it("shows on the page one excerpt, the part that mounts the map, cut from the README's main.tsx so it cannot differ from the type-checked app", () => {
+  it("shows on the page one excerpt, the part that mounts the map, cut from the README's main.ts so it cannot differ from the type-checked app", () => {
     expect(MAIN_CODE).toContain(EMBED_EXCERPT);
     expect(EMBED_EXCERPT.startsWith("function createMap()")).toBe(true);
     expect(EMBED_EXCERPT.endsWith("\n}")).toBe(true);
@@ -1044,7 +1045,7 @@ describe("the embedding example", () => {
       await fullLoader().text(),
     ]) {
       expect(text).toContain(
-        `\`${EXCERPT}\`:\n\n\`\`\`tsx\n${EMBED_EXCERPT}\n\`\`\``,
+        `\`${EXCERPT}\`:\n\n\`\`\`ts\n${EMBED_EXCERPT}\n\`\`\``,
       );
       expect(text).not.toContain("createRoot(root)");
     }
@@ -1054,7 +1055,7 @@ describe("the embedding example", () => {
     renderPage();
     const embed = section("Embed a map");
     expect(embed.textContent).toContain(
-      "The install command adds @mapcairn/sdk and its peers. A whole Vite app is three files: index.html, a short style sheet that gives the map a height, and src/main.tsx. This part of src/main.tsx creates the map: a <mapcairn-map> element with a starting view, a search box and services that draw the real map.",
+      "The install command adds @mapcairn/sdk and its peers. A whole Vite app is three files: index.html, a short style sheet that gives the map a height, and src/main.ts. This part of src/main.ts creates the map: a <mapcairn-map> element with a starting view, a search box and services that draw the real map.",
     );
     const box = screen.getByRole("region", { name: EXCERPT }).parentElement;
     expect(box?.nextElementSibling?.tagName).toBe("P");
