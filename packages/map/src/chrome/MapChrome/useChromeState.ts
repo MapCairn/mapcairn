@@ -4,33 +4,27 @@ import { useLayoutEffect, useState } from "react";
 import type { ChromeSession, ChromeState } from "./chromeSession";
 
 /**
- * Reads a chrome session's state for whoever draws the chrome, and keeps the
- * session told what was drawn. It is the one place a session and React meet,
- * so the owner of the session calls it once and hands the state down.
+ * Reads a chrome session's state into React state, for whoever needs what the
+ * chrome measured: the owner of the session, which hands it to the parts
+ * drawn beside the chrome. It only reads. The one that draws the chrome
+ * (`MapChrome`) tells the session which state it drew (`drawn`) and whether
+ * the sheet is modal (`setModal`), so there is one writer of each however
+ * many readers there are.
  *
  * Plain state, not `useSyncExternalStore`, which renders synchronously: from
  * the session's ResizeObserver that render would run inside the observer's
  * loop and carry any update already pending (the readout losing its cursor
  * coordinates), and a slot it resized would be measured a frame late, after a
- * frame painted with the bottom row moved and the map key where it was. Set
- * from the observer, this state renders after the frame; set from a layout
- * effect, before paint. The chrome's own layout effects (a slot publishing the
- * sheet's edge, `attach`) run before this one, because they are in its
- * descendants, so the state is read once more as it subscribes.
- *
- * The session writes the properties that go with a state once it is drawn,
- * which `session.drawn` says, in the same commit as the attributes the state
- * gives. `modal` is told to the session here, so a sheet that opens or closes
- * is settled before the frame that draws it; a session starts with the sheet
- * not modal.
+ * frame painted with the bottom row moved and the map key where it was. The
+ * session tells a measured change from a task after the frame, and a change a
+ * surface publishes at once, which sets this state in a layout effect, before
+ * paint. The chrome's own layout effects (a slot publishing the sheet's edge,
+ * `attach`) run before this one, because they are in its descendants, so the
+ * state is read once more as it subscribes.
  *
  * @param session - The session whose state to read.
- * @param modal - Whether the sheet is modal, which hides the tour card's slot.
  */
-export function useChromeState(
-  session: ChromeSession,
-  modal: boolean,
-): ChromeState {
+export function useChromeState(session: ChromeSession): ChromeState {
   const [state, setState] = useState(session.getState);
   useLayoutEffect(() => {
     const unsubscribe = session.subscribe(() => {
@@ -39,11 +33,5 @@ export function useChromeState(
     setState(session.getState());
     return unsubscribe;
   }, [session]);
-  useLayoutEffect(() => {
-    session.drawn(state);
-  }, [state, session]);
-  useLayoutEffect(() => {
-    session.setModal(modal);
-  }, [modal, session]);
   return state;
 }

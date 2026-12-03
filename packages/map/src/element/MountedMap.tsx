@@ -133,23 +133,16 @@ export function MountedMap({
   const [cursor, setCursor] = useState<LatLng | null>(null);
   const { settings } = useSettings();
   const messages = useMessages();
-  const {
-    basemapId,
-    measuring,
-    drawing,
-    directionsOpen,
-    takesTaps,
-    pin,
-    sheetModal,
-  } = useSyncExternalStore(
-    controller.subscribe,
-    controller.getState,
-    controller.getState,
-  );
+  const { basemapId, measuring, drawing, directionsOpen, takesTaps, pin } =
+    useSyncExternalStore(
+      controller.subscribe,
+      controller.getState,
+      controller.getState,
+    );
   // The chrome's measuring session is made here and read here, so what is
   // drawn beside the chrome can read it too.
   const [chromeSession] = useState(createChromeSession);
-  const chromeState = useChromeState(chromeSession, sheetModal);
+  const chromeState = useChromeState(chromeSession);
   // Which basemaps are down is shared with the picker, which disables them.
   const { unavailable, markUnavailable, clear } = useBasemapAvailability();
   const draw = useDrawOf(sessions.draw, {

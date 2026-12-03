@@ -7,7 +7,7 @@ import * as styles from "./MapChrome.css";
 
 /** Props for {@link MapChrome}. */
 export interface MapChromeProps {
-  /** The session that measures this chrome. Its owner reads it with `useChromeState`. */
+  /** The session that measures this chrome. Its owner reads it with `useChromeState`; this chrome tells it what it drew. */
   readonly session: ChromeSession;
   /** The state the session is in, as `useChromeState` read it. */
   readonly state: ChromeState;
@@ -51,9 +51,8 @@ export interface MapChromeProps {
   readonly sheet?: ReactNode;
   /**
    * True while the sheet is modal: everything but the sheet becomes `inert`.
-   * It must be the value the session's owner gives `useChromeState`, which
-   * tells the session the same, so the inert groups and the tour card's hidden
-   * slot (`state.tourHidden`) never disagree.
+   * The chrome tells the session the same, so the inert groups and the tour
+   * card's hidden slot (`state.tourHidden`) never disagree.
    */
   readonly modal: boolean;
   /**
@@ -122,9 +121,9 @@ export function MapChrome({
   const Background = mainLandmark ? "main" : "div";
   const rootRef = useRef<HTMLDivElement>(null);
 
-  // Subscribing, `drawn` and `setModal` are the session owner's
-  // (`useChromeState`). This runs first, because it is in a descendant of the
-  // owner, and the owner reads the state once more as it subscribes.
+  // Reading the state is the session owner's (`useChromeState`). This runs
+  // first, because it is in a descendant of the owner, and the owner reads the
+  // state once more as it subscribes.
   useLayoutEffect(() => {
     const root = rootRef.current;
     return root ? session.attach(root) : undefined;
@@ -143,6 +142,16 @@ export function MapChrome({
   // updated. On the reference site `mapKey == null` is never true, because
   // `<MapKey />` is always an element, so the map key's own resize is what
   // re-measures it.
+  // The session writes what goes with a state once it is told it was drawn,
+  // in this commit with the attributes the state gives, and the sheet's
+  // modality is told before the frame that draws a sheet that opens or closes.
+  useLayoutEffect(() => {
+    session.drawn(state);
+  }, [state, session]);
+  useLayoutEffect(() => {
+    session.setModal(modal);
+  }, [modal, session]);
+
   const presence = [
     topStart,
     tour,
