@@ -112,6 +112,7 @@ function stubRegion(adapter: FakeMapAdapter | null) {
   let state: MapEngineState = testMapContext({ adapter });
   const listeners = new Set<() => void>();
   const unmounting = new Set<() => void>();
+  const mounting = new Set<() => void>();
   const container = document.createElement("div");
   document.body.append(container);
   const region: MapRegion = {
@@ -124,7 +125,15 @@ function stubRegion(adapter: FakeMapAdapter | null) {
     },
     onUserZoom: () => () => undefined,
     getAdapter: () => state.adapter,
-    mount: () => undefined,
+    mount: () => {
+      for (const callback of [...mounting]) {
+        callback();
+      }
+    },
+    onMount: (callback) => {
+      mounting.add(callback);
+      return () => mounting.delete(callback);
+    },
     start: () => undefined,
     unmount: () => {
       for (const callback of [...unmounting]) {
@@ -540,5 +549,91 @@ describe("createRegionContent: a map without WebGL", () => {
 
     expect(testId(container, "webgl-unavailable")).toBeNull();
     expect(announce).toHaveBeenCalledTimes(1);
+  });
+
+  it("says the words once, not again on each change of the engine, until the catalogue changes", () => {
+    const { region, container, change } = stubRegion(null);
+    const first = inputsFor({});
+    const content = createRegionContent(region, tags, first);
+    change({ error: new MapEngineError("webgl-unavailable") });
+    const title = testId(container, "webgl-unavailable")?.querySelector("p");
+    const write = vi.spyOn(title as HTMLElement, "textContent", "set");
+
+    change({ view: { center: POINT, zoom: 5, bearing: 0 } });
+    content.update(first);
+
+    expect(write).not.toHaveBeenCalled();
+  });
+});
+
+describe("createRegionContent: the life of the region", () => {
+  it("does nothing when told something after it is destroyed", () => {
+    const adapter = new FakeMapAdapter();
+    const { region, change } = stubRegion(adapter);
+    const content = createRegionContent(
+      region,
+      tags,
+      inputsFor({ result: ROUTE }),
+    );
+    content.destroy();
+    content.destroy();
+
+    content.update(inputsFor({ result: AREA }));
+    change({ adapter: new FakeMapAdapter() });
+    region.mount(document.body);
+
+    expect(adapter.drawnLayers()).toEqual([]);
+  });
+
+  it("does nothing when told something while the region is taken down", () => {
+    const adapter = new FakeMapAdapter();
+    const { region } = stubRegion(adapter);
+    const content = createRegionContent(
+      region,
+      tags,
+      inputsFor({ result: ROUTE }),
+    );
+    region.unmount();
+
+    content.update(inputsFor({ result: AREA }));
+
+    expect(adapter.drawnLayers()).toEqual([]);
+  });
+
+  it("connects again, and draws what it was last told, when the region is mounted again in a container lent anew", () => {
+    const layers = sessionOf();
+    layers.session.setEnabled(SAMPLE_TILE_LAYER.id, true);
+    const adapter = new FakeMapAdapter();
+    const { region, container } = stubRegion(adapter);
+    const content = createRegionContent(
+      region,
+      tags,
+      inputsFor({ pin: POINT }, layers),
+    );
+    region.unmount();
+    expect(layerIds(adapter)).toEqual([]);
+    expect(container.children).toHaveLength(0);
+
+    content.update(inputsFor({ pin: POINT, result: ROUTE }, layers));
+    region.mount(container);
+
+    expect(layerIds(adapter)).toContain(SAMPLE_TILE_LAYER.id);
+    expect(layerIds(adapter)).toContain(ROUTE_LAYER_ID);
+    expect(container.children).toHaveLength(1);
+  });
+
+  it("does not connect again after it is destroyed, when the region is mounted again", () => {
+    const adapter = new FakeMapAdapter();
+    const { region } = stubRegion(adapter);
+    const content = createRegionContent(
+      region,
+      tags,
+      inputsFor({ result: ROUTE }),
+    );
+    content.destroy();
+
+    region.mount(document.body);
+
+    expect(adapter.drawnLayers()).toEqual([]);
   });
 });

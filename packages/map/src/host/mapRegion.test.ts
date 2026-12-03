@@ -8,6 +8,7 @@ import {
   type FakeMapAdapter,
   type MapAdapter,
 } from "@mapcairn/core";
+import { fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMapRegion,
@@ -320,5 +321,226 @@ describe("a map region", () => {
     );
 
     expect(onKeyCommand).not.toHaveBeenCalled();
+  });
+});
+
+const DOWN = {
+  pointerId: 1,
+  button: 0,
+  isPrimary: true,
+  clientX: 10,
+  clientY: 20,
+};
+
+async function running(callbacks: Partial<MapRegionInputs>) {
+  const harness = setup();
+  harness.region.update({ ...harness.inputs(), ...callbacks });
+  harness.region.mount(harness.container);
+  harness.region.start();
+  const adapter = (await drawn(harness.region)) as FakeMapAdapter;
+  const section = harness.container.querySelector("section") as HTMLElement;
+  return { ...harness, adapter, section };
+}
+
+describe("a map region's pointer wiring", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("fires a long press after its delay with the point, and on a right-click at once", async () => {
+    const onLongPress = vi.fn();
+    const { section, adapter } = await running({ onLongPress });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+    fireEvent.pointerDown(section, DOWN);
+    vi.advanceTimersByTime(500);
+    expect(onLongPress).toHaveBeenCalledWith({
+      point: { x: 10, y: 20 },
+      latlng: adapter.unproject({ x: 10, y: 20 }),
+    });
+    fireEvent.contextMenu(section, { clientX: 1, clientY: 2 });
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("fires a long press at once on a right-click", async () => {
+    const onLongPress = vi.fn();
+    const { section, adapter } = await running({ onLongPress });
+
+    fireEvent.contextMenu(section, { clientX: 1, clientY: 2 });
+
+    expect(onLongPress).toHaveBeenCalledWith({
+      point: { x: 1, y: 2 },
+      latlng: adapter.unproject({ x: 1, y: 2 }),
+    });
+  });
+
+  it.each([
+    [
+      "moves more than the tolerance",
+      () => ({ clientX: 60, clientY: 20 }),
+      "pointerMove",
+    ],
+    ["is released", () => ({ pointerId: 1 }), "pointerUp"],
+    ["is cancelled", () => ({ pointerId: 1 }), "pointerCancel"],
+  ] as const)(
+    "does not fire when the pointer %s first",
+    async (_name, init, event) => {
+      const onLongPress = vi.fn();
+      const { section } = await running({ onLongPress });
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+      fireEvent.pointerDown(section, DOWN);
+      fireEvent[event](section, { pointerId: 1, ...init() });
+      vi.advanceTimersByTime(600);
+
+      expect(onLongPress).not.toHaveBeenCalled();
+    },
+  );
+
+  it("drops a press that is still pending when it is taken down", async () => {
+    const onLongPress = vi.fn();
+    const { region, container, section } = await running({ onLongPress });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    fireEvent.pointerDown(section, DOWN);
+
+    region.unmount();
+    region.mount(container);
+    region.start();
+    await drawn(region);
+    vi.advanceTimersByTime(600);
+
+    expect(onLongPress).not.toHaveBeenCalled();
+  });
+
+  it("reports the position under a mouse once a frame, and null when it leaves", async () => {
+    const onPointerMove = vi.fn();
+    const { section, adapter } = await running({ onPointerMove });
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => {
+      run();
+      return 1;
+    });
+
+    fireEvent.pointerMove(section, {
+      pointerType: "mouse",
+      clientX: 30,
+      clientY: 40,
+    });
+    expect(onPointerMove).toHaveBeenLastCalledWith(
+      adapter.unproject({ x: 30, y: 40 }),
+    );
+    fireEvent.pointerLeave(section, { pointerType: "mouse" });
+    expect(onPointerMove).toHaveBeenLastCalledWith(null);
+  });
+
+  it("drops a pending pointer frame when it is taken down", async () => {
+    const { region, section } = await running({ onPointerMove: vi.fn() });
+    const cancel = vi.fn();
+    vi.stubGlobal("requestAnimationFrame", () => 7);
+    vi.stubGlobal("cancelAnimationFrame", cancel);
+    fireEvent.pointerMove(section, { pointerType: "mouse", clientX: 1 });
+
+    region.unmount();
+
+    expect(cancel).toHaveBeenCalledWith(7);
+  });
+
+  it("stops listening on the node it drew when it is taken down", async () => {
+    const onLongPress = vi.fn();
+    const onEscape = vi.fn();
+    const { region, container, section } = await running({
+      onLongPress,
+      onEscape,
+    });
+    region.unmount();
+    region.mount(container);
+    region.start();
+    await drawn(region);
+
+    fireEvent.contextMenu(section, { clientX: 1, clientY: 2 });
+    fireEvent.keyDown(section, { key: "Escape" });
+
+    expect(onLongPress).not.toHaveBeenCalled();
+    expect(onEscape).not.toHaveBeenCalled();
+  });
+
+  it("tells the people who ask when a key zooms the map, and stops when they stop asking", async () => {
+    const { region, section } = await running({});
+    const listener = vi.fn();
+    const stop = region.onUserZoom(listener);
+
+    fireEvent.keyDown(section, { key: "+" });
+    expect(listener).toHaveBeenCalledTimes(1);
+    stop();
+    fireEvent.keyDown(section, { key: "-" });
+
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a map region's words and pointer", () => {
+  it("words its name and role again, and changes its pointer, when it is told", () => {
+    const { region, container, inputs } = setup();
+    region.mount(container);
+    const section = container.querySelector("section") as HTMLElement;
+    const before = section.className;
+    const other = createMessageCatalogue(
+      "af",
+      {
+        ...EN_GB_CATALOGUE,
+        "host.map.label": "Kaart",
+        "host.map.roleDescription": "kaartstreek",
+      },
+      EN_GB_CATALOGUE,
+    );
+
+    region.update({ ...inputs(), messages: other, cursor: "crosshair" });
+
+    expect(section).toHaveAttribute("aria-label", "Kaart");
+    expect(section).toHaveAttribute("aria-roledescription", "kaartstreek");
+    expect(section.className).not.toBe(before);
+  });
+
+  it("throws when it is given something before it is mounted, or after it is taken down", () => {
+    const { region, container } = setup();
+    expect(() => region.insert(document.createElement("p"))).toThrow(
+      /before it is mounted/,
+    );
+
+    region.mount(container);
+    region.unmount();
+
+    expect(() => region.insert(document.createElement("p"))).toThrow(
+      /before it is mounted/,
+    );
+  });
+
+  it("calls what asked to know when it is mounted, each time, until it is told to forget", () => {
+    const { region, container } = setup();
+    const callback = vi.fn();
+    const forget = region.onMount(callback);
+
+    region.mount(container);
+    region.unmount();
+    region.mount(container);
+    expect(callback).toHaveBeenCalledTimes(2);
+    forget();
+    region.unmount();
+    region.mount(container);
+
+    expect(callback).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps what asked to know when it is taken down across a mount", () => {
+    const { region, container } = setup();
+    const callback = vi.fn();
+    region.onUnmount(callback);
+
+    region.mount(container);
+    region.unmount();
+    region.mount(container);
+    region.unmount();
+
+    expect(callback).toHaveBeenCalledTimes(2);
   });
 });

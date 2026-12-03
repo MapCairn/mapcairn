@@ -31,6 +31,7 @@ export function MapRegionContent({ region, inputs }: MapRegionContentProps) {
   const announce = useAnnounce();
   const elements = useLoadedPrivateElements();
   const content = useRef<RegionContent | null>(null);
+  const madeThisCommit = useRef(false);
   const latest = { ...inputs, messages, announce };
   const tags = elements.status === "ready" ? elements.value : null;
 
@@ -43,6 +44,7 @@ export function MapRegionContent({ region, inputs }: MapRegionContentProps) {
     }
     const made = createRegionContent(region, tags, latest);
     content.current = made;
+    madeThisCommit.current = true;
     return () => {
       content.current = null;
       made.destroy();
@@ -50,6 +52,11 @@ export function MapRegionContent({ region, inputs }: MapRegionContentProps) {
   }, [region, tags]);
 
   useLayoutEffect(() => {
+    if (madeThisCommit.current) {
+      // It was made with these inputs a moment ago.
+      madeThisCommit.current = false;
+      return;
+    }
     content.current?.update(latest);
   });
 

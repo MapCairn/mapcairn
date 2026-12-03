@@ -95,16 +95,23 @@ export interface MapRegion {
   /** Takes the engine down and the region out of the container. {@link MapRegion.mount} draws it again. */
   unmount(): void;
   /**
-   * Calls `callback` when the region is taken down, before the engine goes, so
-   * what is connected to the engine can disconnect from a live one. Returns
-   * the function that forgets it.
+   * Calls `callback` each time the region is taken down, before the engine
+   * goes, so what is connected to the engine can disconnect from a live one.
+   * It is kept across mounts. Returns the function that forgets it.
    */
   onUnmount(callback: () => void): () => void;
+  /**
+   * Calls `callback` each time the region has been drawn into a container,
+   * so what was disconnected when it was taken down can connect again. It is
+   * kept across mounts. Returns the function that forgets it.
+   */
+  onMount(callback: () => void): () => void;
   /** Takes what is true now. Call it on every render of the owner. */
   update(inputs: MapRegionInputs): void;
   /**
    * Puts `node` in the region, in front of the loading track, and returns the
-   * function that takes it out. Only while the region is mounted.
+   * function that takes it out. Throws before the region is mounted or after it is
+   * taken down, because nothing is there to hold it.
    */
   insert(node: Node): () => void;
   /** The mounted adapter, or null while there is none. */
@@ -149,6 +156,7 @@ export function createMapRegion(
   let loadingTrack: HTMLElement | null = null;
   let started = false;
   const unmounting = new Set<() => void>();
+  const mounting = new Set<() => void>();
 
   const userZoom = createUserZoomListeners();
   const longPress = createLongPress(() => ({
@@ -321,6 +329,9 @@ export function createMapRegion(
       syncInputs();
       syncEngineState();
       container.append(section, help);
+      for (const callback of [...mounting]) {
+        callback();
+      }
     },
     start() {
       if (!drawn || started) {
@@ -336,10 +347,8 @@ export function createMapRegion(
       for (const callback of [...unmounting]) {
         callback();
       }
-      unmounting.clear();
       session.detach();
       started = false;
-      longPress.cancel();
       pointer.dispose();
       drawn.stop.abort();
       drawn.stopSession();
@@ -352,6 +361,12 @@ export function createMapRegion(
       unmounting.add(callback);
       return () => {
         unmounting.delete(callback);
+      };
+    },
+    onMount(callback) {
+      mounting.add(callback);
+      return () => {
+        mounting.delete(callback);
       };
     },
     update(next) {
@@ -367,10 +382,14 @@ export function createMapRegion(
       syncEngineState();
     },
     insert(node) {
-      drawn?.section.insertBefore(node, loadingTrack);
+      if (!drawn) {
+        throw new Error("A map region takes nothing before it is mounted.");
+      }
+      drawn.section.insertBefore(node, loadingTrack);
+      const { section } = drawn;
       return () => {
-        if (node.parentNode === drawn?.section) {
-          node.parentNode?.removeChild(node);
+        if (node.parentNode === section) {
+          section.removeChild(node);
         }
       };
     },

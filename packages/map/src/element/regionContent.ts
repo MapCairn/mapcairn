@@ -64,9 +64,14 @@ export interface RegionContentInputs {
 
 /** The content of the map region, kept by plain code. */
 export interface RegionContent {
-  /** Takes what is true now. Call it on every render of the owner. */
+  /** Takes what is true now. Call it on every render of the owner. Does nothing while the region is not mounted, or after `destroy`. */
   update(inputs: RegionContentInputs): void;
-  /** Disconnects everything and takes what it drew out of the region. */
+  /**
+   * Disconnects everything for good and takes what it drew out of the region.
+   * The content also disconnects each time the region is taken down and
+   * connects again when it is mounted again, so a container that is lent anew
+   * gets it back.
+   */
   destroy(): void;
 }
 
@@ -137,8 +142,12 @@ export function createRegionContent(
   } | null = null;
   let card: {
     readonly words: WebGlCard;
+    /** The catalogue the words were last said in. */
+    said: MessageCatalogue | null;
     readonly remove: () => void;
   } | null = null;
+  /** Following the region's session: only from when the content is made or the region is mounted until the region is taken down or the content is destroyed. */
+  let stopSession: (() => void) | null = null;
   let announced = false;
 
   const syncBindings = (adapter: MapAdapter | null) => {
@@ -221,9 +230,12 @@ export function createRegionContent(
   const syncCard = (unavailable: boolean) => {
     if (unavailable && !card) {
       const words = webGlCard();
-      card = { words, remove: region.insert(words.element) };
+      card = { words, said: null, remove: region.insert(words.element) };
     }
-    card?.words.say(inputs.messages);
+    if (card && card.said !== inputs.messages) {
+      card.words.say(inputs.messages);
+      card.said = inputs.messages;
+    }
     if (!unavailable && card) {
       card.remove();
       card = null;
@@ -244,6 +256,9 @@ export function createRegionContent(
   };
 
   const sync = () => {
+    if (!stopSession) {
+      return;
+    }
     const { adapter, view, projection, error } = region.session.getSnapshot();
     syncBindings(adapter);
     syncDirections(adapter);
@@ -251,13 +266,19 @@ export function createRegionContent(
     syncCard(error?.reason === "webgl-unavailable");
   };
 
-  const stopSession = region.session.subscribe(sync);
-  const forget = region.onUnmount(() => destroy());
-  sync();
+  /** Follows the session and draws what is true now. */
+  const resume = () => {
+    if (stopSession) {
+      return;
+    }
+    stopSession = region.session.subscribe(sync);
+    sync();
+  };
 
-  function destroy() {
-    forget();
-    stopSession();
+  /** Disconnects from the engine and takes what was drawn out of the region, until the region is mounted again. */
+  const suspend = () => {
+    stopSession?.();
+    stopSession = null;
     bindings?.bound.stop();
     directions?.binding.stop();
     overlays?.leaf.destroy();
@@ -267,13 +288,22 @@ export function createRegionContent(
     directions = null;
     overlays = null;
     card = null;
-  }
+    announced = false;
+  };
+
+  const forgetUnmount = region.onUnmount(suspend);
+  const forgetMount = region.onMount(resume);
+  resume();
 
   return {
     update(next) {
       inputs = next;
       sync();
     },
-    destroy,
+    destroy() {
+      forgetUnmount();
+      forgetMount();
+      suspend();
+    },
   };
 }

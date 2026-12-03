@@ -55,8 +55,8 @@ export interface DirectionsBinding {
  * draws a route as a line with a white casing, or a travel-time area as an
  * outlined, tinted shape, through the adapter's shape layers, and fits the map
  * to it. The engine draws the shapes, so they stay sharp while the map moves
- * and come back after a basemap swap. It has no React or DOM, so the React
- * `MapDirections` and a Lit part can share it.
+ * and come back after a basemap swap. It has no React or DOM, so the map
+ * region's content and a Lit part can share it.
  *
  * @param padding - Read once for each new result, when the map is fitted, so a
  *   panel that moves afterwards does not move the map.
