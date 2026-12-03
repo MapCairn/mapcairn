@@ -56,8 +56,6 @@ function resize(width: number, height: number, readoutHeight = 30): void {
   place("bottom-end", height - 12 - 44, 44, 44, width - 56);
   place("bottom-centre", height - 12, 0);
   observers.trigger();
-  // The task after the frame, in which what the observer measured is told.
-  vi.advanceTimersByTime(0);
 }
 
 function cssVar(name: string): string {
@@ -65,7 +63,6 @@ function cssVar(name: string): string {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   observers = stubResizeObserver();
   session = createChromeSession();
   root = document.createElement("div");
@@ -84,7 +81,6 @@ beforeEach(() => {
 
 afterEach(() => {
   detach();
-  vi.useRealTimers();
   root.remove();
   vi.unstubAllGlobals();
 });
@@ -147,72 +143,6 @@ describe("a chrome session that has measured", () => {
     resize(390, 800);
     expect(listener).not.toHaveBeenCalled();
     expect(session.getState()).toBe(settled);
-  });
-
-  it("tells what the observer measured from a task after the frame, not inside the observer", () => {
-    const listener = vi.fn();
-    session.subscribe(listener);
-    mockRect(root, { left: 0, top: 0, width: 390, height: 800 });
-
-    observers.trigger();
-
-    expect(session.getState().measured).toBe(true);
-    expect(listener).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(0);
-    expect(listener).toHaveBeenCalledOnce();
-  });
-
-  it("tells a task once, whatever the observer changed meanwhile", () => {
-    const listener = vi.fn();
-    session.subscribe(listener);
-    resize(390, 800);
-    listener.mockClear();
-    mockRect(root, { left: 0, top: 0, width: 1024, height: 768 });
-    observers.trigger();
-    mockRect(root, { left: 0, top: 0, width: 700, height: 420 });
-    observers.trigger();
-
-    vi.advanceTimersByTime(0);
-
-    expect(listener).toHaveBeenCalledOnce();
-    expect(session.getState().layout).toBe("panel");
-  });
-
-  it("tells a change a surface publishes at once, so a reader draws before paint", () => {
-    resize(390, 800);
-    const listener = vi.fn();
-    session.subscribe(listener);
-
-    session.publishPanelEdge(320);
-
-    expect(listener).toHaveBeenCalledOnce();
-  });
-
-  it("tells a change at once that follows one told from a task, and not again from the task", () => {
-    resize(390, 800);
-    const listener = vi.fn();
-    session.subscribe(listener);
-    mockRect(root, { left: 0, top: 0, width: 1024, height: 768 });
-    observers.trigger();
-    expect(listener).not.toHaveBeenCalled();
-
-    session.publishPanelEdge(320);
-    expect(listener).toHaveBeenCalledOnce();
-    vi.advanceTimersByTime(0);
-
-    expect(listener).toHaveBeenCalledOnce();
-  });
-
-  it("tells nothing from a task once it has been detached", () => {
-    const listener = vi.fn();
-    session.subscribe(listener);
-    mockRect(root, { left: 0, top: 0, width: 390, height: 800 });
-    observers.trigger();
-
-    detach();
-    vi.advanceTimersByTime(0);
-
-    expect(listener).not.toHaveBeenCalled();
   });
 
   it("writes what goes with a new state only once its reader has drawn it", () => {
@@ -433,7 +363,7 @@ describe("a chrome session that has measured", () => {
 
 describe("a chrome session and the credits popover", () => {
   /** Lets the page's mutation observers report. */
-  const reported = () => vi.advanceTimersByTimeAsync(0);
+  const reported = () => new Promise((resolve) => setTimeout(resolve));
 
   function popoverIn(slot: HTMLElement): HTMLElement {
     const popover = document.createElement("div");

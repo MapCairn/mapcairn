@@ -57,8 +57,7 @@ const NO_TOUR = {
 
 /** The inputs of a map with every tool, with the parts a test does not look at left blank. */
 function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
-  const memo = createChromeWords();
-  const words = memo.words({
+  const words = createChromeWords().words({
     messages,
     label: undefined,
     basemap: FAKE_VECTOR_BASEMAP,
@@ -98,7 +97,6 @@ function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
     onNoticeAction: vi.fn(),
     zoomBy: vi.fn(),
     words,
-    viewport: memo.viewport,
     ...more,
   };
 }
@@ -134,18 +132,6 @@ describe("chromeSlots, for what the chrome measured", () => {
       slots.mapKey?.(chromeState({ width: 390, height: 800 }))?.viewport,
     ).toEqual({ width: 390, height: 800 });
     expect(chromeSlots(inputs({ hasLayers: false })).mapKey).toBeUndefined();
-  });
-
-  it("gives the key the same size object until the chrome changes size, so the key does not draw again", () => {
-    const slots = chromeSlots(inputs());
-    const first = slots.mapKey?.(chromeState({ width: 390, height: 800 }));
-
-    expect(
-      slots.mapKey?.(chromeState({ width: 390, height: 800 }))?.viewport,
-    ).toBe(first?.viewport);
-    expect(
-      slots.mapKey?.(chromeState({ width: 700, height: 800 }))?.viewport,
-    ).not.toBe(first?.viewport);
   });
 
   it("limits the end stack to the height the chrome leaves it", () => {

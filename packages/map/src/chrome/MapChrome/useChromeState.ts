@@ -15,10 +15,9 @@ import type { ChromeSession, ChromeState } from "./chromeSession";
  * the session's ResizeObserver that render would run inside the observer's
  * loop and carry any update already pending (the readout losing its cursor
  * coordinates), and a slot it resized would be measured a frame late, after a
- * frame painted with the bottom row moved and the map key where it was. The
- * session tells a measured change from a task after the frame, and a change a
- * surface publishes at once, which sets this state in a layout effect, before
- * paint. The chrome's own layout effects (a slot publishing the sheet's edge,
+ * frame painted with the bottom row moved and the map key where it was. State
+ * set from the observer renders after the frame; set from a layout effect,
+ * before paint. The chrome's own layout effects (a slot publishing the sheet's edge,
  * `attach`) run before this one, because they are in its descendants, so the
  * state is read once more as it subscribes.
  *

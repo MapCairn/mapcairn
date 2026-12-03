@@ -19,7 +19,7 @@ import { ServicesProvider } from "../../services";
 import { StandInsContext } from "../../services/standIns";
 import {
   directionsServicesOf,
-  useDirectionsServices,
+  useDirectionsServiceReads,
 } from "./useDirectionsServices";
 
 /** Reads the Directions services under the providers the services give, and the map it is told of. */
@@ -37,12 +37,19 @@ function read(
     </ServicesProvider>
   );
   const geometry = testChromeLayout();
-  return renderHook(() => useDirectionsServices(geometry, map, direction), {
-    wrapper,
-  }).result.current;
+  return renderHook(
+    () =>
+      directionsServicesOf(
+        useDirectionsServiceReads(),
+        geometry,
+        map,
+        direction,
+      ),
+    { wrapper },
+  ).result.current;
 }
 
-describe("useDirectionsServices", () => {
+describe("useDirectionsServiceReads with directionsServicesOf", () => {
   it("hands the panel the unit the person chose", () => {
     const services = createFakeServices();
     services.settings.set({ units: "imperial" });

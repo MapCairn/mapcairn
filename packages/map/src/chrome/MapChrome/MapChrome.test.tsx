@@ -36,14 +36,12 @@ import { chromeVar, chromeVars } from "./chromeVars";
 let observers: ResizeObserverStub;
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   observers = stubResizeObserver();
   vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("cancelAnimationFrame", () => {});
 });
 
 afterEach(() => {
-  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -144,14 +142,10 @@ function span(name: string, left: number, width: number) {
   });
 }
 
-/**
- * Reports a resize and lets the task pass in which the session tells what the
- * observer measured, as the page does before the next frame.
- */
+/** Reports a resize. */
 function triggerObservers() {
   act(() => {
     observers.trigger();
-    vi.advanceTimersByTime(0);
   });
 }
 
@@ -260,25 +254,14 @@ describe("MapChrome and its session", () => {
     };
   }
 
-  it("does not draw what the observer measured before the next task, and then says it drew that state", () => {
+  it("tells the session which state it drew", () => {
     const spy = watchSession();
     mount({ onSession: spy.watch });
-    const before = root().getAttribute("data-layout");
-    expect(before).toBe("sheet");
+    expect(spy.drawn()).toHaveBeenLastCalledWith(chromeState());
     spy.drawn().mockClear();
 
     mockRect(root(), { left: 0, top: 0, width: 1024, height: 768 });
-    act(() => {
-      observers.trigger();
-    });
-
-    expect(chromeState().layout).toBe("panel");
-    expect(root()).toHaveAttribute("data-layout", "sheet");
-    expect(spy.drawn()).not.toHaveBeenCalled();
-
-    act(() => {
-      vi.advanceTimersByTime(0);
-    });
+    triggerObservers();
 
     expect(root()).toHaveAttribute("data-layout", "panel");
     expect(spy.drawn()).toHaveBeenLastCalledWith(chromeState());

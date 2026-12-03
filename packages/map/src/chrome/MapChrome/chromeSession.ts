@@ -61,16 +61,7 @@ export interface ChromeState {
 export interface ChromeSession {
   /** What the chrome has settled on. The same object until something changes. */
   getState(): ChromeState;
-  /**
-   * Calls `listener` whenever the state changes, and returns how to stop.
-   * A change the container's or the popover's observer measured is told in a
-   * task after the frame, never inside the observer's callback, where a reader
-   * that draws at once would draw with whatever else is pending (the readout
-   * losing its cursor coordinates) and measure a slot it resized a frame
-   * late. A change a surface publishes, or that a draw asks for, is told at
-   * once, so a reader that sets its state in a layout effect draws before the
-   * frame is painted. `getState()` has the new state in both cases.
-   */
+  /** Calls `listener` whenever the state changes, and returns how to stop. */
   subscribe(listener: () => void): () => void;
   /**
    * Starts measuring `root`, which holds the slots, and returns how to stop.
@@ -146,10 +137,6 @@ class Session implements ChromeSession {
   #state: ChromeState;
   // The state the reader has drawn.
   #drawn: ChromeState;
-  // Whether an observer's callback is measuring, so what it changes is told
-  // from a task, and the task that will tell it.
-  #observing = false;
-  #told: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     this.#settled = this.#settle();
@@ -173,7 +160,7 @@ class Session implements ChromeSession {
         this.#root = null;
       };
     }
-    const observer = new ResizeObserver(this.#observed);
+    const observer = new ResizeObserver(this.update);
     this.#observer = observer;
     observer.observe(root);
     for (const element of this.#slots.values()) {
@@ -182,7 +169,7 @@ class Session implements ChromeSession {
     // The credits popover opens, closes and moves beside the end stack by
     // attribute, with no change of size that the observer above would report.
     // Only the slot that holds it is watched.
-    const popoverChanges = new MutationObserver(this.#observed);
+    const popoverChanges = new MutationObserver(this.update);
     this.#popoverChanges = popoverChanges;
     const endSlot = this.#slots.get("bottom-end");
     if (endSlot) {
@@ -190,8 +177,6 @@ class Session implements ChromeSession {
     }
     this.update();
     return () => {
-      clearTimeout(this.#told);
-      this.#told = undefined;
       observer.disconnect();
       popoverChanges.disconnect();
       this.#popoverChanges = null;
@@ -209,16 +194,6 @@ class Session implements ChromeSession {
       this.#refs.set(name, ref);
     }
     return ref;
-  };
-
-  /** The observers' callback: measures, and has the change told from a task. */
-  readonly #observed = (): void => {
-    this.#observing = true;
-    try {
-      this.update();
-    } finally {
-      this.#observing = false;
-    }
   };
 
   update = (): void => {
@@ -362,7 +337,9 @@ class Session implements ChromeSession {
     const next = this.#stateOf(settled);
     if (!sameState(this.#state, next)) {
       this.#state = next;
-      this.#tell();
+      for (const listener of [...this.#listeners]) {
+        listener();
+      }
     }
     this.#writeVarsOnceDrawn();
     const liftMoved =
@@ -380,26 +357,6 @@ class Session implements ChromeSession {
       this.#startShiftX = settled.startShiftX;
     }
     this.update();
-  }
-
-  /** Tells the listeners now, or from a task while an observer is measuring. */
-  #tell(): void {
-    if (!this.#observing) {
-      clearTimeout(this.#told);
-      this.#told = undefined;
-      this.#callListeners();
-      return;
-    }
-    this.#told ??= setTimeout(() => {
-      this.#told = undefined;
-      this.#callListeners();
-    }, 0);
-  }
-
-  #callListeners(): void {
-    for (const listener of [...this.#listeners]) {
-      listener();
-    }
   }
 
   /** Writes the last settling's properties once its state is the one drawn, or at once while no one listens. */

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFakeServices } from "@mapcairn/core";
+import { createFakeServices, FakeMapAdapter } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { createChromeSession } from "../chrome/MapChrome/chromeSession";
 import type { MapController, MapControllerState } from "../controller/types";
+import { freeCentre } from "../layers/reveal";
 import type { SheetPartServices } from "../panels";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
+import type { DirectionsPanelInputs } from "../tools";
 import { mountedSheetProps, type SheetInputs } from "./sheetProps";
 
 const { messages } = createFakeServices();
@@ -178,4 +180,50 @@ describe("mountedSheetProps", () => {
       mapKeyClearance: 90,
     });
   });
+
+  it.each([
+    ["ltr", 700],
+    ["rtl", 300],
+  ] as const)(
+    "gives the Directions panel the middle of what the chrome leaves free, reading %s",
+    (direction, x) => {
+      const adapter = new FakeMapAdapter();
+      vi.spyOn(adapter, "unproject").mockImplementation((pixel) => ({
+        lat: pixel.y,
+        lng: pixel.x,
+      }));
+      const session = createChromeSession();
+      const state = {
+        ...session.getState(),
+        layout: "panel",
+        width: 1000,
+        height: 600,
+        panelEdge: 400,
+      } as const;
+
+      const props = mountedSheetProps(
+        inputs({
+          direction,
+          state: controllerState({ directionsOpen: true }),
+          map: {
+            adapter,
+            view: { center: { lat: 0, lng: 0 }, zoom: 3 },
+          } as never,
+        }),
+        session,
+        state,
+      );
+
+      const free = freeCentre({
+        layout: "panel",
+        viewport: { width: 1000, height: 600 },
+        panelEdge: 400,
+        direction,
+      });
+      const { centre } = (props.body as { directions: DirectionsPanelInputs })
+        .directions;
+      expect(free?.x).toBe(x);
+      expect(centre()).toEqual({ lat: free?.y, lng: free?.x });
+    },
+  );
 });

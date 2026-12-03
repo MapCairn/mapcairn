@@ -66,12 +66,7 @@ export interface ChromeWords {
 export interface ChromeWordsMemo {
   /** The words for these inputs, a new object only when one differs from the last call. */
   words(inputs: WordsInputs): ChromeWords;
-  /** The chrome's size as the map key reads it, the same object until the chrome changes size. */
-  viewport(width: number, height: number): KeyViewport;
 }
-
-/** The size of the chrome the map key reads once, as it starts. */
-type KeyViewport = MapKeyProps["viewport"];
 
 /** What {@link ChromeWords} are made from. */
 export interface WordsInputs {
@@ -92,10 +87,7 @@ export function createChromeWords(): ChromeWordsMemo {
   const draw = memoLast<ChromeWords["draw"]>();
   const search = memoLast<ChromeWords["search"]>();
   const key = memoLast<ChromeWords["key"]>();
-  const viewport = memoLast<KeyViewport>();
   return {
-    viewport: (width, height) =>
-      viewport([width, height], () => ({ width, height })),
     words: (inputs) => {
       const { messages, label } = inputs;
       return {
@@ -194,8 +186,6 @@ export interface ChromeSlotInputs {
   /** Zooms the map one step, and has it announced. */
   readonly zoomBy: (direction: "in" | "out") => void;
   readonly words: ChromeWords;
-  /** The chrome's size for the map key, from {@link ChromeWordsMemo.viewport}. */
-  readonly viewport: ChromeWordsMemo["viewport"];
 }
 
 /** One thing drawn in the bottom centre. */
@@ -392,7 +382,7 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
       ? (chrome) => ({
           content: words.key,
           idPrefix: ids.key,
-          viewport: inputs.viewport(chrome.width, chrome.height),
+          viewport: { width: chrome.width, height: chrome.height },
         })
       : undefined,
     topStart: tools.has("search")

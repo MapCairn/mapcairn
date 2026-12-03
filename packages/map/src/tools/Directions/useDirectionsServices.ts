@@ -2,11 +2,14 @@
 // Copyright MapCairn contributors
 import type { ReadingDirection } from "@mapcairn/core";
 import type { ChromeGeometry } from "../../chrome/MapChrome";
+import type { MapContextValue } from "../../host";
 import { usePreferences, useSearchProvider, useSettings } from "../../services";
 import { useAnyStandIn } from "../../services/standIns";
 import type { DirectionsPartServices } from "./directionsPart";
 import { freeCentrePixelFor, freeCentrePosition } from "./freeCentreTarget";
-import type { FreeCentreMap } from "./useFreeCentre";
+
+/** The part of the map context the free centre of the map is worked out from. */
+export type FreeCentreMap = Pick<MapContextValue, "adapter" | "view">;
 
 /** What the Directions panel takes from the services, which a hook reads. */
 export type DirectionsServiceReads = Omit<
@@ -46,22 +49,4 @@ export function directionsServicesOf(
     centre: () => freeCentrePosition(adapter, pixel),
     direction,
   };
-}
-
-/**
- * Reads what the Directions panel takes from the services and the page, in
- * one place, so the panel's part reads no context. Read it inside the
- * services.
- */
-export function useDirectionsServices(
-  geometry: ChromeGeometry,
-  map: FreeCentreMap,
-  direction: ReadingDirection,
-): DirectionsPartServices {
-  return directionsServicesOf(
-    useDirectionsServiceReads(),
-    geometry,
-    map,
-    direction,
-  );
 }

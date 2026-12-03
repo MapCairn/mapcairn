@@ -16,13 +16,17 @@ import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useMap } from "../../host";
 import { useMessages } from "../../services";
 import { type DirectionsPartProps, directionsPart } from "./directionsPart";
-import { useDirectionsServices } from "./useDirectionsServices";
+import {
+  directionsServicesOf,
+  useDirectionsServiceReads,
+} from "./useDirectionsServices";
 
 const noop = () => {};
 
 /** The Directions panel in an open sheet. */
 export function DirectionsPanel(props: DirectionsPartProps) {
-  const services = useDirectionsServices(
+  const services = directionsServicesOf(
+    useDirectionsServiceReads(),
     useTestChromeGeometry(),
     useMap(),
     useReadingDirection(),

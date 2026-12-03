@@ -298,7 +298,6 @@ export function MountedChrome({
     tour: tourParts,
     onNoticeAction,
     zoomBy,
-    viewport: wordsMemo.viewport,
     words: wordsMemo.words({
       messages,
       label: map.label,

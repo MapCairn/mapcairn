@@ -5,4 +5,3 @@ export * from "./directionsPanelBinding";
 export * from "./directionsPart";
 export * from "./useDirections";
 export * from "./useDirectionsServices";
-export * from "./useFreeCentre";
