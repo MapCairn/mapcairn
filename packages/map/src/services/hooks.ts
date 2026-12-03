@@ -5,10 +5,8 @@ import {
   BUILT_IN_BASEMAP_CATALOGUE,
   type ClipboardPort,
   type DevicePreferencesValue,
-  formatMessage,
   type LanguageCatalogue,
   type MapAdapterFactory,
-  type Message,
   type MessageCatalogue,
   type ResolvedTheme,
   type RoutingProvider,
@@ -93,19 +91,6 @@ export function useLanguages(): LanguageCatalogue | undefined {
  */
 export function useLanguageLoad(): LanguageLoad | undefined {
   return useContext(LanguageLoadContext) ?? undefined;
-}
-
-/**
- * Formats a core `Message` (a key and its parameters) with the active
- * catalogue, for text a component shows or hands on as a string. The function
- * is stable while the catalogue is.
- */
-export function useFormatMessage(): (message: Message) => string {
-  const messages = useMessages();
-  return useCallback(
-    (message: Message) => formatMessage(messages, message),
-    [messages],
-  );
 }
 
 /** Device and accessibility preferences (reduced motion, fine pointer, languages, online), updating live. */
