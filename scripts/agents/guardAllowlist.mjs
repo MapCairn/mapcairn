@@ -778,7 +778,7 @@ const ENTRIES = [
       },
       (read) =>
         read.options.has("-e") || read.operands.length > 0
-          ? each("git grep", isOperand)(read)
+          ? each("git grep", (v) => isOperand(v) && !v.includes("@{"))(read)
           : "git grep needs a pattern, as an operand or after -e",
     ),
   },
