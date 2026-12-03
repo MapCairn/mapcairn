@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { CreditsElement } from "../chrome/Attribution/CreditsElement";
 import type { EndStackElement } from "../chrome/EndStack/EndStackElement";
+import type { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
 import type { ReadoutElement } from "../chrome/MapReadout/ReadoutElement";
 import type { SheetElement } from "../chrome/Sheet/SheetElement";
 import type { OverlaysElement } from "../host/overlays/OverlaysElement";
@@ -23,6 +24,7 @@ import type { PrivateElementTags } from "./privateElements";
  * Lit.
  */
 export interface LeafElements {
+  readonly chrome: MapChromeElement;
   readonly credits: CreditsElement;
   readonly draw: DrawToolbarElement;
   readonly endStack: EndStackElement;

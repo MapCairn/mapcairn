@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+
+export {
+  type BottomCentreUse,
+  type ChromePartProps,
+  chromePart,
+} from "./chromePart";
 export {
   type ChromeGeometry,
   chromeGeometryOf,

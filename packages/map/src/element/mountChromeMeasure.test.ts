@@ -347,3 +347,21 @@ describe("the sheet of a mounted map, with the chrome measured", () => {
     await vi.waitFor(() => expect(root.dataset.hideBottom).toBe("true"));
   });
 });
+
+describe("a mounted map whose container is moved in the page", () => {
+  it("is measured again once it is back, by the chrome it had", async () => {
+    const { element, root, observed } = await sizedMap(PHONE, {});
+    await vi.waitFor(() => expect(root.dataset.layout).toBe("sheet"));
+    expect(observed.isObserved(root)).toBe(true);
+    const elsewhere = document.createElement("div");
+    document.body.append(elsewhere);
+
+    elsewhere.append(element);
+
+    await vi.waitFor(() => expect(observed.isObserved(root)).toBe(true));
+    expect(element.querySelector("[data-chrome-root]")).toBe(root);
+    mockRect(root, { left: 0, top: 0, ...DESKTOP });
+    act(() => observed.trigger());
+    await vi.waitFor(() => expect(root.dataset.layout).toBe("panel"));
+  });
+});

@@ -258,3 +258,8 @@ export const bottomEnd = style({
   transform: `translateY(${chromeVar(chromeVars.bottomLift, "0px")})`,
   selectors: { [whenHidden]: hidden },
 });
+
+// Last in the file: a style added earlier renumbers the class names after it,
+// which the server skeleton shares.
+/** The chrome element's own box: none, so its root is the map's own child. */
+export const elementHost = style({ display: "contents" });

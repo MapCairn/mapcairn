@@ -237,12 +237,12 @@ export function MountedMap({
       }}
       shortcuts={mountedShortcuts(tools, hasLayers)}
       onEscape={controller.escape}
-      chrome={(background, region) => (
+      chrome={(_box, region) => (
         <>
           <MountedChrome
             session={chromeSession}
             chromeState={chromeState}
-            background={background}
+            region={region}
             controller={controller}
             basemaps={basemaps}
             mainLandmark={mainLandmark}

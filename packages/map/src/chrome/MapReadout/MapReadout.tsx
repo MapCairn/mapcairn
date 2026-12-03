@@ -4,8 +4,8 @@ import type { LatLng, MessageCatalogue, UnitSystem } from "@mapcairn/core";
 import { useState } from "react";
 import type { MapContextValue } from "../../host";
 import { Leaf } from "../../lit/Leaf";
-import { createReadoutContent } from "./readoutContent";
 import { readoutPart } from "./readoutPart";
+import { createReadoutPartProps } from "./readoutPartProps";
 
 /** Props for {@link MapReadout}. */
 export interface MapReadoutProps
@@ -53,35 +53,7 @@ export interface MapReadoutProps
  *   the element what it shows. It reads nothing from the chrome: the layout
  *   reaches it as `showZoom`.
  */
-export function MapReadout({
-  messages,
-  landmarkName,
-  adapter,
-  view,
-  hostElement,
-  reducedMotion,
-  units,
-  latlng,
-  showZoom,
-  onCursorLeave,
-}: MapReadoutProps) {
-  const zoom = showZoom ? view.zoom : undefined;
-  // The adapter stays the same object while the view moves, so it is asked on
-  // each commit: its answer is what changes.
-  const metresPerPixel = adapter?.metresPerPixel(view.center.lat) ?? null;
-  const [contentOf] = useState(createReadoutContent);
-  const content = contentOf({
-    messages,
-    landmarkName,
-    metresPerPixel,
-    units,
-    latlng,
-    zoom,
-  });
-  return (
-    <Leaf
-      part={readoutPart}
-      props={{ content, view, hostElement, reducedMotion, onCursorLeave }}
-    />
-  );
+export function MapReadout(props: MapReadoutProps) {
+  const [partPropsOf] = useState(createReadoutPartProps);
+  return <Leaf part={readoutPart} props={partPropsOf(props)} />;
 }

@@ -6,6 +6,7 @@ import { createLazyDefinition } from "./lazyDefinition";
 export interface PrivateElementTags {
   readonly basemap: string;
   readonly catalogueStatus: string;
+  readonly chrome: string;
   readonly credits: string;
   readonly directionsPanel: string;
   readonly directionsResult: string;
