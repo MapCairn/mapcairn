@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LatLng, MessageCatalogue, UnitSystem } from "@mapcairn/core";
-import { useMemo } from "react";
+import { useState } from "react";
 import type { MapContextValue } from "../../host";
 import { Leaf } from "../../lit/Leaf";
-import { readoutContent } from "./readoutContent";
+import { createReadoutContent } from "./readoutContent";
 import { readoutPart } from "./readoutPart";
 
 /** Props for {@link MapReadout}. */
@@ -69,19 +69,15 @@ export function MapReadout({
   // The adapter stays the same object while the view moves, so it is asked on
   // each commit: its answer is what changes.
   const metresPerPixel = adapter?.metresPerPixel(view.center.lat) ?? null;
-  // A new object would draw the readout again on every commit.
-  const content = useMemo(
-    () =>
-      readoutContent({
-        messages,
-        landmarkName,
-        metresPerPixel,
-        units,
-        latlng,
-        zoom,
-      }),
-    [messages, landmarkName, metresPerPixel, units, latlng, zoom],
-  );
+  const [contentOf] = useState(createReadoutContent);
+  const content = contentOf({
+    messages,
+    landmarkName,
+    metresPerPixel,
+    units,
+    latlng,
+    zoom,
+  });
   return (
     <Leaf
       part={readoutPart}

@@ -12,6 +12,7 @@ import { createChromeSession } from "../chrome/MapChrome/chromeSession";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import type { MapController, MapControllerState } from "../controller/types";
 import {
+  bottomCentreKey,
   type ChromeSlotInputs,
   chromeSlots,
   createChromeWords,
@@ -230,6 +231,27 @@ describe("chromeSlots, for what the controller says", () => {
       "identify",
       "draw",
     ]);
+  });
+
+  it("keys a banner by its own key, and a toolbar or status by its kind, so a different banner starts afresh and a toolbar stays", () => {
+    const slots = chromeSlots(
+      inputs({
+        state: {
+          ...CONTROLLER_STATE,
+          banner: "tile",
+          measuring: true,
+          drawing: true,
+        },
+        lookingUp: true,
+      }),
+    );
+
+    const keys = (slots.bottomCentre ?? []).map(bottomCentreKey);
+
+    const [banner, ...rest] = slots.bottomCentre ?? [];
+    expect(banner?.kind === "banner" ? banner.banner.key : null).toBe(keys[0]);
+    expect(rest.map((use) => use.kind)).toEqual(keys.slice(1));
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
 

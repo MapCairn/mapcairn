@@ -10,6 +10,7 @@ import {
   type MessageCatalogue,
   type UnitSystem,
 } from "@mapcairn/core";
+import { memoLast } from "../../lit/memoLast";
 
 /**
  * The widest the scale bar may be, in CSS pixels.
@@ -130,4 +131,26 @@ export function readoutContent(inputs: ReadoutContentInputs): ReadoutContent {
     scale: scaleContent(inputs),
     coordinates: coordinatesContent(inputs),
   };
+}
+
+/**
+ * Makes {@link readoutContent} for one readout, kept for as long as every
+ * input is the same: a new object would draw the readout again on every commit.
+ */
+export function createReadoutContent(): (
+  inputs: ReadoutContentInputs,
+) => ReadoutContent {
+  const memo = memoLast<ReadoutContent>();
+  return (inputs) =>
+    memo(
+      [
+        inputs.messages,
+        inputs.landmarkName,
+        inputs.metresPerPixel,
+        inputs.units,
+        inputs.latlng,
+        inputs.zoom,
+      ],
+      () => readoutContent(inputs),
+    );
 }

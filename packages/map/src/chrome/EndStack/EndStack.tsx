@@ -2,19 +2,11 @@
 // Copyright MapCairn contributors
 import { useLayoutEffect, useRef } from "react";
 import { Leaf } from "../../lit/Leaf";
-import type { FocusName, FocusTargets } from "../focusTargets";
+import type { FocusTargets } from "../focusTargets";
 import type { EndStackElement } from "./EndStackElement";
 import type { EndStackContent } from "./endStackContent";
 import { endStackPart } from "./endStackPart";
-
-/** The buttons of the stack that open a surface, which register as focus targets. */
-const END_STACK_TARGETS: readonly FocusName[] = [
-  "map-options",
-  "measure",
-  "directions",
-  "draw",
-  "settings",
-];
+import { registerEndStackTargets } from "./endStackTargets";
 
 /** The Directions button, shown only when the host offers directions. */
 export interface EndStackDirections {
@@ -125,15 +117,8 @@ export interface EndStackProps {
 export function EndStack({ focus, ...stack }: EndStackProps) {
   const stackRef = useRef<EndStackElement>(null);
 
-  // The buttons are the element's own nodes, so they exist once the element (a
-  // child, whose layout effect ran first) has drawn. A button that goes with
-  // its tool is released, and the registry ignores one that has left the page,
-  // so nothing is undone when the stack goes.
-  useLayoutEffect(() => {
-    for (const name of END_STACK_TARGETS) {
-      focus.register(name, stackRef.current?.focusTargetButton(name) ?? null);
-    }
-  });
+  // The element (a child, whose layout effect ran first) has drawn by now.
+  useLayoutEffect(() => registerEndStackTargets(focus, stackRef.current));
 
   return <Leaf part={endStackPart} props={stack} elementRef={stackRef} />;
 }
