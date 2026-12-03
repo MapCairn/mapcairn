@@ -14,7 +14,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16543/badge)](https://www.bestpractices.dev/projects/16543)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MapCairn/mapcairn/badge)](https://scorecard.dev/viewer/?uri=github.com/MapCairn/mapcairn)
 
-**MapCairn is an open-source SDK for maps that serve the public.** Five packages put an interface on MapLibre GL JS for teams building public-interest maps, such as open data and hazard maps, who would rather spend their time on the data than on the controls around it. The interface has search, measuring and drawing tools, a layers panel and a design system that targets WCAG 2.2 AA in a light and a dark theme. Open data layers are written as data, and every service the map talks to sits behind a small interface, so it can be replaced or faked in a test. The reference site has no accounts, sets no cookies and counts only cookieless page views ([`PRIVACY.md`](PRIVACY.md)), and it offers English and Afrikaans.
+**MapCairn is an open-source SDK for maps that serve the public.** Five packages put an interface on MapLibre GL JS for teams building public-interest maps, such as open data and hazard maps, who would rather spend their time on the data than on the controls around it. The interface is one standard custom element, `<mapcairn-map>`, so it works in any framework or none: anywhere HTML and JavaScript run. It has search, measuring and drawing tools, a layers panel and a design system that targets WCAG 2.2 AA in a light and a dark theme. Open data layers are written as data, and every service the map talks to sits behind a small interface, so it can be replaced or faked in a test. The reference site has no accounts, sets no cookies and counts only cookieless page views ([`PRIVACY.md`](PRIVACY.md)), and it offers English and Afrikaans.
 
 This repository also holds the playground, a reference site built from the SDK's packages.
 
@@ -22,7 +22,7 @@ This repository also holds the playground, a reference site built from the SDK's
 npm install @mapcairn/sdk react react-dom maplibre-gl
 ```
 
-[`@mapcairn/sdk`](https://www.npmjs.com/package/@mapcairn/sdk) is the umbrella package on npm. It needs React 19, `maplibre-gl` 6.18 or later and an ESM bundler that handles CSS imports (tested with Vite), and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists what is tested, and [Embed a map](#embed-a-map) shows a whole app.
+[`@mapcairn/sdk`](https://www.npmjs.com/package/@mapcairn/sdk) is the umbrella package on npm. It needs React 19 and React DOM 19 installed, because the element's interface runs on them, though your own code writes no React, and `maplibre-gl` 6.18 or later. An app that builds its own bundle also needs an ESM bundler that handles CSS imports (tested with Vite) and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`; a page with no build step serves files copied from the package instead. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists what is tested, [Use the element in a plain HTML page](#use-the-element-in-a-plain-html-page) shows a whole page, and [Embed a map](#embed-a-map) a whole app with a bundler.
 
 <p>
   <picture>
@@ -34,6 +34,50 @@ npm install @mapcairn/sdk react react-dom maplibre-gl
 The playground in its light and dark themes, with the earthquakes layer on and a distance measured. Map data and tile credits are in [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md).
 
 **Status:** pre-1.0. While the version starts with `0.`, a minor release (the middle number) can contain a breaking change to the public API and a patch release (the last number) is not meant to, so a caret range takes patch releases but not the next minor release. The [changelog](CHANGELOG.md) names each breaking change the release finds, and [what counts as the public API](https://docs.mapcairn.com/guides/public-api/) says what is covered.
+
+## Use the element in a plain HTML page
+
+The shortest route is a page with no build step and no script of its own. Copy the files of `@mapcairn/sdk/browser` out of the installed package into a folder your site serves, here `mapcairn/`. These files are not in `0.2.0` or any earlier release.
+
+```bash
+mkdir -p mapcairn
+cp node_modules/@mapcairn/sdk/dist/browser.css node_modules/@mapcairn/sdk/dist/browser.js node_modules/@mapcairn/sdk/dist/browser-*.js mapcairn/
+```
+
+Then load the stylesheet and the module that registers the element, and write the tag:
+
+```html
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My map</title>
+    <link rel="stylesheet" href="/mapcairn/browser.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <script type="module" src="/mapcairn/browser-element.js"></script>
+  </head>
+  <body>
+    <mapcairn-map latitude="-33.92" longitude="18.42" zoom="11" label="Cape Town" tools="measure settings"></mapcairn-map>
+  </body>
+</html>
+```
+
+`page.css` gives the map its height and removes the body margin, because the SDK sets neither:
+
+```css
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+mapcairn-map {
+  height: 100%;
+}
+```
+
+This draws the built-in basemaps, zoom and compass controls, the credits, the scale, measuring and settings, and needs no provider. The default basemaps come from `https://tiles.openfreemap.org`, which a visitor's browser contacts as soon as the map draws. [A map on a server-rendered page](https://docs.mapcairn.com/guides/browser-route/) says which files to serve, how to give the element providers and layers, and which Content Security Policy to use, and [`examples/browser`](examples/browser/README.md) is a page that runs under it.
 
 ## Embed a map
 
@@ -133,7 +177,7 @@ default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: bl
 
 [`examples/embed`](examples/embed/README.md) is a larger app on the fakes: two themed maps drawn with the `<mapcairn-map>` element, with a search provider and layers of its own and a WebMCP tool, written against `core`, `map` and `theme` directly, so that CI proves their entry points. A test fails if the app above imports a name that its package's public API report does not list, and another compiles the block as an outside app would write it. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) lists what an app provides around it, including the font, which the app above leaves to the system. Whether the SDK should ship base styles or stable alias properties for theming is not decided.
 
-The SDK does not depend on the playground's framework. The playground is a server-rendered React 19 app on React Router, Vite and Cloudflare Workers, but the SDK packages import neither React Router nor MapLibre, the one that uses React (`map`) takes it as a peer, and `examples/embed` is a plain Vite and React app. The SDK's styles are compiled to plain stylesheets, so it needs no vanilla-extract plugin and should render in any React 19 app whose bundler handles a CSS import, though no other framework has been tried here. A page without React can use `@mapcairn/sdk/browser`, a stylesheet and module scripts with `mountMap` and a `<mapcairn-map>` element, which is not in `0.2.0` or any earlier release; [A map on a server-rendered page, without React](https://docs.mapcairn.com/guides/browser-route/) says how, and [`examples/browser`](examples/browser/README.md) is a plain HTML page. `core` and the adapter also work without React and without the SDK's interface, as [`examples/headless`](examples/headless/README.md) shows in plain TypeScript. [Serving MapCairn from IIS](https://docs.mapcairn.com/guides/serving-from-iis/) covers serving the SDK from IIS and a server-rendered page; it was checked against Microsoft's documentation and not run on a Windows server.
+The SDK does not depend on the playground's framework. `<mapcairn-map>` is a standard custom element, so it works in any framework or none, anywhere HTML and JavaScript run: a page sets properties on it and listens to its `mapcairn-*` events. What CI builds and drives is a plain HTML page and a plain Vite app ([`examples/browser`](examples/browser/README.md) and the app above), and a Vite app that draws the element from React 19 ([`examples/embed`](examples/embed/README.md)). From React, call `defineMapCairnElement()` before the first render, because React sets an object as a property only on an element that is already defined, and import `@mapcairn/sdk/browser/react-jsx` once to type the tag in JSX. The playground is a server-rendered React 19 app on React Router, Vite and Cloudflare Workers, and no SDK package imports React Router. The SDK's styles are compiled to plain stylesheets, so it needs no vanilla-extract plugin. `@mapcairn/sdk/browser` is the route for a page with no bundler, and is not in `0.2.0` or any earlier release; [A map on a server-rendered page](https://docs.mapcairn.com/guides/browser-route/) says how. `core` and the adapter also work without the SDK's interface, as [`examples/headless`](examples/headless/README.md) shows in plain TypeScript. [Serving MapCairn from IIS](https://docs.mapcairn.com/guides/serving-from-iis/) covers serving the SDK from IIS and a server-rendered page; it was checked against Microsoft's documentation and not run on a Windows server.
 
 ## Try the playground
 

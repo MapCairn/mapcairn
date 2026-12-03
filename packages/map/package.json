@@ -1,7 +1,7 @@
 {
   "name": "@mapcairn/map",
   "version": "0.2.0",
-  "description": "The accessible React map interface of MapCairn: map controls, panels, search, measure and draw tools",
+  "description": "The accessible map interface of MapCairn, as one standard custom element: map controls, panels, search, measure and draw tools",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
@@ -16,7 +16,8 @@
     "mapcairn",
     "map",
     "maplibre",
-    "react",
+    "custom-element",
+    "web-component",
     "accessibility",
     "gis",
     "open-data",

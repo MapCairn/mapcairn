@@ -131,6 +131,46 @@ describe("README.md", () => {
     expect(missing).toEqual([]);
   });
 
+  it("leads with a standard custom element that works in any framework or none", () => {
+    const intro = README.slice(
+      README.indexOf("**MapCairn is an open-source"),
+      README.indexOf("This repository also holds the playground"),
+    );
+    expect(intro).toContain("one standard custom element, `<mapcairn-map>`");
+    expect(intro).toContain("any framework or none");
+    expect(intro).toContain("anywhere HTML and JavaScript run");
+  });
+
+  it("shows a plain HTML page before the bundler app, with no script of its own and the files the guide copies", () => {
+    const heading = "## Use the element in a plain HTML page";
+    const start = README.indexOf(heading);
+    const end = README.indexOf("\n## ", start + 1);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBe(README.indexOf("\n## Embed a map"));
+    const section = README.slice(start, end);
+    const [page = ""] = fencedBlocks(section, "html");
+    expect(page).toContain('src="/mapcairn/browser-element.js"');
+    expect(page).toMatch(/<mapcairn-map [^>]*><\/mapcairn-map>/);
+    expect(page).not.toMatch(/<script(?![^>]*\bsrc=)/);
+    const [copy = ""] = fencedBlocks(section, "bash").filter((block) =>
+      block.startsWith("mkdir"),
+    );
+    const guide = readFileSync(
+      path.join(REPO, "sites/docs/docs/guides/browser-route.md"),
+      "utf8",
+    );
+    for (const file of ["browser.css", "browser.js", "browser-*.js"]) {
+      expect(copy).toContain(`node_modules/@mapcairn/sdk/dist/${file}`);
+      expect(guide).toContain(`node_modules/@mapcairn/sdk/dist/${file}`);
+    }
+  });
+
+  it("does not frame a framework as the only one that works, or claim a check that is not made", () => {
+    const text = README.replace(/^```[\s\S]*?^```/gm, "");
+    expect(text).not.toMatch(/Vue|Svelte|Angular/);
+    expect(text).not.toMatch(/only (?:works|supports)/i);
+  });
+
   it("links the umbrella package's page on npm in the text, beside the install line", () => {
     const text = README.replace(/^\[!\[.*$/gm, "");
     expect(text).toContain("](https://www.npmjs.com/package/@mapcairn/sdk)");
@@ -138,7 +178,7 @@ describe("README.md", () => {
 
   it("shows the umbrella's install and import before the example, using only names the example imports", () => {
     const install = fencedBlocks(README, "bash").filter((block) =>
-      block.includes("@mapcairn/sdk"),
+      block.startsWith("npm install @mapcairn/sdk"),
     );
     expect(install).toEqual([
       "npm install @mapcairn/sdk react react-dom maplibre-gl\n",
@@ -168,8 +208,13 @@ describe("README.md", () => {
   });
 
   it("shows the page and its style sheet that main.tsx names, with a height and no margin", () => {
-    const [html = ""] = fencedBlocks(README, "html");
-    const [css = ""] = fencedBlocks(README, "css");
+    const html =
+      fencedBlocks(README, "html").find((block) =>
+        block.includes('id="root"'),
+      ) ?? "";
+    const css =
+      fencedBlocks(README, "css").find((block) => block.includes("#root")) ??
+      "";
     expect(html).toContain('<div id="root"></div>');
     expect(html).toContain('src="/src/main.tsx"');
     expect(html).toContain('name="viewport"');
