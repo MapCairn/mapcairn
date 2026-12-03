@@ -111,7 +111,7 @@ const UNTIL_THE_ROUTE_IS_RELEASED: Readonly<Record<string, readonly string[]>> =
       "no prebuilt bundle for pages without React in 0.2.0 or earlier",
     ],
     "packages/web/src/product/productContent.ts": [
-      "0.2.0 and earlier have no prebuilt bundle for pages without React",
+      "0.2.0 and earlier have no prebuilt bundle for pages with no build step",
     ],
   };
 

@@ -117,7 +117,7 @@ describe("the product page stands on its own", () => {
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent(
-      "Accessible map interfaces for React and MapLibre",
+      "An accessible map element for MapLibre",
     );
   });
 
@@ -127,10 +127,10 @@ describe("the product page stands on its own", () => {
       .nextElementSibling as HTMLElement;
     expect(lede.tagName).toBe("P");
     expect(lede).toHaveTextContent(
-      "MapCairn is an open-source React SDK for public-interest maps",
+      "MapCairn is an open-source SDK for public-interest maps",
     );
     expect(lede).toHaveTextContent(
-      "the interface around a MapLibre map, with search, measuring, drawing and a layers panel",
+      "the interface around a MapLibre map, as one standard custom element that works in any framework or none, with search, measuring, drawing and a layers panel",
     );
     expect(lede).toHaveTextContent(
       "for the search and routing services you choose",
@@ -556,11 +556,11 @@ describe("the product page stands on its own", () => {
       "The reference site runs on it in production",
     );
     expect(ready).toHaveTextContent(
-      "The published packages are checked in a plain Vite and React app in Chromium. The reference site's browser tests run in Chromium and WebKit.",
+      "The published packages are built and driven in Chromium in a plain HTML page, a plain Vite app and a Vite app that draws the element from React 19. The reference site's browser tests run in Chromium and WebKit.",
     );
     // True of the latest release until one carries the browser route.
     expect(ready).toHaveTextContent(
-      "Releases 0.2.0 and earlier have no prebuilt bundle for pages without React, and the project has one volunteer maintainer.",
+      "Releases 0.2.0 and earlier have no prebuilt bundle for pages with no build step, and the project has one volunteer maintainer.",
     );
     expect(ready).not.toHaveTextContent("The latest release is");
     expect(
@@ -577,21 +577,34 @@ describe("the product page stands on its own", () => {
         .map((heading) => heading.textContent),
     ).toEqual(["It fits a team that", "It does not fit if you need"]);
     for (const reason of [
-      "a prebuilt bundle for pages without React: releases 0.2.0 and earlier have none",
+      "a prebuilt bundle for pages with no build step: releases 0.2.0 and earlier have none",
       "only Vite has",
       "the project has one volunteer maintainer",
       "the AGPL-3.0 asks you to offer the source of an app you distribute with the SDK inside",
     ]) {
       expect(fit).toHaveTextContent(reason);
     }
-    expect(fit).toHaveTextContent("a ready-made, accessible map interface");
+    expect(fit).toHaveTextContent(
+      "wants a ready-made, accessible map interface as one standard custom element",
+    );
   });
 
-  it("answers which frameworks it works with in the same words as the readiness text: React 19, a bundler that handles CSS, only Vite tried", () => {
+  it("answers which frameworks it works with by saying it is a standard element, and names what is built and driven", () => {
     renderPage();
-    expect(section("Questions")).toHaveTextContent(
-      "React 19, with a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. Only Vite has been tried.",
+    const questions = section("Questions");
+    expect(questions).toHaveTextContent(
+      "It is one standard custom element, so it works in any framework or none, anywhere HTML and JavaScript run: a page sets properties on it and listens to its events.",
     );
+    expect(questions).toHaveTextContent(
+      "A plain HTML page, a plain Vite app and a Vite app that draws it from React 19 are built and driven in Chromium.",
+    );
+  });
+
+  it("does not claim a framework that no check drives, and does not name React as the way in", () => {
+    renderPage();
+    const page = screen.getByRole("main");
+    expect(page).not.toHaveTextContent(/Vue|Svelte|Angular/);
+    expect(page).not.toHaveTextContent(/React SDK|builds in React/);
   });
 
   it("asks each remaining question once: no question the sections above already answer", () => {
