@@ -43,6 +43,8 @@ export interface SheetInputs {
   readonly direction: ReadingDirection;
   /** The element id, which the end stack's buttons name in `aria-controls`. */
   readonly id: string;
+  /** What the ids inside the sheet are made from, unique on the page. */
+  readonly idPrefix: string;
   /** The title, named for the map when it has a label. */
   readonly title: string;
   readonly controller: MapController;
@@ -102,6 +104,7 @@ export function mountedSheetProps(
   {
     direction,
     id,
+    idPrefix,
     title,
     controller,
     state,
@@ -194,6 +197,7 @@ export function mountedSheetProps(
   return {
     ...sheetFeedOf(session, chromeState),
     id,
+    idPrefix,
     messages,
     announce,
     reducedMotion,

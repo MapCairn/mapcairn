@@ -51,6 +51,7 @@ function inputs(more: Partial<SheetInputs> = {}): SheetInputs {
   return {
     direction: "ltr",
     id: "sheet-1",
+    idPrefix: "sheet-parts-1",
     title: "Map options",
     controller: CONTROLLER,
     state: controllerState(),
@@ -105,6 +106,7 @@ describe("mountedSheetProps", () => {
 
     expect(props).toMatchObject({
       id: "sheet-1",
+      idPrefix: "sheet-parts-1",
       title: "Map options",
       testId: "map-options-sheet",
       open: true,

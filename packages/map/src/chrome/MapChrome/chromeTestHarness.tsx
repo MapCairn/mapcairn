@@ -13,6 +13,7 @@ import {
   type ReactElement,
   type ReactNode,
   useContext,
+  useId,
   useState,
 } from "react";
 import { vi } from "vitest";
@@ -167,12 +168,17 @@ export function testChromeLayout(
  * The {@link Sheet} as the mount draws it: handed the catalogue, the announcer
  * and the motion preference it no longer reads for itself. Test support.
  */
-export function WiredSheet(
-  props: Omit<SheetProps, "messages" | "announce" | "reducedMotion">,
-) {
+export function WiredSheet({
+  idPrefix,
+  ...props
+}: Omit<SheetProps, "messages" | "announce" | "reducedMotion" | "idPrefix"> & {
+  readonly idPrefix?: string;
+}) {
+  const ownPrefix = useId();
   return (
     <Sheet
       {...props}
+      idPrefix={idPrefix ?? ownPrefix}
       messages={useMessages()}
       announce={useAnnounce()}
       reducedMotion={usePreferences().reducedMotion}

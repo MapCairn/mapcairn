@@ -7,8 +7,6 @@ import type { SheetWords } from "./sheetWords";
 
 /** What {@link sheetPart} sets its element from. */
 export interface SheetPartProps extends Omit<SheetProps, "pinCardRef"> {
-  /** A prefix for the ids the sheet's parts name each other by, unique on the page. */
-  readonly idPrefix: string;
   /** The sheet's own words (`sheetWords`). Hand over the same object until the catalogue changes, or the sheet draws again on every commit. */
   readonly words: SheetWords;
 }

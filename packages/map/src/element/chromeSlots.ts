@@ -199,6 +199,15 @@ export type BottomCentreUse =
   | { readonly kind: "draw"; readonly props: DrawToolbarProps };
 
 /**
+ * The key a use is drawn under in the bottom centre: a banner's own key, so a
+ * different banner is drawn afresh in place of the last, and the kind for a
+ * toolbar or the lookup's status, which stay while they are in use.
+ */
+export function bottomCentreKey(use: BottomCentreUse): string {
+  return use.kind === "banner" ? use.banner.key : use.kind;
+}
+
+/**
  * What each slot of one mounted map's chrome is given. A part whose values
  * depend on what the chrome measured is a function of the session's state, so
  * whoever draws the chrome gives it the state it is drawing.
