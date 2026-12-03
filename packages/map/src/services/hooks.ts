@@ -4,27 +4,19 @@ import {
   type BasemapCatalogue,
   BUILT_IN_BASEMAP_CATALOGUE,
   type ClipboardPort,
-  type DefinitionText,
   type DevicePreferencesValue,
-  type FeatureQuery,
-  type FeatureSelection,
   formatMessage,
   type LanguageCatalogue,
-  type LayerCatalogue,
-  type LocationProvider,
   type MapAdapterFactory,
   type Message,
   type MessageCatalogue,
   type ResolvedTheme,
   type RoutingProvider,
-  resolveText,
   resolveTheme,
   type SearchProvider,
   type Settings,
   type SuggestionProvider,
   type ThemeChoice,
-  type ThemeSource,
-  type UrlState,
 } from "@mapcairn/core";
 import {
   useCallback,
@@ -69,24 +61,9 @@ export function useRoutingProvider(): RoutingProvider | undefined {
   return useServices().routing;
 }
 
-/** The location provider. Nothing is requested until a user action calls it. */
-export function useLocationProvider(): LocationProvider {
-  return useServices().location;
-}
-
 /** The clipboard port. */
 export function useClipboard(): ClipboardPort {
   return useServices().clipboard;
-}
-
-/** The shareable URL state port. */
-export function useUrlState(): UrlState {
-  return useServices().url;
-}
-
-/** The theme source. Most components want {@link useTheme} instead. */
-export function useThemeSource(): ThemeSource {
-  return useServices().theme;
 }
 
 /**
@@ -100,16 +77,6 @@ export function useThemeSource(): ThemeSource {
 export function useMessages(): MessageCatalogue {
   const services = useServices();
   return useContext(ActiveMessagesContext) ?? services.messages;
-}
-
-/**
- * Reads a definition's text in the active language: a message key is looked
- * up in the catalogue, a plain string is returned as written (see
- * `resolveText`). The function is stable while the catalogue is.
- */
-export function useResolveText(): (text: DefinitionText) => string {
-  const messages = useMessages();
-  return useCallback((text) => resolveText(messages, text), [messages]);
 }
 
 /**
@@ -169,48 +136,11 @@ export function usePreferences(): DevicePreferencesValue {
 }
 
 /**
- * Whether the browser says the device has a connection, updating live. It is
- * a hint: a device can report online with no route, and `true` where the host
- * gives no signal.
- */
-export function useOnline(): boolean {
-  return usePreferences().online !== false;
-}
-
-/**
  * The basemaps on offer: the host's catalogue, or the built-in basemaps when
  * it supplies none.
  */
 export function useBasemaps(): BasemapCatalogue {
   return useServices().basemaps ?? BUILT_IN_BASEMAP_CATALOGUE;
-}
-
-/**
- * The data layer catalogue: a store of the host's layer definitions and
- * whether they have loaded. Read it with `useSyncExternalStore` and pass
- * `getState` as the server snapshot, as `useDataLayersOf` does.
- */
-export function useLayers(): LayerCatalogue {
-  return useServices().layers;
-}
-
-/**
- * The store of selected features, or `undefined` when the host supplies none.
- * Nothing in the ui selects a feature without it. A component that needs the
- * set to follow changes reads it with `useSyncExternalStore`, passing
- * `getState` as the server snapshot.
- */
-export function useSelectionStore(): FeatureSelection | undefined {
-  return useServices().selection;
-}
-
-/**
- * The query for the features inside a shape, or `undefined` when the host
- * supplies none. Selecting by shape needs it, so a host without one offers no
- * such action. Nothing is requested until a user action asks.
- */
-export function useFeatureQuery(): FeatureQuery | undefined {
-  return useServices().featureQuery;
 }
 
 /** What {@link useSettings} returns. */
@@ -257,7 +187,7 @@ export interface UseTheme {
  * through the theme source.
  */
 export function useTheme(): UseTheme {
-  const source = useThemeSource();
+  const source = useServices().theme;
   const { settings, update } = useSettings();
   const subscribeSystem = useCallback(
     (listener: () => void) => source.subscribe(listener),
