@@ -50,7 +50,7 @@ describe("the browser tests' copies of the app's timers", () => {
         "IDENTIFY_FEEDBACK_MS",
       ),
       LONG_PRESS_DELAY_MS: declaredMs(
-        "host/useLongPress.ts",
+        "host/longPress.ts",
         "LONG_PRESS_DELAY_MS",
       ),
       VIEW_SETTLE_MS: declaredMs(

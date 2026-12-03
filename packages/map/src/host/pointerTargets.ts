@@ -3,7 +3,7 @@
 
 /**
  * The `data-chrome` name of the cursor readout. `MapReadout` carries it, and
- * {@link usePointerPosition} keeps the last position when the pointer leaves
+ * {@link createPointerPosition} keeps the last position when the pointer leaves
  * the map for an element inside it.
  */
 export const CURSOR_READOUT_CHROME = "map-readout";

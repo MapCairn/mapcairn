@@ -6,13 +6,9 @@ import {
   type MapAdapter,
   type MapClickEvent,
   type MapEngineError,
-  type MapKeyAction,
   type MapKeyHelpEntry,
   type MapKeyOptions,
-  type MessageCatalogue,
   mapKeyAction,
-  mapKeyHelp,
-  resolveText,
   type ViewState,
 } from "@mapcairn/core";
 import {
@@ -22,19 +18,26 @@ import {
   useId,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import { useLoadedPrivateElements } from "../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../services";
 import { LiveRegionScope } from "../ui/LiveRegion";
 import { VisuallyHidden } from "../ui/VisuallyHidden";
+import type { MapLongPressEvent } from "./longPress";
 import { MapCannotStart } from "./MapCannotStart";
 import * as mapCannotStartStyles from "./MapCannotStart.css";
 import { MapContext, type MapContextValue } from "./MapContext";
 import * as styles from "./MapView.css";
+import {
+  createUserZoomListeners,
+  keyboardInstructions,
+  runKeyAction,
+} from "./mapKeys";
 import { useAnnouncementFormat } from "./useAnnouncementFormat";
 import { useDrawnByAServer } from "./useDrawnByAServer";
 import { landmarkName } from "./useLandmarkName";
-import { type MapLongPressEvent, useLongPress } from "./useLongPress";
+import { useLongPress } from "./useLongPress";
 import { useMapEngine } from "./useMapEngine";
 import { usePointerPosition } from "./usePointerPosition";
 import { ELEMENTS_LOAD_TIMEOUT_MS, useWaitedTooLong } from "./useWaitedTooLong";
@@ -169,64 +172,6 @@ export interface MapViewInternalProps extends MapViewProps {
   readonly mainLandmark?: boolean;
 }
 
-/**
- * The hidden keyboard instructions, as plain sentences in the catalogue's
- * language: each line is "keys: description." by default. The description is
- * used exactly as the catalogue wrote it, so no code changes its case.
- */
-function keyboardInstructions(
-  messages: MessageCatalogue,
-  extra: readonly MapKeyHelpEntry[],
-  shortcuts: MapKeyOptions,
-): string {
-  return [...mapKeyHelp(shortcuts), ...extra]
-    .map(({ keys, description }) =>
-      messages.t("host.map.keyInstruction", {
-        keys: resolveText(messages, keys),
-        description: resolveText(messages, description),
-      }),
-    )
-    .join(" ");
-}
-
-/** Runs a key action against the adapter. */
-function runKeyAction(
-  adapter: MapAdapter,
-  action: MapKeyAction,
-  props: Pick<MapViewProps, "onDropPinKey" | "onIdentifyKey" | "onEscape"> & {
-    readonly onUserZoom: () => void;
-  },
-): void {
-  switch (action.type) {
-    case "pan":
-      adapter.panBy(action.dx, action.dy);
-      break;
-    case "zoomIn":
-      adapter.zoomIn();
-      props.onUserZoom();
-      break;
-    case "zoomOut":
-      adapter.zoomOut();
-      props.onUserZoom();
-      break;
-    case "rotate":
-      adapter.rotateBy(action.degrees);
-      break;
-    case "resetBearing":
-      adapter.resetBearing();
-      break;
-    case "dropPin":
-      props.onDropPinKey?.();
-      break;
-    case "identify":
-      props.onIdentifyKey?.();
-      break;
-    case "escape":
-      props.onEscape?.();
-      break;
-  }
-}
-
 /** The map view once its interface can be drawn: the engine, the region and the chrome. */
 function DrawnMapView({
   initialView,
@@ -268,20 +213,11 @@ function DrawnMapView({
   const longPress = useLongPress({ hostRef, getAdapter, onLongPress });
   const pointer = usePointerPosition({ hostRef, getAdapter, onPointerMove });
 
-  // Listeners for zooms the person makes on the map itself. A set in a ref,
-  // not state: a gesture reports many steps, and none should re-render.
-  const userZoomListeners = useRef(new Set<() => void>());
-  const notifyUserZoom = useCallback(() => {
-    for (const listener of [...userZoomListeners.current]) {
-      listener();
-    }
-  }, []);
-  const onUserZoom = useCallback((listener: () => void) => {
-    userZoomListeners.current.add(listener);
-    return () => {
-      userZoomListeners.current.delete(listener);
-    };
-  }, []);
+  // Listeners for zooms the person makes on the map itself. Plain, not state:
+  // a gesture reports many steps, and none should re-render.
+  const [{ notify: notifyUserZoom, subscribe: onUserZoom }] = useState(
+    createUserZoomListeners,
+  );
 
   const engine = useMapEngine({
     hostRef,
