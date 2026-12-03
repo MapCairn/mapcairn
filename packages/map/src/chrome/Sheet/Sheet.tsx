@@ -6,12 +6,11 @@ import type {
   SheetDetent,
 } from "@mapcairn/core";
 import { type Ref, useId, useImperativeHandle, useMemo, useRef } from "react";
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
+import { Leaf } from "../../lit/Leaf";
 import type { Announce } from "../../ui";
-import { elementHost } from "./Sheet.css";
 import type { SheetElement } from "./SheetElement";
 import type { SheetBody } from "./sheetBody";
+import { sheetPart } from "./sheetPart";
 import { sheetWords } from "./sheetWords";
 
 /** What the sheet can be asked of the Pin section's card. */
@@ -96,69 +95,21 @@ export interface SheetProps {
  *   which `MapView` waits for before it draws anything, and it draws only in a
  *   browser.
  */
-export function Sheet({
-  messages,
-  announce,
-  reducedMotion,
-  id,
-  open,
-  title,
-  onClose,
-  detent,
-  onDetentChange,
-  onModalChange,
-  restoreFocus,
-  testId,
-  brand,
-  body = null,
-  pinCardRef,
-  layout,
-  viewportHeight,
-  publishSheetTop,
-  publishSheetDetent,
-  publishPanelEdge,
-}: SheetProps) {
+export function Sheet({ pinCardRef, ...sheet }: SheetProps) {
   const idPrefix = useId();
-  const elements = useLoadedPrivateElements();
-  const sheet = useRef<SheetElement>(null);
-  const words = useMemo(() => sheetWords(messages), [messages]);
+  const element = useRef<SheetElement>(null);
+  const words = useMemo(() => sheetWords(sheet.messages), [sheet.messages]);
   useImperativeHandle(
     pinCardRef,
-    () => ({ focusCard: () => sheet.current?.focusCard() }),
+    () => ({ focusCard: () => element.current?.focusCard() }),
     [],
   );
 
-  if (elements.status !== "ready") {
-    return null;
-  }
   return (
-    <PrivatePart<SheetElement>
-      tag={elements.value.sheet}
-      className={elementHost}
-      elementRef={sheet}
-      configure={(element) => {
-        element.surfaceId = id;
-        element.testId = testId ?? id;
-        element.idPrefix = idPrefix;
-        element.open = open;
-        element.heading = title;
-        element.layout = layout;
-        element.detent = detent;
-        element.viewportHeight = viewportHeight;
-        element.words = words;
-        element.messages = messages;
-        element.brand = brand;
-        element.body = body;
-        element.announce = announce;
-        element.reducedMotion = reducedMotion;
-        element.onClose = onClose;
-        element.onDetentChange = onDetentChange;
-        element.onModalChange = onModalChange;
-        element.restoreFocus = restoreFocus;
-        element.publishSheetTop = publishSheetTop;
-        element.publishSheetDetent = publishSheetDetent;
-        element.publishPanelEdge = publishPanelEdge;
-      }}
+    <Leaf
+      part={sheetPart}
+      props={{ ...sheet, idPrefix, words }}
+      elementRef={element}
     />
   );
 }

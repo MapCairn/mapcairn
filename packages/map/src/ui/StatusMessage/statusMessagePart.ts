@@ -3,13 +3,9 @@
 import type { LeafPart } from "../../lit/leafPart";
 import type { StatusMessageProps } from "./StatusMessage";
 import { elementHost } from "./StatusMessage.css";
-import type { StatusMessageElement } from "./StatusMessageElement";
 
 /** The status message as a part: the message element, set from {@link StatusMessageProps}. */
-export const statusMessagePart: LeafPart<
-  StatusMessageElement,
-  StatusMessageProps
-> = {
+export const statusMessagePart: LeafPart<"status", StatusMessageProps> = {
   element: "status",
   className: elementHost,
   configure(message, props) {

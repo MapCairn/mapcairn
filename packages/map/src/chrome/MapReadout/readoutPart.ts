@@ -3,7 +3,6 @@
 import type { LeafPart } from "../../lit/leafPart";
 import type { MapReadoutProps } from "./MapReadout";
 import { elementHost } from "./MapReadout.css";
-import type { ReadoutElement } from "./ReadoutElement";
 import type { ReadoutContent } from "./readoutContent";
 
 /** What {@link readoutPart} sets its element from. */
@@ -17,7 +16,7 @@ export interface ReadoutPartProps
 }
 
 /** The readout as a part: the readout element, set from {@link ReadoutPartProps}. */
-export const readoutPart: LeafPart<ReadoutElement, ReadoutPartProps> = {
+export const readoutPart: LeafPart<"readout", ReadoutPartProps> = {
   element: "readout",
   className: elementHost,
   configure(readout, props) {
