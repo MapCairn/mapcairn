@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import type { MapEngineError } from "@mapcairn/core";
 import { useEffect } from "react";
 import type { MapController } from "../controller/types";
-import { useMap } from "../host";
 
 /** Tells the controller whether the map reports a tile that could not load. */
-export function useReportTileError(controller: MapController): void {
-  const { tileError } = useMap();
+export function useReportTileError(
+  controller: MapController,
+  tileError: boolean,
+): void {
   useEffect(() => {
     controller.tileErrorChanged(tileError);
   }, [controller, tileError]);
@@ -29,8 +31,8 @@ export function useReportLocateError(
 export function useReportEngineError(
   controller: MapController,
   worded: boolean,
+  error: MapEngineError | null,
 ): void {
-  const { error } = useMap();
   const reason = worded ? (error?.reason ?? null) : null;
   useEffect(() => {
     controller.engineErrorChanged(reason);

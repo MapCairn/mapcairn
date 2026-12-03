@@ -193,6 +193,7 @@ export function MountedChrome({
     state.tour,
     content.tour,
     { messages, announce, reducedMotion },
+    map,
   );
   const { measuring, drawing, basemapId, basemapFailure, pinFocusRequest } =
     state;
@@ -260,10 +261,14 @@ export function MountedChrome({
     ],
   );
   const lookingUp = useIdentifyFeedback(layers.identifying);
-  useReportTileError(controller);
+  useReportTileError(controller, map.tileError);
   useReportLocateError(controller, locate.state === "error");
-  useReportEngineError(controller, content.engineNotice !== undefined);
-  useShowFix(tools.has("locate") ? locate.fix : null);
+  useReportEngineError(
+    controller,
+    content.engineNotice !== undefined,
+    map.error,
+  );
+  useShowFix(map.adapter, locate.fix);
 
   const returnFocus = () => {
     const back = controller.takeFocusReturn();
@@ -506,7 +511,7 @@ export function MountedChrome({
             layers={layers}
             draw={draw}
             directions={directions}
-            map={map.adapter}
+            map={map}
             sheetServices={sheetServices}
             online={online}
             messages={messages}

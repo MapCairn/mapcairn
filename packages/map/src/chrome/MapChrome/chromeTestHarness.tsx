@@ -9,7 +9,7 @@ import {
 import { type RenderResult, render } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { vi } from "vitest";
-import { MapContext, type MapContextValue } from "../../host";
+import { MapContext, type MapContextValue, useMap } from "../../host";
 import { ServicesProvider, useMessages, usePreferences } from "../../services";
 import { LiveRegionProvider, useAnnounce } from "../../ui";
 import { ChromeLayoutProvider, type ChromeLayoutValue } from "../layoutContext";
@@ -40,6 +40,19 @@ export function testMapContext(
     onUserZoom: () => () => {},
     ...overrides,
   };
+}
+
+/**
+ * Hands a render function the map the context holds, as the mount does for the
+ * parts that take the map's state as properties, so a test of such a part
+ * under a real `MapView` gives it what the app would.
+ */
+export function WithMap({
+  children,
+}: {
+  readonly children: (map: MapContextValue) => ReactNode;
+}) {
+  return <>{children(useMap())}</>;
 }
 
 /** A chrome layout value for unit tests, with no-op publishers by default. */

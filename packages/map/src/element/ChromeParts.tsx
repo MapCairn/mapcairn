@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LatLng } from "@mapcairn/core";
+import type { ReactNode } from "react";
 import {
   EndStack,
   type EndStackProps,
@@ -15,11 +16,13 @@ import {
   useSheetFeed,
   useTourHidden,
 } from "../chrome";
+import { type MapContextValue, useMap } from "../host";
 import { MapKey, type MapKeyProps } from "../layers";
 import {
   type DirectionsPanelInputs,
   type DirectionsPartProps,
   directionsPart,
+  type FreeCentreMap,
   MapDirections,
   type MapDirectionsProps,
   TourCard,
@@ -103,9 +106,23 @@ export function ChromeMapDirections(
 /** What the Directions panel is drawn from, told what the sheet or side panel covers. */
 export function useChromeDirectionsPart(
   props: DirectionsPartProps,
+  map: FreeCentreMap,
 ): DirectionsPanelInputs {
-  const services = useDirectionsServices(useChromeGeometry());
+  const services = useDirectionsServices(useChromeGeometry(), map);
   return directionsPart(props, services);
+}
+
+/**
+ * Hands a render function the map the map context holds, for the parts drawn
+ * inside the map region that take the map's state as properties. Put it inside
+ * `MapView`.
+ */
+export function ChromeMap({
+  children,
+}: {
+  readonly children: (map: MapContextValue) => ReactNode;
+}) {
+  return <>{children(useMap())}</>;
 }
 
 /** The tour card, told whether its slot is hidden. */

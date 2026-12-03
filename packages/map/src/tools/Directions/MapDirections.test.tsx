@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { FakeMapAdapter, type RouteLeg } from "@mapcairn/core";
+import { FakeMapAdapter, type MapAdapter, type RouteLeg } from "@mapcairn/core";
 import { render } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { cloneElement, type ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ChromeGeometry } from "../../chrome/layoutContext";
-import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../../host";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
 import {
   AREA_LAYER_ID,
@@ -77,19 +75,20 @@ const PHONE: ChromeGeometry = {
 
 /** The part, on a phone unless it is told where the chrome leaves the map free. */
 function Directions(
-  props: Omit<MapDirectionsProps, "geometry"> & {
+  props: Omit<MapDirectionsProps, "geometry" | "adapter"> & {
     readonly geometry?: ChromeGeometry;
+    readonly adapter?: MapDirectionsProps["adapter"];
   },
 ) {
-  return <MapDirections geometry={PHONE} {...props} />;
+  return <MapDirections geometry={PHONE} adapter={null} {...props} />;
 }
 
-function inMap(ui: ReactNode, adapter: FakeMapAdapter | null) {
-  return (
-    <MapContext.Provider value={testMapContext({ adapter })}>
-      {ui}
-    </MapContext.Provider>
-  );
+/** The part, given the map's engine as the mount gives it. */
+function inMap(
+  ui: ReactElement<{ readonly adapter?: MapAdapter | null }>,
+  adapter: FakeMapAdapter | null,
+) {
+  return cloneElement(ui, { adapter });
 }
 
 const ids = (adapter: FakeMapAdapter) =>
