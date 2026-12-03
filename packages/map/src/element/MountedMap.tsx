@@ -8,28 +8,18 @@ import {
   type MapFeatureTap,
   type ViewState,
 } from "@mapcairn/core";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   chromeGeometryOf,
   createChromeSession,
   useChromeState,
 } from "../chrome";
 import type { MapController } from "../controller/types";
-import { useLatestRef } from "../hooks/useLatestRef";
 import { useReadingDirection } from "../hooks/useReadingDirection";
 import { MapViewInternal } from "../host/MapView";
-import {
-  type DataLayerState,
-  useDataLayersOf,
-  useFeatureSelectionOf,
-} from "../layers";
+import { useDataLayersOf, useFeatureSelectionOf } from "../layers";
 import { DEFAULT_FORMATTERS } from "../layers/selectionSession";
-import {
-  useBasemapAvailability,
-  useMessages,
-  useSettings,
-  useTheme,
-} from "../services";
+import { useBasemapAvailability, useMessages, useSettings } from "../services";
 import {
   useDirectionsOf,
   useDrawOf,
@@ -37,13 +27,11 @@ import {
   useMeasureOf,
 } from "../tools";
 import type { HostContent } from "./hostText";
-import type { InterfaceBridge } from "./interfaceBridge";
 import { MapRegionContent } from "./MapRegionContent";
 import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MountSessions } from "./mountSessions";
 import type { SheetServices } from "./sheetServices";
-import type { MapLayersState } from "./stores";
 import type { MapTool } from "./tools";
 
 /** What one mounted map's interface needs from the mount. */
@@ -76,23 +64,12 @@ export interface MountedMapProps {
   readonly onClick: (position: LatLng) => void;
   readonly onFeatureTap: (tap: MapFeatureTap) => void;
   readonly onEngineError: (error: MapEngineError) => void;
-  /** Where the interface reports its layers and lends the handle's actions. */
-  readonly bridge: InterfaceBridge;
-}
-
-/** The layers' state as the handle's store holds it. */
-function layersStateOf(
-  catalogue: MapLayersState["catalogue"],
-  layers: readonly DataLayerState[],
-): MapLayersState {
-  return {
-    catalogue,
-    layers: layers.map(({ definition, enabled, status }) => ({
-      id: definition.id,
-      enabled,
-      status: status.kind,
-    })),
-  };
+  /**
+   * Joins what the interface drew to the handle and the controller. It is
+   * called once the interface has drawn, after the layers are connected, and
+   * what it returns is called when the interface goes.
+   */
+  readonly onDrawn: () => () => void;
 }
 
 /**
@@ -124,10 +101,8 @@ export function MountedMap({
   onClick,
   onFeatureTap,
   onEngineError,
-  bridge,
+  onDrawn,
 }: MountedMapProps) {
-  // Applies the theme shown. The controller picks the basemap that goes with it.
-  useTheme();
   // Where the pointer is over the map, for the readout and the lines the
   // measure and draw tools stretch to it.
   const [cursor, setCursor] = useState<LatLng | null>(null);
@@ -155,40 +130,7 @@ export function MountedMap({
   const direction = useReadingDirection();
   const measure = useMeasureOf(sessions.measure, settings.units);
   const locate = useLocateOf(sessions.locate);
-  useEffect(() => {
-    controller.layersChanged(layers.urlValue);
-  }, [controller, layers.urlValue]);
-  // What the handle reads and calls, reached through the latest values so the
-  // actions are lent once.
-  const latest = useLatestRef(layers);
-  const { setMode, clear: clearMeasure, addPoint } = measure;
-  const canMeasure = tools.has("measure");
-  useEffect(
-    () =>
-      bridge.connect({
-        setLayerEnabled: (id, enabled) =>
-          latest.current.setEnabled(id, enabled),
-        showMeasurement: (mode, points) => {
-          if (!canMeasure) {
-            return;
-          }
-          controller.openMeasure();
-          setMode(mode);
-          clearMeasure();
-          for (const point of points) {
-            addPoint({ lat: point.lat, lng: point.lng });
-          }
-        },
-      }),
-    [bridge, latest, canMeasure, controller, setMode, clearMeasure, addPoint],
-  );
-  const layersState = useMemo(
-    () => layersStateOf(layers.catalogue.status, layers.layers),
-    [layers.catalogue.status, layers.layers],
-  );
-  useEffect(() => {
-    bridge.publishLayers(layersState);
-  }, [bridge, layersState]);
+  useEffect(onDrawn, [onDrawn]);
   // The pin is cleared in Map options, so it can be dropped only with it.
   const hasPinTool = tools.has("map-options");
   const identifies = asksLayers(tools, hasLayers);

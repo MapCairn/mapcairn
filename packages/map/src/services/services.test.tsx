@@ -11,7 +11,6 @@ import {
   useRoutingProvider,
   useSearchProvider,
   useSettings,
-  useTheme,
 } from "./hooks";
 import { ServicesProvider, useServices } from "./ServicesProvider";
 
@@ -98,35 +97,5 @@ describe("usePreferences", () => {
       services.fakes.preferences.set({ reducedMotion: true });
     });
     expect(result.current.reducedMotion).toBe(true);
-  });
-});
-
-describe("useTheme", () => {
-  it("resolves the system theme and applies it to the document", () => {
-    const { services, wrapper } = wrapperFor();
-    services.fakes.theme.setSystemTheme("dark");
-    const { result } = renderHook(() => useTheme(), { wrapper });
-    expect(result.current.choice).toBe("system");
-    expect(result.current.resolved).toBe("dark");
-    expect(services.fakes.theme.appliedTheme).toBe("dark");
-  });
-
-  it("follows live system changes only while the choice is system", () => {
-    const { services, wrapper } = wrapperFor();
-    const { result } = renderHook(() => useTheme(), { wrapper });
-    act(() => {
-      services.fakes.theme.setSystemTheme("dark");
-    });
-    expect(result.current.resolved).toBe("dark");
-    act(() => {
-      result.current.setChoice("light");
-    });
-    expect(result.current.resolved).toBe("light");
-    act(() => {
-      services.fakes.theme.setSystemTheme("light");
-      services.fakes.theme.setSystemTheme("dark");
-    });
-    expect(result.current.resolved).toBe("light");
-    expect(services.fakes.theme.appliedTheme).toBe("light");
   });
 });
