@@ -5,19 +5,13 @@ import type {
   MessageCatalogue,
   SheetDetent,
 } from "@mapcairn/core";
-import { type Ref, useImperativeHandle, useRef, useState } from "react";
+import { type Ref, useState } from "react";
 import { Leaf } from "../../lit/Leaf";
 import type { Announce } from "../../ui";
 import type { SheetElement } from "./SheetElement";
 import type { SheetBody } from "./sheetBody";
 import { sheetPart } from "./sheetPart";
 import { createSheetWords } from "./sheetWords";
-
-/** What the sheet can be asked of the Pin section's card. */
-export interface PinCardHandle {
-  /** Moves focus to the heading of the card, so a newly dropped pin is read. */
-  readonly focusCard: () => void;
-}
 
 /** Props for {@link Sheet}. */
 export interface SheetProps {
@@ -43,8 +37,8 @@ export interface SheetProps {
   readonly onDetentChange: (detent: SheetDetent) => void;
   /**
    * Called with true while the sheet is modal (open at the full detent in the
-   * sheet layout), and false otherwise. The app passes it on to `MapChrome`'s
-   * `modal`, which makes everything else `inert`.
+   * sheet layout), and false otherwise. The app passes it on to the chrome
+   * element's `modal`, which makes everything else `inert`.
    */
   readonly onModalChange?: (modal: boolean) => void;
   /** Called after the sheet closes, to put focus back where it came from. */
@@ -65,12 +59,6 @@ export interface SheetProps {
    * content and reopening the same section moves focus to it again.
    */
   readonly body?: SheetBody | null;
-  /**
-   * Receives what can be asked of the Pin section's card, which is there while
-   * a pin is. It is there whichever group the sheet draws, and does nothing
-   * while the Pin section is not drawn.
-   */
-  readonly pinCardRef?: Ref<PinCardHandle>;
   /** Bottom sheet on narrow, tall screens, a side panel from 768px wide or under 500px tall. */
   readonly layout: ChromeLayout;
   /** The height of the chrome container, in CSS pixels, from which the detents are taken. */
@@ -83,10 +71,18 @@ export interface SheetProps {
   readonly publishPanelEdge: (px: number | null) => void;
 }
 
+/** What the React {@link Sheet} takes: the sheet's props, and where to receive its element. */
+export interface SheetComponentProps extends SheetProps {
+  /** Receives the sheet's element once it has drawn, to ask it for the Pin section's card (`focusCard`). */
+  readonly elementRef?: Ref<SheetElement>;
+}
+
 /**
  * The map options surface: a bottom sheet with peek, half and full detents on
  * narrow screens, and a floating side panel in the panel layout. Rendered by
- * the app into `MapChrome`'s `sheet` slot, outside the inert wrapper.
+ * the chrome element (`MapChromeElement`), outside every inert group. Only
+ * tests draw this React component: the chrome draws the sheet's element
+ * itself, from `sheetPart`.
  *
  * @remarks It is drawn by a private element (`SheetElement`), which holds
  *   everything it does: focus, the modal Tab loop, Escape, dragging, the
@@ -97,20 +93,13 @@ export interface SheetProps {
  *   which `MapView` waits for before it draws anything, and it draws only in a
  *   browser.
  */
-export function Sheet({ pinCardRef, ...sheet }: SheetProps) {
-  const element = useRef<SheetElement>(null);
+export function Sheet({ elementRef, ...sheet }: SheetComponentProps) {
   const [wordsOf] = useState(createSheetWords);
-  useImperativeHandle(
-    pinCardRef,
-    () => ({ focusCard: () => element.current?.focusCard() }),
-    [],
-  );
-
   return (
     <Leaf
       part={sheetPart}
       props={{ ...sheet, words: wordsOf(sheet.messages) }}
-      elementRef={element}
+      elementRef={elementRef}
     />
   );
 }

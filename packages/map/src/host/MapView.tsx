@@ -133,7 +133,7 @@ export interface MapViewProps {
    * keyboard help, is plain DOM lent to it) and the region itself, and returns
    * the tree to render in its place, so controls that call `useMap`, such as
    * the scale bar and the credits, can sit beside the map rather than inside
-   * it: `chrome={(map) => <MapChrome background={map} ... />}`. Called on
+   * it: `chrome={(box, region) => <Chrome region={region} ... />}`. Called on
    * every render; put hooks in the components it returns, not in the function.
    */
   readonly chrome?: (box: ReactNode, region: MapRegion) => ReactNode;
@@ -311,7 +311,7 @@ function DrawnMapView({
  *   is in `0.2.0` or any earlier release.
  * - No style attributes are written, so it works under `style-src 'self'`.
  *   `data-zoom` is written with `setAttribute` once the engine reports a zoom.
- * - The host fills its parent; `MapChrome` owns its placement.
+ * - The host fills its parent; the chrome owns its placement.
  * - The whole output, including `chrome`, is inside the map context.
  */
 export function MapView({ ...props }: MapViewProps) {

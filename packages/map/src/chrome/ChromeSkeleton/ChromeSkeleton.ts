@@ -298,7 +298,7 @@ function creditsHtml(label: string): string {
 }
 
 /**
- * The server-rendered stand-in for `MapChrome`, as a string of HTML: the
+ * The server-rendered stand-in for the chrome element, as a string of HTML: the
  * search pill, the map controls, the zoom group on a device with a fine
  * pointer and the credits button, each in the slot and grid the live chrome
  * uses, so the live chrome replaces it in the same boxes. A host writes the
@@ -312,7 +312,7 @@ function creditsHtml(label: string): string {
  *   class names, icon paths and attribute names come from this package, so the
  *   string holds no markup but its own. It is decorative: `aria-hidden` and
  *   `inert`, so nobody can focus a control that does nothing yet. It reuses
- *   the `MapChrome` grid, padding and slot classes, and the real controls' own
+ *   the chrome's grid, padding and slot classes, and the real controls' own
  *   classes. The layout (bottom sheet or side panel) follows a media query
  *   built from the constants `chooseLayout` uses, because the server cannot
  *   measure the container. It writes no `style` attribute (production CSP is

@@ -35,7 +35,7 @@ interface OffFrame {
  * rests at (the last one recorded, once the frames have settled). A slot
  * that trails a toolbar that grows is over it (a negative space); one that
  * trails a toolbar that shrinks floats too high. A sample is read from a
- * ResizeObserver callback that runs after `MapChrome`'s own in the same frame,
+ * ResizeObserver callback that runs after the chrome session's own in the same frame,
  * so it is the state the frame is about to draw, at the error the browser
  * raises when a slot changed size too late in a frame for any observer to be
  * told (also before it is drawn), and again once each frame has been drawn, to
@@ -121,8 +121,8 @@ async function offFramesDuring(
         });
       }
     };
-    // Created after `MapChrome`'s own observer, so in a frame it is told of a
-    // size change after `MapChrome` has answered it and before the frame is
+    // Created after the chrome session's own observer, so in a frame it is told of a
+    // size change after the session has answered it and before the frame is
     // drawn: the state it reads is the one that would be painted.
     const observer = new ResizeObserver(() => sample(true));
     // A slot that changes size after the observers' first round in a frame is

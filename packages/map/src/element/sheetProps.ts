@@ -130,7 +130,7 @@ export function mountedSheetProps(
   }: SheetInputs,
   session: ChromeSession,
   chromeState: ChromeState,
-): Omit<SheetProps, "pinCardRef"> {
+): SheetProps {
   const { geometry, mapKeyClearance } = sheetGeometryOf(chromeState, direction);
   const layersInputs = layersPart({
     layers: hasLayers ? layers : undefined,

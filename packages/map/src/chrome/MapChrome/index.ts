@@ -18,5 +18,4 @@ export {
   type ChromeState,
   createChromeSession,
 } from "./chromeSession";
-export * from "./MapChrome";
 export { useChromeState } from "./useChromeState";

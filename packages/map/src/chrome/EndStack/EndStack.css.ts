@@ -7,7 +7,7 @@ import { scrollFade } from "../scrollFade.css";
 
 /**
  * The end stack: compass, main group and zoom group in a column with the
- * 12 px gap. It is capped at the height `MapChrome` measures and scrolls
+ * 12 px gap. It is capped at the height the chrome measures and scrolls
  * beyond it. The padding (cancelled by a negative margin) gives focus rings
  * and shadows room inside the scroll container, which would otherwise clip
  * them. The scrollbar is hidden so it never narrows the 48 px targets or

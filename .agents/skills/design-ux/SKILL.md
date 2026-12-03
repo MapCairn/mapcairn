@@ -30,7 +30,7 @@ One flow per task, from where the person starts to where they end, for each rout
 
 Then place it on the map:
 
-- The `MapChrome` slot that owns it, what it covers on a phone, and where it sits in the side panel from 768px wide and on short screens.
+- The chrome slot that owns it, what it covers on a phone, and where it sits in the side panel from 768px wide and on short screens.
 - The sheet detent it opens at, and what the bottom slots do above it. Which surface it is: one tool is open at a time.
 - Camera moves that fit content clear of the sheet, the side panel and the key, and stop when reduced motion is on.
 - Targets of at least 44px and controls of 48px, with 8px between neighbours. Pinch zoom is never blocked.

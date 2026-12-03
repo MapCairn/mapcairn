@@ -189,7 +189,7 @@ function popoverRiseOverCentre(
   centreSpan: Span | null,
   raises: { readonly start: number; readonly end: number },
 ): number {
-  // MapChrome reads the credits popover through its `data-chrome` hook and its
+  // The chrome reads the credits popover through its `data-chrome` hook and its
   // `data-readout-clear` state, which is a coupling with `Attribution`: the
   // popover is the one floating element wider than its slot's box.
   const popover = root.querySelector<HTMLElement>(

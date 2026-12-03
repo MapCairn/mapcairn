@@ -7,7 +7,7 @@ import type { ChromeSession, ChromeState } from "./chromeSession";
  * Reads a chrome session's state into React state, for whoever needs what the
  * chrome measured: the owner of the session, which hands it to the parts
  * drawn beside the chrome. It only reads. The one that draws the chrome
- * (`MapChrome`) tells the session which state it drew (`drawn`) and whether
+ * (`MapChromeElement`) tells the session which state it drew (`drawn`) and whether
  * the sheet is modal (`setModal`), so there is one writer of each however
  * many readers there are.
  *

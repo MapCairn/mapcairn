@@ -16,7 +16,7 @@ import {
   useTestSheetFeed,
   WiredSheet,
 } from "../../chrome/MapChrome/chromeTestHarness";
-import type { PinCardHandle } from "../../chrome/Sheet";
+import type { SheetElement } from "../../chrome/Sheet/SheetElement";
 import {
   type SheetServices,
   sheetServicesOf,
@@ -133,11 +133,12 @@ export function leaveTitle(): void {
 interface PartsSheetProps {
   readonly parts: SheetParts;
   readonly section?: SheetSection;
-  readonly pinCardRef?: Ref<PinCardHandle>;
+  /** Receives the sheet's element, which can be asked to focus the Pin section's card. */
+  readonly sheetRef?: Ref<SheetElement>;
 }
 
 /** The open sheet, holding the parts. */
-function PartsSheet({ parts, section, pinCardRef }: PartsSheetProps) {
+function PartsSheet({ parts, section, sheetRef }: PartsSheetProps) {
   const id = useId();
   const { t } = useMessages();
   const feed = useTestSheetFeed();
@@ -151,7 +152,7 @@ function PartsSheet({ parts, section, pinCardRef }: PartsSheetProps) {
       onClose={noop}
       onDetentChange={noop}
       body={{ content: { parts, section } }}
-      pinCardRef={pinCardRef}
+      elementRef={sheetRef}
     />
   );
 }
@@ -167,12 +168,12 @@ export type SheetContentHarnessProps = Omit<
 > &
   LayersPartProps & { readonly draw?: UseDraw } & Pick<
     PartsSheetProps,
-    "pinCardRef"
+    "sheetRef"
   >;
 
 /** The sheet's content as the app draws it, in an open sheet. */
 export function SheetContent({
-  pinCardRef,
+  sheetRef,
   layers,
   draw,
   onShowOnMap,
@@ -199,7 +200,7 @@ export function SheetContent({
     useSheetPartServices(useOptionalAdapter()),
   );
   return (
-    <PartsSheet parts={parts} section={props.section} pinCardRef={pinCardRef} />
+    <PartsSheet parts={parts} section={props.section} sheetRef={sheetRef} />
   );
 }
 
@@ -224,15 +225,15 @@ export function BasemapPart(props: BasemapPartProps) {
 
 /** The Pin section alone. */
 export function PinPart({
-  pinCardRef,
+  sheetRef,
   ...props
-}: PinPartProps & Pick<PartsSheetProps, "pinCardRef">) {
+}: PinPartProps & Pick<PartsSheetProps, "sheetRef">) {
   return (
     <PartsSheet
       parts={{
         pin: pinPart(props, useSheetPartServices(useOptionalAdapter()).pin),
       }}
-      pinCardRef={pinCardRef}
+      sheetRef={sheetRef}
     />
   );
 }

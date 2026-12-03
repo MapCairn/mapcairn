@@ -36,7 +36,7 @@ export interface MapKeyProps {
  * strip of glyphs and how many layers it covers, and renders nothing while no
  * layer that is on has a key.
  *
- * @remarks Put it in `MapChrome`'s `mapKey` slot, which keeps it clear of the
+ * @remarks Put it in the chrome's `mapKey` slot, which keeps it clear of the
  *   other floating elements and caps its height. The minimised state is held
  *   in memory, so it lasts for the visit but not a reload. The button's name
  *   is "Key, 3 layers" open and minimised, and `aria-expanded` says which.

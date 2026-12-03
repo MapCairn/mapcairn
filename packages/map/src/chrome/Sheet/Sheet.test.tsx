@@ -26,12 +26,13 @@ import {
   testChromeLayout,
   WiredSheet,
 } from "../MapChrome/chromeTestHarness";
-import { type PinCardHandle, Sheet, type SheetProps } from "./Sheet";
+import { Sheet, type SheetComponentProps } from "./Sheet";
+import type { SheetElement } from "./SheetElement";
 import type { SheetFeed } from "./sheetFeed";
 
 /** The properties of the sheet that do not come from the chrome. */
 type SheetOwnProps = Omit<
-  SheetProps,
+  SheetComponentProps,
   keyof SheetFeed | "messages" | "announce" | "reducedMotion"
 >;
 
@@ -909,17 +910,17 @@ describe("Sheet brand", () => {
 });
 
 describe("Sheet pin card", () => {
-  it("hands the parent a way to ask for the pin card, which does nothing while none is drawn", () => {
-    const pinCardRef = createRef<PinCardHandle>();
-    mount(setup({ pinCardRef }));
-    expect(() => pinCardRef.current?.focusCard()).not.toThrow();
-    expect(pinCardRef.current).not.toBeNull();
+  it("hands the parent the sheet's element, which does nothing when asked for a pin card while none is drawn", () => {
+    const sheetRef = createRef<SheetElement>();
+    mount(setup({ elementRef: sheetRef }));
+    expect(() => sheetRef.current?.focusCard()).not.toThrow();
+    expect(sheetRef.current).not.toBeNull();
   });
 
   it("moves focus to the pin's card when the parent asks, after the title took it", async () => {
-    const pinCardRef = createRef<PinCardHandle>();
+    const sheetRef = createRef<SheetElement>();
     const state = setup({
-      pinCardRef,
+      elementRef: sheetRef,
       body: {
         content: {
           parts: {
@@ -938,7 +939,7 @@ describe("Sheet pin card", () => {
     mount(state);
     drawPendingElements();
     expect(screen.getByRole("heading", { level: 2 })).toHaveFocus();
-    await act(async () => pinCardRef.current?.focusCard());
+    await act(async () => sheetRef.current?.focusCard());
     drawPendingElements();
     expect(screen.getByTestId("pin-card-heading")).toHaveFocus();
   });

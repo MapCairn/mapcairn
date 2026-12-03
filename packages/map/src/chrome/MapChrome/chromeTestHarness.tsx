@@ -14,17 +14,13 @@ import {
   type ReactNode,
   useContext,
   useId,
-  useState,
 } from "react";
 import { vi } from "vitest";
 import { MapContext, type MapContextValue, useMap } from "../../host";
 import { ServicesProvider, useMessages, usePreferences } from "../../services";
 import { LiveRegionProvider, useAnnounce } from "../../ui";
-import { Sheet, type SheetFeed, type SheetProps } from "../Sheet";
-import { type ChromeGeometry, sheetFeedOf } from "./chromeSelectors";
-import { type ChromeSession, createChromeSession } from "./chromeSession";
-import { MapChrome, type MapChromeProps } from "./MapChrome";
-import { useChromeState } from "./useChromeState";
+import { Sheet, type SheetComponentProps, type SheetFeed } from "../Sheet";
+import type { ChromeGeometry } from "./chromeSelectors";
 
 /**
  * A map context value for unit tests of chrome components, which read the map
@@ -51,35 +47,6 @@ export function testMapContext(
     onUserZoom: () => () => {},
     ...overrides,
   };
-}
-
-/** What {@link OwnedChrome} is given: what `MapChrome` takes, except its session and state. */
-export interface OwnedChromeProps
-  extends Omit<MapChromeProps, "session" | "state" | "sheet"> {
-  /** The sheet, or a function of the feed the session gives it, as the mount hands it. */
-  readonly sheet?: ReactNode | ((feed: SheetFeed) => ReactNode);
-  /** Receives the session the chrome is measured by, for a test that reads or drives it. */
-  readonly onSession?: (session: ChromeSession) => void;
-}
-
-/**
- * `MapChrome` as the mount draws it: the session is made and its state read
- * here, by the owner, and handed to the chrome.
- */
-export function OwnedChrome({ onSession, sheet, ...props }: OwnedChromeProps) {
-  const [session] = useState(() => createChromeSession());
-  onSession?.(session);
-  const state = useChromeState(session);
-  return (
-    <MapChrome
-      {...props}
-      sheet={
-        typeof sheet === "function" ? sheet(sheetFeedOf(session, state)) : sheet
-      }
-      session={session}
-      state={state}
-    />
-  );
 }
 
 /** What a part under test is told the chrome measured, as a test gives it. */
@@ -171,7 +138,10 @@ export function testChromeLayout(
 export function WiredSheet({
   idPrefix,
   ...props
-}: Omit<SheetProps, "messages" | "announce" | "reducedMotion" | "idPrefix"> & {
+}: Omit<
+  SheetComponentProps,
+  "messages" | "announce" | "reducedMotion" | "idPrefix"
+> & {
   readonly idPrefix?: string;
 }) {
   const ownPrefix = useId();
