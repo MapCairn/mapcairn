@@ -3,11 +3,10 @@
 import type { MessageCatalogue, ReadingDirection } from "@mapcairn/core";
 import { useLayoutEffect, useRef } from "react";
 import type { FocusTargets } from "../../chrome/focusTargets";
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { elementHost } from "./DrawToolbar.css";
+import { Leaf } from "../../lit/Leaf";
 import type { DrawToolbarElement } from "./DrawToolbarElement";
-import { type DrawToolbarContent, selectedGroupOf } from "./drawToolbarContent";
+import type { DrawToolbarContent } from "./drawToolbarContent";
+import { drawToolbarPart } from "./drawToolbarPart";
 import type { UseDraw } from "./useDraw";
 
 /** Props for {@link DrawToolbar}. */
@@ -62,17 +61,8 @@ export interface DrawToolbarProps {
  *   shares) and hands the element what it shows and a callback for each thing
  *   a person can do.
  */
-export function DrawToolbar({
-  focus,
-  content,
-  messages,
-  direction,
-  draw,
-  onDone,
-  onOpenShapes,
-}: DrawToolbarProps) {
+export function DrawToolbar({ focus, ...toolbar }: DrawToolbarProps) {
   const toolbarRef = useRef<DrawToolbarElement>(null);
-  const elements = useLoadedPrivateElements();
 
   // The Shapes button is the element's own node, so it exists once the element
   // (a child, whose layout effect ran first) has drawn. The registry ignores a
@@ -81,48 +71,7 @@ export function DrawToolbar({
     focus.register("draw-shapes", toolbarRef.current?.shapesButton ?? null);
   });
 
-  if (elements.status !== "ready") {
-    return null;
-  }
-  const { draft, selected, selection } = draw;
-  const drawing = draft !== null;
-  const vertex = selection?.vertex ?? null;
-  const group = selectedGroupOf(messages, selected, drawing, vertex);
   return (
-    <PrivatePart<DrawToolbarElement>
-      tag={elements.value.draw}
-      className={elementHost}
-      elementRef={toolbarRef}
-      configure={(toolbar) => {
-        toolbar.content = content;
-        toolbar.mode = draw.mode;
-        toolbar.status = draw.status;
-        toolbar.measure = draw.measure;
-        toolbar.issue = draw.issueMessage;
-        toolbar.drawing = drawing;
-        toolbar.selected = selected !== null;
-        toolbar.vertexSelected = vertex !== null;
-        toolbar.canUndo = draw.canUndo;
-        toolbar.canRedo = draw.canRedo;
-        toolbar.groupKind = group.kind;
-        toolbar.groupLabel = group.label;
-        toolbar.direction = direction;
-        toolbar.setMode = draw.setMode;
-        toolbar.addPoint = draw.placeAtCentre;
-        toolbar.undo = draw.undo;
-        toolbar.redo = draw.redo;
-        toolbar.cancel = draw.cancel;
-        toolbar.deleteSelected = draw.deleteSelected;
-        toolbar.openShapes = onOpenShapes;
-        toolbar.finish = draw.finish;
-        toolbar.done = onDone;
-        toolbar.stepVertex = draw.stepVertex;
-        toolbar.insertPoint = draw.insertAtCentre;
-        toolbar.removePoint = draw.removeVertex;
-        toolbar.scaleRadius = draw.scaleRadius;
-        toolbar.radiusToCentre = draw.setRadiusToCentre;
-        toolbar.keyCommand = draw.keyCommand;
-      }}
-    />
+    <Leaf part={drawToolbarPart} props={toolbar} elementRef={toolbarRef} />
   );
 }

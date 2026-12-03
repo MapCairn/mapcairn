@@ -9,12 +9,11 @@ import type {
 } from "@mapcairn/core";
 import { useCallback } from "react";
 import type { FocusTargets } from "../../chrome/focusTargets";
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
+import { Leaf } from "../../lit/Leaf";
 import type { Announce } from "../../ui/LiveRegion";
-import { elementHost } from "./SearchPill.css";
 import type { SearchPillElement } from "./SearchPillElement";
 import type { SearchPillContent } from "./searchPillContent";
+import { searchPillPart } from "./searchPillPart";
 
 /** Props for {@link SearchPill}. */
 export interface SearchPillProps {
@@ -69,19 +68,7 @@ export interface SearchPillProps {
  *   OpenStreetMap Foundation's Nominatim policy forbids client-side
  *   autocomplete.
  */
-export function SearchPill({
-  content,
-  messages,
-  announce,
-  searchProvider,
-  suggestionProvider,
-  focus,
-  onSelect,
-  getBias,
-  onFocus,
-  onBlur,
-}: SearchPillProps) {
-  const elements = useLoadedPrivateElements();
+export function SearchPill({ focus, ...props }: SearchPillProps) {
   // The focus targets are told about the input, not the element, which has no
   // box of its own for the tour to ring or scroll to.
   const registerInput = useCallback(
@@ -89,25 +76,7 @@ export function SearchPill({
       focus.register("search", pill?.input ?? null),
     [focus],
   );
-  if (elements.status !== "ready") {
-    return null;
-  }
   return (
-    <PrivatePart<SearchPillElement>
-      tag={elements.value.search}
-      className={elementHost}
-      elementRef={registerInput}
-      configure={(pill) => {
-        pill.content = content;
-        pill.searchProvider = searchProvider;
-        pill.suggestionProvider = suggestionProvider;
-        pill.messages = messages;
-        pill.announce = announce;
-        pill.getBias = getBias;
-        pill.onSelect = onSelect;
-        pill.onFocus = onFocus;
-        pill.onBlur = onBlur;
-      }}
-    />
+    <Leaf part={searchPillPart} props={props} elementRef={registerInput} />
   );
 }
