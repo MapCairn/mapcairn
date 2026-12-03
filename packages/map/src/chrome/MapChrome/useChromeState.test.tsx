@@ -7,7 +7,7 @@ import { useChromeState } from "./useChromeState";
 
 describe("useChromeState", () => {
   it("reads the session's state, and says it has drawn each one", () => {
-    const session = createChromeSession({ modal: false });
+    const session = createChromeSession();
     const drawn = vi.spyOn(session, "drawn");
 
     const { result } = renderHook(() => useChromeState(session, false));
@@ -17,7 +17,7 @@ describe("useChromeState", () => {
   });
 
   it("has a state published before it subscribed in the first result it commits", () => {
-    const session = createChromeSession({ modal: false });
+    const session = createChromeSession();
     session.publishPanelEdge(320);
     const seen: (number | null)[] = [];
 
@@ -30,7 +30,7 @@ describe("useChromeState", () => {
   });
 
   it("draws again when the session settles a new state, and says it has drawn that one", () => {
-    const session = createChromeSession({ modal: false });
+    const session = createChromeSession();
     const drawn = vi.spyOn(session, "drawn");
     const { result } = renderHook(() => useChromeState(session, false));
     const before = result.current;
@@ -43,7 +43,7 @@ describe("useChromeState", () => {
   });
 
   it("tells the session when the sheet becomes modal, and not again for the same value", () => {
-    const session = createChromeSession({ modal: false });
+    const session = createChromeSession();
     const setModal = vi.spyOn(session, "setModal");
     const { rerender } = renderHook(
       ({ modal }) => useChromeState(session, modal),
@@ -58,7 +58,7 @@ describe("useChromeState", () => {
   });
 
   it("stops listening when it unmounts", () => {
-    const session = createChromeSession({ modal: false });
+    const session = createChromeSession();
     const unsubscribe = vi.fn();
     const subscribe = vi
       .spyOn(session, "subscribe")

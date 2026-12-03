@@ -5,7 +5,7 @@ import { createChromeSession } from "../../chrome/MapChrome";
 import { sheetGeometryOf } from "./sheetGeometry";
 
 const MEASURED = {
-  ...createChromeSession({ modal: false }).getState(),
+  ...createChromeSession().getState(),
   layout: "panel" as const,
   width: 1280,
   height: 720,

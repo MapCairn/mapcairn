@@ -66,7 +66,7 @@ export interface OwnedChromeProps
  * here, by the owner, and handed to the chrome.
  */
 export function OwnedChrome({ onSession, sheet, ...props }: OwnedChromeProps) {
-  const [session] = useState(() => createChromeSession({ modal: props.modal }));
+  const [session] = useState(() => createChromeSession());
   onSession?.(session);
   const state = useChromeState(session, props.modal);
   return (

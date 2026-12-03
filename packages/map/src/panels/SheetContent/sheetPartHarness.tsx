@@ -59,7 +59,7 @@ function useSheetGeometry() {
   const { layout, viewport, panelEdge, mapKeyClearance } =
     useTestChromeLayout();
   const state: ChromeState = {
-    ...createChromeSession({ modal: false }).getState(),
+    ...createChromeSession().getState(),
     layout,
     width: viewport.width,
     height: viewport.height,

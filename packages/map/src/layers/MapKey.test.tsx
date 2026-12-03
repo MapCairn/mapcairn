@@ -13,7 +13,6 @@ import {
 } from "@mapcairn/core";
 import { act, render, screen } from "@testing-library/react";
 import { useMemo } from "react";
-import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
@@ -230,18 +229,5 @@ describe("MapKey", () => {
     for (const id of ids) {
       expect(document.querySelectorAll(`[id="${id}"]`)).toHaveLength(1);
     }
-  });
-
-  it("draws nothing on a server, and no style attribute", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        <MapContext.Provider value={testMapContext()}>
-          <MapKey content={null} idPrefix="key" viewport={DESKTOP} />
-        </MapContext.Provider>
-      </ServicesProvider>,
-    );
-
-    expect(html).not.toContain("map-key");
-    expect(html).not.toMatch(/style=/);
   });
 });

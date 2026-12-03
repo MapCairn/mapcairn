@@ -124,7 +124,7 @@ class Session implements ChromeSession {
   #sheetTop: number | null = null;
   #sheetDetent: SheetDetent | null = null;
   #panelEdge: number | null = null;
-  #modal: boolean;
+  #modal = false;
   // The sideways shift the bottom-start slot is about to rest at, which the
   // measurement needs to tell whether a toolbar would cover the slot.
   #startShiftX = 0;
@@ -135,11 +135,10 @@ class Session implements ChromeSession {
   #keyTourEdge: number | null = null;
   #settled: ChromeSettled;
   #state: ChromeState;
-  // The state the reader has drawn: the server's markup, then each it draws.
+  // The state the reader has drawn.
   #drawn: ChromeState;
 
-  constructor(modal: boolean) {
-    this.#modal = modal;
+  constructor() {
     this.#settled = this.#settle();
     this.#state = this.#stateOf(this.#settled);
     this.#drawn = this.#state;
@@ -390,13 +389,9 @@ class Session implements ChromeSession {
 }
 
 /**
- * Makes a chrome session, which measures nothing until it is attached.
- *
- * @param options.modal Whether the sheet is modal from the start, so a server
- * and the first render keep the tour card's slot `inert`.
+ * Makes a chrome session, which measures nothing until it is attached. The
+ * sheet is not modal until its owner says so (`setModal`).
  */
-export function createChromeSession(options: {
-  readonly modal: boolean;
-}): ChromeSession {
-  return new Session(options.modal);
+export function createChromeSession(): ChromeSession {
+  return new Session();
 }

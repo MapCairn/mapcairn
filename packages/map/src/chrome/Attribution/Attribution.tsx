@@ -74,9 +74,8 @@ export interface AttributionProps {
  *   The credits are drawn by a private element (`CreditsElement`), which keeps
  *   their state. This part hands the element the words and what it must know
  *   of the map, all as properties: it reads neither the services nor the map.
- *   It draws nothing until the private elements have loaded, so a view a
- *   server drew has no credits button before then, and none if they cannot be
- *   loaded.
+ *   It draws nothing until the private elements have loaded, so there is no
+ *   credits button before then, and none if they cannot be loaded.
  */
 export function Attribution(props: AttributionProps) {
   return <Leaf part={attributionPart} props={props} />;

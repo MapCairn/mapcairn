@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
-  createFakeServices,
   DEFAULT_FAKE_VIEW,
   FakeMapAdapter,
   FakeMessageCatalogue,
@@ -9,12 +8,11 @@ import {
 } from "@mapcairn/core";
 import { act, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { renderToString } from "react-dom/server";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { MapContext, useMap } from "../../host";
+import { useMap } from "../../host";
 import { landmarkName } from "../../host/useLandmarkName";
 import { privateElements } from "../../lit/privateElements";
-import { ServicesProvider, useMessages, usePreferences } from "../../services";
+import { useMessages, usePreferences } from "../../services";
 import { renderChrome, testMapContext } from "../MapChrome/chromeTestHarness";
 import { MapReadout } from "./MapReadout";
 import { elementHost } from "./MapReadout.css";
@@ -109,19 +107,6 @@ describe("MapReadout", () => {
     expect(await screen.findByRole("region", { name: "Skaal" })).toBeTruthy();
     expect(image().textContent).toMatch(/\b(ft|mi)\b/);
     expect(screen.getByText(formatLatLng(LATLNG))).toBeInTheDocument();
-  });
-
-  it("draws nothing on a server, and no style attribute", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        <MapContext.Provider value={testMapContext()}>
-          {part({ latlng: LATLNG })}
-        </MapContext.Provider>
-      </ServicesProvider>,
-    );
-
-    expect(html).not.toContain("map-readout");
-    expect(html).not.toMatch(/style=/);
   });
 
   it("names its landmark from the catalogue, with the map's label", () => {

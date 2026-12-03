@@ -9,7 +9,6 @@ import {
 } from "@mapcairn/core";
 import { render, screen } from "@testing-library/react";
 import { type ReactNode, useEffect, useRef } from "react";
-import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ChromeLayoutProvider,
@@ -94,24 +93,6 @@ describe("the Layers section, drawn by its private element", () => {
     setup();
 
     expect(screen.queryByRole("region", { name: "Layers" })).toBeNull();
-  });
-
-  it("is absent from server markup", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        <LayersSection
-          layers={
-            {
-              layers: [],
-              catalogue: { status: "loading" },
-            } as unknown as DataLayers
-          }
-        />
-      </ServicesProvider>,
-    );
-
-    expect(html).not.toContain("mapcairn-");
-    expect(html).not.toContain("<section");
   });
 
   it("hands the element what it reads from the services, the map and the page", () => {

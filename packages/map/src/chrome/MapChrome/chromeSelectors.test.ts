@@ -17,7 +17,7 @@ function stateWith(changes: Partial<ReturnType<typeof initial>> = {}) {
 }
 
 function initial() {
-  return createChromeSession({ modal: false }).getState();
+  return createChromeSession().getState();
 }
 
 describe("chromeGeometryOf", () => {
@@ -97,7 +97,7 @@ describe("readoutFor", () => {
 
 describe("sheetFeedOf", () => {
   it("feeds the sheet the layout, the chrome's height and where to publish its edges", () => {
-    const session = createChromeSession({ modal: false });
+    const session = createChromeSession();
     const feed = sheetFeedOf(
       session,
       stateWith({ layout: "panel", height: 600 }),
@@ -113,7 +113,7 @@ describe("sheetFeedOf", () => {
   });
 
   it("publishes to the session it was given", () => {
-    const session = createChromeSession({ modal: false });
+    const session = createChromeSession();
     const publish = vi.spyOn(session, "publishPanelEdge");
 
     sheetFeedOf(session, session.getState()).publishPanelEdge(300);

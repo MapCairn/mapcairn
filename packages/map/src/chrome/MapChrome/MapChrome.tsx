@@ -100,7 +100,7 @@ export interface MapChromeProps {
  *   the session's observer sets in its own callback. A toolbar that changes
  *   height therefore never has the row over it, in any frame, with motion or
  *   without.
- * - Before the first measurement (and in server rendering) the layout is the
+ * - Before the first measurement the layout is the
  *   bottom sheet, the narrow-screen default.
  */
 export function MapChrome({
