@@ -14,12 +14,14 @@ import { createIdFactory } from "../ids/idFactory";
 import { createBasemapAvailabilityStore } from "../services/basemapAvailabilityStore";
 import { MountedServicesProvider } from "../services/MountedServicesProvider";
 import { StandInsContext } from "../services/standIns";
+import { createThemeSession } from "../services/themeSession";
 import { LiveRegions } from "../ui";
 import { createAdapterTap } from "./adapterTap";
 import { closeOnEscape } from "./closeOnEscape";
 import { keepContainerLanguage } from "./containerLanguage";
 import type { MapDefaults } from "./defaults";
 import { createInterfaceBridge } from "./interfaceBridge";
+import { wireInterface } from "./interfaceWiring";
 import { buildLayers } from "./layers";
 import { MountedMap } from "./MountedMap";
 import { MountMapError } from "./MountMapError";
@@ -195,6 +197,15 @@ export function mountMapCairn(
       MARKER,
       valid.label === undefined ? "unlabelled" : "labelled",
     );
+    const wire = () =>
+      wireInterface({
+        controller,
+        bridge,
+        sessions,
+        messageStore,
+        services,
+        canMeasure: valid.tools.has("measure"),
+      });
     const root = createRoot(element);
     root.render(
       <MountedServicesProvider
@@ -218,7 +229,7 @@ export function mountMapCairn(
               brand={slots.brand}
               content={options}
               onNoticeAction={() => emit("noticeaction", { notice: "engine" })}
-              bridge={bridge}
+              onDrawn={wire}
               onViewChange={(view: ViewState) => {
                 tap.rememberView(view);
                 controller.viewChanged(view);
@@ -245,7 +256,10 @@ export function mountMapCairn(
       messageStore,
       writeDirection: !adopterSetDirection,
     });
-    return { root, stopEscape, stopLanguage };
+    // The theme is shown before the first frame, so the page is never in the
+    // wrong one for a moment.
+    const stopTheme = createThemeSession(services).start();
+    return { root, stopEscape, stopLanguage, stopTheme };
   };
   const drawOrLetGo = () => {
     try {
@@ -255,7 +269,7 @@ export function mountMapCairn(
       throw error;
     }
   };
-  const { root, stopEscape, stopLanguage } = drawOrLetGo();
+  const { root, stopEscape, stopLanguage, stopTheme } = drawOrLetGo();
   let destroyed = false;
   /** Runs `move` on the engine's adapter now, or once the map has drawn; never when it cannot. */
   const whenDrawn = (move: (adapter: MapAdapter) => void) => {
@@ -345,6 +359,7 @@ export function mountMapCairn(
       destroyed = true;
       stopEscape();
       root.unmount();
+      stopTheme();
       stopLanguage();
       bridge.release();
       letGo();

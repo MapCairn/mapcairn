@@ -219,13 +219,12 @@ describe("SettingsSection", () => {
       expect(checked("theme", "system")).toBe("false");
     });
 
-    it("stores the choice and applies it to the document", async () => {
-      const { settings, services } = await renderSettings();
+    it("stores the choice", async () => {
+      const { settings } = await renderSettings();
 
       await press(option("theme", "dark"));
 
       expect(settings.get().theme).toBe("dark");
-      expect(services.fakes.theme.appliedTheme).toBe("dark");
       expect(checked("theme", "dark")).toBe("true");
     });
   });

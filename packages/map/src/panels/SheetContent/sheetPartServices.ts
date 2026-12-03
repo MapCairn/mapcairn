@@ -9,7 +9,6 @@ import {
   useLanguages,
   usePreferences,
   useSettings,
-  useTheme,
 } from "../../services";
 import { useClipboard, useSearchProvider } from "../../services/hooks";
 import { useAnyStandIn } from "../../services/standIns";
@@ -49,7 +48,6 @@ export function useSheetPartServices(
   const canCopy = !useAnyStandIn("clipboard");
   const canLookUp = !useAnyStandIn("search");
   const { finePointer } = usePreferences();
-  const { choice, setChoice } = useTheme();
   const { settings, update, persistent } = useSettings();
   const offered = useLanguages()?.languages ?? NO_LANGUAGES;
   const languageLoad = useLanguageLoad();
@@ -59,8 +57,8 @@ export function useSheetPartServices(
     pin: { search, clipboard, canCopy, canLookUp },
     help: { finePointer },
     settings: {
-      theme: choice,
-      setTheme: setChoice,
+      theme: settings.theme,
+      setTheme: (choice) => update({ theme: choice }),
       settings,
       update,
       persistent,

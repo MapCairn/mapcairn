@@ -8,20 +8,12 @@ import {
   type LanguageCatalogue,
   type MapAdapterFactory,
   type MessageCatalogue,
-  type ResolvedTheme,
   type RoutingProvider,
-  resolveTheme,
   type SearchProvider,
   type Settings,
   type SuggestionProvider,
-  type ThemeChoice,
 } from "@mapcairn/core";
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useContext, useSyncExternalStore } from "react";
 import type { LanguageLoad } from "./activeMessageSource";
 import { ActiveMessagesContext, LanguageLoadContext } from "./activeMessages";
 import { useServices } from "./ServicesProvider";
@@ -138,44 +130,4 @@ export function useSettings(): UseSettings {
     [store],
   );
   return { settings, update, persistent: store.persistent };
-}
-
-/** What {@link useTheme} returns. */
-export interface UseTheme {
-  /** What the user chose: system, light or dark. */
-  readonly choice: ThemeChoice;
-  /** What is actually shown. */
-  readonly resolved: ResolvedTheme;
-  /** Stores the person's choice of system, light or dark. It takes effect at once. */
-  readonly setChoice: (choice: ThemeChoice) => void;
-}
-
-/**
- * Combines the stored theme choice with the system preference, follows system
- * changes live without a reload, and reflects the result onto the document
- * through the theme source.
- */
-export function useTheme(): UseTheme {
-  const source = useServices().theme;
-  const { settings, update } = useSettings();
-  const subscribeSystem = useCallback(
-    (listener: () => void) => source.subscribe(listener),
-    [source],
-  );
-  const getSystem = useCallback(() => source.getSystemTheme(), [source]);
-  const system = useSyncExternalStore(subscribeSystem, getSystem, getSystem);
-  const resolved = resolveTheme(settings.theme, system);
-
-  useEffect(() => {
-    source.apply(resolved);
-  }, [source, resolved]);
-
-  const setChoice = useCallback(
-    (choice: ThemeChoice) => {
-      update({ theme: choice });
-    },
-    [update],
-  );
-
-  return { choice: settings.theme, resolved, setChoice };
 }

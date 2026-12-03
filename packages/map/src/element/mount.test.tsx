@@ -282,6 +282,33 @@ describe("the handle", () => {
     expect(seen?.settings.get().theme).toBe("dark");
   });
 
+  it("shows the theme it was given through the theme source, follows a change of it, and stops on destroy", async () => {
+    const applied: string[] = [];
+    let seen: Services | undefined;
+    const handle = mount(
+      container(),
+      { theme: "light" },
+      {
+        ...harness().dependencies,
+        decorateServices: (services: Services) => {
+          seen = services;
+          vi.spyOn(services.theme, "apply").mockImplementation((theme) => {
+            applied.push(theme);
+          });
+          return services;
+        },
+      },
+    );
+    remember(handle);
+    await drawn(handle);
+    expect(applied).toEqual(["light"]);
+    handle.update({ theme: "dark" });
+    expect(applied).toEqual(["light", "dark"]);
+    handle.destroy();
+    seen?.settings.set({ theme: "light" });
+    expect(applied).toEqual(["light", "dark"]);
+  });
+
   it("starts on the basemap it is given, and switches", async () => {
     const tools = harness();
     const handle = mountOn(container(), tools, {
