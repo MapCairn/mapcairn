@@ -13,13 +13,13 @@ import type {
 import {
   type ReactNode,
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import { useScopedId } from "../ids/useScopedId";
 import { useLoadedPrivateElements } from "../lit/usePrivateElements";
 import {
   useMapAdapterFactory,
@@ -220,7 +220,7 @@ function DrawnMapView({
   label,
   announceLabel = true,
 }: MapViewInternalProps) {
-  const helpId = useId();
+  const helpId = useScopedId("map-help");
   const createAdapter = useMapAdapterFactory();
   const { reducedMotion } = usePreferences();
   const { projection } = useSettings().settings;

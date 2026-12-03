@@ -5,7 +5,8 @@ import type {
   MessageCatalogue,
   SheetDetent,
 } from "@mapcairn/core";
-import { type Ref, useId, useImperativeHandle, useMemo, useRef } from "react";
+import { type Ref, useImperativeHandle, useMemo, useRef } from "react";
+import { useScopedId } from "../../ids/useScopedId";
 import { Leaf } from "../../lit/Leaf";
 import type { Announce } from "../../ui";
 import type { SheetElement } from "./SheetElement";
@@ -96,7 +97,7 @@ export interface SheetProps {
  *   browser.
  */
 export function Sheet({ pinCardRef, ...sheet }: SheetProps) {
-  const idPrefix = useId();
+  const idPrefix = useScopedId("sheet");
   const element = useRef<SheetElement>(null);
   const words = useMemo(() => sheetWords(sheet.messages), [sheet.messages]);
   useImperativeHandle(

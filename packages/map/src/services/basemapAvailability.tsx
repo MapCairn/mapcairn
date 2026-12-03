@@ -3,20 +3,19 @@
 import {
   createContext,
   type ReactNode,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
+import {
+  type BasemapAvailabilityStore,
+  createBasemapAvailabilityStore,
+  UNAVAILABLE_FOR_MS,
+} from "./basemapAvailabilityStore";
 
-/**
- * How long a basemap stays marked unavailable before it is offered normally again.
- *
- * @internal
- */
-export const UNAVAILABLE_FOR_MS = 5 * 60 * 1000;
+export { UNAVAILABLE_FOR_MS };
 
 /** What {@link useBasemapAvailability} returns. */
 export interface BasemapAvailability {
@@ -40,82 +39,45 @@ const BasemapAvailabilityContext = createContext<BasemapAvailability | null>(
  * Keeps which basemaps are not working, for the picker (which disables their
  * tiles) and for the app (which marks a basemap whose tiles all failed).
  * {@link ServicesProvider} mounts it, so every component below can read it.
+ * It reads a {@link BasemapAvailabilityStore}, the page's own when it gives
+ * one (which the page then disposes) and else one it keeps while mounted.
  */
 export function BasemapAvailabilityProvider({
+  store: pageStore,
   children,
 }: {
+  /** The store the page made and keeps. Left out, the provider makes its own. */
+  readonly store?: BasemapAvailabilityStore;
   readonly children: ReactNode;
 }) {
-  const [unavailable, setUnavailable] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-
-  const forget = useCallback((id: string) => {
-    clearTimeout(timers.current.get(id));
-    timers.current.delete(id);
-  }, []);
-
-  const markUnavailable = useCallback(
-    (id: string) => {
-      forget(id);
-      timers.current.set(
-        id,
-        setTimeout(() => {
-          timers.current.delete(id);
-          setUnavailable((current) => withoutId(current, id));
-        }, UNAVAILABLE_FOR_MS),
-      );
-      setUnavailable((current) =>
-        current.has(id) ? current : new Set(current).add(id),
-      );
-    },
-    [forget],
-  );
-
-  const clear = useCallback(
-    (id?: string) => {
-      if (id === undefined) {
-        for (const pending of [...timers.current.keys()]) {
-          forget(pending);
-        }
-        setUnavailable((current) => (current.size === 0 ? current : new Set()));
-        return;
+  const [ownStore] = useState(createBasemapAvailabilityStore);
+  const store = pageStore ?? ownStore;
+  useEffect(
+    () => () => {
+      if (pageStore === undefined) {
+        ownStore.dispose();
       }
-      forget(id);
-      setUnavailable((current) => withoutId(current, id));
     },
-    [forget],
+    [pageStore, ownStore],
   );
-
-  useEffect(() => {
-    const pending = timers.current;
-    return () => {
-      for (const timer of pending.values()) {
-        clearTimeout(timer);
-      }
-      pending.clear();
-    };
-  }, []);
-
+  const unavailable = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getSnapshot,
+  );
   const value = useMemo(
-    () => ({ unavailable, markUnavailable, clear }),
-    [unavailable, markUnavailable, clear],
+    () => ({
+      unavailable,
+      markUnavailable: store.markUnavailable,
+      clear: store.clear,
+    }),
+    [unavailable, store],
   );
   return (
     <BasemapAvailabilityContext.Provider value={value}>
       {children}
     </BasemapAvailabilityContext.Provider>
   );
-}
-
-function withoutId(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
-  if (!set.has(id)) {
-    return set;
-  }
-  const next = new Set(set);
-  next.delete(id);
-  return next;
 }
 
 /**
