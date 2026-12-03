@@ -556,7 +556,7 @@ describe("the product page stands on its own", () => {
       "The reference site runs on it in production",
     );
     expect(ready).toHaveTextContent(
-      "The published packages are built and driven in Chromium in a plain HTML page, a plain Vite app and a Vite app that draws the element from React 19. The reference site's browser tests run in Chromium and WebKit.",
+      "The published packages are drawn in Chromium in a plain HTML page and a plain Vite app, and a Vite app that draws the element from React 19 is built and tested. The consumer check builds with Vite and webpack. The reference site's browser tests run in Chromium and WebKit.",
     );
     // True of the latest release until one carries the browser route.
     expect(ready).toHaveTextContent(
@@ -578,7 +578,7 @@ describe("the product page stands on its own", () => {
     ).toEqual(["It fits a team that", "It does not fit if you need"]);
     for (const reason of [
       "a prebuilt bundle for pages with no build step: releases 0.2.0 and earlier have none",
-      "only Vite has",
+      "a bundler other than Vite or webpack that is checked with it",
       "the project has one volunteer maintainer",
       "the AGPL-3.0 asks you to offer the source of an app you distribute with the SDK inside",
     ]) {
@@ -589,14 +589,14 @@ describe("the product page stands on its own", () => {
     );
   });
 
-  it("answers which frameworks it works with by saying it is a standard element, and names what is built and driven", () => {
+  it("answers which frameworks it works with by saying it is a standard element, and names what is drawn and what is built", () => {
     renderPage();
     const questions = section("Questions");
     expect(questions).toHaveTextContent(
       "It is one standard custom element, so it works in any framework or none, anywhere HTML and JavaScript run: a page sets properties on it and listens to its events.",
     );
     expect(questions).toHaveTextContent(
-      "A plain HTML page, a plain Vite app and a Vite app that draws it from React 19 are built and driven in Chromium.",
+      "A plain HTML page and a plain Vite app are drawn in Chromium, and a Vite app that draws it from React 19 is built and tested.",
     );
   });
 

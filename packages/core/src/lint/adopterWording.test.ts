@@ -108,7 +108,7 @@ const UNTIL_THE_ROUTE_IS_RELEASED: Readonly<Record<string, readonly string[]>> =
       "to mount it in a page without React with `0.2.0` or an earlier release",
     ],
     "DESIGN.md": [
-      "no prebuilt bundle for pages without React in 0.2.0 or earlier",
+      "no prebuilt bundle for pages with no build step in 0.2.0 or earlier",
     ],
     "packages/web/src/product/productContent.ts": [
       "0.2.0 and earlier have no prebuilt bundle for pages with no build step",

@@ -528,7 +528,7 @@ export const SECTIONS: readonly Section[] = [
                 "a prebuilt bundle for pages with no build step: releases 0.2.0 and earlier have none;",
               ],
               [
-                "a bundler other than Vite that has been tried with it: only Vite has;",
+                "a bundler other than Vite or webpack that is checked with it: the consumer check builds with those two;",
               ],
               [
                 "translations or fonts in the box: the SDK ships British English, and the host supplies the words for any other language and a font for a script that IBM Plex Sans does not cover;",
@@ -607,7 +607,7 @@ export const SECTIONS: readonly Section[] = [
             heading: "What has been tried",
             text: [
               [
-                "The published packages are built and driven in Chromium in a plain HTML page, a plain Vite app and a Vite app that draws the element from React 19. The reference site's browser tests run in Chromium and WebKit. Bundlers other than Vite have not been tried.",
+                "The published packages are drawn in Chromium in a plain HTML page and a plain Vite app, and a Vite app that draws the element from React 19 is built and tested. The consumer check builds with Vite and webpack. The reference site's browser tests run in Chromium and WebKit.",
               ],
             ],
           },
@@ -716,7 +716,7 @@ export const SECTIONS: readonly Section[] = [
                 "It is one standard custom element, so it works in any framework or none, anywhere HTML and JavaScript run: a page sets properties on it and listens to its events.",
               ],
               [
-                "A plain HTML page, a plain Vite app and a Vite app that draws it from React 19 are built and driven in Chromium. An app with a build needs a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. The map engine is MapLibre GL JS, reached through an adapter.",
+                "A plain HTML page and a plain Vite app are drawn in Chromium, and a Vite app that draws it from React 19 is built and tested. An app with a build needs a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. The map engine is MapLibre GL JS, reached through an adapter.",
               ],
             ],
           },
