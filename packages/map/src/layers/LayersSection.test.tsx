@@ -83,7 +83,7 @@ function setup(
   }
   const tree = (layout: typeof chrome) => (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
         <MapContext.Provider value={testMapContext({ adapter })}>
           {layout ? (
             <ChromeLayoutProvider value={testChromeLayout(layout)}>
@@ -901,7 +901,7 @@ describe("LayersSection", () => {
     }
     render(
       <ServicesProvider services={services}>
-        <LiveRegionProvider>
+        <LiveRegionProvider messages={services.messages}>
           <Harness />
         </LiveRegionProvider>
       </ServicesProvider>,

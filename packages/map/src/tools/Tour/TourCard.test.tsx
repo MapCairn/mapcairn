@@ -123,7 +123,7 @@ function renderTour(
   }
   const view = render(
     <ServicesProvider services={services}>
-      <LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
         <Harness initiallyHidden={options.hidden ?? false} focus={focus} />
       </LiveRegionProvider>
     </ServicesProvider>,
@@ -367,7 +367,7 @@ describe("TourCard element", () => {
     state.mockRestore();
     view.rerender(
       <ServicesProvider services={view.services}>
-        <LiveRegionProvider>
+        <LiveRegionProvider messages={view.services.messages}>
           <Harness initiallyHidden={false} focus={view.focus} />
         </LiveRegionProvider>
       </ServicesProvider>,
@@ -384,7 +384,7 @@ describe("TourCard element", () => {
 
     view.rerender(
       <ServicesProvider services={view.services}>
-        <LiveRegionProvider>
+        <LiveRegionProvider messages={view.services.messages}>
           <Harness initiallyHidden={false} focus={view.focus} />
         </LiveRegionProvider>
       </ServicesProvider>,
@@ -623,7 +623,7 @@ describe("TourCard keyed words", () => {
     });
     render(
       <ServicesProvider services={createFakeServices({ messages })}>
-        <LiveRegionProvider>
+        <LiveRegionProvider messages={messages}>
           <KeyedHarness />
         </LiveRegionProvider>
       </ServicesProvider>,
@@ -676,7 +676,7 @@ describe("TourCard keyed words", () => {
     }
     render(
       <ServicesProvider services={createFakeServices({ messages })}>
-        <LiveRegionProvider>
+        <LiveRegionProvider messages={messages}>
           <Reverse />
         </LiveRegionProvider>
       </ServicesProvider>,

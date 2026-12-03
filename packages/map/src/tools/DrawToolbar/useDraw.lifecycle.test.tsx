@@ -63,7 +63,9 @@ async function setup(options: {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <Strict>
       <ServicesProvider services={services}>
-        <LiveRegionProvider>{children}</LiveRegionProvider>
+        <LiveRegionProvider messages={services.messages}>
+          {children}
+        </LiveRegionProvider>
       </ServicesProvider>
     </Strict>
   );

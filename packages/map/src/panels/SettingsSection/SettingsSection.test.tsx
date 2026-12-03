@@ -73,7 +73,7 @@ async function renderSettings({
   });
   const wrap = (next: SettingsPartProps | undefined) => (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
         <SettingsPart {...next} />
       </LiveRegionProvider>
     </ServicesProvider>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import type { MessageCatalogue } from "@mapcairn/core";
 import {
   createContext,
   type ReactNode,
@@ -11,7 +12,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useLatestRef } from "../../hooks/useLatestRef";
-import { useOptionalMessages } from "../../services/hooks";
+import { ENGLISH_MESSAGES } from "../../services/englishMessages";
 import { VisuallyHidden } from "../VisuallyHidden";
 import type { Announce } from "./announcer";
 import {
@@ -47,6 +48,8 @@ const ignore: Announce = () => undefined;
 export interface LiveRegionProviderProps {
   /** The app, whose components announce through `useAnnounce`. */
   readonly children?: ReactNode;
+  /** The catalogue a `Message` is worded with. The SDK's English one when left out. */
+  readonly messages?: MessageCatalogue;
 }
 
 /**
@@ -60,9 +63,12 @@ export interface LiveRegionProviderProps {
  *   below it and logs a warning in development, because both would read the
  *   same message.
  */
-export function LiveRegionProvider({ children }: LiveRegionProviderProps) {
+export function LiveRegionProvider({
+  children,
+  messages = ENGLISH_MESSAGES,
+}: LiveRegionProviderProps) {
   const nested = useContext(LiveRegionContext) !== null;
-  const catalogueRef = useLatestRef(useOptionalMessages());
+  const catalogueRef = useLatestRef(messages);
   const [live] = useState(createLiveAnnouncer);
   const [announce] = useState(() =>
     announceThrough(
@@ -144,6 +150,8 @@ export interface LiveRegionScopeProps {
   readonly format?: (text: string) => string;
   /** The part of the app whose announcements `format` applies to. */
   readonly children?: ReactNode;
+  /** The catalogue a `Message` is worded with before `format`. The SDK's English one when left out. */
+  readonly messages?: MessageCatalogue;
 }
 
 /**
@@ -152,9 +160,13 @@ export interface LiveRegionScopeProps {
  * regions. `MapView` uses it to say which map a message came from. Without
  * `format`, or outside a `LiveRegionProvider`, the announcer is unchanged.
  */
-export function LiveRegionScope({ format, children }: LiveRegionScopeProps) {
+export function LiveRegionScope({
+  format,
+  children,
+  messages = ENGLISH_MESSAGES,
+}: LiveRegionScopeProps) {
   const parent = useContext(LiveRegionContext);
-  const catalogueRef = useLatestRef(useOptionalMessages());
+  const catalogueRef = useLatestRef(messages);
   const formatRef = useLatestRef(format);
   const scoping = format !== undefined;
   const scoped = useMemo<Announce | null>(() => {
