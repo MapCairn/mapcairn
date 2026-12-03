@@ -16,9 +16,9 @@ import { useCallback, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFocusTargets, type FocusTargets } from "../../chrome";
 import { privateElements } from "../../lit/privateElements";
-import { ServicesProvider } from "../../services";
-import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { TourCard } from "./TourCard";
+import { ServicesProvider, useMessages, usePreferences } from "../../services";
+import { LiveRegionProvider, useAnnounce } from "../../ui/LiveRegion";
+import { TourCard, type TourCardProps, type TourCardTour } from "./TourCard";
 import { elementHost } from "./TourCard.css";
 import { layersOn, useControlledTour } from "./tourControllerHarness";
 
@@ -45,6 +45,20 @@ const WELCOME = {
   announcement: "A short tour is available.",
 };
 const ENDING = { heading: "Tour finished", text: "Help can start it again." };
+
+/** Reads what the mount reads and hands the card its catalogue, announcer and motion preference. */
+function Wired(
+  props: Omit<TourCardProps, "messages" | "announce" | "reducedMotion">,
+) {
+  return (
+    <TourCard
+      messages={useMessages()}
+      announce={useAnnounce()}
+      reducedMotion={usePreferences().reducedMotion}
+      {...props}
+    />
+  );
+}
 
 let latestStart: () => void = () => {};
 
@@ -85,7 +99,7 @@ function Harness({
         Focus search
       </button>
       {tour.state.status === "off" ? null : (
-        <TourCard
+        <Wired
           focus={focus}
           tour={tour}
           welcome={WELCOME}
@@ -467,6 +481,79 @@ describe("TourCard element", () => {
     });
   });
 
+  describe("with only the properties it is given", () => {
+    const tourAt = (state: TourCardTour["state"]): TourCardTour => ({
+      state,
+      step: state.status === "running" ? (STEPS[0] as TourStep) : null,
+      focusRequest: 0,
+      start: vi.fn(),
+      next: vi.fn(),
+      skip: vi.fn(),
+      close: vi.fn(),
+    });
+    const keyedWelcome = {
+      ...WELCOME,
+      heading: "app.tour.welcome.heading",
+      announcement: "app.tour.welcome.announcement",
+    };
+    const messages = new FakeMessageCatalogue({
+      overrides: {
+        "app.tour.welcome.heading": "Nuut hier?",
+        "app.tour.welcome.announcement": "Daar is 'n toer.",
+      },
+    });
+
+    it("words the card and announces the welcome with the catalogue and announcer it is given", async () => {
+      const announce = vi.fn();
+      render(
+        <TourCard
+          messages={messages}
+          announce={announce}
+          reducedMotion={false}
+          focus={createFocusTargets(vi.fn())}
+          tour={tourAt({ status: "welcome", step: 0 })}
+          welcome={keyedWelcome}
+          ending={ENDING}
+          hidden={false}
+        />,
+      );
+
+      expect(
+        await screen.findByRole("region", { name: "Nuut hier?" }),
+      ).toBeTruthy();
+      expect(announce).toHaveBeenCalledExactlyOnceWith("Daar is 'n toer.");
+    });
+
+    it("jumps to a step's control when told the person wants less motion", async () => {
+      const scrolled = vi.fn();
+      HTMLElement.prototype.scrollIntoView = scrolled;
+      const focus = createFocusTargets(vi.fn());
+      const control = document.body.appendChild(
+        document.createElement("button"),
+      );
+      focus.register("map-options", control);
+      render(
+        <TourCard
+          messages={messages}
+          announce={vi.fn()}
+          reducedMotion
+          focus={focus}
+          tour={tourAt({ status: "running", step: 0, steps: 2 })}
+          welcome={keyedWelcome}
+          ending={ENDING}
+          hidden={false}
+        />,
+      );
+
+      await screen.findByRole("heading", { name: "Turn on a layer" });
+      expect(scrolled).toHaveBeenCalledExactlyOnceWith({
+        block: "nearest",
+        behavior: "auto",
+      });
+      control.remove();
+    });
+  });
+
   it("keeps the heading node, with focus on it, from one step to the next", () => {
     renderTour();
     fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
@@ -505,7 +592,7 @@ describe("TourCard keyed words", () => {
         <button type="button" onClick={controller.searchFocused}>
           Focus search
         </button>
-        <TourCard
+        <Wired
           focus={focus}
           tour={tour}
           welcome={{

@@ -6,15 +6,23 @@ import {
   type SearchResult,
 } from "@mapcairn/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useContext, useMemo } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFocusTargets, type FocusTargets } from "../../chrome";
 import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../../host";
+import { landmarkName } from "../../host/useLandmarkName";
 import { privateElements } from "../../lit/privateElements";
+import {
+  useMessages,
+  useSearchProvider,
+  useSuggestionProvider,
+} from "../../services/hooks";
 import { ServicesProvider } from "../../services/ServicesProvider";
-import { LiveRegionProvider } from "../../ui/LiveRegion";
+import { LiveRegionProvider, useAnnounce } from "../../ui/LiveRegion";
 import { SearchPill, type SearchPillProps } from "./SearchPill";
 import { elementHost } from "./SearchPill.css";
+import { searchPillContent } from "./searchPillContent";
 import { SUGGEST_DEBOUNCE_MS } from "./suggestionsSession";
 
 const CAPE_TOWN: SearchResult = {
@@ -39,6 +47,31 @@ interface Setup {
   readonly withoutPill?: boolean;
 }
 
+/** Reads what the mount reads and hands the pill its words and services. */
+function Harness(props: Partial<SearchPillProps> & { focus: FocusTargets }) {
+  const messages = useMessages();
+  const name = landmarkName(
+    messages,
+    "tools.search.label",
+    useContext(MapContext)?.label,
+  );
+  const content = useMemo(
+    () => searchPillContent(messages, name),
+    [messages, name],
+  );
+  return (
+    <SearchPill
+      content={content}
+      messages={messages}
+      announce={useAnnounce()}
+      searchProvider={useSearchProvider()}
+      suggestionProvider={useSuggestionProvider()}
+      onSelect={() => undefined}
+      {...props}
+    />
+  );
+}
+
 function tree(
   { services, label, props, withoutPill = false }: Setup,
   focus: FocusTargets,
@@ -50,9 +83,7 @@ function tree(
           <button type="button" data-testid="outside">
             Outside
           </button>
-          {withoutPill ? null : (
-            <SearchPill focus={focus} onSelect={() => undefined} {...props} />
-          )}
+          {withoutPill ? null : <Harness focus={focus} {...props} />}
         </MapContext.Provider>
       </LiveRegionProvider>
     </ServicesProvider>
@@ -288,6 +319,33 @@ describe("SearchPill", () => {
 
       expect(options()).toHaveLength(2);
     });
+  });
+
+  it("needs no context: it speaks, words and searches with what it is given", async () => {
+    const services = createFakeServices();
+    services.fakes.search.setDefaultResults([CAPE_TOWN]);
+    const messages = new FakeMessageCatalogue({
+      language: "af",
+      overrides: { "tools.search.places": "Soek plekke" },
+    });
+    const announce = vi.fn();
+    const onSelect = vi.fn();
+    render(
+      <SearchPill
+        content={searchPillContent(messages, "Soek")}
+        messages={messages}
+        announce={announce}
+        searchProvider={services.search}
+        focus={createFocusTargets(vi.fn())}
+        onSelect={onSelect}
+      />,
+    );
+    await screen.findByRole("search", { name: "Soek" });
+
+    expect(screen.getByRole("combobox", { name: "Soek plekke" })).toBe(input());
+    await search("cape");
+    expect(services.fakes.search.searchCalls).toHaveLength(1);
+    expect(announce).toHaveBeenCalledOnce();
   });
 
   it("sets no inline styles", async () => {

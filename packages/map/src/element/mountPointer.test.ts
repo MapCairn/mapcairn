@@ -10,6 +10,7 @@ import {
   FakeDevicePreferences,
   type FakeMapAdapter,
   formatLatLng,
+  formatZoom,
   type Services,
 } from "@mapcairn/core";
 import { act, fireEvent } from "@testing-library/react";
@@ -139,14 +140,18 @@ describe("the zoom level in the readout", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("is shown with a fine pointer in the side panel layout", async () => {
-    const { root, readout } = await sized(
+  it("is shown with a fine pointer in the side panel layout, at the map's own zoom", async () => {
+    const { root, readout, adapter } = await sized(
       { finePointer: true },
       { width: 1024, height: 768 },
     );
 
     await vi.waitFor(() => expect(root.dataset.layout).toBe("panel"));
-    await vi.waitFor(() => expect(readout.textContent).toMatch(/z \d/));
+    await vi.waitFor(() =>
+      expect(readout.textContent).toContain(
+        `z ${formatZoom(adapter.getView().zoom, "en-GB")}`,
+      ),
+    );
   });
 
   it("is left out in the sheet layout", async () => {

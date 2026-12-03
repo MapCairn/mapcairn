@@ -4,10 +4,11 @@ import {
   computeDetentHeights,
   createFakeServices,
   FakeClipboard,
+  FakeMessageCatalogue,
   FakeSearchProvider,
   type SheetDetent,
 } from "@mapcairn/core";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { renderToString } from "react-dom/server";
 import {
@@ -28,12 +29,16 @@ import {
   renderChrome,
   stubResizeObserver,
   testChromeLayout,
+  WiredSheet,
 } from "../MapChrome/chromeTestHarness";
 import { type PinCardHandle, Sheet, type SheetProps } from "./Sheet";
 import type { SheetFeed } from "./useSheetFeed";
 
 /** The properties of the sheet that do not come from the chrome. */
-type SheetOwnProps = Omit<SheetProps, keyof SheetFeed>;
+type SheetOwnProps = Omit<
+  SheetProps,
+  keyof SheetFeed | "messages" | "announce" | "reducedMotion"
+>;
 
 const VIEWPORT = { width: 390, height: 800 };
 const HEIGHTS = computeDetentHeights({
@@ -120,7 +125,7 @@ function ui(
   next: Partial<SheetOwnProps> = {},
 ) {
   return (
-    <Sheet
+    <WiredSheet
       layout={layout.layout}
       viewportHeight={layout.viewport.height}
       publishSheetTop={layout.publishSheetTop}
@@ -818,7 +823,7 @@ describe("Sheet server rendering", () => {
   it("renders nothing, because the sheet is drawn in a browser", () => {
     const html = renderToString(
       <ServicesProvider services={createFakeServices()}>
-        <Sheet
+        <WiredSheet
           id="s"
           open
           title="Map options"
@@ -834,6 +839,49 @@ describe("Sheet server rendering", () => {
       </ServicesProvider>,
     );
     expect(html).toBe("");
+  });
+});
+
+describe("Sheet with only the properties it is given", () => {
+  it("words itself and announces with the catalogue and announcer it is given", async () => {
+    const messages = new FakeMessageCatalogue({
+      overrides: { "chrome.sheet.close": "Maak toe" },
+    });
+    const announce = vi.fn();
+    const state = setup({ detent: "half" });
+    const view = render(
+      <Sheet
+        {...state.props}
+        messages={messages}
+        announce={announce}
+        reducedMotion
+        layout={state.layout.layout}
+        viewportHeight={state.layout.viewport.height}
+        publishSheetTop={state.layout.publishSheetTop}
+        publishSheetDetent={state.surface.publishSheetDetent}
+        publishPanelEdge={state.surface.publishPanelEdge}
+      />,
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Maak toe" }),
+    ).toBeTruthy();
+    view.rerender(
+      <Sheet
+        {...state.props}
+        detent="full"
+        messages={messages}
+        announce={announce}
+        reducedMotion
+        layout={state.layout.layout}
+        viewportHeight={state.layout.viewport.height}
+        publishSheetTop={state.layout.publishSheetTop}
+        publishSheetDetent={state.surface.publishSheetDetent}
+        publishPanelEdge={state.surface.publishPanelEdge}
+      />,
+    );
+
+    expect(announce).toHaveBeenCalledOnce();
   });
 });
 

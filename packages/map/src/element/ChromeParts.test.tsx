@@ -26,13 +26,13 @@ import {
   testChromeLayout,
   testMapContext,
 } from "../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../host";
+import { MapContext, useMap } from "../host";
 import { useDataLayers } from "../layers/dataLayersHarness";
 import { mapKeyContent } from "../layers/mapKeyContent";
 import { privateElements } from "../lit/privateElements";
-import { ServicesProvider } from "../services";
+import { ServicesProvider, useMessages, usePreferences } from "../services";
 import { useControlledTour } from "../tools/Tour/tourControllerHarness";
-import { LiveRegionProvider } from "../ui/LiveRegion";
+import { LiveRegionProvider, useAnnounce } from "../ui/LiveRegion";
 import {
   ChromeEndStack,
   ChromeMapKey,
@@ -67,9 +67,25 @@ function withSurface(value: ChromeSurfaceValue, ui: ReactNode) {
 }
 
 describe("ChromeReadout", () => {
-  const readout = () => (
-    <ChromeReadout units="metric" cursor={LATLNG} onCursorLeave={() => {}} />
-  );
+  /** Reads what the mount reads and hands the readout its words and its map. */
+  function Readout() {
+    const messages = useMessages();
+    const { adapter, view, hostElement } = useMap();
+    return (
+      <ChromeReadout
+        messages={messages}
+        landmarkName="Map scale"
+        adapter={adapter}
+        view={view}
+        hostElement={hostElement}
+        reducedMotion={usePreferences().reducedMotion}
+        units="metric"
+        cursor={LATLNG}
+        onCursorLeave={() => {}}
+      />
+    );
+  }
+  const readout = () => <Readout />;
   const map = testMapContext({
     view: { ...DEFAULT_FAKE_VIEW, zoom: 12.4 },
   });
@@ -265,8 +281,14 @@ describe("ChromeTourCard", () => {
 
   function Card() {
     const { tour } = useControlledTour({ steps: STEPS, version: 2 });
+    const messages = useMessages();
+    const announce = useAnnounce();
+    const { reducedMotion } = usePreferences();
     return (
       <ChromeTourCard
+        messages={messages}
+        announce={announce}
+        reducedMotion={reducedMotion}
         focus={focus}
         tour={tour}
         welcome={WELCOME}

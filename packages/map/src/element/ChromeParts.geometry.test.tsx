@@ -17,8 +17,10 @@ import {
 import { MapContext } from "../host";
 import { FIT_MAX_ZOOM } from "../layers/reveal";
 import { privateElements } from "../lit/privateElements";
+import { useMessages, usePreferences } from "../services";
 import type { RouteOutcome } from "../tools";
 import { useDirections } from "../tools/sessionHooksHarness";
+import { useAnnounce } from "../ui";
 import {
   ChromeMapDirections,
   ChromeSheet,
@@ -42,16 +44,22 @@ const PANEL = testChromeLayout({
 });
 
 describe("ChromeSheet", () => {
-  const sheet = () => (
-    <ChromeSheet
-      id="sheet"
-      open
-      title="Map options"
-      onClose={() => {}}
-      detent="half"
-      onDetentChange={() => {}}
-    />
-  );
+  function Sheet() {
+    return (
+      <ChromeSheet
+        messages={useMessages()}
+        announce={useAnnounce()}
+        reducedMotion={usePreferences().reducedMotion}
+        id="sheet"
+        open
+        title="Map options"
+        onClose={() => {}}
+        detent="half"
+        onDetentChange={() => {}}
+      />
+    );
+  }
+  const sheet = () => <Sheet />;
   const surface = () => ({
     publishSheetDetent: vi.fn(),
     publishPanelEdge: vi.fn(),
