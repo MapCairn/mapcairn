@@ -2,9 +2,11 @@
 // Copyright MapCairn contributors
 import { createFakeServices, type MapEngineError } from "@mapcairn/core";
 import { renderHook } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createFocusTargets } from "../chrome/focusTargets";
 import type { MapController, TourView } from "../controller/types";
+import type { TourCardProps } from "../tools";
 import { useMountedTour } from "./MountedTour";
 import type { MountTour, MountTourStep } from "./types";
 
@@ -29,7 +31,10 @@ const VIEW: TourView = {
 };
 const FAILED = { reason: "no-webgl" } as unknown as MapEngineError;
 
-function tourParts(map: { loading: boolean; error: MapEngineError | null }) {
+function tourParts(
+  map: { loading: boolean; error: MapEngineError | null },
+  hidden = false,
+) {
   const services = createFakeServices();
   const controller = {
     startTour: vi.fn(),
@@ -48,6 +53,7 @@ function tourParts(map: { loading: boolean; error: MapEngineError | null }) {
         messages: services.messages,
         announce: vi.fn(),
         reducedMotion: false,
+        hidden,
       },
       map,
     ),
@@ -57,6 +63,12 @@ function tourParts(map: { loading: boolean; error: MapEngineError | null }) {
 describe("useMountedTour", () => {
   it("offers the card once the map is there, from the map state it is given", () => {
     expect(tourParts({ loading: false, error: null }).card).not.toBeNull();
+  });
+
+  it("tells the card whether its slot is hidden", () => {
+    const { card } = tourParts({ loading: false, error: null }, true);
+
+    expect((card as ReactElement<TourCardProps>).props.hidden).toBe(true);
   });
 
   it("leaves the card out while the map is loading", () => {

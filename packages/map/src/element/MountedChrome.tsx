@@ -21,9 +21,13 @@ import {
   type ChromeSession,
   type ChromeState,
   creditsContent,
+  EndStack,
   endStackContent,
+  endStackHeightOf,
   MapChrome,
+  MapReadout,
   type PinCardHandle,
+  readoutFor,
   useFocusTargets,
 } from "../chrome";
 import type { SheetGroup } from "../controller/surfaces";
@@ -34,6 +38,7 @@ import { landmarkName } from "../host/useLandmarkName";
 import {
   type DataLayers,
   IdentifyStatus,
+  MapKey,
   useIdentifyFeedback,
 } from "../layers";
 import { mapKeyContent } from "../layers/mapKeyContent";
@@ -58,7 +63,6 @@ import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
 import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
 import { searchPillContent } from "../tools/SearchPill/searchPillContent";
 import { useAnnounce } from "../ui";
-import { ChromeEndStack, ChromeMapKey, ChromeReadout } from "./ChromeParts";
 import { connectionRetry } from "./connectionRetry";
 import { type HostContent, useHostText } from "./hostText";
 import { MountedBanners } from "./MountedBanners";
@@ -200,9 +204,19 @@ export function MountedChrome({
     focus,
     state.tour,
     content.tour,
-    { messages, announce, reducedMotion },
+    {
+      messages,
+      announce,
+      reducedMotion,
+      hidden: chromeState.tourHidden,
+    },
     map,
   );
+  const { width, height } = chromeState;
+  // The key reads its size once, as it starts, and is handed a new object only
+  // when the chrome changes size.
+  const keyViewport = useMemo(() => ({ width, height }), [width, height]);
+  const readout = readoutFor(chromeState.layout, finePointer, cursor);
   const { measuring, drawing, basemapId, basemapFailure, pinFocusRequest } =
     state;
   const hasMapOptions = tools.has("map-options");
@@ -381,7 +395,7 @@ export function MountedChrome({
       tourSide={tourParts.side}
       mapKey={
         hasLayers ? (
-          <ChromeMapKey content={keyWords} idPrefix={keyId} />
+          <MapKey content={keyWords} idPrefix={keyId} viewport={keyViewport} />
         ) : undefined
       }
       topStart={
@@ -400,7 +414,8 @@ export function MountedChrome({
         ) : undefined
       }
       endStack={
-        <ChromeEndStack
+        <EndStack
+          availableHeight={endStackHeightOf(chromeState)}
           focus={focus}
           content={endStackWords}
           zoomButtons={settings.zoomButtons}
@@ -439,7 +454,7 @@ export function MountedChrome({
         />
       }
       bottomStart={
-        <ChromeReadout
+        <MapReadout
           messages={messages}
           landmarkName={readoutName}
           adapter={map.adapter}
@@ -447,7 +462,8 @@ export function MountedChrome({
           hostElement={map.hostElement}
           reducedMotion={reducedMotion}
           units={settings.units}
-          cursor={cursor}
+          latlng={readout.latlng}
+          showZoom={readout.showZoom}
           onCursorLeave={onCursorLeave}
         />
       }
@@ -512,6 +528,9 @@ export function MountedChrome({
       sheet={
         hasSheet ? (
           <MountedSheet
+            session={session}
+            chromeState={chromeState}
+            direction={readingDirection}
             id={sheetId}
             title={sheetTitle()}
             controller={controller}

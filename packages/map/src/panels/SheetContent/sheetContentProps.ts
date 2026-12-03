@@ -11,7 +11,7 @@ import type { ShapesInputs } from "../ShapesSection/shapesBinding";
 /**
  * What the sheet's content is told from outside: everything inside the sheet,
  * under its own h2 title, each part a `section` named by an h3
- * (`useSheetContentParts` turns it into the parts). For the `settings` and
+ * (`sheetContentParts` turns it into the parts). For the `settings` and
  * `help` sections that is Settings and Help. Otherwise it is Basemap, Pin,
  * Layers (only when the host has layers or a catalogue that loads), Shapes
  * (only when the host offers drawing) and Save image.

@@ -52,7 +52,12 @@ export interface MapChromeProps {
    * group, so it stays operable while the rest of the chrome is inert.
    */
   readonly sheet?: ReactNode;
-  /** True while the sheet is modal: everything but the sheet becomes `inert`. */
+  /**
+   * True while the sheet is modal: everything but the sheet becomes `inert`.
+   * It must be the value the session's owner gives `useChromeState`, which
+   * tells the session the same, so the inert groups and the tour card's hidden
+   * slot (`state.tourHidden`) never disagree.
+   */
   readonly modal: boolean;
   /**
    * Whether the map is wrapped in the page's `main` landmark. Defaults to

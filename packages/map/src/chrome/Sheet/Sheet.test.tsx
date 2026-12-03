@@ -32,7 +32,7 @@ import {
   WiredSheet,
 } from "../MapChrome/chromeTestHarness";
 import { type PinCardHandle, Sheet, type SheetProps } from "./Sheet";
-import type { SheetFeed } from "./useSheetFeed";
+import type { SheetFeed } from "./sheetFeed";
 
 /** The properties of the sheet that do not come from the chrome. */
 type SheetOwnProps = Omit<
