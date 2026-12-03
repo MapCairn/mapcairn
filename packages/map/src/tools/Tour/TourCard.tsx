@@ -10,12 +10,11 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FocusTargets } from "../../chrome/focusTargets";
 import type { MapController, TourView } from "../../controller/types";
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
+import { Leaf } from "../../lit/Leaf";
 import type { Announce } from "../../ui/LiveRegion";
-import { elementHost } from "./TourCard.css";
 import type { TourCardElement } from "./TourCardElement";
 import { type TourCardCopy, tourCardContent } from "./tourCardContent";
+import { tourCardPart } from "./tourCardPart";
 
 export type { TourCardCopy } from "./tourCardContent";
 
@@ -134,7 +133,6 @@ export function TourCard({
   const cardRef = useRef<TourCardElement>(null);
   const handledFocus = useRef(0);
   const [announced, setAnnounced] = useState(false);
-  const elements = useLoadedPrivateElements();
   const { state, step, focusRequest } = tour;
   // A new object would draw the card again on every commit, so the words are
   // rebuilt only when what they depend on changes.
@@ -184,7 +182,7 @@ export function TourCard({
     };
   }, [target, elementFor, reducedMotion]);
 
-  if (content === null || elements.status !== "ready") {
+  if (content === null) {
     return null;
   }
 
@@ -199,16 +197,10 @@ export function TourCard({
     leave(state.status === "ended" ? tour.close : tour.skip);
 
   return (
-    <PrivatePart<TourCardElement>
-      tag={elements.value.tour}
-      className={elementHost}
+    <Leaf
+      part={tourCardPart}
       elementRef={cardRef}
-      configure={(card) => {
-        card.content = content;
-        card.take = tour.start;
-        card.next = tour.next;
-        card.dismiss = dismiss;
-      }}
+      props={{ content, take: tour.start, next: tour.next, dismiss }}
     />
   );
 }
