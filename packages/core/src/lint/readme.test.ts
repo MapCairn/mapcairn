@@ -68,7 +68,8 @@ const TSC = "node_modules/typescript/bin/tsc";
  * Vite app gets from `vite/client` (a `?worker&url` import, a plain CSS
  * import): the source brings it with its own `/// <reference types="vite/client" />`
  * line, as a user's file does, so a source without the line fails as it
- * would for a user.
+ * would for a user. The `jsx` option is for the SDK's own source, which is
+ * `.tsx` behind that condition; the snippet itself has no JSX.
  *
  * @param repo Absolute path of the repository root.
  * @param source The TypeScript to compile, as one module.
