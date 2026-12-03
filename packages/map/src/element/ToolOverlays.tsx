@@ -3,14 +3,10 @@
 import type { DirectionStop, LatLng, ReadingDirection } from "@mapcairn/core";
 import type { ChromeGeometry } from "../chrome/layoutContext";
 import type { MapContextValue } from "../host";
-import type {
-  OverlayScene,
-  OverlaysElement,
-} from "../host/overlays/OverlaysElement";
-import { layer } from "../host/overlays/overlays.css";
-import { PrivatePart } from "../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../lit/usePrivateElements";
+import type { OverlayScene } from "../host/overlays/OverlaysElement";
+import { Leaf } from "../lit/Leaf";
 import { useFreeCentre } from "../tools/Directions/useFreeCentre";
+import { toolOverlaysPart } from "./toolOverlaysPart";
 
 /** Props for {@link ToolOverlays}. */
 export interface ToolOverlaysProps {
@@ -60,30 +56,26 @@ export function ToolOverlays({
 }: ToolOverlaysProps) {
   const { adapter, view, projection } = map;
   const { pixel } = useFreeCentre(geometry, map, direction);
-  const elements = useLoadedPrivateElements();
-  if (!adapter || elements.status !== "ready") {
+  if (!adapter) {
     return null;
   }
   return (
-    <PrivatePart<OverlaysElement>
-      tag={elements.value.overlays}
-      className={layer}
-      configure={(overlays) => {
-        overlays.scene = {
-          map: adapter,
-          view,
-          projection,
-          selected,
-          highlights,
-          drawn,
-          accuracy,
-          measure,
-          directions: {
-            stops: directions.stops,
-            crosshairAt: directions.showCrosshair ? pixel : null,
-          },
-          pin,
-        };
+    <Leaf
+      part={toolOverlaysPart}
+      props={{
+        map: adapter,
+        view,
+        projection,
+        selected,
+        highlights,
+        drawn,
+        accuracy,
+        measure,
+        directions: {
+          stops: directions.stops,
+          crosshairAt: directions.showCrosshair ? pixel : null,
+        },
+        pin,
       }}
     />
   );

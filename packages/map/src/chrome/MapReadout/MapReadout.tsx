@@ -3,11 +3,9 @@
 import type { LatLng, MessageCatalogue, UnitSystem } from "@mapcairn/core";
 import { useMemo } from "react";
 import type { MapContextValue } from "../../host";
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { elementHost } from "./MapReadout.css";
-import type { ReadoutElement } from "./ReadoutElement";
+import { Leaf } from "../../lit/Leaf";
 import { readoutContent } from "./readoutContent";
+import { readoutPart } from "./readoutPart";
 
 /** Props for {@link MapReadout}. */
 export interface MapReadoutProps
@@ -67,7 +65,6 @@ export function MapReadout({
   showZoom,
   onCursorLeave,
 }: MapReadoutProps) {
-  const elements = useLoadedPrivateElements();
   const zoom = showZoom ? view.zoom : undefined;
   // The adapter stays the same object while the view moves, so it is asked on
   // each commit: its answer is what changes.
@@ -85,20 +82,10 @@ export function MapReadout({
       }),
     [messages, landmarkName, metresPerPixel, units, latlng, zoom],
   );
-  if (elements.status !== "ready") {
-    return null;
-  }
   return (
-    <PrivatePart<ReadoutElement>
-      tag={elements.value.readout}
-      className={elementHost}
-      configure={(readout) => {
-        readout.content = content;
-        readout.zoom = view.zoom;
-        readout.hostElement = hostElement;
-        readout.reducedMotion = reducedMotion;
-        readout.onCursorLeave = onCursorLeave;
-      }}
+    <Leaf
+      part={readoutPart}
+      props={{ content, view, hostElement, reducedMotion, onCursorLeave }}
     />
   );
 }

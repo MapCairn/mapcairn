@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { PrivatePart } from "../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../lit/usePrivateElements";
-import { elementHost } from "./MapKey.css";
-import type { MapKeyElement } from "./MapKeyElement";
+import { Leaf } from "../lit/Leaf";
 import type { MapKeyContent } from "./mapKeyContent";
+import { mapKeyPart } from "./mapKeyPart";
 
 /** Props for {@link MapKey}. */
 export interface MapKeyProps {
@@ -48,26 +46,6 @@ export interface MapKeyProps {
  *   that is unique on the page. The element is absent until the private
  *   elements have loaded.
  */
-export function MapKey({
-  content,
-  idPrefix,
-  viewport,
-  defaultMinimised,
-}: MapKeyProps) {
-  const elements = useLoadedPrivateElements();
-  if (elements.status !== "ready") {
-    return null;
-  }
-  return (
-    <PrivatePart<MapKeyElement>
-      tag={elements.value.mapKey}
-      className={elementHost}
-      configure={(key) => {
-        key.content = content;
-        key.viewport = viewport;
-        key.defaultMinimised = defaultMinimised;
-        key.idPrefix = idPrefix;
-      }}
-    />
-  );
+export function MapKey(props: MapKeyProps) {
+  return <Leaf part={mapKeyPart} props={props} />;
 }
