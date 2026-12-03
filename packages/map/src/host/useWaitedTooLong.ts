@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import { startWaitLimit } from "./waitLimit";
 
-export { ELEMENTS_LOAD_TIMEOUT_MS } from "./waitLimit";
-
 /**
  * Whether a wait has lasted `limitMs` ({@link startWaitLimit}). Once true it
  * stays true for the component, so what it has said about the wait stays true

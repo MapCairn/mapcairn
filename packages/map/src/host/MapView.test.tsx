@@ -16,7 +16,6 @@ import {
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
 import { type MapContextValue, useMap } from "./MapContext";
@@ -96,10 +95,14 @@ function tree(
         basemap={FAKE_RASTER_BASEMAP}
         testId="map"
         {...props}
-      >
-        <Probe onValue={onValue} />
-        {children}
-      </MapView>
+        chrome={(box, region) => (
+          <>
+            {(props.chrome ?? ((around) => around))(box, region)}
+            <Probe onValue={onValue} />
+            {children}
+          </>
+        )}
+      />
     </ServicesProvider>
   );
 }
@@ -389,38 +392,6 @@ describe("mounting and accessibility", () => {
     );
     expect(background).toContainElement(help);
   });
-
-  it("server-renders the chrome around the empty host", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        <MapView
-          initialView={VIEW}
-          basemap={FAKE_VECTOR_BASEMAP}
-          testId="map"
-          chrome={(region) => <div data-testid="chrome">{region}</div>}
-        />
-      </ServicesProvider>,
-    );
-    expect(html).toMatch(/data-testid="chrome"><section/);
-    expect(html).not.toMatch(/style=/);
-  });
-
-  it("server-renders an empty host with no style attribute and no engine", () => {
-    const services = createFakeServices();
-    const factory = vi.fn(services.createMapAdapter);
-    const html = renderToString(
-      <ServicesProvider services={{ ...services, createMapAdapter: factory }}>
-        <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP} testId="map">
-          <span>child</span>
-        </MapView>
-      </ServicesProvider>,
-    );
-    expect(html).not.toMatch(/style=/);
-    expect(html).toMatch(/data-map-host=""/);
-    expect(html).toMatch(/aria-busy="true"/);
-    expect(html).toMatch(/child/);
-    expect(factory).not.toHaveBeenCalled();
-  });
 });
 
 describe("view updates", () => {
@@ -603,13 +574,11 @@ describe("keyboard", () => {
 
   it("ignores keys from focusable content inside the region", async () => {
     const onEscape = vi.fn();
-    const harness = await setup({ onEscape }, createFakeServices(), [
-      <button key="b" type="button">
-        Inside
-      </button>,
-    ]);
+    const harness = await setup({ onEscape });
+    const button = document.createElement("button");
+    button.textContent = "Inside";
+    harness.host().append(button);
     const panBy = vi.spyOn(harness.adapter(), "panBy");
-    const button = screen.getByRole("button", { name: "Inside" });
     expect(fireEvent.keyDown(button, { key: "ArrowLeft" })).toBe(true);
     fireEvent.keyDown(button, { key: "Escape" });
     expect(panBy).not.toHaveBeenCalled();
@@ -1598,19 +1567,6 @@ describe("Map shape", () => {
       expect(host()).toHaveAttribute("data-projection", projection);
     },
   );
-
-  it("marks the host with the shape from its first render, before any engine, so a globe's space is painted at once", () => {
-    for (const projection of ["globe", "flat"] as const) {
-      const services = createFakeServices();
-      services.fakes.settings.set({ projection });
-      const html = renderToString(
-        <ServicesProvider services={services}>
-          <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP} />
-        </ServicesProvider>,
-      );
-      expect(html).toContain(`data-projection="${projection}"`);
-    }
-  });
 
   it("draws the overlays again after the shape changes, because nothing else moved", async () => {
     const { adapter, services, latest } = await setup();

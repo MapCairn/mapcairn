@@ -50,9 +50,16 @@ async function mount(active = true) {
   const view = render(
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP}>
-          <Harness active={active} />
-        </MapView>
+        <MapView
+          initialView={VIEW}
+          basemap={FAKE_VECTOR_BASEMAP}
+          chrome={(box) => (
+            <>
+              {box}
+              <Harness active={active} />
+            </>
+          )}
+        />
       </LiveRegionProvider>
     </ServicesProvider>,
   );
@@ -83,11 +90,20 @@ describe("the draw binding under React", () => {
     const tree = (draw: UseDraw) => (
       <ServicesProvider services={services}>
         <LiveRegionProvider>
-          <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP}>
-            <WithMap>
-              {(map) => <DrawBindingProbe adapter={map.adapter} draw={draw} />}
-            </WithMap>
-          </MapView>
+          <MapView
+            initialView={VIEW}
+            basemap={FAKE_VECTOR_BASEMAP}
+            chrome={(box) => (
+              <>
+                {box}
+                <WithMap>
+                  {(map) => (
+                    <DrawBindingProbe adapter={map.adapter} draw={draw} />
+                  )}
+                </WithMap>
+              </>
+            )}
+          />
         </LiveRegionProvider>
       </ServicesProvider>
     );

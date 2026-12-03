@@ -31,23 +31,20 @@ import {
   useTheme,
 } from "../services";
 import {
-  MapDirections,
   useDirectionsOf,
   useDrawOf,
   useLocateOf,
   useMeasureOf,
 } from "../tools";
-import { ChromeMap } from "./ChromeParts";
 import type { HostContent } from "./hostText";
 import type { InterfaceBridge } from "./interfaceBridge";
+import { MapRegionContent } from "./MapRegionContent";
 import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MountSessions } from "./mountSessions";
 import type { SheetServices } from "./sheetServices";
 import type { MapLayersState } from "./stores";
-import { ToolOverlays } from "./ToolOverlays";
 import type { MapTool } from "./tools";
-import { WebGlUnavailable } from "./WebGlUnavailable";
 
 /** What one mounted map's interface needs from the mount. */
 export interface MountedMapProps {
@@ -247,61 +244,57 @@ export function MountedMap({
       }}
       shortcuts={mountedShortcuts(tools, hasLayers)}
       onEscape={controller.escape}
-      chrome={(background) => (
-        <MountedChrome
-          session={chromeSession}
-          chromeState={chromeState}
-          background={background}
-          controller={controller}
-          basemaps={basemaps}
-          mainLandmark={mainLandmark}
-          brand={brand}
-          content={content}
-          onNoticeAction={onNoticeAction}
-          tools={tools}
-          hasLayers={hasLayers}
-          sheetServices={sheetServices}
-          layers={layers}
-          measure={measure}
-          draw={draw}
-          directions={directions}
-          locate={locate}
-          cursor={cursor}
-          onCursorLeave={() => setCursor(null)}
-        />
-      )}
-    >
-      <ChromeMap
-        bindings={{
-          layers: hasLayers
-            ? {
-                session: sessions.layers,
-                options: {
-                  messages,
-                  formatters: DEFAULT_FORMATTERS,
-                  ignoreTaps: takesTaps,
-                  onFeatureTap: (featureTap) => {
-                    if (identifies) {
-                      controller.featureTapped();
+      chrome={(background, region) => (
+        <>
+          <MountedChrome
+            session={chromeSession}
+            chromeState={chromeState}
+            background={background}
+            controller={controller}
+            basemaps={basemaps}
+            mainLandmark={mainLandmark}
+            brand={brand}
+            content={content}
+            onNoticeAction={onNoticeAction}
+            tools={tools}
+            hasLayers={hasLayers}
+            sheetServices={sheetServices}
+            layers={layers}
+            measure={measure}
+            draw={draw}
+            directions={directions}
+            locate={locate}
+            cursor={cursor}
+            onCursorLeave={() => setCursor(null)}
+          />
+          <MapRegionContent
+            region={region}
+            inputs={{
+              bindings: {
+                layers: hasLayers
+                  ? {
+                      session: sessions.layers,
+                      options: {
+                        messages,
+                        formatters: DEFAULT_FORMATTERS,
+                        ignoreTaps: takesTaps,
+                        onFeatureTap: (featureTap) => {
+                          if (identifies) {
+                            controller.featureTapped();
+                          }
+                          onFeatureTap(featureTap);
+                        },
+                      },
                     }
-                    onFeatureTap(featureTap);
-                  },
-                },
-              }
-            : null,
-          draw,
-        }}
-      >
-        {(map) => (
-          <>
-            <WebGlUnavailable map={map} />
-            <ToolOverlays
-              geometry={chromeGeometryOf(chromeState)}
-              map={map}
-              direction={direction}
-              highlights={selection?.entries ?? null}
-              selected={layers.selected?.feature ?? null}
-              drawn={
+                  : null,
+                draw,
+              },
+              geometry: chromeGeometryOf(chromeState),
+              direction,
+              result: directions.result,
+              highlights: selection?.entries ?? null,
+              selected: layers.selected?.feature ?? null,
+              drawn:
                 draw.shapes.length > 0
                   ? {
                       shapes: draw.shapes,
@@ -310,40 +303,30 @@ export function MountedMap({
                       hoveredHandle: draw.hoveredHandle,
                       hover: drawing ? (cursor ?? undefined) : undefined,
                     }
-                  : null
-              }
-              accuracy={
+                  : null,
+              accuracy:
                 tools.has("locate") && locate.fix
                   ? {
                       center: locate.fix.position,
                       accuracyMetres: locate.fix.accuracyMetres,
                     }
-                  : null
-              }
-              measure={
-                measuring
-                  ? {
-                      points: measure.points,
-                      mode: measure.mode,
-                      hover: cursor ?? undefined,
-                    }
-                  : null
-              }
-              directions={{
+                  : null,
+              measure: measuring
+                ? {
+                    points: measure.points,
+                    mode: measure.mode,
+                    hover: cursor ?? undefined,
+                  }
+                : null,
+              stops: {
                 stops: directions.stops,
                 showCrosshair: directionsOpen,
-              }}
-              pin={pin}
-            />
-            <MapDirections
-              geometry={chromeGeometryOf(chromeState)}
-              adapter={map.adapter}
-              result={directions.result}
-              direction={direction}
-            />
-          </>
-        )}
-      </ChromeMap>
-    </MapViewInternal>
+              },
+              pin,
+            }}
+          />
+        </>
+      )}
+    />
   );
 }
