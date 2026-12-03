@@ -66,7 +66,7 @@ function tree(services: Fakes, options: Options = {}, standIns?: Set<string>) {
   const position = options.position === undefined ? POSITION : options.position;
   const section = (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
         <PinPart
           pin={
             position === null

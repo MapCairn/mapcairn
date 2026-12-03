@@ -123,7 +123,9 @@ function wrap(
   );
   return (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>{withMap}</LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
+        {withMap}
+      </LiveRegionProvider>
     </ServicesProvider>
   );
 }

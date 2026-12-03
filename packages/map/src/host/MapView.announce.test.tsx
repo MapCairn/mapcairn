@@ -3,6 +3,7 @@
 import {
   createFakeServices,
   FAKE_RASTER_BASEMAP,
+  FakeMessageCatalogue,
   message,
 } from "@mapcairn/core";
 import { act, render, screen } from "@testing-library/react";
@@ -70,6 +71,26 @@ describe("announcements from a labelled map", () => {
       announcers.b?.(message("announce.layerOn", { name: "Rain" }));
     });
     expect(polite()).toBe("Heather: Rain is on.");
+  });
+
+  it("says a message in the language of the services it is drawn with", async () => {
+    const afrikaans = new FakeMessageCatalogue({
+      language: "af",
+      overrides: { "announce.layerOn": "{name} is aan." },
+    });
+    render(
+      <ServicesProvider services={createFakeServices({ messages: afrikaans })}>
+        <LiveRegionProvider messages={afrikaans}>
+          <LabelledMap name="a" label="Den" />
+        </LiveRegionProvider>
+      </ServicesProvider>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => announcers.a?.(message("announce.layerOn", { name: "Reën" })));
+    expect(polite()).toBe("Den: Reën is aan.");
   });
 
   it("prefixes an assertive announcement too", async () => {

@@ -4,6 +4,7 @@ import {
   createFakeServices,
   FakeMapAdapter,
   FakeSearchProvider,
+  type ReadingDirection,
   type Services,
 } from "@mapcairn/core";
 import { renderHook } from "@testing-library/react";
@@ -23,6 +24,7 @@ function read(
   services = createFakeServices(),
   standIns: ReadonlySet<keyof Services> = new Set(),
   map: Pick<MapContextValue, "adapter" | "view"> = testMapContext(),
+  direction: ReadingDirection = "ltr",
 ) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <ServicesProvider services={services}>
@@ -32,8 +34,9 @@ function read(
     </ServicesProvider>
   );
   const geometry = testChromeLayout();
-  return renderHook(() => useDirectionsServices(geometry, map), { wrapper })
-    .result.current;
+  return renderHook(() => useDirectionsServices(geometry, map, direction), {
+    wrapper,
+  }).result.current;
 }
 
 describe("useDirectionsServices", () => {
@@ -67,6 +70,7 @@ describe("useDirectionsServices", () => {
     expect(services2.searchProvider).toBeInstanceOf(FakeSearchProvider);
     expect(services2.direction).toBe("ltr");
     expect(services2.centre).toBeDefined();
+    expect(read(undefined, undefined, undefined, "rtl").direction).toBe("rtl");
   });
 
   it("reads the centre from the map it is told of, and from none before there is one", () => {

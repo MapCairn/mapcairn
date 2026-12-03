@@ -381,7 +381,9 @@ function DrawnMapView({
 
   return (
     <MapContext.Provider value={map}>
-      <LiveRegionScope format={formatAnnouncement}>{content}</LiveRegionScope>
+      <LiveRegionScope format={formatAnnouncement} messages={messages}>
+        {content}
+      </LiveRegionScope>
     </MapContext.Provider>
   );
 }

@@ -2,10 +2,16 @@
 // Copyright MapCairn contributors
 import { message } from "@mapcairn/core";
 import { useEffect } from "react";
-import { useMap } from "../host";
+import type { MapContextValue } from "../host";
 import { useMessages } from "../services";
 import { useAnnounce } from "../ui";
 import * as styles from "./WebGlUnavailable.css";
+
+/** Props for {@link WebGlUnavailable}. */
+export interface WebGlUnavailableProps {
+  /** The map's state, of which the reason it failed, if it did, is read. */
+  readonly map: Pick<MapContextValue, "error">;
+}
 
 /**
  * The message drawn in place of the map when the engine cannot start because
@@ -19,8 +25,7 @@ import * as styles from "./WebGlUnavailable.css";
  *   keeps a single set of live regions. A map that fails for another reason
  *   says so in the page's notice for it (`engineNotice`).
  */
-export function WebGlUnavailable() {
-  const map = useMap();
+export function WebGlUnavailable({ map }: WebGlUnavailableProps) {
   const announce = useAnnounce();
   const { t } = useMessages();
   const unavailable = map.error?.reason === "webgl-unavailable";

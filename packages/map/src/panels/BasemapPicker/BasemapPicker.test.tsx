@@ -57,7 +57,7 @@ function setup({ props = {}, catalogue, messages }: Setup = {}) {
   }
   const tree = (next: Partial<BasemapPartProps> = props) => (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
         <Marks />
         <BasemapPart value="positron" onChange={onChange} {...next} />
       </LiveRegionProvider>

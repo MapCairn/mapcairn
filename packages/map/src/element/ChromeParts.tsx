@@ -16,6 +16,7 @@ import {
   useSheetFeed,
   useTourHidden,
 } from "../chrome";
+import { useReadingDirection } from "../hooks/useReadingDirection";
 import { type MapContextValue, useMap } from "../host";
 import { MapKey, type MapKeyProps } from "../layers";
 import {
@@ -108,7 +109,11 @@ export function useChromeDirectionsPart(
   props: DirectionsPartProps,
   map: FreeCentreMap,
 ): DirectionsPanelInputs {
-  const services = useDirectionsServices(useChromeGeometry(), map);
+  const services = useDirectionsServices(
+    useChromeGeometry(),
+    map,
+    useReadingDirection(),
+  );
   return directionsPart(props, services);
 }
 

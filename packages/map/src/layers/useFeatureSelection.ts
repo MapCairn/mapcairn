@@ -36,8 +36,8 @@ export interface FeatureSelectionState {
  * the map's mount made over the services (`createMountSessions`).
  *
  * Call it once, in the host beside `useDataLayersOf`, and hand the result down
- * with `SelectionProvider`: its state outlives the sheet's sections, which
- * unmount. It gives the session the layers as they change and connects it
+ * as a property: its state outlives the sheet's sections, which unmount. It
+ * gives the session the layers as they change and connects it
  * while the component is mounted. It returns null when the host supplies no
  * store, so a host without one offers no selection.
  *

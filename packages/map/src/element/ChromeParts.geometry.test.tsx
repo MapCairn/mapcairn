@@ -110,10 +110,11 @@ describe("ChromeSheet", () => {
 
 describe("ChromeToolOverlays", () => {
   it("puts the directions crosshair in the middle of what the chrome leaves free", () => {
-    document.documentElement.dir = "rtl";
     render(
       <ChromeLayoutProvider value={PANEL}>
         <ChromeToolOverlays
+          direction="rtl"
+          highlights={null}
           map={testMapContext()}
           selected={null}
           drawn={null}
@@ -155,6 +156,30 @@ describe("useChromeDirectionsPart", () => {
 
     expect(centre()).toEqual(adapter.unproject({ x: 846, y: 360 }));
   });
+
+  it("puts that middle on the other side of a right-to-left page", () => {
+    document.documentElement.dir = "rtl";
+    const adapter = new FakeMapAdapter();
+    let centre: () => LatLng | null = () => null;
+    function Probe() {
+      const directions = useDirections("metric");
+      centre = useChromeDirectionsPart(
+        { directions, pin: null },
+        testMapContext({ adapter }),
+      ).centre;
+      return null;
+    }
+
+    renderChrome(<Probe />, {
+      layout: testChromeLayout({
+        layout: "panel",
+        viewport: { width: 1280, height: 720 },
+        panelEdge: 412,
+      }),
+    });
+
+    expect(centre()).toEqual(adapter.unproject({ x: 434, y: 360 }));
+  });
 });
 
 describe("ChromeMapDirections", () => {
@@ -183,13 +208,12 @@ describe("ChromeMapDirections", () => {
   };
 
   it("fits the route clear of what the chrome covers", () => {
-    document.documentElement.dir = "rtl";
     const adapter = new FakeMapAdapter();
     const fit = vi.spyOn(adapter, "fitBounds");
 
     render(
       <ChromeLayoutProvider value={PANEL}>
-        <ChromeMapDirections adapter={adapter} result={ROUTE} />
+        <ChromeMapDirections adapter={adapter} result={ROUTE} direction="rtl" />
       </ChromeLayoutProvider>,
     );
 

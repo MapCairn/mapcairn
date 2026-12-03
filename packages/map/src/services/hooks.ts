@@ -29,8 +29,7 @@ import {
   type LanguageLoad,
   LanguageLoadContext,
 } from "./activeMessages";
-import { ENGLISH_MESSAGES } from "./englishMessages";
-import { useOptionalServices, useServices } from "./ServicesProvider";
+import { useServices } from "./ServicesProvider";
 
 /** The map adapter factory, used by the map host to pick an engine for a basemap. */
 export function useMapAdapterFactory(): MapAdapterFactory {
@@ -77,18 +76,6 @@ export function useClipboard(): ClipboardPort {
 export function useMessages(): MessageCatalogue {
   const services = useServices();
   return useContext(ActiveMessagesContext) ?? services.messages;
-}
-
-/**
- * As {@link useMessages}, but without a {@link ServicesProvider} above it the
- * SDK's English catalogue, so a piece a consumer may render on its own (the
- * skip link, a status message) keeps working. Inside a provider it is the
- * active catalogue.
- */
-export function useOptionalMessages(): MessageCatalogue {
-  const services = useOptionalServices();
-  const active = useContext(ActiveMessagesContext);
-  return active ?? services?.messages ?? ENGLISH_MESSAGES;
 }
 
 /**
