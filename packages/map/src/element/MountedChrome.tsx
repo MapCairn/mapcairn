@@ -8,7 +8,6 @@ import {
 import {
   type ReactNode,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -27,6 +26,8 @@ import {
 import type { MapController } from "../controller/types";
 import { useReadingDirection } from "../hooks/useReadingDirection";
 import { useMap } from "../host";
+import { chromeIdsOf } from "../ids/chromeIds";
+import { useScopedId } from "../ids/useScopedId";
 import { type DataLayers, MapKey, useIdentifyFeedback } from "../layers";
 import {
   useMessages,
@@ -56,7 +57,6 @@ import {
   sheetTitleOf,
 } from "./chromeSlots";
 import { type HostContent, useHostText } from "./hostText";
-import { chromeIdsOf } from "./identifiers";
 import { MountedSheet } from "./MountedSheet";
 import { asksLayers } from "./mountedShortcuts";
 import { mountedTour } from "./mountedTour";
@@ -149,7 +149,7 @@ export function MountedChrome({
   const routing = useRoutingProvider();
   const searchProvider = useSearchProvider();
   const suggestionProvider = useSuggestionProvider();
-  const ids = chromeIdsOf(useId());
+  const ids = chromeIdsOf(useScopedId("chrome"));
   const readingDirection = useReadingDirection();
   const focus = useFocusTargets(map.focusMap);
   const announce = useAnnounce();

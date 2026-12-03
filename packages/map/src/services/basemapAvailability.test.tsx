@@ -4,10 +4,12 @@ import { createFakeServices } from "@mapcairn/core";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useBasemapAvailability } from "./basemapAvailability";
 import {
+  createBasemapAvailabilityStore,
   UNAVAILABLE_FOR_MS,
-  useBasemapAvailability,
-} from "./basemapAvailability";
+} from "./basemapAvailabilityStore";
+import { MountedServicesProvider } from "./MountedServicesProvider";
 import { ServicesProvider } from "./ServicesProvider";
 
 function setup() {
@@ -85,6 +87,29 @@ describe("useBasemapAvailability", () => {
     expect(vi.getTimerCount()).toBe(0);
     act(() => result.current.markUnavailable("osm"));
     unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("reads the page's store when it gives one, and leaves it to the page to dispose", () => {
+    const store = createBasemapAvailabilityStore();
+    const services = createFakeServices();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <MountedServicesProvider services={services} basemapAvailability={store}>
+        {children}
+      </MountedServicesProvider>
+    );
+    const { result, unmount } = renderHook(() => useBasemapAvailability(), {
+      wrapper,
+    });
+
+    act(() => store.markUnavailable("osm"));
+    expect([...result.current.unavailable]).toEqual(["osm"]);
+    act(() => result.current.markUnavailable("colorful"));
+    expect([...store.getSnapshot()]).toEqual(["osm", "colorful"]);
+    unmount();
+
+    expect(vi.getTimerCount()).toBe(2);
+    store.dispose();
     expect(vi.getTimerCount()).toBe(0);
   });
 });
