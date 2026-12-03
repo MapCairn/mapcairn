@@ -58,8 +58,10 @@ const MIN_DIGITS_UNSPACED = 6;
 const ROW_CYCLE = 2_000_000;
 
 /**
- * How far above the top of a band's northing range the grid distortion
- * carries a northing: about 12 000 m in the twelve-degree band X.
+ * How far beyond the top or bottom of a band's northing range the grid
+ * distortion carries a northing: about 12 000 m in the twelve-degree band X.
+ * North of the equator the northing grows towards the zone edge, and south of
+ * it the northing falls.
  */
 const BAND_SLAB_METRES = 12_000;
 
@@ -223,7 +225,7 @@ export function parseMgrs(text: string): LatLng | null {
  */
 function cycleNorthing(rowNorthing: number, band: string): number | null {
   const range = bandRange(band);
-  const lowest = range.min - SQUARE_SIDE;
+  const lowest = range.min - SQUARE_SIDE - BAND_SLAB_METRES;
   const highest = range.max + BAND_SLAB_METRES;
   const cycles = Math.ceil((lowest - rowNorthing) / ROW_CYCLE);
   const candidate = rowNorthing + cycles * ROW_CYCLE;
