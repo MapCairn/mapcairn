@@ -19,7 +19,12 @@ import {
   useDataLayersOf,
   useFeatureSelectionOf,
 } from "../layers";
-import { useBasemapAvailability, useSettings, useTheme } from "../services";
+import {
+  useBasemapAvailability,
+  useMessages,
+  useSettings,
+  useTheme,
+} from "../services";
 import {
   DrawMapBindings,
   useDirectionsOf,
@@ -27,7 +32,11 @@ import {
   useLocateOf,
   useMeasureOf,
 } from "../tools";
-import { ChromeMapDirections, ChromeToolOverlays } from "./ChromeParts";
+import {
+  ChromeMap,
+  ChromeMapDirections,
+  ChromeToolOverlays,
+} from "./ChromeParts";
 import type { HostContent } from "./hostText";
 import type { InterfaceBridge } from "./interfaceBridge";
 import { MountedChrome } from "./MountedChrome";
@@ -124,6 +133,7 @@ export function MountedMap({
   // measure and draw tools stretch to it.
   const [cursor, setCursor] = useState<LatLng | null>(null);
   const { settings } = useSettings();
+  const messages = useMessages();
   const { basemapId, measuring, drawing, directionsOpen, takesTaps, pin } =
     useSyncExternalStore(
       controller.subscribe,
@@ -246,56 +256,68 @@ export function MountedMap({
           />
         )}
       >
-        {hasLayers ? (
-          <MapDataLayers
-            session={sessions.layers}
-            ignoreTaps={takesTaps}
-            onFeatureTap={(featureTap) => {
-              if (identifies) {
-                controller.featureTapped();
-              }
-              onFeatureTap(featureTap);
-            }}
-          />
-        ) : null}
-        <ChromeToolOverlays
-          selected={layers.selected?.feature ?? null}
-          drawn={
-            draw.shapes.length > 0
-              ? {
-                  shapes: draw.shapes,
-                  selection: draw.selection,
-                  handles: draw.handles,
-                  hoveredHandle: draw.hoveredHandle,
-                  hover: drawing ? (cursor ?? undefined) : undefined,
+        <ChromeMap>
+          {(map) => (
+            <>
+              {hasLayers ? (
+                <MapDataLayers
+                  adapter={map.adapter}
+                  messages={messages}
+                  session={sessions.layers}
+                  ignoreTaps={takesTaps}
+                  onFeatureTap={(featureTap) => {
+                    if (identifies) {
+                      controller.featureTapped();
+                    }
+                    onFeatureTap(featureTap);
+                  }}
+                />
+              ) : null}
+              <ChromeToolOverlays
+                map={map}
+                selected={layers.selected?.feature ?? null}
+                drawn={
+                  draw.shapes.length > 0
+                    ? {
+                        shapes: draw.shapes,
+                        selection: draw.selection,
+                        handles: draw.handles,
+                        hoveredHandle: draw.hoveredHandle,
+                        hover: drawing ? (cursor ?? undefined) : undefined,
+                      }
+                    : null
                 }
-              : null
-          }
-          accuracy={
-            tools.has("locate") && locate.fix
-              ? {
-                  center: locate.fix.position,
-                  accuracyMetres: locate.fix.accuracyMetres,
+                accuracy={
+                  tools.has("locate") && locate.fix
+                    ? {
+                        center: locate.fix.position,
+                        accuracyMetres: locate.fix.accuracyMetres,
+                      }
+                    : null
                 }
-              : null
-          }
-          measure={
-            measuring
-              ? {
-                  points: measure.points,
-                  mode: measure.mode,
-                  hover: cursor ?? undefined,
+                measure={
+                  measuring
+                    ? {
+                        points: measure.points,
+                        mode: measure.mode,
+                        hover: cursor ?? undefined,
+                      }
+                    : null
                 }
-              : null
-          }
-          directions={{
-            stops: directions.stops,
-            showCrosshair: directionsOpen,
-          }}
-          pin={pin}
-        />
-        <ChromeMapDirections result={directions.result} />
-        <DrawMapBindings draw={draw} />
+                directions={{
+                  stops: directions.stops,
+                  showCrosshair: directionsOpen,
+                }}
+                pin={pin}
+              />
+              <ChromeMapDirections
+                adapter={map.adapter}
+                result={directions.result}
+              />
+              <DrawMapBindings adapter={map.adapter} draw={draw} />
+            </>
+          )}
+        </ChromeMap>
         <WebGlUnavailable />
       </MapViewInternal>
     </SelectionProvider>

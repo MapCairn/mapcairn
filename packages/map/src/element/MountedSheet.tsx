@@ -8,9 +8,9 @@ import type {
 import type { Ref } from "react";
 import type { PinCardHandle, SheetBody } from "../chrome";
 import type { MapController, MapControllerState } from "../controller/types";
+import type { MapContextValue } from "../host";
 import type { DataLayers } from "../layers";
 import { layersPart } from "../layers/layersPart";
-import type { RevealMap } from "../layers/reveal";
 import { useSheetContentParts, useSheetPartServices } from "../panels";
 import { shapesPart } from "../panels/ShapesSection/shapesPart";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
@@ -37,8 +37,12 @@ export interface MountedSheetProps {
   readonly layers: DataLayers;
   readonly draw: UseDraw;
   readonly directions: UseDirections;
-  /** The map's engine adapter once it exists, which "Show on map" and an import move. */
-  readonly map: RevealMap | null;
+  /**
+   * The map's engine adapter once it exists, which "Show on map", an import
+   * and Save image move or read, and its view, which decides where "at the
+   * map centre" is.
+   */
+  readonly map: Pick<MapContextValue, "adapter" | "view">;
   /** What the Layers and Shapes sections reach the page with. */
   readonly sheetServices: SheetServices;
   /** Whether the device says it is online, which words a failed layer load. */
@@ -102,7 +106,7 @@ export function MountedSheet({
     layers: hasLayers ? layers : undefined,
     onShowOnMap: controller.revealMap,
     intro: "",
-    map,
+    map: map.adapter,
     saver: sheetServices.saver,
     reducedMotion,
     online,
@@ -117,14 +121,17 @@ export function MountedSheet({
     units,
     canImport: sheetServices.canImport,
     canCopyLink: sheetServices.canCopyLink,
-    map,
+    map: map.adapter,
     geometry,
   });
-  const directionsInputs = useChromeDirectionsPart({
-    directions,
-    pin: state.pin,
-    note: text.routingNote,
-  });
+  const directionsInputs = useChromeDirectionsPart(
+    {
+      directions,
+      pin: state.pin,
+      note: text.routingNote,
+    },
+    map,
+  );
   const parts = useSheetContentParts(
     {
       section: state.sheetSection,
@@ -149,7 +156,7 @@ export function MountedSheet({
       hasSearch: tools.has("search"),
       shortcuts: mountedShortcuts(tools, hasLayers),
     },
-    useSheetPartServices(),
+    useSheetPartServices(map.adapter),
   );
   const shapesOnly =
     state.sheetGroup === "map-options" && !tools.has("map-options");

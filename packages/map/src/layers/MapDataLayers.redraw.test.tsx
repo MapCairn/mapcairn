@@ -25,9 +25,7 @@ import {
 } from "@mapcairn/core";
 import { act, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../host";
-import { ServicesProvider } from "../services";
+import { ServicesProvider, useMessages } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { useDataLayersSession } from "./dataLayersHarness";
 import { MapDataLayers } from "./MapDataLayers";
@@ -66,14 +64,18 @@ function mount<Catalogue extends LayerCatalogue>(
   function Harness() {
     const session = useDataLayersSession({ now: () => NOW });
     handle.layers = useDataLayersOf(session);
-    return <MapDataLayers session={session} />;
+    return (
+      <MapDataLayers
+        adapter={adapter}
+        messages={useMessages()}
+        session={session}
+      />
+    );
   }
   const tree = () => (
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <MapContext.Provider value={testMapContext({ adapter })}>
-          <Harness />
-        </MapContext.Provider>
+        <Harness />
       </LiveRegionProvider>
     </ServicesProvider>
   );

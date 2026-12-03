@@ -56,10 +56,14 @@ export interface LayersPartProps
   readonly layers?: LayersPartValues["layers"];
 }
 
+/** The map's engine, or null outside a map, so the sections also render there (a test, a guide). */
+function useOptionalAdapter() {
+  return useContext(MapContext)?.adapter ?? null;
+}
+
 /** The Layers part, with what the mount and the chrome hand the app's sheet read from the services, the map and the chrome. */
 function useLayersPart(props: LayersPartProps): LayersInputs | undefined {
-  // Read optionally, so the section also renders outside a map.
-  const map = useContext(MapContext)?.adapter ?? null;
+  const map = useOptionalAdapter();
   const { saver } = useSheetServices();
   const { reducedMotion, online } = usePreferences();
   const { geometry, mapKeyClearance } = useSheetGeometry();
@@ -77,7 +81,7 @@ function useLayersPart(props: LayersPartProps): LayersInputs | undefined {
 /** The Shapes part for `draw`, with what the mount and the chrome hand the app's sheet read as it is read there. */
 function useShapesPart(draw: UseDraw | undefined): ShapesInputs | undefined {
   const { settings } = useSettings();
-  const map = useContext(MapContext)?.adapter ?? null;
+  const map = useOptionalAdapter();
   const { geometry } = useSheetGeometry();
   const { canImport, canCopyLink } = useSheetServices();
   return shapesPart({
@@ -171,7 +175,7 @@ export function SheetContent({
       shapesPart: shapesInputs,
       imageShapes: draw?.shapes,
     },
-    useSheetPartServices(),
+    useSheetPartServices(useOptionalAdapter()),
   );
   return (
     <PartsSheet parts={parts} section={props.section} pinCardRef={pinCardRef} />
@@ -187,7 +191,12 @@ export function ShapesContent({ draw }: { readonly draw: UseDraw }) {
 export function BasemapPart(props: BasemapPartProps) {
   return (
     <PartsSheet
-      parts={{ basemap: basemapPart(props, useSheetPartServices().basemap) }}
+      parts={{
+        basemap: basemapPart(
+          props,
+          useSheetPartServices(useOptionalAdapter()).basemap,
+        ),
+      }}
     />
   );
 }
@@ -199,7 +208,9 @@ export function PinPart({
 }: PinPartProps & Pick<PartsSheetProps, "pinCardRef">) {
   return (
     <PartsSheet
-      parts={{ pin: pinPart(props, useSheetPartServices().pin) }}
+      parts={{
+        pin: pinPart(props, useSheetPartServices(useOptionalAdapter()).pin),
+      }}
       pinCardRef={pinCardRef}
     />
   );
@@ -219,7 +230,12 @@ export function ShapesPart({ draw }: { readonly draw: UseDraw }) {
 export function ExportPart(props: ExportPartProps) {
   return (
     <PartsSheet
-      parts={{ export: exportPart(props, useSheetPartServices().export) }}
+      parts={{
+        export: exportPart(
+          props,
+          useSheetPartServices(useOptionalAdapter()).export,
+        ),
+      }}
     />
   );
 }
@@ -228,7 +244,12 @@ export function ExportPart(props: ExportPartProps) {
 export function SettingsPart(props: SettingsPartProps) {
   return (
     <PartsSheet
-      parts={{ settings: settingsPart(props, useSheetPartServices().settings) }}
+      parts={{
+        settings: settingsPart(
+          props,
+          useSheetPartServices(useOptionalAdapter()).settings,
+        ),
+      }}
     />
   );
 }
@@ -237,7 +258,9 @@ export function SettingsPart(props: SettingsPartProps) {
 export function HelpPart(props: HelpPartProps) {
   return (
     <PartsSheet
-      parts={{ help: helpPart(props, useSheetPartServices().help) }}
+      parts={{
+        help: helpPart(props, useSheetPartServices(useOptionalAdapter()).help),
+      }}
     />
   );
 }

@@ -5,21 +5,22 @@ import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { usePreferences, useSearchProvider, useSettings } from "../../services";
 import { useAnyStandIn } from "../../services/standIns";
 import type { DirectionsPartServices } from "./directionsPart";
-import { useFreeCentre } from "./useFreeCentre";
+import { type FreeCentreMap, useFreeCentre } from "./useFreeCentre";
 
 /**
  * Reads what the Directions panel takes from the services and the page, in
  * one place, so the panel's part reads no context. Read it inside the
- * services and the map context; `geometry` says what the sheet or side panel
- * covers, so "at the map centre" is never under it.
+ * services; `geometry` says what the sheet or side panel covers, and `map`
+ * is the map it is for, so "at the map centre" is never under the sheet.
  */
 export function useDirectionsServices(
   geometry: ChromeGeometry,
+  map: FreeCentreMap,
 ): DirectionsPartServices {
   const { settings } = useSettings();
   const { reducedMotion } = usePreferences();
   const hasPlaceSearch = !useAnyStandIn("search");
-  const { position } = useFreeCentre(geometry);
+  const { position } = useFreeCentre(geometry, map);
   const direction = useReadingDirection();
   const searchProvider = useSearchProvider();
   return {
