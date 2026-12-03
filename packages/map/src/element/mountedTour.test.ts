@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { createFakeServices, type MapEngineError } from "@mapcairn/core";
-import { renderHook } from "@testing-library/react";
-import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createFocusTargets } from "../chrome/focusTargets";
 import type { MapController, TourView } from "../controller/types";
-import type { TourCardProps } from "../tools";
-import { useMountedTour } from "./MountedTour";
+import { mountedTour } from "./mountedTour";
 import type { MountTour, MountTourStep } from "./types";
 
 const STEPS: readonly MountTourStep[] = [
@@ -31,10 +28,7 @@ const VIEW: TourView = {
 };
 const FAILED = { reason: "no-webgl" } as unknown as MapEngineError;
 
-function tourParts(
-  map: { loading: boolean; error: MapEngineError | null },
-  hidden = false,
-) {
+function tourParts(map: { loading: boolean; error: MapEngineError | null }) {
   const services = createFakeServices();
   const controller = {
     startTour: vi.fn(),
@@ -43,32 +37,19 @@ function tourParts(
     skipTour: vi.fn(),
     closeTour: vi.fn(),
   } as unknown as MapController;
-  return renderHook(() =>
-    useMountedTour(
-      controller,
-      createFocusTargets(vi.fn()),
-      VIEW,
-      TOUR,
-      {
-        messages: services.messages,
-        announce: vi.fn(),
-        reducedMotion: false,
-        hidden,
-      },
-      map,
-    ),
-  ).result.current;
+  return mountedTour(
+    controller,
+    createFocusTargets(vi.fn()),
+    VIEW,
+    TOUR,
+    { messages: services.messages, announce: vi.fn(), reducedMotion: false },
+    map,
+  );
 }
 
-describe("useMountedTour", () => {
+describe("mountedTour", () => {
   it("offers the card once the map is there, from the map state it is given", () => {
     expect(tourParts({ loading: false, error: null }).card).not.toBeNull();
-  });
-
-  it("tells the card whether its slot is hidden", () => {
-    const { card } = tourParts({ loading: false, error: null }, true);
-
-    expect((card as ReactElement<TourCardProps>).props.hidden).toBe(true);
   });
 
   it("leaves the card out while the map is loading", () => {
@@ -77,5 +58,41 @@ describe("useMountedTour", () => {
 
   it("leaves the card out when the map cannot run", () => {
     expect(tourParts({ loading: false, error: FAILED }).card).toBeNull();
+  });
+});
+
+describe("what the tour gives the chrome", () => {
+  const withView = (view: TourView, tour: MountTour | undefined) => {
+    const services = createFakeServices();
+    const controller = { startTour: vi.fn() } as unknown as MapController;
+    return mountedTour(
+      controller,
+      createFocusTargets(vi.fn()),
+      view,
+      tour,
+      { messages: services.messages, announce: vi.fn(), reducedMotion: false },
+      { loading: false, error: null },
+    );
+  };
+
+  it("holds the credits back while the tour is on, and not while it is off", () => {
+    expect(withView(VIEW, TOUR).holdsCredits).toBe(true);
+    expect(
+      withView({ ...VIEW, state: { status: "off", step: 0 } }, TOUR)
+        .holdsCredits,
+    ).toBe(false);
+  });
+
+  it("offers nothing for a page with no tour", () => {
+    expect(withView(VIEW, undefined)).toEqual({
+      card: null,
+      side: "start",
+      holdsCredits: false,
+      start: undefined,
+    });
+  });
+
+  it("starts the tour from the controller", () => {
+    expect(withView(VIEW, TOUR).start).toBeTypeOf("function");
   });
 });

@@ -4,7 +4,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type HeldFrames, holdFrames } from "../frameTestHarness";
 import { privateElements } from "../lit/privateElements";
-import { IdentifyStatus } from "./IdentifyStatus";
+import { StatusMessage } from "../ui/StatusMessage";
+import { identifyStatusProps } from "./identifyStatus";
 
 let frames: HeldFrames;
 
@@ -20,11 +21,13 @@ afterEach(() => {
 /** The line, given only what the mount gives it: no provider wraps it. */
 function status(onCancel = vi.fn(), focusFallback = vi.fn()) {
   return (
-    <IdentifyStatus
-      message="Looking up what is here"
-      dismissLabel="Maak toe"
-      focusFallback={focusFallback}
-      onCancel={onCancel}
+    <StatusMessage
+      {...identifyStatusProps({
+        message: "Looking up what is here",
+        dismissLabel: "Maak toe",
+        focusFallback,
+        onCancel,
+      })}
     />
   );
 }
@@ -38,7 +41,7 @@ async function drawn() {
   });
 }
 
-describe("IdentifyStatus", () => {
+describe("identifyStatusProps", () => {
   it("says the words it is given, as a status line", async () => {
     render(status());
     await drawn();

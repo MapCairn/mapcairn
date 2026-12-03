@@ -6,14 +6,16 @@ import { createChromeSession } from "./chromeSession";
 import { useChromeState } from "./useChromeState";
 
 describe("useChromeState", () => {
-  it("reads the session's state, and says it has drawn each one", () => {
+  it("reads the session's state, and tells it nothing", () => {
     const session = createChromeSession();
     const drawn = vi.spyOn(session, "drawn");
+    const setModal = vi.spyOn(session, "setModal");
 
-    const { result } = renderHook(() => useChromeState(session, false));
+    const { result } = renderHook(() => useChromeState(session));
 
     expect(result.current).toBe(session.getState());
-    expect(drawn).toHaveBeenLastCalledWith(result.current);
+    expect(drawn).not.toHaveBeenCalled();
+    expect(setModal).not.toHaveBeenCalled();
   });
 
   it("has a state published before it subscribed in the first result it commits", () => {
@@ -22,39 +24,22 @@ describe("useChromeState", () => {
     const seen: (number | null)[] = [];
 
     renderHook(() => {
-      const state = useChromeState(session, false);
+      const state = useChromeState(session);
       seen.push(state.panelEdge);
     });
 
     expect(seen[0]).toBe(320);
   });
 
-  it("draws again when the session settles a new state, and says it has drawn that one", () => {
+  it("draws again when the session settles a new state", () => {
     const session = createChromeSession();
-    const drawn = vi.spyOn(session, "drawn");
-    const { result } = renderHook(() => useChromeState(session, false));
+    const { result } = renderHook(() => useChromeState(session));
     const before = result.current;
 
     act(() => session.publishPanelEdge(320));
 
     expect(result.current).not.toBe(before);
     expect(result.current.panelEdge).toBe(320);
-    expect(drawn).toHaveBeenLastCalledWith(result.current);
-  });
-
-  it("tells the session when the sheet becomes modal, and not again for the same value", () => {
-    const session = createChromeSession();
-    const setModal = vi.spyOn(session, "setModal");
-    const { rerender } = renderHook(
-      ({ modal }) => useChromeState(session, modal),
-      { initialProps: { modal: false } },
-    );
-
-    rerender({ modal: true });
-    rerender({ modal: true });
-
-    expect(setModal.mock.calls.map(([modal]) => modal)).toEqual([false, true]);
-    expect(session.getState().tourHidden).toBe(true);
   });
 
   it("stops listening when it unmounts", () => {
@@ -63,7 +48,7 @@ describe("useChromeState", () => {
     const subscribe = vi
       .spyOn(session, "subscribe")
       .mockReturnValue(unsubscribe);
-    const { unmount } = renderHook(() => useChromeState(session, false));
+    const { unmount } = renderHook(() => useChromeState(session));
     expect(subscribe).toHaveBeenCalledOnce();
 
     unmount();

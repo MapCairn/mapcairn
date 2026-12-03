@@ -68,7 +68,7 @@ export interface OwnedChromeProps
 export function OwnedChrome({ onSession, sheet, ...props }: OwnedChromeProps) {
   const [session] = useState(() => createChromeSession());
   onSession?.(session);
-  const state = useChromeState(session, props.modal);
+  const state = useChromeState(session);
   return (
     <MapChrome
       {...props}
