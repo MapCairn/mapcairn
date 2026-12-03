@@ -29,9 +29,17 @@ function LabelledMap({
   readonly label?: string;
 }) {
   return (
-    <MapView initialView={VIEW} basemap={FAKE_RASTER_BASEMAP} label={label}>
-      <Capture name={name} />
-    </MapView>
+    <MapView
+      initialView={VIEW}
+      basemap={FAKE_RASTER_BASEMAP}
+      label={label}
+      chrome={(box) => (
+        <>
+          {box}
+          <Capture name={name} />
+        </>
+      )}
+    />
   );
 }
 

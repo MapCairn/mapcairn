@@ -507,7 +507,7 @@ export class MapPage {
 
   /**
    * A long press on the map at a point relative to the map's top-left, with
-   * pointer events (mouse down, hold, mouse up), as `useLongPress` sees it.
+   * pointer events (mouse down, hold, mouse up), as `createLongPress` sees it.
    */
   async longPress(
     x: number,

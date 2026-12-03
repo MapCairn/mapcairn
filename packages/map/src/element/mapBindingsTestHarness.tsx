@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 /**
- * Test support: the map's bindings, kept for one engine by `useMapBindings`
+ * Test support: the map's bindings (`createMapBindings`), kept for one engine
  * under the props a test of the layers or of the draw tool wants to vary, so
- * the test runs the real hook, bindings and session. The app never imports
- * this.
+ * the test runs the real bindings and session. The app never imports this.
  */
 import type {
   FormatterRegistry,
@@ -12,10 +11,41 @@ import type {
   MapFeatureTap,
   MessageCatalogue,
 } from "@mapcairn/core";
+import { useEffect, useRef } from "react";
 import type { DataLayersSession } from "../layers/dataLayersSession";
 import { DEFAULT_FORMATTERS } from "../layers/selectionSession";
 import type { UseDraw } from "../tools/DrawToolbar/useDraw";
-import { useMapBindings } from "./useMapBindings";
+import {
+  createMapBindings,
+  type MapBindings,
+  type MapBindingsInputs,
+} from "./mapBindings";
+
+/** Keeps the bindings for `adapter` while it exists, and gives them the inputs after each commit. */
+function useMapBindings(
+  adapter: MapAdapter | null,
+  inputs: MapBindingsInputs,
+): void {
+  const latest = useRef(inputs);
+  latest.current = inputs;
+  const bindings = useRef<MapBindings | null>(null);
+  const session = inputs.layers?.session ?? null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a different session starts new bindings, and the inputs are read through `latest`
+  useEffect(() => {
+    if (!adapter) {
+      return;
+    }
+    const made = createMapBindings(adapter, latest.current);
+    bindings.current = made;
+    return () => {
+      bindings.current = null;
+      made.stop();
+    };
+  }, [adapter, session]);
+  useEffect(() => {
+    bindings.current?.update(inputs);
+  });
+}
 
 const NO_HANDLES: UseDraw["handles"] = [];
 const noop = () => undefined;

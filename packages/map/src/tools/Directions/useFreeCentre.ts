@@ -4,13 +4,12 @@ import type { LatLng, PixelPoint, ReadingDirection } from "@mapcairn/core";
 import { useCallback } from "react";
 import type { ChromeGeometry } from "../../chrome/MapChrome";
 import type { MapContextValue } from "../../host";
-import { freeCentre } from "../../layers/reveal";
-import { freeCentrePixel, freeCentrePosition } from "./freeCentreTarget";
+import { freeCentrePixelFor, freeCentrePosition } from "./freeCentreTarget";
 
-/** The part of the map's state {@link useFreeCentre} reads. */
+/** The part of the map context the free centre reads. */
 export type FreeCentreMap = Pick<MapContextValue, "adapter" | "view">;
 
-/** What {@link useFreeCentre} returns. */
+/** The middle of the part of the map the chrome leaves free. */
 export interface FreeCentre {
   /**
    * The middle of the part of the map the sheet or side panel leaves free, in
@@ -23,25 +22,16 @@ export interface FreeCentre {
 }
 
 /**
- * The target of "at the map centre" for a tool whose panel covers part of the
- * map: the middle of what is left uncovered, so it is never under the sheet.
- * The chrome's `geometry` says what the sheet or side panel covers, and `map`
- * is the map's engine and view, and `direction` the page's reading direction,
- * which says which side the panel is on; all three are given rather than read
- * from context.
+ * The free centre of the map for a React reader: {@link freeCentrePixelFor}
+ * with a `position` that is stable while the pixel is. Deletable once its
+ * callers are not React.
  */
 export function useFreeCentre(
-  { layout, viewport, panelEdge }: ChromeGeometry,
+  geometry: ChromeGeometry,
   { adapter, view }: FreeCentreMap,
   direction: ReadingDirection,
 ): FreeCentre {
-  const covered = freeCentre({
-    layout,
-    viewport,
-    panelEdge,
-    direction,
-  });
-  const pixel = freeCentrePixel(adapter, covered, view.center);
+  const pixel = freeCentrePixelFor(geometry, adapter, view.center, direction);
   const position = useCallback(
     () => freeCentrePosition(adapter, pixel),
     [adapter, pixel],
