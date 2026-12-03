@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { elementHost } from "./StatusMessage.css";
-import type {
-  StatusMessageElement,
-  StatusMessageVariant,
-} from "./StatusMessageElement";
+import { Leaf } from "../../lit/Leaf";
+import type { StatusMessageVariant } from "./StatusMessageElement";
+import { statusMessagePart } from "./statusMessagePart";
 
 export type { StatusMessageVariant } from "./StatusMessageElement";
 
@@ -55,39 +51,6 @@ export interface StatusMessageProps {
  *   and a callback for each thing a person can do. It reads no context and
  *   draws nothing until the private elements have arrived.
  */
-export function StatusMessage({
-  variant,
-  children,
-  onDismiss,
-  action,
-  autoDismissMs,
-  dismissLabel,
-  focusFallback,
-  className,
-  "data-testid": testId,
-}: StatusMessageProps) {
-  const elements = useLoadedPrivateElements();
-  if (elements.status !== "ready") {
-    return null;
-  }
-  return (
-    <PrivatePart<StatusMessageElement>
-      tag={elements.value.status}
-      className={elementHost}
-      configure={(message) => {
-        message.variant = variant;
-        message.text = children;
-        message.actionLabel = action?.label;
-        message.dismissLabel = dismissLabel;
-        message.testId = testId;
-        message.boxClass = className;
-        if (autoDismissMs !== undefined) {
-          message.autoDismissMs = autoDismissMs;
-        }
-        message.onDismiss = onDismiss;
-        message.onAction = action?.onClick;
-        message.focusFallback = focusFallback;
-      }}
-    />
-  );
+export function StatusMessage(props: StatusMessageProps) {
+  return <Leaf part={statusMessagePart} props={props} />;
 }

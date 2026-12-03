@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { ViewState } from "@mapcairn/core";
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { elementHost } from "./Attribution.css";
-import type { CreditsElement } from "./CreditsElement";
+import { Leaf } from "../../lit/Leaf";
+import { attributionPart } from "./attributionPart";
 import type { CreditsContent } from "./creditsContent";
 import type { CreditsInputs } from "./creditsSession";
 
@@ -80,32 +78,6 @@ export interface AttributionProps {
  *   server drew has no credits button before then, and none if they cannot be
  *   loaded.
  */
-export function Attribution({
-  content,
-  regionId,
-  started,
-  view,
-  reducedMotion,
-  onUserZoom,
-  introHeld = false,
-}: AttributionProps) {
-  const elements = useLoadedPrivateElements();
-  if (elements.status !== "ready") {
-    return null;
-  }
-  return (
-    <PrivatePart<CreditsElement>
-      tag={elements.value.credits}
-      className={elementHost}
-      configure={(credits) => {
-        credits.content = content;
-        credits.regionId = regionId;
-        credits.started = started;
-        credits.view = view;
-        credits.introHeld = introHeld;
-        credits.reducedMotion = reducedMotion;
-        credits.onUserZoom = onUserZoom;
-      }}
-    />
-  );
+export function Attribution(props: AttributionProps) {
+  return <Leaf part={attributionPart} props={props} />;
 }
