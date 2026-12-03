@@ -2,22 +2,36 @@
 // Copyright MapCairn contributors
 import type {
   MessageCatalogue,
+  ReadingDirection,
   SheetSection,
   UnitSystem,
 } from "@mapcairn/core";
 import type { Ref } from "react";
-import type { PinCardHandle, SheetBody } from "../chrome";
+import {
+  type ChromeSession,
+  type ChromeState,
+  chromeGeometryOf,
+  type PinCardHandle,
+  Sheet,
+  type SheetBody,
+  sheetFeedOf,
+} from "../chrome";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { MapContextValue } from "../host";
 import type { DataLayers } from "../layers";
 import { layersPart } from "../layers/layersPart";
-import { useSheetContentParts, useSheetPartServices } from "../panels";
+import { sheetContentParts, useSheetPartServices } from "../panels";
 import { shapesPart } from "../panels/ShapesSection/shapesPart";
+import { sheetGeometryOf } from "../panels/SheetContent/sheetGeometry";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
-import { useSheetGeometry } from "../panels/SheetContent/useSheetGeometry";
-import type { DirectionsPanelInputs, UseDirections, UseDraw } from "../tools";
+import {
+  type DirectionsPanelInputs,
+  directionsPart,
+  type UseDirections,
+  type UseDraw,
+  useDirectionsServices,
+} from "../tools";
 import type { Announce } from "../ui";
-import { ChromeSheet, useChromeDirectionsPart } from "./ChromeParts";
 import type { HostText } from "./hostText";
 import { mountedShortcuts } from "./mountedShortcuts";
 import type { SheetServices } from "./sheetServices";
@@ -25,6 +39,12 @@ import type { MapTool } from "./tools";
 
 /** What the sheet of one mounted map reads and changes. */
 export interface MountedSheetProps {
+  /** The session that measures this map's chrome, where the sheet publishes its edges. */
+  readonly session: ChromeSession;
+  /** The state of that session: where the chrome leaves the map free. */
+  readonly chromeState: ChromeState;
+  /** The page's reading direction, which says which side the side panel is on. */
+  readonly direction: ReadingDirection;
   /** The element id, which the end stack's buttons name in `aria-controls`. */
   readonly id: string;
   /** The title, named for the map when it has a label. */
@@ -73,11 +93,13 @@ export interface MountedSheetProps {
  * The sheet of one mounted map. It reads what the sheet holds, which is the
  * Directions panel while directions are open, the Shapes section alone for a
  * map whose only sheet content is the drawing, and otherwise the sheet's
- * content, and hands the sheet that body only while it is open. It stays
- * inside the chrome, because the parts read the layout that `MapChrome`
- * provides.
+ * content, and hands the sheet that body only while it is open, with what the
+ * chrome measured, which it is given as the session's state.
  */
 export function MountedSheet({
+  session,
+  chromeState,
+  direction,
   id,
   title,
   controller,
@@ -101,7 +123,7 @@ export function MountedSheet({
   pinCardRef,
   restoreFocus,
 }: MountedSheetProps) {
-  const { geometry, mapKeyClearance } = useSheetGeometry();
+  const { geometry, mapKeyClearance } = sheetGeometryOf(chromeState, direction);
   const layersInputs = layersPart({
     layers: hasLayers ? layers : undefined,
     onShowOnMap: controller.revealMap,
@@ -124,15 +146,15 @@ export function MountedSheet({
     map: map.adapter,
     geometry,
   });
-  const directionsInputs = useChromeDirectionsPart(
+  const directionsInputs = directionsPart(
     {
       directions,
       pin: state.pin,
       note: text.routingNote,
     },
-    map,
+    useDirectionsServices(chromeGeometryOf(chromeState), map, direction),
   );
-  const parts = useSheetContentParts(
+  const parts = sheetContentParts(
     {
       section: state.sheetSection,
       basemapId: state.chosenBasemapId,
@@ -161,7 +183,8 @@ export function MountedSheet({
   const shapesOnly =
     state.sheetGroup === "map-options" && !tools.has("map-options");
   return (
-    <ChromeSheet
+    <Sheet
+      {...sheetFeedOf(session, chromeState)}
       id={id}
       messages={messages}
       announce={announce}

@@ -4,8 +4,7 @@ import type { ReactNode } from "react";
 import type { FocusTargets } from "../chrome/focusTargets";
 import type { MapController, TourView } from "../controller/types";
 import type { MapContextValue } from "../host";
-import { type TourCardProps, tourCardTour } from "../tools";
-import { ChromeTourCard } from "./ChromeParts";
+import { TourCard, type TourCardProps, tourCardTour } from "../tools";
 import type { MountTour } from "./types";
 
 /** What the chrome of a mounted map takes from its tour. */
@@ -30,7 +29,10 @@ export function useMountedTour(
   focus: FocusTargets,
   view: TourView,
   tour: MountTour | undefined,
-  services: Pick<TourCardProps, "messages" | "announce" | "reducedMotion">,
+  services: Pick<
+    TourCardProps,
+    "messages" | "announce" | "reducedMotion" | "hidden"
+  >,
   { loading, error }: Pick<MapContextValue, "loading" | "error">,
 ): TourParts {
   if (tour === undefined) {
@@ -39,7 +41,7 @@ export function useMountedTour(
   const shown = view.state.status !== "off" && !loading && error === null;
   return {
     card: shown ? (
-      <ChromeTourCard
+      <TourCard
         {...services}
         focus={focus}
         tour={tourCardTour(view, controller)}

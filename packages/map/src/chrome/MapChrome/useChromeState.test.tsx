@@ -16,8 +16,22 @@ describe("useChromeState", () => {
     expect(drawn).toHaveBeenLastCalledWith(result.current);
   });
 
-  it("draws again when the session settles a new state", () => {
+  it("has a state published before it subscribed in the first result it commits", () => {
     const session = createChromeSession({ modal: false });
+    session.publishPanelEdge(320);
+    const seen: (number | null)[] = [];
+
+    renderHook(() => {
+      const state = useChromeState(session, false);
+      seen.push(state.panelEdge);
+    });
+
+    expect(seen[0]).toBe(320);
+  });
+
+  it("draws again when the session settles a new state, and says it has drawn that one", () => {
+    const session = createChromeSession({ modal: false });
+    const drawn = vi.spyOn(session, "drawn");
     const { result } = renderHook(() => useChromeState(session, false));
     const before = result.current;
 
@@ -25,6 +39,7 @@ describe("useChromeState", () => {
 
     expect(result.current).not.toBe(before);
     expect(result.current.panelEdge).toBe(320);
+    expect(drawn).toHaveBeenLastCalledWith(result.current);
   });
 
   it("tells the session when the sheet becomes modal, and not again for the same value", () => {
@@ -44,15 +59,13 @@ describe("useChromeState", () => {
 
   it("stops listening when it unmounts", () => {
     const session = createChromeSession({ modal: false });
-    const { unmount } = renderHook(() => useChromeState(session, false));
     const unsubscribe = vi.fn();
     const subscribe = vi
       .spyOn(session, "subscribe")
       .mockReturnValue(unsubscribe);
-    const second = renderHook(() => useChromeState(session, false));
+    const { unmount } = renderHook(() => useChromeState(session, false));
     expect(subscribe).toHaveBeenCalledOnce();
 
-    second.unmount();
     unmount();
 
     expect(unsubscribe).toHaveBeenCalledOnce();

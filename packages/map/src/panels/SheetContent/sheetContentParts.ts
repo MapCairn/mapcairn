@@ -18,7 +18,7 @@ import type { SheetParts } from "./sheetParts";
  * groups need whichever it returns, so that one component can draw either.
  * What the parts take from the services comes in as `services`.
  */
-export function useSheetContentParts(
+export function sheetContentParts(
   {
     section,
     basemapId,

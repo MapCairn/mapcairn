@@ -9,7 +9,11 @@ import {
   type ViewState,
 } from "@mapcairn/core";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { createChromeSession, useChromeState } from "../chrome";
+import {
+  chromeGeometryOf,
+  createChromeSession,
+  useChromeState,
+} from "../chrome";
 import type { MapController } from "../controller/types";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useReadingDirection } from "../hooks/useReadingDirection";
@@ -28,16 +32,13 @@ import {
 } from "../services";
 import {
   DrawMapBindings,
+  MapDirections,
   useDirectionsOf,
   useDrawOf,
   useLocateOf,
   useMeasureOf,
 } from "../tools";
-import {
-  ChromeMap,
-  ChromeMapDirections,
-  ChromeToolOverlays,
-} from "./ChromeParts";
+import { ChromeMap } from "./ChromeParts";
 import type { HostContent } from "./hostText";
 import type { InterfaceBridge } from "./interfaceBridge";
 import { MountedChrome } from "./MountedChrome";
@@ -45,6 +46,7 @@ import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MountSessions } from "./mountSessions";
 import type { SheetServices } from "./sheetServices";
 import type { MapLayersState } from "./stores";
+import { ToolOverlays } from "./ToolOverlays";
 import type { MapTool } from "./tools";
 import { WebGlUnavailable } from "./WebGlUnavailable";
 
@@ -290,7 +292,8 @@ export function MountedMap({
               />
             ) : null}
             <WebGlUnavailable map={map} />
-            <ChromeToolOverlays
+            <ToolOverlays
+              geometry={chromeGeometryOf(chromeState)}
               map={map}
               direction={direction}
               highlights={selection?.entries ?? null}
@@ -329,7 +332,8 @@ export function MountedMap({
               }}
               pin={pin}
             />
-            <ChromeMapDirections
+            <MapDirections
+              geometry={chromeGeometryOf(chromeState)}
               adapter={map.adapter}
               result={directions.result}
               direction={direction}

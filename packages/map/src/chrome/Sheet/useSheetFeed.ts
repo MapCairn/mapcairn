@@ -2,22 +2,13 @@
 // Copyright MapCairn contributors
 import { useChromeLayout } from "../layoutContext";
 import { useChromeSurface } from "../MapChrome/chromeSurface";
-import type { SheetProps } from "./Sheet";
-
-/** The properties of {@link SheetProps} that come from the chrome. */
-export type SheetFeed = Pick<
-  SheetProps,
-  | "layout"
-  | "viewportHeight"
-  | "publishSheetTop"
-  | "publishSheetDetent"
-  | "publishPanelEdge"
->;
+import type { SheetFeed } from "./sheetFeed";
 
 /**
- * What the chrome tells the sheet: the layout, the container's height and
- * where the sheet publishes the edges the bottom slots follow. Read it inside
- * `MapChrome`; outside, the sheet layout with nowhere to publish.
+ * What the chrome tells the sheet, read from the context `MapChrome` provides:
+ * the layout, the container's height and where the sheet publishes the edges
+ * the bottom slots follow. Test support reads the sheet this way; the mount
+ * hands the same values over with `sheetFeedOf`.
  */
 export function useSheetFeed(): SheetFeed {
   const { layout, viewport, publishSheetTop } = useChromeLayout();
