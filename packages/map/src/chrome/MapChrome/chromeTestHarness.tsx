@@ -9,7 +9,7 @@ import {
 import { type RenderResult, render } from "@testing-library/react";
 import { type ReactElement, type ReactNode, useState } from "react";
 import { vi } from "vitest";
-import { MapContext, type MapContextValue } from "../../host";
+import { MapContext, type MapContextValue, useMap } from "../../host";
 import { ServicesProvider, useMessages, usePreferences } from "../../services";
 import { LiveRegionProvider, useAnnounce } from "../../ui";
 import { ChromeLayoutProvider, type ChromeLayoutValue } from "../layoutContext";
@@ -56,6 +56,19 @@ export function OwnedChrome(props: OwnedChromeProps) {
   const [session] = useState(() => createChromeSession({ modal: props.modal }));
   const state = useChromeState(session, props.modal);
   return <MapChrome {...props} session={session} state={state} />;
+}
+
+/**
+ * Hands a render function the map the context holds, as the mount does for the
+ * parts that take the map's state as properties, so a test of such a part
+ * under a real `MapView` gives it what the app would.
+ */
+export function WithMap({
+  children,
+}: {
+  readonly children: (map: MapContextValue) => ReactNode;
+}) {
+  return <>{children(useMap())}</>;
 }
 
 /** A chrome layout value for unit tests, with no-op publishers by default. */
@@ -126,7 +139,9 @@ function wrap(
   );
   return (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>{withMap}</LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
+        {withMap}
+      </LiveRegionProvider>
     </ServicesProvider>
   );
 }

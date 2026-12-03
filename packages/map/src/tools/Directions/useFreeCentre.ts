@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { LatLng, PixelPoint } from "@mapcairn/core";
+import type { LatLng, PixelPoint, ReadingDirection } from "@mapcairn/core";
 import { useCallback } from "react";
 import type { ChromeGeometry } from "../../chrome/layoutContext";
-import { useReadingDirection } from "../../hooks/useReadingDirection";
-import { useMap } from "../../host";
+import type { MapContextValue } from "../../host";
 import { freeCentre } from "../../layers/reveal";
 import { freeCentrePixel, freeCentrePosition } from "./freeCentreTarget";
+
+/** The part of the map's state {@link useFreeCentre} reads. */
+export type FreeCentreMap = Pick<MapContextValue, "adapter" | "view">;
 
 /** What {@link useFreeCentre} returns. */
 export interface FreeCentre {
@@ -23,16 +25,16 @@ export interface FreeCentre {
 /**
  * The target of "at the map centre" for a tool whose panel covers part of the
  * map: the middle of what is left uncovered, so it is never under the sheet.
- * Read it inside the map context; the chrome's `geometry` says what the sheet
- * or side panel covers.
+ * The chrome's `geometry` says what the sheet or side panel covers, and `map`
+ * is the map's engine and view, and `direction` the page's reading direction,
+ * which says which side the panel is on; all three are given rather than read
+ * from context.
  */
-export function useFreeCentre({
-  layout,
-  viewport,
-  panelEdge,
-}: ChromeGeometry): FreeCentre {
-  const { adapter, view } = useMap();
-  const direction = useReadingDirection();
+export function useFreeCentre(
+  { layout, viewport, panelEdge }: ChromeGeometry,
+  { adapter, view }: FreeCentreMap,
+  direction: ReadingDirection,
+): FreeCentre {
   const covered = freeCentre({
     layout,
     viewport,

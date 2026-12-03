@@ -9,6 +9,7 @@ import {
 } from "@mapcairn/core";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { WithMap } from "../../chrome/MapChrome/chromeTestHarness";
 import { MapView } from "../../host/MapView";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
@@ -28,7 +29,11 @@ function Harness({ active }: { active: boolean }) {
     getAdapter: () => null,
   });
   drawApi = draw;
-  return <DrawMapBindings draw={draw} />;
+  return (
+    <WithMap>
+      {({ adapter }) => <DrawMapBindings adapter={adapter} draw={draw} />}
+    </WithMap>
+  );
 }
 
 beforeEach(() => {
@@ -79,7 +84,9 @@ describe("DrawMapBindings", () => {
       <ServicesProvider services={services}>
         <LiveRegionProvider>
           <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP}>
-            <DrawMapBindings draw={draw} />
+            <WithMap>
+              {(map) => <DrawMapBindings adapter={map.adapter} draw={draw} />}
+            </WithMap>
           </MapView>
         </LiveRegionProvider>
       </ServicesProvider>

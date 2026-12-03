@@ -55,7 +55,9 @@ async function setup(
   await adapter.mount(new FakeMapHost(), OPTIONS);
   const wrapper = ({ children }: { children: ReactNode }) => (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>{children}</LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
+        {children}
+      </LiveRegionProvider>
     </ServicesProvider>
   );
   const view = renderHook(

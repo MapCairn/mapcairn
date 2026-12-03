@@ -2,7 +2,9 @@
 // Copyright MapCairn contributors
 /** The first-visit tour a page gives a mounted map, as data. */
 import {
+  createFakeMapAdapterFactory,
   FakeDevicePreferences,
+  MapEngineError,
   MemorySettingsStore,
   type Services,
 } from "@mapcairn/core";
@@ -163,6 +165,60 @@ describe("the welcome card", () => {
   it("is not there for a map with no tour", async () => {
     const { element } = await mounted({});
     await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(element.querySelector(CARD)).toBeNull();
+  });
+
+  /** A map whose engine starts when the promise `settle` returns resolves, or fails when it rejects. */
+  function withEngine(settle: () => Promise<void>) {
+    const tools = harness((onCreate) => () => {
+      const adapter = createFakeMapAdapterFactory(onCreate)();
+      const start = adapter.mount.bind(adapter);
+      adapter.mount = async (...args) => {
+        await settle();
+        return start(...args);
+      };
+      return adapter;
+    });
+    const element = container();
+    const settings = new MemorySettingsStore({
+      persistent: true,
+      initial: { tourSeen: null },
+    });
+    void mountOn(
+      element,
+      {
+        ...tools,
+        dependencies: {
+          ...tools.dependencies,
+          decorateServices: (built: Services) => ({ ...built, settings }),
+        },
+      },
+      { tour, tools: ["search"] },
+    ).ready.catch(() => undefined);
+    return element;
+  }
+
+  it("is held back while the map is loading, and comes once it has drawn", async () => {
+    let start: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (start = resolve));
+    const element = withEngine(() => gate);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(element.querySelector(CARD)).toBeNull();
+
+    start();
+
+    await find(element, CARD);
+  });
+
+  it("is left out when the map cannot run", async () => {
+    const element = withEngine(() =>
+      Promise.reject(new MapEngineError("webgl-unavailable")),
+    );
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="webgl-unavailable"]'),
+      ).not.toBeNull(),
+    );
     expect(element.querySelector(CARD)).toBeNull();
   });
 });

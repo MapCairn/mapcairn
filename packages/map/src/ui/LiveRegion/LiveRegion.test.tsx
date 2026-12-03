@@ -384,7 +384,7 @@ describe("announcing a message", () => {
   function renderWithServices(services = createFakeServices()) {
     render(
       <ServicesProvider services={services}>
-        <LiveRegionProvider>
+        <LiveRegionProvider messages={services.messages}>
           <Capture />
         </LiveRegionProvider>
       </ServicesProvider>,
@@ -414,7 +414,23 @@ describe("announcing a message", () => {
     expect(polite().textContent).toBe("Reën is aan.");
   });
 
-  it("falls back to English outside a services provider", () => {
+  it("speaks in the language of a scope's own catalogue below it", () => {
+    const afrikaans = new FakeMessageCatalogue({
+      language: "af",
+      overrides: { "announce.layerOn": "{name} is aan." },
+    });
+    render(
+      <LiveRegionProvider>
+        <LiveRegionScope messages={afrikaans} format={(text) => text}>
+          <Capture />
+        </LiveRegionScope>
+      </LiveRegionProvider>,
+    );
+    act(() => announce(message("announce.layerOn", { name: "Reën" })));
+    expect(polite().textContent).toBe("Reën is aan.");
+  });
+
+  it("falls back to English where it is given no catalogue", () => {
     renderProvider();
     act(() => announce(message("announce.layerOn", { name: "Rain" })));
     expect(polite().textContent).toBe("Rain is on.");

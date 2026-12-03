@@ -10,6 +10,8 @@ import { useId } from "react";
 import { useChromeGeometry } from "../../chrome/layoutContext";
 import { WiredSheet } from "../../chrome/MapChrome/chromeTestHarness";
 import { useSheetFeed } from "../../chrome/Sheet";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
+import { useMap } from "../../host";
 import { useMessages } from "../../services";
 import { type DirectionsPartProps, directionsPart } from "./directionsPart";
 import { useDirectionsServices } from "./useDirectionsServices";
@@ -18,7 +20,11 @@ const noop = () => {};
 
 /** The Directions panel in an open sheet. */
 export function DirectionsPanel(props: DirectionsPartProps) {
-  const services = useDirectionsServices(useChromeGeometry());
+  const services = useDirectionsServices(
+    useChromeGeometry(),
+    useMap(),
+    useReadingDirection(),
+  );
   const directions = directionsPart(props, services);
   const id = useId();
   const { t } = useMessages();

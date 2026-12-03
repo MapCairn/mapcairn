@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import type { MapAdapter, ReadingDirection } from "@mapcairn/core";
 import { useEffect, useRef } from "react";
 import type { ChromeGeometry } from "../../chrome/layoutContext";
 import { useLatestRef } from "../../hooks/useLatestRef";
-import { useReadingDirection } from "../../hooks/useReadingDirection";
-import { useMap } from "../../host";
 import { fitPadding } from "../../layers/reveal";
 import {
   createDirectionsBinding,
@@ -14,22 +13,29 @@ import type { DirectionsOutcome } from "./useDirections";
 
 /** Props for {@link MapDirections}. */
 export interface MapDirectionsProps {
+  /** The map's engine once it exists, or null while there is none. */
+  readonly adapter: MapAdapter | null;
   /** The route or area to draw, or null for none. */
   readonly result: DirectionsOutcome | null;
   /** What the sheet or side panel covers, so the map is fitted clear of it. */
   readonly geometry: ChromeGeometry;
+  /** The page's reading direction, which decides which side the panel is on. */
+  readonly direction: ReadingDirection;
 }
 
 /**
  * Connects directions to the live map: it draws a route or a travel-time area
  * through the map adapter's shape layers and fits the map to it, clear of the
- * sheet or side panel, as `createDirectionsBinding` does. Renders nothing; put
- * it inside `MapView`.
+ * sheet or side panel, as `createDirectionsBinding` does. Renders nothing; the
+ * engine is given as `adapter`, not read from the map context.
  */
-export function MapDirections({ result, geometry }: MapDirectionsProps) {
-  const { adapter } = useMap();
+export function MapDirections({
+  adapter,
+  result,
+  geometry,
+  direction,
+}: MapDirectionsProps) {
   const { layout, viewport, panelEdge } = geometry;
-  const direction = useReadingDirection();
   const geometryRef = useLatestRef({ layout, viewport, panelEdge, direction });
   const resultRef = useLatestRef(result);
   const bindingRef = useRef<DirectionsBinding | null>(null);

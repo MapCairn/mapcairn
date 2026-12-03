@@ -2,38 +2,41 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
+  FakeMapAdapter,
   FakeSearchProvider,
+  type ReadingDirection,
   type Services,
 } from "@mapcairn/core";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   testChromeLayout,
   testMapContext,
 } from "../../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../../host";
+import type { MapContextValue } from "../../host";
 import { ServicesProvider } from "../../services";
 import { StandInsContext } from "../../services/standIns";
 import { useDirectionsServices } from "./useDirectionsServices";
 
-/** Reads the Directions services under the providers a map gives. */
+/** Reads the Directions services under the providers the services give, and the map it is told of. */
 function read(
   services = createFakeServices(),
   standIns: ReadonlySet<keyof Services> = new Set(),
+  map: Pick<MapContextValue, "adapter" | "view"> = testMapContext(),
+  direction: ReadingDirection = "ltr",
 ) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <ServicesProvider services={services}>
       <StandInsContext.Provider value={standIns}>
-        <MapContext.Provider value={testMapContext()}>
-          {children}
-        </MapContext.Provider>
+        {children}
       </StandInsContext.Provider>
     </ServicesProvider>
   );
   const geometry = testChromeLayout();
-  return renderHook(() => useDirectionsServices(geometry), { wrapper }).result
-    .current;
+  return renderHook(() => useDirectionsServices(geometry, map, direction), {
+    wrapper,
+  }).result.current;
 }
 
 describe("useDirectionsServices", () => {
@@ -67,5 +70,19 @@ describe("useDirectionsServices", () => {
     expect(services2.searchProvider).toBeInstanceOf(FakeSearchProvider);
     expect(services2.direction).toBe("ltr");
     expect(services2.centre).toBeDefined();
+    expect(read(undefined, undefined, undefined, "rtl").direction).toBe("rtl");
+  });
+
+  it("reads the centre from the map it is told of, and from none before there is one", () => {
+    const adapter = new FakeMapAdapter();
+    const place = { lat: -33.9, lng: 18.4 };
+    vi.spyOn(adapter, "unproject").mockReturnValue(place);
+
+    expect(
+      read(undefined, undefined, testMapContext({ adapter })).centre(),
+    ).toBe(place);
+    expect(
+      read(undefined, undefined, testMapContext({ adapter: null })).centre(),
+    ).toBeNull();
   });
 });

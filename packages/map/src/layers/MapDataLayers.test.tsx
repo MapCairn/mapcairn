@@ -25,9 +25,7 @@ import { tokenValues } from "@mapcairn/theme";
 import { act, render, waitFor } from "@testing-library/react";
 import { StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../host";
-import { ServicesProvider } from "../services";
+import { ServicesProvider, useMessages } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { useDataLayersSession } from "./dataLayersHarness";
 import { MapDataLayers } from "./MapDataLayers";
@@ -55,10 +53,13 @@ function setup(
     const session = useDataLayersSession({ now: () => NOW });
     const layers = useDataLayersOf(session);
     const [ignoreTaps, setIgnoreTaps] = useState(props.ignoreTaps);
+    const messages = useMessages();
     handle.current = layers;
     ignore.set = setIgnoreTaps;
     return (
       <MapDataLayers
+        adapter={props.mapless ? null : adapter}
+        messages={messages}
         session={session}
         onFeatureTap={onFeatureTap}
         ignoreTaps={ignoreTaps}
@@ -68,11 +69,7 @@ function setup(
   const view = render(
     <ServicesProvider services={services}>
       <LiveRegionProvider>
-        <MapContext.Provider
-          value={testMapContext({ adapter: props.mapless ? null : adapter })}
-        >
-          <Harness />
-        </MapContext.Provider>
+        <Harness />
       </LiveRegionProvider>
     </ServicesProvider>,
   );
@@ -587,14 +584,18 @@ describe("MapDataLayers language", () => {
     function Harness() {
       const session = useDataLayersSession({ now: () => NOW });
       handle.current = useDataLayersOf(session);
-      return <MapDataLayers session={session} />;
+      return (
+        <MapDataLayers
+          adapter={adapter}
+          messages={useMessages()}
+          session={session}
+        />
+      );
     }
     const tree = (messages: FakeMessageCatalogue) => (
       <ServicesProvider services={{ ...services, messages }}>
         <LiveRegionProvider>
-          <MapContext.Provider value={testMapContext({ adapter })}>
-            <Harness />
-          </MapContext.Provider>
+          <Harness />
         </LiveRegionProvider>
       </ServicesProvider>
     );
@@ -626,14 +627,18 @@ describe("MapDataLayers language", () => {
     function Harness() {
       const session = useDataLayersSession({ now: () => NOW });
       handle.current = useDataLayersOf(session);
-      return <MapDataLayers session={session} />;
+      return (
+        <MapDataLayers
+          adapter={adapter}
+          messages={useMessages()}
+          session={session}
+        />
+      );
     }
     const tree = (messages: FakeMessageCatalogue) => (
       <ServicesProvider services={{ ...services, messages }}>
         <LiveRegionProvider>
-          <MapContext.Provider value={testMapContext({ adapter })}>
-            <Harness />
-          </MapContext.Provider>
+          <Harness />
         </LiveRegionProvider>
       </ServicesProvider>
     );
@@ -658,15 +663,19 @@ describe("MapDataLayers in StrictMode", () => {
     function Harness() {
       const session = useDataLayersSession({ now: () => NOW });
       handle.current = useDataLayersOf(session);
-      return <MapDataLayers session={session} />;
+      return (
+        <MapDataLayers
+          adapter={adapter}
+          messages={useMessages()}
+          session={session}
+        />
+      );
     }
     const view = render(
       <StrictMode>
         <ServicesProvider services={services}>
           <LiveRegionProvider>
-            <MapContext.Provider value={testMapContext({ adapter })}>
-              <Harness />
-            </MapContext.Provider>
+            <Harness />
           </LiveRegionProvider>
         </ServicesProvider>
       </StrictMode>,

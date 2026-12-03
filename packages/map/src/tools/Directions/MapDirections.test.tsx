@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { FakeMapAdapter, type RouteLeg } from "@mapcairn/core";
+import { FakeMapAdapter, type MapAdapter, type RouteLeg } from "@mapcairn/core";
 import { render } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cloneElement, type ReactElement } from "react";
+import { describe, expect, it, vi } from "vitest";
 import type { ChromeGeometry } from "../../chrome/layoutContext";
-import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../../host";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
 import {
   AREA_LAYER_ID,
@@ -65,10 +63,6 @@ const AREA: AreaOutcome = {
   size: 1,
 };
 
-afterEach(() => {
-  document.documentElement.removeAttribute("dir");
-});
-
 const PHONE: ChromeGeometry = {
   layout: "sheet",
   viewport: { width: 390, height: 800 },
@@ -77,19 +71,23 @@ const PHONE: ChromeGeometry = {
 
 /** The part, on a phone unless it is told where the chrome leaves the map free. */
 function Directions(
-  props: Omit<MapDirectionsProps, "geometry"> & {
+  props: Omit<MapDirectionsProps, "geometry" | "adapter" | "direction"> & {
     readonly geometry?: ChromeGeometry;
+    readonly adapter?: MapDirectionsProps["adapter"];
+    readonly direction?: MapDirectionsProps["direction"];
   },
 ) {
-  return <MapDirections geometry={PHONE} {...props} />;
+  return (
+    <MapDirections geometry={PHONE} adapter={null} direction="ltr" {...props} />
+  );
 }
 
-function inMap(ui: ReactNode, adapter: FakeMapAdapter | null) {
-  return (
-    <MapContext.Provider value={testMapContext({ adapter })}>
-      {ui}
-    </MapContext.Provider>
-  );
+/** The part, given the map's engine as the mount gives it. */
+function inMap(
+  ui: ReactElement<{ readonly adapter?: MapAdapter | null }>,
+  adapter: FakeMapAdapter | null,
+) {
+  return cloneElement(ui, { adapter });
 }
 
 const ids = (adapter: FakeMapAdapter) =>
@@ -128,12 +126,12 @@ describe("MapDirections", () => {
   });
 
   it("fits a route once, clear of the right-hand panel and left-hand controls, and not again when the panel moves", () => {
-    document.documentElement.dir = "rtl";
     const adapter = new FakeMapAdapter();
     const fit = vi.spyOn(adapter, "fitBounds");
     const panel = (panelEdge: number) =>
       inMap(
         <Directions
+          direction="rtl"
           result={ROUTE}
           geometry={{
             layout: "panel",
@@ -153,12 +151,12 @@ describe("MapDirections", () => {
   });
 
   it("fits a later result with the layout as it is then", () => {
-    document.documentElement.dir = "rtl";
     const adapter = new FakeMapAdapter();
     const fit = vi.spyOn(adapter, "fitBounds");
     const panel = (panelEdge: number, result: AreaOutcome | RouteOutcome) =>
       inMap(
         <Directions
+          direction="rtl"
           result={result}
           geometry={{
             layout: "panel",

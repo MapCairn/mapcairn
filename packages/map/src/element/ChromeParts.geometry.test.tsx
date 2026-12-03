@@ -14,7 +14,6 @@ import {
   testChromeLayout,
   testMapContext,
 } from "../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../host";
 import { FIT_MAX_ZOOM } from "../layers/reveal";
 import { privateElements } from "../lit/privateElements";
 import { useMessages, usePreferences } from "../services";
@@ -111,19 +110,19 @@ describe("ChromeSheet", () => {
 
 describe("ChromeToolOverlays", () => {
   it("puts the directions crosshair in the middle of what the chrome leaves free", () => {
-    document.documentElement.dir = "rtl";
     render(
       <ChromeLayoutProvider value={PANEL}>
-        <MapContext.Provider value={testMapContext()}>
-          <ChromeToolOverlays
-            selected={null}
-            drawn={null}
-            accuracy={null}
-            measure={null}
-            directions={{ stops: [], showCrosshair: true }}
-            pin={null}
-          />
-        </MapContext.Provider>
+        <ChromeToolOverlays
+          direction="rtl"
+          highlights={null}
+          map={testMapContext()}
+          selected={null}
+          drawn={null}
+          accuracy={null}
+          measure={null}
+          directions={{ stops: [], showCrosshair: true }}
+          pin={null}
+        />
       </ChromeLayoutProvider>,
     );
 
@@ -140,12 +139,14 @@ describe("useChromeDirectionsPart", () => {
     let centre: () => LatLng | null = () => null;
     function Probe() {
       const directions = useDirections("metric");
-      centre = useChromeDirectionsPart({ directions, pin: null }).centre;
+      centre = useChromeDirectionsPart(
+        { directions, pin: null },
+        testMapContext({ adapter }),
+      ).centre;
       return null;
     }
 
     renderChrome(<Probe />, {
-      map: testMapContext({ adapter }),
       layout: testChromeLayout({
         layout: "panel",
         viewport: { width: 1280, height: 720 },
@@ -154,6 +155,30 @@ describe("useChromeDirectionsPart", () => {
     });
 
     expect(centre()).toEqual(adapter.unproject({ x: 846, y: 360 }));
+  });
+
+  it("puts that middle on the other side of a right-to-left page", () => {
+    document.documentElement.dir = "rtl";
+    const adapter = new FakeMapAdapter();
+    let centre: () => LatLng | null = () => null;
+    function Probe() {
+      const directions = useDirections("metric");
+      centre = useChromeDirectionsPart(
+        { directions, pin: null },
+        testMapContext({ adapter }),
+      ).centre;
+      return null;
+    }
+
+    renderChrome(<Probe />, {
+      layout: testChromeLayout({
+        layout: "panel",
+        viewport: { width: 1280, height: 720 },
+        panelEdge: 412,
+      }),
+    });
+
+    expect(centre()).toEqual(adapter.unproject({ x: 434, y: 360 }));
   });
 });
 
@@ -183,15 +208,12 @@ describe("ChromeMapDirections", () => {
   };
 
   it("fits the route clear of what the chrome covers", () => {
-    document.documentElement.dir = "rtl";
     const adapter = new FakeMapAdapter();
     const fit = vi.spyOn(adapter, "fitBounds");
 
     render(
       <ChromeLayoutProvider value={PANEL}>
-        <MapContext.Provider value={testMapContext({ adapter })}>
-          <ChromeMapDirections result={ROUTE} />
-        </MapContext.Provider>
+        <ChromeMapDirections adapter={adapter} result={ROUTE} direction="rtl" />
       </ChromeLayoutProvider>,
     );
 

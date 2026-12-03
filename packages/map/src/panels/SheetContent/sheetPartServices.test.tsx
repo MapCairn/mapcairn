@@ -9,8 +9,6 @@ import {
 import { act, render, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { testMapContext } from "../../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../../host";
 import { ServicesProvider, useBasemapAvailability } from "../../services";
 import { StandInsContext } from "../../services/standIns";
 import {
@@ -23,31 +21,21 @@ function read(options: {
   readonly services?: ReturnType<typeof createFakeServices>;
   readonly standIns?: ReadonlySet<keyof Services>;
   readonly adapter?: FakeMapAdapter | null;
-  readonly withMap?: boolean;
 }): SheetPartServices {
   const {
     services = createFakeServices(),
     standIns = new Set(),
     adapter = new FakeMapAdapter(),
-    withMap = true,
   } = options;
   let result: SheetPartServices | undefined;
   function Probe() {
-    result = useSheetPartServices();
+    result = useSheetPartServices(adapter);
     return null;
   }
-  const inMap = (ui: ReactNode) =>
-    withMap ? (
-      <MapContext.Provider value={testMapContext({ adapter })}>
-        {ui}
-      </MapContext.Provider>
-    ) : (
-      ui
-    );
   render(
     <ServicesProvider services={services}>
       <StandInsContext.Provider value={standIns}>
-        {inMap(<Probe />)}
+        <Probe />
       </StandInsContext.Provider>
     </ServicesProvider>,
   );
@@ -72,7 +60,7 @@ describe("useSheetPartServices", () => {
     );
     const { result } = renderHook(
       () => ({
-        parts: useSheetPartServices(),
+        parts: useSheetPartServices(null),
         availability: useBasemapAvailability(),
       }),
       { wrapper },
@@ -116,10 +104,10 @@ describe("useSheetPartServices", () => {
     expect(onTouch.settings.persistent).toBe(touch.settings.persistent);
   });
 
-  it("hands the Save image section the map's engine, or none outside a map", () => {
+  it("hands the Save image section the map's engine it is given, or none before there is one", () => {
     const adapter = new FakeMapAdapter();
 
     expect(read({ adapter }).export.map).toBe(adapter);
-    expect(read({ withMap: false }).export.map).toBeNull();
+    expect(read({ adapter: null }).export.map).toBeNull();
   });
 });
