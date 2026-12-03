@@ -448,6 +448,15 @@ function checkGhApi(args) {
     : "gh api is allowed only as gh api 'repos/MapCairn/mapcairn/contents/<path>?ref=<sha>', with no options";
 }
 
+/**
+ * A `git grep` pattern, revision or path: not an option, not `(` or `)` (which
+ * git reads as grouping options without a dash) and not a reflog revision.
+ *
+ * @param {string} v
+ */
+const isGrepOperand = (v) =>
+  isOperand(v) && v !== "(" && v !== ")" && !v.includes("@{");
+
 /** Git options whose value git treats as optional, so it must be inline. */
 const GIT_INLINE_ONLY = ["--format", "--pretty", "--unified", "-U"];
 
@@ -758,6 +767,41 @@ const ENTRIES = [
         dashes: true,
       },
       each("git ls-files", isOperand),
+    ),
+  },
+  {
+    words: ["git", "grep"],
+    where: "anywhere",
+    check: withOptions(
+      "git grep",
+      {
+        bundle: "nilcwFIh",
+        flags: ["--no-color", "--count", "--line-number"],
+        values: {
+          "-e": isText,
+          "-A": isCount,
+          "-B": isCount,
+          "-C": isCount,
+        },
+        dashes: true,
+      },
+      (read) =>
+        read.options.has("-e") || read.operands.length > 0
+          ? each("git grep", isGrepOperand)(read)
+          : "git grep needs a pattern, as an operand or after -e",
+    ),
+  },
+  {
+    words: ["git", "ls-tree"],
+    where: "anywhere",
+    check: withOptions(
+      "git ls-tree",
+      {
+        bundle: "rldt",
+        flags: ["--name-only", "--long"],
+        dashes: true,
+      },
+      each("git ls-tree", isObject, { min: 1, max: 1 }),
     ),
   },
   {
