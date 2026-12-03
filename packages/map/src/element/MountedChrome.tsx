@@ -268,7 +268,7 @@ export function MountedChrome({
     content.engineNotice !== undefined,
     map.error,
   );
-  useShowFix(map.adapter, tools.has("locate") ? locate.fix : null);
+  useShowFix(map.adapter, locate.fix);
 
   const returnFocus = () => {
     const back = controller.takeFocusReturn();

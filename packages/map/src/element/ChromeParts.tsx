@@ -114,7 +114,8 @@ export function useChromeDirectionsPart(
 
 /**
  * Hands a render function the map the map context holds, for the parts drawn
- * inside the map region that take the map's state as properties.
+ * inside the map region that take the map's state as properties. Put it inside
+ * `MapView`.
  */
 export function ChromeMap({
   children,

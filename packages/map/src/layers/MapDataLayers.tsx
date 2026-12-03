@@ -35,8 +35,9 @@ export interface MapDataLayersProps {
  * Connects the layers session to the map adapter while the map is there: its
  * layers that are on, and a shown affected area, are drawn, and a tap on a
  * point becomes an open card. Renders nothing; the engine and the words are
- * given as properties, not read from context. The work is `createMapDataLayersBinding`'s, which has no React; this only
- * starts it when the adapter appears and stops it when the adapter goes.
+ * given as properties, not read from context. The work is
+ * `createMapDataLayersBinding`'s, which has no React; this only starts it when
+ * the adapter appears and stops it when the adapter goes.
  */
 export function MapDataLayers({
   adapter,
