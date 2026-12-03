@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildContentSecurityPolicy,
   buildHeadersFile,
+  HEALTH_BODY,
   parseDirectives,
 } from "./securityHeaders";
 
@@ -98,5 +99,22 @@ describe("buildHeadersFile", () => {
     expect(file).toContain(
       "/assets/*\n  Cache-Control: public, max-age=31536000, immutable",
     );
+  });
+
+  it("serves /health as JSON that is never cached, with the page's headers kept", () => {
+    expect(file).toContain(
+      "/health\n  Content-Type: application/json\n  Cache-Control: no-store\n",
+    );
+  });
+});
+
+describe("the /health file", () => {
+  it("is the committed static file, holding the liveness answer and nothing else", () => {
+    const shipped = readFileSync(
+      new URL("../static/health", import.meta.url),
+      "utf8",
+    );
+    expect(shipped).toBe(HEALTH_BODY);
+    expect(JSON.parse(shipped)).toEqual({ status: "ok" });
   });
 });

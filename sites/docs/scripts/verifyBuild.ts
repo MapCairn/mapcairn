@@ -29,6 +29,7 @@ import type { DocPage } from "./markdownCopies";
 import { noticeFindings } from "./noticeChecks";
 import { roadmapFindings } from "./roadmapChecks";
 import { SDK_VERSION } from "./sdkVersion";
+import { HEALTH_BODY } from "./securityHeaders";
 import { TARGETED_CLASSES } from "./targetedClasses";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
@@ -36,6 +37,26 @@ const BUILD = join(SITE, "build");
 
 /** The repository's attributions document, which publishes the bundled notices. */
 const ATTRIBUTIONS_FILE = join(SITE, "..", "..", "ATTRIBUTIONS.md");
+
+/**
+ * Findings for the `/health` endpoint: the file is the liveness answer and
+ * `_headers` gives it a JSON type, which its missing extension cannot.
+ * @param build - The build folder.
+ * @param headers - The text of the built `_headers`.
+ */
+function healthFindings(build: string, headers: string): Finding[] {
+  const findings: Finding[] = [];
+  if (
+    !headers.includes(`${BASE_URL}health\n  Content-Type: application/json`)
+  ) {
+    findings.push("_headers does not give /health a JSON type.");
+  }
+  const file = join(build, "health");
+  if (!existsSync(file) || readFileSync(file, "utf8") !== HEALTH_BODY) {
+    findings.push("/health is missing or is not the liveness answer.");
+  }
+  return findings;
+}
 
 /**
  * The most gzip-compressed script, in bytes, a documentation page may load
@@ -147,6 +168,7 @@ export function verifyBuild(
     findings.push(`${from} links to ${href}, which was not built.`);
   }
   const headers = readFileSync(join(build, "_headers"), "utf8");
+  findings.push(...healthFindings(build, headers));
   for (const page of htmlFiles(build)) {
     const html = readFileSync(join(build, page), "utf8");
     markup.push(html);
