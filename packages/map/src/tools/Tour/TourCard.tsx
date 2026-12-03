@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  type DefinitionText,
-  type MessageCatalogue,
-  resolveText,
-  type TourState,
-  type TourStep,
+import type {
+  DefinitionText,
+  MessageCatalogue,
+  TourState,
+  TourStep,
 } from "@mapcairn/core";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FocusTargets } from "../../chrome/focusTargets";
 import type { MapController, TourView } from "../../controller/types";
 import { Leaf } from "../../lit/Leaf";
 import type { Announce } from "../../ui/LiveRegion";
 import type { TourCardElement } from "./TourCardElement";
-import { type TourCardCopy, tourCardContent } from "./tourCardContent";
+import { createTourCardBehaviour, leaveTourCard } from "./tourCardBehaviour";
+import { createTourCardContent, type TourCardCopy } from "./tourCardContent";
 import { tourCardPart } from "./tourCardPart";
 
 export type { TourCardCopy } from "./tourCardContent";
@@ -95,11 +95,6 @@ export interface TourCardProps {
   readonly hidden: boolean;
 }
 
-/** Whether focus is inside the card now. */
-function holdsFocus(card: Element | null): boolean {
-  return card?.contains(card.ownerDocument.activeElement) ?? false;
-}
-
 /**
  * The first-visit tour's card: the welcome card, a step, or the ending. It is
  * a region named by its heading, not a dialog, because nothing is modal.
@@ -131,70 +126,49 @@ export function TourCard({
   hidden,
 }: TourCardProps) {
   const cardRef = useRef<TourCardElement>(null);
-  const handledFocus = useRef(0);
-  const [announced, setAnnounced] = useState(false);
+  const [behaviour] = useState(createTourCardBehaviour);
+  const [contentOf] = useState(createTourCardContent);
   const { state, step, focusRequest } = tour;
-  // A new object would draw the card again on every commit, so the words are
-  // rebuilt only when what they depend on changes.
-  const content = useMemo(
-    () => tourCardContent(messages, { state, step, welcome, ending }),
-    [messages, state, step, welcome, ending],
-  );
-
-  useEffect(() => {
-    if (state.status === "welcome" && !announced) {
-      setAnnounced(true);
-      announce(resolveText(messages, welcome.announcement));
-    }
-  }, [state.status, announced, announce, welcome.announcement, messages]);
-
-  useEffect(() => {
-    const heading = cardRef.current?.heading;
-    if (focusRequest <= handledFocus.current || hidden || !heading) {
-      return;
-    }
-    heading.focus();
-    if (heading.ownerDocument.activeElement === heading) {
-      handledFocus.current = focusRequest;
-    }
-  });
+  const content = contentOf(messages, { state, step, welcome, ending });
 
   // Runs before the browser applies `inert`, while focus is still in the card.
-  useLayoutEffect(() => {
-    if (hidden && holdsFocus(cardRef.current)) {
-      restoreFocus(null);
-    }
-  }, [hidden, restoreFocus]);
+  useLayoutEffect(
+    () =>
+      behaviour.beforePaint({
+        hidden,
+        card: cardRef.current,
+        restoreFocus,
+      }),
+    [behaviour, hidden, restoreFocus],
+  );
 
-  const target = step?.target;
-  useEffect(() => {
-    const element = target ? elementFor(target) : null;
-    if (!element) {
-      return;
-    }
-    element.setAttribute("data-tour-highlight", "true");
-    element.scrollIntoView({
-      block: "nearest",
-      behavior: reducedMotion ? "auto" : "smooth",
-    });
-    return () => {
-      element.removeAttribute("data-tour-highlight");
-    };
-  }, [target, elementFor, reducedMotion]);
+  useEffect(() =>
+    behaviour.afterPaint({
+      state,
+      step,
+      focusRequest,
+      hidden,
+      heading: cardRef.current?.heading ?? null,
+      messages,
+      announce,
+      welcomeAnnouncement: welcome.announcement,
+      reducedMotion,
+      elementFor,
+    }),
+  );
+
+  useEffect(() => behaviour.release, [behaviour]);
 
   if (content === null) {
     return null;
   }
 
-  const leave = (action: () => void) => {
-    const hadFocus = holdsFocus(cardRef.current);
-    action();
-    if (hadFocus) {
-      restoreFocus(null);
-    }
-  };
   const dismiss = () =>
-    leave(state.status === "ended" ? tour.close : tour.skip);
+    leaveTourCard(
+      cardRef.current,
+      restoreFocus,
+      state.status === "ended" ? tour.close : tour.skip,
+    );
 
   return (
     <Leaf

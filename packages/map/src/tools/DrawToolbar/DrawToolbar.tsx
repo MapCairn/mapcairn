@@ -7,6 +7,7 @@ import { Leaf } from "../../lit/Leaf";
 import type { DrawToolbarElement } from "./DrawToolbarElement";
 import type { DrawToolbarContent } from "./drawToolbarContent";
 import { drawToolbarPart } from "./drawToolbarPart";
+import { registerDrawToolbarTargets } from "./drawToolbarTargets";
 import type { UseDraw } from "./useDraw";
 
 /** Props for {@link DrawToolbar}. */
@@ -64,12 +65,8 @@ export interface DrawToolbarProps {
 export function DrawToolbar({ focus, ...toolbar }: DrawToolbarProps) {
   const toolbarRef = useRef<DrawToolbarElement>(null);
 
-  // The Shapes button is the element's own node, so it exists once the element
-  // (a child, whose layout effect ran first) has drawn. The registry ignores a
-  // control that has left the page, so nothing is undone when the toolbar goes.
-  useLayoutEffect(() => {
-    focus.register("draw-shapes", toolbarRef.current?.shapesButton ?? null);
-  });
+  // The element (a child, whose layout effect ran first) has drawn by now.
+  useLayoutEffect(() => registerDrawToolbarTargets(focus, toolbarRef.current));
 
   return (
     <Leaf part={drawToolbarPart} props={toolbar} elementRef={toolbarRef} />

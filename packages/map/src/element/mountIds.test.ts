@@ -12,11 +12,8 @@ import {
 
 afterEach(destroyMounted);
 
-/** The prefix of a map, with the underscore React puts before its own ids. */
-const PREFIXED = /^_?(mc[a-z0-9]+-)/;
-
-/** An id React made with the root's `identifierPrefix`. */
-const MADE_BY_REACT = /^_mc[a-z0-9]+-r_[a-z0-9]+_$/;
+/** The prefix of a map, which every id of the map starts with. */
+const PREFIXED = /^(mc[a-z0-9]+-)/;
 
 /** Every id inside `element`. */
 function idsIn(element: HTMLElement): readonly string[] {
@@ -78,14 +75,13 @@ describe("the ids of two maps on one page", () => {
     expect(secondPrefixes.has("")).toBe(false);
   });
 
-  it("include ids that React made, with the prefix of their own map", async () => {
+  it("include the chrome's ids, which carry the prefix too", async () => {
     const first = await drawWithSheet("One");
     const second = await drawWithSheet("Two");
 
-    expect(idsIn(first).filter((id) => MADE_BY_REACT.test(id))).not.toEqual([]);
-    expect(idsIn(second).filter((id) => MADE_BY_REACT.test(id))).not.toEqual(
-      [],
-    );
+    for (const element of [first, second]) {
+      expect(idsIn(element).some((id) => id.includes("-chrome"))).toBe(true);
+    }
   });
 });
 

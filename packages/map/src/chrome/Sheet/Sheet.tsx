@@ -5,14 +5,13 @@ import type {
   MessageCatalogue,
   SheetDetent,
 } from "@mapcairn/core";
-import { type Ref, useImperativeHandle, useMemo, useRef } from "react";
-import { useScopedId } from "../../ids/useScopedId";
+import { type Ref, useImperativeHandle, useRef, useState } from "react";
 import { Leaf } from "../../lit/Leaf";
 import type { Announce } from "../../ui";
 import type { SheetElement } from "./SheetElement";
 import type { SheetBody } from "./sheetBody";
 import { sheetPart } from "./sheetPart";
-import { sheetWords } from "./sheetWords";
+import { createSheetWords } from "./sheetWords";
 
 /** What the sheet can be asked of the Pin section's card. */
 export interface PinCardHandle {
@@ -30,6 +29,8 @@ export interface SheetProps {
   readonly reducedMotion: boolean;
   /** The element id, for `aria-controls` on the control that opens it. */
   readonly id: string;
+  /** What the ids inside the sheet are made from: unique on the page, and the same for as long as the sheet is. */
+  readonly idPrefix: string;
   /** Whether the sheet is shown. */
   readonly open: boolean;
   /** The heading text, which also names the dialog or region. */
@@ -97,9 +98,8 @@ export interface SheetProps {
  *   browser.
  */
 export function Sheet({ pinCardRef, ...sheet }: SheetProps) {
-  const idPrefix = useScopedId("sheet");
   const element = useRef<SheetElement>(null);
-  const words = useMemo(() => sheetWords(sheet.messages), [sheet.messages]);
+  const [wordsOf] = useState(createSheetWords);
   useImperativeHandle(
     pinCardRef,
     () => ({ focusCard: () => element.current?.focusCard() }),
@@ -109,7 +109,7 @@ export function Sheet({ pinCardRef, ...sheet }: SheetProps) {
   return (
     <Leaf
       part={sheetPart}
-      props={{ ...sheet, idPrefix, words }}
+      props={{ ...sheet, words: wordsOf(sheet.messages) }}
       elementRef={element}
     />
   );

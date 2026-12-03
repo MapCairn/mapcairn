@@ -99,6 +99,7 @@ function setup(
   return {
     props: {
       id: "map-options-sheet",
+      idPrefix: "map-options-sheet-parts",
       open: true,
       title: "Map options",
       onClose: vi.fn(),

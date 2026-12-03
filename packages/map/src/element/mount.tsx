@@ -195,14 +195,13 @@ export function mountMapCairn(
       MARKER,
       valid.label === undefined ? "unlabelled" : "labelled",
     );
-    // React's own ids (the chrome still asks for some) take the map's prefix.
-    const root = createRoot(element, { identifierPrefix: ids.prefix });
+    const root = createRoot(element);
     root.render(
       <MountedServicesProvider
         services={services}
+        ids={ids}
         messageStore={messageStore}
         basemapAvailability={basemapAvailability}
-        ids={ids}
       >
         <StandInsContext.Provider value={standIns}>
           <LiveRegions live={sessions.live} announce={sessions.announce}>

@@ -12,12 +12,25 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { useCallback, useRef, useState } from "react";
+import {
+  Fragment,
+  type ReactNode,
+  StrictMode,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFocusTargets, type FocusTargets } from "../../chrome";
 import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider, useMessages, usePreferences } from "../../services";
-import { LiveRegionProvider, useAnnounce } from "../../ui/LiveRegion";
+import {
+  type Announce,
+  LiveRegionProvider,
+  LiveRegions,
+  useAnnounce,
+} from "../../ui/LiveRegion";
+import { createLiveAnnouncer } from "../../ui/LiveRegion/liveAnnouncer";
 import { TourCard, type TourCardProps, type TourCardTour } from "./TourCard";
 import { elementHost } from "./TourCard.css";
 import { layersOn, useControlledTour } from "./tourControllerHarness";
@@ -111,8 +124,38 @@ function Harness({
   );
 }
 
+/** Live regions that also tell `onAnnounce` each text, before the announcer's own throttle and de-duplication. */
+function ListenedLiveRegions({
+  onAnnounce,
+  children,
+}: {
+  onAnnounce: (text: string) => void;
+  children: ReactNode;
+}) {
+  const [live] = useState(createLiveAnnouncer);
+  const announce = useCallback<Announce>(
+    (message, options) => {
+      onAnnounce(typeof message === "string" ? message : "");
+      live.announce(typeof message === "string" ? message : "", options);
+    },
+    [live, onAnnounce],
+  );
+  return (
+    <LiveRegions live={live} announce={announce}>
+      {children}
+    </LiveRegions>
+  );
+}
+
 function renderTour(
-  options: { offer?: boolean; persistent?: boolean; hidden?: boolean } = {},
+  options: {
+    offer?: boolean;
+    persistent?: boolean;
+    hidden?: boolean;
+    strict?: boolean;
+    /** Called with the text of every announcement made, as it is made. */
+    onAnnounce?: (text: string) => void;
+  } = {},
   services = createFakeServices(),
 ) {
   const focusMap = vi.fn();
@@ -121,12 +164,24 @@ function renderTour(
     // A visitor who answered this version is not offered the tour again.
     services.settings.set({ tourSeen: 2 });
   }
+  const Mode = options.strict ? StrictMode : Fragment;
+  const harness = (
+    <Harness initiallyHidden={options.hidden ?? false} focus={focus} />
+  );
   const view = render(
-    <ServicesProvider services={services}>
-      <LiveRegionProvider messages={services.messages}>
-        <Harness initiallyHidden={options.hidden ?? false} focus={focus} />
-      </LiveRegionProvider>
-    </ServicesProvider>,
+    <Mode>
+      <ServicesProvider services={services}>
+        {options.onAnnounce ? (
+          <ListenedLiveRegions onAnnounce={options.onAnnounce}>
+            {harness}
+          </ListenedLiveRegions>
+        ) : (
+          <LiveRegionProvider messages={services.messages}>
+            {harness}
+          </LiveRegionProvider>
+        )}
+      </ServicesProvider>
+    </Mode>,
   );
   return { ...view, services, focusMap, focus };
 }
@@ -141,6 +196,23 @@ describe("TourCard", () => {
     expect(welcome).toHaveTextContent("A short tour shows how.");
     expect(document.activeElement).toBe(document.body);
     await waitFor(() => expect(polite()).toBe("A short tour is available."));
+  });
+
+  it("under StrictMode, whose effects run, clean up and run again, announces the welcome once and rings the control once", async () => {
+    const spoken = vi.fn();
+    renderTour({ strict: true, onAnnounce: spoken });
+    await waitFor(() => expect(polite()).toBe("A short tour is available."));
+    const control = screen.getByRole("button", { name: "Map options" });
+    const scroll = vi.fn();
+    control.scrollIntoView = scroll;
+
+    fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+
+    expect(spoken).toHaveBeenCalledExactlyOnceWith(
+      "A short tour is available.",
+    );
+    expect(scroll).toHaveBeenCalledOnce();
+    expect(control.getAttribute("data-tour-highlight")).toBe("true");
   });
 
   it("shows nothing when the tour is not offered", () => {
@@ -160,6 +232,18 @@ describe("TourCard", () => {
         .getByRole("button", { name: "Map options" })
         .getAttribute("data-tour-highlight"),
     ).toBe("true");
+  });
+
+  it("takes the ring off the control when the card goes in the middle of a step", () => {
+    renderTour();
+    fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+    const control = screen.getByRole("button", { name: "Map options" });
+    expect(control.getAttribute("data-tour-highlight")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Skip tour" }));
+
+    expect(card()).toBeNull();
+    expect(control.hasAttribute("data-tour-highlight")).toBe(false);
   });
 
   it("advances when the person does the step, keeping their focus and announcing the next", async () => {

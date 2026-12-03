@@ -9,6 +9,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import {
+  createReadoutContent,
   type ReadoutContentInputs,
   readoutContent,
   SCALE_BAR_MAX_WIDTH_PX,
@@ -147,5 +148,38 @@ describe("readoutContent: the coordinates and the zoom", () => {
 
     // A right-to-left catalogue isolates the figure inside the sentence.
     expect(coordinates?.zoom?.shown).toBe("z ⁨12.5⁩");
+  });
+});
+
+describe("createReadoutContent", () => {
+  const inputs: ReadoutContentInputs = {
+    messages: new FakeMessageCatalogue(),
+    landmarkName: "Map scale",
+    metresPerPixel: METRES_PER_PIXEL,
+    units: "metric",
+    latlng: LATLNG,
+    zoom: 12,
+  };
+
+  it("gives the same object while every input is the same, as the readout draws again on a new one", () => {
+    const contentOf = createReadoutContent();
+
+    const first = contentOf(inputs);
+
+    expect(contentOf({ ...inputs })).toBe(first);
+  });
+
+  it.each([
+    ["the catalogue", { messages: new FakeMessageCatalogue() }],
+    ["the landmark's name", { landmarkName: "Scale" }],
+    ["the resolution", { metresPerPixel: METRES_PER_PIXEL * 2 }],
+    ["the units", { units: "imperial" }],
+    ["the position", { latlng: null }],
+    ["the zoom", { zoom: undefined }],
+  ] as const)("gives a new object when %s changes", (_name, change) => {
+    const contentOf = createReadoutContent();
+    const first = contentOf(inputs);
+
+    expect(contentOf({ ...inputs, ...change })).not.toBe(first);
   });
 });

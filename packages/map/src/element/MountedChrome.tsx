@@ -8,7 +8,6 @@ import {
 import {
   type ReactNode,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -27,6 +26,8 @@ import {
 import type { MapController } from "../controller/types";
 import { useReadingDirection } from "../hooks/useReadingDirection";
 import { useMap } from "../host";
+import { chromeIdsOf } from "../ids/chromeIds";
+import { useScopedId } from "../ids/useScopedId";
 import { type DataLayers, MapKey, useIdentifyFeedback } from "../layers";
 import {
   useMessages,
@@ -49,6 +50,7 @@ import {
 import { StatusMessage, useAnnounce } from "../ui";
 import {
   type BottomCentreUse,
+  bottomCentreKey,
   chromeSlots,
   createChromeWords,
   creditsOf,
@@ -147,9 +149,7 @@ export function MountedChrome({
   const routing = useRoutingProvider();
   const searchProvider = useSearchProvider();
   const suggestionProvider = useSuggestionProvider();
-  const sheetId = useId();
-  const creditsId = useId();
-  const keyId = useId();
+  const ids = chromeIdsOf(useScopedId("chrome"));
   const readingDirection = useReadingDirection();
   const focus = useFocusTargets(map.focusMap);
   const announce = useAnnounce();
@@ -293,7 +293,7 @@ export function MountedChrome({
     cursor,
     onCursorLeave,
     direction: readingDirection,
-    ids: { sheet: sheetId, credits: creditsId, key: keyId },
+    ids,
     lookingUp,
     tour: tourParts,
     onNoticeAction,
@@ -333,7 +333,8 @@ export function MountedChrome({
             session={session}
             chromeState={chromeState}
             direction={readingDirection}
-            id={sheetId}
+            id={ids.sheet}
+            idPrefix={ids.sheetParts}
             title={sheetTitleOf(
               state.sheetGroup,
               hasMapOptions,
@@ -388,17 +389,12 @@ function BottomCentreItem({ use }: { readonly use: BottomCentreUse }) {
   }
 }
 
-/** The key a use is drawn under, so a different banner starts afresh. */
-function keyOf(use: BottomCentreUse): string {
-  return use.kind === "banner" ? use.banner.key : use.kind;
-}
-
 /** What the bottom centre draws: a banner, the toolbars in use and the lookup's status. */
 function BottomCentre({ uses }: { readonly uses: readonly BottomCentreUse[] }) {
   return (
     <>
       {uses.map((use) => (
-        <BottomCentreItem key={keyOf(use)} use={use} />
+        <BottomCentreItem key={bottomCentreKey(use)} use={use} />
       ))}
     </>
   );
