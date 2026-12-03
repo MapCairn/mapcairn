@@ -14,12 +14,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
-  activeMessages,
   createActiveMessageSource,
   type LanguageLoad,
 } from "./activeMessageSource";
-
-export { activeMessages, type LanguageLoad };
 
 /** The active catalogue, or null outside {@link ActiveMessagesProvider}. */
 export const ActiveMessagesContext = createContext<MessageCatalogue | null>(
@@ -65,16 +62,22 @@ export function ActiveMessagesProvider({
   readonly services: Services;
   /**
    * The store the page made and keeps up to date, which is read in place of one
-   * of the provider's own and is not handed these services. Read once, when
-   * the provider mounts.
+   * of the provider's own and is not handed these services. Another store
+   * given later is read from then on.
    */
   readonly store?: MessageStore;
   readonly children: ReactNode;
 }) {
   const { messages, languages, settings, preferences } = services;
-  const [source] = useState(() =>
-    createActiveMessageSource(services, pageStore),
-  );
+  const [held, setHeld] = useState(() => ({
+    pageStore,
+    source: createActiveMessageSource(services, pageStore),
+  }));
+  let { source } = held;
+  if (held.pageStore !== pageStore) {
+    source = createActiveMessageSource(services, pageStore);
+    setHeld({ pageStore, source });
+  }
   useEffect(() => {
     source.sync({ messages, languages, settings, preferences });
   }, [source, messages, languages, settings, preferences]);

@@ -23,7 +23,10 @@ export interface BasemapAvailabilityStore {
   readonly markUnavailable: (id: string) => void;
   /** Marks one basemap, or every basemap when no id is given, available again. */
   readonly clear: (id?: string) => void;
-  /** Drops the pending timers. Call it when the map goes. */
+  /**
+   * Drops the pending timers and ends the store: a basemap marked after this
+   * stays available, and starts no timer. Call it when the map goes.
+   */
   readonly dispose: () => void;
 }
 
@@ -31,6 +34,7 @@ export interface BasemapAvailabilityStore {
 export function createBasemapAvailabilityStore(): BasemapAvailabilityStore {
   const store = createSessionStore<ReadonlySet<string>>(new Set());
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  let disposed = false;
 
   function forget(id: string): void {
     clearTimeout(timers.get(id));
@@ -51,6 +55,9 @@ export function createBasemapAvailabilityStore(): BasemapAvailabilityStore {
     getSnapshot: store.getSnapshot,
     subscribe: store.subscribe,
     markUnavailable(id) {
+      if (disposed) {
+        return;
+      }
       forget(id);
       timers.set(
         id,
@@ -78,6 +85,7 @@ export function createBasemapAvailabilityStore(): BasemapAvailabilityStore {
       }
     },
     dispose() {
+      disposed = true;
       for (const timer of timers.values()) {
         clearTimeout(timer);
       }

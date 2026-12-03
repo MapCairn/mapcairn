@@ -12,10 +12,7 @@ import {
 import {
   type BasemapAvailabilityStore,
   createBasemapAvailabilityStore,
-  UNAVAILABLE_FOR_MS,
 } from "./basemapAvailabilityStore";
-
-export { UNAVAILABLE_FOR_MS };
 
 /** What {@link useBasemapAvailability} returns. */
 export interface BasemapAvailability {
@@ -23,7 +20,7 @@ export interface BasemapAvailability {
   readonly unavailable: ReadonlySet<string>;
   /**
    * Marks a basemap unavailable. The mark lapses after
-   * {@link UNAVAILABLE_FOR_MS}, so a provider that recovers returns without a
+   * a few minutes (`UNAVAILABLE_FOR_MS`), so a provider that recovers returns without a
    * reload, and marking it again restarts that time.
    */
   readonly markUnavailable: (id: string) => void;
@@ -55,7 +52,7 @@ export function BasemapAvailabilityProvider({
   useEffect(
     () => () => {
       if (pageStore === undefined) {
-        ownStore.dispose();
+        ownStore.clear();
       }
     },
     [pageStore, ownStore],

@@ -85,6 +85,19 @@ describe("createBasemapAvailabilityStore", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it("ignores a basemap marked after it was disposed, and starts no timer", () => {
+    const store = createBasemapAvailabilityStore();
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.dispose();
+
+    store.markUnavailable("osm");
+
+    expect(store.getSnapshot().size).toBe(0);
+    expect(listener).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("keeps the marks of one store apart from another's", () => {
     const first = createBasemapAvailabilityStore();
     const second = createBasemapAvailabilityStore();
