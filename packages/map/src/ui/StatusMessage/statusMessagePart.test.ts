@@ -15,6 +15,7 @@ import { definePrivateElements } from "../../lit/elements";
 import { type MountedLeaf, mountLeaf } from "../../lit/mountLeaf";
 import type { PrivateElementTags } from "../../lit/privateElements";
 import { elementHost } from "./StatusMessage.css";
+import type { StatusMessageElement } from "./StatusMessageElement";
 import { statusMessagePart } from "./statusMessagePart";
 import type { StatusMessageProps } from "./statusMessageProps";
 
@@ -111,5 +112,30 @@ describe("statusMessagePart", () => {
     });
 
     expect(focusFallback).toHaveBeenCalledOnce();
+  });
+});
+
+describe("statusMessagePart.configure", () => {
+  function configured(props: Partial<StatusMessageProps>) {
+    const element = { autoDismissMs: 6000 } as StatusMessageElement;
+    statusMessagePart.configure(element, {
+      variant: "info",
+      children: "Link copied",
+      dismissLabel: "Dismiss",
+      onDismiss: () => undefined,
+      ...props,
+    });
+    return element;
+  }
+
+  it("hands the element the variant and the delay it is given", () => {
+    const element = configured({ variant: "error", autoDismissMs: 1234 });
+
+    expect(element.variant).toBe("error");
+    expect(element.autoDismissMs).toBe(1234);
+  });
+
+  it("keeps the element's own delay when it is given none", () => {
+    expect(configured({}).autoDismissMs).toBe(6000);
   });
 });

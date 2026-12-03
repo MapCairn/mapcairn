@@ -53,7 +53,7 @@ interface MountOptions {
   readonly onBlur?: () => void;
 }
 
-/** A pill made as its React part makes it: every property handed over, then drawn. */
+/** A pill made as `searchPillPart` makes it: every property handed over, then drawn. */
 async function mountPill({
   services = createFakeServices(),
   getBias,

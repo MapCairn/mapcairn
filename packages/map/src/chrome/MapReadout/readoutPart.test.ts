@@ -11,6 +11,7 @@ import { definePrivateElements } from "../../lit/elements";
 import { type MountedLeaf, mountLeaf } from "../../lit/mountLeaf";
 import type { PrivateElementTags } from "../../lit/privateElements";
 import { elementHost } from "./MapReadout.css";
+import type { ReadoutElement } from "./ReadoutElement";
 import { type ReadoutPartProps, readoutPart } from "./readoutPart";
 import { createReadoutPartProps } from "./readoutPartProps";
 import type { MapReadoutProps } from "./readoutProps";
@@ -108,5 +109,28 @@ describe("the readout as a part", () => {
     redraw({ view: { ...DEFAULT_FAKE_VIEW, zoom: 13 } });
     expect(element.textContent?.includes("z 13")).toBe(showZoom);
     expect(element.textContent).toContain(formatLatLng(LATLNG));
+  });
+});
+
+describe("readoutPart.configure", () => {
+  it("hands the element the content, the zoom, the host, the motion preference and the leave callback", () => {
+    const element = {} as ReadoutElement;
+    const hostElement = document.createElement("div");
+    const onCursorLeave = () => undefined;
+    const content = {} as ReadoutPartProps["content"];
+
+    readoutPart.configure(element, {
+      content,
+      view: { ...DEFAULT_FAKE_VIEW, zoom: 7.5 },
+      hostElement,
+      reducedMotion: true,
+      onCursorLeave,
+    });
+
+    expect(element.content).toBe(content);
+    expect(element.zoom).toBe(7.5);
+    expect(element.hostElement).toBe(hostElement);
+    expect(element.reducedMotion).toBe(true);
+    expect(element.onCursorLeave).toBe(onCursorLeave);
   });
 });

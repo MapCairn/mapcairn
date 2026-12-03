@@ -90,8 +90,8 @@ export interface MapViewProps {
   /**
    * The position under a mouse or pen, at most once per frame, or null when
    * it leaves the map. For the cursor coordinates readout; touch is ignored.
-   * Leaving the map for `MapReadout` reports nothing, so the coordinates stay
-   * put while the readout grows under the pointer: pass `MapReadout` an
+   * Leaving the map for the readout reports nothing, so the coordinates stay
+   * put while the readout grows under the pointer: pass the readout an
    * `onCursorLeave` that clears the position, or it stays shown after the
    * pointer leaves the readout.
    */
