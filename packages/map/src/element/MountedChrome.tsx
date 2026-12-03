@@ -27,7 +27,6 @@ import { chromeIdsOf } from "../ids/chromeIds";
 import { useScopedId } from "../ids/useScopedId";
 import { type DataLayers, useIdentifyFeedback } from "../layers";
 import { Leaf } from "../lit/Leaf";
-import { useLoadedPrivateElements } from "../lit/usePrivateElements";
 import { useSheetPartServices } from "../panels";
 import {
   useMessages,
@@ -161,7 +160,6 @@ export function MountedChrome({
     directions: useDirectionsServiceReads(),
     parts: useSheetPartServices(map.adapter),
   };
-  const elements = useLoadedPrivateElements();
   const state = useSyncExternalStore(
     controller.subscribe,
     controller.getState,
@@ -194,15 +192,16 @@ export function MountedChrome({
   // layout effect after the element has drawn (a child's effects run first), and
   // taken out when this chrome goes: the region's life is this component's, not
   // the element's, which can be moved in the page.
-  const chromeReady = elements.status === "ready";
   useLayoutEffect(() => {
-    const box = chromeReady ? chromeRef.current?.backgroundBox : null;
+    const box = chromeRef.current?.backgroundBox;
     if (!box) {
-      return;
+      throw new Error(
+        "The chrome element has no box for the map to draw into.",
+      );
     }
     region.mount(box);
     return region.unmount;
-  }, [region, chromeReady]);
+  }, [region]);
   // After the effects of what is connected to the engine, which the owner's
   // `ready` promise relies on: the engine is reported as drawing only once the
   // interface around it is in place.

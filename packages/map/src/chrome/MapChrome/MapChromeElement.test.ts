@@ -1,15 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  BUILT_IN_BASEMAP_CATALOGUE,
+  createFakeServices,
   DEFAULT_FAKE_VIEW,
   FakeMessageCatalogue,
   type TourState,
+  type TourStep,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import { mountLeaf } from "../../lit/mountLeaf";
+import type { DrawToolbarElement } from "../../tools/DrawToolbar/DrawToolbarElement";
+import { drawToolbarContent } from "../../tools/DrawToolbar/drawToolbarContent";
+import type { UseDraw } from "../../tools/DrawToolbar/useDraw";
+import type { SearchPillElement } from "../../tools/SearchPill/SearchPillElement";
+import { searchPillContent } from "../../tools/SearchPill/searchPillContent";
+import { creditsContent } from "../Attribution/creditsContent";
 import { endStackContent } from "../EndStack";
 import { createFocusTargets } from "../focusTargets";
+import type { SheetElement } from "../Sheet/SheetElement";
 import { type ChromePartProps, chromePart } from "./chromePart";
 import type { ChromeSession, ChromeState } from "./chromeSession";
 import { createChromeSession } from "./chromeSession";
@@ -366,31 +376,31 @@ describe("what the element tells the session", () => {
   });
 });
 
-describe("the tour card", () => {
-  const welcome: TourState = { status: "welcome", step: 0 } as TourState;
-  const tourProps = (hidden: boolean, restore = vi.fn()) => ({
-    messages,
-    announce: vi.fn(),
-    reducedMotion: false,
-    focus: { ...focus, restore },
-    tour: {
-      state: welcome,
-      step: null,
-      focusRequest: 0,
-      start: () => {},
-      next: () => {},
-      skip: () => {},
-      close: () => {},
-    },
-    welcome: {
-      heading: "New here?",
-      text: "A short tour shows how.",
-      announcement: "A short tour is available.",
-    },
-    ending: { heading: "Finished", text: "Help can start it again." },
-    hidden,
-  });
+const welcome: TourState = { status: "welcome", step: 0 } as TourState;
+const tourProps = (hidden: boolean, restore = vi.fn()) => ({
+  messages,
+  announce: vi.fn(),
+  reducedMotion: false,
+  focus: { ...focus, restore },
+  tour: {
+    state: welcome,
+    step: null,
+    focusRequest: 0,
+    start: () => {},
+    next: () => {},
+    skip: () => {},
+    close: () => {},
+  },
+  welcome: {
+    heading: "New here?",
+    text: "A short tour shows how.",
+    announcement: "A short tour is available.",
+  },
+  ending: { heading: "Finished", text: "Help can start it again." },
+  hidden,
+});
 
+describe("the tour card", () => {
   it("draws the card in its own slot, on the side the tour names", () => {
     const { element } = mount(
       props({ tour: tourProps(false), tourSide: "end" }),
@@ -434,6 +444,333 @@ describe("the tour card", () => {
 
     expect(announce).toHaveBeenCalledExactlyOnceWith(
       "A short tour is available.",
+    );
+  });
+
+  /** A running step that rings the control `elementFor` finds under "measure". */
+  const runningTour = (
+    elementFor: (name: string) => HTMLElement | null,
+    reducedMotion = false,
+    focusRequest = 0,
+  ) => {
+    const given = tourProps(false);
+    return {
+      ...given,
+      reducedMotion,
+      focus: { ...given.focus, element: elementFor },
+      tour: {
+        ...given.tour,
+        focusRequest,
+        state: { status: "running", step: 0, steps: 2 } as TourState,
+        step: {
+          id: "measure",
+          heading: "Measure",
+          text: "Press the measure button.",
+          target: "measure",
+        } as unknown as TourStep,
+      },
+    };
+  };
+
+  const control = () => {
+    const button = document.createElement("button");
+    button.scrollIntoView = vi.fn();
+    document.body.append(button);
+    return button;
+  };
+
+  it("rings the step's control once the card has drawn, moving as the motion preference says", () => {
+    const button = control();
+    const elementFor = vi.fn((name: string) =>
+      name === "measure" ? button : null,
+    );
+    mount(props({ tour: runningTour(elementFor, true) }));
+
+    expect(elementFor).toHaveBeenCalledWith("measure");
+    expect(button.getAttribute("data-tour-highlight")).toBe("true");
+    expect(button.scrollIntoView).toHaveBeenCalledWith({
+      block: "nearest",
+      behavior: "auto",
+    });
+    button.remove();
+  });
+
+  it("moves focus to the card's heading when the step asks, once it has drawn", () => {
+    const leaf = mount(props({ tour: runningTour(() => null) }));
+    leaf.update(props({ tour: runningTour(() => null, false, 1) }));
+    const heading = leaf.element.querySelector(
+      `${tags.tour} h2, ${tags.tour} h3`,
+    );
+
+    expect(heading).not.toBeNull();
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it("takes the ring off when the tour goes", () => {
+    const button = control();
+    const leaf = mount(
+      props({
+        tour: runningTour((name) => (name === "measure" ? button : null)),
+      }),
+    );
+    expect(button.hasAttribute("data-tour-highlight")).toBe(true);
+
+    leaf.update(props());
+
+    expect(button.hasAttribute("data-tour-highlight")).toBe(false);
+    expect(slot(leaf.element, "tour")).toBeNull();
+    button.remove();
+  });
+
+  it("takes the ring off when the chrome leaves the page", () => {
+    const button = control();
+    const leaf = mount(
+      props({
+        tour: runningTour((name) => (name === "measure" ? button : null)),
+      }),
+    );
+
+    leaf.element.remove();
+
+    expect(button.hasAttribute("data-tour-highlight")).toBe(false);
+    button.remove();
+  });
+});
+
+const search: NonNullable<ChromePartProps["topStart"]> = {
+  focus,
+  content: searchPillContent(messages, "Search"),
+  messages,
+  announce: () => {},
+  searchProvider: createFakeServices().search,
+  onSelect: () => {},
+};
+
+const credits: NonNullable<ChromePartProps["bottomEnd"]> = {
+  content: creditsContent({
+    basemap: BUILT_IN_BASEMAP_CATALOGUE.resolve("liberty"),
+    layerCredits: [],
+    aboutLink: undefined,
+    messages,
+    regionName: "Credits",
+  }),
+  regionId: "credits-1",
+  started: true,
+  view: DEFAULT_FAKE_VIEW,
+  reducedMotion: true,
+  onUserZoom: () => () => {},
+};
+
+const mapKey: NonNullable<ChromePartProps["mapKey"]> = {
+  content: null,
+  idPrefix: "key-1",
+  viewport: { width: 1280, height: 720 },
+};
+
+const sheet: NonNullable<ChromePartProps["sheet"]> = {
+  messages,
+  announce: () => {},
+  reducedMotion: true,
+  id: "sheet-1",
+  idPrefix: "parts-1",
+  open: true,
+  title: "Map options",
+  onClose: () => {},
+  detent: "half",
+  onDetentChange: () => {},
+  layout: "sheet",
+  viewportHeight: 800,
+  publishSheetTop: () => {},
+  publishSheetDetent: () => {},
+  publishPanelEdge: () => {},
+};
+
+/** Only what the toolbar's part reads of the drawing state. */
+const drawing = {
+  mode: "polygon",
+  draft: null,
+  selected: null,
+  selection: null,
+  status: "Nothing drawn yet",
+  measure: "",
+  issueMessage: "",
+  canUndo: false,
+  canRedo: false,
+} as unknown as UseDraw;
+
+const drawUse = {
+  kind: "draw",
+  props: {
+    focus,
+    content: drawToolbarContent(messages, "Drawing"),
+    messages,
+    direction: "ltr",
+    draw: drawing,
+    onDone: () => {},
+    onOpenShapes: () => {},
+  },
+} as const;
+
+const everything = (overrides: Partial<ChromePartProps> = {}) =>
+  props({
+    topStart: search,
+    endStack,
+    sheet,
+    mapKey,
+    bottomStart: readout,
+    bottomCentre: [drawUse],
+    bottomEnd: credits,
+    ...overrides,
+  });
+
+describe("every part together", () => {
+  it("draws the slots and the sheet in reading order, with the map's box after the sheet and before the key", () => {
+    const { element } = mount(everything({ tour: tourProps(false) }));
+
+    expect(slotNames(element)).toEqual([
+      "top-start",
+      "tour",
+      "end-stack",
+      tags.sheet,
+      "main",
+      "map-key",
+      "bottom-start",
+      "bottom-centre",
+      "bottom-end",
+    ]);
+  });
+
+  it("hands the session every slot, then attaches, once each", () => {
+    const session = recordingSession();
+    mount(everything({ session, tour: tourProps(false) }));
+
+    expect(session.calls.slice(0, 8)).toEqual([
+      "slot top-start set",
+      "slot tour set",
+      "slot map-key set",
+      "slot end-stack set",
+      "slot bottom-start set",
+      "slot bottom-centre set",
+      "slot bottom-end set",
+      "attach",
+    ]);
+    expect([...session.slots.keys()]).toHaveLength(7);
+  });
+
+  it("makes each slot but the sheet inert while the sheet is modal", () => {
+    const { element } = mount(
+      everything({ modal: true, tour: tourProps(false) }),
+    );
+
+    for (const name of [
+      "top-start",
+      "end-stack",
+      "map-key",
+      "bottom-start",
+      "bottom-centre",
+      "bottom-end",
+    ]) {
+      expect(slot(element, name)?.hasAttribute("inert")).toBe(true);
+    }
+    expect(element.querySelector(tags.sheet)?.hasAttribute("inert")).toBe(
+      false,
+    );
+    expect(element.querySelector(tags.sheet)?.closest("[inert]")).toBeNull();
+  });
+
+  it("makes the map key inert, and marks it crowded, when it is crowded, though the sheet is not modal", () => {
+    const calm = mount(everything());
+    const crowded = mount(
+      everything({ state: { ...START, mapKeyCrowded: true } }),
+    );
+
+    expect(slot(calm.element, "map-key")?.hasAttribute("inert")).toBe(false);
+    expect(slot(calm.element, "map-key")?.getAttribute("data-crowded")).toBe(
+      "false",
+    );
+    expect(slot(crowded.element, "map-key")?.hasAttribute("inert")).toBe(true);
+    expect(slot(crowded.element, "map-key")?.getAttribute("data-crowded")).toBe(
+      "true",
+    );
+  });
+
+  it("gives the sheet its id prefix and its words, the same words until the catalogue changes", () => {
+    const leaf = mount(everything());
+    const drawn = leaf.element.querySelector(tags.sheet) as SheetElement;
+    const words = drawn.words;
+
+    leaf.update(everything());
+
+    expect(drawn.idPrefix).toBe("parts-1");
+    expect(drawn.heading).toBe("Map options");
+    expect(drawn.words?.close).not.toBe("");
+    expect(drawn.words?.close).toBeDefined();
+    expect(drawn.words).toBe(words);
+  });
+
+  it("moves focus to the sheet's pin card when asked", () => {
+    const leaf = mount(everything());
+    const drawn = leaf.element.querySelector(tags.sheet) as SheetElement;
+    const focusCard = vi.spyOn(drawn, "focusCard");
+
+    leaf.element.focusPinCard();
+
+    expect(focusCard).toHaveBeenCalledOnce();
+  });
+
+  it("registers the search input and the draw toolbar's button, and lets each go when its part goes", () => {
+    const register = vi.spyOn(focus, "register");
+    const leaf = mount(everything());
+    const pill = leaf.element.querySelector(tags.search) as SearchPillElement;
+    const toolbar = leaf.element.querySelector(tags.draw) as DrawToolbarElement;
+    expect(register).toHaveBeenCalledWith("search", pill.input);
+    expect(register).toHaveBeenCalledWith("draw-shapes", toolbar.shapesButton);
+    register.mockClear();
+
+    leaf.update(everything({ topStart: undefined, bottomCentre: null }));
+
+    expect(register).toHaveBeenCalledWith("search", null);
+    expect(register).toHaveBeenCalledWith("draw-shapes", null);
+  });
+});
+
+describe("leaving the page", () => {
+  it("lets go of every focus target the parts registered, and registers them again on the way back", () => {
+    const register = vi.spyOn(focus, "register");
+    const leaf = mount(everything());
+    register.mockClear();
+
+    leaf.element.remove();
+
+    expect(register).toHaveBeenCalledWith("search", null);
+    expect(register).toHaveBeenCalledWith("map-options", null);
+    expect(register).toHaveBeenCalledWith("draw-shapes", null);
+    register.mockClear();
+
+    document.body.append(leaf.element);
+    leaf.element.flush();
+
+    expect(register).toHaveBeenCalledWith("search", expect.any(HTMLElement));
+    expect(register).toHaveBeenCalledWith(
+      "draw-shapes",
+      expect.any(HTMLElement),
+    );
+  });
+
+  it("tells the session nothing for an update that was pending as it left", async () => {
+    const session = recordingSession();
+    const leaf = mount(everything({ session }));
+    session.calls.length = 0;
+    const register = vi.spyOn(focus, "register");
+    register.mockClear();
+
+    leaf.element.modal = true;
+    leaf.element.remove();
+    await leaf.element.updateComplete;
+
+    expect(session.calls).toEqual(["detach"]);
+    expect(register.mock.calls.every(([, target]) => target === null)).toBe(
+      true,
     );
   });
 });

@@ -128,7 +128,12 @@ export class MapChromeElement extends PrivateElement {
     bottomEnd: { attribute: false },
   };
 
-  /** The session that measures this chrome, or null before the parent has handed it over. */
+  /**
+   * The session that measures this chrome, or null before the parent has handed
+   * it over. The element attaches to it once, when it first draws, so it must be
+   * one session for the element's life: a parent that has a new one makes a new
+   * element.
+   */
   declare session: ChromeSession | null;
   /** The state the chrome draws, or null before the parent has handed it over. */
   declare state: ChromeState | null;
@@ -148,12 +153,15 @@ export class MapChromeElement extends PrivateElement {
   readonly #wordsOf = createSheetWords();
   readonly #readoutOf = createReadoutPartProps();
   readonly #tourContentOf = createTourCardContent();
-  readonly #targets = new Map<string, FocusTargets>();
+  /** What lets go of the focus targets each part registered, by the part's key. */
+  readonly #releases = new Map<string, () => void>();
   readonly #slotNodes = new Map<SlotName, HTMLElement>();
   /** The elements taken by this render, which `updated` has render at once. */
   #drawn: PrivateElement[] = [];
   #behaviour: TourCardBehaviour | null = null;
   #landmark: boolean | null = null;
+  /** Whether the element has left the page since it was last in it. */
+  #left = false;
   #detach: (() => void) | null = null;
   #measuredLayout: ChromeState["layout"] | null = null;
   #toldModal: boolean | null = null;
@@ -186,15 +194,22 @@ export class MapChromeElement extends PrivateElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.#left = false;
     // The session was let go when the element left the page; it measures again.
     this.requestUpdate();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.#left = true;
     this.#detach?.();
     this.#detach = null;
     this.#behaviour?.release();
+    // As React's unmount let them go: a target must not outlive its element.
+    for (const release of this.#releases.values()) {
+      release();
+    }
+    this.#releases.clear();
   }
 
   protected override willUpdate(): void {
@@ -231,6 +246,13 @@ export class MapChromeElement extends PrivateElement {
   protected override updated(): void {
     for (const element of this.#drawn) {
       element.flush();
+    }
+    // An update that was pending as the element left the page has nobody to
+    // tell: the session was let go and the focus targets released. (An element
+    // that has not been in the page yet is told about, as a plain owner flushes
+    // it before it puts it there.)
+    if (this.#left) {
+      return;
     }
     this.#registerTargets();
     this.#runTourRules();
@@ -437,14 +459,11 @@ export class MapChromeElement extends PrivateElement {
   ): void {
     if (focus && element) {
       register(focus, element);
-      this.#targets.set(key, focus);
+      this.#releases.set(key, () => register(focus, null));
       return;
     }
-    const before = this.#targets.get(key);
-    if (before) {
-      register(before, null);
-      this.#targets.delete(key);
-    }
+    this.#releases.get(key)?.();
+    this.#releases.delete(key);
   }
 
   /** The tour card's announcement, focus and ring, once the card has drawn; its ring comes off when the card goes. */
