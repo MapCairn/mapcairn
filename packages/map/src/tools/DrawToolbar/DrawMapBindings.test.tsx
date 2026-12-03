@@ -10,11 +10,11 @@ import {
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WithMap } from "../../chrome/MapChrome/chromeTestHarness";
+import { DrawMapBindings } from "../../element/mapBindingsHarness";
 import { MapView } from "../../host/MapView";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { useDraw } from "../sessionHooksHarness";
-import { DrawMapBindings } from "./DrawMapBindings";
 import type { UseDraw } from "./useDraw";
 
 const VIEW = { center: { lat: 10, lng: 20 }, zoom: 6, bearing: 0 };

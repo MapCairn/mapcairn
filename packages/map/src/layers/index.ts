@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 export * from "./IdentifyStatus";
 export * from "./identifyFeedback";
-export * from "./MapDataLayers";
 export * from "./MapKey";
 export * from "./mapFeatures";
 export * from "./mapKeyBlocks";

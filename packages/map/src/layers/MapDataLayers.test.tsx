@@ -25,10 +25,10 @@ import { tokenValues } from "@mapcairn/theme";
 import { act, render, waitFor } from "@testing-library/react";
 import { StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { MapDataLayers } from "../element/mapBindingsHarness";
 import { ServicesProvider, useMessages } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { useDataLayersSession } from "./dataLayersHarness";
-import { MapDataLayers } from "./MapDataLayers";
 import { VIEW_SETTLE_MS } from "./mapDataLayersBinding";
 import { type DataLayers, useDataLayersOf } from "./useDataLayers";
 
