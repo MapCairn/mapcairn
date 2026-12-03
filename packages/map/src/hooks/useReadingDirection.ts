@@ -2,31 +2,22 @@
 // Copyright MapCairn contributors
 import type { ReadingDirection } from "@mapcairn/core";
 import { useSyncExternalStore } from "react";
-
-function subscribe(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["dir"],
-  });
-  return () => observer.disconnect();
-}
-
-function readDirection(): ReadingDirection {
-  return document.documentElement.getAttribute("dir") === "rtl" ? "rtl" : "ltr";
-}
+import { pageReadingDirection } from "./readingDirection";
 
 function serverDirection(): ReadingDirection {
   return "ltr";
 }
 
 /**
- * The reading direction of the page, from `dir` on `<html>`, for the few
- * components that hand a direction to a library (a slider's thumb, a group's
- * arrow keys) rather than rely on CSS logical properties. It is `"ltr"` on
- * the server and during hydration, then follows the page, including a change
- * made while the page is open.
+ * The reading direction of the page ({@link pageReadingDirection}), for a
+ * React reader. It is `"ltr"` on the server and during hydration, then follows
+ * the page, including a change made while the page is open. Deletable once its
+ * callers are not React.
  */
 export function useReadingDirection(): ReadingDirection {
-  return useSyncExternalStore(subscribe, readDirection, serverDirection);
+  return useSyncExternalStore(
+    pageReadingDirection.subscribe,
+    pageReadingDirection.getSnapshot,
+    serverDirection,
+  );
 }
