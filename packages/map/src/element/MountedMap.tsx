@@ -9,6 +9,7 @@ import {
   type ViewState,
 } from "@mapcairn/core";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createChromeSession, useChromeState } from "../chrome";
 import type { MapController } from "../controller/types";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { MapViewInternal } from "../host/MapView";
@@ -124,12 +125,26 @@ export function MountedMap({
   // measure and draw tools stretch to it.
   const [cursor, setCursor] = useState<LatLng | null>(null);
   const { settings } = useSettings();
-  const { basemapId, measuring, drawing, directionsOpen, takesTaps, pin } =
-    useSyncExternalStore(
-      controller.subscribe,
-      controller.getState,
-      controller.getState,
-    );
+  const {
+    basemapId,
+    measuring,
+    drawing,
+    directionsOpen,
+    takesTaps,
+    pin,
+    sheetModal,
+  } = useSyncExternalStore(
+    controller.subscribe,
+    controller.getState,
+    controller.getState,
+  );
+  // The chrome's measuring belongs to the map, not to the chrome's component,
+  // so what draws beside it can read it too. It is made with the sheet's
+  // modality as the map starts, and told of each change.
+  const [chromeSession] = useState(() =>
+    createChromeSession({ modal: sheetModal }),
+  );
+  const chromeState = useChromeState(chromeSession, sheetModal);
   // Which basemaps are down is shared with the picker, which disables them.
   const { unavailable, markUnavailable, clear } = useBasemapAvailability();
   const draw = useDrawOf(sessions.draw, {
@@ -226,6 +241,8 @@ export function MountedMap({
         onEscape={controller.escape}
         chrome={(background) => (
           <MountedChrome
+            session={chromeSession}
+            chromeState={chromeState}
             background={background}
             controller={controller}
             basemaps={basemaps}

@@ -26,12 +26,13 @@ import { useSheetFeed } from "../Sheet";
 import { type ChromeSurfaceValue, useChromeSurface } from "./chromeSurface";
 import {
   mockRect,
+  OwnedChrome,
+  type OwnedChromeProps,
   type ResizeObserverStub,
   stubResizeObserver,
   WiredSheet,
 } from "./chromeTestHarness";
 import { chromeVar, chromeVars } from "./chromeVars";
-import { MapChrome, type MapChromeProps } from "./MapChrome";
 
 let observers: ResizeObserverStub;
 
@@ -54,9 +55,11 @@ function Probe() {
   return <span>probe</span>;
 }
 
-function chrome(props: Partial<MapChromeProps> = {}) {
+type OwnedProps = OwnedChromeProps;
+
+function chrome(props: Partial<OwnedProps> = {}) {
   return (
-    <MapChrome
+    <OwnedChrome
       background={<div data-testid="map">map</div>}
       topStart={<div>search</div>}
       endStack={<Probe />}
@@ -71,7 +74,7 @@ function chrome(props: Partial<MapChromeProps> = {}) {
 }
 
 function mount(
-  props: Partial<MapChromeProps> = {},
+  props: Partial<OwnedProps> = {},
   services = createFakeServices(),
 ) {
   const result = render(
@@ -82,7 +85,7 @@ function mount(
   return {
     ...result,
     services,
-    rerenderChrome(next: Partial<MapChromeProps>) {
+    rerenderChrome(next: Partial<OwnedProps>) {
       result.rerender(
         <ServicesProvider services={services}>
           <LiveRegionProvider>
@@ -215,7 +218,7 @@ describe("MapChrome structure", () => {
   it("leaves empty slots out", () => {
     render(
       <ServicesProvider services={createFakeServices()}>
-        <MapChrome background={<div />} modal={false} />
+        <OwnedChrome background={<div />} modal={false} />
       </ServicesProvider>,
     );
     expect(root().querySelectorAll("[data-chrome]")).toHaveLength(0);
@@ -253,18 +256,13 @@ describe("MapChrome structure", () => {
 
 describe("MapChrome layout", () => {
   it("measures its container and chooses the layout", () => {
-    const onViewportChange = vi.fn();
-    mount({ onViewportChange });
+    mount();
     expect(layoutValue.layout).toBe("sheet");
 
     resize(390, 800);
     expect(layoutValue.viewport).toEqual({ width: 390, height: 800 });
     expect(layoutValue.layout).toBe("sheet");
     expect(root()).toHaveAttribute("data-layout", "sheet");
-    expect(onViewportChange).toHaveBeenLastCalledWith({
-      width: 390,
-      height: 800,
-    });
     expect(cssVar(chromeVars.width)).toBe("390px");
 
     resize(1024, 768);
@@ -273,11 +271,6 @@ describe("MapChrome layout", () => {
 
     resize(700, 420);
     expect(layoutValue.layout).toBe("panel");
-    expect(onViewportChange).toHaveBeenCalledTimes(3);
-
-    // The same size again is not a change.
-    resize(700, 420);
-    expect(onViewportChange).toHaveBeenCalledTimes(3);
   });
 
   it("passes the pointer preference through", () => {
@@ -1111,11 +1104,9 @@ describe("MapChrome layout", () => {
 
   it("keeps the narrow-screen default where ResizeObserver is missing", () => {
     vi.stubGlobal("ResizeObserver", undefined);
-    const onViewportChange = vi.fn();
-    mount({ onViewportChange });
+    mount();
     expect(layoutValue.layout).toBe("sheet");
     expect(surfaceValue.endStackMaxHeight).toBeNull();
-    expect(onViewportChange).not.toHaveBeenCalled();
     expect(cssVar(chromeVars.bottomLift)).toBe("");
   });
 

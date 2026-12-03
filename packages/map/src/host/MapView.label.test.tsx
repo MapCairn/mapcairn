@@ -10,8 +10,10 @@ import { act, render, screen, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createFocusTargets } from "../chrome/focusTargets";
-import { MapChrome } from "../chrome/MapChrome";
-import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
+import {
+  OwnedChrome,
+  testMapContext,
+} from "../chrome/MapChrome/chromeTestHarness";
 import { MapReadout } from "../chrome/MapReadout";
 import { drawPendingElements } from "../reactElementTestHarness";
 import { ServicesProvider, useSearchProvider } from "../services";
@@ -63,7 +65,7 @@ function Chrome({
     getAdapter: () => null,
   });
   return (
-    <MapChrome
+    <OwnedChrome
       background={background}
       modal={false}
       mainLandmark={false}
@@ -294,7 +296,7 @@ describe("MapChrome main landmark", () => {
     const { unmount } = render(
       <ServicesProvider services={createFakeServices()}>
         <LiveRegionProvider>
-          <MapChrome background={<p>map</p>} modal={false} />
+          <OwnedChrome background={<p>map</p>} modal={false} />
         </LiveRegionProvider>
       </ServicesProvider>,
     );
@@ -304,7 +306,7 @@ describe("MapChrome main landmark", () => {
     render(
       <ServicesProvider services={createFakeServices()}>
         <LiveRegionProvider>
-          <MapChrome
+          <OwnedChrome
             background={<p>map</p>}
             modal={false}
             mainLandmark={false}

@@ -145,6 +145,21 @@ describe("the welcome card", () => {
     ).toBeNull();
   });
 
+  it("sits in a slot that is inert while a modal sheet is open, and not when it closes", async () => {
+    const { element } = await mounted({ tour });
+    await find(element, CARD);
+    const slot = element.querySelector<HTMLElement>('[data-chrome="tour"]');
+    expect(slot).not.toBeNull();
+    expect(slot).not.toHaveAttribute("inert");
+
+    (await button(element, "Map options")).click();
+    (await button(element, "Resize panel")).click();
+    await vi.waitFor(() => expect(slot).toHaveAttribute("inert"));
+
+    (await button(element, "Close")).click();
+    await vi.waitFor(() => expect(slot).not.toHaveAttribute("inert"));
+  });
+
   it("is not there for a map with no tour", async () => {
     const { element } = await mounted({});
     await new Promise((resolve) => setTimeout(resolve, 20));

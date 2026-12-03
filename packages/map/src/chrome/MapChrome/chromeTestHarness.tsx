@@ -7,13 +7,16 @@ import {
   type FakeServices,
 } from "@mapcairn/core";
 import { type RenderResult, render } from "@testing-library/react";
-import type { ReactElement, ReactNode } from "react";
+import { type ReactElement, type ReactNode, useState } from "react";
 import { vi } from "vitest";
 import { MapContext, type MapContextValue } from "../../host";
 import { ServicesProvider, useMessages, usePreferences } from "../../services";
 import { LiveRegionProvider, useAnnounce } from "../../ui";
 import { ChromeLayoutProvider, type ChromeLayoutValue } from "../layoutContext";
 import { Sheet, type SheetProps } from "../Sheet";
+import { createChromeSession } from "./chromeSession";
+import { MapChrome, type MapChromeProps } from "./MapChrome";
+import { useChromeState } from "./useChromeState";
 
 /**
  * A map context value for unit tests of chrome components, which read the map
@@ -40,6 +43,19 @@ export function testMapContext(
     onUserZoom: () => () => {},
     ...overrides,
   };
+}
+
+/** What {@link OwnedChrome} is given: what `MapChrome` takes, except its session and state. */
+export type OwnedChromeProps = Omit<MapChromeProps, "session" | "state">;
+
+/**
+ * `MapChrome` as the mount draws it: the session is made and its state read
+ * here, by the owner, and handed to the chrome.
+ */
+export function OwnedChrome(props: OwnedChromeProps) {
+  const [session] = useState(() => createChromeSession({ modal: props.modal }));
+  const state = useChromeState(session, props.modal);
+  return <MapChrome {...props} session={session} state={state} />;
 }
 
 /** A chrome layout value for unit tests, with no-op publishers by default. */

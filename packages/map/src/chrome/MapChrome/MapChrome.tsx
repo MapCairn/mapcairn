@@ -1,23 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { useLatestRef } from "../../hooks/useLatestRef";
+import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 import { usePreferences } from "../../services";
 import { ChromeLayoutProvider, type ChromeLayoutValue } from "../layoutContext";
 import type { SlotName } from "./chromeMeasure";
-import { createChromeSession } from "./chromeSession";
+import type { ChromeSession, ChromeState } from "./chromeSession";
 import { ChromeSurfaceContext, type ChromeSurfaceValue } from "./chromeSurface";
 import * as styles from "./MapChrome.css";
 
 /** Props for {@link MapChrome}. */
 export interface MapChromeProps {
+  /** The session that measures this chrome. Its owner reads it with `useChromeState`. */
+  readonly session: ChromeSession;
+  /** The state the session is in, as `useChromeState` read it. */
+  readonly state: ChromeState;
   /** The map, drawn full-bleed behind everything inside the `main` landmark. */
   readonly background: ReactNode;
   /** Search pill. */
@@ -65,11 +61,6 @@ export interface MapChromeProps {
    * plain element.
    */
   readonly mainLandmark?: boolean;
-  /** Called when the measured container size changes. */
-  readonly onViewportChange?: (viewport: {
-    readonly width: number;
-    readonly height: number;
-  }) => void;
 }
 
 /**
@@ -111,6 +102,8 @@ export interface MapChromeProps {
  *   bottom sheet, the narrow-screen default.
  */
 export function MapChrome({
+  session,
+  state,
   background,
   topStart,
   endStack,
@@ -123,44 +116,18 @@ export function MapChrome({
   sheet,
   modal,
   mainLandmark = true,
-  onViewportChange,
 }: MapChromeProps) {
   const Background = mainLandmark ? "main" : "div";
   const rootRef = useRef<HTMLDivElement>(null);
   const { finePointer } = usePreferences();
-  const [session] = useState(() => createChromeSession({ modal }));
-  const [state, setState] = useState(session.getState);
-  // Plain state, not `useSyncExternalStore`, which renders synchronously: from
-  // the session's ResizeObserver that render would run inside the observer's
-  // loop and carry any update already pending (the readout losing its cursor
-  // coordinates), and a slot it resized would be measured a frame late, after
-  // a frame painted with the bottom row moved and the map key where it was.
-  // Set from the observer, this state renders after the frame; set from a
-  // layout effect, before paint. A slot's own layout effect runs before this
-  // one and can publish first, so the state is read once more as it
-  // subscribes.
-  useLayoutEffect(() => {
-    const unsubscribe = session.subscribe(() => {
-      setState(session.getState());
-    });
-    setState(session.getState());
-    return unsubscribe;
-  }, [session]);
 
-  // The session writes the properties that go with a state once it is drawn,
-  // in the same commit as the attributes and contexts below.
-  useLayoutEffect(() => {
-    session.drawn(state);
-  }, [state, session]);
-
+  // Subscribing, `drawn` and `setModal` are the session owner's
+  // (`useChromeState`). This runs first, because it is in a descendant of the
+  // owner, and the owner reads the state once more as it subscribes.
   useLayoutEffect(() => {
     const root = rootRef.current;
     return root ? session.attach(root) : undefined;
   }, [session]);
-
-  useLayoutEffect(() => {
-    session.setModal(modal);
-  }, [modal, session]);
 
   // A new layout changes the grid, which can move slots without resizing
   // any of them, so nothing would report it.
@@ -194,14 +161,8 @@ export function MapChrome({
     }
   }, [presence, session]);
 
-  const { width, height, measured } = state;
+  const { width, height } = state;
   const viewport = useMemo(() => ({ width, height }), [width, height]);
-  const onViewportChangeRef = useLatestRef(onViewportChange);
-  useEffect(() => {
-    if (measured) {
-      onViewportChangeRef.current?.(viewport);
-    }
-  }, [viewport, measured, onViewportChangeRef]);
 
   const { layout, panelEdge, mapKeyClearance } = state;
   const layoutValue = useMemo<ChromeLayoutValue>(
