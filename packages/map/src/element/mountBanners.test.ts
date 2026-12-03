@@ -130,6 +130,17 @@ describe("the connection notice on a mounted map", () => {
     expect(announcer(element, "assertive")).toBe("");
   });
 
+  it("is not hidden by an engine failure the page gave no words for", async () => {
+    const { element, preferences, adapter } = await mounted();
+    await connectionChanges(preferences, false);
+    await appears(element, "connection-notice");
+
+    adapter.simulateFatalError();
+    await vi.advanceTimersByTimeAsync(50);
+
+    expect(banner(element, "connection-notice")).not.toBeNull();
+  });
+
   it("goes when dismissed", async () => {
     const { element, preferences } = await mounted();
     await connectionChanges(preferences, false);

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { boundsAroundPoint, type LocationFix } from "@mapcairn/core";
+import {
+  boundsAroundPoint,
+  type LocationFix,
+  type MapAdapter,
+} from "@mapcairn/core";
 import { useEffect } from "react";
-import { useMap } from "../host";
 
 /** The closest zoom a location fix is fitted to. */
 const LOCATE_ZOOM = 15;
@@ -13,11 +16,13 @@ const LOCATE_FIT_PADDING_PX = 32;
 
 /**
  * Moves the map to each new location fix, fitting its accuracy circle so a
- * coarse fix shows its whole circle. Call it inside the map's chrome, where
- * the adapter is known.
+ * coarse fix shows its whole circle. The adapter is the map's, or null while
+ * the engine is not there, which leaves the fix unshown.
  */
-export function useShowFix(fix: LocationFix | null): void {
-  const { adapter } = useMap();
+export function useShowFix(
+  adapter: MapAdapter | null,
+  fix: LocationFix | null,
+): void {
   useEffect(() => {
     if (!fix || !adapter) {
       return;

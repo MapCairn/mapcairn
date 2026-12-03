@@ -4,14 +4,18 @@ import {
   FakeDevicePreferences,
   FakeFileSaver,
   FakeLayerSource,
+  type FeedLayerDefinition,
   LocationError,
   type LocationProvider,
+  SAMPLE_AREA_LAYER,
   SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
   SearchError,
   type SearchProvider,
   type SearchResult,
   type Services,
+  type ShapeStyle,
+  sampleArea,
   samplePoint,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -554,6 +558,45 @@ describe("the sheet", () => {
     );
     expect(element.textContent).not.toContain(
       "Open data from public providers",
+    );
+  });
+
+  it("writes the figures in a layer's labels in the language the map shows", async () => {
+    const definition: FeedLayerDefinition<ShapeStyle> = {
+      ...SAMPLE_AREA_LAYER,
+      style: {
+        ...SAMPLE_AREA_LAYER.style,
+        label: { template: "{density|number}", minzoom: 3 },
+      },
+    };
+    const layerSource = new FakeLayerSource();
+    layerSource.setFeatures(definition.id, [
+      sampleArea("p", { title: "Paris", density: 1234567 }),
+    ]);
+    const element = container();
+    const tools = harness();
+    await drawn(
+      mountOn(element, tools, {
+        tools: ["map-options"],
+        layers: [definition],
+        services: { layerSource },
+      }),
+    );
+    (await button(element, "Map options")).click();
+    const turnOn = await vi.waitFor(() => {
+      const found = element.querySelector<HTMLElement>(
+        `[data-testid="layer-${definition.id}"] [role="switch"]`,
+      );
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+
+    turnOn.click();
+
+    await vi.waitFor(() =>
+      expect(
+        tools.adapters[0]?.styledShapesOf(definition.id)?.shapes[0]?.label,
+      ).toBe("1,234,567"),
     );
   });
 

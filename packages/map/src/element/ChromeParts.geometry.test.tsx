@@ -14,7 +14,6 @@ import {
   testChromeLayout,
   testMapContext,
 } from "../chrome/MapChrome/chromeTestHarness";
-import { MapContext } from "../host";
 import { FIT_MAX_ZOOM } from "../layers/reveal";
 import { privateElements } from "../lit/privateElements";
 import { useMessages, usePreferences } from "../services";
@@ -114,16 +113,15 @@ describe("ChromeToolOverlays", () => {
     document.documentElement.dir = "rtl";
     render(
       <ChromeLayoutProvider value={PANEL}>
-        <MapContext.Provider value={testMapContext()}>
-          <ChromeToolOverlays
-            selected={null}
-            drawn={null}
-            accuracy={null}
-            measure={null}
-            directions={{ stops: [], showCrosshair: true }}
-            pin={null}
-          />
-        </MapContext.Provider>
+        <ChromeToolOverlays
+          map={testMapContext()}
+          selected={null}
+          drawn={null}
+          accuracy={null}
+          measure={null}
+          directions={{ stops: [], showCrosshair: true }}
+          pin={null}
+        />
       </ChromeLayoutProvider>,
     );
 
@@ -140,12 +138,14 @@ describe("useChromeDirectionsPart", () => {
     let centre: () => LatLng | null = () => null;
     function Probe() {
       const directions = useDirections("metric");
-      centre = useChromeDirectionsPart({ directions, pin: null }).centre;
+      centre = useChromeDirectionsPart(
+        { directions, pin: null },
+        testMapContext({ adapter }),
+      ).centre;
       return null;
     }
 
     renderChrome(<Probe />, {
-      map: testMapContext({ adapter }),
       layout: testChromeLayout({
         layout: "panel",
         viewport: { width: 1280, height: 720 },
@@ -189,9 +189,7 @@ describe("ChromeMapDirections", () => {
 
     render(
       <ChromeLayoutProvider value={PANEL}>
-        <MapContext.Provider value={testMapContext({ adapter })}>
-          <ChromeMapDirections result={ROUTE} />
-        </MapContext.Provider>
+        <ChromeMapDirections adapter={adapter} result={ROUTE} />
       </ChromeLayoutProvider>,
     );
 

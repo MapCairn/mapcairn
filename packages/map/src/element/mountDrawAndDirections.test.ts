@@ -670,6 +670,20 @@ describe("the directions tool on a mounted map", () => {
     expect(await sheetTitle(mounted.element)).toBe("Directions");
   });
 
+  it("adds a stop at the place the map shows at the middle of what the sheet leaves free", async () => {
+    const mounted = await drawnMap({
+      tools: ["directions"],
+      services: { routing: new FakeRoutingProvider() },
+    });
+    await startDirections(mounted);
+    const place = { lat: 12.5, lng: 34.5 };
+    vi.spyOn(mounted.adapter(), "unproject").mockReturnValue(place);
+
+    (await testId(mounted.element, "directions-add-centre")).click();
+
+    await says(mounted.element, "directions-stops", "12.5");
+  });
+
   it("offers the dropped pin as a stop", async () => {
     const mounted = await drawnMap({
       tools: ["directions", "map-options"],

@@ -13,7 +13,7 @@ import {
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
-import { MapContext, type MapContextValue } from "../host";
+import type { MapContextValue } from "../host";
 import { SelectionProvider } from "../layers";
 import type { SelectedEntry } from "../layers/selectionResolve";
 import type { FeatureSelectionState } from "../layers/useFeatureSelection";
@@ -30,6 +30,7 @@ afterEach(() => {
 });
 
 const NOTHING: ToolOverlaysProps = {
+  map: testMapContext(),
   selected: null,
   drawn: null,
   accuracy: null,
@@ -51,11 +52,7 @@ function overlays(
   props: Partial<ToolOverlaysProps>,
   context: Partial<MapContextValue> = {},
 ) {
-  return (
-    <MapContext.Provider value={testMapContext(context)}>
-      <ToolOverlays {...NOTHING} {...props} />
-    </MapContext.Provider>
-  );
+  return <ToolOverlays {...NOTHING} map={testMapContext(context)} {...props} />;
 }
 
 describe("ToolOverlays", () => {
@@ -215,17 +212,15 @@ describe("ToolOverlays", () => {
   it("draws the directions crosshair to the left of a right-to-left panel", () => {
     document.documentElement.dir = "rtl";
     render(
-      <MapContext.Provider value={testMapContext()}>
-        <ToolOverlays
-          {...NOTHING}
-          directions={{ stops: [], showCrosshair: true }}
-          geometry={{
-            layout: "panel",
-            viewport: { width: 800, height: 600 },
-            panelEdge: 300,
-          }}
-        />
-      </MapContext.Provider>,
+      <ToolOverlays
+        {...NOTHING}
+        directions={{ stops: [], showCrosshair: true }}
+        geometry={{
+          layout: "panel",
+          viewport: { width: 800, height: 600 },
+          panelEdge: 300,
+        }}
+      />,
     );
     const lines = screen
       .getByTestId("directions-crosshair")
