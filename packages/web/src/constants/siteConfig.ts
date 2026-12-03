@@ -16,7 +16,7 @@ export const SITE_URL = "https://mapcairn.com";
  * so every page can use it without loading that content.
  */
 export const PRODUCT_DESCRIPTION =
-  "An open-source SDK for accessible, privacy-respecting map applications on MapLibre GL JS and React: a complete map interface, open data layers as data, measuring and drawing tools, and a design system. AGPL-3.0.";
+  "An open-source SDK for accessible, privacy-respecting map applications on MapLibre GL JS: a complete map interface as one standard custom element, open data layers as data, measuring and drawing tools, and a design system. AGPL-3.0.";
 
 /** The path of the product page, the site's front page. */
 export const PRODUCT_PATH = "/";

@@ -41,7 +41,7 @@ function docsPage(path: string): string {
 
 /** The one-sentence summary. */
 const SUMMARY =
-  "MapCairn is an open-source SDK, under the AGPL-3.0, for building accessible, privacy-respecting map applications on MapLibre GL JS and React.";
+  "MapCairn is an open-source SDK, under the AGPL-3.0, for building accessible, privacy-respecting map applications on MapLibre GL JS, as one standard custom element that works in any framework or none.";
 
 /** What MapCairn is, what it is not, and how to use it today, in plain words. */
 const DETAILS = `It gives a team a complete map interface, open data layers defined as data, measuring and drawing tools, and a design system, with every service behind a small interface (a port) that a host implements with its own adapter. It is not a hosted service, a dataset or a GIS analysis engine, and MapLibre GL JS is its only map engine.

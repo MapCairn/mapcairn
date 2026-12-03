@@ -219,11 +219,11 @@ export const PRODUCT_TITLE =
   "MapCairn | Open-source SDK for accessible map applications";
 
 /** The page's one h1: what MapCairn makes, and what it is built on, so an evaluator knows at once whether it fits. */
-export const HEADLINE = "Accessible map interfaces for React and MapLibre";
+export const HEADLINE = "An accessible map element for MapLibre";
 
 /** The sentence under the h1: what MapCairn is and what it gives you. */
 export const LEDE: Line = [
-  "MapCairn is an open-source React SDK for public-interest maps: the interface around a MapLibre map, with search, measuring, drawing and a layers panel, for the search and routing services you choose.",
+  "MapCairn is an open-source SDK for public-interest maps: the interface around a MapLibre map, as one standard custom element that works in any framework or none, with search, measuring, drawing and a layers panel, for the search and routing services you choose.",
 ];
 
 /** What a cairn is, under the lede: the name explained in one sentence. The documentation site's introduction carries the same words. */
@@ -504,7 +504,7 @@ export const SECTIONS: readonly Section[] = [
             list: true,
             text: [
               [
-                "builds in React and wants a ready-made, accessible map interface;",
+                "wants a ready-made, accessible map interface as one standard custom element;",
               ],
               [
                 "shows open data that the browser fetches straight from its provider, only when asked;",
@@ -525,10 +525,10 @@ export const SECTIONS: readonly Section[] = [
               ["a hosted service, a dataset or a GIS analysis engine;"],
               ["a map engine other than MapLibre GL JS;"],
               [
-                "a prebuilt bundle for pages without React: releases 0.2.0 and earlier have none;",
+                "a prebuilt bundle for pages with no build step: releases 0.2.0 and earlier have none;",
               ],
               [
-                "a bundler other than Vite that has been tried with it: only Vite has;",
+                "a bundler other than Vite or webpack that is checked with it: the consumer check builds with those two;",
               ],
               [
                 "translations or fonts in the box: the SDK ships British English, and the host supplies the words for any other language and a font for a script that IBM Plex Sans does not cover;",
@@ -607,7 +607,7 @@ export const SECTIONS: readonly Section[] = [
             heading: "What has been tried",
             text: [
               [
-                "The published packages are checked in a plain Vite and React app in Chromium. The reference site's browser tests run in Chromium and WebKit. Other frameworks and bundlers have not been tried.",
+                "The published packages are drawn in Chromium in a plain HTML page and a plain Vite app, and a Vite app that draws the element from React 19 is built and tested. The consumer check builds with Vite and webpack. The reference site's browser tests run in Chromium and WebKit.",
               ],
             ],
           },
@@ -615,7 +615,7 @@ export const SECTIONS: readonly Section[] = [
             heading: "What it lacks",
             text: [
               [
-                "Releases 0.2.0 and earlier have no prebuilt bundle for pages without React, and the project has one volunteer maintainer. The ",
+                "Releases 0.2.0 and earlier have no prebuilt bundle for pages with no build step, and the project has one volunteer maintainer. The ",
                 {
                   text: "capability matrix",
                   href: CAPABILITY_MATRIX_LINK.href,
@@ -713,7 +713,10 @@ export const SECTIONS: readonly Section[] = [
             summary: "Which frameworks does it work with?",
             detail: [
               [
-                "React 19, with a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. Only Vite has been tried. The map engine is MapLibre GL JS, reached through an adapter.",
+                "It is one standard custom element, so it works in any framework or none, anywhere HTML and JavaScript run: a page sets properties on it and listens to its events.",
+              ],
+              [
+                "A plain HTML page and a plain Vite app are drawn in Chromium, and a Vite app that draws it from React 19 is built and tested. An app with a build needs a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. The map engine is MapLibre GL JS, reached through an adapter.",
               ],
             ],
           },
