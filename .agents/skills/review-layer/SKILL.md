@@ -22,7 +22,7 @@ For each new or changed layer, list its source kind (`feed`, `query`, `tiles` or
 **Terms and attribution**
 
 - The supplied terms allow use in a public map with no accounts, including by a closed-source host. A licence that forbids commercial use, needs a key or an agreement or forbids redistribution is a question for the maintainer.
-- No SDK package (`core`, `map`, `react`, `theme`) holds a provider's terms, data, key or non-commercial material (`AGENTS.md`, "About"). Provider wording in an SDK catalogue key is a question for the maintainer: the Earth at night text is host text with its own translation table, the other layers use keys.
+- No SDK package (`core`, `map`, `theme`, `adapter-maplibre`, `sdk`) holds a provider's terms, data, key or non-commercial material (`AGENTS.md`, "About"). Provider wording in an SDK catalogue key is a question for the maintainer: the Earth at night text is host text with its own translation table, the other layers use keys.
 - The `attribution` entries carry the provider's required wording in full, word for word, with the credit link, and `ATTRIBUTIONS.md` has the same text, the source and its licence (the loop test checks only that the text is present). A required citation or data-use statement is there. `{year}` in a credit is filled from the clock. A note in `ATTRIBUTIONS.md` saying to confirm wording "before release" is Unconfirmed until the caller supplies the page.
 - The data does not identify a person or a household.
 
