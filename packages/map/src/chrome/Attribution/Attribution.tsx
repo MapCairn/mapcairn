@@ -63,7 +63,7 @@ export interface AttributionProps {
  *   measured again when the readout resizes or slides sideways. If the
  *   credits would scroll there, it moves beside the end stack before it is
  *   painted, where
- *   `MapChrome` measures more room; it scrolls only if that is not enough
+ *   the chrome measures more room; it scrolls only if that is not enough
  *   either. Opening moves focus to the first link.
  *   The popover closes on Escape, on a second press of the button, on a
  *   pointer down outside it, and when the map moves; if focus was inside it,

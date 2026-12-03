@@ -1,124 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  BUILT_IN_BASEMAP_CATALOGUE,
-  createFakeServices,
-  DEFAULT_FAKE_VIEW,
-  FakeMessageCatalogue,
-  type TourState,
-  type TourStep,
-} from "@mapcairn/core";
+import type { TourState, TourStep } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import { mountLeaf } from "../../lit/mountLeaf";
 import type { DrawToolbarElement } from "../../tools/DrawToolbar/DrawToolbarElement";
-import { drawToolbarContent } from "../../tools/DrawToolbar/drawToolbarContent";
-import type { UseDraw } from "../../tools/DrawToolbar/useDraw";
 import type { SearchPillElement } from "../../tools/SearchPill/SearchPillElement";
-import { searchPillContent } from "../../tools/SearchPill/searchPillContent";
 import { tourCardPart } from "../../tools/Tour/tourCardPart";
-import { creditsContent } from "../Attribution/creditsContent";
-import { endStackContent } from "../EndStack";
 import { endStackPart } from "../EndStack/endStackPart";
-import { createFocusTargets } from "../focusTargets";
 import type { SheetElement } from "../Sheet/SheetElement";
+import {
+  banner,
+  endStack,
+  everyPart,
+  focus,
+  readout,
+  recordingSession,
+  START,
+  tourProps,
+} from "./chromeElementTestHarness";
 import { type ChromePartProps, chromePart } from "./chromePart";
-import type { ChromeSession, ChromeState } from "./chromeSession";
-import { createChromeSession } from "./chromeSession";
 import { background } from "./MapChrome.css";
 import type { MapChromeElement } from "./MapChromeElement";
 
 const tags = definePrivateElements();
-const messages = new FakeMessageCatalogue();
-const START: ChromeState = createChromeSession().getState();
-
-/** What a session was told, in order, and the state it was last told was drawn. */
-interface Recording extends ChromeSession {
-  readonly calls: string[];
-  readonly drawnWith: ChromeState[];
-  readonly slots: Map<string, HTMLElement | null>;
-}
-
-function recordingSession(): Recording {
-  const calls: string[] = [];
-  const drawnWith: ChromeState[] = [];
-  const slots = new Map<string, HTMLElement | null>();
-  return {
-    calls,
-    drawnWith,
-    slots,
-    getState: () => START,
-    subscribe: () => () => {},
-    attach: () => {
-      calls.push("attach");
-      return () => {
-        calls.push("detach");
-      };
-    },
-    slotRef: (name) => (element) => {
-      calls.push(`slot ${name} ${element ? "set" : "null"}`);
-      slots.set(name, element);
-    },
-    update: () => {
-      calls.push("update");
-    },
-    drawn: (state) => {
-      calls.push("drawn");
-      drawnWith.push(state);
-    },
-    setModal: (modal) => {
-      calls.push(`modal ${modal}`);
-    },
-    publishSheetTop: () => {},
-    publishSheetDetent: () => {},
-    publishPanelEdge: () => {},
-  };
-}
-
-const focus = createFocusTargets(() => {});
-
-const endStack: NonNullable<ChromePartProps["endStack"]> = {
-  focus,
-  content: endStackContent(messages, "Map controls"),
-  zoomButtons: true,
-  finePointer: true,
-  availableHeight: 600,
-  bearing: 0,
-  onResetBearing: () => {},
-  mapOptionsControls: "sheet",
-  onMapOptions: () => {},
-  canZoomIn: true,
-  canZoomOut: true,
-  onZoomIn: () => {},
-  onZoomOut: () => {},
-};
-
-const readout: NonNullable<ChromePartProps["bottomStart"]> = {
-  messages,
-  landmarkName: "Scale",
-  adapter: null,
-  view: DEFAULT_FAKE_VIEW,
-  hostElement: null,
-  reducedMotion: false,
-  units: "metric",
-  latlng: null,
-  showZoom: true,
-};
-
-const banner = (key: string, text = key) =>
-  ({
-    kind: "banner",
-    banner: {
-      key,
-      props: {
-        variant: "info",
-        children: text,
-        dismissLabel: "Dismiss",
-        onDismiss: () => {},
-      },
-    },
-  }) as const;
-
 function props(overrides: Partial<ChromePartProps> = {}): ChromePartProps {
   return {
     session: recordingSession(),
@@ -383,30 +288,6 @@ describe("what the element tells the session", () => {
   });
 });
 
-const welcome: TourState = { status: "welcome", step: 0 } as TourState;
-const tourProps = (hidden: boolean, restore = vi.fn()) => ({
-  messages,
-  announce: vi.fn(),
-  reducedMotion: false,
-  focus: { ...focus, restore },
-  tour: {
-    state: welcome,
-    step: null,
-    focusRequest: 0,
-    start: () => {},
-    next: () => {},
-    skip: () => {},
-    close: () => {},
-  },
-  welcome: {
-    heading: "New here?",
-    text: "A short tour shows how.",
-    announcement: "A short tour is available.",
-  },
-  ending: { heading: "Finished", text: "Help can start it again." },
-  hidden,
-});
-
 describe("the tour card", () => {
   it("draws the card in its own slot, on the side the tour names", () => {
     const { element } = mount(
@@ -567,91 +448,7 @@ describe("the tour card", () => {
   });
 });
 
-const search: NonNullable<ChromePartProps["topStart"]> = {
-  focus,
-  content: searchPillContent(messages, "Search"),
-  messages,
-  announce: () => {},
-  searchProvider: createFakeServices().search,
-  onSelect: () => {},
-};
-
-const credits: NonNullable<ChromePartProps["bottomEnd"]> = {
-  content: creditsContent({
-    basemap: BUILT_IN_BASEMAP_CATALOGUE.resolve("liberty"),
-    layerCredits: [],
-    aboutLink: undefined,
-    messages,
-    regionName: "Credits",
-  }),
-  regionId: "credits-1",
-  started: true,
-  view: DEFAULT_FAKE_VIEW,
-  reducedMotion: true,
-  onUserZoom: () => () => {},
-};
-
-const mapKey: NonNullable<ChromePartProps["mapKey"]> = {
-  content: null,
-  idPrefix: "key-1",
-  viewport: { width: 1280, height: 720 },
-};
-
-const sheet: NonNullable<ChromePartProps["sheet"]> = {
-  messages,
-  announce: () => {},
-  reducedMotion: true,
-  id: "sheet-1",
-  idPrefix: "parts-1",
-  open: true,
-  title: "Map options",
-  onClose: () => {},
-  detent: "half",
-  onDetentChange: () => {},
-  layout: "sheet",
-  viewportHeight: 800,
-  publishSheetTop: () => {},
-  publishSheetDetent: () => {},
-  publishPanelEdge: () => {},
-};
-
-/** Only what the toolbar's part reads of the drawing state. */
-const drawing = {
-  mode: "polygon",
-  draft: null,
-  selected: null,
-  selection: null,
-  status: "Nothing drawn yet",
-  measure: "",
-  issueMessage: "",
-  canUndo: false,
-  canRedo: false,
-} as unknown as UseDraw;
-
-const drawUse = {
-  kind: "draw",
-  props: {
-    focus,
-    content: drawToolbarContent(messages, "Drawing"),
-    messages,
-    direction: "ltr",
-    draw: drawing,
-    onDone: () => {},
-    onOpenShapes: () => {},
-  },
-} as const;
-
-const everything = (overrides: Partial<ChromePartProps> = {}) =>
-  props({
-    topStart: search,
-    endStack,
-    sheet,
-    mapKey,
-    bottomStart: readout,
-    bottomCentre: [drawUse],
-    bottomEnd: credits,
-    ...overrides,
-  });
+const everything = everyPart;
 
 describe("every part together", () => {
   it("draws the slots and the sheet in reading order, with the map's box after the sheet and before the key", () => {

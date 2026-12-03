@@ -11,7 +11,7 @@ import {
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PinCardHandle } from "../../chrome/Sheet";
+import type { SheetElement } from "../../chrome/Sheet/SheetElement";
 import { useDataLayers } from "../../layers/dataLayersHarness";
 import { privateElements } from "../../lit/privateElements";
 import {
@@ -189,13 +189,13 @@ describe("SheetContent structure", () => {
   });
 
   it("focuses the card of a pin asked for as the content leaves Settings", async () => {
-    const pinCardRef = createRef<PinCardHandle>();
+    const sheetRef = createRef<SheetElement>();
     const { update } = renderContent({
-      props: { section: "settings", pinCardRef },
+      props: { section: "settings", sheetRef },
     });
     await act(async () => {});
     update({ section: "pin", pin: PIN });
-    await act(async () => pinCardRef.current?.focusCard());
+    await act(async () => sheetRef.current?.focusCard());
     expect(screen.getByTestId("pin-card-heading")).toHaveFocus();
   });
 
@@ -482,10 +482,10 @@ describe("SheetContent section focus", () => {
   });
 
   it("hands the parent a way to focus the pin's card", async () => {
-    const pinCardRef = createRef<PinCardHandle>();
-    renderContent({ props: { pin: PIN, pinCardRef } });
+    const sheetRef = createRef<SheetElement>();
+    renderContent({ props: { pin: PIN, sheetRef } });
 
-    await act(async () => pinCardRef.current?.focusCard());
+    await act(async () => sheetRef.current?.focusCard());
 
     expect(screen.getByTestId("pin-card-heading")).toHaveFocus();
   });

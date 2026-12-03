@@ -10,10 +10,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createFocusTargets } from "../chrome/focusTargets";
-import {
-  OwnedChrome,
-  testMapContext,
-} from "../chrome/MapChrome/chromeTestHarness";
+import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapReadout } from "../chrome/MapReadout";
 import { drawPendingElements } from "../reactElementTestHarness";
 import { ServicesProvider, useSearchProvider } from "../services";
@@ -65,64 +62,53 @@ function Chrome({
     getAdapter: () => null,
   });
   return (
-    <OwnedChrome
-      background={background}
-      modal={false}
-      mainLandmark={false}
-      topStart={
-        <SearchPill
-          content={searchPillContent(
-            MESSAGES,
-            landmarkName(MESSAGES, "tools.search.label", label),
-          )}
-          messages={MESSAGES}
-          announce={announce}
-          searchProvider={useSearchProvider()}
-          focus={focus}
-          onSelect={noop}
-        />
-      }
-      bottomStart={
-        <MapReadout
-          messages={MESSAGES}
-          landmarkName={landmarkName(MESSAGES, "chrome.readout.label", label)}
-          adapter={map.adapter}
-          view={map.view}
-          hostElement={map.hostElement}
-          reducedMotion={false}
-          units="metric"
-          latlng={null}
-          showZoom={false}
-        />
-      }
-      bottomCentre={
-        <>
-          <MeasureToolbar
-            content={measureToolbarContent(
-              MESSAGES,
-              landmarkName(MESSAGES, "tools.measure.region", label),
-            )}
-            direction="ltr"
-            measure={measure}
-            onAddPointAtCentre={noop}
-            onDone={noop}
-          />
-          <DrawToolbar
-            focus={focus}
-            content={drawToolbarContent(
-              MESSAGES,
-              landmarkName(MESSAGES, "tools.draw.region", label),
-            )}
-            messages={MESSAGES}
-            direction="ltr"
-            draw={draw}
-            onDone={noop}
-            onOpenShapes={noop}
-          />
-        </>
-      }
-      sheet={null}
-    />
+    <>
+      {background}
+      <SearchPill
+        content={searchPillContent(
+          MESSAGES,
+          landmarkName(MESSAGES, "tools.search.label", label),
+        )}
+        messages={MESSAGES}
+        announce={announce}
+        searchProvider={useSearchProvider()}
+        focus={focus}
+        onSelect={noop}
+      />
+      <MapReadout
+        messages={MESSAGES}
+        landmarkName={landmarkName(MESSAGES, "chrome.readout.label", label)}
+        adapter={map.adapter}
+        view={map.view}
+        hostElement={map.hostElement}
+        reducedMotion={false}
+        units="metric"
+        latlng={null}
+        showZoom={false}
+      />
+      <MeasureToolbar
+        content={measureToolbarContent(
+          MESSAGES,
+          landmarkName(MESSAGES, "tools.measure.region", label),
+        )}
+        direction="ltr"
+        measure={measure}
+        onAddPointAtCentre={noop}
+        onDone={noop}
+      />
+      <DrawToolbar
+        focus={focus}
+        content={drawToolbarContent(
+          MESSAGES,
+          landmarkName(MESSAGES, "tools.draw.region", label),
+        )}
+        messages={MESSAGES}
+        direction="ltr"
+        draw={draw}
+        onDone={noop}
+        onOpenShapes={noop}
+      />
+    </>
   );
 }
 
@@ -288,33 +274,5 @@ describe("MapView label", () => {
     expect(
       within(document.body).getAllByTestId("directions-panel"),
     ).toHaveLength(2);
-  });
-});
-
-describe("MapChrome main landmark", () => {
-  it("renders the map's main landmark unless the host turns it off", async () => {
-    const { unmount } = render(
-      <ServicesProvider services={createFakeServices()}>
-        <LiveRegionProvider>
-          <OwnedChrome background={<p>map</p>} modal={false} />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
-    expect(screen.getAllByRole("main")).toHaveLength(1);
-    unmount();
-
-    render(
-      <ServicesProvider services={createFakeServices()}>
-        <LiveRegionProvider>
-          <OwnedChrome
-            background={<p>map</p>}
-            modal={false}
-            mainLandmark={false}
-          />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
-    expect(screen.queryAllByRole("main")).toHaveLength(0);
-    expect(screen.getByText("map")).toBeTruthy();
   });
 });

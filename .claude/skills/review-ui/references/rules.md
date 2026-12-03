@@ -49,7 +49,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`npm run lint:harmony
 ## Performance
 
 - **P1** A long list is capped or windowed, as the feature list shows 50 rows and "Show all". No unbounded `.map()` over data a provider returns.
-- **P2** No layout read (`getBoundingClientRect`, `offsetWidth`, `scrollTop`) during render. Read in an effect or with `ResizeObserver`, and batch reads before writes. `MapChrome`'s measurements are the deliberate exception.
+- **P2** No layout read (`getBoundingClientRect`, `offsetWidth`, `scrollTop`) during render. Read in an effect or with `ResizeObserver`, and batch reads before writes. The chrome's measurements are the deliberate exception.
 - **P3** Prefer uncontrolled inputs where nothing else needs the value. A controlled input (the search combobox is one) must be cheap on every keystroke.
 - **P4** Fonts and app CSS come in as module imports, not as a hand-written preload, and the metric-matched fallback face is declared once, in the theme's `tokens.css`, never again in an app. A new tile or geocoder origin is allowed in `packages/web/public/_headers` and `packages/web/src/constants/securityHeaders.ts`.
 
@@ -68,7 +68,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`npm run lint:harmony
 
 ## Layout and surfaces
 
-- **L1** `MapChrome` owns the position of everything floating over the map. `position: absolute` or `fixed` is only for floating surfaces (lint). Neighbours push apart in flow layout with gaps from the spacing scale (4, 8, 12, 16, 24, 32), and a z-index is a named layer (lint).
+- **L1** The chrome element (`MapChromeElement`) owns the position of everything floating over the map. `position: absolute` or `fixed` is only for floating surfaces (lint). Neighbours push apart in flow layout with gaps from the spacing scale (4, 8, 12, 16, 24, 32), and a z-index is a named layer (lint).
 - **L2** Full-bleed layouts use `env(safe-area-inset-*)`. Prefer flex and grid over measuring in script.
 - **L3** A surface is translucent with an opaque fallback and the `-webkit-` prefix, and becomes opaque with no blur under `prefers-contrast: more` and `prefers-reduced-transparency`.
 

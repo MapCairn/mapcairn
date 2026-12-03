@@ -15,7 +15,7 @@ import {
 } from "@testing-library/react";
 import { createRef, type ReactNode, type Ref } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PinCardHandle } from "../../chrome/Sheet";
+import type { SheetElement } from "../../chrome/Sheet/SheetElement";
 import { privateElements } from "../../lit/privateElements";
 import {
   actAndDraw as act,
@@ -59,7 +59,7 @@ interface Options {
   readonly onClear?: () => void;
   readonly lookupNote?: string;
   readonly onDropPin?: () => void;
-  readonly cardRef?: Ref<PinCardHandle>;
+  readonly cardRef?: Ref<SheetElement>;
 }
 
 function tree(services: Fakes, options: Options = {}, standIns?: Set<string>) {
@@ -78,7 +78,7 @@ function tree(services: Fakes, options: Options = {}, standIns?: Set<string>) {
                 }
           }
           dropPin={options.onDropPin ?? vi.fn()}
-          pinCardRef={options.cardRef}
+          sheetRef={options.cardRef}
         />
       </LiveRegionProvider>
     </ServicesProvider>
@@ -253,7 +253,7 @@ describe("PinSection", () => {
     });
 
     it("moves focus to the card's heading when the sheet asks, and does nothing without a pin", async () => {
-      const cardRef = createRef<PinCardHandle>();
+      const cardRef = createRef<SheetElement>();
       const { rerenderWith } = setup({ position: null, cardRef });
       leaveTitle();
       await act(async () => cardRef.current?.focusCard());

@@ -49,7 +49,7 @@ const besideOffset = `calc(${chromeVar(chromeVars.endStackWidth, "0px")} + ${tok
 const popoverStep = tokens.space.xs;
 
 /**
- * A room `MapChrome` measured from the top of the bottom row, less the step
+ * A room the chrome measured from the top of the bottom row, less the step
  * the popover sits above that row, so its top still stops a gap below the
  * slot above it, and less the extra rise over a toolbar it shares width with.
  */
@@ -62,7 +62,7 @@ function roomAboveStep(
 /**
  * The credits popover. It grows upwards and inwards from the button, on the
  * `chromeRaised` layer. Its width is capped at the chrome width minus both
- * insets, and its height at the room `MapChrome` measures between the end
+ * insets, and its height at the room the chrome measures between the end
  * stack and the bottom row, less the step it sits above that row, so it stops
  * a gap below the end stack above it. It
  * sits a gap above the top of the whole bottom row, not just the button
@@ -86,7 +86,7 @@ export const popover = style({
   insetBlockEnd: `calc(100% + ${popoverStep})`,
   transform: `translateY(calc(-1 * ${chromeVar(chromeVars.bottomEndRise, "0px")}))`,
   // The extra rise over a toolbar or message in the bottom-centre slot it shares
-  // width with. It is `translate`, which no transition covers, and `MapChrome`
+  // width with. It is `translate`, which no transition covers, and the chrome
   // writes it in the observer callback that sees the slot change, so the popover
   // is clear of the slot in that frame and never slides over it, unlike the
   // readout's rise above, which is a `transform` that slides.

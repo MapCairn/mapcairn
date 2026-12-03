@@ -50,7 +50,7 @@ export interface ChromePartProps {
   /** Compass, main control group and zoom group. */
   readonly endStack?: EndStackProps;
   /** The sheet (bottom sheet or side panel), outside every inert group. */
-  readonly sheet?: Omit<SheetProps, "pinCardRef">;
+  readonly sheet?: SheetProps;
   /** The key to the layers that are on. */
   readonly mapKey?: MapKeyProps;
   /** Scale bar, cursor coordinates and zoom level. */

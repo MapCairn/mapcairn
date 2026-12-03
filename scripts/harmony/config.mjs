@@ -68,7 +68,7 @@ export function isTestOrToolingFile(file) {
  * @type {ReadonlyArray<{ prefix: string, kind: string }>}
  */
 export const POSITIONED_COMPONENTS = [
-  { prefix: "packages/map/src/chrome/MapChrome/", kind: "MapChrome" },
+  { prefix: "packages/map/src/chrome/MapChrome/", kind: "chrome" },
   { prefix: "packages/map/src/chrome/EndStack/", kind: "chrome slot" },
   { prefix: "packages/map/src/chrome/Sheet/", kind: "Sheet" },
   {

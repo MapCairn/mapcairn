@@ -14,7 +14,7 @@ const edge = (inset: string) => `calc(${tokens.space.inset} + ${inset})`;
 
 /**
  * How far the bottom slots move clear of the side panel, along the reading
- * direction: `MapChrome` measures a distance from the inline-start side, so
+ * direction: the chrome measures a distance from the inline-start side, so
  * a right-to-left page negates it where it is used.
  */
 const shiftX = chromeVar(chromeVars.bottomStartX, "0px");
@@ -197,7 +197,7 @@ export const bottomCentre = style({
  * between search (as wide as the panel) and the end stack, against either
  * side as `data-side` says. It hides with the bottom slots at full, and
  * whenever the bottom row, lifted above the sheet or a toolbar, would reach
- * it (`data-crowded`, set by `MapChrome` from its measurements).
+ * it (`data-crowded`, set by the chrome from its measurements).
  */
 export const tour = style({
   ...slotBase,
@@ -224,7 +224,7 @@ export const tour = style({
 
 /**
  * The map key, in the grid cell above the scale bar (the one the tour card
- * also uses, from the top), aligned to its bottom edge. `MapChrome` moves it
+ * also uses, from the top), aligned to its bottom edge. The chrome moves it
  * up to a gap above the lifted bottom row and caps its height, and moves it
  * clear of the side panel the way it moves bottom-start. It gives way when
  * there is no room (`data-crowded`), at the full detent and while the

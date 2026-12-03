@@ -6,7 +6,7 @@ import { elementHost } from "./Sheet.css";
 import type { SheetWords } from "./sheetWords";
 
 /** What {@link sheetPart} sets its element from. */
-export interface SheetPartProps extends Omit<SheetProps, "pinCardRef"> {
+export interface SheetPartProps extends SheetProps {
   /** The sheet's own words (`sheetWords`). Hand over the same object until the catalogue changes, or the sheet draws again on every commit. */
   readonly words: SheetWords;
 }
