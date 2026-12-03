@@ -2,7 +2,8 @@
 // Copyright MapCairn contributors
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { IDENTIFY_FEEDBACK_MS, useIdentifyFeedback } from "./identifyFeedback";
+import { IDENTIFY_FEEDBACK_MS } from "./identifyFeedback";
+import { useIdentifyFeedback } from "./useIdentifyFeedback";
 
 describe("useIdentifyFeedback", () => {
   beforeEach(() => {

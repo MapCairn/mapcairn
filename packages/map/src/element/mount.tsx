@@ -14,8 +14,8 @@ import { MountedServicesProvider } from "../services/MountedServicesProvider";
 import { StandInsContext } from "../services/standIns";
 import { LiveRegions } from "../ui";
 import { createAdapterTap } from "./adapterTap";
-import { ContainerLanguage } from "./ContainerLanguage";
 import { closeOnEscape } from "./closeOnEscape";
+import { keepContainerLanguage } from "./containerLanguage";
 import type { MapDefaults } from "./defaults";
 import { nextIdentifierPrefix } from "./identifiers";
 import { createInterfaceBridge } from "./interfaceBridge";
@@ -198,10 +198,6 @@ export function mountMapCairn(
       <MountedServicesProvider services={services} messageStore={messageStore}>
         <StandInsContext.Provider value={standIns}>
           <LiveRegions live={sessions.live} announce={sessions.announce}>
-            <ContainerLanguage
-              element={element}
-              writeDirection={!adopterSetDirection}
-            />
             <MountedMap
               controller={controller}
               sessions={sessions}
@@ -235,7 +231,14 @@ export function mountMapCairn(
     );
     // After `createRoot`, which listens on the same element, so a control
     // that used Escape itself has already said so.
-    return { root, stopEscape: closeOnEscape(element, controller) };
+    const stopEscape = closeOnEscape(element, controller);
+    const stopLanguage = keepContainerLanguage({
+      element,
+      services,
+      messageStore,
+      writeDirection: !adopterSetDirection,
+    });
+    return { root, stopEscape, stopLanguage };
   };
   const drawOrLetGo = () => {
     try {
@@ -245,7 +248,7 @@ export function mountMapCairn(
       throw error;
     }
   };
-  const { root, stopEscape } = drawOrLetGo();
+  const { root, stopEscape, stopLanguage } = drawOrLetGo();
   let destroyed = false;
   /** Runs `move` on the engine's adapter now, or once the map has drawn; never when it cannot. */
   const whenDrawn = (move: (adapter: MapAdapter) => void) => {
@@ -335,6 +338,7 @@ export function mountMapCairn(
       destroyed = true;
       stopEscape();
       root.unmount();
+      stopLanguage();
       bridge.release();
       letGo();
       tap.release();
