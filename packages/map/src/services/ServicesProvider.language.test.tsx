@@ -253,6 +253,32 @@ describe("MountedServicesProvider with a message store the page made", () => {
     expect(store.getState().messages.language).toBe("af");
   });
 
+  it("reads another store from then on when the page gives one", async () => {
+    const afrikaans = afrikaansServices(() => AFRIKAANS);
+    const english = createFakeServices({
+      messages: ENGLISH,
+      languages: languagesWith(() => AFRIKAANS),
+    });
+    const first = createMessageStore(afrikaans);
+    const second = createMessageStore(english);
+    const view = render(
+      <MountedServicesProvider services={afrikaans} messageStore={first}>
+        <Probe />
+      </MountedServicesProvider>,
+    );
+    await act(async () => {});
+    expect(text()).toBe("af:Instellings:ok");
+
+    view.rerender(
+      <MountedServicesProvider services={afrikaans} messageStore={second}>
+        <Probe />
+      </MountedServicesProvider>,
+    );
+    await act(async () => {});
+
+    expect(text()).toBe("en-GB:Settings:ok");
+  });
+
   it("does not hand its services to the page's store, which the page keeps", async () => {
     const load = vi.fn(() => AFRIKAANS);
     const services = afrikaansServices(load);

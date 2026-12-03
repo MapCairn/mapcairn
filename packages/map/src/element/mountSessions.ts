@@ -20,7 +20,7 @@ import {
   NO_SELECTION_STORE,
   type SelectionSession,
 } from "../layers/selectionSession";
-import { activeMessages } from "../services/activeMessages";
+import { activeMessages } from "../services/activeMessageSource";
 import {
   createDirectionsSession,
   type DirectionsSession,

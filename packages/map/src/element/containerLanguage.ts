@@ -5,7 +5,7 @@ import {
   type MessageStore,
   type Services,
 } from "@mapcairn/core";
-import { activeMessages } from "../services/activeMessages";
+import { activeMessages } from "../services/activeMessageSource";
 
 /** What {@link keepContainerLanguage} needs from the mount. */
 export interface ContainerLanguageOptions {

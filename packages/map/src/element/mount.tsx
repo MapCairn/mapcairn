@@ -10,6 +10,8 @@ import {
 } from "@mapcairn/core";
 import { createRoot } from "react-dom/client";
 import { createMapController } from "../controller/createMapController";
+import { createIdFactory } from "../ids/idFactory";
+import { createBasemapAvailabilityStore } from "../services/basemapAvailabilityStore";
 import { MountedServicesProvider } from "../services/MountedServicesProvider";
 import { StandInsContext } from "../services/standIns";
 import { LiveRegions } from "../ui";
@@ -17,7 +19,6 @@ import { createAdapterTap } from "./adapterTap";
 import { closeOnEscape } from "./closeOnEscape";
 import { keepContainerLanguage } from "./containerLanguage";
 import type { MapDefaults } from "./defaults";
-import { nextIdentifierPrefix } from "./identifiers";
 import { createInterfaceBridge } from "./interfaceBridge";
 import { buildLayers } from "./layers";
 import { MountedMap } from "./MountedMap";
@@ -176,7 +177,10 @@ export function mountMapCairn(
     },
     layers: { initial: controller.linkedLayers },
   });
+  const basemapAvailability = createBasemapAvailabilityStore();
+  const ids = createIdFactory();
   const letGo = () => {
+    basemapAvailability.dispose();
     sessions.dispose();
     controller.dispose();
     layers.dispose();
@@ -191,11 +195,14 @@ export function mountMapCairn(
       MARKER,
       valid.label === undefined ? "unlabelled" : "labelled",
     );
-    const root = createRoot(element, {
-      identifierPrefix: nextIdentifierPrefix(),
-    });
+    const root = createRoot(element);
     root.render(
-      <MountedServicesProvider services={services} messageStore={messageStore}>
+      <MountedServicesProvider
+        services={services}
+        ids={ids}
+        messageStore={messageStore}
+        basemapAvailability={basemapAvailability}
+      >
         <StandInsContext.Provider value={standIns}>
           <LiveRegions live={sessions.live} announce={sessions.announce}>
             <MountedMap

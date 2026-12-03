@@ -24,11 +24,8 @@ import {
   useEffect,
   useSyncExternalStore,
 } from "react";
-import {
-  ActiveMessagesContext,
-  type LanguageLoad,
-  LanguageLoadContext,
-} from "./activeMessages";
+import type { LanguageLoad } from "./activeMessageSource";
+import { ActiveMessagesContext, LanguageLoadContext } from "./activeMessages";
 import { useServices } from "./ServicesProvider";
 
 /** The map adapter factory, used by the map host to pick an engine for a basemap. */
