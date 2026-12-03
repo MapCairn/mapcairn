@@ -2135,7 +2135,7 @@ function checkPeers({ root, packed, published, versions }) {
  * The check for an app that lists the umbrella and also `core`, `map` and the
  * adapter directly, at the umbrella's version, as the documents tell a host
  * that merges a declaration. It must install one copy of each package, so the
- * umbrella's `MapChrome` is the one from `@mapcairn/map`, the adapter factory
+ * umbrella's `defineMapCairnElement` is the one from `@mapcairn/map`, the adapter factory
  * at the umbrella's subpath is the one from `@mapcairn/adapter-maplibre`, a
  * provider from one renders a component from the other, and a service merged
  * into `core` must be visible through the umbrella's types.

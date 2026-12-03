@@ -42,7 +42,7 @@ export interface ChromeLayoutReport {
  *
  * @remarks Boxes are clipped to their scrolling ancestors first. The end
  *   stack and the credits popover are scroll containers capped at the room
- *   `MapChrome` measured (DESIGN.md: an explicit "show zoom buttons" scrolls
+ *   the chrome session measured (DESIGN.md: an explicit "show zoom buttons" scrolls
  *   rather than hides), so content scrolled out of them is not on screen and
  *   cannot collide; such zoom buttons are counted as scrolled away.
  *
