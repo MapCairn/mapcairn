@@ -20,6 +20,7 @@ import {
   mockRect,
   stubResizeObserver,
 } from "../chrome/MapChrome/chromeTestHarness";
+import type { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
 import { fitPadding, freeCentre } from "../layers/reveal";
 import {
   button,
@@ -356,9 +357,15 @@ describe("a mounted map whose container is moved in the page", () => {
     const elsewhere = document.createElement("div");
     document.body.append(elsewhere);
 
+    const box = (root.parentElement as MapChromeElement).backgroundBox;
+    const marker = document.createElement("canvas");
+    box?.append(marker);
+
     elsewhere.append(element);
 
     await vi.waitFor(() => expect(observed.isObserved(root)).toBe(true));
+    expect(box?.parentElement).toBe(root);
+    expect(box?.contains(marker)).toBe(true);
     expect(element.querySelector("[data-chrome-root]")).toBe(root);
     mockRect(root, { left: 0, top: 0, ...DESKTOP });
     act(() => observed.trigger());

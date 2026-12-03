@@ -16,14 +16,17 @@ import { drawToolbarContent } from "../../tools/DrawToolbar/drawToolbarContent";
 import type { UseDraw } from "../../tools/DrawToolbar/useDraw";
 import type { SearchPillElement } from "../../tools/SearchPill/SearchPillElement";
 import { searchPillContent } from "../../tools/SearchPill/searchPillContent";
+import { tourCardPart } from "../../tools/Tour/tourCardPart";
 import { creditsContent } from "../Attribution/creditsContent";
 import { endStackContent } from "../EndStack";
+import { endStackPart } from "../EndStack/endStackPart";
 import { createFocusTargets } from "../focusTargets";
 import type { SheetElement } from "../Sheet/SheetElement";
 import { type ChromePartProps, chromePart } from "./chromePart";
 import type { ChromeSession, ChromeState } from "./chromeSession";
 import { createChromeSession } from "./chromeSession";
 import { background } from "./MapChrome.css";
+import type { MapChromeElement } from "./MapChromeElement";
 
 const tags = definePrivateElements();
 const messages = new FakeMessageCatalogue();
@@ -137,6 +140,7 @@ function mount(given: ChromePartProps) {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const leaf of mounted.splice(0)) {
     leaf.destroy();
   }
@@ -235,7 +239,10 @@ describe("the slots", () => {
   it("makes every part's box the class its part names", () => {
     const { element } = mount(props({ endStack }));
 
-    expect(element.querySelector(tags.endStack)?.className).not.toBe("");
+    expect(element.querySelector(tags.endStack)?.className).toBe(
+      endStackPart.className,
+    );
+    expect(endStackPart.className).toBeTruthy();
   });
 
   it("registers the end stack's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
@@ -493,6 +500,29 @@ describe("the tour card", () => {
       behavior: "auto",
     });
     button.remove();
+  });
+
+  it("makes the card's box the class its part names, so it is laid out as its slot says", () => {
+    const { element } = mount(props({ tour: tourProps(false) }));
+
+    expect(element.querySelector(tags.tour)?.className).toBe(
+      tourCardPart.className,
+    );
+    expect(tourCardPart.className).toBeTruthy();
+  });
+
+  it("has the heading ready for the step's focus request at the first draw", () => {
+    const chrome = document.createElement(tags.chrome) as MapChromeElement;
+    document.body.append(chrome);
+    const given = props({ tour: runningTour(() => null, false, 1) });
+    mounted.push({ destroy: () => chrome.remove() });
+
+    chromePart.configure(chrome, given);
+    chrome.flush();
+
+    const heading = chrome.querySelector(`${tags.tour} h2, ${tags.tour} h3`);
+    expect(heading).not.toBeNull();
+    expect(document.activeElement).toBe(heading);
   });
 
   it("moves focus to the card's heading when the step asks, once it has drawn", () => {
