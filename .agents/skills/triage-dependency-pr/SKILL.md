@@ -36,7 +36,7 @@ Dependabot raises the lower bound of caret ranges, peer ranges included, and can
 
 Read the release notes of any bump to what an SDK package depends on or requires of an adopter, and of the tools that decide what they ship:
 
-- Peers: `maplibre-gl` (adapter, `sdk`), `react` and `react-dom` (`map`, `react`, `sdk`), `vitest` (`core`, `sdk`; optional).
+- Peers: `maplibre-gl` (adapter, `sdk`), `react` and `react-dom` (`map`, `sdk`), `vitest` (`core`, `sdk`; optional).
 - Runtime dependencies: the `@turf/*` packages (`core`), `@phosphor-icons/react`, `@vanilla-extract/css`, `@vanilla-extract/recipes` and `lit` (`map`).
 - Build and reports: `typescript`, `@microsoft/api-extractor`, `vite`.
 

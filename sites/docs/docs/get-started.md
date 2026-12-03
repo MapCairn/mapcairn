@@ -10,7 +10,7 @@ slug: /
 
 A cairn is a pile of stones that walkers add to, marking the way for whoever comes next.
 
-Build a Vite app of three files that draws a map with the SDK's interface around it and a search box at the top, and run it on your machine. The map is a `<mapcairn-map>` element: a standard custom element that your page gives properties and listens to.
+Build a Vite app of three files that draws a map with the SDK's interface around it and a search box at the top, and run it on your machine. The map is a `<mapcairn-map>` element: a standard custom element that your page gives properties and listens to, so it works in any framework or none, anywhere HTML and JavaScript run. A page with no build step can draw it from files copied out of the package: [A map on a server-rendered page](guides/browser-route.md) shows that route, and this page uses a bundler.
 
 This page describes the element, which is in releases after `0.2.0`, not in `0.2.0` or any earlier release. Those releases drew the interface with React components, and [Migrate from 0.2.0 to the map element](guides/migrate-to-the-element.md) says what to change in an app that used them.
 

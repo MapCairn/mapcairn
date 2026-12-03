@@ -11,12 +11,7 @@ import {
 } from "@mapcairn/core";
 import { useState } from "react";
 import { useLatestRef } from "../hooks/useLatestRef";
-import {
-  useMessages,
-  useOnline,
-  useSelectionStore,
-  useServices,
-} from "../services";
+import { useMessages, usePreferences, useServices } from "../services";
 import type { Announce, AnnounceOptions } from "../ui/LiveRegion";
 import { useAnnounce } from "../ui/LiveRegion";
 import { englishAnnounce } from "../ui/LiveRegion/englishAnnounce";
@@ -58,7 +53,7 @@ export function useDataLayersSession(
   const { layers: catalogue, layerSource } = useServices();
   const latest = useLatestRef({
     announce: useAnnounce(),
-    online: useOnline(),
+    online: usePreferences().online !== false,
     now: options.now ?? Date.now,
   });
   const [session] = useState(() =>
@@ -100,7 +95,7 @@ export function useFeatureSelection(
   options: UseFeatureSelectionOptions = {},
 ): FeatureSelectionState | null {
   const { formatters = DEFAULT_FORMATTERS } = options;
-  const store = useSelectionStore();
+  const store = useServices().selection;
   const latest = useLatestRef({
     announce: useAnnounce(),
     messages: useMessages(),
