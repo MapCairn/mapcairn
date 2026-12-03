@@ -761,6 +761,41 @@ const ENTRIES = [
     ),
   },
   {
+    words: ["git", "grep"],
+    where: "anywhere",
+    check: withOptions(
+      "git grep",
+      {
+        bundle: "nilcwFIh",
+        flags: ["--no-color", "--count", "--line-number"],
+        values: {
+          "-e": isText,
+          "-A": isCount,
+          "-B": isCount,
+          "-C": isCount,
+        },
+        dashes: true,
+      },
+      (read) =>
+        read.options.has("-e") || read.operands.length > 0
+          ? each("git grep", isOperand)(read)
+          : "git grep needs a pattern, as an operand or after -e",
+    ),
+  },
+  {
+    words: ["git", "ls-tree"],
+    where: "anywhere",
+    check: withOptions(
+      "git ls-tree",
+      {
+        bundle: "rldt",
+        flags: ["--name-only", "--long"],
+        dashes: true,
+      },
+      each("git ls-tree", isObject, { min: 1, max: 1 }),
+    ),
+  },
+  {
     words: ["git", "blame"],
     where: "anywhere",
     check: withOptions(
