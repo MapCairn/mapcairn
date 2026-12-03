@@ -716,10 +716,19 @@ describe("the waiting line", () => {
     await vi.waitFor(() => expect(status(mounted.element)).not.toBeNull(), {
       timeout: IDENTIFY_FEEDBACK_MS * 10,
     });
-    const dismiss = status(mounted.element)?.querySelector("button");
+    const dismiss = status(mounted.element)?.querySelector(
+      "button[aria-label='Dismiss']",
+    );
     expect(dismiss).not.toBeNull();
-    dismiss?.click();
+    (dismiss as HTMLElement).focus();
+    (dismiss as HTMLElement).click();
     await vi.waitFor(() => expect(status(mounted.element)).toBeNull());
+    // Focus was in the line, so it goes to this map's own region.
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        mounted.element.querySelector("[data-map-host]"),
+      ),
+    );
     expect(asked(mounted)[0]?.signal?.aborted).toBe(true);
     mounted.release();
     await later();

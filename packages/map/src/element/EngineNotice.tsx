@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { EngineNoticeKind } from "../controller/types";
-import { StatusMessage } from "../ui";
+import { StatusMessage, type StatusMessageProps } from "../ui";
 import type { ResolvedEngineNotice } from "./hostText";
 
 /** Props for {@link EngineNotice}. */
-export interface EngineNoticeProps {
+export interface EngineNoticeProps
+  extends Pick<StatusMessageProps, "dismissLabel" | "focusFallback"> {
   readonly notice: ResolvedEngineNotice;
   readonly kind: EngineNoticeKind;
   readonly onDismiss: () => void;
@@ -25,10 +26,14 @@ export function EngineNotice({
   kind,
   onDismiss,
   onAction,
+  dismissLabel,
+  focusFallback,
 }: EngineNoticeProps) {
   return (
     <StatusMessage
       variant="error"
+      dismissLabel={dismissLabel}
+      focusFallback={focusFallback}
       data-testid="engine-error"
       action={
         notice.action ? { label: notice.action, onClick: onAction } : undefined

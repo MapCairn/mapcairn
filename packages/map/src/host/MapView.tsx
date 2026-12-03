@@ -26,7 +26,6 @@ import {
 import { useLoadedPrivateElements } from "../lit/usePrivateElements";
 import { useMessages, usePreferences } from "../services";
 import { LiveRegionScope } from "../ui/LiveRegion";
-import { StatusMessageFocusProvider } from "../ui/StatusMessage";
 import { VisuallyHidden } from "../ui/VisuallyHidden";
 import { MapCannotStart } from "./MapCannotStart";
 import * as mapCannotStartStyles from "./MapCannotStart.css";
@@ -382,11 +381,7 @@ function DrawnMapView({
 
   return (
     <MapContext.Provider value={map}>
-      <LiveRegionScope format={formatAnnouncement}>
-        <StatusMessageFocusProvider fallback={map.focusMap}>
-          {content}
-        </StatusMessageFocusProvider>
-      </LiveRegionScope>
+      <LiveRegionScope format={formatAnnouncement}>{content}</LiveRegionScope>
     </MapContext.Provider>
   );
 }
