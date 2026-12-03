@@ -6,7 +6,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export const PRODUCT_HEADLINE = "An accessible map element for MapLibre";
 
 /** The name of the embedding excerpt's code region and of its copy button. */
-export const EXCERPT = "src/main.tsx, an excerpt";
+export const EXCERPT = "src/main.ts, an excerpt";
 
 /**
  * The product page at `/`, located by role and accessible name. It is English

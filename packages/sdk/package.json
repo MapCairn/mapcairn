@@ -1,7 +1,7 @@
 {
   "name": "@mapcairn/sdk",
   "version": "0.2.0",
-  "description": "One install and one import for the MapCairn SDK: core, map and theme, with the MapLibre adapter and a browser build for pages without React at subpaths",
+  "description": "One install and one import for the MapCairn SDK: core, map and theme, with the MapLibre adapter and a browser build for pages with no build step at subpaths",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
@@ -16,7 +16,8 @@
     "mapcairn",
     "map",
     "maplibre",
-    "react",
+    "custom-element",
+    "web-component",
     "accessibility",
     "gis",
     "open-data",

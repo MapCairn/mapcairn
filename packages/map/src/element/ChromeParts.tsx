@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { LatLng, UnitSystem } from "@mapcairn/core";
+import type { LatLng } from "@mapcairn/core";
 import {
   EndStack,
   type EndStackProps,
   MapReadout,
+  type MapReadoutProps,
   Sheet,
   type SheetFeed,
   type SheetProps,
@@ -35,10 +36,19 @@ import { ToolOverlays, type ToolOverlaysProps } from "./ToolOverlays";
  */
 
 /** Props for {@link ChromeReadout}. */
-interface ChromeReadoutProps {
-  readonly units: UnitSystem;
+interface ChromeReadoutProps
+  extends Pick<
+    MapReadoutProps,
+    | "messages"
+    | "landmarkName"
+    | "adapter"
+    | "view"
+    | "hostElement"
+    | "reducedMotion"
+    | "units"
+    | "onCursorLeave"
+  > {
   readonly cursor: LatLng | null;
-  readonly onCursorLeave: () => void;
 }
 
 /**
@@ -47,18 +57,13 @@ interface ChromeReadoutProps {
  * coordinates but not the zoom, and a phone has neither: the readout stays as
  * short as the scale bar on a touch screen.
  */
-export function ChromeReadout({
-  units,
-  cursor,
-  onCursorLeave,
-}: ChromeReadoutProps) {
+export function ChromeReadout({ cursor, ...props }: ChromeReadoutProps) {
   const { finePointer, layout } = useChromeLayout();
   return (
     <MapReadout
-      units={units}
+      {...props}
       latlng={finePointer ? cursor : null}
       showZoom={finePointer && layout === "panel"}
-      onCursorLeave={onCursorLeave}
     />
   );
 }

@@ -435,7 +435,7 @@ export function plateCreditsText(id: CaptureSubjectId): string {
 
 /** The README's whole app, whose mount the page shows. */
 const MAIN_FILE =
-  EMBED_EXAMPLE_FILES.find((file) => file.name === "src/main.tsx")?.code ?? "";
+  EMBED_EXAMPLE_FILES.find((file) => file.name === "src/main.ts")?.code ?? "";
 
 /**
  * The lines of a source from the one that starts with `start` to the first
@@ -452,7 +452,7 @@ export function excerptOf(source: string, start: string): string {
   return lines.slice(first, last + 1).join("\n");
 }
 
-/** The mount the page shows: the README's `createMap`, a `<mapcairn-map>` element with a starting view, the search tool and services that draw the real map, cut from its `main.tsx`. */
+/** The mount the page shows: the README's `createMap`, a `<mapcairn-map>` element with a starting view, the search tool and services that draw the real map, cut from its `main.ts`. */
 export const EMBED_EXCERPT = excerptOf(MAIN_FILE, "function createMap()");
 
 /** The page's sections, in reading order. */
@@ -640,9 +640,9 @@ export const SECTIONS: readonly Section[] = [
           " and its peers. A whole Vite app is three files: ",
           { code: "index.html" },
           ", a short style sheet that gives the map a height, and ",
-          { code: "src/main.tsx" },
+          { code: "src/main.ts" },
           ". This part of ",
-          { code: "src/main.tsx" },
+          { code: "src/main.ts" },
           " creates the map: a ",
           { code: "<mapcairn-map>" },
           " element with a starting view, a search box and services that draw the real map.",
@@ -650,8 +650,8 @@ export const SECTIONS: readonly Section[] = [
       },
       {
         kind: "code",
-        label: "src/main.tsx, an excerpt",
-        language: "tsx",
+        label: "src/main.ts, an excerpt",
+        language: "ts",
         code: EMBED_EXCERPT,
       },
       {

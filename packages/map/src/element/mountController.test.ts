@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  announceDetent,
   announcePinCleared,
   announcePinDropped,
   type BasemapDefinition,
@@ -593,6 +594,28 @@ describe("a full-height sheet on a mounted map", () => {
     (await button(element, "Close")).click();
     await vi.waitFor(() => expect(map.closest("[inert]")).toBeNull());
     await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+});
+
+describe("the sheet of a mounted map", () => {
+  it("announces its new detent through the map's announcer", async () => {
+    const { element } = await mountedOver(hostState(), {
+      tools: ["settings"],
+    });
+    (await button(element, "Settings")).click();
+
+    (await button(element, "Resize panel")).click();
+
+    const said = formatMessage(
+      createMessageCatalogue("en-GB", EN_GB_CATALOGUE, EN_GB_CATALOGUE),
+      announceDetent("full"),
+    );
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="live-region-polite"]')
+          ?.textContent,
+      ).toContain(said),
+    );
   });
 });
 

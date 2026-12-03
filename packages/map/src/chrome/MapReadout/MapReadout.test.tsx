@@ -4,15 +4,17 @@ import {
   createFakeServices,
   DEFAULT_FAKE_VIEW,
   FakeMapAdapter,
+  FakeMessageCatalogue,
   formatLatLng,
 } from "@mapcairn/core";
-import { act, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { MapContext } from "../../host";
+import { MapContext, useMap } from "../../host";
+import { landmarkName } from "../../host/useLandmarkName";
 import { privateElements } from "../../lit/privateElements";
-import { ServicesProvider } from "../../services";
+import { ServicesProvider, useMessages, usePreferences } from "../../services";
 import { renderChrome, testMapContext } from "../MapChrome/chromeTestHarness";
 import { MapReadout } from "./MapReadout";
 import { elementHost } from "./MapReadout.css";
@@ -41,9 +43,27 @@ function mapOf(adapter: FakeMapAdapter, label?: string) {
 
 type Props = Partial<ComponentProps<typeof MapReadout>>;
 
-const part = (props: Props = {}) => (
-  <MapReadout units="metric" latlng={null} showZoom={false} {...props} />
-);
+/** Reads what the mount reads and hands the readout its words and its map. */
+function Wired(props: Props) {
+  const messages = useMessages();
+  const { adapter, view, hostElement, label } = useMap();
+  return (
+    <MapReadout
+      messages={messages}
+      landmarkName={landmarkName(messages, "chrome.readout.label", label)}
+      adapter={adapter}
+      view={view}
+      hostElement={hostElement}
+      reducedMotion={usePreferences().reducedMotion}
+      units="metric"
+      latlng={null}
+      showZoom={false}
+      {...props}
+    />
+  );
+}
+
+const part = (props: Props = {}) => <Wired {...props} />;
 
 function renderReadout(props: Props = {}, zoom = 12.4) {
   return renderChrome(part({ showZoom: true, ...props }), {
@@ -65,6 +85,30 @@ describe("MapReadout", () => {
     expect(screen.getByTestId("map-readout")).toContainElement(
       screen.getByText(formatLatLng(LATLNG)),
     );
+  });
+
+  it("needs no context: it words and measures with what it is given", async () => {
+    const adapter = adapterAtZoom(12);
+    const messages = new FakeMessageCatalogue({
+      overrides: { "chrome.readout.label": "Skaal" },
+    });
+    render(
+      <MapReadout
+        messages={messages}
+        landmarkName="Skaal"
+        adapter={adapter}
+        view={adapter.getView()}
+        hostElement={null}
+        reducedMotion={false}
+        units="imperial"
+        latlng={LATLNG}
+        showZoom
+      />,
+    );
+
+    expect(await screen.findByRole("region", { name: "Skaal" })).toBeTruthy();
+    expect(image().textContent).toMatch(/\b(ft|mi)\b/);
+    expect(screen.getByText(formatLatLng(LATLNG))).toBeInTheDocument();
   });
 
   it("draws nothing on a server, and no style attribute", () => {

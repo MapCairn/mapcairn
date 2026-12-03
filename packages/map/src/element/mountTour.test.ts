@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 /** The first-visit tour a page gives a mounted map, as data. */
-import { MemorySettingsStore, type Services } from "@mapcairn/core";
+import {
+  FakeDevicePreferences,
+  MemorySettingsStore,
+  type Services,
+} from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   button,
@@ -58,6 +62,7 @@ async function mounted(
   options: MapCairnOptions,
   seen: number | null = null,
   persistent = true,
+  more: Partial<Services> = {},
 ) {
   const element = container();
   const settings = new MemorySettingsStore({
@@ -71,7 +76,11 @@ async function mounted(
       ...tools,
       dependencies: {
         ...tools.dependencies,
-        decorateServices: (built: Services) => ({ ...built, settings }),
+        decorateServices: (built: Services) => ({
+          ...built,
+          settings,
+          ...more,
+        }),
       },
     },
     { tools: ["map-options", "settings", "search"], ...options },
@@ -276,6 +285,23 @@ describe("taking the tour", () => {
           .querySelector('button[aria-label="Map options"]')
           ?.getAttribute("data-tour-highlight"),
       ).toBe("true"),
+    );
+  });
+
+  it("scrolls to that control in one jump when the device asks for less motion", async () => {
+    const scrolled = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    const preferences = new FakeDevicePreferences();
+    preferences.set({ reducedMotion: true });
+    const { element } = await mounted({ tour }, null, true, { preferences });
+
+    await pressIn(await find(element, CARD), "Take the tour");
+
+    await vi.waitFor(() =>
+      expect(scrolled).toHaveBeenCalledWith({
+        block: "nearest",
+        behavior: "auto",
+      }),
     );
   });
 

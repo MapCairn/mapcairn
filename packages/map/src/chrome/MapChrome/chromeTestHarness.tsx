@@ -10,9 +10,10 @@ import { type RenderResult, render } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { vi } from "vitest";
 import { MapContext, type MapContextValue } from "../../host";
-import { ServicesProvider } from "../../services";
-import { LiveRegionProvider } from "../../ui";
+import { ServicesProvider, useMessages, usePreferences } from "../../services";
+import { LiveRegionProvider, useAnnounce } from "../../ui";
 import { ChromeLayoutProvider, type ChromeLayoutValue } from "../layoutContext";
+import { Sheet, type SheetProps } from "../Sheet";
 
 /**
  * A map context value for unit tests of chrome components, which read the map
@@ -53,6 +54,23 @@ export function testChromeLayout(
     publishSheetTop: () => {},
     ...overrides,
   };
+}
+
+/**
+ * The {@link Sheet} as the mount draws it: handed the catalogue, the announcer
+ * and the motion preference it no longer reads for itself. Test support.
+ */
+export function WiredSheet(
+  props: Omit<SheetProps, "messages" | "announce" | "reducedMotion">,
+) {
+  return (
+    <Sheet
+      {...props}
+      messages={useMessages()}
+      announce={useAnnounce()}
+      reducedMotion={usePreferences().reducedMotion}
+    />
+  );
 }
 
 /** Options for {@link renderChrome}. */

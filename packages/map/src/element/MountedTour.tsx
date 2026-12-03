@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { FocusTargets } from "../chrome/focusTargets";
 import type { MapController, TourView } from "../controller/types";
 import { useMap } from "../host";
-import { tourCardTour } from "../tools";
+import { type TourCardProps, tourCardTour } from "../tools";
 import { ChromeTourCard } from "./ChromeParts";
 import type { MountTour } from "./types";
 
@@ -30,6 +30,7 @@ export function useMountedTour(
   focus: FocusTargets,
   view: TourView,
   tour: MountTour | undefined,
+  services: Pick<TourCardProps, "messages" | "announce" | "reducedMotion">,
 ): TourParts {
   const { loading, error } = useMap();
   if (tour === undefined) {
@@ -39,6 +40,7 @@ export function useMountedTour(
   return {
     card: shown ? (
       <ChromeTourCard
+        {...services}
         focus={focus}
         tour={tourCardTour(view, controller)}
         welcome={tour.welcome}

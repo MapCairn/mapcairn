@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 /**
- * The landmark names of the end stack, the credits and the measure and draw
- * toolbars on a mounted map. The chrome words them, from the catalogue and the
+ * The landmark names of the end stack, the credits, the search pill and the
+ * measure and draw toolbars on a mounted map. The chrome words them, from the catalogue and the
  * map's label, and hands the words to the parts, which read neither.
  */
+import { FakeSearchProvider } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   button,
@@ -66,6 +67,20 @@ describe("the landmark names of a mounted map", () => {
     (await button(element, "Draw shapes")).click();
 
     await labelled(element, "Drawing (Pine)");
+  });
+
+  it("carry the map's label on the search pill, words the chrome gives it", async () => {
+    const element = await drawnMap({
+      label: "Pine",
+      tools: ["search"],
+      services: { search: new FakeSearchProvider() },
+    });
+
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[role="search"][aria-label="Search (Pine)"]'),
+      ).not.toBeNull(),
+    );
   });
 
   it("leave those toolbars with their own names for a map with no label", async () => {

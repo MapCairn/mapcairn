@@ -68,7 +68,8 @@ const TSC = "node_modules/typescript/bin/tsc";
  * Vite app gets from `vite/client` (a `?worker&url` import, a plain CSS
  * import): the source brings it with its own `/// <reference types="vite/client" />`
  * line, as a user's file does, so a source without the line fails as it
- * would for a user.
+ * would for a user. The `jsx` option is for the SDK's own source, which is
+ * `.tsx` behind that condition; the snippet itself has no JSX.
  *
  * @param repo Absolute path of the repository root.
  * @param source The TypeScript to compile, as one module.
@@ -82,13 +83,13 @@ function typeCheckSnippet(repo: string, source: string): string[] {
       "junction",
     );
     mkdirSync(path.join(scratch, "src"));
-    writeFileSync(path.join(scratch, "src", "snippet.tsx"), source);
+    writeFileSync(path.join(scratch, "src", "snippet.ts"), source);
     writeFileSync(
       path.join(scratch, "tsconfig.json"),
       JSON.stringify({
         extends: path.join(repo, "tsconfig.base.json"),
         compilerOptions: { noEmit: true, types: [], jsx: "react-jsx" },
-        files: ["src/snippet.tsx"],
+        files: ["src/snippet.ts"],
       }),
     );
     try {
@@ -110,10 +111,19 @@ function typeCheckSnippet(repo: string, source: string): string[] {
 const COMPILE_TIMEOUT_MS = 60_000;
 
 describe("README.md", () => {
-  const snippets = fencedBlocks(README, "tsx");
+  /** The embedding example is the `ts` block that starts with Vite's types line; the README has other `ts` blocks, such as a layer. */
+  const snippets = fencedBlocks(README, "ts").filter((block) =>
+    block.startsWith(VITE_TYPES_LINE),
+  );
 
-  it("has one embedding example, in a tsx block", () => {
+  it("has one embedding example, in a ts block, and no tsx block", () => {
     expect(snippets).toHaveLength(1);
+    expect(fencedBlocks(README, "tsx")).toEqual([]);
+  });
+
+  it("starts the app from Vite's vanilla-ts template, which needs no framework", () => {
+    expect(README).toContain("--template vanilla-ts");
+    expect(README).not.toContain("react-ts");
   });
 
   const snippet = snippets[0] ?? "";
@@ -131,6 +141,61 @@ describe("README.md", () => {
     expect(missing).toEqual([]);
   });
 
+  it("leads with a standard custom element that works in any framework or none", () => {
+    const intro = README.slice(
+      README.indexOf("**MapCairn is an open-source"),
+      README.indexOf("This repository also holds the playground"),
+    );
+    expect(intro).toContain("one standard custom element, `<mapcairn-map>`");
+    expect(intro).toContain("any framework or none");
+    expect(intro).toContain("anywhere HTML and JavaScript run");
+  });
+
+  it("shows a plain HTML page before the bundler app, with no script of its own and the files the guide copies", () => {
+    const heading = "## Use the element in a plain HTML page";
+    const start = README.indexOf(heading);
+    const end = README.indexOf("\n## ", start + 1);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBe(README.indexOf("\n## Embed a map"));
+    const section = README.slice(start, end);
+    const [page = ""] = fencedBlocks(section, "html");
+    expect(page).toContain('src="/mapcairn/browser-element.js"');
+    expect(page).toMatch(/<mapcairn-map [^>]*><\/mapcairn-map>/);
+    expect(page).not.toMatch(/<script(?![^>]*\bsrc=)/);
+    const [copy = ""] = fencedBlocks(section, "bash").filter((block) =>
+      block.startsWith("mkdir"),
+    );
+    const guide = readFileSync(
+      path.join(REPO, "sites/docs/docs/guides/browser-route.md"),
+      "utf8",
+    );
+    for (const file of ["browser.css", "browser.js", "browser-*.js"]) {
+      expect(copy).toContain(`node_modules/@mapcairn/sdk/dist/${file}`);
+      expect(guide).toContain(`node_modules/@mapcairn/sdk/dist/${file}`);
+    }
+  });
+
+  it("names the browser-route guide by its title in every link to it", () => {
+    const guide = readFileSync(
+      path.join(REPO, "sites/docs/docs/guides/browser-route.md"),
+      "utf8",
+    );
+    const title = /^title: (.+)$/m.exec(guide)?.[1];
+    const names = [
+      ...README.matchAll(
+        /\[([^\]]+)\]\(https:\/\/docs\.mapcairn\.com\/guides\/browser-route\/\)/g,
+      ),
+    ].map((match) => match[1]);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((name) => name === title)).toBe(true);
+  });
+
+  it("does not frame a framework as the only one that works, or claim a check that is not made", () => {
+    const text = README.replace(/^```[\s\S]*?^```/gm, "");
+    expect(text).not.toMatch(/Vue|Svelte|Angular/);
+    expect(text).not.toMatch(/only (?:works|supports)/i);
+  });
+
   it("links the umbrella package's page on npm in the text, beside the install line", () => {
     const text = README.replace(/^\[!\[.*$/gm, "");
     expect(text).toContain("](https://www.npmjs.com/package/@mapcairn/sdk)");
@@ -138,7 +203,7 @@ describe("README.md", () => {
 
   it("shows the umbrella's install and import before the example, using only names the example imports", () => {
     const install = fencedBlocks(README, "bash").filter((block) =>
-      block.includes("@mapcairn/sdk"),
+      block.startsWith("npm install @mapcairn/sdk"),
     );
     expect(install).toEqual([
       "npm install @mapcairn/sdk react react-dom maplibre-gl\n",
@@ -149,7 +214,7 @@ describe("README.md", () => {
     expect(README).toContain("`maplibre-gl` is a required peer");
   });
 
-  it("is one whole main.tsx: the Vite types line first, the umbrella only, and the real adapter with its worker URL", () => {
+  it("is one whole main.ts: the Vite types line first, the umbrella only, and the real adapter with its worker URL", () => {
     expect(snippet.startsWith(`${VITE_TYPES_LINE}\n`)).toBe(true);
     expect(
       namedImports(snippet).every(
@@ -167,11 +232,16 @@ describe("README.md", () => {
     expect(snippet).toContain('document.getElementById("root")');
   });
 
-  it("shows the page and its style sheet that main.tsx names, with a height and no margin", () => {
-    const [html = ""] = fencedBlocks(README, "html");
-    const [css = ""] = fencedBlocks(README, "css");
+  it("shows the page and its style sheet that main.ts names, with a height and no margin", () => {
+    const html =
+      fencedBlocks(README, "html").find((block) =>
+        block.includes('id="root"'),
+      ) ?? "";
+    const css =
+      fencedBlocks(README, "css").find((block) => block.includes("#root")) ??
+      "";
     expect(html).toContain('<div id="root"></div>');
-    expect(html).toContain('src="/src/main.tsx"');
+    expect(html).toContain('src="/src/main.ts"');
     expect(html).toContain('name="viewport"');
     expect(snippet).toContain('import "./page.css";');
     expect(css).toMatch(/html,\s*body,\s*#root\s*{[^}]*height:\s*100%/);
@@ -194,7 +264,7 @@ describe("README.md", () => {
   );
 
   it(
-    "shows a main.tsx that type-checks as an outside app would write it, with its own Vite types line",
+    "shows a main.ts that type-checks as an outside app would write it, with its own Vite types line",
     () => {
       expect(typeCheckSnippet(REPO, snippet)).toEqual([]);
     },
@@ -202,7 +272,7 @@ describe("README.md", () => {
   );
 
   it(
-    "fails the same main.tsx without the Vite types line, on the worker URL and the CSS import",
+    "fails the same main.ts without the Vite types line, on the worker URL and the CSS import",
     () => {
       const errors = typeCheckSnippet(
         REPO,

@@ -4,8 +4,7 @@ import { act } from "@testing-library/react";
 import { Suspense, startTransition, use, useState } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
-import { renderChrome } from "../MapChrome/chromeTestHarness";
-import { Sheet } from "./Sheet";
+import { renderChrome, WiredSheet } from "../MapChrome/chromeTestHarness";
 
 const NEVER = new Promise<never>(() => {});
 
@@ -35,7 +34,7 @@ describe("Sheet when a render is not committed", () => {
       abandon = () => setAbandoned(true);
       return (
         <>
-          <Sheet
+          <WiredSheet
             id="map-options-sheet"
             open
             title="Map options"

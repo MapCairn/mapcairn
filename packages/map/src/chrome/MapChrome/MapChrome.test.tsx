@@ -22,12 +22,13 @@ import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui";
 import { type ChromeLayoutValue, useChromeLayout } from "../layoutContext";
-import { Sheet, useSheetFeed } from "../Sheet";
+import { useSheetFeed } from "../Sheet";
 import { type ChromeSurfaceValue, useChromeSurface } from "./chromeSurface";
 import {
   mockRect,
   type ResizeObserverStub,
   stubResizeObserver,
+  WiredSheet,
 } from "./chromeTestHarness";
 import { chromeVar, chromeVars } from "./chromeVars";
 import { MapChrome, type MapChromeProps } from "./MapChrome";
@@ -1351,7 +1352,7 @@ describe("MapChrome with a real Sheet", () => {
   function SheetHarness({ detent }: { detent: SheetDetent }) {
     const feed = useSheetFeed();
     return (
-      <Sheet
+      <WiredSheet
         {...feed}
         id="options"
         open

@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { ChromeLayout, SheetDetent } from "@mapcairn/core";
+import type {
+  ChromeLayout,
+  MessageCatalogue,
+  SheetDetent,
+} from "@mapcairn/core";
 import { type Ref, useId, useImperativeHandle, useMemo, useRef } from "react";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { useMessages, usePreferences } from "../../services";
-import { useAnnounce } from "../../ui";
+import type { Announce } from "../../ui";
 import { elementHost } from "./Sheet.css";
 import type { SheetElement } from "./SheetElement";
 import type { SheetBody } from "./sheetBody";
@@ -19,6 +22,12 @@ export interface PinCardHandle {
 
 /** Props for {@link Sheet}. */
 export interface SheetProps {
+  /** The catalogue the sheet's own words and its announcements come from. */
+  readonly messages: MessageCatalogue;
+  /** Speaks the detent changes through the app-wide announcer. */
+  readonly announce: Announce;
+  /** The person asked for less motion, so the sheet moves without animating. */
+  readonly reducedMotion: boolean;
   /** The element id, for `aria-controls` on the control that opens it. */
   readonly id: string;
   /** Whether the sheet is shown. */
@@ -81,13 +90,16 @@ export interface SheetProps {
  * @remarks It is drawn by a private element (`SheetElement`), which holds
  *   everything it does: focus, the modal Tab loop, Escape, dragging, the
  *   detents and their announcements, and the edges it publishes for the
- *   bottom slots. This part takes the layout and where to publish the
- *   edges as properties, reads the words and the announcer and hands them
- *   over. It is absent until the private elements have loaded,
+ *   bottom slots. This part takes the layout, where to publish the edges, the
+ *   catalogue, the announcer and the motion preference as properties, builds
+ *   the words and hands them over. It is absent until the private elements have loaded,
  *   which `MapView` waits for before it draws anything, and it draws only in a
  *   browser.
  */
 export function Sheet({
+  messages,
+  announce,
+  reducedMotion,
   id,
   open,
   title,
@@ -106,9 +118,6 @@ export function Sheet({
   publishSheetDetent,
   publishPanelEdge,
 }: SheetProps) {
-  const announce = useAnnounce();
-  const messages = useMessages();
-  const { reducedMotion } = usePreferences();
   const idPrefix = useId();
   const elements = useLoadedPrivateElements();
   const sheet = useRef<SheetElement>(null);

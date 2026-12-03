@@ -1,18 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { LatLng, UnitSystem } from "@mapcairn/core";
+import type { LatLng, MessageCatalogue, UnitSystem } from "@mapcairn/core";
 import { useMemo } from "react";
-import { useMap } from "../../host";
-import { useLandmarkName } from "../../host/useLandmarkName";
+import type { MapContextValue } from "../../host";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { useMessages, usePreferences } from "../../services";
 import { elementHost } from "./MapReadout.css";
 import type { ReadoutElement } from "./ReadoutElement";
 import { readoutContent } from "./readoutContent";
 
 /** Props for {@link MapReadout}. */
-export interface MapReadoutProps {
+export interface MapReadoutProps
+  extends Pick<MapContextValue, "adapter" | "view" | "hostElement"> {
+  /** The catalogue the readout's words come from. */
+  readonly messages: MessageCatalogue;
+  /** The name of the readout's landmark, with the map's label. */
+  readonly landmarkName: string;
+  /**
+   * The person asked for less motion, so the scale bar stays in view instead
+   * of fading when the map is idle.
+   */
+  readonly reducedMotion: boolean;
   /** Whether the scale bar is labelled in metric or imperial units. */
   readonly units: UnitSystem;
   /**
@@ -41,21 +49,24 @@ export interface MapReadoutProps {
  * and a landmark named "Map scale" so its content is inside a landmark.
  *
  * @remarks The readout is drawn by a private element (`ReadoutElement`),
- *   which fades the scale bar when it is idle. This part looks up the words,
- *   asks the map for its resolution and hands the element what it shows. It
- *   reads the map with `useMap()`, so it must sit inside the map context. It
- *   reads nothing from the chrome: the layout reaches it as `showZoom`.
+ *   which fades the scale bar when it is idle. This part takes the catalogue,
+ *   the landmark's name, the map (its adapter, view and host) and the motion
+ *   preference as properties, asks the adapter for the resolution and hands
+ *   the element what it shows. It reads nothing from the chrome: the layout
+ *   reaches it as `showZoom`.
  */
 export function MapReadout({
+  messages,
+  landmarkName,
+  adapter,
+  view,
+  hostElement,
+  reducedMotion,
   units,
   latlng,
   showZoom,
   onCursorLeave,
 }: MapReadoutProps) {
-  const { adapter, view, hostElement } = useMap();
-  const { reducedMotion } = usePreferences();
-  const messages = useMessages();
-  const landmarkName = useLandmarkName("chrome.readout.label");
   const elements = useLoadedPrivateElements();
   const zoom = showZoom ? view.zoom : undefined;
   // The adapter stays the same object while the view moves, so it is asked on

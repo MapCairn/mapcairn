@@ -57,7 +57,7 @@ export function createMap(): MapCairnMapElement {
 }
 ```
 
-Now change `src/main.tsx`. Delete `createMapAdapter` and `createMap`, and the imports only they used. Add this import. The rest of the file stays as it is in Get started:
+Now change `src/main.ts`. Delete `createMapAdapter` and `createMap`, and the imports only they used. Add this import. The rest of the file stays as it is in Get started:
 
 ```ts no-check
 import { createMap } from "./french";
@@ -67,7 +67,7 @@ The first argument is the catalogue's language, a BCP 47 tag. It sets how number
 
 ## Offer more than one language
 
-A page that offers a choice gives the element `languages`, a list of the languages besides English. Each has a `tag`, a `label` (the language's name in that language), the `messages` by key and, if it needs one, a `direction`. English is always offered and is the fallback, so leave it out of the list, and a key a language leaves out reads in English. Replace `src/french.ts` with this; `main.tsx` needs no further change. The `settings` tool is where people switch language, and the `language` attribute sets the language the map starts in:
+A page that offers a choice gives the element `languages`, a list of the languages besides English. Each has a `tag`, a `label` (the language's name in that language), the `messages` by key and, if it needs one, a `direction`. English is always offered and is the fallback, so leave it out of the list, and a key a language leaves out reads in English. Replace `src/french.ts` with this; `main.ts` needs no further change. The `settings` tool is where people switch language, and the `language` attribute sets the language the map starts in:
 
 ```ts check
 /// <reference types="vite/client" />

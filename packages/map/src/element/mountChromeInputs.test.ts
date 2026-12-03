@@ -25,12 +25,14 @@ interface Given {
   readonly zoomButtons?: boolean | null;
   readonly finePointer?: boolean;
   readonly reducedMotion?: boolean;
+  readonly units?: "metric" | "imperial";
 }
 
 async function drawnMap({
   zoomButtons = null,
   finePointer = true,
   reducedMotion = false,
+  units = "metric",
 }: Given): Promise<HTMLElement> {
   const tools = harness();
   const element = container();
@@ -46,7 +48,7 @@ async function drawnMap({
         }),
         settings: new MemorySettingsStore({
           persistent: false,
-          initial: { zoomButtons },
+          initial: { zoomButtons, units },
         }),
       }),
     },
@@ -77,6 +79,43 @@ describe("what the chrome hands the end stack", () => {
     const off = await drawnMap({ zoomButtons: false, finePointer: true });
     await vi.waitFor(() => expect(off.querySelector("button")).not.toBeNull());
     expect(zoomIn(off)).toBeNull();
+  });
+});
+
+describe("what the chrome hands the readout", () => {
+  const readoutOf = async (element: HTMLElement) => {
+    const box = await vi.waitFor(() => {
+      const found = element.querySelector('[data-testid="map-readout"]');
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    return box.parentElement as unknown as {
+      reducedMotion: boolean;
+      hostElement: HTMLElement | null;
+    };
+  };
+
+  it("passes the preference for reduced motion", async () => {
+    const quiet = await readoutOf(await drawnMap({ reducedMotion: true }));
+
+    expect(quiet.reducedMotion).toBe(true);
+  });
+
+  it("passes the map's host element, so keyboard focus on it keeps the scale bar", async () => {
+    const element = await drawnMap({});
+
+    expect((await readoutOf(element)).hostElement).not.toBeNull();
+  });
+
+  it("labels the scale in the units setting", async () => {
+    const element = await drawnMap({ units: "imperial" });
+
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="map-readout"] [role="img"]')
+          ?.textContent,
+      ).toMatch(/\b(ft|mi)\b/),
+    );
   });
 });
 

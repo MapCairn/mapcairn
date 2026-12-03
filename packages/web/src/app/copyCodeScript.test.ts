@@ -63,7 +63,7 @@ function installButton(): HTMLButtonElement {
 
 /** The embedding example's copy button. */
 function exampleButton(): HTMLButtonElement {
-  const code = document.querySelector('pre[aria-label^="src/main.tsx"]');
+  const code = document.querySelector('pre[aria-label^="src/main.ts"]');
   return code
     ?.closest("[data-copy-scope]")
     ?.querySelector("[data-copy-button]") as HTMLButtonElement;
@@ -119,13 +119,13 @@ describe("the copy buttons' script", () => {
       "Copy code, npm install command",
     );
     expect(exampleButton().getAttribute("aria-label")).toMatch(
-      /^Copy code, src\/main\.tsx/,
+      /^Copy code, src\/main\.ts,/,
     );
   });
 
   it("copies the text of the code shown, says Copied, announces it politely and goes back to Copy after a while", async () => {
     runScript();
-    const code = document.querySelector('pre[aria-label^="src/main.tsx"]');
+    const code = document.querySelector('pre[aria-label^="src/main.ts"]');
     const label = code?.getAttribute("aria-label") ?? "";
     exampleButton().click();
     await settle();
@@ -183,7 +183,7 @@ describe("the copy buttons' script", () => {
     writeText.mockRejectedValue(new DOMException("Refused", "NotAllowedError"));
     runScript();
     const label = document
-      .querySelector('pre[aria-label^="src/main.tsx"]')
+      .querySelector('pre[aria-label^="src/main.ts"]')
       ?.getAttribute("aria-label");
     exampleButton().click();
     await settle();
