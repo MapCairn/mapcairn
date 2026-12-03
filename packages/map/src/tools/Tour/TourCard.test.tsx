@@ -12,7 +12,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFocusTargets, type FocusTargets } from "../../chrome";
 import { privateElements } from "../../lit/privateElements";
@@ -63,8 +63,10 @@ function Harness({
   setTourHidden = setHidden;
   const layers = useRef<string[]>([]);
   latestStart = controller.startTour;
-  const register = (button: HTMLButtonElement | null) =>
-    focus.register("map-options", button);
+  const register = useCallback(
+    (button: HTMLButtonElement | null) => focus.register("map-options", button),
+    [focus],
+  );
   return (
     <>
       <button type="button" ref={register}>

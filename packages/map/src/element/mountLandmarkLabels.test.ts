@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 /**
- * The landmark names of the end stack and the credits on a mounted map. The
- * chrome words them, from the catalogue and the map's label, and hands the
- * words to the parts, which read neither.
+ * The landmark names of the end stack, the credits and the measure and draw
+ * toolbars on a mounted map. The chrome words them, from the catalogue and the
+ * map's label, and hands the words to the parts, which read neither.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -50,5 +50,29 @@ describe("the landmark names of a mounted map", () => {
     await labelled(element, "Map credits (Pine)");
     await labelled(element, "Map scale (Pine)");
     await button(element, "Zoom in");
+  });
+
+  it("carry the map's label on the measure toolbar, words the chrome gives it", async () => {
+    const element = await drawnMap({ label: "Pine", tools: ["measure"] });
+
+    (await button(element, "Measure distance and area")).click();
+
+    await labelled(element, "Measurement (Pine)");
+  });
+
+  it("carry the map's label on the draw toolbar, words the chrome gives it", async () => {
+    const element = await drawnMap({ label: "Pine", tools: ["draw"] });
+
+    (await button(element, "Draw shapes")).click();
+
+    await labelled(element, "Drawing (Pine)");
+  });
+
+  it("leave those toolbars with their own names for a map with no label", async () => {
+    const element = await drawnMap({ tools: ["measure"] });
+
+    (await button(element, "Measure distance and area")).click();
+    await labelled(element, "Measurement");
+    expect(element.querySelector('[aria-label*="("]')).toBeNull();
   });
 });

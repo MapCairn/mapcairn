@@ -51,10 +51,23 @@ async function coldPage() {
       adapters.push(adapter);
     }),
   });
+  const { measureToolbarContent } = await import(
+    "../tools/MeasureToolbar/measureToolbarContent"
+  );
+  const { drawToolbarContent } = await import(
+    "../tools/DrawToolbar/drawToolbarContent"
+  );
   const focus = createFocusTargets(() => undefined);
+  const messages = core.createMessageCatalogue(
+    "en-GB",
+    core.EN_GB_CATALOGUE,
+    core.EN_GB_CATALOGUE,
+  );
   function Toolbar() {
     return (
       <MeasureToolbar
+        content={measureToolbarContent(messages, "Measurement")}
+        direction="ltr"
         measure={useMeasure("metric")}
         onAddPointAtCentre={() => undefined}
         onDone={() => undefined}
@@ -65,6 +78,9 @@ async function coldPage() {
     return (
       <DrawToolbar
         focus={focus}
+        content={drawToolbarContent(messages, "Drawing")}
+        messages={messages}
+        direction="ltr"
         draw={useDraw({
           units: "metric",
           active: true,

@@ -26,6 +26,7 @@ import {
 } from "../chrome";
 import type { SheetGroup } from "../controller/surfaces";
 import type { MapController, MapControllerState } from "../controller/types";
+import { useReadingDirection } from "../hooks/useReadingDirection";
 import { useMap } from "../host";
 import { landmarkName } from "../host/useLandmarkName";
 import {
@@ -33,6 +34,7 @@ import {
   IdentifyStatus,
   useIdentifyFeedback,
 } from "../layers";
+import { mapKeyContent } from "../layers/mapKeyContent";
 import {
   useMessages,
   usePreferences,
@@ -48,6 +50,8 @@ import {
   type UseLocate,
   type UseMeasure,
 } from "../tools";
+import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
+import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
 import { useAnnounce } from "../ui";
 import { ChromeEndStack, ChromeMapKey, ChromeReadout } from "./ChromeParts";
 import { connectionRetry } from "./connectionRetry";
@@ -168,6 +172,8 @@ export function MountedChrome({
   const routing = useRoutingProvider();
   const sheetId = useId();
   const creditsId = useId();
+  const keyId = useId();
+  const readingDirection = useReadingDirection();
   const focus = useFocusTargets(map.focusMap);
   const announce = useAnnounce();
   const pinActions = useRef<PinCardHandle>(null);
@@ -303,6 +309,26 @@ export function MountedChrome({
       }),
     [basemap, credits, text.creditsLink, messages, map.label],
   );
+  const measureWords = useMemo(
+    () =>
+      measureToolbarContent(
+        messages,
+        landmarkName(messages, "tools.measure.region", map.label),
+      ),
+    [messages, map.label],
+  );
+  const drawWords = useMemo(
+    () =>
+      drawToolbarContent(
+        messages,
+        landmarkName(messages, "tools.draw.region", map.label),
+      ),
+    [messages, map.label],
+  );
+  const keyWords = useMemo(
+    () => mapKeyContent(layers.layers, messages),
+    [layers.layers, messages],
+  );
   const retryEverything = connectionRetry({
     tileError: map.tileError,
     layers: layers.layers,
@@ -318,7 +344,11 @@ export function MountedChrome({
       mainLandmark={mainLandmark}
       tour={tourParts.card}
       tourSide={tourParts.side}
-      mapKey={hasLayers ? <ChromeMapKey layers={layers} /> : undefined}
+      mapKey={
+        hasLayers ? (
+          <ChromeMapKey content={keyWords} idPrefix={keyId} />
+        ) : undefined
+      }
       topStart={
         tools.has("search") ? (
           <SearchPill
@@ -403,15 +433,25 @@ export function MountedChrome({
             />
             {measuring ? (
               <MeasureToolbar
+                content={measureWords}
+                direction={readingDirection}
                 measure={measure}
                 onAddPointAtCentre={controller.addPointAtCentre}
                 onDone={controller.finishMeasure}
               />
             ) : null}
-            {lookingUp ? <IdentifyStatus onCancel={cancelIdentify} /> : null}
+            {lookingUp ? (
+              <IdentifyStatus
+                message={t("layers.identify.lookingUp", {})}
+                onCancel={cancelIdentify}
+              />
+            ) : null}
             {drawing ? (
               <DrawToolbar
                 focus={focus}
+                content={drawWords}
+                messages={messages}
+                direction={readingDirection}
                 draw={draw}
                 onDone={controller.finishDraw}
                 onOpenShapes={controller.openShapes}
