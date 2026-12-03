@@ -41,8 +41,8 @@ export interface ToolOverlaysProps {
 
 /**
  * The React side of the map overlays the private element draws. It is given
- * the map and, through `geometry`, where the chrome leaves the map free, and
- * the selected set as `highlights`, and hands the private element (`OverlaysElement`) what it
+ * the map, where the chrome leaves the map free (`geometry`) and the selected
+ * set (`highlights`), and hands the private element (`OverlaysElement`) what it
  * draws as React commits, so a mark never trails the map by a frame. It draws
  * nothing until the map is mounted and the private elements have loaded.
  */
