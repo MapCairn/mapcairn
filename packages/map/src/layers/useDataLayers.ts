@@ -268,7 +268,7 @@ export interface DataLayers {
  *   map's life. This hook reads it as {@link DataLayers} and connects it while
  *   the component is mounted, so loads, countdowns and announcements go on
  *   whether or not anything reads the state, and none starts before the
- *   interface is drawn. `MapDataLayers` draws it.
+ *   interface is drawn. `createMapDataLayersBinding` draws it.
  */
 export function useDataLayersOf(session: DataLayersSession): DataLayers {
   useEffect(() => session.connect(), [session]);

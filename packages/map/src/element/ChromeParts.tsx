@@ -30,7 +30,9 @@ import {
   type TourCardProps,
   useDirectionsServices,
 } from "../tools";
+import type { MapBindingsInputs } from "./mapBindings";
 import { ToolOverlays, type ToolOverlaysProps } from "./ToolOverlays";
+import { useMapBindings } from "./useMapBindings";
 
 /*
  * The parts that fill the chrome's slots take everything as properties. These
@@ -119,15 +121,21 @@ export function useChromeDirectionsPart(
 
 /**
  * Hands a render function the map the map context holds, for the parts drawn
- * inside the map region that take the map's state as properties. Put it inside
- * `MapView`.
+ * inside the map region that take the map's state as properties. It also
+ * keeps the map's bindings (`useMapBindings`) while the engine is there. Put
+ * it inside `MapView`.
  */
 export function ChromeMap({
+  bindings,
   children,
 }: {
+  /** What the layers session and the draw tool are connected to the engine with. */
+  readonly bindings: MapBindingsInputs;
   readonly children: (map: MapContextValue) => ReactNode;
 }) {
-  return <>{children(useMap())}</>;
+  const map = useMap();
+  useMapBindings(map.adapter, bindings);
+  return <>{children(map)}</>;
 }
 
 /** The tour card, told whether its slot is hidden. */

@@ -16,10 +16,10 @@ import { useReadingDirection } from "../hooks/useReadingDirection";
 import { MapViewInternal } from "../host/MapView";
 import {
   type DataLayerState,
-  MapDataLayers,
   useDataLayersOf,
   useFeatureSelectionOf,
 } from "../layers";
+import { DEFAULT_FORMATTERS } from "../layers/selectionSession";
 import {
   useBasemapAvailability,
   useMessages,
@@ -27,7 +27,6 @@ import {
   useTheme,
 } from "../services";
 import {
-  DrawMapBindings,
   useDirectionsOf,
   useDrawOf,
   useLocateOf,
@@ -272,23 +271,29 @@ export function MountedMap({
         />
       )}
     >
-      <ChromeMap>
+      <ChromeMap
+        bindings={{
+          layers: hasLayers
+            ? {
+                session: sessions.layers,
+                options: {
+                  messages,
+                  formatters: DEFAULT_FORMATTERS,
+                  ignoreTaps: takesTaps,
+                  onFeatureTap: (featureTap) => {
+                    if (identifies) {
+                      controller.featureTapped();
+                    }
+                    onFeatureTap(featureTap);
+                  },
+                },
+              }
+            : null,
+          draw,
+        }}
+      >
         {(map) => (
           <>
-            {hasLayers ? (
-              <MapDataLayers
-                adapter={map.adapter}
-                messages={messages}
-                session={sessions.layers}
-                ignoreTaps={takesTaps}
-                onFeatureTap={(featureTap) => {
-                  if (identifies) {
-                    controller.featureTapped();
-                  }
-                  onFeatureTap(featureTap);
-                }}
-              />
-            ) : null}
             <WebGlUnavailable map={map} />
             <ChromeToolOverlays
               map={map}
@@ -334,7 +339,6 @@ export function MountedMap({
               result={directions.result}
               direction={direction}
             />
-            <DrawMapBindings adapter={map.adapter} draw={draw} />
           </>
         )}
       </ChromeMap>
