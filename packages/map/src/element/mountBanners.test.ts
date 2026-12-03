@@ -238,6 +238,76 @@ describe("the tile error on a mounted map", () => {
     await vi.waitFor(() => expect(banner(element, "tile-error")).toBeNull());
   });
 
+  it("gives focus to its own map when it goes away with focus inside it", async () => {
+    const { element, adapter } = await mounted();
+    adapter.simulateTileError();
+    const error = await appears(element, "tile-error");
+    const dismiss = error.querySelector<HTMLElement>(
+      "button[aria-label='Dismiss']",
+    );
+    dismiss?.focus();
+
+    dismiss?.click();
+
+    await vi.waitFor(() => expect(banner(element, "tile-error")).toBeNull());
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        element.querySelector("[data-map-host]"),
+      ),
+    );
+  });
+
+  it("gives focus to each map's own region when two maps on one page each lose a banner", async () => {
+    const first = await mounted();
+    const second = await mounted();
+    for (const { adapter } of [first, second]) {
+      adapter.simulateTileError();
+    }
+    const dismissIn = async (element: HTMLElement) => {
+      const error = await appears(element, "tile-error");
+      const dismiss = error.querySelector<HTMLElement>(
+        "button[aria-label='Dismiss']",
+      );
+      // Focus from nowhere, so only the map's own region can take it.
+      (document.activeElement as HTMLElement | null)?.blur();
+      dismiss?.focus();
+      dismiss?.click();
+      await vi.waitFor(() => expect(banner(element, "tile-error")).toBeNull());
+    };
+    const regionOf = (element: HTMLElement) =>
+      element.querySelector("[data-map-host]");
+
+    await dismissIn(second.element);
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(regionOf(second.element)),
+    );
+    await dismissIn(first.element);
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(regionOf(first.element)),
+    );
+  });
+
+  it("gives focus to its own map when the connection notice goes away with focus inside it", async () => {
+    const { element, preferences } = await mounted();
+    await connectionChanges(preferences, false);
+    const notice = await appears(element, "connection-notice");
+    const dismiss = notice.querySelector<HTMLElement>(
+      "button[aria-label='Dismiss']",
+    );
+    dismiss?.focus();
+
+    dismiss?.click();
+
+    await vi.waitFor(() =>
+      expect(banner(element, "connection-notice")).toBeNull(),
+    );
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        element.querySelector("[data-map-host]"),
+      ),
+    );
+  });
+
   it("is left out while the connection notice is up", async () => {
     const { element, preferences, adapter } = await mounted();
     adapter.simulateTileError();
