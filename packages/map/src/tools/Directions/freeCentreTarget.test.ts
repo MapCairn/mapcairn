@@ -2,47 +2,33 @@
 // Copyright MapCairn contributors
 import { FakeMapAdapter } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import {
-  createFreeCentreReader,
-  freeCentrePixel,
-  freeCentrePosition,
-} from "./freeCentreTarget";
+import { createFreeCentreReader, freeCentrePixelFor } from "./freeCentreTarget";
 
 const CENTRE = { lat: 10, lng: 20 };
+const MEASURED = {
+  layout: "panel",
+  viewport: { width: 1000, height: 600 },
+  panelEdge: 400,
+} as const;
+const UNMEASURED = { ...MEASURED, viewport: { width: 0, height: 0 } };
 
-describe("freeCentrePixel", () => {
+describe("freeCentrePixelFor", () => {
   it("is the middle of the free part of the map when the chrome has measured it", () => {
-    const adapter = new FakeMapAdapter();
-    expect(freeCentrePixel(adapter, { x: 195, y: 200 }, CENTRE)).toEqual({
-      x: 195,
-      y: 200,
-    });
+    expect(
+      freeCentrePixelFor(MEASURED, new FakeMapAdapter(), CENTRE, "ltr"),
+    ).toEqual({ x: 700, y: 300 });
   });
 
   it("is the middle of the whole map before the chrome has measured", () => {
     const adapter = new FakeMapAdapter();
-    expect(freeCentrePixel(adapter, null, CENTRE)).toEqual(
+    expect(freeCentrePixelFor(UNMEASURED, adapter, CENTRE, "ltr")).toEqual(
       adapter.project(CENTRE),
     );
   });
 
   it("is null before the map has mounted, whatever the chrome says", () => {
-    expect(freeCentrePixel(null, { x: 1, y: 2 }, CENTRE)).toBeNull();
-    expect(freeCentrePixel(null, null, CENTRE)).toBeNull();
-  });
-});
-
-describe("freeCentrePosition", () => {
-  it("is the place under the pixel", () => {
-    const adapter = new FakeMapAdapter();
-    expect(freeCentrePosition(adapter, { x: 195, y: 200 })).toEqual(
-      adapter.unproject({ x: 195, y: 200 }),
-    );
-  });
-
-  it("is null before the map has mounted or without a pixel", () => {
-    expect(freeCentrePosition(null, { x: 1, y: 2 })).toBeNull();
-    expect(freeCentrePosition(new FakeMapAdapter(), null)).toBeNull();
+    expect(freeCentrePixelFor(MEASURED, null, CENTRE, "ltr")).toBeNull();
+    expect(freeCentrePixelFor(UNMEASURED, null, CENTRE, "ltr")).toBeNull();
   });
 });
 

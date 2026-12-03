@@ -87,4 +87,25 @@ describe("createIdentifyFeedback", () => {
 
     expect(feedback.getSnapshot()).toBe(false);
   });
+
+  it("starts the delay afresh when told of the same lookup after it was disposed", () => {
+    const feedback = createIdentifyFeedback();
+    feedback.set(true);
+    feedback.dispose();
+
+    feedback.set(true);
+    vi.advanceTimersByTime(IDENTIFY_FEEDBACK_MS);
+
+    expect(feedback.getSnapshot()).toBe(true);
+  });
+
+  it("hides a line that was showing when it is disposed", () => {
+    const feedback = createIdentifyFeedback();
+    feedback.set(true);
+    vi.advanceTimersByTime(IDENTIFY_FEEDBACK_MS);
+
+    feedback.dispose();
+
+    expect(feedback.getSnapshot()).toBe(false);
+  });
 });

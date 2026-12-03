@@ -16,7 +16,7 @@ export interface IdentifyFeedback {
   readonly subscribe: (listener: () => void) => () => void;
   /** Tells it whether a lookup is running (see `DataLayers.identifying`). Telling it what it already knows does nothing. */
   readonly set: (identifying: boolean) => void;
-  /** Stops a pending timer. Call it when the reader goes. */
+  /** Stops a pending timer and forgets the lookup, so a reader that comes back (an effect run again) can tell it afresh. Call it when the reader goes. */
   readonly dispose: () => void;
 }
 
@@ -72,6 +72,10 @@ export function createIdentifyFeedback(): IdentifyFeedback {
         emit();
       }
     },
-    dispose: stopTimer,
+    dispose() {
+      stopTimer();
+      identifying = false;
+      late = false;
+    },
   };
 }

@@ -31,7 +31,7 @@ export function freeCentrePixelFor(
  * panel leaves free (`covered`), or the middle of the whole map before the
  * chrome has measured, or null before the map has mounted.
  */
-export function freeCentrePixel(
+function freeCentrePixel(
   adapter: MapAdapter | null,
   covered: PixelPoint | null,
   centre: LatLng,
@@ -40,7 +40,7 @@ export function freeCentrePixel(
 }
 
 /** The place under `pixel`, or null before the map has mounted or without a pixel. */
-export function freeCentrePosition(
+function freeCentrePosition(
   adapter: MapAdapter | null,
   pixel: PixelPoint | null,
 ): LatLng | null {
