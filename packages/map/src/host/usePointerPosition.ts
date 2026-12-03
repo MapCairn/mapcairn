@@ -6,10 +6,9 @@ import {
   type RefObject,
   useEffect,
   useMemo,
-  useRef,
 } from "react";
 import { useLatestRef } from "../hooks/useLatestRef";
-import { isCursorReadout } from "./pointerTargets";
+import { createPointerPosition } from "./pointerPosition";
 
 /** Options for {@link usePointerPosition}. */
 export interface UsePointerPositionOptions {
@@ -28,75 +27,34 @@ export interface UsePointerPosition {
 }
 
 /**
- * Reports the geographic position under a mouse or pen, at most once per
- * animation frame, for the cursor coordinates readout. Touch is ignored,
- * because a finger has no hover position. Leaving the map reports null and
- * drops any pending frame, except onto the cursor readout (`MapReadout`):
- * the readout grows to hold the coordinates and can grow under a resting
- * pointer, so the last position stays. The host then clears it from
- * `MapReadout`'s `onCursorLeave`; a host that shows the position in a
- * readout of its own clears it when the pointer leaves that readout.
+ * {@link createPointerPosition} for a React map region: the latest options are
+ * read when it needs them and a pending frame is dropped on unmount. Deletable
+ * once the map region's owner is not React.
  */
 export function usePointerPosition(
   options: UsePointerPositionOptions,
 ): UsePointerPosition {
   const optionsRef = useLatestRef(options);
-  const frame = useRef(0);
-  const client = useRef({ x: 0, y: 0 });
-
-  const handlers = useMemo<UsePointerPosition>(() => {
-    const report = () => {
-      frame.current = 0;
-      const { hostRef, getAdapter, onPointerMove } = optionsRef.current;
-      const adapter = getAdapter();
-      const host = hostRef.current;
-      if (!adapter || !host || !onPointerMove) {
-        return;
-      }
-      const rect = host.getBoundingClientRect();
-      onPointerMove(
-        adapter.unproject({
-          x: client.current.x - rect.left,
-          y: client.current.y - rect.top,
-        }),
-      );
-    };
-    return {
-      onPointerMove: (event) => {
-        if (
-          event.pointerType === "touch" ||
-          !optionsRef.current.onPointerMove
-        ) {
-          return;
-        }
-        client.current = { x: event.clientX, y: event.clientY };
-        if (frame.current === 0) {
-          frame.current = requestAnimationFrame(report);
-        }
-      },
-      onPointerLeave: (event) => {
-        // The browser's own target: React's leave event names the nearest
-        // element React drew, which is above what a private element draws.
-        if (
-          event.pointerType === "touch" ||
-          isCursorReadout(event.nativeEvent.relatedTarget)
-        ) {
-          return;
-        }
-        cancelAnimationFrame(frame.current);
-        frame.current = 0;
-        optionsRef.current.onPointerMove?.(null);
-      },
-    };
-  }, [optionsRef]);
-
-  useEffect(
-    () => () => {
-      cancelAnimationFrame(frame.current);
-      frame.current = 0;
-    },
-    [],
+  const position = useMemo(
+    () =>
+      createPointerPosition(() => {
+        const { hostRef, getAdapter, onPointerMove } = optionsRef.current;
+        return { host: hostRef.current, getAdapter, onPointerMove };
+      }),
+    [optionsRef],
   );
-
-  return handlers;
+  useEffect(() => position.dispose, [position]);
+  return useMemo(
+    () => ({
+      onPointerMove: position.onPointerMove,
+      // The browser's own target: React's leave event names the nearest
+      // element React drew, which is above what a private element draws.
+      onPointerLeave: (event) =>
+        position.onPointerLeave({
+          pointerType: event.pointerType,
+          relatedTarget: event.nativeEvent.relatedTarget,
+        }),
+    }),
+    [position],
+  );
 }
