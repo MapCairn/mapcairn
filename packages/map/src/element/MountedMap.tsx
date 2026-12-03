@@ -9,6 +9,7 @@ import {
   type ViewState,
 } from "@mapcairn/core";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createChromeSession, useChromeState } from "../chrome";
 import type { MapController } from "../controller/types";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useReadingDirection } from "../hooks/useReadingDirection";
@@ -134,12 +135,25 @@ export function MountedMap({
   const [cursor, setCursor] = useState<LatLng | null>(null);
   const { settings } = useSettings();
   const messages = useMessages();
-  const { basemapId, measuring, drawing, directionsOpen, takesTaps, pin } =
-    useSyncExternalStore(
-      controller.subscribe,
-      controller.getState,
-      controller.getState,
-    );
+  const {
+    basemapId,
+    measuring,
+    drawing,
+    directionsOpen,
+    takesTaps,
+    pin,
+    sheetModal,
+  } = useSyncExternalStore(
+    controller.subscribe,
+    controller.getState,
+    controller.getState,
+  );
+  // The chrome's measuring session is made here and read here, so what is
+  // drawn beside the chrome can read it too.
+  const [chromeSession] = useState(() =>
+    createChromeSession({ modal: sheetModal }),
+  );
+  const chromeState = useChromeState(chromeSession, sheetModal);
   // Which basemaps are down is shared with the picker, which disables them.
   const { unavailable, markUnavailable, clear } = useBasemapAvailability();
   const draw = useDrawOf(sessions.draw, {
@@ -236,6 +250,8 @@ export function MountedMap({
       onEscape={controller.escape}
       chrome={(background) => (
         <MountedChrome
+          session={chromeSession}
+          chromeState={chromeState}
           background={background}
           controller={controller}
           basemaps={basemaps}

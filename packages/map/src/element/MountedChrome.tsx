@@ -18,6 +18,8 @@ import {
 } from "react";
 import {
   Attribution,
+  type ChromeSession,
+  type ChromeState,
   creditsContent,
   endStackContent,
   MapChrome,
@@ -103,6 +105,10 @@ function showsBottomCentre(
 
 /** What the chrome of one mounted map reads and changes. */
 export interface MountedChromeProps {
+  /** The session that measures this map's chrome, which `MountedMap` owns. */
+  readonly session: ChromeSession;
+  /** The state of that session, as `MountedMap` read it. */
+  readonly chromeState: ChromeState;
   /** The map region, from `MapView`'s `chrome` render prop. */
   readonly background: ReactNode;
   readonly controller: MapController;
@@ -139,6 +145,8 @@ export interface MountedChromeProps {
  * back to.
  */
 export function MountedChrome({
+  session,
+  chromeState,
   background,
   controller,
   basemaps,
@@ -364,6 +372,8 @@ export function MountedChrome({
 
   return (
     <MapChrome
+      session={session}
+      state={chromeState}
       background={background}
       modal={state.sheetModal}
       mainLandmark={mainLandmark}
