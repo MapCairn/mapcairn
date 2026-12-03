@@ -3,13 +3,11 @@
 
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { useOptionalMessages } from "../../services";
 import { elementHost } from "./StatusMessage.css";
 import type {
   StatusMessageElement,
   StatusMessageVariant,
 } from "./StatusMessageElement";
-import { useStatusMessageFocusFallback } from "./StatusMessageFocus";
 
 export type { StatusMessageVariant } from "./StatusMessageElement";
 
@@ -29,8 +27,15 @@ export interface StatusMessageProps {
    * Changing it after mount has no effect; remount with a `key` instead.
    */
   readonly autoDismissMs?: number;
-  /** The accessible name of the dismiss button. Defaults to the catalogue's "ui.dismiss". */
-  readonly dismissLabel?: string;
+  /** The accessible name of the dismiss button, in the language shown (the catalogue's "ui.dismiss"). */
+  readonly dismissLabel: string;
+  /**
+   * Moves focus to a stable stop, such as the map region. The message calls it
+   * when it goes away with focus inside it and the element focus came from
+   * cannot take focus. Without it focus is left where it is. The latest
+   * function is used.
+   */
+  readonly focusFallback?: () => void;
   /** A class for the message's box, to override its recipe. */
   readonly className?: string;
   /** The box's `data-testid`. */
@@ -45,11 +50,10 @@ export interface StatusMessageProps {
  * @remarks The message is drawn by a private element
  *   (`StatusMessageElement`), which holds the live region, the countdown and
  *   the focus hand-back (its documentation says how they behave); this part
- *   looks up the words and hands the element what it shows, a callback for
- *   each thing a person can do, and the stop focus falls back to. That stop is
- *   what the nearest `StatusMessageFocusProvider` supplies (`MapView` supplies
- *   its map region); without one focus is left where it is. It draws nothing
- *   until the private elements have arrived.
+ *   takes the Dismiss name and the stop focus falls back to as properties (the
+ *   mount gives each map's own region) and hands the element what it shows
+ *   and a callback for each thing a person can do. It reads no context and
+ *   draws nothing until the private elements have arrived.
  */
 export function StatusMessage({
   variant,
@@ -58,11 +62,10 @@ export function StatusMessage({
   action,
   autoDismissMs,
   dismissLabel,
+  focusFallback,
   className,
   "data-testid": testId,
 }: StatusMessageProps) {
-  const { t } = useOptionalMessages();
-  const focusFallback = useStatusMessageFocusFallback();
   const elements = useLoadedPrivateElements();
   if (elements.status !== "ready") {
     return null;
@@ -75,7 +78,7 @@ export function StatusMessage({
         message.variant = variant;
         message.text = children;
         message.actionLabel = action?.label;
-        message.dismissLabel = dismissLabel ?? t("ui.dismiss", {});
+        message.dismissLabel = dismissLabel;
         message.testId = testId;
         message.boxClass = className;
         if (autoDismissMs !== undefined) {
@@ -83,7 +86,7 @@ export function StatusMessage({
         }
         message.onDismiss = onDismiss;
         message.onAction = action?.onClick;
-        message.focusFallback = focusFallback ?? undefined;
+        message.focusFallback = focusFallback;
       }}
     />
   );

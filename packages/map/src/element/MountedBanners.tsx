@@ -41,6 +41,8 @@ export interface MountedBannersProps {
   readonly engineNotice: ResolvedEngineNotice | undefined;
   /** Says the notice's button was pressed. */
   readonly onNoticeAction: () => void;
+  /** Where focus goes when a banner goes away with focus inside it: the map's own region. */
+  readonly focusFallback: () => void;
 }
 
 /**
@@ -65,12 +67,16 @@ export function MountedBanners({
   onRetryEverything,
   engineNotice,
   onNoticeAction,
+  focusFallback,
 }: MountedBannersProps) {
   const { t } = messages;
+  const dismissLabel = t("ui.dismiss", {});
   return (
     <>
       {shown === "engine" && banners.engine && engineNotice ? (
         <EngineNotice
+          dismissLabel={dismissLabel}
+          focusFallback={focusFallback}
           notice={engineNotice}
           kind={banners.engine}
           onDismiss={controller.dismissEngineError}
@@ -81,6 +87,8 @@ export function MountedBanners({
         <StatusMessage
           key={banners.connection}
           variant="info"
+          dismissLabel={dismissLabel}
+          focusFallback={focusFallback}
           data-testid="connection-notice"
           action={
             banners.connection === "online" && onRetryEverything
@@ -100,6 +108,8 @@ export function MountedBanners({
       {shown === "tile" ? (
         <StatusMessage
           variant="error"
+          dismissLabel={dismissLabel}
+          focusFallback={focusFallback}
           data-testid="tile-error"
           action={{ label: t("app.banner.retry", {}), onClick: onRetryTiles }}
           onDismiss={controller.dismissTileError}
@@ -111,12 +121,15 @@ export function MountedBanners({
         <BasemapFailureNotice
           failure={basemapFailure}
           messages={messages}
+          focusFallback={focusFallback}
           onGoBack={controller.goBackBasemap}
         />
       ) : null}
       {shown === "locate" ? (
         <StatusMessage
           variant="error"
+          dismissLabel={dismissLabel}
+          focusFallback={focusFallback}
           data-testid="locate-error"
           action={{
             label: t("app.banner.tryAgain", {}),

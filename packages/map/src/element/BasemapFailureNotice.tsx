@@ -2,10 +2,11 @@
 // Copyright MapCairn contributors
 import { type MessageCatalogue, resolveText } from "@mapcairn/core";
 import type { BasemapFailureView } from "../controller/types";
-import { StatusMessage } from "../ui";
+import { StatusMessage, type StatusMessageProps } from "../ui";
 
 /** Props for {@link BasemapFailureNotice}. */
-export interface BasemapFailureNoticeProps {
+export interface BasemapFailureNoticeProps
+  extends Pick<StatusMessageProps, "focusFallback"> {
   readonly failure: BasemapFailureView;
   /** The words, from the catalogue the map uses. */
   readonly messages: MessageCatalogue;
@@ -23,11 +24,14 @@ export function BasemapFailureNotice({
   failure,
   messages,
   onGoBack,
+  focusFallback,
 }: BasemapFailureNoticeProps) {
   const { t } = messages;
   return (
     <StatusMessage
       variant="error"
+      dismissLabel={t("ui.dismiss", {})}
+      focusFallback={focusFallback}
       data-testid="basemap-error"
       action={
         failure.stayed

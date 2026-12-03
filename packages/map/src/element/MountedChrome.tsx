@@ -466,6 +466,7 @@ export function MountedChrome({
               onRetryEverything={retryEverything}
               engineNotice={text.engineNotice}
               onNoticeAction={onNoticeAction}
+              focusFallback={map.focusMap}
             />
             {measuring ? (
               <MeasureToolbar
@@ -479,6 +480,8 @@ export function MountedChrome({
             {lookingUp ? (
               <IdentifyStatus
                 message={t("layers.identify.lookingUp", {})}
+                dismissLabel={t("ui.dismiss", {})}
+                focusFallback={map.focusMap}
                 onCancel={cancelIdentify}
               />
             ) : null}

@@ -1,39 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFakeServices } from "@mapcairn/core";
-import {
-  act,
-  fireEvent,
-  render as renderBare,
-  screen,
-} from "@testing-library/react";
-import {
-  type ReactElement,
-  Suspense,
-  startTransition,
-  use,
-  useRef,
-  useState,
-} from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { Suspense, startTransition, use, useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type HeldFrames, holdFrames } from "../../frameTestHarness";
 import { privateElements } from "../../lit/privateElements";
-import { ServicesProvider } from "../../services";
-import { StatusMessage } from "./StatusMessage";
+import {
+  StatusMessage as Part,
+  type StatusMessageProps,
+} from "./StatusMessage";
 import { elementHost } from "./StatusMessage.css";
-import { StatusMessageFocusProvider } from "./StatusMessageFocus";
 
-function render(ui: ReactElement, services = createFakeServices()) {
-  const view = renderBare(
-    <ServicesProvider services={services}>{ui}</ServicesProvider>,
-  );
-  return {
-    ...view,
-    rerender: (next: ReactElement) =>
-      view.rerender(
-        <ServicesProvider services={services}>{next}</ServicesProvider>,
-      ),
-  };
+/** The message with the dismiss name the mount gives it, unless a test names another. */
+function StatusMessage({
+  dismissLabel = "Dismiss",
+  ...props
+}: Omit<StatusMessageProps, "dismissLabel"> & {
+  readonly dismissLabel?: string;
+}) {
+  return <Part dismissLabel={dismissLabel} {...props} />;
 }
 
 let frames: HeldFrames;
@@ -266,44 +251,13 @@ describe("StatusMessage", () => {
   });
 });
 
-describe("StatusMessage message catalogue", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("asks for the dismiss name by key", async () => {
-    const services = createFakeServices();
-    render(
-      <StatusMessage variant="error" onDismiss={vi.fn()}>
-        Failed
-      </StatusMessage>,
-      services,
-    );
-    await drawn("Failed");
-    expect(services.fakes.messages.calls).toContainEqual({
-      key: "ui.dismiss",
-      params: {},
-    });
-  });
-
-  it("falls back to the SDK's English for its buttons without a services provider", async () => {
-    renderBare(
-      <StatusMessage variant="error" onDismiss={vi.fn()}>
-        Failed
-      </StatusMessage>,
-    );
-    await drawn("Failed");
-    expect(button("Dismiss")).toBeTruthy();
-  });
-});
-
 describe("StatusMessage focus when it goes away", () => {
   /** Shows the message until its Dismiss or its action is used, as a banner does. */
   function Host() {
     const [shown, setShown] = useState(true);
     const mapRef = useRef<HTMLButtonElement>(null);
     return (
-      <StatusMessageFocusProvider fallback={() => mapRef.current?.focus()}>
+      <>
         <button type="button">Before</button>
         <button type="button" ref={mapRef}>
           Map
@@ -311,13 +265,14 @@ describe("StatusMessage focus when it goes away", () => {
         {shown ? (
           <StatusMessage
             variant="error"
+            focusFallback={() => mapRef.current?.focus()}
             onDismiss={() => setShown(false)}
             action={{ label: "Retry", onClick: () => setShown(false) }}
           >
             Failed
           </StatusMessage>
         ) : null}
-      </StatusMessageFocusProvider>
+      </>
     );
   }
 
@@ -361,18 +316,18 @@ describe("StatusMessage focus when it goes away", () => {
 });
 
 describe("StatusMessage focus target", () => {
-  function Banner({ onDismiss }: { onDismiss: () => void }) {
-    return (
-      <StatusMessage variant="error" onDismiss={onDismiss}>
+  /** A message that unmounts on Dismiss, the way a banner does. */
+  function Closing({ focusFallback }: { focusFallback?: () => void }) {
+    const [shown, setShown] = useState(true);
+    return shown ? (
+      <StatusMessage
+        variant="error"
+        focusFallback={focusFallback}
+        onDismiss={() => setShown(false)}
+      >
         Failed
       </StatusMessage>
-    );
-  }
-
-  /** A message that unmounts on Dismiss, the way a banner does. */
-  function Closing() {
-    const [shown, setShown] = useState(true);
-    return shown ? <Banner onDismiss={() => setShown(false)} /> : null;
+    ) : null;
   }
 
   it("ignores a data-map-host element when no target is supplied", async () => {
@@ -391,35 +346,20 @@ describe("StatusMessage focus target", () => {
     expect(document.activeElement).toBe(document.body);
   });
 
-  it("goes to the nearest supplied target, and only to that one", async () => {
-    const first = vi.fn();
-    const second = vi.fn();
-    render(
-      <>
-        <StatusMessageFocusProvider fallback={first}>
-          <button type="button">One</button>
-        </StatusMessageFocusProvider>
-        <StatusMessageFocusProvider fallback={second}>
-          <Closing />
-        </StatusMessageFocusProvider>
-      </>,
-    );
+  it("goes to the target it is given, when it goes away with focus inside it", async () => {
+    const target = vi.fn();
+    render(<Closing focusFallback={target} />);
     await drawn("Failed");
     button("Dismiss").focus();
     fireEvent.click(button("Dismiss"));
     await Promise.resolve();
-    expect(second).toHaveBeenCalledTimes(1);
-    expect(first).not.toHaveBeenCalled();
+    expect(target).toHaveBeenCalledTimes(1);
   });
 
   it("uses the latest target without re-subscribing", async () => {
     const early = vi.fn();
     const late = vi.fn();
-    const tree = (fallback: () => void) => (
-      <StatusMessageFocusProvider fallback={fallback}>
-        <Closing />
-      </StatusMessageFocusProvider>
-    );
+    const tree = (fallback: () => void) => <Closing focusFallback={fallback} />;
     const view = render(tree(early));
     await drawn("Failed");
     view.rerender(tree(late));

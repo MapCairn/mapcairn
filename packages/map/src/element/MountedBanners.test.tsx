@@ -65,6 +65,7 @@ function banners(
     } as unknown as MountedBannersProps["locate"],
     engineNotice: undefined,
     onNoticeAction: vi.fn(),
+    focusFallback: vi.fn(),
     ...more,
   };
 }
@@ -149,4 +150,51 @@ describe("MountedBanners", () => {
     );
     expect(props.controller.goBackBasemap).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("what every banner is given for its Dismiss button and its focus", () => {
+  const afrikaans = createMessageCatalogue(
+    "af",
+    { ...EN_GB_CATALOGUE, "ui.dismiss": "Maak toe" },
+    EN_GB_CATALOGUE,
+  );
+  const kinds: readonly (readonly [string, Partial<MountedBannersProps>])[] = [
+    ["engine", { banners: { ...NO_BANNERS, engine: "failed" } }],
+    ["connection", { banners: { ...NO_BANNERS, connection: "offline" } }],
+    ["tile", {}],
+    [
+      "basemap",
+      {
+        basemapFailure: {
+          id: "night",
+          name: "Night map",
+          unavailable: false,
+          stayed: false,
+        },
+      },
+    ],
+    ["locate", {}],
+  ];
+
+  it.each(kinds)(
+    "names the %s banner's button from the catalogue and gives focus to the stop it is given when it goes away",
+    async (kind, more) => {
+      const props = banners(kind as MountedBannersProps["banner"], {
+        messages: afrikaans,
+        engineNotice: { failed: "Down", stopped: "Stopped", action: undefined },
+        ...more,
+      });
+      const view = render(<MountedBanners {...props} />);
+      await drawn();
+      const dismiss = screen.getByRole("button", { name: "Maak toe" });
+      dismiss.focus();
+
+      view.rerender(<MountedBanners {...props} banner={null} />);
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      expect(props.focusFallback).toHaveBeenCalledTimes(1);
+    },
+  );
 });

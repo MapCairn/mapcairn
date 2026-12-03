@@ -244,6 +244,7 @@ function StatusMessageDemo() {
           <StatusMessage
             className={styles.fullWidth}
             variant="info"
+            dismissLabel="Dismiss"
             onDismiss={() => setDismissals((count) => count + 1)}
           >
             Copied the coordinates.
@@ -253,6 +254,7 @@ function StatusMessageDemo() {
           <StatusMessage
             className={styles.fullWidth}
             variant="success"
+            dismissLabel="Dismiss"
             onDismiss={keep}
           >
             Pin dropped at the map centre.
@@ -262,6 +264,7 @@ function StatusMessageDemo() {
           <StatusMessage
             className={styles.fullWidth}
             variant="error"
+            dismissLabel="Dismiss"
             onDismiss={keep}
             action={{
               label: "Retry",
