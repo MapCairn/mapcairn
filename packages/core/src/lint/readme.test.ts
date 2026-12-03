@@ -68,7 +68,8 @@ const TSC = "node_modules/typescript/bin/tsc";
  * Vite app gets from `vite/client` (a `?worker&url` import, a plain CSS
  * import): the source brings it with its own `/// <reference types="vite/client" />`
  * line, as a user's file does, so a source without the line fails as it
- * would for a user.
+ * would for a user. The `jsx` option is for the SDK's own source, which is
+ * `.tsx` behind that condition; the snippet itself has no JSX.
  *
  * @param repo Absolute path of the repository root.
  * @param source The TypeScript to compile, as one module.
@@ -82,13 +83,13 @@ function typeCheckSnippet(repo: string, source: string): string[] {
       "junction",
     );
     mkdirSync(path.join(scratch, "src"));
-    writeFileSync(path.join(scratch, "src", "snippet.tsx"), source);
+    writeFileSync(path.join(scratch, "src", "snippet.ts"), source);
     writeFileSync(
       path.join(scratch, "tsconfig.json"),
       JSON.stringify({
         extends: path.join(repo, "tsconfig.base.json"),
         compilerOptions: { noEmit: true, types: [], jsx: "react-jsx" },
-        files: ["src/snippet.tsx"],
+        files: ["src/snippet.ts"],
       }),
     );
     try {
@@ -110,10 +111,19 @@ function typeCheckSnippet(repo: string, source: string): string[] {
 const COMPILE_TIMEOUT_MS = 60_000;
 
 describe("README.md", () => {
-  const snippets = fencedBlocks(README, "tsx");
+  /** The embedding example is the `ts` block that starts with Vite's types line; the README has other `ts` blocks, such as a layer. */
+  const snippets = fencedBlocks(README, "ts").filter((block) =>
+    block.startsWith(VITE_TYPES_LINE),
+  );
 
-  it("has one embedding example, in a tsx block", () => {
+  it("has one embedding example, in a ts block, and no tsx block", () => {
     expect(snippets).toHaveLength(1);
+    expect(fencedBlocks(README, "tsx")).toEqual([]);
+  });
+
+  it("starts the app from Vite's vanilla-ts template, which needs no framework", () => {
+    expect(README).toContain("--template vanilla-ts");
+    expect(README).not.toContain("react-ts");
   });
 
   const snippet = snippets[0] ?? "";
@@ -204,7 +214,7 @@ describe("README.md", () => {
     expect(README).toContain("`maplibre-gl` is a required peer");
   });
 
-  it("is one whole main.tsx: the Vite types line first, the umbrella only, and the real adapter with its worker URL", () => {
+  it("is one whole main.ts: the Vite types line first, the umbrella only, and the real adapter with its worker URL", () => {
     expect(snippet.startsWith(`${VITE_TYPES_LINE}\n`)).toBe(true);
     expect(
       namedImports(snippet).every(
@@ -222,7 +232,7 @@ describe("README.md", () => {
     expect(snippet).toContain('document.getElementById("root")');
   });
 
-  it("shows the page and its style sheet that main.tsx names, with a height and no margin", () => {
+  it("shows the page and its style sheet that main.ts names, with a height and no margin", () => {
     const html =
       fencedBlocks(README, "html").find((block) =>
         block.includes('id="root"'),
@@ -231,7 +241,7 @@ describe("README.md", () => {
       fencedBlocks(README, "css").find((block) => block.includes("#root")) ??
       "";
     expect(html).toContain('<div id="root"></div>');
-    expect(html).toContain('src="/src/main.tsx"');
+    expect(html).toContain('src="/src/main.ts"');
     expect(html).toContain('name="viewport"');
     expect(snippet).toContain('import "./page.css";');
     expect(css).toMatch(/html,\s*body,\s*#root\s*{[^}]*height:\s*100%/);
@@ -254,7 +264,7 @@ describe("README.md", () => {
   );
 
   it(
-    "shows a main.tsx that type-checks as an outside app would write it, with its own Vite types line",
+    "shows a main.ts that type-checks as an outside app would write it, with its own Vite types line",
     () => {
       expect(typeCheckSnippet(REPO, snippet)).toEqual([]);
     },
@@ -262,7 +272,7 @@ describe("README.md", () => {
   );
 
   it(
-    "fails the same main.tsx without the Vite types line, on the worker URL and the CSS import",
+    "fails the same main.ts without the Vite types line, on the worker URL and the CSS import",
     () => {
       const errors = typeCheckSnippet(
         REPO,
