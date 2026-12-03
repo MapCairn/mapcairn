@@ -21,8 +21,8 @@ import type { ChromeSession, ChromeState } from "./chromeSession";
  * The session writes the properties that go with a state once it is drawn,
  * which `session.drawn` says, in the same commit as the attributes the state
  * gives. `modal` is told to the session here, so a sheet that opens or closes
- * is settled before the frame that draws it; the session starts with the value
- * it was made with.
+ * is settled before the frame that draws it; a session starts with the sheet
+ * not modal.
  *
  * @param session - The session whose state to read.
  * @param modal - Whether the sheet is modal, which hides the tour card's slot.

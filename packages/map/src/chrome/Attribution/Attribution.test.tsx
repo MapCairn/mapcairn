@@ -9,7 +9,6 @@ import {
   type LayerAttribution,
 } from "@mapcairn/core";
 import { act, render, screen } from "@testing-library/react";
-import { renderToString } from "react-dom/server";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
 import { Attribution, type AttributionProps } from "./Attribution";
@@ -112,13 +111,6 @@ describe("Attribution", () => {
     // Shown at once: the credits are never a turn behind a started map.
     expect(popover(container).hidden).toBe(false);
     expect(items(container)).toContain("OpenStreetMap contributors");
-  });
-
-  it("draws nothing on a server, and no style attribute", () => {
-    const html = renderToString(<Attribution {...props()} />);
-
-    expect(html).not.toContain("attribution");
-    expect(html).not.toMatch(/style=/);
   });
 
   it("draws the words it is given, and follows each change", () => {

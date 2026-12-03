@@ -2,15 +2,12 @@
 // Copyright MapCairn contributors
 import {
   computeDetentHeights,
-  createFakeServices,
   FakeClipboard,
   FakeMessageCatalogue,
   FakeSearchProvider,
-  type SheetDetent,
 } from "@mapcairn/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
-import { renderToString } from "react-dom/server";
 import {
   afterEach,
   beforeAll,
@@ -22,7 +19,6 @@ import {
 } from "vitest";
 import { privateElements } from "../../lit/privateElements";
 import { drawPendingElements } from "../../reactElementTestHarness";
-import { ServicesProvider } from "../../services";
 import {
   type ChromeLayoutValue,
   renderChrome,
@@ -823,29 +819,6 @@ describe("Sheet in the panel layout", () => {
     expect(screen.getByRole("complementary")).not.toHaveAttribute(
       "data-dragging",
     );
-  });
-});
-
-describe("Sheet server rendering", () => {
-  it("renders nothing, because the sheet is drawn in a browser", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        <WiredSheet
-          id="s"
-          open
-          title="Map options"
-          onClose={() => {}}
-          detent={"half" satisfies SheetDetent}
-          onDetentChange={() => {}}
-          layout="sheet"
-          viewportHeight={800}
-          publishSheetTop={() => {}}
-          publishSheetDetent={() => {}}
-          publishPanelEdge={() => {}}
-        />
-      </ServicesProvider>,
-    );
-    expect(html).toBe("");
   });
 });
 

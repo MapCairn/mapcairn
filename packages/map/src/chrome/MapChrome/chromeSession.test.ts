@@ -64,7 +64,7 @@ function cssVar(name: string): string {
 
 beforeEach(() => {
   observers = stubResizeObserver();
-  session = createChromeSession({ modal: false });
+  session = createChromeSession();
   root = document.createElement("div");
   document.body.append(root);
   for (const name of [
@@ -345,10 +345,11 @@ describe("a chrome session that has measured", () => {
     expect(cssVar(chromeVars.width)).toBe("390px");
   });
 
-  it("starts with the tour card hidden when the sheet is modal from the start", () => {
-    expect(createChromeSession({ modal: true }).getState().tourHidden).toBe(
-      true,
-    );
+  it("starts with the tour card shown, until the sheet is said to be modal", () => {
+    const fresh = createChromeSession();
+    expect(fresh.getState().tourHidden).toBe(false);
+    fresh.setModal(true);
+    expect(fresh.getState().tourHidden).toBe(true);
   });
 
   it("hides the bottom slots at the full detent with no top edge published, and shows them at the half", () => {
@@ -399,7 +400,7 @@ describe("a chrome session and the credits popover", () => {
   it("watches a bottom-end slot that comes after it is attached", async () => {
     const lateRoot = document.createElement("div");
     document.body.append(lateRoot);
-    const late = createChromeSession({ modal: false });
+    const late = createChromeSession();
     const stop = late.attach(lateRoot);
     mockRect(lateRoot, { left: 0, top: 0, width: 390, height: 800 });
     const slot = document.createElement("div");

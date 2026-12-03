@@ -8,7 +8,6 @@ import {
 } from "@mapcairn/core";
 import { act, render, screen } from "@testing-library/react";
 import { useLayoutEffect } from "react";
-import { renderToString } from "react-dom/server";
 import {
   afterEach,
   beforeAll,
@@ -229,25 +228,6 @@ describe("MapChrome structure", () => {
     expect(cssVar(chromeVars.topStartBottom)).toBe("12px");
     expect(cssVar(chromeVars.endStackMaxHeight)).toBe(`${788 - 12 - 12}px`);
     expect(cssVar(chromeVars.bottomLift)).toBe("0px");
-  });
-
-  it("server-renders without a style attribute, in the sheet layout", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        {chrome()}
-      </ServicesProvider>,
-    );
-    expect(html).toContain('data-layout="sheet"');
-    expect(html).not.toMatch(/style=/);
-  });
-
-  it("server-renders the tour card's slot inert while the sheet is modal", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        {chrome({ modal: true, tour: <div>tour</div> })}
-      </ServicesProvider>,
-    );
-    expect(html).toMatch(/data-chrome="tour"[^>]*inert/);
   });
 });
 

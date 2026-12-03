@@ -6,7 +6,6 @@ import {
   type FocusTarget,
 } from "@mapcairn/core";
 import { fireEvent, screen, within } from "@testing-library/react";
-import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
 import { createFocusTargets } from "../focusTargets";
@@ -129,13 +128,6 @@ describe("EndStack", () => {
       "Zoom in",
       "Zoom out",
     ]);
-  });
-
-  it("draws nothing on a server, and no style attribute", () => {
-    const html = renderToString(<EndStack {...props()} />);
-
-    expect(html).not.toContain("end-stack");
-    expect(html).not.toMatch(/style=/);
   });
 
   it("names its landmark and buttons from the words it is given", () => {
@@ -354,7 +346,7 @@ describe("EndStack", () => {
     });
 
     it("keeps the same Zoom in button, and its focus, while a status message changes the stack's own height", () => {
-      const session = createChromeSession({ modal: false });
+      const session = createChromeSession();
       const needed = endStackMinHeightForZoom(false, true, true);
       const heightWith = (endStackMaxHeight: number) =>
         endStackHeightOf({

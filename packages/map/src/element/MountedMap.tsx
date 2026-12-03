@@ -151,9 +151,7 @@ export function MountedMap({
   );
   // The chrome's measuring session is made here and read here, so what is
   // drawn beside the chrome can read it too.
-  const [chromeSession] = useState(() =>
-    createChromeSession({ modal: sheetModal }),
-  );
+  const [chromeSession] = useState(createChromeSession);
   const chromeState = useChromeState(chromeSession, sheetModal);
   // Which basemaps are down is shared with the picker, which disables them.
   const { unavailable, markUnavailable, clear } = useBasemapAvailability();
