@@ -71,7 +71,7 @@ export function createMap(): MapCairnMapElement {
 }
 ```
 
-In `src/main.tsx`, delete `createMapAdapter` and `createMap` and the imports only they used, then add this import. The rest of the file stays as it is in Get started:
+In `src/main.ts`, delete `createMapAdapter` and `createMap` and the imports only they used, then add this import. The rest of the file stays as it is in Get started:
 
 ```ts no-check
 import { createMap } from "./theme";

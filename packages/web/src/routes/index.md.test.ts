@@ -38,7 +38,7 @@ describe("/index.md, the product page as Markdown", () => {
   it("carries the page's excerpt of the embedding example as a code block under its name, and not the whole app", async () => {
     const text = await loader().text();
     expect(text).toContain(
-      `\`src/main.tsx, an excerpt\`:\n\n\`\`\`tsx\n${EMBED_EXCERPT}\n\`\`\``,
+      `\`src/main.ts, an excerpt\`:\n\n\`\`\`ts\n${EMBED_EXCERPT}\n\`\`\``,
     );
     expect(text).not.toContain("createRoot(root)");
   });

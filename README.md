@@ -99,7 +99,7 @@ A map that shows is three files in a Vite project: the page, a style sheet that 
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
 ```
@@ -120,9 +120,9 @@ mapcairn-map {
 }
 ```
 
-`src/main.tsx`:
+`src/main.ts`:
 
-```tsx
+```ts
 /// <reference types="vite/client" />
 import "@mapcairn/sdk/styles.css";
 import "./page.css";
@@ -161,7 +161,7 @@ if (!root) {
 root.append(createMap());
 ```
 
-The first line of `main.tsx`, `/// <reference types="vite/client" />`, gives TypeScript the types of the `?worker&url` import and of a plain CSS import. Vite's `react-ts` template (`npm create vite@latest -- --template react-ts`, whose `index.html` and `src/main.tsx` you replace with the two above) already lists `vite/client` in its `tsconfig` types, so the line is only needed when your project does not. Without the types, `tsc --noEmit` reports TS2307 for the worker import, always, and TS2882 for `import "./page.css"` when `noUncheckedSideEffectImports` is on, as it is by default in the TypeScript 7.0 checked here.
+The first line of `main.ts`, `/// <reference types="vite/client" />`, gives TypeScript the types of the `?worker&url` import and of a plain CSS import. Vite's `vanilla-ts` template (`npm create vite@latest -- --template vanilla-ts`, whose `index.html` and `src/main.ts` you replace with the two above) already gives TypeScript the `vite/client` types, so the line is only needed when your project does not. Without the types, `tsc --noEmit` reports TS2307 for the worker import, always, and TS2882 for `import "./page.css"` when `noUncheckedSideEffectImports` is on, as it is by default in the TypeScript 7.0 checked here.
 
 Search and the rest of the interface run on the SDK's in-memory fakes, so search shows sample results until you add a search adapter, and nothing but the map is requested. Another bundler must serve `maplibre-gl/dist/maplibre-gl-worker.mjs` as a same-origin file and resolve `loadWorkerUrl` to its address. The adapter makes no request until a map mounts, and then asks only for what the basemap names. The basemap shown follows the theme: the element draws the built-in catalogue's Bright in the light theme and Fiord in the dark theme, so the map and its placeholder colour agree in both. Both are served by a public tile provider (OpenFreeMap), so choose the basemap whose terms and privacy you accept. To show one basemap in every theme, set the `basemap` attribute to its id; an id the catalogue does not hold is a `MountMapError`, reported as a `mapcairn-error` event.
 
@@ -173,7 +173,7 @@ default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: bl
 
 [Content Security Policy](https://docs.mapcairn.com/guides/content-security-policy/) says what each directive is for, including when `worker-src` needs `blob:`.
 
-[Show a real map](https://docs.mapcairn.com/guides/extending/#show-a-real-map) says what the adapter needs from another bundler and from a server-rendered build. A test compiles `main.tsx` as written, and the release's consumer check builds this page's blocks as written and draws the map from them in Chromium under the policy line above. Plain Vite and Chromium only: other bundlers and browsers are not tried.
+[Show a real map](https://docs.mapcairn.com/guides/extending/#show-a-real-map) says what the adapter needs from another bundler and from a server-rendered build. A test compiles `main.ts` as written, and the release's consumer check builds this page's blocks as written and draws the map from them in Chromium under the policy line above. Plain Vite and Chromium only: other bundlers and browsers are not tried.
 
 [`examples/embed`](examples/embed/README.md) is a larger app on the fakes: two themed maps drawn with the `<mapcairn-map>` element, with a search provider and layers of its own and a WebMCP tool, written against `core`, `map` and `theme` directly, so that CI proves their entry points. A test fails if the app above imports a name that its package's public API report does not list, and another compiles the block as an outside app would write it. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) lists what an app provides around it, including the font, which the app above leaves to the system. Whether the SDK should ship base styles or stable alias properties for theming is not decided.
 

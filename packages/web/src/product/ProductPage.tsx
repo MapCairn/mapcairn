@@ -86,7 +86,7 @@ const CODE_TOKEN_CLASS: Readonly<Record<CodeTokenKind, string>> = {
 };
 
 /** The one language the highlighter reads; HTML and CSS stay plain, which its keyword list would only mislead. */
-const HIGHLIGHTED_LANGUAGE = "tsx";
+const HIGHLIGHTED_LANGUAGE = "ts";
 
 /** Code with its syntax highlighted by class; its text is the source exactly. */
 function HighlightedCode({ source }: { readonly source: string }) {

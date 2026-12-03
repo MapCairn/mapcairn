@@ -7,7 +7,7 @@ export const PRODUCT_HEADLINE =
   "Accessible map interfaces for React and MapLibre";
 
 /** The name of the embedding excerpt's code region and of its copy button. */
-export const EXCERPT = "src/main.tsx, an excerpt";
+export const EXCERPT = "src/main.ts, an excerpt";
 
 /**
  * The product page at `/`, located by role and accessible name. It is English
