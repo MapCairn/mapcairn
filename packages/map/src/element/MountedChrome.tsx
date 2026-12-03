@@ -39,7 +39,9 @@ import {
   useMessages,
   usePreferences,
   useRoutingProvider,
+  useSearchProvider,
   useSettings,
+  useSuggestionProvider,
 } from "../services";
 import {
   DrawToolbar,
@@ -52,6 +54,7 @@ import {
 } from "../tools";
 import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
 import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
+import { searchPillContent } from "../tools/SearchPill/searchPillContent";
 import { useAnnounce } from "../ui";
 import { ChromeEndStack, ChromeMapKey, ChromeReadout } from "./ChromeParts";
 import { connectionRetry } from "./connectionRetry";
@@ -170,6 +173,8 @@ export function MountedChrome({
   const messages = useMessages();
   const { t } = messages;
   const routing = useRoutingProvider();
+  const searchProvider = useSearchProvider();
+  const suggestionProvider = useSuggestionProvider();
   const sheetId = useId();
   const creditsId = useId();
   const keyId = useId();
@@ -182,7 +187,13 @@ export function MountedChrome({
     controller.getState,
     controller.getState,
   );
-  const tourParts = useMountedTour(controller, focus, state.tour, content.tour);
+  const tourParts = useMountedTour(
+    controller,
+    focus,
+    state.tour,
+    content.tour,
+    { messages, announce, reducedMotion },
+  );
   const { measuring, drawing, basemapId, basemapFailure, pinFocusRequest } =
     state;
   const hasMapOptions = tools.has("map-options");
@@ -325,6 +336,15 @@ export function MountedChrome({
       ),
     [messages, map.label],
   );
+  const readoutName = landmarkName(messages, "chrome.readout.label", map.label);
+  const searchWords = useMemo(
+    () =>
+      searchPillContent(
+        messages,
+        landmarkName(messages, "tools.search.label", map.label),
+      ),
+    [messages, map.label],
+  );
   const keyWords = useMemo(
     () => mapKeyContent(layers.layers, messages),
     [layers.layers, messages],
@@ -352,6 +372,11 @@ export function MountedChrome({
       topStart={
         tools.has("search") ? (
           <SearchPill
+            content={searchWords}
+            messages={messages}
+            announce={announce}
+            searchProvider={searchProvider}
+            suggestionProvider={suggestionProvider}
             focus={focus}
             onSelect={showPick}
             onFocus={controller.searchFocused}
@@ -400,6 +425,12 @@ export function MountedChrome({
       }
       bottomStart={
         <ChromeReadout
+          messages={messages}
+          landmarkName={readoutName}
+          adapter={map.adapter}
+          view={map.view}
+          hostElement={map.hostElement}
+          reducedMotion={reducedMotion}
           units={settings.units}
           cursor={cursor}
           onCursorLeave={onCursorLeave}
@@ -475,6 +506,8 @@ export function MountedChrome({
             map={map.adapter}
             sheetServices={sheetServices}
             online={online}
+            messages={messages}
+            announce={announce}
             reducedMotion={reducedMotion}
             units={settings.units}
             text={text}

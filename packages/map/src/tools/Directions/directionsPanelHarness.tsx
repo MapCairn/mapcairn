@@ -8,7 +8,8 @@
  */
 import { useId } from "react";
 import { useChromeGeometry } from "../../chrome/layoutContext";
-import { Sheet, useSheetFeed } from "../../chrome/Sheet";
+import { WiredSheet } from "../../chrome/MapChrome/chromeTestHarness";
+import { useSheetFeed } from "../../chrome/Sheet";
 import { useMessages } from "../../services";
 import { type DirectionsPartProps, directionsPart } from "./directionsPart";
 import { useDirectionsServices } from "./useDirectionsServices";
@@ -23,7 +24,7 @@ export function DirectionsPanel(props: DirectionsPartProps) {
   const { t } = useMessages();
   const feed = useSheetFeed();
   return (
-    <Sheet
+    <WiredSheet
       {...feed}
       id={id}
       open

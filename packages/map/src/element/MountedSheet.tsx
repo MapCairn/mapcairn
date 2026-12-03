@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { SheetSection, UnitSystem } from "@mapcairn/core";
+import type {
+  MessageCatalogue,
+  SheetSection,
+  UnitSystem,
+} from "@mapcairn/core";
 import type { Ref } from "react";
 import type { PinCardHandle, SheetBody } from "../chrome";
 import type { MapController, MapControllerState } from "../controller/types";
@@ -12,6 +16,7 @@ import { shapesPart } from "../panels/ShapesSection/shapesPart";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
 import { useSheetGeometry } from "../panels/SheetContent/useSheetGeometry";
 import type { DirectionsPanelInputs, UseDirections, UseDraw } from "../tools";
+import type { Announce } from "../ui";
 import { ChromeSheet, useChromeDirectionsPart } from "./ChromeParts";
 import type { HostText } from "./hostText";
 import { mountedShortcuts } from "./mountedShortcuts";
@@ -38,6 +43,10 @@ export interface MountedSheetProps {
   readonly sheetServices: SheetServices;
   /** Whether the device says it is online, which words a failed layer load. */
   readonly online: boolean | undefined;
+  /** The catalogue the sheet words itself and its announcements from. */
+  readonly messages: MessageCatalogue;
+  /** Speaks the sheet's announcements. */
+  readonly announce: Announce;
   /** Whether the person prefers reduced motion. */
   readonly reducedMotion: boolean;
   /** The units the Shapes section shows lengths and areas in. */
@@ -77,6 +86,8 @@ export function MountedSheet({
   map,
   sheetServices,
   online,
+  messages,
+  announce,
   reducedMotion,
   units,
   text,
@@ -145,6 +156,9 @@ export function MountedSheet({
   return (
     <ChromeSheet
       id={id}
+      messages={messages}
+      announce={announce}
+      reducedMotion={reducedMotion}
       testId="map-options-sheet"
       open={state.sheetOpen}
       title={title}

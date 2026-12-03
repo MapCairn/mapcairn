@@ -10,7 +10,8 @@
 
 import type { SheetSection } from "@mapcairn/core";
 import { type Ref, useContext, useId } from "react";
-import { type PinCardHandle, Sheet, useSheetFeed } from "../../chrome/Sheet";
+import { WiredSheet } from "../../chrome/MapChrome/chromeTestHarness";
+import { type PinCardHandle, useSheetFeed } from "../../chrome/Sheet";
 import {
   type SheetServices,
   sheetServicesOf,
@@ -116,7 +117,7 @@ function PartsSheet({ parts, section, pinCardRef }: PartsSheetProps) {
   const { t } = useMessages();
   const feed = useSheetFeed();
   return (
-    <Sheet
+    <WiredSheet
       {...feed}
       id={id}
       open

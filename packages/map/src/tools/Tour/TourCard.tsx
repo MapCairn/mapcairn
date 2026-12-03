@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type DefinitionText,
+  type MessageCatalogue,
   resolveText,
   type TourState,
   type TourStep,
@@ -11,8 +12,7 @@ import type { FocusTargets } from "../../chrome/focusTargets";
 import type { MapController, TourView } from "../../controller/types";
 import { PrivatePart } from "../../lit/PrivatePart";
 import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { useMessages, usePreferences } from "../../services";
-import { useAnnounce } from "../../ui/LiveRegion";
+import type { Announce } from "../../ui/LiveRegion";
 import { elementHost } from "./TourCard.css";
 import type { TourCardElement } from "./TourCardElement";
 import { type TourCardCopy, tourCardContent } from "./tourCardContent";
@@ -65,6 +65,15 @@ export function tourCardTour(
 
 /** Props for {@link TourCard}. */
 export interface TourCardProps {
+  /** The catalogue the card's words and the welcome announcement come from. */
+  readonly messages: MessageCatalogue;
+  /** Speaks the welcome announcement through the app-wide announcer. */
+  readonly announce: Announce;
+  /**
+   * The person asked for less motion, so the ring's scroll jumps rather than
+   * glides.
+   */
+  readonly reducedMotion: boolean;
   /**
    * The chrome's focus targets: the card rings the control a step names, and
    * gives focus up to the map when it closes or hides with focus inside it.
@@ -97,9 +106,10 @@ function holdsFocus(card: Element | null): boolean {
  * a region named by its heading, not a dialog, because nothing is modal.
  *
  * @remarks The card is drawn by a private element (`TourCardElement`); this
- *   part looks up the words, keeps what needs the page (the announcement, the
- *   focus rules and the ring on a step's control) and hands the element what
- *   it shows and a callback for each thing a person can do.
+ *   part takes the catalogue, the announcer and the motion preference as
+ *   properties, builds the words, keeps what needs the page (the announcement,
+ *   the focus rules and the ring on a step's control) and hands the element
+ *   what it shows and a callback for each thing a person can do.
  *   The welcome card never takes focus. Taking the tour, Next and a
  *   restart from Help move focus to the heading; a step finished by doing it
  *   leaves focus with the person. Escape inside the card skips (or closes the
@@ -112,6 +122,9 @@ function holdsFocus(card: Element | null): boolean {
  *   `data-tour-highlight` and is scrolled into view.
  */
 export function TourCard({
+  messages,
+  announce,
+  reducedMotion,
   focus: { restore: restoreFocus, element: elementFor },
   tour,
   welcome,
@@ -121,9 +134,6 @@ export function TourCard({
   const cardRef = useRef<TourCardElement>(null);
   const handledFocus = useRef(0);
   const [announced, setAnnounced] = useState(false);
-  const announce = useAnnounce();
-  const { reducedMotion } = usePreferences();
-  const messages = useMessages();
   const elements = useLoadedPrivateElements();
   const { state, step, focusRequest } = tour;
   // A new object would draw the card again on every commit, so the words are

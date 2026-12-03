@@ -14,20 +14,21 @@ import { MapChrome } from "../chrome/MapChrome";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import { MapReadout } from "../chrome/MapReadout";
 import { drawPendingElements } from "../reactElementTestHarness";
-import { ServicesProvider } from "../services";
+import { ServicesProvider, useSearchProvider } from "../services";
 import { DirectionsPanel } from "../tools/Directions/directionsPanelHarness";
 import { DrawToolbar } from "../tools/DrawToolbar";
 import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
 import { MeasureToolbar } from "../tools/MeasureToolbar";
 import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
 import { SearchPill } from "../tools/SearchPill";
+import { searchPillContent } from "../tools/SearchPill/searchPillContent";
 import {
   useDirections,
   useDraw,
   useMeasure,
 } from "../tools/sessionHooksHarness";
 import { LiveRegionProvider, useAnnounce } from "../ui";
-import { MapContext } from "./MapContext";
+import { MapContext, useMap } from "./MapContext";
 import { MapView, MapViewInternal } from "./MapView";
 import { landmarkName } from "./useLandmarkName";
 
@@ -53,7 +54,9 @@ function Chrome({
   readonly background: React.ReactNode;
   readonly label: string | undefined;
 }) {
+  const map = useMap();
   const measure = useMeasure("metric");
+  const announce = useAnnounce();
   const draw = useDraw({
     units: "metric",
     active: true,
@@ -64,8 +67,32 @@ function Chrome({
       background={background}
       modal={false}
       mainLandmark={false}
-      topStart={<SearchPill focus={focus} onSelect={noop} />}
-      bottomStart={<MapReadout units="metric" latlng={null} showZoom={false} />}
+      topStart={
+        <SearchPill
+          content={searchPillContent(
+            MESSAGES,
+            landmarkName(MESSAGES, "tools.search.label", label),
+          )}
+          messages={MESSAGES}
+          announce={announce}
+          searchProvider={useSearchProvider()}
+          focus={focus}
+          onSelect={noop}
+        />
+      }
+      bottomStart={
+        <MapReadout
+          messages={MESSAGES}
+          landmarkName={landmarkName(MESSAGES, "chrome.readout.label", label)}
+          adapter={map.adapter}
+          view={map.view}
+          hostElement={map.hostElement}
+          reducedMotion={false}
+          units="metric"
+          latlng={null}
+          showZoom={false}
+        />
+      }
       bottomCentre={
         <>
           <MeasureToolbar
