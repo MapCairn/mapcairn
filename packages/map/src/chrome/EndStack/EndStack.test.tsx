@@ -10,6 +10,8 @@ import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { privateElements } from "../../lit/privateElements";
 import { createFocusTargets } from "../focusTargets";
+import { endStackHeightOf } from "../MapChrome/chromeSelectors";
+import { createChromeSession } from "../MapChrome/chromeSession";
 import { renderChrome } from "../MapChrome/chromeTestHarness";
 import { EndStack, type EndStackProps } from "./EndStack";
 import { elementHost } from "./EndStack.css";
@@ -349,6 +351,27 @@ describe("EndStack", () => {
 
       rerenderChrome(part({ zoomButtons: true, availableHeight: 10 }));
       expect(zoomGroup()).toBeInTheDocument();
+    });
+
+    it("keeps the same Zoom in button, and its focus, while a status message changes the stack's own height", () => {
+      const session = createChromeSession({ modal: false });
+      const needed = endStackMinHeightForZoom(false, true, true);
+      const heightWith = (endStackMaxHeight: number) =>
+        endStackHeightOf({
+          ...session.getState(),
+          endStackMaxHeight,
+          endStackZoomHeight: needed,
+        });
+      const { rerenderChrome } = renderChrome(
+        part({ availableHeight: heightWith(needed + 150) }),
+      );
+      const zoomIn = screen.getByRole("button", { name: "Zoom in" });
+      zoomIn.focus();
+
+      rerenderChrome(part({ availableHeight: heightWith(needed - 100) }));
+
+      expect(screen.getByRole("button", { name: "Zoom in" })).toBe(zoomIn);
+      expect(zoomIn).toHaveFocus();
     });
 
     it("has all the room it needs with no limit", () => {

@@ -10,7 +10,8 @@
 
 import type { SheetSection } from "@mapcairn/core";
 import { type Ref, useContext, useId } from "react";
-import { useChromeGeometry, useChromeLayout } from "../../chrome/layoutContext";
+import { useChromeLayout } from "../../chrome/layoutContext";
+import { type ChromeState, createChromeSession } from "../../chrome/MapChrome";
 import { WiredSheet } from "../../chrome/MapChrome/chromeTestHarness";
 import { type PinCardHandle, useSheetFeed } from "../../chrome/Sheet";
 import {
@@ -44,6 +45,7 @@ import type { ShapesInputs } from "../ShapesSection/shapesBinding";
 import { shapesPart } from "../ShapesSection/shapesPart";
 import { sheetContentParts } from "./sheetContentParts";
 import type { SheetContentProps } from "./sheetContentProps";
+import { sheetGeometryOf } from "./sheetGeometry";
 import { useSheetPartServices } from "./sheetPartServices";
 import type { SheetParts } from "./sheetParts";
 
@@ -51,12 +53,16 @@ const noop = () => {};
 
 /** What the chrome measured, read from the context `MapChrome` provides, as the parts that keep clear of the sheet are handed it. */
 function useSheetGeometry() {
-  const { mapKeyClearance } = useChromeLayout();
-  const direction = useReadingDirection();
-  return {
-    geometry: { ...useChromeGeometry(), direction },
-    mapKeyClearance,
+  const { layout, viewport, panelEdge, mapKeyClearance } = useChromeLayout();
+  const state: ChromeState = {
+    ...createChromeSession({ modal: false }).getState(),
+    layout,
+    width: viewport.width,
+    height: viewport.height,
+    panelEdge,
+    mapKeyClearance: mapKeyClearance ?? null,
   };
+  return sheetGeometryOf(state, useReadingDirection());
 }
 
 /** What the Layers section is told from outside, as a test gives it: the rest is read as the app reads it. */

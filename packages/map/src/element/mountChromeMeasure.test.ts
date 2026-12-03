@@ -34,9 +34,106 @@ import type { MapCairnOptions } from "./types";
 afterEach(() => {
   vi.unstubAllGlobals();
   destroyMounted();
+  document.documentElement.removeAttribute("dir");
+  Reflect.deleteProperty(HTMLElement.prototype, "offsetParent");
 });
 
 const PHONE = { width: 390, height: 844 };
+const DESKTOP = { width: 1280, height: 720 };
+const PANEL_WIDTH = 300;
+
+/** A chrome the directions tool is measured in: its size, layout, panel edge and the page's direction. */
+interface ChromeCase {
+  readonly name: string;
+  readonly box: { readonly width: number; readonly height: number };
+  readonly layout: "sheet" | "panel";
+  readonly panelEdge: number | null;
+  readonly direction: "ltr" | "rtl";
+}
+
+const CASES: readonly ChromeCase[] = [
+  {
+    name: "a phone",
+    box: PHONE,
+    layout: "sheet",
+    panelEdge: null,
+    direction: "ltr",
+  },
+  {
+    name: "a desktop with the side panel open",
+    box: DESKTOP,
+    layout: "panel",
+    panelEdge: PANEL_WIDTH,
+    direction: "ltr",
+  },
+  {
+    name: "a right-to-left desktop with the side panel open",
+    box: DESKTOP,
+    layout: "panel",
+    panelEdge: PANEL_WIDTH,
+    direction: "rtl",
+  },
+];
+
+/** The geometry the parts keep clear of the sheet are given in `chrome`. */
+const geometryOf = ({ layout, box, panelEdge, direction }: ChromeCase) => ({
+  layout,
+  viewport: box,
+  panelEdge,
+  direction,
+});
+
+/**
+ * Gives the open side panel a width (the page has no layout), on the side the
+ * page's direction puts it, so the sheet publishes the far edge it would.
+ */
+function stubPanelBox(direction: "ltr" | "rtl"): void {
+  const isSurface = (node: HTMLElement) => node.dataset.chrome === "sheet";
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(
+    function (this: HTMLElement) {
+      return isSurface(this) ? PANEL_WIDTH : 0;
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(
+    function (this: HTMLElement) {
+      return isSurface(this) && direction === "rtl"
+        ? DESKTOP.width - PANEL_WIDTH
+        : 0;
+    },
+  );
+  // happy-dom does not work the computed direction out from the page's `dir`.
+  const computed = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((node, pseudo) => {
+    const style = computed(node, pseudo);
+    return node instanceof HTMLElement && isSurface(node)
+      ? new Proxy(style, {
+          get: (target, key) =>
+            key === "direction" ? direction : Reflect.get(target, key),
+        })
+      : style;
+  });
+  // happy-dom has no `offsetParent`, so it is defined here and removed after.
+  Object.defineProperty(HTMLElement.prototype, "offsetParent", {
+    configurable: true,
+    get(this: HTMLElement) {
+      return isSurface(this) ? { clientWidth: DESKTOP.width } : null;
+    },
+  });
+}
+
+/** Mounts a map in `chrome`, which has the directions tool and a routing provider. */
+async function directionsMap(chrome: ChromeCase, routing: FakeRoutingProvider) {
+  document.documentElement.dir = chrome.direction;
+  if (chrome.layout === "panel") {
+    stubPanelBox(chrome.direction);
+  }
+  const map = await sizedMap(chrome.box, {
+    tools: ["directions"],
+    services: { routing },
+  });
+  await vi.waitFor(() => expect(map.root.dataset.layout).toBe(chrome.layout));
+  return map;
+}
 
 /** Mounts a map whose chrome measures `box`, and waits for it to say so. */
 async function sizedMap(
@@ -58,6 +155,7 @@ async function sizedMap(
   return {
     element,
     root,
+    observed,
     handle,
     adapter: tools.adapters[0] as FakeMapAdapter,
   };
@@ -75,26 +173,16 @@ const addAtCentre = (element: HTMLElement) =>
     (candidate) => candidate.textContent?.trim() === "Add stop at map centre",
   );
 
-describe("the directions on a mounted map, with the chrome measured", () => {
-  const options = (): MapCairnOptions => ({
-    tools: ["directions"],
-    services: { routing: new FakeRoutingProvider() },
-  });
-
+describe.each(CASES)("the directions on a mounted map in $name", (chrome) => {
   it("puts the crosshair in the middle of what the chrome leaves free", async () => {
-    const { element, root } = await sizedMap(PHONE, options());
-    await vi.waitFor(() => expect(root.dataset.layout).toBe("sheet"));
+    const { element } = await directionsMap(chrome, new FakeRoutingProvider());
 
     (await button(element, "Directions")).click();
 
     const lines = (
       await find(element, '[data-testid="directions-crosshair"]')
     ).querySelectorAll("line");
-    const free = freeCentre({
-      layout: "sheet",
-      viewport: PHONE,
-      panelEdge: null,
-    });
+    const free = freeCentre(geometryOf(chrome));
     await vi.waitFor(() => {
       expect(Number(lines[0]?.getAttribute("y1"))).toBe(free?.y);
       expect(Number(lines[1]?.getAttribute("x1"))).toBe(free?.x);
@@ -103,11 +191,7 @@ describe("the directions on a mounted map, with the chrome measured", () => {
 
   it("adds a stop at the middle of what the chrome leaves free", async () => {
     const routing = new FakeRoutingProvider();
-    const { element, root, adapter } = await sizedMap(PHONE, {
-      tools: ["directions"],
-      services: { routing },
-    });
-    await vi.waitFor(() => expect(root.dataset.layout).toBe("sheet"));
+    const { element, adapter } = await directionsMap(chrome, routing);
     (await button(element, "Directions")).click();
     await find(element, '[data-testid="directions-panel"]');
 
@@ -121,11 +205,7 @@ describe("the directions on a mounted map, with the chrome measured", () => {
     );
     (await find(element, '[data-testid="directions-get-route"]')).click();
 
-    const free = freeCentre({
-      layout: "sheet",
-      viewport: PHONE,
-      panelEdge: null,
-    });
+    const free = freeCentre(geometryOf(chrome));
     await vi.waitFor(() =>
       expect(routing.routeCalls[0]?.stops[0]).toEqual(
         adapter.unproject(free as { x: number; y: number }),
@@ -134,8 +214,10 @@ describe("the directions on a mounted map, with the chrome measured", () => {
   });
 
   it("fits a route clear of what the chrome covers", async () => {
-    const { element, root, adapter } = await sizedMap(PHONE, options());
-    await vi.waitFor(() => expect(root.dataset.layout).toBe("sheet"));
+    const { element, adapter } = await directionsMap(
+      chrome,
+      new FakeRoutingProvider(),
+    );
     const fit = vi.spyOn(adapter, "fitBounds");
     (await button(element, "Directions")).click();
     await find(element, '[data-testid="directions-panel"]');
@@ -152,14 +234,40 @@ describe("the directions on a mounted map, with the chrome measured", () => {
     await vi.waitFor(() =>
       expect(fit).toHaveBeenCalledWith(expect.anything(), {
         maxZoom: expect.any(Number),
-        padding: fitPadding({
-          layout: "sheet",
-          viewport: PHONE,
-          panelEdge: null,
-          direction: "ltr",
-        }),
+        padding: fitPadding(geometryOf(chrome)),
       }),
     );
+  });
+
+  it("fits a route once, and not again as the chrome changes size", async () => {
+    const { element, root, observed, adapter } = await directionsMap(
+      chrome,
+      new FakeRoutingProvider(),
+    );
+    const fit = vi.spyOn(adapter, "fitBounds");
+    (await button(element, "Directions")).click();
+    await find(element, '[data-testid="directions-panel"]');
+    adapter.simulateClick({ lat: 1, lng: 1 });
+    adapter.simulateClick({ lat: 1, lng: 2 });
+    await vi.waitFor(() =>
+      expect(
+        element.querySelectorAll('[data-testid="directions-stop-row"]'),
+      ).toHaveLength(2),
+    );
+    (await find(element, '[data-testid="directions-get-route"]')).click();
+    await vi.waitFor(() => expect(fit).toHaveBeenCalled());
+    const fitted = fit.mock.calls.length;
+
+    mockRect(root, {
+      left: 0,
+      top: 0,
+      width: chrome.box.width,
+      height: chrome.box.height + 40,
+    });
+    act(() => observed.trigger());
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(fit).toHaveBeenCalledTimes(fitted);
   });
 });
 
