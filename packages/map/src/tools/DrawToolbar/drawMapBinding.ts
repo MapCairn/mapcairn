@@ -26,8 +26,8 @@ export interface DrawMapBinding {
 /**
  * Connects the draw tool to a live map without drawing anything: it gives the
  * adapter the handles of the selected shape, and passes the adapter's handle
- * presses and hovers to the tool. It has no React or DOM, so the React
- * `DrawMapBindings` and a Lit part can share it.
+ * presses and hovers to the tool. It has no React or DOM, so the map's
+ * bindings (`createMapBindings`) and a Lit part can share it.
  */
 export function bindDrawToAdapter(
   adapter: DrawBindingAdapter,

@@ -25,10 +25,10 @@ import { tokenValues } from "@mapcairn/theme";
 import { act, render, waitFor } from "@testing-library/react";
 import { StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { LayersBindingProbe } from "../element/mapBindingsTestHarness";
 import { ServicesProvider, useMessages } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
 import { useDataLayersSession } from "./dataLayersHarness";
-import { MapDataLayers } from "./MapDataLayers";
 import { VIEW_SETTLE_MS } from "./mapDataLayersBinding";
 import { type DataLayers, useDataLayersOf } from "./useDataLayers";
 
@@ -57,7 +57,7 @@ function setup(
     handle.current = layers;
     ignore.set = setIgnoreTaps;
     return (
-      <MapDataLayers
+      <LayersBindingProbe
         adapter={props.mapless ? null : adapter}
         messages={messages}
         session={session}
@@ -85,7 +85,7 @@ function setup(
   };
 }
 
-describe("MapDataLayers", () => {
+describe("the layers binding under React", () => {
   it("draws nothing while every layer is off", () => {
     const { adapter } = setup();
     expect(adapter.drawnLayers()).toEqual([]);
@@ -567,7 +567,7 @@ describe("MapDataLayers", () => {
   });
 });
 
-describe("MapDataLayers language", () => {
+describe("the layers binding's language", () => {
   it("draws a polygon layer's labels again when the language changes, because a figure is written for the language", async () => {
     const definition: FeedLayerDefinition<ShapeStyle> = {
       ...SAMPLE_AREA_LAYER,
@@ -585,7 +585,7 @@ describe("MapDataLayers language", () => {
       const session = useDataLayersSession({ now: () => NOW });
       handle.current = useDataLayersOf(session);
       return (
-        <MapDataLayers
+        <LayersBindingProbe
           adapter={adapter}
           messages={useMessages()}
           session={session}
@@ -628,7 +628,7 @@ describe("MapDataLayers language", () => {
       const session = useDataLayersSession({ now: () => NOW });
       handle.current = useDataLayersOf(session);
       return (
-        <MapDataLayers
+        <LayersBindingProbe
           adapter={adapter}
           messages={useMessages()}
           session={session}
@@ -652,7 +652,7 @@ describe("MapDataLayers language", () => {
   });
 });
 
-describe("MapDataLayers in StrictMode", () => {
+describe("the layers binding in StrictMode", () => {
   it("draws a layer once it is turned on, listens once, and leaves nothing on the map after unmount", () => {
     const services = createFakeServices({
       layers: new FakeLayerCatalogue(SAMPLE_LAYERS),
@@ -664,7 +664,7 @@ describe("MapDataLayers in StrictMode", () => {
       const session = useDataLayersSession({ now: () => NOW });
       handle.current = useDataLayersOf(session);
       return (
-        <MapDataLayers
+        <LayersBindingProbe
           adapter={adapter}
           messages={useMessages()}
           session={session}

@@ -10,11 +10,11 @@ import {
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WithMap } from "../../chrome/MapChrome/chromeTestHarness";
+import { DrawBindingProbe } from "../../element/mapBindingsTestHarness";
 import { MapView } from "../../host/MapView";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { useDraw } from "../sessionHooksHarness";
-import { DrawMapBindings } from "./DrawMapBindings";
 import type { UseDraw } from "./useDraw";
 
 const VIEW = { center: { lat: 10, lng: 20 }, zoom: 6, bearing: 0 };
@@ -31,7 +31,7 @@ function Harness({ active }: { active: boolean }) {
   drawApi = draw;
   return (
     <WithMap>
-      {({ adapter }) => <DrawMapBindings adapter={adapter} draw={draw} />}
+      {({ adapter }) => <DrawBindingProbe adapter={adapter} draw={draw} />}
     </WithMap>
   );
 }
@@ -77,15 +77,15 @@ function drawWith(handles: readonly MapEditHandle[]): UseDraw {
   } as unknown as UseDraw;
 }
 
-describe("DrawMapBindings", () => {
-  it("keeps the handles when only the callbacks change", async () => {
+describe("the draw binding under React", () => {
+  it("keeps the handles when only the callbacks change, never taking them off in between", async () => {
     const services = createFakeServices();
     const tree = (draw: UseDraw) => (
       <ServicesProvider services={services}>
         <LiveRegionProvider>
           <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP}>
             <WithMap>
-              {(map) => <DrawMapBindings adapter={map.adapter} draw={draw} />}
+              {(map) => <DrawBindingProbe adapter={map.adapter} draw={draw} />}
             </WithMap>
           </MapView>
         </LiveRegionProvider>
@@ -98,7 +98,9 @@ describe("DrawMapBindings", () => {
     });
     const adapter = services.fakes.maps[0] as FakeMapAdapter;
     expect(adapter.editHandles()).toEqual(handles);
+    const setEditHandles = vi.spyOn(adapter, "setEditHandles");
     view.rerender(tree(drawWith(handles)));
+    expect(setEditHandles).not.toHaveBeenCalled();
     expect(adapter.editHandles()).toEqual(handles);
   });
 
