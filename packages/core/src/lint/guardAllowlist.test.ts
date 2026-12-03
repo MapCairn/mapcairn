@@ -596,6 +596,18 @@ describe("what the allowlist refuses", () => {
   }
 
   it.each([
+    ["git grep x '('", "does not take ( as an operand"],
+    ["git grep x ')'", "does not take ) as an operand"],
+    ["git grep -e x '('", "does not take ( as an operand"],
+    ["git grep x 'HEAD@{1}'", "does not take HEAD@{1} as an operand"],
+    ["git grep --no-index -e x -- /etc", "--no-index is not on the list"],
+    ["git ls-tree 'HEAD@{1}'", "does not take HEAD@{1} as an operand"],
+    ["git ls-tree HEAD: --x", "--x is not on the list"],
+  ])("refuses %s for the stated reason", (command, reason) => {
+    expect(bash(command).reason).toContain(reason);
+  });
+
+  it.each([
     ["the cd form for another reviewer", `cd ${WORKTREE} && git status`],
     ["vitest for another reviewer", "npx --no-install vitest run x"],
   ])("refuses %s", (_name, command) => {

@@ -448,6 +448,15 @@ function checkGhApi(args) {
     : "gh api is allowed only as gh api 'repos/MapCairn/mapcairn/contents/<path>?ref=<sha>', with no options";
 }
 
+/**
+ * A `git grep` pattern, revision or path: not an option, not `(` or `)` (which
+ * git reads as grouping options without a dash) and not a reflog revision.
+ *
+ * @param {string} v
+ */
+const isGrepOperand = (v) =>
+  isOperand(v) && v !== "(" && v !== ")" && !v.includes("@{");
+
 /** Git options whose value git treats as optional, so it must be inline. */
 const GIT_INLINE_ONLY = ["--format", "--pretty", "--unified", "-U"];
 
@@ -778,7 +787,7 @@ const ENTRIES = [
       },
       (read) =>
         read.options.has("-e") || read.operands.length > 0
-          ? each("git grep", (v) => isOperand(v) && !v.includes("@{"))(read)
+          ? each("git grep", isGrepOperand)(read)
           : "git grep needs a pattern, as an operand or after -e",
     ),
   },
