@@ -5,8 +5,9 @@ import {
   createMessageStore,
   FakeLayerCatalogue,
   type LatLng,
-  type MessageStore,
+  type LayerDefinition,
   SAMPLE_FEED_LAYER,
+  SAMPLE_TILE_LAYER,
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { createInterfaceBridge } from "./interfaceBridge";
@@ -21,9 +22,12 @@ const POINTS: readonly LatLng[] = [
   { lat: 11, lng: 11 },
 ];
 
-function made(canMeasure = true) {
+function made(
+  canMeasure = true,
+  layers: readonly LayerDefinition[] = [SAMPLE_FEED_LAYER],
+) {
   const services = createFakeServices({
-    layers: new FakeLayerCatalogue([SAMPLE_FEED_LAYER]),
+    layers: new FakeLayerCatalogue(layers),
   });
   const messageStore = createMessageStore(services);
   const sessions = createMountSessions({
@@ -44,15 +48,12 @@ function made(canMeasure = true) {
     controller,
     bridge,
     sessions,
-    messageStore,
-    services,
     canMeasure,
   });
   return {
     controller,
     bridge,
     sessions,
-    messageStore,
     services,
     stop: () => {
       stop();
@@ -133,34 +134,20 @@ describe("wiring the interface to the handle and the controller", () => {
     stop();
   });
 
-  it("follows the store of the language shown while it is wired, and lets it go after", () => {
-    const { messageStore, services, sessions, bridge, controller, stop } =
-      made();
-    let listening = 0;
-    const counted: MessageStore = {
-      ...messageStore,
-      subscribe: (listener) => {
-        listening += 1;
-        const unsubscribe = messageStore.subscribe(listener);
-        return () => {
-          listening -= 1;
-          unsubscribe();
-        };
-      },
-    };
-    const stopCounted = wireInterface({
-      controller,
-      bridge,
-      sessions,
-      messageStore: counted,
-      services,
-      canMeasure: true,
-    });
-    expect(listening).toBe(1);
-    stopCounted();
-    expect(listening).toBe(0);
-    stop();
-  });
+  it.each([
+    [SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER],
+    [SAMPLE_TILE_LAYER, SAMPLE_FEED_LAYER],
+  ])(
+    "publishes the layers in the order the catalogue lists them, not sorted by name",
+    (first, second) => {
+      const { bridge, stop } = made(true, [first, second]);
+      expect(bridge.layers.getState().layers.map(({ id }) => id)).toEqual([
+        first.id,
+        second.id,
+      ]);
+      stop();
+    },
+  );
 
   it("takes everything back when it is let go", () => {
     const { bridge, controller, sessions, stop } = made();

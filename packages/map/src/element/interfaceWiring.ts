@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { LayersUrlState, MessageStore, Services } from "@mapcairn/core";
+import type { LayersUrlState } from "@mapcairn/core";
 import type { MapController } from "../controller/types";
 import { createDataLayersReader } from "../layers/dataLayersReader";
 import type { DataLayerState } from "../layers/layerTypes";
-import { activeMessages } from "../services/activeMessageSource";
 import type { InterfaceBridge } from "./interfaceBridge";
 import type { MountSessions } from "./mountSessions";
 import type { MapLayersState } from "./stores";
+
+/** The language the layers are read in, which no published value depends on. */
+const READ_LANGUAGE = "en";
 
 /** What {@link wireInterface} joins. */
 export interface InterfaceWiringInputs {
@@ -17,10 +19,6 @@ export interface InterfaceWiringInputs {
   readonly bridge: Pick<InterfaceBridge, "connect" | "publishLayers">;
   /** The layers and the measurement the mount holds. */
   readonly sessions: Pick<MountSessions, "layers" | "measure">;
-  /** The store the layers' order follows, which is by the language shown. */
-  readonly messageStore: MessageStore;
-  /** The services the language shown is read from. */
-  readonly services: Pick<Services, "messages" | "languages">;
   /** Whether the page asked for the measuring tool. A handle's measurement is dropped without it. */
   readonly canMeasure: boolean;
 }
@@ -54,17 +52,14 @@ export function wireInterface({
   controller,
   bridge,
   sessions,
-  messageStore,
-  services,
   canMeasure,
 }: InterfaceWiringInputs): () => void {
   const { layers, measure } = sessions;
   const reader = createDataLayersReader(layers);
-  const language = () =>
-    activeMessages(services, messageStore.getState()).language;
   let linked: LayersUrlState | undefined;
   const follow = () => {
-    const read = reader.read(language());
+    // The language only orders a layer's features, which are not published.
+    const read = reader.read(READ_LANGUAGE);
     if (read.urlValue !== linked) {
       linked = read.urlValue;
       controller.layersChanged(read.urlValue);
@@ -87,9 +82,7 @@ export function wireInterface({
   });
   follow();
   const stopLayers = layers.subscribe(follow);
-  const stopLanguage = messageStore.subscribe(follow);
   return () => {
-    stopLanguage();
     stopLayers();
     disconnect();
   };

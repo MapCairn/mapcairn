@@ -309,6 +309,30 @@ describe("the handle", () => {
     expect(applied).toEqual(["light", "dark"]);
   });
 
+  it("draws nothing, and leaves the element free, when the theme cannot be shown", () => {
+    const element = container();
+    const attempt = () =>
+      mount(
+        element,
+        { theme: "light" },
+        {
+          ...harness().dependencies,
+          decorateServices: (services: Services) => {
+            vi.spyOn(services.theme, "apply").mockImplementation(() => {
+              throw new Error("no document");
+            });
+            return services;
+          },
+        },
+      );
+    expect(attempt).toThrow("no document");
+    expect(element.hasAttribute("data-mapcairn")).toBe(false);
+    // Nothing was started before the theme: no language written on the element.
+    expect(element.hasAttribute("lang")).toBe(false);
+    expect(element.childElementCount).toBe(0);
+    expect(attempt).toThrow("no document");
+  });
+
   it("starts on the basemap it is given, and switches", async () => {
     const tools = harness();
     const handle = mountOn(container(), tools, {

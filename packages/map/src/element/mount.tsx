@@ -14,7 +14,7 @@ import { createIdFactory } from "../ids/idFactory";
 import { createBasemapAvailabilityStore } from "../services/basemapAvailabilityStore";
 import { MountedServicesProvider } from "../services/MountedServicesProvider";
 import { StandInsContext } from "../services/standIns";
-import { createThemeSession } from "../services/themeSession";
+import { startTheme } from "../services/startTheme";
 import { LiveRegions } from "../ui";
 import { createAdapterTap } from "./adapterTap";
 import { closeOnEscape } from "./closeOnEscape";
@@ -202,8 +202,6 @@ export function mountMapCairn(
         controller,
         bridge,
         sessions,
-        messageStore,
-        services,
         canMeasure: valid.tools.has("measure"),
       });
     const root = createRoot(element);
@@ -256,14 +254,21 @@ export function mountMapCairn(
       messageStore,
       writeDirection: !adopterSetDirection,
     });
-    // The theme is shown before the first frame, so the page is never in the
-    // wrong one for a moment.
-    const stopTheme = createThemeSession(services).start();
-    return { root, stopEscape, stopLanguage, stopTheme };
+    return { root, stopEscape, stopLanguage };
+  };
+  /** Shows the theme before anything is drawn, so the page is never in the wrong one for a moment. */
+  const drawShown = () => {
+    const stopTheme = startTheme(services);
+    try {
+      return { ...draw(), stopTheme };
+    } catch (error) {
+      stopTheme();
+      throw error;
+    }
   };
   const drawOrLetGo = () => {
     try {
-      return draw();
+      return drawShown();
     } catch (error) {
       letGo();
       throw error;
