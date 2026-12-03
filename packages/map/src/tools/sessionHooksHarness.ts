@@ -8,7 +8,6 @@ import {
   useMessages,
   useRoutingProvider,
   useSettings,
-  useUrlState,
 } from "../services/hooks";
 import { useServices } from "../services/ServicesProvider";
 import { useAnnounce } from "../ui/LiveRegion";
@@ -77,13 +76,13 @@ export function useDraw({
   active,
   getAdapter,
 }: HarnessDrawOptions): UseDraw {
-  const url = useUrlState();
+  const services = useServices();
+  const url = services.url;
   const announceRef = useLatestRef(useAnnounce());
   const messagesRef = useLatestRef(useMessages());
   const unitsRef = useLatestRef(units);
   const activeRef = useLatestRef(active);
   const getAdapterRef = useLatestRef(getAdapter);
-  const services = useServices();
   const fileSaverRef = useLatestRef(services.fileSaver);
   const clipboardRef = useLatestRef(useClipboard());
   const urlRef = useLatestRef(url);

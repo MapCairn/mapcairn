@@ -6,18 +6,12 @@ import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import {
   useClipboard,
-  useFeatureQuery,
-  useLayers,
-  useLocationProvider,
   useMapAdapterFactory,
   usePreferences,
   useRoutingProvider,
   useSearchProvider,
-  useSelectionStore,
   useSettings,
   useTheme,
-  useThemeSource,
-  useUrlState,
 } from "./hooks";
 import { ServicesProvider, useServices } from "./ServicesProvider";
 
@@ -57,48 +51,12 @@ describe("ServicesProvider", () => {
     expect(
       renderHook(() => useSearchProvider(), { wrapper }).result.current,
     ).toBe(services.search);
-    expect(
-      renderHook(() => useLocationProvider(), { wrapper }).result.current,
-    ).toBe(services.location);
     expect(renderHook(() => useClipboard(), { wrapper }).result.current).toBe(
       services.clipboard,
-    );
-    expect(renderHook(() => useUrlState(), { wrapper }).result.current).toBe(
-      services.url,
-    );
-    expect(renderHook(() => useThemeSource(), { wrapper }).result.current).toBe(
-      services.theme,
-    );
-    expect(renderHook(() => useLayers(), { wrapper }).result.current).toBe(
-      services.layers,
     );
     expect(
       renderHook(() => useRoutingProvider(), { wrapper }).result.current,
     ).toBe(services.routing);
-    expect(
-      renderHook(() => useSelectionStore(), { wrapper }).result.current,
-    ).toBe(services.selection);
-    expect(
-      renderHook(() => useFeatureQuery(), { wrapper }).result.current,
-    ).toBe(services.featureQuery);
-  });
-
-  it("gives no feature query when the host supplies none", () => {
-    const { wrapper } = wrapperFor(
-      createFakeServices({ featureQuery: undefined }),
-    );
-    expect(
-      renderHook(() => useFeatureQuery(), { wrapper }).result.current,
-    ).toBeUndefined();
-  });
-
-  it("gives no selection store when the host supplies none", () => {
-    const { wrapper } = wrapperFor(
-      createFakeServices({ selection: undefined }),
-    );
-    expect(
-      renderHook(() => useSelectionStore(), { wrapper }).result.current,
-    ).toBeUndefined();
   });
 
   it("gives no routing provider when the host supplies none", () => {
