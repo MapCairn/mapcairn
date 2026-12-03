@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { ReadingDirection } from "@mapcairn/core";
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { elementHost } from "./MeasureToolbar.css";
-import type { MeasureToolbarElement } from "./MeasureToolbarElement";
+import { Leaf } from "../../lit/Leaf";
 import type { MeasureToolbarContent } from "./measureToolbarContent";
+import { measureToolbarPart } from "./measureToolbarPart";
 import type { UseMeasure } from "./useMeasure";
 
 /** Props for {@link MeasureToolbar}. */
@@ -45,34 +43,6 @@ export interface MeasureToolbarProps {
  *   The controls are all reachable with Tab rather than a single roving tab
  *   stop, which keeps the mode switch's own arrow keys unambiguous.
  */
-export function MeasureToolbar({
-  content,
-  direction,
-  measure,
-  onAddPointAtCentre,
-  onDone,
-}: MeasureToolbarProps) {
-  const { mode, points, readout, setMode, undo, clear } = measure;
-  const elements = useLoadedPrivateElements();
-  if (elements.status !== "ready") {
-    return null;
-  }
-  return (
-    <PrivatePart<MeasureToolbarElement>
-      tag={elements.value.measure}
-      className={elementHost}
-      configure={(toolbar) => {
-        toolbar.content = content;
-        toolbar.mode = mode;
-        toolbar.readout = readout;
-        toolbar.empty = points.length === 0;
-        toolbar.direction = direction;
-        toolbar.setMode = setMode;
-        toolbar.addPoint = onAddPointAtCentre;
-        toolbar.undo = undo;
-        toolbar.clear = clear;
-        toolbar.done = onDone;
-      }}
-    />
-  );
+export function MeasureToolbar(props: MeasureToolbarProps) {
+  return <Leaf part={measureToolbarPart} props={props} />;
 }

@@ -3,10 +3,9 @@
 import type { LeafPart } from "../../lit/leafPart";
 import type { AttributionProps } from "./Attribution";
 import { elementHost } from "./Attribution.css";
-import type { CreditsElement } from "./CreditsElement";
 
 /** The map credits as a part: the credits element, set from {@link AttributionProps}. */
-export const attributionPart: LeafPart<CreditsElement, AttributionProps> = {
+export const attributionPart: LeafPart<"credits", AttributionProps> = {
   element: "credits",
   className: elementHost,
   configure(credits, props) {

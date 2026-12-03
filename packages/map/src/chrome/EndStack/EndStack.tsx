@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { shouldShowZoomButtons } from "@mapcairn/core";
 import { useLayoutEffect, useRef } from "react";
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
+import { Leaf } from "../../lit/Leaf";
 import type { FocusName, FocusTargets } from "../focusTargets";
-import { elementHost } from "./EndStack.css";
 import type { EndStackElement } from "./EndStackElement";
 import type { EndStackContent } from "./endStackContent";
-import { endStackMinHeightForZoom } from "./endStackHeight";
+import { endStackPart } from "./endStackPart";
 
 /** The buttons of the stack that open a surface, which register as focus targets. */
 const END_STACK_TARGETS: readonly FocusName[] = [
@@ -125,99 +122,18 @@ export interface EndStackProps {
  *   closing their surfaces returns focus to them. The stack does not read the
  *   map; the app passes its state in.
  */
-export function EndStack({
-  focus,
-  content,
-  zoomButtons,
-  finePointer,
-  availableHeight,
-  bearing,
-  onResetBearing,
-  mapOptionsOpen = false,
-  mapOptionsControls,
-  onMapOptions,
-  settingsOpen = false,
-  settingsControls,
-  onSettings,
-  measuring = false,
-  onMeasure,
-  directions,
-  drawing = false,
-  onDraw,
-  locating = false,
-  onLocate,
-  canZoomIn,
-  canZoomOut,
-  onZoomIn,
-  onZoomOut,
-}: EndStackProps) {
+export function EndStack({ focus, ...stack }: EndStackProps) {
   const stackRef = useRef<EndStackElement>(null);
-  const elements = useLoadedPrivateElements();
 
   // The buttons are the element's own nodes, so they exist once the element (a
   // child, whose layout effect ran first) has drawn. A button that goes with
   // its tool is released, and the registry ignores one that has left the page,
   // so nothing is undone when the stack goes.
   useLayoutEffect(() => {
-    const stack = stackRef.current;
     for (const name of END_STACK_TARGETS) {
-      focus.register(name, stack?.focusTargetButton(name) ?? null);
+      focus.register(name, stackRef.current?.focusTargetButton(name) ?? null);
     }
   });
 
-  if (elements.status !== "ready") {
-    return null;
-  }
-  const zoom = shouldShowZoomButtons({
-    setting: zoomButtons,
-    finePointer,
-    availableHeight,
-    minHeightForZoom: endStackMinHeightForZoom(
-      bearing !== 0,
-      directions !== undefined,
-      onDraw !== undefined,
-      [onMapOptions, onMeasure, onLocate, onSettings].filter(
-        (handler) => handler !== undefined,
-      ).length,
-    ),
-  });
-  return (
-    <PrivatePart<EndStackElement>
-      tag={elements.value.endStack}
-      className={elementHost}
-      elementRef={stackRef}
-      configure={(stack) => {
-        stack.content = content;
-        stack.bearing = bearing;
-        stack.hasMapOptions = onMapOptions !== undefined;
-        stack.mapOptionsOpen = mapOptionsOpen;
-        stack.mapOptionsControls = mapOptionsControls;
-        stack.hasMeasure = onMeasure !== undefined;
-        stack.measuring = measuring;
-        stack.hasDirections = directions !== undefined;
-        stack.directionsActive = directions?.active === true;
-        stack.directionsControls = directions?.controls;
-        stack.hasDraw = onDraw !== undefined;
-        stack.drawing = drawing;
-        stack.hasLocate = onLocate !== undefined;
-        stack.locating = locating;
-        stack.hasSettings = onSettings !== undefined;
-        stack.settingsOpen = settingsOpen;
-        stack.settingsControls = settingsControls;
-        stack.canZoomIn = canZoomIn;
-        stack.canZoomOut = canZoomOut;
-        stack.showZoom = zoom.show;
-        stack.zoomYielded = zoom.yieldedToHeight;
-        stack.resetBearing = onResetBearing;
-        stack.toggleMapOptions = onMapOptions;
-        stack.toggleMeasure = onMeasure;
-        stack.toggleDirections = directions?.onToggle;
-        stack.toggleDraw = onDraw;
-        stack.locate = onLocate;
-        stack.toggleSettings = onSettings;
-        stack.zoomIn = onZoomIn;
-        stack.zoomOut = onZoomOut;
-      }}
-    />
-  );
+  return <Leaf part={endStackPart} props={stack} elementRef={stackRef} />;
 }
