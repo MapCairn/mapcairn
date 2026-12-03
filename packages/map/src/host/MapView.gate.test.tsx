@@ -36,7 +36,10 @@ async function coldPage() {
   const core = await import("@mapcairn/core");
   const { ServicesProvider } = await import("../services");
   const { LiveRegionProvider } = await import("../ui/LiveRegion");
-  const { MeasureToolbar } = await import("../tools/MeasureToolbar");
+  const { Leaf } = await import("../lit/Leaf");
+  const { measureToolbarPart } = await import(
+    "../tools/MeasureToolbar/measureToolbarPart"
+  );
   const { useMeasure } = await import("../tools/sessionHooksHarness");
   const { MapView } = await import("./MapView");
   const { privateElements } = await import("../lit/privateElements");
@@ -57,12 +60,15 @@ async function coldPage() {
   );
   function Toolbar() {
     return (
-      <MeasureToolbar
-        content={measureToolbarContent(messages, "Measurement")}
-        direction="ltr"
-        measure={useMeasure("metric")}
-        onAddPointAtCentre={() => undefined}
-        onDone={() => undefined}
+      <Leaf
+        part={measureToolbarPart}
+        props={{
+          content: measureToolbarContent(messages, "Measurement"),
+          direction: "ltr",
+          measure: useMeasure("metric"),
+          onAddPointAtCentre: () => undefined,
+          onDone: () => undefined,
+        }}
       />
     );
   }

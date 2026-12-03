@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LeafPart } from "../../lit/leafPart";
-import type { StatusMessageProps } from "./StatusMessage";
 import { elementHost } from "./StatusMessage.css";
+import type { StatusMessageProps } from "./statusMessageProps";
 
 /** The status message as a part: the message element, set from {@link StatusMessageProps}. */
 export const statusMessagePart: LeafPart<"status", StatusMessageProps> = {

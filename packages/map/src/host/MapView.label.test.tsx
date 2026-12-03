@@ -9,18 +9,19 @@ import {
 import { act, render, screen, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { createFocusTargets } from "../chrome/focusTargets";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
-import { MapReadout } from "../chrome/MapReadout";
+import { readoutPart } from "../chrome/MapReadout/readoutPart";
+import { createReadoutPartProps } from "../chrome/MapReadout/readoutPartProps";
+import { Leaf } from "../lit/Leaf";
 import { drawPendingElements } from "../reactElementTestHarness";
 import { ServicesProvider, useSearchProvider } from "../services";
 import { DirectionsPanel } from "../tools/Directions/directionsPanelHarness";
-import { DrawToolbar } from "../tools/DrawToolbar";
 import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
-import { MeasureToolbar } from "../tools/MeasureToolbar";
+import { drawToolbarPart } from "../tools/DrawToolbar/drawToolbarPart";
 import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
-import { SearchPill } from "../tools/SearchPill";
+import { measureToolbarPart } from "../tools/MeasureToolbar/measureToolbarPart";
 import { searchPillContent } from "../tools/SearchPill/searchPillContent";
+import { searchPillPart } from "../tools/SearchPill/searchPillPart";
 import {
   useDirections,
   useDraw,
@@ -33,7 +34,7 @@ import { landmarkName } from "./useLandmarkName";
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const noop = () => undefined;
-const focus = createFocusTargets(noop);
+const readoutPartPropsOf = createReadoutPartProps();
 const MESSAGES = createMessageCatalogue(
   "en-GB",
   EN_GB_CATALOGUE,
@@ -64,49 +65,59 @@ function Chrome({
   return (
     <>
       {background}
-      <SearchPill
-        content={searchPillContent(
-          MESSAGES,
-          landmarkName(MESSAGES, "tools.search.label", label),
-        )}
-        messages={MESSAGES}
-        announce={announce}
-        searchProvider={useSearchProvider()}
-        focus={focus}
-        onSelect={noop}
+      <Leaf
+        part={searchPillPart}
+        props={{
+          content: searchPillContent(
+            MESSAGES,
+            landmarkName(MESSAGES, "tools.search.label", label),
+          ),
+          messages: MESSAGES,
+          announce,
+          searchProvider: useSearchProvider(),
+          onSelect: noop,
+        }}
       />
-      <MapReadout
-        messages={MESSAGES}
-        landmarkName={landmarkName(MESSAGES, "chrome.readout.label", label)}
-        adapter={map.adapter}
-        view={map.view}
-        hostElement={map.hostElement}
-        reducedMotion={false}
-        units="metric"
-        latlng={null}
-        showZoom={false}
+      <Leaf
+        part={readoutPart}
+        props={readoutPartPropsOf({
+          messages: MESSAGES,
+          landmarkName: landmarkName(MESSAGES, "chrome.readout.label", label),
+          adapter: map.adapter,
+          view: map.view,
+          hostElement: map.hostElement,
+          reducedMotion: false,
+          units: "metric",
+          latlng: null,
+          showZoom: false,
+        })}
       />
-      <MeasureToolbar
-        content={measureToolbarContent(
-          MESSAGES,
-          landmarkName(MESSAGES, "tools.measure.region", label),
-        )}
-        direction="ltr"
-        measure={measure}
-        onAddPointAtCentre={noop}
-        onDone={noop}
+      <Leaf
+        part={measureToolbarPart}
+        props={{
+          content: measureToolbarContent(
+            MESSAGES,
+            landmarkName(MESSAGES, "tools.measure.region", label),
+          ),
+          direction: "ltr",
+          measure,
+          onAddPointAtCentre: noop,
+          onDone: noop,
+        }}
       />
-      <DrawToolbar
-        focus={focus}
-        content={drawToolbarContent(
-          MESSAGES,
-          landmarkName(MESSAGES, "tools.draw.region", label),
-        )}
-        messages={MESSAGES}
-        direction="ltr"
-        draw={draw}
-        onDone={noop}
-        onOpenShapes={noop}
+      <Leaf
+        part={drawToolbarPart}
+        props={{
+          content: drawToolbarContent(
+            MESSAGES,
+            landmarkName(MESSAGES, "tools.draw.region", label),
+          ),
+          messages: MESSAGES,
+          direction: "ltr",
+          draw,
+          onDone: noop,
+          onOpenShapes: noop,
+        }}
       />
     </>
   );

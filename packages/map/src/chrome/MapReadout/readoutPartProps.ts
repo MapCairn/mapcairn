@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { MapReadoutProps } from "./MapReadout";
 import { createReadoutContent } from "./readoutContent";
 import type { ReadoutPartProps } from "./readoutPart";
+import type { MapReadoutProps } from "./readoutProps";
 
 /**
  * Makes what turns a readout's inputs into what its part sets the element from,

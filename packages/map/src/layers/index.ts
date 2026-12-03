@@ -3,9 +3,9 @@
 
 export * from "./identifyFeedback";
 export * from "./identifyStatus";
-export * from "./MapKey";
 export * from "./mapFeatures";
 export * from "./mapKeyBlocks";
+export * from "./mapKeyProps";
 export { REVEAL_DETENT } from "./reveal";
 export type {
   HiddenSelection,

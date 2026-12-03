@@ -6,8 +6,8 @@ import {
   FakeMessageCatalogue,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import type { MapReadoutProps } from "./MapReadout";
 import { createReadoutPartProps } from "./readoutPartProps";
+import type { MapReadoutProps } from "./readoutProps";
 
 const inputs: MapReadoutProps = {
   messages: new FakeMessageCatalogue(),

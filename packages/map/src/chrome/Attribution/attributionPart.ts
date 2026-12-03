@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LeafPart } from "../../lit/leafPart";
-import type { AttributionProps } from "./Attribution";
 import { elementHost } from "./Attribution.css";
+import type { AttributionProps } from "./attributionProps";
 
 /** The map credits as a part: the credits element, set from {@link AttributionProps}. */
 export const attributionPart: LeafPart<"credits", AttributionProps> = {

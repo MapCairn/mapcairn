@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LatLng, MessageCatalogue, UnitSystem } from "@mapcairn/core";
-import { useState } from "react";
 import type { MapContextValue } from "../../host";
-import { Leaf } from "../../lit/Leaf";
-import { readoutPart } from "./readoutPart";
-import { createReadoutPartProps } from "./readoutPartProps";
 
-/** Props for {@link MapReadout}. */
+/**
+ * What the bottom-start readout is drawn from: the scale bar with the cursor
+ * coordinates and zoom level under it. One floating element, for the layout
+ * collision test, and a landmark named "Map scale" so its content is inside a
+ * landmark.
+ *
+ * @remarks The readout is drawn by a private element (`ReadoutElement`),
+ *   which fades the scale bar when it is idle. `createReadoutPartProps` takes
+ *   these as properties, asks the adapter for the resolution and hands the
+ *   element what it shows. It reads nothing from the chrome: the layout
+ *   reaches it as `showZoom`.
+ */
 export interface MapReadoutProps
   extends Pick<MapContextValue, "adapter" | "view" | "hostElement"> {
   /** The catalogue the readout's words come from. */
@@ -39,21 +46,4 @@ export interface MapReadoutProps
    * host clears them.
    */
   readonly onCursorLeave?: () => void;
-}
-
-/**
- * The bottom-start readout: the scale bar with the cursor coordinates and
- * zoom level under it. One floating element, for the layout collision test,
- * and a landmark named "Map scale" so its content is inside a landmark.
- *
- * @remarks The readout is drawn by a private element (`ReadoutElement`),
- *   which fades the scale bar when it is idle. This part takes the catalogue,
- *   the landmark's name, the map (its adapter, view and host) and the motion
- *   preference as properties, asks the adapter for the resolution and hands
- *   the element what it shows. It reads nothing from the chrome: the layout
- *   reaches it as `showZoom`.
- */
-export function MapReadout(props: MapReadoutProps) {
-  const [partPropsOf] = useState(createReadoutPartProps);
-  return <Leaf part={readoutPart} props={partPropsOf(props)} />;
 }
