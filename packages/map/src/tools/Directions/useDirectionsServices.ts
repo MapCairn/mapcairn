@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { ReadingDirection } from "@mapcairn/core";
-import type { ChromeGeometry } from "../../chrome/MapChrome";
-import type { MapContextValue } from "../../host";
 import { usePreferences, useSearchProvider, useSettings } from "../../services";
 import { useAnyStandIn } from "../../services/standIns";
 import type { DirectionsPartServices } from "./directionsPart";
-import { freeCentrePixelFor, freeCentrePosition } from "./freeCentreTarget";
-
-/** The part of the map context the free centre of the map is worked out from. */
-export type FreeCentreMap = Pick<MapContextValue, "adapter" | "view">;
+import type { FreeCentre } from "./freeCentreTarget";
 
 /** What the Directions panel takes from the services, which a hook reads. */
 export type DirectionsServiceReads = Omit<
@@ -31,22 +26,15 @@ export function useDirectionsServiceReads(): DirectionsServiceReads {
 
 /**
  * What the Directions panel is given, from what the services say
- * ({@link useDirectionsServiceReads}) and the page: `geometry` says what the
- * sheet or side panel covers, and `map` is the map it is for, so "at the map
+ * ({@link useDirectionsServiceReads}) and the page: `freeCentre` is the middle
+ * of the part of the map the sheet or side panel leaves free, so "at the map
  * centre" is never under the sheet. `direction` is the page's reading
  * direction, given rather than read.
  */
 export function directionsServicesOf(
   reads: DirectionsServiceReads,
-  geometry: ChromeGeometry,
-  map: FreeCentreMap,
+  freeCentre: FreeCentre,
   direction: ReadingDirection,
 ): DirectionsPartServices {
-  const { adapter, view } = map;
-  const pixel = freeCentrePixelFor(geometry, adapter, view.center, direction);
-  return {
-    ...reads,
-    centre: () => freeCentrePosition(adapter, pixel),
-    direction,
-  };
+  return { ...reads, centre: freeCentre.position, direction };
 }

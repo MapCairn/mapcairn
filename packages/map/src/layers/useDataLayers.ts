@@ -6,18 +6,11 @@ import type {
   LayerAttribution,
   LayersUrlState,
 } from "@mapcairn/core";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useMessages } from "../services";
-import { type CatalogueView, catalogueView } from "./catalogueView";
+import type { CatalogueView } from "./catalogueView";
+import { createDataLayersReader } from "./dataLayersReader";
 import type { DataLayersSession } from "./dataLayersSession";
-import {
-  choicesOf,
-  creditsOf,
-  layerStates,
-  selectedOf,
-  turnedOffOf,
-  urlValueOf,
-} from "./dataLayersView";
 import type { IdentifyResult } from "./identifyTap";
 import type { LayerStatus } from "./layerStatus";
 import type {
@@ -269,88 +262,17 @@ export interface DataLayers {
  *   the component is mounted, so loads, countdowns and announcements go on
  *   whether or not anything reads the state, and none starts before the
  *   interface is drawn. `createMapDataLayersBinding` draws it.
+ *
+ *   The view is `createDataLayersReader`'s; this is the React reader over it,
+ *   deletable once its callers are not React.
  */
 export function useDataLayersOf(session: DataLayersSession): DataLayers {
   useEffect(() => session.connect(), [session]);
   const { language } = useMessages();
-  const collator = useMemo(() => new Intl.Collator(language), [language]);
-  const {
-    state,
-    catalogue: catalogueState,
-    awaited,
-    definitions,
-    byId,
-  } = useSyncExternalStore(
+  const [reader] = useState(() => createDataLayersReader(session));
+  return useSyncExternalStore(
     session.subscribe,
-    session.getSnapshot,
-    session.getSnapshot,
+    () => reader.read(language),
+    () => reader.read(language),
   );
-  const statusView = useMemo(
-    () => catalogueView(catalogueState, awaited),
-    [catalogueState, awaited],
-  );
-  const { now } = session;
-
-  const layers = useMemo(
-    () => layerStates(definitions, state, collator),
-    [collator, definitions, state],
-  );
-  const selected = useMemo(
-    () => selectedOf(layers, state.identified, state.selection),
-    [layers, state.identified, state.selection],
-  );
-  const choices = useMemo(
-    () => choicesOf(layers, state.identified, state.choices),
-    [layers, state.identified, state.choices],
-  );
-  const turnedOff = useMemo(
-    () => turnedOffOf(state.undo, state.enabled, byId),
-    [state.undo, state.enabled, byId],
-  );
-  const urlValue = useMemo(
-    () => urlValueOf(state.enabled, state.controls, state.link),
-    [state.enabled, state.controls, state.link],
-  );
-  const year = String(new Date(now()).getUTCFullYear());
-  const credits = useMemo(
-    () => creditsOf(state.enabled, byId, year),
-    [state.enabled, byId, year],
-  );
-
-  return {
-    layers,
-    catalogue: statusView,
-    retryCatalogue: session.retryCatalogue,
-    selected,
-    choices,
-    detail: state.detail,
-    focusRequest: state.focusRequest,
-    focusPending: state.focusRequest > state.focusHandled,
-    consumeFocus: session.consumeFocus,
-    urlValue,
-    credits,
-    now,
-    setEnabled: session.setEnabled,
-    turnOff: session.turnOff,
-    turnedOff,
-    undoTurnOff: session.undoTurnOff,
-    holdUndo: session.holdUndo,
-    releaseUndo: session.releaseUndo,
-    setControl: session.setControl,
-    setSort: session.setSort,
-    retry: session.retry,
-    reportTilesSlow: session.reportTilesSlow,
-    reportTilesUnavailable: session.reportTilesUnavailable,
-    reportTilesWrongFormat: session.reportTilesWrongFormat,
-    reportTilesRecovered: session.reportTilesRecovered,
-    select: session.select,
-    choose: session.choose,
-    identifyAt: session.identifyAt,
-    cancelIdentify: session.cancelIdentify,
-    identifying: state.identifying,
-    backToChoices: session.backToChoices,
-    setView: session.setView,
-    showDetail: session.showDetail,
-    hideDetail: session.hideDetail,
-  };
 }

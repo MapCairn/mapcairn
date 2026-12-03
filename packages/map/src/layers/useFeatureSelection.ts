@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { FeatureRef } from "@mapcairn/core";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createFeatureSelectionReader } from "./featureSelectionReader";
 import type { SelectedEntry } from "./selectionResolve";
 import type { SelectionSession } from "./selectionSession";
 import type { DataLayers } from "./useDataLayers";
@@ -56,40 +57,22 @@ export interface FeatureSelectionState {
  *   kept with a later one when both arrive within `THROTTLE_MS` of the last
  *   one sent. The refusal of a batch past the limit is assertive, the rest
  *   polite.
+ *
+ *   The view is `createFeatureSelectionReader`'s; this is the React reader
+ *   over it, deletable once its callers are not React.
  */
 export function useFeatureSelectionOf(
   session: SelectionSession,
   layers: DataLayers,
 ): FeatureSelectionState | null {
-  const { selecting } = useSyncExternalStore(
+  const [reader] = useState(() => createFeatureSelectionReader(session));
+  // Reads the snapshot so a change to the references or the mode draws again.
+  useSyncExternalStore(
     session.subscribe,
     session.getSnapshot,
     session.getSnapshot,
   );
-  const layerStates = layers.layers;
-  const catalogueReady = layers.catalogue.status === "ready";
-
-  useEffect(
-    () => session.setLayers({ layerStates, catalogueReady }),
-    [session, layerStates, catalogueReady],
-  );
+  useEffect(() => reader.follow(layers));
   useEffect(() => session.connect(), [session]);
-
-  const entries = session.entriesFor(layerStates);
-  return useMemo(
-    () =>
-      session.hasStore
-        ? {
-            entries,
-            limit: session.limit,
-            selecting,
-            setSelecting: session.setSelecting,
-            toggle: session.toggle,
-            add: session.add,
-            remove: session.remove,
-            clear: session.clear,
-          }
-        : null,
-    [session, entries, selecting],
-  );
+  return reader.read(layers);
 }

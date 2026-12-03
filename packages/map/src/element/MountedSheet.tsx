@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { Ref } from "react";
+import { type Ref, useState } from "react";
 import {
   type ChromeSession,
   type ChromeState,
@@ -9,10 +9,12 @@ import {
 } from "../chrome";
 import { useSheetPartServices } from "../panels";
 import { useDirectionsServiceReads } from "../tools";
+import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
 import { mountedSheetProps, type SheetInputs } from "./sheetProps";
 
 /** What the sheet of one mounted map reads and changes. */
-export interface MountedSheetProps extends Omit<SheetInputs, "reads"> {
+export interface MountedSheetProps
+  extends Omit<SheetInputs, "reads" | "freeCentre"> {
   /** The session that measures this map's chrome, where the sheet publishes its edges. */
   readonly session: ChromeSession;
   /** The state of that session: where the chrome leaves the map free. */
@@ -32,13 +34,18 @@ export function MountedSheet({
   pinCardRef,
   ...inputs
 }: MountedSheetProps) {
+  const [freeCentre] = useState(createFreeCentreReader);
   const reads = {
     directions: useDirectionsServiceReads(),
     parts: useSheetPartServices(inputs.map.adapter),
   };
   return (
     <Sheet
-      {...mountedSheetProps({ ...inputs, reads }, session, chromeState)}
+      {...mountedSheetProps(
+        { ...inputs, freeCentre, reads },
+        session,
+        chromeState,
+      )}
       pinCardRef={pinCardRef}
     />
   );

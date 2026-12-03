@@ -17,6 +17,7 @@ import {
 import type { MapContextValue } from "../../host";
 import { ServicesProvider } from "../../services";
 import { StandInsContext } from "../../services/standIns";
+import { createFreeCentreReader } from "./freeCentreTarget";
 import {
   directionsServicesOf,
   useDirectionsServiceReads,
@@ -41,8 +42,7 @@ function read(
     () =>
       directionsServicesOf(
         useDirectionsServiceReads(),
-        geometry,
-        map,
+        createFreeCentreReader().read(geometry, map, direction),
         direction,
       ),
     { wrapper },
@@ -114,8 +114,11 @@ describe("directionsServicesOf", () => {
 
     const services = directionsServicesOf(
       reads,
-      panel,
-      { adapter, view: testMapContext().view },
+      createFreeCentreReader().read(
+        panel,
+        { adapter, view: testMapContext().view },
+        "rtl",
+      ),
       "rtl",
     );
 

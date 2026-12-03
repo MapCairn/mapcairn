@@ -8,6 +8,7 @@ import { freeCentre } from "../layers/reveal";
 import type { SheetPartServices } from "../panels";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
 import type { DirectionsPanelInputs } from "../tools";
+import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
 import { mountedSheetProps, type SheetInputs } from "./sheetProps";
 
 const { messages } = createFakeServices();
@@ -58,6 +59,7 @@ function inputs(more: Partial<SheetInputs> = {}): SheetInputs {
     layers: {} as never,
     draw: { shapes: [] } as never,
     directions: { stops: [], result: null } as never,
+    freeCentre: createFreeCentreReader(),
     map: {
       adapter: null,
       view: { center: { lat: 0, lng: 0 }, zoom: 3 },

@@ -30,6 +30,7 @@ import {
   type UseDirections,
   type UseDraw,
 } from "../tools";
+import type { FreeCentreReader } from "../tools/Directions/freeCentreTarget";
 import type { Announce } from "../ui";
 import type { HostText } from "./hostText";
 import { mountedShortcuts } from "./mountedShortcuts";
@@ -58,6 +59,8 @@ export interface SheetInputs {
    * map centre" is.
    */
   readonly map: Pick<MapContextValue, "adapter" | "view">;
+  /** Reads the middle of what the chrome leaves free, one for each map so its answer stays the same while nothing moves. */
+  readonly freeCentre: FreeCentreReader;
   /** What the Layers and Shapes sections reach the page with. */
   readonly sheetServices: SheetServices;
   /** Whether the device says it is online, which words a failed layer load. */
@@ -108,6 +111,7 @@ export function mountedSheetProps(
     draw,
     directions,
     map,
+    freeCentre,
     sheetServices,
     online,
     messages,
@@ -155,8 +159,7 @@ export function mountedSheetProps(
     },
     directionsServicesOf(
       reads.directions,
-      chromeGeometryOf(chromeState),
-      map,
+      freeCentre.read(chromeGeometryOf(chromeState), map, direction),
       direction,
     ),
   );

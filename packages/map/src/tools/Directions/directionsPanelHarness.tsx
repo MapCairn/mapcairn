@@ -6,7 +6,7 @@
  * real hook, binding and element inside the real sheet. The app never imports
  * this.
  */
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
   useTestChromeGeometry,
   useTestSheetFeed,
@@ -16,6 +16,7 @@ import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useMap } from "../../host";
 import { useMessages } from "../../services";
 import { type DirectionsPartProps, directionsPart } from "./directionsPart";
+import { createFreeCentreReader } from "./freeCentreTarget";
 import {
   directionsServicesOf,
   useDirectionsServiceReads,
@@ -25,11 +26,12 @@ const noop = () => {};
 
 /** The Directions panel in an open sheet. */
 export function DirectionsPanel(props: DirectionsPartProps) {
+  const [freeCentre] = useState(createFreeCentreReader);
+  const direction = useReadingDirection();
   const services = directionsServicesOf(
     useDirectionsServiceReads(),
-    useTestChromeGeometry(),
-    useMap(),
-    useReadingDirection(),
+    freeCentre.read(useTestChromeGeometry(), useMap(), direction),
+    direction,
   );
   const directions = directionsPart(props, services);
   const id = useId();

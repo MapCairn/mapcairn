@@ -1,30 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  type Bounds,
-  DRAW_ISSUE_MESSAGES,
-  type DrawIssue,
-  type DrawKeyEvent,
-  type DrawKind,
-  type DrawSelection,
-  type DrawShape,
-  type DrawState,
-  draftOf,
-  editHandlesFor,
-  formatShapeMeasure,
-  type LatLng,
-  type MapClickEvent,
-  type MapEditHandle,
-  type MapHandleDrag,
-  type Message,
-  message,
-  selectedShape,
-  type UnitSystem,
-  validateShape,
-  type WktAxisOrder,
+import type {
+  Bounds,
+  DrawIssue,
+  DrawKeyEvent,
+  DrawKind,
+  DrawSelection,
+  DrawShape,
+  DrawState,
+  LatLng,
+  MapClickEvent,
+  MapEditHandle,
+  MapHandleDrag,
+  UnitSystem,
+  WktAxisOrder,
 } from "@mapcairn/core";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { useFormatMessage, useMessages, useSettings } from "../../services";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { useMessages, useSettings } from "../../services";
+import { createDrawReader } from "./drawReader";
 import type { DrawFeedback, DrawSession } from "./drawSession";
 
 export { DRAW_ANNOUNCE_DELAY_MS, type DrawFeedback } from "./drawSession";
@@ -152,31 +145,6 @@ export interface UseDraw {
   readonly rereadImport: (order: WktAxisOrder) => Bounds | null;
 }
 
-/** The line for the toolbar: what is drawn or selected, or how many shapes there are. */
-function statusText(
-  format: (message: Message) => string,
-  draft: DrawShape | null,
-  selected: DrawShape | null,
-  count: number,
-): string {
-  if (draft) {
-    return format(
-      message("tools.draw.status.drawing", {
-        label: draft.label,
-        count: draft.vertices.length,
-      }),
-    );
-  }
-  if (selected) {
-    return selected.label;
-  }
-  return format(
-    count > 0
-      ? message("tools.draw.status.shapes", { count })
-      : message("tools.draw.status.empty", {}),
-  );
-}
-
 /**
  * The state of the Draw tool: the shapes, what is selected, undo, and every
  * way to change them, by pointer and by keyboard, read from a session that
@@ -208,81 +176,15 @@ export function useDrawOf(
   { units, active }: UseDrawOptions,
 ): UseDraw {
   const messages = useMessages();
-  const format = useFormatMessage();
   const { projection } = useSettings().settings;
-  const { state, hoveredHandle, feedback, importFeedback, wktAxisOrder } =
-    useSyncExternalStore(
-      session.subscribe,
-      session.getSnapshot,
-      session.getSnapshot,
-    );
-
+  const [reader] = useState(() => createDrawReader(session));
+  // Reads the snapshot so a change to the session draws again.
+  useSyncExternalStore(
+    session.subscribe,
+    session.getSnapshot,
+    session.getSnapshot,
+  );
   useEffect(() => session.start(), [session]);
 
-  const { shapes, selection } = state;
-  const draft = draftOf(state);
-  const selected = selectedShape(state);
-
-  const handles = useMemo(
-    () => (active ? editHandlesFor(shapes, selection, projection) : []),
-    [active, shapes, selection, projection],
-  );
-
-  const issue = useMemo(
-    () => (selected?.done ? validateShape(selected) : null),
-    [selected],
-  );
-
-  const focus = draft ?? selected;
-
-  return {
-    state,
-    shapes,
-    mode: state.mode,
-    selection,
-    draft,
-    selected,
-    status: statusText(format, draft, selected, shapes.length),
-    measure: focus ? formatShapeMeasure(focus, units, messages) : "",
-    issue,
-    issueMessage: issue ? format(DRAW_ISSUE_MESSAGES[issue]) : "",
-    canUndo: state.past.length > 0,
-    canRedo: state.future.length > 0,
-    handles,
-    hoveredHandle,
-    feedback,
-    importFeedback,
-    setMode: session.setMode,
-    addPoint: session.addPoint,
-    placeAtCentre: session.placeAtCentre,
-    moveSelectedTo: session.moveSelectedTo,
-    nudge: session.nudge,
-    undo: session.undo,
-    redo: session.redo,
-    finish: session.finish,
-    cancel: session.cancel,
-    discardDraft: session.discardDraft,
-    select: session.select,
-    deselect: session.deselect,
-    stepVertex: session.stepVertex,
-    removeVertex: session.removeVertex,
-    insertAtCentre: session.insertAtCentre,
-    deleteSelected: session.deleteSelected,
-    deleteShape: session.deleteShape,
-    clear: session.clear,
-    setRadiusToCentre: session.setRadiusToCentre,
-    scaleRadius: session.scaleRadius,
-    onMapClick: session.onMapClick,
-    onHandleDrag: session.onHandleDrag,
-    onHandleHover: session.onHandleHover,
-    keyCommand: session.keyCommand,
-    exportGeoJson: session.exportGeoJson,
-    exportCsv: session.exportCsv,
-    exportWkt: session.exportWkt,
-    copyLink: session.copyLink,
-    importFile: session.importFile,
-    wktAxisOrder,
-    setWktAxisOrder: session.setWktAxisOrder,
-    rereadImport: session.rereadImport,
-  };
+  return reader.read({ units, active, projection, messages });
 }
