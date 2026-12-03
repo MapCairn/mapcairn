@@ -112,6 +112,26 @@ describe("Leaf", () => {
     expect(elementRef.current).toBeNull();
   });
 
+  it("calls a callback ref with the element once it has drawn", () => {
+    arrive();
+    const drawn: (boolean | null)[] = [];
+    const elementRef = (element: StatusMessageElement | null) => {
+      drawn.push(
+        element === null ? null : element.querySelector("button") !== null,
+      );
+    };
+
+    render(
+      <Leaf
+        part={message}
+        props={{ label: "Close" }}
+        elementRef={elementRef}
+      />,
+    );
+
+    expect(drawn.at(-1)).toBe(true);
+  });
+
   it("draws a new element when it is drawn again after unmounting", () => {
     arrive();
     const first = render(<Leaf part={message} props={{ label: "Close" }} />);
