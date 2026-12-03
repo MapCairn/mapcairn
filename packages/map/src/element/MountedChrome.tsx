@@ -6,7 +6,6 @@ import {
   type LatLng,
 } from "@mapcairn/core";
 import {
-  type ReactNode,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -14,21 +13,21 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
-  Attribution,
   type ChromeSession,
   type ChromeState,
-  EndStack,
-  MapChrome,
-  MapReadout,
-  type PinCardHandle,
+  chromePart,
   useFocusTargets,
 } from "../chrome";
+import type { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
 import type { MapController } from "../controller/types";
 import { useReadingDirection } from "../hooks/useReadingDirection";
 import { useMap } from "../host";
+import type { MapRegion } from "../host/mapRegion";
 import { chromeIdsOf } from "../ids/chromeIds";
 import { useScopedId } from "../ids/useScopedId";
-import { type DataLayers, MapKey, useIdentifyFeedback } from "../layers";
+import { type DataLayers, useIdentifyFeedback } from "../layers";
+import { Leaf } from "../lit/Leaf";
+import { useSheetPartServices } from "../panels";
 import {
   useMessages,
   usePreferences,
@@ -38,28 +37,24 @@ import {
   useSuggestionProvider,
 } from "../services";
 import {
-  DrawToolbar,
-  MeasureToolbar,
-  SearchPill,
-  TourCard,
   type UseDirections,
   type UseDraw,
   type UseLocate,
   type UseMeasure,
+  useDirectionsServiceReads,
 } from "../tools";
-import { StatusMessage, useAnnounce } from "../ui";
+import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
+import { useAnnounce } from "../ui";
 import {
-  type BottomCentreUse,
-  bottomCentreKey,
   chromeSlots,
   createChromeWords,
   creditsOf,
   sheetTitleOf,
 } from "./chromeSlots";
 import { type HostContent, useHostText } from "./hostText";
-import { MountedSheet } from "./MountedSheet";
 import { asksLayers } from "./mountedShortcuts";
 import { mountedTour } from "./mountedTour";
+import { mountedSheetProps } from "./sheetProps";
 import type { SheetServices } from "./sheetServices";
 import type { MapTool } from "./tools";
 import {
@@ -76,8 +71,12 @@ export interface MountedChromeProps {
   readonly session: ChromeSession;
   /** The state of that session, as `MountedMap` read it. */
   readonly chromeState: ChromeState;
-  /** The map region, from `MapView`'s `chrome` render prop. */
-  readonly background: ReactNode;
+  /**
+   * The map region, from `MapView`'s `chrome` render prop. It is drawn into
+   * the box the chrome element draws for it, for as long as this chrome lasts,
+   * and started once it has been.
+   */
+  readonly region: MapRegion;
   readonly controller: MapController;
   readonly basemaps: BasemapCatalogue;
   /** Whether the map is wrapped in the page's `main` landmark. */
@@ -105,16 +104,18 @@ export interface MountedChromeProps {
 }
 
 /**
- * Everything floating over one mounted map, laid out by `MapChrome`: the
- * always-present zoom, compass, credits and scale, and what the tools add. The
- * focus targets are made here and handed to the parts that register a control,
- * and focus is moved here: the controller only says which control it goes
- * back to.
+ * Everything floating over one mounted map, laid out by the chrome element
+ * (`MapChromeElement`): the always-present zoom, compass, credits and scale,
+ * and what the tools add. This reads what the services say, with hooks, and
+ * hands the element one set of properties (`chromePart`); the element draws
+ * the parts and tells the session what it drew. The focus targets are made
+ * here and handed to the parts that register a control, and focus is moved
+ * here: the controller only says which control it goes back to.
  */
 export function MountedChrome({
   session,
   chromeState,
-  background,
+  region,
   controller,
   basemaps,
   mainLandmark,
@@ -153,7 +154,12 @@ export function MountedChrome({
   const readingDirection = useReadingDirection();
   const focus = useFocusTargets(map.focusMap);
   const announce = useAnnounce();
-  const pinActions = useRef<PinCardHandle>(null);
+  const chromeRef = useRef<MapChromeElement>(null);
+  const [freeCentre] = useState(createFreeCentreReader);
+  const sheetReads = {
+    directions: useDirectionsServiceReads(),
+    parts: useSheetPartServices(map.adapter),
+  };
   const state = useSyncExternalStore(
     controller.subscribe,
     controller.getState,
@@ -181,6 +187,27 @@ export function MountedChrome({
   const { adapter } = map;
   const { identifyAt, choose, cancelIdentify } = layers;
   const identifies = asksLayers(tools, hasLayers);
+
+  // The map is drawn into the box the chrome element holds for it, from the
+  // layout effect after the element has drawn (a child's effects run first), and
+  // taken out when this chrome goes: the region's life is this component's, not
+  // the element's, which can be moved in the page.
+  useLayoutEffect(() => {
+    const box = chromeRef.current?.backgroundBox;
+    if (!box) {
+      throw new Error(
+        "The chrome element has no box for the map to draw into.",
+      );
+    }
+    region.mount(box);
+    return region.unmount;
+  }, [region]);
+  // After the effects of what is connected to the engine, which the owner's
+  // `ready` promise relies on: the engine is reported as drawing only once the
+  // interface around it is in place.
+  useEffect(() => {
+    region.start();
+  }, [region]);
 
   // Here, inside the map, what is announced names the map by its label.
   useLayoutEffect(
@@ -256,7 +283,7 @@ export function MountedChrome({
   // wins over the sheet's title.
   useEffect(() => {
     if (pinFocusRequest > 0) {
-      pinActions.current?.focusCard();
+      chromeRef.current?.focusPinCard();
     }
   }, [pinFocusRequest]);
 
@@ -307,95 +334,71 @@ export function MountedChrome({
       layers: layers.layers,
     }),
   });
-  const tourCard = slots.tour?.(chromeState);
-  const mapKey = slots.mapKey?.(chromeState);
+  const sheet = hasSheet
+    ? mountedSheetProps(
+        {
+          direction: readingDirection,
+          id: ids.sheet,
+          idPrefix: ids.sheetParts,
+          title: sheetTitleOf(
+            state.sheetGroup,
+            hasMapOptions,
+            messages,
+            map.label,
+          ),
+          controller,
+          state,
+          tools,
+          hasLayers,
+          layers,
+          draw,
+          directions,
+          map,
+          freeCentre,
+          sheetServices,
+          online,
+          messages,
+          announce,
+          reducedMotion,
+          units: settings.units,
+          text,
+          imageCredits: creditsLine(basemap, credits),
+          onStartTour: tourParts.start,
+          brand,
+          restoreFocus: () => {
+            // A resumed measure toolbar takes focus once its switch has
+            // drawn, unless something has taken it first, so the effect
+            // above puts it back on Measure once the toolbar has mounted.
+            if (!controller.getState().measuring) {
+              returnFocus();
+            }
+          },
+          reads: sheetReads,
+        },
+        session,
+        chromeState,
+      )
+    : undefined;
 
   return (
-    <MapChrome
-      session={session}
-      state={chromeState}
-      background={background}
-      modal={state.sheetModal}
-      mainLandmark={mainLandmark}
-      tour={tourCard ? <TourCard {...tourCard} /> : null}
-      tourSide={tourParts.side}
-      mapKey={mapKey ? <MapKey {...mapKey} /> : undefined}
-      topStart={slots.topStart ? <SearchPill {...slots.topStart} /> : undefined}
-      endStack={<EndStack {...slots.endStack(chromeState)} />}
-      bottomStart={<MapReadout {...slots.bottomStart(chromeState)} />}
-      bottomEnd={<Attribution {...slots.bottomEnd} />}
-      bottomCentre={
-        slots.bottomCentre ? <BottomCentre uses={slots.bottomCentre} /> : null
-      }
-      sheet={
-        hasSheet ? (
-          <MountedSheet
-            session={session}
-            chromeState={chromeState}
-            direction={readingDirection}
-            id={ids.sheet}
-            idPrefix={ids.sheetParts}
-            title={sheetTitleOf(
-              state.sheetGroup,
-              hasMapOptions,
-              messages,
-              map.label,
-            )}
-            controller={controller}
-            state={state}
-            tools={tools}
-            hasLayers={hasLayers}
-            layers={layers}
-            draw={draw}
-            directions={directions}
-            map={map}
-            sheetServices={sheetServices}
-            online={online}
-            messages={messages}
-            announce={announce}
-            reducedMotion={reducedMotion}
-            units={settings.units}
-            text={text}
-            imageCredits={creditsLine(basemap, credits)}
-            onStartTour={tourParts.start}
-            brand={brand}
-            pinCardRef={pinActions}
-            restoreFocus={() => {
-              // A resumed measure toolbar takes focus once its switch has
-              // drawn, unless something has taken it first, so the effect
-              // above puts it back on Measure once the toolbar has mounted.
-              if (!controller.getState().measuring) {
-                returnFocus();
-              }
-            }}
-          />
-        ) : undefined
-      }
+    <Leaf
+      part={chromePart}
+      elementRef={chromeRef}
+      props={{
+        session,
+        state: chromeState,
+        modal: state.sheetModal,
+        mainLandmark,
+        tourSide: tourParts.side,
+        topStart: slots.topStart,
+        tour: slots.tour?.(chromeState),
+        endStack: slots.endStack(chromeState),
+        sheet,
+        mapKey: slots.mapKey?.(chromeState),
+        bottomStart: slots.bottomStart(chromeState),
+        bottomCentre: slots.bottomCentre,
+        bottomEnd: slots.bottomEnd,
+      }}
     />
-  );
-}
-
-/** One thing the bottom centre draws. */
-function BottomCentreItem({ use }: { readonly use: BottomCentreUse }) {
-  switch (use.kind) {
-    case "banner":
-      return <StatusMessage {...use.banner.props} />;
-    case "measure":
-      return <MeasureToolbar {...use.props} />;
-    case "identify":
-      return <StatusMessage {...use.props} />;
-    case "draw":
-      return <DrawToolbar {...use.props} />;
-  }
-}
-
-/** What the bottom centre draws: a banner, the toolbars in use and the lookup's status. */
-function BottomCentre({ uses }: { readonly uses: readonly BottomCentreUse[] }) {
-  return (
-    <>
-      {uses.map((use) => (
-        <BottomCentreItem key={bottomCentreKey(use)} use={use} />
-      ))}
-    </>
   );
 }

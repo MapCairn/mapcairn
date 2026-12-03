@@ -7,6 +7,7 @@
  */
 import { defineCredits } from "../chrome/Attribution/CreditsElement";
 import { defineEndStack } from "../chrome/EndStack/EndStackElement";
+import { defineChrome } from "../chrome/MapChrome/MapChromeElement";
 import { defineReadout } from "../chrome/MapReadout/ReadoutElement";
 import { defineSheet } from "../chrome/Sheet/SheetElement";
 import { defineOverlays } from "../host/overlays/OverlaysElement";
@@ -45,6 +46,7 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
     catalogueStatus: defineCatalogueStatus(),
+    chrome: defineChrome(),
     credits: defineCredits(),
     directionsPanel: defineDirectionsPanel(),
     directionsResult: defineDirectionsResult(),

@@ -63,7 +63,7 @@ export function isTestOrToolingFile(file) {
 
 /**
  * Components that may use `position: absolute` or `fixed`. Everything else
- * lays out in flow, inside a `MapChrome` slot. Add a path here only for a new
+ * lays out in flow, inside a chrome slot. Add a path here only for a new
  * kind of floating surface, and say which kind in the comment.
  * @type {ReadonlyArray<{ prefix: string, kind: string }>}
  */

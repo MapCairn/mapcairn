@@ -3,6 +3,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { CreditsElement } from "../chrome/Attribution/CreditsElement";
 import { EndStackElement } from "../chrome/EndStack/EndStackElement";
+import { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
 import { ReadoutElement } from "../chrome/MapReadout/ReadoutElement";
 import { SheetElement } from "../chrome/Sheet/SheetElement";
 import { OverlaysElement } from "../host/overlays/OverlaysElement";
@@ -24,6 +25,7 @@ import type { PrivateElementTags } from "./privateElements";
  * is not the one the table gives a key does not compile.
  */
 const classes: { readonly [Key in LeafKey]: new () => LeafElements[Key] } = {
+  chrome: MapChromeElement,
   credits: CreditsElement,
   draw: DrawToolbarElement,
   endStack: EndStackElement,

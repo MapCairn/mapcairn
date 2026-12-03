@@ -280,7 +280,7 @@ function checkPosition({ file, decl, report }) {
     report(
       "position",
       decl.line,
-      `position: ${decl.text.trim()} outside a component that owns a floating surface. Lay it out in flow inside a MapChrome slot, or add the component to POSITIONED_COMPONENTS in scripts/harmony/config.mjs.`,
+      `position: ${decl.text.trim()} outside a component that owns a floating surface. Lay it out in flow inside a chrome slot, or add the component to POSITIONED_COMPONENTS in scripts/harmony/config.mjs.`,
     );
   }
 }
@@ -591,7 +591,7 @@ function scanScriptText(file, code, report, eachMatch, lineAt) {
     /\bL\.control\b|\.addControl\s*\(|\b(?:Navigation|Scale|Attribution|Geolocate|Fullscreen|Terrain|Globe)Control\b/g,
     "engine-control",
     (m) =>
-      `"${m[0].trim()}" adds an engine-drawn control. Every control is a MapCairn component inside MapChrome.`,
+      `"${m[0].trim()}" adds an engine-drawn control. Every control is a MapCairn component inside the chrome.`,
   );
   if (insideAny(file, ADAPTER_WIRING_DIRS)) {
     return;

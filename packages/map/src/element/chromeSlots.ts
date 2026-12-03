@@ -13,6 +13,7 @@ import type {
 } from "@mapcairn/core";
 import {
   type AttributionProps,
+  type BottomCentreUse,
   type ChromeState,
   creditsContent,
   type EndStackProps,
@@ -31,8 +32,6 @@ import { identifyStatusProps } from "../layers/identifyStatus";
 import { mapKeyContent } from "../layers/mapKeyContent";
 import { memoLast } from "../lit/memoLast";
 import type {
-  DrawToolbarProps,
-  MeasureToolbarProps,
   SearchPillProps,
   TourCardProps,
   UseDirections,
@@ -43,8 +42,8 @@ import type {
 import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
 import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
 import { searchPillContent } from "../tools/SearchPill/searchPillContent";
-import type { Announce, StatusMessageProps } from "../ui";
-import { type Banner, bannerOf } from "./bannerChoice";
+import type { Announce } from "../ui";
+import { bannerOf } from "./bannerChoice";
 import { connectionRetry } from "./connectionRetry";
 import type { HostText } from "./hostText";
 import type { TourParts } from "./mountedTour";
@@ -188,15 +187,7 @@ export interface ChromeSlotInputs {
   readonly words: ChromeWords;
 }
 
-/** One thing drawn in the bottom centre. */
-export type BottomCentreUse =
-  | { readonly kind: "banner"; readonly banner: Banner }
-  | { readonly kind: "measure"; readonly props: MeasureToolbarProps }
-  | {
-      readonly kind: "identify";
-      readonly props: StatusMessageProps;
-    }
-  | { readonly kind: "draw"; readonly props: DrawToolbarProps };
+export type { BottomCentreUse };
 
 /**
  * The key a use is drawn under in the bottom centre: a banner's own key, so a
