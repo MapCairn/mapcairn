@@ -20,6 +20,8 @@ describe("ToolOverlays while the private elements load", () => {
         measure={null}
         directions={{ stops: [], showCrosshair: false }}
         pin={{ lat: 10, lng: 20 }}
+        direction="ltr"
+        highlights={null}
         geometry={{
           layout: "sheet",
           viewport: { width: 0, height: 0 },

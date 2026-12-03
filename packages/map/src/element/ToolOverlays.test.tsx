@@ -14,7 +14,6 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import type { MapContextValue } from "../host";
-import { SelectionProvider } from "../layers";
 import type { SelectedEntry } from "../layers/selectionResolve";
 import type { FeatureSelectionState } from "../layers/useFeatureSelection";
 import { privateElements } from "../lit/privateElements";
@@ -26,7 +25,6 @@ beforeAll(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  document.documentElement.removeAttribute("dir");
 });
 
 const NOTHING: ToolOverlaysProps = {
@@ -42,6 +40,8 @@ const NOTHING: ToolOverlaysProps = {
     viewport: { width: 390, height: 800 },
     panelEdge: null,
   },
+  direction: "ltr",
+  highlights: null,
 };
 
 const POINT = { lat: 10, lng: 20 };
@@ -166,13 +166,11 @@ describe("ToolOverlays", () => {
       clear: () => undefined,
     };
     const { unmount } = render(
-      <SelectionProvider selection={selection}>
-        {overlays({}, { adapter })}
-      </SelectionProvider>,
+      overlays({ highlights: selection.entries }, { adapter }),
     );
     expect(screen.getAllByTestId("selection-highlight")).toHaveLength(1);
     unmount();
-    render(overlays({}, { adapter }));
+    render(overlays({ highlights: null }, { adapter }));
     expect(screen.queryByTestId("selection-highlights")).toBeNull();
   });
 
@@ -210,10 +208,10 @@ describe("ToolOverlays", () => {
   });
 
   it("draws the directions crosshair to the left of a right-to-left panel", () => {
-    document.documentElement.dir = "rtl";
     render(
       <ToolOverlays
         {...NOTHING}
+        direction="rtl"
         directions={{ stops: [], showCrosshair: true }}
         geometry={{
           layout: "panel",

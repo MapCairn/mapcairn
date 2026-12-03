@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { MapAdapter } from "@mapcairn/core";
+import type { MapAdapter, ReadingDirection } from "@mapcairn/core";
 import { useEffect, useRef } from "react";
 import type { ChromeGeometry } from "../../chrome/layoutContext";
 import { useLatestRef } from "../../hooks/useLatestRef";
-import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { fitPadding } from "../../layers/reveal";
 import {
   createDirectionsBinding,
@@ -20,6 +19,8 @@ export interface MapDirectionsProps {
   readonly result: DirectionsOutcome | null;
   /** What the sheet or side panel covers, so the map is fitted clear of it. */
   readonly geometry: ChromeGeometry;
+  /** The page's reading direction, which decides which side the panel is on. */
+  readonly direction: ReadingDirection;
 }
 
 /**
@@ -32,9 +33,9 @@ export function MapDirections({
   adapter,
   result,
   geometry,
+  direction,
 }: MapDirectionsProps) {
   const { layout, viewport, panelEdge } = geometry;
-  const direction = useReadingDirection();
   const geometryRef = useLatestRef({ layout, viewport, panelEdge, direction });
   const resultRef = useLatestRef(result);
   const bindingRef = useRef<DirectionsBinding | null>(null);

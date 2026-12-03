@@ -18,7 +18,7 @@ describe("useFreeCentre", () => {
       .mockReturnValue({ x: 7, y: 9 });
 
     const { result } = renderHook(() =>
-      useFreeCentre(UNMEASURED, { adapter, view: VIEW }),
+      useFreeCentre(UNMEASURED, { adapter, view: VIEW }, "ltr"),
     );
 
     expect(project).toHaveBeenCalledWith(VIEW.center);
@@ -27,10 +27,25 @@ describe("useFreeCentre", () => {
 
   it("has no pixel and no position before the map has mounted", () => {
     const { result } = renderHook(() =>
-      useFreeCentre(UNMEASURED, { adapter: null, view: VIEW }),
+      useFreeCentre(UNMEASURED, { adapter: null, view: VIEW }, "ltr"),
     );
 
     expect(result.current.pixel).toBeNull();
     expect(result.current.position()).toBeNull();
+  });
+
+  it("puts the middle of what is free on the side away from the panel, whichever way the page reads", () => {
+    const adapter = new FakeMapAdapter();
+    const panel = testChromeLayout({
+      layout: "panel",
+      viewport: { width: 1000, height: 600 },
+      panelEdge: 400,
+    });
+    const centre = (direction: "ltr" | "rtl") =>
+      renderHook(() => useFreeCentre(panel, { adapter, view: VIEW }, direction))
+        .result.current.pixel?.x;
+
+    expect(centre("ltr")).toBe(700);
+    expect(centre("rtl")).toBe(300);
   });
 });

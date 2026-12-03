@@ -11,11 +11,11 @@ import {
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { MapController } from "../controller/types";
 import { useLatestRef } from "../hooks/useLatestRef";
+import { useReadingDirection } from "../hooks/useReadingDirection";
 import { MapViewInternal } from "../host/MapView";
 import {
   type DataLayerState,
   MapDataLayers,
-  SelectionProvider,
   useDataLayersOf,
   useFeatureSelectionOf,
 } from "../layers";
@@ -149,6 +149,7 @@ export function MountedMap({
   const directions = useDirectionsOf(sessions.directions);
   const layers = useDataLayersOf(sessions.layers);
   const selection = useFeatureSelectionOf(sessions.selection, layers);
+  const direction = useReadingDirection();
   const measure = useMeasureOf(sessions.measure, settings.units);
   const locate = useLocateOf(sessions.locate);
   useEffect(() => {
@@ -189,137 +190,138 @@ export function MountedMap({
   const hasPinTool = tools.has("map-options");
   const identifies = asksLayers(tools, hasLayers);
   return (
-    <SelectionProvider selection={selection}>
-      <MapViewInternal
-        id={regionId}
-        mainLandmark={mainLandmark}
-        testId="map-host"
-        label={label}
-        announceLabel={false}
-        initialView={controller.initialView}
-        basemap={basemaps.resolve(basemapId)}
-        cursor={takesTaps ? "crosshair" : "grab"}
-        onViewChange={onViewChange}
-        onBasemapApplied={(basemap) => {
-          // A basemap that draws again is trusted again.
-          clear(basemap.id);
-          controller.basemapApplied(basemap);
-        }}
-        onBasemapError={controller.basemapFailed}
-        onBasemapUnavailable={(basemap) => {
-          // `unavailable` is from the last render, so it can miss a mark made
-          // a moment ago. That only lets the map go back to a basemap that is
-          // down too, which reports itself and is then left, and the reported
-          // basemap itself is always left.
-          if (controller.basemapUnavailable(basemap, unavailable)) {
-            markUnavailable(basemap.id);
-          }
-        }}
-        onClick={(event) => {
-          controller.mapClick(event);
-          onClick(event.latlng);
-        }}
-        // The draw keys come before the map's own, and only while drawing.
-        onKeyCommand={draw.keyCommand}
-        keyHelp={drawing ? DRAW_KEY_HELP : undefined}
-        onPointerMove={setCursor}
-        onLongPress={
-          hasPinTool ? (event) => controller.longPress(event.latlng) : undefined
+    <MapViewInternal
+      id={regionId}
+      mainLandmark={mainLandmark}
+      testId="map-host"
+      label={label}
+      announceLabel={false}
+      initialView={controller.initialView}
+      basemap={basemaps.resolve(basemapId)}
+      cursor={takesTaps ? "crosshair" : "grab"}
+      onViewChange={onViewChange}
+      onBasemapApplied={(basemap) => {
+        // A basemap that draws again is trusted again.
+        clear(basemap.id);
+        controller.basemapApplied(basemap);
+      }}
+      onBasemapError={controller.basemapFailed}
+      onBasemapUnavailable={(basemap) => {
+        // `unavailable` is from the last render, so it can miss a mark made
+        // a moment ago. That only lets the map go back to a basemap that is
+        // down too, which reports itself and is then left, and the reported
+        // basemap itself is always left.
+        if (controller.basemapUnavailable(basemap, unavailable)) {
+          markUnavailable(basemap.id);
         }
-        onDropPinKey={hasPinTool ? controller.dropPinAtCentre : undefined}
-        onIdentifyKey={identifies ? controller.identifyAtCentre : undefined}
-        onEngineError={(error, failed) => {
-          controller.engineFailed(error, failed);
-          onEngineError(error);
-        }}
-        shortcuts={mountedShortcuts(tools, hasLayers)}
-        onEscape={controller.escape}
-        chrome={(background) => (
-          <MountedChrome
-            background={background}
-            controller={controller}
-            basemaps={basemaps}
-            mainLandmark={mainLandmark}
-            brand={brand}
-            content={content}
-            onNoticeAction={onNoticeAction}
-            tools={tools}
-            hasLayers={hasLayers}
-            sheetServices={sheetServices}
-            layers={layers}
-            measure={measure}
-            draw={draw}
-            directions={directions}
-            locate={locate}
-            cursor={cursor}
-            onCursorLeave={() => setCursor(null)}
-          />
-        )}
-      >
-        <ChromeMap>
-          {(map) => (
-            <>
-              {hasLayers ? (
-                <MapDataLayers
-                  adapter={map.adapter}
-                  messages={messages}
-                  session={sessions.layers}
-                  ignoreTaps={takesTaps}
-                  onFeatureTap={(featureTap) => {
-                    if (identifies) {
-                      controller.featureTapped();
-                    }
-                    onFeatureTap(featureTap);
-                  }}
-                />
-              ) : null}
-              <ChromeToolOverlays
-                map={map}
-                selected={layers.selected?.feature ?? null}
-                drawn={
-                  draw.shapes.length > 0
-                    ? {
-                        shapes: draw.shapes,
-                        selection: draw.selection,
-                        handles: draw.handles,
-                        hoveredHandle: draw.hoveredHandle,
-                        hover: drawing ? (cursor ?? undefined) : undefined,
-                      }
-                    : null
-                }
-                accuracy={
-                  tools.has("locate") && locate.fix
-                    ? {
-                        center: locate.fix.position,
-                        accuracyMetres: locate.fix.accuracyMetres,
-                      }
-                    : null
-                }
-                measure={
-                  measuring
-                    ? {
-                        points: measure.points,
-                        mode: measure.mode,
-                        hover: cursor ?? undefined,
-                      }
-                    : null
-                }
-                directions={{
-                  stops: directions.stops,
-                  showCrosshair: directionsOpen,
-                }}
-                pin={pin}
-              />
-              <ChromeMapDirections
+      }}
+      onClick={(event) => {
+        controller.mapClick(event);
+        onClick(event.latlng);
+      }}
+      // The draw keys come before the map's own, and only while drawing.
+      onKeyCommand={draw.keyCommand}
+      keyHelp={drawing ? DRAW_KEY_HELP : undefined}
+      onPointerMove={setCursor}
+      onLongPress={
+        hasPinTool ? (event) => controller.longPress(event.latlng) : undefined
+      }
+      onDropPinKey={hasPinTool ? controller.dropPinAtCentre : undefined}
+      onIdentifyKey={identifies ? controller.identifyAtCentre : undefined}
+      onEngineError={(error, failed) => {
+        controller.engineFailed(error, failed);
+        onEngineError(error);
+      }}
+      shortcuts={mountedShortcuts(tools, hasLayers)}
+      onEscape={controller.escape}
+      chrome={(background) => (
+        <MountedChrome
+          background={background}
+          controller={controller}
+          basemaps={basemaps}
+          mainLandmark={mainLandmark}
+          brand={brand}
+          content={content}
+          onNoticeAction={onNoticeAction}
+          tools={tools}
+          hasLayers={hasLayers}
+          sheetServices={sheetServices}
+          layers={layers}
+          measure={measure}
+          draw={draw}
+          directions={directions}
+          locate={locate}
+          cursor={cursor}
+          onCursorLeave={() => setCursor(null)}
+        />
+      )}
+    >
+      <ChromeMap>
+        {(map) => (
+          <>
+            {hasLayers ? (
+              <MapDataLayers
                 adapter={map.adapter}
-                result={directions.result}
+                messages={messages}
+                session={sessions.layers}
+                ignoreTaps={takesTaps}
+                onFeatureTap={(featureTap) => {
+                  if (identifies) {
+                    controller.featureTapped();
+                  }
+                  onFeatureTap(featureTap);
+                }}
               />
-              <DrawMapBindings adapter={map.adapter} draw={draw} />
-            </>
-          )}
-        </ChromeMap>
-        <WebGlUnavailable />
-      </MapViewInternal>
-    </SelectionProvider>
+            ) : null}
+            <WebGlUnavailable map={map} />
+            <ChromeToolOverlays
+              map={map}
+              direction={direction}
+              highlights={selection?.entries ?? null}
+              selected={layers.selected?.feature ?? null}
+              drawn={
+                draw.shapes.length > 0
+                  ? {
+                      shapes: draw.shapes,
+                      selection: draw.selection,
+                      handles: draw.handles,
+                      hoveredHandle: draw.hoveredHandle,
+                      hover: drawing ? (cursor ?? undefined) : undefined,
+                    }
+                  : null
+              }
+              accuracy={
+                tools.has("locate") && locate.fix
+                  ? {
+                      center: locate.fix.position,
+                      accuracyMetres: locate.fix.accuracyMetres,
+                    }
+                  : null
+              }
+              measure={
+                measuring
+                  ? {
+                      points: measure.points,
+                      mode: measure.mode,
+                      hover: cursor ?? undefined,
+                    }
+                  : null
+              }
+              directions={{
+                stops: directions.stops,
+                showCrosshair: directionsOpen,
+              }}
+              pin={pin}
+            />
+            <ChromeMapDirections
+              adapter={map.adapter}
+              result={directions.result}
+              direction={direction}
+            />
+            <DrawMapBindings adapter={map.adapter} draw={draw} />
+          </>
+        )}
+      </ChromeMap>
+    </MapViewInternal>
   );
 }
