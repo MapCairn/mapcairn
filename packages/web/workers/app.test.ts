@@ -106,6 +106,94 @@ describe("worker fetch handler", () => {
   });
 });
 
+describe("worker /health", () => {
+  beforeEach(() => {
+    requestHandlerMock.mockClear();
+  });
+
+  it.each([
+    "https://mapcairn.com/health",
+    "https://mapcairn.com/health?probe=1",
+    "https://www.mapcairn.com/health",
+  ])("answers GET %s with the liveness JSON, uncached", async (url) => {
+    const workerModule = await import("./app");
+
+    const response = await workerModule.default.fetch(new Request(url));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("application/json");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(await response.json()).toEqual({ status: "ok" });
+    expect(requestHandlerMock).not.toHaveBeenCalled();
+  });
+
+  it("answers HEAD with the same status and headers and no body", async () => {
+    const workerModule = await import("./app");
+
+    const response = await workerModule.default.fetch(
+      new Request("https://mapcairn.com/health", { method: "HEAD" }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("application/json");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(await response.text()).toBe("");
+  });
+
+  it("sets no cookie and keeps the security headers", async () => {
+    const { SECURITY_HEADERS } = await import(
+      "../src/constants/securityHeaders"
+    );
+    const workerModule = await import("./app");
+
+    const response = await workerModule.default.fetch(
+      new Request("https://mapcairn.com/health"),
+    );
+
+    expect(response.headers.get("Set-Cookie")).toBeNull();
+    expect(response.headers.get("X-Content-Type-Options")).toBe(
+      SECURITY_HEADERS["X-Content-Type-Options"],
+    );
+  });
+
+  it("answers 405 with an Allow header to a method it does not serve", async () => {
+    const workerModule = await import("./app");
+
+    const response = await workerModule.default.fetch(
+      new Request("https://mapcairn.com/health", {
+        method: "POST",
+        body: "{}",
+      }),
+    );
+
+    expect(response.status).toBe(405);
+    expect(response.headers.get("Allow")).toBe("GET, HEAD");
+  });
+
+  it("is not redirected on a redirected hostname, so a monitor on any address gets the answer", async () => {
+    const workerModule = await import("./app");
+
+    const response = await workerModule.default.fetch(
+      new Request("https://karta.timothybrits.co.za/health"),
+    );
+
+    expect(response.status).toBe(200);
+  });
+
+  it("does not take a longer path for the endpoint", async () => {
+    const workerModule = await import("./app");
+
+    await workerModule.default.fetch(
+      new Request("https://mapcairn.com/health/extra"),
+    );
+    await workerModule.default.fetch(
+      new Request("https://mapcairn.com/healthz"),
+    );
+
+    expect(requestHandlerMock).toHaveBeenCalledTimes(2);
+  });
+});
+
 const REDIRECTED = [
   "karta.timothybrits.co.za",
   "mapcairn.timothybrits.co.za",
