@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { MapAdapter, ReadingDirection } from "@mapcairn/core";
 import { useEffect, useRef } from "react";
-import type { ChromeGeometry } from "../../chrome/layoutContext";
+import type { ChromeGeometry } from "../../chrome/MapChrome";
 import { useLatestRef } from "../../hooks/useLatestRef";
 import { fitPadding } from "../../layers/reveal";
 import {

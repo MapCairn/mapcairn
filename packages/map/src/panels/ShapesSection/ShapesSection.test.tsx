@@ -11,8 +11,8 @@ import {
 } from "@mapcairn/core";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChromeLayoutProvider } from "../../chrome/layoutContext";
 import {
+  ChromeLayoutProvider,
   testChromeLayout,
   testMapContext,
 } from "../../chrome/MapChrome/chromeTestHarness";

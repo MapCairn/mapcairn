@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { DirectionStop, LatLng, ReadingDirection } from "@mapcairn/core";
-import type { ChromeGeometry } from "../chrome/layoutContext";
+import type { ChromeGeometry } from "../chrome/MapChrome";
 import type { MapContextValue } from "../host";
 import type { OverlayScene } from "../host/overlays/OverlaysElement";
 import { Leaf } from "../lit/Leaf";
