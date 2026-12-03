@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { StatusMessage, type StatusMessageProps } from "../ui/StatusMessage";
+import type { StatusMessageProps } from "../ui/StatusMessage";
 import { IDENTIFY_TIMEOUT_MS } from "./identifyRun";
 
 /**
@@ -10,8 +10,8 @@ import { IDENTIFY_TIMEOUT_MS } from "./identifyRun";
  */
 const NEVER_BEFORE_TIMEOUT_MS = IDENTIFY_TIMEOUT_MS + 1_000;
 
-/** Props for {@link IdentifyStatus}. */
-export interface IdentifyStatusProps
+/** What {@link identifyStatusProps} words and wires. */
+export interface IdentifyStatusInputs
   extends Pick<StatusMessageProps, "dismissLabel" | "focusFallback"> {
   /** What the line says ("Looking up what is here"), in the language shown. */
   readonly message: string;
@@ -21,8 +21,8 @@ export interface IdentifyStatusProps
 
 /**
  * The line a host shows in the bottom-centre slot while a tap's lookup is
- * taking time: show it when `useIdentifyFeedback(layers.identifying)` is true,
- * and pass `layers.cancelIdentify` as `onCancel`.
+ * taking time, as a `StatusMessage`: show it when `useIdentifyFeedback(layers.
+ * identifying)` is true, and pass `layers.cancelIdentify` as `onCancel`.
  *
  * @remarks It is a `StatusMessage`, so it says itself once, politely, when it
  *   appears at the delay, and the page's content stays inside a live region.
@@ -30,22 +30,19 @@ export interface IdentifyStatusProps
  *   announcer with `keep`, so the two never replace each other. Dismissing the
  *   line ends the lookup, the same as Escape.
  */
-export function IdentifyStatus({
+export function identifyStatusProps({
   message,
   onCancel,
   dismissLabel,
   focusFallback,
-}: IdentifyStatusProps) {
-  return (
-    <StatusMessage
-      variant="info"
-      dismissLabel={dismissLabel}
-      focusFallback={focusFallback}
-      data-testid="identify-status"
-      autoDismissMs={NEVER_BEFORE_TIMEOUT_MS}
-      onDismiss={onCancel}
-    >
-      {message}
-    </StatusMessage>
-  );
+}: IdentifyStatusInputs): StatusMessageProps {
+  return {
+    variant: "info",
+    dismissLabel,
+    focusFallback,
+    "data-testid": "identify-status",
+    autoDismissMs: NEVER_BEFORE_TIMEOUT_MS,
+    onDismiss: onCancel,
+    children: message,
+  };
 }

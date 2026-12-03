@@ -15,6 +15,7 @@ import {
   describe,
   expect,
   it,
+  type MockInstance,
   vi,
 } from "vitest";
 import { privateElements } from "../../lit/privateElements";
@@ -141,6 +142,13 @@ function span(name: string, left: number, width: number) {
   });
 }
 
+/** Reports a resize. */
+function triggerObservers() {
+  act(() => {
+    observers.trigger();
+  });
+}
+
 /** Sizes the container, lays the slots out like a phone and reports a resize. */
 function resize(
   width: number,
@@ -155,9 +163,7 @@ function resize(
   place("bottom-start", height - 12 - readoutHeight, readoutHeight);
   place("bottom-end", height - 12 - 44, 44);
   place("bottom-centre", height - 12, 0);
-  act(() => {
-    observers.trigger();
-  });
+  triggerObservers();
 }
 
 function cssVar(name: string): string {
@@ -222,12 +228,56 @@ describe("MapChrome structure", () => {
 
     // With nothing to measure, the slots' edges fall back to the insets.
     mockRect(root(), { left: 0, top: 0, width: 390, height: 800 });
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.topStartBottom)).toBe("12px");
     expect(cssVar(chromeVars.endStackMaxHeight)).toBe(`${788 - 12 - 12}px`);
     expect(cssVar(chromeVars.bottomLift)).toBe("0px");
+  });
+});
+
+describe("MapChrome and its session", () => {
+  /** Spies on the session once, as the chrome is first drawn. */
+  function watchSession() {
+    let drawn: MockInstance<ChromeSession["drawn"]> | undefined;
+    let setModal: MockInstance<ChromeSession["setModal"]> | undefined;
+    const watch = (made: ChromeSession) => {
+      session = made;
+      if (!drawn) {
+        drawn = vi.spyOn(made, "drawn");
+        setModal = vi.spyOn(made, "setModal");
+      }
+    };
+    return {
+      watch,
+      drawn: () => drawn as NonNullable<typeof drawn>,
+      setModal: () => setModal as NonNullable<typeof setModal>,
+    };
+  }
+
+  it("tells the session which state it drew", () => {
+    const spy = watchSession();
+    mount({ onSession: spy.watch });
+    expect(spy.drawn()).toHaveBeenLastCalledWith(chromeState());
+    spy.drawn().mockClear();
+
+    mockRect(root(), { left: 0, top: 0, width: 1024, height: 768 });
+    triggerObservers();
+
+    expect(root()).toHaveAttribute("data-layout", "panel");
+    expect(spy.drawn()).toHaveBeenLastCalledWith(chromeState());
+  });
+
+  it("tells the session the sheet's modality, once for each value", () => {
+    const spy = watchSession();
+    const view = mount({ onSession: spy.watch });
+    view.rerenderChrome({ modal: true });
+    view.rerenderChrome({ modal: true });
+
+    expect(spy.setModal().mock.calls.map(([modal]) => modal)).toEqual([
+      false,
+      true,
+    ]);
+    expect(chromeState().tourHidden).toBe(true);
   });
 });
 
@@ -318,18 +368,14 @@ describe("MapChrome layout", () => {
     // end slot, which then no longer sits below the readout's top.
     place("bottom-centre", 900 - 12 - 150, 150, 400);
     span("bottom-centre", 1000, 400);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.bottomEndRaise)).toBe(`${-(150 + 12)}px`);
     expect(cssVar(chromeVars.bottomEndRise)).toBe("0px");
 
     // The readout grows again, through the observer alone: the rise is worked
     // out at the lifts already in force, not at none.
     place("bottom-start", 900 - 12 - 400, 400);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.bottomEndRise)).toBe(`${400 - 44 - 162}px`);
   });
 
@@ -478,15 +524,11 @@ describe("MapChrome layout", () => {
     mount({ tour: <div>tour</div> });
     resize(390, 800, 190);
     place("bottom-centre", 300, 40);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(slot("tour")).toHaveAttribute("data-crowded", "true");
     expect(slot("tour")).toHaveAttribute("inert");
     place("bottom-centre", 788, 0);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(slot("tour")).toHaveAttribute("data-crowded", "false");
     expect(slot("tour")).not.toHaveAttribute("inert");
   });
@@ -506,17 +548,13 @@ describe("MapChrome layout", () => {
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
     // The slot's own height and the gap the row keeps to the bottom edge.
     place("bottom-centre", 800 - 12 - 88, 88);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(88 + 12)}px`);
     // The sheet's lift is a separate variable, so the slots slide with the
     // sheet and not with the toolbar.
     expect(cssVar(chromeVars.bottomLift)).toBe("0px");
     place("bottom-centre", 800 - 12, 0);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
   });
 
@@ -529,9 +567,7 @@ describe("MapChrome layout", () => {
       span("bottom-end", 1384, 44);
       place("bottom-centre", 900 - 12 - 150, 150, centre.width);
       span("bottom-centre", centre.left, centre.width);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
     }
 
     it("holds still while a centred toolbar is nowhere near it", () => {
@@ -563,9 +599,7 @@ describe("MapChrome layout", () => {
       span("map-key", 12, 154);
       place("bottom-centre", 900 - 12 - 150, 150, 300);
       span("bottom-centre", 177, 300);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
       expect(cssVar(chromeVars.bottomEndRaise)).toBe("0px");
       // The key stops a gap above the toolbar's top, from a gap above the row's top.
@@ -582,9 +616,7 @@ describe("MapChrome layout", () => {
       span("map-key", 12, 154);
       place("bottom-centre", 900 - 12 - 150, 150, 300);
       span("bottom-centre", 529, 300);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(cssVar(chromeVars.mapKeyRaise)).toBe("0px");
     });
 
@@ -618,9 +650,7 @@ describe("MapChrome layout", () => {
         if (element && popover) {
           mockRect(element, { ...popover, top: 600, height: 120 });
         }
-        act(() => {
-          observers.trigger();
-        });
+        triggerObservers();
       }
 
       it("rises over a toolbar it shares width with, though its button does not, in the observer's callback", () => {
@@ -650,9 +680,7 @@ describe("MapChrome layout", () => {
           throw new Error("No popover");
         }
         element.dataset.readoutClear = "true";
-        act(() => {
-          observers.trigger();
-        });
+        triggerObservers();
         expect(cssVar(chromeVars.popoverCentreRise)).toBe("106px");
       });
 
@@ -688,14 +716,10 @@ describe("MapChrome layout", () => {
       span("tour", 450, 320);
       place("bottom-centre", 390 - 12 - 158, 158, 382);
       span("bottom-centre", 231, 382);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(slot("tour")).toHaveAttribute("data-crowded", "true");
       span("bottom-centre", 12, 200);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(slot("tour")).toHaveAttribute("data-crowded", "false");
     });
 
@@ -723,9 +747,7 @@ describe("MapChrome layout", () => {
         span("bottom-end", 12, 44);
         place("bottom-centre", 768 - 12 - 150, 150, centre.width);
         span("bottom-centre", centre.left, centre.width);
-        act(() => {
-          observers.trigger();
-        });
+        triggerObservers();
         // The panel at the right asks 372 px of the readout and half of that of
         // the toolbar, both towards the left.
         act(() => {
@@ -753,9 +775,7 @@ describe("MapChrome layout", () => {
       span("bottom-end", 968, 44);
       place("bottom-centre", 768 - 12 - 150, 150, 200);
       span("bottom-centre", 200, 200);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
       // The panel asks the readout to move 372 px along, and the toolbar half of that.
       act(() => {
@@ -770,9 +790,7 @@ describe("MapChrome layout", () => {
     mount();
     resize(390, 800);
     place("bottom-centre", 800 - 12 - 40, 40);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(40 + 12)}px`);
     // The end stack stops a gap above the raised row.
     expect(chromeState().endStackMaxHeight).toBe(744 - 52 - 12 - 72);
@@ -807,9 +825,7 @@ describe("MapChrome layout", () => {
       place("bottom-centre", 800 - 12 - 148, 148);
       placeChild(screen.getByTestId("status"), 0, 40);
       placeChild(screen.getByTestId("toolbar"), 48, 100);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       return result;
     }
 
@@ -841,9 +857,7 @@ describe("MapChrome layout", () => {
       // browser reports 0.
       placeChild(screen.getByTestId("host"), 0, 0);
       placeChild(screen.getByTestId("toolbar"), 48, 100);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(chromeState().endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
@@ -868,9 +882,7 @@ describe("MapChrome layout", () => {
       placeChild(screen.getByTestId("host"), 0, 0);
       placeChild(screen.getByTestId("inner"), 0, 0);
       placeChild(screen.getByTestId("toolbar"), 48, 100);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(chromeState().endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
@@ -889,9 +901,7 @@ describe("MapChrome layout", () => {
       place("bottom-centre", 800 - 12 - 48, 48);
       placeChild(screen.getByTestId("status"), 0, 40);
       placeChild(screen.getByTestId("host"), 48, 0);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       // The message and its gap (48 px, to where the empty host starts) are
       // taken out of the slot's height, not 0 px as a host's own offset says.
       expect(chromeState().endStackZoomHeight).toBe(648);
@@ -915,9 +925,7 @@ describe("MapChrome layout", () => {
       placeChild(screen.getByTestId("host"), 0, 0);
       placeChild(screen.getByTestId("status"), 0, 40);
       placeChild(screen.getByTestId("toolbar"), 48, 100);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(chromeState().endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
@@ -935,9 +943,7 @@ describe("MapChrome layout", () => {
       place("bottom-centre", 800 - 12 - 40, 40);
       placeChild(screen.getByTestId("host"), 0, 0);
       placeChild(screen.getByTestId("status"), 0, 40);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(chromeState().endStackZoomHeight).toBe(744 - 12 - 72);
     });
 
@@ -946,9 +952,7 @@ describe("MapChrome layout", () => {
       resize(390, 800);
       place("bottom-centre", 800 - 12 - 100, 100);
       placeChild(screen.getByTestId("toolbar"), 0, 100);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(chromeState().endStackZoomHeight).toBe(
         chromeState().endStackMaxHeight,
       );
@@ -969,9 +973,7 @@ describe("MapChrome layout", () => {
       place("bottom-centre", 800 - 12 - 148, 148);
       placeChild(screen.getByTestId("toolbar"), 0, 100);
       placeChild(screen.getByTestId("status"), 108, 40);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       // The space before the message stays with the toolbar: 108 px remain.
       expect(chromeState().endStackZoomHeight).toBe(744 - (108 + 12) - 12 - 72);
     });
@@ -987,9 +989,7 @@ describe("MapChrome layout", () => {
       resize(390, 800);
       place("bottom-centre", 800 - 12 - 40, 40);
       placeChild(screen.getByTestId("status"), 0, 40);
-      act(() => {
-        observers.trigger();
-      });
+      triggerObservers();
       expect(chromeState().endStackZoomHeight).toBe(744 - 12 - 72);
     });
   });
@@ -1035,9 +1035,7 @@ describe("MapChrome layout", () => {
     rerenderChrome({ bottomCentre: <div>toolbar</div> });
     expect(observers.isObserved(slot("bottom-centre"))).toBe(true);
     place("bottom-centre", 800 - 12 - 40, 40);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).not.toBe("0px");
     rerenderChrome({ bottomCentre: undefined });
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
@@ -1062,9 +1060,7 @@ describe("MapChrome layout", () => {
       get: () => (root().dataset.layout === "panel" ? 12 : 72),
     });
     mockRect(root(), { left: 0, top: 0, width: 1024, height: 800 });
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(root()).toHaveAttribute("data-layout", "panel");
     expect(chromeState().endStackMaxHeight).toBe(744 - 12 - 12);
   });
@@ -1089,9 +1085,7 @@ describe("MapChrome map key slot", () => {
   /** Lays the key slot out where the grid puts it: its bottom edge a gap above the bottom row. */
   function placeKey(height: number, bottom = 732) {
     place("map-key", bottom - height, height);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
   }
 
   it("sits between the map and the bottom row in reading order, and is inert while modal", () => {
@@ -1163,9 +1157,7 @@ describe("MapChrome map key slot", () => {
     // A toolbar makes the row taller, so the key's natural bottom is already above it.
     place("bottom-centre", 700, 88);
     placeKey(60, 688);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     const lift = 700 - 12 - (800 - 12);
     expect(cssVar(chromeVars.mapKeyLift)).toBe(`${744 - 12 - 688}px`);
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${lift}px`);
@@ -1179,9 +1171,7 @@ describe("MapChrome map key slot", () => {
     // -(406 + 12), from 512 to 94, leaving 94 - 12 - (60 + 12) = 10 px under
     // the pill. The key's base room leaves the raise out; CSS adds it.
     place("bottom-centre", 150, 406);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(406 + 12)}px`);
     expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${512 - 12 - (60 + 12)}px`);
     // The render path lifts the row by the toolbar's top less the viewport
@@ -1193,9 +1183,7 @@ describe("MapChrome map key slot", () => {
     expect(slot("map-key")).toHaveAttribute("data-crowded", "true");
     expect(slot("map-key")).toHaveAttribute("inert");
     place("bottom-centre", 556, 0);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(slot("map-key")).toHaveAttribute("data-crowded", "false");
     expect(slot("map-key")).not.toHaveAttribute("inert");
   });
@@ -1207,9 +1195,7 @@ describe("MapChrome map key slot", () => {
     // The card ends at 262, so the key may use 744 - 12 - (262 + 12).
     expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (262 + 12)}px`);
     view.rerenderChrome({ tour: undefined });
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (60 + 12)}px`);
   });
 
@@ -1240,9 +1226,7 @@ describe("MapChrome map key slot", () => {
       value: 60,
       configurable: true,
     });
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(cssVar(chromeVars.mapKeyLift)).toBe(`${744 - 12 - 660}px`);
 
     view.rerenderChrome({ bottomCentre: undefined });
@@ -1274,9 +1258,7 @@ describe("MapChrome map key slot", () => {
     });
     expect(chromeState().mapKeyClearance).toBe(800 - 672);
     place("bottom-centre", 150, 406);
-    act(() => {
-      observers.trigger();
-    });
+    triggerObservers();
     expect(slot("map-key")).toHaveAttribute("data-crowded", "true");
     expect(chromeState().mapKeyClearance).toBeNull();
   });

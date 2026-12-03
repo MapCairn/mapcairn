@@ -4,44 +4,30 @@ import {
   type BasemapCatalogue,
   creditsLine,
   type LatLng,
-  type MessageKey,
-  type SearchResult,
 } from "@mapcairn/core";
 import {
   type ReactNode,
   useEffect,
   useId,
   useLayoutEffect,
-  useMemo,
   useRef,
+  useState,
   useSyncExternalStore,
 } from "react";
 import {
   Attribution,
   type ChromeSession,
   type ChromeState,
-  creditsContent,
   EndStack,
-  endStackContent,
-  endStackHeightOf,
   MapChrome,
   MapReadout,
   type PinCardHandle,
-  readoutFor,
   useFocusTargets,
 } from "../chrome";
-import type { SheetGroup } from "../controller/surfaces";
-import type { MapController, MapControllerState } from "../controller/types";
+import type { MapController } from "../controller/types";
 import { useReadingDirection } from "../hooks/useReadingDirection";
 import { useMap } from "../host";
-import { landmarkName } from "../host/useLandmarkName";
-import {
-  type DataLayers,
-  IdentifyStatus,
-  MapKey,
-  useIdentifyFeedback,
-} from "../layers";
-import { mapKeyContent } from "../layers/mapKeyContent";
+import { type DataLayers, MapKey, useIdentifyFeedback } from "../layers";
 import {
   useMessages,
   usePreferences,
@@ -54,24 +40,25 @@ import {
   DrawToolbar,
   MeasureToolbar,
   SearchPill,
+  TourCard,
   type UseDirections,
   type UseDraw,
   type UseLocate,
   type UseMeasure,
 } from "../tools";
-import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
-import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
-import { searchPillContent } from "../tools/SearchPill/searchPillContent";
-import { useAnnounce } from "../ui";
-import { connectionRetry } from "./connectionRetry";
+import { StatusMessage, useAnnounce } from "../ui";
+import {
+  type BottomCentreUse,
+  chromeSlots,
+  createChromeWords,
+  creditsOf,
+  sheetTitleOf,
+} from "./chromeSlots";
 import { type HostContent, useHostText } from "./hostText";
-import { MountedBanners } from "./MountedBanners";
 import { MountedSheet } from "./MountedSheet";
-import { useMountedTour } from "./MountedTour";
 import { asksLayers } from "./mountedShortcuts";
-import { routeCredits } from "./routeCredits";
+import { mountedTour } from "./mountedTour";
 import type { SheetServices } from "./sheetServices";
-import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
 import {
   useReportEngineError,
@@ -80,32 +67,6 @@ import {
 } from "./useBannerReports";
 import { useShowFix } from "./useShowFix";
 import { useZoomAnnouncement } from "./useZoomAnnouncement";
-
-/** The sheet's title, by what it holds. */
-const SHEET_TITLES = {
-  "map-options": "app.sheetTitle.mapOptions",
-  settings: "app.sheetTitle.settings",
-  directions: "app.sheetTitle.directions",
-} as const satisfies Readonly<Record<SheetGroup, MessageKey>>;
-
-/**
- * The title of the sheet. Without the Map options tool the Map options group
- * is the draw tool's Shapes section alone, which takes the name of the button
- * that opens it, so the title and the section's heading are not one name twice.
- */
-function sheetTitleKey(group: SheetGroup, hasMapOptions: boolean) {
-  return group === "map-options" && !hasMapOptions
-    ? ("tools.draw.shapesAndExport" as const)
-    : SHEET_TITLES[group];
-}
-
-/** Whether anything is to be shown in the bottom centre: a banner, a toolbar or the lookup's status. */
-function showsBottomCentre(
-  { banner, measuring, drawing }: MapControllerState,
-  lookingUp: boolean,
-): boolean {
-  return banner !== null || measuring || drawing || lookingUp;
-}
 
 /** What the chrome of one mounted map reads and changes. */
 export interface MountedChromeProps {
@@ -183,7 +144,6 @@ export function MountedChrome({
   const { settings } = useSettings();
   const { finePointer, reducedMotion, online } = usePreferences();
   const messages = useMessages();
-  const { t } = messages;
   const routing = useRoutingProvider();
   const searchProvider = useSearchProvider();
   const suggestionProvider = useSuggestionProvider();
@@ -199,26 +159,16 @@ export function MountedChrome({
     controller.getState,
     controller.getState,
   );
-  const tourParts = useMountedTour(
+  const [wordsMemo] = useState(createChromeWords);
+  const tourParts = mountedTour(
     controller,
     focus,
     state.tour,
     content.tour,
-    {
-      messages,
-      announce,
-      reducedMotion,
-      hidden: chromeState.tourHidden,
-    },
+    { messages, announce, reducedMotion },
     map,
   );
-  const { width, height } = chromeState;
-  // The key reads its size once, as it starts, and is handed a new object only
-  // when the chrome changes size.
-  const keyViewport = useMemo(() => ({ width, height }), [width, height]);
-  const readout = readoutFor(chromeState.layout, finePointer, cursor);
-  const { measuring, drawing, basemapId, basemapFailure, pinFocusRequest } =
-    state;
+  const { pinFocusRequest, basemapId } = state;
   const hasMapOptions = tools.has("map-options");
   const hasSheet =
     hasMapOptions ||
@@ -310,79 +260,55 @@ export function MountedChrome({
     }
   }, [pinFocusRequest]);
 
-  const showPick = (result: SearchResult) => {
-    if (map.adapter) {
-      showResult(map.adapter, result);
-    }
-  };
-  const sheetTitle = () => {
-    const title = t(sheetTitleKey(state.sheetGroup, hasMapOptions), {});
-    return map.label ? `${title} (${map.label})` : title;
-  };
-  const credits = directions.result
-    ? routeCredits(routing?.credits, messages, layers.credits)
-    : layers.credits;
-  const basemap = basemaps.resolve(basemapId);
-  // A new object would draw the part again on every commit.
-  const endStackWords = useMemo(
-    () =>
-      endStackContent(
-        messages,
-        landmarkName(messages, "chrome.endStack.label", map.label),
-      ),
-    [messages, map.label],
-  );
-  const creditsWords = useMemo(
-    () =>
-      creditsContent({
-        basemap,
-        layerCredits: credits,
-        aboutLink: text.creditsLink,
-        messages,
-        regionName: landmarkName(
-          messages,
-          "chrome.attribution.label",
-          map.label,
-        ),
-      }),
-    [basemap, credits, text.creditsLink, messages, map.label],
-  );
-  const measureWords = useMemo(
-    () =>
-      measureToolbarContent(
-        messages,
-        landmarkName(messages, "tools.measure.region", map.label),
-      ),
-    [messages, map.label],
-  );
-  const drawWords = useMemo(
-    () =>
-      drawToolbarContent(
-        messages,
-        landmarkName(messages, "tools.draw.region", map.label),
-      ),
-    [messages, map.label],
-  );
-  const readoutName = landmarkName(messages, "chrome.readout.label", map.label);
-  const searchWords = useMemo(
-    () =>
-      searchPillContent(
-        messages,
-        landmarkName(messages, "tools.search.label", map.label),
-      ),
-    [messages, map.label],
-  );
-  const keyWords = useMemo(
-    () => mapKeyContent(layers.layers, messages),
-    [layers.layers, messages],
-  );
-  const retryEverything = connectionRetry({
-    tileError: map.tileError,
-    layers: layers.layers,
-    retryTiles: map.retry,
-    retryLayer: layers.retry,
-    done: controller.dismissConnectionNotice,
+  const credits = creditsOf({
+    directions,
+    routingCredits: routing?.credits,
+    messages,
+    layers,
   });
+  const basemap = basemaps.resolve(basemapId);
+  const slots = chromeSlots({
+    controller,
+    state,
+    basemaps,
+    tools,
+    hasLayers,
+    map,
+    text,
+    messages,
+    announce,
+    reducedMotion,
+    finePointer,
+    zoomButtons: settings.zoomButtons,
+    units: settings.units,
+    routingCredits: routing?.credits,
+    searchProvider,
+    suggestionProvider,
+    focus,
+    layers,
+    measure,
+    draw,
+    directions,
+    locate,
+    cursor,
+    onCursorLeave,
+    direction: readingDirection,
+    ids: { sheet: sheetId, credits: creditsId, key: keyId },
+    lookingUp,
+    tour: tourParts,
+    onNoticeAction,
+    zoomBy,
+    words: wordsMemo.words({
+      messages,
+      label: map.label,
+      basemap,
+      credits,
+      creditsLink: text.creditsLink,
+      layers: layers.layers,
+    }),
+  });
+  const tourCard = slots.tour?.(chromeState);
+  const mapKey = slots.mapKey?.(chromeState);
 
   return (
     <MapChrome
@@ -391,139 +317,15 @@ export function MountedChrome({
       background={background}
       modal={state.sheetModal}
       mainLandmark={mainLandmark}
-      tour={tourParts.card}
+      tour={tourCard ? <TourCard {...tourCard} /> : null}
       tourSide={tourParts.side}
-      mapKey={
-        hasLayers ? (
-          <MapKey content={keyWords} idPrefix={keyId} viewport={keyViewport} />
-        ) : undefined
-      }
-      topStart={
-        tools.has("search") ? (
-          <SearchPill
-            content={searchWords}
-            messages={messages}
-            announce={announce}
-            searchProvider={searchProvider}
-            suggestionProvider={suggestionProvider}
-            focus={focus}
-            onSelect={showPick}
-            onFocus={controller.searchFocused}
-            onBlur={controller.searchBlurred}
-          />
-        ) : undefined
-      }
-      endStack={
-        <EndStack
-          availableHeight={endStackHeightOf(chromeState)}
-          focus={focus}
-          content={endStackWords}
-          zoomButtons={settings.zoomButtons}
-          finePointer={finePointer}
-          bearing={map.view.bearing}
-          onResetBearing={() => map.adapter?.resetBearing()}
-          mapOptionsOpen={state.mapOptionsOpen}
-          mapOptionsControls={sheetId}
-          onMapOptions={hasMapOptions ? controller.toggleMapOptions : undefined}
-          settingsOpen={state.settingsOpen}
-          settingsControls={sheetId}
-          onSettings={
-            tools.has("settings") ? controller.toggleSettings : undefined
-          }
-          measuring={measuring}
-          onMeasure={
-            tools.has("measure") ? controller.toggleMeasure : undefined
-          }
-          directions={
-            tools.has("directions")
-              ? {
-                  active: state.directionsOpen,
-                  controls: sheetId,
-                  onToggle: controller.toggleDirections,
-                }
-              : undefined
-          }
-          drawing={drawing}
-          onDraw={tools.has("draw") ? controller.toggleDraw : undefined}
-          locating={locate.state === "locating"}
-          onLocate={tools.has("locate") ? locate.locate : undefined}
-          canZoomIn={map.canZoomIn}
-          canZoomOut={map.canZoomOut}
-          onZoomIn={() => zoomBy("in")}
-          onZoomOut={() => zoomBy("out")}
-        />
-      }
-      bottomStart={
-        <MapReadout
-          messages={messages}
-          landmarkName={readoutName}
-          adapter={map.adapter}
-          view={map.view}
-          hostElement={map.hostElement}
-          reducedMotion={reducedMotion}
-          units={settings.units}
-          latlng={readout.latlng}
-          showZoom={readout.showZoom}
-          onCursorLeave={onCursorLeave}
-        />
-      }
-      bottomEnd={
-        <Attribution
-          content={creditsWords}
-          regionId={creditsId}
-          started={map.adapter !== null}
-          view={map.view}
-          reducedMotion={reducedMotion}
-          onUserZoom={map.onUserZoom}
-          introHeld={tourParts.holdsCredits}
-        />
-      }
+      mapKey={mapKey ? <MapKey {...mapKey} /> : undefined}
+      topStart={slots.topStart ? <SearchPill {...slots.topStart} /> : undefined}
+      endStack={<EndStack {...slots.endStack(chromeState)} />}
+      bottomStart={<MapReadout {...slots.bottomStart(chromeState)} />}
+      bottomEnd={<Attribution {...slots.bottomEnd} />}
       bottomCentre={
-        showsBottomCentre(state, lookingUp) ? (
-          <>
-            <MountedBanners
-              controller={controller}
-              banners={state.banners}
-              banner={state.banner}
-              basemapFailure={basemapFailure}
-              locate={locate}
-              messages={messages}
-              onRetryTiles={map.retry}
-              onRetryEverything={retryEverything}
-              engineNotice={text.engineNotice}
-              onNoticeAction={onNoticeAction}
-              focusFallback={map.focusMap}
-            />
-            {measuring ? (
-              <MeasureToolbar
-                content={measureWords}
-                direction={readingDirection}
-                measure={measure}
-                onAddPointAtCentre={controller.addPointAtCentre}
-                onDone={controller.finishMeasure}
-              />
-            ) : null}
-            {lookingUp ? (
-              <IdentifyStatus
-                message={t("layers.identify.lookingUp", {})}
-                dismissLabel={t("ui.dismiss", {})}
-                focusFallback={map.focusMap}
-                onCancel={cancelIdentify}
-              />
-            ) : null}
-            {drawing ? (
-              <DrawToolbar
-                focus={focus}
-                content={drawWords}
-                messages={messages}
-                direction={readingDirection}
-                draw={draw}
-                onDone={controller.finishDraw}
-                onOpenShapes={controller.openShapes}
-              />
-            ) : null}
-          </>
-        ) : null
+        slots.bottomCentre ? <BottomCentre uses={slots.bottomCentre} /> : null
       }
       sheet={
         hasSheet ? (
@@ -532,7 +334,12 @@ export function MountedChrome({
             chromeState={chromeState}
             direction={readingDirection}
             id={sheetId}
-            title={sheetTitle()}
+            title={sheetTitleOf(
+              state.sheetGroup,
+              hasMapOptions,
+              messages,
+              map.label,
+            )}
             controller={controller}
             state={state}
             tools={tools}
@@ -564,5 +371,35 @@ export function MountedChrome({
         ) : undefined
       }
     />
+  );
+}
+
+/** One thing the bottom centre draws. */
+function BottomCentreItem({ use }: { readonly use: BottomCentreUse }) {
+  switch (use.kind) {
+    case "banner":
+      return <StatusMessage {...use.banner.props} />;
+    case "measure":
+      return <MeasureToolbar {...use.props} />;
+    case "identify":
+      return <StatusMessage {...use.props} />;
+    case "draw":
+      return <DrawToolbar {...use.props} />;
+  }
+}
+
+/** The key a use is drawn under, so a different banner starts afresh. */
+function keyOf(use: BottomCentreUse): string {
+  return use.kind === "banner" ? use.banner.key : use.kind;
+}
+
+/** What the bottom centre draws: a banner, the toolbars in use and the lookup's status. */
+function BottomCentre({ uses }: { readonly uses: readonly BottomCentreUse[] }) {
+  return (
+    <>
+      {uses.map((use) => (
+        <BottomCentreItem key={keyOf(use)} use={use} />
+      ))}
+    </>
   );
 }

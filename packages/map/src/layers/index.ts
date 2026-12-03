@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-export * from "./IdentifyStatus";
+
 export * from "./identifyFeedback";
+export * from "./identifyStatus";
 export * from "./MapKey";
 export * from "./mapFeatures";
 export * from "./mapKeyBlocks";
