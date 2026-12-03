@@ -10,7 +10,11 @@ import type { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement
 import type { MeasureToolbarElement } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import type { SearchPillElement } from "../tools/SearchPill/SearchPillElement";
 import type { TourCardElement } from "../tools/Tour/TourCardElement";
+import type { SegmentedControlElement } from "../ui/SegmentedControl/SegmentedControlElement";
+import type { SliderElement } from "../ui/Slider/SliderElement";
 import type { StatusMessageElement } from "../ui/StatusMessage/StatusMessageElement";
+import type { SwitchElement } from "../ui/Switch/SwitchElement";
+import type { PrivateElement } from "./PrivateElement";
 import type { PrivateElementTags } from "./privateElements";
 
 /**
@@ -27,13 +31,24 @@ export interface LeafElements {
   readonly overlays: OverlaysElement;
   readonly readout: ReadoutElement;
   readonly search: SearchPillElement;
+  readonly segmented: SegmentedControlElement;
   readonly sheet: SheetElement;
+  readonly slider: SliderElement;
   readonly status: StatusMessageElement;
+  readonly switch: SwitchElement;
   readonly tour: TourCardElement;
 }
 
-/** The keys of the private elements that have a {@link LeafPart}. */
-export type LeafKey = keyof LeafElements & keyof PrivateElementTags;
+/**
+ * The keys of the private elements that have a {@link LeafPart}: those the
+ * table gives a private element's class, and that `PrivateElementTags` names.
+ */
+export type LeafKey = {
+  readonly [Key in keyof LeafElements]: LeafElements[Key] extends PrivateElement
+    ? Key
+    : never;
+}[keyof LeafElements] &
+  keyof PrivateElementTags;
 
 /**
  * A part that is one private element and nothing else: which element it is,

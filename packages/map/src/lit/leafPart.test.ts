@@ -11,7 +11,10 @@ import { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement";
 import { MeasureToolbarElement } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { SearchPillElement } from "../tools/SearchPill/SearchPillElement";
 import { TourCardElement } from "../tools/Tour/TourCardElement";
+import { SegmentedControlElement } from "../ui/SegmentedControl/SegmentedControlElement";
+import { SliderElement } from "../ui/Slider/SliderElement";
 import { StatusMessageElement } from "../ui/StatusMessage/StatusMessageElement";
+import { SwitchElement } from "../ui/Switch/SwitchElement";
 import { definePrivateElements } from "./elements";
 import type { LeafElements, LeafKey } from "./leafPart";
 import type { PrivateElementTags } from "./privateElements";
@@ -29,8 +32,11 @@ const classes: { readonly [Key in LeafKey]: new () => LeafElements[Key] } = {
   overlays: OverlaysElement,
   readout: ReadoutElement,
   search: SearchPillElement,
+  segmented: SegmentedControlElement,
   sheet: SheetElement,
+  slider: SliderElement,
   status: StatusMessageElement,
+  switch: SwitchElement,
   tour: TourCardElement,
 };
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import type { ReadingDirection } from "@mapcairn/core";
 import { render, type TemplateResult } from "lit";
 import {
   type ReactNode,
@@ -19,17 +20,15 @@ import {
   TRASH_ICON,
   X_ICON,
 } from "../../src/lit/icons.generated";
-import { PrivatePart } from "../../src/lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../src/lit/usePrivateElements";
+import { Leaf } from "../../src/lit/Leaf";
+import type { LeafPart } from "../../src/lit/leafPart";
 import { StatusMessage, VisuallyHidden } from "../../src/ui";
 import { buttonTemplate } from "../../src/ui/Button/buttonTemplate";
 import { iconButtonTemplate } from "../../src/ui/IconButton/iconButtonTemplate";
 import * as segmented from "../../src/ui/SegmentedControl/SegmentedControl.css";
 import type { SegmentedControlElement } from "../../src/ui/SegmentedControl/SegmentedControlElement";
 import * as slider from "../../src/ui/Slider/Slider.css";
-import type { SliderElement } from "../../src/ui/Slider/SliderElement";
 import * as switchStyles from "../../src/ui/Switch/Switch.css";
-import type { SwitchElement } from "../../src/ui/Switch/SwitchElement";
 import type { ComponentName } from "./componentNames";
 import * as styles from "./fixture.css";
 
@@ -279,10 +278,87 @@ function StatusMessageDemo() {
   );
 }
 
-/**
- * The private switch, drawn as a React part draws a private element: no React
- * component wraps it.
- */
+/** What {@link switchPart} sets the switch from. */
+interface SwitchPartProps {
+  readonly label: string;
+  readonly description?: string;
+  readonly checked: boolean;
+  readonly disabled: boolean;
+  readonly id: string;
+  readonly onCheckedChange: (checked: boolean) => void;
+}
+
+/** The private switch as a leaf part. */
+const switchPart: LeafPart<"switch", SwitchPartProps> = {
+  element: "switch",
+  className: `${switchStyles.row} ${styles.fullWidth}`,
+  configure(control, props) {
+    control.label = props.label;
+    control.description = props.description;
+    control.checked = props.checked;
+    control.disabled = props.disabled;
+    control.controlId = props.id;
+    control.setChecked = props.onCheckedChange;
+  },
+};
+
+/** What {@link sliderPart} sets the slider from. */
+interface SliderPartProps {
+  readonly label: string;
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly value: number;
+  readonly formatValue: (value: number) => string;
+  readonly disabled: boolean;
+  readonly direction: ReadingDirection;
+  readonly id: string;
+  readonly onValueChange: (value: number) => void;
+}
+
+/** The private slider as a leaf part. */
+const sliderPart: LeafPart<"slider", SliderPartProps> = {
+  element: "slider",
+  className: `${slider.root} ${styles.fullWidth}`,
+  configure(control, props) {
+    control.label = props.label;
+    control.min = props.min;
+    control.max = props.max;
+    control.step = props.step;
+    control.value = props.value;
+    control.formatValue = props.formatValue;
+    control.disabled = props.disabled;
+    control.direction = props.direction;
+    control.controlId = props.id;
+    control.setValue = props.onValueChange;
+  },
+};
+
+/** What {@link segmentedPart} sets the segmented control from. */
+interface SegmentedPartProps {
+  readonly label: string;
+  readonly options: SegmentedControlElement["options"];
+  readonly value: string;
+  readonly disabled: boolean;
+  readonly direction: ReadingDirection;
+  readonly onChoose: (value: string) => void;
+}
+
+/** The private segmented control as a leaf part. */
+const segmentedPart: LeafPart<"segmented", SegmentedPartProps> = {
+  element: "segmented",
+  className: `${segmented.group} ${styles.fullWidth}`,
+  configure(control, props) {
+    control.label = props.label;
+    control.options = props.options;
+    control.value = props.value;
+    control.disabled = props.disabled;
+    control.direction = props.direction;
+    control.choose = props.onChoose;
+  },
+};
+
+/** The private switch, drawn as a leaf part. */
 function SwitchState({
   label,
   description,
@@ -297,21 +373,12 @@ function SwitchState({
   readonly disabled?: boolean;
 }) {
   const id = useId();
-  const elements = useLoadedPrivateElements();
-  return elements.status === "ready" ? (
-    <PrivatePart<SwitchElement>
-      tag={elements.value.switch}
-      className={`${switchStyles.row} ${styles.fullWidth}`}
-      configure={(control) => {
-        control.label = label;
-        control.description = description;
-        control.checked = checked;
-        control.disabled = disabled;
-        control.controlId = id;
-        control.setChecked = onCheckedChange;
-      }}
+  return (
+    <Leaf
+      part={switchPart}
+      props={{ label, description, checked, disabled, id, onCheckedChange }}
     />
-  ) : null;
+  );
 }
 
 function SwitchDemo() {
@@ -364,10 +431,7 @@ function percent(value: number): string {
   return `${value}%`;
 }
 
-/**
- * The private slider, drawn as a React part draws a private element: no React
- * component wraps it.
- */
+/** The private slider, drawn as a leaf part. */
 function SliderState({
   label,
   min,
@@ -389,25 +453,23 @@ function SliderState({
 }) {
   const id = useId();
   const direction = useReadingDirection();
-  const elements = useLoadedPrivateElements();
-  return elements.status === "ready" ? (
-    <PrivatePart<SliderElement>
-      tag={elements.value.slider}
-      className={`${slider.root} ${styles.fullWidth}`}
-      configure={(control) => {
-        control.label = label;
-        control.min = min;
-        control.max = max;
-        control.step = step;
-        control.value = value;
-        control.formatValue = formatValue;
-        control.disabled = disabled;
-        control.direction = direction;
-        control.controlId = id;
-        control.setValue = onValueChange;
+  return (
+    <Leaf
+      part={sliderPart}
+      props={{
+        label,
+        min,
+        max,
+        step,
+        value,
+        formatValue,
+        disabled,
+        direction,
+        id,
+        onValueChange,
       }}
     />
-  ) : null;
+  );
 }
 
 function SliderDemo() {
@@ -446,10 +508,7 @@ function SliderDemo() {
   );
 }
 
-/**
- * The private segmented control, drawn as a React part draws a private
- * element: no React component wraps it.
- */
+/** The private segmented control, drawn as a leaf part. */
 function SegmentedStates({
   label,
   options,
@@ -463,22 +522,13 @@ function SegmentedStates({
   readonly onChoose: (value: string) => void;
   readonly disabled?: boolean;
 }) {
-  const elements = useLoadedPrivateElements();
   const direction = useReadingDirection();
-  return elements.status === "ready" ? (
-    <PrivatePart<SegmentedControlElement>
-      tag={elements.value.segmented}
-      className={`${segmented.group} ${styles.fullWidth}`}
-      configure={(control) => {
-        control.label = label;
-        control.options = options;
-        control.value = value;
-        control.disabled = disabled;
-        control.direction = direction;
-        control.choose = onChoose;
-      }}
+  return (
+    <Leaf
+      part={segmentedPart}
+      props={{ label, options, value, disabled, direction, onChoose }}
     />
-  ) : null;
+  );
 }
 
 function SegmentedControlDemo() {
