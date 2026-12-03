@@ -11,8 +11,8 @@ import { render, screen } from "@testing-library/react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChromeLayoutProvider } from "../chrome/layoutContext";
 import {
+  ChromeLayoutProvider,
   testChromeLayout,
   testMapContext,
 } from "../chrome/MapChrome/chromeTestHarness";

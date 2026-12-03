@@ -4,7 +4,7 @@ import { FakeMapAdapter, type MapAdapter, type RouteLeg } from "@mapcairn/core";
 import { render } from "@testing-library/react";
 import { cloneElement, type ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { ChromeGeometry } from "../../chrome/layoutContext";
+import type { ChromeGeometry } from "../../chrome/MapChrome";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
 import {
   AREA_LAYER_ID,

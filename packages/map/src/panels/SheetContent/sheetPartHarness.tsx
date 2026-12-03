@@ -10,10 +10,13 @@
 
 import type { SheetSection } from "@mapcairn/core";
 import { type Ref, useContext, useId } from "react";
-import { useChromeLayout } from "../../chrome/layoutContext";
 import { type ChromeState, createChromeSession } from "../../chrome/MapChrome";
-import { WiredSheet } from "../../chrome/MapChrome/chromeTestHarness";
-import { type PinCardHandle, useSheetFeed } from "../../chrome/Sheet";
+import {
+  useTestChromeLayout,
+  useTestSheetFeed,
+  WiredSheet,
+} from "../../chrome/MapChrome/chromeTestHarness";
+import type { PinCardHandle } from "../../chrome/Sheet";
 import {
   type SheetServices,
   sheetServicesOf,
@@ -51,9 +54,10 @@ import type { SheetParts } from "./sheetParts";
 
 const noop = () => {};
 
-/** What the chrome measured, read from the context `MapChrome` provides, as the parts that keep clear of the sheet are handed it. */
+/** What the chrome measured, read from the test layout context, as the parts that keep clear of the sheet are handed it. */
 function useSheetGeometry() {
-  const { layout, viewport, panelEdge, mapKeyClearance } = useChromeLayout();
+  const { layout, viewport, panelEdge, mapKeyClearance } =
+    useTestChromeLayout();
   const state: ChromeState = {
     ...createChromeSession({ modal: false }).getState(),
     layout,
@@ -136,7 +140,7 @@ interface PartsSheetProps {
 function PartsSheet({ parts, section, pinCardRef }: PartsSheetProps) {
   const id = useId();
   const { t } = useMessages();
-  const feed = useSheetFeed();
+  const feed = useTestSheetFeed();
   return (
     <WiredSheet
       {...feed}

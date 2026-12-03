@@ -1,9 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { ChromeLayout, LatLng } from "@mapcairn/core";
-import type { ChromeGeometry } from "../layoutContext";
 import type { SheetFeed } from "../Sheet/sheetFeed";
 import type { ChromeSession, ChromeState } from "./chromeSession";
+
+/**
+ * Where the chrome leaves the map free: its layout, its size and the open
+ * panel's far edge. What the parts that keep clear of the sheet or the side
+ * panel take, as a property.
+ */
+export interface ChromeGeometry {
+  /** Bottom sheet on narrow, tall screens; side panel from 768px wide or under 500px tall. */
+  readonly layout: ChromeLayout;
+  /** The size of the chrome container, in CSS pixels. */
+  readonly viewport: { readonly width: number; readonly height: number };
+  /** The distance from inline-start to the open panel's far edge, in px. Null in the sheet layout or before measurement. */
+  readonly panelEdge: number | null;
+}
 
 /*
  * What the parts around the chrome take from the session's state, as pure

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { ReadingDirection } from "@mapcairn/core";
-import type { ChromeGeometry } from "../../chrome/layoutContext";
+import type { ChromeGeometry } from "../../chrome/MapChrome";
 import { usePreferences, useSearchProvider, useSettings } from "../../services";
 import { useAnyStandIn } from "../../services/standIns";
 import type { DirectionsPartServices } from "./directionsPart";

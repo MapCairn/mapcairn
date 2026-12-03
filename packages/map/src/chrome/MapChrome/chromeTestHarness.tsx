@@ -1,20 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  type ChromeLayout,
   createFakeServices,
   DEFAULT_FAKE_VIEW,
   FakeMapAdapter,
   type FakeServices,
 } from "@mapcairn/core";
 import { type RenderResult, render } from "@testing-library/react";
-import { type ReactElement, type ReactNode, useState } from "react";
+import {
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useState,
+} from "react";
 import { vi } from "vitest";
 import { MapContext, type MapContextValue, useMap } from "../../host";
 import { ServicesProvider, useMessages, usePreferences } from "../../services";
 import { LiveRegionProvider, useAnnounce } from "../../ui";
-import { ChromeLayoutProvider, type ChromeLayoutValue } from "../layoutContext";
-import { Sheet, type SheetProps } from "../Sheet";
-import { createChromeSession } from "./chromeSession";
+import { Sheet, type SheetFeed, type SheetProps } from "../Sheet";
+import { type ChromeGeometry, sheetFeedOf } from "./chromeSelectors";
+import { type ChromeSession, createChromeSession } from "./chromeSession";
 import { MapChrome, type MapChromeProps } from "./MapChrome";
 import { useChromeState } from "./useChromeState";
 
@@ -46,16 +53,86 @@ export function testMapContext(
 }
 
 /** What {@link OwnedChrome} is given: what `MapChrome` takes, except its session and state. */
-export type OwnedChromeProps = Omit<MapChromeProps, "session" | "state">;
+export interface OwnedChromeProps
+  extends Omit<MapChromeProps, "session" | "state" | "sheet"> {
+  /** The sheet, or a function of the feed the session gives it, as the mount hands it. */
+  readonly sheet?: ReactNode | ((feed: SheetFeed) => ReactNode);
+  /** Receives the session the chrome is measured by, for a test that reads or drives it. */
+  readonly onSession?: (session: ChromeSession) => void;
+}
 
 /**
  * `MapChrome` as the mount draws it: the session is made and its state read
  * here, by the owner, and handed to the chrome.
  */
-export function OwnedChrome(props: OwnedChromeProps) {
+export function OwnedChrome({ onSession, sheet, ...props }: OwnedChromeProps) {
   const [session] = useState(() => createChromeSession({ modal: props.modal }));
+  onSession?.(session);
   const state = useChromeState(session, props.modal);
-  return <MapChrome {...props} session={session} state={state} />;
+  return (
+    <MapChrome
+      {...props}
+      sheet={
+        typeof sheet === "function" ? sheet(sheetFeedOf(session, state)) : sheet
+      }
+      session={session}
+      state={state}
+    />
+  );
+}
+
+/** What a part under test is told the chrome measured, as a test gives it. */
+export interface ChromeLayoutValue extends ChromeGeometry {
+  /** The primary input is a fine pointer. */
+  readonly finePointer: boolean;
+  /** How far up from the bottom edge the map key reaches, or null or absent. */
+  readonly mapKeyClearance?: number | null;
+  /** Called with the sheet's top edge, as the chrome's session would be. */
+  publishSheetTop(px: number | null): void;
+}
+
+const TestChromeContext = createContext<ChromeLayoutValue>(testChromeLayout());
+
+/**
+ * Hands the test harnesses (`sheetPartHarness`, `directionsPanelHarness`) what
+ * a chrome measured, so a part under test runs with a layout. The app does
+ * not use it: the mount hands each part its values.
+ */
+export function ChromeLayoutProvider({
+  value,
+  children,
+}: {
+  readonly value: ChromeLayoutValue;
+  readonly children: ReactNode;
+}) {
+  return (
+    <TestChromeContext.Provider value={value}>
+      {children}
+    </TestChromeContext.Provider>
+  );
+}
+
+/** What the surrounding {@link ChromeLayoutProvider} says, or the sheet layout of a phone. */
+export function useTestChromeLayout(): ChromeLayoutValue {
+  return useContext(TestChromeContext);
+}
+
+/** The geometry of {@link useTestChromeLayout}. */
+export function useTestChromeGeometry(): ChromeGeometry {
+  const { layout, viewport, panelEdge } = useTestChromeLayout();
+  return { layout, viewport, panelEdge };
+}
+
+/** The sheet's feed from {@link useTestChromeLayout}, with nowhere to publish its detent or the panel's edge. */
+export function useTestSheetFeed(): SheetFeed {
+  const { layout, viewport, publishSheetTop } = useTestChromeLayout();
+  return {
+    layout,
+    viewportHeight: viewport.height,
+    publishSheetTop,
+    publishSheetDetent: () => {},
+    publishPanelEdge: () => {},
+  };
 }
 
 /**
@@ -75,8 +152,9 @@ export function WithMap({
 export function testChromeLayout(
   overrides: Partial<ChromeLayoutValue> = {},
 ): ChromeLayoutValue {
+  const layout: ChromeLayout = "sheet";
   return {
-    layout: "sheet",
+    layout,
     viewport: { width: 390, height: 800 },
     finePointer: true,
     panelEdge: null,

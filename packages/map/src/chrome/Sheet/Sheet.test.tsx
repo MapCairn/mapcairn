@@ -23,9 +23,8 @@ import {
 import { privateElements } from "../../lit/privateElements";
 import { drawPendingElements } from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
-import type { ChromeLayoutValue } from "../layoutContext";
-import type { ChromeSurfaceValue } from "../MapChrome/chromeSurface";
 import {
+  type ChromeLayoutValue,
   renderChrome,
   stubResizeObserver,
   testChromeLayout,
@@ -83,10 +82,18 @@ function flushFrames(): void {
   });
 }
 
+/** What the sheet publishes, and what the chrome around it says, as these tests give it. */
+interface SheetSurface {
+  readonly publishSheetDetent: SheetFeed["publishSheetDetent"];
+  readonly publishPanelEdge: SheetFeed["publishPanelEdge"];
+  readonly endStackMaxHeight: number | null;
+  readonly tourHidden: boolean;
+}
+
 interface Setup {
   readonly props: SheetOwnProps;
   readonly layout: ChromeLayoutValue;
-  readonly surface: ChromeSurfaceValue;
+  readonly surface: SheetSurface;
 }
 
 function setup(
