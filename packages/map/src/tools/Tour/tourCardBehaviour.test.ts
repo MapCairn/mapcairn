@@ -210,6 +210,38 @@ describe("the ring on a step's control", () => {
     ).not.toThrow();
   });
 
+  it("does not ring a control that appears on a later commit with the same inputs, as the effect it replaces did not", () => {
+    const behaviour = createTourCardBehaviour();
+    const measure = control();
+    let found: HTMLElement | null = null;
+    const elementFor = () => found;
+
+    behaviour.afterPaint(afterPaint({ step: STEP, elementFor }));
+    found = measure;
+    behaviour.afterPaint(afterPaint({ step: STEP, elementFor }));
+
+    expect(measure.hasAttribute("data-tour-highlight")).toBe(false);
+    expect(measure.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("looks again when the step changes after a miss", () => {
+    const behaviour = createTourCardBehaviour();
+    const measure = control();
+    let found: HTMLElement | null = null;
+    const elementFor = () => found;
+
+    behaviour.afterPaint(afterPaint({ step: STEP, elementFor }));
+    found = measure;
+    behaviour.afterPaint(
+      afterPaint({
+        step: { target: "other" } as unknown as TourStep,
+        elementFor,
+      }),
+    );
+
+    expect(measure.getAttribute("data-tour-highlight")).toBe("true");
+  });
+
   it("unmarks the control when the card is released", () => {
     const behaviour = createTourCardBehaviour();
     const measure = control();

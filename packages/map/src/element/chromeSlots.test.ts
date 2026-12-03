@@ -255,6 +255,20 @@ describe("chromeSlots, for what the controller says", () => {
   });
 });
 
+describe("the key of a banner in the bottom centre", () => {
+  it("differs for two different banners, so one replaces the other", () => {
+    const keyOf = (banner: "tile" | "locate") => {
+      const [use] =
+        chromeSlots(inputs({ state: { ...CONTROLLER_STATE, banner } }))
+          .bottomCentre ?? [];
+      return use ? bottomCentreKey(use) : null;
+    };
+
+    expect(keyOf("tile")).toBe("tile");
+    expect(keyOf("locate")).toBe("locate");
+  });
+});
+
 describe("the words of the chrome's parts", () => {
   const base = {
     messages,

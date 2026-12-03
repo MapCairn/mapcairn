@@ -69,12 +69,16 @@ export interface TourCardBehaviour {
   release(): void;
 }
 
-/** What the ring on a step's control was made from, and the control it is on. */
+/**
+ * What the last look for a step's control was made from, and the control it
+ * found: null when the control was not on the page, which is remembered too,
+ * so a control that appears later does not get a ring until an input changes.
+ */
 interface Ring {
   readonly target: string;
   readonly elementFor: FocusTargets["element"];
   readonly reducedMotion: boolean;
-  readonly element: HTMLElement;
+  readonly element: HTMLElement | null;
 }
 
 /** Makes the behaviour of one tour card, which the owner keeps for as long as the card lasts. */
@@ -114,7 +118,7 @@ export function createTourCardBehaviour(): TourCardBehaviour {
     ring.reducedMotion === reducedMotion;
 
   const removeRing = (): void => {
-    ring?.element.removeAttribute("data-tour-highlight");
+    ring?.element?.removeAttribute("data-tour-highlight");
     ring = null;
   };
 
@@ -124,21 +128,21 @@ export function createTourCardBehaviour(): TourCardBehaviour {
       return;
     }
     removeRing();
-    const element = target ? inputs.elementFor(target) : null;
-    if (!target || !element) {
+    if (!target) {
       return;
     }
-    element.setAttribute("data-tour-highlight", "true");
-    element.scrollIntoView({
-      block: "nearest",
-      behavior: inputs.reducedMotion ? "auto" : "smooth",
-    });
+    const element = inputs.elementFor(target);
     ring = {
       target,
       elementFor: inputs.elementFor,
       reducedMotion: inputs.reducedMotion,
       element,
     };
+    element?.setAttribute("data-tour-highlight", "true");
+    element?.scrollIntoView({
+      block: "nearest",
+      behavior: inputs.reducedMotion ? "auto" : "smooth",
+    });
   };
 
   return {
