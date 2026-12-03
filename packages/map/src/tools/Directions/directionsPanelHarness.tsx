@@ -7,9 +7,11 @@
  * this.
  */
 import { useId } from "react";
-import { useChromeGeometry } from "../../chrome/layoutContext";
-import { WiredSheet } from "../../chrome/MapChrome/chromeTestHarness";
-import { useSheetFeed } from "../../chrome/Sheet";
+import {
+  useTestChromeGeometry,
+  useTestSheetFeed,
+  WiredSheet,
+} from "../../chrome/MapChrome/chromeTestHarness";
 import { useReadingDirection } from "../../hooks/useReadingDirection";
 import { useMap } from "../../host";
 import { useMessages } from "../../services";
@@ -21,14 +23,14 @@ const noop = () => {};
 /** The Directions panel in an open sheet. */
 export function DirectionsPanel(props: DirectionsPartProps) {
   const services = useDirectionsServices(
-    useChromeGeometry(),
+    useTestChromeGeometry(),
     useMap(),
     useReadingDirection(),
   );
   const directions = directionsPart(props, services);
   const id = useId();
   const { t } = useMessages();
-  const feed = useSheetFeed();
+  const feed = useTestSheetFeed();
   return (
     <WiredSheet
       {...feed}

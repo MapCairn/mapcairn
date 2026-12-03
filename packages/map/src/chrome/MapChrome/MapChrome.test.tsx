@@ -21,9 +21,8 @@ import {
 import { privateElements } from "../../lit/privateElements";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui";
-import { type ChromeLayoutValue, useChromeLayout } from "../layoutContext";
-import { useSheetFeed } from "../Sheet";
-import { type ChromeSurfaceValue, useChromeSurface } from "./chromeSurface";
+import type { SheetFeed } from "../Sheet";
+import type { ChromeSession } from "./chromeSession";
 import {
   mockRect,
   OwnedChrome,
@@ -46,14 +45,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** Captures the context values the chrome provides to its slots. */
-let layoutValue: ChromeLayoutValue;
-let surfaceValue: ChromeSurfaceValue;
-function Probe() {
-  layoutValue = useChromeLayout();
-  surfaceValue = useChromeSurface();
-  return <span>probe</span>;
-}
+/** The session the chrome under test is measured by, and what it says now. */
+let session: ChromeSession;
+const chromeState = () => session.getState();
 
 type OwnedProps = OwnedChromeProps;
 
@@ -62,7 +56,10 @@ function chrome(props: Partial<OwnedProps> = {}) {
     <OwnedChrome
       background={<div data-testid="map">map</div>}
       topStart={<div>search</div>}
-      endStack={<Probe />}
+      endStack={<div>end stack</div>}
+      onSession={(made) => {
+        session = made;
+      }}
       bottomStart={<div>scale</div>}
       bottomEnd={<div>credits</div>}
       bottomCentre={<div>toolbar</div>}
@@ -257,31 +254,21 @@ describe("MapChrome structure", () => {
 describe("MapChrome layout", () => {
   it("measures its container and chooses the layout", () => {
     mount();
-    expect(layoutValue.layout).toBe("sheet");
+    expect(chromeState().layout).toBe("sheet");
 
     resize(390, 800);
-    expect(layoutValue.viewport).toEqual({ width: 390, height: 800 });
-    expect(layoutValue.layout).toBe("sheet");
+    expect(chromeState().width).toBe(390);
+    expect(chromeState().height).toBe(800);
+    expect(chromeState().layout).toBe("sheet");
     expect(root()).toHaveAttribute("data-layout", "sheet");
     expect(cssVar(chromeVars.width)).toBe("390px");
 
     resize(1024, 768);
-    expect(layoutValue.layout).toBe("panel");
+    expect(chromeState().layout).toBe("panel");
     expect(root()).toHaveAttribute("data-layout", "panel");
 
     resize(700, 420);
-    expect(layoutValue.layout).toBe("panel");
-  });
-
-  it("passes the pointer preference through", () => {
-    const services = createFakeServices();
-    services.fakes.preferences.set({ finePointer: false });
-    mount({}, services);
-    expect(layoutValue.finePointer).toBe(false);
-    act(() => {
-      services.fakes.preferences.set({ finePointer: true });
-    });
-    expect(layoutValue.finePointer).toBe(true);
+    expect(chromeState().layout).toBe("panel");
   });
 
   it("publishes where the top-start slot ends, for the side panel", () => {
@@ -295,7 +282,7 @@ describe("MapChrome layout", () => {
     resize(390, 800);
     // Bottom row starts at 800 - 12 - 44 = 744; minus the 12 px gap, minus
     // the stack's top at 72.
-    expect(surfaceValue.endStackMaxHeight).toBe(744 - 12 - 72);
+    expect(chromeState().endStackMaxHeight).toBe(744 - 12 - 72);
     expect(cssVar(chromeVars.endStackMaxHeight)).toBe(`${744 - 12 - 72}px`);
     // Room for the credits popover: from the stack's bottom (372) to the
     // bottom-end slot's top, less the gap.
@@ -375,8 +362,8 @@ describe("MapChrome layout", () => {
     });
     const top = 800 - heights.half;
     act(() => {
-      layoutValue.publishSheetTop(top);
-      surfaceValue.publishSheetDetent("half");
+      session.publishSheetTop(top);
+      session.publishSheetDetent("half");
     });
     const { bottomEndTranslateY: lift } = computeBottomSlotLayout({
       layout: "sheet",
@@ -429,8 +416,8 @@ describe("MapChrome layout", () => {
     });
     const top = 800 - heights.half;
     act(() => {
-      layoutValue.publishSheetTop(top);
-      surfaceValue.publishSheetDetent("half");
+      session.publishSheetTop(top);
+      session.publishSheetDetent("half");
     });
     const expected = computeBottomSlotLayout({
       layout: "sheet",
@@ -447,19 +434,19 @@ describe("MapChrome layout", () => {
     );
     expect(root()).toHaveAttribute("data-hide-bottom", "false");
     // The end stack now stops above the lifted bottom row.
-    expect(surfaceValue.endStackMaxHeight).toBe(
+    expect(chromeState().endStackMaxHeight).toBe(
       744 + expected.bottomEndTranslateY - 12 - 72,
     );
 
     act(() => {
-      layoutValue.publishSheetTop(12);
-      surfaceValue.publishSheetDetent("full" satisfies SheetDetent);
+      session.publishSheetTop(12);
+      session.publishSheetDetent("full" satisfies SheetDetent);
     });
     expect(root()).toHaveAttribute("data-hide-bottom", "true");
 
     act(() => {
-      layoutValue.publishSheetTop(null);
-      surfaceValue.publishSheetDetent(null);
+      session.publishSheetTop(null);
+      session.publishSheetDetent(null);
     });
     expect(cssVar(chromeVars.bottomLift)).toBe("0px");
     expect(root()).toHaveAttribute("data-hide-bottom", "false");
@@ -480,15 +467,15 @@ describe("MapChrome layout", () => {
       insetBottom: 0,
     });
     act(() => {
-      layoutValue.publishSheetTop(568 - heights.half);
-      surfaceValue.publishSheetDetent("half");
+      session.publishSheetTop(568 - heights.half);
+      session.publishSheetDetent("half");
     });
     expect(slot("tour")).toHaveAttribute("data-crowded", "true");
     expect(slot("tour")).toHaveAttribute("inert");
 
     act(() => {
-      layoutValue.publishSheetTop(null);
-      surfaceValue.publishSheetDetent(null);
+      session.publishSheetTop(null);
+      session.publishSheetDetent(null);
     });
     expect(slot("tour")).toHaveAttribute("data-crowded", "false");
   });
@@ -501,8 +488,8 @@ describe("MapChrome layout", () => {
       insetBottom: 0,
     });
     act(() => {
-      layoutValue.publishSheetTop(844 - heights.half);
-      surfaceValue.publishSheetDetent("half");
+      session.publishSheetTop(844 - heights.half);
+      session.publishSheetDetent("half");
     });
     expect(slot("tour")).toHaveAttribute("data-crowded", "false");
   });
@@ -527,10 +514,10 @@ describe("MapChrome layout", () => {
   it("tells the tour card its slot is hidden while the sheet is modal, and shown again after", () => {
     const view = mount({ tour: <div>tour</div>, modal: true });
     resize(390, 800, 190);
-    expect(surfaceValue.tourHidden).toBe(true);
+    expect(chromeState().tourHidden).toBe(true);
     expect(slot("tour")).toHaveAttribute("inert");
     view.rerenderChrome({ modal: false });
-    expect(surfaceValue.tourHidden).toBe(false);
+    expect(chromeState().tourHidden).toBe(false);
   });
 
   it("raises the start and end slots above the bottom-centre slot by its own height, in the observer's callback, and not the slot itself", () => {
@@ -572,7 +559,7 @@ describe("MapChrome layout", () => {
       expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
       expect(cssVar(chromeVars.bottomEndRaise)).toBe("0px");
       // Nothing is lifted, so the end stack keeps the room it had without the toolbar.
-      expect(surfaceValue.endStackMaxHeight).toBe(900 - 72 - (44 + 12) - 12);
+      expect(chromeState().endStackMaxHeight).toBe(900 - 72 - (44 + 12) - 12);
     });
 
     it("rises over a toolbar that spans its width, by the toolbar's height and the gap", () => {
@@ -762,7 +749,7 @@ describe("MapChrome layout", () => {
         // The panel at the right asks 372 px of the readout and half of that of
         // the toolbar, both towards the left.
         act(() => {
-          surfaceValue.publishPanelEdge(372);
+          session.publishPanelEdge(372);
         });
       }
 
@@ -792,7 +779,7 @@ describe("MapChrome layout", () => {
       expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
       // The panel asks the readout to move 372 px along, and the toolbar half of that.
       act(() => {
-        surfaceValue.publishPanelEdge(372);
+        session.publishPanelEdge(372);
       });
       expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(150 + 12)}px`);
       expect(cssVar(chromeVars.bottomEndRaise)).toBe("0px");
@@ -808,7 +795,7 @@ describe("MapChrome layout", () => {
     });
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(40 + 12)}px`);
     // The end stack stops a gap above the raised row.
-    expect(surfaceValue.endStackMaxHeight).toBe(744 - 52 - 12 - 72);
+    expect(chromeState().endStackMaxHeight).toBe(744 - 52 - 12 - 72);
   });
 
   describe("the height the zoom group is judged by", () => {
@@ -849,9 +836,9 @@ describe("MapChrome layout", () => {
     it("leaves a status message out, so a message never shortens it", () => {
       mountStatusAboveToolbar();
       // The stack itself stops a gap above the row, which the whole slot lifts.
-      expect(surfaceValue.endStackMaxHeight).toBe(744 - (148 + 12) - 12 - 72);
+      expect(chromeState().endStackMaxHeight).toBe(744 - (148 + 12) - 12 - 72);
       // Without the message and its gap the slot is 100 px tall.
-      expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
+      expect(chromeState().endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
     it("reads where a toolbar sits through an element that adds no box, which has no place of its own", () => {
@@ -877,7 +864,7 @@ describe("MapChrome layout", () => {
       act(() => {
         observers.trigger();
       });
-      expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
+      expect(chromeState().endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
     it("reads through elements that add no box when one is inside another", () => {
@@ -904,7 +891,7 @@ describe("MapChrome layout", () => {
       act(() => {
         observers.trigger();
       });
-      expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
+      expect(chromeState().endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
     it("falls back to the element's own place when one that adds no box has drawn nothing yet", () => {
@@ -927,7 +914,7 @@ describe("MapChrome layout", () => {
       });
       // The message and its gap (48 px, to where the empty host starts) are
       // taken out of the slot's height, not 0 px as a host's own offset says.
-      expect(surfaceValue.endStackZoomHeight).toBe(648);
+      expect(chromeState().endStackZoomHeight).toBe(648);
     });
 
     it("reads a status message drawn through an element that adds no box, from the box it draws", () => {
@@ -951,7 +938,7 @@ describe("MapChrome layout", () => {
       act(() => {
         observers.trigger();
       });
-      expect(surfaceValue.endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
+      expect(chromeState().endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
     it("is the stack's own height when the slot holds only a message drawn through an element that adds no box", () => {
@@ -971,7 +958,7 @@ describe("MapChrome layout", () => {
       act(() => {
         observers.trigger();
       });
-      expect(surfaceValue.endStackZoomHeight).toBe(744 - 12 - 72);
+      expect(chromeState().endStackZoomHeight).toBe(744 - 12 - 72);
     });
 
     it("is the stack's own height when no status message is shown", () => {
@@ -982,8 +969,8 @@ describe("MapChrome layout", () => {
       act(() => {
         observers.trigger();
       });
-      expect(surfaceValue.endStackZoomHeight).toBe(
-        surfaceValue.endStackMaxHeight,
+      expect(chromeState().endStackZoomHeight).toBe(
+        chromeState().endStackMaxHeight,
       );
     });
 
@@ -1006,7 +993,7 @@ describe("MapChrome layout", () => {
         observers.trigger();
       });
       // The space before the message stays with the toolbar: 108 px remain.
-      expect(surfaceValue.endStackZoomHeight).toBe(744 - (108 + 12) - 12 - 72);
+      expect(chromeState().endStackZoomHeight).toBe(744 - (108 + 12) - 12 - 72);
     });
 
     it("is the stack's own height when the slot holds only a message and no row rises for it", () => {
@@ -1023,7 +1010,7 @@ describe("MapChrome layout", () => {
       act(() => {
         observers.trigger();
       });
-      expect(surfaceValue.endStackZoomHeight).toBe(744 - 12 - 72);
+      expect(chromeState().endStackZoomHeight).toBe(744 - 12 - 72);
     });
   });
 
@@ -1031,7 +1018,7 @@ describe("MapChrome layout", () => {
     mount();
     resize(1024, 768);
     act(() => {
-      surfaceValue.publishPanelEdge(372);
+      session.publishPanelEdge(372);
     });
     expect(cssVar(chromeVars.bottomStartX)).toBe("372px");
     expect(cssVar(chromeVars.bottomLift)).toBe("0px");
@@ -1040,26 +1027,26 @@ describe("MapChrome layout", () => {
   it("tells the surfaces where the side panel ends", () => {
     mount();
     resize(1024, 768);
-    expect(layoutValue.panelEdge).toBeNull();
+    expect(chromeState().panelEdge).toBeNull();
     act(() => {
-      surfaceValue.publishPanelEdge(372);
+      session.publishPanelEdge(372);
     });
-    expect(layoutValue.panelEdge).toBe(372);
+    expect(chromeState().panelEdge).toBe(372);
   });
 
   it("tells the surfaces of a side panel edge published as a slot mounts, before the chrome listens", () => {
     // A child's layout effect runs before the chrome's own, and with no
     // ResizeObserver no measurement follows to tell the surfaces later.
     vi.stubGlobal("ResizeObserver", undefined);
-    function PublishesOnMount() {
-      const { publishPanelEdge } = useChromeSurface();
+    function PublishesOnMount({ feed }: { feed: SheetFeed }) {
+      const { publishPanelEdge } = feed;
       useLayoutEffect(() => {
         publishPanelEdge(372);
       }, [publishPanelEdge]);
       return null;
     }
-    mount({ sheet: <PublishesOnMount /> });
-    expect(layoutValue.panelEdge).toBe(372);
+    mount({ sheet: (feed: SheetFeed) => <PublishesOnMount feed={feed} /> });
+    expect(chromeState().panelEdge).toBe(372);
   });
 
   it("observes slots that appear later and re-measures when one goes", () => {
@@ -1099,14 +1086,14 @@ describe("MapChrome layout", () => {
       observers.trigger();
     });
     expect(root()).toHaveAttribute("data-layout", "panel");
-    expect(surfaceValue.endStackMaxHeight).toBe(744 - 12 - 12);
+    expect(chromeState().endStackMaxHeight).toBe(744 - 12 - 12);
   });
 
   it("keeps the narrow-screen default where ResizeObserver is missing", () => {
     vi.stubGlobal("ResizeObserver", undefined);
     mount();
-    expect(layoutValue.layout).toBe("sheet");
-    expect(surfaceValue.endStackMaxHeight).toBeNull();
+    expect(chromeState().layout).toBe("sheet");
+    expect(chromeState().endStackMaxHeight).toBeNull();
     expect(cssVar(chromeVars.bottomLift)).toBe("");
   });
 
@@ -1179,8 +1166,8 @@ describe("MapChrome map key slot", () => {
       inset: 12,
     }).bottomEndTranslateY;
     act(() => {
-      layoutValue.publishSheetTop(800 - heights.peek);
-      surfaceValue.publishSheetDetent("peek");
+      session.publishSheetTop(800 - heights.peek);
+      session.publishSheetDetent("peek");
     });
     expect(lift).toBeLessThan(0);
     // The key rides the sheet with the bottom row's own lift, which slides;
@@ -1286,10 +1273,10 @@ describe("MapChrome map key slot", () => {
   it("tells the layers how far up from the bottom edge the shown key reaches", () => {
     mount({ mapKey: <div>key</div> });
     resize(390, 800);
-    expect(layoutValue.mapKeyClearance).toBeNull();
+    expect(chromeState().mapKeyClearance).toBeNull();
     placeKey(60);
     // The key rests from 672 to 732, so its top is 800 - 672 above the bottom.
-    expect(layoutValue.mapKeyClearance).toBe(800 - 672);
+    expect(chromeState().mapKeyClearance).toBe(800 - 672);
   });
 
   it("tells the layers nothing about a key that has given way or is hidden at the full detent", () => {
@@ -1297,21 +1284,21 @@ describe("MapChrome map key slot", () => {
     resize(390, 800);
     placeKey(60);
     act(() => {
-      layoutValue.publishSheetTop(12);
-      surfaceValue.publishSheetDetent("full");
+      session.publishSheetTop(12);
+      session.publishSheetDetent("full");
     });
-    expect(layoutValue.mapKeyClearance).toBeNull();
+    expect(chromeState().mapKeyClearance).toBeNull();
     act(() => {
-      layoutValue.publishSheetTop(null);
-      surfaceValue.publishSheetDetent(null);
+      session.publishSheetTop(null);
+      session.publishSheetDetent(null);
     });
-    expect(layoutValue.mapKeyClearance).toBe(800 - 672);
+    expect(chromeState().mapKeyClearance).toBe(800 - 672);
     place("bottom-centre", 150, 406);
     act(() => {
       observers.trigger();
     });
     expect(slot("map-key")).toHaveAttribute("data-crowded", "true");
-    expect(layoutValue.mapKeyClearance).toBeNull();
+    expect(chromeState().mapKeyClearance).toBeNull();
   });
 
   it("sets nothing while the slot has no size, as when no layer has a key", () => {
@@ -1323,14 +1310,8 @@ describe("MapChrome map key slot", () => {
   });
 });
 
-describe("chrome internals outside a MapChrome", () => {
-  it("give harmless defaults and well-formed variable references", () => {
-    render(<Probe />);
-    expect(surfaceValue.endStackMaxHeight).toBeNull();
-    expect(() => {
-      surfaceValue.publishSheetDetent("full");
-      surfaceValue.publishPanelEdge(10);
-    }).not.toThrow();
+describe("chromeVar", () => {
+  it("writes a well-formed variable reference", () => {
     expect(chromeVar(chromeVars.width, "0px")).toBe("var(--chrome-width, 0px)");
   });
 });
@@ -1340,23 +1321,20 @@ describe("MapChrome with a real Sheet", () => {
     await privateElements.define();
   });
 
-  function SheetHarness({ detent }: { detent: SheetDetent }) {
-    const feed = useSheetFeed();
-    return (
-      <WiredSheet
-        {...feed}
-        id="options"
-        open
-        title="Map options"
-        detent={detent}
-        onClose={() => {}}
-        onDetentChange={() => {}}
-      />
-    );
-  }
+  const sheetAt = (detent: SheetDetent) => (feed: SheetFeed) => (
+    <WiredSheet
+      {...feed}
+      id="options"
+      open
+      title="Map options"
+      detent={detent}
+      onClose={() => {}}
+      onDetentChange={() => {}}
+    />
+  );
 
   it("rides the bottom slots above the sheet it renders", () => {
-    const { rerenderChrome } = mount({ sheet: <SheetHarness detent="half" /> });
+    const { rerenderChrome } = mount({ sheet: sheetAt("half") });
     resize(390, 800);
     const heights = computeDetentHeights({
       viewportHeight: 800,
@@ -1365,7 +1343,7 @@ describe("MapChrome with a real Sheet", () => {
     expect(cssVar(chromeVars.bottomLift)).toBe(
       `${800 - heights.half - 12 - 788}px`,
     );
-    rerenderChrome({ sheet: <SheetHarness detent="full" /> });
+    rerenderChrome({ sheet: sheetAt("full") });
     expect(root()).toHaveAttribute("data-hide-bottom", "true");
     expect(screen.getByRole("dialog", { name: "Map options" })).toHaveAttribute(
       "data-chrome",

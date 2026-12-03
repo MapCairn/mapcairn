@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { LatLng, PixelPoint, ReadingDirection } from "@mapcairn/core";
 import { useCallback } from "react";
-import type { ChromeGeometry } from "../../chrome/layoutContext";
+import type { ChromeGeometry } from "../../chrome/MapChrome";
 import type { MapContextValue } from "../../host";
 import { freeCentre } from "../../layers/reveal";
 import { freeCentrePixel, freeCentrePosition } from "./freeCentreTarget";

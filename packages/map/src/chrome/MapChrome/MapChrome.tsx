@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
-import { usePreferences } from "../../services";
-import { ChromeLayoutProvider, type ChromeLayoutValue } from "../layoutContext";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import type { SlotName } from "./chromeMeasure";
 import type { ChromeSession, ChromeState } from "./chromeSession";
-import { ChromeSurfaceContext, type ChromeSurfaceValue } from "./chromeSurface";
 import * as styles from "./MapChrome.css";
 
 /** Props for {@link MapChrome}. */
@@ -88,9 +85,9 @@ export interface MapChromeProps {
  *   its slot name; the sheet carries its own `data-chrome="sheet"`.
  * - The session's observer measures the container (which already reflects the
  *   visual viewport) and the slots. From that it chooses the layout, which
- *   this component gives `ChromeLayoutProvider` with the viewport and the
- *   pointer preference, and sets the `chromeVars` on the root with CSSOM:
- *   never a `style` attribute, because production CSP is `style-src 'self'`.
+ *   the session's owner reads and hands to the parts that need it, and sets the
+ *   `chromeVars` on the root with CSSOM: never a `style` attribute, because
+ *   production CSP is `style-src 'self'`.
  * - The sheet publishes its top edge (`publishSheetTop`) and detent, and the
  *   side panel its right edge, to the session. Whatever is shown in
  *   bottom-centre, a toolbar first, is an obstruction too, measured from its
@@ -124,7 +121,6 @@ export function MapChrome({
 }: MapChromeProps) {
   const Background = mainLandmark ? "main" : "div";
   const rootRef = useRef<HTMLDivElement>(null);
-  const { finePointer } = usePreferences();
 
   // Subscribing, `drawn` and `setModal` are the session owner's
   // (`useChromeState`). This runs first, because it is in a descendant of the
@@ -166,33 +162,6 @@ export function MapChrome({
     }
   }, [presence, session]);
 
-  const { width, height } = state;
-  const viewport = useMemo(() => ({ width, height }), [width, height]);
-
-  const { layout, panelEdge, mapKeyClearance } = state;
-  const layoutValue = useMemo<ChromeLayoutValue>(
-    () => ({
-      layout,
-      viewport,
-      finePointer,
-      panelEdge,
-      mapKeyClearance,
-      publishSheetTop: session.publishSheetTop,
-    }),
-    [layout, viewport, finePointer, panelEdge, mapKeyClearance, session],
-  );
-  const { endStackMaxHeight, endStackZoomHeight, tourHidden } = state;
-  const surfaceValue = useMemo<ChromeSurfaceValue>(
-    () => ({
-      publishSheetDetent: session.publishSheetDetent,
-      publishPanelEdge: session.publishPanelEdge,
-      endStackMaxHeight,
-      endStackZoomHeight,
-      tourHidden,
-    }),
-    [endStackMaxHeight, endStackZoomHeight, tourHidden, session],
-  );
-
   const slot = (
     name: SlotName,
     className: string,
@@ -210,50 +179,46 @@ export function MapChrome({
     );
 
   return (
-    <ChromeLayoutProvider value={layoutValue}>
-      <ChromeSurfaceContext.Provider value={surfaceValue}>
+    <div
+      ref={rootRef}
+      data-chrome-root=""
+      data-testid="map-chrome"
+      data-layout={state.layout}
+      data-hide-bottom={state.hideBottom ? "true" : "false"}
+      className={styles.root}
+    >
+      {slot("top-start", styles.topStart, topStart)}
+      {tour == null ? null : (
         <div
-          ref={rootRef}
-          data-chrome-root=""
-          data-testid="map-chrome"
-          data-layout={layout}
-          data-hide-bottom={state.hideBottom ? "true" : "false"}
-          className={styles.root}
+          ref={session.slotRef("tour")}
+          data-chrome="tour"
+          data-side={tourSide}
+          data-crowded={state.tourCrowded ? "true" : "false"}
+          className={styles.tour}
+          inert={state.tourHidden}
         >
-          {slot("top-start", styles.topStart, topStart)}
-          {tour == null ? null : (
-            <div
-              ref={session.slotRef("tour")}
-              data-chrome="tour"
-              data-side={tourSide}
-              data-crowded={state.tourCrowded ? "true" : "false"}
-              className={styles.tour}
-              inert={tourHidden}
-            >
-              {tour}
-            </div>
-          )}
-          {slot("end-stack", styles.endStack, endStack)}
-          {sheet}
-          <Background className={styles.background} inert={modal}>
-            {background}
-          </Background>
-          {mapKey == null ? null : (
-            <div
-              ref={session.slotRef("map-key")}
-              data-chrome="map-key"
-              data-crowded={state.mapKeyCrowded ? "true" : "false"}
-              className={styles.mapKey}
-              inert={modal || state.mapKeyCrowded}
-            >
-              {mapKey}
-            </div>
-          )}
-          {slot("bottom-start", styles.bottomStart, bottomStart)}
-          {slot("bottom-centre", styles.bottomCentre, bottomCentre)}
-          {slot("bottom-end", styles.bottomEnd, bottomEnd)}
+          {tour}
         </div>
-      </ChromeSurfaceContext.Provider>
-    </ChromeLayoutProvider>
+      )}
+      {slot("end-stack", styles.endStack, endStack)}
+      {sheet}
+      <Background className={styles.background} inert={modal}>
+        {background}
+      </Background>
+      {mapKey == null ? null : (
+        <div
+          ref={session.slotRef("map-key")}
+          data-chrome="map-key"
+          data-crowded={state.mapKeyCrowded ? "true" : "false"}
+          className={styles.mapKey}
+          inert={modal || state.mapKeyCrowded}
+        >
+          {mapKey}
+        </div>
+      )}
+      {slot("bottom-start", styles.bottomStart, bottomStart)}
+      {slot("bottom-centre", styles.bottomCentre, bottomCentre)}
+      {slot("bottom-end", styles.bottomEnd, bottomEnd)}
+    </div>
   );
 }
