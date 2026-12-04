@@ -41,7 +41,7 @@ jobs:
       # separate boot step here. Scores run against real, un-mocked basemap
       # tile requests (unlike the Playwright e2e suite, which mocks them)
       # since Lighthouse is meant to reflect what a real visitor experiences.
-      # lighthouserc.json asserts all four categories on `/` (performance at
+      # lighthouserc.json asserts all four categories on `/` and `/privacy` (performance at
       # 0.95, the rest at 1) as errors. On `/map`, whose real tile requests vary
       # with the network, accessibility and SEO are errors at 1 and
       # `performance` (0.95) and best practices (1) only warn, so that variance

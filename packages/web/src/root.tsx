@@ -115,8 +115,7 @@ export function Layout({ children }: { readonly children: ReactNode }) {
  * Keeps `<html lang dir>` on a page's fixed language after client navigation.
  * The server render and pre-paint script already preserve it on first load. A
  * page that follows the visitor's language is kept in step instead by
- * `HostDocument` on the playground, the privacy page and the style guide's
- * pages.
+ * `HostDocument` on the playground and the style guide's pages.
  */
 function FixedDocumentLanguage() {
   const fixed = fixedPageLanguage(useMatches());

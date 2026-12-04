@@ -17,7 +17,8 @@ function getPageReporter(): BeaconErrorReporter {
 
 /**
  * Starts reporting uncaught client errors and unhandled rejections to
- * `/log-error`. Called once from `entry.client.tsx`, before hydration.
+ * `/log-error`. Called once from `entry.client.tsx`, before hydration, and from
+ * the browser module of a page the Worker renders (`host/startHostPage.ts`).
  * @returns A function that stops reporting.
  */
 export function installErrorReporting(): () => void {

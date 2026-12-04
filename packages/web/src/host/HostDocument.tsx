@@ -13,8 +13,10 @@ import {
  * Keeps the document's `lang`, `dir` and tab title in step with the language
  * the host's own pages speak, which they read from the host's message store.
  * Mount it once inside a {@link HostProvider}, on each of the host's pages:
- * the privacy page, the playground and the style guide's pages, where the map
- * element reads the same settings and the same message store.
+ * the playground and the style guide's pages, where the map element reads the
+ * same settings and the same message store. The privacy page and the error
+ * pages the Worker renders do the same job in plain TypeScript
+ * (`host/startHostPage.ts`).
  */
 export function HostDocument() {
   const messages = useHostMessages();
