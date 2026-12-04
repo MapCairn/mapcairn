@@ -43,9 +43,11 @@ describe("reactRouterPaths", () => {
     }
   });
 
-  it("names no page that has moved to the Worker", () => {
+  it("names no page that has moved to the Worker, nor the index's data request", () => {
     const paths = reactRouterPaths("e2e");
     for (const moved of [
+      "/",
+      "/_root.data",
       "/privacy",
       "/log-error",
       "/robots.txt",
@@ -60,7 +62,6 @@ describe("reactRouterPaths", () => {
 
   it("includes the data requests React Router makes for each page, and its manifest, so a loader's data is still served", () => {
     const paths = reactRouterPaths("production");
-    expect(paths).toContain("/_root.data");
     expect(paths).toContain("/map.data");
     expect(paths).toContain("/__manifest");
   });

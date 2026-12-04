@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
@@ -43,11 +44,11 @@ const SIZE_CLASS = {
 function PlateCredits({ id }: { readonly id: CaptureSubjectId }) {
   const credits = plateCredits(id);
   return (
-    <span className={styles.plateCredits}>
+    <span class={styles.plateCredits}>
       {PLATE_CREDITS_LEAD}{" "}
       {credits.map((credit, index) => (
         <span key={credit.text}>
-          <a className={styles.link} href={credit.href}>
+          <a class={styles.link} href={credit.href}>
             {credit.text}
           </a>
           {index < credits.length - 1 ? ", " : "."}
@@ -68,13 +69,13 @@ function PlateFrame({ size }: { readonly size: keyof typeof DEMO_PLATES }) {
   const subject = captureSubject(id);
   return (
     <div
-      className={`${styles.plateFrame} ${SIZE_CLASS[size]}`}
+      class={`${styles.plateFrame} ${SIZE_CLASS[size]}`}
       data-testid={`plate-${id}`}
     >
       {CAPTURE_THEMES.map((theme) => (
         <img
           key={theme}
-          className={`${styles.plateImage} ${THEME_CLASS[theme]}`}
+          class={`${styles.plateImage} ${THEME_CLASS[theme]}`}
           src={PICTURES[id][theme]}
           width={subject.width}
           height={subject.height}
@@ -99,10 +100,10 @@ function PlateFrame({ size }: { readonly size: keyof typeof DEMO_PLATES }) {
  */
 export function DemoFigure() {
   return (
-    <figure className={styles.demo} data-testid="demo">
+    <figure class={styles.demo} data-testid="demo">
       <PlateFrame size="narrow" />
       <PlateFrame size="wide" />
-      <figcaption className={styles.plateCaption}>
+      <figcaption class={styles.plateCaption}>
         <span>{PLATES[DEMO_PLATES.wide].caption}</span>
         <PlateCredits id={DEMO_PLATES.wide} />
       </figcaption>

@@ -1,13 +1,14 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { visuallyHidden } from "../VisuallyHidden/VisuallyHidden.css";
 import { LiveRegions } from "./LiveRegions";
 
 describe("LiveRegions", () => {
   it("draws one polite status and one assertive alert, empty and hidden from sight", () => {
-    render(<LiveRegions />);
+    document.body.innerHTML = (<LiveRegions />).toString() as string;
     const polite = screen.getByTestId("live-region-polite");
     const assertive = screen.getByTestId("live-region-assertive");
     expect(polite).toHaveAttribute("role", "status");

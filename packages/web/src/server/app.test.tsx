@@ -2,7 +2,11 @@
 // Copyright MapCairn contributors
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import testAssets from "../../workers/testPageAssets";
+import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
+import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
+import { THEME_BOOTSTRAP_SCRIPT } from "../app/themeBootstrap";
 import { SECURITY_HEADERS } from "../constants/securityHeaders";
+import { RELEASE } from "../product/releaseFacts.server";
 import { type AppDependencies, createApp } from "./app";
 import { TEXT_ROUTES } from "./textRoutes";
 
@@ -120,6 +124,145 @@ describe("the privacy page", () => {
   });
 });
 
+/** The scripts of a page: attribute text and body. */
+function scriptTags(html: string): { attributes: string; body: string }[] {
+  return [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map(
+    ([, attributes, body]) => ({
+      attributes: attributes ?? "",
+      body: body ?? "",
+    }),
+  );
+}
+
+describe("the product page", () => {
+  it("is HTML, never cached without revalidation, with the security headers and a policy whose nonce no script of the page carries", async () => {
+    const response = await get("/");
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("text/html");
+    expect(response.headers.get("Cache-Control")).toBe("no-cache");
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+      if (name !== "Content-Security-Policy") {
+        expect(response.headers.get(name), name).toBe(value);
+      }
+    }
+    expect(policyNonce(response)).toBeDefined();
+    expect(scriptNonces(await response.text())).toEqual([]);
+  });
+
+  it("uses a fresh nonce for each request", async () => {
+    expect(policyNonce(await get("/"))).not.toBe(policyNonce(await get("/")));
+  });
+
+  it("is English whatever the visitor chose, and says so for the theme script to leave alone", async () => {
+    const html = await (await get("/")).text();
+
+    expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(html).toContain(
+      '<html lang="en-GB" dir="ltr" data-fixed-language="true">',
+    );
+    expect(html).not.toContain("<template");
+  });
+
+  it("loads no script file and no chunk, only its stylesheets", async () => {
+    const html = await (await get("/")).text();
+
+    expect(html).not.toMatch(/<script[^>]* src=/);
+    expect(html).not.toContain("modulepreload");
+    expect(html).toContain(`href="${testAssets.product.css[0]}"`);
+    expect(html).not.toContain(testAssets.product.script);
+  });
+
+  it("carries exactly the three inline scripts the policy hashes, and the structured data", async () => {
+    const html = await (await get("/")).text();
+    const inline = scriptTags(html).filter(
+      ({ attributes }) => !attributes.includes("application/ld+json"),
+    );
+
+    expect(inline.map(({ body }) => body)).toEqual([
+      THEME_BOOTSTRAP_SCRIPT,
+      MAP_LINK_REDIRECT_SCRIPT,
+      COPY_CODE_SCRIPT,
+    ]);
+    for (const { attributes } of inline) {
+      expect(attributes).toBe("");
+    }
+    expect(html).toContain('<script type="application/ld+json">');
+  });
+
+  it("has its own title, canonical address and Markdown alternate", async () => {
+    const html = await (await get("/")).text();
+
+    expect(html).toContain(
+      "<title>MapCairn | Open-source SDK for accessible map applications</title>",
+    );
+    expect(html).toContain(
+      '<link rel="canonical" href="https://mapcairn.com/"/>',
+    );
+    const alternate = html.match(/<link [^>]*rel="alternate"[^>]*>/)?.[0] ?? "";
+    expect(alternate).toContain('type="text/markdown"');
+    expect(alternate).toContain('href="/index.md"');
+    expect(alternate).toContain('title="MapCairn product page as Markdown"');
+  });
+
+  it("names the latest release the changelog holds", async () => {
+    const html = await (await get("/")).text();
+
+    expect(html).toContain(`The latest release is ${RELEASE.version}`);
+  });
+
+  it.each(["/", "//", "/?utm=1"])("is served at %s", async (path) => {
+    const response = await get(path);
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('data-testid="product-page"');
+  });
+
+  it("answers HEAD with the headers and no body", async () => {
+    const response = await get("/", { method: "HEAD" });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("text/html");
+    expect(await response.text()).toBe("");
+  });
+
+  it("answers any other method with 405 and Allow, and does not log it", async () => {
+    for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
+      const response = await get("/", { method, body: "{}" });
+      expect(response.status, method).toBe(405);
+      expect(response.headers.get("Allow"), method).toBe("GET, HEAD");
+    }
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(reactRouter).not.toHaveBeenCalled();
+  });
+
+  it("is never handed to React Router", async () => {
+    await get("/");
+    await get("/_root.data");
+
+    expect(reactRouter).not.toHaveBeenCalled();
+  });
+
+  it("shows the bilingual error page in 500, logged once, when it cannot be drawn", async () => {
+    const withoutProduct = { ...testAssets, product: undefined };
+
+    const response = await get(
+      "/",
+      {},
+      app({ pageAssets: withoutProduct as never }),
+    );
+    const html = await response.text();
+
+    expect(response.status).toBe(500);
+    expect(html).toContain('data-testid="error-page"');
+    expect(html).toContain('<template data-language="af">');
+    expect(html).toContain("data-reload");
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('page assets of "product"'),
+    );
+  });
+});
+
 describe("the text files", () => {
   it.each(TEXT_ROUTES)(
     "$path is served with its type and cached",
@@ -156,7 +299,7 @@ describe("the text files", () => {
 });
 
 describe("the paths React Router serves", () => {
-  it.each(["/", "/map", "/_root.data", "/map.data", "/__manifest"])(
+  it.each(["/map", "/map.data", "/__manifest"])(
     "hands %s to it, with the request unchanged",
     async (path) => {
       const request = new Request(`https://mapcairn.com${path}`);
@@ -168,7 +311,7 @@ describe("the paths React Router serves", () => {
   );
 
   it("hands it a POST to a page it serves, so it gives its own answer", async () => {
-    await get("/", { method: "POST", body: "{}" });
+    await get("/map", { method: "POST", body: "{}" });
 
     expect(reactRouter).toHaveBeenCalledTimes(1);
   });
@@ -268,7 +411,7 @@ describe("the way a path is matched, as React Router matched it", () => {
     },
   );
 
-  it.each(["/map/", "/MAP", "/Map/", "//"])(
+  it.each(["/map/", "/MAP", "/Map/"])(
     "hands %s to React Router, with the request as it came",
     async (path) => {
       const request = new Request(`https://mapcairn.com${path}`);

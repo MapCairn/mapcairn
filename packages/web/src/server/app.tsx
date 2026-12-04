@@ -4,8 +4,9 @@
 import { Hono } from "hono";
 import { CLIENT_ERROR_REPORT_PATH } from "../constants/clientErrorReporting";
 import { generateNonce } from "../constants/securityHeaders";
-import { PRIVACY_PATH } from "../constants/siteConfig";
+import { PRIVACY_PATH, PRODUCT_PATH } from "../constants/siteConfig";
 import { answerHealth, HEALTH_PATH } from "../healthCheck";
+import { RELEASE } from "../product/releaseFacts.server";
 import { describeServerError } from "../serverErrors";
 import { offeredCatalogues } from "./catalogues";
 import { answerClientErrorReport } from "./logError";
@@ -18,6 +19,7 @@ import type {
 } from "./pageAssets";
 import { ErrorDocument } from "./pages/ErrorDocument";
 import { PrivacyDocument } from "./pages/PrivacyDocument";
+import { ProductDocument } from "./pages/ProductDocument";
 import { reactRouterPaths } from "./reactRouterPaths";
 import { type JsxElement, renderDocument } from "./render";
 import { pageResponse, withSecurityHeaders } from "./response";
@@ -47,7 +49,7 @@ const SERVER_ERROR = 500;
 
 /**
  * The Worker's app: it answers `/health`, redirects a page that has moved,
- * serves the pages and text files it renders itself, hands React Router the
+ * serves the pages (the product page, the privacy page) and text files it renders itself, hands React Router the
  * paths still on it (`reactRouterPaths`) and answers anything else with the
  * not-found page.
  *
@@ -132,6 +134,17 @@ export function createApp(deps: AppDependencies): Hono {
       status: METHOD_NOT_ALLOWED,
       headers: { Allow: allow },
     });
+
+  app.get(PRODUCT_PATH, () =>
+    page((nonce) => (
+      <ProductDocument
+        nonce={nonce}
+        assets={assetsFor("product")}
+        release={RELEASE}
+      />
+    )),
+  );
+  app.all(PRODUCT_PATH, notAllowed(READ_METHODS));
 
   app.get(PRIVACY_PATH, async () => {
     const catalogues = await offeredCatalogues();

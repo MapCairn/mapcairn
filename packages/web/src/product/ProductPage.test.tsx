@@ -3,8 +3,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { compositeOver, contrastRatio, tokenValues } from "@mapcairn/theme";
-import { render, screen, within } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
@@ -12,7 +11,6 @@ import { DOCS_URL } from "../constants/siteConfig";
 import { CAPTURE_SUBJECTS, CAPTURE_THEMES } from "./captureSubjects";
 import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
 import { llmsFullText, llmsText } from "./llmsText";
-import { ProductPage } from "./ProductPage";
 import * as styles from "./ProductPage.css";
 import {
   CAIRN_LINE,
@@ -35,6 +33,7 @@ import {
   REPOSITORY_PAGES,
 } from "./productContent";
 import { productMarkdown } from "./productMarkdown";
+import { productPageHtml, renderProductPage } from "./productPageDom";
 
 const REPO = "https://github.com/MapCairn/mapcairn";
 const MASTODON = "https://en.osm.town/@mapcairn";
@@ -94,7 +93,7 @@ const MAIN_CODE =
 function renderPage(
   release: { readonly version: string; readonly date: string } = RELEASE,
 ) {
-  return render(<ProductPage release={release} />);
+  return renderProductPage(release);
 }
 
 /** The page's polite and assertive live regions. */
@@ -716,7 +715,7 @@ describe("the product page stands on its own", () => {
   });
 
   it("asks nothing of a third party: no image, frame, script source or stylesheet from elsewhere", () => {
-    const html = renderToStaticMarkup(<ProductPage release={RELEASE} />);
+    const html = productPageHtml();
     expect(html).not.toMatch(/<(iframe|link|object|embed)\b/);
     for (const [, source] of html.matchAll(/<img\b[^>]*\ssrc="([^"]*)"/g)) {
       expect(source, "an image's address").toMatch(/^\/(?!\/)/);
@@ -750,7 +749,7 @@ describe("the product page stands on its own", () => {
   });
 
   it("starts with the old map link redirect, exactly as its CSP hash allows", () => {
-    const html = renderToStaticMarkup(<ProductPage release={RELEASE} />);
+    const html = productPageHtml();
     expect(html).toContain(`<script>${MAP_LINK_REDIRECT_SCRIPT}</script>`);
     expect(html.indexOf("<script>")).toBeLessThan(html.indexOf("<a "));
   });
@@ -1130,7 +1129,7 @@ describe("the copy buttons' markup", () => {
   });
 
   it("renders the script that wires the buttons last, after the content", () => {
-    const html = renderToStaticMarkup(<ProductPage release={RELEASE} />);
+    const html = productPageHtml();
     expect(html.endsWith(`${COPY_CODE_SCRIPT}</script></div>`)).toBe(true);
   });
 

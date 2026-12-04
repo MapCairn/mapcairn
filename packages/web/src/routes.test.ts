@@ -39,15 +39,6 @@ describe("the route table", () => {
     vi.resetModules();
   });
 
-  it("keeps the product page outside the app layout, so it builds no services", async () => {
-    const routes = await routesFor("production");
-    const appLayout = find(routes, "./routes/app.tsx");
-    expect(routes.map((entry) => entry.file)).toContain("./routes/product.tsx");
-    expect(find(appLayout?.children ?? [], "./routes/product.tsx")).toBe(
-      undefined,
-    );
-  });
-
   it("puts /map in the app layout", async () => {
     for (const mode of ["production", "development", "e2e"]) {
       const appLayout = find(await routesFor(mode), "./routes/app.tsx");
@@ -59,6 +50,7 @@ describe("the route table", () => {
 
   it("holds no page or file the Worker serves itself", async () => {
     const served = [
+      "",
       "privacy",
       "log-error",
       "robots.txt",

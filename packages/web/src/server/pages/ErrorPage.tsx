@@ -7,11 +7,7 @@ import { ERROR_PAGE_COPY, type ErrorPageKind } from "../../app/errorPageCopy";
 import { PLAYGROUND_PATH } from "../../constants/siteConfig";
 import { LANGUAGE_ATTRIBUTE, RELOAD_ATTRIBUTE } from "../../host/pageMarkup";
 import { button } from "../../parts/Button/Button.css";
-import { icon } from "../../parts/Icon/Icon.css";
-
-/** Phosphor's arrow-clockwise in its regular weight, drawn inline as the host's other icons are. */
-const RELOAD_ICON_PATH =
-  "M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z";
+import { Icon } from "../Icon";
 
 /** The card in one language: what happened and what to do. */
 function ErrorCard({
@@ -33,16 +29,7 @@ function ErrorCard({
         </a>
       ) : (
         <button type="button" class={button} {...{ [RELOAD_ATTRIBUTE]: "" }}>
-          <svg
-            class={icon}
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 256 256"
-            fill="currentColor"
-            focusable="false"
-            aria-hidden="true"
-          >
-            <path d={RELOAD_ICON_PATH} />
-          </svg>
+          <Icon name="arrowClockwise" />
           {t("app.reload", {})}
         </button>
       )}

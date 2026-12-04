@@ -47,7 +47,6 @@ export const ICON_MIRRORING: Readonly<Record<string, IconMirroring>> = {
   FileXls: fixed("A pictogram of a file."),
   Link: fixed("A chain, not a direction."),
   Footprints: fixed("A pictogram of a thing, not a direction."),
-  Heart: fixed("A symmetric shape."),
   Hourglass: fixed("A symmetric shape."),
   Info: fixed("A letter in a circle."),
   Stack: fixed("A stack of sheets, not a direction."),

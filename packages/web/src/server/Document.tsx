@@ -31,6 +31,12 @@ export interface DocumentProps {
   readonly links?: readonly HeadLink[];
   /** The page's client entry, or nothing for a page that runs no script file. */
   readonly assets?: PageAssets;
+  /**
+   * Links the page's stylesheets and loads no script and no chunk, for a page
+   * that runs no script file but has styles to link (the product page). The
+   * dev server serves styles through the entry, so there it is still loaded.
+   */
+  readonly stylesOnly?: boolean;
   readonly children?: Child;
 }
 
@@ -96,8 +102,10 @@ export function Document({
   tags,
   links = [],
   assets,
+  stylesOnly = false,
   children,
 }: DocumentProps) {
+  const scripted = assets !== undefined && (!stylesOnly || assets.dev);
   return (
     <html
       lang={fixedLanguage ?? DEFAULT_LANGUAGE}
@@ -131,16 +139,18 @@ export function Document({
         {assets?.css.map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
-        {assets?.preload.map((href) => (
-          <link key={href} rel="modulepreload" href={href} />
-        ))}
+        {scripted
+          ? assets.preload.map((href) => (
+              <link key={href} rel="modulepreload" href={href} />
+            ))
+          : null}
       </head>
       <body>
         {children}
-        {assets?.dev ? (
+        {scripted && assets.dev ? (
           <script type="module" nonce={nonce} src={VITE_CLIENT} />
         ) : null}
-        {assets ? (
+        {scripted ? (
           <script type="module" nonce={nonce} src={assets.script} />
         ) : null}
       </body>

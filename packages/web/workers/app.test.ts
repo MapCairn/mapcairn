@@ -24,14 +24,25 @@ describe("worker fetch handler", () => {
 
   it("passes requests on the new domain through to the request handler unchanged", async () => {
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
     const response = await workerModule.default.fetch(request);
     expect(response.status).toBe(200);
   });
 
-  it("passes the request through to the request handler unmodified", async () => {
+  it("renders the product page itself, without asking the request handler", async () => {
     const workerModule = await import("./app");
     const request = new Request("https://mapcairn.com/");
+
+    const response = await workerModule.default.fetch(request);
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('data-testid="product-page"');
+    expect(requestHandlerMock).not.toHaveBeenCalled();
+  });
+
+  it("passes the request through to the request handler unmodified", async () => {
+    const workerModule = await import("./app");
+    const request = new Request("https://mapcairn.com/map");
 
     await workerModule.default.fetch(request);
 
@@ -46,7 +57,7 @@ describe("worker fetch handler", () => {
     const error = new Error("boom");
     requestHandlerMock.mockRejectedValueOnce(error);
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
 
     const response = await workerModule.default.fetch(request);
 
@@ -60,7 +71,7 @@ describe("worker fetch handler", () => {
       "../src/constants/securityHeaders"
     );
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
 
     const response = await workerModule.default.fetch(request);
 
@@ -80,7 +91,7 @@ describe("worker fetch handler", () => {
       }),
     );
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
 
     const response = await workerModule.default.fetch(request);
 
@@ -96,7 +107,7 @@ describe("worker fetch handler", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     requestHandlerMock.mockRejectedValueOnce(new Error("boom"));
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
 
     const response = await workerModule.default.fetch(request);
 
@@ -124,7 +135,7 @@ describe("worker fetch handler", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/"),
+      new Request("https://mapcairn.com/map"),
     );
 
     expect(response.status).toBe(500);

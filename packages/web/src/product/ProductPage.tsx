@@ -1,8 +1,7 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { CaretDown, Heart } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
-import { Brand } from "../app/Brand";
+import type { Child } from "hono/jsx";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { DOCUMENT_SCROLL } from "../app/documentScroll";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
@@ -12,9 +11,11 @@ import {
   PRODUCT_PATH,
   SOURCE_REPOSITORY_URL,
 } from "../constants/siteConfig";
-import { Icon } from "../parts/Icon/Icon";
 import { LiveRegions } from "../parts/LiveRegions/LiveRegions";
-import { SkipLink } from "../parts/SkipLink/SkipLink";
+import { skipLink } from "../parts/SkipLink/SkipLink.css";
+import { visuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden.css";
+import { Brand } from "../server/Brand";
+import { Icon } from "../server/Icon";
 import { CopyCodeButton } from "./CopyCodeButton";
 import { CONTOUR_VIEW_BOX, CONTOURS } from "./contours";
 import { DemoFigure } from "./DemoFigure";
@@ -58,10 +59,10 @@ function Run({ run }: { readonly run: Inline }) {
     return run;
   }
   if ("code" in run) {
-    return <code className={styles.code}>{run.code}</code>;
+    return <code class={styles.code}>{run.code}</code>;
   }
   return (
-    <a className={styles.link} href={run.href}>
+    <a class={styles.link} href={run.href}>
       {run.text}
     </a>
   );
@@ -96,7 +97,7 @@ function HighlightedCode({ source }: { readonly source: string }) {
     ) : (
       // The runs of a fixed source never move, so their position is their identity.
       // biome-ignore lint/suspicious/noArrayIndexKey: a fixed run of code
-      <span key={index} className={CODE_TOKEN_CLASS[run.kind]}>
+      <span key={index} class={CODE_TOKEN_CLASS[run.kind]}>
         {run.text}
       </span>
     ),
@@ -118,7 +119,7 @@ function releaseLine(release: ReleaseFacts): string {
 function ContourMotif() {
   return (
     <svg
-      className={styles.heroMotif}
+      class={styles.heroMotif}
       viewBox={`0 0 ${CONTOUR_VIEW_BOX.width} ${CONTOUR_VIEW_BOX.height}`}
       preserveAspectRatio="xMaxYMid slice"
       aria-hidden="true"
@@ -128,7 +129,7 @@ function ContourMotif() {
       {CONTOURS.map(({ index, d }) => (
         <path
           key={d}
-          className={index ? styles.motifIndex : styles.motifLine}
+          class={index ? styles.motifIndex : styles.motifLine}
           d={d}
         />
       ))}
@@ -143,18 +144,18 @@ function CodeExample({
   readonly block: Extract<Block, { kind: "code" }>;
 }) {
   return (
-    <div className={styles.codeExample} data-copy-scope="">
-      <div className={styles.codeHeader}>
-        <span className={styles.codeFile}>{block.label}</span>
+    <div class={styles.codeExample} data-copy-scope="">
+      <div class={styles.codeHeader}>
+        <span class={styles.codeFile}>{block.label}</span>
         <CopyCodeButton />
       </div>
       {/* A named region the keyboard can reach and scroll (WCAG 2.1.1). It stays a
           pre, which keeps the code's whitespace, rather than becoming a section. */}
       {/* biome-ignore lint/a11y/useSemanticElements: a pre keeps the code's whitespace; a section would not */}
       <pre
-        className={styles.codeBlock}
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must take focus to be scrolled from the keyboard
-        tabIndex={0}
+        class={styles.codeBlock}
+        // A scrollable region must take focus to be scrolled from the keyboard.
+        tabindex={0}
         role="region"
         aria-label={block.label}
         data-copy={copyMessages(block.label)}
@@ -174,16 +175,16 @@ function CodeExample({
 /** Questions that open to show their answer: native disclosures, in the page's markup whether open or not, the whole row the target. */
 function Disclosures({ items }: { readonly items: readonly Disclosure[] }) {
   return (
-    <div className={styles.disclosures}>
+    <div class={styles.disclosures}>
       {items.map(({ summary, detail }) => (
-        <details key={summary} className={styles.disclosure}>
-          <summary className={styles.summary}>
+        <details key={summary} class={styles.disclosure}>
+          <summary class={styles.summary}>
             <span>{summary}</span>
-            <Icon icon={CaretDown} className={styles.marker} />
+            <Icon name="caretDown" class={styles.marker} />
           </summary>
-          <div className={styles.detailBody}>
+          <div class={styles.detailBody}>
             {detail.map((line) => (
-              <p key={JSON.stringify(line)} className={styles.detail}>
+              <p key={JSON.stringify(line)} class={styles.detail}>
                 <Text line={line} />
               </p>
             ))}
@@ -201,12 +202,12 @@ function Disclosures({ items }: { readonly items: readonly Disclosure[] }) {
  */
 function Groups({ items }: { readonly items: readonly Group[] }) {
   return (
-    <div className={styles.groups}>
+    <div class={styles.groups}>
       {items.map(({ heading, text, list }) => (
-        <div key={heading} className={styles.group}>
-          <h3 className={styles.subheading}>{heading}</h3>
+        <div key={heading} class={styles.group}>
+          <h3 class={styles.subheading}>{heading}</h3>
           {list === true ? (
-            <ul className={styles.list}>
+            <ul class={styles.list}>
               {text.map((line) => (
                 <li key={JSON.stringify(line)}>
                   <Text line={line} />
@@ -215,7 +216,7 @@ function Groups({ items }: { readonly items: readonly Group[] }) {
             </ul>
           ) : (
             text.map((line) => (
-              <p key={JSON.stringify(line)} className={styles.paragraph}>
+              <p key={JSON.stringify(line)} class={styles.paragraph}>
                 <Text line={line} />
               </p>
             ))
@@ -229,11 +230,11 @@ function Groups({ items }: { readonly items: readonly Group[] }) {
 /** What you get: a few benefits, each a short heading and what it lets you do, always shown. */
 function Features({ items }: { readonly items: readonly Feature[] }) {
   return (
-    <ul className={styles.features}>
+    <ul class={styles.features}>
       {items.map(({ name, text }) => (
-        <li key={name} className={styles.feature}>
-          <h3 className={styles.featureName}>{name}</h3>
-          <p className={styles.featureText}>
+        <li key={name} class={styles.feature}>
+          <h3 class={styles.featureName}>{name}</h3>
+          <p class={styles.featureText}>
             <Text line={text} />
           </p>
         </li>
@@ -243,17 +244,17 @@ function Features({ items }: { readonly items: readonly Feature[] }) {
 }
 
 /** One block of a section. */
-function BlockView({ block }: { readonly block: Block }): ReactNode {
+function BlockView({ block }: { readonly block: Block }): Child {
   switch (block.kind) {
     case "paragraph":
       return (
-        <p className={styles.paragraph}>
+        <p class={styles.paragraph}>
           <Text line={block.text} />
         </p>
       );
     case "list":
       return (
-        <ul className={styles.list}>
+        <ul class={styles.list}>
           {block.items.map((item) => (
             <li key={JSON.stringify(item)}>
               <Text line={item} />
@@ -262,7 +263,7 @@ function BlockView({ block }: { readonly block: Block }): ReactNode {
         </ul>
       );
     case "subheading":
-      return <h3 className={styles.subheading}>{block.text}</h3>;
+      return <h3 class={styles.subheading}>{block.text}</h3>;
     case "code":
       return <CodeExample block={block} />;
     case "details":
@@ -278,12 +279,8 @@ function BlockView({ block }: { readonly block: Block }): ReactNode {
 function SectionView({ section }: { readonly section: Section }) {
   const headingId = `${section.id}-heading`;
   return (
-    <section
-      id={section.id}
-      className={styles.section}
-      aria-labelledby={headingId}
-    >
-      <h2 id={headingId} className={styles.sectionHeading}>
+    <section id={section.id} class={styles.section} aria-labelledby={headingId}>
+      <h2 id={headingId} class={styles.sectionHeading}>
         {section.heading}
       </h2>
       {section.blocks.map((block, index) => (
@@ -305,17 +302,17 @@ function SectionView({ section }: { readonly section: Section }) {
  */
 function ProductHeader() {
   return (
-    <header className={styles.header}>
-      <div className={styles.headerBar}>
-        <a className={styles.brand} href={PRODUCT_PATH}>
+    <header class={styles.header}>
+      <div class={styles.headerBar}>
+        <a class={styles.brand} href={PRODUCT_PATH}>
           <Brand />
         </a>
-        <nav aria-label="Main" className={styles.navBox}>
-          <ul className={styles.nav}>
+        <nav aria-label="Main" class={styles.navBox}>
+          <ul class={styles.nav}>
             {HEADER_LINKS.map(({ text, href }) => (
               <li key={href}>
                 <a
-                  className={styles.navLink}
+                  class={styles.navLink}
                   href={href}
                   data-testid={`nav-${text.toLowerCase()}`}
                 >
@@ -339,62 +336,62 @@ function ProductHeader() {
  */
 function Hero({ release }: { readonly release: ReleaseFacts }) {
   return (
-    <div className={styles.hero}>
+    <div class={styles.hero}>
       <ContourMotif />
-      <div className={styles.heroText}>
-        <h1 className={styles.headline}>{HEADLINE}</h1>
-        <p className={styles.lede}>
+      <div class={styles.heroText}>
+        <h1 class={styles.headline}>{HEADLINE}</h1>
+        <p class={styles.lede}>
           <Text line={LEDE} />
         </p>
-        <p className={styles.cairnLine}>
+        <p class={styles.cairnLine}>
           <Text line={CAIRN_LINE} />
         </p>
         <a
-          className={styles.primaryAction}
+          class={styles.primaryAction}
           href={PLAYGROUND_ACTION.href}
           data-testid="action-playground"
         >
           {PLAYGROUND_ACTION.text}
         </a>
-        <div className={styles.installArea}>
+        <div class={styles.installArea}>
           <InstallBlock label={INSTALL_GROUP_LABEL} options={INSTALL_OPTIONS} />
-          <p className={styles.requirements}>
+          <p class={styles.requirements}>
             <Text line={INSTALL_REQUIREMENTS} />
           </p>
         </div>
-        <div className={styles.quietLinks}>
+        <div class={styles.quietLinks}>
           <a
-            className={styles.tertiaryLink}
+            class={styles.tertiaryLink}
             href={GITHUB_ACTION.href}
             data-testid="action-github"
           >
             {GITHUB_ACTION.text}
           </a>
           <a
-            className={styles.tertiaryLink}
+            class={styles.tertiaryLink}
             href={NPM_ACTION.href}
             data-testid="action-npm"
           >
             {NPM_ACTION.text}
           </a>
         </div>
-        <div className={styles.trust}>
-          <ul className={styles.badges} aria-label={BADGES_LABEL}>
+        <div class={styles.trust}>
+          <ul class={styles.badges} aria-label={BADGES_LABEL}>
             {BADGES.map(({ text, href }) => (
-              <li key={text} className={styles.badge}>
+              <li key={text} class={styles.badge}>
                 {href === undefined ? (
                   text
                 ) : (
-                  <a className={styles.badgeLink} href={href}>
+                  <a class={styles.badgeLink} href={href}>
                     {text}
                   </a>
                 )}
               </li>
             ))}
           </ul>
-          <p className={styles.trustLine} data-testid="hero-release">
+          <p class={styles.trustLine} data-testid="hero-release">
             {releaseLine(release)}{" "}
-            <a className={styles.link} href={RELEASE_TEXT.readiness.href}>
+            <a class={styles.link} href={RELEASE_TEXT.readiness.href}>
               {RELEASE_TEXT.readiness.text}
             </a>
           </p>
@@ -407,19 +404,19 @@ function Hero({ release }: { readonly release: ReleaseFacts }) {
 /** The footer: where the project is made, the licence, the source and the pages an adopter looks for next, the playground and the privacy policy. */
 function ProductFooter() {
   return (
-    <footer className={styles.footer}>
-      <p className={styles.made}>
-        <Icon icon={Heart} filled className={styles.heart} />
+    <footer class={styles.footer}>
+      <p class={styles.made}>
+        <Icon name="heartSolid" class={styles.heart} />
         Built with love in South Africa.
       </p>
-      <p className={styles.footerLine}>
+      <p class={styles.footerLine}>
         MapCairn is open source under the AGPL-3.0.
       </p>
-      <nav aria-label="Footer" className={styles.footerNav}>
-        <ul className={styles.footerLinks}>
+      <nav aria-label="Footer" class={styles.footerNav}>
+        <ul class={styles.footerLinks}>
           <li>
             <a
-              className={styles.footerLink}
+              class={styles.footerLink}
               href={SOURCE_REPOSITORY_URL}
               data-testid="footer-source"
             >
@@ -428,14 +425,14 @@ function ProductFooter() {
           </li>
           {REPOSITORY_PAGES.map(({ text, href }) => (
             <li key={href}>
-              <a className={styles.footerLink} href={href}>
+              <a class={styles.footerLink} href={href}>
                 {text}
               </a>
             </li>
           ))}
           <li>
             <a
-              className={styles.footerLink}
+              class={styles.footerLink}
               href={MASTODON_PROFILE_URL}
               rel="me"
               data-testid="footer-mastodon"
@@ -444,14 +441,14 @@ function ProductFooter() {
             </a>
           </li>
         </ul>
-        <ul className={styles.footerLinks}>
+        <ul class={styles.footerLinks}>
           <li>
-            <a className={styles.footerLink} href={PLAYGROUND_PATH}>
+            <a class={styles.footerLink} href={PLAYGROUND_PATH}>
               Try the playground
             </a>
           </li>
           <li>
-            <a className={styles.footerLink} href="/privacy">
+            <a class={styles.footerLink} href="/privacy">
               Privacy policy
             </a>
           </li>
@@ -489,7 +486,7 @@ function ProductFooter() {
 export function ProductPage({ release }: { readonly release: ReleaseFacts }) {
   return (
     <div
-      className={styles.scroller}
+      class={styles.scroller}
       lang="en-GB"
       dir="ltr"
       data-testid="product-page"
@@ -499,16 +496,18 @@ export function ProductPage({ release }: { readonly release: ReleaseFacts }) {
         // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string allowed by its CSP hash; see MAP_LINK_REDIRECT_SCRIPT.
         dangerouslySetInnerHTML={{ __html: MAP_LINK_REDIRECT_SCRIPT }}
       />
-      <SkipLink targetId={MAIN_ID}>Skip to content</SkipLink>
+      <a href={`#${MAIN_ID}`} class={`${visuallyHidden} ${skipLink}`}>
+        Skip to content
+      </a>
       <ProductHeader />
-      <main id={MAIN_ID} tabIndex={-1} className={styles.main}>
+      <main id={MAIN_ID} tabindex={-1} class={styles.main}>
         <Hero release={release} />
         <DemoFigure />
         {SECTIONS.map((section) => (
           <SectionView key={section.id} section={section} />
         ))}
-        <div className={styles.closing} data-testid="closing">
-          <div className={styles.closingArt}>
+        <div class={styles.closing} data-testid="closing">
+          <div class={styles.closingArt}>
             <SurveyArt />
           </div>
         </div>

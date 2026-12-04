@@ -1,6 +1,7 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
+import { visuallyHidden } from "../VisuallyHidden/VisuallyHidden.css";
 
 /**
  * The page's two live regions, empty and hidden from sight: a polite `status`
@@ -12,15 +13,15 @@ import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 export function LiveRegions() {
   return (
     <>
-      <VisuallyHidden
-        as="div"
+      <div
+        class={visuallyHidden}
         role="status"
         aria-live="polite"
         aria-atomic="true"
         data-testid="live-region-polite"
       />
-      <VisuallyHidden
-        as="div"
+      <div
+        class={visuallyHidden}
         role="alert"
         aria-live="assertive"
         aria-atomic="true"

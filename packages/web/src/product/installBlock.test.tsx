@@ -2,11 +2,9 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { llmsFullText, llmsText } from "./llmsText";
-import { ProductPage } from "./ProductPage";
 import {
   INSTALL_COMMAND,
   INSTALL_OPTIONS,
@@ -14,6 +12,7 @@ import {
   lineToText,
 } from "./productContent";
 import { productMarkdown } from "./productMarkdown";
+import { productPageHtml, renderProductPage } from "./productPageDom";
 
 /** A release for the page to name, as the route's loader gives it. */
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
@@ -74,7 +73,7 @@ describe("the install commands", () => {
 
 describe("the install block on the page", () => {
   it("is a native radio group named Package manager, with npm chosen", () => {
-    render(<ProductPage release={RELEASE} />);
+    renderProductPage(RELEASE);
     const radios = within(installGroup()).getAllByRole("radio");
     expect(radios.map((radio) => radio.getAttribute("value"))).toEqual(
       COMMANDS.map(([manager]) => manager),
@@ -88,7 +87,7 @@ describe("the install block on the page", () => {
   });
 
   it("holds each command in its own code block, in the hero, above the first section, and not in a sentence", () => {
-    render(<ProductPage release={RELEASE} />);
+    renderProductPage(RELEASE);
     const group = installGroup();
     expect(
       screen.getByRole("region", { name: "Embed a map" }).contains(group),
@@ -106,7 +105,7 @@ describe("the install block on the page", () => {
   });
 
   it("says what the SDK needs, in one line under the block", () => {
-    render(<ProductPage release={RELEASE} />);
+    renderProductPage(RELEASE);
     const line = screen.getByText(/^It adds the SDK and its one peer/);
     expect(line.textContent).toBe(lineToText(INSTALL_REQUIREMENTS));
     expect(
@@ -116,7 +115,7 @@ describe("the install block on the page", () => {
   });
 
   it("is server-rendered with npm chosen and every command in the markup", () => {
-    const html = renderToStaticMarkup(<ProductPage release={RELEASE} />);
+    const html = productPageHtml(RELEASE);
     for (const [, command] of COMMANDS) {
       expect(html).toContain(command);
     }
@@ -127,7 +126,7 @@ describe("the install block on the page", () => {
   });
 
   it("renders the copy button hidden, beside the command it copies, with the words for every manager", () => {
-    render(<ProductPage release={RELEASE} />);
+    renderProductPage(RELEASE);
     const group = installGroup();
     const button = group.querySelector("[data-copy-button]");
     expect(button).toHaveAttribute("hidden");
@@ -148,7 +147,7 @@ describe("the install block on the page", () => {
   });
 
   it("keeps each command and its words in one option, so the script copies the chosen one", () => {
-    render(<ProductPage release={RELEASE} />);
+    renderProductPage(RELEASE);
     for (const [manager, command] of COMMANDS) {
       const option = screen
         .getByRole("radio", { name: manager })
@@ -162,7 +161,7 @@ describe("the install block on the page", () => {
     const sent = vi.spyOn(globalThis, "fetch");
     const cookies = document.cookie;
     try {
-      render(<ProductPage release={RELEASE} />);
+      renderProductPage(RELEASE);
       fireEvent.click(screen.getByRole("radio", { name: "bun" }));
       expect(stored).not.toHaveBeenCalled();
       expect(sent).not.toHaveBeenCalled();

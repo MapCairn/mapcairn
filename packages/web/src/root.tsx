@@ -13,17 +13,14 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useMatches,
   useRouteError,
 } from "react-router";
 import { ErrorPage } from "./app/ErrorPage";
-import { isScriptless } from "./app/scriptlessPage";
 import { THEME_BOOTSTRAP_SCRIPT } from "./app/themeBootstrap";
 import { reportCaughtError } from "./composition/errorReporting";
 import { BRAND_COLOUR } from "./constants/brandColour";
 import { SITE_LINKS } from "./headLinks";
 import { DEFAULT_LANGUAGE, OFFERED_LANGUAGES } from "./i18n/hostLanguages";
-import { fixedPageLanguage } from "./i18n/pageLanguage";
 import { siteTags } from "./siteTags";
 
 /**
@@ -48,33 +45,16 @@ export const links: LinksFunction = () => [...SITE_LINKS];
  * stylesheets so the first paint is in the right theme.
  *
  * @remarks The theme script sets `data-theme` and `color-scheme` on `<html>`,
- *   sets `lang` and `dir` there when the stored language is one the host offers
- *   and the page has no fixed language, and
- *   rewrites a `theme-color` tag before React hydrates, so those two
+ *   sets `lang` and `dir` there when the stored language is one the host offers,
+ *   and rewrites a `theme-color` tag before React hydrates, so those two
  *   elements suppress the hydration warning for their own attributes.
  *   `<Scripts>` and `<ScrollRestoration>` take the CSP nonce from React
- *   Router's context, set by `entry.server.tsx`, and are left out of a page
- *   whose route `handle` sets `scripts: "none"` (`app/scriptlessPage.ts`).
+ *   Router's context, set by `entry.server.tsx`.
  */
 export function Layout({ children }: { readonly children: ReactNode }) {
-  const matches = useMatches();
-  const fixed = fixedPageLanguage(matches);
-  // An error page needs its scripts (Reload), though the failed route is still matched.
-  const routeError = useRouteError();
-  const failed = routeError !== undefined && routeError !== null;
-  const scriptless = isScriptless(matches) && !failed;
-  const language = fixed ?? DEFAULT_LANGUAGE;
-  const direction =
-    fixed === undefined
-      ? languageDirection(DEFAULT_LANGUAGE, OFFERED_LANGUAGES)
-      : languageDirection(fixed);
+  const direction = languageDirection(DEFAULT_LANGUAGE, OFFERED_LANGUAGES);
   return (
-    <html
-      lang={language}
-      dir={direction}
-      data-fixed-language={fixed === undefined ? undefined : "true"}
-      suppressHydrationWarning
-    >
+    <html lang={DEFAULT_LANGUAGE} dir={direction} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta
@@ -100,48 +80,20 @@ export function Layout({ children }: { readonly children: ReactNode }) {
       </head>
       <body>
         {children}
-        {scriptless ? null : (
-          <>
-            <ScrollRestoration />
-            <Scripts />
-          </>
-        )}
+        <ScrollRestoration />
+        <Scripts />
       </body>
     </html>
   );
 }
 
 /**
- * Keeps `<html lang dir>` on a page's fixed language after client navigation.
- * The server render and pre-paint script already preserve it on first load. A
- * page that follows the visitor's language is kept in step instead by
- * `HostDocument` on the playground and the style guide's pages.
- */
-function FixedDocumentLanguage() {
-  const fixed = fixedPageLanguage(useMatches());
-  useEffect(() => {
-    if (fixed !== undefined) {
-      document.documentElement.lang = fixed;
-      document.documentElement.dir = languageDirection(fixed);
-    }
-  }, [fixed]);
-  return null;
-}
-
-/**
  * React Router route module export: the root route. It renders the matched
- * route and nothing else, so a page that needs no services (the product page)
- * loads none of them: the services and the host's language belong to the app
- * layout (`routes/app.tsx`) around the playground, the privacy page and the
- * style guide.
+ * route and nothing else: the services and the host's language belong to the
+ * app layout (`routes/app.tsx`) around the playground and the style guide.
  */
 export default function Root() {
-  return (
-    <>
-      <FixedDocumentLanguage />
-      <Outlet />
-    </>
-  );
+  return <Outlet />;
 }
 
 /**
