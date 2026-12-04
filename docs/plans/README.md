@@ -12,4 +12,3 @@ Open plans:
 - [0014: Release the SDK packages on GitHub and npm](0014-sdk-release.md), tracking issue [#1](https://github.com/MapCairn/mapcairn/issues/1).
 - [0017: A documentation site on its own hostname](0017-documentation-site.md), tracking issue [#199](https://github.com/MapCairn/mapcairn/issues/199).
 - [0019: Move the map interface to Lit, behind one element](0019-lit-interface.md), tracking issue [#1015](https://github.com/MapCairn/mapcairn/issues/1015).
-- [0020: Run the reference site on Hono, without React](0020-reference-site-without-react.md), tracking issue [#1038](https://github.com/MapCairn/mapcairn/issues/1038).
