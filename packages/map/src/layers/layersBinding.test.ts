@@ -22,15 +22,10 @@ import {
   samplePoint,
 } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
-import { act, render, waitFor } from "@testing-library/react";
-import { StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { LayersBindingProbe } from "../element/mapBindingsTestHarness";
-import { ServicesProvider, useMessages } from "../services";
-import { LiveRegionProvider } from "../ui/LiveRegion";
-import { useDataLayersSession } from "./dataLayersHarness";
+import { mountLayersBinding } from "../element/mapBindingsTestHarness";
 import { VIEW_SETTLE_MS } from "./mapDataLayersBinding";
-import { type DataLayers, useDataLayersOf } from "./useDataLayers";
+import type { DataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 
@@ -38,7 +33,7 @@ function setup(
   props: {
     ignoreTaps?: boolean;
     definitions?: readonly LayerDefinition[];
-    /** Render with no map engine yet, as before the map has started. */
+    /** Start with no map engine yet, as before the map has started. */
     mapless?: boolean;
   } = {},
 ) {
@@ -47,47 +42,39 @@ function setup(
   });
   const adapter = new FakeMapAdapter();
   const onFeatureTap = vi.fn();
-  const handle: { current: DataLayers | null } = { current: null };
-  const ignore: { set: (ignoring: boolean) => void } = { set: () => {} };
-  function Harness() {
-    const session = useDataLayersSession({ now: () => NOW });
-    const layers = useDataLayersOf(session);
-    const [ignoreTaps, setIgnoreTaps] = useState(props.ignoreTaps);
-    const messages = useMessages();
-    handle.current = layers;
-    ignore.set = setIgnoreTaps;
-    return (
-      <LayersBindingProbe
-        adapter={props.mapless ? null : adapter}
-        messages={messages}
-        session={session}
-        onFeatureTap={onFeatureTap}
-        ignoreTaps={ignoreTaps}
-      />
-    );
-  }
-  const view = render(
-    <ServicesProvider services={services}>
-      <LiveRegionProvider>
-        <Harness />
-      </LiveRegionProvider>
-    </ServicesProvider>,
-  );
-  const layers = () => handle.current as DataLayers;
+  const binding = mountLayersBinding({
+    services,
+    adapter: props.mapless ? null : adapter,
+    now: () => NOW,
+    onFeatureTap,
+    ignoreTaps: props.ignoreTaps,
+  });
   return {
-    ...view,
     adapter,
-    layers,
+    layers: binding.layers,
     /** Changes whether the app says taps mean something else. */
-    setIgnoreTaps: (ignoring: boolean) => act(() => ignore.set(ignoring)),
+    setIgnoreTaps: binding.setIgnoreTaps,
+    unmount: binding.unmount,
     onFeatureTap,
     source: services.fakes.layerSource,
   };
 }
 
-describe("the layers binding under React", () => {
+describe("the layers binding", () => {
   it("draws nothing while every layer is off", () => {
     const { adapter } = setup();
+    expect(adapter.drawnLayers()).toEqual([]);
+  });
+
+  it("draws a layer once when it is turned on, and leaves nothing on the map after unmount", () => {
+    const { adapter, layers, unmount } = setup();
+    const draw = vi.spyOn(adapter, "setTileLayer");
+    layers().setEnabled("sample-imagery", true);
+    expect(adapter.drawnLayers().map(({ id }) => id)).toEqual([
+      "sample-imagery",
+    ]);
+    expect(draw).toHaveBeenCalledTimes(1);
+    unmount();
     expect(adapter.drawnLayers()).toEqual([]);
   });
 
@@ -97,8 +84,8 @@ describe("the layers binding under React", () => {
       samplePoint("a", { level: "Orange" }),
       samplePoint("b", { level: "Red" }),
     ]);
-    act(() => layers().setEnabled("sample-alerts", true));
-    await waitFor(() =>
+    layers().setEnabled("sample-alerts", true);
+    await vi.waitFor(() =>
       expect(adapter.drawnLayers()).toEqual([
         { id: "sample-alerts", kind: "features", count: 2 },
       ]),
@@ -117,9 +104,9 @@ describe("the layers binding under React", () => {
       sampleArea("p", { title: "Paris", density: 250 }),
     ]);
     source.setFeatures("sample-lines", [sampleLine("r", { kind: "main" })]);
-    act(() => layers().setEnabled("sample-areas", true));
-    act(() => layers().setEnabled("sample-lines", true));
-    await waitFor(() =>
+    layers().setEnabled("sample-areas", true);
+    layers().setEnabled("sample-lines", true);
+    await vi.waitFor(() =>
       expect(adapter.drawnLayers()).toEqual([
         { id: "sample-areas", kind: "styled", geometry: "area", count: 1 },
         { id: "sample-lines", kind: "styled", geometry: "line", count: 1 },
@@ -133,7 +120,7 @@ describe("the layers binding under React", () => {
         pattern: "crosshatch",
       },
     });
-    act(() => layers().setEnabled("sample-areas", false));
+    layers().setEnabled("sample-areas", false);
     expect(adapter.drawnLayers().map((layer) => layer.id)).toEqual([
       "sample-lines",
     ]);
@@ -144,9 +131,9 @@ describe("the layers binding under React", () => {
       definitions: [SAMPLE_AREA_LAYER],
     });
     source.setFeatures("sample-areas", [sampleArea("p", { density: 10 })]);
-    act(() => layers().setEnabled("sample-areas", true));
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
-    act(() => adapter.simulateFeatureTap("sample-areas", "p"));
+    layers().setEnabled("sample-areas", true);
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
+    adapter.simulateFeatureTap("sample-areas", "p");
     expect(layers().selected?.feature.id).toBe("p");
   });
 
@@ -156,21 +143,19 @@ describe("the layers binding under React", () => {
     });
     source.setFeatures("sample-areas", [sampleArea("p", { density: 10 })]);
     source.setFeatures("sample-points", [samplePoint("a")]);
-    act(() => layers().setEnabled("sample-areas", true));
-    act(() => layers().setEnabled("sample-points", true));
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(2));
-    act(() =>
-      adapter.simulateFeatureHits([
-        { layerId: "sample-points", featureId: "a" },
-        { layerId: "sample-areas", featureId: "p" },
-      ]),
-    );
+    layers().setEnabled("sample-areas", true);
+    layers().setEnabled("sample-points", true);
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(2));
+    adapter.simulateFeatureHits([
+      { layerId: "sample-points", featureId: "a" },
+      { layerId: "sample-areas", featureId: "p" },
+    ]);
     expect(layers().selected).toBeNull();
     expect(layers().choices?.map((item) => item.feature.id)).toEqual([
       "a",
       "p",
     ]);
-    act(() => adapter.simulateFeatureTap("sample-areas", "p"));
+    adapter.simulateFeatureTap("sample-areas", "p");
     expect(layers().choices).toBeNull();
     expect(layers().selected?.feature.id).toBe("p");
   });
@@ -183,22 +168,16 @@ describe("the layers binding under React", () => {
           definitions: [SAMPLE_QUERY_LAYER],
         });
         source.setFeatures("sample-query", [samplePoint("a")]);
-        act(() =>
-          adapter.setView({ center: { lat: 48.85, lng: 2.35 }, zoom: 12 }),
-        );
-        act(() => layers().setEnabled("sample-query", true));
-        await waitFor(() => expect(source.requests).toHaveLength(1));
+        adapter.setView({ center: { lat: 48.85, lng: 2.35 }, zoom: 12 });
+        layers().setEnabled("sample-query", true);
+        await vi.waitFor(() => expect(source.requests).toHaveLength(1));
         // A burst of moves asks once, after the map stops.
-        act(() => {
-          adapter.setView({ center: { lat: 10, lng: 20 } });
-          adapter.setView({ center: { lat: 10.1, lng: 20.1 } });
-          adapter.setView({ center: { lat: 10.2, lng: 20.2 } });
-        });
+        adapter.setView({ center: { lat: 10, lng: 20 } });
+        adapter.setView({ center: { lat: 10.1, lng: 20.1 } });
+        adapter.setView({ center: { lat: 10.2, lng: 20.2 } });
         expect(source.requests).toHaveLength(1);
-        await act(async () => {
-          await vi.advanceTimersByTimeAsync(VIEW_SETTLE_MS + 50);
-        });
-        await waitFor(() => expect(source.requests).toHaveLength(2));
+        await vi.advanceTimersByTimeAsync(VIEW_SETTLE_MS + 50);
+        await vi.waitFor(() => expect(source.requests).toHaveLength(2));
         expect(source.requests[1]?.url).not.toBe(source.requests[0]?.url);
       } finally {
         vi.useRealTimers();
@@ -209,10 +188,10 @@ describe("the layers binding under React", () => {
       const { adapter, layers } = setup({ definitions: [SAMPLE_QUERY_LAYER] });
       const bounds = vi.spyOn(adapter, "getBounds");
       expect(bounds).not.toHaveBeenCalled();
-      act(() => layers().setEnabled("sample-query", true));
+      layers().setEnabled("sample-query", true);
       expect(bounds).toHaveBeenCalledTimes(1);
-      act(() => layers().setEnabled("sample-query", false));
-      act(() => adapter.setView({ center: { lat: 1, lng: 1 } }));
+      layers().setEnabled("sample-query", false);
+      adapter.setView({ center: { lat: 1, lng: 1 } });
       expect(bounds).toHaveBeenCalledTimes(1);
     });
   });
@@ -220,8 +199,8 @@ describe("the layers binding under React", () => {
   describe("layers with a zoom window", () => {
     it("reports the view for a vector tile layer with a window, so it can say which way to zoom", () => {
       const { adapter, layers } = setup({ definitions: [SAMPLE_VECTOR_LAYER] });
-      act(() => adapter.setView({ zoom: 1 }));
-      act(() => layers().setEnabled("sample-districts", true));
+      adapter.setView({ zoom: 1 });
+      layers().setEnabled("sample-districts", true);
       expect(layers().layers[0]?.status).toEqual({
         kind: "zoom-in",
         level: 2,
@@ -238,8 +217,8 @@ describe("the layers binding under React", () => {
         definitions: [unwindowed, SAMPLE_TILE_LAYER],
       });
       const bounds = vi.spyOn(adapter, "getBounds");
-      act(() => layers().setEnabled("sample-districts", true));
-      act(() => layers().setEnabled("sample-imagery", true));
+      layers().setEnabled("sample-districts", true);
+      layers().setEnabled("sample-imagery", true);
       expect(bounds).not.toHaveBeenCalled();
     });
   });
@@ -252,8 +231,8 @@ describe("the layers binding under React", () => {
       samplePoint("a", { weight: 2 }),
       samplePoint("b", { weight: 5 }, [2.35, 48.85]),
     ]);
-    act(() => layers().setEnabled("sample-heat", true));
-    await waitFor(() =>
+    layers().setEnabled("sample-heat", true);
+    await vi.waitFor(() =>
       expect(adapter.drawnLayers()).toEqual([
         { id: "sample-heat", kind: "heatmap", source: "points", count: 2 },
       ]),
@@ -263,8 +242,8 @@ describe("the layers binding under React", () => {
       intensity: 1,
       opacity: 0.8,
     });
-    act(() => layers().setControl("sample-heat", "radius", "50"));
-    act(() => layers().setControl("sample-heat", "opacity", "0.4"));
+    layers().setControl("sample-heat", "radius", "50");
+    layers().setControl("sample-heat", "opacity", "0.4");
     expect(adapter.heatmapOf("sample-heat")?.style).toMatchObject({
       radius: 50,
       opacity: 0.4,
@@ -273,7 +252,7 @@ describe("the layers binding under React", () => {
 
   it("draws a vector tile layer and its heatmap source layers, and removes them together", () => {
     const { adapter, layers } = setup({ definitions: [SAMPLE_VECTOR_LAYER] });
-    act(() => layers().setEnabled("sample-districts", true));
+    layers().setEnabled("sample-districts", true);
     expect(adapter.drawnLayers()).toEqual([
       {
         id: "sample-districts",
@@ -288,7 +267,7 @@ describe("the layers binding under React", () => {
         count: 0,
       },
     ]);
-    act(() => layers().setEnabled("sample-districts", false));
+    layers().setEnabled("sample-districts", false);
     expect(adapter.drawnLayers()).toEqual([]);
   });
 
@@ -296,18 +275,14 @@ describe("the layers binding under React", () => {
     const { adapter, layers, source } = setup();
     source.setFeatures("sample-points", [samplePoint("a")]);
     source.setFeatures("sample-alerts", [samplePoint("b")]);
-    act(() => {
-      layers().setEnabled("sample-points", true);
-      layers().setEnabled("sample-alerts", true);
-      layers().setEnabled("sample-imagery", true);
-    });
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(3));
+    layers().setEnabled("sample-points", true);
+    layers().setEnabled("sample-alerts", true);
+    layers().setEnabled("sample-imagery", true);
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(3));
     const removeLayer = vi.spyOn(adapter, "removeLayer");
     const setFeatureLayer = vi.spyOn(adapter, "setFeatureLayer");
     const setTileLayer = vi.spyOn(adapter, "setTileLayer");
-    act(() =>
-      layers().turnOff(["sample-points", "sample-alerts", "sample-imagery"]),
-    );
+    layers().turnOff(["sample-points", "sample-alerts", "sample-imagery"]);
     expect(adapter.drawnLayers()).toEqual([]);
     expect(removeLayer.mock.calls.map(([id]) => id).sort()).toEqual([
       "sample-alerts",
@@ -321,20 +296,18 @@ describe("the layers binding under React", () => {
   it("draws the layers an Undo turns back on", async () => {
     const { adapter, layers, source } = setup();
     source.setFeatures("sample-alerts", [samplePoint("b")]);
-    act(() => {
-      layers().setEnabled("sample-alerts", true);
-      layers().setEnabled("sample-imagery", true);
-    });
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(2));
-    act(() => layers().turnOff(["sample-alerts", "sample-imagery"]));
-    act(() => layers().undoTurnOff());
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(2));
+    layers().setEnabled("sample-alerts", true);
+    layers().setEnabled("sample-imagery", true);
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(2));
+    layers().turnOff(["sample-alerts", "sample-imagery"]);
+    layers().undoTurnOff();
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(2));
   });
 
   it("hands a tile layer's bounds to the map, so it never asks for a tile outside them", () => {
     const { adapter, layers } = setup();
     const setTileLayer = vi.spyOn(adapter, "setTileLayer");
-    act(() => layers().setEnabled("sample-imagery", true));
+    layers().setEnabled("sample-imagery", true);
     expect(setTileLayer).toHaveBeenCalledWith(
       "sample-imagery",
       expect.objectContaining({ bounds: [-180, -60, 180, 85] }),
@@ -343,7 +316,7 @@ describe("the layers binding under React", () => {
 
   it("draws a tile layer with its URL and opacity, and follows its controls", () => {
     const { adapter, layers } = setup();
-    act(() => layers().setEnabled("sample-imagery", true));
+    layers().setEnabled("sample-imagery", true);
     expect(adapter.drawnLayers()).toEqual([
       {
         id: "sample-imagery",
@@ -352,8 +325,8 @@ describe("the layers binding under React", () => {
         opacity: 0.8,
       },
     ]);
-    act(() => layers().setControl("sample-imagery", "opacity", "0.5"));
-    act(() => layers().setControl("sample-imagery", "date", "2026-01-02"));
+    layers().setControl("sample-imagery", "opacity", "0.5");
+    layers().setControl("sample-imagery", "date", "2026-01-02");
     expect(adapter.drawnLayers()).toEqual([
       {
         id: "sample-imagery",
@@ -367,8 +340,8 @@ describe("the layers binding under React", () => {
   describe("a tile layer the map found no tiles for", () => {
     it("shows the layer's status when the map reports it, for the tiles it drew", () => {
       const { adapter, layers } = setup();
-      act(() => layers().setEnabled("sample-imagery", true));
-      act(() => adapter.simulateTileLayerFailure("sample-imagery"));
+      layers().setEnabled("sample-imagery", true);
+      adapter.simulateTileLayerFailure("sample-imagery");
       expect(
         layers().layers.find((item) => item.definition.id === "sample-imagery")
           ?.status,
@@ -377,25 +350,25 @@ describe("the layers binding under React", () => {
 
     it("clears when the layer's tiles change, and shows again when the map reports the new ones", () => {
       const { adapter, layers } = setup();
-      act(() => layers().setEnabled("sample-imagery", true));
-      act(() => adapter.simulateTileLayerFailure("sample-imagery"));
-      act(() => layers().setControl("sample-imagery", "date", "2026-01-02"));
+      layers().setEnabled("sample-imagery", true);
+      adapter.simulateTileLayerFailure("sample-imagery");
+      layers().setControl("sample-imagery", "date", "2026-01-02");
       const status = () =>
         layers().layers.find((item) => item.definition.id === "sample-imagery")
           ?.status.kind;
       expect(status()).toBe("on");
-      act(() => adapter.simulateTileLayerFailure("sample-imagery"));
+      adapter.simulateTileLayerFailure("sample-imagery");
       expect(status()).toBe("tiles-unavailable");
     });
 
     it("clears when the map says a tile of the layer loaded after it", () => {
       const { adapter, layers } = setup();
-      act(() => layers().setEnabled("sample-imagery", true));
-      act(() => adapter.simulateTileLayerFailure("sample-imagery"));
+      layers().setEnabled("sample-imagery", true);
+      adapter.simulateTileLayerFailure("sample-imagery");
       const status = () =>
         layers().layers.find((item) => item.definition.id === "sample-imagery")
           ?.status.kind;
-      act(() => adapter.simulateTileLayerRecovery("sample-imagery"));
+      adapter.simulateTileLayerRecovery("sample-imagery");
       expect(status()).toBe("on");
     });
   });
@@ -407,20 +380,20 @@ describe("the layers binding under React", () => {
 
     it("shows the slow status when the map reports it, and clears it when a tile loads", () => {
       const { adapter, layers } = setup();
-      act(() => layers().setEnabled("sample-imagery", true));
-      act(() => adapter.simulateTileLayerSlow("sample-imagery"));
+      layers().setEnabled("sample-imagery", true);
+      adapter.simulateTileLayerSlow("sample-imagery");
       expect(status(layers)).toBe("tiles-slow");
-      act(() => adapter.simulateTileLayerRecovery("sample-imagery"));
+      adapter.simulateTileLayerRecovery("sample-imagery");
       expect(status(layers)).toBe("on");
     });
 
     it("clears when the layer's tiles change, and shows again when the map reports the new ones", () => {
       const { adapter, layers } = setup();
-      act(() => layers().setEnabled("sample-imagery", true));
-      act(() => adapter.simulateTileLayerSlow("sample-imagery"));
-      act(() => layers().setControl("sample-imagery", "date", "2026-01-02"));
+      layers().setEnabled("sample-imagery", true);
+      adapter.simulateTileLayerSlow("sample-imagery");
+      layers().setControl("sample-imagery", "date", "2026-01-02");
       expect(status(layers)).toBe("on");
-      act(() => adapter.simulateTileLayerSlow("sample-imagery"));
+      adapter.simulateTileLayerSlow("sample-imagery");
       expect(status(layers)).toBe("tiles-slow");
     });
   });
@@ -428,10 +401,10 @@ describe("the layers binding under React", () => {
   it("removes a layer from the map when it is turned off, and everything on unmount", async () => {
     const { adapter, layers, source, unmount } = setup();
     source.setFeatures("sample-points", [samplePoint("a")]);
-    act(() => layers().setEnabled("sample-imagery", true));
-    act(() => layers().setEnabled("sample-points", true));
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(2));
-    act(() => layers().setEnabled("sample-imagery", false));
+    layers().setEnabled("sample-imagery", true);
+    layers().setEnabled("sample-points", true);
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(2));
+    layers().setEnabled("sample-imagery", false);
     expect(adapter.drawnLayers().map((layer) => layer.id)).toEqual([
       "sample-points",
     ]);
@@ -442,9 +415,9 @@ describe("the layers binding under React", () => {
   it("selects a tapped point and asks the app to show its card", async () => {
     const { adapter, layers, source, onFeatureTap } = setup();
     source.setFeatures("sample-points", [samplePoint("a")]);
-    act(() => layers().setEnabled("sample-points", true));
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
-    act(() => adapter.simulateFeatureTap("sample-points", "a"));
+    layers().setEnabled("sample-points", true);
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
+    adapter.simulateFeatureTap("sample-points", "a");
     expect(layers().selected?.feature.id).toBe("a");
     expect(layers().focusRequest).toBe(1);
     expect(onFeatureTap).toHaveBeenCalledWith({
@@ -459,9 +432,9 @@ describe("the layers binding under React", () => {
       ignoreTaps: true,
     });
     source.setFeatures("sample-points", [samplePoint("a")]);
-    act(() => layers().setEnabled("sample-points", true));
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
-    act(() => adapter.simulateFeatureTap("sample-points", "a"));
+    layers().setEnabled("sample-points", true);
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
+    adapter.simulateFeatureTap("sample-points", "a");
     expect(layers().selected).toBeNull();
     expect(onFeatureTap).not.toHaveBeenCalled();
   });
@@ -476,12 +449,9 @@ describe("the layers binding under React", () => {
       view.source.setFeatures("sample-points", [samplePoint("a")]);
       view.source.setIdentified("sample-flood", [samplePoint("flood")]);
       const release = view.source.holdIdentify("sample-flood");
-      act(() => view.layers().setEnabled("sample-points", true));
-      act(() => view.layers().setEnabled("sample-flood", true));
-      let pending!: Promise<unknown>;
-      act(() => {
-        pending = view.layers().identifyAt(TAP);
-      });
+      view.layers().setEnabled("sample-points", true);
+      view.layers().setEnabled("sample-flood", true);
+      const pending = view.layers().identifyAt(TAP);
       return { ...view, pending: () => pending, release };
     }
 
@@ -496,12 +466,12 @@ describe("the layers binding under React", () => {
 
     it("is cancelled by a tap on a drawn feature, so its late answer cannot replace that card", async () => {
       const view = holdATap();
-      await waitFor(() =>
+      await vi.waitFor(() =>
         expect(view.adapter.drawnLayers().map((layer) => layer.id)).toContain(
           "sample-points",
         ),
       );
-      act(() => view.adapter.simulateFeatureTap("sample-points", "a"));
+      view.adapter.simulateFeatureTap("sample-points", "a");
       expect(view.layers().selected?.feature.id).toBe("a");
       view.release();
       expect(await view.pending()).toBeNull();
@@ -527,17 +497,17 @@ describe("the layers binding under React", () => {
         fields: {},
       },
     ]);
-    act(() => layers().setEnabled("sample-alerts", true));
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
-    act(() => layers().showDetail("sample-alerts", "e"));
-    await waitFor(() =>
+    layers().setEnabled("sample-alerts", true);
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
+    layers().showDetail("sample-alerts", "e");
+    await vi.waitFor(() =>
       expect(adapter.drawnLayers()).toContainEqual({
         id: ":detail",
         kind: "shapes",
         count: 1,
       }),
     );
-    act(() => layers().hideDetail());
+    layers().hideDetail();
     expect(adapter.drawnLayers().map((layer) => layer.id)).toEqual([
       "sample-alerts",
     ]);
@@ -551,7 +521,7 @@ describe("the layers binding under React", () => {
       ),
     };
     const { adapter, layers } = setup({ definitions: [opaque] });
-    act(() => layers().setEnabled(opaque.id, true));
+    layers().setEnabled(opaque.id, true);
     expect(adapter.drawnLayers()).toMatchObject([
       { id: "sample-imagery", opacity: 1 },
     ]);
@@ -560,9 +530,11 @@ describe("the layers binding under React", () => {
   it("waits for the map before it draws or listens", async () => {
     const { adapter, layers, source } = setup({ mapless: true });
     source.setFeatures("sample-points", [samplePoint("a")]);
-    act(() => layers().setEnabled("sample-points", true));
-    await waitFor(() => expect(layers().layers[0]?.features).toHaveLength(1));
-    act(() => layers().select("sample-points", "a"));
+    layers().setEnabled("sample-points", true);
+    await vi.waitFor(() =>
+      expect(layers().layers[0]?.features).toHaveLength(1),
+    );
+    layers().select("sample-points", "a");
     expect(adapter.drawnLayers()).toEqual([]);
   });
 });
@@ -580,37 +552,23 @@ describe("the layers binding's language", () => {
       layers: new FakeLayerCatalogue([definition]),
     });
     const adapter = new FakeMapAdapter();
-    const handle: { current: DataLayers | null } = { current: null };
-    function Harness() {
-      const session = useDataLayersSession({ now: () => NOW });
-      handle.current = useDataLayersOf(session);
-      return (
-        <LayersBindingProbe
-          adapter={adapter}
-          messages={useMessages()}
-          session={session}
-        />
-      );
-    }
-    const tree = (messages: FakeMessageCatalogue) => (
-      <ServicesProvider services={{ ...services, messages }}>
-        <LiveRegionProvider>
-          <Harness />
-        </LiveRegionProvider>
-      </ServicesProvider>
-    );
     services.fakes.layerSource.setFeatures("sample-areas", [
       sampleArea("p", { title: "Paris", density: 1234567 }),
     ]);
-    const view = render(tree(new FakeMessageCatalogue()));
-    act(() => handle.current?.setEnabled("sample-areas", true));
-    await waitFor(() =>
+    const binding = mountLayersBinding({
+      services,
+      adapter,
+      messages: new FakeMessageCatalogue(),
+      now: () => NOW,
+    });
+    binding.layers().setEnabled("sample-areas", true);
+    await vi.waitFor(() =>
       expect(adapter.styledShapesOf("sample-areas")?.shapes[0]?.label).toBe(
         "1,234,567",
       ),
     );
-    view.rerender(tree(new FakeMessageCatalogue({ language: "de" })));
-    await waitFor(() =>
+    binding.setMessages(new FakeMessageCatalogue({ language: "de" }));
+    await vi.waitFor(() =>
       expect(adapter.styledShapesOf("sample-areas")?.shapes[0]?.label).toBe(
         "1.234.567",
       ),
@@ -623,69 +581,17 @@ describe("the layers binding's language", () => {
     });
     const adapter = new FakeMapAdapter();
     const draw = vi.spyOn(adapter, "setFeatureLayer");
-    const handle: { current: DataLayers | null } = { current: null };
-    function Harness() {
-      const session = useDataLayersSession({ now: () => NOW });
-      handle.current = useDataLayersOf(session);
-      return (
-        <LayersBindingProbe
-          adapter={adapter}
-          messages={useMessages()}
-          session={session}
-        />
-      );
-    }
-    const tree = (messages: FakeMessageCatalogue) => (
-      <ServicesProvider services={{ ...services, messages }}>
-        <LiveRegionProvider>
-          <Harness />
-        </LiveRegionProvider>
-      </ServicesProvider>
-    );
     services.fakes.layerSource.setFeatures("sample-points", [samplePoint("a")]);
-    const view = render(tree(new FakeMessageCatalogue()));
-    act(() => handle.current?.setEnabled("sample-points", true));
-    await waitFor(() => expect(draw).toHaveBeenCalledTimes(1));
-    view.rerender(tree(new FakeMessageCatalogue({ language: "de" })));
+    const binding = mountLayersBinding({
+      services,
+      adapter,
+      messages: new FakeMessageCatalogue(),
+      now: () => NOW,
+    });
+    binding.layers().setEnabled("sample-points", true);
+    await vi.waitFor(() => expect(draw).toHaveBeenCalledTimes(1));
+    binding.setMessages(new FakeMessageCatalogue({ language: "de" }));
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(draw).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("the layers binding in StrictMode", () => {
-  it("draws a layer once it is turned on, listens once, and leaves nothing on the map after unmount", () => {
-    const services = createFakeServices({
-      layers: new FakeLayerCatalogue(SAMPLE_LAYERS),
-    });
-    const adapter = new FakeMapAdapter();
-    const draw = vi.spyOn(adapter, "setTileLayer");
-    const handle: { current: DataLayers | null } = { current: null };
-    function Harness() {
-      const session = useDataLayersSession({ now: () => NOW });
-      handle.current = useDataLayersOf(session);
-      return (
-        <LayersBindingProbe
-          adapter={adapter}
-          messages={useMessages()}
-          session={session}
-        />
-      );
-    }
-    const view = render(
-      <StrictMode>
-        <ServicesProvider services={services}>
-          <LiveRegionProvider>
-            <Harness />
-          </LiveRegionProvider>
-        </ServicesProvider>
-      </StrictMode>,
-    );
-    act(() => handle.current?.setEnabled("sample-imagery", true));
-    expect(adapter.drawnLayers().map(({ id }) => id)).toEqual([
-      "sample-imagery",
-    ]);
-    expect(draw).toHaveBeenCalledTimes(1);
-    view.unmount();
-    expect(adapter.drawnLayers()).toEqual([]);
   });
 });

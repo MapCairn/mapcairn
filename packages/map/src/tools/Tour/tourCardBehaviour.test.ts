@@ -58,6 +58,22 @@ describe("the welcome announcement", () => {
     expect(announce).toHaveBeenCalledExactlyOnceWith("Welcome to the map");
   });
 
+  it("is looked up in the catalogue when it is a key", () => {
+    const announce = vi.fn();
+
+    createTourCardBehaviour().afterPaint(
+      afterPaint({
+        announce,
+        welcomeAnnouncement: "app.tour.welcome.announcement",
+        messages: new FakeMessageCatalogue({
+          overrides: { "app.tour.welcome.announcement": "Welkom by die kaart" },
+        }),
+      }),
+    );
+
+    expect(announce).toHaveBeenCalledExactlyOnceWith("Welkom by die kaart");
+  });
+
   it("is not spoken for a step or the ending", () => {
     const behaviour = createTourCardBehaviour();
     const announce = vi.fn();

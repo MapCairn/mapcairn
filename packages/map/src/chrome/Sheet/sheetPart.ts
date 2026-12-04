@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LeafPart } from "../../lit/leafPart";
-import type { SheetProps } from "./Sheet";
 import { elementHost } from "./Sheet.css";
+import type { SheetProps } from "./sheetProps";
 import type { SheetWords } from "./sheetWords";
 
 /** What {@link sheetPart} sets its element from. */

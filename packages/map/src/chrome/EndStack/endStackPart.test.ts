@@ -6,20 +6,23 @@ import {
   type FocusTarget,
 } from "@mapcairn/core";
 import { fireEvent, screen, within } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import { privateElements } from "../../lit/privateElements";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { definePrivateElements } from "../../lit/elements";
+import { type MountedLeaf, mountLeaf } from "../../lit/mountLeaf";
+import type { PrivateElementTags } from "../../lit/privateElements";
 import { createFocusTargets } from "../focusTargets";
 import { endStackHeightOf } from "../MapChrome/chromeSelectors";
 import { createChromeSession } from "../MapChrome/chromeSession";
-import { renderChrome } from "../MapChrome/chromeTestHarness";
-import { EndStack, type EndStackProps } from "./EndStack";
 import { elementHost } from "./EndStack.css";
-import type { EndStackElement } from "./EndStackElement";
 import { endStackContent } from "./endStackContent";
 import { endStackMinHeightForZoom } from "./endStackHeight";
+import { type EndStackPartProps, endStackPart } from "./endStackPart";
+import { registerEndStackTargets } from "./endStackTargets";
 
-beforeAll(async () => {
-  await privateElements.define();
+let tags: PrivateElementTags;
+
+beforeAll(() => {
+  tags = definePrivateElements();
 });
 
 const messages = createMessageCatalogue(
@@ -36,9 +39,8 @@ const messages = createMessageCatalogue(
  */
 const WORDS = endStackContent(messages, "Map tools");
 
-function props(overrides: Partial<EndStackProps> = {}): EndStackProps {
+function props(overrides: Partial<EndStackPartProps> = {}): EndStackPartProps {
   return {
-    focus,
     content: WORDS,
     zoomButtons: null,
     finePointer: true,
@@ -78,38 +80,44 @@ const TARGETS: readonly FocusTarget[] = [
   "settings",
 ];
 
-/** A button for each focus target, and where focus went when none was registered. */
-function Restorers() {
-  return TARGETS.map((target) => (
-    <button key={target} type="button" onClick={() => focus.restore(target)}>
-      back to {target}
-    </button>
-  ));
-}
-
 const focusMap = vi.fn();
 const focus = createFocusTargets(() => focusMap());
 
-function part(overrides: Partial<EndStackProps> = {}) {
-  return (
-    <>
-      <EndStack {...props(overrides)} />
-      <Restorers />
-    </>
-  );
+let leaf: MountedLeaf<"endStack", EndStackPartProps> | undefined;
+
+/** Draws the stack in the page, as the chrome does: set, drawn, then its buttons registered. */
+function show(overrides: Partial<EndStackPartProps> = {}) {
+  const initial = props(overrides);
+  leaf = mountLeaf(tags, endStackPart, initial);
+  document.body.append(leaf.element);
+  // The element draws what it does once it is in the page (`updated`), so it is set again there.
+  leaf.update(initial);
+  registerEndStackTargets(focus, leaf.element);
 }
 
+/** Sets the drawn stack again and registers its buttons again, as the chrome does on each set. */
+function change(overrides: Partial<EndStackPartProps> = {}) {
+  leaf?.update(props(overrides));
+  registerEndStackTargets(focus, leaf?.element ?? null);
+}
+
+afterEach(() => {
+  leaf?.destroy();
+  leaf = undefined;
+  focusMap.mockClear();
+});
+
 const stack = () => screen.getByTestId("end-stack");
-const element = () => stack().parentElement as EndStackElement;
+const element = () => stack().parentElement as HTMLElement;
 const button = (name: string) => within(stack()).getByRole("button", { name });
 const missing = (name: string) =>
   within(stack()).queryByRole("button", { name });
 const zoomGroup = () => screen.queryByRole("group", { name: "Zoom controls" });
 const press = (name: string) => fireEvent.click(button(name));
 
-describe("EndStack", () => {
-  it("draws the stack in the commit it is drawn in, with a host that makes no box", () => {
-    renderChrome(part({ bearing: 20 }));
+describe("endStackPart", () => {
+  it("draws the stack as it is set, with a host that makes no box", () => {
+    show({ bearing: 20 });
 
     expect(element().localName).toMatch(/^mapcairn-end-stack-/);
     expect(element().className).toBe(elementHost);
@@ -131,15 +139,13 @@ describe("EndStack", () => {
   });
 
   it("names its landmark and buttons from the words it is given", () => {
-    renderChrome(
-      part({
-        content: {
-          ...WORDS,
-          landmarkName: "Map tools (Pine)",
-          zoomIn: "Closer",
-        },
-      }),
-    );
+    show({
+      content: {
+        ...WORDS,
+        landmarkName: "Map tools (Pine)",
+        zoomIn: "Closer",
+      },
+    });
 
     expect(screen.getByRole("region", { name: "Map tools (Pine)" })).toBe(
       stack(),
@@ -148,10 +154,10 @@ describe("EndStack", () => {
   });
 
   it("hands over the bearing", () => {
-    const { rerenderChrome } = renderChrome(part({ bearing: 45 }));
+    show({ bearing: 45 });
     expect(stack().style.getPropertyValue("--chrome-bearing")).toBe("45deg");
 
-    rerenderChrome(part({ bearing: 90 }));
+    change({ bearing: 90 });
 
     expect(stack().style.getPropertyValue("--chrome-bearing")).toBe("90deg");
   });
@@ -176,11 +182,11 @@ describe("EndStack", () => {
     ["Locate me", "aria-busy", { locating: true }, "true"],
     ["Zoom in", "aria-disabled", { canZoomIn: false }, "true"],
     ["Zoom out", "aria-disabled", { canZoomOut: false }, "true"],
-  ])("hands over the state of %s (%s)", (name, attribute, change, value) => {
-    const { rerenderChrome } = renderChrome(part());
+  ])("hands over the state of %s (%s)", (name, attribute, changed, value) => {
+    show();
     expect(button(name).getAttribute(attribute)).not.toBe(value);
 
-    rerenderChrome(part(change));
+    change(changed);
 
     expect(button(name).getAttribute(attribute)).toBe(value);
   });
@@ -190,13 +196,13 @@ describe("EndStack", () => {
     ["Settings", "settings-sheet"],
     ["Directions", "directions-sheet"],
   ])("hands over what %s opens", (name, controls) => {
-    renderChrome(part());
+    show();
 
     expect(button(name).getAttribute("aria-controls")).toBe(controls);
   });
 
   it("sets no aria-controls on a tool passed without the id of its surface", () => {
-    renderChrome(part({ mapOptionsControls: undefined }));
+    show({ mapOptionsControls: undefined });
 
     expect(button("Map options").hasAttribute("aria-controls")).toBe(false);
   });
@@ -213,10 +219,8 @@ describe("EndStack", () => {
   ] as const)("hands over what to call for %s", (name, handler) => {
     const first = vi.fn();
     const second = vi.fn();
-    const { rerenderChrome } = renderChrome(
-      part({ bearing: 20, [handler]: first }),
-    );
-    rerenderChrome(part({ bearing: 20, [handler]: second }));
+    show({ bearing: 20, [handler]: first });
+    change({ bearing: 20, [handler]: second });
 
     press(name);
 
@@ -226,9 +230,7 @@ describe("EndStack", () => {
 
   it("hands over what to call for Directions", () => {
     const onToggle = vi.fn();
-    renderChrome(
-      part({ directions: { active: false, controls: "x", onToggle } }),
-    );
+    show({ directions: { active: false, controls: "x", onToggle } });
 
     press("Directions");
 
@@ -243,13 +245,13 @@ describe("EndStack", () => {
     ["Locate me", "onLocate"],
     ["Settings", "onSettings"],
   ] as const)("offers %s only while %s is passed", (name, prop) => {
-    const { rerenderChrome } = renderChrome(part({ [prop]: undefined }));
+    show({ [prop]: undefined });
     expect(missing(name)).toBeNull();
 
-    rerenderChrome(part());
+    change();
     expect(button(name)).toBeInTheDocument();
 
-    rerenderChrome(part({ [prop]: undefined }));
+    change({ [prop]: undefined });
     expect(missing(name)).toBeNull();
   });
 
@@ -261,7 +263,7 @@ describe("EndStack", () => {
       draw: "Draw shapes",
       settings: "Settings",
     };
-    const NONE: Partial<EndStackProps> = {
+    const NONE: Partial<EndStackPartProps> = {
       onMapOptions: undefined,
       onMeasure: undefined,
       directions: undefined,
@@ -269,10 +271,10 @@ describe("EndStack", () => {
       onSettings: undefined,
     };
 
-    it.each(TARGETS)("is the %s button from the first commit", (target) => {
-      renderChrome(part());
+    it.each(TARGETS)("is the %s button from the first set", (target) => {
+      show();
 
-      fireEvent.click(screen.getByText(`back to ${target}`));
+      focus.restore(target);
 
       expect(button(NAMES[target] as string)).toHaveFocus();
     });
@@ -280,38 +282,38 @@ describe("EndStack", () => {
     it.each(TARGETS)(
       "is the %s button once the tool appears, and the map once it goes",
       (target) => {
-        const { rerenderChrome } = renderChrome(part(NONE));
-        rerenderChrome(part());
-        fireEvent.click(screen.getByText(`back to ${target}`));
+        show(NONE);
+        change();
+        focus.restore(target);
         expect(button(NAMES[target] as string)).toHaveFocus();
 
         focusMap.mockClear();
-        rerenderChrome(part(NONE));
-        fireEvent.click(screen.getByText(`back to ${target}`));
+        change(NONE);
+        focus.restore(target);
 
         expect(focusMap).toHaveBeenCalledOnce();
       },
     );
 
     it("releases the one tool that goes, and still returns to Measure", () => {
-      const { rerenderChrome } = renderChrome(part());
-      rerenderChrome(part({ onMapOptions: undefined }));
+      show();
+      change({ onMapOptions: undefined });
 
       focusMap.mockClear();
-      fireEvent.click(screen.getByText("back to map-options"));
+      focus.restore("map-options");
       expect(focusMap).toHaveBeenCalledOnce();
 
-      fireEvent.click(screen.getByText("back to measure"));
+      focus.restore("measure");
       expect(button("Measure distance and area")).toHaveFocus();
     });
   });
 
   describe("the zoom group", () => {
     it("shows for a fine pointer, and not by default on touch", () => {
-      const { unmount } = renderChrome(part());
+      show();
       expect(zoomGroup()).toBeInTheDocument();
-      unmount();
-      renderChrome(part({ finePointer: false }));
+      leaf?.destroy();
+      show({ finePointer: false });
 
       expect(zoomGroup()).toBeNull();
       expect(stack().dataset.zoomYielded).toBe("false");
@@ -323,7 +325,7 @@ describe("EndStack", () => {
     ])(
       "follows the setting %s whatever the pointer",
       (zoomButtons, finePointer) => {
-        renderChrome(part({ zoomButtons, finePointer }));
+        show({ zoomButtons, finePointer });
 
         expect(zoomGroup() !== null).toBe(zoomButtons);
       },
@@ -331,17 +333,15 @@ describe("EndStack", () => {
 
     it("yields to a short stack by default, comes back with room, and stays when asked for", () => {
       const needed = endStackMinHeightForZoom(false, true, true);
-      const { rerenderChrome } = renderChrome(
-        part({ availableHeight: needed - 1 }),
-      );
+      show({ availableHeight: needed - 1 });
       expect(zoomGroup()).toBeNull();
       expect(stack().dataset.zoomYielded).toBe("true");
 
-      rerenderChrome(part({ availableHeight: needed }));
+      change({ availableHeight: needed });
       expect(zoomGroup()).toBeInTheDocument();
       expect(stack().dataset.zoomYielded).toBe("false");
 
-      rerenderChrome(part({ zoomButtons: true, availableHeight: 10 }));
+      change({ zoomButtons: true, availableHeight: 10 });
       expect(zoomGroup()).toBeInTheDocument();
     });
 
@@ -354,31 +354,27 @@ describe("EndStack", () => {
           endStackMaxHeight,
           endStackZoomHeight: needed,
         });
-      const { rerenderChrome } = renderChrome(
-        part({ availableHeight: heightWith(needed + 150) }),
-      );
+      show({ availableHeight: heightWith(needed + 150) });
       const zoomIn = screen.getByRole("button", { name: "Zoom in" });
       zoomIn.focus();
 
-      rerenderChrome(part({ availableHeight: heightWith(needed - 100) }));
+      change({ availableHeight: heightWith(needed - 100) });
 
       expect(screen.getByRole("button", { name: "Zoom in" })).toBe(zoomIn);
       expect(zoomIn).toHaveFocus();
     });
 
     it("has all the room it needs with no limit", () => {
-      renderChrome(part({ availableHeight: Number.POSITIVE_INFINITY }));
+      show({ availableHeight: Number.POSITIVE_INFINITY });
 
       expect(zoomGroup()).toBeInTheDocument();
     });
 
     it("needs more room while the compass shows", () => {
-      renderChrome(
-        part({
-          bearing: 30,
-          availableHeight: endStackMinHeightForZoom(false, true, true),
-        }),
-      );
+      show({
+        bearing: 30,
+        availableHeight: endStackMinHeightForZoom(false, true, true),
+      });
 
       expect(zoomGroup()).toBeNull();
     });
@@ -391,12 +387,10 @@ describe("EndStack", () => {
       (_name, without, directions, draw) => {
         const needed = endStackMinHeightForZoom(false, directions, draw);
         const availableHeight = needed;
-        const { rerenderChrome } = renderChrome(
-          part({ ...without, availableHeight }),
-        );
+        show({ ...without, availableHeight });
         expect(zoomGroup()).toBeInTheDocument();
 
-        rerenderChrome(part({ availableHeight }));
+        change({ availableHeight });
 
         expect(zoomGroup()).toBeNull();
       },
@@ -411,12 +405,10 @@ describe("EndStack", () => {
           onDraw: undefined,
           [handler]: undefined,
         };
-        const { rerenderChrome } = renderChrome(
-          part({ ...three, availableHeight: needed }),
-        );
+        show({ ...three, availableHeight: needed });
         expect(zoomGroup()).toBeInTheDocument();
 
-        rerenderChrome(part({ ...three, availableHeight: needed - 1 }));
+        change({ ...three, availableHeight: needed - 1 });
 
         expect(zoomGroup()).toBeNull();
       },
@@ -424,13 +416,11 @@ describe("EndStack", () => {
 
     it("keeps the same Zoom in button, and its focus, while the height changes without crossing the limit", () => {
       const needed = endStackMinHeightForZoom(false, true, true);
-      const { rerenderChrome } = renderChrome(
-        part({ availableHeight: needed + 50 }),
-      );
+      show({ availableHeight: needed + 50 });
       const zoomIn = button("Zoom in");
       zoomIn.focus();
 
-      rerenderChrome(part({ availableHeight: needed }));
+      change({ availableHeight: needed });
 
       expect(button("Zoom in")).toBe(zoomIn);
       expect(zoomIn).toHaveFocus();
