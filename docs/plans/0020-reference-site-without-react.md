@@ -25,6 +25,8 @@ Production build of `main` at 0.3.0, medians of 7 rounds, Pixel 7 viewport, proc
 
 The map engine and its worker load on demand and are not part of this. The Worker bundle is 2.8 MB raw (745 KB gz); `server-build` is 1.96 MB of it, of which an estimated 0.35 to 0.45 MB is React and React Router. A spike measured Hono and its HTML helper at about 22 KB raw, 9 KB gz in the Worker. These are estimates until step 4 measures the same figures again.
 
+Lighthouse (CI audits `/` and `/map` through `packages/web/lighthouserc.json`; `/privacy` is not audited yet) is part of the baseline and of the acceptance. Step 1 records fresh mobile medians for `/`, `/privacy` and `/map`, by the method in the performance guide, before it changes any code, and adds `/privacy` to the audit. The rule for every step: no page scores lower than its baseline in any category, `/` keeps its 0.95 floor and its 1s, and the aim is to raise `/privacy` and `/map`. Step 4 records before and after.
+
 A visitor to `/privacy` downloads a router and a UI runtime to read a document, and `/` already ships no script file. That is enough reason to go on, and the maintainer has decided to.
 
 ## Design
