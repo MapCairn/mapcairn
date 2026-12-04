@@ -37,8 +37,8 @@ Firefox is not tested and not a supported target. The consumer check draws the R
 
 ## What is tested at the edges
 
-- **React's lower edge.** The release's consumer check installs the umbrella with React and React DOM at the lowest version the peer range allows, builds the README's quickstart with plain Vite and draws it in Chromium. The repository's own tests run on the latest React the lockfile holds.
-- **The stated range and the manifests.** A test fails when the React or MapLibre range on this page differs from the peer ranges of the SDK packages, or when the Node and npm ranges differ from the root `engines`.
+- **No React.** The release's consumer check installs the umbrella alone, builds the README's quickstart with plain Vite and draws it in Chromium, and a test fails when an SDK package lists React in its manifest or imports it in its source.
+- **The stated range and the manifests.** A test fails when the MapLibre range on this page differs from the peer ranges of the SDK packages, or when the Node and npm ranges differ from the root `engines`.
 - **Package managers.** The consumer check installs and renders with npm (also with `--legacy-peer-deps`), strict pnpm, Yarn and Bun.
 
 See the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md) for the install line and [Embed a map](./embed-a-map.md) for a whole app.
