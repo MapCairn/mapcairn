@@ -5,9 +5,9 @@ import {
   DESIGN_GUIDE_PATH,
   DESIGN_HOST_THEME_PATH,
   DESIGN_TWO_MAPS_PATH,
-  designGuideRoutes,
   isDesignGuideEnabled,
-} from "./designGuideRoutes";
+} from "./designGuidePaths";
+import { designGuideRoutes } from "./designGuideRoutes";
 import { routePaths } from "./routePaths";
 
 describe("isDesignGuideEnabled", () => {
@@ -66,7 +66,7 @@ describe("the route table", () => {
     expect(paths).not.toContain(DESIGN_GUIDE_PATH);
     expect(paths).not.toContain(DESIGN_HOST_THEME_PATH);
     expect(paths).not.toContain(DESIGN_TWO_MAPS_PATH);
-    expect(paths).toContain("privacy");
+    expect(paths).toContain("map");
   });
 
   it("has the /design route in an e2e build", async () => {

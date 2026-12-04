@@ -24,6 +24,9 @@ export const PRODUCT_PATH = "/";
 /** The path of the playground: the reference site's map. */
 export const PLAYGROUND_PATH = "/map";
 
+/** The path of the privacy policy. */
+export const PRIVACY_PATH = "/privacy";
+
 /**
  * Where the documentation site is served, with a trailing slash. A second
  * Worker answers it (`sites/docs`) on its own hostname, so it is not a route
