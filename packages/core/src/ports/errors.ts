@@ -119,7 +119,7 @@ export class FeatureQueryError extends Error {
  * its basemap could not load (`load-failed`), the engine `stopped` working
  * after it had loaded, or `toImage` could not produce an image
  * (`export-failed`). `interface-load-failed` is not the engine's or the
- * basemap's failure: part of the interface that `MapView` fetches apart did not
+ * basemap's failure: part of the interface that is fetched apart did not
  * load, so no map is shown. It is not in `0.2.0` or any earlier release.
  */
 export type MapEngineErrorReason =

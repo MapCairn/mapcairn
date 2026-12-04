@@ -3,4 +3,4 @@
 
 export { LONG_PRESS_DELAY_MS, type MapLongPressEvent } from "./longPress";
 export * from "./MapContext";
-export { type MapCursor, MapView, type MapViewProps } from "./MapView";
+export type { MapCursor } from "./mapRegion";

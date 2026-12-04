@@ -20,7 +20,7 @@ export interface ChromeGeometry {
 
 /*
  * What the parts around the chrome take from the session's state, as pure
- * functions of it. The mount reads the state once (`useChromeState`) and hands
+ * functions of it. The mount reads the state once (`ChromeSession.getState`) and hands
  * each part what it needs, so no part reads the chrome through context.
  */
 

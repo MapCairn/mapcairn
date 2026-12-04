@@ -305,7 +305,7 @@ describe("what an adopter reads", () => {
     expect(pages).toContain("sites/docs/docs/guides/extending.md");
     expect(pages.some((page) => page.includes("/generated/"))).toBe(false);
     expect(browserSources()).toContain("packages/sdk/src/browser/mountMap.ts");
-    expect(browserSources()).toContain("packages/map/src/element/mount.tsx");
+    expect(browserSources()).toContain("packages/map/src/element/mount.ts");
   });
 
   it("names no internal of the SDK in a page or a README", () => {

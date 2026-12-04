@@ -26,7 +26,7 @@ import type { FocusTargets } from "../chrome/focusTargets";
 import type { SheetGroup } from "../controller/surfaces";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { MapContextValue } from "../host";
-import { landmarkName } from "../host/useLandmarkName";
+import { landmarkName } from "../host/landmarkName";
 import type { DataLayers, MapKeyProps } from "../layers";
 import { identifyStatusProps } from "../layers/identifyStatus";
 import { mapKeyContent } from "../layers/mapKeyContent";

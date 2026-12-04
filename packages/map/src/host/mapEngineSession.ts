@@ -15,7 +15,7 @@ const ZOOM_EPSILON = 1e-6;
 
 /**
  * What the session tracks: the map context apart from the user zoom
- * subscription, which `MapView` adds because it also owns the zoom keys.
+ * subscription, which the map region adds because it also owns the zoom keys.
  */
 export type MapEngineState = Omit<MapContextValue, "onUserZoom">;
 

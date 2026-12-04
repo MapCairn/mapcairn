@@ -9,7 +9,7 @@ import {
   type Services,
   type UnitSystem,
 } from "@mapcairn/core";
-import { announcementFormat } from "../host/useAnnouncementFormat";
+import { announcementFormat } from "../host/announcementFormat";
 import {
   createDataLayersSession,
   type DataLayersSession,

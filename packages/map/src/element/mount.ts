@@ -8,14 +8,10 @@ import {
   type Services,
   type ViewState,
 } from "@mapcairn/core";
-import { createRoot } from "react-dom/client";
 import { createMapController } from "../controller/createMapController";
 import { createIdFactory } from "../ids/idFactory";
 import { createBasemapAvailabilityStore } from "../services/basemapAvailabilityStore";
-import { MountedServicesProvider } from "../services/MountedServicesProvider";
-import { StandInsContext } from "../services/standIns";
 import { startTheme } from "../services/startTheme";
-import { LiveRegions } from "../ui";
 import { createAdapterTap } from "./adapterTap";
 import { closeOnEscape } from "./closeOnEscape";
 import { keepContainerLanguage } from "./containerLanguage";
@@ -23,8 +19,8 @@ import type { MapDefaults } from "./defaults";
 import { createInterfaceBridge } from "./interfaceBridge";
 import { wireInterface } from "./interfaceWiring";
 import { buildLayers } from "./layers";
-import { MountedMap } from "./MountedMap";
 import { MountMapError } from "./MountMapError";
+import { createMountedMap } from "./mountedMap";
 import { createMountSessions } from "./mountSessions";
 import { sheetServicesOf } from "./sheetServices";
 import { showResult } from "./showResult";
@@ -204,49 +200,39 @@ export function mountMapCairn(
         sessions,
         canMeasure: valid.tools.has("measure"),
       });
-    const root = createRoot(element);
-    root.render(
-      <MountedServicesProvider
-        services={services}
-        ids={ids}
-        messageStore={messageStore}
-        basemapAvailability={basemapAvailability}
-      >
-        <StandInsContext.Provider value={standIns}>
-          <LiveRegions live={sessions.live} announce={sessions.announce}>
-            <MountedMap
-              controller={controller}
-              sessions={sessions}
-              basemaps={valid.basemaps}
-              tools={valid.tools}
-              hasLayers={layers.present}
-              sheetServices={sheetServicesOf(services, standIns)}
-              label={valid.label}
-              regionId={valid.regionId}
-              mainLandmark={valid.mainLandmark}
-              brand={slots.brand}
-              content={options}
-              onNoticeAction={() => emit("noticeaction", { notice: "engine" })}
-              onDrawn={wire}
-              onViewChange={(view: ViewState) => {
-                tap.rememberView(view);
-                controller.viewChanged(view);
-                emit("viewchange", view);
-              }}
-              onClick={(position) => emit("click", position)}
-              onFeatureTap={(featureTap) => emit("featuretap", featureTap)}
-              onEngineError={(error: MapEngineError) => {
-                // A no-op once the engine's own mount has settled `ready`.
-                tap.fail(error);
-                emit("error", error);
-              }}
-            />
-          </LiveRegions>
-        </StandInsContext.Provider>
-      </MountedServicesProvider>,
-    );
-    // After `createRoot`, which listens on the same element, so a control
-    // that used Escape itself has already said so.
+    const map = createMountedMap({
+      element,
+      services,
+      messageStore,
+      basemapAvailability,
+      ids,
+      standIns,
+      sessions,
+      controller,
+      basemaps: valid.basemaps,
+      tools: valid.tools,
+      hasLayers: layers.present,
+      sheetServices: sheetServicesOf(services, standIns),
+      label: valid.label,
+      regionId: valid.regionId,
+      mainLandmark: valid.mainLandmark,
+      brand: slots.brand,
+      content: options,
+      onNoticeAction: () => emit("noticeaction", { notice: "engine" }),
+      onDrawn: wire,
+      onViewChange: (view: ViewState) => {
+        tap.rememberView(view);
+        controller.viewChanged(view);
+        emit("viewchange", view);
+      },
+      onClick: (position) => emit("click", position),
+      onFeatureTap: (featureTap) => emit("featuretap", featureTap),
+      onEngineError: (error: MapEngineError) => {
+        // A no-op once the engine's own mount has settled `ready`.
+        tap.fail(error);
+        emit("error", error);
+      },
+    });
     const stopEscape = closeOnEscape(element, controller);
     const stopLanguage = keepContainerLanguage({
       element,
@@ -254,7 +240,7 @@ export function mountMapCairn(
       messageStore,
       writeDirection: !adopterSetDirection,
     });
-    return { root, stopEscape, stopLanguage };
+    return { map, stopEscape, stopLanguage };
   };
   /** Shows the theme before anything is drawn, so the page is never in the wrong one for a moment. */
   const drawShown = () => {
@@ -274,7 +260,7 @@ export function mountMapCairn(
       throw error;
     }
   };
-  const { root, stopEscape, stopLanguage, stopTheme } = drawOrLetGo();
+  const { map, stopEscape, stopLanguage, stopTheme } = drawOrLetGo();
   let destroyed = false;
   /** Runs `move` on the engine's adapter now, or once the map has drawn; never when it cannot. */
   const whenDrawn = (move: (adapter: MapAdapter) => void) => {
@@ -363,7 +349,7 @@ export function mountMapCairn(
       }
       destroyed = true;
       stopEscape();
-      root.unmount();
+      map.destroy();
       stopTheme();
       stopLanguage();
       bridge.release();

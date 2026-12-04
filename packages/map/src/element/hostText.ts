@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 import { type MessageCatalogue, resolveText } from "@mapcairn/core";
 import type { HelpAbout } from "../panels/HelpSection/helpAbout";
-import { useMessages } from "../services";
 import type { MapCairnOptions, MountLink } from "./types";
 
 /** The words and links a page gave, as the options hold them. */
@@ -82,8 +81,10 @@ function engineNoticeFor(
  * reads in it and any other text is as written. Nothing the page left out is
  * filled in, so a note that is left out keeps the interface's own default.
  */
-export function useHostText(content: HostContent): HostText {
-  const messages = useMessages();
+export function hostTextOf(
+  messages: MessageCatalogue,
+  content: HostContent,
+): HostText {
   const { notes } = content;
   return {
     privacyNote: optional(messages, notes?.privacy) ?? null,

@@ -283,7 +283,8 @@ describe("ExampleApp", () => {
 
     it("says so, and turns nothing on, while the map has not drawn", async () => {
       renderPine();
-      await waitFor(() => expect(tools.has("show-cairns-map-pine")).toBe(true));
+      // At once, before the interface has had a turn to draw.
+      expect(tools.has("show-cairns-map-pine")).toBe(true);
 
       const said = await tools.get("show-cairns-map-pine")?.();
 

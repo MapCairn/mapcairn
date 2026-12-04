@@ -15,8 +15,8 @@ const onTheServer = () => ON_THE_SERVER;
  * Where the private elements stand, as a React part sees them, loading them on
  * the client the first time any part asks. A server and the render that
  * hydrates its markup see them as loading, so both draw the same markup.
- * A `MapView` mounted in the browser waits for them before it draws, so a part
- * below it is given their names in its first render. One a server drew does
+ * A mounted map (`createMountedMap`) waits for them before it draws, so a part
+ * below it is given their names in its first render. A tree a server drew does
  * not wait: each part below it that is a private element draws nothing until
  * they arrive.
  */

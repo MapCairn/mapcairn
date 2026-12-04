@@ -261,12 +261,16 @@ describe("THIRD-PARTY-NOTICES.md", () => {
 
   it("names what the bundle holds, each with its licence and text, and nothing it does not hold", () => {
     const text = notices();
-    for (const name of ["react", "react-dom", "maplibre-gl", "lit"]) {
+    for (const name of ["maplibre-gl", "lit"]) {
       expect(text, name).toMatch(
         new RegExp(`^## ${name.replace("/", "\\/")} \\d`, "m"),
       );
     }
     expect(text).toMatch(/Licence: MIT/);
+    // The interface is drawn with no React root, so neither React nor its
+    // renderer is reached from the browser bundle's entry.
+    expect(text).not.toMatch(/^## react /m);
+    expect(text).not.toMatch(/^## react-dom /m);
     expect(text).not.toMatch(/^## @mapcairn\//m);
     expect(text).not.toMatch(/^## vite /m);
     // No private element draws a React icon, so the React icon package is not

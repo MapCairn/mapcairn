@@ -63,8 +63,23 @@ export interface UseDirections {
  * that is running when the map is removed.
  */
 export function useDirectionsOf(session: DirectionsSession): UseDirections {
-  const available = useRoutingProvider() !== undefined;
-  const { stops, mode, state } = useSessionSnapshot(session);
+  return readDirections(
+    session,
+    useSessionSnapshot(session),
+    useRoutingProvider() !== undefined,
+  );
+}
+
+/**
+ * What {@link useDirectionsOf} returns, for a reader that is not React: the
+ * snapshot the session holds now, and whether the host gave a routing
+ * provider.
+ */
+export function readDirections(
+  session: DirectionsSession,
+  { stops, mode, state }: ReturnType<DirectionsSession["getSnapshot"]>,
+  available: boolean,
+): UseDirections {
   return {
     available,
     stops,
