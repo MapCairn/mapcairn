@@ -249,9 +249,18 @@ jobs:
           node scripts/release/tarballs.mjs check-release release "$DIGESTS" "$NOTES_DIGEST"
           node scripts/release/verifyRelease.mjs tarballs "$VERSION" release
       - name: Attest the tarballs
+        id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: release/*.tgz
+      - name: Keep the signed provenance beside the tarballs
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        # The bundle is the Sigstore-signed SLSA provenance of every tarball.
+        # As a release asset it can be checked without GitHub's attestation
+        # API, and OpenSSF Scorecard looks for a *.sigstore.json asset.
+        run: cp "$BUNDLE" "release/mapcairn-$VERSION.sigstore.json"
       - name: Create the tag and the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -276,7 +285,7 @@ jobs:
           if [ "$PRERELEASE" = "true" ]; then
             flags+=(--prerelease)
           fi
-          gh release create "v$VERSION" release/*.tgz --verify-tag --title "v$VERSION" --notes-file release/notes.md "${flags[@]}"
+          gh release create "v$VERSION" release/*.tgz release/*.sigstore.json --verify-tag --title "v$VERSION" --notes-file release/notes.md "${flags[@]}"
 
   rehearse:
     name: rehearse
@@ -317,15 +326,16 @@ jobs:
 
       - name: Use an npm that supports trusted publishing
         shell: bash
-        # Trusted publishing needs npm 11.5.1 or later. The version installed
-        # when the runner's npm is older is the one the repository's
-        # packageManager field pins.
-        run: | # zizmor: ignore[adhoc-packages]
+        # Trusted publishing needs npm 11.5.1 or later. The npm that ships with
+        # the Node version in .node-version has it; the job stops when it does
+        # not, and installs nothing, so no unpinned package is fetched in a job
+        # that holds an OIDC token.
+        run: |
           required=11.5.1
           current="$(npm --version)"
           if [ "$(printf '%s\n%s\n' "$required" "$current" | sort -V | head -n 1)" != "$required" ]; then
-            wanted="$(node -p "require('./package.json').packageManager.replace('npm@', '')")"
-            npm install --global --ignore-scripts "npm@$wanted"
+            echo "::error::npm $current cannot do trusted publishing; npm $required or later is needed. Raise the Node version in .node-version."
+            exit 1
           fi
           npm --version
 
@@ -408,15 +418,16 @@ jobs:
 
       - name: Use an npm that supports trusted publishing
         shell: bash
-        # Trusted publishing needs npm 11.5.1 or later. The version installed
-        # when the runner's npm is older is the one the repository's
-        # packageManager field pins.
-        run: | # zizmor: ignore[adhoc-packages]
+        # Trusted publishing needs npm 11.5.1 or later. The npm that ships with
+        # the Node version in .node-version has it; the job stops when it does
+        # not, and installs nothing, so no unpinned package is fetched in a job
+        # that holds an OIDC token.
+        run: |
           required=11.5.1
           current="$(npm --version)"
           if [ "$(printf '%s\n%s\n' "$required" "$current" | sort -V | head -n 1)" != "$required" ]; then
-            wanted="$(node -p "require('./package.json').packageManager.replace('npm@', '')")"
-            npm install --global --ignore-scripts "npm@$wanted"
+            echo "::error::npm $current cannot do trusted publishing; npm $required or later is needed. Raise the Node version in .node-version."
+            exit 1
           fi
           npm --version
 
