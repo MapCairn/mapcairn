@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { incomingRequest } from "../src/server/incomingRequest";
 
 const requestHandlerMock = vi.fn(async () => new Response("ok"));
 const createRequestHandlerMock = vi.fn(
@@ -27,6 +28,47 @@ describe("worker fetch handler", () => {
     const request = new Request("https://mapcairn.com/map");
     const response = await workerModule.default.fetch(request);
     expect(response.status).toBe(200);
+  });
+
+  it("accepts a report with its length from the site's own origin, as the deployed Worker does", async () => {
+    const workerModule = await import("./app");
+    const body = JSON.stringify({
+      message: "boom",
+      url: `https://mapcairn.com/`,
+      source: "error",
+    });
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    const response = await workerModule.default.fetch(
+      incomingRequest(`https://mapcairn.com/log-error`, {
+        body,
+        headers: {
+          Origin: `https://mapcairn.com`,
+          "Content-Length": String(new TextEncoder().encode(body).length),
+        },
+      }),
+    );
+
+    expect(response.status).toBe(204);
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    expect(requestHandlerMock).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it("refuses a report from another origin", async () => {
+    const workerModule = await import("./app");
+
+    const response = await workerModule.default.fetch(
+      incomingRequest(`https://mapcairn.com/log-error`, {
+        body: "{}",
+        headers: { Origin: "https://elsewhere.example", "Content-Length": "2" },
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(requestHandlerMock).not.toHaveBeenCalled();
   });
 
   it("renders the product page itself, without asking the request handler", async () => {

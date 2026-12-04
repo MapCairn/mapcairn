@@ -8,6 +8,7 @@ import { THEME_BOOTSTRAP_SCRIPT } from "../app/themeBootstrap";
 import { SECURITY_HEADERS } from "../constants/securityHeaders";
 import { RELEASE } from "../product/releaseFacts.server";
 import { type AppDependencies, createApp } from "./app";
+import { incomingRequest } from "./incomingRequest";
 import { TEXT_ROUTES } from "./textRoutes";
 
 const reactRouter = vi.fn(async (_request: Request) => new Response("router"));
@@ -360,6 +361,37 @@ describe("the client error report endpoint", () => {
 
     expect(response.status).toBe(411);
     expect(reactRouter).not.toHaveBeenCalled();
+  });
+
+  it("accepts a report with its length from the site's own origin", async () => {
+    const response = await app().fetch(
+      incomingRequest("https://mapcairn.com/log-error", {
+        body: report,
+        headers: {
+          Origin: "https://mapcairn.com",
+          "Content-Length": String(new TextEncoder().encode(report).length),
+        },
+      }),
+    );
+
+    expect(response.status).toBe(204);
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    expect(reactRouter).not.toHaveBeenCalled();
+  });
+
+  it("refuses a report from another origin, and does not log it", async () => {
+    const response = await app().fetch(
+      incomingRequest("https://mapcairn.com/log-error", {
+        body: report,
+        headers: {
+          Origin: "https://elsewhere.example",
+          "Content-Length": String(new TextEncoder().encode(report).length),
+        },
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   it.each(["/log-error/", "/LOG-ERROR"])("answers at %s too", async (path) => {
