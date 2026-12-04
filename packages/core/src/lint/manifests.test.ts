@@ -277,6 +277,29 @@ function importedPackages(file: string): Set<string> {
   return found;
 }
 
+/** The file that augments the types of `react`, and so may name it with only `@types/react` installed. */
+const REACT_TYPINGS_FILE = "reactJsx.ts";
+
+/**
+ * The packages a source file may import: those the package declares, plus the
+ * build-time ones for a stylesheet module and the type-only ones for the React
+ * typings file.
+ */
+function allowedImports(
+  file: string,
+  declared: ReadonlySet<string>,
+  buildTime: readonly string[],
+  typesOnly: readonly string[],
+): ReadonlySet<string> {
+  if (file.endsWith(".css.ts")) {
+    return new Set([...declared, ...buildTime]);
+  }
+  if (file.endsWith(REACT_TYPINGS_FILE)) {
+    return new Set([...declared, ...typesOnly]);
+  }
+  return declared;
+}
+
 describe("SDK package manifests", () => {
   it.each(BUILT_PACKAGES)(
     "@mapcairn/%s declares every package its source imports",
@@ -292,11 +315,17 @@ describe("SDK package manifests", () => {
       const buildTime = Object.keys(manifest.devDependencies ?? {}).filter(
         (dependency) => dependency.startsWith("@vanilla-extract/"),
       );
+      // The umbrella's `react-jsx` typings augment `react`, whose types are a
+      // development dependency there; no other file may import it.
+      const typesOnly = Object.hasOwn(
+        manifest.devDependencies ?? {},
+        "@types/react",
+      )
+        ? ["react"]
+        : [];
       const missing = new Set<string>();
       for (const file of sourceFiles(name)) {
-        const allowed = file.endsWith(".css.ts")
-          ? new Set([...declared, ...buildTime])
-          : declared;
+        const allowed = allowedImports(file, declared, buildTime, typesOnly);
         for (const imported of importedPackages(file)) {
           if (!allowed.has(imported)) {
             missing.add(`${imported} (imported by ${file})`);

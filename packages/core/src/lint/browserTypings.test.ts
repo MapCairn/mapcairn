@@ -230,9 +230,7 @@ describe("what the build appends to the declarations", () => {
        * \`basemaps\` and \`languages\` the same from one render to the next, because a
        * new one with other data draws the map again, and so does a change of
        * \`regionId\`, \`mainLandmark\` (or their attributes), \`notes\`, \`privacyHref\`,
-       * \`about\`, \`creditsLink\`, \`engineNotice\` or \`tour\`. The file only adds
-       * to the types of \`react\`, which a project that imports it has already, so the
-       * package declares no dependency on React.
+       * \`about\`, \`creditsLink\`, \`engineNotice\` or \`tour\`.
        * @packageDocumentation
        */
 
@@ -242,7 +240,7 @@ describe("what the build appends to the declarations", () => {
       declare module "react" {
           namespace JSX {
               interface IntrinsicElements {
-                  "mapcairn-map": React.DetailedHTMLProps<React.HTMLAttributes<MapCairnMapElement>, MapCairnMapElement> & {
+                  "mapcairn-map": import("react").DetailedHTMLProps<import("react").HTMLAttributes<MapCairnMapElement>, MapCairnMapElement> & {
                       /** The attributes of the element, as JSX takes them: a number may be written as text. */
                       latitude?: number | string;
                       longitude?: number | string;

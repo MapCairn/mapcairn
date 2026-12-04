@@ -160,6 +160,26 @@ describe("findReactOffenders", () => {
     });
   });
 
+  it("allows the umbrella one development dependency, @types/react, for its JSX typings, and nothing else", () => {
+    const types = { "@types/react": "^19.0.0" };
+    const repo = repoWith(
+      {
+        sdk: { devDependencies: { ...types, react: "^19.0.0" } },
+        map: { devDependencies: types },
+        adapter: {},
+      },
+      {},
+    );
+    expect(findReactOffenders(repo).manifests).toEqual([
+      "map: devDependencies: @types/react",
+      "sdk: devDependencies: react",
+    ]);
+    expect(
+      findReactOffenders(repoWith({ sdk: { dependencies: types } }, {}))
+        .manifests,
+    ).toEqual(["sdk: dependencies: @types/react"]);
+  });
+
   it("reports nothing for a repository with no React", () => {
     expect(findReactOffenders(repoWith({}, {}))).toEqual({
       imports: [],

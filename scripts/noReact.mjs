@@ -40,6 +40,17 @@ export const REACT_ONLY_PACKAGES = Object.freeze(
   ]),
 );
 
+/**
+ * The one manifest entry that may name a React-only package, worded
+ * `package: field: name`. The umbrella's `./browser/react-jsx` entry augments
+ * the types of `react` so a React project can write `<mapcairn-map>` in JSX,
+ * and its build and typecheck need those types installed. It is a development
+ * dependency, never shipped, and the umbrella imports nothing from React.
+ */
+export const ALLOWED_MANIFEST_ENTRIES = Object.freeze([
+  "sdk: devDependencies: @types/react",
+]);
+
 /** An import specifier that reaches React or a package built for it: the package or one of its subpaths. */
 const REACT_SPECIFIER = /^(react|react-dom|@phosphor-icons\/react)(\/|$)/;
 
@@ -204,7 +215,9 @@ export function findReactOffenders(repo, manifestPackages = SDK_PACKAGES) {
     const manifest = JSON.parse(
       readFileSync(path.join(repo, "packages", name, "package.json"), "utf8"),
     );
-    return reactManifestEntries(manifest).map((entry) => `${name}: ${entry}`);
+    return reactManifestEntries(manifest)
+      .map((entry) => `${name}: ${entry}`)
+      .filter((entry) => !ALLOWED_MANIFEST_ENTRIES.includes(entry));
   });
   return { imports, manifests };
 }
