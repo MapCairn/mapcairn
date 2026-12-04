@@ -1,0 +1,313 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import {
+  BUILT_IN_BASEMAP_CATALOGUE,
+  createFakeServices,
+  createMessageCatalogue,
+  EN_GB_CATALOGUE,
+  FakeMessageCatalogue,
+} from "@mapcairn/core";
+import type { MapCairnMapElement } from "@mapcairn/map";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  MAP_ABOUT,
+  MAP_CREDITS_LINK,
+  MAP_ENGINE_NOTICE,
+  MAP_NOTES,
+  MAP_REGION_ID,
+  MAP_TOOLS,
+  MAP_TOUR,
+  PRIVACY_HREF,
+  START_VIEW,
+} from "../app/mapElementContent";
+import { AF_CATALOGUE } from "../i18n/af";
+import { basemapChoices } from "../webmcp/mapModelContextTools";
+import { startMapPage } from "./startMapPage";
+
+/** What the page the server writes holds, as far as the script reads it. */
+const PAGE = `
+  <a href="#map" data-skip-link data-message="ui.skipToMap">Skip to map</a>
+  <header><p data-message="host.map.summary">summary</p></header>
+  <div data-map-stage>
+    <main id="map" data-map-placeholder data-testid="map-placeholder"></main>
+    <template data-brand-template><svg data-testid="brand-mark"></svg><span>MapCairn</span></template>
+  </div>`;
+
+/** Whether the stand-in element holds its map region as soon as it is in the page. */
+const alreadyDrawn = { value: false };
+
+/**
+ * A stand-in for the element: it keeps what the page sets on it and has the
+ * container the host draws its brand into, which is all the host reads. The
+ * real element is covered in `packages/map` and by the browser tests.
+ */
+class StandIn extends HTMLElement {
+  readonly brand = document.createElement("div");
+  services: unknown;
+  messageStore: unknown;
+  notes: unknown;
+  privacyHref: unknown;
+  about: unknown;
+  creditsLink: unknown;
+  engineNotice: unknown;
+  tour: unknown;
+  chooseBasemap = vi.fn();
+  showResult = vi.fn();
+  showMeasurement = vi.fn();
+  connectedCallback() {
+    if (alreadyDrawn.value) {
+      draw(this);
+    }
+  }
+}
+
+if (customElements.get("mapcairn-map") === undefined) {
+  customElements.define("mapcairn-map", StandIn);
+}
+
+/** Puts the map region in the element, as the element does once it draws. */
+function draw(element: HTMLElement) {
+  const region = document.createElement("section");
+  region.setAttribute("data-map-host", "");
+  element.append(region);
+}
+
+const registered: { name: string; execute: (input: unknown) => unknown }[] = [];
+
+function start(services = createFakeServices()) {
+  const reload = vi.fn();
+  const installErrorReporting = vi.fn(() => () => undefined);
+  const defineElement = vi.fn();
+  startMapPage({
+    document,
+    services,
+    defineElement,
+    installErrorReporting,
+    reload,
+  });
+  const element = document.querySelector(
+    "mapcairn-map",
+  ) as unknown as MapCairnMapElement & {
+    chooseBasemap: ReturnType<typeof vi.fn>;
+    showResult: ReturnType<typeof vi.fn>;
+  };
+  return { services, reload, installErrorReporting, defineElement, element };
+}
+
+beforeEach(() => {
+  document.body.innerHTML = PAGE;
+  registered.length = 0;
+  Object.defineProperty(document, "modelContext", {
+    configurable: true,
+    value: {
+      registerTool: (tool: (typeof registered)[number]) => {
+        registered.push(tool);
+        return Promise.resolve();
+      },
+    },
+  });
+});
+
+afterEach(() => {
+  document.body.innerHTML = "";
+  alreadyDrawn.value = false;
+  Reflect.deleteProperty(document, "modelContext");
+  document.documentElement.removeAttribute("dir");
+  document.documentElement.removeAttribute("lang");
+  document.title = "";
+});
+
+describe("the playground's script", () => {
+  it("starts reporting errors first and defines the element", () => {
+    const { installErrorReporting, defineElement } = start();
+
+    expect(installErrorReporting).toHaveBeenCalledTimes(1);
+    expect(defineElement).toHaveBeenCalled();
+  });
+
+  it("makes the map element, given the services, the region id, the landmark, the tools and the starting view", () => {
+    const { element, services } = start();
+
+    expect(document.querySelectorAll("mapcairn-map")).toHaveLength(1);
+    expect(element.services).toBe(services);
+    expect(element.getAttribute("region-id")).toBe(MAP_REGION_ID);
+    expect(element.hasAttribute("main-landmark")).toBe(true);
+    expect(element.getAttribute("tools")).toBe(MAP_TOOLS);
+    expect(element.getAttribute("latitude")).toBe(String(START_VIEW.latitude));
+    expect(element.getAttribute("longitude")).toBe(
+      String(START_VIEW.longitude),
+    );
+    expect(element.getAttribute("zoom")).toBe(String(START_VIEW.zoom));
+  });
+
+  it("puts the element in the stage before the placeholder, so the placeholder stays over it", () => {
+    const { element } = start();
+    const stage = document.querySelector("[data-map-stage]");
+
+    expect(stage?.firstElementChild).toBe(element);
+    expect(element.nextElementSibling?.id).toBe("map");
+    expect(element.className).not.toBe("");
+  });
+
+  it("reads the language from one message store, the one the page follows and the element reads", async () => {
+    const services = createFakeServices({
+      messages: createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE),
+    });
+    const { element } = start(services);
+
+    expect(element.messageStore).toBeDefined();
+    expect(element.messageStore?.getState().messages.language).toBe("af");
+    expect(document.documentElement.lang).toBe("af");
+    expect(document.title).toBe("MapCairn | Interaktiewe kaart");
+    expect(document.querySelector("a")?.textContent).toBe(
+      AF_CATALOGUE["ui.skipToMap"],
+    );
+  });
+
+  it("is given the page's reading direction, which it follows, so the element writes none of its own", async () => {
+    const { element } = start(
+      createFakeServices({
+        messages: new FakeMessageCatalogue({ language: "ar" }),
+      }),
+    );
+    expect(document.documentElement.dir).toBe("rtl");
+    expect(element.getAttribute("dir")).toBe("rtl");
+
+    document.documentElement.dir = "ltr";
+
+    await vi.waitFor(() => expect(element.getAttribute("dir")).toBe("ltr"));
+  });
+
+  it("is given the host's words, links and tour as data", () => {
+    const { element } = start();
+
+    expect(element.notes).toBe(MAP_NOTES);
+    expect(element.privacyHref).toBe(PRIVACY_HREF);
+    expect(element.about).toBe(MAP_ABOUT);
+    expect(element.creditsLink).toBe(MAP_CREDITS_LINK);
+    expect(element.engineNotice).toBe(MAP_ENGINE_NOTICE);
+    expect(element.tour).toBe(MAP_TOUR);
+  });
+
+  it("draws the brand into the element's container, and keeps the template for the server's copy", () => {
+    const { element } = start();
+
+    expect(element.brand.querySelector('[data-testid="brand-mark"]')).not.toBe(
+      null,
+    );
+    expect(element.brand.textContent).toContain("MapCairn");
+    expect(
+      document.querySelector("template[data-brand-template]"),
+    ).not.toBeNull();
+  });
+
+  it("reloads the page when the notice's button is pressed, and not before", () => {
+    const { element, reload } = start();
+    expect(reload).not.toHaveBeenCalled();
+
+    element.dispatchEvent(
+      new CustomEvent("mapcairn-notice-action", {
+        detail: { notice: "engine" },
+        cancelable: true,
+      }),
+    );
+
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("makes the skip link move focus to the map region's id", () => {
+    start();
+    const link = document.querySelector("a") as HTMLAnchorElement;
+
+    link.click();
+
+    expect(document.activeElement?.id).toBe("map");
+  });
+
+  it("fails, naming what is missing, when the server's markup has no stage", () => {
+    document.body.innerHTML = "";
+
+    expect(() => start()).toThrow(/data-map-stage/);
+  });
+});
+
+describe("the placeholder over the map element", () => {
+  it("stays until the element holds its map region, then goes before the browser paints", async () => {
+    const { element } = start();
+    expect(
+      document.querySelector('[data-testid="map-placeholder"]'),
+    ).not.toBeNull();
+
+    draw(element);
+    // The observer's microtask, which runs before paint.
+    await Promise.resolve();
+
+    expect(
+      document.querySelector('[data-testid="map-placeholder"]'),
+    ).toBeNull();
+  });
+
+  it("goes at once when the element already holds its region", () => {
+    alreadyDrawn.value = true;
+
+    start();
+
+    expect(
+      document.querySelector('[data-testid="map-placeholder"]'),
+    ).toBeNull();
+  });
+});
+
+describe("the WebMCP tools over the element", () => {
+  function tool(name: string) {
+    const found = registered.filter((entry) => entry.name === name).at(-1);
+    expect(found, name).toBeDefined();
+    return found as { execute: (input: unknown) => Promise<unknown> };
+  }
+
+  it("register the five tools of the map", () => {
+    start();
+
+    expect(new Set(registered.map((entry) => entry.name))).toEqual(
+      new Set([
+        "search-map-location",
+        "set-map-basemap",
+        "set-app-theme",
+        "measure-distance",
+        "measure-area",
+      ]),
+    );
+  });
+
+  it("choose the basemap through the element, which saves the choice", async () => {
+    const { element } = start();
+    const [id = ""] = basemapChoices(BUILT_IN_BASEMAP_CATALOGUE);
+
+    await tool("set-map-basemap").execute({ basemap: id });
+
+    expect(element.chooseBasemap).toHaveBeenCalledWith(id);
+  });
+
+  it("set the theme in the settings", async () => {
+    const { services } = start();
+
+    await tool("set-app-theme").execute({ theme: "dark" });
+
+    expect(services.settings.get().theme).toBe("dark");
+  });
+
+  it("show a search result through the element, extent and all", async () => {
+    const { element, services } = start();
+    const result = {
+      id: "western-cape",
+      label: "Western Cape",
+      centre: { lat: -33.2, lng: 20.6 },
+      bounds: { south: -34.8, west: 17.9, north: -30.3, east: 23.3 },
+    };
+    services.fakes.search.setResults("Western Cape", [result]);
+
+    await tool("search-map-location").execute({ query: "Western Cape" });
+
+    expect(element.showResult).toHaveBeenCalledWith(result);
+  });
+});

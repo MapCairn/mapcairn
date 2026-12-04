@@ -41,6 +41,9 @@ const ENTRIES = {
   product: "src/client/product.ts",
 } as const;
 
+/** A module only a dynamic import reaches, which the privacy entry asks to have preloaded. */
+const PRELOADED = { privacy: ["/map/src/lit/elements.ts"] } as const;
+
 /** A bundle where both entries share a chunk, and only one chunk holds styles besides them. */
 function bundle() {
   return {
@@ -58,6 +61,10 @@ function bundle() {
       facade: "/repo/packages/web/src/client/product.ts",
       imports: ["assets/js/deep-d.js"],
     }),
+    "assets/js/page-map-f.js": chunk("assets/js/page-map-f.js", {
+      facade: "/repo/packages/web/src/client/map.ts",
+      imports: ["assets/js/shared-b.js"],
+    }),
     "assets/js/shared-b.js": chunk("assets/js/shared-b.js", {
       imports: ["assets/js/deep-d.js"],
       css: ["assets/css/shared-b.css"],
@@ -67,6 +74,10 @@ function bundle() {
     }),
     "assets/js/later-z.js": chunk("assets/js/later-z.js", {
       css: ["assets/css/later-z.css"],
+    }),
+    "assets/js/elements-e.js": chunk("assets/js/elements-e.js", {
+      facade: "/repo/packages/map/src/lit/elements.ts",
+      css: ["assets/css/elements-e.css"],
     }),
     "assets/css/shared-b.css": {
       type: "asset",
@@ -111,6 +122,43 @@ describe("collectPageAssets", () => {
       "/assets/css/shared-b.css",
       "/assets/css/deep-d.css",
     ]);
+  });
+
+  it("preloads the chunk of a module an entry names, which only a dynamic import reaches, after the chunks it imports", () => {
+    const { privacy, error } = collectPageAssets(
+      bundle() as never,
+      ENTRIES,
+      PRELOADED,
+    );
+    expect(privacy.preload).toEqual([
+      "/assets/js/deep-d.js",
+      "/assets/js/shared-b.js",
+      "/assets/js/elements-e.js",
+    ]);
+    expect(error.preload).not.toContain("/assets/js/elements-e.js");
+    expect(error.css).not.toContain("/assets/css/elements-e.css");
+  });
+
+  it("links the stylesheet of such a chunk after the page's own, so the server's skeleton is styled from the first paint", () => {
+    const { privacy } = collectPageAssets(
+      bundle() as never,
+      ENTRIES,
+      PRELOADED,
+    );
+    expect(privacy.css).toEqual([
+      "/assets/css/shared-b.css",
+      "/assets/css/deep-d.css",
+      "/assets/css/page-privacy-a.css",
+      "/assets/css/elements-e.css",
+    ]);
+  });
+
+  it("fails, naming the page and the module, when a module an entry names has no chunk of its own", () => {
+    const merged = bundle() as Record<string, unknown>;
+    delete merged["assets/js/elements-e.js"];
+    expect(() =>
+      collectPageAssets(merged as never, ENTRIES, PRELOADED),
+    ).toThrow(/privacy.*map\/src\/lit\/elements\.ts.*no chunk of its own/s);
   });
 
   it("marks the assets as built, not served from source", () => {
@@ -200,9 +248,12 @@ describe("pageAssets", () => {
 
   it("emits one entry chunk per page in the client build, and none in the server build", () => {
     const client = hooks(pageAssets());
-    client.call("configResolved", CLIENT_BUILD, { root: "/repo/packages/web" });
+    client.call("configResolved", CLIENT_BUILD, {
+      root: "/repo/packages/web",
+      mode: "production",
+    });
     client.call("buildStart", CLIENT_BUILD);
-    expect(client.emitted).toHaveLength(3);
+    expect(client.emitted).toHaveLength(4);
     expect(client.emitted).toContainEqual({
       type: "chunk",
       id: "/repo/packages/web/src/client/privacy.ts",
@@ -211,6 +262,31 @@ describe("pageAssets", () => {
     const server = hooks(pageAssets());
     server.call("buildStart", SSR_BUILD);
     expect(server.emitted).toEqual([]);
+  });
+
+  it("emits the style guide's entry in an e2e or development build only", () => {
+    for (const mode of ["e2e", "development"]) {
+      const guided = hooks(pageAssets());
+      guided.call("configResolved", CLIENT_BUILD, {
+        root: "/repo/packages/web",
+        mode,
+      });
+      guided.call("buildStart", CLIENT_BUILD);
+      expect(guided.emitted, mode).toContainEqual({
+        type: "chunk",
+        id: "/repo/packages/web/src/client/design.ts",
+        name: "page-design",
+      });
+    }
+    for (const mode of ["production", "staging"]) {
+      const plain = hooks(pageAssets());
+      plain.call("configResolved", CLIENT_BUILD, {
+        root: "/repo/packages/web",
+        mode,
+      });
+      plain.call("buildStart", CLIENT_BUILD);
+      expect(JSON.stringify(plain.emitted), mode).not.toContain("design");
+    }
   });
 
   it("answers the server build with what the client build wrote, once it has", () => {
@@ -228,12 +304,53 @@ describe("pageAssets", () => {
     expect(plugin.load(CLIENT_BUILD)).toBeNull();
   });
 
-  it("serves the entries from source in dev, with Vite's own client first", () => {
-    const loaded = hooks(pageAssets()).load({ name: "ssr", mode: "dev" });
+  it("serves the entries from source in dev, with Vite's own client first, and the style guide's too", () => {
+    const plugin = hooks(pageAssets());
+    plugin.call("configResolved", SSR_BUILD, {
+      root: "/repo",
+      mode: "development",
+    });
+    const loaded = plugin.load({ name: "ssr", mode: "dev" });
     expect(loaded?.privacy).toMatchObject({
       script: "/src/client/privacy.ts",
       dev: true,
     });
+    expect(loaded?.design).toMatchObject({
+      script: "/src/client/design.ts",
+      dev: true,
+    });
+  });
+
+  it("names no style guide entry in a production build's assets", () => {
+    const plugin = hooks(pageAssets());
+    plugin.call("configResolved", SSR_BUILD, {
+      root: "/repo",
+      mode: "production",
+    });
+    plugin.call("writeBundle", CLIENT_BUILD, {}, bundle());
+    expect(Object.keys(plugin.load(SSR_BUILD) ?? {})).toEqual([
+      "privacy",
+      "error",
+      "product",
+      "map",
+    ]);
+  });
+
+  it("gives the map's entry the elements chunk to preload, after what it imports", () => {
+    const plugin = hooks(pageAssets());
+    plugin.call("writeBundle", CLIENT_BUILD, {}, bundle());
+    expect(
+      (
+        plugin.load(SSR_BUILD) as unknown as Record<
+          string,
+          { preload: string[] }
+        >
+      ).map?.preload,
+    ).toEqual([
+      "/assets/js/deep-d.js",
+      "/assets/js/shared-b.js",
+      "/assets/js/elements-e.js",
+    ]);
   });
 
   it("reads the bundle in writeBundle of the client only", () => {

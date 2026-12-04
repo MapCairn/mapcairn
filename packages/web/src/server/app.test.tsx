@@ -8,6 +8,7 @@ import { THEME_BOOTSTRAP_SCRIPT } from "../app/themeBootstrap";
 import { SECURITY_HEADERS } from "../constants/securityHeaders";
 import { RELEASE } from "../product/releaseFacts.server";
 import { type AppDependencies, createApp } from "./app";
+import { registerDesignGuide } from "./designGuide";
 import { incomingRequest } from "./incomingRequest";
 import { TEXT_ROUTES } from "./textRoutes";
 
@@ -40,10 +41,17 @@ function policyNonce(response: Response): string | undefined {
     ?.match(/'nonce-([^']+)'/)?.[1];
 }
 
+/** A page's markup as an inert fragment: its scripts do not run and nothing loads. */
+function parse(html: string): DocumentFragment {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  return template.content;
+}
+
 /** The nonces on a page's scripts. */
 function scriptNonces(html: string): string[] {
-  return [...html.matchAll(/<script[^>]* nonce="([^"]+)"/g)].map(
-    (match) => match[1] ?? "",
+  return [...parse(html).querySelectorAll("script[nonce]")].map(
+    (script) => script.getAttribute("nonce") ?? "",
   );
 }
 
@@ -127,9 +135,7 @@ describe("the privacy page", () => {
 
 /** The scripts of a page: attribute text and body, read from an inert template, so nothing loads. */
 function scriptTags(html: string): { attributes: string; body: string }[] {
-  const template = document.createElement("template");
-  template.innerHTML = html;
-  return [...template.content.querySelectorAll("script")].map((script) => ({
+  return [...parse(html).querySelectorAll("script")].map((script) => ({
     attributes: script
       .getAttributeNames()
       .map((name) => ` ${name}="${script.getAttribute(name) ?? ""}"`)
@@ -171,7 +177,7 @@ describe("the product page", () => {
   it("loads no script file and no chunk, only its stylesheets", async () => {
     const html = await (await get("/")).text();
 
-    expect(html).not.toMatch(/<script[^>]* src=/);
+    expect(parse(html).querySelector("script[src]")).toBeNull();
     expect(html).not.toContain("modulepreload");
     expect(html).toContain(`href="${testAssets.product.css[0]}"`);
     expect(html).not.toContain(testAssets.product.script);
@@ -203,10 +209,13 @@ describe("the product page", () => {
     expect(html).toContain(
       '<link rel="canonical" href="https://mapcairn.com/"/>',
     );
-    const alternate = html.match(/<link [^>]*rel="alternate"[^>]*>/)?.[0] ?? "";
-    expect(alternate).toContain('type="text/markdown"');
-    expect(alternate).toContain('href="/index.md"');
-    expect(alternate).toContain('title="MapCairn product page as Markdown"');
+    const alternate = parse(html).querySelector('link[rel="alternate"]');
+    expect(alternate).toHaveAttribute("type", "text/markdown");
+    expect(alternate).toHaveAttribute("href", "/index.md");
+    expect(alternate).toHaveAttribute(
+      "title",
+      "MapCairn product page as Markdown",
+    );
   });
 
   it("names the latest release the changelog holds", async () => {
@@ -267,6 +276,161 @@ describe("the product page", () => {
   });
 });
 
+describe("the playground page", () => {
+  /** The page as text and as an inert fragment, so it can be read by its elements. */
+  async function mapPage(path = "/map") {
+    const response = await get(path);
+    const html = await response.text();
+    return { response, html, page: parse(html) };
+  }
+
+  it("is answered by the app, not by React Router, as a nonced page with the security headers", async () => {
+    const { response, html } = await mapPage();
+
+    expect(response.status).toBe(200);
+    expect(reactRouter).not.toHaveBeenCalled();
+    expect(response.headers.get("Content-Type")).toBe("text/html");
+    expect(response.headers.get("Cache-Control")).toBe("no-cache");
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+      if (name !== "Content-Security-Policy") {
+        expect(response.headers.get(name), name).toBe(value);
+      }
+    }
+    const nonce = policyNonce(response);
+    expect(nonce).toBeDefined();
+    expect(scriptNonces(html)).toEqual([nonce]);
+    expect(html).toContain(`src="${testAssets.map.script}"`);
+  });
+
+  it("uses a fresh nonce for each request", async () => {
+    expect(policyNonce(await get("/map"))).not.toBe(
+      policyNonce(await get("/map")),
+    );
+  });
+
+  it("asks the browser to fetch the elements chunk beside the page's own script, and links its styles", async () => {
+    const { html } = await mapPage();
+
+    for (const href of testAssets.map.preload) {
+      expect(html).toContain(`<link rel="modulepreload" href="${href}"`);
+    }
+    expect(html).toContain(`href="${testAssets.map.css[0]}"`);
+  });
+
+  it("describes the playground in its own title, description, Open Graph URL and structured data, and links the canonical address and the tile host", async () => {
+    const { html } = await mapPage();
+
+    expect(html).toContain("<title>MapCairn | Interactive map</title>");
+    expect(html).toContain('<html lang="en-GB" dir="ltr">');
+    expect(html).not.toContain("data-fixed-language");
+    expect(
+      parse(html)
+        .querySelector('meta[name="description"]')
+        ?.getAttribute("content"),
+    ).toContain("MapCairn playground");
+    expect(html).toContain(
+      '<meta property="og:url" content="https://mapcairn.com/map"',
+    );
+    expect(html).toContain(
+      '<link rel="canonical" href="https://mapcairn.com/map"',
+    );
+    expect(html).toContain(
+      '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin="anonymous"',
+    );
+    expect(html).toContain('"@type":"WebApplication"');
+  });
+
+  it("starts with the skip link to the map region as the first thing in the body", async () => {
+    const { page } = await mapPage();
+    const first = page.querySelector("a, button");
+
+    expect(first?.tagName.toLowerCase()).toBe("a");
+    expect(first).toHaveAttribute("href", "#map");
+    expect(first).toHaveTextContent("Skip to map");
+  });
+
+  it("puts the hidden heading and the description in a banner landmark", async () => {
+    const { page } = await mapPage();
+    const header = page.querySelector("header");
+
+    expect(header?.querySelector("h1")).toHaveTextContent("MapCairn");
+    expect(header).toHaveTextContent(
+      "The MapCairn playground is an interactive map built with the MapCairn SDK.",
+    );
+  });
+
+  it("writes a busy main with the map region's id in the map's colour, with the skeleton once, and the no-script notice inside it", async () => {
+    const { page } = await mapPage();
+    const mains = page.querySelectorAll("main");
+    const main = mains[0];
+
+    expect(mains).toHaveLength(1);
+    expect(main).toHaveAttribute("aria-busy", "true");
+    expect(main).toHaveAttribute("id", "map");
+    expect(main).toHaveAttribute("data-testid", "map-placeholder");
+    expect(
+      main?.querySelectorAll('[data-testid="chrome-skeleton"]'),
+    ).toHaveLength(1);
+    expect(main?.querySelector("noscript")).toHaveTextContent(
+      "The map needs JavaScript.",
+    );
+    expect(main).toHaveTextContent("Loading the map");
+    expect(page.querySelector("[style]")).toBeNull();
+  });
+
+  it("holds the brand lockup in a template for the browser to place, and no map element", async () => {
+    const { page } = await mapPage();
+    const brand = page.querySelector<HTMLTemplateElement>(
+      "template[data-brand-template]",
+    );
+
+    expect(
+      brand?.content.querySelector('[data-testid="brand-mark"]'),
+    ).not.toBeNull();
+    expect(page.querySelector("mapcairn-map")).toBeNull();
+    expect(page.querySelector("[data-map-host]")).toBeNull();
+  });
+
+  it("answers HEAD with the headers and no body, and any other method with 405 and Allow, without logging", async () => {
+    const head = await get("/map", { method: "HEAD" });
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe("");
+    for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
+      const response = await get("/map", { method });
+      expect(response.status, method).toBe(405);
+      expect(response.headers.get("Allow"), method).toBe("GET, HEAD");
+    }
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(reactRouter).not.toHaveBeenCalled();
+  });
+
+  it.each(["/map/", "/MAP", "/Map/"])(
+    "serves the page at %s, as React Router matched it, with the request's query left to the browser",
+    async (path) => {
+      expect((await get(`${path}?layers=a`)).status).toBe(200);
+      expect(reactRouter).not.toHaveBeenCalled();
+    },
+  );
+
+  it("is served on a redirected hostname only after the redirect", async () => {
+    const response = await app().fetch(
+      new Request("https://www.mapcairn.com/map"),
+    );
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get("Location")).toBe("https://mapcairn.com/map");
+  });
+
+  it("fails the request, naming the page, when the build made no assets", async () => {
+    const response = await get("/map", {}, app({ pageAssets: null }));
+
+    expect(response.status).toBe(500);
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('page assets of "map"'),
+    );
+  });
+});
+
 describe("the text files", () => {
   it.each(TEXT_ROUTES)(
     "$path is served with its type and cached",
@@ -303,7 +467,7 @@ describe("the text files", () => {
 });
 
 describe("the paths React Router serves", () => {
-  it.each(["/map", "/map.data", "/__manifest"])(
+  it.each(["/__manifest"])(
     "hands %s to it, with the request unchanged",
     async (path) => {
       const request = new Request(`https://mapcairn.com${path}`);
@@ -314,8 +478,8 @@ describe("the paths React Router serves", () => {
     },
   );
 
-  it("hands it a POST to a page it serves, so it gives its own answer", async () => {
-    await get("/map", { method: "POST", body: "{}" });
+  it("hands it a POST to a path it serves, so it gives its own answer", async () => {
+    await get("/__manifest", { method: "POST", body: "{}" });
 
     expect(reactRouter).toHaveBeenCalledTimes(1);
   });
@@ -327,7 +491,7 @@ describe("the paths React Router serves", () => {
       }),
     );
 
-    const response = await get("/map");
+    const response = await get("/__manifest");
 
     expect(response.headers.get("Content-Security-Policy")).toBe(
       "default-src 'nonce-abc'",
@@ -335,20 +499,6 @@ describe("the paths React Router serves", () => {
     expect(response.headers.get("Strict-Transport-Security")).toBe(
       SECURITY_HEADERS["Strict-Transport-Security"],
     );
-  });
-
-  it("serves the style guide in an e2e or development build only", async () => {
-    for (const mode of ["e2e", "development"]) {
-      reactRouter.mockClear();
-      await get("/design", {}, app({ mode }));
-      await get("/design/two-maps", {}, app({ mode }));
-      await get("/design/host-theme/ink", {}, app({ mode }));
-      expect(reactRouter, mode).toHaveBeenCalledTimes(3);
-    }
-    reactRouter.mockClear();
-    const response = await get("/design", {}, app({ mode: "production" }));
-    expect(response.status).toBe(404);
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 });
 
@@ -446,7 +596,7 @@ describe("the way a path is matched, as React Router matched it", () => {
     },
   );
 
-  it.each(["/map/", "/MAP", "/Map/"])(
+  it.each(["/__manifest/", "/__MANIFEST"])(
     "hands %s to React Router, with the request as it came",
     async (path) => {
       const request = new Request(`https://mapcairn.com${path}`);
@@ -457,13 +607,18 @@ describe("the way a path is matched, as React Router matched it", () => {
   );
 
   it("matches the style guide's paths in any case in a build that has it", async () => {
-    await get("/Design/Two-Maps/", {}, app({ mode: "e2e" }));
+    const response = await get(
+      "/Design/Two-Maps/",
+      {},
+      app({ mode: "e2e", designGuide: registerDesignGuide }),
+    );
 
-    expect(reactRouter).toHaveBeenCalledTimes(1);
+    expect(response.status).toBe(200);
+    expect(reactRouter).not.toHaveBeenCalled();
   });
 
   it("keeps the query out of the match and in the request", async () => {
-    const request = new Request("https://mapcairn.com/MAP/?Layers=A");
+    const request = new Request("https://mapcairn.com/__MANIFEST/?Layers=A");
     await app().fetch(request);
 
     expect(reactRouter).toHaveBeenCalledExactlyOnceWith(request);
@@ -539,7 +694,7 @@ describe("a failure the Worker did not expect", () => {
   it("logs it and shows the error page with Reload in 500", async () => {
     reactRouter.mockRejectedValueOnce(new Error("boom"));
 
-    const response = await get("/map");
+    const response = await get("/__manifest");
     const html = await response.text();
 
     expect(response.status).toBe(500);
@@ -555,21 +710,31 @@ describe("a failure the Worker did not expect", () => {
   it("names the Reload button by its words alone, in each language, with a decorative icon", async () => {
     reactRouter.mockRejectedValueOnce(new Error("boom"));
 
-    const html = await (await get("/map")).text();
+    const html = await (await get("/__manifest")).text();
+    const page = parse(html);
     const reload = [
-      ...html.matchAll(/<button[^>]*data-reload[^>]*>([\s\S]*?)<\/button>/g),
-    ].map(([, inner]) => inner ?? "");
+      ...page.querySelectorAll("button[data-reload]"),
+      ...[
+        ...page.querySelectorAll<HTMLTemplateElement>(
+          "template[data-language]",
+        ),
+      ].flatMap((language) => [
+        ...language.content.querySelectorAll("button[data-reload]"),
+      ]),
+    ];
 
     expect(reload).toHaveLength(2);
-    for (const inner of reload) {
-      expect(inner).toMatch(
-        /^<svg[^>]*focusable="false"[^>]*aria-hidden="true"/,
-      );
-      expect(inner).not.toContain("<title");
+    for (const button of reload) {
+      const icon = button.firstElementChild;
+      expect(icon?.tagName.toLowerCase()).toBe("svg");
+      expect(icon).toHaveAttribute("focusable", "false");
+      expect(icon).toHaveAttribute("aria-hidden", "true");
+      expect(button.querySelector("title")).toBeNull();
     }
-    expect(
-      reload.map((inner) => inner.replace(/<svg[\s\S]*?<\/svg>/, "")),
-    ).toEqual(["Reload", "Herlaai"]);
+    expect(reload.map((button) => button.textContent)).toEqual([
+      "Reload",
+      "Herlaai",
+    ]);
   });
 
   it("fails each page request, naming the page, when the build made no assets", async () => {

@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type ModelContextToolDefinition,
   registerModelContextTool,
-  useModelContextTool,
 } from "./modelContext";
 
 interface Registered {
@@ -123,82 +121,5 @@ describe("registerModelContextTool", () => {
       expect.stringContaining("example-tool"),
       error,
     );
-  });
-});
-
-describe("useModelContextTool", () => {
-  it("registers once and aborts the registration on unmount", () => {
-    const registerTool = stubModelContext();
-    const { unmount } = renderHook(() => useModelContextTool(makeTool()));
-
-    expect(registerTool).toHaveBeenCalledTimes(1);
-    const signal = registerTool.mock.calls[0]?.[1]?.signal;
-    expect(signal?.aborted).toBe(false);
-    unmount();
-    expect(signal?.aborted).toBe(true);
-  });
-
-  it("registers nothing for a null definition", () => {
-    const registerTool = stubModelContext();
-    renderHook(() => useModelContextTool(null));
-    expect(registerTool).not.toHaveBeenCalled();
-  });
-
-  it("does not register again when only the execute closure changes, and calls the latest one", async () => {
-    const registerTool = stubModelContext();
-    const first = vi.fn().mockReturnValue({ content: [] });
-    const second = vi.fn().mockReturnValue({ content: [] });
-    const { rerender } = renderHook(
-      ({ execute }) => useModelContextTool(makeTool({ execute })),
-      { initialProps: { execute: first } },
-    );
-
-    rerender({ execute: second });
-
-    expect(registerTool).toHaveBeenCalledTimes(1);
-    await registerTool.mock.calls[0]?.[0].execute({ value: "x" });
-    expect(first).not.toHaveBeenCalled();
-    expect(second).toHaveBeenCalledWith({ value: "x" });
-  });
-
-  it("registers again, aborting the first, when the name changes", () => {
-    const registerTool = stubModelContext();
-    const { rerender } = renderHook(
-      ({ name }) => useModelContextTool(makeTool({ name })),
-      { initialProps: { name: "tool-a" } },
-    );
-    const firstSignal = registerTool.mock.calls[0]?.[1]?.signal;
-
-    rerender({ name: "tool-b" });
-
-    expect(firstSignal?.aborted).toBe(true);
-    expect(registerTool).toHaveBeenCalledTimes(2);
-    expect(registerTool.mock.calls[1]?.[0].name).toBe("tool-b");
-  });
-
-  it("unregisters when the definition becomes null, and the old call then fails", async () => {
-    const registerTool = stubModelContext();
-    const { rerender } = renderHook(
-      ({
-        tool,
-      }: {
-        tool: ModelContextToolDefinition<{ value: string }> | null;
-      }) => useModelContextTool(tool),
-      {
-        initialProps: {
-          tool: makeTool() as ModelContextToolDefinition<{
-            value: string;
-          }> | null,
-        },
-      },
-    );
-    const signal = registerTool.mock.calls[0]?.[1]?.signal;
-
-    rerender({ tool: null });
-
-    expect(signal?.aborted).toBe(true);
-    await expect(
-      registerTool.mock.calls[0]?.[0].execute({ value: "x" }),
-    ).rejects.toThrow(/no longer available/);
   });
 });

@@ -115,12 +115,12 @@ describe("the host's source", () => {
       "product/InstallBlock.tsx",
       "parts/Icon/Icon.tsx",
       "parts/LiveRegions/LiveRegions.tsx",
-      "host/HostProvider.tsx",
+      "host/startMapPage.ts",
       "app/ErrorPage.tsx",
       "designGuide/DesignGuide.tsx",
       "designGuide/TwoMaps.tsx",
-      "routes/design.tsx",
-      "routes/map.tsx",
+      "server/designGuide.tsx",
+      "server/pages/MapDocument.tsx",
       "root.tsx",
     ]) {
       expect(files).toContain(expected);

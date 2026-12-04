@@ -14,7 +14,6 @@ import {
   type Plugin,
 } from "vite";
 import { OFFERED_LANGUAGE_OPTIONS } from "./src/i18n/offeredLanguageOptions.ts";
-import { elementsPreload } from "./vite/elementsPreload.ts";
 import { pageAssets } from "./vite/pageAssets.ts";
 
 /**
@@ -52,28 +51,6 @@ const keepBrowserEngineOutOfWorker = (): Plugin => {
     resolveId: (id) => (engineModule.test(id) ? emptyModule : undefined),
     load: (id) =>
       id === emptyModule ? "export default undefined;" : undefined,
-  };
-};
-
-/**
- * The playground draws its map element in the browser, through
- * `defineMapCairnElement`, whose mount reaches React's client renderer
- * (`createRoot`). The Worker only renders pages to a string, with the server
- * renderer, so this answers the client renderer with empty exports in that
- * environment, which would otherwise carry about 0.5 MB that nothing runs there.
- */
-const keepClientRendererOutOfWorker = (): Plugin => {
-  const rendererModule = "react-dom/client";
-  const emptyModule = "\0mapcairn:client-renderer-stub";
-  return {
-    name: "mapcairn:keep-client-renderer-out-of-worker",
-    enforce: "pre",
-    applyToEnvironment: (environment) => environment.name === "ssr",
-    resolveId: (id) => (id === rendererModule ? emptyModule : undefined),
-    load: (id) =>
-      id === emptyModule
-        ? "export const createRoot = undefined; export const hydrateRoot = undefined;"
-        : undefined,
   };
 };
 
@@ -117,14 +94,9 @@ export default defineConfig(async ({ mode }) => {
       // need to resolve to plain CSS before route/SSR transformation or the
       // JSX transform ever sees them.
       vanillaExtractPlugin(),
-      elementsPreload(),
       ...(isTest ? [] : [pageAssets()]),
       ...(useCloudflare
-        ? [
-            bundleVanillaExtractIntoWorker(),
-            keepBrowserEngineOutOfWorker(),
-            keepClientRendererOutOfWorker(),
-          ]
+        ? [bundleVanillaExtractIntoWorker(), keepBrowserEngineOutOfWorker()]
         : []),
       ...(isTest
         ? [react()]

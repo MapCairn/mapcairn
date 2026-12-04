@@ -1,6 +1,7 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { ReactNode } from "react";
+import type { Child } from "hono/jsx";
 import * as styles from "./DesignGuide.css";
 
 /** Props for {@link GuideSection}. */
@@ -10,8 +11,8 @@ export interface GuideSectionProps {
   /** The h2 text, which also names the region. */
   readonly title: string;
   /** One or two sentences under the heading. */
-  readonly intro: ReactNode;
-  readonly children: ReactNode;
+  readonly intro: Child;
+  readonly children: Child;
 }
 
 /**
@@ -26,11 +27,11 @@ export function GuideSection({
 }: GuideSectionProps) {
   const headingId = `${id}-title`;
   return (
-    <section id={id} aria-labelledby={headingId} className={styles.section}>
-      <h2 id={headingId} className={styles.sectionTitle}>
+    <section id={id} aria-labelledby={headingId} class={styles.section}>
+      <h2 id={headingId} class={styles.sectionTitle}>
         {title}
       </h2>
-      <p className={styles.prose}>{intro}</p>
+      <p class={styles.prose}>{intro}</p>
       {children}
     </section>
   );

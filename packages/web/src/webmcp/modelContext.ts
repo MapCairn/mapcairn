@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useEffect, useLayoutEffect, useRef } from "react";
-
 /** One block of a WebMCP tool's result: plain text the calling agent reads. */
 export interface ModelContextToolContentBlock {
   readonly type: "text";
@@ -84,42 +82,4 @@ export function registerModelContextTool<TInput>(
     console.error(`registerTool threw for the tool "${name}"`, error);
   }
   return () => controller.abort();
-}
-
-/**
- * Registers a tool for as long as the component is mounted. It registers again
- * only when the tool's name changes; the description and schema are read when it
- * registers, and a tool that runs is always the latest `execute`, so it may read
- * the component's current state. A `null` definition registers nothing.
- */
-export function useModelContextTool<TInput>(
-  definition: ModelContextToolDefinition<TInput> | null,
-): void {
-  const latest = useRef(definition?.execute);
-  // Set after the commit, so a render React throws away leaves nothing here.
-  useLayoutEffect(() => {
-    latest.current = definition?.execute;
-  }, [definition?.execute]);
-  const name = definition?.name;
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the name is the trigger; the rest of the definition is read once, and `execute` through the ref.
-  useEffect(() => {
-    if (!definition) {
-      return;
-    }
-    return registerModelContextTool<TInput>({
-      name: definition.name,
-      description: definition.description,
-      inputSchema: definition.inputSchema,
-      execute: (input) => {
-        const execute = latest.current;
-        if (!execute) {
-          throw new Error(
-            `The model context tool "${definition.name}" is no longer available.`,
-          );
-        }
-        return execute(input);
-      },
-    });
-  }, [name]);
 }

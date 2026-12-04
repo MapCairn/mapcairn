@@ -38,3 +38,36 @@ describe.each(["./privacy", "./error"])("the %s entry", (entry) => {
     expect(document.querySelector("main")?.textContent).toContain("English");
   });
 });
+
+vi.mock("@mapcairn/map", async (importOriginal) =>
+  (await import("../host/mapElementStandIn")).withStandInElement(
+    await importOriginal<object>(),
+  ),
+);
+
+describe("the map entry", () => {
+  it("puts the map element in the stage and hands the placeholder over to it", async () => {
+    document.body.innerHTML = `<div data-map-stage><main id="map" data-map-placeholder></main><template data-brand-template><span>MapCairn</span></template></div>`;
+
+    await import("./map");
+
+    const stage = document.querySelector("[data-map-stage]");
+    expect(stage?.firstElementChild?.localName).toBe("mapcairn-map");
+    expect(stage?.firstElementChild?.getAttribute("main-landmark")).toBe("");
+  });
+});
+
+describe("the design entry", () => {
+  it("draws a map in each box the style guide's server markup leaves, and the theme control", async () => {
+    document.body.innerHTML = `<div data-theme-control></div><div data-example-map data-label="First"></div>`;
+
+    await import("./design");
+
+    expect(
+      document
+        .querySelector("[data-example-map] > mapcairn-map")
+        ?.getAttribute("label"),
+    ).toBe("First");
+    expect(document.querySelector('[role="radiogroup"]')).not.toBeNull();
+  });
+});

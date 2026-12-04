@@ -6,10 +6,10 @@ import {
   type ThemeChoice,
 } from "@mapcairn/core";
 import type { MapCairnMapElement } from "@mapcairn/map";
-import type { UseMapModelContextToolsOptions } from "./useMapModelContextTools";
+import type { MapModelContextToolsOptions } from "./mapModelContextTools";
 
 /** What the WebMCP tools need besides the search provider: the map's actions and the services' answers. */
-export type MapToolActions = Omit<UseMapModelContextToolsOptions, "provider">;
+export type MapToolActions = Omit<MapModelContextToolsOptions, "provider">;
 
 /**
  * The map's actions for the WebMCP tools, over the `<mapcairn-map>` element

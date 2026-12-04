@@ -4,7 +4,12 @@
 import { Hono } from "hono";
 import { CLIENT_ERROR_REPORT_PATH } from "../constants/clientErrorReporting";
 import { generateNonce } from "../constants/securityHeaders";
-import { PRIVACY_PATH, PRODUCT_PATH } from "../constants/siteConfig";
+import {
+  PLAYGROUND_PATH,
+  PRIVACY_PATH,
+  PRODUCT_PATH,
+} from "../constants/siteConfig";
+import { isDesignGuideEnabled } from "../designGuidePaths";
 import { answerHealth, HEALTH_PATH } from "../healthCheck";
 import { RELEASE } from "../product/releaseFacts.server";
 import { describeServerError } from "../serverErrors";
@@ -13,17 +18,41 @@ import { answerClientErrorReport } from "./logError";
 import { matchPath } from "./matchPath";
 import { redirectMovedPage } from "./movedPages";
 import type {
+  DesignGuideEntryName,
   PageAssets,
   PageAssetsByEntry,
   PageEntryName,
 } from "./pageAssets";
 import { ErrorDocument } from "./pages/ErrorDocument";
+import { MapDocument } from "./pages/MapDocument";
 import { PrivacyDocument } from "./pages/PrivacyDocument";
 import { ProductDocument } from "./pages/ProductDocument";
 import { reactRouterPaths } from "./reactRouterPaths";
 import { type JsxElement, renderDocument } from "./render";
 import { pageResponse, withSecurityHeaders } from "./response";
 import { TEXT_ROUTES, textResponse } from "./textRoutes";
+
+/** What a group of pages that registers its own routes is given by {@link createApp}. */
+export interface PageKit {
+  /** The assets of a client entry, or a failure that names it when the build made none. */
+  readonly assetsFor: (
+    entry: PageEntryName | DesignGuideEntryName,
+  ) => PageAssets;
+  /** Renders a document element as the response of a page, with the page policy and this request's nonce. */
+  readonly page: (
+    element: (nonce: string) => JsxElement,
+    status?: number,
+  ) => Promise<Response>;
+  /** The answer to a method a route does not serve: 405 with `Allow`. */
+  readonly notAllowed: () => Response;
+}
+
+/**
+ * Registers a group of routes on the app. The style guide is one: a
+ * development or e2e build hands its registration to {@link createApp}, and a
+ * production build hands none, so its code is never in the Worker.
+ */
+export type RegisterRoutes = (app: Hono, kit: PageKit) => void;
 
 /** What {@link createApp} needs from the build and the platform. */
 export interface AppDependencies {
@@ -33,6 +62,8 @@ export interface AppDependencies {
   readonly reactRouter: (request: Request) => Promise<Response>;
   /** The build's mode (`production`, `development`, `e2e`), which decides whether the style guide is served. */
   readonly mode: string;
+  /** The style guide's routes, which a build that does not serve it leaves out so the guide is not in its bundle. */
+  readonly designGuide?: RegisterRoutes;
   /** Whether this is the Vite dev server, which the page policy is relaxed for. */
   readonly development: boolean;
 }
@@ -67,7 +98,9 @@ const SERVER_ERROR = 500;
 export function createApp(deps: AppDependencies): Hono {
   const app = new Hono({ getPath: matchPath });
 
-  const assetsFor = (entry: PageEntryName): PageAssets => {
+  const assetsFor = (
+    entry: PageEntryName | DesignGuideEntryName,
+  ): PageAssets => {
     const assets = deps.pageAssets?.[entry];
     if (assets === undefined) {
       throw new Error(
@@ -146,6 +179,11 @@ export function createApp(deps: AppDependencies): Hono {
   );
   app.all(PRODUCT_PATH, notAllowed(READ_METHODS));
 
+  app.get(PLAYGROUND_PATH, () =>
+    page((nonce) => <MapDocument nonce={nonce} assets={assetsFor("map")} />),
+  );
+  app.all(PLAYGROUND_PATH, notAllowed(READ_METHODS));
+
   app.get(PRIVACY_PATH, async () => {
     const catalogues = await offeredCatalogues();
     return page((nonce) => (
@@ -166,7 +204,15 @@ export function createApp(deps: AppDependencies): Hono {
   app.post(CLIENT_ERROR_REPORT_PATH, (c) => answerClientErrorReport(c.req.raw));
   app.all(CLIENT_ERROR_REPORT_PATH, notAllowed(REPORT_METHOD));
 
-  for (const path of reactRouterPaths(deps.mode)) {
+  if (deps.designGuide !== undefined && isDesignGuideEnabled(deps.mode)) {
+    deps.designGuide(app, {
+      assetsFor,
+      page,
+      notAllowed: notAllowed(READ_METHODS),
+    });
+  }
+
+  for (const path of reactRouterPaths()) {
     app.all(path, (c) => deps.reactRouter(c.req.raw));
   }
 

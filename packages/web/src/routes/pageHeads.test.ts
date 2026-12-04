@@ -7,9 +7,9 @@ import { describe, expect, it } from "vitest";
 import { SITE_URL } from "../constants/siteConfig";
 import { OFFERED_LANGUAGE_TAGS } from "../i18n/hostLanguages";
 import { faqEntries } from "../product/productContent";
+import { MAP_LINKS, MAP_TAGS } from "../server/pages/MapDocument";
 import { PRIVACY_LINKS, PRIVACY_TAGS } from "../server/pages/PrivacyDocument";
 import { PRODUCT_LINKS, PRODUCT_TAGS } from "../server/pages/ProductDocument";
-import * as mapRoute from "./map";
 
 /*
  * Each page's head, side by side: a title and description of its own, a
@@ -35,9 +35,15 @@ const productRoute: RouteHead = {
   links: (() => PRODUCT_LINKS) as unknown as LinksFunction,
 };
 
+/** The playground's head, in the shape of a route's `meta` and `links`. */
+const mapHead: RouteHead = {
+  meta: (() => MAP_TAGS) as unknown as MetaFunction,
+  links: (() => MAP_LINKS) as unknown as LinksFunction,
+};
+
 const PAGES: ReadonlyArray<readonly [string, RouteHead, string]> = [
   ["product page", productRoute, `${SITE_URL}/`],
-  ["playground", mapRoute, `${SITE_URL}/map`],
+  ["playground", mapHead, `${SITE_URL}/map`],
   ["privacy policy", privacyHead, `${SITE_URL}/privacy`],
 ];
 
@@ -183,7 +189,7 @@ describe("the product page's structured data", () => {
 });
 
 describe("the playground's structured data", () => {
-  const nodes = graph(mapRoute.meta({} as never) ?? []);
+  const nodes = graph(MAP_TAGS as unknown as MetaDescriptor[]);
 
   it("describes a free web application that needs a browser with WebGL", () => {
     expect(node(nodes, "WebApplication")).toMatchObject({

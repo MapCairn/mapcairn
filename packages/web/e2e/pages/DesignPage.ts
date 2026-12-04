@@ -34,8 +34,8 @@ export class DesignPage {
   }
 
   /**
-   * Loads the page and waits until it has hydrated (the theme control is
-   * browser-only), the element has drawn its map and the font gate has a
+   * Loads the page and waits until the page script has run (the theme
+   * control is browser-only), the element has drawn its map and the font gate has a
    * result.
    */
   async goto(): Promise<void> {

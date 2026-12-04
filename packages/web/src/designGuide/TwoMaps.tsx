@@ -1,7 +1,11 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { VisuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden";
-import { ExampleMap } from "./ExampleMap";
+import {
+  EXAMPLE_MAP_ATTRIBUTE,
+  EXAMPLE_MAP_LABEL_ATTRIBUTE,
+} from "../host/pageMarkup";
+import { VisuallyHidden } from "../server/parts/VisuallyHidden";
 import { DESIGN_GUIDE_MARKER } from "./marker";
 import * as styles from "./TwoMaps.css";
 
@@ -15,20 +19,24 @@ export interface TwoMapsProps {
 }
 
 /**
- * Two `<mapcairn-map>` elements on one page, for the browser tests of what a
- * page with several maps exposes to a screen reader. Each map has a `label`
- * unless `unlabelled` is set, and the page holds the one `main` landmark.
- * Render it only in the browser (see `ClientOnly`). Served only in development
- * and e2e builds (`designGuideRoutes.ts`).
+ * Two boxes for `<mapcairn-map>` elements on one page, for the browser tests of
+ * what a page with several maps exposes to a screen reader. The page's script
+ * draws a map in each, with a `label` unless `unlabelled` is set, and the page
+ * holds the one `main` landmark. Served only in development and e2e builds.
  */
 export function TwoMaps({ unlabelled = false }: TwoMapsProps) {
   return (
-    <main className={styles.page} data-design-guide={DESIGN_GUIDE_MARKER}>
+    <main class={styles.page} data-design-guide={DESIGN_GUIDE_MARKER}>
       <VisuallyHidden as="h1">Two maps</VisuallyHidden>
       {LABELS.map((label) => (
-        <div key={label} className={styles.cell}>
-          <ExampleMap label={unlabelled ? undefined : label} />
-        </div>
+        <div
+          key={label}
+          class={styles.cell}
+          {...{
+            [EXAMPLE_MAP_ATTRIBUTE]: "",
+            ...(unlabelled ? {} : { [EXAMPLE_MAP_LABEL_ATTRIBUTE]: label }),
+          }}
+        />
       ))}
     </main>
   );

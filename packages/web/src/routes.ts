@@ -1,26 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { layout, type RouteConfig, route } from "@react-router/dev/routes";
-import { designGuideRoutes } from "./designGuideRoutes";
+import type { RouteConfig } from "@react-router/dev/routes";
 
 /**
- * The routes React Router still serves: the playground at `/map` (`map.tsx`,
- * which draws the `<mapcairn-map>` element) inside the app layout that builds
- * the services (`app.tsx`). The style guide at `/design` exists only in
- * development and e2e builds (see `designGuideRoutes.ts`), inside the app
- * layout like the playground. The Worker answers every other page and file
- * itself (`server/app.tsx`): the product page at `/`, the privacy page, the
- * error report endpoint (`log-error`) and the text files (`robots.txt`,
- * `sitemap.xml`, `llms.txt`, `llms-full.txt` and `index.md`, the product page
- * as Markdown), and it hands React Router only the paths in
- * `server/reactRouterPaths.ts`, which a test keeps equal to this table. A link
- * to the map from before it moved to `/map` keeps its state in the hash, which
- * the server never sees, so the product page sends it on in the browser
- * (`app/mapLinkRedirect.ts`).
+ * The routes React Router still serves: none. The Worker renders every page
+ * and file itself (`server/app.tsx`): the product page, the playground at
+ * `/map`, the privacy page, the style guide in development and e2e builds, the
+ * error-report endpoint and the text files. `server/reactRouterPaths.ts` lists
+ * the paths handed to React Router, and a test keeps it equal to this table.
+ * The root route remains until React Router is removed.
  */
-export default [
-  layout("./routes/app.tsx", [
-    ...designGuideRoutes(import.meta.env.MODE),
-    route("map", "./routes/map.tsx"),
-  ]),
-] satisfies RouteConfig;
+export default [] satisfies RouteConfig;

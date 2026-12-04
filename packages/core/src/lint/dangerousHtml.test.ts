@@ -154,7 +154,7 @@ describe("the markup the page writes as a string", () => {
   it("scans the files it is meant to guard", () => {
     const names = FILES.map(({ name }) => name);
     for (const expected of [
-      "app/MapPlaceholder.tsx",
+      "server/pages/MapPlaceholder.tsx",
       "root.tsx",
       "product/ProductPage.tsx",
       "app/Brand.tsx",

@@ -16,7 +16,7 @@
 //   properties it reads (the services, the scripted layer catalogue and the
 //   sample languages);
 // - design guide: the marker the style guide page renders
-//   (src/designGuide/DesignGuide.tsx).
+//   (src/designGuide/marker.ts).
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";

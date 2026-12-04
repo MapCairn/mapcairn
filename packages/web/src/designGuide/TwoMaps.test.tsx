@@ -1,79 +1,53 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFakeServices } from "@mapcairn/core";
-import { act, cleanup, render, screen } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { HostProvider } from "../host/HostProvider";
-import TwoMapsRoute, { UNLABELLED_QUERY } from "../routes/design.two-maps";
+import { cleanup, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { renderFragment } from "../server/render";
 import { DESIGN_GUIDE_MARKER } from "./marker";
 import { TwoMaps } from "./TwoMaps";
 
-vi.mock("@mapcairn/map", async (importOriginal) =>
-  (await import("./mapElementStandIn")).withStandInElement(
-    await importOriginal<object>(),
-  ),
-);
+afterEach(() => {
+  cleanup();
+  document.body.innerHTML = "";
+});
 
-afterEach(cleanup);
-
-function renderPage(page: React.ReactNode) {
-  return render(
-    <HostProvider services={createFakeServices()}>{page}</HostProvider>,
+/** Puts the server's markup for the page in the document. */
+async function renderPage(unlabelled?: boolean): Promise<void> {
+  document.body.innerHTML = await renderFragment(
+    <TwoMaps unlabelled={unlabelled} />,
   );
 }
 
-/** The `label` of each map element on the page, in order. */
-function labels(container: HTMLElement): (string | null)[] {
-  return [...container.querySelectorAll("mapcairn-map")].map((element) =>
-    element.getAttribute("label"),
+/** The `label` each box asks for, in order, `null` where it asks for none. */
+function labels(): (string | null)[] {
+  return [...document.querySelectorAll("[data-example-map]")].map((slot) =>
+    slot.getAttribute("data-label"),
   );
 }
 
 describe("TwoMaps", () => {
-  it("holds the page's one main landmark and draws two maps, each with its label", () => {
-    const { container } = renderPage(<TwoMaps />);
+  it("holds the page's one main landmark, a hidden heading and two boxes, each with its label", async () => {
+    await renderPage();
 
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(labels(container)).toEqual(["First", "Second"]);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Two maps" }),
+    ).toBeInTheDocument();
+    expect(labels()).toEqual(["First", "Second"]);
   });
 
-  it("leaves the maps unlabelled when asked", () => {
-    const { container } = renderPage(<TwoMaps unlabelled />);
+  it("leaves the boxes without a label when asked", async () => {
+    await renderPage(true);
 
-    expect(labels(container)).toEqual([null, null]);
+    expect(labels()).toEqual([null, null]);
   });
 
-  it("carries the marker that keeps it out of a production build", () => {
-    const { container } = renderPage(<TwoMaps />);
+  it("carries the marker that keeps it out of a production build", async () => {
+    await renderPage();
 
     expect(
-      container.querySelector(`[data-design-guide="${DESIGN_GUIDE_MARKER}"]`),
+      document.querySelector(`[data-design-guide="${DESIGN_GUIDE_MARKER}"]`),
     ).not.toBeNull();
-  });
-});
-
-describe("the two-maps route", () => {
-  async function openRoute(search: string) {
-    const router = createMemoryRouter(
-      [{ path: "/design/two-maps", element: <TwoMapsRoute /> }],
-      { initialEntries: [`/design/two-maps${search}`] },
-    );
-    const view = renderPage(<RouterProvider router={router} />);
-    await act(async () => {
-      await Promise.resolve();
-    });
-    return view.container;
-  }
-
-  it("labels the maps by default", async () => {
-    expect(labels(await openRoute(""))).toEqual(["First", "Second"]);
-  });
-
-  it("leaves them unlabelled with the query", async () => {
-    expect(labels(await openRoute(`?${UNLABELLED_QUERY}`))).toEqual([
-      null,
-      null,
-    ]);
   });
 });

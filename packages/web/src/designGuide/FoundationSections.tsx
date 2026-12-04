@@ -1,10 +1,9 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { tokenValues } from "@mapcairn/theme";
-import { Check, Warning } from "@phosphor-icons/react";
-import { Brand } from "../app/Brand";
-import { Icon } from "../parts/Icon/Icon";
-import { APP_ICONS } from "./appIcons";
+import { Brand } from "../server/Brand";
+import { APP_ICONS, appIconPath } from "./appIcons";
 import * as styles from "./DesignGuide.css";
 import { GuideSection } from "./GuideSection";
 import {
@@ -14,6 +13,7 @@ import {
   formatRatio,
   type PairResult,
 } from "./guideData";
+import { PathIcon } from "./PathIcon";
 
 const { typeScale, fontWeight, space, inset, radius, themeValues, motion } =
   tokenValues;
@@ -26,12 +26,12 @@ function remToPx(rem: string): string {
 /** A ratio and Pass or Fail, in words and with an icon, never colour alone. */
 export function Verdict({ result }: { readonly result: PairResult }) {
   return (
-    <span className={styles.result}>
+    <span class={styles.result}>
       <span>{formatRatio(result.ratio)}</span>
       <span
-        className={`${styles.verdict} ${result.passes ? styles.pass : styles.fail}`}
+        class={`${styles.verdict} ${result.passes ? styles.pass : styles.fail}`}
       >
-        <Icon icon={result.passes ? Check : Warning} />
+        <PathIcon path={appIconPath(result.passes ? "Check" : "Warning")} />
         {result.passes ? "Pass" : "Fail"}
       </span>
     </span>
@@ -52,29 +52,29 @@ export function ColourSection() {
       title="Colour"
       intro="Components use these roles and never a ramp step. Each card paints the role in light and dark over that theme's map background, so the translucent surfaces show as they do over the map."
     >
-      <ul className={styles.grid}>
+      <ul class={styles.grid}>
         {colourRoleRows().map((row) => (
           <li
             key={row.role}
-            className={styles.card}
+            class={styles.card}
             data-testid={`colour-${row.role}`}
           >
-            <code className={styles.cardName}>{row.role}</code>
-            <div className={styles.swatchPair} aria-hidden="true">
-              <div data-theme="light" className={styles.swatchFrame}>
-                <span className={styles.swatch[row.role]} />
+            <code class={styles.cardName}>{row.role}</code>
+            <div class={styles.swatchPair} aria-hidden="true">
+              <div data-theme="light" class={styles.swatchFrame}>
+                <span class={styles.swatch[row.role]} />
               </div>
-              <div data-theme="dark" className={styles.swatchFrame}>
-                <span className={styles.swatch[row.role]} />
+              <div data-theme="dark" class={styles.swatchFrame}>
+                <span class={styles.swatch[row.role]} />
               </div>
             </div>
-            <dl className={`${styles.facts} ${styles.caption}`}>
-              <dt className={styles.factTerm}>Light</dt>
-              <dd className={styles.factValue}>{row.lightHex}</dd>
-              <dt className={styles.factTerm}>Dark</dt>
-              <dd className={styles.factValue}>{row.darkHex}</dd>
-              <dt className={styles.factTerm}>Pair</dt>
-              <dd className={styles.factValue}>
+            <dl class={`${styles.facts} ${styles.caption}`}>
+              <dt class={styles.factTerm}>Light</dt>
+              <dd class={styles.factValue}>{row.lightHex}</dd>
+              <dt class={styles.factTerm}>Dark</dt>
+              <dd class={styles.factValue}>{row.darkHex}</dd>
+              <dt class={styles.factTerm}>Pair</dt>
+              <dd class={styles.factValue}>
                 {row.pair ? pairSummary(row.pair) : row.exempt}
               </dd>
             </dl>
@@ -93,22 +93,22 @@ export function ContrastSection() {
       title="Contrast"
       intro="Measured with the theme package's contrast maths. A translucent surface is flattened over pure white, pure black and Fiord's mid-dark land and the worst result is shown; map overlays are measured on every representative basemap, passing when the mark or its halo clears 3:1. Text needs 4.5:1 and icons, control edges and focus rings need 3:1 (WCAG 2.2 AA)."
     >
-      <table className={styles.table} data-testid="contrast-table">
-        <caption className={styles.tableCaption}>
+      <table class={styles.table} data-testid="contrast-table">
+        <caption class={styles.tableCaption}>
           Contrast of every enforced colour pair
         </caption>
         <thead>
           <tr>
-            <th scope="col" className={styles.headCell}>
+            <th scope="col" class={styles.headCell}>
               Pair
             </th>
-            <th scope="col" className={styles.headCell}>
+            <th scope="col" class={styles.headCell}>
               Needs
             </th>
-            <th scope="col" className={styles.headCell}>
+            <th scope="col" class={styles.headCell}>
               Light
             </th>
-            <th scope="col" className={styles.headCell}>
+            <th scope="col" class={styles.headCell}>
               Dark
             </th>
           </tr>
@@ -116,14 +116,14 @@ export function ContrastSection() {
         <tbody>
           {contrastRows().map((row) => (
             <tr key={row.id} data-testid={`contrast-${row.id}`}>
-              <th scope="row" className={styles.cell}>
+              <th scope="row" class={styles.cell}>
                 {row.label}
               </th>
-              <td className={styles.cell}>{row.minimum}:1</td>
-              <td className={styles.cell}>
+              <td class={styles.cell}>{row.minimum}:1</td>
+              <td class={styles.cell}>
                 <Verdict result={row.light} />
               </td>
-              <td className={styles.cell}>
+              <td class={styles.cell}>
                 <Verdict result={row.dark} />
               </td>
             </tr>
@@ -158,47 +158,47 @@ export function TypeSection() {
       title="Type"
       intro="IBM Plex Sans only, at weights 400 and 600. Sizes are in rem so they follow the reader's font size, and nothing is smaller than 13px."
     >
-      <ul className={`${styles.list} ${styles.stack}`}>
+      <ul class={`${styles.list} ${styles.stack}`}>
         {steps.map(([name, step]) => (
-          <li key={name} className={styles.card} data-testid={`type-${name}`}>
-            <span className={styles.caption}>
+          <li key={name} class={styles.card} data-testid={`type-${name}`}>
+            <span class={styles.caption}>
               <code>{name}</code>: {remToPx(step.size)} ({step.size}), line
               height {step.lineHeight}, tracking {step.tracking}
             </span>
-            <p className={`${styles.typeSample[name]} ${styles.regular}`}>
+            <p class={`${styles.typeSample[name]} ${styles.regular}`}>
               {TYPE_SAMPLES[name]}
             </p>
-            <p className={`${styles.typeSample[name]} ${styles.semibold}`}>
+            <p class={`${styles.typeSample[name]} ${styles.semibold}`}>
               {TYPE_SAMPLES[name]}
             </p>
           </li>
         ))}
       </ul>
-      <div className={styles.grid}>
-        <div className={styles.card}>
-          <h3 className={styles.subTitle}>Weights</h3>
-          <p className={styles.regular}>
+      <div class={styles.grid}>
+        <div class={styles.card}>
+          <h3 class={styles.subTitle}>Weights</h3>
+          <p class={styles.regular}>
             Regular, {fontWeight.regular}: body text and values.
           </p>
-          <p className={styles.semibold}>
+          <p class={styles.semibold}>
             Semibold, {fontWeight.semibold}: headings, labels and buttons.
           </p>
         </div>
-        <div className={styles.card}>
-          <h3 className={styles.subTitle}>Tabular numbers</h3>
-          <div className={styles.swatchPair}>
-            <div className={styles.stack}>
-              <span className={styles.caption}>Proportional</span>
+        <div class={styles.card}>
+          <h3 class={styles.subTitle}>Tabular numbers</h3>
+          <div class={styles.swatchPair}>
+            <div class={styles.stack}>
+              <span class={styles.caption}>Proportional</span>
               {FIGURES.map((figure) => (
-                <span key={figure} className={styles.proportional}>
+                <span key={figure} class={styles.proportional}>
                   {figure}
                 </span>
               ))}
             </div>
-            <div className={styles.stack}>
-              <span className={styles.caption}>Tabular</span>
+            <div class={styles.stack}>
+              <span class={styles.caption}>Tabular</span>
               {FIGURES.map((figure) => (
-                <span key={figure} className={styles.figures}>
+                <span key={figure} class={styles.figures}>
                   {figure}
                 </span>
               ))}
@@ -222,14 +222,13 @@ export function SpacingSection() {
       title="Spacing"
       intro="Gaps, padding and margins come from this scale. The inset is the distance from the screen edge to floating chrome."
     >
-      <ul className={`${styles.list} ${styles.stack}`}>
+      <ul class={`${styles.list} ${styles.stack}`}>
         {steps.map(([name, value]) => (
-          <li key={name} className={styles.spaceRow}>
+          <li key={name} class={styles.spaceRow}>
             <span>
-              <code>{name}</code>{" "}
-              <span className={styles.caption}>{value}</span>
+              <code>{name}</code> <span class={styles.caption}>{value}</span>
             </span>
-            <span className={styles.spaceBar[name]} aria-hidden="true" />
+            <span class={styles.spaceBar[name]} aria-hidden="true" />
           </li>
         ))}
       </ul>
@@ -245,13 +244,13 @@ export function RadiiSection() {
       title="Radii"
       intro="One radius per role. Fully circular elements use round."
     >
-      <ul className={styles.narrowGrid}>
+      <ul class={styles.narrowGrid}>
         {(Object.entries(radius) as [keyof typeof radius, string][]).map(
           ([name, value]) => (
-            <li key={name} className={styles.iconTile}>
-              <span className={styles.radiusBox[name]} aria-hidden="true" />
+            <li key={name} class={styles.iconTile}>
+              <span class={styles.radiusBox[name]} aria-hidden="true" />
               <code>{name}</code>
-              <span className={styles.caption}>{value}</span>
+              <span class={styles.caption}>{value}</span>
             </li>
           ),
         )}
@@ -272,13 +271,13 @@ export function ElevationSection() {
       title="Elevation"
       intro="Two shadows, each with light and dark values. Floating elements have no border; hairlines appear only inside lists and between grouped controls."
     >
-      <ul className={styles.elevationGrid}>
+      <ul class={styles.elevationGrid}>
         {(Object.keys(themeValues.light.shadow) as (keyof typeof uses)[]).map(
           (name) => (
-            <li key={name} className={styles.elevationBox[name]}>
-              <span className={styles.stack}>
+            <li key={name} class={styles.elevationBox[name]}>
+              <span class={styles.stack}>
                 <code>{name}</code>
-                <span className={styles.caption}>{uses[name]}</span>
+                <span class={styles.caption}>{uses[name]}</span>
               </span>
             </li>
           ),
@@ -308,17 +307,17 @@ export function MotionSection() {
       title="Motion"
       intro="Only transform and opacity animate. With reduced motion every duration drops to almost nothing, including the map's own animation."
     >
-      <table className={styles.table}>
-        <caption className={styles.tableCaption}>Motion tokens</caption>
+      <table class={styles.table}>
+        <caption class={styles.tableCaption}>Motion tokens</caption>
         <thead>
           <tr>
-            <th scope="col" className={styles.headCell}>
+            <th scope="col" class={styles.headCell}>
               Token
             </th>
-            <th scope="col" className={styles.headCell}>
+            <th scope="col" class={styles.headCell}>
               Value
             </th>
-            <th scope="col" className={styles.headCell}>
+            <th scope="col" class={styles.headCell}>
               Used for
             </th>
           </tr>
@@ -326,11 +325,11 @@ export function MotionSection() {
         <tbody>
           {rows.map(([name, value, use]) => (
             <tr key={name}>
-              <th scope="row" className={styles.cell}>
+              <th scope="row" class={styles.cell}>
                 <code>{name}</code>
               </th>
-              <td className={`${styles.cell} ${styles.caption}`}>{value}</td>
-              <td className={styles.cell}>{use}</td>
+              <td class={`${styles.cell} ${styles.caption}`}>{value}</td>
+              <td class={styles.cell}>{use}</td>
             </tr>
           ))}
         </tbody>
@@ -347,11 +346,11 @@ export function LayersSection() {
       title="Z layers"
       intro="Components name a layer and never write a number. The list reads top to bottom as the layers stack on screen."
     >
-      <ol className={styles.layerList}>
+      <ol class={styles.layerList}>
         {tokenValues.zLayerOrder.map((name) => (
-          <li key={name} className={styles.layerItem} data-layer={name}>
+          <li key={name} class={styles.layerItem} data-layer={name}>
             <code>{name}</code>
-            <span className={styles.caption}>{tokenValues.zIndex[name]}</span>
+            <span class={styles.caption}>{tokenValues.zIndex[name]}</span>
           </li>
         ))}
       </ol>
@@ -367,7 +366,7 @@ export function BrandSection() {
       title="Brand"
       intro="The decorative mark and name at the top of the sheet and side panel, in a row above the title. The stones take the accent and the halo the map halo role, so it reads on the panel surface in both themes. The bottom sheet leaves the row out at its peek detent."
     >
-      <div className={styles.brandRow}>
+      <div class={styles.brandRow}>
         <Brand />
       </div>
     </GuideSection>
@@ -380,13 +379,13 @@ export function IconsSection() {
     <GuideSection
       id="icons"
       title="Icons"
-      intro="Phosphor only, imported by name, drawn at 24px in one weight through the Icon component. This is every icon the app imports."
+      intro="Phosphor only, drawn at 24px in one weight through the Icon component, here from the regular weight's own path data, which a test keeps equal to the package. This is every icon the app imports."
     >
-      <ul className={styles.narrowGrid}>
-        {Object.entries(APP_ICONS).map(([name, glyph]) => (
-          <li key={name} className={styles.iconTile}>
-            <Icon icon={glyph} />
-            <span className={styles.caption}>{name}</span>
+      <ul class={styles.narrowGrid}>
+        {Object.entries(APP_ICONS).map(([name, path]) => (
+          <li key={name} class={styles.iconTile}>
+            <PathIcon path={path} />
+            <span class={styles.caption}>{name}</span>
           </li>
         ))}
       </ul>

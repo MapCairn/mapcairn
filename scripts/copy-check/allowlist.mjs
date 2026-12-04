@@ -49,7 +49,7 @@ export const COPY_ALLOWLIST = [
       "The heading of the two-maps test page, which exists only in development and test builds and is not shown to visitors.",
   },
   {
-    file: "packages/web/src/routes/map.tsx",
+    file: "packages/web/src/server/pages/MapDocument.tsx",
     text: "MapCairn",
     reason:
       "The product name in the visually hidden page heading, spelt the same in every language.",

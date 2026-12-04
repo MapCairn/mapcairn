@@ -25,9 +25,8 @@ import { siteTags } from "./siteTags";
 
 /**
  * React Router route module export: the site's own title and meta tags, for a
- * page with none of its own (the error pages). Each page's route exports its
- * own `meta`, which replaces these (see `buildPageMeta`). They are read by
- * crawlers and link previews, so they stay English.
+ * page with none of its own (the error pages). They are read by crawlers and
+ * link previews, so they stay English.
  */
 export const meta: MetaFunction = () => siteTags();
 
@@ -89,8 +88,8 @@ export function Layout({ children }: { readonly children: ReactNode }) {
 
 /**
  * React Router route module export: the root route. It renders the matched
- * route and nothing else: the services and the host's language belong to the
- * app layout (`routes/app.tsx`) around the playground and the style guide.
+ * route and nothing else. The route table is empty, because the Worker renders
+ * every page, so this is reached only for the router's own error page.
  */
 export default function Root() {
   return <Outlet />;

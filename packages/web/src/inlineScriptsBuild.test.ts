@@ -460,7 +460,14 @@ describe.skipIf(
     30_000,
   );
 
-  describe.each(["/privacy", "/no-such-page"])(
+  /**
+   * What a page must not load. The playground loads the map's elements chunk,
+   * which it needs; no page loads React or the UI vendor chunk.
+   */
+  const FORBIDDEN_CHUNKS = (page: string): RegExp =>
+    page === "/map" ? /react|ui-vendor/ : /react|ui-vendor|elements/;
+
+  describe.each(["/privacy", "/no-such-page", "/map"])(
     "%s: the files it names",
     (page) => {
       /** The static assets the Cloudflare build wrote, served from `/`. */
@@ -488,23 +495,36 @@ describe.skipIf(
           .filter((url) => url.endsWith(".css"))
           .map((url) => readFileSync(join(assetsRoot, url), "utf8"))
           .join("\n");
-        const used = [...html.matchAll(/ class="([^"]+)"/g)].flatMap(
-          ([, names]) => (names ?? "").split(/\s+/),
+        const lists = [...html.matchAll(/ class="([^"]+)"/g)].map(([, names]) =>
+          (names ?? "").split(/\s+/),
         );
-        expect(used.length).toBeGreaterThan(0);
-        expect(used.filter((name) => !css.includes(`.${name}`))).toEqual([]);
+        expect(lists.length).toBeGreaterThan(0);
+        const defined = (name: string): boolean => css.includes(`.${name}`);
+        /*
+         * A recipe variant with no declarations makes a class and no rule, and
+         * the map's skeleton has one: on the playground an element may carry
+         * an undefined class beside a defined one. Everywhere else, and for an
+         * element none of whose classes is defined, any undefined class is a
+         * fault.
+         */
+        const faults =
+          page === "/map"
+            ? lists.filter((names) => !names.some(defined)).flat()
+            : lists.flat().filter((name) => !defined(name));
+        expect(faults).toEqual([]);
       });
 
       it("loads no React and no framework chunk", async () => {
         const html = await (await render(page)).text();
         const named = assetUrls(html).filter((url) => url.endsWith(".js"));
-        expect(
-          named.filter((url) => /react|ui-vendor|elements/.test(url)),
-        ).toEqual([]);
+        const forbidden = FORBIDDEN_CHUNKS(page);
+        expect(named.filter((url) => forbidden.test(url))).toEqual([]);
         const code = named
           .map((url) => readFileSync(join(assetsRoot, url), "utf8"))
           .join("\n");
-        expect(code).not.toMatch(/from\s*["'][^"']*(react|ui-vendor|elements)/);
+        expect(code).not.toMatch(
+          new RegExp(`from\\s*["'][^"']*(${forbidden.source})`),
+        );
       });
     },
   );
