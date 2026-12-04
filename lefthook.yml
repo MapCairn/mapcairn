@@ -17,6 +17,8 @@ pre-commit:
       run: npm run names:check
     portability:
       run: npm run portability:check
+    noreact:
+      run: npm run noreact:check
     release-notes:
       run: npm run release:notes-check
     publish-guard:

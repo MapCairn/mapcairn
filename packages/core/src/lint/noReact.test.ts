@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   findReactOffenders,
+  main,
   reactImportsIn,
   reactManifestEntries,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -39,6 +40,10 @@ describe("reactImportsIn", () => {
     ['export * from "react";', "react"],
     ['const react = await import("react");', "react"],
     ['const react = require("react");', "react"],
+    ['import react = require("react");', "react"],
+    ['export type Props = import("react").HTMLAttributes<Element>;', "react"],
+    ['/// <reference types="react" />\nexport {};', "react"],
+    ['import("react-dom/client");', "react-dom/client"],
   ])("finds the React import in %s", (source, specifier) => {
     expect(reactImportsIn(source)).toEqual([specifier]);
   });
@@ -51,6 +56,10 @@ describe("reactImportsIn", () => {
     '// import { useState } from "react";',
     'const text = "import x from \\"react\\"";',
     "const name = require(path);",
+    'import node = require("node:fs");',
+    'export type Tag = import("lit").TemplateResult;',
+    '/// <reference types="node" />\nexport {};',
+    '// /// <reference types="react" />',
   ])("finds nothing in %s", (source) => {
     expect(reactImportsIn(source)).toEqual([]);
   });
@@ -145,7 +154,10 @@ describe("findReactOffenders", () => {
           'import { createRoot } from "react-dom/client";',
         "map/e2e/states.spec.ts": 'import { test } from "@playwright/test";',
         "map/e2e/fixture/dist/main.js": 'import "react";',
-        "sdk/src/index.ts": "export const x = 1;",
+        "map/e2e/fixture/node_modules/x/index.js": 'import "react";',
+        "map/e2e/test-results/trace.js": 'import "react";',
+        "sdk/src/index.ts": 'import "react";',
+        "adapter-maplibre/src/index.ts": 'import "react";',
         "core/src/index.ts": 'import { useState } from "react";',
       },
     );
@@ -155,9 +167,37 @@ describe("findReactOffenders", () => {
         "map/src/Part.tsx: react",
         "map/src/deep/Part.ts: react-dom/client",
         "map/e2e/fixture/main.tsx: react-dom/client",
+        "sdk/src/index.ts: react",
+        "adapter-maplibre/src/index.ts: react",
       ],
       manifests: ["map: peerDependencies: react"],
     });
+  });
+
+  it("allows the umbrella's JSX typings to name react, and nothing else of React", () => {
+    const typings = "sdk/src/browser/reactJsx.ts";
+    const allowed = repoWith(
+      {},
+      {
+        [typings]:
+          'export type A = import("react").DetailedHTMLProps<import("react").HTMLAttributes<Element>, Element>;',
+      },
+    );
+    expect(findReactOffenders(allowed).imports).toEqual([]);
+
+    const more = repoWith(
+      {},
+      { [typings]: 'export type B = import("react-dom").Root;' },
+    );
+    expect(findReactOffenders(more).imports).toEqual([`${typings}: react-dom`]);
+
+    const elsewhere = repoWith(
+      {},
+      { "sdk/src/browser/other.ts": 'export type C = import("react").Key;' },
+    );
+    expect(findReactOffenders(elsewhere).imports).toEqual([
+      "sdk/src/browser/other.ts: react",
+    ]);
   });
 
   it("allows the umbrella one development dependency, @types/react, for its JSX typings, and nothing else", () => {
@@ -166,7 +206,6 @@ describe("findReactOffenders", () => {
       {
         sdk: { devDependencies: { ...types, react: "^19.0.0" } },
         map: { devDependencies: types },
-        adapter: {},
       },
       {},
     );
@@ -185,6 +224,36 @@ describe("findReactOffenders", () => {
       imports: [],
       manifests: [],
     });
+  });
+
+  it("exits 0 and says so for a repository with no React, and 1 with each problem for one that has some", () => {
+    const said: string[] = [];
+    const failed: string[] = [];
+    expect(
+      main(
+        repoWith({}, {}),
+        (message: string) => said.push(message),
+        (message: string) => failed.push(message),
+      ),
+    ).toBe(0);
+    expect(said).toHaveLength(1);
+    expect(failed).toEqual([]);
+
+    const bad = repoWith(
+      { map: { peerDependencies: { react: "^19.0.0" } } },
+      { "map/src/Part.ts": 'import "react";' },
+    );
+    expect(
+      main(
+        bad,
+        (message: string) => said.push(message),
+        (message: string) => failed.push(message),
+      ),
+    ).toBe(1);
+    expect(failed).toHaveLength(1);
+    expect(failed[0]).toContain("map/src/Part.ts: react");
+    expect(failed[0]).toContain("map: peerDependencies: react");
+    expect(said).toHaveLength(1);
   });
 });
 

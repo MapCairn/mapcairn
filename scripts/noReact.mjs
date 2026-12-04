@@ -2,7 +2,9 @@
 // Copyright MapCairn contributors
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseSync } from "@swc/core";
+import { isEntryPoint } from "./entryPoint.mjs";
 import { SDK_PACKAGES } from "./sdkPackages.mjs";
 
 /**
@@ -49,6 +51,16 @@ export const REACT_ONLY_PACKAGES = Object.freeze(
  */
 export const ALLOWED_MANIFEST_ENTRIES = Object.freeze([
   "sdk: devDependencies: @types/react",
+]);
+
+/**
+ * The one source file that may name `react`, worded `folder/file: module`. The
+ * umbrella's `./browser/react-jsx` entry adds `mapcairn-map` to the JSX types
+ * of `react`, so it names them in type positions only; nothing it writes runs.
+ * Another file, or another React module in this one, is still reported.
+ */
+export const ALLOWED_IMPORT_ENTRIES = Object.freeze([
+  "sdk/src/browser/reactJsx.ts: react",
 ]);
 
 /** An import specifier that reaches React or a package built for it: the package or one of its subpaths. */
@@ -128,10 +140,43 @@ function declaredModule(node) {
 }
 
 /**
+ * @param {Node} node
+ * @returns {string | null} The module an `import x = require("...")` or an `import("...")` type names, or null when the node is neither.
+ */
+function typedModule(node) {
+  if (node.type === "TsImportType") {
+    return literalText(node.argument);
+  }
+  const reference = isNode(node.moduleRef) ? node.moduleRef : null;
+  if (
+    node.type === "TsImportEqualsDeclaration" &&
+    reference?.type === "TsExternalModuleReference"
+  ) {
+    return literalText(reference.expression);
+  }
+  return null;
+}
+
+/** A triple-slash directive that pulls in the types of a package: `/// <reference types="react" />`. */
+const TYPES_REFERENCE =
+  /^\s*\/\/\/\s*<reference\s+types\s*=\s*["']([^"']+)["']/gm;
+
+/**
+ * @param {string} source
+ * @returns {string[]} The packages a file's triple-slash `types` references name.
+ */
+function referencedTypes(source) {
+  return [...source.matchAll(TYPES_REFERENCE)].flatMap((match) =>
+    match[1] === undefined ? [] : [match[1]],
+  );
+}
+
+/**
  * The React modules a file imports, once for each import. It reads the syntax
  * tree, so a name in a comment or in a string that is not an import does not
- * count. Static imports, `export ... from`, `import()` and `require()` are all
- * read.
+ * count. Static imports, `export ... from`, `import()` (as a call and as a
+ * type), `require()`, `import x = require()` and a triple-slash
+ * `/// <reference types="..." />` are all read.
  *
  * @param {string} source The text of a TypeScript or JavaScript file, with or without JSX.
  * @returns {string[]} The module specifiers, such as `react` or `react-dom/client`.
@@ -144,12 +189,16 @@ export function reactImportsIn(source) {
   );
   const found = [];
   for (const node of walk(module)) {
-    const specifier = declaredModule(node) ?? calledModule(node);
+    const specifier =
+      declaredModule(node) ?? calledModule(node) ?? typedModule(node);
     if (specifier !== null && REACT_SPECIFIER.test(specifier)) {
       found.push(specifier);
     }
   }
-  return found;
+  return [
+    ...found,
+    ...referencedTypes(source).filter((name) => REACT_SPECIFIER.test(name)),
+  ];
 }
 
 /**
@@ -206,9 +255,9 @@ export function findReactOffenders(repo, manifestPackages = SDK_PACKAGES) {
   const imports = NO_REACT_SOURCE_FOLDERS.flatMap((below) => {
     const folder = path.join(repo, "packages", below);
     return sourceFilesIn(folder).flatMap((file) =>
-      reactImportsIn(readFileSync(path.join(folder, file), "utf8")).map(
-        (specifier) => `${below}/${file}: ${specifier}`,
-      ),
+      reactImportsIn(readFileSync(path.join(folder, file), "utf8"))
+        .map((specifier) => `${below}/${file}: ${specifier}`)
+        .filter((entry) => !ALLOWED_IMPORT_ENTRIES.includes(entry)),
     );
   });
   const manifests = manifestPackages.flatMap((name) => {
@@ -220,4 +269,31 @@ export function findReactOffenders(repo, manifestPackages = SDK_PACKAGES) {
       .filter((entry) => !ALLOWED_MANIFEST_ENTRIES.includes(entry));
   });
   return { imports, manifests };
+}
+
+/**
+ * Reports what {@link findReactOffenders} finds, for `npm run noreact:check`.
+ *
+ * @param {string} [repo] The root of the repository; the one this file is in by default.
+ * @param {(message: string) => void} [log] Receives the success line.
+ * @param {(message: string) => void} [error] Receives the report of a failure.
+ * @returns {number} The exit code: 0 when the SDK packages carry no React, otherwise 1.
+ */
+export function main(
+  repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
+  log = console.log,
+  error = console.error,
+) {
+  const { imports, manifests } = findReactOffenders(repo);
+  const reports = [...imports, ...manifests];
+  if (reports.length > 0) {
+    error(`noreact: ${reports.length} problem(s)\n${reports.join("\n")}`);
+    return 1;
+  }
+  log("noreact: no React in the SDK packages' source or manifests");
+  return 0;
+}
+
+if (isEntryPoint(import.meta.url)) {
+  process.exit(main());
 }
