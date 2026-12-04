@@ -7,7 +7,7 @@ description: What to change in an app that used 0.2.0's React components, hooks 
 
 # Migrate from 0.2.0 to the map element
 
-`0.2.0` exported the map interface as React components and hooks, in `@mapcairn/map` and in a package of its own, `@mapcairn/react`. The release after it, `0.3.0`, draws the interface behind one element, `<mapcairn-map>`, and exports no component, hook or primitive. `@mapcairn/react` and `@mapcairn/sdk/react` are gone, and the release set is five packages. This page says what to change, for each way an app used `0.2.0`. `0.3.0` is not published yet.
+`0.2.0` exported the map interface as React components and hooks, in `@mapcairn/map` and in a package of its own, `@mapcairn/react`. The release after it, `0.3.0`, draws the interface behind one element, `<mapcairn-map>`, and exports no component, hook or primitive. `@mapcairn/react` and `@mapcairn/sdk/react` are gone, and the release set is five packages. This page says what to change, for each way an app used `0.2.0`.
 
 `0.2.0` stays on npm and keeps working, so an app can stay on it until it is ready to move.
 
