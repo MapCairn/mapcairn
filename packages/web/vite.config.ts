@@ -79,7 +79,8 @@ export default defineConfig(async ({ mode }) => {
         // makes none. The client build keeps its own setting.
         //
         // The deploy uploads the Worker's entry and the data and wasm files
-        // the build lists, never another script, so the Worker is one module:
+        // the build lists as additional modules in `worker.config.json`,
+        // never another script, so the Worker is one module:
         // no shared chunk and no dynamic import left as a file
         // (`workerBundle.test.ts`). The client build keeps its chunks.
         ...(useCloudflare
