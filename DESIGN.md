@@ -287,7 +287,7 @@ Outside core, other browser APIs are allowed in components and hooks. A search o
 The code quality rules in `biome.jsonc`, all errors:
 
 - Promises: `noFloatingPromises` and `noMisusedPromises` (every promise is awaited, returned or marked `void`, and none is used as a condition), and `useExhaustiveSwitchCases` (a `switch` over a union names every case).
-- JSX: `noLeakedRender` (no value that can render as `0` or `NaN`) and `noReactPropAssignments`.
+- JSX, for the code that is still React (the host in `packages/web`, the documentation site, the example app and the consumer check's app): `noLeakedRender` (no value that can render as `0` or `NaN`), `noReactPropAssignments`, `useExhaustiveDependencies` and Biome's `react` domain. The icon-package restrictions (only the root of `@phosphor-icons/react`, no other icon package) apply to the same code.
 - Names and shape: `noShadow`, `noNestedTernary`, `useConsistentTypeDefinitions` (`interface` for object shapes) and `useReadonlyClassProperties`.
 - Imports and manifests: `noDeprecatedImports`, `noImportCycles` and `noDuplicateDependencies`.
 - `noConsole`: only `console.error` and `console.warn` are allowed. It is off in test files, `vitest.setup.ts`, the Playwright specs in `packages/web/e2e` and the scripts in `scripts` and `packages/web/scripts`, which print on purpose.
