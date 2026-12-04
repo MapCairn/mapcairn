@@ -31,7 +31,6 @@ const BROWSER_SUBPATHS = [
   "./browser",
   "./browser/styles.css",
   "./browser/element",
-  "./browser/react-jsx",
 ] as const;
 
 interface Manifest {
@@ -270,11 +269,9 @@ describe("@mapcairn/sdk manifest", () => {
       types: "./dist/browser-element.d.ts",
       default: "./dist/browser-element.js",
     });
-    expect(manifest.exports["./browser/react-jsx"]).toEqual({
-      [SOURCE_CONDITION]: "./src/browser/reactJsx.ts",
-      types: "./dist/browserReactJsx.d.ts",
-      default: "./dist/browserReactJsx.js",
-    });
+    expect(
+      Object.keys(manifest.exports).filter((name) => /jsx/i.test(name)),
+    ).toEqual([]);
   });
 
   it("has no test code at the root, so contracts are reachable only on their own subpath", () => {

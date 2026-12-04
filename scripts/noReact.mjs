@@ -42,27 +42,6 @@ export const REACT_ONLY_PACKAGES = Object.freeze(
   ]),
 );
 
-/**
- * The one manifest entry that may name a React-only package, worded
- * `package: field: name`. The umbrella's `./browser/react-jsx` entry augments
- * the types of `react` so a React project can write `<mapcairn-map>` in JSX,
- * and its build and typecheck need those types installed. It is a development
- * dependency, never shipped, and the umbrella imports nothing from React.
- */
-export const ALLOWED_MANIFEST_ENTRIES = Object.freeze([
-  "sdk: devDependencies: @types/react",
-]);
-
-/**
- * The one source file that may name `react`, worded `folder/file: module`. The
- * umbrella's `./browser/react-jsx` entry adds `mapcairn-map` to the JSX types
- * of `react`, so it names them in type positions only; nothing it writes runs.
- * Another file, or another React module in this one, is still reported.
- */
-export const ALLOWED_IMPORT_ENTRIES = Object.freeze([
-  "sdk/src/browser/reactJsx.ts: react",
-]);
-
 /** An import specifier that reaches React or a package built for it: the package or one of its subpaths. */
 const REACT_SPECIFIER = /^(react|react-dom|@phosphor-icons\/react)(\/|$)/;
 
@@ -255,18 +234,16 @@ export function findReactOffenders(repo, manifestPackages = SDK_PACKAGES) {
   const imports = NO_REACT_SOURCE_FOLDERS.flatMap((below) => {
     const folder = path.join(repo, "packages", below);
     return sourceFilesIn(folder).flatMap((file) =>
-      reactImportsIn(readFileSync(path.join(folder, file), "utf8"))
-        .map((specifier) => `${below}/${file}: ${specifier}`)
-        .filter((entry) => !ALLOWED_IMPORT_ENTRIES.includes(entry)),
+      reactImportsIn(readFileSync(path.join(folder, file), "utf8")).map(
+        (specifier) => `${below}/${file}: ${specifier}`,
+      ),
     );
   });
   const manifests = manifestPackages.flatMap((name) => {
     const manifest = JSON.parse(
       readFileSync(path.join(repo, "packages", name, "package.json"), "utf8"),
     );
-    return reactManifestEntries(manifest)
-      .map((entry) => `${name}: ${entry}`)
-      .filter((entry) => !ALLOWED_MANIFEST_ENTRIES.includes(entry));
+    return reactManifestEntries(manifest).map((entry) => `${name}: ${entry}`);
   });
   return { imports, manifests };
 }

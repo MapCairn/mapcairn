@@ -174,49 +174,18 @@ describe("findReactOffenders", () => {
     });
   });
 
-  it("allows the umbrella's JSX typings to name react, and nothing else of React", () => {
-    const typings = "sdk/src/browser/reactJsx.ts";
-    const allowed = repoWith(
-      {},
-      {
-        [typings]:
-          'export type A = import("react").DetailedHTMLProps<import("react").HTMLAttributes<Element>, Element>;',
-      },
-    );
-    expect(findReactOffenders(allowed).imports).toEqual([]);
-
-    const more = repoWith(
-      {},
-      { [typings]: 'export type B = import("react-dom").Root;' },
-    );
-    expect(findReactOffenders(more).imports).toEqual([`${typings}: react-dom`]);
-
-    const elsewhere = repoWith(
-      {},
-      { "sdk/src/browser/other.ts": 'export type C = import("react").Key;' },
-    );
-    expect(findReactOffenders(elsewhere).imports).toEqual([
-      "sdk/src/browser/other.ts: react",
-    ]);
-  });
-
-  it("allows the umbrella one development dependency, @types/react, for its JSX typings, and nothing else", () => {
-    const types = { "@types/react": "^19.0.0" };
+  it("allows nothing: a type import of react and a development dependency on its types are reported in the umbrella too", () => {
     const repo = repoWith(
+      { sdk: { devDependencies: { "@types/react": "^19.0.0" } } },
       {
-        sdk: { devDependencies: { ...types, react: "^19.0.0" } },
-        map: { devDependencies: types },
+        "sdk/src/browser/elementTypes.ts":
+          'export type A = import("react").HTMLAttributes<Element>;',
       },
-      {},
     );
-    expect(findReactOffenders(repo).manifests).toEqual([
-      "map: devDependencies: @types/react",
-      "sdk: devDependencies: react",
-    ]);
-    expect(
-      findReactOffenders(repoWith({ sdk: { dependencies: types } }, {}))
-        .manifests,
-    ).toEqual(["sdk: dependencies: @types/react"]);
+    expect(findReactOffenders(repo)).toEqual({
+      imports: ["sdk/src/browser/elementTypes.ts: react"],
+      manifests: ["sdk: devDependencies: @types/react"],
+    });
   });
 
   it("reports nothing for a repository with no React", () => {

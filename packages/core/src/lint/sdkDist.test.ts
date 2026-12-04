@@ -38,12 +38,11 @@ const BUILT_PACKAGES: readonly string[] = BUILT_SDK_PACKAGES;
 const LOAD_ENTRY_TIMEOUT_MS = 30_000;
 
 /**
- * The relative imports a rolled-up declaration file may keep: the JSX entry
- * and the element's entry name the element's type from the browser entry's
- * declarations beside it.
+ * The relative imports a rolled-up declaration file may keep: the element's
+ * entry names the element's type from the browser entry's declarations beside
+ * it.
  */
 const INTO_ROLLED_ENTRY: Readonly<Record<string, readonly string[]>> = {
-  "browserReactJsx.d.ts": ["./browser.js"],
   "browser-element.d.ts": ["./browser.js"],
 };
 
@@ -51,7 +50,7 @@ const INTO_ROLLED_ENTRY: Readonly<Record<string, readonly string[]>> = {
  * The entries that export nothing, because they do their work when imported
  * (register the element) or are declarations only. They must still load.
  */
-const EXPORTS_NOTHING = ["browser-element.js", "browserReactJsx.js"];
+const EXPORTS_NOTHING = ["browser-element.js"];
 
 interface Manifest {
   readonly dependencies?: Readonly<Record<string, string>>;

@@ -12,8 +12,10 @@ import { BUILT_SDK_PACKAGES } from "./sdkPackages.mjs";
 /**
  * `examples/browser` is a plain page with no `src`: its script imports files
  * copied beside it, not packages, and nothing in it can break a layer rule.
+ * `examples/typings` has no `src` either: it holds type declarations that name
+ * `@mapcairn/sdk` and a framework, and no module that runs.
  */
-const PLAIN_PAGES = ["browser"];
+const PLAIN_PAGES = ["browser", "typings"];
 
 /** Every other example app, so a new one is cruised without editing this list. */
 const examples = readdirSync("examples", { withFileTypes: true })

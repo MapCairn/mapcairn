@@ -105,6 +105,24 @@ export interface MapCairnMapEventMap {
 }
 
 // @public
+export type MapCairnMapPropertyName = "services" | "messageStore" | "basemaps" | "layers" | "languages" | "notes" | "privacyHref" | "about" | "creditsLink" | "engineNotice" | "tour" | "regionId" | "mainLandmark" | "view";
+
+// @public
+export type MapCairnMapProps<Tag extends HTMLElement = MapCairnMapElement> = {
+    latitude?: number | string;
+    longitude?: number | string;
+    zoom?: number | string;
+    bearing?: number | string;
+    basemap?: string;
+    theme?: ThemeChoice;
+    label?: string;
+    language?: string;
+    tools?: string;
+    "region-id"?: string;
+    "main-landmark"?: boolean | "";
+} & Partial<Pick<Tag, Extract<MapCairnMapPropertyName, keyof Tag>>>;
+
+// @public
 export interface MapCairnOptions {
     readonly about?: MountAbout;
     readonly basemap?: string;

@@ -60,7 +60,7 @@ element.services = { search: mySearchProvider };
 
 `defineMapElement("my-map")` from `browser.js` registers the element under another name; give that name `display: block` in your CSS, because the stylesheet does it for `mapcairn-map` only.
 
-`HTMLElementTagNameMap` knows `mapcairn-map`, so TypeScript types `document.querySelector("mapcairn-map")`. A React project that wants `<mapcairn-map>` in JSX adds `import "@mapcairn/sdk/browser/react-jsx";` once, which types the attributes, the properties and the events (`onmapcairn-click` and the others). This route has the built-in basemaps or your own, tile layers from definitions, measuring, settings kept in the page's memory, and the accessible interface. Search and Locate me appear when the page supplies a provider. The map needs `worker-src blob:` in a strict Content Security Policy, which Safari supports from 15.5; the [policy for this route](https://docs.mapcairn.com/guides/content-security-policy/#the-browser-route) lists every directive, and [`examples/browser`](https://github.com/MapCairn/mapcairn/tree/main/examples/browser) is a page that runs under it.
+`HTMLElementTagNameMap` knows `mapcairn-map`, so TypeScript types `document.querySelector("mapcairn-map")`. A framework that checks the tags of its templates needs a declaration for `<mapcairn-map>`; the SDK ships none and has no dependency on any framework, and `MapCairnMapProps` is the type those declarations share. [Embed a map](https://docs.mapcairn.com/guides/embed-a-map/#typed-use-in-a-framework) has the one for each of React, Preact, Solid, Vue, Svelte, Astro and Qwik, which CI type-checks, and says what Angular gives. This route has the built-in basemaps or your own, tile layers from definitions, measuring, settings kept in the page's memory, and the accessible interface. Search and Locate me appear when the page supplies a provider. The map needs `worker-src blob:` in a strict Content Security Policy, which Safari supports from 15.5; the [policy for this route](https://docs.mapcairn.com/guides/content-security-policy/#the-browser-route) lists every directive, and [`examples/browser`](https://github.com/MapCairn/mapcairn/tree/main/examples/browser) is a page that runs under it.
 
 ## Next steps
 
@@ -88,7 +88,6 @@ element.services = { search: mySearchProvider };
 | `@mapcairn/sdk/browser`            | `mountMap(element)`, a map for a page with no React          |
 | `@mapcairn/sdk/browser/styles.css` | that map's stylesheet, `browser.css`                         |
 | `@mapcairn/sdk/browser/element`    | registers `<mapcairn-map>` when it is imported               |
-| `@mapcairn/sdk/browser/react-jsx`  | lets JSX accept `<mapcairn-map>`; add it only if you want it |
 
 Each entry point that stands for a package is an `export * from` it, never a copy, so a type from the umbrella is the same type as the package's own. The contract suites are not in the root, because they import a test runner.
 

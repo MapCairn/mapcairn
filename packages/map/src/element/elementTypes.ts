@@ -241,6 +241,54 @@ export interface MapCairnMapElement extends HTMLElement {
   ): void;
 }
 
+/**
+ * What a template can give `<mapcairn-map>`, for a framework that checks the
+ * tags of its templates: the attributes as markup takes them (a number may be
+ * written as text) and the properties a framework sets on the element once it
+ * is defined. None is required. It is the input side only: the element's
+ * methods, `map`, `layersState` and `brand` are read from the element, and the
+ * events are `MapCairnMapEventMap`. The framework declarations in the guide
+ * "Typed use in a framework" build on it.
+ *
+ * `Tag` is the element's type, `MapCairnMapElement` unless the page uses
+ * the one from `@mapcairn/sdk/browser`: only the properties that element has
+ * are listed.
+ */
+export type MapCairnMapProps<Tag extends HTMLElement = MapCairnMapElement> = {
+  latitude?: number | string;
+  longitude?: number | string;
+  zoom?: number | string;
+  bearing?: number | string;
+  basemap?: string;
+  /** A theme choice: `"light"`, `"dark"` or `"system"`. */
+  theme?: ThemeChoice;
+  label?: string;
+  language?: string;
+  /** The tool names, separated by spaces. */
+  tools?: string;
+  /** The id of the map region, for a skip link that points at it. */
+  "region-id"?: string;
+  /** Present: the map is wrapped in the page's `main` landmark. */
+  "main-landmark"?: boolean | "";
+} & Partial<Pick<Tag, Extract<MapCairnMapPropertyName, keyof Tag>>>;
+
+/** The properties of the element a template sets, as opposed to what it reads or calls. */
+export type MapCairnMapPropertyName =
+  | "services"
+  | "messageStore"
+  | "basemaps"
+  | "layers"
+  | "languages"
+  | "notes"
+  | "privacyHref"
+  | "about"
+  | "creditsLink"
+  | "engineNotice"
+  | "tour"
+  | "regionId"
+  | "mainLandmark"
+  | "view";
+
 /** The class `defineMapCairnElement` registers. */
 export type MapCairnMapElementClass = new () => MapCairnMapElement;
 

@@ -45,7 +45,7 @@ The exact names are settled in steps 4 to 9, each with its API report. The outli
 ### Packages
 
 - `@mapcairn/react` is removed in step 12. Its `useReadingDirection` and `useLatestRef` are internal needs; the host keeps its own copy of what it uses. The release set becomes five packages. 0.2.0 stays on npm, and marking the old package deprecated there is a maintainer step.
-- No wrapper package for any framework. React 19 sets properties on custom elements and listens to their events, so the package ships JSX typings, as `@mapcairn/sdk/browser/react-jsx` does now.
+- No wrapper package and no framework typings in an SDK package. React 19 sets properties on custom elements and listens to their events; a project that wants the tag in its template declares it itself, from the declarations in the guide "Embed a map", which `examples/typings` type-checks.
 - #1014 (a package of its own for the browser route) is closed as superseded: its reason is the React peers, which step 18 removes from `sdk` and `map`. `maplibre-gl` stays a peer.
 
 ### Inside the element
