@@ -4,9 +4,9 @@ import { BeaconErrorReporter } from "../adapters/errorReporting/BeaconErrorRepor
 
 /**
  * The one reporter for this page load, created on first use. Sharing it
- * keeps de-duplication and the per-page cap across the window listeners and
- * errors React catches. On the server it is never asked to send anything,
- * since it does nothing without a window.
+ * keeps de-duplication and the per-page cap across the window listeners. On
+ * the server it is never asked to send anything, since it does nothing
+ * without a window.
  */
 let pageReporter: BeaconErrorReporter | undefined;
 
@@ -17,19 +17,10 @@ function getPageReporter(): BeaconErrorReporter {
 
 /**
  * Starts reporting uncaught client errors and unhandled rejections to
- * `/log-error`. Called once from `entry.client.tsx`, before hydration, and from
- * the browser module of a page the Worker renders (`host/startHostPage.ts`).
+ * `/log-error`. Called once from the browser module of each page the Worker renders
+ * (`host/startHostPage.ts`, `host/startMapPage.ts`).
  * @returns A function that stops reporting.
  */
 export function installErrorReporting(): () => void {
   return getPageReporter().install();
-}
-
-/**
- * Reports an error that React caught, such as one shown by the root error
- * boundary, which never reaches the window's error event. Does nothing during
- * server rendering, where the error is logged by the server instead.
- */
-export function reportCaughtError(error: unknown): void {
-  getPageReporter().report(error, "error");
 }

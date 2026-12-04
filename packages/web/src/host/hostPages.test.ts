@@ -10,8 +10,7 @@ const SRC = path.join(__dirname, "..");
  * What the host may take from `@mapcairn/map` as a value: the skeleton and the
  * words it is given, which the host cannot draw itself, and the function that
  * defines the `<mapcairn-map>` element, which is how every map on the site is
- * drawn. Types are always allowed. Everything else (the providers, the parts
- * and the hooks of the SDK's React interface) the host has its own of, in
+ * drawn. Types are always allowed. Everything else the host has its own of, in
  * `host/` and `parts/`, or does not need.
  */
 const ALLOWED_VALUES = new Set([
@@ -113,15 +112,14 @@ describe("the host's source", () => {
       "product/ProductPage.tsx",
       "product/CopyCodeButton.tsx",
       "product/InstallBlock.tsx",
-      "parts/Icon/Icon.tsx",
+      "server/Icon.tsx",
       "parts/LiveRegions/LiveRegions.tsx",
       "host/startMapPage.ts",
-      "app/ErrorPage.tsx",
+      "server/pages/ErrorPage.tsx",
       "designGuide/DesignGuide.tsx",
       "designGuide/TwoMaps.tsx",
       "server/designGuide.tsx",
       "server/pages/MapDocument.tsx",
-      "root.tsx",
     ]) {
       expect(files).toContain(expected);
     }
@@ -162,7 +160,7 @@ describe("claimsOnMap", () => {
   it("ignores other packages", () => {
     expect(
       claimsOnMap(
-        `import { Icon } from "@mapcairn/core";\nimport x from "react";`,
+        `import { Icon } from "@mapcairn/core";\nimport x from "hono";`,
       ),
     ).toEqual([]);
   });

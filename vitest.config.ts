@@ -26,8 +26,6 @@ export default defineConfig({
         // The scripted stand-in for the engine that the adapter's tests drive,
         // test code shipped as a module.
         "packages/adapter-maplibre/src/maplibreTestEngine.ts",
-        "packages/web/src/entry.client.tsx",
-        "packages/web/src/entry.server.tsx",
         // Generators that need a network, a browser or the engine and write
         // committed assets; a check compares their output, not their lines.
         "scripts/captureReadmePictures.mjs",

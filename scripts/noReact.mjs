@@ -9,15 +9,23 @@ import { SDK_PACKAGES } from "./sdkPackages.mjs";
 
 /**
  * The folders whose files must carry no React, relative to `packages`: the
- * source of the map, the umbrella and the adapter, and the map's browser
- * fixture, which is built from that source and would break with it. Core and
- * theme never had any.
+ * source of the map, the umbrella and the adapter, the map's browser fixture,
+ * which is built from that source and would break with it, and the whole
+ * reference host (its source, Worker, build configuration, scripts and
+ * browser specs). Core and theme never had any.
  */
 export const NO_REACT_SOURCE_FOLDERS = Object.freeze([
   "map/src",
   "map/e2e",
   "sdk/src",
   "adapter-maplibre/src",
+  "web",
+]);
+
+/** The packages, by folder, whose manifests are read: the SDK packages and the reference host. */
+export const NO_REACT_MANIFEST_PACKAGES = Object.freeze([
+  ...SDK_PACKAGES,
+  "web",
 ]);
 
 /** The manifest fields that name a package npm installs, or one a host must bring. */
@@ -29,7 +37,7 @@ export const DEPENDENCY_FIELDS = Object.freeze([
   "devDependencies",
 ]);
 
-/** The packages that exist only for React, and so have no place once the interface is not React. */
+/** The packages that exist only for React or for React Router, and so have no place once the interface is not React. */
 export const REACT_ONLY_PACKAGES = Object.freeze(
   new Set([
     "react",
@@ -39,11 +47,14 @@ export const REACT_ONLY_PACKAGES = Object.freeze(
     "@phosphor-icons/react",
     "@testing-library/react",
     "@vitejs/plugin-react",
+    "react-router",
+    "@react-router/dev",
   ]),
 );
 
 /** An import specifier that reaches React or a package built for it: the package or one of its subpaths. */
-const REACT_SPECIFIER = /^(react|react-dom|@phosphor-icons\/react)(\/|$)/;
+const REACT_SPECIFIER =
+  /^(react|react-dom|react-router|@react-router\/[^/]+|@vitejs\/plugin-react|@testing-library\/react|@phosphor-icons\/react)(\/|$)/;
 
 /** A file that is test code, which the scan leaves out. */
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
@@ -52,7 +63,8 @@ const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
 
 /** The folders of built or installed files, which the scan does not enter. */
-const GENERATED_FOLDER = /^(dist|node_modules|test-results)$/;
+const GENERATED_FOLDER =
+  /^(dist|node_modules|test-results|playwright-report|\.react-router)$/;
 
 /** @typedef {Record<string, unknown> & { type?: string }} Node */
 
@@ -218,19 +230,22 @@ function sourceFilesIn(folder, below = "") {
 }
 
 /**
- * @typedef {object} ReactOffenders What the repository still has of React in the SDK packages.
- * @property {string[]} imports Source files that import React, worded `package/src/file: module`.
+ * @typedef {object} ReactOffenders What the repository still has of React in the SDK packages and the reference host.
+ * @property {string[]} imports Source files that import React or React Router, worded `package/src/file: module`.
  * @property {string[]} manifests Manifest entries that name a React-only package, worded `package: field: name`.
  */
 
 /**
- * Scans the SDK packages for React, in source and in manifests.
+ * Scans the SDK packages and the reference host for React, in source and in manifests.
  *
  * @param {string} repo The root of the repository.
- * @param {readonly string[]} [manifestPackages] The packages whose manifests are read, by folder; the SDK packages by default.
+ * @param {readonly string[]} [manifestPackages] The packages whose manifests are read, by folder; the SDK packages and the host by default.
  * @returns {ReactOffenders}
  */
-export function findReactOffenders(repo, manifestPackages = SDK_PACKAGES) {
+export function findReactOffenders(
+  repo,
+  manifestPackages = NO_REACT_MANIFEST_PACKAGES,
+) {
   const imports = NO_REACT_SOURCE_FOLDERS.flatMap((below) => {
     const folder = path.join(repo, "packages", below);
     return sourceFilesIn(folder).flatMap((file) =>
@@ -254,7 +269,7 @@ export function findReactOffenders(repo, manifestPackages = SDK_PACKAGES) {
  * @param {string} [repo] The root of the repository; the one this file is in by default.
  * @param {(message: string) => void} [log] Receives the success line.
  * @param {(message: string) => void} [error] Receives the report of a failure.
- * @returns {number} The exit code: 0 when the SDK packages carry no React, otherwise 1.
+ * @returns {number} The exit code: 0 when the SDK packages and the host carry no React, otherwise 1.
  */
 export function main(
   repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
@@ -267,7 +282,9 @@ export function main(
     error(`noreact: ${reports.length} problem(s)\n${reports.join("\n")}`);
     return 1;
   }
-  log("noreact: no React in the SDK packages' source or manifests");
+  log(
+    "noreact: no React in the SDK packages' or the host's source or manifests",
+  );
   return 0;
 }
 

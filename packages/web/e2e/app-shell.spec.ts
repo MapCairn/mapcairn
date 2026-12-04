@@ -5,11 +5,7 @@ import { RASTER_BASEMAP_NAME } from "./support/basemaps";
 import { LAYER_PROVIDER_ORIGINS } from "./support/layers";
 
 test.describe("app shell", () => {
-  test("loads the map with its landmarks and no hydration errors", async ({
-    page,
-    mapPage,
-    consoleMessages,
-  }) => {
+  test("loads the map with its landmarks", async ({ page, mapPage }) => {
     await mapPage.goto();
 
     await expect(page).toHaveTitle(/mapcairn/i);
@@ -21,11 +17,6 @@ test.describe("app shell", () => {
     await expect(mapPage.region).toHaveAttribute("aria-roledescription", "map");
     await expect(mapPage.mapControls).toBeVisible();
     await expect(mapPage.creditsButton).toBeVisible();
-    expect(
-      consoleMessages.filter((message) =>
-        /react error #4(18|19|21|23|25)|hydrat|did not match/i.test(message),
-      ),
-    ).toEqual([]);
   });
 
   test("the skip link is the first tab stop and moves focus to the map region", async ({

@@ -7,7 +7,7 @@ import { renderFragment } from "./render";
 
 /*
  * What the host's server-side renderer (`hono/jsx`) does with untrusted text
- * and with the props that React spells differently. The pages are written
+ * and with the props that HTML spells differently from JSX. The pages are written
  * against these results, and a security review reads this file first.
  */
 
@@ -26,9 +26,8 @@ function Wrapper({ children }: { readonly children?: Child }) {
 }
 
 describe("the pragma", () => {
-  it("renders a string of markup, not a React element, in a file that names hono/jsx", async () => {
-    // Under Vitest the React plugin is in use. If the pragma lost to it, this
-    // would be an object, and the page would be rendered by React instead.
+  it("renders a string of markup, not an element object, in a file that names hono/jsx", async () => {
+    // If the pragma were not honoured, this would be an object.
     expect(await renderFragment(<p>x</p>)).toBe("<p>x</p>");
   });
 });
@@ -91,7 +90,7 @@ describe("attributes", () => {
   });
 });
 
-describe("the props React spells in its own way", () => {
+describe("the props JSX spells in its own way", () => {
   it("turns className into class and htmlFor into for", async () => {
     expect(
       await renderFragment(

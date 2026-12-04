@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { join } from "node:path";
-import type { Plugin, Rollup } from "vite";
+import { join, resolve } from "node:path";
+import type { BuildEnvironment, Plugin, Rollup } from "vite";
 import {
   PAGE_ENTRY_FILES,
   type PageAssets,
@@ -121,6 +121,22 @@ export function collectPageAssets<Name extends string>(
   return assets;
 }
 
+/**
+ * The client build's inputs: each page's entry file, by the name its chunk is
+ * built under (`page-privacy`), as a full path.
+ */
+export function pageInputs(
+  root: string,
+  entries: Readonly<Record<string, string>>,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(entries).map(([name, file]) => [
+      `page-${name}`,
+      join(root, file),
+    ]),
+  );
+}
+
 /** The assets in dev, where each entry is served from source and nothing is hashed. */
 function devAssets(
   entries: Readonly<Record<string, string>>,
@@ -139,40 +155,44 @@ function devAssets(
  * the virtual module `virtual:mapcairn/page-assets`. In dev the module answers
  * with the entries' source addresses.
  *
- * @remarks The client environment builds before the Worker's, so what it
- *   wrote is kept for the Worker's own build (`sharedDuringBuild`). The
- *   bundle is read in `writeBundle`, after Vite has dropped the empty chunks
- *   that only carried a stylesheet, not in `generateBundle`, where they are
- *   still listed. `emitFile` runs in a build only: a dev server has no bundle.
+ * @remarks The pages' entries are the client environment's inputs, and that
+ *   environment is built first (the Cloudflare plugin builds the Worker's in a
+ *   later step of its own), so what it wrote is kept for the Worker's build
+ *   (`sharedDuringBuild`). The bundle is read in `writeBundle`, after Vite has
+ *   dropped the empty chunks that only carried a stylesheet, not in
+ *   `generateBundle`, where they are still listed.
  */
 export function pageAssets(): Plugin {
   let built: PageAssetsByEntry | undefined;
-  let root = "";
   let entries: Readonly<Record<string, string>> = PAGE_ENTRY_FILES;
   return {
     name: "mapcairn:page-assets",
     sharedDuringBuild: true,
+    config(userConfig, { mode }) {
+      const root = resolve(userConfig.root ?? process.cwd());
+      return {
+        environments: {
+          client: {
+            build: {
+              rolldownOptions: {
+                input: pageInputs(root, pageEntryFiles(mode)),
+              },
+            },
+          },
+        },
+      };
+    },
     configResolved(config) {
-      root = config.root;
       entries = pageEntryFiles(config.mode);
+    },
+    buildApp: {
+      order: "pre",
+      async handler(builder) {
+        await builder.build(builder.environments.client as BuildEnvironment);
+      },
     },
     resolveId: (id: string) =>
       id === PAGE_ASSETS_MODULE ? RESOLVED : undefined,
-    buildStart() {
-      if (
-        this.environment.name !== "client" ||
-        this.environment.mode !== "build"
-      ) {
-        return;
-      }
-      for (const [name, file] of Object.entries(entries)) {
-        this.emitFile({
-          type: "chunk",
-          id: join(root, file),
-          name: `page-${name}`,
-        });
-      }
-    },
     load(id: string) {
       if (id !== RESOLVED) {
         return undefined;

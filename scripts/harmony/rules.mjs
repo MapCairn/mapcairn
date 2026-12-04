@@ -27,7 +27,6 @@ import {
   ADAPTER_WIRING_DIRS,
   ALLOWED_FONT_WEIGHTS,
   ALLOWED_LINE_WIDTHS_PX,
-  ICON_SIZING_DIRS,
   LIVE_REGION_DIRS,
   MIN_FONT_SIZE_PX,
   POSITIONED_COMPONENTS,
@@ -648,13 +647,12 @@ function checkStyleProp(tag, code, report) {
 /**
  * Checks an icon or `Icon` tag for hand-set size or weight.
  * @param {import("./lex.mjs").JsxTag} tag
- * @param {string} file
  * @param {Set<string>} icons
  * @param {Report} report
  */
-function checkIconSizing(tag, file, icons, report) {
+function checkIconSizing(tag, icons, report) {
   const isIcon = icons.has(tag.name) || tag.name === "Icon";
-  if (!isIcon || insideAny(file, ICON_SIZING_DIRS)) {
+  if (!isIcon) {
     return;
   }
   for (const attr of tag.attrs) {
@@ -662,7 +660,7 @@ function checkIconSizing(tag, file, icons, report) {
       report(
         "icon-sizing",
         attr.line,
-        `<${tag.name} ${attr.name}=…> sizes an icon by hand. Icons take their size and weight from packages/map/src/ui/Icon, or from packages/web/src/parts/Icon in the reference host.`,
+        `<${tag.name} ${attr.name}=…> sizes an icon by hand. Icons take their size and weight from packages/map/src/ui/Icon.`,
       );
     }
   }
@@ -729,7 +727,7 @@ export function scanSource(file, source) {
       if (region) {
         regions.push(region);
       }
-      checkIconSizing(tag, file, icons, report);
+      checkIconSizing(tag, icons, report);
       checkIconOnlyButton(tag, code, icons, report);
     }
   }

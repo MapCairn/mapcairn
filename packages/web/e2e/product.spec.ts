@@ -1528,7 +1528,7 @@ test.describe("the product page", () => {
 });
 
 test.describe("scripts", () => {
-  /** The scripts, preloads and router context of the page at `path`, read from its DOM. */
+  /** The scripts and preloads of the page at `path`, read from its DOM. */
   async function scriptsOf(page: Page, path: string) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     return page.evaluate(() => ({
@@ -1536,34 +1536,27 @@ test.describe("scripts", () => {
         (script) => script.getAttribute("src") ?? "",
       ),
       preloads: document.querySelectorAll('link[rel="modulepreload"]').length,
-      routerContext: document.documentElement.outerHTML.includes(
-        "__reactRouterContext",
-      ),
     }));
   }
 
-  test("the product page loads no script file and lists no preloads, the map and privacy pages keep theirs and carry no router context", async ({
+  test("the product page loads no script file and lists no preloads, the map and privacy pages keep theirs", async ({
     page,
   }) => {
     const product = await scriptsOf(page, "/");
     expect(product.scripts).toEqual([]);
     expect(product.preloads).toBe(0);
-    expect(product.routerContext).toBe(false);
 
-    // The Worker renders the playground and the privacy page itself: the one
-    // script of each is its own entry, with its preloads, and neither carries
-    // a React Router context.
+    // The Worker renders the playground and the privacy page: the one script
+    // of each is its own entry, with its preloads.
     const map = await scriptsOf(page, "/map");
     expect(map.preloads).toBeGreaterThan(0);
     expect(map.scripts).toHaveLength(1);
     expect(map.scripts[0]).toMatch(/^\/assets\/js\/page-map-/);
-    expect(map.routerContext).toBe(false);
 
     const privacy = await scriptsOf(page, "/privacy");
     expect(privacy.preloads).toBeGreaterThan(0);
     expect(privacy.scripts).toHaveLength(1);
     expect(privacy.scripts[0]).toMatch(/^\/assets\/js\/page-privacy-/);
-    expect(privacy.routerContext).toBe(false);
   });
 });
 

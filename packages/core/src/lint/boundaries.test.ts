@@ -148,8 +148,10 @@ describe("dependency-cruiser boundaries", () => {
       'import { FaBeer } from "react-icons/fa";\nexport const x = FaBeer;\n',
     "packages/map/src/ui/badLucideStatic.ts":
       'import { x } from "lucide-static";\nexport const y = x;\n',
-    "packages/map/src/ui/goodPhosphor.ts":
+    "packages/map/src/ui/badPhosphorReact.ts":
       'import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = MagnifyingGlass;\n',
+    "packages/map/src/ui/goodPhosphor.ts":
+      'import { icons } from "@phosphor-icons/core";\nexport const x = icons;\n',
 
     // an example app reaches the SDK only through its public entry points.
     "examples/demo/src/badDeep.ts":
@@ -346,6 +348,10 @@ describe("dependency-cruiser boundaries", () => {
     ],
     ["map-engine-libraries-unresolved", "packages/map/src/ui/badPlugin.ts"],
     ["icons-unresolved", "packages/map/src/ui/badIcons.ts"],
+    [
+      "icons-only-from-phosphor-core",
+      "packages/map/src/ui/badPhosphorReact.ts",
+    ],
     ["examples-use-public-entry-points", "examples/demo/src/badDeep.ts"],
     ["examples-use-public-entry-points", "examples/demo/src/badHost.ts"],
     ["examples-import-packages-by-name", "examples/demo/src/badDeep.ts"],
@@ -439,7 +445,7 @@ describe("dependency-cruiser boundaries", () => {
     ).not.toEqual([]);
   });
 
-  it("catches an icon package that is not @phosphor-icons/react (resolved or not)", () => {
+  it("catches an icon package that is not @phosphor-icons/core (resolved or not)", () => {
     expect(
       findings.filter((f) =>
         f.endsWith("packages/map/src/ui/badLucideStatic.ts"),
@@ -488,14 +494,14 @@ describe("Biome rules", () => {
   );
 
   const files: Record<string, string> = {
-    "packages/web/src/Example/imports.tsx": lines(
+    "sites/docs/src/Example/imports.tsx": lines(
       'import * as Phosphor from "@phosphor-icons/react";',
       'import Default from "@phosphor-icons/react";',
       'import { Dyn } from "@phosphor-icons/react/dist/ssr";',
       'import { FaBeer } from "react-icons/fa";',
       "export const x = [Phosphor, Default, Dyn, FaBeer];",
     ),
-    "packages/web/src/Example/goodImports.tsx": lines(
+    "sites/docs/src/Example/goodImports.tsx": lines(
       'import { MagnifyingGlass } from "@phosphor-icons/react";',
       "export const x = MagnifyingGlass;",
     ),
@@ -560,7 +566,7 @@ describe("Biome rules", () => {
       "  return 2;",
       "}",
     ),
-    "packages/web/src/host/quality.tsx": lines(
+    "sites/docs/src/host/quality.tsx": lines(
       "export const leaked = (count: number) => <p>{count && <b>x</b>}</p>;",
     ),
     "packages/map/src/host/old.ts": lines(
@@ -579,7 +585,7 @@ describe("Biome rules", () => {
       'import { a } from "./cycleA";',
       "export const b = () => a;",
     ),
-    "packages/web/src/host/Prop.tsx": lines(
+    "sites/docs/src/host/Prop.tsx": lines(
       "export function Prop(props: { a: number }) {",
       "  props.a = 2;",
       "  return <p>{props.a}</p>;",
@@ -655,7 +661,9 @@ describe("Biome rules", () => {
         /^::error title=lint\/[^/]+\/([^,]+),file=([^,]+),line=(\d+)/.exec(row);
       if (match) {
         const file = decodeURIComponent(match[2]).replaceAll("\\", "/");
-        findings.push(`${match[1]}: ${file.slice(file.indexOf("packages/"))}`);
+        findings.push(
+          `${match[1]}: ${file.slice(file.search(/(packages|sites)\//))}`,
+        );
       }
     }
   }, 60_000);
@@ -665,7 +673,7 @@ describe("Biome rules", () => {
   });
 
   it.each([
-    ["noRestrictedImports", "packages/web/src/Example/imports.tsx"],
+    ["noRestrictedImports", "sites/docs/src/Example/imports.tsx"],
     ["noInlineStyles", "packages/map/src/ui/Example/a11y.tsx"],
     ["useKeyWithClickEvents", "packages/map/src/ui/Example/a11y.tsx"],
     ["noStaticElementInteractions", "packages/map/src/ui/Example/a11y.tsx"],
@@ -689,10 +697,10 @@ describe("Biome rules", () => {
     ["noShadow", "packages/map/src/host/quality.ts"],
     ["noFloatingPromises", "packages/map/src/host/quality.ts"],
     ["useExhaustiveSwitchCases", "packages/map/src/host/quality.ts"],
-    ["noLeakedRender", "packages/web/src/host/quality.tsx"],
+    ["noLeakedRender", "sites/docs/src/host/quality.tsx"],
     ["noDeprecatedImports", "packages/map/src/host/useOld.ts"],
     ["noImportCycles", "packages/map/src/host/cycleA.ts"],
-    ["noReactPropAssignments", "packages/web/src/host/Prop.tsx"],
+    ["noReactPropAssignments", "sites/docs/src/host/Prop.tsx"],
     ["noDuplicateDependencies", "packages/map/package.json"],
     [
       "usePlaywrightValidDescribeCallback",
@@ -711,13 +719,13 @@ describe("Biome rules", () => {
 
   it("flags namespace, default, dynamic and other icon imports separately", () => {
     const rows = findings.filter(
-      (f) => f === "noRestrictedImports: packages/web/src/Example/imports.tsx",
+      (f) => f === "noRestrictedImports: sites/docs/src/Example/imports.tsx",
     );
     expect(rows.length).toBeGreaterThanOrEqual(4);
   });
 
   it.each([
-    "packages/web/src/Example/goodImports.tsx",
+    "sites/docs/src/Example/goodImports.tsx",
     "packages/map/src/ui/Example/goodA11y.tsx",
     "packages/web/src/adapters/x/globals.ts",
     "packages/map/src/host/globals.test.ts",

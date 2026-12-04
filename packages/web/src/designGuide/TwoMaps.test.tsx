@@ -1,14 +1,13 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderFragment } from "../server/render";
+import { screen } from "../testing/domQueries";
 import { DESIGN_GUIDE_MARKER } from "./marker";
 import { TwoMaps } from "./TwoMaps";
 
 afterEach(() => {
-  cleanup();
   document.body.innerHTML = "";
 });
 

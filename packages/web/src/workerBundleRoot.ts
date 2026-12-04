@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 /// <reference types="node" />
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Where `cf build` writes the Worker, under a folder named for the Build Output version. */
@@ -23,4 +23,16 @@ export function workerBundleRoot(webRoot: string): string | undefined {
   return readdirSync(output)
     .map((version) => join(output, version, BUNDLE))
     .find((bundle) => existsSync(bundle));
+}
+
+/**
+ * The Worker's entry module inside a bundle folder, the one the build recorded
+ * as its main module in the `worker.config.json` beside the bundle. Its name
+ * carries a hash, so it is read and not guessed.
+ */
+export function workerEntryFile(bundleRoot: string): string {
+  const config = JSON.parse(
+    readFileSync(join(bundleRoot, "..", "worker.config.json"), "utf8"),
+  ) as { manifest: { mainModule: string } };
+  return join(bundleRoot, config.manifest.mainModule);
 }

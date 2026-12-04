@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { screen, within } from "../testing/domQueries";
 import { llmsFullText, llmsText } from "./llmsText";
 import {
   INSTALL_COMMAND,
@@ -162,7 +162,7 @@ describe("the install block on the page", () => {
     const cookies = document.cookie;
     try {
       renderProductPage(RELEASE);
-      fireEvent.click(screen.getByRole("radio", { name: "bun" }));
+      screen.getByRole("radio", { name: "bun" }).click();
       expect(stored).not.toHaveBeenCalled();
       expect(sent).not.toHaveBeenCalled();
       expect(document.cookie).toBe(cookies);

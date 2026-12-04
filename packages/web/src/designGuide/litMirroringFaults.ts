@@ -63,7 +63,7 @@ function enclosingObject(code: string, index: number): string | null {
 
 /**
  * What is wrong with the way a Lit template or element draws icons, one line
- * each, by the same decisions the React check holds (`ICON_MIRRORING`). A Lit
+ * each, by the decisions in `ICON_MIRRORING`. A Lit
  * icon is passed to a template as `icon: X_ICON` in an options object, which
  * takes `mirrorInRtl` beside it: an icon decided `mirrors` must have it, one
  * decided `fixed` must not have it set to `true`, and a `mirrors` icon used any

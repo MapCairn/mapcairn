@@ -16,7 +16,9 @@ import { writeNotices } from "../../../../scripts/bundleLicences.mjs";
 import {
   buildIcons,
   ICON_MODULE,
+  iconModuleOf,
   iconModuleSource,
+  iconPackages,
   iconStep,
   parseIconSvg,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -27,6 +29,7 @@ const REPO = path.resolve(
   "../../../..",
 );
 const MAP = path.join(REPO, "packages/map");
+const WEB = path.join(REPO, "packages/web");
 
 const allowlist = JSON.parse(
   readFileSync(path.join(REPO, "scripts/sdkLicences.allowlist.json"), "utf8"),
@@ -102,6 +105,48 @@ describe("the map package's icons", () => {
   });
 });
 
+describe("the reference host's icons", () => {
+  const manifest = () =>
+    JSON.parse(readFileSync(path.join(WEB, "package.json"), "utf8"));
+
+  it("are the ones the development dependency draws", () => {
+    expect(readFileSync(path.join(WEB, iconModuleOf(manifest())), "utf8")).toBe(
+      iconStep(WEB, allowlist).module,
+    );
+  });
+
+  it("are copied from a development dependency only, in the module its manifest names", () => {
+    expect(manifest().devDependencies).toHaveProperty(["@phosphor-icons/core"]);
+    expect(manifest().dependencies).not.toHaveProperty([
+      "@phosphor-icons/core",
+    ]);
+    expect(iconModuleOf(manifest())).toBe("src/icons.generated.ts");
+  });
+
+  it("include the solid heart, which is the fill weight", () => {
+    expect(iconStep(WEB, allowlist).module).toContain(
+      "export const HEART_FILL_ICON = {",
+    );
+  });
+});
+
+describe("iconPackages", () => {
+  it("lists the packages whose manifests name icons, by folder", () => {
+    expect(iconPackages(REPO)).toEqual(["map", "web"]);
+  });
+});
+
+describe("iconModuleOf", () => {
+  it("is the default module unless the manifest names another", () => {
+    expect(iconModuleOf({ mapcairn: { icons: { names: [] } } })).toBe(
+      ICON_MODULE,
+    );
+    expect(
+      iconModuleOf({ mapcairn: { icons: { names: [], module: "src/x.ts" } } }),
+    ).toBe("src/x.ts");
+  });
+});
+
 describe("the icon step in a package build", () => {
   let folder = "";
 
@@ -110,6 +155,13 @@ describe("the icon step in a package build", () => {
     mkdirSync(path.join(folder, "node_modules/icon-set/assets/regular"), {
       recursive: true,
     });
+    mkdirSync(path.join(folder, "node_modules/icon-set/assets/fill"), {
+      recursive: true,
+    });
+    writeFileSync(
+      path.join(folder, "node_modules/icon-set/assets/fill/check-fill.svg"),
+      svg('<path d="M9,9Z"/>'),
+    );
     mkdirSync(path.join(folder, "src/lit"), { recursive: true });
     writeFileSync(
       path.join(folder, "node_modules/icon-set/package.json"),
@@ -162,6 +214,30 @@ describe("the icon step in a package build", () => {
       "Run npm run icons:write",
     );
     expect(existsSync(notices())).toBe(false);
+  });
+
+  it("draws a name ending in -fill from the fill weight and any other from the regular one", () => {
+    manifest({ icons: { from: "icon-set", names: ["check", "check-fill"] } });
+
+    const { module } = iconStep(folder, allowlist);
+
+    expect(module).toContain('path: "M1,2Z",');
+    expect(module).toContain("export const CHECK_FILL_ICON = {");
+    expect(module).toContain('path: "M9,9Z",');
+  });
+
+  it("keeps the module where the manifest says", () => {
+    manifest({
+      icons: { from: "icon-set", names: ["check"], module: "src/icons.ts" },
+    });
+    writeFileSync(
+      path.join(folder, "src/icons.ts"),
+      iconStep(folder, allowlist).module,
+    );
+
+    buildIcons(folder, "NOTICES.md");
+
+    expect(readFileSync(notices(), "utf8")).toContain("ICON LICENCE");
   });
 
   it("leaves a package that copies no icon alone", () => {

@@ -193,7 +193,7 @@ describe("the web package's scripts", () => {
 
   it("build the end-to-end bundle in its own mode and check that it keeps the test seam", () => {
     expect(scripts["build:e2e"]).toBe(
-      `${BUILD_SDK_FIRST}react-router build --mode e2e && node scripts/verifyNoTestSeam.mjs --expect-present`,
+      `${BUILD_SDK_FIRST}cf build --mode e2e && node scripts/verifyNoTestSeam.mjs --expect-present`,
     );
   });
 });

@@ -28,7 +28,7 @@ export const PREVIEW_IMAGES = {
 /** Which preview image a page uses. */
 export type PreviewImage = keyof typeof PREVIEW_IMAGES;
 
-/** A `<title>`, `<meta>` or JSON-LD tag of a page's head, in the shape React Router's `meta` takes. */
+/** A `<title>`, `<meta>` or JSON-LD tag of a page's head, as `Document` renders it. */
 export type PageTag =
   | { readonly title: string }
   | { readonly name: string; readonly content: string }
@@ -56,15 +56,10 @@ export interface PageMeta {
  * Builds the full `<title>`/`<meta>` tag set for one route from its own
  * title, description, canonical URL, preview image and structured data,
  * including every Open Graph and Twitter card tag derived from them.
- * @remarks Every route calls this directly with its own values, rather than
- *   exporting a `meta()` that only sets `title`/`description` and inheriting
- *   the rest from the root route via `matches`: React Router's per-route
- *   `meta()` replaces its parent's output entirely, and `title`/`description`
- *   aren't the only tags derived from a page's identity; `og:title`,
- *   `og:description`, `og:url`, `og:image`, `twitter:title`,
- *   `twitter:description` and the JSON-LD all are too. A route that only
- *   patched the first two would leave the rest silently describing whichever
- *   route rendered first.
+ * @remarks Every page calls this directly with its own values, so each tag
+ *   derived from a page's identity (`og:title`, `og:description`, `og:url`,
+ *   `og:image`, `twitter:title`, `twitter:description` and the JSON-LD, as well
+ *   as `title` and `description`) describes that page and none is inherited.
  */
 export function buildPageMeta({
   title,

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { workerBundleRoot } from "./workerBundleRoot";
+import { workerBundleRoot, workerEntryFile } from "./workerBundleRoot";
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bundleRoot = workerBundleRoot(webRoot) ?? "";
@@ -15,20 +15,14 @@ const bundleRoot = workerBundleRoot(webRoot) ?? "";
  * say "maplibre". Raise it on purpose, with a reason, when the server code
  * grows.
  *
- * Measured over every file in the bundle: 2,901,564 bytes before the Worker
- * rendered the privacy page itself (2,804,451 of them JavaScript), 3,006,200
- * after (+104,636). The Afrikaans chunks (`af`, `afLayerTemplates`,
- * `afDefinitionTexts`) are byte for byte what they were, so loading every
- * offered language adds nothing to them. The growth is in the Worker's entry
- * (44,820 to 174,418 bytes: the Hono app, its JSX renderer, the pages, the
- * error page and the page markup code) and in the chunks Vite now splits out
- * of the React Router server build (`tokens.css.ts.vanilla`, 72,318 bytes,
- * shared by both renderers; `releaseFacts.server`, 229,581 bytes, which sat in
- * `serverErrors` and `server-build` before), against a server build 204,263
- * bytes smaller. React Router still serves `/` and `/map` from the same
- * bundle until step 4 of plan 0020 removes it and lowers this ceiling.
+ * Measured over every file in the bundle: 668,544 bytes. The Worker renders
+ * every page itself with Hono and its JSX renderer, so the bundle holds no UI
+ * runtime and no router, and the ceiling sits a little above what the pages
+ * and their text need (the Afrikaans catalogue is the largest part after the
+ * Worker's entry). It was 3,100,000 while a React server renderer and a
+ * router were in it (1,476,472 bytes once Hono served every page).
  */
-const MAX_BUNDLE_BYTES = 3_100_000;
+const MAX_BUNDLE_BYTES = 700_000;
 
 /**
  * The files the Cloudflare Vite plugin wrote for the Worker. The Worker only
@@ -41,7 +35,9 @@ describe.skipIf(!existsSync(bundleRoot))(
   () => {
     it("holds no map engine, engine worker or engine stylesheet", () => {
       const files = readdirSync(bundleRoot, { recursive: true }).map(String);
-      expect(files).toContain("index.js");
+      expect(files).toContain(
+        relative(bundleRoot, workerEntryFile(bundleRoot)),
+      );
       expect(files.filter((path) => /maplibre/i.test(path))).toEqual([]);
     });
 

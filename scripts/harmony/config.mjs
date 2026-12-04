@@ -92,9 +92,6 @@ export const LIVE_REGION_DIRS = [
   "packages/web/src/parts/LiveRegions/",
 ];
 
-/** The directories that may size or stroke an icon in JSX: the host's own `Icon`. */
-export const ICON_SIZING_DIRS = ["packages/web/src/parts/Icon/"];
-
 /** Directories that may construct adapters and call `createServices`. */
 export const ADAPTER_WIRING_DIRS = [
   "packages/adapter-maplibre/src/",

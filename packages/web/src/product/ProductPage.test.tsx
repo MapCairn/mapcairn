@@ -3,11 +3,11 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { compositeOver, contrastRatio, tokenValues } from "@mapcairn/theme";
-import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
 import { DOCS_URL } from "../constants/siteConfig";
+import { screen, within } from "../testing/domQueries";
 import { CAPTURE_SUBJECTS, CAPTURE_THEMES } from "./captureSubjects";
 import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
 import { llmsFullText, llmsText } from "./llmsText";
@@ -883,8 +883,10 @@ describe("the picture of the playground", () => {
     }
     const credits = plateCredits("heroWide");
     const lead = within(screen.getByTestId("demo")).getByText(
-      PLATE_CREDITS_LEAD,
-      { exact: false },
+      new RegExp(
+        PLATE_CREDITS_LEAD.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "i",
+      ),
     );
     const links = within(lead).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual(

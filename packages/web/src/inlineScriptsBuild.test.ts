@@ -5,19 +5,19 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { workerBundleRoot } from "./workerBundleRoot";
+import { workerBundleRoot, workerEntryFile } from "./workerBundleRoot";
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bundleRoot = workerBundleRoot(webRoot);
-const workerEntry = bundleRoot ? join(bundleRoot, "index.js") : "";
+const workerEntry = bundleRoot ? workerEntryFile(bundleRoot) : "";
 
 /**
- * The pages to render and how many inline scripts, outside the router's
- * nonced ones, each is expected to carry: the theme bootstrap on every page,
- * and the old-map-link redirect and the copy buttons' script on the product
- * page only. A page that loses one fails on the count, not only on a hash. The
- * last field says whether the page carries the router's nonced scripts: the
- * product page runs no framework script, so it carries none.
+ * The pages to render and how many inline scripts, outside the nonced ones,
+ * each is expected to carry: the theme bootstrap on every page, and the
+ * old-map-link redirect and the copy buttons' script on the product page only.
+ * A page that loses one fails on the count, not only on a hash. The last field
+ * says whether the page carries a nonced script (its client entry): the product
+ * page loads no script file, so it carries none.
  */
 const PAGES: readonly (readonly [
   path: string,

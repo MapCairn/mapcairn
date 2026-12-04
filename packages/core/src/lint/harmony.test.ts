@@ -1107,16 +1107,6 @@ describe("harmony rule scoping", () => {
     ).not.toEqual([]);
   });
 
-  it("allows icon sizing inside the host's Icon folder only", () => {
-    const sized = `import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = <MagnifyingGlass size={24} weight="bold" />;`;
-    expect(scanSource("packages/web/src/parts/Icon/Icon.tsx", sized)).toEqual(
-      [],
-    );
-    expect(
-      scanSource("packages/map/src/ui/StatusMessage/StatusMessage.tsx", sized),
-    ).not.toEqual([]);
-  });
-
   describe("the reference host's own parts", () => {
     it.each([
       "packages/web/src/parts/VisuallyHidden/VisuallyHidden.css.ts",
@@ -1143,19 +1133,6 @@ describe("harmony rule scoping", () => {
       ).not.toEqual([]);
       expect(
         scanSource("packages/web/src/parts/Button/Button.tsx", live),
-      ).not.toEqual([]);
-    });
-
-    it("allows icon sizing inside the host's Icon only", () => {
-      const sized = `import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = <MagnifyingGlass size={24} weight="bold" />;`;
-      expect(scanSource("packages/web/src/parts/Icon/Icon.tsx", sized)).toEqual(
-        [],
-      );
-      expect(
-        scanSource("packages/web/src/parts/Button/Button.tsx", sized),
-      ).not.toEqual([]);
-      expect(
-        scanSource("packages/web/src/app/ErrorPage.tsx", sized),
       ).not.toEqual([]);
     });
 
@@ -1342,7 +1319,6 @@ describe("repository scanning", () => {
       "build",
       "dist",
       "coverage",
-      ".react-router",
       "test-results",
       "playwright-report",
       ".cloudflare",

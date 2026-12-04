@@ -26,7 +26,6 @@ import { isEntryPoint } from "../entryPoint.mjs";
 const GENERATED_SEGMENTS = new Set([
   "dist",
   ".cloudflare",
-  ".react-router",
   "node_modules",
   "coverage",
 ]);
