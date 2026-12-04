@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -39,6 +39,25 @@ describe.skipIf(!existsSync(bundleRoot))(
         relative(bundleRoot, workerEntryFile(bundleRoot)),
       );
       expect(files.filter((path) => /maplibre/i.test(path))).toEqual([]);
+    });
+
+    it("is one module: nothing it imports is left out of what is uploaded", () => {
+      // The deploy uploads the entry and the modules the build's manifest names
+      // (data and wasm files), never another script, so a chunk the entry
+      // imports fails the deploy with "No such module".
+      const entry = workerEntryFile(bundleRoot);
+      const scripts = readdirSync(bundleRoot, { recursive: true })
+        .map(String)
+        .filter((path) => /\.m?js$/.test(path))
+        .map((path) => join(bundleRoot, path));
+      const imported = /(?:from\s*|import\s*\(\s*)["'](\.{1,2}\/[^"']+)["']/g;
+      const chunks = scripts.flatMap((file) =>
+        [...readFileSync(file, "utf8").matchAll(imported)].map(
+          (match) => `${relative(bundleRoot, file)} imports ${match[1]}`,
+        ),
+      );
+      expect(scripts).toEqual([entry]);
+      expect(chunks).toEqual([]);
     });
 
     it("stays under the size ceiling", () => {

@@ -77,7 +77,19 @@ export default defineConfig(async ({ mode }) => {
         // Wrangler uploaded no source maps for this Worker, and `cf deploy`
         // uploads every map in the Build Output, so the Worker's environment
         // makes none. The client build keeps its own setting.
-        ...(useCloudflare ? { build: { sourcemap: false } } : {}),
+        //
+        // The deploy uploads the Worker's entry and the data and wasm files
+        // the build lists, never another script, so the Worker is one module:
+        // no shared chunk and no dynamic import left as a file
+        // (`workerBundle.test.ts`). The client build keeps its chunks.
+        ...(useCloudflare
+          ? {
+              build: {
+                sourcemap: false,
+                rolldownOptions: { output: { codeSplitting: false } },
+              },
+            }
+          : {}),
       },
     },
     // Hono's JSX is the only JSX in the host, in the build and in the tests.
