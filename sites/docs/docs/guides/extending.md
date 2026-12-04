@@ -26,7 +26,7 @@ What an app of your own provides:
 | Its own base styles                                | The SDK ships no base stylesheet, so a page sets a height on `html`, `body` and the root element, removes the body margin (the browser's 8px margin shows otherwise) and, if it wants the theme's font, text colour and background colour, sets them itself. Reading them from `tokens` in `@mapcairn/theme` and setting them from JavaScript runs only in the browser, so a server-rendered page shows the browser's default font and colours until then. The SDK ships no base stylesheet and no alias properties for theming, and adds one only for a named adopter that needs it. What a host can restyle is in [Theme the SDK with your own colours](#theme-the-sdk-with-your-own-colours).                  |
 | The font                                           | The tokens name IBM Plex Sans Variable, for example from `@fontsource-variable/ibm-plex-sans` ([Get started](../get-started.md#add-the-font-optional) shows how). Without it the type uses the system font through the fallback stack, whose metric-matched face `tokens.css` already declares. To use another font, load it yourself and name it with `fontFamily` in `createThemeStylesheet`.                                                                                                                                                                                                                                                                                                                   |
 | The element                                        | `defineMapCairnElement()` once, before the page sets an object on a `<mapcairn-map>`: an element that is not defined yet takes an object as text. It brings its own live region, so nothing is wrapped around it. [Embed a map](embed-a-map.md) says what each part of a whole app does.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| The services                                       | Fakes are enough to see the interface; a real app writes an adapter for each port it needs, and sets the result as the element's `services`. For the map, `@mapcairn/adapter-maplibre` is the adapter, and `@mapcairn/sdk/adapter-maplibre` re-exports it: [Show a real map](#show-a-real-map) says how to use it. `runMapAdapterContract` from `@mapcairn/core/contracts` checks an adapter of your own against the port.                                                                                                                                                                                                                                                                                        |
+| The services                                       | Fakes are enough to see the interface; a real app writes an adapter for each port it needs, and sets the result as the element's `services`. For the map, `@mapcairn/adapter-maplibre` is the adapter, and `@mapcairn/sdk/adapter-maplibre` re-exports it: [Show a real map](#show-a-real-map) says how to use it. `runMapAdapterContract` from `@mapcairn/sdk/core/contracts` checks an adapter of your own against the port.                                                                                                                                                                                                                                                                                    |
 | Its own wording about a provider                   | Settings shows a privacy statement and the pin card says what "Look up address" sends and to whom. Both have neutral defaults that name no provider, and a host replaces them with `notes.privacy` and `notes.pinLookup`, with `privacyHref` for the link to its policy. The Directions panel's `notes.routing` works the same way. A routing provider's `credits` need nothing from the host: the element lists them, as the routing steps below say.                                                                                                                                                                                                                                                            |
 
 A host with more on the first screen has three more optional pieces, each a property of the element:
@@ -55,7 +55,7 @@ What a server-rendered host may import:
 
 - Every public entry point loads in plain Node with no `window` or `document`, the adapter and `maplibre-gl` included: loading one does not touch the browser. The consumer check imports each one that way, and builds them all with Vite and webpack, in the `SDK packages` check, which runs when a package, a release script or the lockfile changes.
 - The element draws in the browser only. On a server, `defineMapCairnElement()` does nothing and answers `undefined`, and `chromeSkeletonHtml` (with `chromeSkeletonCopy` for its words) returns the skeleton of the controls as a string to put in the page: the consumer check renders it in plain Node and on a Worker runtime, and the element replaces it once it has drawn. Importing the adapter on the server is allowed, but it adds the engine to the server bundle for nothing, so the advice above still holds.
-- `@mapcairn/core/contracts` (and `@mapcairn/sdk/core/contracts`) are test code. They need the optional `vitest` peer, so import them from tests only, never from code a server or a bundle follows.
+- `@mapcairn/sdk/core/contracts` (`@mapcairn/core/contracts` for an app that installs the individual packages) is test code. They need the optional `vitest` peer, so import them from tests only, never from code a server or a bundle follows.
 - Style sheets (`tokens.css`, `styles.css`) are imported by the client entry, or by a server build whose bundler handles CSS; Node cannot import them.
 
 ## Put two maps on one page
@@ -97,7 +97,36 @@ A map drawn by `mountMap` or `<mapcairn-map>` ([the browser route](browser-route
 - Its `name` is a `DefinitionText`: a `MessageKey` (`basemap.<id>.name`, with the English in `EN_GB_CATALOGUE`, so a language can translate it), a `HostText` (`{ key, text }`, translated from `MessageCatalogue.definitionTexts`) or a plain string, which is shown as written and is what a basemap of your own host can use.
 - A `raster` source is a tile URL template with 256 px tiles, and a `vector` source is a MapLibre style URL.
 - Set the zoom limits, the provider credits and `appearance`.
+- A credit in `attribution` is `{ text, href }`. A data layer's credit, in `LayerDefinition.attribution`, is `{ text, url }`: they are two separate interfaces (`BasemapAttributionEntry` and `LayerAttribution`), so write the link under the name the definition's own type uses.
 - Allow the provider's origins in your page's Content Security Policy: read the style and its tile sets to find every host they request (sprite, glyphs, terrain), and add only those (see [Content Security Policy](content-security-policy.md)).
+
+This is a whole raster basemap, added to the SDK's own. `id`, `name`, `source`, `minZoom`, `maxZoom`, `attribution` and `appearance` are required; `thumbnail`, `swatch` and `nonCommercial` are optional:
+
+```ts check
+import {
+  BASEMAPS,
+  createBasemapCatalogue,
+  type BasemapDefinition,
+} from "@mapcairn/sdk";
+
+export const surveyMap: BasemapDefinition = {
+  id: "survey",
+  name: "Survey map",
+  source: {
+    kind: "raster",
+    tileUrl: "https://tiles.example.org/{z}/{x}/{y}.png",
+    tileSize: 256,
+  },
+  minZoom: 0,
+  maxZoom: 18,
+  attribution: [
+    { text: "Example Survey", href: "https://example.org/copyright" },
+  ],
+  appearance: "light",
+};
+
+export const basemaps = createBasemapCatalogue([...BASEMAPS, surveyMap], "bright");
+```
 
 A provider whose licence the reusable SDK packages must not carry, or whose volunteer-run server should not be sent the traffic of every app built on the SDK, or that asks to be told of use, is not added to `BASEMAPS`. Define it in your host instead, pass it to `createBasemapCatalogue` with the SDK's definitions you offer, and set `nonCommercial: true` if the licence bars commercial use, which keeps it out of the WebMCP basemap tool. The picker shows a preview image from `thumbnail`, a root-relative path to a file your host serves; the SDK ships no image files. A basemap with none shows a plain swatch, so set `swatch`, a hex colour of your own, for one that is not light, so its picker tile does not look like the default.
 
@@ -181,7 +210,7 @@ Keep the mapping in small functions that take the service's raw item and return 
 A service that returns a GeoJSON `FeatureCollection`, as several open geocoders do, puts the point in `geometry.coordinates` as `[longitude, latitude]` and, when it has one, the extent in `bbox` as `[west, south, east, north]` (RFC 7946). Some services use a different order for their own extent field, so read the service's documentation and test with a recorded answer.
 
 ```ts check
-import type { Bounds, SearchResult } from "@mapcairn/core";
+import type { Bounds, SearchResult } from "@mapcairn/sdk";
 
 interface GeocoderFeature {
   readonly geometry?: { readonly coordinates?: readonly number[] };
@@ -233,7 +262,7 @@ The SDK's contract suites check what the ports promise: the shape of a result, a
 import {
   runSearchProviderContract,
   runSuggestionProviderContract,
-} from "@mapcairn/core/contracts";
+} from "@mapcairn/sdk/core/contracts";
 
 runSearchProviderContract("MySearchProvider", () => {
   const scripted = scriptedFetch(); // your test double for the service

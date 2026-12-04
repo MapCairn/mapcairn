@@ -16,7 +16,7 @@ Related guides: [Add a layer](../tasks/add-a-layer.md) gives a definition to the
 A layer is data, not code: one `LayerDefinition` (types in `@mapcairn/core`). Nothing in the code names a layer, a provider or a response shape. This is the smallest useful one, a raster tile layer:
 
 ```ts check
-import type { TileLayerDefinition } from "@mapcairn/core";
+import type { TileLayerDefinition } from "@mapcairn/sdk";
 
 const example: TileLayerDefinition = {
   id: "example-overlay",
@@ -148,7 +148,7 @@ A feed of polygons or lines uses a `shapes` style. Colour is a rule over one fie
 - Colour is never the only signal, so validation asks for a different pattern, width or dash in every class, or a label that names the field.
 
 ```ts check
-import type { FeedLayerDefinition, ShapeStyle } from "@mapcairn/core";
+import type { FeedLayerDefinition, ShapeStyle } from "@mapcairn/sdk";
 
 const districts: FeedLayerDefinition<ShapeStyle> = {
   id: "example-districts",
@@ -199,7 +199,7 @@ Labels need a basemap with a glyph source, which the vector basemaps have. On a 
 A `heatmap` layer draws point density from a feed (or a query) and has no cards or list. The radius and intensity come from `range` controls so people can tune it, and the legend names each step of the ramp with a word.
 
 ```ts check
-import type { HeatmapLayerDefinition } from "@mapcairn/core";
+import type { HeatmapLayerDefinition } from "@mapcairn/sdk";
 
 const density: HeatmapLayerDefinition = {
   id: "example-density",
@@ -243,7 +243,7 @@ A `vector-tiles` layer names a tile URL, a zoom window for the layer, and a styl
 - Tile origins go in `connect-src` and `img-src`, as for raster tiles.
 
 ```ts check
-import type { VectorTileLayerDefinition } from "@mapcairn/core";
+import type { VectorTileLayerDefinition } from "@mapcairn/sdk";
 
 const parks: VectorTileLayerDefinition = {
   id: "example-areas",
@@ -304,7 +304,7 @@ For a dataset too large to fetch whole, use a `query` source in place of a `feed
 - That costs two requests to the provider instead of one, and each half can return up to `maxFeatures` plus one, so such a view can fetch up to twice the data. If either request fails the layer shows its error and nothing partial.
 
 ```ts check
-import type { FeedLayerDefinition, PointStyle } from "@mapcairn/core";
+import type { FeedLayerDefinition, PointStyle } from "@mapcairn/sdk";
 
 const places: FeedLayerDefinition<PointStyle> = {
   id: "example-places",
@@ -338,7 +338,7 @@ export default places;
 A raster tile layer is a picture, so the tiles themselves have no features. To give a tap a card, add an `identify` block to the layer's definition. It names an `https` URL that answers, in JSON, what is at one point. The browser asks only when someone taps the plain map, or presses `I` for the centre of the map, and only while the layer is on. Hover, movement and a layer that is off send nothing.
 
 ```ts check
-import type { IdentifiableLayerDefinition } from "@mapcairn/core";
+import type { IdentifiableLayerDefinition } from "@mapcairn/sdk";
 
 const floodDepth: IdentifiableLayerDefinition = {
   id: "example-flood",

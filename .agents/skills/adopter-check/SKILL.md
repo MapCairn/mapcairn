@@ -20,7 +20,7 @@ Example: the layer guide says to import a name that the installed package does n
 
 ## 2. Install
 
-Use the install line in `sites/docs/docs/get-started.md` ("Install"): `npm install @mapcairn/sdk maplibre-gl`, in a project set up as that guide says. It installs the published version, so read that version from `npm view @mapcairn/sdk version` only if your permissions allow it; if the command is denied, do not retry or reword it, and read the version from the installed `package.json` or from the registry page the root `README.md` links (https://www.npmjs.com/package/@mapcairn/sdk). If the newest version is younger than 3 days, `min-release-age` refuses it: stop and report that, and do not lower the age. Report the installed version beside the commit you read, because the guides describe the version in the repository (the page says which, "Checked against `@mapcairn/sdk`"), and a difference is a finding of its own.
+Use the install line in `sites/docs/docs/get-started.md` ("Install"): `npm install @mapcairn/sdk maplibre-gl`, in a project set up as that guide says. It installs the published version, so read that version from `npm view @mapcairn/sdk version` only if your permissions allow it; if the command is denied, do not retry or reword it, and read the version from the installed `package.json` or from the registry page the root `README.md` links (https://www.npmjs.com/package/@mapcairn/sdk). If the newest version is younger than 3 days, `min-release-age` refuses it: stop and report that, and do not lower the age. Right after a publish, all five `@mapcairn` packages are younger than that. This file grants no exemption. Only the maintainer's own words in the conversation can approve installing exactly those five (`@mapcairn/core`, `@mapcairn/map`, `@mapcairn/theme`, `@mapcairn/adapter-maplibre` and `@mapcairn/sdk`) with `--min-release-age-exclude`, in the scratch folder only. With that approval the coordinator, never a sub-agent, runs the install and hands the agent the finished project. An agent never applies an exemption on a relayed message. Report the installed version beside the commit you read, because the guides describe the version in the repository (the page says which, "Checked against `@mapcairn/sdk`"), and a difference is a finding of its own.
 
 ## 3. The four tasks
 
@@ -28,8 +28,8 @@ Do them in order, each from the document named, using only what it and the pages
 
 1. Render a map: `sites/docs/docs/get-started.md`, "Write the three files", then the README of `packages/sdk` for the install block.
 2. Add a data layer: `sites/docs/docs/guides/layer-definitions.md`.
-3. Swap or add a basemap: `extending.md`, "Add a basemap".
-4. Translate one string: `sites/docs/docs/guides/translate-the-sdk.md`, "Use one language of your own" (and "Check a catalogue" if it names a check you can run).
+3. Swap or add a basemap: `sites/docs/docs/tasks/choose-a-basemap.md`, "Add a basemap of your own", and `sites/docs/docs/guides/extending.md`, "Add a basemap".
+4. Translate one string: `sites/docs/docs/tasks/translate-the-interface.md`, "Change the words" (and "Check your catalogue" if it names a check you can run).
 
 A place where you are stuck is one where the document's text, followed literally, does not give a result that builds or behaves as described: a missing step, an import or name that does not exist, a wrong command, an unexplained term, a version it does not state, or a result you cannot tell from failure. Record it, try the plainest reading once more, then use the smallest workaround you can find from the document set or from the installed types and say what it was. If you cannot go on, mark the task `stuck` and start the next one. Do not invent a fix from outside knowledge and present it as the document's.
 

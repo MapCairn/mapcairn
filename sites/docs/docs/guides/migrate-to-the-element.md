@@ -367,8 +367,8 @@ import { ChromeSkeleton, chromeSkeletonCopy } from "@mapcairn/map";
 After, in `0.3.0`:
 
 ```tsx check
-import type { MessageCatalogue } from "@mapcairn/core";
-import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/map";
+import type { MessageCatalogue } from "@mapcairn/sdk";
+import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/sdk";
 
 export function Skeleton({ messages }: { readonly messages: MessageCatalogue }) {
   return (
@@ -405,6 +405,8 @@ import type { TourStep } from "@mapcairn/core";
 
 export const steps: readonly TourStep[] = [];
 ```
+
+An app that installs `@mapcairn/sdk` imports `TourStep` from `@mapcairn/sdk` instead, which re-exports it; an app that installs the individual packages imports it from `@mapcairn/core`, as above.
 
 An app that gives the element a tour passes `tour` as plain data. [The map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) describes it.
 

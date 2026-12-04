@@ -83,7 +83,7 @@ Three limits hold for all three:
 An items resource that takes a `bbox` and a `limit` is a `query` source. The `f=json` in the URL below is a convention some servers use to pick the format, not part of the standard, so remove it if your service rejects unknown parameters.
 
 ```ts check
-import type { FeedLayerDefinition, PointStyle } from "@mapcairn/core";
+import type { FeedLayerDefinition, PointStyle } from "@mapcairn/sdk";
 
 const parks: FeedLayerDefinition<PointStyle> = {
   id: "example-ogc-parks",
@@ -130,7 +130,7 @@ What does not work:
 A WMS draws a map image for a box, so it is a `tiles` source with `{bbox-epsg-3857}`, and its `GetFeatureInfo` is the layer's `identify` block.
 
 ```ts check
-import type { IdentifiableLayerDefinition } from "@mapcairn/core";
+import type { IdentifiableLayerDefinition } from "@mapcairn/sdk";
 
 const roads: IdentifiableLayerDefinition = {
   id: "example-wms-roads",
@@ -170,7 +170,7 @@ The engine fills `{bbox-epsg-3857}` with `minx,miny,maxx,maxy` in metres for eac
 A WMTS tile matrix set that is the XYZ grid is a `tiles` source, whichever form the service offers.
 
 ```ts check
-import type { LayerDefinition } from "@mapcairn/core";
+import type { LayerDefinition } from "@mapcairn/sdk";
 
 const imagery: LayerDefinition = {
   id: "example-wmts-imagery",

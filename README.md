@@ -215,7 +215,7 @@ The playground at [mapcairn.com/map](https://mapcairn.com/map) is a complete map
 This is a whole raster tile layer. The key, the opacity control, the credit and the privacy and Content Security Policy checks come from it.
 
 ```ts
-import type { TileLayerDefinition } from "@mapcairn/core";
+import type { TileLayerDefinition } from "@mapcairn/sdk";
 
 const example: TileLayerDefinition = {
   id: "example-overlay",
