@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { parseSync } from "@swc/core";
+import { SDK_PACKAGES } from "./sdkPackages.mjs";
+
+/**
+ * The SDK packages whose source must carry no React, by folder in `packages`:
+ * the map, the umbrella and the adapter. Core and theme never had any.
+ */
+export const NO_REACT_SOURCE_PACKAGES = Object.freeze([
+  "map",
+  "sdk",
+  "adapter-maplibre",
+]);
+
+/** The manifest fields that name a package npm installs, or one a host must bring. */
+export const DEPENDENCY_FIELDS = Object.freeze([
+  "dependencies",
+  "peerDependencies",
+  "peerDependenciesMeta",
+  "optionalDependencies",
+  "devDependencies",
+]);
+
+/** The packages that exist only for React, and so have no place once the interface is not React. */
+export const REACT_ONLY_PACKAGES = Object.freeze(
+  new Set([
+    "react",
+    "react-dom",
+    "@types/react",
+    "@types/react-dom",
+    "@phosphor-icons/react",
+    "@testing-library/react",
+    "@vitejs/plugin-react",
+  ]),
+);
+
+/** An import specifier that reaches React or a package built for it: the package or one of its subpaths. */
+const REACT_SPECIFIER = /^(react|react-dom|@phosphor-icons\/react)(\/|$)/;
+
+/** A file that is test code, which the scan leaves out. */
+const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
+
+/** The files the scan reads as source. */
+const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
+
+/** @typedef {Record<string, unknown> & { type?: string }} Node */
+
+/**
+ * @param {unknown} value
+ * @returns {value is Node}
+ */
+function isNode(value) {
+  return typeof value === "object" && value !== null;
+}
+
+/**
+ * @param {Node} node
+ * @returns {Generator<Node>}
+ */
+function* walk(node) {
+  yield node;
+  for (const value of Object.values(node)) {
+    const found = Array.isArray(value) ? value : [value];
+    for (const child of found.filter(isNode)) {
+      yield* walk(child);
+    }
+  }
+}
+
+/**
+ * @param {unknown} node
+ * @returns {string | null} The text of a string literal, otherwise null.
+ */
+function literalText(node) {
+  return isNode(node) && node.type === "StringLiteral"
+    ? String(node.value)
+    : null;
+}
+
+/**
+ * @param {Node} node
+ * @returns {string | null} The module a `require(...)` or `import(...)` call names, or null when the node is neither.
+ */
+function calledModule(node) {
+  const callee = isNode(node.callee) ? node.callee : null;
+  if (node.type !== "CallExpression" || callee === null) {
+    return null;
+  }
+  const isImport = callee.type === "Import";
+  const isRequire = callee.type === "Identifier" && callee.value === "require";
+  if (!isImport && !isRequire) {
+    return null;
+  }
+  const first = Array.isArray(node.arguments) ? node.arguments[0] : null;
+  return isNode(first) ? literalText(first.expression) : null;
+}
+
+/**
+ * @param {Node} node
+ * @returns {string | null} The module a static `import` or `export ... from` names, or null when the node is neither.
+ */
+function declaredModule(node) {
+  const declares =
+    node.type === "ImportDeclaration" ||
+    node.type === "ExportNamedDeclaration" ||
+    node.type === "ExportAllDeclaration";
+  return declares ? literalText(node.source) : null;
+}
+
+/**
+ * The React modules a file imports, once for each import. It reads the syntax
+ * tree, so a name in a comment or in a string that is not an import does not
+ * count. Static imports, `export ... from`, `import()` and `require()` are all
+ * read.
+ *
+ * @param {string} source The text of a TypeScript or JavaScript file, with or without JSX.
+ * @returns {string[]} The module specifiers, such as `react` or `react-dom/client`.
+ */
+export function reactImportsIn(source) {
+  const module = /** @type {Node} */ (
+    /** @type {unknown} */ (
+      parseSync(source, { syntax: "typescript", tsx: true })
+    )
+  );
+  const found = [];
+  for (const node of walk(module)) {
+    const specifier = declaredModule(node) ?? calledModule(node);
+    if (specifier !== null && REACT_SPECIFIER.test(specifier)) {
+      found.push(specifier);
+    }
+  }
+  return found;
+}
+
+/**
+ * @param {Record<string, unknown>} manifest A parsed `package.json`.
+ * @returns {string[]} The entries that name a React-only package, worded `field: name`.
+ */
+export function reactManifestEntries(manifest) {
+  return DEPENDENCY_FIELDS.flatMap((field) => {
+    const entries = manifest[field];
+    if (!isNode(entries)) {
+      return [];
+    }
+    return Object.keys(entries)
+      .filter((name) => REACT_ONLY_PACKAGES.has(name))
+      .map((name) => `${field}: ${name}`);
+  });
+}
+
+/**
+ * @param {string} folder
+ * @param {string} [below] The path inside `folder` being read.
+ * @returns {string[]} Every source file under `folder` that is not test code, relative to it.
+ */
+function sourceFilesIn(folder, below = "") {
+  return readdirSync(path.join(folder, below), { withFileTypes: true }).flatMap(
+    (entry) => {
+      const relative = path.join(below, entry.name);
+      if (entry.isDirectory()) {
+        return sourceFilesIn(folder, relative);
+      }
+      return SOURCE_FILE.test(entry.name) && !TEST_FILE.test(entry.name)
+        ? [relative.split(path.sep).join("/")]
+        : [];
+    },
+  );
+}
+
+/**
+ * @typedef {object} ReactOffenders What the repository still has of React in the SDK packages.
+ * @property {string[]} imports Source files that import React, worded `package/src/file: module`.
+ * @property {string[]} manifests Manifest entries that name a React-only package, worded `package: field: name`.
+ */
+
+/**
+ * Scans the SDK packages for React, in source and in manifests.
+ *
+ * @param {string} repo The root of the repository.
+ * @param {readonly string[]} [manifestPackages] The packages whose manifests are read, by folder; the SDK packages by default.
+ * @returns {ReactOffenders}
+ */
+export function findReactOffenders(repo, manifestPackages = SDK_PACKAGES) {
+  const imports = NO_REACT_SOURCE_PACKAGES.flatMap((name) => {
+    const folder = path.join(repo, "packages", name, "src");
+    return sourceFilesIn(folder).flatMap((file) =>
+      reactImportsIn(readFileSync(path.join(folder, file), "utf8")).map(
+        (specifier) => `${name}/src/${file}: ${specifier}`,
+      ),
+    );
+  });
+  const manifests = manifestPackages.flatMap((name) => {
+    const manifest = JSON.parse(
+      readFileSync(path.join(repo, "packages", name, "package.json"), "utf8"),
+    );
+    return reactManifestEntries(manifest).map((entry) => `${name}: ${entry}`);
+  });
+  return { imports, manifests };
+}
