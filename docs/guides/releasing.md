@@ -122,8 +122,9 @@ The four manifests had `"private": true` until the `rc.1` Release pull request, 
 
 A release candidate is published under `next` (`npm run release:plan -- --pre rc`), so people can use it before `latest` moves.
 
-- A major version gets at least one candidate. The changelog lists every breaking change, and `latest` moves only after someone other than the author has used the candidate.
-- A minor release gets one when it changes the shape of the public API or the release pipeline itself. Otherwise it does not need one.
+- Under `1.0.0` a release goes straight to stable. A candidate is made only when the maintainer asks for one.
+- From `1.0.0` a major version gets at least one candidate. The changelog lists every breaking change, and `latest` moves only after someone other than the author has used the candidate.
+- From `1.0.0` a minor release gets one when it changes the shape of the public API or the release pipeline itself. Otherwise it does not need one.
 - A patch release never needs one.
 - A problem in a candidate is fixed by a new candidate. A published version is never replaced, because npm never lets a version number be used again.
 
