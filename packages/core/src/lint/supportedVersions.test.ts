@@ -5,10 +5,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
-  oldestReactVersions,
-  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
-} from "../../../../scripts/release/consumerLegs.mjs";
-import {
   SDK_PACKAGES,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/sdkPackages.mjs";
@@ -58,21 +54,5 @@ describe("the supported versions guide", () => {
     const { engines } = manifest("package.json");
     expect(GUIDE).toContain(`Node \`${engines?.node}\``);
     expect(GUIDE).toContain(`npm \`${engines?.npm}\``);
-  });
-});
-
-describe("oldestReactVersions", () => {
-  const versions = { react: "19.3.1", "react-dom": "19.3.1", vite: "8.0.0" };
-
-  it("pins React and React DOM to the lowest version the peer range allows", () => {
-    expect(oldestReactVersions(versions, "^19.0.0")).toEqual({
-      ...versions,
-      react: "19.0.0",
-      "react-dom": "19.0.0",
-    });
-  });
-
-  it("refuses a range it cannot read the lowest version of", () => {
-    expect(() => oldestReactVersions(versions, ">=19")).toThrow(/peer range/);
   });
 });

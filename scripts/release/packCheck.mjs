@@ -49,12 +49,8 @@ export const SIZE_CEILINGS = {
  * The most the files of a package's bundle may weigh, in gzipped bytes: each
  * of its `dist` files that starts with the name of a bundle entry (`browser`),
  * and the notices file, each gzipped alone and added up. Just above what the
- * bundle weighs now (850,300 against about 850,252, with both React and Lit in
- * it while the interface moves from one to the other; the 784 bytes over the
- * earlier 849,468 are the same code in another module order, which changes
- * the minified names: `browser-shared.js` is 22 bytes larger raw and 920
- * larger gzipped), so a second copy of the
- * engine or of React (about 330 and 75 kilobytes gzipped) does not fit. The
+ * bundle weighs now (850,300 against about 850,252), so a second copy of the
+ * engine (about 330 kilobytes gzipped) does not fit. The
  * rest of such a package is measured the same way and stays under
  * `SIZE_CEILINGS`. Raising one is a deliberate edit in a pull request.
  *

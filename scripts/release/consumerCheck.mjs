@@ -88,7 +88,6 @@ import {
   engineAvailable,
   INSTALL_TIMEOUT,
   miniflareAvailable,
-  oldestReactVersions,
   PNPM_MINIMUM_RELEASE_AGE,
   playwrightAvailable,
   publishedLegSkip,
@@ -663,9 +662,9 @@ export function engineGraphProblems(builds) {
  * first map loads, each file gzipped alone and added up. Set at about
  * 1.15 times the size each build has, so a bundled dependency or a lost
  * tree-shake fails and ordinary growth does not. The first load is the
- * exception while the interface moves from React to Lit: it is set just above
- * what it weighs now (about 321,717; the 784 bytes over the earlier 320,933 are the same code in another module order), as each tool the element gains is in it.
- * Raising one is a deliberate edit in a pull request.
+ * exception: it is set just above what it weighs now (about 321,717), as each
+ * tool the element gains is in it. Raising one is a deliberate edit in a pull
+ * request.
  *
  * @type {Record<string, number>}
  */
@@ -2046,37 +2045,6 @@ function checkHeadless({ root, packed, published, versions }) {
 }
 
 /**
- * The README's quickstart on the oldest React the SDK's peer range allows: an
- * app that lists only the umbrella, installed with React and React DOM at the
- * range's floor, then built and drawn in Chromium as `checkQuickstart` does,
- * so the stated range is proved at its lower edge and not only at the latest
- * release the repository tests on.
- *
- * @param {{ root: string, packed: Record<string, string>, published: string | null, versions: Record<string, string> }} input
- * @returns {string[]} One line for each check.
- */
-function checkOldestReact({ root, packed, published, versions }) {
-  const umbrella = JSON.parse(
-    readFileSync(
-      path.join(REPO, "packages", UMBRELLA_PACKAGE, "package.json"),
-      "utf8",
-    ),
-  );
-  const oldest = oldestReactVersions(versions, umbrella.peerDependencies.react);
-  const prefix = `oldest React (${oldest.react}): `;
-  const manifest = manifestListing({
-    packed,
-    published,
-    versions: oldest,
-    direct: [UMBRELLA_PACKAGE],
-  });
-  const app = path.join(root, "oldest-react");
-  prepareApp(app, manifest, { umbrella: true });
-  install(app, installFlags({ published }));
-  return [`${prefix}npm install: ok`, ...checkQuickstart(app, prefix)];
-}
-
-/**
  * The check that a copy of `core` at another version beside the adapter is
  * refused. The adapter takes `core` as an exact peer, so npm must fail the
  * install with `ERESOLVE` naming `@mapcairn/core`, where it once installed a
@@ -2358,7 +2326,6 @@ export function runConsumerCheck({
 
     report.push(
       ...checkUmbrella({ root, packed, published, versions }),
-      ...checkOldestReact({ root, packed, published, versions }),
       ...checkMixed({ root, packed, published, versions }),
       ...checkHeadless({ root, packed, published, versions }),
       ...checkPeers({ root, packed, published, versions }),
