@@ -85,7 +85,7 @@ export interface SelectionLayers {
   readonly catalogueReady: boolean;
 }
 
-/** The selected set outside React: its state, its actions and what each change announces. */
+/** The selected set as plain state: its state, its actions and what each change announces. */
 export interface SelectionSession {
   /** The current snapshot; the same object until the references, the mode or the kept features change. */
   readonly getSnapshot: () => SelectionSnapshot;

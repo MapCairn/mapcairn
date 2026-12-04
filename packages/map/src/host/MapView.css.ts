@@ -127,7 +127,7 @@ export const loadingBar = style({
   },
   "@media": {
     // The motion tokens shrink to almost zero here, which would make the loop
-    // flicker, so the animation stops even before the preference reaches React.
+    // flicker, so the animation stops even before the preference reaches script.
     "(prefers-reduced-motion: reduce)": {
       selectors: {
         [`${loadingTrack.animated} &`]: { width: "100%", animation: "none" },

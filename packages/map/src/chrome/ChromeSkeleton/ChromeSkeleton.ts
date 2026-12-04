@@ -303,8 +303,8 @@ function creditsHtml(label: string): string {
  * pointer and the credits button, each in the slot and grid the live chrome
  * uses, so the live chrome replaces it in the same boxes. A host writes the
  * string into its page over the map's background colour, as the first paint
- * before the map mounts (in React, with `dangerouslySetInnerHTML` on a
- * wrapper that takes no box of its own, `display: contents`).
+ * before the map mounts (inside a wrapper that takes no box of its own,
+ * `display: contents`, when the host sets it as HTML).
  *
  * @remarks It is a pure function of its options: no browser global, no hook,
  *   no provider, no custom element, so a server renders it. Every word is

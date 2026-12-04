@@ -37,17 +37,11 @@ export interface UseMeasure {
 }
 
 /**
- * The state of one measurement, read from a `MeasureSession` that the map's
- * mount makes and keeps: the points the user has placed, the mode and the
- * total, worked out with the core geodesic maths (WGS 84, not flat pixels).
- * The session announces the total after the points have been still, and it
- * follows the units itself; this only words the readout.
- * @param session - The measurement to read.
- * @param units - The unit system for the readout.
- */
-/**
- * The measurement state: the snapshot the session holds now, worded in
- * `units` and `messages`.
+ * The state of one measurement: the snapshot the `MeasureSession` holds now
+ * (the points placed, the mode and the total, worked out with the core
+ * geodesic maths, WGS 84 and not flat pixels), worded in `units` and
+ * `messages`. The session announces the total after the points have been
+ * still, and it follows the units itself; this only words the readout.
  */
 export function readMeasure(
   session: MeasureSession,

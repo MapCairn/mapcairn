@@ -267,10 +267,6 @@ describe("THIRD-PARTY-NOTICES.md", () => {
       );
     }
     expect(text).toMatch(/Licence: MIT/);
-    // The interface is drawn with no React root, so neither React nor its
-    // renderer is reached from the browser bundle's entry.
-    expect(text).not.toMatch(/^## react /m);
-    expect(text).not.toMatch(/^## react-dom /m);
     expect(text).not.toMatch(/^## @mapcairn\//m);
     expect(text).not.toMatch(/^## vite /m);
     // The interface is Lit, so no React package and no React icon package is

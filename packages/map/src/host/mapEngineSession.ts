@@ -85,8 +85,8 @@ export interface MapEngineSession {
   /**
    * Takes what is true now: a new basemap, motion or shape is applied at once.
    * The snapshot takes a new projection or basemap in this call, so a reader
-   * that calls it after drawing (React's layout effect) draws the old shape for
-   * one render before the synchronous re-render that shows the new one.
+   * that calls it after drawing draws the old shape for one render before
+   * the synchronous re-render that shows the new one.
    */
   update(inputs: MapEngineInputs): void;
   /**

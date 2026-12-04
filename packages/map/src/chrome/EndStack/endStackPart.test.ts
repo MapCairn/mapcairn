@@ -5,7 +5,7 @@ import {
   EN_GB_CATALOGUE,
   type FocusTarget,
 } from "@mapcairn/core";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import { type MountedLeaf, mountLeaf } from "../../lit/mountLeaf";

@@ -13,7 +13,7 @@ import {
   formatZoom,
   type Services,
 } from "@mapcairn/core";
-import { act, fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   mockRect,
@@ -68,18 +68,16 @@ const byTestId = (element: HTMLElement, id: string) =>
 
 /** Clicks as a person does, inside `act`, so the map's updates are settled. */
 function press(control: HTMLElement) {
-  act(() => control.click());
+  control.click();
 }
 
 const POINTER = { x: 20, y: 30 };
 
 function movePointer(element: HTMLElement) {
-  act(() => {
-    fireEvent.pointerMove(byTestId(element, "map-host") as HTMLElement, {
-      pointerType: "mouse",
-      clientX: POINTER.x,
-      clientY: POINTER.y,
-    });
+  fireEvent.pointerMove(byTestId(element, "map-host") as HTMLElement, {
+    pointerType: "mouse",
+    clientX: POINTER.x,
+    clientY: POINTER.y,
   });
 }
 
@@ -101,9 +99,7 @@ describe("the position under the pointer", () => {
 
     const under = formatLatLng(adapter.unproject(POINTER));
     await vi.waitFor(() => expect(readout.textContent).toContain(under));
-    act(() => {
-      fireEvent.pointerLeave(readout, { pointerType: "mouse" });
-    });
+    fireEvent.pointerLeave(readout, { pointerType: "mouse" });
     await vi.waitFor(() =>
       expect(readout.textContent).not.toMatch(coordinates),
     );
@@ -134,7 +130,7 @@ describe("the zoom level in the readout", () => {
       return found as HTMLElement;
     });
     mockRect(root, { left: 0, top: 0, ...box });
-    act(() => observed.trigger());
+    observed.trigger();
     return { ...map, root, readout: await readoutOf(map.element) };
   }
 
@@ -214,9 +210,9 @@ describe("the zoom buttons", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 
     press(await button(element, "Zoom in"));
-    await act(() => vi.advanceTimersByTimeAsync(ZOOM_ANNOUNCE_DELAY_MS - 1));
+    await vi.advanceTimersByTimeAsync(ZOOM_ANNOUNCE_DELAY_MS - 1);
     expect(polite() ?? "").not.toMatch(/Zoom level/);
-    await act(() => vi.advanceTimersByTimeAsync(2000));
+    await vi.advanceTimersByTimeAsync(2000);
 
     expect(polite()).toMatch(/Zoom level \d/);
   });

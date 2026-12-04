@@ -4,8 +4,7 @@
 /**
  * A memo of one value, for a Lit element that builds a child's view as it
  * renders: a new object would draw the child again on every render, so the
- * last one is kept while every input is the same (`Object.is`). It does for an
- * element what `useMemo` does for a React part.
+ * last one is kept while every input is the same (`Object.is`).
  *
  * @returns A function that gives the kept value, or makes and keeps a new one
  *   when an input differs.

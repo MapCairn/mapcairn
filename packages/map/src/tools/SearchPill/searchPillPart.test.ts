@@ -5,7 +5,7 @@ import {
   FakeMessageCatalogue,
   type SearchResult,
 } from "@mapcairn/core";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createFocusTargets } from "../../chrome/focusTargets";
 import { definePrivateElements } from "../../lit/elements";
@@ -77,13 +77,11 @@ const input = () =>
   screen.getByTestId("location-search-input") as HTMLInputElement;
 const options = () => screen.queryAllByTestId("location-search-option");
 
-/** Types the text and presses Enter, then lets the search and the draw finish. */
+/** Types the text and presses Enter, then lets the search and the draw finish (real timers only). */
 async function search(text: string) {
   fireEvent.input(input(), { target: { value: text } });
-  await act(async () => {
-    fireEvent.keyDown(input(), { key: "Enter" });
-  });
-  await screen.findByTestId("search-pill");
+  fireEvent.keyDown(input(), { key: "Enter" });
+  await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 describe("the search pill as a part", () => {
@@ -147,9 +145,9 @@ describe("the search pill as a part", () => {
     document.body.append(outside);
     await draw(createFakeServices(), { onFocus, onBlur });
 
-    act(() => input().focus());
+    input().focus();
     expect(onFocus).toHaveBeenCalledExactlyOnceWith();
-    act(() => outside.focus());
+    outside.focus();
 
     expect(onBlur).toHaveBeenCalledExactlyOnceWith();
     outside.remove();
@@ -159,13 +157,11 @@ describe("the search pill as a part", () => {
     const services = createFakeServices();
     services.fakes.suggestions.setDefaultResults([CAPE_TOWN]);
     await draw(services);
-    act(() => input().focus());
+    input().focus();
     vi.useFakeTimers();
 
     fireEvent.input(input(), { target: { value: "cap" } });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS);
-    });
+    await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS);
 
     expect(services.fakes.suggestions.suggestCalls).toHaveLength(1);
     expect(options()).toHaveLength(1);
@@ -175,13 +171,11 @@ describe("the search pill as a part", () => {
     const services = createFakeServices({ suggestions: undefined });
     services.fakes.search.setDefaultResults([CAPE_TOWN, CAPRICORN]);
     await draw(services);
-    act(() => input().focus());
+    input().focus();
     vi.useFakeTimers();
 
     fireEvent.input(input(), { target: { value: "cape" } });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS * 2);
-    });
+    await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS * 2);
     expect(options()).toHaveLength(0);
     vi.useRealTimers();
     await search("cape");

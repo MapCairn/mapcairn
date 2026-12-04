@@ -204,7 +204,7 @@ export class MapChromeElement extends PrivateElement {
     this.#detach?.();
     this.#detach = null;
     this.#behaviour?.release();
-    // As React's unmount let them go: a target must not outlive its element.
+    // A target must not outlive its element.
     for (const release of this.#releases.values()) {
       release();
     }
@@ -489,7 +489,7 @@ export class MapChromeElement extends PrivateElement {
   }
 
   /**
-   * Tells the session what was drawn, in the order the React chrome did: the
+   * Tells the session what was drawn, in a fixed order: the
    * slots, `attach`, the layout, `drawn` with the state this render drew, the
    * sheet's modality and the presence of slots.
    */

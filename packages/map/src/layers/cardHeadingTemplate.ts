@@ -20,8 +20,7 @@ export interface CardHeadingOptions {
 }
 
 /**
- * The heading of a card or a list, as the React one draws it: the same class,
- * focusable from script and skipped by the tab key. Its tag is the one every
+ * The heading of a card or a list: focusable from script and skipped by the tab key. Its tag is the one every
  * Lit heading takes (`headingTag`).
  */
 export function cardHeadingTemplate({

@@ -18,8 +18,8 @@ export interface IconTemplateOptions {
 }
 
 /**
- * A decorative icon on its own, as the React `Icon` draws it without a label:
- * the same recipe, hidden from assistive technology. It has no label, no
+ * A decorative icon on its own, with no label: hidden from assistive
+ * technology. It has no label, no
  * spinning and no solid weight yet: a Lit parent that needs one adds it here,
  * as `buttonTemplate` took its options.
  */

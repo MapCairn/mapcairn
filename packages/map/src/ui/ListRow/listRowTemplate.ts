@@ -37,7 +37,7 @@ export function listRowTemplate({
   onClick,
 }: ListRowTemplateOptions): TemplateResult {
   // No white space inside the item: the row reads as its label and measures
-  // alone, as the React row it replaces did.
+  // alone.
   return html`<li class=${listRow} data-testid=${testId ?? nothing}><button
       type="button"
       class=${row({ selected })}

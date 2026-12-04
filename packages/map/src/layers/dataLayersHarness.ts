@@ -31,7 +31,7 @@ export interface DataLayersHarness {
   readonly definitions: readonly LayerDefinition[];
   /** The state as it is now. */
   readonly getState: () => SessionState;
-  /** Changes the state as `useDataLayers` and the session do. */
+  /** Changes the state as the session does. */
   readonly update: (change: (state: SessionState) => SessionState) => void;
   /** Turns layers on through the state, as a person turning them on does. */
   readonly enable: (...ids: string[]) => void;

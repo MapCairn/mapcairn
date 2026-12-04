@@ -275,7 +275,7 @@ export class SettingsSectionElement extends SectionElement {
       return nothing;
     }
     // No whitespace between the words and the button: the status reads as one
-    // text, as the React markup it replaced did.
+    // text.
     return html`<div
       class=${languageStatus}
       data-testid="language-status"

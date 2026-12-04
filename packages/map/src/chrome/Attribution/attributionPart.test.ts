@@ -8,7 +8,7 @@ import {
   FAKE_VECTOR_BASEMAP,
   type LayerAttribution,
 } from "@mapcairn/core";
-import { act, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import { type MountedLeaf, mountLeaf } from "../../lit/mountLeaf";
@@ -100,10 +100,8 @@ const items = () =>
 
 /** A press of the button, as a browser makes it, then the element's redraw. */
 async function press(credits: { element: Element }) {
-  await act(async () => {
-    button().click();
-    await elementOf(credits).updateComplete;
-  });
+  button().click();
+  await elementOf(credits).updateComplete;
 }
 
 describe("attributionPart", () => {
@@ -177,15 +175,13 @@ describe("attributionPart", () => {
     const credits = draw({ started: false });
     await press(credits);
 
-    await act(async () => {
-      credits.update(
-        props({
-          started: false,
-          view: { ...DEFAULT_FAKE_VIEW, zoom: 5 },
-        }),
-      );
-      await elementOf(credits).updateComplete;
-    });
+    credits.update(
+      props({
+        started: false,
+        view: { ...DEFAULT_FAKE_VIEW, zoom: 5 },
+      }),
+    );
+    await elementOf(credits).updateComplete;
 
     expect(popover().hidden).toBe(true);
   });
@@ -210,12 +206,10 @@ describe("attributionPart", () => {
       },
     });
 
-    await act(async () => {
-      for (const listener of [...listeners]) {
-        listener();
-      }
-      await elementOf(credits).updateComplete;
-    });
+    for (const listener of [...listeners]) {
+      listener();
+    }
+    await elementOf(credits).updateComplete;
 
     expect(button().getAttribute("aria-expanded")).toBe("false");
   });
@@ -224,9 +218,7 @@ describe("attributionPart", () => {
     vi.useFakeTimers();
     const credits = draw({ reducedMotion: true });
 
-    act(() => {
-      vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS);
-    });
+    vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS);
 
     expect(elementOf(credits).reducedMotion).toBe(true);
     vi.advanceTimersByTime(ATTRIBUTION_FADE_MS / 2);

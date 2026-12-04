@@ -123,8 +123,7 @@ export interface MountedChromeHandle {
 
 /**
  * Remembers the inputs of a step and runs it, after the last run's cleanup,
- * only when one of them is not the same as the last time: the effect of a
- * React hook, with no React.
+ * only when one of them is not the same as the last time.
  */
 export function createWhenChanged() {
   let last: readonly unknown[] | undefined;

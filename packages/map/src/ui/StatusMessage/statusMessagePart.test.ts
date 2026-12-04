@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { act, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
 import {
   afterEach,
   beforeAll,
@@ -53,11 +53,9 @@ function draw(props: Partial<StatusMessageProps> = {}) {
 
 /** Lets the two frames pass that fill the message's live region. */
 async function settled() {
-  await act(async () => {
-    frames.step();
-    frames.step();
-    await Promise.resolve();
-  });
+  frames.step();
+  frames.step();
+  await Promise.resolve();
 }
 
 describe("statusMessagePart", () => {
@@ -107,9 +105,7 @@ describe("statusMessagePart", () => {
     screen.getByRole("button", { name: "Dismiss" }).focus();
 
     message.destroy();
-    await act(async () => {
-      await Promise.resolve();
-    });
+    await Promise.resolve();
 
     expect(focusFallback).toHaveBeenCalledOnce();
   });
