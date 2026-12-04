@@ -1651,12 +1651,17 @@ function appLayoutFiles(): string[] {
       manifest.routes[id]?.module ?? "",
       ...(manifest.routes[id]?.css ?? []),
     ]);
-  // A stylesheet the product page shares (the tokens) is not the app's own.
-  const shared = new Set(files(["root", "routes/product"]));
+  // A stylesheet the product page shares (the tokens, and the style modules of
+  // the host's own parts) is not the app's own.
+  const shared = new Set(files(["root"]));
   return files(["routes/app", "routes/map"]).filter(
-    (file) => !shared.has(file),
+    (file) => !shared.has(file) && !SHARED_HOST_STYLES.test(file),
   );
 }
+
+/** The stylesheets of the host's own parts, which the product page shares with the app by design. */
+const SHARED_HOST_STYLES =
+  /\/(?:global|tokens\.css\.ts|fonts|Icon|Brand|SkipLink|VisuallyHidden)-[\w-]+\.css$/;
 
 /** A hash as a literal piece of a regular expression. */
 function literally(text: string): string {
