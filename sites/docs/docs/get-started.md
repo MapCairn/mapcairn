@@ -27,7 +27,7 @@ Make a Vite project in a new, empty folder that is not inside another project, t
 ```bash
 npm create vite@latest my-map -- --template vanilla-ts
 cd my-map
-npm install @mapcairn/sdk react react-dom maplibre-gl
+npm install @mapcairn/sdk maplibre-gl
 ```
 
 The template adds starter files this app does not use. Delete everything in `src` except `main.ts`, which you replace in the next step.

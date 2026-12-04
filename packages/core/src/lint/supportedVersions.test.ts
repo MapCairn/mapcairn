@@ -43,11 +43,9 @@ function peerRanges(name: string): string[] {
 }
 
 describe("the supported versions guide", () => {
-  it("states the one React range every SDK package accepts", () => {
-    const ranges = [...peerRanges("react"), ...peerRanges("react-dom")];
-    expect(ranges.length).toBeGreaterThan(0);
-    expect(new Set(ranges).size).toBe(1);
-    expect(GUIDE).toContain(`\`react\` and \`react-dom\` \`${ranges[0]}\``);
+  it("asks for no React, because no SDK package has it as a peer", () => {
+    expect([...peerRanges("react"), ...peerRanges("react-dom")]).toEqual([]);
+    expect(GUIDE).not.toMatch(/\| React /);
   });
 
   it("states the MapLibre range the adapter and the umbrella require", () => {
@@ -76,12 +74,5 @@ describe("oldestReactVersions", () => {
 
   it("refuses a range it cannot read the lowest version of", () => {
     expect(() => oldestReactVersions(versions, ">=19")).toThrow(/peer range/);
-  });
-
-  it("is the lowest version the SDK packages' peer range names", () => {
-    const [range] = peerRanges("react");
-    expect(oldestReactVersions(versions, range).react).toBe(
-      range.replace("^", ""),
-    );
   });
 });

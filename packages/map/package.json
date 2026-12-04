@@ -103,16 +103,13 @@
     "typecheck": "npm --prefix ../.. run build:sdk && tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit"
   },
   "dependencies": {
-    "@phosphor-icons/react": "^2.1.10",
     "@vanilla-extract/css": "^1.21.3",
     "@vanilla-extract/recipes": "^0.5.7",
     "lit": "^3.3.3"
   },
   "peerDependencies": {
     "@mapcairn/core": "0.2.0",
-    "@mapcairn/theme": "0.2.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "@mapcairn/theme": "0.2.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -121,15 +118,9 @@
     "@phosphor-icons/core": "^2.1.1",
     "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
     "@vanilla-extract/vite-plugin": "^5.2.6",
-    "@vitejs/plugin-react": "^6.3.0",
     "happy-dom": "^21.0.4",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.0"

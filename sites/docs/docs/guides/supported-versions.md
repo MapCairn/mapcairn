@@ -11,14 +11,13 @@ One page for what the SDK is built and tested against. A version outside the tab
 
 ## What an app needs
 
-| Part             | Supported                                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| React            | `react` and `react-dom` `^19.0.0`, the peer range of `@mapcairn/map` and the umbrella; the interface inside the element runs on it |
-| MapLibre GL JS   | `maplibre-gl` `^6.18.0`, a required peer of `@mapcairn/sdk` and `@mapcairn/adapter-maplibre`                                       |
-| Module format    | ESM only, with no CommonJS build                                                                                                   |
-| TypeScript       | A `moduleResolution` of `bundler`, `node16` or `nodenext`; `node10` is not supported                                               |
-| Bundler          | Vite, with plain Vite and no vanilla-extract plugin; any bundler that handles a CSS import should work, none else is tried         |
-| Package managers | npm, pnpm (strict peers), Yarn and Bun; the consumer check installs the packed packages with each of them                          |
+| Part             | Supported                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| MapLibre GL JS   | `maplibre-gl` `^6.18.0`, a required peer of `@mapcairn/sdk` and `@mapcairn/adapter-maplibre`                               |
+| Module format    | ESM only, with no CommonJS build                                                                                           |
+| TypeScript       | A `moduleResolution` of `bundler`, `node16` or `nodenext`; `node10` is not supported                                       |
+| Bundler          | Vite, with plain Vite and no vanilla-extract plugin; any bundler that handles a CSS import should work, none else is tried |
+| Package managers | npm, pnpm (strict peers), Yarn and Bun; the consumer check installs the packed packages with each of them                  |
 
 The SDK packages declare no Node range (`engines`). The consumer check runs on the Node the repository uses, and a server-rendered host renders on whichever Node it runs.
 
