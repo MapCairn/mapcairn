@@ -127,7 +127,7 @@ describe("the privacy page", () => {
 
 /** The scripts of a page: attribute text and body. */
 function scriptTags(html: string): { attributes: string; body: string }[] {
-  return [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map(
+  return [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].map(
     ([, attributes, body]) => ({
       attributes: attributes ?? "",
       body: body ?? "",
