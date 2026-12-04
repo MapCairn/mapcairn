@@ -2,7 +2,7 @@
 
 title: Supported versions
 sidebar_label: Supported versions
-description: The browsers, Node, React, MapLibre and package managers the SDK supports, and which of them a test covers.
+description: The browsers, Node, MapLibre and package managers the SDK supports, and which of them a test covers.
 ---
 
 # Supported versions

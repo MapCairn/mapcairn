@@ -52,9 +52,9 @@ A page that has a bundler but no React can import `@mapcairn/sdk/browser` instea
 
 `npm install @mapcairn/sdk` also installs the other MapCairn packages, and `maplibre-gl`, which is a peer of the SDK. The peer installs but is never loaded by your page: it loads only the files you copied, and you serve nothing else from `node_modules`.
 
-In a folder used for nothing else, `npm install @mapcairn/sdk --omit=peer` leaves the three peers out. Do not use the flag in an existing project: it removes every package's peers, not only these, and the next plain `npm install` puts them back.
+In a folder used for nothing else, `npm install @mapcairn/sdk --omit=peer` leaves the peer out. Do not use the flag in an existing project: it removes every package's peers, not only this one, and the next plain `npm install` puts them back.
 
-The flag does not skip npm's version check. In a project that already depends on React 18, `npm install @mapcairn/sdk` stops with `ERESOLVE`, with or without `--omit=peer`, because the SDK's peer range is React and React DOM `^19.0.0`. Install into a separate folder, and copy the files from there.
+The flag does not skip npm's version check. In a project that already depends on a `maplibre-gl` outside the SDK's peer range, `npm install @mapcairn/sdk` stops with `ERESOLVE`, with or without `--omit=peer`. Install into a separate folder, and copy the files from there.
 
 ## Draw the map
 
