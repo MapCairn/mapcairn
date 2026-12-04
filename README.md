@@ -19,7 +19,7 @@
 This repository also holds the playground, a reference site built from the SDK's packages.
 
 ```bash
-npm install @mapcairn/sdk maplibre-gl
+npm install @mapcairn/sdk react react-dom maplibre-gl
 ```
 
 [`@mapcairn/sdk`](https://www.npmjs.com/package/@mapcairn/sdk) is the umbrella package on npm. It needs React 19 and React DOM 19 installed, because the element's interface runs on them, though your own code writes no React, and `maplibre-gl` 6.18 or later. An app that builds its own bundle also needs an ESM bundler that handles CSS imports (tested with Vite) and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`; a page with no build step serves files copied from the package instead. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists what is tested, [Use the element in a plain HTML page](#use-the-element-in-a-plain-html-page) shows a whole page, and [Embed a map](#embed-a-map) a whole app with a bundler.
@@ -81,11 +81,11 @@ This draws the built-in basemaps, zoom and compass controls, the credits, the sc
 
 ## Embed a map
 
-The install command at the top of this page installs `@mapcairn/sdk`. It is the one package most apps need: it holds the whole SDK, with one stylesheet and two import paths, the map element's definition from the root and the MapLibre adapter that draws the map from a subpath. `maplibre-gl` is a required peer, because the adapter needs the engine, so a strict package manager wants it listed in that command. The SDK has no React dependency.
+The install command at the top of this page installs `@mapcairn/sdk`. It is the one package most apps need: it holds the whole SDK, with one stylesheet and two import paths, the map element's definition from the root and the MapLibre adapter that draws the map from a subpath. React is a peer dependency and `maplibre-gl` is a required peer, because the adapter needs the engine, so a strict package manager wants both listed in that command.
 
-`@mapcairn/sdk` re-exports `core`, `map` and `theme` from its root, and the MapLibre adapter at `@mapcairn/sdk/adapter-maplibre`. Its root never imports the engine, so an app that does not import the subpath carries none. Its stylesheet is the three the packages ship, in order: tokens, the map's, the engine's. The individual packages are the advanced option, for a host that wants fewer dependencies: `core` has no browser dependency, `theme` installs without the interface, and the adapter is a package of its own (see [Packages](#packages)). [`packages/sdk/README.md`](packages/sdk/README.md) lists the entry points and says how to keep one copy of a package when you also list it directly.
+`@mapcairn/sdk` re-exports `core`, `map` and `theme` from its root, and the MapLibre adapter at `@mapcairn/sdk/adapter-maplibre`. Its root never imports the engine, so an app that does not import the subpath carries none. Its stylesheet is the three the packages ship, in order: tokens, the map's, the engine's. The individual packages are the advanced option, for a host that wants fewer dependencies: `core` has no React or browser dependency, `theme` installs without the interface, and the adapter is a package of its own (see [Packages](#packages)). [`packages/sdk/README.md`](packages/sdk/README.md) lists the entry points and says how to keep one copy of a package when you also list it directly.
 
-An app that builds its own bundle registers the same element and gives it its services as a property. A map that shows is three files in a Vite project: the page, a style sheet that gives the map a height, and the entry file. Together they are a whole app. It draws a `<mapcairn-map>` element, with the interface around the map and a search box at the top, and builds its services with the MapLibre adapter. The adapter needs the URL of the engine's worker file, which in a Vite app is the bundler's own worker URL import.
+A map that shows is three files in a Vite project: the page, a style sheet that gives the map a height, and the entry file. Together they are a whole app. It draws a `<mapcairn-map>` element, with the interface around the map and a search box at the top, and builds its services with the MapLibre adapter. The adapter needs the URL of the engine's worker file, which in a Vite app is the bundler's own worker URL import.
 
 `index.html`:
 
@@ -241,7 +241,7 @@ Feeds, polygons and lines with patterns, heatmaps, vector tiles and queries for 
 
 It fits a team that:
 
-- wants a complete, accessible map interface in its pages, as one standard custom element, rather than a blank canvas;
+- wants a complete, accessible map interface in its pages, as one element, rather than a blank canvas;
 - shows open data from providers the browser can reach directly, and wants each layer requested only when a person turns it on;
 - wants to test its map interface without a browser or WebGL, against fakes;
 - can offer its app's source, under AGPL-3.0-only (which allows commercial use), to the people who use it (see [Licence](#licence)).
@@ -282,7 +282,7 @@ npm run dev
 
 ## Packages
 
-Most apps install only `@mapcairn/sdk`. The packages inside it are published on their own too, and each is the advanced option, for a host that wants fewer dependencies or only one piece. A host that brings its own interface can use just `core` and the adapter: [Build a map without React](https://docs.mapcairn.com/guides/without-react/).
+Most apps install only `@mapcairn/sdk`. The packages inside it are published on their own too, and each is the advanced option, for a host that wants fewer dependencies or only one piece. A host that brings its own interface can use just `core` and the adapter, with no React: [Build a map without React](https://docs.mapcairn.com/guides/without-react/).
 
 | Package                                                             | Provides                                                                                                                                      |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |

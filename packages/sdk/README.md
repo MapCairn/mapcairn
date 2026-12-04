@@ -10,20 +10,24 @@ The whole MapCairn SDK from one import: it re-exports `@mapcairn/core`, `@mapcai
 ## Install
 
 ```bash
-npm install @mapcairn/sdk maplibre-gl
-pnpm add @mapcairn/sdk maplibre-gl
-yarn add @mapcairn/sdk maplibre-gl
+npm install @mapcairn/sdk react react-dom maplibre-gl
+pnpm add @mapcairn/sdk react react-dom maplibre-gl
+yarn add @mapcairn/sdk react react-dom maplibre-gl
 ```
 
 React and React DOM 19 are peer dependencies, because the element's interface runs on them; your own code writes no React. The install line lists them because strict pnpm and Yarn want peers listed. `maplibre-gl` (`^6.18.0`) is a required peer too, because the adapter at the subpath needs it: npm and recent pnpm install it for you, and strict pnpm and Yarn ask you to list it, as they do for React. The root of the package never imports the engine, so an app that does not import the subpath has none in its page or its server bundle. The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. `vitest` is an optional peer, needed only for `@mapcairn/sdk/core/contracts`. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists the React, MapLibre, browser and package manager versions that are tested.
 
 ## Usage
 
-The map is the `<mapcairn-map>` element. A page with no build step serves a few files from the package and writes the tag; an app with a bundler imports the package and registers the element.
+Import the stylesheet once, then what you need from the one package. The adapter comes from its subpath:
 
-### In a plain HTML page
+```tsx
+import "@mapcairn/sdk/styles.css";
+import { createFakeServices, defineMapCairnElement } from "@mapcairn/sdk";
+import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+```
 
-`@mapcairn/sdk/browser` draws a map on a plain page or a server-rendered one, with no build step. It is not in `0.2.0` or any earlier release, so after an install of one of those the subpath and its files are not there. [A map on a plain or server-rendered page](https://docs.mapcairn.com/guides/browser-route/) is the guide. The `<mapcairn-map>` element is a standard custom element, so it is built to work wherever custom elements do; it is tested in a plain page and in a Vite app with React. Checks for Vue, Svelte and Angular are being added.
+[Get started](https://docs.mapcairn.com/get-started/) has a whole app that draws a map, with the engine's worker file.
 
 ### A page with no React
 
@@ -58,18 +62,6 @@ element.services = { search: mySearchProvider };
 
 `HTMLElementTagNameMap` knows `mapcairn-map`, so TypeScript types `document.querySelector("mapcairn-map")`. A React project that wants `<mapcairn-map>` in JSX adds `import "@mapcairn/sdk/browser/react-jsx";` once, which types the attributes, the properties and the events (`onmapcairn-click` and the others). This route has the built-in basemaps or your own, tile layers from definitions, measuring, settings kept in the page's memory, and the accessible interface. Search and Locate me appear when the page supplies a provider. The map needs `worker-src blob:` in a strict Content Security Policy, which Safari supports from 15.5; the [policy for this route](https://docs.mapcairn.com/guides/content-security-policy/#the-browser-route) lists every directive, and [`examples/browser`](https://github.com/MapCairn/mapcairn/tree/main/examples/browser) is a page that runs under it.
 
-### In an app with a bundler
-
-Import the stylesheet once, then what you need from the one package. The adapter comes from its subpath:
-
-```tsx
-import "@mapcairn/sdk/styles.css";
-import { createFakeServices, defineMapCairnElement } from "@mapcairn/sdk";
-import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
-```
-
-[Get started](https://docs.mapcairn.com/get-started/) has a whole app that draws a map, with the engine's worker file. The element is the same in a React app, where `defineMapCairnElement()` must run before the first render, because React sets an object as a property only on an element that is already defined.
-
 ## Next steps
 
 - Read [Get started](https://docs.mapcairn.com/get-started/) on the documentation site, which also has a page for each common task and the API reference.
@@ -93,7 +85,7 @@ import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
 | `@mapcairn/sdk/adapter-maplibre`   | `@mapcairn/adapter-maplibre`, only at this subpath           |
 | `@mapcairn/sdk/theme`              | `@mapcairn/theme`                                            |
 | `@mapcairn/sdk/styles.css`         | the three stylesheets, in order                              |
-| `@mapcairn/sdk/browser`            | `mountMap(element)`, a map for a page with no build step     |
+| `@mapcairn/sdk/browser`            | `mountMap(element)`, a map for a page with no React          |
 | `@mapcairn/sdk/browser/styles.css` | that map's stylesheet, `browser.css`                         |
 | `@mapcairn/sdk/browser/element`    | registers `<mapcairn-map>` when it is imported               |
 | `@mapcairn/sdk/browser/react-jsx`  | lets JSX accept `<mapcairn-map>`; add it only if you want it |

@@ -310,7 +310,9 @@ describe("the product page stands on its own", () => {
   });
 
   it("installs the umbrella from the default npm tag, as the README does, with no tag after the package name", async () => {
-    expect(INSTALL_COMMAND).toBe("npm install @mapcairn/sdk maplibre-gl");
+    expect(INSTALL_COMMAND).toBe(
+      "npm install @mapcairn/sdk react react-dom maplibre-gl",
+    );
     expect(README).toContain(INSTALL_COMMAND);
     expect(await markdownLoader().text()).not.toContain("@next");
     expect(await llmsLoader().text()).not.toContain("@next");
@@ -980,9 +982,6 @@ describe("the embedding example", () => {
   });
 
   it("is the same three files in the walkthrough the page links, character for character", () => {
-    const viteApp = GET_STARTED.slice(
-      GET_STARTED.indexOf("\n## An app with Vite"),
-    );
     for (const { language, code } of EMBED_EXAMPLE_FILES) {
       expect(codeBlocks(GET_STARTED, language)).toContain(code);
     }

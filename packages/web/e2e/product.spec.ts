@@ -673,10 +673,10 @@ test.describe("the product page", () => {
 
   test.describe("the install commands", () => {
     const COMMANDS = {
-      npm: "npm install @mapcairn/sdk maplibre-gl",
-      pnpm: "pnpm add @mapcairn/sdk maplibre-gl",
-      yarn: "yarn add @mapcairn/sdk maplibre-gl",
-      bun: "bun add @mapcairn/sdk maplibre-gl",
+      npm: "npm install @mapcairn/sdk react react-dom maplibre-gl",
+      pnpm: "pnpm add @mapcairn/sdk react react-dom maplibre-gl",
+      yarn: "yarn add @mapcairn/sdk react react-dom maplibre-gl",
+      bun: "bun add @mapcairn/sdk react react-dom maplibre-gl",
     } as const;
     const MANAGERS = Object.keys(COMMANDS) as (keyof typeof COMMANDS)[];
 
@@ -730,7 +730,7 @@ test.describe("the product page", () => {
       await product.goto();
       await expect(
         product.main.getByText(
-          "It adds the SDK and its peer maplibre-gl, 6.18 or later. An app that builds its own bundle needs a bundler that handles CSS imports (tried with Vite).",
+          "It adds the SDK and its three peers. Needs React 19, maplibre-gl 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
         ),
       ).toBeVisible();
     });
@@ -949,12 +949,12 @@ test.describe("the product page", () => {
       const product = new ProductPage(page);
       await page.goto("/");
       await expect(product.installCommand("npm")).toHaveText(
-        "npm install @mapcairn/sdk maplibre-gl",
+        "npm install @mapcairn/sdk react react-dom maplibre-gl",
       );
       await expect(product.installCommand("pnpm")).toBeHidden();
       await product.installChoice("pnpm").click();
       await expect(product.installCommand("pnpm")).toHaveText(
-        "pnpm add @mapcairn/sdk maplibre-gl",
+        "pnpm add @mapcairn/sdk react react-dom maplibre-gl",
       );
       await expect(product.installCommand("npm")).toBeHidden();
       await expect(product.installGroup.getByRole("button")).toHaveCount(0);

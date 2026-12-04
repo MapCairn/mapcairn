@@ -14,8 +14,8 @@ const REGION_CLEAR_MS = 50;
 
 /** The install block's four commands, by manager. */
 const INSTALL_COMMANDS = {
-  npm: "npm install @mapcairn/sdk maplibre-gl",
-  yarn: "yarn add @mapcairn/sdk maplibre-gl",
+  npm: "npm install @mapcairn/sdk react react-dom maplibre-gl",
+  yarn: "yarn add @mapcairn/sdk react react-dom maplibre-gl",
 } as const;
 
 let copied: string[];

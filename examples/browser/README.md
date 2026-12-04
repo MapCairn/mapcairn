@@ -1,6 +1,6 @@
 # `@mapcairn/example-browser`
 
-A plain HTML page that draws a map with `mountMap` from `@mapcairn/sdk/browser`. There is no build step and no framework: `index.html` links a stylesheet and a module script, and `main.js` is one call. `element.html` does the same with a tag: it loads `browser-element.js`, which registers `<mapcairn-map>`, and has no script of its own.
+A plain HTML page that draws a map with `mountMap` from `@mapcairn/sdk/browser`. There is no build step and no React written by the page: `index.html` links a stylesheet and a module script, and `main.js` is one call. `element.html` does the same with a tag: it loads `browser-element.js`, which registers `<mapcairn-map>`, and has no script of its own.
 
 ```bash
 npm run dev -w @mapcairn/example-browser

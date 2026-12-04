@@ -377,11 +377,11 @@ describe("the release guide's steps for the stable version", () => {
     for (const [file, literal] of [
       [
         "packages/core/src/lint/readme.test.ts",
-        "npm install @mapcairn/sdk maplibre-gl",
+        "npm install @mapcairn/sdk react react-dom maplibre-gl",
       ],
       [
         "packages/core/src/lint/packageReadmes.test.ts",
-        "npm install @mapcairn/map @mapcairn/core @mapcairn/theme",
+        "npm install @mapcairn/map @mapcairn/core @mapcairn/react @mapcairn/theme",
       ],
     ] as const) {
       expect(guide, file).toContain(file);
