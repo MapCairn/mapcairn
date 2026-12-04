@@ -125,14 +125,17 @@ describe("the privacy page", () => {
   });
 });
 
-/** The scripts of a page: attribute text and body. */
+/** The scripts of a page: attribute text and body, read from an inert template, so nothing loads. */
 function scriptTags(html: string): { attributes: string; body: string }[] {
-  return [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].map(
-    ([, attributes, body]) => ({
-      attributes: attributes ?? "",
-      body: body ?? "",
-    }),
-  );
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  return [...template.content.querySelectorAll("script")].map((script) => ({
+    attributes: script
+      .getAttributeNames()
+      .map((name) => ` ${name}="${script.getAttribute(name) ?? ""}"`)
+      .join(""),
+    body: script.textContent ?? "",
+  }));
 }
 
 describe("the product page", () => {
