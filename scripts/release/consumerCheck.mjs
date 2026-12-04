@@ -662,18 +662,19 @@ export function engineGraphProblems(builds) {
  * first map loads, each file gzipped alone and added up. Set at about
  * 1.15 times the size each build has, so a bundled dependency or a lost
  * tree-shake fails and ordinary growth does not. The first load is the
- * exception: it is set just above what it weighs now (about 321,717), as each
- * tool the element gains is in it. Raising one is a deliberate edit in a pull
+ * exception, as each tool the element gains is in it: it is set at what it
+ * weighs now (about 234,007) plus 1%, rounded up to the next 1,000, so a change
+ * that adds to it measures it again. Raising one is a deliberate edit in a pull
  * request.
  *
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  [FIRST_LOAD_BUILD]: 321_735,
+  [FIRST_LOAD_BUILD]: 237_000,
   [ENGINE_BUILD]: 560_000,
-  client: 248_000,
-  server: 130_000,
-  worker: 373_000,
+  client: 213_000,
+  server: 72_000,
+  worker: 295_000,
   "client via the subpath": 402_000,
   "worker via the subpath": 441_000,
 };
