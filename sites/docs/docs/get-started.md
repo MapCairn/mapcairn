@@ -18,7 +18,7 @@ The code on this page is compiled in CI against the built packages. It uses [`de
 
 ## Before you start
 
-You need Node 24 or newer, npm 11 or newer and a browser. The SDK needs React 19 and React DOM 19 installed, `maplibre-gl` 6.18 or later, an ESM bundler that handles CSS imports (tested with Vite) and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`. Your own code does not write any React.
+You need Node 24 or newer, npm 11 or newer and a browser. The SDK needs `maplibre-gl` 6.18 or later, an ESM bundler that handles CSS imports (tested with Vite) and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`. It has no React dependency.
 
 ## Install
 
@@ -27,7 +27,7 @@ Make a Vite project in a new, empty folder that is not inside another project, t
 ```bash
 npm create vite@latest my-map -- --template vanilla-ts
 cd my-map
-npm install @mapcairn/sdk react react-dom maplibre-gl
+npm install @mapcairn/sdk maplibre-gl
 ```
 
 The template adds starter files this app does not use. Delete everything in `src` except `main.ts`, which you replace in the next step.

@@ -11,7 +11,7 @@ import {
   SAMPLE_HEATMAP_LAYER,
   SAMPLE_TILE_LAYER,
 } from "@mapcairn/core";
-import { screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createMountSessions } from "../element/mountSessions";
 import { definePrivateElements } from "../lit/elements";

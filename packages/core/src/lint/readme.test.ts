@@ -205,9 +205,7 @@ describe("README.md", () => {
     const install = fencedBlocks(README, "bash").filter((block) =>
       block.startsWith("npm install @mapcairn/sdk"),
     );
-    expect(install).toEqual([
-      "npm install @mapcairn/sdk react react-dom maplibre-gl\n",
-    ]);
+    expect(install).toEqual(["npm install @mapcairn/sdk maplibre-gl\n"]);
     expect(README.indexOf(install[0] ?? "")).toBeLessThan(
       README.indexOf(snippet),
     );
@@ -423,16 +421,13 @@ describe("README.md", () => {
 
   it("shows the install command under the intro, before the screenshot, with the requirements and a link to Embed a map beside it", () => {
     const intro = README.indexOf("This repository also holds the playground");
-    const install = README.indexOf(
-      "npm install @mapcairn/sdk react react-dom maplibre-gl",
-    );
+    const install = README.indexOf("npm install @mapcairn/sdk maplibre-gl");
     const screenshot = README.indexOf("docs/images/playground-light.png");
     expect(intro).toBeGreaterThan(-1);
     expect(install).toBeGreaterThan(intro);
     expect(install).toBeLessThan(screenshot);
     const beside = README.slice(install, screenshot);
     for (const requirement of [
-      "React 19",
       "`maplibre-gl` 6.18 or later",
       "Vite",
       "`bundler`, `node16` or `nodenext`",
@@ -446,7 +441,7 @@ describe("README.md", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(REPO, "packages/sdk/package.json"), "utf8"),
     ) as { readonly peerDependencies: Record<string, string> };
-    expect(manifest.peerDependencies.react).toMatch(/^\^19\./);
+    expect(manifest.peerDependencies).not.toHaveProperty("react");
     expect(manifest.peerDependencies["maplibre-gl"]).toBe("^6.18.0");
   });
 

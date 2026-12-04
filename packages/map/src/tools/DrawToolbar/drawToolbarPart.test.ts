@@ -9,7 +9,7 @@ import {
   FakeMessageCatalogue,
   type LatLng,
 } from "@mapcairn/core";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createMountSessions } from "../../element/mountSessions";
 import { definePrivateElements } from "../../lit/elements";

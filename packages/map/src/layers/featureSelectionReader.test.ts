@@ -54,6 +54,24 @@ describe("createFeatureSelectionReader", () => {
     expect(after).toMatchObject({ selecting: true, limit: session.limit });
   });
 
+  it("hands on the session's own actions and limit, not copies", async () => {
+    const { session, reader, layers } = await setup();
+
+    const read = reader.read(layers);
+
+    expect(read).not.toBeNull();
+    expect(read?.limit).toBe(session.limit);
+    for (const name of [
+      "setSelecting",
+      "toggle",
+      "add",
+      "remove",
+      "clear",
+    ] as const) {
+      expect(read?.[name], name).toBe(session[name]);
+    }
+  });
+
   it("gives the session the layers once, and again only when they or the catalogue's readiness change", async () => {
     const { session, reader, layers } = await setup();
     const setLayers = vi.spyOn(session, "setLayers");

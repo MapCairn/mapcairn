@@ -91,7 +91,7 @@ function emptyChannel(): Channel {
 }
 
 /**
- * Builds the announcer behind `LiveRegionProvider`. Each priority has its own
+ * Builds the announcer behind the live regions. Each priority has its own
  * channel with three rules:
  *
  * - Throttle: at most one message per {@link THROTTLE_MS}. The first message

@@ -2,7 +2,7 @@
 
 title: Supported versions
 sidebar_label: Supported versions
-description: The browsers, Node, React, MapLibre and package managers the SDK supports, and which of them a test covers.
+description: The browsers, Node, MapLibre and package managers the SDK supports, and which of them a test covers.
 ---
 
 # Supported versions
@@ -11,14 +11,13 @@ One page for what the SDK is built and tested against. A version outside the tab
 
 ## What an app needs
 
-| Part             | Supported                                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| React            | `react` and `react-dom` `^19.0.0`, the peer range of `@mapcairn/map` and the umbrella; the interface inside the element runs on it |
-| MapLibre GL JS   | `maplibre-gl` `^6.18.0`, a required peer of `@mapcairn/sdk` and `@mapcairn/adapter-maplibre`                                       |
-| Module format    | ESM only, with no CommonJS build                                                                                                   |
-| TypeScript       | A `moduleResolution` of `bundler`, `node16` or `nodenext`; `node10` is not supported                                               |
-| Bundler          | Vite, with plain Vite and no vanilla-extract plugin; any bundler that handles a CSS import should work, none else is tried         |
-| Package managers | npm, pnpm (strict peers), Yarn and Bun; the consumer check installs the packed packages with each of them                          |
+| Part             | Supported                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| MapLibre GL JS   | `maplibre-gl` `^6.18.0`, a required peer of `@mapcairn/sdk` and `@mapcairn/adapter-maplibre`                               |
+| Module format    | ESM only, with no CommonJS build                                                                                           |
+| TypeScript       | A `moduleResolution` of `bundler`, `node16` or `nodenext`; `node10` is not supported                                       |
+| Bundler          | Vite, with plain Vite and no vanilla-extract plugin; any bundler that handles a CSS import should work, none else is tried |
+| Package managers | npm, pnpm (strict peers), Yarn and Bun; the consumer check installs the packed packages with each of them                  |
 
 The SDK packages declare no Node range (`engines`). The consumer check runs on the Node the repository uses, and a server-rendered host renders on whichever Node it runs.
 
@@ -38,8 +37,8 @@ Firefox is not tested and not a supported target. The consumer check draws the R
 
 ## What is tested at the edges
 
-- **React's lower edge.** The release's consumer check installs the umbrella with React and React DOM at the lowest version the peer range allows, builds the README's quickstart with plain Vite and draws it in Chromium. The repository's own tests run on the latest React the lockfile holds.
-- **The stated range and the manifests.** A test fails when the React or MapLibre range on this page differs from the peer ranges of the SDK packages, or when the Node and npm ranges differ from the root `engines`.
+- **No React.** The release's consumer check installs the umbrella alone, builds the README's quickstart with plain Vite and draws it in Chromium, and a test fails when an SDK package lists React in its manifest or imports it in its source.
+- **The stated range and the manifests.** A test fails when the MapLibre range on this page differs from the peer ranges of the SDK packages, or when the Node and npm ranges differ from the root `engines`.
 - **Package managers.** The consumer check installs and renders with npm (also with `--legacy-peer-deps`), strict pnpm, Yarn and Bun.
 
 See the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md) for the install line and [Embed a map](./embed-a-map.md) for a whole app.

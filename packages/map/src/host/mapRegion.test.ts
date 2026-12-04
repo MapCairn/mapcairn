@@ -8,7 +8,7 @@ import {
   type FakeMapAdapter,
   type MapAdapter,
 } from "@mapcairn/core";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMapRegion,

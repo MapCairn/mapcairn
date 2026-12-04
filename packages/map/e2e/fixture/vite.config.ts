@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { vanillaExtractPlugin } from "@vanilla-extract/vite-plugin";
-import react from "@vitejs/plugin-react";
 import { defaultClientConditions, defineConfig } from "vite";
 
 /** The port the fixture is served on. Set `MAPCAIRN_FIXTURE_PORT` to run beside another server. */
@@ -25,7 +24,7 @@ const POLICY =
  */
 export default defineConfig({
   root: import.meta.dirname,
-  plugins: [vanillaExtractPlugin(), react()],
+  plugins: [vanillaExtractPlugin()],
   resolve: { conditions: ["@mapcairn/source", ...defaultClientConditions] },
   build: { outDir: "dist", emptyOutDir: true },
   preview: {

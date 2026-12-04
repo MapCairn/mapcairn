@@ -6,12 +6,10 @@ import type {
   SearchProvider,
   Settings,
 } from "@mapcairn/core";
-import { usePreferences, useSearchProvider, useSettings } from "../../services";
-import { useAnyStandIn } from "../../services/standIns";
 import type { DirectionsPartServices } from "./directionsPart";
 import type { FreeCentre } from "./freeCentreTarget";
 
-/** What the Directions panel takes from the services, which a hook reads. */
+/** What the Directions panel takes from the services. */
 export type DirectionsServiceReads = Omit<
   DirectionsPartServices,
   "centre" | "direction"
@@ -41,19 +39,9 @@ export function directionsServiceReadsOf({
   };
 }
 
-/** Reads what the Directions panel takes from the services, in one place. Read it inside the services. */
-export function useDirectionsServiceReads(): DirectionsServiceReads {
-  return directionsServiceReadsOf({
-    settings: useSettings().settings,
-    preferences: usePreferences(),
-    searchProvider: useSearchProvider(),
-    searchIsStandIn: useAnyStandIn("search"),
-  });
-}
-
 /**
  * What the Directions panel is given, from what the services say
- * ({@link useDirectionsServiceReads}) and the page: `freeCentre` is the middle
+ * ({@link directionsServiceReadsOf}) and the page: `freeCentre` is the middle
  * of the part of the map the sheet or side panel leaves free, so "at the map
  * centre" is never under the sheet. `direction` is the page's reading
  * direction, given rather than read.

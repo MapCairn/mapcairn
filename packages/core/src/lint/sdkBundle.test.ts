@@ -267,15 +267,20 @@ describe("THIRD-PARTY-NOTICES.md", () => {
       );
     }
     expect(text).toMatch(/Licence: MIT/);
-    // The interface is drawn with no React root, so neither React nor its
-    // renderer is reached from the browser bundle's entry.
-    expect(text).not.toMatch(/^## react /m);
-    expect(text).not.toMatch(/^## react-dom /m);
     expect(text).not.toMatch(/^## @mapcairn\//m);
     expect(text).not.toMatch(/^## vite /m);
-    // No private element draws a React icon, so the React icon package is not
+    // The interface is Lit, so no React package and no React icon package is
     // reached from the browser bundle's entry.
-    expect(text).not.toMatch(/^## @phosphor-icons\/react /m);
+    for (const name of [
+      "react",
+      "react-dom",
+      "scheduler",
+      "@phosphor-icons/react",
+    ]) {
+      expect(text, name).not.toMatch(
+        new RegExp(`^## ${name.replace("/", "\\/")} `, "m"),
+      );
+    }
   });
 
   it("is generated at the build and left out of git", () => {

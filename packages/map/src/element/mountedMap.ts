@@ -28,7 +28,7 @@ import type { MapController, MapControllerState } from "../controller/types";
 import { pageReadingDirection } from "../hooks/readingDirection";
 import { type CannotStart, createCannotStart } from "../host/cannotStart";
 import type { MapLongPressEvent } from "../host/longPress";
-import type { MapContextValue } from "../host/MapContext";
+import type { MapContextValue } from "../host/mapContextValue";
 import { createMapRegion, type MapRegion } from "../host/mapRegion";
 import { ELEMENTS_LOAD_TIMEOUT_MS, startWaitLimit } from "../host/waitLimit";
 import { chromeIdsOf } from "../ids/chromeIds";

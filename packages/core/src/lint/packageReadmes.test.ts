@@ -165,7 +165,7 @@ describe.each(BUILT_SDK_PACKAGES)("the README of @mapcairn/%s", (name) => {
       INSTALL_VERBS.forEach((verb, index) => {
         expect(lines[index]).toMatch(
           new RegExp(
-            `^${verb} ${packageName}(@next)?( (@mapcairn/[a-z-]+(@next)?|maplibre-gl|react|react-dom))*$`,
+            `^${verb} ${packageName}(@next)?( (@mapcairn/[a-z-]+(@next)?|maplibre-gl))*$`,
           ),
         );
       });
@@ -377,7 +377,7 @@ describe("the release guide's steps for the stable version", () => {
     for (const [file, literal] of [
       [
         "packages/core/src/lint/readme.test.ts",
-        "npm install @mapcairn/sdk react react-dom maplibre-gl",
+        "npm install @mapcairn/sdk maplibre-gl",
       ],
       [
         "packages/core/src/lint/packageReadmes.test.ts",

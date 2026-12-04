@@ -14,7 +14,6 @@ import {
   FakeRoutingProvider,
   SAMPLE_ALERT_LAYER,
 } from "@mapcairn/core";
-import { act } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   mockRect,
@@ -152,7 +151,7 @@ async function sizedMap(
     return found as HTMLElement;
   });
   mockRect(root, { left: 0, top: 0, ...box });
-  act(() => observed.trigger());
+  observed.trigger();
   return {
     element,
     root,
@@ -265,7 +264,7 @@ describe.each(CASES)("the directions on a mounted map in $name", (chrome) => {
       width: chrome.box.width,
       height: chrome.box.height + 40,
     });
-    act(() => observed.trigger());
+    observed.trigger();
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     expect(fit).toHaveBeenCalledTimes(fitted);
@@ -368,7 +367,7 @@ describe("a mounted map whose container is moved in the page", () => {
     expect(box?.contains(marker)).toBe(true);
     expect(element.querySelector("[data-chrome-root]")).toBe(root);
     mockRect(root, { left: 0, top: 0, ...DESKTOP });
-    act(() => observed.trigger());
+    observed.trigger();
     await vi.waitFor(() => expect(root.dataset.layout).toBe("panel"));
   });
 });

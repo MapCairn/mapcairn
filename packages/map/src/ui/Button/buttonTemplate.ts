@@ -49,7 +49,7 @@ export interface ButtonTemplateOptions {
   readonly describedBy?: string;
 }
 
-/** The classes of the leading icon, in the order the React `Icon` writes them. */
+/** The classes of the leading icon. */
 function iconClasses(busy: boolean, mirrorInRtl: boolean): string {
   return [iconClass, busy ? spinning : "", mirrorInRtl ? mirroredInRtl : ""]
     .filter(Boolean)

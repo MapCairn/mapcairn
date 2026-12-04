@@ -5,7 +5,7 @@ import {
   computeDetentHeights,
   FakeMessageCatalogue,
 } from "@mapcairn/core";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/dom";
 import {
   afterEach,
   beforeAll,

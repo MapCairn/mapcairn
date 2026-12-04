@@ -310,9 +310,7 @@ describe("the product page stands on its own", () => {
   });
 
   it("installs the umbrella from the default npm tag, as the README does, with no tag after the package name", async () => {
-    expect(INSTALL_COMMAND).toBe(
-      "npm install @mapcairn/sdk react react-dom maplibre-gl",
-    );
+    expect(INSTALL_COMMAND).toBe("npm install @mapcairn/sdk maplibre-gl");
     expect(README).toContain(INSTALL_COMMAND);
     expect(await markdownLoader().text()).not.toContain("@next");
     expect(await llmsLoader().text()).not.toContain("@next");

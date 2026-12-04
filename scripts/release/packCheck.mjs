@@ -32,15 +32,16 @@ export const PACKAGES = SDK_PACKAGES;
 /**
  * The most a tarball may weigh, in bytes of the packed `.tgz`. Set at about
  * one and a half times the size each package has, so a bundled dependency or a stray data
- * file fails and ordinary growth does not. Raising one is a deliberate edit
- * in a pull request.
+ * file fails and ordinary growth does not. The exception is `map`, which is
+ * set at the size it has (784,585 bytes) plus 1%, rounded up to the next
+ * 1,000. Raising one is a deliberate edit in a pull request.
  *
  * @type {Record<string, number>}
  */
 export const SIZE_CEILINGS = {
   core: 1_000_000,
   theme: 96_000,
-  map: 832_400,
+  map: 793_000,
   "adapter-maplibre": 170_000,
   sdk: 25_000,
 };
@@ -49,24 +50,21 @@ export const SIZE_CEILINGS = {
  * The most the files of a package's bundle may weigh, in gzipped bytes: each
  * of its `dist` files that starts with the name of a bundle entry (`browser`),
  * and the notices file, each gzipped alone and added up. Just above what the
- * bundle weighs now (850,300 against about 850,252, with both React and Lit in
- * it while the interface moves from one to the other; the 784 bytes over the
- * earlier 849,468 are the same code in another module order, which changes
- * the minified names: `browser-shared.js` is 22 bytes larger raw and 920
- * larger gzipped), so a second copy of the
- * engine or of React (about 330 and 75 kilobytes gzipped) does not fit. The
+ * bundle weighs now plus 1%, rounded up to the next 1,000 (769,000 against
+ * about 760,786), so a second copy of the
+ * engine (about 330 kilobytes gzipped) does not fit. The
  * rest of such a package is measured the same way and stays under
  * `SIZE_CEILINGS`. Raising one is a deliberate edit in a pull request.
  *
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  sdk: 850_300,
+  sdk: 769_000,
 };
 
 /**
  * The share of a bundle ceiling that is used before the check warns that the
- * headroom is thin: under 3% of the ceiling left (824,791 bytes of 850,300).
+ * headroom is thin: under 3% of the ceiling left (745,930 bytes of 769,000).
  * `docs/guides/releasing.md` says what a change that crosses it does.
  */
 export const HEADROOM_WARNING_SHARE = 0.97;

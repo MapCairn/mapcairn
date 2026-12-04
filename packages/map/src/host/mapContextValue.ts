@@ -6,9 +6,8 @@ import type {
   MapProjection,
   ViewState,
 } from "@mapcairn/core";
-import { createContext, useContext } from "react";
 
-/** What {@link useMap} returns: the live map, as seen by overlays and chrome. */
+/** The live map, as seen by overlays and chrome. */
 export interface MapContextValue {
   /**
    * The mounted adapter, or null while the engine is starting, after it failed
@@ -67,19 +66,4 @@ export interface MapContextValue {
    * interface adds it to the names of its landmarks.
    */
   readonly label?: string;
-}
-
-/** The map context. Provided by the React test harnesses; read it with {@link useMap}. */
-export const MapContext = createContext<MapContextValue | null>(null);
-
-/**
- * Returns the live map. Throws outside a provider of the map, because a
- * missing map is a wiring bug, not a runtime condition.
- */
-export function useMap(): MapContextValue {
-  const value = useContext(MapContext);
-  if (!value) {
-    throw new Error("useMap must be used inside a MapView.");
-  }
-  return value;
 }

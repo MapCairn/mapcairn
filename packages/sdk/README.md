@@ -10,12 +10,12 @@ The whole MapCairn SDK from one import: it re-exports `@mapcairn/core`, `@mapcai
 ## Install
 
 ```bash
-npm install @mapcairn/sdk react react-dom maplibre-gl
-pnpm add @mapcairn/sdk react react-dom maplibre-gl
-yarn add @mapcairn/sdk react react-dom maplibre-gl
+npm install @mapcairn/sdk maplibre-gl
+pnpm add @mapcairn/sdk maplibre-gl
+yarn add @mapcairn/sdk maplibre-gl
 ```
 
-React and React DOM 19 are peer dependencies, because the element's interface runs on them; your own code writes no React. The install line lists them because strict pnpm and Yarn want peers listed. `maplibre-gl` (`^6.18.0`) is a required peer too, because the adapter at the subpath needs it: npm and recent pnpm install it for you, and strict pnpm and Yarn ask you to list it, as they do for React. The root of the package never imports the engine, so an app that does not import the subpath has none in its page or its server bundle. The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. `vitest` is an optional peer, needed only for `@mapcairn/sdk/core/contracts`. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists the React, MapLibre, browser and package manager versions that are tested.
+The package has no React dependency. `maplibre-gl` (`^6.18.0`) is a required peer, because the adapter at the subpath needs it: npm and recent pnpm install it for you, and strict pnpm and Yarn ask you to list it, so the install line does. The root of the package never imports the engine, so an app that does not import the subpath has none in its page or its server bundle. The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. `vitest` is an optional peer, needed only for `@mapcairn/sdk/core/contracts`. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists the MapLibre, browser and package manager versions that are tested.
 
 ## Usage
 
@@ -33,7 +33,7 @@ import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
 
 `@mapcairn/sdk/browser` draws a map on a plain page or a server-rendered one, with no React written and no build step. It is not in `0.2.0` or any earlier release, so after an install of one of those the subpath and its files are not there. [A map on a server-rendered page](https://docs.mapcairn.com/guides/browser-route/) is the guide. The `<mapcairn-map>` element is a standard custom element, so it works in any framework or none; CI draws a plain HTML page and a plain Vite app in a browser, and builds and tests a Vite app that draws it from React 19.
 
-Serve `browser.css`, `browser.js` and the `browser-*.js` files in `node_modules/@mapcairn/sdk/dist` from your own site, and give the map a height in CSS. The peers (`react`, `react-dom` and `maplibre-gl`) install but are never loaded by such a page, and their ranges are still checked: a project on React 18 gets `ERESOLVE` from npm. Give each of several maps on a page its own `label`. A tag is enough:
+Serve `browser.css`, `browser.js` and the `browser-*.js` files in `node_modules/@mapcairn/sdk/dist` from your own site, and give the map a height in CSS. The peer (`maplibre-gl`) installs but is never loaded by such a page, and its range is still checked. Give each of several maps on a page its own `label`. A tag is enough:
 
 ```html
 <link rel="stylesheet" href="/mapcairn/browser.css" />

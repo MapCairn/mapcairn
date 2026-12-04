@@ -12,25 +12,16 @@ import type {
   MapClickEvent,
   MapEditHandle,
   MapHandleDrag,
-  UnitSystem,
   WktAxisOrder,
 } from "@mapcairn/core";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { useMessages, useSettings } from "../../services";
-import { createDrawReader } from "./drawReader";
-import type { DrawFeedback, DrawSession } from "./drawSession";
+import type { DrawFeedback } from "./drawSession";
 
 export { DRAW_ANNOUNCE_DELAY_MS, type DrawFeedback } from "./drawSession";
 
-/** Options for {@link useDrawOf}. */
-export interface UseDrawOptions {
-  /** The unit system for the readout. */
-  readonly units: UnitSystem;
-  /** Whether the Draw tool is open. Handles show only then. */
-  readonly active: boolean;
-}
-
-/** What {@link useDrawOf} returns. */
+/**
+ * The state of the Draw tool as the toolbar shows it, and every way to change
+ * it, as `createDrawReader` reads it from a `DrawSession`.
+ */
 export interface UseDraw {
   /** The draw state as the reducer holds it: the shapes, the mode, the selection and the undo history. */
   readonly state: DrawState;
@@ -143,48 +134,4 @@ export interface UseDraw {
    *   does, or null when it added none or there is no such file.
    */
   readonly rereadImport: (order: WktAxisOrder) => Bounds | null;
-}
-
-/**
- * The state of the Draw tool: the shapes, what is selected, undo, and every
- * way to change them, by pointer and by keyboard, read from a session that
- * something else made.
- *
- * @remarks The shapes and every change to them live in a plain
- *   `createDrawSession` (`drawSession.ts`), which the map's mount makes and
- *   keeps (`createMountSessions`) with the catalogue, units, ports and adapter
- *   it reads when it needs them. This hook reads the session with
- *   `useSyncExternalStore` and works out what the toolbar shows from it: the
- *   line of status, the measure, the handles and why a shape is not valid. The
- *   pure rules live in core (`drawReducer` and friends).
- *
- *   It starts the session while the component is mounted and stops it after,
- *   so nothing is announced before the interface is drawn: a drawing loaded
- *   from a link is announced once, then.
- *
- *   Shapes belong to the app, not to the toolbar, so they stay on the map when
- *   the tool closes. Nothing is stored, and nothing reaches the address bar:
- *   shapes are read once, from a link that carries them, and written only into
- *   the link {@link UseDraw.copyLink} builds.
- *
- *   Announcements follow the reducer's `lastEvent`, so a drag that moves a
- *   vertex many times is announced once, {@link DRAW_ANNOUNCE_DELAY_MS} after
- *   it settles, and a refusal is announced assertively.
- */
-export function useDrawOf(
-  session: DrawSession,
-  { units, active }: UseDrawOptions,
-): UseDraw {
-  const messages = useMessages();
-  const { projection } = useSettings().settings;
-  const [reader] = useState(() => createDrawReader(session));
-  // Reads the snapshot so a change to the session draws again.
-  useSyncExternalStore(
-    session.subscribe,
-    session.getSnapshot,
-    session.getSnapshot,
-  );
-  useEffect(() => session.start(), [session]);
-
-  return reader.read({ units, active, projection, messages });
 }

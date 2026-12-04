@@ -12,7 +12,7 @@ export interface IdFactory {
   /**
    * What every id of this factory starts with. It is the only part that
    * differs between two factories, so a framework that makes ids of its own
-   * (React's `useId`) can be given it and stay apart too.
+   * can be given it and stay apart too.
    */
   readonly prefix: string;
   /**

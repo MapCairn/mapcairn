@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { FeatureRef } from "@mapcairn/core";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { createFeatureSelectionReader } from "./featureSelectionReader";
 import type { SelectedEntry } from "./selectionResolve";
-import type { SelectionSession } from "./selectionSession";
-import type { DataLayers } from "./useDataLayers";
 
-/** What {@link useFeatureSelectionOf} returns: the selected set as the ui shows it, and every action on it. */
+/** The selected set as the ui shows it, and every action on it, as `createFeatureSelectionReader` reads it from a `SelectionSession`. */
 export interface FeatureSelectionState {
   /** The selected references in selection order, each resolved against the layers (see {@link SelectedEntry}). */
   readonly entries: readonly SelectedEntry[];
@@ -28,51 +24,4 @@ export interface FeatureSelectionState {
   remove(refs: readonly FeatureRef[]): void;
   /** Empties the selection. */
   clear(): void;
-}
-
-/**
- * The selected set as the ui shows it: the host's `FeatureSelection` store,
- * resolved against the layers, with the select-mode flag and one message to
- * the live region for each change a person makes, read from a session that
- * the map's mount made over the services (`createMountSessions`).
- *
- * Call it once, in the host beside `useDataLayersOf`, and hand the result down
- * as a property: its state outlives the sheet's sections, which unmount. It
- * gives the session the layers as they change and connects it
- * while the component is mounted. It returns null when the host supplies no
- * store, so a host without one offers no selection.
- *
- * @remarks A reference shows its layer's loaded feature, else a snapshot kept
- *   while it was loaded, but only while its layer is on and is a feed layer.
- *   Otherwise it is not shown, and it stays in the store and counts. Turning a
- *   layer off drops nothing and says nothing here: the layers session announces
- *   the turning off itself, and its Undo brings the references back. A layer
- *   that a ready catalogue removes is different: it cannot come back by Undo,
- *   so its references are dropped, once and in one message, when the removal
- *   is seen. Nothing is dropped at mount, while the catalogue is loading or
- *   has failed, for a layer the catalogue never listed, or for a reference a
- *   store hydrates later. A change made outside (hydration, a failed save)
- *   updates `entries` and is not announced. Each message carries the new
- *   total, because the live region replaces a waiting message that is not
- *   kept with a later one when both arrive within `THROTTLE_MS` of the last
- *   one sent. The refusal of a batch past the limit is assertive, the rest
- *   polite.
- *
- *   The view is `createFeatureSelectionReader`'s; this is the React reader
- *   over it, deletable once its callers are not React.
- */
-export function useFeatureSelectionOf(
-  session: SelectionSession,
-  layers: DataLayers,
-): FeatureSelectionState | null {
-  const [reader] = useState(() => createFeatureSelectionReader(session));
-  // Reads the snapshot so a change to the references or the mode draws again.
-  useSyncExternalStore(
-    session.subscribe,
-    session.getSnapshot,
-    session.getSnapshot,
-  );
-  useEffect(() => reader.follow(layers));
-  useEffect(() => session.connect(), [session]);
-  return reader.read(layers);
 }

@@ -97,8 +97,7 @@ function usedAs<Kind extends BottomCentreUse["kind"]>(
  *   (`display: contents`).
  * - Each part is a private element it takes from {@link ComposedElements} under
  *   a key and configures with the part's own `configure`. Right after it has
- *   drawn (in `updated`) it has each of them render at once (`flush`), as the
- *   React `Leaf` does as React commits, and then does what a part's wrapper does
+ *   drawn (in `updated`) it has each of them render at once (`flush`), and then does what a part's wrapper does
  *   besides drawing: registers the focus targets and runs the tour card's rules.
  *   It does not await `updateComplete` for the parts: the session measures the
  *   slots in the same commit and the sheet publishes its edges in it, and
@@ -205,7 +204,7 @@ export class MapChromeElement extends PrivateElement {
     this.#detach?.();
     this.#detach = null;
     this.#behaviour?.release();
-    // As React's unmount let them go: a target must not outlive its element.
+    // A target must not outlive its element.
     for (const release of this.#releases.values()) {
       release();
     }
@@ -490,7 +489,7 @@ export class MapChromeElement extends PrivateElement {
   }
 
   /**
-   * Tells the session what was drawn, in the order the React chrome did: the
+   * Tells the session what was drawn, in a fixed order: the
    * slots, `attach`, the layout, `drawn` with the state this render drew, the
    * sheet's modality and the presence of slots.
    */

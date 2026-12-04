@@ -6,11 +6,7 @@ import type {
   LayerAttribution,
   LayersUrlState,
 } from "@mapcairn/core";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { useMessages } from "../services";
 import type { CatalogueView } from "./catalogueView";
-import { createDataLayersReader } from "./dataLayersReader";
-import type { DataLayersSession } from "./dataLayersSession";
 import type { IdentifyResult } from "./identifyTap";
 import type { LayerStatus } from "./layerStatus";
 import type {
@@ -34,7 +30,12 @@ export type {
   UndoHolder,
 };
 
-/** What {@link useDataLayersOf} returns: the layers' state and every action on them. */
+/**
+ * The state of every data layer and the actions on them, as
+ * `createDataLayersReader` reads it from a `DataLayersSession`. Nothing is
+ * requested until a layer is turned on, and nothing here names a layer: every
+ * layer comes from a definition in the catalogue.
+ */
 export interface DataLayers {
   /** Every registered layer, in catalogue order. Empty while the catalogue is loading or has failed. */
   readonly layers: readonly DataLayerState[];
@@ -230,49 +231,4 @@ export interface DataLayers {
   showDetail(layerId: string, featureId: string): void;
   /** Closes the affected area and cancels its request if it is still running. */
   hideDetail(): void;
-}
-
-/**
- * The state of every data layer and the actions on it, driven entirely by
- * the definitions in the catalogue: nothing here names a layer. It reads the
- * catalogue as a store, so the layers appear when a catalogue that loads
- * becomes ready; while it is loading or has failed there are none, and the
- * layers a link names wait for the first list. Each list that arrives is
- * reconciled with the choices by the session, before the snapshot that
- * carries it is published, so nothing is drawn or requested from a layer
- * without them: a layer that arrives has its controls' defaults, one that
- * changed keeps the values that are still valid, and an enabled one that went
- * is turned off as `setEnabled(id, false)` turns it off and said once.
- *
- * @remarks Nothing is requested until a layer is turned on. A feed layer is
- *   loaded on enable, on a control change and on retry; the request for the
- *   previous URL is cancelled. Tile layers need no request here: the map
- *   draws their tiles, and says through `reportTilesSlow` when none has
- *   loaded for a long while, `reportTilesUnavailable` when the map settled
- *   with none loaded and `reportTilesRecovered` when one loads later. Loads,
- *   empty feeds and failures are announced once each through the shared live
- *   region, failures assertively and a tile layer that is slow or has no
- *   tiles, and its recovery, politely. Turning a layer off clears its features, its open card
- *   and its affected area.
- *
- *   The state and the effects are a `createDataLayersSession`, which the
- *   map's mount makes once (`createMountSessions`) over the services (the
- *   layer catalogue and the layer source) and the link's layers, fixed for the
- *   map's life. This hook reads it as {@link DataLayers} and connects it while
- *   the component is mounted, so loads, countdowns and announcements go on
- *   whether or not anything reads the state, and none starts before the
- *   interface is drawn. `createMapDataLayersBinding` draws it.
- *
- *   The view is `createDataLayersReader`'s; this is the React reader over it,
- *   deletable once its callers are not React.
- */
-export function useDataLayersOf(session: DataLayersSession): DataLayers {
-  useEffect(() => session.connect(), [session]);
-  const { language } = useMessages();
-  const [reader] = useState(() => createDataLayersReader(session));
-  return useSyncExternalStore(
-    session.subscribe,
-    () => reader.read(language),
-    () => reader.read(language),
-  );
 }

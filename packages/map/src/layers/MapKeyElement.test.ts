@@ -10,7 +10,7 @@ import {
   SAMPLE_HEATMAP_LAYER,
   SAMPLE_TIME_LAYER,
 } from "@mapcairn/core";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stubResizeObserver } from "../chrome/MapChrome/chromeTestHarness";
 import { mountElement, unmountElements } from "../elementTestUtils";

@@ -5,7 +5,7 @@ import {
   type LatLng,
   type UnitSystem,
 } from "@mapcairn/core";
-import { screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import { type MountedLeaf, mountLeaf } from "../../lit/mountLeaf";

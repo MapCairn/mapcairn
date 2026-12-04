@@ -16,9 +16,9 @@ export interface HeldWhile {
 }
 
 /**
- * What an effect with a dependency does for a React part, for code with no
- * React: a listener, a timer or an observer that is there only while it is
- * wanted. Keys are compared with `Object.is`.
+ * Holds a listener, a timer or an observer only while it is wanted: it is
+ * released when the key changes and when it is released itself. Keys are
+ * compared with `Object.is`.
  */
 export function heldWhile(): HeldWhile {
   let held: { readonly key: unknown; readonly release: () => void } | undefined;

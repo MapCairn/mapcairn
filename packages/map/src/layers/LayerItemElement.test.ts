@@ -14,7 +14,7 @@ import {
   SAMPLE_TIME_LAYER,
   samplePoint,
 } from "@mapcairn/core";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../elementTestUtils";
 import { definePrivateElements } from "../lit/elements";

@@ -10,7 +10,7 @@ import {
 } from "@mapcairn/core";
 import { memoLast } from "../lit/memoLast";
 
-/** What the `useLanguageLoad` hook returns. */
+/** The state of a language load, as the interface's Language field reads it. */
 export interface LanguageLoad {
   /**
    * The tag whose messages could not be loaded, while the interface is still in

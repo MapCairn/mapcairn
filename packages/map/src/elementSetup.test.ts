@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
 import { html, LitElement } from "lit";
 import { afterEach, describe, expect, it } from "vitest";
 import { mountElement, unmountElements } from "./elementTestUtils";

@@ -147,7 +147,7 @@ export interface DataLayersActions {
   readonly hideDetail: () => void;
 }
 
-/** The data layers outside React: their state, every action on them and the effects that load, report and count down. */
+/** The data layers as plain state: their state, every action on them and the effects that load, report and count down. */
 export interface DataLayersSession extends DataLayersActions {
   /** The current snapshot; the same object until something it holds changes. */
   readonly getSnapshot: () => DataLayersSnapshot;

@@ -5,7 +5,7 @@
  * pointer, which the map draws only while the pointer is over it.
  */
 import type { FakeMapAdapter } from "@mapcairn/core";
-import { act, fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   button,
@@ -40,12 +40,10 @@ function previewEnd(overlay: Element | null): [number, number] | null {
 }
 
 function movePointer(element: HTMLElement) {
-  act(() => {
-    fireEvent.pointerMove(
-      element.querySelector('[data-testid="map-host"]') as HTMLElement,
-      { pointerType: "mouse", clientX: POINTER.x, clientY: POINTER.y },
-    );
-  });
+  fireEvent.pointerMove(
+    element.querySelector('[data-testid="map-host"]') as HTMLElement,
+    { pointerType: "mouse", clientX: POINTER.x, clientY: POINTER.y },
+  );
 }
 
 describe("the line to the pointer", () => {

@@ -70,7 +70,6 @@ function fixture(
     "packages/map": {
       ...sdk("map"),
       dependencies: { "@mapcairn/core": "file:../core" },
-      peerDependencies: { react: "^19.0.0", "react-dom": "^19.0.0" },
     },
     "packages/theme": sdk("theme"),
     "packages/sdk": {
@@ -84,8 +83,6 @@ function fixture(
       peerDependencies: {
         "host-only": "^1.0.0",
         "maplibre-gl": "^6.18.0",
-        react: "^19.0.0",
-        "react-dom": "^19.0.0",
       },
     },
   };
@@ -101,8 +98,6 @@ function fixture(
         version: "6.18.0",
         license: "BSD-3-Clause",
       },
-      "node_modules/react": { version: "19.3.1", license: "MIT" },
-      "node_modules/react-dom": { version: "19.3.1", license: "MIT" },
       ...Object.fromEntries(
         ["core", "map", "theme", "adapter-maplibre"].map((name) => [
           `node_modules/@mapcairn/${name}`,
@@ -214,7 +209,7 @@ describe("checkSdkLicences", () => {
       ),
     );
     expect(report.failures).toEqual([]);
-    expect(report.checked).toBe(5);
+    expect(report.checked).toBe(3);
   });
 
   it("fails a disallowed licence, even deep in the tree, and names the SDK package that needs it", () => {
@@ -289,7 +284,7 @@ describe("checkSdkLicences", () => {
       ),
     );
     expect(report.failures).toEqual([]);
-    expect(report.checked).toBe(5);
+    expect(report.checked).toBe(3);
   });
 
   it("falls back to a parent's node_modules from a nested package", () => {
@@ -347,7 +342,7 @@ describe("checkSdkLicences", () => {
       fixture({ a: "1.0.0" }, { "node_modules/a": pkg("MIT") }),
     );
     expect(report.failures).toEqual([]);
-    expect(report.checked).toBe(4);
+    expect(report.checked).toBe(2);
   });
 
   it("ignores a peer that only a package no SDK package depends on requires, an optional peer and dev dependencies, but lists them", () => {
@@ -393,16 +388,6 @@ describe("checkSdkLicences", () => {
     expect(report.peers["@mapcairn/adapter-maplibre"]).toEqual([]);
   });
 
-  it("judges the react and react-dom peers of map, as the real lockfile has them", () => {
-    const report: Report = checkSdkLicences(
-      fixture({}, { "node_modules/react": pkg("GPL-3.0-only") }),
-    );
-    expect(report.failures.map((f) => [f.name, f.requiredBy])).toEqual([
-      ["react", "@mapcairn/map"],
-    ]);
-    expect(report.judgedPeers["@mapcairn/map"]).toEqual(["react", "react-dom"]);
-  });
-
   it("fails a disallowed licence on the peer itself", () => {
     const report: Report = checkSdkLicences(
       fixture({}, { "node_modules/maplibre-gl": pkg("GPL-3.0-only") }),
@@ -431,7 +416,7 @@ describe("checkSdkLicences", () => {
       ),
     );
     expect(report.failures).toHaveLength(1);
-    expect(report.checked).toBe(6);
+    expect(report.checked).toBe(4);
   });
 
   it("follows the peer dependencies of a transitive package", () => {
@@ -445,7 +430,7 @@ describe("checkSdkLicences", () => {
       ),
     );
     expect(report.failures.map((f) => f.name)).toEqual(["p"]);
-    expect(report.checked).toBe(5);
+    expect(report.checked).toBe(3);
   });
 
   it("skips an optional peer and a peer the lockfile does not hold", () => {
@@ -462,7 +447,7 @@ describe("checkSdkLicences", () => {
       ),
     );
     expect(report.failures).toEqual([]);
-    expect(report.checked).toBe(4);
+    expect(report.checked).toBe(2);
   });
 
   it("walks a link to a workspace that is not an SDK package", () => {
@@ -577,7 +562,7 @@ describe("scripts/sdkLicences.mjs, run as a command", {
     const result = run();
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("packages/web");
-    expect(result.stdout).toContain("4 production dependencies");
+    expect(result.stdout).toContain("2 production dependencies");
   });
 
   it("exits 1 and names the package, licence and file for a disallowed licence", () => {

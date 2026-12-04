@@ -159,7 +159,7 @@ module.exports = {
       name: "umbrella-browser-uses-entry-points-only",
       severity: "error",
       comment:
-        "The umbrella's browser folder is built as a self-contained bundle. It may import React and its own files, and the SDK packages only through their entry points, never a file inside one.",
+        "The umbrella's browser folder is built as a self-contained bundle. It may import its own files, and the SDK packages only through their entry points, never a file inside one.",
       from: { path: "^packages/sdk/src/browser/" },
       to: {
         path: "^packages/",
@@ -171,18 +171,15 @@ module.exports = {
       },
     },
     {
-      name: "umbrella-browser-uses-react-only",
+      name: "umbrella-browser-imports-no-npm-package",
       severity: "error",
       comment:
-        "The umbrella's browser folder is built as a self-contained bundle, so a package it imports is in every page's bundle. Beside the SDK packages it may import React and React DOM and nothing else from npm; a test file, and the one test support file, may import their test tools.",
+        "The umbrella's browser folder is built as a self-contained bundle, so a package it imports is in every page's bundle. It imports the SDK packages and its own files and nothing from npm; a test file, and the one test support file, may import their test tools.",
       from: {
         path: "^packages/sdk/src/browser/",
         pathNot: "\\.test\\.tsx?$|/testSupport\\.ts$",
       },
-      to: {
-        path: "(^|/)node_modules/",
-        pathNot: "(^|/)node_modules/(react|react-dom)/",
-      },
+      to: { path: "(^|/)node_modules/" },
     },
     {
       name: "umbrella-browser-test-support-for-tests-only",
@@ -199,7 +196,7 @@ module.exports = {
       name: "umbrella-browser-is-imported-by-itself-only",
       severity: "error",
       comment:
-        "The umbrella's root and its re-export files never import the browser folder, so an app that imports the root carries no bundle, no React of its own making and no engine.",
+        "The umbrella's root and its re-export files never import the browser folder, so an app that imports the root carries no bundle and no engine.",
       from: {
         path: "^packages/sdk/src",
         pathNot: "^packages/sdk/src/browser/",

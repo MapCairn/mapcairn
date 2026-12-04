@@ -211,13 +211,11 @@ describe("@mapcairn/sdk manifest", () => {
     );
   });
 
-  it("takes React and the map engine from the host, at the adapter's range, and repeats core's optional vitest peer", () => {
+  it("takes the map engine from the host, at the adapter's range, and repeats core's optional vitest peer", () => {
     expect(manifest.peerDependencies).toEqual({
       "maplibre-gl": manifestAt(`packages/${ADAPTER}`).peerDependencies?.[
         "maplibre-gl"
       ],
-      react: "^19.0.0",
-      "react-dom": "^19.0.0",
       vitest: manifestAt("packages/core").peerDependencies?.vitest,
     });
     expect(manifest.peerDependenciesMeta).toEqual({

@@ -258,12 +258,12 @@ export const BADGES: readonly Badge[] = [
 /** The accessible name of the list of badges. */
 export const BADGES_LABEL = "At a glance";
 
-/** The umbrella package and its three peers, as every package manager is asked to add them. */
-const INSTALL_PACKAGES = "@mapcairn/sdk react react-dom maplibre-gl";
+/** The umbrella package and its one peer, as every package manager is asked to add them. */
+const INSTALL_PACKAGES = "@mapcairn/sdk maplibre-gl";
 
 /**
- * The install command the page leads with: the umbrella package and its three
- * peers, from npm's default tag, the same line as the README's. With the names
+ * The install command the page leads with: the umbrella package and its one
+ * peer, from npm's default tag, the same line as the README's. With the names
  * of the package managers in `INSTALL_OPTIONS`, it is the one place the page
  * names npm.
  */
@@ -279,7 +279,7 @@ export const INSTALL_OPTIONS: readonly InstallOption[] = [
 
 /** What the command adds and what the SDK needs, from the umbrella package's `peerDependencies`; a test keeps the two in step. */
 export const INSTALL_REQUIREMENTS: Line = [
-  "It adds the SDK and its three peers. Needs React 19, ",
+  "It adds the SDK and its one peer. Needs ",
   { code: "maplibre-gl" },
   " 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
 ];

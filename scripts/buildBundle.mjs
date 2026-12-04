@@ -21,7 +21,7 @@ const ENGINE_STYLESHEET = "maplibre-gl/dist/maplibre-gl.css";
 const EMPTY_STYLESHEET_MODULE = "\0mapcairn-engine-stylesheet";
 
 /**
- * Vite's `build` for a bundle: every import is bundled, React and the engine
+ * Vite's `build` for a bundle: every import is bundled, Lit and the engine
  * included, with the engine in a lazy chunk. The engine's stylesheet is
  * emptied where it is imported and added to the bundle's own stylesheet, so no
  * chunk adds a `link` or a `style` element when it loads.

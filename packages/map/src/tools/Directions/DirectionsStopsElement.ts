@@ -127,8 +127,8 @@ export class DirectionsStopsElement extends SectionElement {
 
   /**
    * One stop. The parts are written with no space between them, so the row's
-   * text reads as it did when React drew it: the letter, the prefix and the
-   * name run together, and the buttons add none.
+   * text reads as one: the letter, the prefix and the name run together, and
+   * the buttons add none.
    */
   #row(item: StopRowContent): TemplateResult {
     const name = isolateTemplate(item.name.text, { figure: item.name.figure });

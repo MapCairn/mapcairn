@@ -9,7 +9,10 @@
   "linter": {
     "enabled": true,
     "domains": {
-      "react": "recommended",
+      // Biome turns the React rules on for a package that depends on React,
+      // so they are switched on for the code that is React (the override
+      // below).
+      "react": "none",
       "test": "recommended",
       // Biome turns the Playwright rules on for a package that depends on
       // Playwright, and they match any call named describe or test, so they
@@ -18,10 +21,6 @@
     },
     "rules": {
       "preset": "recommended",
-      "correctness": {
-        "noReactPropAssignments": "error",
-        "useExhaustiveDependencies": "warn"
-      },
       "a11y": {
         "noAriaHiddenOnFocusable": "error",
         "noNoninteractiveElementInteractions": "error",
@@ -168,7 +167,6 @@
         "noDocumentCookie": "error",
         "noDuplicateDependencies": "error",
         "noImportCycles": "error",
-        "noLeakedRender": "error",
         "noShadow": "error"
       },
       "style": {
@@ -185,85 +183,6 @@
               "location": "URL state belongs in the UrlState adapter. Use the useUrlState hook.",
               "history": "URL state belongs in the UrlState adapter. Use the useUrlState hook."
             }
-          }
-        },
-        "noRestrictedImports": {
-          "level": "error",
-          "options": {
-            "paths": {
-              "@phosphor-icons/react": {
-                "importNames": ["default"],
-                "message": "Import Phosphor icons by name from the package root: import { MagnifyingGlass } from \"@phosphor-icons/react\"."
-              }
-            },
-            "patterns": [
-              {
-                "group": ["@phosphor-icons/react"],
-                "importNamePattern": "([*]|default)",
-                "message": "Import Phosphor icons by name from the package root: import { MagnifyingGlass } from \"@phosphor-icons/react\". Namespace and default imports defeat tree shaking."
-              },
-              {
-                "group": [
-                  "@phosphor-icons/react/*",
-                  "@phosphor-icons/core",
-                  "@phosphor-icons/core/*",
-                  "@phosphor-icons/webcomponents",
-                  "@phosphor-icons/webcomponents/*",
-                  "@phosphor-icons/vue",
-                  "@phosphor-icons/vue/*",
-                  "@phosphor-icons/web",
-                  "@phosphor-icons/web/*",
-                  "phosphor-react"
-                ],
-                "message": "Only the root of @phosphor-icons/react is allowed: no deep or sibling icon packages."
-              },
-              {
-                "group": [
-                  "react-icons",
-                  "react-icons/*",
-                  "@heroicons/*",
-                  "heroicons",
-                  "@tabler/icons*",
-                  "lucide-react",
-                  "lucide-react/*",
-                  "lucide",
-                  "lucide/*",
-                  "lucide-static",
-                  "lucide-static/*",
-                  "lucide-vue*",
-                  "lucide-svelte",
-                  "lucide-solid",
-                  "lucide-preact",
-                  "lucide-angular",
-                  "@fortawesome/*",
-                  "@mui/icons-material",
-                  "@mui/icons-material/*",
-                  "@radix-ui/react-icons",
-                  "react-feather",
-                  "feather-icons",
-                  "@iconify/*",
-                  "@iconify-icons/*",
-                  "@primer/octicons*",
-                  "@carbon/icons*",
-                  "@ant-design/icons*",
-                  "bootstrap-icons",
-                  "react-bootstrap-icons",
-                  "remixicon",
-                  "@remixicon/*",
-                  "ionicons",
-                  "ionicons/*",
-                  "@fluentui/react-icons",
-                  "material-icons",
-                  "@material-design-icons/*",
-                  "@material-symbols/*",
-                  "boxicons",
-                  "simple-icons",
-                  "@iconscout/*",
-                  "grommet-icons"
-                ],
-                "message": "@phosphor-icons/react is the only icon package."
-              }
-            ]
           }
         },
         "useBlockStatements": "error",
@@ -310,6 +229,109 @@
     }
   },
   "overrides": [
+    {
+      // The React rules, and the icon-package restrictions that go with the
+      // React icon package, serve the code that is still React: the host, the
+      // documentation site and the example app. No SDK package imports React
+      // (`npm run noreact:check` and `packages/core/src/lint/noReact.test.ts`).
+      "includes": [
+        "packages/web/**",
+        "sites/docs/**",
+        "examples/embed/**",
+        "scripts/release/consumer/**"
+      ],
+      "linter": {
+        "domains": { "react": "recommended" },
+        "rules": {
+          "correctness": {
+            "noReactPropAssignments": "error",
+            "useExhaustiveDependencies": "warn"
+          },
+          "suspicious": { "noLeakedRender": "error" },
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@phosphor-icons/react": {
+                    "importNames": ["default"],
+                    "message": "Import Phosphor icons by name from the package root: import { MagnifyingGlass } from \"@phosphor-icons/react\"."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["@phosphor-icons/react"],
+                    "importNamePattern": "([*]|default)",
+                    "message": "Import Phosphor icons by name from the package root: import { MagnifyingGlass } from \"@phosphor-icons/react\". Namespace and default imports defeat tree shaking."
+                  },
+                  {
+                    "group": [
+                      "@phosphor-icons/react/*",
+                      "@phosphor-icons/core",
+                      "@phosphor-icons/core/*",
+                      "@phosphor-icons/webcomponents",
+                      "@phosphor-icons/webcomponents/*",
+                      "@phosphor-icons/vue",
+                      "@phosphor-icons/vue/*",
+                      "@phosphor-icons/web",
+                      "@phosphor-icons/web/*",
+                      "phosphor-react"
+                    ],
+                    "message": "Only the root of @phosphor-icons/react is allowed: no deep or sibling icon packages."
+                  },
+                  {
+                    "group": [
+                      "react-icons",
+                      "react-icons/*",
+                      "@heroicons/*",
+                      "heroicons",
+                      "@tabler/icons*",
+                      "lucide-react",
+                      "lucide-react/*",
+                      "lucide",
+                      "lucide/*",
+                      "lucide-static",
+                      "lucide-static/*",
+                      "lucide-vue*",
+                      "lucide-svelte",
+                      "lucide-solid",
+                      "lucide-preact",
+                      "lucide-angular",
+                      "@fortawesome/*",
+                      "@mui/icons-material",
+                      "@mui/icons-material/*",
+                      "@radix-ui/react-icons",
+                      "react-feather",
+                      "feather-icons",
+                      "@iconify/*",
+                      "@iconify-icons/*",
+                      "@primer/octicons*",
+                      "@carbon/icons*",
+                      "@ant-design/icons*",
+                      "bootstrap-icons",
+                      "react-bootstrap-icons",
+                      "remixicon",
+                      "@remixicon/*",
+                      "ionicons",
+                      "ionicons/*",
+                      "@fluentui/react-icons",
+                      "material-icons",
+                      "@material-design-icons/*",
+                      "@material-symbols/*",
+                      "boxicons",
+                      "simple-icons",
+                      "@iconscout/*",
+                      "grommet-icons"
+                    ],
+                    "message": "@phosphor-icons/react is the only icon package."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "includes": [
         "**/*.test.ts",

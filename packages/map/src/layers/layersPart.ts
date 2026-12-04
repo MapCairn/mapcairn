@@ -15,7 +15,7 @@ export interface LayersPartValues
       "intro" | "onShowOnMap" | "map" | "reducedMotion" | "saver"
     >,
     Partial<Pick<LayersInputs, "formatters" | "showTurnOffAll">> {
-  /** The layers state, from `useDataLayersOf`. Without it there is no part. */
+  /** The layers state, from `createDataLayersReader`. Without it there is no part. */
   readonly layers?: DataLayers;
   /** Whether the device says it is online. Anything but false counts as online. */
   readonly online?: boolean;

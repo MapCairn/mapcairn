@@ -56,8 +56,7 @@ export type LeafKey = {
  * A part that is one private element and nothing else: which element it is,
  * the class on its box and how its properties are set from the part's props.
  * It is plain data and a function, with no React and no DOM of its own, so
- * the React component `Leaf` draws it today and an owner that is not React
- * will be able to: make the element named `element` in `PrivateElementTags`,
+ * any owner can draw it: make the element named `element` in `PrivateElementTags`,
  * give it `className`, call `configure`, then `flush` it. `configure` takes
  * the class of the element the key names, so a part cannot set another
  * element's properties.

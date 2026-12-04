@@ -38,7 +38,7 @@ export interface LayerKeyTemplateOptions {
 export type LayerKeyLayout = "wrap" | "stacked";
 
 /**
- * A layer's key as a Lit template, the React `LayerKey`'s twin: one row for
+ * A layer's key as a Lit template: one row for
  * each colour, shape or class its style draws, with the same glyph the map
  * uses and the words for it, side by side where they fit or one to a line
  * (`layout`). The list holds only its rows, so no text sits between them.

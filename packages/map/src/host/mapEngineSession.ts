@@ -8,7 +8,7 @@ import {
   type MapProjection,
   type ViewState,
 } from "@mapcairn/core";
-import type { MapContextValue } from "./MapContext";
+import type { MapContextValue } from "./mapContextValue";
 
 /** Zoom differences below this count as equal when deciding whether a limit is reached. */
 const ZOOM_EPSILON = 1e-6;
@@ -85,8 +85,8 @@ export interface MapEngineSession {
   /**
    * Takes what is true now: a new basemap, motion or shape is applied at once.
    * The snapshot takes a new projection or basemap in this call, so a reader
-   * that calls it after drawing (React's layout effect) draws the old shape for
-   * one render before the synchronous re-render that shows the new one.
+   * that calls it after drawing draws the old shape for one render before
+   * the synchronous re-render that shows the new one.
    */
   update(inputs: MapEngineInputs): void;
   /**

@@ -162,7 +162,7 @@ export interface ShapeGlyphGeometry {
 
 /**
  * The start of the `id` of a hatching pattern, from an id that is unique on the
- * page (a React `useId`, or an element's heading id). A colon is dropped,
+ * page (such as an element's heading id). A colon is dropped,
  * because it breaks a `url(#...)` reference.
  */
 export function hatchPrefix(uniqueId: string): string {

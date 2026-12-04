@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { vanillaExtractPlugin } from "@vanilla-extract/vite-plugin";
-import react from "@vitejs/plugin-react";
 import {
   defaultClientConditions,
   defaultServerConditions,
@@ -9,7 +8,7 @@ import {
 } from "vite";
 
 export default defineConfig({
-  plugins: [vanillaExtractPlugin(), react()],
+  plugins: [vanillaExtractPlugin()],
   // Resolve the SDK packages to their source, so tests run what is written.
   // A set list replaces Vite's defaults, so they are spread back in.
   resolve: { conditions: ["@mapcairn/source", ...defaultClientConditions] },
