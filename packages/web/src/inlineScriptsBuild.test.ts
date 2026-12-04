@@ -460,7 +460,33 @@ describe.skipIf(
     30_000,
   );
 
-  describe.each(["/privacy", "/no-such-page"])(
+  /**
+   * The classes a page may carry although no stylesheet has a rule for them: a
+   * recipe variant with no declarations makes a class and no rule. The map's
+   * skeleton writes the IconButton's `pressed: false` variant
+   * (`packages/map/src/ui/IconButton/IconButton.css.ts`), whose build class is
+   * this one. Any other class without a rule is a fault; if the build renames
+   * this class, the test names the new one and this line follows it.
+   */
+  const KNOWN_CLASSES_WITHOUT_A_RULE: ReadonlySet<string> = new Set([
+    "_11r1f1s4",
+  ]);
+
+  /** A page's markup as an inert fragment, so it can be read by its elements. */
+  function parseHtml(html: string): DocumentFragment {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    return template.content;
+  }
+
+  /**
+   * What a page must not load. The playground loads the map's elements chunk,
+   * which it needs; no page loads React or the UI vendor chunk.
+   */
+  const FORBIDDEN_CHUNKS = (page: string): RegExp =>
+    page === "/map" ? /react|ui-vendor/ : /react|ui-vendor|elements/;
+
+  describe.each(["/privacy", "/no-such-page", "/map"])(
     "%s: the files it names",
     (page) => {
       /** The static assets the Cloudflare build wrote, served from `/`. */
@@ -468,9 +494,12 @@ describe.skipIf(
 
       /** The site-relative asset URLs a page's `href` and `src` attributes name. */
       function assetUrls(html: string): string[] {
-        return [...html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)].map(
-          ([, url]) => url ?? "",
-        );
+        return [...parseHtml(html).querySelectorAll("[href], [src]")]
+          .flatMap((element) => [
+            element.getAttribute("href"),
+            element.getAttribute("src"),
+          ])
+          .filter((url): url is string => url?.startsWith("/assets/") === true);
       }
 
       it("names only files that exist in the static assets", async () => {
@@ -488,23 +517,29 @@ describe.skipIf(
           .filter((url) => url.endsWith(".css"))
           .map((url) => readFileSync(join(assetsRoot, url), "utf8"))
           .join("\n");
-        const used = [...html.matchAll(/ class="([^"]+)"/g)].flatMap(
-          ([, names]) => (names ?? "").split(/\s+/),
+        const names = [...parseHtml(html).querySelectorAll("[class]")].flatMap(
+          (element) => (element.getAttribute("class") ?? "").split(/\s+/),
         );
-        expect(used.length).toBeGreaterThan(0);
-        expect(used.filter((name) => !css.includes(`.${name}`))).toEqual([]);
+        expect(names.length).toBeGreaterThan(0);
+        const faults = names.filter(
+          (name) =>
+            !css.includes(`.${name}`) &&
+            !KNOWN_CLASSES_WITHOUT_A_RULE.has(name),
+        );
+        expect(faults).toEqual([]);
       });
 
       it("loads no React and no framework chunk", async () => {
         const html = await (await render(page)).text();
         const named = assetUrls(html).filter((url) => url.endsWith(".js"));
-        expect(
-          named.filter((url) => /react|ui-vendor|elements/.test(url)),
-        ).toEqual([]);
+        const forbidden = FORBIDDEN_CHUNKS(page);
+        expect(named.filter((url) => forbidden.test(url))).toEqual([]);
         const code = named
           .map((url) => readFileSync(join(assetsRoot, url), "utf8"))
           .join("\n");
-        expect(code).not.toMatch(/from\s*["'][^"']*(react|ui-vendor|elements)/);
+        expect(code).not.toMatch(
+          new RegExp(`from\\s*["'][^"']*(${forbidden.source})`),
+        );
       });
     },
   );

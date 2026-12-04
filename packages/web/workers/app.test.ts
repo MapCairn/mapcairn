@@ -25,7 +25,7 @@ describe("worker fetch handler", () => {
 
   it("passes requests on the new domain through to the request handler unchanged", async () => {
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/map");
+    const request = new Request("https://mapcairn.com/__manifest");
     const response = await workerModule.default.fetch(request);
     expect(response.status).toBe(200);
   });
@@ -84,7 +84,7 @@ describe("worker fetch handler", () => {
 
   it("passes the request through to the request handler unmodified", async () => {
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/map");
+    const request = new Request("https://mapcairn.com/__manifest");
 
     await workerModule.default.fetch(request);
 
@@ -99,7 +99,7 @@ describe("worker fetch handler", () => {
     const error = new Error("boom");
     requestHandlerMock.mockRejectedValueOnce(error);
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/map");
+    const request = new Request("https://mapcairn.com/__manifest");
 
     const response = await workerModule.default.fetch(request);
 
@@ -113,7 +113,7 @@ describe("worker fetch handler", () => {
       "../src/constants/securityHeaders"
     );
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/map");
+    const request = new Request("https://mapcairn.com/__manifest");
 
     const response = await workerModule.default.fetch(request);
 
@@ -133,7 +133,7 @@ describe("worker fetch handler", () => {
       }),
     );
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/map");
+    const request = new Request("https://mapcairn.com/__manifest");
 
     const response = await workerModule.default.fetch(request);
 
@@ -149,7 +149,7 @@ describe("worker fetch handler", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     requestHandlerMock.mockRejectedValueOnce(new Error("boom"));
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/map");
+    const request = new Request("https://mapcairn.com/__manifest");
 
     const response = await workerModule.default.fetch(request);
 
@@ -177,7 +177,7 @@ describe("worker fetch handler", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/map"),
+      new Request("https://mapcairn.com/__manifest"),
     );
 
     expect(response.status).toBe(500);
@@ -432,7 +432,7 @@ describe("worker fetch handler on mapcairn.com for the old documentation path", 
     expect(requestHandlerMock).not.toHaveBeenCalled();
   });
 
-  it("serves every other page itself", async () => {
+  it("serves the playground itself, without React Router", async () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
@@ -440,7 +440,7 @@ describe("worker fetch handler on mapcairn.com for the old documentation path", 
     );
 
     expect(response.status).toBe(200);
-    expect(requestHandlerMock).toHaveBeenCalledTimes(1);
+    expect(requestHandlerMock).not.toHaveBeenCalled();
   });
 });
 
@@ -473,12 +473,16 @@ describe("the build's mode and dev flag", () => {
     expect(requestHandlerMock).not.toHaveBeenCalled();
   });
 
-  it("hands the style guide to React Router in an e2e build, and gives it the mode", async () => {
+  it("serves the style guide itself in an e2e build, and gives React Router the mode", async () => {
     const worker = await workerIn("e2e", false);
 
-    await worker.fetch(new Request("https://mapcairn.com/design"));
+    const response = await worker.fetch(
+      new Request("https://mapcairn.com/design"),
+    );
 
-    expect(requestHandlerMock).toHaveBeenCalledTimes(1);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("MAPCAIRN_DESIGN_GUIDE_MARKER");
+    expect(requestHandlerMock).not.toHaveBeenCalled();
     expect(createRequestHandlerMock).toHaveBeenCalledWith(
       expect.any(Function),
       "e2e",

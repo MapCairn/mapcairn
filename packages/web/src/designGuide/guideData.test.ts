@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+
 import { readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { compositeOver, contrastRatio, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { APP_ICONS } from "./appIcons";
+import { APP_ICONS, appIconPath } from "./appIcons";
 import {
   CONTRAST_PAIRS,
   colourRoleRows,
@@ -189,10 +191,39 @@ function importedIconNames(): string[] {
   return [...names].sort();
 }
 
+/** A Phosphor component name as its asset's file name: `CaretDown` is `caret-down`. */
+function kebabCase(name: string): string {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
+    .toLowerCase();
+}
+
 describe("APP_ICONS", () => {
   it("is exactly the set of Phosphor icons the app imports", () => {
     const names = importedIconNames();
     expect(names.length).toBeGreaterThan(10);
     expect(Object.keys(APP_ICONS).sort()).toEqual(names);
+  });
+
+  it("holds, for each icon, the path of its regular weight in the Phosphor package", () => {
+    const require = createRequire(import.meta.url);
+    for (const [name, pathData] of Object.entries(APP_ICONS)) {
+      const file = require.resolve(
+        `@phosphor-icons/core/assets/regular/${kebabCase(name)}.svg`,
+      );
+      const paths = [...readFileSync(file, "utf8").matchAll(/ d="([^"]+)"/g)];
+      expect(
+        paths.map((match) => match[1]),
+        name,
+      ).toEqual([pathData]);
+    }
+  });
+
+  it("gives the path of a named icon and refuses a name the app does not use", () => {
+    expect(appIconPath("Check")).toBe(APP_ICONS.Check);
+    expect(() => appIconPath("Nonexistent")).toThrow(
+      /no icon named Nonexistent/,
+    );
   });
 });

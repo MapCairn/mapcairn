@@ -15,7 +15,9 @@ const NOTICE = "The map could not start. Reload the page to try again.";
 
 /**
  * Holds back the elements chunk, as a slow connection would, until the
- * returned function lets it arrive.
+ * returned function lets it arrive. The page asks for the chunk before its
+ * `load` event, and WebKit holds that event until the chunk arrives, so a
+ * test that holds the chunk waits for `domcontentloaded` instead.
  */
 async function holdElementsChunk(page: Page): Promise<() => void> {
   let release: () => void = () => undefined;
@@ -63,7 +65,7 @@ test.describe("the interface's own chunk", () => {
     mapPage,
   }) => {
     const release = await holdElementsChunk(page);
-    await page.goto("/map");
+    await page.goto("/map", { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("map-placeholder")).toBeVisible();
     await expect(page.getByTestId("chrome-skeleton")).toBeVisible();
     await expect(page.getByTestId("map-host")).toHaveCount(0);
@@ -92,7 +94,7 @@ test.describe("the interface's own chunk", () => {
   }) => {
     await page.clock.install();
     await holdElementsChunk(page);
-    await page.goto("/map");
+    await page.goto("/map", { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("chrome-skeleton")).toBeVisible();
 
     await page.clock.runFor(ELEMENTS_LOAD_TIMEOUT_MS - TIMER_SLACK_MS * 5);

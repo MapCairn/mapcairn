@@ -9,9 +9,8 @@ const BRAND_NAME = "MapCairn";
 
 /**
  * The MapCairn cairn: four uneven stones, each resting on the one below,
- * decorative and hidden from assistive technology. It is the Worker's
- * counterpart of the mark in `app/Brand.tsx`, which the map page still draws
- * through React.
+ * decorative and hidden from assistive technology. The product page and the
+ * playground's brand template both draw it.
  */
 function BrandMark() {
   return (

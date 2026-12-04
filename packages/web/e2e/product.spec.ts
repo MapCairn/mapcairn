@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
 import { DOCS_URL } from "../src/constants/siteConfig";
 import { expect, test } from "./fixtures";
@@ -21,6 +18,9 @@ import {
  */
 
 const SITE = "https://mapcairn.com";
+
+/** The files only the playground loads: its page entry and the map's elements chunk. */
+const PLAYGROUND_FILES = /\/(page-map|elements)-/;
 
 /** Phone first, then desktop: the sizes the page is checked at. */
 const VIEWPORTS = [
@@ -49,26 +49,31 @@ test.describe("the product page", () => {
       requests.filter((url) => /maplibre/i.test(url)),
       "map engine requests",
     ).toEqual([]);
-    // The app layout (the services, every adapter and layer definition) and
-    // the map route are their own chunks and stylesheets; none of them loads.
-    // The browser holds only the routes it has found so far, so read the
-    // build's own manifest, which `npm run start` served.
-    const appFiles = appLayoutFiles();
-    expect(appFiles.length).toBeGreaterThan(2);
-    // The stylesheets the page itself links (the tokens and the style modules
-    // of the host's own parts) are shared with the app by design.
-    const ownStyles = await page
-      .locator('link[rel="stylesheet"]')
-      .evaluateAll((links) =>
-        links.map((link) => new URL((link as HTMLLinkElement).href).pathname),
-      );
-    expect(ownStyles.length).toBeGreaterThan(0);
+    // The playground's entry (the services, every adapter and layer
+    // definition) and the map's elements are chunks and stylesheets of their
+    // own, named for the page and the package; none of them loads.
     const paths = requests.map((url) => new URL(url).pathname);
-    for (const file of appFiles.filter((path) => !ownStyles.includes(path))) {
-      expect(paths, file).not.toContain(file);
-    }
+    expect(
+      paths.filter((path) => PLAYGROUND_FILES.test(path)),
+      "the playground's files",
+    ).toEqual([]);
     await expect(page.getByTestId("map-host")).toHaveCount(0);
     await expect(page.locator('link[rel="preconnect"]')).toHaveCount(0);
+  });
+
+  test("the check for the playground's files is not vacuous: the playground itself requests both", async ({
+    page,
+  }) => {
+    const requests: string[] = [];
+    page.on("request", (request) =>
+      requests.push(new URL(request.url()).pathname),
+    );
+
+    await page.goto("/map", { waitUntil: "domcontentloaded" });
+
+    await expect
+      .poll(() => requests.filter((path) => PLAYGROUND_FILES.test(path)).length)
+      .toBeGreaterThanOrEqual(2);
   });
 
   test("stays put for a plain address and for its own anchors", async ({
@@ -1523,32 +1528,42 @@ test.describe("the product page", () => {
 });
 
 test.describe("scripts", () => {
-  /** The page's markup as the server sends it. */
-  async function markup(
-    request: import("@playwright/test").APIRequestContext,
-    path: string,
-  ) {
-    return (await request.get(path)).text();
+  /** The scripts, preloads and router context of the page at `path`, read from its DOM. */
+  async function scriptsOf(page: Page, path: string) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    return page.evaluate(() => ({
+      scripts: [...document.querySelectorAll("script[src]")].map(
+        (script) => script.getAttribute("src") ?? "",
+      ),
+      preloads: document.querySelectorAll('link[rel="modulepreload"]').length,
+      routerContext: document.documentElement.outerHTML.includes(
+        "__reactRouterContext",
+      ),
+    }));
   }
 
-  test("the product page loads no script file and lists no preloads, the map and privacy pages keep theirs", async ({
-    request,
+  test("the product page loads no script file and lists no preloads, the map and privacy pages keep theirs and carry no router context", async ({
+    page,
   }) => {
-    const product = await markup(request, "/");
-    expect(product).not.toMatch(/<script\b[^>]*\ssrc=/);
-    expect(product).not.toContain('rel="modulepreload"');
-    expect(product).not.toContain("__reactRouterContext");
+    const product = await scriptsOf(page, "/");
+    expect(product.scripts).toEqual([]);
+    expect(product.preloads).toBe(0);
+    expect(product.routerContext).toBe(false);
 
-    const map = await markup(request, "/map");
-    expect(map).toContain('rel="modulepreload"');
-    expect(map).toContain("__reactRouterContext");
+    // The Worker renders the playground and the privacy page itself: the one
+    // script of each is its own entry, with its preloads, and neither carries
+    // a React Router context.
+    const map = await scriptsOf(page, "/map");
+    expect(map.preloads).toBeGreaterThan(0);
+    expect(map.scripts).toHaveLength(1);
+    expect(map.scripts[0]).toMatch(/^\/assets\/js\/page-map-/);
+    expect(map.routerContext).toBe(false);
 
-    // The Worker renders the privacy page itself: its one script is its own
-    // entry, with its preloads, and it carries no React Router context.
-    const privacy = await markup(request, "/privacy");
-    expect(privacy).toContain('rel="modulepreload"');
-    expect(privacy).toMatch(/<script\b[^>]*\ssrc="\/assets\/js\/page-privacy-/);
-    expect(privacy).not.toContain("__reactRouterContext");
+    const privacy = await scriptsOf(page, "/privacy");
+    expect(privacy.preloads).toBeGreaterThan(0);
+    expect(privacy.scripts).toHaveLength(1);
+    expect(privacy.scripts[0]).toMatch(/^\/assets\/js\/page-privacy-/);
+    expect(privacy.routerContext).toBe(false);
   });
 });
 
@@ -1634,31 +1649,6 @@ test.describe("the product page @a11y", () => {
     });
   });
 });
-
-/**
- * The app layout's and the map route's own chunks and stylesheets, from the
- * build's route manifest: the files that hold the services, every adapter and
- * layer definition, and the map. A stylesheet the product page links itself is
- * shared with them; the caller leaves those out.
- */
-function appLayoutFiles(): string[] {
-  // `cf build` writes the client assets under `.cloudflare/output`, in a
-  // folder named for the Build Output version, so find the manifest by name.
-  const output = fileURLToPath(
-    new URL("../.cloudflare/output", import.meta.url),
-  );
-  const manifestFile = readdirSync(output, { recursive: true })
-    .map(String)
-    .find((path) => /(^|[\\/])assets[\\/]manifest-[^\\/]+\.js$/.test(path));
-  const source = readFileSync(join(output, manifestFile ?? ""), "utf8");
-  const manifest = JSON.parse(
-    source.slice(source.indexOf("=") + 1).replace(/;\s*$/, ""),
-  ) as { routes: Record<string, { module: string; css?: string[] }> };
-  return ["routes/app", "routes/map"].flatMap((id) => [
-    manifest.routes[id]?.module ?? "",
-    ...(manifest.routes[id]?.css ?? []),
-  ]);
-}
 
 /** A hash as a literal piece of a regular expression. */
 function literally(text: string): string {

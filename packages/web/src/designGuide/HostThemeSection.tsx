@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import * as styles from "./DesignGuide.css";
@@ -18,14 +19,14 @@ export const PROBE_IDS = [
  */
 function Probe({ testId }: { readonly testId: (typeof PROBE_IDS)[number] }) {
   return (
-    <li className={styles.probe} data-testid={testId}>
-      <span className={styles.probeAccent} data-probe="accent">
+    <li class={styles.probe} data-testid={testId}>
+      <span class={styles.probeAccent} data-probe="accent">
         Accent
       </span>
-      <span className={styles.probeTint} data-probe="tint">
+      <span class={styles.probeTint} data-probe="tint">
         Tint
       </span>
-      <p className={styles.probePanel} data-probe="panel">
+      <p class={styles.probePanel} data-probe="panel">
         Surface and text
       </p>
     </li>
@@ -45,7 +46,7 @@ export function HostThemeSection() {
       title="Host themes"
       intro="Four boxes that read the tokens, so a theme made by createThemeStylesheet shows in the box it is scoped to and in no other. The browser tests link the stylesheets of the host themes this site serves in development and test builds."
     >
-      <ul className={styles.grid}>
+      <ul class={styles.grid}>
         {PROBE_IDS.map((id) => (
           <Probe key={id} testId={id} />
         ))}

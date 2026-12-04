@@ -1,56 +1,39 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  createFakeServices,
-  FakeDevicePreferences,
-  type FakeServices,
-} from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-import { HostProvider } from "../host/HostProvider";
+import { cleanup, screen, within } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { renderFragment } from "../server/render";
 import { APP_ICONS } from "./appIcons";
 import {
   DESIGN_GUIDE_MARKER,
   DesignGuide,
   GUIDE_SECTIONS,
 } from "./DesignGuide";
-import type { FontGateResult } from "./fontGate";
 import { CONTRAST_PAIRS } from "./guideData";
 
 vi.setConfig({ testTimeout: 20_000 });
 
-vi.mock("@mapcairn/map", async (importOriginal) =>
-  (await import("./mapElementStandIn")).withStandInElement(
-    await importOriginal<object>(),
-  ),
-);
+let html = "";
 
-const loaded = (): Promise<FontGateResult> =>
-  Promise.resolve({ loaded: true, reason: "" });
-
-function providers(services: FakeServices, children: ReactNode) {
-  return <HostProvider services={services}>{children}</HostProvider>;
+/** Puts the server's markup for the guide in the document, as the browser receives it. */
+function renderGuide(): void {
+  document.body.innerHTML = html;
 }
 
-async function renderGuide(
-  checkFont: () => Promise<FontGateResult> = loaded,
-): Promise<FakeServices> {
-  const services = createFakeServices({
-    preferences: new FakeDevicePreferences({ finePointer: true }),
-  });
-  render(providers(services, <DesignGuide checkFont={checkFont} />));
-  await act(async () => {
-    await Promise.resolve();
-  });
-  return services;
-}
+beforeAll(async () => {
+  html = await renderFragment(<DesignGuide />);
+});
+
+afterEach(() => {
+  cleanup();
+  document.body.innerHTML = "";
+});
 
 describe("DesignGuide", () => {
-  it("has one h1, a main landmark and a navigation landmark", async () => {
-    await renderGuide();
+  it("has one h1, a main landmark and a navigation landmark", () => {
+    renderGuide();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("main")).toBeInTheDocument();
     expect(
@@ -58,8 +41,8 @@ describe("DesignGuide", () => {
     ).toBeInTheDocument();
   });
 
-  it("links to every section from the nav, and each section has its heading", async () => {
-    await renderGuide();
+  it("links to every section from the nav, and each section has its heading", () => {
+    renderGuide();
     const nav = screen.getByRole("navigation", { name: "On this page" });
     for (const section of GUIDE_SECTIONS) {
       expect(
@@ -73,8 +56,8 @@ describe("DesignGuide", () => {
     }
   });
 
-  it("renders the marker the build check looks for", async () => {
-    await renderGuide();
+  it("renders the marker the build check looks for", () => {
+    renderGuide();
     expect(DESIGN_GUIDE_MARKER).toBe("MAPCAIRN_DESIGN_GUIDE_MARKER");
     expect(screen.getByRole("main")).toHaveAttribute(
       "data-design-guide",
@@ -82,8 +65,8 @@ describe("DesignGuide", () => {
     );
   });
 
-  it("shows every colour role with light and dark hex values", async () => {
-    await renderGuide();
+  it("shows every colour role with light and dark hex values", () => {
+    renderGuide();
     const colour = screen.getByRole("region", { name: "Colour" });
     for (const role of tokenValues.colourRoleNames) {
       expect(within(colour).getByTestId(`colour-${role}`)).toHaveTextContent(
@@ -95,8 +78,8 @@ describe("DesignGuide", () => {
     );
   });
 
-  it("lists every contrast pair, all passing", async () => {
-    await renderGuide();
+  it("lists every contrast pair, all passing", () => {
+    renderGuide();
     const table = screen.getByRole("table", { name: /contrast/i });
     // One header row plus one row per pair.
     expect(within(table).getAllByRole("row")).toHaveLength(
@@ -108,8 +91,8 @@ describe("DesignGuide", () => {
     );
   });
 
-  it("shows the type scale, spacing, radii, elevation, motion and z layers from the tokens", async () => {
-    await renderGuide();
+  it("shows the type scale, spacing, radii, elevation, motion and z layers from the tokens", () => {
+    renderGuide();
     const type = screen.getByRole("region", { name: "Type" });
     for (const name of Object.keys(tokenValues.typeScale)) {
       expect(within(type).getByTestId(`type-${name}`)).toBeInTheDocument();
@@ -137,8 +120,8 @@ describe("DesignGuide", () => {
     ).toEqual([...tokenValues.zLayerOrder]);
   });
 
-  it("shows the brand mark and name, the mark decorative", async () => {
-    await renderGuide();
+  it("shows the brand mark and name, the mark decorative", () => {
+    renderGuide();
     const brand = screen.getByRole("region", { name: "Brand" });
     expect(within(brand).getAllByTestId("brand-mark").length).toBeGreaterThan(
       0,
@@ -151,27 +134,27 @@ describe("DesignGuide", () => {
     }
   });
 
-  it("draws every icon the app uses, with its name", async () => {
-    await renderGuide();
+  it("draws every icon the app uses, with its name", () => {
+    renderGuide();
     const icons = screen.getByRole("region", { name: "Icons" });
     for (const name of Object.keys(APP_ICONS)) {
       expect(within(icons).getByText(name)).toBeInTheDocument();
     }
   });
 
-  it("draws one map element with its label, the host's services and message store", async () => {
-    const services = await renderGuide();
+  it("leaves one box for the map element, labelled for the script to read, with its loading text", () => {
+    renderGuide();
     const section = screen.getByRole("region", { name: "Map element" });
-    const elements = section.querySelectorAll("mapcairn-map");
-    expect(elements).toHaveLength(1);
-    const element = elements[0] as HTMLElement & { services: unknown };
-    expect(element.getAttribute("label")).toBe("Example map");
-    expect(element.services).toBe(services);
+    const slots = section.querySelectorAll("[data-example-map]");
+    expect(slots).toHaveLength(1);
+    expect(slots[0]?.getAttribute("data-label")).toBe("Example map");
+    expect(slots[0]).toHaveTextContent("Loading the map");
+    expect(section.querySelectorAll("mapcairn-map")).toHaveLength(0);
     expect(screen.getAllByRole("main")).toHaveLength(1);
   });
 
-  it("draws four host-theme probes, each with an accent, a tint and a panel", async () => {
-    await renderGuide();
+  it("draws four host-theme probes, each with an accent, a tint and a panel", () => {
+    renderGuide();
     const section = screen.getByRole("region", { name: "Host themes" });
     for (const id of ["green", "brown", "sage", "plain"]) {
       const probe = within(section).getByTestId(`probe-${id}`);
@@ -183,8 +166,8 @@ describe("DesignGuide", () => {
     }
   });
 
-  it("shows no primitive of the SDK, whose states are shown on the fixture page", async () => {
-    await renderGuide();
+  it("shows no primitive of the SDK, whose states are shown on the fixture page", () => {
+    renderGuide();
     const main = screen.getByRole("main");
     expect(within(main).queryByRole("switch")).toBeNull();
     expect(within(main).queryByRole("slider")).toBeNull();
@@ -194,59 +177,41 @@ describe("DesignGuide", () => {
     ).toBeNull();
   });
 
-  it("stores the theme choice through the settings service", async () => {
-    const services = await renderGuide();
-    const group = screen.getByRole("radiogroup", { name: "Theme" });
-    fireEvent.click(within(group).getByRole("radio", { name: "Dark" }));
-    expect(services.settings.get().theme).toBe("dark");
-    expect(within(group).getByRole("radio", { name: "Dark" })).toBeChecked();
+  it("leaves the theme control for the script, with its loading text", () => {
+    renderGuide();
+    const slot = document.querySelector("[data-theme-control]");
+    expect(slot).toHaveTextContent("Loading the theme control");
+    expect(screen.queryByRole("radiogroup")).toBeNull();
   });
 
-  it("starts with the stored theme choice selected", async () => {
-    const services = createFakeServices();
-    services.settings.set({ theme: "light" });
-    render(providers(services, <DesignGuide checkFont={loaded} />));
-    await act(async () => {
-      await Promise.resolve();
-    });
-    const group = screen.getByRole("radiogroup", { name: "Theme" });
-    expect(within(group).getByRole("radio", { name: "Light" })).toBeChecked();
-  });
-
-  it("reports the font as loaded, visibly and as data", async () => {
-    await renderGuide();
+  it("starts the font check as pending, in words and as data", () => {
+    renderGuide();
     const gate = screen.getByTestId("font-gate");
-    expect(gate).toHaveAttribute("data-font-loaded", "true");
-    expect(gate).toHaveTextContent("IBM Plex Sans loaded");
+    expect(gate).toHaveAttribute("data-font-loaded", "pending");
+    expect(gate).toHaveTextContent("Checking which font is rendering");
   });
 
-  it("reports a font that did not load", async () => {
-    await renderGuide(() =>
-      Promise.resolve({ loaded: false, reason: "Weight 600 is not loaded." }),
+  it("makes its skip link move focus to the main landmark", () => {
+    renderGuide();
+    const link = screen.getByRole("link", { name: "Skip to content" });
+    expect(link).toHaveAttribute("href", "#design-guide-main");
+    expect(link).toHaveAttribute("data-skip-link");
+    expect(document.getElementById("design-guide-main")).toBe(
+      screen.getByRole("main"),
     );
-    const gate = screen.getByTestId("font-gate");
-    expect(gate).toHaveAttribute("data-font-loaded", "false");
-    expect(gate).toHaveTextContent("IBM Plex Sans did not load");
-    expect(gate).toHaveTextContent("Weight 600 is not loaded.");
   });
 });
 
-describe("DesignGuide on the server", () => {
-  const html = renderToString(
-    providers(
-      createFakeServices(),
-      <DesignGuide checkFont={() => new Promise(() => undefined)} />,
-    ),
-  );
-
-  it("renders with no style attributes, which the CSP would block", () => {
-    expect(html).not.toMatch(/\sstyle=/);
+describe("DesignGuide as the server writes it", () => {
+  it("has no style attributes, which the CSP would block", () => {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    expect(template.content.querySelector("[style]")).toBeNull();
   });
 
-  it("renders the sections and the font check as pending", () => {
+  it("has every section", () => {
     for (const section of GUIDE_SECTIONS) {
       expect(html).toContain(`id="${section.id}"`);
     }
-    expect(html).toContain('data-font-loaded="pending"');
   });
 });

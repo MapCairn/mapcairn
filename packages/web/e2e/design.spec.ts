@@ -28,8 +28,8 @@ async function settleMap(mapPage: MapPage): Promise<void> {
  * The living style guide at /design. It exists only in development and e2e
  * builds; that a production build has no such route is proven by the build
  * itself (`npm run build` runs scripts/verifyNoTestSeam.mjs, which fails if
- * the page's marker is in the bundle) and by `src/designGuideRoutes.test.ts`,
- * which loads the route table in production mode. Serving a second,
+ * the page's marker is in the bundle) and by `src/server/designGuide.test.tsx`,
+ * which asks a production app for the guide's pages. Serving a second,
  * production build on another port just to request /design would double the
  * suite's build time for the same proof.
  *

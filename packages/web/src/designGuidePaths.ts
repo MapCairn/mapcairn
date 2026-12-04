@@ -2,22 +2,22 @@
 // Copyright MapCairn contributors
 
 /*
- * The style guide's paths and the modes that serve it. Plain constants, so both
- * the route table (`designGuideRoutes.ts`, loaded by React Router's config
- * loader) and the Worker's router read one list.
+ * The style guide's paths and the modes that serve it. Plain constants, so the
+ * Worker's routes (`server/designGuide.tsx`), its app and the build's page
+ * entries read one list.
  */
 
 /** The path of the living style guide, served at `/design`. */
-export const DESIGN_GUIDE_PATH = "design";
+export const DESIGN_GUIDE_PATH = "/design";
 
 /**
  * The path of the stylesheets the style guide serves for its host themes,
  * which the browser tests link in to prove a generated theme under the policy.
  */
-export const DESIGN_HOST_THEME_PATH = "design/host-theme/:name";
+export const DESIGN_HOST_THEME_PATH = "/design/host-theme/:name";
 
 /** The path of the page with two maps on it, for the tests of what several maps expose to a screen reader. */
-export const DESIGN_TWO_MAPS_PATH = "design/two-maps";
+export const DESIGN_TWO_MAPS_PATH = "/design/two-maps";
 
 /**
  * The build modes that serve the style guide: the Vite dev server and the

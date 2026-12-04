@@ -25,6 +25,18 @@ const assets: PageAssetsByEntry = {
     css: ["/assets/css/page-error-test.css"],
     dev: false,
   },
+  map: {
+    script: "/assets/js/page-map-test.js",
+    preload: ["/assets/js/shared-test.js", "/assets/js/elements-test.js"],
+    css: ["/assets/css/page-map-test.css"],
+    dev: false,
+  },
+  design: {
+    script: "/assets/js/page-design-test.js",
+    preload: ["/assets/js/shared-test.js", "/assets/js/elements-test.js"],
+    css: ["/assets/css/page-design-test.css"],
+    dev: false,
+  },
 };
 
 export default assets;

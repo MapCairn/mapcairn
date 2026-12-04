@@ -70,6 +70,7 @@ function fakeBuild(files: Record<string, string>): string {
   mkdirSync(join(root, WORKER_OUTPUT, "assets/assets"), { recursive: true });
   mkdirSync(join(root, WORKER_OUTPUT, "bundle"), { recursive: true });
   for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, WORKER_OUTPUT, path)), { recursive: true });
     writeFileSync(join(root, WORKER_OUTPUT, path), content);
   }
   return root;
@@ -171,10 +172,39 @@ describe("verifyNoTestSeam", { timeout: TEST_TIMEOUT_MS }, () => {
     expect(result.stderr).toContain("index.js");
   });
 
+  it("fails, naming the file, when the style guide's client entry is in the output even though no marker is", () => {
+    const root = fakeBuild({
+      "assets/assets/js/page-design-AbC123.js": "export {}",
+      "bundle/index.js": "export default {}",
+    });
+    const result = run(root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("page-design-AbC123.js");
+  });
+
+  it("passes when only other pages' entries are in the output", () => {
+    const root = fakeBuild({
+      "assets/assets/js/page-map-AbC123.js": "export {}",
+      "assets/assets/js/page-privacy-AbC123.js": "export {}",
+    });
+    expect(run(root).status).toBe(0);
+  });
+
+  it("with --expect-present, fails when the style guide's client entry is missing", () => {
+    const root = fakeBuild({
+      "assets/assets/app.js": SEAM_NEEDLES,
+      "assets/assets/design.js": '"MAPCAIRN_DESIGN_GUIDE_MARKER"',
+    });
+    const result = run(root, "--expect-present");
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("page-design");
+  });
+
   it("with --expect-present, passes when the seam and the design guide are both there", () => {
     const root = fakeBuild({
       "assets/assets/app.js": SEAM_NEEDLES,
       "assets/assets/design.js": '"MAPCAIRN_DESIGN_GUIDE_MARKER"',
+      "assets/assets/js/page-design-AbC123.js": "export {}",
     });
     const result = run(root, "--expect-present");
     expect(result.status).toBe(0);

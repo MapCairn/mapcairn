@@ -1,14 +1,18 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { ClientOnly } from "../app/ClientOnly";
+import {
+  EXAMPLE_MAP_ATTRIBUTE,
+  EXAMPLE_MAP_LABEL_ATTRIBUTE,
+} from "../host/pageMarkup";
 import * as styles from "./DesignGuide.css";
-import { ExampleMap } from "./ExampleMap";
 import { GuideSection } from "./GuideSection";
 
 /**
  * The map element, drawn with the tokens above: the one public part of the
  * interface, which the reference site's map is too. Its primitives are private,
  * so their states are shown and checked on the fixture page in `packages/map`.
+ * The box holds its loading text until the page's script draws the element.
  */
 export function MapSection() {
   return (
@@ -23,12 +27,15 @@ export function MapSection() {
         </>
       }
     >
-      <div className={styles.mapBox} data-testid="map-box">
-        <ClientOnly
-          fallback={<p className={styles.caption}>Loading the map</p>}
-        >
-          <ExampleMap label="Example map" />
-        </ClientOnly>
+      <div
+        class={styles.mapBox}
+        data-testid="map-box"
+        {...{
+          [EXAMPLE_MAP_ATTRIBUTE]: "",
+          [EXAMPLE_MAP_LABEL_ATTRIBUTE]: "Example map",
+        }}
+      >
+        <p class={styles.caption}>Loading the map</p>
       </div>
     </GuideSection>
   );
