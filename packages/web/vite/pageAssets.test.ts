@@ -80,12 +80,12 @@ describe("collectPageAssets", () => {
   it("lists every chunk the entry imports, however deep, and not the entry itself", () => {
     const { privacy, error } = collectPageAssets(bundle() as never, ENTRIES);
     expect(privacy.preload).toEqual([
-      "/assets/js/shared-b.js",
       "/assets/js/deep-d.js",
+      "/assets/js/shared-b.js",
     ]);
     expect(error.preload).toEqual([
-      "/assets/js/shared-b.js",
       "/assets/js/deep-d.js",
+      "/assets/js/shared-b.js",
     ]);
   });
 
@@ -95,12 +95,12 @@ describe("collectPageAssets", () => {
     expect(privacy.css).not.toContain("/assets/css/later-z.css");
   });
 
-  it("collects the styles of the entry and its imports once each, entry first", () => {
+  it("collects the styles of the entry and its imports once each, what is imported before what imports it", () => {
     const { privacy, error } = collectPageAssets(bundle() as never, ENTRIES);
     expect(privacy.css).toEqual([
-      "/assets/css/page-privacy-a.css",
       "/assets/css/shared-b.css",
       "/assets/css/deep-d.css",
+      "/assets/css/page-privacy-a.css",
     ]);
     expect(error.css).toEqual([
       "/assets/css/shared-b.css",

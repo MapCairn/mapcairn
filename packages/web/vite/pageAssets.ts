@@ -25,7 +25,12 @@ function entryChunk(
   );
 }
 
-/** The chunk and every chunk it imports statically, in the order a browser would meet them. */
+/**
+ * The chunk and every chunk it imports statically, each after the chunks it
+ * imports and the entry last, the order the modules are evaluated in and the
+ * order their stylesheets must be linked in: what a chunk imports can be
+ * overridden by it, never the other way round.
+ */
 function chunkClosure(
   bundle: Rollup.OutputBundle,
   entry: Rollup.OutputChunk,
@@ -37,13 +42,13 @@ function chunkClosure(
       return;
     }
     seen.add(chunk.fileName);
-    closure.push(chunk);
     for (const name of chunk.imports) {
       const imported = bundle[name];
       if (imported?.type === "chunk") {
         visit(imported);
       }
     }
+    closure.push(chunk);
   };
   visit(entry);
   return closure;
