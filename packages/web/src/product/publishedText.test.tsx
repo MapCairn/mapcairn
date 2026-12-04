@@ -6,6 +6,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { meta } from "../routes/product";
 import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
+import { llmsFullText, llmsText } from "./llmsText";
 import { ProductPage } from "./ProductPage";
 import {
   CAIRN_LINE,
@@ -17,7 +18,7 @@ import {
   NPM_ACTION,
   REPOSITORY_PAGES,
 } from "./productContent";
-import { fullLoader, llmsLoader, markdownLoader } from "./textFileResponses";
+import { productMarkdown } from "./productMarkdown";
 
 /** A release for the page to name, as the route's loader gives it. */
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
@@ -75,9 +76,9 @@ function structuredData(): string {
 const SOURCES: ReadonlyArray<readonly [string, () => Promise<string>]> = [
   ["the page", async () => pageText()],
   ["its structured data", async () => structuredData()],
-  ["/index.md", () => markdownLoader().text()],
-  ["/llms.txt", () => llmsLoader().text()],
-  ["/llms-full.txt", () => fullLoader().text()],
+  ["/index.md", () => productMarkdown()],
+  ["/llms.txt", () => llmsText()],
+  ["/llms-full.txt", () => llmsFullText()],
 ];
 
 /** The one phrase about commercial terms the page may use: what the licence allows. */
@@ -182,8 +183,8 @@ describe("the map credits beside the pictures", () => {
     "Map credits: © OpenStreetMap contributors, OpenFreeMap, OpenMapTiles, MapLibre.";
 
   it.each([
-    ["/index.md", () => markdownLoader().text()],
-    ["/llms-full.txt", () => fullLoader().text()],
+    ["/index.md", () => productMarkdown()],
+    ["/llms-full.txt", () => llmsFullText()],
   ] as const)(
     "%s names every credit the picture's map shows",
     async (_name, read) => {
@@ -199,11 +200,11 @@ describe("links to the repository's front page", () => {
       pageText,
       3,
     ],
-    ["/index.md: the hero's View on GitHub", () => markdownLoader().text(), 1],
-    ["/llms.txt: Source code", () => llmsLoader().text(), 1],
+    ["/index.md: the hero's View on GitHub", () => productMarkdown(), 1],
+    ["/llms.txt: Source code", () => llmsText(), 1],
     [
       "/llms-full.txt: its own Source code and the page's View on GitHub",
-      () => fullLoader().text(),
+      () => llmsFullText(),
       2,
     ],
   ] as const)("%s", async (_name, read, count) => {

@@ -276,6 +276,26 @@ describe("a failure the Worker did not expect", () => {
     expect(scriptNonces(html)).toEqual([policyNonce(response)]);
   });
 
+  it("names the Reload button by its words alone, in each language, with a decorative icon", async () => {
+    reactRouter.mockRejectedValueOnce(new Error("boom"));
+
+    const html = await (await get("/map")).text();
+    const reload = [
+      ...html.matchAll(/<button[^>]*data-reload[^>]*>([\s\S]*?)<\/button>/g),
+    ].map(([, inner]) => inner ?? "");
+
+    expect(reload).toHaveLength(2);
+    for (const inner of reload) {
+      expect(inner).toMatch(
+        /^<svg[^>]*focusable="false"[^>]*aria-hidden="true"/,
+      );
+      expect(inner).not.toContain("<title");
+    }
+    expect(
+      reload.map((inner) => inner.replace(/<svg[\s\S]*?<\/svg>/, "")),
+    ).toEqual(["Reload", "Herlaai"]);
+  });
+
   it("fails each page request, naming the page, when the build made no assets", async () => {
     const response = await get("/privacy", {}, app({ pageAssets: null }));
 

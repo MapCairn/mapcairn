@@ -115,10 +115,10 @@ describe("the props React spells in its own way", () => {
     );
   });
 
-  it("does not convert charSet, crossOrigin or defaultChecked, so the pages write the HTML names", async () => {
-    // Attribute names are case-insensitive in HTML, so `charSet` and
-    // `crossOrigin` still work in a browser; `defaultChecked` is not an
-    // attribute at all, which is why a page writes `checked`.
+  it("converts crossOrigin but not charSet or defaultChecked, so the pages write the HTML names", async () => {
+    // Attribute names are case-insensitive in HTML, so a written `charSet`
+    // would still work in a browser; `defaultChecked` is not an attribute at
+    // all, which is why a page writes `checked`.
     expect(await renderFragment(<meta charSet="utf-8" />)).toBe(
       '<meta charSet="utf-8"/>',
     );

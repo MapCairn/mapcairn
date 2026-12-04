@@ -5,6 +5,7 @@ import path from "node:path";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { llmsFullText, llmsText } from "./llmsText";
 import { ProductPage } from "./ProductPage";
 import {
   INSTALL_COMMAND,
@@ -12,7 +13,7 @@ import {
   INSTALL_REQUIREMENTS,
   lineToText,
 } from "./productContent";
-import { fullLoader, llmsLoader, markdownLoader } from "./textFileResponses";
+import { productMarkdown } from "./productMarkdown";
 
 /** A release for the page to name, as the route's loader gives it. */
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
@@ -175,9 +176,9 @@ describe("the install block on the page", () => {
 
 describe("the install commands in the text twins", () => {
   it.each([
-    ["/index.md", () => markdownLoader().text()],
-    ["/llms.txt", () => llmsLoader().text()],
-    ["/llms-full.txt", () => fullLoader().text()],
+    ["/index.md", () => productMarkdown()],
+    ["/llms.txt", () => llmsText()],
+    ["/llms-full.txt", () => llmsFullText()],
   ] as const)(
     "%s lists all four commands as one code block",
     async (_name, read) => {
@@ -188,7 +189,7 @@ describe("the install commands in the text twins", () => {
   );
 
   it("/index.md says what the SDK needs under the commands", async () => {
-    expect(await markdownLoader().text()).toContain(
+    expect(await productMarkdown()).toContain(
       "It adds the SDK and its one peer. Needs `maplibre-gl` 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
     );
   });
