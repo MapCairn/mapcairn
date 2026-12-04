@@ -1531,11 +1531,16 @@ test.describe("scripts", () => {
     expect(product).not.toContain('rel="modulepreload"');
     expect(product).not.toContain("__reactRouterContext");
 
-    for (const path of ["/map", "/privacy"]) {
-      const page = await markup(request, path);
-      expect(page, path).toContain('rel="modulepreload"');
-      expect(page, path).toContain("__reactRouterContext");
-    }
+    const map = await markup(request, "/map");
+    expect(map).toContain('rel="modulepreload"');
+    expect(map).toContain("__reactRouterContext");
+
+    // The Worker renders the privacy page itself: its one script is its own
+    // entry, with its preloads, and it carries no React Router context.
+    const privacy = await markup(request, "/privacy");
+    expect(privacy).toContain('rel="modulepreload"');
+    expect(privacy).toMatch(/<script\b[^>]*\ssrc="\/assets\/js\/page-privacy-/);
+    expect(privacy).not.toContain("__reactRouterContext");
   });
 });
 

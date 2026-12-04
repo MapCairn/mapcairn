@@ -349,13 +349,11 @@ test.describe("the error page", () => {
     }
   });
 
-  test.describe("with Afrikaans chosen but not loadable", () => {
-    test.use({ language: "af" });
-
+  test.describe("with a stored language the site does not offer", () => {
     test("stays in English", async ({ page }) => {
-      await page.route("**/assets/js/af-*.js", (route) =>
-        route.abort("failed"),
-      );
+      await page.addInitScript(() => {
+        localStorage.setItem("mapcairn:language", JSON.stringify("fr"));
+      });
       await page.goto(MISSING_PAGE);
       await expect(notFoundHeading(page, EN_GB_CATALOGUE)).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
