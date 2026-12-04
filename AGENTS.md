@@ -55,7 +55,7 @@ Each command and its flags are explained in `docs/guides/repository-reference.md
 - In a git worktree, `npm ci` fails at its `prepare` script (lefthook cannot install there). Use `npm ci --ignore-scripts`. A worktree shares the main clone's git hooks, which run when they can find `lefthook` and otherwise pass with only a message, so run `npm run lint` yourself before you commit and `npm run typecheck` before you push.
 - When `PWD` differs from the physical path (`pwd -P`), run `export PWD=$(pwd -P)` before `npm run typecheck` or `git push`, in the main tree and in a worktree; `docs/guides/working-with-agents.md` has the cause.
 
-CI, and the checks a pull request needs before it merges (`build`, `e2e`, `SDK packages`, `Dependency review`, `TruffleHog (pull request)` and `CLA`), are listed in the guide ("Continuous integration").
+CI, and the checks a pull request needs before it merges (`build`, `e2e`, `SDK packages`, `Dependency review`, and `TruffleHog (pull request)`; `CLA` is not required while #1303 is open), are listed in the guide ("Continuous integration").
 
 ### Browser tests
 

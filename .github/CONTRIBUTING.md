@@ -114,7 +114,7 @@ The maintainers use AI coding agents. They treat what you write, in an issue, a 
 
 Before a pull request is merged:
 
-- The required checks must pass: `build`, `e2e`, `SDK packages`, `Dependency review`, `TruffleHog (pull request)` and `CLA`. The repository ruleset requires them. `build` runs lint, typecheck, the unit tests with the coverage floors and the production build, and `e2e` runs the Playwright suites.
+- The required checks must pass: `build`, `e2e`, `SDK packages`, `Dependency review`, and `TruffleHog (pull request)`. The repository ruleset requires them; the `CLA` status is not required while its workflow is being repaired (#1303), and the agreement still applies. `build` runs lint, typecheck, the unit tests with the coverage floors and the production build, and `e2e` runs the Playwright suites.
 - The `CLA` check must show that the author and every commit author have agreed to [`CLA.md`](../CLA.md).
 - The maintainer reads the diff and the description, and checks the items in the pull request template: the checks above passed, the copy is in British English, the documents match the change and anything the change sends over the network is in `PRIVACY.md`. For a visible change the description says what was seen at each size and theme, and the maintainer can ask for the screenshots when they are missing.
 - A new feature or a bug fix has tests. The tests are written first (see the conventions above) and a change that adds or changes behaviour is not accepted without them, unless the pull request says why none are needed, for example a documentation change.
