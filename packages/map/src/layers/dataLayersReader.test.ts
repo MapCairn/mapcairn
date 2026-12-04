@@ -60,13 +60,51 @@ describe("createDataLayersReader", () => {
     expect(reader.read("af")).toBe(afrikaans);
   });
 
-  it("reads the focus request as pending until it is acted on", () => {
+  it("hands on every action of the session as its own, not a copy", () => {
     const { session, reader } = setup();
-    session.connect();
-    session.select(SAMPLE_TILE_LAYER.id, "missing", { focus: true });
     const read = reader.read("en-GB");
 
-    expect(read.focusPending).toBe(read.focusRequest > 0);
+    const shared = Object.entries(read).filter(
+      ([name, value]) =>
+        typeof value === "function" &&
+        name !== "now" &&
+        name in session &&
+        typeof session[name as keyof typeof session] === "function",
+    );
+
+    expect(shared.map(([name]) => name)).toEqual(
+      expect.arrayContaining([
+        "holdUndo",
+        "releaseUndo",
+        "setEnabled",
+        "turnOff",
+        "undoTurnOff",
+        "select",
+        "choose",
+        "consumeFocus",
+      ]),
+    );
+    for (const [name, action] of shared) {
+      expect(action, name).toBe(session[name as keyof typeof session]);
+    }
+  });
+
+  it("reads the focus request as pending only while it is ahead of what was acted on", () => {
+    const { session, reader } = setup();
+    session.connect();
+    const before = reader.read("en-GB");
+    expect(before.focusRequest).toBe(0);
+    expect(before.focusPending).toBe(false);
+
+    session.select(SAMPLE_TILE_LAYER.id, "missing", { focus: true });
+    const requested = reader.read("en-GB");
+    expect(requested.focusRequest).toBe(1);
+    expect(requested.focusPending).toBe(true);
+
+    requested.consumeFocus();
+    const handled = reader.read("en-GB");
+    expect(handled.focusRequest).toBe(1);
+    expect(handled.focusPending).toBe(false);
   });
 
   it("never connects the session", () => {
