@@ -7,3 +7,11 @@ declare module "virtual:mapcairn/elements-chunk" {
   const address: string | null;
   export default address;
 }
+
+/** The assets of each page's client entry in a server build, else null (`vite/pageAssets.ts`). */
+declare module "virtual:mapcairn/page-assets" {
+  import type { PageAssetsByEntry } from "./server/pageAssets";
+
+  const assets: PageAssetsByEntry | null;
+  export default assets;
+}

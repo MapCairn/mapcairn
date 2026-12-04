@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import type { PageAssetsByEntry } from "../src/server/pageAssets";
+
+/**
+ * Stand-in for the page assets module (`virtual:mapcairn/page-assets`) in unit
+ * tests, which do not run the client build that names the hashed files.
+ */
+const assets: PageAssetsByEntry = {
+  privacy: {
+    script: "/assets/js/page-privacy-test.js",
+    preload: ["/assets/js/shared-test.js"],
+    css: ["/assets/css/page-privacy-test.css"],
+    dev: false,
+  },
+  error: {
+    script: "/assets/js/page-error-test.js",
+    preload: ["/assets/js/shared-test.js"],
+    css: ["/assets/css/page-error-test.css"],
+    dev: false,
+  },
+};
+
+export default assets;
