@@ -63,12 +63,12 @@ export function isTestOrToolingFile(file) {
 
 /**
  * Components that may use `position: absolute` or `fixed`. Everything else
- * lays out in flow, inside a `MapChrome` slot. Add a path here only for a new
+ * lays out in flow, inside a chrome slot. Add a path here only for a new
  * kind of floating surface, and say which kind in the comment.
  * @type {ReadonlyArray<{ prefix: string, kind: string }>}
  */
 export const POSITIONED_COMPONENTS = [
-  { prefix: "packages/map/src/chrome/MapChrome/", kind: "MapChrome" },
+  { prefix: "packages/map/src/chrome/MapChrome/", kind: "chrome" },
   { prefix: "packages/map/src/chrome/EndStack/", kind: "chrome slot" },
   { prefix: "packages/map/src/chrome/Sheet/", kind: "Sheet" },
   {
@@ -76,7 +76,6 @@ export const POSITIONED_COMPONENTS = [
     kind: "Attribution popover",
   },
   { prefix: "packages/map/src/ui/VisuallyHidden/", kind: "VisuallyHidden" },
-  { prefix: "packages/map/src/ui/SkipLink/", kind: "SkipLink" },
   {
     prefix: "packages/web/src/parts/VisuallyHidden/",
     kind: "the host's VisuallyHidden",
@@ -93,11 +92,8 @@ export const LIVE_REGION_DIRS = [
   "packages/web/src/parts/LiveRegions/",
 ];
 
-/** The directories that may size or stroke an icon: the SDK's `Icon` and the host's own. */
-export const ICON_SIZING_DIRS = [
-  "packages/map/src/ui/Icon/",
-  "packages/web/src/parts/Icon/",
-];
+/** The directories that may size or stroke an icon in JSX: the host's own `Icon`. */
+export const ICON_SIZING_DIRS = ["packages/web/src/parts/Icon/"];
 
 /** Directories that may construct adapters and call `createServices`. */
 export const ADAPTER_WIRING_DIRS = [

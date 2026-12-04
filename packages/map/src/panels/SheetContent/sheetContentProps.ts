@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { SheetSection } from "@mapcairn/core";
-import type { DataLayers } from "../../layers/useDataLayers";
+import type { LayersInputs } from "../../layers/layersBinding";
 import type { UseDraw } from "../../tools/DrawToolbar";
 import type { HelpAbout } from "../HelpSection/helpAbout";
 import type { HelpShortcuts } from "../HelpSection/helpBinding";
 import type { PinDetails } from "../PinSection/pinBinding";
+import type { ShapesInputs } from "../ShapesSection/shapesBinding";
 
 /**
  * What the sheet's content is told from outside: everything inside the sheet,
  * under its own h2 title, each part a `section` named by an h3
- * (`useSheetContentParts` turns it into the parts). For the `settings` and
+ * (`sheetContentParts` turns it into the parts). For the `settings` and
  * `help` sections that is Settings and Help. Otherwise it is Basemap, Pin,
  * Layers (only when the host has layers or a catalogue that loads), Shapes
  * (only when the host offers drawing) and Save image.
@@ -34,21 +35,16 @@ export interface SheetContentProps {
    */
   readonly section?: SheetSection;
   /**
-   * The data layers, from `useDataLayers`. Without it, or for a host whose
-   * catalogue was ready with no layers at mount, there is no Layers section;
-   * a catalogue that loads shows its state there (loading, failed, empty).
+   * What the Layers section is drawn from (`layersPart`). Without it, or for a
+   * host whose catalogue was ready with no layers at mount, there is no Layers
+   * section; a catalogue that loads shows its state there (loading, failed,
+   * empty).
    */
-  readonly layers?: DataLayers;
-  /**
-   * The drawing, from `useDraw`. Without it there is no Shapes section.
-   */
-  readonly draw?: UseDraw;
-  /** Called after "Show on map" in the Layers section, so the host can make room for the map. */
-  readonly onShowOnMap?: () => void;
-  /** Whether the Layers section offers "Turn off all layers" and the Undo after it. Defaults to true. */
-  readonly showTurnOffAll?: boolean;
-  /** The line above the layers, in place of "Open data from public providers", for a host whose layers are not that. */
-  readonly intro?: string;
+  readonly layersPart?: LayersInputs;
+  /** What the Shapes section is drawn from (`shapesPart`). Without it there is no Shapes section. */
+  readonly shapesPart?: ShapesInputs;
+  /** The shapes drawn into a saved map image. Without them the image holds none. */
+  readonly imageShapes?: UseDraw["shapes"];
   /** The credits drawn into a saved map image (see `creditsLine`). */
   readonly imageCredits?: string;
   /** Where the privacy policy is. Defaults to `/privacy`; an empty string draws no link. */

@@ -35,10 +35,10 @@ describe("readmeQuickstart", () => {
   const quickstart = readmeQuickstart(README);
 
   it("takes the page, its style sheet, the entry file and the policy line from the README", () => {
-    expect(quickstart.html).toContain('src="/src/main.tsx"');
+    expect(quickstart.html).toContain('src="/src/main.ts"');
     expect(quickstart.css).toContain("#root");
-    expect(quickstart.tsx.startsWith("/// <reference types=")).toBe(true);
-    expect(quickstart.tsx).toContain("createMapLibreMapAdapter");
+    expect(quickstart.ts.startsWith("/// <reference types=")).toBe(true);
+    expect(quickstart.ts).toContain("createMapLibreMapAdapter");
     expect(quickstart.policy).toContain("default-src 'self'");
     expect(quickstart.policy).toContain(OPEN_FREE_MAP_ORIGIN);
   });

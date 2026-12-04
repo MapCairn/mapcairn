@@ -1,81 +1,125 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createFakeServices, FAKE_RASTER_BASEMAP } from "@mapcairn/core";
+import {
+  createFakeServices,
+  createMessageCatalogue,
+  EN_GB_CATALOGUE,
+  FAKE_RASTER_BASEMAP,
+} from "@mapcairn/core";
 import { act, render, screen, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Attribution } from "../chrome/Attribution";
-import { EndStack } from "../chrome/EndStack";
-import { FocusRegistryProvider } from "../chrome/focusRegistry";
-import { MapChrome } from "../chrome/MapChrome";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
-import { MapReadout } from "../chrome/MapReadout";
+import { readoutPart } from "../chrome/MapReadout/readoutPart";
+import { createReadoutPartProps } from "../chrome/MapReadout/readoutPartProps";
+import { Leaf } from "../lit/Leaf";
 import { drawPendingElements } from "../reactElementTestHarness";
-import { ServicesProvider } from "../services";
-import { useDirections } from "../tools/Directions";
+import { ServicesProvider, useSearchProvider } from "../services";
 import { DirectionsPanel } from "../tools/Directions/directionsPanelHarness";
-import { DrawToolbar, useDraw } from "../tools/DrawToolbar";
-import { MeasureToolbar, useMeasure } from "../tools/MeasureToolbar";
-import { SearchPill } from "../tools/SearchPill";
+import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
+import { drawToolbarPart } from "../tools/DrawToolbar/drawToolbarPart";
+import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
+import { measureToolbarPart } from "../tools/MeasureToolbar/measureToolbarPart";
+import { searchPillContent } from "../tools/SearchPill/searchPillContent";
+import { searchPillPart } from "../tools/SearchPill/searchPillPart";
+import {
+  useDirections,
+  useDraw,
+  useMeasure,
+} from "../tools/sessionHooksHarness";
 import { LiveRegionProvider, useAnnounce } from "../ui";
-import { MapContext } from "./MapContext";
+import { MapContext, useMap } from "./MapContext";
 import { MapView, MapViewInternal } from "./MapView";
+import { landmarkName } from "./useLandmarkName";
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const noop = () => undefined;
+const readoutPartPropsOf = createReadoutPartProps();
+const MESSAGES = createMessageCatalogue(
+  "en-GB",
+  EN_GB_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
 
-/** The chrome a host puts over a map: every part that is a landmark. */
-function Chrome({ background }: { readonly background: React.ReactNode }) {
+/**
+ * The chrome a host puts over a map: the parts that read their landmark's name
+ * themselves, and the toolbars, which are given theirs as the mount gives
+ * them (`landmarkName` with the map's label). The end stack and the credits
+ * are covered by `mountLandmarkLabels.test.ts`.
+ */
+function Chrome({
+  background,
+  label,
+}: {
+  readonly background: React.ReactNode;
+  readonly label: string | undefined;
+}) {
+  const map = useMap();
   const measure = useMeasure("metric");
+  const announce = useAnnounce();
   const draw = useDraw({
     units: "metric",
     active: true,
     getAdapter: () => null,
   });
   return (
-    <FocusRegistryProvider focusMap={noop}>
-      <MapChrome
-        background={background}
-        modal={false}
-        mainLandmark={false}
-        topStart={<SearchPill onSelect={noop} />}
-        endStack={
-          <EndStack
-            bearing={0}
-            onResetBearing={noop}
-            mapOptionsOpen={false}
-            mapOptionsControls="sheet"
-            onMapOptions={noop}
-            settingsOpen={false}
-            settingsControls="sheet"
-            onSettings={noop}
-            measuring={false}
-            onMeasure={noop}
-            locating={false}
-            onLocate={noop}
-            canZoomIn
-            canZoomOut
-            onZoomIn={noop}
-            onZoomOut={noop}
-          />
-        }
-        bottomStart={<MapReadout units="metric" latlng={null} />}
-        bottomEnd={
-          <Attribution basemap={FAKE_RASTER_BASEMAP} layerCredits={[]} />
-        }
-        bottomCentre={
-          <>
-            <MeasureToolbar
-              measure={measure}
-              onAddPointAtCentre={noop}
-              onDone={noop}
-            />
-            <DrawToolbar draw={draw} onDone={noop} onOpenShapes={noop} />
-          </>
-        }
-        sheet={null}
+    <>
+      {background}
+      <Leaf
+        part={searchPillPart}
+        props={{
+          content: searchPillContent(
+            MESSAGES,
+            landmarkName(MESSAGES, "tools.search.label", label),
+          ),
+          messages: MESSAGES,
+          announce,
+          searchProvider: useSearchProvider(),
+          onSelect: noop,
+        }}
       />
-    </FocusRegistryProvider>
+      <Leaf
+        part={readoutPart}
+        props={readoutPartPropsOf({
+          messages: MESSAGES,
+          landmarkName: landmarkName(MESSAGES, "chrome.readout.label", label),
+          adapter: map.adapter,
+          view: map.view,
+          hostElement: map.hostElement,
+          reducedMotion: false,
+          units: "metric",
+          latlng: null,
+          showZoom: false,
+        })}
+      />
+      <Leaf
+        part={measureToolbarPart}
+        props={{
+          content: measureToolbarContent(
+            MESSAGES,
+            landmarkName(MESSAGES, "tools.measure.region", label),
+          ),
+          direction: "ltr",
+          measure,
+          onAddPointAtCentre: noop,
+          onDone: noop,
+        }}
+      />
+      <Leaf
+        part={drawToolbarPart}
+        props={{
+          content: drawToolbarContent(
+            MESSAGES,
+            landmarkName(MESSAGES, "tools.draw.region", label),
+          ),
+          messages: MESSAGES,
+          direction: "ltr",
+          draw,
+          onDone: noop,
+          onOpenShapes: noop,
+        }}
+      />
+    </>
   );
 }
 
@@ -85,7 +129,7 @@ function LabelledMap({ label }: { readonly label?: string }) {
       initialView={VIEW}
       basemap={FAKE_RASTER_BASEMAP}
       label={label}
-      chrome={(background) => <Chrome background={background} />}
+      chrome={(background) => <Chrome background={background} label={label} />}
     />
   );
 }
@@ -112,11 +156,9 @@ async function renderMaps(labels: readonly (string | undefined)[]) {
 const LANDMARKS: readonly { readonly role: string; readonly name: string }[] = [
   { role: "region", name: "Map" },
   { role: "search", name: "Search" },
-  { role: "region", name: "Map tools" },
   { role: "region", name: "Map scale" },
   { role: "region", name: "Measurement" },
   { role: "region", name: "Drawing" },
-  { role: "region", name: "Map credits" },
 ];
 
 describe("MapView label", () => {
@@ -161,7 +203,6 @@ describe("MapView label", () => {
   it("keeps the label out of controls that are not landmarks", async () => {
     await renderMaps(["Pine"]);
 
-    expect(screen.getByRole("button", { name: "Zoom in" })).toBeTruthy();
     expect(screen.getByRole("toolbar", { name: "Measure" })).toBeTruthy();
   });
 
@@ -228,10 +269,8 @@ describe("MapView label", () => {
       <ServicesProvider services={createFakeServices()}>
         <LiveRegionProvider>
           <MapContext.Provider value={testMapContext()}>
-            <FocusRegistryProvider focusMap={noop}>
-              <Panel />
-              <Panel />
-            </FocusRegistryProvider>
+            <Panel />
+            <Panel />
           </MapContext.Provider>
         </LiveRegionProvider>
       </ServicesProvider>,
@@ -246,33 +285,5 @@ describe("MapView label", () => {
     expect(
       within(document.body).getAllByTestId("directions-panel"),
     ).toHaveLength(2);
-  });
-});
-
-describe("MapChrome main landmark", () => {
-  it("renders the map's main landmark unless the host turns it off", async () => {
-    const { unmount } = render(
-      <ServicesProvider services={createFakeServices()}>
-        <LiveRegionProvider>
-          <MapChrome background={<p>map</p>} modal={false} />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
-    expect(screen.getAllByRole("main")).toHaveLength(1);
-    unmount();
-
-    render(
-      <ServicesProvider services={createFakeServices()}>
-        <LiveRegionProvider>
-          <MapChrome
-            background={<p>map</p>}
-            modal={false}
-            mainLandmark={false}
-          />
-        </LiveRegionProvider>
-      </ServicesProvider>,
-    );
-    expect(screen.queryAllByRole("main")).toHaveLength(0);
-    expect(screen.getByText("map")).toBeTruthy();
   });
 });

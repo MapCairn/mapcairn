@@ -2,9 +2,7 @@
 // Copyright MapCairn contributors
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import { act, render, screen } from "@testing-library/react";
-import { createElement, type ReactNode, useEffect, useState } from "react";
-import { hydrateRoot } from "react-dom/client";
-import { renderToString } from "react-dom/server";
+import { type ReactNode, useEffect } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
@@ -38,53 +36,40 @@ async function coldPage() {
   const core = await import("@mapcairn/core");
   const { ServicesProvider } = await import("../services");
   const { LiveRegionProvider } = await import("../ui/LiveRegion");
-  const { MeasureToolbar, useMeasure } = await import(
-    "../tools/MeasureToolbar"
+  const { Leaf } = await import("../lit/Leaf");
+  const { measureToolbarPart } = await import(
+    "../tools/MeasureToolbar/measureToolbarPart"
   );
-  const { DrawToolbar, useDraw } = await import("../tools/DrawToolbar");
-  const { FocusRegistryProvider } = await import("../chrome/focusRegistry");
+  const { useMeasure } = await import("../tools/sessionHooksHarness");
   const { MapView } = await import("./MapView");
   const { privateElements } = await import("../lit/privateElements");
-  const { ELEMENTS_LOAD_TIMEOUT_MS } = await import("./useWaitedTooLong");
+  const { ELEMENTS_LOAD_TIMEOUT_MS } = await import("./waitLimit");
   const adapters: unknown[] = [];
   const services = core.createFakeServices({
     createMapAdapter: core.createFakeMapAdapterFactory((adapter) => {
       adapters.push(adapter);
     }),
   });
+  const { measureToolbarContent } = await import(
+    "../tools/MeasureToolbar/measureToolbarContent"
+  );
+  const messages = core.createMessageCatalogue(
+    "en-GB",
+    core.EN_GB_CATALOGUE,
+    core.EN_GB_CATALOGUE,
+  );
   function Toolbar() {
     return (
-      <MeasureToolbar
-        measure={useMeasure("metric")}
-        onAddPointAtCentre={() => undefined}
-        onDone={() => undefined}
+      <Leaf
+        part={measureToolbarPart}
+        props={{
+          content: measureToolbarContent(messages, "Measurement"),
+          direction: "ltr",
+          measure: useMeasure("metric"),
+          onAddPointAtCentre: () => undefined,
+          onDone: () => undefined,
+        }}
       />
-    );
-  }
-  function Draw() {
-    return (
-      <DrawToolbar
-        draw={useDraw({
-          units: "metric",
-          active: true,
-          getAdapter: () => null,
-        })}
-        onDone={() => undefined}
-        onOpenShapes={() => undefined}
-      />
-    );
-  }
-  /** A tool that opens when asked, as the draw tool does from the map's chrome. */
-  function DrawOpener() {
-    const [open, setOpen] = useState(false);
-    return open ? (
-      <FocusRegistryProvider focusMap={() => undefined}>
-        <Draw />
-      </FocusRegistryProvider>
-    ) : (
-      <button type="button" onClick={() => setOpen(true)}>
-        Open Draw
-      </button>
     );
   }
   const page = (view: ReactNode) => (
@@ -97,7 +82,6 @@ async function coldPage() {
     page,
     MapView,
     Toolbar,
-    DrawOpener,
     basemap: core.FAKE_RASTER_BASEMAP,
     CoreEngineError: core.MapEngineError,
     bound: ELEMENTS_LOAD_TIMEOUT_MS,
@@ -309,155 +293,5 @@ describe("a map view before its interface has loaded", () => {
       NOTICE,
     );
     expect(cold.adapters).toHaveLength(0);
-  });
-});
-
-/**
- * Puts a server's markup of a map view, with a draw tool the page can open, in
- * the document and hydrates it while the interface has not loaded.
- */
-async function hydratedColdPage() {
-  const cold = await coldPage();
-  const onEngineError = vi.fn();
-  const tree = cold.page(
-    <cold.MapView
-      initialView={VIEW}
-      basemap={cold.basemap}
-      onEngineError={onEngineError}
-      chrome={(map) => (
-        <>
-          {map}
-          <cold.DrawOpener />
-        </>
-      )}
-    />,
-  );
-  const container = document.body.appendChild(document.createElement("div"));
-  container.innerHTML = renderToString(tree);
-  const served = container.querySelector("[data-map-host]");
-  const mismatch = vi.fn();
-  const root = await act(async () =>
-    hydrateRoot(
-      container,
-      createElement(() => tree),
-      { onRecoverableError: mismatch },
-    ),
-  );
-  return {
-    cold,
-    served,
-    mismatch,
-    onEngineError,
-    host: () => container.querySelector("[data-map-host]"),
-    close: () => {
-      act(() => root.unmount());
-      container.remove();
-    },
-  };
-}
-
-describe("a map view a server has drawn, before its interface has loaded", () => {
-  afterEach(() => {
-    vi.doUnmock("../lit/privateElements");
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-    document.body.replaceChildren();
-  });
-
-  it("keeps its working map while the load only stalls, and shows the controls when it arrives", async () => {
-    vi.useFakeTimers();
-    const page = await hydratedColdPage();
-    act(() => screen.getByRole("button", { name: "Open Draw" }).click());
-
-    await act(() => vi.advanceTimersByTimeAsync(page.cold.bound * 4));
-
-    expect(page.host()).toBe(page.served);
-    expect(page.onEngineError).not.toHaveBeenCalled();
-    expect(screen.queryByText(NOTICE)).toBeNull();
-    expect(page.cold.adapters[0]).toHaveProperty("destroyed", false);
-    expect(screen.queryByRole("radio")).toBeNull();
-
-    await page.cold.load();
-
-    expect(screen.getByRole("radio", { name: "Point" })).toBeInTheDocument();
-    expect(page.cold.adapters).toHaveLength(1);
-    page.close();
-  });
-
-  it("keeps the server's map region and chrome and hydrates them as they are", async () => {
-    const page = await hydratedColdPage();
-
-    expect(page.served).not.toBeNull();
-    expect(page.host()).toBe(page.served);
-    expect(
-      screen.getByRole("button", { name: "Open Draw" }),
-    ).toBeInTheDocument();
-    expect(page.mismatch).not.toHaveBeenCalled();
-    expect(page.cold.adapters).toHaveLength(1);
-
-    await page.cold.load();
-
-    expect(page.host()).toBe(page.served);
-    expect(page.cold.adapters).toHaveLength(1);
-    page.close();
-  });
-
-  it("draws a tool opened before the load once it has loaded, with focus on its chosen shape type", async () => {
-    const page = await hydratedColdPage();
-
-    act(() => screen.getByRole("button", { name: "Open Draw" }).click());
-    expect(screen.queryByTestId("draw-toolbar")).toBeNull();
-    expect(screen.queryByRole("radio")).toBeNull();
-
-    await page.cold.load();
-
-    expect(screen.getByRole("radio", { name: "Point" })).toBeInTheDocument();
-    await vi.waitFor(() =>
-      expect(document.activeElement).toBe(
-        screen.getByRole("radio", { checked: true }),
-      ),
-    );
-    page.close();
-  });
-
-  it("replaces what it had drawn with the notice, said once, when the load fails", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const page = await hydratedColdPage();
-    const [engine] = page.cold.adapters;
-
-    await page.cold.fail();
-
-    expect(screen.queryByRole("button", { name: "Open Draw" })).toBeNull();
-    expect(screen.getByRole("region", { name: "Map" })).toHaveTextContent(
-      NOTICE,
-    );
-    expect(assertive()).toHaveTextContent(NOTICE);
-    expect(page.onEngineError).toHaveBeenCalledTimes(1);
-    expect(engine).toHaveProperty("destroyed", true);
-    page.close();
-  });
-
-  it("moves focus to the notice when the notice takes away what had it", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const page = await hydratedColdPage();
-    screen.getByRole("button", { name: "Open Draw" }).focus();
-
-    await page.cold.fail();
-
-    expect(document.activeElement).toBe(
-      screen.getByRole("region", { name: "Map" }),
-    );
-    page.close();
-  });
-
-  it("moves no focus when the person was not in what the notice takes away", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const page = await hydratedColdPage();
-    act(() => (document.activeElement as HTMLElement | null)?.blur());
-
-    await page.cold.fail();
-
-    expect(document.activeElement).toBe(document.body);
-    page.close();
   });
 });

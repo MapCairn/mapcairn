@@ -2,3 +2,4 @@
 // Copyright MapCairn contributors
 export * from "./Sheet";
 export * from "./sheetBody";
+export * from "./sheetFeed";

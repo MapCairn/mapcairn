@@ -63,13 +63,10 @@ describe("MapView key commands", () => {
 
   it("does not offer a tool a key pressed in content inside the region", async () => {
     const onKeyCommand = vi.fn(() => true);
-    await setup({
-      onKeyCommand,
-      children: <button type="button">Inside</button>,
-    });
-    fireEvent.keyDown(screen.getByRole("button", { name: "Inside" }), {
-      key: "Enter",
-    });
+    const { host } = await setup({ onKeyCommand });
+    const button = document.createElement("button");
+    host.append(button);
+    fireEvent.keyDown(button, { key: "Enter" });
     expect(onKeyCommand).not.toHaveBeenCalled();
   });
 });

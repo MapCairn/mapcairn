@@ -1,18 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  type ChromeLayout,
   createFakeServices,
   DEFAULT_FAKE_VIEW,
   FakeMapAdapter,
   type FakeServices,
 } from "@mapcairn/core";
 import { type RenderResult, render } from "@testing-library/react";
-import type { ReactElement, ReactNode } from "react";
+import {
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useId,
+} from "react";
 import { vi } from "vitest";
-import { MapContext, type MapContextValue } from "../../host";
-import { ServicesProvider } from "../../services";
-import { LiveRegionProvider } from "../../ui";
-import { ChromeLayoutProvider, type ChromeLayoutValue } from "../layoutContext";
+import { MapContext, type MapContextValue, useMap } from "../../host";
+import { ServicesProvider, useMessages, usePreferences } from "../../services";
+import { LiveRegionProvider, useAnnounce } from "../../ui";
+import { Sheet, type SheetComponentProps, type SheetFeed } from "../Sheet";
+import type { ChromeGeometry } from "./chromeSelectors";
 
 /**
  * A map context value for unit tests of chrome components, which read the map
@@ -41,18 +49,111 @@ export function testMapContext(
   };
 }
 
+/** What a part under test is told the chrome measured, as a test gives it. */
+export interface ChromeLayoutValue extends ChromeGeometry {
+  /** The primary input is a fine pointer. */
+  readonly finePointer: boolean;
+  /** How far up from the bottom edge the map key reaches, or null or absent. */
+  readonly mapKeyClearance?: number | null;
+  /** Called with the sheet's top edge, as the chrome's session would be. */
+  publishSheetTop(px: number | null): void;
+}
+
+const TestChromeContext = createContext<ChromeLayoutValue>(testChromeLayout());
+
+/**
+ * Hands the test harnesses (`sheetPartHarness`, `directionsPanelHarness`) what
+ * a chrome measured, so a part under test runs with a layout. The app does
+ * not use it: the mount hands each part its values.
+ */
+export function ChromeLayoutProvider({
+  value,
+  children,
+}: {
+  readonly value: ChromeLayoutValue;
+  readonly children: ReactNode;
+}) {
+  return (
+    <TestChromeContext.Provider value={value}>
+      {children}
+    </TestChromeContext.Provider>
+  );
+}
+
+/** What the surrounding {@link ChromeLayoutProvider} says, or the sheet layout of a phone. */
+export function useTestChromeLayout(): ChromeLayoutValue {
+  return useContext(TestChromeContext);
+}
+
+/** The geometry of {@link useTestChromeLayout}. */
+export function useTestChromeGeometry(): ChromeGeometry {
+  const { layout, viewport, panelEdge } = useTestChromeLayout();
+  return { layout, viewport, panelEdge };
+}
+
+/** The sheet's feed from {@link useTestChromeLayout}, with nowhere to publish its detent or the panel's edge. */
+export function useTestSheetFeed(): SheetFeed {
+  const { layout, viewport, publishSheetTop } = useTestChromeLayout();
+  return {
+    layout,
+    viewportHeight: viewport.height,
+    publishSheetTop,
+    publishSheetDetent: () => {},
+    publishPanelEdge: () => {},
+  };
+}
+
+/**
+ * Hands a render function the map the context holds, as the mount does for the
+ * parts that take the map's state as properties, so a test of such a part
+ * under a real `MapView` gives it what the app would.
+ */
+export function WithMap({
+  children,
+}: {
+  readonly children: (map: MapContextValue) => ReactNode;
+}) {
+  return <>{children(useMap())}</>;
+}
+
 /** A chrome layout value for unit tests, with no-op publishers by default. */
 export function testChromeLayout(
   overrides: Partial<ChromeLayoutValue> = {},
 ): ChromeLayoutValue {
+  const layout: ChromeLayout = "sheet";
   return {
-    layout: "sheet",
+    layout,
     viewport: { width: 390, height: 800 },
     finePointer: true,
     panelEdge: null,
     publishSheetTop: () => {},
     ...overrides,
   };
+}
+
+/**
+ * The {@link Sheet} as the mount draws it: handed the catalogue, the announcer
+ * and the motion preference it no longer reads for itself. Test support.
+ */
+export function WiredSheet({
+  idPrefix,
+  ...props
+}: Omit<
+  SheetComponentProps,
+  "messages" | "announce" | "reducedMotion" | "idPrefix"
+> & {
+  readonly idPrefix?: string;
+}) {
+  const ownPrefix = useId();
+  return (
+    <Sheet
+      {...props}
+      idPrefix={idPrefix ?? ownPrefix}
+      messages={useMessages()}
+      announce={useAnnounce()}
+      reducedMotion={usePreferences().reducedMotion}
+    />
+  );
 }
 
 /** Options for {@link renderChrome}. */
@@ -92,7 +193,9 @@ function wrap(
   );
   return (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>{withMap}</LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
+        {withMap}
+      </LiveRegionProvider>
     </ServicesProvider>
   );
 }

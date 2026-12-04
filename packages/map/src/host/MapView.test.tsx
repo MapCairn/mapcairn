@@ -15,11 +15,9 @@ import {
 } from "@mapcairn/core";
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { type ReactNode, useState } from "react";
-import { renderToString } from "react-dom/server";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
-import { StatusMessage } from "../ui/StatusMessage";
 import { type MapContextValue, useMap } from "./MapContext";
 import { MapView, type MapViewProps } from "./MapView";
 
@@ -97,10 +95,14 @@ function tree(
         basemap={FAKE_RASTER_BASEMAP}
         testId="map"
         {...props}
-      >
-        <Probe onValue={onValue} />
-        {children}
-      </MapView>
+        chrome={(box, region) => (
+          <>
+            {(props.chrome ?? ((around) => around))(box, region)}
+            <Probe onValue={onValue} />
+            {children}
+          </>
+        )}
+      />
     </ServicesProvider>
   );
 }
@@ -390,38 +392,6 @@ describe("mounting and accessibility", () => {
     );
     expect(background).toContainElement(help);
   });
-
-  it("server-renders the chrome around the empty host", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        <MapView
-          initialView={VIEW}
-          basemap={FAKE_VECTOR_BASEMAP}
-          testId="map"
-          chrome={(region) => <div data-testid="chrome">{region}</div>}
-        />
-      </ServicesProvider>,
-    );
-    expect(html).toMatch(/data-testid="chrome"><section/);
-    expect(html).not.toMatch(/style=/);
-  });
-
-  it("server-renders an empty host with no style attribute and no engine", () => {
-    const services = createFakeServices();
-    const factory = vi.fn(services.createMapAdapter);
-    const html = renderToString(
-      <ServicesProvider services={{ ...services, createMapAdapter: factory }}>
-        <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP} testId="map">
-          <span>child</span>
-        </MapView>
-      </ServicesProvider>,
-    );
-    expect(html).not.toMatch(/style=/);
-    expect(html).toMatch(/data-map-host=""/);
-    expect(html).toMatch(/aria-busy="true"/);
-    expect(html).toMatch(/child/);
-    expect(factory).not.toHaveBeenCalled();
-  });
 });
 
 describe("view updates", () => {
@@ -604,13 +574,11 @@ describe("keyboard", () => {
 
   it("ignores keys from focusable content inside the region", async () => {
     const onEscape = vi.fn();
-    const harness = await setup({ onEscape }, createFakeServices(), [
-      <button key="b" type="button">
-        Inside
-      </button>,
-    ]);
+    const harness = await setup({ onEscape });
+    const button = document.createElement("button");
+    button.textContent = "Inside";
+    harness.host().append(button);
     const panBy = vi.spyOn(harness.adapter(), "panBy");
-    const button = screen.getByRole("button", { name: "Inside" });
     expect(fireEvent.keyDown(button, { key: "ArrowLeft" })).toBe(true);
     fireEvent.keyDown(button, { key: "Escape" });
     expect(panBy).not.toHaveBeenCalled();
@@ -1530,6 +1498,33 @@ describe("unmount", () => {
   });
 });
 
+describe("what the engine is given by the page", () => {
+  it("calls the callback of the latest render", async () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { adapter, rerender } = await setup({ onViewChange: first });
+    rerender({ onViewChange: second });
+    act(() => {
+      adapter().setView({ zoom: 11 });
+    });
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+  });
+
+  it("mounts the engine again when the services build their adapters another way", async () => {
+    const first = createFakeServices();
+    const second = createFakeServices();
+    const onValue = () => {};
+    const view = render(tree(first, {}, onValue));
+    await settle();
+    view.rerender(tree(second, {}, onValue));
+    await settle();
+    expect(first.fakes.maps[0]?.destroyed).toBe(true);
+    expect(second.fakes.maps).toHaveLength(1);
+    expect(second.fakes.maps[0]?.mountCount).toBe(1);
+  });
+});
+
 function Counter({ onRender }: { onRender: () => void }) {
   useMap();
   onRender();
@@ -1573,19 +1568,6 @@ describe("Map shape", () => {
     },
   );
 
-  it("marks the host with the shape from its first render, before any engine, so a globe's space is painted at once", () => {
-    for (const projection of ["globe", "flat"] as const) {
-      const services = createFakeServices();
-      services.fakes.settings.set({ projection });
-      const html = renderToString(
-        <ServicesProvider services={services}>
-          <MapView initialView={VIEW} basemap={FAKE_VECTOR_BASEMAP} />
-        </ServicesProvider>,
-      );
-      expect(html).toContain(`data-projection="${projection}"`);
-    }
-  });
-
   it("draws the overlays again after the shape changes, because nothing else moved", async () => {
     const { adapter, services, latest } = await setup();
     const before = latest();
@@ -1606,41 +1588,5 @@ describe("message catalogue", () => {
         { key: "host.map.roleDescription", params: {} },
       ]),
     );
-  });
-});
-
-describe("MapView as the focus target of a status message", () => {
-  function Banner({ label }: { label: string }) {
-    const [shown, setShown] = useState(true);
-    return shown ? (
-      <StatusMessage variant="error" onDismiss={() => setShown(false)}>
-        {label}
-      </StatusMessage>
-    ) : null;
-  }
-
-  it("returns focus to its own map when a message in it goes away", async () => {
-    render(
-      <ServicesProvider services={createFakeServices()}>
-        <MapView initialView={VIEW} basemap={FAKE_RASTER_BASEMAP} testId="one">
-          <Banner label="First" />
-        </MapView>
-        <MapView initialView={VIEW} basemap={FAKE_RASTER_BASEMAP} testId="two">
-          <Banner label="Second" />
-        </MapView>
-      </ServicesProvider>,
-    );
-    await settle();
-    const dismiss = screen.getAllByRole("button", { name: "Dismiss" });
-    dismiss[1]?.focus();
-    fireEvent.click(dismiss[1] as HTMLElement);
-    await Promise.resolve();
-    expect(document.activeElement).toBe(screen.getByTestId("two"));
-    // Focus the first message from the page, not from the second map.
-    (document.activeElement as HTMLElement).blur();
-    dismiss[0]?.focus();
-    fireEvent.click(dismiss[0] as HTMLElement);
-    await Promise.resolve();
-    expect(document.activeElement).toBe(screen.getByTestId("one"));
   });
 });

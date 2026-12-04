@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import type {
+  Bounds,
+  MessageCatalogue,
+  SearchProvider,
+  SearchResult,
+  SuggestionProvider,
+} from "@mapcairn/core";
+import type { FocusTargets } from "../../chrome/focusTargets";
+import type { Announce } from "../../ui/LiveRegion";
+import type { SearchPillContent } from "./searchPillContent";
+
+/**
+ * What the floating search pill is drawn from: a 48px pill holding an ARIA 1.2
+ * combobox and a Search button, with the results in a listbox just below it.
+ * The chrome tells the `focus` targets where the input is, so that closing the
+ * search surface can return focus to it.
+ *
+ * @remarks The pill is drawn by a private element (`SearchPillElement`), which
+ *   also owns the search, the suggestions, the open list and the active option
+ *   and holds the combobox's behaviour (its documentation has the keyboard).
+ *   `searchPillPart` hands it the words and the services it needs (the two
+ *   providers, the catalogue and the announcer) as properties, with a callback
+ *   for what the host is told. The geocoder searches only on submit, never as
+ *   the user types, because the OpenStreetMap Foundation's Nominatim policy
+ *   forbids client-side autocomplete.
+ */
+export interface SearchPillProps {
+  /**
+   * Every word of the pill, with the landmark's name (`searchPillContent`).
+   * Hand over the same object until a word changes, or the pill draws again on
+   * every commit.
+   */
+  readonly content: SearchPillContent;
+  /** The catalogue the search and the suggestions word their answers from. */
+  readonly messages: MessageCatalogue;
+  /** Speaks a message through the app-wide announcer. */
+  readonly announce: Announce;
+  /** Looks places up when the person submits. */
+  readonly searchProvider: SearchProvider;
+  /**
+   * Suggests places as the person types. Without it the pill keeps
+   * submit-only search.
+   */
+  readonly suggestionProvider?: SuggestionProvider;
+  /** The chrome's focus targets, where the input registers itself. */
+  readonly focus: FocusTargets;
+  /** Called when the user picks a result, by click, tap or Enter. */
+  readonly onSelect: (result: SearchResult) => void;
+  /**
+   * Returns the box to favour results inside, usually the visible map. Read
+   * once when each search is submitted. Optional: a host that passes it sends
+   * that box to its geocoder with every search, which can show where the
+   * person is, so its privacy text must say so.
+   */
+  readonly getBias?: () => Bounds | undefined;
+  /** Called when the input gains focus, for example to open the search surface. */
+  readonly onFocus?: () => void;
+  /** Called when the input loses focus, for example to close the search surface. */
+  readonly onBlur?: () => void;
+}

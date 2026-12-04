@@ -11,8 +11,8 @@ import {
 } from "@mapcairn/core";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChromeLayoutProvider } from "../../chrome/layoutContext";
 import {
+  ChromeLayoutProvider,
   testChromeLayout,
   testMapContext,
 } from "../../chrome/MapChrome/chromeTestHarness";
@@ -26,7 +26,8 @@ import {
 } from "../../reactElementTestHarness";
 import { ServicesProvider } from "../../services";
 import { StandInsContext } from "../../services/standIns";
-import { type UseDraw, useDraw } from "../../tools/DrawToolbar";
+import type { UseDraw } from "../../tools/DrawToolbar";
+import { useDraw } from "../../tools/sessionHooksHarness";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { ShapesPart } from "../SheetContent/sheetPartHarness";
 

@@ -310,7 +310,8 @@ describe("the package.json descriptions npm search shows", () => {
 
   it("name what each package is now, not what it was", () => {
     expect(descriptionOf("map")).toContain("accessible map interface");
-    expect(descriptionOf("map")).toContain("custom element");
+    expect(descriptionOf("map")).toContain("standard custom element");
+    expect(descriptionOf("sdk")).toContain("pages with no build step");
     expect(descriptionOf("theme")).toContain("no plugin needed");
     expect(descriptionOf("core")).toContain("no React, no browser globals");
   });

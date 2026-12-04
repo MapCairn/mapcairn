@@ -18,7 +18,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
-import { useDataLayers } from "./useDataLayers";
+import { useDataLayers } from "./dataLayersHarness";
 
 const options = {
   decoders: createDecoderRegistry(),

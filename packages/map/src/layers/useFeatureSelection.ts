@@ -1,47 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  createFormatterRegistry,
-  type FeatureRef,
-  type FeatureSelection,
-  type FormatterRegistry,
-} from "@mapcairn/core";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { useLatestRef } from "../hooks/useLatestRef";
-import { useMessages, useSelectionStore } from "../services";
-import { useAnnounce } from "../ui/LiveRegion";
+import type { FeatureRef } from "@mapcairn/core";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createFeatureSelectionReader } from "./featureSelectionReader";
 import type { SelectedEntry } from "./selectionResolve";
-import { createSelectionSession } from "./selectionSession";
+import type { SelectionSession } from "./selectionSession";
 import type { DataLayers } from "./useDataLayers";
 
-const DEFAULT_FORMATTERS = createFormatterRegistry();
-
-/** A change that does nothing: the methods of {@link NO_STORE}. */
-const DO_NOTHING = () => undefined;
-const NO_REFS: readonly FeatureRef[] = Object.freeze([]);
-
-/**
- * Stands in while the host supplies no store, so every hook below is called
- * either way. It holds nothing, refuses every addition (its limit is zero),
- * and the state built from it is never returned.
- */
-const NO_STORE: FeatureSelection = {
-  limit: 0,
-  getState: () => NO_REFS,
-  subscribe: () => DO_NOTHING,
-  add: DO_NOTHING,
-  remove: DO_NOTHING,
-  replace: DO_NOTHING,
-  clear: DO_NOTHING,
-};
-
-/** Options for {@link useFeatureSelection}. */
-export interface UseFeatureSelectionOptions {
-  /** The formatters card templates may name, for the titles in messages. Defaults to the built-ins. */
-  readonly formatters?: FormatterRegistry;
-}
-
-/** What {@link useFeatureSelection} returns: the selected set as the ui shows it, and every action on it. */
+/** What {@link useFeatureSelectionOf} returns: the selected set as the ui shows it, and every action on it. */
 export interface FeatureSelectionState {
   /** The selected references in selection order, each resolved against the layers (see {@link SelectedEntry}). */
   readonly entries: readonly SelectedEntry[];
@@ -67,17 +33,19 @@ export interface FeatureSelectionState {
 /**
  * The selected set as the ui shows it: the host's `FeatureSelection` store,
  * resolved against the layers, with the select-mode flag and one message to
- * the live region for each change a person makes.
+ * the live region for each change a person makes, read from a session that
+ * the map's mount made over the services (`createMountSessions`).
  *
- * Call it once, in the host beside `useDataLayers`, and hand the result down
- * with `SelectionProvider`: its state outlives the sheet's sections, which
- * unmount. It returns null when the host supplies no store, so a host without
- * one offers no selection.
+ * Call it once, in the host beside `useDataLayersOf`, and hand the result down
+ * as a property: its state outlives the sheet's sections, which unmount. It
+ * gives the session the layers as they change and connects it
+ * while the component is mounted. It returns null when the host supplies no
+ * store, so a host without one offers no selection.
  *
  * @remarks A reference shows its layer's loaded feature, else a snapshot kept
  *   while it was loaded, but only while its layer is on and is a feed layer.
  *   Otherwise it is not shown, and it stays in the store and counts. Turning a
- *   layer off drops nothing and says nothing here: `useDataLayers` announces
+ *   layer off drops nothing and says nothing here: the layers session announces
  *   the turning off itself, and its Undo brings the references back. A layer
  *   that a ready catalogue removes is different: it cannot come back by Undo,
  *   so its references are dropped, once and in one message, when the removal
@@ -89,59 +57,22 @@ export interface FeatureSelectionState {
  *   kept with a later one when both arrive within `THROTTLE_MS` of the last
  *   one sent. The refusal of a batch past the limit is assertive, the rest
  *   polite.
+ *
+ *   The view is `createFeatureSelectionReader`'s; this is the React reader
+ *   over it, deletable once its callers are not React.
  */
-export function useFeatureSelection(
+export function useFeatureSelectionOf(
+  session: SelectionSession,
   layers: DataLayers,
-  options: UseFeatureSelectionOptions = {},
 ): FeatureSelectionState | null {
-  const { formatters = DEFAULT_FORMATTERS } = options;
-  // The session is made once, so the hook keeps to the store given at first render.
-  const [hostStore] = useState(useSelectionStore());
-  const store = hostStore ?? NO_STORE;
-  const latest = useLatestRef({
-    announce: useAnnounce(),
-    messages: useMessages(),
-    formatters,
-    now: layers.now,
-  });
-  const [session] = useState(() =>
-    createSelectionSession({
-      store,
-      announce: () => latest.current.announce,
-      messages: () => latest.current.messages,
-      formatters: () => latest.current.formatters,
-      now: () => latest.current.now(),
-    }),
-  );
-  const { selecting } = useSyncExternalStore(
+  const [reader] = useState(() => createFeatureSelectionReader(session));
+  // Reads the snapshot so a change to the references or the mode draws again.
+  useSyncExternalStore(
     session.subscribe,
     session.getSnapshot,
     session.getSnapshot,
   );
-  const layerStates = layers.layers;
-  const catalogueReady = layers.catalogue.status === "ready";
-
-  useEffect(
-    () => session.setLayers({ layerStates, catalogueReady }),
-    [session, layerStates, catalogueReady],
-  );
+  useEffect(() => reader.follow(layers));
   useEffect(() => session.connect(), [session]);
-
-  const entries = session.entriesFor(layerStates);
-  return useMemo(
-    () =>
-      hostStore
-        ? {
-            entries,
-            limit: hostStore.limit,
-            selecting,
-            setSelecting: session.setSelecting,
-            toggle: session.toggle,
-            add: session.add,
-            remove: session.remove,
-            clear: session.clear,
-          }
-        : null,
-    [hostStore, session, entries, selecting],
-  );
+  return reader.read(layers);
 }

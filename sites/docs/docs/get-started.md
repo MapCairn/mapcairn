@@ -10,7 +10,7 @@ slug: /
 
 A cairn is a pile of stones that walkers add to, marking the way for whoever comes next.
 
-Draw a map with the SDK's interface around it and run it on your machine, first in a plain HTML page and then in a Vite app. The map is a `<mapcairn-map>` element: a standard custom element that your page gives properties and listens to. Because it is a standard element, it is built to work wherever custom elements do, and the SDK needs no front-end framework. It is tested in a plain HTML page and in a Vite app with React. Checks for Vue, Svelte and Angular are being added.
+Build a Vite app of three files that draws a map with the SDK's interface around it and a search box at the top, and run it on your machine. The map is a `<mapcairn-map>` element: a standard custom element that your page gives properties and listens to, so it works in any framework or none, anywhere HTML and JavaScript run. A page with no build step can draw it from files copied out of the package: [A map on a server-rendered page](guides/browser-route.md) shows that route, and this page uses a bundler.
 
 This page describes the element, which is in releases after `0.2.0`, not in `0.2.0` or any earlier release. Those releases drew the interface with React components, and [Migrate from 0.2.0 to the map element](guides/migrate-to-the-element.md) says what to change in an app that used them.
 
@@ -78,18 +78,18 @@ The same element works in an app that builds its own bundle. This app has three 
 Make a Vite project in a new, empty folder that is not inside another project, then add the SDK:
 
 ```bash
-npm create vite@latest my-map -- --template react-ts
+npm create vite@latest my-map -- --template vanilla-ts
 cd my-map
 npm install @mapcairn/sdk maplibre-gl
 ```
 
-The template adds React and files this app does not use, and this app does not use React. Delete `src/App.tsx`, `src/App.css` and `src/index.css`.
+The template adds starter files this app does not use. Delete everything in `src` except `main.ts`, which you replace in the next step.
 
 `@mapcairn/sdk` is the one package most apps need. The map element's definition comes from its root, and the MapLibre adapter that draws the map comes from `@mapcairn/sdk/adapter-maplibre`. An adapter connects the SDK to one outside thing, here the MapLibre map engine; the SDK describes each such thing (the map, search, storage) as a port, an interface, and an adapter implements it. An app that never imports the subpath carries no map engine. `maplibre-gl` is a required peer, so a strict package manager wants it listed.
 
 ### Write the three files
 
-Replace the template's `index.html` and `src/main.tsx` with these, and add `src/page.css`.
+Replace the template's `index.html` and `src/main.ts` with these, and add `src/page.css`.
 
 `index.html`:
 
@@ -103,7 +103,7 @@ Replace the template's `index.html` and `src/main.tsx` with these, and add `src/
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
 ```
@@ -128,9 +128,9 @@ mapcairn-map {
 
 The entry file builds the app's adapters once, in `services` (the composition root: the one place that decides which adapter fills each port), registers the element, and hands the element its services. The MapLibre adapter needs the address of the engine's worker file, which in a Vite app is the bundler's own worker URL import:
 
-`src/main.tsx`:
+`src/main.ts`:
 
-```tsx check
+```ts check
 /// <reference types="vite/client" />
 import "@mapcairn/sdk/styles.css";
 import "./page.css";
@@ -173,7 +173,7 @@ The attributes set the starting view and name the tools to add: here only search
 
 ### Add the font (optional)
 
-The SDK's design uses IBM Plex Sans Variable. Without it the interface uses your system's font through the fallback stack, and that is a fine place to start. The SDK's `tokens.css` already declares a fallback face matched to Plex's metrics, so loading the font later moves the layout very little. To load Plex, add the font package and import its stylesheet in `src/main.tsx`, above the SDK's:
+The SDK's design uses IBM Plex Sans Variable. Without it the interface uses your system's font through the fallback stack, and that is a fine place to start. The SDK's `tokens.css` already declares a fallback face matched to Plex's metrics, so loading the font later moves the layout very little. To load Plex, add the font package and import its stylesheet in `src/main.ts`, above the SDK's:
 
 ```bash
 npm install @fontsource-variable/ibm-plex-sans
@@ -205,8 +205,7 @@ The element is the same in a framework. Register it with `defineMapCairnElement(
 ## Where to go next
 
 - Each task has a page that builds on this app: [choose a basemap](tasks/choose-a-basemap.md), [add a data layer](tasks/add-a-layer.md), [draw and edit shapes](tasks/draw-shapes.md), [theme the interface](tasks/theme-the-interface.md), [switch between light and dark](tasks/follow-the-system-theme.md), [translate the interface](tasks/translate-the-interface.md) and [host the map on a server-rendered page](tasks/host-on-a-server-rendered-page.md).
-- [A map on a plain or server-rendered page](guides/browser-route.md) covers the plain HTML route: the files to serve, the options, the providers and the policy.
-- [Embed a map](guides/embed-a-map.md) says what each part of `main.tsx` does, how another bundler serves the worker file and which Content Security Policy to start from.
+- [Embed a map](guides/embed-a-map.md) says what each part of `main.ts` does, how another bundler serves the worker file and which Content Security Policy to start from.
 - [Extending MapCairn](guides/extending.md) lists what an app provides around the SDK and how to add a basemap, a data layer, a search or routing provider, or an adapter of your own.
 - The [API reference](api/index.md) lists every export of the packages.
 - Search in this app shows sample results. To search real places, [write a search provider](guides/extending.md#write-a-search-provider); the reference site's search and directions run on public community services that are demos ([the reference site](guides/using-the-reference-site.md) says what that means for your own site).

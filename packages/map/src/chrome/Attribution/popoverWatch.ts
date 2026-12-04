@@ -65,7 +65,7 @@ export function wouldScroll(popover: HTMLElement): boolean {
 
 /**
  * Calls `scrolls` when the popover's box changes and its content no longer
- * fits: `MapChrome` writes the popover's rise over a toolbar once it has seen
+ * fits: the chrome writes the popover's rise over a toolbar once it has seen
  * the popover open, and the popover's box shrinks with it.
  *
  * @returns How to stop watching.

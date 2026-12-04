@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/@mapcairn/map)](https://www.npmjs.com/package/@mapcairn/map)
 [![GitHub Release](https://img.shields.io/github/v/release/MapCairn/mapcairn)](https://github.com/MapCairn/mapcairn/releases)
 
-The map user interface of MapCairn, behind one element: `<mapcairn-map>` draws the chrome around the map, the bottom sheet and its panels, the search, locate, measure, draw and directions tools and the first-visit tour, and a page sets properties on it and listens to its events. Use it to put a finished, accessible interface around a MapLibre map without building each control yourself. The interface inside the element is private.
+The map user interface of MapCairn, behind one standard custom element that works in any framework or none: `<mapcairn-map>` draws the chrome around the map, the bottom sheet and its panels, the search, locate, measure, draw and directions tools and the first-visit tour, and a page sets properties on it and listens to its events. Use it to put a finished, accessible interface around a MapLibre map without building each control yourself. The interface inside the element is private.
 
 Most apps should install [`@mapcairn/sdk`](https://github.com/MapCairn/mapcairn/tree/main/packages/sdk) instead: one install, one import and one stylesheet for the whole SDK, which re-exports this package. Install `@mapcairn/map` on its own as the advanced option, for a host that wants fewer dependencies.
 
@@ -19,7 +19,7 @@ pnpm add @mapcairn/map @mapcairn/core @mapcairn/theme
 yarn add @mapcairn/map @mapcairn/core @mapcairn/theme
 ```
 
-`@mapcairn/core` and `@mapcairn/theme` are peer dependencies, listed in the install line because Yarn does not install peers; the examples below import from `core` too. The package has no React dependency, and the element needs no front-end framework: it is a standard custom element, tested in a plain HTML page and in a Vite app with React. Checks for Vue, Svelte and Angular are being added.
+`@mapcairn/core` and `@mapcairn/theme` are peer dependencies, listed in the install line because Yarn does not install peers; the examples below import from `core` too. React and React DOM 19 are peer dependencies as well, because the interface inside the element runs on them; your own code writes no React.
 
 The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported.
 
@@ -96,7 +96,7 @@ Everything comes from `@mapcairn/map`:
 - **The map element:** `defineMapCairnElement`, `MountMapError` and the types of the element, its events, its handle, its options and its stores (`MapCairnMapElement`, `MapCairnMapEventMap`, `MapHandle`, `MapLayersState` and the others).
 - **The server skeleton:** `chromeSkeletonHtml` and `chromeSkeletonCopy`. A server sends the skeleton of the controls as plain HTML so the page has its controls in their places before any script runs. The element does not remove it: the page keeps it until the element has drawn its map region, then takes it away, as the reference host does. The skeleton is the same string in the browser, so a page that hydrates it agrees with it.
 
-The interface components, the hooks, the primitives and the `MapView` host that `0.2.0` exported are not public in later releases: a host that wants its own arrangement builds on `@mapcairn/core` and the MapLibre adapter. [Migrate from 0.2.0 to the map element](https://docs.mapcairn.com/guides/migrate-to-the-element/) says what replaced each of them. The `MapChrome` slots, the sheet detents and the accessibility contract of each component, which stay as the element draws them, are in [`DESIGN.md`](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md). For how map fits with the other packages, read [`ARCHITECTURE.md`](https://github.com/MapCairn/mapcairn/blob/main/ARCHITECTURE.md).
+The interface components, the hooks, the primitives and the `MapView` host that `0.2.0` exported are not public in later releases: a host that wants its own arrangement builds on `@mapcairn/core` and the MapLibre adapter. [Migrate from 0.2.0 to the map element](https://docs.mapcairn.com/guides/migrate-to-the-element/) says what replaced each of them. The chrome's slots, the sheet detents and the accessibility contract of each component, which stay as the element draws them, are in [`DESIGN.md`](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md). For how map fits with the other packages, read [`ARCHITECTURE.md`](https://github.com/MapCairn/mapcairn/blob/main/ARCHITECTURE.md).
 
 ## Licence
 

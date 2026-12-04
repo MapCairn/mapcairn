@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue, type TourStep } from "@mapcairn/core";
+import {
+  FakeMessageCatalogue,
+  type TourState,
+  type TourStep,
+} from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { tourCardContent } from "./tourCardContent";
+import {
+  createTourCardContent,
+  type TourCardView,
+  tourCardContent,
+} from "./tourCardContent";
 
 const STEP: TourStep = {
   id: "search",
@@ -116,5 +124,44 @@ describe("tourCardContent", () => {
       key: "tools.tour.progress",
       params: { step: 1, total: 3 },
     });
+  });
+});
+
+describe("createTourCardContent", () => {
+  // The controller hands over one state object until the tour moves.
+  const WELCOMING: TourState = { status: "welcome", step: 0 };
+  const view = (more: Partial<TourCardView> = {}): TourCardView => ({
+    state: WELCOMING,
+    step: null,
+    welcome: WELCOME,
+    ending: ENDING,
+    ...more,
+  });
+
+  it("gives the same card while what it depends on is the same, so the element is not drawn again", () => {
+    const contentOf = createTourCardContent();
+    const messages = new FakeMessageCatalogue();
+
+    const first = contentOf(messages, view());
+
+    expect(contentOf(messages, view())).toBe(first);
+  });
+
+  it.each([
+    ["the catalogue", () => ({ messages: new FakeMessageCatalogue() })],
+    [
+      "the tour's state",
+      () => ({ view: view({ state: { status: "ended", step: 0 } }) }),
+    ],
+    ["the step", () => ({ view: view({ step: STEP }) })],
+    ["the welcome words", () => ({ view: view({ welcome: { ...WELCOME } }) })],
+    ["the ending words", () => ({ view: view({ ending: { ...ENDING } }) })],
+  ] as const)("gives a new card when %s changes", (_name, change) => {
+    const contentOf = createTourCardContent();
+    const messages = new FakeMessageCatalogue();
+    const first = contentOf(messages, view());
+    const next = { messages, view: view(), ...change() };
+
+    expect(contentOf(next.messages, next.view)).not.toBe(first);
   });
 });

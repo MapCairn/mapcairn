@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  announceDetent,
   announcePinCleared,
   announcePinDropped,
   type BasemapDefinition,
@@ -9,9 +10,11 @@ import {
   createMessageCatalogue,
   EN_GB_CATALOGUE,
   emptyLayerCatalogue,
+  FakeLayerCatalogue,
   type FakeMapAdapter,
   formatMessage,
   type LatLng,
+  MemoryFeatureSelection,
   MemorySettingsStore,
   MemoryUrlState,
   SAMPLE_TILE_LAYER,
@@ -325,6 +328,49 @@ describe("what a mounted map keeps", () => {
     expect(state.url.read().layers?.enabled).toEqual([id]);
   });
 
+  it("follows the layer catalogue and the selection while it is drawn, and stops following when it is destroyed", async () => {
+    let following = 0;
+    const count = <
+      T extends {
+        getState(): unknown;
+        subscribe(listener: () => void): () => void;
+      },
+    >(
+      source: T,
+    ): T => ({
+      ...source,
+      getState: source.getState.bind(source),
+      subscribe: (listener: () => void) => {
+        following += 1;
+        const stop = source.subscribe(listener);
+        return () => {
+          following -= 1;
+          stop();
+        };
+      },
+    });
+    const tools = harness();
+    const handle = mountOn(
+      container(),
+      {
+        ...tools,
+        dependencies: {
+          ...tools.dependencies,
+          decorateServices: (services: Services) => ({
+            ...services,
+            layers: count(new FakeLayerCatalogue([SAMPLE_TILE_LAYER])),
+            selection: count(new MemoryFeatureSelection()),
+          }),
+        },
+      },
+      {},
+    );
+    await drawn(handle);
+    expect(following).toBeGreaterThan(0);
+    handle.destroy();
+    await vi.waitFor(() => expect(following).toBe(0));
+  });
+
   it("leaves a link's layers out of the link without Map options, which shows no layer", async () => {
     const state = hostState();
     state.url.write({
@@ -548,6 +594,28 @@ describe("a full-height sheet on a mounted map", () => {
     (await button(element, "Close")).click();
     await vi.waitFor(() => expect(map.closest("[inert]")).toBeNull());
     await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+});
+
+describe("the sheet of a mounted map", () => {
+  it("announces its new detent through the map's announcer", async () => {
+    const { element } = await mountedOver(hostState(), {
+      tools: ["settings"],
+    });
+    (await button(element, "Settings")).click();
+
+    (await button(element, "Resize panel")).click();
+
+    const said = formatMessage(
+      createMessageCatalogue("en-GB", EN_GB_CATALOGUE, EN_GB_CATALOGUE),
+      announceDetent("full"),
+    );
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="live-region-polite"]')
+          ?.textContent,
+      ).toContain(said),
+    );
   });
 });
 

@@ -2,14 +2,12 @@
 // Copyright MapCairn contributors
 import {
   computeDetentHeights,
-  createFakeServices,
   FakeClipboard,
+  FakeMessageCatalogue,
   FakeSearchProvider,
-  type SheetDetent,
 } from "@mapcairn/core";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
-import { renderToString } from "react-dom/server";
 import {
   afterEach,
   beforeAll,
@@ -21,18 +19,22 @@ import {
 } from "vitest";
 import { privateElements } from "../../lit/privateElements";
 import { drawPendingElements } from "../../reactElementTestHarness";
-import { ServicesProvider } from "../../services";
-import type { ChromeLayoutValue } from "../layoutContext";
 import {
-  ChromeSurfaceContext,
-  type ChromeSurfaceValue,
-} from "../MapChrome/chromeSurface";
-import {
+  type ChromeLayoutValue,
   renderChrome,
   stubResizeObserver,
   testChromeLayout,
+  WiredSheet,
 } from "../MapChrome/chromeTestHarness";
-import { type PinCardHandle, Sheet, type SheetProps } from "./Sheet";
+import { Sheet, type SheetComponentProps } from "./Sheet";
+import type { SheetElement } from "./SheetElement";
+import type { SheetFeed } from "./sheetFeed";
+
+/** The properties of the sheet that do not come from the chrome. */
+type SheetOwnProps = Omit<
+  SheetComponentProps,
+  keyof SheetFeed | "messages" | "announce" | "reducedMotion"
+>;
 
 const VIEWPORT = { width: 390, height: 800 };
 const HEIGHTS = computeDetentHeights({
@@ -77,19 +79,28 @@ function flushFrames(): void {
   });
 }
 
+/** What the sheet publishes, and what the chrome around it says, as these tests give it. */
+interface SheetSurface {
+  readonly publishSheetDetent: SheetFeed["publishSheetDetent"];
+  readonly publishPanelEdge: SheetFeed["publishPanelEdge"];
+  readonly endStackMaxHeight: number | null;
+  readonly tourHidden: boolean;
+}
+
 interface Setup {
-  readonly props: SheetProps;
+  readonly props: SheetOwnProps;
   readonly layout: ChromeLayoutValue;
-  readonly surface: ChromeSurfaceValue;
+  readonly surface: SheetSurface;
 }
 
 function setup(
-  overrides: Partial<SheetProps> = {},
+  overrides: Partial<SheetOwnProps> = {},
   layoutOverrides: Partial<ChromeLayoutValue> = {},
 ): Setup {
   return {
     props: {
       id: "map-options-sheet",
+      idPrefix: "map-options-sheet-parts",
       open: true,
       title: "Map options",
       onClose: vi.fn(),
@@ -113,16 +124,26 @@ function setup(
   };
 }
 
-function ui({ props, surface }: Setup, next: Partial<SheetProps> = {}) {
+/** The sheet as the chrome feeds it from the layout and the surface. */
+function ui(
+  { props, layout, surface }: Setup,
+  next: Partial<SheetOwnProps> = {},
+) {
   return (
-    <ChromeSurfaceContext.Provider value={surface}>
-      <Sheet {...props} {...next} />
-    </ChromeSurfaceContext.Provider>
+    <WiredSheet
+      layout={layout.layout}
+      viewportHeight={layout.viewport.height}
+      publishSheetTop={layout.publishSheetTop}
+      publishSheetDetent={surface.publishSheetDetent}
+      publishPanelEdge={surface.publishPanelEdge}
+      {...props}
+      {...next}
+    />
   );
 }
 
 function mount(state: Setup) {
-  return renderChrome(ui(state), { layout: state.layout, map: null });
+  return renderChrome(ui(state), { map: null });
 }
 
 function sheet(): HTMLElement {
@@ -349,12 +370,15 @@ describe("Sheet in the sheet layout", () => {
       viewportHeight: 1000,
       insetBottom: 0,
     });
-    rerenderChrome(ui(state), {
-      layout: testChromeLayout({
-        viewport: { width: 390, height: 1000 },
-        publishSheetTop: state.layout.publishSheetTop,
+    rerenderChrome(
+      ui({
+        ...state,
+        layout: testChromeLayout({
+          viewport: { width: 390, height: 1000 },
+          publishSheetTop: state.layout.publishSheetTop,
+        }),
       }),
-    });
+    );
     expect(state.layout.publishSheetTop).toHaveBeenLastCalledWith(
       1000 - taller.half,
     );
@@ -800,21 +824,46 @@ describe("Sheet in the panel layout", () => {
   });
 });
 
-describe("Sheet server rendering", () => {
-  it("renders nothing, because the sheet is drawn in a browser", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        <Sheet
-          id="s"
-          open
-          title="Map options"
-          onClose={() => {}}
-          detent={"half" satisfies SheetDetent}
-          onDetentChange={() => {}}
-        />
-      </ServicesProvider>,
+describe("Sheet with only the properties it is given", () => {
+  it("words itself and announces with the catalogue and announcer it is given", async () => {
+    const messages = new FakeMessageCatalogue({
+      overrides: { "chrome.sheet.close": "Maak toe" },
+    });
+    const announce = vi.fn();
+    const state = setup({ detent: "half" });
+    const view = render(
+      <Sheet
+        {...state.props}
+        messages={messages}
+        announce={announce}
+        reducedMotion
+        layout={state.layout.layout}
+        viewportHeight={state.layout.viewport.height}
+        publishSheetTop={state.layout.publishSheetTop}
+        publishSheetDetent={state.surface.publishSheetDetent}
+        publishPanelEdge={state.surface.publishPanelEdge}
+      />,
     );
-    expect(html).toBe("");
+
+    expect(
+      await screen.findByRole("button", { name: "Maak toe" }),
+    ).toBeTruthy();
+    view.rerender(
+      <Sheet
+        {...state.props}
+        detent="full"
+        messages={messages}
+        announce={announce}
+        reducedMotion
+        layout={state.layout.layout}
+        viewportHeight={state.layout.viewport.height}
+        publishSheetTop={state.layout.publishSheetTop}
+        publishSheetDetent={state.surface.publishSheetDetent}
+        publishPanelEdge={state.surface.publishPanelEdge}
+      />,
+    );
+
+    expect(announce).toHaveBeenCalledOnce();
   });
 });
 
@@ -861,17 +910,17 @@ describe("Sheet brand", () => {
 });
 
 describe("Sheet pin card", () => {
-  it("hands the parent a way to ask for the pin card, which does nothing while none is drawn", () => {
-    const pinCardRef = createRef<PinCardHandle>();
-    mount(setup({ pinCardRef }));
-    expect(() => pinCardRef.current?.focusCard()).not.toThrow();
-    expect(pinCardRef.current).not.toBeNull();
+  it("hands the parent the sheet's element, which does nothing when asked for a pin card while none is drawn", () => {
+    const sheetRef = createRef<SheetElement>();
+    mount(setup({ elementRef: sheetRef }));
+    expect(() => sheetRef.current?.focusCard()).not.toThrow();
+    expect(sheetRef.current).not.toBeNull();
   });
 
   it("moves focus to the pin's card when the parent asks, after the title took it", async () => {
-    const pinCardRef = createRef<PinCardHandle>();
+    const sheetRef = createRef<SheetElement>();
     const state = setup({
-      pinCardRef,
+      elementRef: sheetRef,
       body: {
         content: {
           parts: {
@@ -890,7 +939,7 @@ describe("Sheet pin card", () => {
     mount(state);
     drawPendingElements();
     expect(screen.getByRole("heading", { level: 2 })).toHaveFocus();
-    await act(async () => pinCardRef.current?.focusCard());
+    await act(async () => sheetRef.current?.focusCard());
     drawPendingElements();
     expect(screen.getByTestId("pin-card-heading")).toHaveFocus();
   });

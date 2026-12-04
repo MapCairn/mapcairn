@@ -56,6 +56,19 @@ function renderPine() {
 }
 
 /**
+ * Waits until every map has drawn its region. Each map draws on its own once
+ * the part of its interface that is fetched apart is in, so a test that looks
+ * at more than one map waits for all of them first.
+ */
+async function findEveryMap() {
+  await Promise.all(
+    EXAMPLE_THEMES.map((theme) =>
+      screen.findByRole("region", { name: `Map (${theme.title})` }),
+    ),
+  );
+}
+
+/**
  * Types text into the first map's search box and waits for the pill to draw
  * its Search button as available, which it does a microtask after the input.
  */
@@ -78,8 +91,7 @@ async function typeSearch(pine: ReturnType<typeof renderPine>, text: string) {
 describe("ExampleApp", () => {
   it("shows two maps, each in a wrapper with its own theme class and its own ids", async () => {
     render(<ExampleApp />);
-    // A map draws once the part of its interface that is fetched apart is in.
-    await screen.findByRole("region", { name: "Map (Pine)" });
+    await findEveryMap();
 
     const wrappers = EXAMPLE_THEMES.map((theme) =>
       screen.getByTestId(theme.className),
@@ -97,8 +109,7 @@ describe("ExampleApp", () => {
 
   it("names each map by its theme, so no two landmarks share a role and name, under one main", async () => {
     const { container } = render(<ExampleApp />);
-    const pine = within(screen.getByTestId("map-pine"));
-    await pine.findByRole("search", { name: "Search (Pine)" });
+    await findEveryMap();
 
     expect(screen.getAllByRole("main")).toHaveLength(1);
     for (const theme of EXAMPLE_THEMES) {

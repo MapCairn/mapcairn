@@ -6,23 +6,40 @@
  * real hook, binding and element inside the real sheet. The app never imports
  * this.
  */
-import { useId } from "react";
-import { Sheet } from "../../chrome/Sheet";
-import { useMessages } from "../../services";
+import { useId, useState } from "react";
 import {
-  type DirectionsPartProps,
-  useDirectionsPart,
-} from "./useDirectionsPart";
+  useTestChromeGeometry,
+  useTestSheetFeed,
+  WiredSheet,
+} from "../../chrome/MapChrome/chromeTestHarness";
+import { useReadingDirection } from "../../hooks/useReadingDirection";
+import { useMap } from "../../host";
+import { useMessages } from "../../services";
+import { type DirectionsPartProps, directionsPart } from "./directionsPart";
+import { createFreeCentreReader } from "./freeCentreTarget";
+import {
+  directionsServicesOf,
+  useDirectionsServiceReads,
+} from "./useDirectionsServices";
 
 const noop = () => {};
 
 /** The Directions panel in an open sheet. */
 export function DirectionsPanel(props: DirectionsPartProps) {
-  const directions = useDirectionsPart(props);
+  const [freeCentre] = useState(createFreeCentreReader);
+  const direction = useReadingDirection();
+  const services = directionsServicesOf(
+    useDirectionsServiceReads(),
+    freeCentre.read(useTestChromeGeometry(), useMap(), direction),
+    direction,
+  );
+  const directions = directionsPart(props, services);
   const id = useId();
   const { t } = useMessages();
+  const feed = useTestSheetFeed();
   return (
-    <Sheet
+    <WiredSheet
+      {...feed}
       id={id}
       open
       title={t("app.sheetTitle.directions", {})}

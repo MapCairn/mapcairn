@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { contrastRatio, parseColour, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
+import { PREVIEW_IMAGES } from "../buildPageMeta";
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from "../constants/siteConfig";
 import { HEADLINE } from "./productContent";
 import {
@@ -44,6 +45,26 @@ describe("the link preview cards' words", () => {
   it("says the product page's own headline, so the card cannot drift from the h1", () => {
     expect(PRODUCT_CARD.headline).toBe(HEADLINE);
   });
+
+  it("says that the product's interface is one standard element for any framework or none, and names no framework", () => {
+    expect(PRODUCT_CARD.headline).toContain("map element");
+    expect(PRODUCT_CARD.lede).toContain("any framework or none");
+    expect(`${PRODUCT_CARD.headline} ${PRODUCT_CARD.lede}`).not.toMatch(
+      /React|Vue|Svelte|Angular/,
+    );
+  });
+
+  it.each([
+    ["product", PRODUCT_CARD],
+    ["map", PLAYGROUND_CARD],
+  ] as const)(
+    "gives the %s preview image alt text that says the words on its card",
+    (image, card) => {
+      const alt = PREVIEW_IMAGES[image].alt.toLowerCase();
+      expect(alt).toContain(card.headline.toLowerCase());
+      expect(alt).toContain(card.lede.toLowerCase().replace(/\.$/, ""));
+    },
+  );
 
   it("gives the playground a line of its own", () => {
     expect(PLAYGROUND_CARD.headline).not.toBe(PRODUCT_CARD.headline);

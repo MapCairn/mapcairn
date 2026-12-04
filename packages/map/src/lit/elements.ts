@@ -7,8 +7,10 @@
  */
 import { defineCredits } from "../chrome/Attribution/CreditsElement";
 import { defineEndStack } from "../chrome/EndStack/EndStackElement";
+import { defineChrome } from "../chrome/MapChrome/MapChromeElement";
 import { defineReadout } from "../chrome/MapReadout/ReadoutElement";
 import { defineSheet } from "../chrome/Sheet/SheetElement";
+import { defineOverlays } from "../host/overlays/OverlaysElement";
 import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
 import { defineDateTimeControl } from "../layers/DateTimeControlElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
@@ -44,6 +46,7 @@ export function definePrivateElements(): PrivateElementTags {
   return {
     basemap: defineBasemapPicker(),
     catalogueStatus: defineCatalogueStatus(),
+    chrome: defineChrome(),
     credits: defineCredits(),
     directionsPanel: defineDirectionsPanel(),
     directionsResult: defineDirectionsResult(),
@@ -59,6 +62,7 @@ export function definePrivateElements(): PrivateElementTags {
     layersSection: defineLayersSection(),
     mapKey: defineMapKey(),
     measure: defineMeasureToolbar(),
+    overlays: defineOverlays(),
     pin: definePinSection(),
     placeSearch: definePlaceSearch(),
     readout: defineReadout(),

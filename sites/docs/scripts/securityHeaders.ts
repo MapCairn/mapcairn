@@ -60,9 +60,16 @@ export function buildContentSecurityPolicy(
 const IMMUTABLE_SECONDS = 31536000;
 
 /**
+ * The body of `/health`, the liveness answer for an uptime monitor. The file
+ * is `static/health` and holds only this: no version, no build detail.
+ */
+export const HEALTH_BODY = '{"status":"ok"}\n';
+
+/**
  * The text of the `_headers` file for the built site: the reference site's
  * security headers with the policy above, and a long cache for the hashed
- * build assets. Paths are the public ones, so they include the base path.
+ * build assets, and for `/health` a JSON type (the file has no extension to give
+ * one) that is never cached. Paths are the public ones, so they include the base path.
  * @param scriptHashes - Hashes of the inline scripts the pages carry.
  */
 export function buildHeadersFile(scriptHashes: readonly string[]): string {
@@ -78,5 +85,9 @@ export function buildHeadersFile(scriptHashes: readonly string[]): string {
 
 ${BASE_URL}assets/*
   Cache-Control: public, max-age=${IMMUTABLE_SECONDS}, immutable
+
+${BASE_URL}health
+  Content-Type: application/json
+  Cache-Control: no-store
 `;
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { formatMessage } from "@mapcairn/core";
+import type { MessageCatalogue } from "@mapcairn/core";
 import {
   createContext,
   type ReactNode,
@@ -9,15 +9,17 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { useLatestRef } from "../../hooks/useLatestRef";
-import { useOptionalMessages } from "../../services/hooks";
+import { ENGLISH_MESSAGES } from "../../services/englishMessages";
 import { VisuallyHidden } from "../VisuallyHidden";
+import type { Announce } from "./announcer";
 import {
-  type Announce,
-  type AnnouncePriority,
-  createAnnouncer,
-} from "./announcer";
+  announceThrough,
+  createLiveAnnouncer,
+  type LiveAnnouncer,
+} from "./liveAnnouncer";
 
 export type { Announce, AnnounceOptions, AnnouncePriority } from "./announcer";
 
@@ -46,6 +48,8 @@ const ignore: Announce = () => undefined;
 export interface LiveRegionProviderProps {
   /** The app, whose components announce through `useAnnounce`. */
   readonly children?: ReactNode;
+  /** The catalogue a `Message` is worded with. The SDK's English one when left out. */
+  readonly messages?: MessageCatalogue;
 }
 
 /**
@@ -59,18 +63,19 @@ export interface LiveRegionProviderProps {
  *   below it and logs a warning in development, because both would read the
  *   same message.
  */
-export function LiveRegionProvider({ children }: LiveRegionProviderProps) {
-  const [texts, setTexts] = useState<Record<AnnouncePriority, string>>({
-    polite: "",
-    assertive: "",
-  });
+export function LiveRegionProvider({
+  children,
+  messages = ENGLISH_MESSAGES,
+}: LiveRegionProviderProps) {
   const nested = useContext(LiveRegionContext) !== null;
-  const catalogueRef = useLatestRef(useOptionalMessages());
-  const [announcer] = useState(() =>
-    createAnnouncer({
-      setText: (priority, text) =>
-        setTexts((current) => ({ ...current, [priority]: text })),
-    }),
+  const catalogueRef = useLatestRef(messages);
+  const [live] = useState(createLiveAnnouncer);
+  const [announce] = useState(() =>
+    announceThrough(
+      live.announce,
+      () => catalogueRef.current,
+      () => undefined,
+    ),
   );
 
   useEffect(() => {
@@ -81,19 +86,36 @@ export function LiveRegionProvider({ children }: LiveRegionProviderProps) {
     }
   }, [nested]);
 
-  useEffect(() => () => announcer.dispose(), [announcer]);
+  useEffect(() => () => live.dispose(), [live]);
 
-  const announce = useCallback<Announce>(
-    (message, options) =>
-      announcer.announce(
-        typeof message === "string"
-          ? message
-          : formatMessage(catalogueRef.current, message),
-        options,
-      ),
-    [announcer, catalogueRef],
+  return (
+    <LiveRegions live={live} announce={announce}>
+      {children}
+    </LiveRegions>
   );
+}
 
+/** Props for {@link LiveRegions}. */
+export interface LiveRegionsProps {
+  /** The announcer whose two regions are drawn. Whoever made it disposes it. */
+  readonly live: LiveAnnouncer;
+  /** What `useAnnounce` returns below: the way into `live`, with any scoping already applied. */
+  readonly announce: Announce;
+  /** The part of the app whose components announce through `useAnnounce`. */
+  readonly children?: ReactNode;
+}
+
+/**
+ * Draws the two live regions of an announcer that something else made and
+ * keeps, and hands `announce` to the components below. {@link LiveRegionProvider}
+ * is this over an announcer of its own.
+ */
+export function LiveRegions({ live, announce, children }: LiveRegionsProps) {
+  const texts = useSyncExternalStore(
+    live.subscribe,
+    live.getTexts,
+    live.getTexts,
+  );
   return (
     <LiveRegionContext.Provider value={announce}>
       {children}
@@ -128,6 +150,8 @@ export interface LiveRegionScopeProps {
   readonly format?: (text: string) => string;
   /** The part of the app whose announcements `format` applies to. */
   readonly children?: ReactNode;
+  /** The catalogue a `Message` is worded with before `format`. The SDK's English one when left out. */
+  readonly messages?: MessageCatalogue;
 }
 
 /**
@@ -136,22 +160,24 @@ export interface LiveRegionScopeProps {
  * regions. `MapView` uses it to say which map a message came from. Without
  * `format`, or outside a `LiveRegionProvider`, the announcer is unchanged.
  */
-export function LiveRegionScope({ format, children }: LiveRegionScopeProps) {
+export function LiveRegionScope({
+  format,
+  children,
+  messages = ENGLISH_MESSAGES,
+}: LiveRegionScopeProps) {
   const parent = useContext(LiveRegionContext);
-  const catalogueRef = useLatestRef(useOptionalMessages());
+  const catalogueRef = useLatestRef(messages);
   const formatRef = useLatestRef(format);
   const scoping = format !== undefined;
   const scoped = useMemo<Announce | null>(() => {
     if (parent === null || !scoping) {
       return parent;
     }
-    return (message, options) => {
-      const text =
-        typeof message === "string"
-          ? message
-          : formatMessage(catalogueRef.current, message);
-      parent(formatRef.current?.(text) ?? text, options);
-    };
+    return announceThrough(
+      parent,
+      () => catalogueRef.current,
+      () => formatRef.current,
+    );
   }, [parent, scoping, catalogueRef, formatRef]);
   return (
     <LiveRegionContext.Provider value={scoped}>

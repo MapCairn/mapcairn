@@ -19,7 +19,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
-import { type UseDataLayersOptions, useDataLayers } from "./useDataLayers";
+import { type UseDataLayersOptions, useDataLayers } from "./dataLayersHarness";
 
 const announce = vi.hoisted(() => vi.fn());
 vi.mock("../ui/LiveRegion", async () => {
@@ -369,6 +369,21 @@ describe("useDataLayers loading", () => {
         await waitFor(() => expect(source.requests).toHaveLength(3));
         await act(async () => {});
         expect(said()).toEqual(["Sample query: 2 shown on the map."]);
+      });
+
+      it("says what it found again once it is turned off and on", async () => {
+        const { result, source } = query();
+        source.setFeatures("sample-query", items(2));
+        act(() => result.current.setEnabled("sample-query", true));
+        act(() => result.current.setView(AREA, 12));
+        await waitFor(() => expect(said()).toHaveLength(1));
+        act(() => result.current.setEnabled("sample-query", false));
+        act(() => result.current.setEnabled("sample-query", true));
+        await waitFor(() => expect(said()).toHaveLength(2));
+        expect(said()).toEqual([
+          "Sample query: 2 shown on the map.",
+          "Sample query: 2 shown on the map.",
+        ]);
       });
 
       it("says again when what it shows changes between loaded, capped and loaded", async () => {

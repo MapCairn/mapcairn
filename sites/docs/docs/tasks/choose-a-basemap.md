@@ -17,7 +17,7 @@ A basemap is a `BasemapDefinition`: an id, a name and a source, which is a vecto
 
 ## The picker and the credits
 
-Name the `map-options` tool and the element lists every basemap in the sheet that Map options opens, as tiles, with the one on screen marked. The credits the basemap's providers ask for are always on the map, in the credits button, so there is nothing to add. In `src/main.tsx` from Get started, change the line that sets `tools` to `map.setAttribute("tools", "search map-options");`.
+Name the `map-options` tool and the element lists every basemap in the sheet that Map options opens, as tiles, with the one on screen marked. The credits the basemap's providers ask for are always on the map, in the credits button, so there is nothing to add. In `src/main.ts` from Get started, change the line that sets `tools` to `map.setAttribute("tools", "search map-options");`.
 
 With no `basemap` attribute the element shows Bright in the light theme and Fiord in the dark theme with the built-in catalogue. After a person picks one in the sheet, their choice stays, is saved through `services.settings` and is written to the link through `services.url`. The picker's tiles are plain colour swatches, because the built-in definitions name no preview image; a definition of your own can name one in `thumbnail`. An id saved earlier that the catalogue no longer holds opens on the catalogue's default.
 

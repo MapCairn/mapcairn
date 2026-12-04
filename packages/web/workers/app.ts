@@ -7,6 +7,7 @@ import {
   REDIRECTED_HOSTNAMES,
   SITE_URL,
 } from "../src/constants/siteConfig";
+import { answerHealth } from "../src/healthCheck";
 import { describeServerError } from "../src/serverErrors";
 
 const requestHandler = createRequestHandler(
@@ -62,7 +63,7 @@ function redirectMovedPage(request: Request): Response | null {
 }
 
 /**
- * The Cloudflare Workers entry point. Redirects a moved page to its address, then delegates every other request to the built React Router
+ * The Cloudflare Workers entry point. Answers `/health` first, then redirects a moved page to its address, then delegates every other request to the built React Router
  * server bundle. There are no Cloudflare bindings to thread through, so the
  * request is passed on with no `RouterContextProvider`.
  * @remarks The `try`/`catch` around `requestHandler` is a last-resort net,
@@ -77,6 +78,10 @@ function redirectMovedPage(request: Request): Response | null {
  */
 export default {
   async fetch(request: Request): Promise<Response> {
+    const health = answerHealth(request);
+    if (health) {
+      return withSecurityHeaders(health);
+    }
     const redirect = redirectMovedPage(request);
     if (redirect) {
       return redirect;

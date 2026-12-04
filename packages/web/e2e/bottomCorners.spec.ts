@@ -521,7 +521,7 @@ interface OverFrame {
 /**
  * Records, on every animation frame while `action` runs and for a few frames
  * after it, whether the credits popover is over the bottom-centre slot. Every
- * sample is read from a ResizeObserver callback that runs after `MapChrome`'s
+ * sample is read from a ResizeObserver callback that runs after the chrome session's
  * own in the same frame, so it is the state the frame is about to draw. A read
  * from a task between frames is not used: under load it can run after a slot
  * has changed and before the frame's layout step, a state no frame shows.
@@ -568,7 +568,7 @@ async function overFramesDuring(
     const observer = new ResizeObserver(sample);
     // A one-pixel probe whose width changes on every animation frame, so a
     // ResizeObserver callback runs in each frame's rendering update, after
-    // layout and after `MapChrome`'s own observer, and before the frame paints.
+    // layout and after the chrome session's own observer, and before the frame paints.
     // A read from a task between two frames can see a slot that has just come
     // or gone before that observer has lifted the popover, which no frame draws.
     const probe = document.createElement("div");

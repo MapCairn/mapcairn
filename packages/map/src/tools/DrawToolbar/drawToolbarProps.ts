@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import type { MessageCatalogue, ReadingDirection } from "@mapcairn/core";
+import type { FocusTargets } from "../../chrome/focusTargets";
+import type { DrawToolbarContent } from "./drawToolbarContent";
+import type { UseDraw } from "./useDraw";
+
+/**
+ * What the draw toolbar is drawn from: a switch for what to draw, the name and
+ * measures of the shape under way or selected, buttons to add a point at the
+ * map centre, undo, redo, cancel or delete, open the list of shapes and
+ * finish, and a group of controls for the selected shape. It sits in a
+ * landmark named "Drawing", so it is inside a landmark wherever the host
+ * places it.
+ *
+ * On mount focus moves to the chosen shape type, because the person has just
+ * chosen Draw and the next thing to do is here. The bottom-centre slot it sits
+ * in is what the slots below it ride above. The chrome registers its Shapes
+ * button as a focus target, so closing the sheet over a drawing puts focus
+ * back on it.
+ *
+ * @remarks Every pointer action has a button: Add point at map centre places a
+ *   point (or moves the selected one), Previous and Next point select, the
+ *   group moves, adds and removes points, and the circle group sets the
+ *   radius. The arrow keys move the selected point from the map, or while
+ *   focus is in the selected shape's group, and Escape and the undo keys work
+ *   from anywhere in the toolbar. The primary button is Finish while a shape
+ *   is being drawn and Done otherwise, in one element, so focus stays put when
+ *   it changes. Cancel and Delete are one button for the same reason. The
+ *   button keeps the width of the longer label and its check mark in both
+ *   states, so the row does not wrap, and the toolbar does not change height,
+ *   when the label changes.
+ *
+ *   The toolbar is drawn by a private element (`DrawToolbarElement`);
+ *   `drawToolbarPart` takes these as properties, takes the drawing state
+ *   (`useDrawOf`, which the map overlay shares) and hands the element what it
+ *   shows and a callback for each thing a person can do.
+ */
+export interface DrawToolbarProps {
+  /** The chrome's focus targets, where the Shapes button registers itself. */
+  readonly focus: FocusTargets;
+  /**
+   * Every word of the toolbar that does not depend on the shapes, with the
+   * landmark's name (`drawToolbarContent`). Hand over the same object until a
+   * word changes, or the toolbar draws again on every commit.
+   */
+  readonly content: DrawToolbarContent;
+  /** The catalogue the selected shape's group and its words are looked up in. */
+  readonly messages: MessageCatalogue;
+  /** The page's reading direction, which the switch's arrow keys follow. */
+  readonly direction: ReadingDirection;
+  /** The drawing state from `useDrawOf`. */
+  readonly draw: UseDraw;
+  /** Called by "Done". */
+  readonly onDone: () => void;
+  /** Called by "Shapes and export", which opens the list of shapes in the sheet. */
+  readonly onOpenShapes: () => void;
+}

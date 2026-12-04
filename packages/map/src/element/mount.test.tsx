@@ -282,6 +282,57 @@ describe("the handle", () => {
     expect(seen?.settings.get().theme).toBe("dark");
   });
 
+  it("shows the theme it was given through the theme source, follows a change of it, and stops on destroy", async () => {
+    const applied: string[] = [];
+    let seen: Services | undefined;
+    const handle = mount(
+      container(),
+      { theme: "light" },
+      {
+        ...harness().dependencies,
+        decorateServices: (services: Services) => {
+          seen = services;
+          vi.spyOn(services.theme, "apply").mockImplementation((theme) => {
+            applied.push(theme);
+          });
+          return services;
+        },
+      },
+    );
+    remember(handle);
+    await drawn(handle);
+    expect(applied).toEqual(["light"]);
+    handle.update({ theme: "dark" });
+    expect(applied).toEqual(["light", "dark"]);
+    handle.destroy();
+    seen?.settings.set({ theme: "light" });
+    expect(applied).toEqual(["light", "dark"]);
+  });
+
+  it("draws nothing, and leaves the element free, when the theme cannot be shown", () => {
+    const element = container();
+    const attempt = () =>
+      mount(
+        element,
+        { theme: "light" },
+        {
+          ...harness().dependencies,
+          decorateServices: (services: Services) => {
+            vi.spyOn(services.theme, "apply").mockImplementation(() => {
+              throw new Error("no document");
+            });
+            return services;
+          },
+        },
+      );
+    expect(attempt).toThrow("no document");
+    expect(element.hasAttribute("data-mapcairn")).toBe(false);
+    // Nothing was started before the theme: no language written on the element.
+    expect(element.hasAttribute("lang")).toBe(false);
+    expect(element.childElementCount).toBe(0);
+    expect(attempt).toThrow("no document");
+  });
+
   it("starts on the basemap it is given, and switches", async () => {
     const tools = harness();
     const handle = mountOn(container(), tools, {

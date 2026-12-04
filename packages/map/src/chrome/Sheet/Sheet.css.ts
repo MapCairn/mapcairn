@@ -36,7 +36,7 @@ export const elementHost = style({ display: "contents" });
  * follows the finger; settling uses the spring.
  *
  * Panel layout: a floating panel on the left, starting below the top-start
- * slot (the search pill is docked there by the app, and `MapChrome`
+ * slot (the search pill is docked there by the app, and the chrome
  * publishes that slot's bottom edge as `--chrome-top-start-bottom`) and
  * stopping at the bottom inset.
  *

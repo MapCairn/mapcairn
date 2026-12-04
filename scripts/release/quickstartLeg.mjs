@@ -31,7 +31,7 @@ function firstBlock(text, language) {
  * README and what is tested cannot drift apart.
  *
  * @param {string} readme The README's text.
- * @returns {{ html: string, css: string, tsx: string, policy: string }}
+ * @returns {{ html: string, css: string, ts: string, policy: string }}
  * @throws When the section or one of its blocks is missing.
  */
 export function readmeQuickstart(readme) {
@@ -40,15 +40,15 @@ export function readmeQuickstart(readme) {
     throw new Error(`The README has no "${SECTION}" section.`);
   }
   const section = readme.slice(start);
-  const [html, css, tsx, policy] = ["html", "css", "tsx", "text"].map(
+  const [html, css, ts, policy] = ["html", "css", "ts", "text"].map(
     (language) => firstBlock(section, language),
   );
-  if (!html || !css || !tsx || !policy) {
+  if (!html || !css || !ts || !policy) {
     throw new Error(
-      "The README's quickstart section lacks its html, css, tsx or text (policy) block.",
+      "The README's quickstart section lacks its html, css, ts or text (policy) block.",
     );
   }
-  return { html, css, tsx, policy: policy.trim() };
+  return { html, css, ts, policy: policy.trim() };
 }
 
 /**

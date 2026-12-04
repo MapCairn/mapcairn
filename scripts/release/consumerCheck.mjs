@@ -1368,7 +1368,7 @@ function drawBuiltPage(app, executable) {
 }
 
 /**
- * Builds the README's own quickstart (its page, style sheet and `main.tsx`,
+ * Builds the README's own quickstart (its page, style sheet and `main.ts`,
  * taken from the "Embed a map" section as written) with plain Vite, in the
  * installed umbrella app, and runs it in Chromium under the policy line the
  * README gives, with the default basemap's real style answered from fixtures
@@ -1399,7 +1399,7 @@ function checkQuickstart(app, prefix) {
   mkdirSync(path.join(page, "src"), { recursive: true });
   writeFileSync(path.join(page, "index.html"), quickstart.html);
   writeFileSync(path.join(page, "src", "page.css"), quickstart.css);
-  writeFileSync(path.join(page, "src", "main.tsx"), quickstart.tsx);
+  writeFileSync(path.join(page, "src", "main.ts"), quickstart.ts);
   copyFileSync(
     path.join(BROWSER_FIXTURE, "tsconfig.json"),
     path.join(page, "tsconfig.json"),
@@ -2135,7 +2135,7 @@ function checkPeers({ root, packed, published, versions }) {
  * The check for an app that lists the umbrella and also `core`, `map` and the
  * adapter directly, at the umbrella's version, as the documents tell a host
  * that merges a declaration. It must install one copy of each package, so the
- * umbrella's `MapChrome` is the one from `@mapcairn/map`, the adapter factory
+ * umbrella's `defineMapCairnElement` is the one from `@mapcairn/map`, the adapter factory
  * at the umbrella's subpath is the one from `@mapcairn/adapter-maplibre`, a
  * provider from one renders a component from the other, and a service merged
  * into `core` must be visible through the umbrella's types.

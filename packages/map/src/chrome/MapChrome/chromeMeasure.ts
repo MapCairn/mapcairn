@@ -1,0 +1,327 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { CHROME_GAP_PX, CHROME_INSET_PX } from "../chromeSpacing";
+import { type Span, sharesWidth } from "./sharesWidth";
+
+/** Layout boxes read from the slots, in px from the container's top edge. */
+export interface Measurements {
+  readonly width: number;
+  readonly height: number;
+  readonly topStartBottom: number;
+  readonly endStackTop: number;
+  readonly endStackBottom: number;
+  readonly endStackWidth: number;
+  /** Top of the bottom row (bottom-start and bottom-end) before any lift. */
+  readonly bottomRowTop: number;
+  /** Top of the bottom-start slot before any lift, or null while it is empty. */
+  readonly bottomStartTop: number | null;
+  /** Top of the bottom-end slot before any lift, or null while it is empty. */
+  readonly bottomEndTop: number | null;
+  /** Gap between the bottom row and the container's bottom edge (inset plus safe area). */
+  readonly bottomInset: number;
+  /** Top of the bottom-centre slot before any lift, or null while it is empty. */
+  readonly bottomCentreTop: number | null;
+  /**
+   * Whether the bottom-centre slot shares width with the bottom-start slot
+   * (as that slot will rest, once any side panel has moved it), so the slot
+   * would cover it.
+   */
+  readonly centreSharesStart: boolean;
+  /** Whether the bottom-centre slot shares width with the bottom-end slot. */
+  readonly centreSharesEnd: boolean;
+  /** Whether the bottom-centre slot shares width with the tour card's slot. */
+  readonly centreSharesTour: boolean;
+  /** Whether the bottom-centre slot shares width with the map key's slot. */
+  readonly centreSharesKey: boolean;
+  /**
+   * How far the map key must rise to clear the bottom-centre slot: at least
+   * the bottom-start slot's rise, and further where the key (wider than the
+   * readout) shares width with the slot and the readout does not. Zero or
+   * negative.
+   */
+  readonly mapKeyRaise: number;
+  /**
+   * How far the bottom-start slot must rise to clear the bottom-centre slot,
+   * from the slot's own height: zero or negative, and zero while it is empty
+   * or shares no width with the bottom-start slot.
+   */
+  readonly bottomStartRaise: number;
+  /** The same for the bottom-end slot. */
+  readonly bottomEndRaise: number;
+  /**
+   * How much further the open credits popover must rise, over the rise its
+   * `transform` gives it, to clear the bottom-centre slot when it shares width
+   * with that slot (the popover is wider than its button, so it can where the
+   * button does not). Zero or positive, and zero while the popover is closed.
+   */
+  readonly popoverCentreRise: number;
+  /** Bottom edge of the tour card's slot, or null while it is empty. */
+  readonly tourBottom: number | null;
+  /** Bottom edge of the map key's slot before any lift, or null while it is empty. */
+  readonly mapKeyBottom: number | null;
+  /** Height of the map key's slot as laid out, within its room cap. */
+  readonly mapKeyHeight: number;
+  /**
+   * How much of the bottom-centre slot's height its status messages take, each
+   * counted from its top to the next child's top (or the slot's end), so the
+   * gaps go with it. Zero when it holds none.
+   */
+  readonly statusHeight: number;
+  /** Whether the bottom-centre slot holds nothing but status messages. */
+  readonly onlyStatus: boolean;
+}
+
+/**
+ * The box a child of a slot lays out as. A private element that draws a child
+ * of the slot has `display: contents`, so it has no box or offset of its own
+ * (a browser reports 0) and the box it draws is what sits in the slot.
+ */
+function placedBox(child: HTMLElement): HTMLElement {
+  let placed = child;
+  while (getComputedStyle(placed).display === "contents") {
+    const drawn = placed.firstElementChild;
+    if (!(drawn instanceof HTMLElement)) {
+      break;
+    }
+    placed = drawn;
+  }
+  return placed;
+}
+
+/**
+ * How tall the status messages (`data-status-message`) of a slot are, with the
+ * space after each, and whether they are all the slot holds. A message a
+ * private element draws is read from the box it draws.
+ */
+function statusOf(slot: HTMLElement | undefined): {
+  readonly statusHeight: number;
+  readonly onlyStatus: boolean;
+} {
+  const children = Array.from(slot?.children ?? []) as HTMLElement[];
+  const placed = children.map(placedBox);
+  const isStatus = (drawn: HTMLElement) =>
+    drawn.hasAttribute("data-status-message");
+  const statusHeight = placed.reduce((sum, drawn, index) => {
+    if (!isStatus(drawn)) {
+      return sum;
+    }
+    const next = placed[index + 1];
+    const end = next ? next.offsetTop : (slot?.offsetHeight ?? 0);
+    return sum + (end - drawn.offsetTop);
+  }, 0);
+  return {
+    statusHeight,
+    onlyStatus: placed.length > 0 && placed.every(isStatus),
+  };
+}
+
+/** The slots the chrome measures, by their `data-chrome` name. */
+export type SlotName =
+  | "top-start"
+  | "tour"
+  | "map-key"
+  | "end-stack"
+  | "bottom-start"
+  | "bottom-centre"
+  | "bottom-end";
+
+/** The layout box of a slot, as {@link box} reads it. */
+type SlotBox = NonNullable<ReturnType<typeof box>>;
+
+/** Layout box of a slot, ignoring transforms (which only lift or shift it). */
+function box(slots: ReadonlyMap<SlotName, HTMLElement>, name: SlotName) {
+  const element = slots.get(name);
+  return element
+    ? {
+        top: element.offsetTop,
+        left: element.offsetLeft,
+        height: element.offsetHeight,
+        width: element.offsetWidth,
+      }
+    : null;
+}
+
+/**
+ * Where the bottom-start and bottom-centre slots will rest across the page,
+ * from their layout boxes and the sideways shift the side panel asks of the
+ * bottom-start slot (the bottom-centre slot takes half of it). The shift is a
+ * transform, so a layout box leaves it out; it is a distance along the
+ * reading direction, which a right-to-left page reverses.
+ */
+function restingSpan(
+  slot: { readonly left: number; readonly width: number },
+  shift: number,
+  rtl: boolean,
+): Span {
+  return { left: slot.left + (rtl ? -shift : shift), width: slot.width };
+}
+
+/**
+ * How far the map key rises: with the readout where it does, and further
+ * where the key shares width with the bottom-centre slot and has to clear its
+ * top instead (the key's resting place is a gap above the bottom row's top).
+ */
+function mapKeyRaiseAbove(
+  centre: { readonly top: number; readonly height: number } | null,
+  sharesCentre: boolean,
+  startRaise: number,
+  rowTop: number,
+): number {
+  if (!sharesCentre || centre === null || centre.height === 0) {
+    return startRaise;
+  }
+  return Math.min(startRaise, centre.top - rowTop);
+}
+
+/**
+ * How much further the open credits popover must rise to clear the
+ * bottom-centre slot, from where `transform` has put it (`popoverRiseNow`
+ * reads that). The popover is read from its own box, so a placement beside the
+ * end stack, which moves it sideways, is counted.
+ */
+function popoverRiseOverCentre(
+  root: HTMLElement,
+  slots: {
+    readonly start: SlotBox | null;
+    readonly end: SlotBox | null;
+    readonly centre: SlotBox | null;
+  },
+  centreSpan: Span | null,
+  raises: { readonly start: number; readonly end: number },
+): number {
+  // The chrome reads the credits popover through its `data-chrome` hook and its
+  // `data-readout-clear` state, which is a coupling with `Attribution`: the
+  // popover is the one floating element wider than its slot's box.
+  const popover = root.querySelector<HTMLElement>(
+    '[data-chrome="attribution-popover"]:not([hidden])',
+  );
+  const tops = {
+    start: slots.start && slots.start.height > 0 ? slots.start.top : null,
+    end: slots.end && slots.end.height > 0 ? slots.end.top : null,
+    centre: slots.centre && slots.centre.height > 0 ? slots.centre.top : null,
+  };
+  if (!popover || tops.end === null || tops.centre === null) {
+    return 0;
+  }
+  if (centreSpan === null) {
+    return 0;
+  }
+  const rootBox = root.getBoundingClientRect();
+  const popoverBox = popover.getBoundingClientRect();
+  const popoverSpan = {
+    left: popoverBox.left - rootBox.left,
+    width: popoverBox.width,
+  };
+  if (!sharesWidth(centreSpan, popoverSpan, CHROME_GAP_PX)) {
+    return 0;
+  }
+  // The rise its `transform` already gives it over a taller readout, from this
+  // measurement (the same as `bottomEndRiseAt`).
+  const rowRise =
+    popover.dataset.readoutClear === "true" || tops.start === null
+      ? 0
+      : Math.max(0, tops.end + raises.end - (tops.start + raises.start));
+  return Math.max(0, tops.end + raises.end - tops.centre - rowRise);
+}
+
+/**
+ * Reads the container and the slots as they are laid out now.
+ *
+ * @param root The chrome container.
+ * @param slots The slots that are on the page.
+ * @param startShiftX The sideways shift the bottom-start slot is about to rest
+ *   at, which tells whether a toolbar would cover it.
+ */
+export function measure(
+  root: HTMLElement,
+  slots: ReadonlyMap<SlotName, HTMLElement>,
+  startShiftX: number,
+): Measurements {
+  const { width, height } = root.getBoundingClientRect();
+  const topStart = box(slots, "top-start");
+  const endStack = box(slots, "end-stack");
+  const bottomStart = box(slots, "bottom-start");
+  const bottomEnd = box(slots, "bottom-end");
+  const bottomCentre = box(slots, "bottom-centre");
+  const tour = box(slots, "tour");
+  const mapKey = box(slots, "map-key");
+  const restingBottom = height - CHROME_INSET_PX;
+  const shown = [bottomStart, bottomEnd].filter(
+    (slot): slot is NonNullable<typeof slot> =>
+      slot !== null && slot.height > 0,
+  );
+  const rowBottom =
+    shown.length > 0
+      ? Math.max(...shown.map((slot) => slot.top + slot.height))
+      : restingBottom;
+  const bottomInset = Math.max(0, height - rowBottom);
+  const rowTop =
+    shown.length > 0 ? Math.min(...shown.map((slot) => slot.top)) : rowBottom;
+  const rtl = getComputedStyle(root).direction === "rtl";
+  const centreSpan =
+    bottomCentre && bottomCentre.height > 0
+      ? restingSpan(bottomCentre, startShiftX / 2, rtl)
+      : null;
+  const sharesWithCentre = (slot: typeof bottomStart, shift: number) =>
+    centreSpan !== null &&
+    slot !== null &&
+    slot.height > 0 &&
+    sharesWidth(centreSpan, restingSpan(slot, shift, rtl), CHROME_GAP_PX);
+  const centreSharesStart = sharesWithCentre(bottomStart, startShiftX);
+  const centreSharesEnd = sharesWithCentre(bottomEnd, 0);
+  const centreSharesKey = sharesWithCentre(mapKey, startShiftX);
+  const centreSharesTour = sharesWithCentre(tour, 0);
+  const raise = bottomCentre ? -(bottomCentre.height + bottomInset) : 0;
+  return {
+    width,
+    height,
+    topStartBottom: topStart ? topStart.top + topStart.height : CHROME_INSET_PX,
+    endStackTop: endStack?.top ?? CHROME_INSET_PX,
+    endStackBottom: endStack ? endStack.top + endStack.height : CHROME_INSET_PX,
+    endStackWidth: endStack?.width ?? 0,
+    bottomRowTop: rowTop,
+    bottomStartTop:
+      bottomStart && bottomStart.height > 0 ? bottomStart.top : null,
+    bottomEndTop: bottomEnd && bottomEnd.height > 0 ? bottomEnd.top : null,
+    bottomInset,
+    bottomCentreTop:
+      bottomCentre && bottomCentre.height > 0 ? bottomCentre.top : null,
+    centreSharesStart,
+    centreSharesEnd,
+    centreSharesKey,
+    centreSharesTour,
+    mapKeyRaise: mapKeyRaiseAbove(
+      bottomCentre,
+      centreSharesKey,
+      centreSharesStart ? raise : 0,
+      rowTop,
+    ),
+    bottomStartRaise: centreSharesStart ? raise : 0,
+    bottomEndRaise: centreSharesEnd ? raise : 0,
+    popoverCentreRise: popoverRiseOverCentre(
+      root,
+      { start: bottomStart, end: bottomEnd, centre: bottomCentre },
+      centreSpan,
+      {
+        start: centreSharesStart ? raise : 0,
+        end: centreSharesEnd ? raise : 0,
+      },
+    ),
+    tourBottom: tour && tour.height > 0 ? tour.top + tour.height : null,
+    mapKeyBottom:
+      mapKey && mapKey.height > 0 ? mapKey.top + mapKey.height : null,
+    mapKeyHeight: mapKey?.height ?? 0,
+    ...statusOf(slots.get("bottom-centre")),
+  };
+}
+
+/** Whether two measurements are the same, so a repeat reports no change. */
+export function sameMeasurements(
+  a: Measurements | null,
+  b: Measurements,
+): boolean {
+  return (
+    a !== null &&
+    (Object.keys(b) as (keyof Measurements)[]).every((key) => a[key] === b[key])
+  );
+}

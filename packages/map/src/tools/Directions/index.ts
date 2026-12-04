@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-export * from "./DirectionsOverlay";
+export * from "./directionsMapBinding";
 export * from "./directionsPanelBinding";
-export * from "./MapDirections";
+export * from "./directionsPart";
 export * from "./useDirections";
-export * from "./useDirectionsPart";
-export * from "./useFreeCentre";
+export * from "./useDirectionsServices";

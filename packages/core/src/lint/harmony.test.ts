@@ -1076,7 +1076,6 @@ describe("harmony rule scoping", () => {
     "packages/map/src/chrome/Sheet/Sheet.css.ts",
     "packages/map/src/chrome/Attribution/Attribution.css.ts",
     "packages/map/src/ui/VisuallyHidden/VisuallyHidden.css.ts",
-    "packages/map/src/ui/SkipLink/SkipLink.css.ts",
     "packages/map/src/host/MapView.css.ts",
     "packages/map/src/host/overlays/overlays.css.ts",
   ])("allows absolute positioning in %s", (file) => {
@@ -1103,17 +1102,19 @@ describe("harmony rule scoping", () => {
     expect(
       scanSource("packages/map/src/ui/StatusMessage/StatusMessage.tsx", live),
     ).toEqual([]);
-    expect(scanSource("packages/map/src/ui/Chip/Chip.tsx", live)).not.toEqual(
-      [],
-    );
+    expect(
+      scanSource("packages/map/src/ui/VisuallyHidden/VisuallyHidden.tsx", live),
+    ).not.toEqual([]);
   });
 
-  it("allows icon sizing inside the Icon component only", () => {
+  it("allows icon sizing inside the host's Icon folder only", () => {
     const sized = `import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = <MagnifyingGlass size={24} weight="bold" />;`;
-    expect(scanSource("packages/map/src/ui/Icon/Icon.tsx", sized)).toEqual([]);
-    expect(scanSource("packages/map/src/ui/Chip/Chip.tsx", sized)).not.toEqual(
+    expect(scanSource("packages/web/src/parts/Icon/Icon.tsx", sized)).toEqual(
       [],
     );
+    expect(
+      scanSource("packages/map/src/ui/StatusMessage/StatusMessage.tsx", sized),
+    ).not.toEqual([]);
   });
 
   describe("the reference host's own parts", () => {
@@ -1196,7 +1197,7 @@ describe("harmony rule scoping", () => {
 
   it("points an engine selector found elsewhere at the adapter package's style file", () => {
     const found = scanSource(
-      "packages/map/src/ui/Chip/Chip.css.ts",
+      "packages/map/src/ui/Button/Button.css.ts",
       `import { globalStyle } from "@vanilla-extract/css";\nglobalStyle(".maplibregl-map", { margin: 0 });`,
     ).filter((v: { rule: string }) => v.rule === "engine-selector");
     expect(found).toHaveLength(1);

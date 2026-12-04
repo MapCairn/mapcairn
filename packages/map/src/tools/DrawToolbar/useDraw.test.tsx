@@ -16,7 +16,8 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { DRAW_ANNOUNCE_DELAY_MS, type UseDraw, useDraw } from "./useDraw";
+import { useDraw } from "../sessionHooksHarness";
+import { DRAW_ANNOUNCE_DELAY_MS, type UseDraw } from "./useDraw";
 
 const CENTRE: LatLng = { lat: 48.8566, lng: 2.3522 };
 const p = (lng: number, lat: number): LatLng => ({ lat, lng });
@@ -54,7 +55,9 @@ async function setup(
   await adapter.mount(new FakeMapHost(), OPTIONS);
   const wrapper = ({ children }: { children: ReactNode }) => (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>{children}</LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
+        {children}
+      </LiveRegionProvider>
     </ServicesProvider>
   );
   const view = renderHook(

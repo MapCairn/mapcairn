@@ -21,7 +21,7 @@ import {
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { ExportPart } from "../SheetContent/sheetPartHarness";
-import type { ExportPartProps } from "./useExportPart";
+import type { ExportPartProps } from "./exportPart";
 
 drawElementsWithEvents();
 
@@ -46,7 +46,7 @@ function setup(
   const services = createFakeServices();
   const view = render(
     <ServicesProvider services={services}>
-      <LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
         <MapContext.Provider
           value={testMapContext({ adapter: props.mapless ? null : adapter })}
         >
@@ -215,7 +215,7 @@ describe("ExportSection hand-offs to its element", () => {
     );
     const wrap = (next: ExportPartProps, mapless: boolean) => (
       <ServicesProvider services={services}>
-        <LiveRegionProvider>
+        <LiveRegionProvider messages={services.messages}>
           <MapContext.Provider
             value={testMapContext({ adapter: mapless ? null : adapter })}
           >

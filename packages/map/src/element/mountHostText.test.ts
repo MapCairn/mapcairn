@@ -21,7 +21,6 @@ import { MountMapError } from "./MountMapError";
 import type { MapCairnOptions } from "./types";
 
 afterEach(destroyMounted);
-
 function find(element: HTMLElement, selector: string): Promise<HTMLElement> {
   return vi.waitFor(() => {
     const found = element.querySelector<HTMLElement>(selector);
@@ -30,11 +29,37 @@ function find(element: HTMLElement, selector: string): Promise<HTMLElement> {
   });
 }
 
+/** Waits for the text of the element to be exactly `words`: a part fills its text after it is drawn. */
+function textIs(
+  element: HTMLElement,
+  selector: string,
+  words: string,
+): Promise<void> {
+  return vi.waitFor(() =>
+    expect(element.querySelector(selector)?.textContent, selector).toBe(words),
+  );
+}
+
+/** Waits for the text of the element to contain `words`. */
+function textHas(
+  element: HTMLElement,
+  selector: string,
+  words: string,
+): Promise<void> {
+  return vi.waitFor(() =>
+    expect(element.querySelector(selector)?.textContent, selector).toContain(
+      words,
+    ),
+  );
+}
+
 async function openSettings(options: MapCairnOptions) {
   const element = container();
   await drawn(mountOn(element, harness(), { tools: ["settings"], ...options }));
   (await button(element, "Settings")).click();
-  await find(element, '[data-testid="sheet-section-help"]');
+  const help = await find(element, '[data-testid="sheet-section-help"]');
+  // The section's words follow the section, so what a test then reads, or finds missing, is drawn.
+  await vi.waitFor(() => expect(help.textContent).not.toBe(""));
   return element;
 }
 
@@ -44,7 +69,11 @@ describe("the notes", () => {
       notes: { privacy: "This page keeps nothing about you." },
       privacyHref: "/privacy",
     });
-    expect(element.textContent).toContain("This page keeps nothing about you.");
+    await vi.waitFor(() =>
+      expect(element.textContent).toContain(
+        "This page keeps nothing about you.",
+      ),
+    );
     expect(element.querySelector('a[href="/privacy"]')).not.toBeNull();
   });
 
@@ -58,10 +87,11 @@ describe("the notes", () => {
       notes: { privacy: "settings.privacy.default" },
     });
     expect(element.textContent).not.toContain("settings.privacy.default");
-    expect(
-      element.querySelector('[data-testid="settings-privacy-note"]')
-        ?.textContent,
-    ).toBe(EN_GB_CATALOGUE["settings.privacy.default"]);
+    await textIs(
+      element,
+      '[data-testid="settings-privacy-note"]',
+      EN_GB_CATALOGUE["settings.privacy.default"],
+    );
   });
 
   it("reads a message key in the language the map shows", async () => {
@@ -78,10 +108,11 @@ describe("the notes", () => {
       ],
       language: "af",
     });
-    expect(
-      element.querySelector('[data-testid="settings-privacy-note"]')
-        ?.textContent,
-    ).toBe("Niks word oor jou gehou nie.");
+    await textIs(
+      element,
+      '[data-testid="settings-privacy-note"]',
+      "Niks word oor jou gehou nie.",
+    );
   });
 
   it("puts the routing note under the directions buttons", async () => {
@@ -94,9 +125,11 @@ describe("the notes", () => {
       }),
     );
     (await button(element, "Directions")).click();
-    expect(
-      (await find(element, '[data-testid="directions-note"]')).textContent,
-    ).toBe("Routes come from the depot's server.");
+    await textIs(
+      element,
+      '[data-testid="directions-note"]',
+      "Routes come from the depot's server.",
+    );
   });
 
   it("puts the pin lookup note under the address lookup", async () => {
@@ -109,9 +142,11 @@ describe("the notes", () => {
     );
     (await button(element, "Map options")).click();
     (await find(element, '[data-testid="drop-pin-button"]')).click();
-    expect(
-      (await find(element, '[data-testid="pin-lookup-note"]')).textContent,
-    ).toBe("Lookups go to the depot's geocoder.");
+    await textIs(
+      element,
+      '[data-testid="pin-lookup-note"]',
+      "Lookups go to the depot's geocoder.",
+    );
   });
 });
 
@@ -125,12 +160,15 @@ describe("the About block and the credits link", () => {
 
   it("shows the About block in Help, with its links", async () => {
     const element = await openSettings({ about });
-    expect(element.textContent).toContain("About this map");
-    expect(element.textContent).toContain("Open source, from the depot.");
-    expect(
-      element.querySelector('a[href="https://example.org/source"]')
-        ?.textContent,
-    ).toContain("Source code");
+    await vi.waitFor(() => {
+      expect(element.textContent).toContain("About this map");
+      expect(element.textContent).toContain("Open source, from the depot.");
+    });
+    await textHas(
+      element,
+      'a[href="https://example.org/source"]',
+      "Source code",
+    );
     expect(element.querySelector('a[href="/about"]')).not.toBeNull();
   });
 
@@ -147,8 +185,7 @@ describe("the About block and the credits link", () => {
       }),
     );
     (await button(element, "Map credits")).click();
-    const link = await find(element, 'a[href="/about"]');
-    expect(link.textContent).toBe("About the depot");
+    await textIs(element, 'a[href="/about"]', "About the depot");
   });
 
   it("takes a path for the page's own link but refuses one for the link out", async () => {
@@ -303,7 +340,10 @@ describe("the notice for a map that cannot run", () => {
     const { element, adapter } = await withAdapters({ engineNotice });
     adapter.simulateFatalError();
     const shown = await find(element, notice);
-    expect(shown.textContent).toContain("The map stopped working.");
+    // The status element fills its text two animation frames after it is drawn.
+    await vi.waitFor(() =>
+      expect(shown.textContent).toContain("The map stopped working."),
+    );
     expect(shown.querySelector('[role="alert"]')).not.toBeNull();
   });
 
@@ -318,8 +358,11 @@ describe("the notice for a map that cannot run", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const handle = mountOn(element, tools, { engineNotice });
     await expect(handle.ready).rejects.toBeInstanceOf(MapEngineError);
-    expect((await find(element, notice)).textContent).toContain(
-      "The map could not start.",
+    // The element fills its text two animation frames after it is drawn.
+    await vi.waitFor(() =>
+      expect(element.querySelector(notice)?.textContent).toContain(
+        "The map could not start.",
+      ),
     );
   });
 

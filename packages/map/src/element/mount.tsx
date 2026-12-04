@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  createMessageStore,
   emptyLayerCatalogue,
   type MapAdapter,
   type MapEngineError,
@@ -9,18 +10,23 @@ import {
 } from "@mapcairn/core";
 import { createRoot } from "react-dom/client";
 import { createMapController } from "../controller/createMapController";
+import { createIdFactory } from "../ids/idFactory";
+import { createBasemapAvailabilityStore } from "../services/basemapAvailabilityStore";
 import { MountedServicesProvider } from "../services/MountedServicesProvider";
 import { StandInsContext } from "../services/standIns";
-import { LiveRegionProvider } from "../ui";
+import { startTheme } from "../services/startTheme";
+import { LiveRegions } from "../ui";
 import { createAdapterTap } from "./adapterTap";
-import { ContainerLanguage } from "./ContainerLanguage";
 import { closeOnEscape } from "./closeOnEscape";
+import { keepContainerLanguage } from "./containerLanguage";
 import type { MapDefaults } from "./defaults";
-import { nextIdentifierPrefix } from "./identifiers";
 import { createInterfaceBridge } from "./interfaceBridge";
+import { wireInterface } from "./interfaceWiring";
 import { buildLayers } from "./layers";
 import { MountedMap } from "./MountedMap";
 import { MountMapError } from "./MountMapError";
+import { createMountSessions } from "./mountSessions";
+import { sheetServicesOf } from "./sheetServices";
 import { showResult } from "./showResult";
 import type { MapCairnOptions, MapHandle, MapHandleEvents } from "./types";
 import {
@@ -160,7 +166,24 @@ export function mountMapCairn(
     ...built.services,
     createMapAdapter: tap.wrap(built.services.createMapAdapter),
   };
+  const messageStore = options.messageStore ?? createMessageStore(services);
+  const sessions = createMountSessions({
+    services,
+    messageStore,
+    label: valid.label,
+    draw: {
+      active: () => controller.getState().drawing,
+      getAdapter: () => tap.mountedAdapter() ?? null,
+      linkedShapes: () =>
+        valid.tools.has("draw") ? controller.linkedShapes : undefined,
+    },
+    layers: { initial: controller.linkedLayers },
+  });
+  const basemapAvailability = createBasemapAvailabilityStore();
+  const ids = createIdFactory();
   const letGo = () => {
+    basemapAvailability.dispose();
+    sessions.dispose();
     controller.dispose();
     layers.dispose();
     built.dispose();
@@ -174,33 +197,37 @@ export function mountMapCairn(
       MARKER,
       valid.label === undefined ? "unlabelled" : "labelled",
     );
-    const root = createRoot(element, {
-      identifierPrefix: nextIdentifierPrefix(),
-    });
+    const wire = () =>
+      wireInterface({
+        controller,
+        bridge,
+        sessions,
+        canMeasure: valid.tools.has("measure"),
+      });
+    const root = createRoot(element);
     root.render(
       <MountedServicesProvider
         services={services}
-        messageStore={options.messageStore}
+        ids={ids}
+        messageStore={messageStore}
+        basemapAvailability={basemapAvailability}
       >
         <StandInsContext.Provider value={standIns}>
-          <LiveRegionProvider>
-            <ContainerLanguage
-              element={element}
-              writeDirection={!adopterSetDirection}
-            />
+          <LiveRegions live={sessions.live} announce={sessions.announce}>
             <MountedMap
               controller={controller}
+              sessions={sessions}
               basemaps={valid.basemaps}
               tools={valid.tools}
               hasLayers={layers.present}
+              sheetServices={sheetServicesOf(services, standIns)}
               label={valid.label}
               regionId={valid.regionId}
               mainLandmark={valid.mainLandmark}
               brand={slots.brand}
               content={options}
               onNoticeAction={() => emit("noticeaction", { notice: "engine" })}
-              bridge={bridge}
-              getAdapter={() => tap.mountedAdapter() ?? null}
+              onDrawn={wire}
               onViewChange={(view: ViewState) => {
                 tap.rememberView(view);
                 controller.viewChanged(view);
@@ -214,23 +241,40 @@ export function mountMapCairn(
                 emit("error", error);
               }}
             />
-          </LiveRegionProvider>
+          </LiveRegions>
         </StandInsContext.Provider>
       </MountedServicesProvider>,
     );
     // After `createRoot`, which listens on the same element, so a control
     // that used Escape itself has already said so.
-    return { root, stopEscape: closeOnEscape(element, controller) };
+    const stopEscape = closeOnEscape(element, controller);
+    const stopLanguage = keepContainerLanguage({
+      element,
+      services,
+      messageStore,
+      writeDirection: !adopterSetDirection,
+    });
+    return { root, stopEscape, stopLanguage };
+  };
+  /** Shows the theme before anything is drawn, so the page is never in the wrong one for a moment. */
+  const drawShown = () => {
+    const stopTheme = startTheme(services);
+    try {
+      return { ...draw(), stopTheme };
+    } catch (error) {
+      stopTheme();
+      throw error;
+    }
   };
   const drawOrLetGo = () => {
     try {
-      return draw();
+      return drawShown();
     } catch (error) {
       letGo();
       throw error;
     }
   };
-  const { root, stopEscape } = drawOrLetGo();
+  const { root, stopEscape, stopLanguage, stopTheme } = drawOrLetGo();
   let destroyed = false;
   /** Runs `move` on the engine's adapter now, or once the map has drawn; never when it cannot. */
   const whenDrawn = (move: (adapter: MapAdapter) => void) => {
@@ -320,6 +364,8 @@ export function mountMapCairn(
       destroyed = true;
       stopEscape();
       root.unmount();
+      stopTheme();
+      stopLanguage();
       bridge.release();
       letGo();
       tap.release();

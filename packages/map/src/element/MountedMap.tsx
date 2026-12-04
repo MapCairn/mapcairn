@@ -4,56 +4,45 @@ import {
   type BasemapCatalogue,
   DRAW_KEY_HELP,
   type LatLng,
-  type MapAdapter,
   type MapEngineError,
   type MapFeatureTap,
   type ViewState,
 } from "@mapcairn/core";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  chromeGeometryOf,
+  createChromeSession,
+  useChromeState,
+} from "../chrome";
 import type { MapController } from "../controller/types";
-import { useLatestRef } from "../hooks/useLatestRef";
-import {
-  AccuracyCircle,
-  CentreCrosshair,
-  DrawOverlay,
-  MapOverlayLayer,
-  MeasureOverlay,
-  PinMarker,
-} from "../host";
+import { useReadingDirection } from "../hooks/useReadingDirection";
 import { MapViewInternal } from "../host/MapView";
-import { useAnnouncementFormat } from "../host/useAnnouncementFormat";
+import { useDataLayersOf, useFeatureSelectionOf } from "../layers";
+import { DEFAULT_FORMATTERS } from "../layers/selectionSession";
+import { useBasemapAvailability, useMessages, useSettings } from "../services";
 import {
-  type DataLayerState,
-  MapDataLayers,
-  SelectionHighlights,
-  SelectionMarker,
-  SelectionProvider,
-  useDataLayers,
-  useFeatureSelection,
-} from "../layers";
-import { useBasemapAvailability, useSettings, useTheme } from "../services";
-import {
-  DirectionsOverlay,
-  DrawMapBindings,
-  MapDirections,
-  useDirections,
-  useLocate,
-  useMeasure,
+  useDirectionsOf,
+  useDrawOf,
+  useLocateOf,
+  useMeasureOf,
 } from "../tools";
-import { useDrawOver } from "../tools/DrawToolbar/useDraw";
-import { LiveRegionScope } from "../ui";
 import type { HostContent } from "./hostText";
-import type { InterfaceBridge } from "./interfaceBridge";
+import { MapRegionContent } from "./MapRegionContent";
 import { MountedChrome } from "./MountedChrome";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
-import type { MapLayersState } from "./stores";
+import type { MountSessions } from "./mountSessions";
+import type { SheetServices } from "./sheetServices";
 import type { MapTool } from "./tools";
-import { WebGlUnavailable } from "./WebGlUnavailable";
 
 /** What one mounted map's interface needs from the mount. */
 export interface MountedMapProps {
   /** The map's own controller, which holds what the interface does. */
   readonly controller: MapController;
+  /** The measurement, the shapes, the stops, the person's location, the layers and the selected set, which the mount holds. */
+  readonly sessions: Pick<
+    MountSessions,
+    "measure" | "draw" | "directions" | "locate" | "layers" | "selection"
+  >;
   readonly basemaps: BasemapCatalogue;
   readonly label: string | undefined;
   /** The id of the map region, if the page gave one. */
@@ -69,29 +58,18 @@ export interface MountedMapProps {
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers. The sheet lists them when it is a tool. */
   readonly hasLayers: boolean;
-  /** The adapter that is drawing, or null, for what drawing reads at the map's centre. */
-  readonly getAdapter: () => MapAdapter | null;
+  /** What the sheet's Layers and Shapes sections reach the page with. */
+  readonly sheetServices: SheetServices;
   readonly onViewChange: (view: ViewState) => void;
   readonly onClick: (position: LatLng) => void;
   readonly onFeatureTap: (tap: MapFeatureTap) => void;
   readonly onEngineError: (error: MapEngineError) => void;
-  /** Where the interface reports its layers and lends the handle's actions. */
-  readonly bridge: InterfaceBridge;
-}
-
-/** The layers' state as the handle's store holds it. */
-function layersStateOf(
-  catalogue: MapLayersState["catalogue"],
-  layers: readonly DataLayerState[],
-): MapLayersState {
-  return {
-    catalogue,
-    layers: layers.map(({ definition, enabled, status }) => ({
-      id: definition.id,
-      enabled,
-      status: status.kind,
-    })),
-  };
+  /**
+   * Joins what the interface drew to the handle and the controller. It is
+   * called once the interface has drawn, after the layers are connected, and
+   * what it returns is called when the interface goes.
+   */
+  readonly onDrawn: () => () => void;
 }
 
 /**
@@ -99,23 +77,16 @@ function layersStateOf(
  * the scale, and the tools the page named. A tool that is not named gets no
  * handler, so its button, box or overlay is not drawn. What the surfaces, the
  * pin, the basemap and a click on the map do is the controller's. The
- * measurement, the shapes, the stops, the layers and the person's location
- * live here, so the overlays and the chrome read one copy.
+ * measurement, the shapes, the stops, the person's location, the layers and
+ * the selected set are the mount's, so the overlays and the chrome read one
+ * copy.
  *
- * @remarks What those tools announce starts with the map's label, so the label
- * is put on announcements here, above their hooks, and not again by `MapView`.
+ * @remarks What those tools announce starts with the map's label, which the
+ * mount puts on `sessions.announce`, so `MapView` does not add it again.
  */
-export function MountedMap(props: MountedMapProps) {
-  const format = useAnnouncementFormat(props.label);
-  return (
-    <LiveRegionScope format={format}>
-      <MountedMapBody {...props} />
-    </LiveRegionScope>
-  );
-}
-
-function MountedMapBody({
+export function MountedMap({
   controller,
+  sessions,
   basemaps,
   label,
   regionId,
@@ -125,122 +96,95 @@ function MountedMapBody({
   onNoticeAction,
   tools,
   hasLayers,
-  getAdapter,
+  sheetServices,
   onViewChange,
   onClick,
   onFeatureTap,
   onEngineError,
-  bridge,
+  onDrawn,
 }: MountedMapProps) {
-  // Applies the theme shown. The controller picks the basemap that goes with it.
-  useTheme();
   // Where the pointer is over the map, for the readout and the lines the
   // measure and draw tools stretch to it.
   const [cursor, setCursor] = useState<LatLng | null>(null);
   const { settings } = useSettings();
+  const messages = useMessages();
   const { basemapId, measuring, drawing, directionsOpen, takesTaps, pin } =
     useSyncExternalStore(
       controller.subscribe,
       controller.getState,
       controller.getState,
     );
+  // The chrome's measuring session is made here and read here, so what is
+  // drawn beside the chrome can read it too.
+  const [chromeSession] = useState(createChromeSession);
+  const chromeState = useChromeState(chromeSession);
   // Which basemaps are down is shared with the picker, which disables them.
   const { unavailable, markUnavailable, clear } = useBasemapAvailability();
-  const draw = useDrawOver(
-    { units: settings.units, active: drawing, getAdapter },
-    () => (tools.has("draw") ? controller.linkedShapes : undefined),
-  );
-  const directions = useDirections(settings.units);
-  const layers = useDataLayers({ initial: controller.linkedLayers });
-  const selection = useFeatureSelection(layers);
-  const measure = useMeasure(settings.units);
-  const locate = useLocate(settings.units, { announceErrors: false });
-  useEffect(() => {
-    controller.layersChanged(layers.urlValue);
-  }, [controller, layers.urlValue]);
-  // What the handle reads and calls, reached through the latest values so the
-  // actions are lent once.
-  const latest = useLatestRef(layers);
-  const { setMode, clear: clearMeasure, addPoint } = measure;
-  const canMeasure = tools.has("measure");
-  useEffect(
-    () =>
-      bridge.connect({
-        setLayerEnabled: (id, enabled) =>
-          latest.current.setEnabled(id, enabled),
-        showMeasurement: (mode, points) => {
-          if (!canMeasure) {
-            return;
-          }
-          controller.openMeasure();
-          setMode(mode);
-          clearMeasure();
-          for (const point of points) {
-            addPoint({ lat: point.lat, lng: point.lng });
-          }
-        },
-      }),
-    [bridge, latest, canMeasure, controller, setMode, clearMeasure, addPoint],
-  );
-  const layersState = useMemo(
-    () => layersStateOf(layers.catalogue.status, layers.layers),
-    [layers.catalogue.status, layers.layers],
-  );
-  useEffect(() => {
-    bridge.publishLayers(layersState);
-  }, [bridge, layersState]);
+  const draw = useDrawOf(sessions.draw, {
+    units: settings.units,
+    active: drawing,
+  });
+  const directions = useDirectionsOf(sessions.directions);
+  const layers = useDataLayersOf(sessions.layers);
+  const selection = useFeatureSelectionOf(sessions.selection, layers);
+  const direction = useReadingDirection();
+  const measure = useMeasureOf(sessions.measure, settings.units);
+  const locate = useLocateOf(sessions.locate);
+  useEffect(onDrawn, [onDrawn]);
   // The pin is cleared in Map options, so it can be dropped only with it.
   const hasPinTool = tools.has("map-options");
   const identifies = asksLayers(tools, hasLayers);
   return (
-    <SelectionProvider selection={selection}>
-      <MapViewInternal
-        id={regionId}
-        mainLandmark={mainLandmark}
-        testId="map-host"
-        label={label}
-        announceLabel={false}
-        initialView={controller.initialView}
-        basemap={basemaps.resolve(basemapId)}
-        cursor={takesTaps ? "crosshair" : "grab"}
-        onViewChange={onViewChange}
-        onBasemapApplied={(basemap) => {
-          // A basemap that draws again is trusted again.
-          clear(basemap.id);
-          controller.basemapApplied(basemap);
-        }}
-        onBasemapError={controller.basemapFailed}
-        onBasemapUnavailable={(basemap) => {
-          // `unavailable` is from the last render, so it can miss a mark made
-          // a moment ago. That only lets the map go back to a basemap that is
-          // down too, which reports itself and is then left, and the reported
-          // basemap itself is always left.
-          if (controller.basemapUnavailable(basemap, unavailable)) {
-            markUnavailable(basemap.id);
-          }
-        }}
-        onClick={(event) => {
-          controller.mapClick(event);
-          onClick(event.latlng);
-        }}
-        // The draw keys come before the map's own, and only while drawing.
-        onKeyCommand={draw.keyCommand}
-        keyHelp={drawing ? DRAW_KEY_HELP : undefined}
-        onPointerMove={setCursor}
-        onLongPress={
-          hasPinTool ? (event) => controller.longPress(event.latlng) : undefined
+    <MapViewInternal
+      id={regionId}
+      mainLandmark={mainLandmark}
+      testId="map-host"
+      label={label}
+      announceLabel={false}
+      initialView={controller.initialView}
+      basemap={basemaps.resolve(basemapId)}
+      cursor={takesTaps ? "crosshair" : "grab"}
+      onViewChange={onViewChange}
+      onBasemapApplied={(basemap) => {
+        // A basemap that draws again is trusted again.
+        clear(basemap.id);
+        controller.basemapApplied(basemap);
+      }}
+      onBasemapError={controller.basemapFailed}
+      onBasemapUnavailable={(basemap) => {
+        // `unavailable` is from the last render, so it can miss a mark made
+        // a moment ago. That only lets the map go back to a basemap that is
+        // down too, which reports itself and is then left, and the reported
+        // basemap itself is always left.
+        if (controller.basemapUnavailable(basemap, unavailable)) {
+          markUnavailable(basemap.id);
         }
-        onDropPinKey={hasPinTool ? controller.dropPinAtCentre : undefined}
-        onIdentifyKey={identifies ? controller.identifyAtCentre : undefined}
-        onEngineError={(error, failed) => {
-          controller.engineFailed(error, failed);
-          onEngineError(error);
-        }}
-        shortcuts={mountedShortcuts(tools, hasLayers)}
-        onEscape={controller.escape}
-        chrome={(background) => (
+      }}
+      onClick={(event) => {
+        controller.mapClick(event);
+        onClick(event.latlng);
+      }}
+      // The draw keys come before the map's own, and only while drawing.
+      onKeyCommand={draw.keyCommand}
+      keyHelp={drawing ? DRAW_KEY_HELP : undefined}
+      onPointerMove={setCursor}
+      onLongPress={
+        hasPinTool ? (event) => controller.longPress(event.latlng) : undefined
+      }
+      onDropPinKey={hasPinTool ? controller.dropPinAtCentre : undefined}
+      onIdentifyKey={identifies ? controller.identifyAtCentre : undefined}
+      onEngineError={(error, failed) => {
+        controller.engineFailed(error, failed);
+        onEngineError(error);
+      }}
+      shortcuts={mountedShortcuts(tools, hasLayers)}
+      onEscape={controller.escape}
+      chrome={(_box, region) => (
+        <>
           <MountedChrome
-            background={background}
+            session={chromeSession}
+            chromeState={chromeState}
+            region={region}
             controller={controller}
             basemaps={basemaps}
             mainLandmark={mainLandmark}
@@ -249,6 +193,7 @@ function MountedMapBody({
             onNoticeAction={onNoticeAction}
             tools={tools}
             hasLayers={hasLayers}
+            sheetServices={sheetServices}
             layers={layers}
             measure={measure}
             draw={draw}
@@ -257,62 +202,66 @@ function MountedMapBody({
             cursor={cursor}
             onCursorLeave={() => setCursor(null)}
           />
-        )}
-      >
-        {hasLayers ? (
-          <MapDataLayers
-            layers={layers}
-            ignoreTaps={takesTaps}
-            onFeatureTap={(featureTap) => {
-              if (identifies) {
-                controller.featureTapped();
-              }
-              onFeatureTap(featureTap);
+          <MapRegionContent
+            region={region}
+            inputs={{
+              bindings: {
+                layers: hasLayers
+                  ? {
+                      session: sessions.layers,
+                      options: {
+                        messages,
+                        formatters: DEFAULT_FORMATTERS,
+                        ignoreTaps: takesTaps,
+                        onFeatureTap: (featureTap) => {
+                          if (identifies) {
+                            controller.featureTapped();
+                          }
+                          onFeatureTap(featureTap);
+                        },
+                      },
+                    }
+                  : null,
+                draw,
+              },
+              geometry: chromeGeometryOf(chromeState),
+              direction,
+              result: directions.result,
+              highlights: selection?.entries ?? null,
+              selected: layers.selected?.feature ?? null,
+              drawn:
+                draw.shapes.length > 0
+                  ? {
+                      shapes: draw.shapes,
+                      selection: draw.selection,
+                      handles: draw.handles,
+                      hoveredHandle: draw.hoveredHandle,
+                      hover: drawing ? (cursor ?? undefined) : undefined,
+                    }
+                  : null,
+              accuracy:
+                tools.has("locate") && locate.fix
+                  ? {
+                      center: locate.fix.position,
+                      accuracyMetres: locate.fix.accuracyMetres,
+                    }
+                  : null,
+              measure: measuring
+                ? {
+                    points: measure.points,
+                    mode: measure.mode,
+                    hover: cursor ?? undefined,
+                  }
+                : null,
+              stops: {
+                stops: directions.stops,
+                showCrosshair: directionsOpen,
+              },
+              pin,
             }}
           />
-        ) : null}
-        <MapOverlayLayer>
-          <SelectionMarker layers={layers} />
-          <SelectionHighlights />
-          {draw.shapes.length > 0 ? (
-            <DrawOverlay
-              shapes={draw.shapes}
-              selection={draw.selection}
-              handles={draw.handles}
-              hoveredHandle={draw.hoveredHandle}
-              hover={drawing ? (cursor ?? undefined) : undefined}
-              testId="draw-overlay"
-            />
-          ) : null}
-          {tools.has("locate") && locate.fix ? (
-            <AccuracyCircle
-              center={locate.fix.position}
-              accuracyMetres={locate.fix.accuracyMetres}
-              testId="accuracy-circle"
-            />
-          ) : null}
-          {measuring ? (
-            <>
-              <MeasureOverlay
-                points={measure.points}
-                mode={measure.mode}
-                hover={cursor ?? undefined}
-                testId="measure-overlay"
-              />
-              <CentreCrosshair testId="centre-crosshair" />
-            </>
-          ) : null}
-          <DirectionsOverlay
-            stops={directions.stops}
-            showCrosshair={directionsOpen}
-            testId="directions-overlay"
-          />
-          {pin ? <PinMarker position={pin} testId="pin-marker" /> : null}
-        </MapOverlayLayer>
-        <MapDirections result={directions.result} />
-        <DrawMapBindings draw={draw} />
-        <WebGlUnavailable />
-      </MapViewInternal>
-    </SelectionProvider>
+        </>
+      )}
+    />
   );
 }

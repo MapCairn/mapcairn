@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { Stack } from "@phosphor-icons/react";
+import type { ReadingDirection } from "@mapcairn/core";
 import { render, type TemplateResult } from "lit";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useReadingDirection } from "../../src/hooks/useReadingDirection";
 import {
   ARROW_U_UP_LEFT_ICON,
@@ -14,20 +20,17 @@ import {
   TRASH_ICON,
   X_ICON,
 } from "../../src/lit/icons.generated";
-import { PrivatePart } from "../../src/lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../src/lit/usePrivateElements";
-import {
-  Chip,
-  Slider,
-  StatusMessage,
-  Surface,
-  Switch,
-  VisuallyHidden,
-} from "../../src/ui";
+import { Leaf } from "../../src/lit/Leaf";
+import type { LeafPart } from "../../src/lit/leafPart";
+import { VisuallyHidden } from "../../src/ui";
 import { buttonTemplate } from "../../src/ui/Button/buttonTemplate";
 import { iconButtonTemplate } from "../../src/ui/IconButton/iconButtonTemplate";
 import * as segmented from "../../src/ui/SegmentedControl/SegmentedControl.css";
 import type { SegmentedControlElement } from "../../src/ui/SegmentedControl/SegmentedControlElement";
+import * as slider from "../../src/ui/Slider/Slider.css";
+import { statusMessagePart } from "../../src/ui/StatusMessage/statusMessagePart";
+import type { StatusMessageProps } from "../../src/ui/StatusMessage/statusMessageProps";
+import * as switchStyles from "../../src/ui/Switch/Switch.css";
 import type { ComponentName } from "./componentNames";
 import * as styles from "./fixture.css";
 
@@ -229,40 +232,8 @@ function ButtonDemo() {
   );
 }
 
-function ChipDemo() {
-  const [satellite, setSatellite] = useState(false);
-  const [streets, setStreets] = useState(true);
-  return (
-    <Demo
-      name="Chip"
-      description="With an action it is a toggle button with aria-pressed and a check when on; without one it is a label."
-    >
-      <ul className={styles.states}>
-        <State label="Label">
-          <Chip>Vector</Chip>
-        </State>
-        <State label="Label with icon">
-          <Chip icon={Stack}>Raster</Chip>
-        </State>
-        <State label="Toggle, off">
-          <Chip
-            selected={satellite}
-            onClick={() => setSatellite((value) => !value)}
-          >
-            Satellite
-          </Chip>
-        </State>
-        <State label="Toggle, on">
-          <Chip
-            selected={streets}
-            onClick={() => setStreets((value) => !value)}
-          >
-            Streets
-          </Chip>
-        </State>
-      </ul>
-    </Demo>
-  );
+function StatusMessage(props: StatusMessageProps) {
+  return <Leaf part={statusMessagePart} props={props} />;
 }
 
 function StatusMessageDemo() {
@@ -278,6 +249,7 @@ function StatusMessageDemo() {
           <StatusMessage
             className={styles.fullWidth}
             variant="info"
+            dismissLabel="Dismiss"
             onDismiss={() => setDismissals((count) => count + 1)}
           >
             Copied the coordinates.
@@ -287,6 +259,7 @@ function StatusMessageDemo() {
           <StatusMessage
             className={styles.fullWidth}
             variant="success"
+            dismissLabel="Dismiss"
             onDismiss={keep}
           >
             Pin dropped at the map centre.
@@ -296,6 +269,7 @@ function StatusMessageDemo() {
           <StatusMessage
             className={styles.fullWidth}
             variant="error"
+            dismissLabel="Dismiss"
             onDismiss={keep}
             action={{
               label: "Retry",
@@ -310,6 +284,109 @@ function StatusMessageDemo() {
   );
 }
 
+/** What {@link switchPart} sets the switch from. */
+interface SwitchPartProps {
+  readonly label: string;
+  readonly description?: string;
+  readonly checked: boolean;
+  readonly disabled: boolean;
+  readonly id: string;
+  readonly onCheckedChange: (checked: boolean) => void;
+}
+
+/** The private switch as a leaf part. */
+const switchPart: LeafPart<"switch", SwitchPartProps> = {
+  element: "switch",
+  className: `${switchStyles.row} ${styles.fullWidth}`,
+  configure(control, props) {
+    control.label = props.label;
+    control.description = props.description;
+    control.checked = props.checked;
+    control.disabled = props.disabled;
+    control.controlId = props.id;
+    control.setChecked = props.onCheckedChange;
+  },
+};
+
+/** What {@link sliderPart} sets the slider from. */
+interface SliderPartProps {
+  readonly label: string;
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly value: number;
+  readonly formatValue: (value: number) => string;
+  readonly disabled: boolean;
+  readonly direction: ReadingDirection;
+  readonly id: string;
+  readonly onValueChange: (value: number) => void;
+}
+
+/** The private slider as a leaf part. */
+const sliderPart: LeafPart<"slider", SliderPartProps> = {
+  element: "slider",
+  className: `${slider.root} ${styles.fullWidth}`,
+  configure(control, props) {
+    control.label = props.label;
+    control.min = props.min;
+    control.max = props.max;
+    control.step = props.step;
+    control.value = props.value;
+    control.formatValue = props.formatValue;
+    control.disabled = props.disabled;
+    control.direction = props.direction;
+    control.controlId = props.id;
+    control.setValue = props.onValueChange;
+  },
+};
+
+/** What {@link segmentedPart} sets the segmented control from. */
+interface SegmentedPartProps {
+  readonly label: string;
+  readonly options: SegmentedControlElement["options"];
+  readonly value: string;
+  readonly disabled: boolean;
+  readonly direction: ReadingDirection;
+  readonly onChoose: (value: string) => void;
+}
+
+/** The private segmented control as a leaf part. */
+const segmentedPart: LeafPart<"segmented", SegmentedPartProps> = {
+  element: "segmented",
+  className: `${segmented.group} ${styles.fullWidth}`,
+  configure(control, props) {
+    control.label = props.label;
+    control.options = props.options;
+    control.value = props.value;
+    control.disabled = props.disabled;
+    control.direction = props.direction;
+    control.choose = props.onChoose;
+  },
+};
+
+/** The private switch, drawn as a leaf part. */
+function SwitchState({
+  label,
+  description,
+  checked,
+  onCheckedChange,
+  disabled = false,
+}: {
+  readonly label: string;
+  readonly description?: string;
+  readonly checked: boolean;
+  readonly onCheckedChange: (checked: boolean) => void;
+  readonly disabled?: boolean;
+}) {
+  const id = useId();
+  return (
+    <Leaf
+      part={switchPart}
+      props={{ label, description, checked, disabled, id, onCheckedChange }}
+    />
+  );
+}
+
 function SwitchDemo() {
   const [example, setExample] = useState(false);
   const [zoom, setZoom] = useState(true);
@@ -320,16 +397,14 @@ function SwitchDemo() {
     >
       <ul className={styles.states}>
         <State label="Off" wide>
-          <Switch
-            className={styles.fullWidth}
+          <SwitchState
             label="Example option"
             checked={example}
             onCheckedChange={setExample}
           />
         </State>
         <State label="On, with a description" wide>
-          <Switch
-            className={styles.fullWidth}
+          <SwitchState
             label="Show zoom buttons"
             description="Pinch and the plus and minus keys always work."
             checked={zoom}
@@ -337,8 +412,7 @@ function SwitchDemo() {
           />
         </State>
         <State label="Disabled, off" wide>
-          <Switch
-            className={styles.fullWidth}
+          <SwitchState
             label="Remember the view"
             checked={false}
             onCheckedChange={keep}
@@ -346,8 +420,7 @@ function SwitchDemo() {
           />
         </State>
         <State label="Disabled, on" wide>
-          <Switch
-            className={styles.fullWidth}
+          <SwitchState
             label="Use metric units"
             checked
             onCheckedChange={keep}
@@ -364,6 +437,47 @@ function percent(value: number): string {
   return `${value}%`;
 }
 
+/** The private slider, drawn as a leaf part. */
+function SliderState({
+  label,
+  min,
+  max,
+  step,
+  value,
+  onValueChange,
+  formatValue,
+  disabled = false,
+}: {
+  readonly label: string;
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly value: number;
+  readonly onValueChange: (value: number) => void;
+  readonly formatValue: (value: number) => string;
+  readonly disabled?: boolean;
+}) {
+  const id = useId();
+  const direction = useReadingDirection();
+  return (
+    <Leaf
+      part={sliderPart}
+      props={{
+        label,
+        min,
+        max,
+        step,
+        value,
+        formatValue,
+        disabled,
+        direction,
+        id,
+        onValueChange,
+      }}
+    />
+  );
+}
+
 function SliderDemo() {
   const [opacity, setOpacity] = useState(60);
   return (
@@ -373,8 +487,7 @@ function SliderDemo() {
     >
       <ul className={styles.states}>
         <State label="Default" wide>
-          <Slider
-            className={styles.fullWidth}
+          <SliderState
             label="Overlay opacity"
             min={0}
             max={100}
@@ -385,8 +498,7 @@ function SliderDemo() {
           />
         </State>
         <State label="Disabled" wide>
-          <Slider
-            className={styles.fullWidth}
+          <SliderState
             label="Label size"
             min={0}
             max={100}
@@ -402,10 +514,7 @@ function SliderDemo() {
   );
 }
 
-/**
- * The private segmented control, drawn as a React part draws a private
- * element: no React component wraps it.
- */
+/** The private segmented control, drawn as a leaf part. */
 function SegmentedStates({
   label,
   options,
@@ -419,22 +528,13 @@ function SegmentedStates({
   readonly onChoose: (value: string) => void;
   readonly disabled?: boolean;
 }) {
-  const elements = useLoadedPrivateElements();
   const direction = useReadingDirection();
-  return elements.status === "ready" ? (
-    <PrivatePart<SegmentedControlElement>
-      tag={elements.value.segmented}
-      className={`${segmented.group} ${styles.fullWidth}`}
-      configure={(control) => {
-        control.label = label;
-        control.options = options;
-        control.value = value;
-        control.disabled = disabled;
-        control.direction = direction;
-        control.choose = onChoose;
-      }}
+  return (
+    <Leaf
+      part={segmentedPart}
+      props={{ label, options, value, disabled, direction, onChoose }}
     />
-  ) : null;
+  );
 }
 
 function SegmentedControlDemo() {
@@ -473,33 +573,6 @@ function SegmentedControlDemo() {
   );
 }
 
-function SurfaceDemo() {
-  return (
-    <Demo
-      name="Surface"
-      description="The translucent, blurred surface every floating control sits on. Floating has the floating shadow, raised uses the raised colour, flat has neither."
-    >
-      <ul className={styles.states}>
-        <State label="Floating, control radius">
-          <Surface variant="floating" radius="control">
-            <p className={styles.surfaceSample}>Floating</p>
-          </Surface>
-        </State>
-        <State label="Raised, pill radius">
-          <Surface variant="raised" radius="pill">
-            <p className={styles.surfaceSample}>Raised</p>
-          </Surface>
-        </State>
-        <State label="Flat, sheet radius">
-          <Surface variant="flat" radius="sheet">
-            <p className={styles.surfaceSample}>Flat</p>
-          </Surface>
-        </State>
-      </ul>
-    </Demo>
-  );
-}
-
 function VisuallyHiddenDemo() {
   return (
     <Demo
@@ -520,12 +593,10 @@ export function ComponentStates() {
     <>
       <IconButtonDemo />
       <ButtonDemo />
-      <ChipDemo />
       <StatusMessageDemo />
       <SwitchDemo />
       <SliderDemo />
       <SegmentedControlDemo />
-      <SurfaceDemo />
       <VisuallyHiddenDemo />
     </>
   );

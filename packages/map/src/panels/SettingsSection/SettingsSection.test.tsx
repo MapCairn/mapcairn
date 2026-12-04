@@ -22,7 +22,7 @@ import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
 import { SettingsPart } from "../SheetContent/sheetPartHarness";
 import type { SettingsSectionElement } from "./SettingsSectionElement";
-import type { SettingsPartProps } from "./useSettingsPart";
+import type { SettingsPartProps } from "./settingsPart";
 
 drawElementsWithEvents();
 
@@ -73,7 +73,7 @@ async function renderSettings({
   });
   const wrap = (next: SettingsPartProps | undefined) => (
     <ServicesProvider services={services}>
-      <LiveRegionProvider>
+      <LiveRegionProvider messages={services.messages}>
         <SettingsPart {...next} />
       </LiveRegionProvider>
     </ServicesProvider>
@@ -219,13 +219,12 @@ describe("SettingsSection", () => {
       expect(checked("theme", "system")).toBe("false");
     });
 
-    it("stores the choice and applies it to the document", async () => {
-      const { settings, services } = await renderSettings();
+    it("stores the choice", async () => {
+      const { settings } = await renderSettings();
 
       await press(option("theme", "dark"));
 
       expect(settings.get().theme).toBe("dark");
-      expect(services.fakes.theme.appliedTheme).toBe("dark");
       expect(checked("theme", "dark")).toBe("true");
     });
   });

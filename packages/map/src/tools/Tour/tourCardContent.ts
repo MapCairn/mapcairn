@@ -7,6 +7,7 @@ import {
   type TourState,
   type TourStep,
 } from "@mapcairn/core";
+import { memoLast } from "../../lit/memoLast";
 
 /** The words of a card that is not a step. */
 export interface TourCardCopy {
@@ -125,4 +126,20 @@ export function tourCardContent(
         : null,
     buttons: buttonsOf(messages, state),
   };
+}
+
+/**
+ * Makes {@link tourCardContent} for one card, kept for as long as what it
+ * depends on is the same (`Object.is`): a new object would draw the card
+ * again on every commit.
+ */
+export function createTourCardContent(): (
+  messages: MessageCatalogue,
+  view: TourCardView,
+) => TourCardContent | null {
+  const memo = memoLast<TourCardContent | null>();
+  return (messages, view) =>
+    memo([messages, view.state, view.step, view.welcome, view.ending], () =>
+      tourCardContent(messages, view),
+    );
 }

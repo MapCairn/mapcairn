@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 /**
- * The CSS custom properties `MapChrome` sets on its root with
+ * The CSS custom properties the chrome sets on its root with
  * `style.setProperty` after measuring, and that slots and surfaces read in
  * their stylesheets. They are plain names rather than vanilla-extract
  * `createVar`s because they are written through CSSOM, never through a
@@ -48,7 +48,7 @@ export const chromeVars = {
   /**
    * How much further the bottom-start slot rises to clear the bottom-centre slot (zero or negative): zero
    * while the two share no width. It is the `translate` property, which no
-   * transition covers, and `MapChrome` sets it in the observer callback that
+   * transition covers, and the chrome sets it in the observer callback that
    * sees the slot change size, so it lands in the same frame.
    */
   bottomStartRaise: "--chrome-bottom-start-raise",

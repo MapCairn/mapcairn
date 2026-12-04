@@ -3,8 +3,9 @@
 import { createFakeServices, MemorySettingsStore } from "@mapcairn/core";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { defineMapCairnElement } from "./defineMapCairnElement";
-import { destroyMounted, harness } from "./elementTestHarness";
+import { destroyMounted, drawn, harness } from "./elementTestHarness";
 import type { MapCairnMapElement } from "./elementTypes";
+import type { MapHandle } from "./types";
 
 afterEach(destroyMounted);
 
@@ -87,11 +88,9 @@ describe("showMeasurement on the element", () => {
     const { element } = drawnElement("measure");
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
-    await vi.waitFor(() =>
-      expect(element.querySelector('button[aria-label^="Measure"]')).not.toBe(
-        null,
-      ),
-    );
+    // The interface lends the action when the engine has mounted. A Measure
+    // button can be in the page a moment before, and a call then does nothing.
+    await drawn(element.map as MapHandle);
 
     element.showMeasurement("distance", LINE);
 

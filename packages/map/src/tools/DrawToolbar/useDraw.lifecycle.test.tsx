@@ -13,7 +13,8 @@ import { type ReactNode, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../../services";
 import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { DRAW_ANNOUNCE_DELAY_MS, useDraw } from "./useDraw";
+import { useDraw } from "../sessionHooksHarness";
+import { DRAW_ANNOUNCE_DELAY_MS } from "./useDraw";
 
 const CENTRE: LatLng = { lat: 48.8566, lng: 2.3522 };
 const p = (lng: number, lat: number): LatLng => ({ lat, lng });
@@ -62,7 +63,9 @@ async function setup(options: {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <Strict>
       <ServicesProvider services={services}>
-        <LiveRegionProvider>{children}</LiveRegionProvider>
+        <LiveRegionProvider messages={services.messages}>
+          {children}
+        </LiveRegionProvider>
       </ServicesProvider>
     </Strict>
   );

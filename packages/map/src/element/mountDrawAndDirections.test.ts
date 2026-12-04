@@ -10,9 +10,11 @@ import {
   decodeShapes,
   emptyLayerCatalogue,
   FakeClipboard,
+  FakeFileOpener,
   FakeLayerSource,
   type FakeMapAdapter,
   FakeRoutingProvider,
+  MemorySettingsStore,
   MemoryUrlState,
   SAMPLE_FEED_LAYER,
   type Services,
@@ -250,6 +252,16 @@ describe("the draw tool on a mounted map", () => {
     expect(mounted.element.querySelector(TOOLBAR)).not.toBeNull();
     press(map, "Escape");
     await gone(mounted.element, TOOLBAR);
+  });
+
+  it("leaves the map's keys alone while the tool is closed", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    const map = await region(mounted.element);
+
+    expect(press(map, " ").defaultPrevented).toBe(false);
+
+    await startDrawing(mounted);
+    expect(press(map, " ").defaultPrevented).toBe(true);
   });
 
   it("closes with Escape from the toolbar, with focus back on Draw", async () => {
@@ -494,6 +506,55 @@ describe("a shared link's shapes on a mounted map", () => {
   });
 });
 
+describe("the Shapes section's inputs on a mounted map", () => {
+  const linked = () => new MemoryUrlState({ shapes: LINKED_SHAPES });
+
+  async function shapesSection(
+    services: Partial<Services>,
+  ): Promise<HTMLElement> {
+    const mounted = await drawnMap(
+      { tools: ["draw"] },
+      { url: linked(), ...services },
+    );
+    await startDrawing(mounted);
+    (await testId(mounted.element, "draw-shapes")).click();
+    await testId(mounted.element, "shapes-export-geojson");
+    return mounted.element;
+  }
+
+  it("offers an import only where the page gave a file opener", async () => {
+    const without = await shapesSection({ fileOpener: undefined });
+    expect(without.querySelector('[data-testid="shapes-import"]')).toBeNull();
+    destroyMounted();
+    const given = await shapesSection({ fileOpener: new FakeFileOpener() });
+    await testId(given, "shapes-import");
+  });
+
+  it("fits the map to what an import added", async () => {
+    const fileOpener = new FakeFileOpener();
+    const mounted = await drawnMap(
+      { tools: ["draw"] },
+      { url: new MemoryUrlState(), fileOpener },
+    );
+    await startDrawing(mounted);
+    (await testId(mounted.element, "draw-shapes")).click();
+    const fit = vi.spyOn(mounted.adapter(), "fitBounds");
+    (await testId(mounted.element, "shapes-import")).click();
+    fileOpener.choose({ name: "a.wkt", text: "POINT (151.2 -33.9)" });
+    await vi.waitFor(() => expect(fit).toHaveBeenCalled());
+  });
+
+  it("shows lengths in the units the settings hold, and follows a change", async () => {
+    const settings = new MemorySettingsStore({ initial: { units: "metric" } });
+    const element = await shapesSection({ settings });
+    const row = () =>
+      element.querySelector('[data-testid="shapes-row"]')?.textContent ?? "";
+    await vi.waitFor(() => expect(row()).toMatch(/\bkm\b/));
+    settings.set({ units: "imperial" });
+    await vi.waitFor(() => expect(row()).toMatch(/\bmi\b/));
+  });
+});
+
 async function startDirections(mounted: Mounted): Promise<HTMLElement> {
   const opener = await button(mounted.element, "Directions");
   opener.focus();
@@ -607,6 +668,20 @@ describe("the directions tool on a mounted map", () => {
     (await button(mounted.element, "Close")).click();
     await gone(mounted.element, PANEL);
     expect(await sheetTitle(mounted.element)).toBe("Directions");
+  });
+
+  it("adds a stop at the place the map shows at the middle of what the sheet leaves free", async () => {
+    const mounted = await drawnMap({
+      tools: ["directions"],
+      services: { routing: new FakeRoutingProvider() },
+    });
+    await startDirections(mounted);
+    const place = { lat: 12.5, lng: 34.5 };
+    vi.spyOn(mounted.adapter(), "unproject").mockReturnValue(place);
+
+    (await testId(mounted.element, "directions-add-centre")).click();
+
+    await says(mounted.element, "directions-stops", "12.5");
   });
 
   it("offers the dropped pin as a stop", async () => {

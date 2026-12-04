@@ -9,23 +9,23 @@ import {
 } from "@mapcairn/core";
 import { render, screen } from "@testing-library/react";
 import { type ReactNode, useEffect, useRef } from "react";
-import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChromeLayoutProvider } from "../chrome/layoutContext";
 import {
+  ChromeLayoutProvider,
   testChromeLayout,
   testMapContext,
 } from "../chrome/MapChrome/chromeTestHarness";
 import { MapContext } from "../host";
 import { privateElements } from "../lit/privateElements";
 import { elementHost } from "../panels/Section/Section.css";
+import type { LayersPartProps as LayersSectionProps } from "../panels/SheetContent/sheetPartHarness";
 import { LayersPart as LayersSection } from "../panels/SheetContent/sheetPartHarness";
 import { drawPendingElements } from "../reactElementTestHarness";
 import { ServicesProvider } from "../services";
 import { LiveRegionProvider } from "../ui/LiveRegion";
+import { useDataLayers } from "./dataLayersHarness";
 import type { LayersSectionElement } from "./LayersSectionElement";
-import { type DataLayers, useDataLayers } from "./useDataLayers";
-import type { LayersPartProps as LayersSectionProps } from "./useLayersPart";
+import type { DataLayers } from "./useDataLayers";
 
 const announce = vi.hoisted(() => vi.fn());
 vi.mock("../ui/LiveRegion", async (original) => ({
@@ -93,24 +93,6 @@ describe("the Layers section, drawn by its private element", () => {
     setup();
 
     expect(screen.queryByRole("region", { name: "Layers" })).toBeNull();
-  });
-
-  it("is absent from server markup", () => {
-    const html = renderToString(
-      <ServicesProvider services={createFakeServices()}>
-        <LayersSection
-          layers={
-            {
-              layers: [],
-              catalogue: { status: "loading" },
-            } as unknown as DataLayers
-          }
-        />
-      </ServicesProvider>,
-    );
-
-    expect(html).not.toContain("mapcairn-");
-    expect(html).not.toContain("<section");
   });
 
   it("hands the element what it reads from the services, the map and the page", () => {

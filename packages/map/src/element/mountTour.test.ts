@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 /** The first-visit tour a page gives a mounted map, as data. */
-import { MemorySettingsStore, type Services } from "@mapcairn/core";
+import {
+  createFakeMapAdapterFactory,
+  FakeDevicePreferences,
+  MapEngineError,
+  MemorySettingsStore,
+  type Services,
+} from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   button,
@@ -58,6 +64,7 @@ async function mounted(
   options: MapCairnOptions,
   seen: number | null = null,
   persistent = true,
+  more: Partial<Services> = {},
 ) {
   const element = container();
   const settings = new MemorySettingsStore({
@@ -71,7 +78,11 @@ async function mounted(
       ...tools,
       dependencies: {
         ...tools.dependencies,
-        decorateServices: (built: Services) => ({ ...built, settings }),
+        decorateServices: (built: Services) => ({
+          ...built,
+          settings,
+          ...more,
+        }),
       },
     },
     { tools: ["map-options", "settings", "search"], ...options },
@@ -136,9 +147,78 @@ describe("the welcome card", () => {
     ).toBeNull();
   });
 
+  it("sits in a slot that is inert while a modal sheet is open, and not when it closes", async () => {
+    const { element } = await mounted({ tour });
+    await find(element, CARD);
+    const slot = element.querySelector<HTMLElement>('[data-chrome="tour"]');
+    expect(slot).not.toBeNull();
+    expect(slot).not.toHaveAttribute("inert");
+
+    (await button(element, "Map options")).click();
+    (await button(element, "Resize panel")).click();
+    await vi.waitFor(() => expect(slot).toHaveAttribute("inert"));
+
+    (await button(element, "Close")).click();
+    await vi.waitFor(() => expect(slot).not.toHaveAttribute("inert"));
+  });
+
   it("is not there for a map with no tour", async () => {
     const { element } = await mounted({});
     await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(element.querySelector(CARD)).toBeNull();
+  });
+
+  /** A map whose engine starts when the promise `settle` returns resolves, or fails when it rejects. */
+  function withEngine(settle: () => Promise<void>) {
+    const tools = harness((onCreate) => () => {
+      const adapter = createFakeMapAdapterFactory(onCreate)();
+      const start = adapter.mount.bind(adapter);
+      adapter.mount = async (...args) => {
+        await settle();
+        return start(...args);
+      };
+      return adapter;
+    });
+    const element = container();
+    const settings = new MemorySettingsStore({
+      persistent: true,
+      initial: { tourSeen: null },
+    });
+    void mountOn(
+      element,
+      {
+        ...tools,
+        dependencies: {
+          ...tools.dependencies,
+          decorateServices: (built: Services) => ({ ...built, settings }),
+        },
+      },
+      { tour, tools: ["search"] },
+    ).ready.catch(() => undefined);
+    return element;
+  }
+
+  it("is held back while the map is loading, and comes once it has drawn", async () => {
+    let start: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (start = resolve));
+    const element = withEngine(() => gate);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(element.querySelector(CARD)).toBeNull();
+
+    start();
+
+    await find(element, CARD);
+  });
+
+  it("is left out when the map cannot run", async () => {
+    const element = withEngine(() =>
+      Promise.reject(new MapEngineError("webgl-unavailable")),
+    );
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="webgl-unavailable"]'),
+      ).not.toBeNull(),
+    );
     expect(element.querySelector(CARD)).toBeNull();
   });
 });
@@ -276,6 +356,23 @@ describe("taking the tour", () => {
           .querySelector('button[aria-label="Map options"]')
           ?.getAttribute("data-tour-highlight"),
       ).toBe("true"),
+    );
+  });
+
+  it("scrolls to that control in one jump when the device asks for less motion", async () => {
+    const scrolled = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    const preferences = new FakeDevicePreferences();
+    preferences.set({ reducedMotion: true });
+    const { element } = await mounted({ tour }, null, true, { preferences });
+
+    await pressIn(await find(element, CARD), "Take the tour");
+
+    await vi.waitFor(() =>
+      expect(scrolled).toHaveBeenCalledWith({
+        block: "nearest",
+        behavior: "auto",
+      }),
     );
   });
 

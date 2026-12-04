@@ -1,11 +1,11 @@
 ---
 
-title: A map on a plain or server-rendered page
-sidebar_label: Plain or server-rendered page
+title: A map on a server-rendered page
+sidebar_label: Server-rendered page
 description: Serve the files of @mapcairn/sdk/browser from your own site and draw a map with mountMap or the mapcairn-map element, with no build step.
 ---
 
-# A map on a plain or server-rendered page
+# A map on a server-rendered page
 
 Put a map with the SDK's interface on a page that has no build step: a plain HTML page, or a page your server renders. The page links a stylesheet and a module script, then calls `mountMap(element)` or writes a `<mapcairn-map>` tag. The files come from the `@mapcairn/sdk` package, at `@mapcairn/sdk/browser`.
 
@@ -184,4 +184,4 @@ The files find each other by relative address and make the worker themselves, so
 
 ## What was checked
 
-The release's consumer check packs the SDK, installs it, serves `examples/browser` from a plain static server under the policy above and draws the map in Chromium and WebKit, and in Firefox where it is installed. Firefox is not a [supported browser](supported-versions.md). It also imports `@mapcairn/sdk/browser` in an app that it builds, and draws it from a Vite development server, a Vite build and a webpack build. No server framework was run. The element is also built and tested in a Vite app with React (`examples/embed`). Checks for Vue, Svelte and Angular are being added.
+The release's consumer check packs the SDK, installs it, serves `examples/browser` from a plain static server under the policy above and draws the map in Chromium and WebKit, and in Firefox where it is installed. Firefox is not a [supported browser](supported-versions.md). It also imports `@mapcairn/sdk/browser` in an app that it builds, and draws it from a Vite development server, a Vite build and a webpack build. No server framework was run. The element is a standard custom element, and CI draws a plain HTML page and a plain Vite app in a browser, and builds and tests a Vite app that draws it from React 19.

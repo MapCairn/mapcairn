@@ -7,6 +7,7 @@
  * (`packages/web/src/App.identify.test.tsx`, `App.selection.test.tsx`).
  */
 import {
+  FakeDevicePreferences,
   FakeLayerSource,
   type FakeMapAdapter,
   FakeRoutingProvider,
@@ -285,9 +286,52 @@ describe("a tap on the plain map", () => {
       expect(found).toBeDefined();
       return found as HTMLElement;
     });
+    const adapter = mounted.adapter();
+    const moves = [
+      vi.spyOn(adapter, "setView"),
+      vi.spyOn(adapter, "panBy"),
+      vi.spyOn(adapter, "fitBounds"),
+    ];
     reveal.click();
     await vi.waitFor(() => expect(detent()).toBe("half"));
+    expect(moves.some((move) => move.mock.calls.length > 0)).toBe(true);
   });
+
+  it.each([
+    [false, "smooth"],
+    [true, "auto"],
+  ] as const)(
+    "scrolls the card into view as the device prefers (reduced motion %s: %s)",
+    async (reducedMotion, behaviour) => {
+      const scrolled = vi.fn();
+      const original = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = scrolled;
+      try {
+        const preferences = new FakeDevicePreferences();
+        preferences.set({ reducedMotion });
+        const mounted = await identifyMap(
+          [SAMPLE_FEED_LAYER],
+          (source) =>
+            source.setFeatures(POINTS, [samplePoint("a", { title: "Alpha" })]),
+          { preferences },
+        );
+        await vi.waitFor(() =>
+          expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
+        );
+        mounted.adapter().simulateFeatureTap(POINTS, "a");
+        await sheetSays(mounted.element, "Alpha");
+        const behaviours = scrolled.mock.calls.map(
+          ([options]) => (options as ScrollIntoViewOptions).behavior,
+        );
+        expect(behaviours).toContain(behaviour);
+        expect(behaviours).not.toContain(
+          reducedMotion ? "smooth" : "never-happens",
+        );
+      } finally {
+        Element.prototype.scrollIntoView = original;
+      }
+    },
+  );
 
   it("opens the card of a tapped feature and tells the page, whatever the sheet was doing", async () => {
     const mounted = await identifyMap([SAMPLE_FEED_LAYER], (source) =>
@@ -642,7 +686,11 @@ describe("the waiting line", () => {
     expect(status(mounted.element)).toBeNull();
     await vi.advanceTimersByTimeAsync(1);
     await drawNow();
-    expect(status(mounted.element)?.textContent).toContain(LINE);
+    expect(status(mounted.element)).not.toBeNull();
+    // The line fills its text two animation frames after it is drawn.
+    await vi.waitFor(() =>
+      expect(status(mounted.element)?.textContent).toContain(LINE),
+    );
   });
 
   it("shows for the I key too", async () => {
@@ -668,10 +716,19 @@ describe("the waiting line", () => {
     await vi.waitFor(() => expect(status(mounted.element)).not.toBeNull(), {
       timeout: IDENTIFY_FEEDBACK_MS * 10,
     });
-    const dismiss = status(mounted.element)?.querySelector("button");
+    const dismiss = status(mounted.element)?.querySelector(
+      "button[aria-label='Dismiss']",
+    );
     expect(dismiss).not.toBeNull();
-    dismiss?.click();
+    (dismiss as HTMLElement).focus();
+    (dismiss as HTMLElement).click();
     await vi.waitFor(() => expect(status(mounted.element)).toBeNull());
+    // Focus was in the line, so it goes to this map's own region.
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        mounted.element.querySelector("[data-map-host]"),
+      ),
+    );
     expect(asked(mounted)[0]?.signal?.aborted).toBe(true);
     mounted.release();
     await later();

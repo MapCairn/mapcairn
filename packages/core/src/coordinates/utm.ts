@@ -131,9 +131,10 @@ interface BandRange {
 /**
  * The northings, in metres on the zone grid, between which a band letter's
  * latitudes lie on the central meridian. Within a zone the northing runs
- * higher than `max` towards the zone edges, by up to about 4 500 m in the
- * ordinary bands and 12 000 m in band X, so callers that look for the band
- * by northing allow that much above it. The letter must be a band letter.
+ * beyond `max` towards the zone edges north of the equator, and below `min`
+ * south of it, by up to about 4 500 m in the ordinary bands and 12 000 m in
+ * band X, so callers that look for the band by northing allow that much on
+ * either side. The letter must be a band letter.
  */
 export function bandRange(letter: string): BandRange {
   const index = bandIndexOf(letter);

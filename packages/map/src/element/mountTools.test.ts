@@ -1,12 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import {
+  FakeDevicePreferences,
+  FakeFileSaver,
+  FakeLayerSource,
+  type FeedLayerDefinition,
   LocationError,
   type LocationProvider,
+  SAMPLE_AREA_LAYER,
+  SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
   SearchError,
   type SearchProvider,
   type SearchResult,
+  type Services,
+  type ShapeStyle,
+  sampleArea,
+  samplePoint,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -15,7 +25,9 @@ import {
   destroyMounted,
   drawn,
   harness,
+  mount,
   mountOn,
+  remember,
 } from "./elementTestHarness";
 import { MountMapError } from "./MountMapError";
 
@@ -182,6 +194,30 @@ describe("the locate tool", () => {
         element.querySelector('[data-testid="accuracy-circle"]'),
       ).not.toBeNull(),
     );
+  });
+
+  it("stops asking for the location when the map is removed", async () => {
+    const provider = locationProvider();
+    let signal: AbortSignal | undefined;
+    (provider.locate as ReturnType<typeof vi.fn>).mockImplementation(
+      (options?: { signal?: AbortSignal }) => {
+        signal = options?.signal;
+        return new Promise(() => {});
+      },
+    );
+    const element = container();
+    const handle = mountOn(element, harness(), {
+      tools: ["locate"],
+      services: { location: provider },
+    });
+    await drawn(handle);
+    (await button(element, "Locate me")).click();
+    await vi.waitFor(() => expect(signal).toBeDefined());
+    expect(signal?.aborted).toBe(false);
+
+    handle.destroy();
+
+    expect(signal?.aborted).toBe(true);
   });
 
   it("fits a very coarse fix to a capped circle, at the closest zoom and with padding", async () => {
@@ -523,6 +559,117 @@ describe("the sheet", () => {
     expect(element.textContent).not.toContain(
       "Open data from public providers",
     );
+  });
+
+  it("writes the figures in a layer's labels in the language the map shows", async () => {
+    const definition: FeedLayerDefinition<ShapeStyle> = {
+      ...SAMPLE_AREA_LAYER,
+      style: {
+        ...SAMPLE_AREA_LAYER.style,
+        label: { template: "{density|number}", minzoom: 3 },
+      },
+    };
+    const layerSource = new FakeLayerSource();
+    layerSource.setFeatures(definition.id, [
+      sampleArea("p", { title: "Paris", density: 1234567 }),
+    ]);
+    const element = container();
+    const tools = harness();
+    await drawn(
+      mountOn(element, tools, {
+        tools: ["map-options"],
+        layers: [definition],
+        services: { layerSource },
+      }),
+    );
+    (await button(element, "Map options")).click();
+    const turnOn = await vi.waitFor(() => {
+      const found = element.querySelector<HTMLElement>(
+        `[data-testid="layer-${definition.id}"] [role="switch"]`,
+      );
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+
+    turnOn.click();
+
+    await vi.waitFor(() =>
+      expect(
+        tools.adapters[0]?.styledShapesOf(definition.id)?.shapes[0]?.label,
+      ).toBe("1,234,567"),
+    );
+  });
+
+  describe("on the page's services", () => {
+    const FEED = SAMPLE_FEED_LAYER.id;
+    const SAVEABLE = { ...SAMPLE_FEED_LAYER, saveFeatures: true };
+
+    async function layersSheet(
+      layerSource: FakeLayerSource,
+      services: Partial<Services>,
+    ) {
+      const element = container();
+      const tools = harness();
+      await drawn(
+        remember(
+          mount(
+            element,
+            {
+              tools: ["map-options"],
+              layers: [SAVEABLE],
+              services: { layerSource },
+            },
+            {
+              ...tools.dependencies,
+              decorateServices: (built: Services) => ({
+                ...built,
+                ...services,
+              }),
+            },
+          ),
+        ),
+      );
+      (await button(element, "Map options")).click();
+      const turnOn = await vi.waitFor(() => {
+        const found = element.querySelector<HTMLElement>(
+          `[data-testid="layer-${FEED}"] [role="switch"]`,
+        );
+        expect(found).not.toBeNull();
+        return found as HTMLElement;
+      });
+      turnOn.click();
+      return element;
+    }
+
+    it("saves a layer's features through the page's file saver", async () => {
+      const layerSource = new FakeLayerSource();
+      layerSource.setFeatures(FEED, [samplePoint("a")]);
+      const fileSaver = new FakeFileSaver();
+      const element = await layersSheet(layerSource, { fileSaver });
+      const save = await vi.waitFor(() => {
+        const found = element.querySelector<HTMLElement>(
+          `[data-testid="layer-save-geojson-${FEED}"]`,
+        );
+        expect(found).not.toBeNull();
+        return found as HTMLElement;
+      });
+      save.click();
+      await vi.waitFor(() => expect(fileSaver.saved).toHaveLength(1));
+    });
+
+    it("words a failed load as offline while the device preferences say so", async () => {
+      const layerSource = new FakeLayerSource();
+      layerSource.fail(FEED, "network");
+      const preferences = new FakeDevicePreferences();
+      preferences.set({ online: false });
+      const element = await layersSheet(layerSource, { preferences });
+      await vi.waitFor(() =>
+        expect(
+          element.querySelector(`[data-testid="layer-status-${FEED}"]`)
+            ?.textContent,
+        ).toMatch(/offline/i),
+      );
+    });
   });
 
   it("has no layers section when the page gave no layers", async () => {

@@ -62,6 +62,9 @@ export const host = styleVariants({
   crosshair: [hostBase, { cursor: "crosshair" }],
 });
 
+/** The box the region is drawn into. It adds none of its own, so the chrome lays the region out as before. */
+export const regionContainer = style({ display: "contents" });
+
 /** The cell that holds the current engine element. */
 export const engineSlot = style({
   gridArea: "1 / 1",

@@ -15,11 +15,11 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicesProvider } from "../services";
+import { useDataLayers } from "./dataLayersHarness";
 import {
   IDENTIFY_TIMEOUT_MS,
   type IdentifyResult,
   MAX_IDENTIFY_LAYERS,
-  useDataLayers,
 } from "./useDataLayers";
 
 const announce = vi.hoisted(() => vi.fn());

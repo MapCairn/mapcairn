@@ -12,17 +12,26 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { type ReactNode, useRef, useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { FocusRegistryProvider, useFocusTarget } from "../../chrome";
 import {
-  ChromeSurfaceContext,
-  useChromeSurface,
-} from "../../chrome/MapChrome/chromeSurface";
+  Fragment,
+  type ReactNode,
+  StrictMode,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createFocusTargets, type FocusTargets } from "../../chrome";
 import { privateElements } from "../../lit/privateElements";
-import { ServicesProvider } from "../../services";
-import { LiveRegionProvider } from "../../ui/LiveRegion";
-import { TourCard } from "./TourCard";
+import { ServicesProvider, useMessages, usePreferences } from "../../services";
+import {
+  type Announce,
+  LiveRegionProvider,
+  LiveRegions,
+  useAnnounce,
+} from "../../ui/LiveRegion";
+import { createLiveAnnouncer } from "../../ui/LiveRegion/liveAnnouncer";
+import { TourCard, type TourCardProps, type TourCardTour } from "./TourCard";
 import { elementHost } from "./TourCard.css";
 import { layersOn, useControlledTour } from "./tourControllerHarness";
 
@@ -50,13 +59,41 @@ const WELCOME = {
 };
 const ENDING = { heading: "Tour finished", text: "Help can start it again." };
 
+/** Reads what the mount reads and hands the card its catalogue, announcer and motion preference. */
+function Wired(
+  props: Omit<TourCardProps, "messages" | "announce" | "reducedMotion">,
+) {
+  return (
+    <TourCard
+      messages={useMessages()}
+      announce={useAnnounce()}
+      reducedMotion={usePreferences().reducedMotion}
+      {...props}
+    />
+  );
+}
+
 let latestStart: () => void = () => {};
 
-function Harness() {
+let setTourHidden: (hidden: boolean) => void = () => {};
+
+/** Plays the chrome's part: tells the card whether its slot is hidden. */
+function Harness({
+  initiallyHidden,
+  focus,
+}: {
+  initiallyHidden: boolean;
+  focus: FocusTargets;
+}) {
   const { controller, tour } = useControlledTour({ steps: STEPS, version: 2 });
+  const [hidden, setHidden] = useState(initiallyHidden);
+  setTourHidden = setHidden;
   const layers = useRef<string[]>([]);
   latestStart = controller.startTour;
-  const register = useFocusTarget("map-options");
+  const register = useCallback(
+    (button: HTMLButtonElement | null) => focus.register("map-options", button),
+    [focus],
+  );
   return (
     <>
       <button type="button" ref={register}>
@@ -75,53 +112,78 @@ function Harness() {
         Focus search
       </button>
       {tour.state.status === "off" ? null : (
-        <TourCard tour={tour} welcome={WELCOME} ending={ENDING} />
+        <Wired
+          focus={focus}
+          tour={tour}
+          welcome={WELCOME}
+          ending={ENDING}
+          hidden={hidden}
+        />
       )}
     </>
   );
 }
 
-let setTourHidden: (hidden: boolean) => void = () => {};
-
-/** Plays the chrome's part: tells the card whether its slot is hidden. */
-function SurfaceHarness({
-  hidden,
+/** Live regions that also tell `onAnnounce` each text, before the announcer's own throttle and de-duplication. */
+function ListenedLiveRegions({
+  onAnnounce,
   children,
 }: {
-  hidden: boolean;
+  onAnnounce: (text: string) => void;
   children: ReactNode;
 }) {
-  const [tourHidden, setHidden] = useState(hidden);
-  setTourHidden = setHidden;
-  const surface = useChromeSurface();
+  const [live] = useState(createLiveAnnouncer);
+  const announce = useCallback<Announce>(
+    (message, options) => {
+      onAnnounce(typeof message === "string" ? message : "");
+      live.announce(typeof message === "string" ? message : "", options);
+    },
+    [live, onAnnounce],
+  );
   return (
-    <ChromeSurfaceContext.Provider value={{ ...surface, tourHidden }}>
+    <LiveRegions live={live} announce={announce}>
       {children}
-    </ChromeSurfaceContext.Provider>
+    </LiveRegions>
   );
 }
 
 function renderTour(
-  options: { offer?: boolean; persistent?: boolean; hidden?: boolean } = {},
+  options: {
+    offer?: boolean;
+    persistent?: boolean;
+    hidden?: boolean;
+    strict?: boolean;
+    /** Called with the text of every announcement made, as it is made. */
+    onAnnounce?: (text: string) => void;
+  } = {},
   services = createFakeServices(),
 ) {
   const focusMap = vi.fn();
+  const focus = createFocusTargets(focusMap);
   if (options.offer === false) {
     // A visitor who answered this version is not offered the tour again.
     services.settings.set({ tourSeen: 2 });
   }
-  const view = render(
-    <ServicesProvider services={services}>
-      <LiveRegionProvider>
-        <FocusRegistryProvider focusMap={focusMap}>
-          <SurfaceHarness hidden={options.hidden ?? false}>
-            <Harness />
-          </SurfaceHarness>
-        </FocusRegistryProvider>
-      </LiveRegionProvider>
-    </ServicesProvider>,
+  const Mode = options.strict ? StrictMode : Fragment;
+  const harness = (
+    <Harness initiallyHidden={options.hidden ?? false} focus={focus} />
   );
-  return { ...view, services, focusMap };
+  const view = render(
+    <Mode>
+      <ServicesProvider services={services}>
+        {options.onAnnounce ? (
+          <ListenedLiveRegions onAnnounce={options.onAnnounce}>
+            {harness}
+          </ListenedLiveRegions>
+        ) : (
+          <LiveRegionProvider messages={services.messages}>
+            {harness}
+          </LiveRegionProvider>
+        )}
+      </ServicesProvider>
+    </Mode>,
+  );
+  return { ...view, services, focusMap, focus };
 }
 
 const polite = () => screen.getByTestId("live-region-polite").textContent;
@@ -134,6 +196,23 @@ describe("TourCard", () => {
     expect(welcome).toHaveTextContent("A short tour shows how.");
     expect(document.activeElement).toBe(document.body);
     await waitFor(() => expect(polite()).toBe("A short tour is available."));
+  });
+
+  it("under StrictMode, whose effects run, clean up and run again, announces the welcome once and rings the control once", async () => {
+    const spoken = vi.fn();
+    renderTour({ strict: true, onAnnounce: spoken });
+    await waitFor(() => expect(polite()).toBe("A short tour is available."));
+    const control = screen.getByRole("button", { name: "Map options" });
+    const scroll = vi.fn();
+    control.scrollIntoView = scroll;
+
+    fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+
+    expect(spoken).toHaveBeenCalledExactlyOnceWith(
+      "A short tour is available.",
+    );
+    expect(scroll).toHaveBeenCalledOnce();
+    expect(control.getAttribute("data-tour-highlight")).toBe("true");
   });
 
   it("shows nothing when the tour is not offered", () => {
@@ -153,6 +232,18 @@ describe("TourCard", () => {
         .getByRole("button", { name: "Map options" })
         .getAttribute("data-tour-highlight"),
     ).toBe("true");
+  });
+
+  it("takes the ring off the control when the card goes in the middle of a step", () => {
+    renderTour();
+    fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+    const control = screen.getByRole("button", { name: "Map options" });
+    expect(control.getAttribute("data-tour-highlight")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Skip tour" }));
+
+    expect(card()).toBeNull();
+    expect(control.hasAttribute("data-tour-highlight")).toBe(false);
   });
 
   it("advances when the person does the step, keeping their focus and announcing the next", async () => {
@@ -360,12 +451,8 @@ describe("TourCard element", () => {
     state.mockRestore();
     view.rerender(
       <ServicesProvider services={view.services}>
-        <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={view.focusMap}>
-            <SurfaceHarness hidden={false}>
-              <Harness />
-            </SurfaceHarness>
-          </FocusRegistryProvider>
+        <LiveRegionProvider messages={view.services.messages}>
+          <Harness initiallyHidden={false} focus={view.focus} />
         </LiveRegionProvider>
       </ServicesProvider>,
     );
@@ -381,12 +468,8 @@ describe("TourCard element", () => {
 
     view.rerender(
       <ServicesProvider services={view.services}>
-        <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={view.focusMap}>
-            <SurfaceHarness hidden={false}>
-              <Harness />
-            </SurfaceHarness>
-          </FocusRegistryProvider>
+        <LiveRegionProvider messages={view.services.messages}>
+          <Harness initiallyHidden={false} focus={view.focus} />
         </LiveRegionProvider>
       </ServicesProvider>,
     );
@@ -482,6 +565,79 @@ describe("TourCard element", () => {
     });
   });
 
+  describe("with only the properties it is given", () => {
+    const tourAt = (state: TourCardTour["state"]): TourCardTour => ({
+      state,
+      step: state.status === "running" ? (STEPS[0] as TourStep) : null,
+      focusRequest: 0,
+      start: vi.fn(),
+      next: vi.fn(),
+      skip: vi.fn(),
+      close: vi.fn(),
+    });
+    const keyedWelcome = {
+      ...WELCOME,
+      heading: "app.tour.welcome.heading",
+      announcement: "app.tour.welcome.announcement",
+    };
+    const messages = new FakeMessageCatalogue({
+      overrides: {
+        "app.tour.welcome.heading": "Nuut hier?",
+        "app.tour.welcome.announcement": "Daar is 'n toer.",
+      },
+    });
+
+    it("words the card and announces the welcome with the catalogue and announcer it is given", async () => {
+      const announce = vi.fn();
+      render(
+        <TourCard
+          messages={messages}
+          announce={announce}
+          reducedMotion={false}
+          focus={createFocusTargets(vi.fn())}
+          tour={tourAt({ status: "welcome", step: 0 })}
+          welcome={keyedWelcome}
+          ending={ENDING}
+          hidden={false}
+        />,
+      );
+
+      expect(
+        await screen.findByRole("region", { name: "Nuut hier?" }),
+      ).toBeTruthy();
+      expect(announce).toHaveBeenCalledExactlyOnceWith("Daar is 'n toer.");
+    });
+
+    it("jumps to a step's control when told the person wants less motion", async () => {
+      const scrolled = vi.fn();
+      HTMLElement.prototype.scrollIntoView = scrolled;
+      const focus = createFocusTargets(vi.fn());
+      const control = document.body.appendChild(
+        document.createElement("button"),
+      );
+      focus.register("map-options", control);
+      render(
+        <TourCard
+          messages={messages}
+          announce={vi.fn()}
+          reducedMotion
+          focus={focus}
+          tour={tourAt({ status: "running", step: 0, steps: 2 })}
+          welcome={keyedWelcome}
+          ending={ENDING}
+          hidden={false}
+        />,
+      );
+
+      await screen.findByRole("heading", { name: "Turn on a layer" });
+      expect(scrolled).toHaveBeenCalledExactlyOnceWith({
+        block: "nearest",
+        behavior: "auto",
+      });
+      control.remove();
+    });
+  });
+
   it("keeps the heading node, with focus on it, from one step to the next", () => {
     renderTour();
     fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
@@ -509,6 +665,7 @@ describe("TourCard keyed words", () => {
     },
   ];
 
+  const focus = createFocusTargets(vi.fn());
   function KeyedHarness() {
     const { controller, tour } = useControlledTour({
       steps: KEYED_STEPS,
@@ -519,7 +676,8 @@ describe("TourCard keyed words", () => {
         <button type="button" onClick={controller.searchFocused}>
           Focus search
         </button>
-        <TourCard
+        <Wired
+          focus={focus}
           tour={tour}
           welcome={{
             heading: "app.tour.welcome.heading",
@@ -530,6 +688,7 @@ describe("TourCard keyed words", () => {
             heading: "app.tour.ending.heading",
             text: "Plain ending text.",
           }}
+          hidden={false}
         />
       </>
     );
@@ -548,10 +707,8 @@ describe("TourCard keyed words", () => {
     });
     render(
       <ServicesProvider services={createFakeServices({ messages })}>
-        <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={vi.fn()}>
-            <KeyedHarness />
-          </FocusRegistryProvider>
+        <LiveRegionProvider messages={messages}>
+          <KeyedHarness />
         </LiveRegionProvider>
       </ServicesProvider>,
     );
@@ -603,10 +760,8 @@ describe("TourCard keyed words", () => {
     }
     render(
       <ServicesProvider services={createFakeServices({ messages })}>
-        <LiveRegionProvider>
-          <FocusRegistryProvider focusMap={vi.fn()}>
-            <Reverse />
-          </FocusRegistryProvider>
+        <LiveRegionProvider messages={messages}>
+          <Reverse />
         </LiveRegionProvider>
       </ServicesProvider>,
     );

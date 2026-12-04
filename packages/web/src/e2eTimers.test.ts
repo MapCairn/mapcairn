@@ -50,10 +50,13 @@ describe("the browser tests' copies of the app's timers", () => {
         "IDENTIFY_FEEDBACK_MS",
       ),
       LONG_PRESS_DELAY_MS: declaredMs(
-        "host/useLongPress.ts",
+        "host/longPress.ts",
         "LONG_PRESS_DELAY_MS",
       ),
-      VIEW_SETTLE_MS: declaredMs("layers/MapDataLayers.tsx", "VIEW_SETTLE_MS"),
+      VIEW_SETTLE_MS: declaredMs(
+        "layers/mapDataLayersBinding.ts",
+        "VIEW_SETTLE_MS",
+      ),
       SCALE_BAR_IDLE_MS: declaredMs(
         "chrome/MapReadout/scaleFade.ts",
         "SCALE_BAR_IDLE_MS",

@@ -49,8 +49,8 @@ export interface ShareCardWords {
  * that file cannot be loaded outside Vite, so the card cannot import it.
  */
 export const PRODUCT_CARD: ShareCardWords = {
-  headline: "Accessible map interfaces for React and MapLibre",
-  lede: "An open-source React SDK for public-interest maps.",
+  headline: "An accessible map element for MapLibre",
+  lede: "An open-source SDK for public-interest maps, in any framework or none.",
 };
 
 /** The playground's card: what the map offers, in the site's own words. */

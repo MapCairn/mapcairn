@@ -6,19 +6,11 @@ import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import {
   useClipboard,
-  useFeatureQuery,
-  useFileOpener,
-  useLayers,
-  useLocationProvider,
   useMapAdapterFactory,
   usePreferences,
   useRoutingProvider,
   useSearchProvider,
-  useSelectionStore,
   useSettings,
-  useTheme,
-  useThemeSource,
-  useUrlState,
 } from "./hooks";
 import { ServicesProvider, useServices } from "./ServicesProvider";
 
@@ -58,66 +50,18 @@ describe("ServicesProvider", () => {
     expect(
       renderHook(() => useSearchProvider(), { wrapper }).result.current,
     ).toBe(services.search);
-    expect(
-      renderHook(() => useLocationProvider(), { wrapper }).result.current,
-    ).toBe(services.location);
     expect(renderHook(() => useClipboard(), { wrapper }).result.current).toBe(
       services.clipboard,
-    );
-    expect(renderHook(() => useFileOpener(), { wrapper }).result.current).toBe(
-      services.fileOpener,
-    );
-    expect(renderHook(() => useUrlState(), { wrapper }).result.current).toBe(
-      services.url,
-    );
-    expect(renderHook(() => useThemeSource(), { wrapper }).result.current).toBe(
-      services.theme,
-    );
-    expect(renderHook(() => useLayers(), { wrapper }).result.current).toBe(
-      services.layers,
     );
     expect(
       renderHook(() => useRoutingProvider(), { wrapper }).result.current,
     ).toBe(services.routing);
-    expect(
-      renderHook(() => useSelectionStore(), { wrapper }).result.current,
-    ).toBe(services.selection);
-    expect(
-      renderHook(() => useFeatureQuery(), { wrapper }).result.current,
-    ).toBe(services.featureQuery);
-  });
-
-  it("gives no feature query when the host supplies none", () => {
-    const { wrapper } = wrapperFor(
-      createFakeServices({ featureQuery: undefined }),
-    );
-    expect(
-      renderHook(() => useFeatureQuery(), { wrapper }).result.current,
-    ).toBeUndefined();
-  });
-
-  it("gives no selection store when the host supplies none", () => {
-    const { wrapper } = wrapperFor(
-      createFakeServices({ selection: undefined }),
-    );
-    expect(
-      renderHook(() => useSelectionStore(), { wrapper }).result.current,
-    ).toBeUndefined();
   });
 
   it("gives no routing provider when the host supplies none", () => {
     const { wrapper } = wrapperFor(createFakeServices({ routing: undefined }));
     expect(
       renderHook(() => useRoutingProvider(), { wrapper }).result.current,
-    ).toBeUndefined();
-  });
-
-  it("gives no file opener when the host supplies none", () => {
-    const { wrapper } = wrapperFor(
-      createFakeServices({ fileOpener: undefined }),
-    );
-    expect(
-      renderHook(() => useFileOpener(), { wrapper }).result.current,
     ).toBeUndefined();
   });
 });
@@ -153,35 +97,5 @@ describe("usePreferences", () => {
       services.fakes.preferences.set({ reducedMotion: true });
     });
     expect(result.current.reducedMotion).toBe(true);
-  });
-});
-
-describe("useTheme", () => {
-  it("resolves the system theme and applies it to the document", () => {
-    const { services, wrapper } = wrapperFor();
-    services.fakes.theme.setSystemTheme("dark");
-    const { result } = renderHook(() => useTheme(), { wrapper });
-    expect(result.current.choice).toBe("system");
-    expect(result.current.resolved).toBe("dark");
-    expect(services.fakes.theme.appliedTheme).toBe("dark");
-  });
-
-  it("follows live system changes only while the choice is system", () => {
-    const { services, wrapper } = wrapperFor();
-    const { result } = renderHook(() => useTheme(), { wrapper });
-    act(() => {
-      services.fakes.theme.setSystemTheme("dark");
-    });
-    expect(result.current.resolved).toBe("dark");
-    act(() => {
-      result.current.setChoice("light");
-    });
-    expect(result.current.resolved).toBe("light");
-    act(() => {
-      services.fakes.theme.setSystemTheme("light");
-      services.fakes.theme.setSystemTheme("dark");
-    });
-    expect(result.current.resolved).toBe("light");
-    expect(services.fakes.theme.appliedTheme).toBe("light");
   });
 });

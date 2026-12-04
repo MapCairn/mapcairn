@@ -8,10 +8,10 @@ import type { Page } from "@playwright/test";
  * cannot import (its styles need the build); keep them equal.
  */
 
-/** `LONG_PRESS_DELAY_MS` in `packages/map/src/host/useLongPress.ts`. */
+/** `LONG_PRESS_DELAY_MS` in `packages/map/src/host/longPress.ts`. */
 export const LONG_PRESS_DELAY_MS = 500;
 
-/** `VIEW_SETTLE_MS` in `packages/map/src/layers/MapDataLayers.tsx`. */
+/** `VIEW_SETTLE_MS` in `packages/map/src/layers/mapDataLayersBinding.ts`. */
 export const VIEW_SETTLE_MS = 400;
 
 /** `SCALE_BAR_IDLE_MS` in `packages/map/src/chrome/MapReadout/scaleFade.ts`. */

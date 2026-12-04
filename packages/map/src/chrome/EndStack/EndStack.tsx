@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { shouldShowZoomButtons } from "@mapcairn/core";
-import { useLayoutEffect, useMemo, useRef } from "react";
-import { useLandmarkName } from "../../host/useLandmarkName";
-import { PrivatePart } from "../../lit/PrivatePart";
-import { useLoadedPrivateElements } from "../../lit/usePrivateElements";
-import { useMessages, usePreferences, useSettings } from "../../services";
-import { useFocusTarget } from "../focusRegistry";
-import { useChromeSurface } from "../MapChrome/chromeSurface";
-import { elementHost } from "./EndStack.css";
+import { useLayoutEffect, useRef } from "react";
+import { Leaf } from "../../lit/Leaf";
+import type { FocusTargets } from "../focusTargets";
 import type { EndStackElement } from "./EndStackElement";
-import { endStackContent } from "./endStackContent";
-import { endStackMinHeightForZoom } from "./endStackHeight";
+import type { EndStackContent } from "./endStackContent";
+import { endStackPart } from "./endStackPart";
+import { registerEndStackTargets } from "./endStackTargets";
 
 /** The Directions button, shown only when the host offers directions. */
 export interface EndStackDirections {
@@ -25,6 +20,29 @@ export interface EndStackDirections {
 
 /** Props for {@link EndStack}. The app passes map state from `useMap()`. */
 export interface EndStackProps {
+  /**
+   * The chrome's focus targets, where the buttons that open surfaces register
+   * themselves so closing a surface can put focus back on one.
+   */
+  readonly focus: FocusTargets;
+  /**
+   * Every word of the stack, with the landmark's name. Hand over the same
+   * object until a word changes, or the stack draws again on every commit.
+   */
+  readonly content: EndStackContent;
+  /**
+   * The user's zoom buttons setting: true always shows them, false never
+   * does, and null follows the device and the stack's height.
+   */
+  readonly zoomButtons: boolean | null;
+  /** The device has a fine pointer, which shows the zoom buttons by default. */
+  readonly finePointer: boolean;
+  /**
+   * The height, in CSS pixels, the chrome leaves for the stack. Below the
+   * height the buttons need, the zoom group yields unless the setting forces
+   * it. Pass `Number.POSITIVE_INFINITY` for no limit.
+   */
+  readonly availableHeight: number;
   /** Map bearing in degrees clockwise from north. */
   readonly bearing: number;
   /** Turns the map back to north. The compass button that calls it is shown only while the bearing is not zero. */
@@ -87,121 +105,20 @@ export interface EndStackProps {
  * controls" group. The zoom group is never placed anywhere else.
  *
  * @remarks The stack is drawn by a private element (`EndStackElement`); this
- *   part looks up the words, decides whether the zoom group shows and hands
- *   the element what it shows. The zoom group follows `shouldShowZoomButtons`:
+ *   part decides whether the zoom group shows and hands the element what it
+ *   shows, with the words it is given. The zoom group follows `shouldShowZoomButtons`:
  *   the user's setting wins; otherwise it shows for a fine pointer unless the
- *   height `MapChrome` measured for the stack is too short. At a zoom limit the
+ *   `availableHeight` the chrome measured for the stack is too short. At a zoom limit the
  *   button is `aria-disabled` but stays focusable. Map options, Measure,
  *   Directions, Draw shapes and Settings register as focus targets, so
  *   closing their surfaces returns focus to them. The stack does not read the
  *   map; the app passes its state in.
  */
-export function EndStack({
-  bearing,
-  onResetBearing,
-  mapOptionsOpen = false,
-  mapOptionsControls,
-  onMapOptions,
-  settingsOpen = false,
-  settingsControls,
-  onSettings,
-  measuring = false,
-  onMeasure,
-  directions,
-  drawing = false,
-  onDraw,
-  locating = false,
-  onLocate,
-  canZoomIn,
-  canZoomOut,
-  onZoomIn,
-  onZoomOut,
-}: EndStackProps) {
+export function EndStack({ focus, ...stack }: EndStackProps) {
   const stackRef = useRef<EndStackElement>(null);
-  const registerMapOptions = useFocusTarget("map-options");
-  const registerSettings = useFocusTarget("settings");
-  const registerMeasure = useFocusTarget("measure");
-  const registerDirections = useFocusTarget("directions");
-  const registerDraw = useFocusTarget("draw");
-  const { settings } = useSettings();
-  const messages = useMessages();
-  const landmarkName = useLandmarkName("chrome.endStack.label");
-  const { finePointer } = usePreferences();
-  const { endStackMaxHeight, endStackZoomHeight } = useChromeSurface();
-  const elements = useLoadedPrivateElements();
-  // A new object would draw the stack again on every commit.
-  const content = useMemo(
-    () => endStackContent(messages, landmarkName),
-    [messages, landmarkName],
-  );
 
-  // The buttons are the element's own nodes, so they exist once the element (a
-  // child, whose layout effect ran first) has drawn. A button that goes with
-  // its tool is released, and the registry ignores one that has left the page,
-  // so nothing is undone when the stack goes.
-  useLayoutEffect(() => {
-    const stack = stackRef.current;
-    registerMapOptions(stack?.focusTargetButton("map-options") ?? null);
-    registerMeasure(stack?.focusTargetButton("measure") ?? null);
-    registerDirections(stack?.focusTargetButton("directions") ?? null);
-    registerDraw(stack?.focusTargetButton("draw") ?? null);
-    registerSettings(stack?.focusTargetButton("settings") ?? null);
-  });
+  // The element (a child, whose layout effect ran first) has drawn by now.
+  useLayoutEffect(() => registerEndStackTargets(focus, stackRef.current));
 
-  if (elements.status !== "ready") {
-    return null;
-  }
-  const zoom = shouldShowZoomButtons({
-    setting: settings.zoomButtons,
-    finePointer,
-    availableHeight:
-      endStackZoomHeight ?? endStackMaxHeight ?? Number.POSITIVE_INFINITY,
-    minHeightForZoom: endStackMinHeightForZoom(
-      bearing !== 0,
-      directions !== undefined,
-      onDraw !== undefined,
-      [onMapOptions, onMeasure, onLocate, onSettings].filter(
-        (handler) => handler !== undefined,
-      ).length,
-    ),
-  });
-  return (
-    <PrivatePart<EndStackElement>
-      tag={elements.value.endStack}
-      className={elementHost}
-      elementRef={stackRef}
-      configure={(stack) => {
-        stack.content = content;
-        stack.bearing = bearing;
-        stack.hasMapOptions = onMapOptions !== undefined;
-        stack.mapOptionsOpen = mapOptionsOpen;
-        stack.mapOptionsControls = mapOptionsControls;
-        stack.hasMeasure = onMeasure !== undefined;
-        stack.measuring = measuring;
-        stack.hasDirections = directions !== undefined;
-        stack.directionsActive = directions?.active === true;
-        stack.directionsControls = directions?.controls;
-        stack.hasDraw = onDraw !== undefined;
-        stack.drawing = drawing;
-        stack.hasLocate = onLocate !== undefined;
-        stack.locating = locating;
-        stack.hasSettings = onSettings !== undefined;
-        stack.settingsOpen = settingsOpen;
-        stack.settingsControls = settingsControls;
-        stack.canZoomIn = canZoomIn;
-        stack.canZoomOut = canZoomOut;
-        stack.showZoom = zoom.show;
-        stack.zoomYielded = zoom.yieldedToHeight;
-        stack.resetBearing = onResetBearing;
-        stack.toggleMapOptions = onMapOptions;
-        stack.toggleMeasure = onMeasure;
-        stack.toggleDirections = directions?.onToggle;
-        stack.toggleDraw = onDraw;
-        stack.locate = onLocate;
-        stack.toggleSettings = onSettings;
-        stack.zoomIn = onZoomIn;
-        stack.zoomOut = onZoomOut;
-      }}
-    />
-  );
+  return <Leaf part={endStackPart} props={stack} elementRef={stackRef} />;
 }

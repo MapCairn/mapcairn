@@ -21,7 +21,7 @@ What each part of the app from [Get started](../get-started.md) is for, and what
 
 ## Types for Vite
 
-The first line of `main.tsx`, `/// <reference types="vite/client" />`, gives TypeScript the types of the `?worker&url` import and of a plain CSS import. The `react-ts` template already lists `vite/client` in its `tsconfig`, so the line only matters when your project does not. Without the types, `tsc --noEmit` reports TS2307 for the worker import and TS2882 for `import "./page.css"` when `noUncheckedSideEffectImports` is on.
+The first line of `main.ts`, `/// <reference types="vite/client" />`, gives TypeScript the types of the `?worker&url` import and of a plain CSS import. The `vanilla-ts` template already gives TypeScript the `vite/client` types, so the line only matters when your project does not. Without the types, `tsc --noEmit` reports TS2307 for the worker import and TS2882 for `import "./page.css"` when `noUncheckedSideEffectImports` is on.
 
 ## Listen to the map
 

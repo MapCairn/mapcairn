@@ -13,7 +13,7 @@ import { MACHINE_DATA_SCHEMA_VERSION } from "./machineData";
 import { parseDocSource } from "./markdownCopies";
 import { PRIORITY_NOT_SCHEDULE } from "./roadmapPage";
 import { SDK_VERSION } from "./sdkVersion";
-import { buildHeadersFile } from "./securityHeaders";
+import { buildHeadersFile, HEALTH_BODY } from "./securityHeaders";
 import { TARGETED_CLASSES } from "./targetedClasses";
 import {
   API_PAGE_ALLOWANCE_BYTES,
@@ -51,6 +51,7 @@ function builtSite(
   roots.push(root);
   writeFileSync(join(root, "index.html"), `${TARGETS}${pages}`);
   writeFileSync(join(root, "_headers"), buildHeadersFile([ONE.hash]));
+  writeFileSync(join(root, "health"), HEALTH_BODY);
   writeFileSync(join(root, "search-index.json"), JSON.stringify([{ id: "/" }]));
   writeFileSync(join(root, "sitemap.xml"), "<urlset></urlset>");
   writeMarkdownFiles(root, [], CONTEXT);
@@ -115,6 +116,11 @@ describe("verifyBuild", () => {
     expect(findings).toContain("/missing/");
     expect(findings).toContain("style attribute");
     expect(findings).toContain("https://cdn.example/a.js");
+  });
+
+  it("reports a /health file that is missing or is not the liveness answer", () => {
+    const root = builtSite("<script>one()</script>", { health: "ok" });
+    expect(verifyBuild(root, [ONE], []).join("\n")).toContain("/health");
   });
 
   it("fails on an inline script that is not on the committed list, even though the page carries it", () => {
