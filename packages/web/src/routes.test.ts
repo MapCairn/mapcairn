@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { RouteConfigEntry } from "@react-router/dev/routes";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { routePaths } from "./routePaths";
 
 /** The route table as a build in `mode` sees it. */
 async function routesFor(mode: string): Promise<RouteConfigEntry[]> {
@@ -47,12 +48,29 @@ describe("the route table", () => {
     );
   });
 
-  it("puts /privacy and /map in the app layout", async () => {
+  it("puts /map in the app layout", async () => {
     for (const mode of ["production", "development", "e2e"]) {
       const appLayout = find(await routesFor(mode), "./routes/app.tsx");
       expect(childFiles(appLayout)).toEqual(
-        expect.arrayContaining(["./routes/privacy.tsx", "./routes/map.tsx"]),
+        expect.arrayContaining(["./routes/map.tsx"]),
       );
+    }
+  });
+
+  it("holds no page or file the Worker serves itself", async () => {
+    const served = [
+      "privacy",
+      "robots.txt",
+      "sitemap.xml",
+      "llms.txt",
+      "llms-full.txt",
+      "index.md",
+    ];
+    for (const mode of ["production", "development", "e2e"]) {
+      const paths = routePaths(await routesFor(mode));
+      for (const path of served) {
+        expect(paths, `${path} in ${mode}`).not.toContain(path);
+      }
     }
   });
 

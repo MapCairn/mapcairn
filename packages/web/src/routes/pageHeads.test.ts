@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
 import { SITE_URL } from "../constants/siteConfig";
 import { OFFERED_LANGUAGE_TAGS } from "../i18n/hostLanguages";
 import { faqEntries } from "../product/productContent";
+import { PRIVACY_LINKS, PRIVACY_TAGS } from "../server/pages/PrivacyDocument";
 import * as mapRoute from "./map";
-import * as privacyRoute from "./privacy";
 import * as productRoute from "./product";
 
 /*
@@ -23,10 +23,16 @@ interface RouteHead {
   readonly links: LinksFunction;
 }
 
+/** The privacy page's head, in the shape of a route's `meta` and `links`. */
+const privacyHead: RouteHead = {
+  meta: (() => PRIVACY_TAGS) as unknown as MetaFunction,
+  links: (() => PRIVACY_LINKS) as unknown as LinksFunction,
+};
+
 const PAGES: ReadonlyArray<readonly [string, RouteHead, string]> = [
   ["product page", productRoute, `${SITE_URL}/`],
   ["playground", mapRoute, `${SITE_URL}/map`],
-  ["privacy policy", privacyRoute, `${SITE_URL}/privacy`],
+  ["privacy policy", privacyHead, `${SITE_URL}/privacy`],
 ];
 
 const REPO_ROOT = path.resolve(__dirname, "../../../..");
@@ -195,7 +201,7 @@ describe("the playground's structured data", () => {
 
 describe("the privacy policy's structured data", () => {
   it("is a web page with a trail back to the product page", () => {
-    const nodes = graph(privacyRoute.meta({} as never) ?? []);
+    const nodes = graph(privacyHead.meta({} as never) ?? []);
     expect(node(nodes, "WebPage")).toMatchObject({
       url: `${SITE_URL}/privacy`,
     });

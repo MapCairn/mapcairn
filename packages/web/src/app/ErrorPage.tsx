@@ -1,31 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { MessageKey } from "@mapcairn/core";
 import { ArrowClockwise } from "@phosphor-icons/react";
 import { useNavigate } from "react-router";
 import { PLAYGROUND_PATH } from "../constants/siteConfig";
 import { Button } from "../parts/Button/Button";
 import * as styles from "./ErrorPage.css";
+import { ERROR_PAGE_COPY, type ErrorPageKind } from "./errorPageCopy";
 import { useErrorPageMessages } from "./useErrorPageMessages";
-
-/** What went wrong, in the words the page shows. */
-export type ErrorPageKind = "not-found" | "unexpected";
-
-const COPY: Readonly<
-  Record<
-    ErrorPageKind,
-    { readonly title: MessageKey; readonly message: MessageKey }
-  >
-> = {
-  "not-found": {
-    title: "app.error.notFound.title",
-    message: "app.error.notFound.message",
-  },
-  unexpected: {
-    title: "app.error.unexpected.title",
-    message: "app.error.unexpected.message",
-  },
-};
 
 /**
  * Returns a function that reloads the page. React Router's `navigate(0)` is
@@ -56,7 +37,7 @@ export interface ErrorPageProps {
 export function ErrorPage({ kind }: ErrorPageProps) {
   const reload = useReloadPage();
   const { t } = useErrorPageMessages();
-  const { title, message } = COPY[kind];
+  const { title, message } = ERROR_PAGE_COPY[kind];
   return (
     <main className={styles.page} data-testid="error-page">
       <div className={styles.card}>

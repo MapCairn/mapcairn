@@ -19,14 +19,12 @@ import {
 import { ErrorPage } from "./app/ErrorPage";
 import { isScriptless } from "./app/scriptlessPage";
 import { THEME_BOOTSTRAP_SCRIPT } from "./app/themeBootstrap";
-import { buildPageMeta } from "./buildPageMeta";
 import { reportCaughtError } from "./composition/errorReporting";
 import { BRAND_COLOUR } from "./constants/brandColour";
-import { PRODUCT_DESCRIPTION, SITE_URL } from "./constants/siteConfig";
-import { fontPreloadLinks } from "./fonts/fontPreload";
+import { SITE_LINKS } from "./headLinks";
 import { DEFAULT_LANGUAGE, OFFERED_LANGUAGES } from "./i18n/hostLanguages";
 import { fixedPageLanguage } from "./i18n/pageLanguage";
-import { jsonLdGraph, websiteNode } from "./structuredData";
+import { siteTags } from "./siteTags";
 
 /**
  * React Router route module export: the site's own title and meta tags, for a
@@ -34,45 +32,14 @@ import { jsonLdGraph, websiteNode } from "./structuredData";
  * own `meta`, which replaces these (see `buildPageMeta`). They are read by
  * crawlers and link previews, so they stay English.
  */
-export const meta: MetaFunction = () =>
-  buildPageMeta({
-    title: "MapCairn",
-    description: PRODUCT_DESCRIPTION,
-    url: `${SITE_URL}/`,
-    image: "product",
-    structuredData: jsonLdGraph([websiteNode()]),
-  });
+export const meta: MetaFunction = () => siteTags();
 
 /**
  * React Router route module export: the font preload, icons and manifest,
  * which every page needs. A page that loads more (the map's tile host) adds
  * its own links.
  */
-export const links: LinksFunction = () => [
-  ...fontPreloadLinks,
-  {
-    rel: "icon",
-    href: "/favicon.svg",
-    type: "image/svg+xml",
-    sizes: "any",
-  },
-  { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
-  {
-    rel: "icon",
-    type: "image/png",
-    sizes: "32x32",
-    href: "/favicon-32x32.png",
-  },
-  {
-    rel: "icon",
-    type: "image/png",
-    sizes: "16x16",
-    href: "/favicon-16x16.png",
-  },
-  { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
-  { rel: "mask-icon", href: "/safari-pinned-tab.svg", color: BRAND_COLOUR },
-  { rel: "manifest", href: "/site.webmanifest" },
-];
+export const links: LinksFunction = () => [...SITE_LINKS];
 
 /**
  * React Router route module export: the document shell around every route
@@ -148,8 +115,7 @@ export function Layout({ children }: { readonly children: ReactNode }) {
  * Keeps `<html lang dir>` on a page's fixed language after client navigation.
  * The server render and pre-paint script already preserve it on first load. A
  * page that follows the visitor's language is kept in step instead by
- * `HostDocument` on the playground, the privacy page and the style guide's
- * pages.
+ * `HostDocument` on the playground and the style guide's pages.
  */
 function FixedDocumentLanguage() {
   const fixed = fixedPageLanguage(useMatches());

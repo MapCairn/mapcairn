@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createRequestHandler, type ServerBuild } from "react-router";
 import { describe, expect, it } from "vitest";
 import { workerBundleRoot } from "./workerBundleRoot";
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bundleRoot = workerBundleRoot(webRoot);
-const chunkDirectory = bundleRoot ? join(bundleRoot, "assets/js") : "";
+const workerEntry = bundleRoot ? join(bundleRoot, "index.js") : "";
 
 /**
  * The pages to render and how many inline scripts, outside the router's
@@ -401,7 +400,7 @@ describe("reusedNonces", () => {
 });
 
 /**
- * Renders the built server bundle in Node and checks the policy it sends
+ * Renders pages through the built Worker entry in Node and checks the policy it sends
  * against the scripts it renders. The theme script is made at run time from
  * `Function.toString()` of core functions, so the bundler decides its text (it
  * may rename a function to `resolveTheme$1`); only the built bundle shows the
@@ -410,62 +409,103 @@ describe("reusedNonces", () => {
  * build), unless `MAPCAIRN_REQUIRE_BUILD_OUTPUT=1` is set, as the CI step after the
  * build does: there a missing output means the path moved, and the test fails.
  */
-const buildMissing = !existsSync(chunkDirectory);
+const buildMissing = !existsSync(workerEntry);
 
 describe.skipIf(
   skipsWithoutBuild(buildMissing, process.env[REQUIRE_BUILD_OUTPUT]),
-)(
-  "the inline scripts in the built server bundle (needs `npm run build`)",
-  () => {
-    const headersFile = readFileSync(join(webRoot, "public/_headers"), "utf8");
-    const headersPolicy =
-      /^\s*Content-Security-Policy:\s*(.+)$/m.exec(headersFile)?.[1] ?? "";
+)("the pages the built Worker renders (needs `npm run build`)", () => {
+  const headersFile = readFileSync(join(webRoot, "public/_headers"), "utf8");
+  const headersPolicy =
+    /^\s*Content-Security-Policy:\s*(.+)$/m.exec(headersFile)?.[1] ?? "";
 
-    async function render(page: string): Promise<Response> {
-      const chunk = readdirSync(chunkDirectory).find((name) =>
-        /^server-build-.*\.js$/.test(name),
+  /** A request through the built Worker's entry, as Cloudflare would call it. */
+  async function render(page: string): Promise<Response> {
+    const worker = (await import(
+      /* @vite-ignore */ pathToFileURL(workerEntry).href
+    )) as { default: { fetch(request: Request): Promise<Response> } };
+    return worker.default.fetch(new Request(`http://localhost${page}`));
+  }
+
+  it("has the build output", () => {
+    expect(buildMissing).toBe(false);
+  });
+
+  it("has a Content-Security-Policy in public/_headers with a script-src", () => {
+    expect(scriptSources(headersPolicy)).toContain("'self'");
+  });
+
+  it("gives script no unsafe keyword in the public/_headers policy", () => {
+    expect(unsafeSources(headersPolicy)).toEqual([]);
+  });
+
+  it.each(PAGES)(
+    "%s: carries %i hashed inline script(s), each allowed by the policy it is sent with and by public/_headers, a fresh nonce per render and no unsafe-inline",
+    async (page, count, nonced) => {
+      const response = await render(page);
+      const policy = response.headers.get("content-security-policy") ?? "";
+      const html = await response.text();
+      const again = await (await render(page)).text();
+      expect(hashedScripts(html)).toHaveLength(count);
+      expect(problems(html, policy)).toEqual([]);
+      expect(missingNonce(html)).toEqual(
+        nonced ? [] : ["no script carries a nonce"],
       );
-      expect(chunk, "the built server chunk").toBeDefined();
-      const url = pathToFileURL(join(chunkDirectory, chunk ?? "")).href;
-      const build = (await import(/* @vite-ignore */ url)) as ServerBuild;
-      return createRequestHandler(
-        build,
-        "production",
-      )(new Request(`http://localhost${page}`));
-    }
+      expect(reusedNonces(html, again)).toEqual([]);
+      expect(
+        hashedScripts(html)
+          .map(cspHash)
+          .filter((hash) => !scriptSources(headersPolicy).includes(hash)),
+      ).toEqual([]);
+    },
+    30_000,
+  );
 
-    it("has the build output", () => {
-      expect(buildMissing).toBe(false);
-    });
+  describe.each(["/privacy", "/no-such-page"])(
+    "%s: the files it names",
+    (page) => {
+      /** The static assets the Cloudflare build wrote, served from `/`. */
+      const assetsRoot = join(bundleRoot ?? "", "..", "assets");
 
-    it("has a Content-Security-Policy in public/_headers with a script-src", () => {
-      expect(scriptSources(headersPolicy)).toContain("'self'");
-    });
-
-    it("gives script no unsafe keyword in the public/_headers policy", () => {
-      expect(unsafeSources(headersPolicy)).toEqual([]);
-    });
-
-    it.each(PAGES)(
-      "%s: carries %i hashed inline script(s), each allowed by the policy it is sent with and by public/_headers, a fresh nonce per render and no unsafe-inline",
-      async (page, count, nonced) => {
-        const response = await render(page);
-        const policy = response.headers.get("content-security-policy") ?? "";
-        const html = await response.text();
-        const again = await (await render(page)).text();
-        expect(hashedScripts(html)).toHaveLength(count);
-        expect(problems(html, policy)).toEqual([]);
-        expect(missingNonce(html)).toEqual(
-          nonced ? [] : ["no script carries a nonce"],
+      /** The site-relative asset URLs a page's `href` and `src` attributes name. */
+      function assetUrls(html: string): string[] {
+        return [...html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)].map(
+          ([, url]) => url ?? "",
         );
-        expect(reusedNonces(html, again)).toEqual([]);
+      }
+
+      it("names only files that exist in the static assets", async () => {
+        const html = await (await render(page)).text();
+        const urls = assetUrls(html);
+        expect(urls.length).toBeGreaterThan(0);
         expect(
-          hashedScripts(html)
-            .map(cspHash)
-            .filter((hash) => !scriptSources(headersPolicy).includes(hash)),
+          urls.filter((url) => !existsSync(join(assetsRoot, url))),
         ).toEqual([]);
-      },
-      30_000,
-    );
-  },
-);
+      });
+
+      it("links stylesheets that define every class the page uses", async () => {
+        const html = await (await render(page)).text();
+        const css = assetUrls(html)
+          .filter((url) => url.endsWith(".css"))
+          .map((url) => readFileSync(join(assetsRoot, url), "utf8"))
+          .join("\n");
+        const used = [...html.matchAll(/ class="([^"]+)"/g)].flatMap(
+          ([, names]) => (names ?? "").split(/\s+/),
+        );
+        expect(used.length).toBeGreaterThan(0);
+        expect(used.filter((name) => !css.includes(`.${name}`))).toEqual([]);
+      });
+
+      it("loads no React and no framework chunk", async () => {
+        const html = await (await render(page)).text();
+        const named = assetUrls(html).filter((url) => url.endsWith(".js"));
+        expect(
+          named.filter((url) => /react|ui-vendor|elements/.test(url)),
+        ).toEqual([]);
+        const code = named
+          .map((url) => readFileSync(join(assetsRoot, url), "utf8"))
+          .join("\n");
+        expect(code).not.toMatch(/from\s*["'][^"']*(react|ui-vendor|elements)/);
+      });
+    },
+  );
+});

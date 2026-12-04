@@ -18,7 +18,8 @@
  *   streaming and hydration scripts React injects during SSR, whose content
  *   changes per request: `entry.server.tsx` makes one with
  *   {@link generateNonce} and passes it both here and to
- *   `renderToReadableStream`. `script-src` leaves out Rocket Loader
+ *   `renderToReadableStream`. The pages the Worker renders itself
+ *   (`server/app.tsx`) make one the same way and put it on their module script. `script-src` leaves out Rocket Loader
  *   (`https://ajax.cloudflare.com`), which the app does not use; enabling it
  *   on the zone would need that entry added deliberately. `frame-src 'none'`
  *   is explicit, matching `frame-ancestors 'none'`, so it does not fall back

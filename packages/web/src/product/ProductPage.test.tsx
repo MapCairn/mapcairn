@@ -9,11 +9,9 @@ import { describe, expect, it } from "vitest";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
 import { DOCS_URL } from "../constants/siteConfig";
-import { loader as markdownLoader } from "../routes/index.md";
-import { loader as llmsLoader } from "../routes/llms.txt";
-import { loader as fullLoader } from "../routes/llms-full.txt";
 import { CAPTURE_SUBJECTS, CAPTURE_THEMES } from "./captureSubjects";
 import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
+import { llmsFullText, llmsText } from "./llmsText";
 import { ProductPage } from "./ProductPage";
 import * as styles from "./ProductPage.css";
 import {
@@ -36,6 +34,7 @@ import {
   plateCreditsText,
   REPOSITORY_PAGES,
 } from "./productContent";
+import { productMarkdown } from "./productMarkdown";
 
 const REPO = "https://github.com/MapCairn/mapcairn";
 const MASTODON = "https://en.osm.town/@mapcairn";
@@ -148,10 +147,7 @@ describe("the product page stands on its own", () => {
     expect(prose).not.toMatch(
       /\b(top of the page|see above|see below|the first section)\b/i,
     );
-    for (const text of [
-      await markdownLoader().text(),
-      await fullLoader().text(),
-    ]) {
+    for (const text of [await productMarkdown(), await llmsFullText()]) {
       expect(text).not.toMatch(/top of the page/i);
       expect(text.indexOf(INSTALL_COMMAND)).toBeLessThan(text.indexOf("\n## "));
     }
@@ -159,8 +155,8 @@ describe("the product page stands on its own", () => {
 
   it("puts the same hero at the top of /index.md and in /llms-full.txt", async () => {
     const hero = `# ${HEADLINE}\n\n${lineToText(LEDE)}\n`;
-    expect((await markdownLoader().text()).startsWith(hero)).toBe(true);
-    expect(await fullLoader().text()).toContain(hero);
+    expect((await productMarkdown()).startsWith(hero)).toBe(true);
+    expect(await llmsFullText()).toContain(hero);
   });
 
   it("says what a cairn is under the lede, and carries it into /index.md, /llms.txt and /llms-full.txt", async () => {
@@ -172,9 +168,9 @@ describe("the product page stands on its own", () => {
     const lede = screen.getByText(lineToText(LEDE));
     expect(lede.nextElementSibling?.textContent).toBe(sentence);
     for (const text of [
-      await markdownLoader().text(),
-      await llmsLoader().text(),
-      await fullLoader().text(),
+      await productMarkdown(),
+      await llmsText(),
+      await llmsFullText(),
     ]) {
       expect(text).toContain(sentence);
     }
@@ -249,7 +245,7 @@ describe("the product page stands on its own", () => {
   });
 
   it("puts what you get in /index.md as headings with their text", async () => {
-    const markdown = await markdownLoader().text();
+    const markdown = await productMarkdown();
     expect(markdown).toContain(
       "### Accessible by default\n\nWCAG 2.2 AA is the target in the light and the dark theme.",
     );
@@ -312,13 +308,13 @@ describe("the product page stands on its own", () => {
   it("installs the umbrella from the default npm tag, as the README does, with no tag after the package name", async () => {
     expect(INSTALL_COMMAND).toBe("npm install @mapcairn/sdk maplibre-gl");
     expect(README).toContain(INSTALL_COMMAND);
-    expect(await markdownLoader().text()).not.toContain("@next");
-    expect(await llmsLoader().text()).not.toContain("@next");
-    expect(await fullLoader().text()).not.toContain("@next");
+    expect(await productMarkdown()).not.toContain("@next");
+    expect(await llmsText()).not.toContain("@next");
+    expect(await llmsFullText()).not.toContain("@next");
   });
 
   it("puts the install command and the advanced option into /llms.txt", async () => {
-    const text = await llmsLoader().text();
+    const text = await llmsText();
     expect(text).toContain(INSTALL_COMMAND);
     expect(text).toContain("advanced option");
   });
@@ -417,12 +413,8 @@ describe("the product page stands on its own", () => {
   });
 
   it("links the npm package from /index.md and /llms.txt", async () => {
-    expect(await llmsLoader().text()).toContain(
-      `[View on npm](${NPM_PACKAGE})`,
-    );
-    expect(await markdownLoader().text()).toContain(
-      `[View on npm](${NPM_PACKAGE})`,
-    );
+    expect(await llmsText()).toContain(`[View on npm](${NPM_PACKAGE})`);
+    expect(await productMarkdown()).toContain(`[View on npm](${NPM_PACKAGE})`);
   });
 
   it("links to the repository's front page from exactly three places: the header's GitHub, the hero's View on GitHub and the footer's Source code", () => {
@@ -938,10 +930,7 @@ describe("the picture of the playground", () => {
   });
 
   it("describes the picture and its credits in /index.md and /llms-full.txt, in step with the page", async () => {
-    for (const text of [
-      await markdownLoader().text(),
-      await fullLoader().text(),
-    ]) {
+    for (const text of [await productMarkdown(), await llmsFullText()]) {
       expect(text).toContain(PLATES.heroWide.description);
       expect(text).toContain(plateCreditsText("heroWide"));
     }
@@ -1051,10 +1040,7 @@ describe("the embedding example", () => {
   });
 
   it("carries the excerpt, not the whole app, in /index.md and /llms-full.txt", async () => {
-    for (const text of [
-      await markdownLoader().text(),
-      await fullLoader().text(),
-    ]) {
+    for (const text of [await productMarkdown(), await llmsFullText()]) {
       expect(text).toContain(
         `\`${EXCERPT}\`:\n\n\`\`\`ts\n${EMBED_EXCERPT}\n\`\`\``,
       );

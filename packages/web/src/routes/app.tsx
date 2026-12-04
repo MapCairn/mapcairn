@@ -7,9 +7,9 @@ import { HostProvider } from "../host/HostProvider";
 
 /**
  * React Router route module export: the layout around the pages that use the
- * app's services, the playground at `/map`, the privacy page and the style
- * guide. It builds the services once per app instance (once per request on the
- * server, once in the browser) and gives the host's own pages those services
+ * app's services, the playground at `/map` and the style guide. It builds the
+ * services once per app instance (once per request on the server, once in the
+ * browser) and gives the host's own pages those services
  * and the language in use (`HostProvider`). The playground and the style guide
  * draw the map element with those services. The product page at `/` sits
  * outside this layout, so it loads none of this: no adapter, no layer

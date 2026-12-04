@@ -3,7 +3,10 @@
 import { resolveLanguage } from "@mapcairn/core";
 import { BrowserDevicePreferences } from "../adapters/preferences/BrowserDevicePreferences";
 import { LocalStorageSettingsStore } from "../adapters/settings/LocalStorageSettingsStore";
-import { DEFAULT_LANGUAGE, OFFERED_LANGUAGE_TAGS } from "../i18n/hostLanguages";
+import {
+  DEFAULT_LANGUAGE,
+  OFFERED_LANGUAGE_TAGS,
+} from "../i18n/offeredLanguageOptions";
 
 /**
  * The language the host should speak on this device, one it offers: the

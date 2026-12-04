@@ -10,12 +10,25 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bundleRoot = workerBundleRoot(webRoot) ?? "";
 
 /**
- * A ceiling for the whole bundle directory. The bundle is about 2.5 MB without
- * the map engine and 3.9 MB with it, so this catches the engine returning
- * under a chunk name that does not say "maplibre". Raise it on purpose, with a
- * reason, when the server code grows.
+ * A ceiling for the whole bundle directory. The engine adds more than the
+ * margin below, so this catches it returning under a chunk name that does not
+ * say "maplibre". Raise it on purpose, with a reason, when the server code
+ * grows.
+ *
+ * Measured over every file in the bundle: 2,901,564 bytes before the Worker
+ * rendered the privacy page itself (2,804,451 of them JavaScript), 3,006,200
+ * after (+104,636). The Afrikaans chunks (`af`, `afLayerTemplates`,
+ * `afDefinitionTexts`) are byte for byte what they were, so loading every
+ * offered language adds nothing to them. The growth is in the Worker's entry
+ * (44,820 to 174,418 bytes: the Hono app, its JSX renderer, the pages, the
+ * error page and the page markup code) and in the chunks Vite now splits out
+ * of the React Router server build (`tokens.css.ts.vanilla`, 72,318 bytes,
+ * shared by both renderers; `releaseFacts.server`, 229,581 bytes, which sat in
+ * `serverErrors` and `server-build` before), against a server build 204,263
+ * bytes smaller. React Router still serves `/` and `/map` from the same
+ * bundle until step 4 of plan 0020 removes it and lowers this ceiling.
  */
-const MAX_BUNDLE_BYTES = 3_000_000;
+const MAX_BUNDLE_BYTES = 3_100_000;
 
 /**
  * The files the Cloudflare Vite plugin wrote for the Worker. The Worker only

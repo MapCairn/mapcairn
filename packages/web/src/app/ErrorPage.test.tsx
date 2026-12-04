@@ -11,7 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as storedLanguage from "../composition/storedLanguage";
 import { AF_CATALOGUE } from "../i18n/af";
 import * as hostLanguages from "../i18n/hostLanguages";
-import { ErrorPage, type ErrorPageKind } from "./ErrorPage";
+import { ErrorPage } from "./ErrorPage";
+import type { ErrorPageKind } from "./errorPageCopy";
 
 vi.mock("../i18n/hostLanguages", async (importOriginal) => {
   const original = await importOriginal<typeof hostLanguages>();

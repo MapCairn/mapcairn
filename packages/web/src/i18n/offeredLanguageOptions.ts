@@ -10,3 +10,7 @@ export const OFFERED_LANGUAGE_OPTIONS: readonly LanguageOption[] = [
   { tag: DEFAULT_LANGUAGE, label: "English" },
   { tag: "af", label: "Afrikaans" },
 ];
+
+/** The tags in {@link OFFERED_LANGUAGE_OPTIONS}. */
+export const OFFERED_LANGUAGE_TAGS: readonly string[] =
+  OFFERED_LANGUAGE_OPTIONS.map(({ tag }) => tag);

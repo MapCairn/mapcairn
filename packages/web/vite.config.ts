@@ -15,6 +15,7 @@ import {
 } from "vite";
 import { OFFERED_LANGUAGE_OPTIONS } from "./src/i18n/offeredLanguageOptions.ts";
 import { elementsPreload } from "./vite/elementsPreload.ts";
+import { pageAssets } from "./vite/pageAssets.ts";
 
 /**
  * `@vanilla-extract/vite-plugin` marks its runtime packages external for the
@@ -76,11 +77,12 @@ const keepClientRendererOutOfWorker = (): Plugin => {
   };
 };
 
-export default defineConfig(async ({ mode, command, isPreview }) => {
+export default defineConfig(async ({ mode }) => {
   const isTest = mode === "test" || process.env.VITEST === "true";
-  // The Worker entry imports the built server bundle, so the Cloudflare plugin
-  // only applies to production builds. Dev serves the app with plain Vite SSR.
-  const useCloudflare = command === "build" || isPreview === true;
+  // The Cloudflare plugin runs the Worker, in dev as in a build and a preview,
+  // so `cf dev` serves the Hono app that production runs. Tests import the
+  // Worker's modules directly.
+  const useCloudflare = !isTest;
   const { languageDirection } = (await tsImport(
     "@mapcairn/core",
     import.meta.url,
@@ -116,6 +118,7 @@ export default defineConfig(async ({ mode, command, isPreview }) => {
       // JSX transform ever sees them.
       vanillaExtractPlugin(),
       elementsPreload(),
+      ...(isTest ? [] : [pageAssets()]),
       ...(useCloudflare
         ? [
             bundleVanillaExtractIntoWorker(),
@@ -207,12 +210,16 @@ export default defineConfig(async ({ mode, command, isPreview }) => {
       },
     },
     test: {
-      // The worker imports React Router's virtual server build; tests use a
-      // stand-in so they run without the React Router plugin, which test mode
-      // leaves out.
+      // The worker imports React Router's virtual server build and the page
+      // assets; tests use stand-ins so they run without the React Router plugin
+      // and the asset plugin, which test mode leaves out.
       alias: {
         "virtual:react-router/server-build": fileURLToPath(
           new URL("./workers/testServerBuild.ts", import.meta.url),
+        ),
+        // The page assets are made by the client build, which tests do not run.
+        "virtual:mapcairn/page-assets": fileURLToPath(
+          new URL("./workers/testPageAssets.ts", import.meta.url),
         ),
       },
       environment: "happy-dom",

@@ -14,7 +14,10 @@ import {
   OFFERED_LANGUAGE_OPTIONS,
 } from "./offeredLanguageOptions";
 
-export { DEFAULT_LANGUAGE } from "./offeredLanguageOptions";
+export {
+  DEFAULT_LANGUAGE,
+  OFFERED_LANGUAGE_TAGS,
+} from "./offeredLanguageOptions";
 
 declare const __MAPCAIRN_HOST_LANGUAGE_DIRECTIONS__: readonly ("ltr" | "rtl")[];
 
@@ -28,11 +31,6 @@ export const OFFERED_LANGUAGES: readonly LanguageOption[] =
     ...option,
     direction: __MAPCAIRN_HOST_LANGUAGE_DIRECTIONS__[index] ?? "ltr",
   }));
-
-/** The tags in {@link OFFERED_LANGUAGES}. */
-export const OFFERED_LANGUAGE_TAGS: readonly string[] = OFFERED_LANGUAGES.map(
-  ({ tag }) => tag,
-);
 
 /**
  * The reading direction of an offered language, from its option (or, without
