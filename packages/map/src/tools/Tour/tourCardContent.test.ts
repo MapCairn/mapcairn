@@ -51,6 +51,26 @@ describe("tourCardContent", () => {
     });
   });
 
+  it("looks the welcome words up when they are keys", () => {
+    const messages = new FakeMessageCatalogue({
+      overrides: {
+        "app.tour.welcome.heading": "Nuut hier?",
+        "app.tour.welcome.text": "'n Kort toer wys hoe.",
+      },
+    });
+    expect(
+      tourCardContent(messages, {
+        state: { status: "welcome", step: 0 },
+        step: null,
+        welcome: {
+          heading: "app.tour.welcome.heading",
+          text: "app.tour.welcome.text",
+        },
+        ending: ENDING,
+      }),
+    ).toMatchObject({ heading: "Nuut hier?", text: "'n Kort toer wys hoe." });
+  });
+
   it("shows a step with its progress, Next and Skip tour, looking keyed words up and leaving plain ones as written", () => {
     const messages = new FakeMessageCatalogue({
       overrides: { "app.tour.search.heading": "Vind 'n plek" },

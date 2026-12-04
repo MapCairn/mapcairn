@@ -4,6 +4,7 @@
 import {
   createFakeMapAdapterFactory,
   FakeDevicePreferences,
+  FakeMessageCatalogue,
   MapEngineError,
   MemorySettingsStore,
   type Services,
@@ -343,6 +344,46 @@ describe("taking the tour", () => {
     await vi.waitFor(() =>
       expect(element.querySelector(`${CARD} h2`)?.textContent).toBe(
         "Well done",
+      ),
+    );
+  });
+
+  it("says the next step in the page's language when its words are keys, joining the progress and the heading", async () => {
+    const { element } = await mounted(
+      {
+        tour: {
+          ...tour,
+          steps: [
+            {
+              ...tour.steps[0],
+              advance: { kind: "surface", surface: "sheet" },
+            } as MountTour["steps"][0],
+            {
+              id: "search",
+              heading: "app.tour.search.heading",
+              text: "app.tour.search.text",
+              advance: { kind: "layer-on" },
+            },
+          ],
+        },
+      },
+      null,
+      true,
+      {
+        messages: new FakeMessageCatalogue({
+          overrides: {
+            "app.tour.search.heading": "Vind 'n plek",
+            "app.tour.search.text": "Tik in Soek.",
+          },
+        }),
+      },
+    );
+    await pressIn(await find(element, CARD), "Take the tour");
+    (await button(element, "Map options")).click();
+
+    await vi.waitFor(() =>
+      expect(document.body.textContent).toContain(
+        "Step 2 of 2, Vind 'n plek. Tik in Soek.",
       ),
     );
   });
