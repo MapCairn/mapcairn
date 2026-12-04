@@ -88,7 +88,7 @@ describe("the files of @mapcairn/sdk/browser", () => {
 
   // The declaration sharing between entry points once reached a bundle's type
   // through a name the root also exports, and shipped its placeholder.
-  it("import, in each of their declarations, nothing but their own files and React", () => {
+  it("import, in each of their declarations, nothing but their own files", () => {
     for (const file of [
       "browser.d.ts",
       "browser-element.d.ts",
@@ -96,7 +96,7 @@ describe("the files of @mapcairn/sdk/browser", () => {
     ]) {
       expect(
         specifiersOf(read(file)).filter(
-          (specifier) => !specifier.startsWith(".") && specifier !== "react",
+          (specifier) => !specifier.startsWith("."),
         ),
         file,
       ).toEqual([]);
@@ -273,9 +273,18 @@ describe("THIRD-PARTY-NOTICES.md", () => {
     expect(text).not.toMatch(/^## react-dom /m);
     expect(text).not.toMatch(/^## @mapcairn\//m);
     expect(text).not.toMatch(/^## vite /m);
-    // No private element draws a React icon, so the React icon package is not
+    // The interface is Lit, so no React package and no React icon package is
     // reached from the browser bundle's entry.
-    expect(text).not.toMatch(/^## @phosphor-icons\/react /m);
+    for (const name of [
+      "react",
+      "react-dom",
+      "scheduler",
+      "@phosphor-icons/react",
+    ]) {
+      expect(text, name).not.toMatch(
+        new RegExp(`^## ${name.replace("/", "\\/")} `, "m"),
+      );
+    }
   });
 
   it("is generated at the build and left out of git", () => {

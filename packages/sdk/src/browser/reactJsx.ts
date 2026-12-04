@@ -11,9 +11,12 @@
  * `basemaps` and `languages` the same from one render to the next, because a
  * new one with other data draws the map again, and so does a change of
  * `regionId`, `mainLandmark` (or their attributes), `notes`, `privacyHref`,
- * `about`, `creditsLink`, `engineNotice` or `tour`.
+ * `about`, `creditsLink`, `engineNotice` or `tour`. The file only adds
+ * to the types of `react`, which a project that imports it has already, so the
+ * package declares no dependency on React.
  * @packageDocumentation
  */
+/// <reference types="react" />
 import type {
   MapCairnMapElement,
   MapCairnMapEventMap,
@@ -23,8 +26,8 @@ import type {
 declare module "react" {
   namespace JSX {
     interface IntrinsicElements {
-      "mapcairn-map": import("react").DetailedHTMLProps<
-        import("react").HTMLAttributes<MapCairnMapElement>,
+      "mapcairn-map": React.DetailedHTMLProps<
+        React.HTMLAttributes<MapCairnMapElement>,
         MapCairnMapElement
       > & {
         /** The attributes of the element, as JSX takes them: a number may be written as text. */
