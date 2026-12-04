@@ -10,7 +10,7 @@
     "dev": "npm run files && vite"
   },
   "dependencies": {
-    "@mapcairn/sdk": "0.2.0"
+    "@mapcairn/sdk": "0.3.0"
   },
   "devDependencies": {
     "vite": "^8.4.0"

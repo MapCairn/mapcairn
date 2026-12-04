@@ -4,6 +4,299 @@ What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/m
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
+## 0.3.0 (2026-12-04)
+
+The interface of the SDK is now one standard custom element, `<mapcairn-map>`, and no SDK package depends on React. The React components, hooks and primitives, and the `@mapcairn/react` package, are removed, so read "What to change when you upgrade" first. [Migrate from 0.2.0 to the map element](https://github.com/MapCairn/mapcairn/blob/main/sites/docs/docs/guides/migrate-to-the-element.md) walks through each way an app used 0.2.0, with a Before and an After for it.
+
+### What is new
+
+**One element, wherever HTML and JavaScript run.** `<mapcairn-map>` draws the chrome around the map, the bottom sheet and its panels, and the search, locate, measure, draw and directions tools, with the first-visit tour, the basemap failure notice and the connection notice. Call `defineMapCairnElement()` from `@mapcairn/map` (or the root of `@mapcairn/sdk`), then set `services` on the element. It takes the attributes `latitude`, `longitude`, `zoom`, `bearing`, `basemap`, `theme`, `label`, `language`, `tools`, `region-id` and `main-landmark`, and sends `mapcairn-view-change`, `mapcairn-click`, `mapcairn-feature-tap`, `mapcairn-error` and `mapcairn-notice-action`. `tools` names what to draw: `search`, `map-options`, `measure`, `directions`, `draw`, `locate` and `settings`; zoom, the compass, the credits and the scale are always drawn. The interface inside the element is private. CI draws it from a plain HTML page and a plain Vite app, and from React 19. ([#1052](https://github.com/MapCairn/mapcairn/pull/1052), [#1054](https://github.com/MapCairn/mapcairn/pull/1054), [#1057](https://github.com/MapCairn/mapcairn/pull/1057), [#1068](https://github.com/MapCairn/mapcairn/pull/1068), [#1131](https://github.com/MapCairn/mapcairn/pull/1131))
+
+**A map on a page with no bundler.** `@mapcairn/sdk/browser` is a ready-built bundle: link `browser.css`, load `browser-element.js` and write `<mapcairn-map></mapcairn-map>`, or call `mountMap(element, options)` from `browser.js`. `defineMapElement(name)` registers the element under another name. The engine's worker starts from a `blob:` address, so a strict Content Security Policy needs `worker-src blob:` and the page needs no worker file. The route has the built-in basemaps or your own, tile layers from definitions, measuring, settings kept in the page, and search and Locate me when the page supplies a provider. [A map on a server-rendered page](https://github.com/MapCairn/mapcairn/blob/main/sites/docs/docs/guides/browser-route.md) is the guide. This route is not in 0.2.0. ([#979](https://github.com/MapCairn/mapcairn/pull/979), [#985](https://github.com/MapCairn/mapcairn/pull/985), [#994](https://github.com/MapCairn/mapcairn/pull/994), [#996](https://github.com/MapCairn/mapcairn/pull/996))
+
+**Reading and driving the map from a page.** The element and its handle gain `layersState`, a store with `getState()` and `subscribe(listener)` that lists the layers and whether each is on, and `setLayerEnabled(id, enabled)`, `chooseBasemap(id)`, `showMeasurement(mode, points)` and `showResult(result)`. `layers`, `languages` and `basemaps` take plain data. A page can name the map region with `region-id`, wrap it in the page's `main` landmark with `main-landmark`, and fill a `brand` node. It can word the notes, the About block, a credits link and the engine notice with `notes`, `about`, `creditsLink`, `privacyHref` and `engineNotice`, and give the map a first-visit `tour` as plain data. ([#1106](https://github.com/MapCairn/mapcairn/pull/1106), [#1109](https://github.com/MapCairn/mapcairn/pull/1109), [#1110](https://github.com/MapCairn/mapcairn/pull/1110), [#1112](https://github.com/MapCairn/mapcairn/pull/1112), [#1118](https://github.com/MapCairn/mapcairn/pull/1118), [#1122](https://github.com/MapCairn/mapcairn/pull/1122))
+
+**Types for the framework you use.** `MapCairnMapProps` is the attributes and properties a template can set on the element. The documentation has a type declaration for React, Preact, Solid, Vue, Svelte, Astro and Qwik that you save in your project; CI type-checks each against the framework's types and checks that a misspelt property or a wrong value for `theme`, `zoom`, `services` or `about` is refused. Angular needs no declaration: the guide says what `CUSTOM_ELEMENTS_SCHEMA` gives and how to take a typed `ElementRef`. These checks type-check TypeScript; they do not run each framework. The element works with or without them. ([#1295](https://github.com/MapCairn/mapcairn/pull/1295))
+
+**A message store that needs no framework.** `createMessageStore(services)` in `@mapcairn/core` resolves the language, loads a catalogue on demand, reports a failed load and retries, and a page can give it to the element as `messageStore` so the page and the map share one language. `MessageStore`, `MessageStoreState` and `MessageStoreServices` are the types. ([#1050](https://github.com/MapCairn/mapcairn/pull/1050))
+
+**Two maps on one page.** `label` gives each map its own landmark name, the ids inside each map no longer collide, and what a labelled map announces starts with its label ("Pine: 3 results"). ([#895](https://github.com/MapCairn/mapcairn/pull/895), [#923](https://github.com/MapCairn/mapcairn/pull/923), [#1067](https://github.com/MapCairn/mapcairn/pull/1067))
+
+**Theme your own colours, font and corners.** `ThemeOverride` takes `accent`, a single colour from which `resolveAccent` and `createThemeStylesheet` derive the tint, the text on it and the focus ring in both themes, moving the lightness only as far as WCAG 2.2 AA needs; a refused override names the nearest passing colour. It also takes `fontFamily` and `shape` (`square`, `default` or `round`). `tokens.css` now declares the metric-matched fallback face, so an app that does not load IBM Plex Sans no longer shifts when it arrives. ([#997](https://github.com/MapCairn/mapcairn/pull/997), [#879](https://github.com/MapCairn/mapcairn/pull/879), [#885](https://github.com/MapCairn/mapcairn/pull/885), [#878](https://github.com/MapCairn/mapcairn/pull/878))
+
+**UTM and MGRS in the search box.** `parseCoordinates` reads UTM and MGRS references beside coordinate pairs, `formatUtm` and `formatMgrs` write them, and `isCoordinateText` says whether text is a coordinate. The search box answers them with no geocoder request. ([#943](https://github.com/MapCairn/mapcairn/pull/943))
+
+**GPX and KML import.** The draw tool reads GPX waypoints, routes and tracks, and KML points, lines and polygons, on the device with no XML library and nothing sent. KMZ is not read. ([#946](https://github.com/MapCairn/mapcairn/pull/946), [#950](https://github.com/MapCairn/mapcairn/pull/950))
+
+**Saving a layer's features.** A feed layer definition can set `saveFeatures: true` to offer Save as GeoJSON and Save as CSV, which build the file from the features already loaded (up to `MAX_SAVED_FEATURES`) and hand it to the `FileSaver` port. `canSaveFeatures`, `featuresToGeoJsonText`, `featuresToCsv`, `savedFeatureSet`, `creditLines` and `savedFileName` are exported. No layer in the SDK sets it. ([#947](https://github.com/MapCairn/mapcairn/pull/947))
+
+**MapLibre Tile sources.** A vector tile source can declare `encoding: "mlt"` (the default is `"mvt"`). A layer whose tiles are in the other format says so and clears when tiles load. ([#982](https://github.com/MapCairn/mapcairn/pull/982))
+
+**Selected features are highlighted**, and Help and the hidden keyboard instructions list only the keys a map has (`mapKeyHelp`). ([#929](https://github.com/MapCairn/mapcairn/pull/929), [#992](https://github.com/MapCairn/mapcairn/pull/992))
+
+**Without React.** A headless example and guide build a map from `@mapcairn/core` and the MapLibre adapter alone. ([#934](https://github.com/MapCairn/mapcairn/pull/934))
+
+### What got better
+
+- No SDK package needs React, React DOM, Radix or Phosphor's React package any more; `@mapcairn/map` depends on Lit and the two vanilla-extract packages. ([#1287](https://github.com/MapCairn/mapcairn/pull/1287), [#1143](https://github.com/MapCairn/mapcairn/pull/1143))
+- The saved image of a map element carries the provider credits, and `creditsLine` names the same words once, as the credits on screen do, so a saved image no longer repeats a credit. ([#1066](https://github.com/MapCairn/mapcairn/pull/1066))
+- Directions: the result scrolls into view in the bottom sheet after Get route, and Cancel, Try again and Clear directions keep focus in the panel when they go away. ([#1064](https://github.com/MapCairn/mapcairn/pull/1064), [#1199](https://github.com/MapCairn/mapcairn/pull/1199))
+- Focus goes back to Draw when a drawing that was resumed after a sheet is closed. ([#1065](https://github.com/MapCairn/mapcairn/pull/1065))
+- "Showing again" after a layer's tiles recover is now spoken, where a zoom announcement could replace it. ([#1191](https://github.com/MapCairn/mapcairn/pull/1191))
+- A layer list sorted descending keeps a boolean value last. ([#1185](https://github.com/MapCairn/mapcairn/pull/1185))
+- A filled swatch in the Layers section, the map key and the feature card is drawn on the light ground the map fills over, so it looks like the polygon in the dark theme too. ([#1206](https://github.com/MapCairn/mapcairn/pull/1206))
+- The credits popover no longer shows for a frame at the wrong height when the cursor readout appears, and the pin card heading follows its level. ([#1220](https://github.com/MapCairn/mapcairn/pull/1220), [#1091](https://github.com/MapCairn/mapcairn/pull/1091))
+- The inline theme script keeps its text, and so its Content Security Policy hash, when a bundler renames a function. ([#1071](https://github.com/MapCairn/mapcairn/pull/1071))
+- `FakeRoutingProvider` loads the geometry code on demand, so an app that builds its services with `createFakeServices` no longer carries `@turf/jsts` in its first chunk. ([#973](https://github.com/MapCairn/mapcairn/pull/973))
+- Values kept through `services.settings` have the same shape as in 0.2.0, so what a visitor saved is still read.
+- Translators: `describe.tilesWrongFormat`, `draw.import.refusal.gpx-unreadable`, `draw.import.refusal.kml-unreadable`, `host.map.announcement`, `host.map.named`, `layers.save.csv`, `layers.save.done`, `layers.save.doneCapped`, `layers.save.failed`, `layers.save.geojson`, `layers.save.group`, `layers.save.note` and `panels.shapes.storageNoteWithoutLink` are new message keys. The 11 `layer.<id>.dataCost` keys are removed (below). The English text of `panels.shapes.import`, of the two import refusals for a file that is not recognised or is nested too deeply, and of the search help changed to name GPX, KML, UTM and MGRS. No key was renamed.
+
+### What to change when you upgrade
+
+**The React interface is gone; draw the element.** The components, hooks and primitives of `@mapcairn/map` and `@mapcairn/sdk` are removed, because the interface now lives behind `<mapcairn-map>`. The deprecation notice that a removal usually gets was waived for this move only. Removed: `MapView`, `MapViewProps`, `MapChrome`, `MapChromeProps`; the providers and contexts `ServicesProvider`, `LiveRegionProvider`, `TooltipProvider`, `FocusRegistryProvider`, `SelectionProvider`, `ChromeLayoutProvider`, `StatusMessageFocusProvider`, `BasemapAvailabilityProvider` and `MapContext`, with their props and value types; the components `SearchPill`, `Attribution`, `EndStack`, `MapReadout`, `MapKey`, `LayerKey`, `LayerItem`, `LayersSection`, `ShapesSection`, `SettingsSection`, `HelpSection`, `PinSection`, `PinCard`, `PinMarker`, `BasemapPicker`, `ExportSection`, `FeatureCard`, `TourCard`, `DirectionsPanel`, `DirectionsOverlay`, `DrawToolbar`, `DrawOverlay`, `DrawMapBindings`, `MeasureToolbar`, `MeasureOverlay`, `MapDataLayers`, `MapDirections`, `MapOverlayLayer`, `AccuracyCircle`, `CentreCrosshair`, `CursorCoordinates`, `IdentifyStatus`, `MarkerGlyph` and `SelectionMarker`, each with its `...Props` type; the primitives `Button`, `Chip`, `ControlGroup`, `EmptyState`, `Icon`, `IconButton`, `Isolate`, `ListRow`, `Section`, `SegmentedControl`, `Sheet`, `SheetContent`, `SkipLink`, `Slider`, `StatusMessage`, `Subheading`, `Surface`, `Switch`, `Tooltip` and `VisuallyHidden`, each with its `...Props` type. Every removed name is listed in the migration guide. ([#1131](https://github.com/MapCairn/mapcairn/pull/1131), [#1132](https://github.com/MapCairn/mapcairn/pull/1132))
+
+Before:
+
+```tsx
+import {
+  FocusRegistryProvider,
+  LiveRegionProvider,
+  MapChrome,
+  MapView,
+  SearchPill,
+  ServicesProvider,
+  TooltipProvider,
+} from "@mapcairn/sdk";
+
+<ServicesProvider services={services}>
+  <LiveRegionProvider>
+    <TooltipProvider>
+      <MapView initialView={view} basemap={basemap} chrome={renderChrome} />
+    </TooltipProvider>
+  </LiveRegionProvider>
+</ServicesProvider>;
+```
+
+After:
+
+```ts
+import "@mapcairn/sdk/styles.css";
+import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/sdk";
+
+defineMapCairnElement();
+const map = document.createElement("mapcairn-map") as MapCairnMapElement;
+map.setAttribute("latitude", "-33.92");
+map.setAttribute("longitude", "18.42");
+map.setAttribute("zoom", "11");
+map.setAttribute("tools", "search");
+map.services = services;
+document.body.append(map);
+```
+
+Give `mapcairn-map` `display: block` and a height in your stylesheet. `MapView`'s `initialView` and `basemap` are the `latitude`, `longitude`, `zoom`, `bearing` and `basemap` attributes, which are first-visit defaults that the shared link and saved settings win over. `onViewChange`, `onClick`, `onEngineError` and `onFeatureTap` are the events `mapcairn-view-change`, `mapcairn-click`, `mapcairn-error` and `mapcairn-feature-tap`. `MapChrome`'s slots are the `tools` attribute, the `tour` property and the `brand` node.
+
+**The hooks are removed.** For a service, read the member of the `services` object you built. For text, use `createMessageStore`. For the map's state, use the element's `layersState` and its handle. Removed: `useAnnounce`, `useBasemapAvailability`, `useBasemaps`, `useChromeLayout`, `useClipboard`, `useDataLayers`, `useDirections`, `useDraw`, `useFeatureQuery`, `useFeatureSelection`, `useFileOpener`, `useFileSaver`, `useFocusElement`, `useFocusReturn`, `useFocusTarget`, `useFormatMessage`, `useFreeCentre`, `useIdentifyFeedback`, `useLanguageLoad`, `useLanguages`, `useLayers`, `useLocate`, `useLocationProvider`, `useLongPress`, `useMap`, `useMapAdapterFactory`, `useMeasure`, `useMessages`, `useOnline`, `useOptionalMessages`, `useOptionalServices`, `usePlacement`, `usePreferences`, `useResolveText`, `useReverseAddress`, `useRoutingProvider`, `useSearch`, `useSearchProvider`, `useSelection`, `useSelectionStore`, `useServices`, `useSettings`, `useSuggestionProvider`, `useSuggestions`, `useTheme`, `useThemeSource`, `useTour` and `useUrlState`, with their state, result and option types (`UseDataLayersOptions`, `UseDraw`, `UseSearch`, `UseSettings`, `UseTheme` and the others listed in the guide).
+
+Before:
+
+```tsx
+import { useDataLayers } from "@mapcairn/sdk";
+
+const layers = useDataLayers();
+layers.setEnabled("earthquakes", true);
+```
+
+After:
+
+```ts
+import type { MapCairnMapElement } from "@mapcairn/sdk";
+
+export function turnOn(map: MapCairnMapElement): void {
+  map.setLayerEnabled("earthquakes", true);
+}
+
+export function watch(map: MapCairnMapElement): () => void {
+  return map.layersState.subscribe(() => {
+    console.log(map.layersState.getState().layers);
+  });
+}
+```
+
+**The helpers and constants are removed.** They were the interface's working parts and nothing replaces them; an app that drew layers itself works from the layer and adapter types of `@mapcairn/core`. Removed helpers: `drawingForImage`, `endStackMinHeightForZoom`, `featureBounds`, `featureOutlines`, `featurePosition`, `fillSlots`, `mapKeyBlocks`, `nextHeadingLevel`, `paletteColour`, `toLookRule`, `toMapFeatures`, `toMapHeatmap`, `toMapVector`, `toStyledShapes`, `toVectorHeatmaps` and `visuallyHidden`. Removed constants: `AREA_LAYER_ID`, `ATTRIBUTION_FADE_MS`, `ATTRIBUTION_HOLD_MAX_MS`, `ATTRIBUTION_INTRO_MS`, `DRAW_ANNOUNCE_DELAY_MS`, `IDENTIFY_FEEDBACK_MS`, `IDENTIFY_TIMEOUT_MS`, `LONG_PRESS_DELAY_MS`, `MAX_IDENTIFY_LAYERS`, `MAX_OUTLINE_POINTS`, `MEASURE_ANNOUNCE_DELAY_MS`, `MEASURE_VERTEX_RADIUS_PX`, `MIN_ACCURACY_RADIUS_PX`, `MIN_SEARCH_LENGTH`, `MIN_SUGGEST_LENGTH`, `REVEAL_DETENT`, `ROUTE_CASING_LAYER_ID`, `ROUTE_LAYER_ID`, `SCALE_BAR_IDLE_MS`, `SCALE_BAR_MAX_WIDTH_PX`, `SHOW_ON_MAP_MIN_ZOOM`, `SUGGEST_COOLDOWN_MS`, `SUGGEST_DEBOUNCE_MS`, `SUGGEST_FAILURE_LIMIT`, `UNAVAILABLE_FOR_MS`, `UNDO_TIMEOUT_MS` and `VIEW_SETTLE_MS`.
+
+Before:
+
+```ts
+import { LONG_PRESS_DELAY_MS, toMapVector } from "@mapcairn/map";
+```
+
+After:
+
+```ts
+import type { MapAdapter, VectorTileLayerDefinition } from "@mapcairn/core";
+```
+
+**The skeleton is a function that returns HTML.** `ChromeSkeleton`, `AttributionSkeleton`, `EndStackSkeleton` and `SearchPillSkeleton`, and their props types, are removed. `chromeSkeletonHtml` returns the same markup as a string with every word escaped, and adds no script or style attribute, so it also works in the markup of any server. `chromeSkeletonCopy` is unchanged. The page removes the skeleton once the element has drawn its map region. ([#1115](https://github.com/MapCairn/mapcairn/pull/1115))
+
+Before:
+
+```tsx
+import { ChromeSkeleton, chromeSkeletonCopy } from "@mapcairn/map";
+
+<div aria-busy="true">
+  <ChromeSkeleton copy={chromeSkeletonCopy(messages)} directions draw />
+</div>;
+```
+
+After:
+
+```tsx
+import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/map";
+
+<div
+  aria-busy="true"
+  dangerouslySetInnerHTML={{
+    __html: chromeSkeletonHtml({
+      copy: chromeSkeletonCopy(messages),
+      directions: true,
+      draw: true,
+    }),
+  }}
+/>;
+```
+
+**`@mapcairn/react` and `@mapcairn/sdk/react` are gone, and the release set is five packages.** Its nine exports are removed: `useLatestRef`, `useReadingDirection`, `ReadingDirection`, `useModelContextTool`, `isModelContextSupported`, `ModelContextProvider`, `ModelContextToolContentBlock`, `ModelContextToolDefinition` and `ModelContextToolResult`. `ReadingDirection` is the same type from `@mapcairn/core` or the root of `@mapcairn/sdk`. The guide has small replacements for the two hooks and for registering a WebMCP tool; a public registration is planned for a later release. ([#1131](https://github.com/MapCairn/mapcairn/pull/1131))
+
+Before:
+
+```tsx
+import { useModelContextTool, useReadingDirection } from "@mapcairn/sdk/react";
+```
+
+After:
+
+```ts
+import type { ReadingDirection } from "@mapcairn/sdk";
+```
+
+**React and React DOM are no longer peer dependencies.** No SDK package imports them, so the install line loses them. Your own app keeps its React if it has any.
+
+Before:
+
+```bash
+npm install @mapcairn/sdk react react-dom maplibre-gl
+```
+
+After:
+
+```bash
+npm install @mapcairn/sdk maplibre-gl
+```
+
+**`@mapcairn/map` and `@mapcairn/adapter-maplibre` take their sibling packages as exact peers.** In 0.2.0 they depended on `@mapcairn/core` and `@mapcairn/theme`, which could leave an app with two copies of `core`. Now list them yourself, at the same version. Listing `@mapcairn/core` at another version fails the npm install with `ERESOLVE`. An app that installs `@mapcairn/sdk` alone needs no change. ([#976](https://github.com/MapCairn/mapcairn/pull/976))
+
+Before:
+
+```bash
+npm install @mapcairn/adapter-maplibre maplibre-gl
+```
+
+After:
+
+```bash
+npm install @mapcairn/adapter-maplibre @mapcairn/core @mapcairn/theme maplibre-gl
+```
+
+**`TourStep` moved to `@mapcairn/core`, and `ScaleBar` is a type.** `TourStep` is no longer exported from `@mapcairn/map`; the root of `@mapcairn/sdk` still exports it. It gained an optional `opens` field, the section Map options opens on while the step is current. At the root of `@mapcairn/sdk`, `ScaleBar` was the component and is now the measurement type of `@mapcairn/core` that `computeScaleBar` returns; `ScaleBarProps` is removed. ([#1076](https://github.com/MapCairn/mapcairn/pull/1076))
+
+Before:
+
+```ts
+import type { TourStep } from "@mapcairn/map";
+```
+
+After:
+
+```ts
+import type { TourStep } from "@mapcairn/core";
+```
+
+**The layer-level `dataCost` is removed.** Nothing has read `LayerDefinitionBase.dataCost` since the data saver went. A typed layer definition that still sets it fails the excess-property check; a definition loaded from data that carries it still validates. The detail source keeps its own `dataCost`. Eleven `MessageKey` members are removed: `layer.earth-at-night.dataCost`, `layer.earthquakes.dataCost`, `layer.fire-hotspots-viirs.dataCost`, `layer.fire-hotspots.dataCost`, `layer.gdacs.dataCost`, `layer.imagery.dataCost`, `layer.population.dataCost`, `layer.rainfall-half-hourly.dataCost`, `layer.rainfall.dataCost`, `layer.sea-temperature-anomaly.dataCost` and `layer.world-countries.dataCost`. A catalogue typed as `MessageCatalogue` must drop them. ([#827](https://github.com/MapCairn/mapcairn/pull/827))
+
+Before:
+
+```ts
+const earthquakes = { id: "earthquakes", dataCost: "about 30 KB" /* ... */ };
+```
+
+After:
+
+```ts
+const earthquakes = { id: "earthquakes" /* ... */ };
+```
+
+**A stylesheet for an `#id` or `.class` scope follows the scope's own `data-theme`.** A mounted map writes `data-theme` on its own element, and `createThemeStylesheet` now reads it there when the scope has one, and reads `<html>` or the device only while it has none. In 0.2.0 it always read `<html>` or the device. A host that puts its own `data-theme` on the scope element must set it to `light` or `dark`; another value such as `auto` matches no rule, so the host's colours do not apply. Generate the stylesheet again: the scope now has six colour contexts, not four. A scope with no attribute of its own behaves as before. ([#1072](https://github.com/MapCairn/mapcairn/pull/1072))
+
+Before:
+
+```html
+<div id="map" data-theme="auto"></div>
+```
+
+After:
+
+```html
+<div id="map" data-theme="light"></div>
+```
+
+**Exhaustive switches need new cases.** `ShapeImportRefusal` gained `gpx-unreadable` and `kml-unreadable`, and `MapEngineErrorReason` gained `interface-load-failed`, which the element sends in `mapcairn-error` when the part of its interface that loads on demand does not load. It is not a basemap failure. ([#946](https://github.com/MapCairn/mapcairn/pull/946), [#950](https://github.com/MapCairn/mapcairn/pull/950), [#1046](https://github.com/MapCairn/mapcairn/pull/1046))
+
+Before:
+
+```ts
+switch (reason) {
+  case "webgl-unavailable":
+  case "load-failed":
+  case "stopped":
+  case "export-failed":
+    return retry();
+}
+```
+
+After:
+
+```ts
+switch (reason) {
+  case "webgl-unavailable":
+  case "load-failed":
+  case "interface-load-failed":
+  case "stopped":
+  case "export-failed":
+    return retry();
+}
+```
+
+**An adapter or a host that builds these types must add the new members.** `MapAdapterControls` requires `simulateTileFormatFailure(layerId)`, `MapEvents` requires `tileLayerWrongFormat`, and the `vector` member of `DrawnLayer` has an optional `encoding`. `ThemeStylesheetCreated` has a required `derived` list and `ThemeStylesheetRefused` a required `failures` list. A host that only reads the results needs no change. ([#982](https://github.com/MapCairn/mapcairn/pull/982), [#997](https://github.com/MapCairn/mapcairn/pull/997))
+
+Before:
+
+```ts
+class MyAdapterControls implements MapAdapterControls {
+  // ... the members of 0.2.0
+}
+```
+
+After:
+
+```ts
+class MyAdapterControls implements MapAdapterControls {
+  // ... the members of 0.2.0
+  simulateTileFormatFailure(layerId: string): void {
+    // report a tileLayerWrongFormat event for the layer
+  }
+}
+```
+
 ## 0.2.0 (2026-11-23)
 
 This release removes the data saver setting and makes the default basemap follow the theme. Both change the public API, so read "What to change when you upgrade" first.

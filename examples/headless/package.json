@@ -13,9 +13,9 @@
     "typecheck": "npm --prefix ../.. run build:sdk && tsc --noEmit"
   },
   "dependencies": {
-    "@mapcairn/adapter-maplibre": "0.2.0",
-    "@mapcairn/core": "0.2.0",
-    "@mapcairn/theme": "0.2.0",
+    "@mapcairn/adapter-maplibre": "0.3.0",
+    "@mapcairn/core": "0.3.0",
+    "@mapcairn/theme": "0.3.0",
     "maplibre-gl": "^6.19.0"
   },
   "devDependencies": {
