@@ -5,12 +5,12 @@ import type { LeafPart } from "../../lit/leafPart";
 import type { DrawToolbarProps } from "../../tools/DrawToolbar/drawToolbarProps";
 import type { MeasureToolbarProps } from "../../tools/MeasureToolbar/measureToolbarProps";
 import type { SearchPillProps } from "../../tools/SearchPill/searchPillProps";
-import type { TourCardProps } from "../../tools/Tour/TourCard";
+import type { TourCardProps } from "../../tools/Tour/tourCardProps";
 import type { StatusMessageProps } from "../../ui/StatusMessage/statusMessageProps";
 import type { AttributionProps } from "../Attribution/attributionProps";
-import type { EndStackProps } from "../EndStack/EndStack";
+import type { EndStackProps } from "../EndStack/endStackProps";
 import type { MapReadoutProps } from "../MapReadout/readoutProps";
-import type { SheetProps } from "../Sheet/Sheet";
+import type { SheetProps } from "../Sheet/sheetProps";
 import type { ChromeSession, ChromeState } from "./chromeSession";
 import { elementHost } from "./MapChrome.css";
 

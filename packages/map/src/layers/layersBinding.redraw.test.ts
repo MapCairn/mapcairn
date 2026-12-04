@@ -23,14 +23,9 @@ import {
   sampleArea,
   samplePoint,
 } from "@mapcairn/core";
-import { act, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { LayersBindingProbe } from "../element/mapBindingsTestHarness";
-import { ServicesProvider, useMessages } from "../services";
-import { LiveRegionProvider } from "../ui/LiveRegion";
-import { useDataLayersSession } from "./dataLayersHarness";
+import { mountLayersBinding } from "../element/mapBindingsTestHarness";
 import { paletteColour } from "./mapFeatures";
-import { type DataLayers, useDataLayersOf } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 
@@ -60,31 +55,12 @@ function mount<Catalogue extends LayerCatalogue>(
   for (const [id, shapes] of Object.entries(details)) {
     services.fakes.layerSource.setDetail(id, shapes);
   }
-  const handle: { layers: DataLayers | null } = { layers: null };
-  function Harness() {
-    const session = useDataLayersSession({ now: () => NOW });
-    handle.layers = useDataLayersOf(session);
-    return (
-      <LayersBindingProbe
-        adapter={adapter}
-        messages={useMessages()}
-        session={session}
-      />
-    );
-  }
-  const tree = () => (
-    <ServicesProvider services={services}>
-      <LiveRegionProvider>
-        <Harness />
-      </LiveRegionProvider>
-    </ServicesProvider>
-  );
-  render(tree());
-  return {
+  const { layers } = mountLayersBinding({
+    services,
     adapter,
-    catalogue,
-    layers: () => handle.layers as DataLayers,
-  };
+    now: () => NOW,
+  });
+  return { adapter, catalogue, layers };
 }
 
 function setup(
@@ -96,11 +72,9 @@ function setup(
     ...mount(catalogue, features),
     /** A refresh that lists `definition` in place of the layer with its id and keeps the rest as they were. */
     swap: (definition: LayerDefinition) =>
-      act(() =>
-        catalogue.setLayers(
-          definitions.map((listed) =>
-            listed.id === definition.id ? definition : listed,
-          ),
+      catalogue.setLayers(
+        definitions.map((listed) =>
+          listed.id === definition.id ? definition : listed,
         ),
       ),
   };
@@ -203,8 +177,8 @@ describe("the layers binding when a layer's definition is replaced", () => {
         const page = setup([definition, OTHER_LAYER], {
           [definition.id]: features,
         });
-        act(() => page.layers().setEnabled(definition.id, true));
-        await waitFor(() =>
+        page.layers().setEnabled(definition.id, true);
+        await vi.waitFor(() =>
           expect(page.adapter.drawnLayers().length).toBeGreaterThan(0),
         );
         const spies = methods.map((method) => vi.spyOn(page.adapter, method));
@@ -222,7 +196,7 @@ describe("the layers binding when a layer's definition is replaced", () => {
       it("is not drawn again when the layers' state changes for another reason", async () => {
         const { swap, layers, spies } = await turnedOn();
         swap(replaced);
-        act(() => layers().setEnabled(OTHER_LAYER.id, true));
+        layers().setEnabled(OTHER_LAYER.id, true);
         for (const spy of spies) {
           expect(drawsOf(spy, definition.id)).toBe(1);
         }
@@ -230,7 +204,7 @@ describe("the layers binding when a layer's definition is replaced", () => {
 
       it("is not drawn again when a refresh lists the same definition", async () => {
         const { catalogue, spies } = await turnedOn();
-        act(() => catalogue.setLayers([definition, OTHER_LAYER]));
+        catalogue.setLayers([definition, OTHER_LAYER]);
         for (const spy of spies) {
           expect(spy).not.toHaveBeenCalled();
         }
@@ -242,19 +216,17 @@ describe("the layers binding when a layer's definition is replaced", () => {
     const { adapter, catalogue, layers } = setup([SAMPLE_AREA_LAYER], {
       "sample-areas": [sampleArea("p", { density: 10 })],
     });
-    act(() => layers().setEnabled("sample-areas", true));
-    await waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
+    layers().setEnabled("sample-areas", true);
+    await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
     const fillOpacity = () =>
       adapter.styledShapesOf("sample-areas")?.shapes[0]?.look.fillOpacity;
     expect(fillOpacity()).toBe(0.6);
-    act(() =>
-      catalogue.setLayers([
-        {
-          ...SAMPLE_AREA_LAYER,
-          style: { ...SAMPLE_AREA_LAYER.style, fillOpacity: 0.3 },
-        },
-      ]),
-    );
+    catalogue.setLayers([
+      {
+        ...SAMPLE_AREA_LAYER,
+        style: { ...SAMPLE_AREA_LAYER.style, fillOpacity: 0.3 },
+      },
+    ]);
     expect(fillOpacity()).toBe(0.3);
   });
 
@@ -293,24 +265,26 @@ describe("the layers binding when a layer's definition is replaced", () => {
           ],
         },
       );
-      act(() => page.layers().setEnabled(alerts.id, true));
-      await waitFor(() => expect(page.adapter.drawnLayers()).toHaveLength(1));
-      act(() => page.layers().showDetail(alerts.id, "e"));
-      await waitFor(() => expect(page.adapter.drawnLayers()).toHaveLength(2));
+      page.layers().setEnabled(alerts.id, true);
+      await vi.waitFor(() =>
+        expect(page.adapter.drawnLayers()).toHaveLength(1),
+      );
+      page.layers().showDetail(alerts.id, "e");
+      await vi.waitFor(() =>
+        expect(page.adapter.drawnLayers()).toHaveLength(2),
+      );
       return { ...page, alerts };
     }
 
     it("is drawn again in the new colour when a refresh changes only the colour", async () => {
       const { adapter, catalogue, alerts } = await showingArea();
       const setShapeLayer = vi.spyOn(adapter, "setShapeLayer");
-      act(() =>
-        catalogue.setLayers([
-          {
-            ...alerts,
-            detail: { ...alerts.detail, colour: "orange" as const },
-          },
-        ]),
-      );
+      catalogue.setLayers([
+        {
+          ...alerts,
+          detail: { ...alerts.detail, colour: "orange" as const },
+        },
+      ]);
       expect(setShapeLayer).toHaveBeenCalledTimes(1);
       expect(setShapeLayer).toHaveBeenCalledWith(
         ":detail",
@@ -321,26 +295,24 @@ describe("the layers binding when a layer's definition is replaced", () => {
     it("is not drawn again when a refresh lists the same definition", async () => {
       const { adapter, catalogue, alerts } = await showingArea();
       const setShapeLayer = vi.spyOn(adapter, "setShapeLayer");
-      act(() => catalogue.setLayers([alerts]));
+      catalogue.setLayers([alerts]);
       expect(setShapeLayer).not.toHaveBeenCalled();
     });
   });
 
-  it("draws a raster layer once, not twice, when its tile URL and its definition both change", async () => {
+  it("draws a raster layer once, not twice, when its tile URL and its definition both change", () => {
     const { adapter, catalogue, layers } = setup([SAMPLE_TILE_LAYER]);
-    act(() => layers().setEnabled("sample-imagery", true));
+    layers().setEnabled("sample-imagery", true);
     const setTileLayer = vi.spyOn(adapter, "setTileLayer");
-    act(() => {
-      catalogue.setLayers([
-        {
-          ...SAMPLE_TILE_LAYER,
-          source: {
-            ...SAMPLE_TILE_LAYER.source,
-            tiles: "https://tiles.test/v2/{date}/{z}/{y}/{x}.jpg",
-          },
+    catalogue.setLayers([
+      {
+        ...SAMPLE_TILE_LAYER,
+        source: {
+          ...SAMPLE_TILE_LAYER.source,
+          tiles: "https://tiles.test/v2/{date}/{z}/{y}/{x}.jpg",
         },
-      ]);
-    });
+      },
+    ]);
     expect(setTileLayer).toHaveBeenCalledTimes(1);
     expect(setTileLayer).toHaveBeenCalledWith(
       "sample-imagery",
@@ -352,19 +324,17 @@ describe("the layers binding when a layer's definition is replaced", () => {
 
   it("draws a vector tile layer once, not twice, when its tile URL and its definition both change", () => {
     const { adapter, catalogue, layers } = setup([SAMPLE_VECTOR_LAYER]);
-    act(() => layers().setEnabled("sample-districts", true));
+    layers().setEnabled("sample-districts", true);
     const setVectorLayer = vi.spyOn(adapter, "setVectorLayer");
-    act(() => {
-      catalogue.setLayers([
-        {
-          ...SAMPLE_VECTOR_LAYER,
-          source: {
-            ...SAMPLE_VECTOR_LAYER.source,
-            tiles: "https://vector.test/v2/{z}/{x}/{y}.pbf",
-          },
+    catalogue.setLayers([
+      {
+        ...SAMPLE_VECTOR_LAYER,
+        source: {
+          ...SAMPLE_VECTOR_LAYER.source,
+          tiles: "https://vector.test/v2/{z}/{x}/{y}.pbf",
         },
-      ]);
-    });
+      },
+    ]);
     expect(setVectorLayer).toHaveBeenCalledTimes(1);
     expect(setVectorLayer).toHaveBeenCalledWith(
       "sample-districts",
@@ -386,16 +356,14 @@ describe("the layers binding when a layer's definition is replaced", () => {
     "draws a raster layer again when a refresh changes only its %s",
     (_name, change) => {
       const { adapter, catalogue, layers } = setup([SAMPLE_TILE_LAYER]);
-      act(() => layers().setEnabled("sample-imagery", true));
+      layers().setEnabled("sample-imagery", true);
       const setTileLayer = vi.spyOn(adapter, "setTileLayer");
-      act(() =>
-        catalogue.setLayers([
-          {
-            ...SAMPLE_TILE_LAYER,
-            source: { ...SAMPLE_TILE_LAYER.source, ...change },
-          },
-        ]),
-      );
+      catalogue.setLayers([
+        {
+          ...SAMPLE_TILE_LAYER,
+          source: { ...SAMPLE_TILE_LAYER.source, ...change },
+        },
+      ]);
       expect(setTileLayer).toHaveBeenCalledTimes(1);
       expect(setTileLayer).toHaveBeenCalledWith(
         "sample-imagery",
@@ -418,14 +386,14 @@ describe("the layers binding when a layer's definition is replaced", () => {
       async (_name, definition, features, method) => {
         const { load, catalogue } = copyingCatalogue([definition]);
         const { adapter, layers } = mount(catalogue, features);
-        await waitFor(() => expect(layers().layers).toHaveLength(1));
-        act(() => layers().setEnabled(definition.id, true));
-        await waitFor(() =>
+        await vi.waitFor(() => expect(layers().layers).toHaveLength(1));
+        layers().setEnabled(definition.id, true);
+        await vi.waitFor(() =>
           expect(adapter.drawnLayers().length).toBeGreaterThan(0),
         );
         const kept = layers().layers[0]?.definition;
         const spy = vi.spyOn(adapter, method);
-        await act(() => catalogue.refresh());
+        await catalogue.refresh();
         expect(load).toHaveBeenCalledTimes(2);
         expect(layers().layers[0]?.definition).toBe(kept);
         expect(spy).not.toHaveBeenCalled();
@@ -436,16 +404,16 @@ describe("the layers binding when a layer's definition is replaced", () => {
   describe("the old drawing", () => {
     it("is replaced in place: the layer is never removed first, so it does not flicker", () => {
       const { adapter, catalogue, layers } = setup([SAMPLE_VECTOR_LAYER]);
-      act(() => layers().setEnabled("sample-districts", true));
+      layers().setEnabled("sample-districts", true);
       const removeLayer = vi.spyOn(adapter, "removeLayer");
-      act(() => catalogue.setLayers([{ ...SAMPLE_VECTOR_LAYER, maxzoom: 12 }]));
+      catalogue.setLayers([{ ...SAMPLE_VECTOR_LAYER, maxzoom: 12 }]);
       expect(removeLayer).not.toHaveBeenCalled();
       expect(adapter.drawnLayers()).toHaveLength(2);
     });
 
     it("keeps nothing of a heatmap source layer the new definition no longer has", () => {
       const { adapter, catalogue, layers } = setup([SAMPLE_VECTOR_LAYER]);
-      act(() => layers().setEnabled("sample-districts", true));
+      layers().setEnabled("sample-districts", true);
       const withoutHeatmap: LayerDefinition = {
         ...SAMPLE_VECTOR_LAYER,
         sourceLayers: SAMPLE_VECTOR_LAYER.sourceLayers.filter(
@@ -453,7 +421,7 @@ describe("the layers binding when a layer's definition is replaced", () => {
         ),
       };
       const removeLayer = vi.spyOn(adapter, "removeLayer");
-      act(() => catalogue.setLayers([withoutHeatmap]));
+      catalogue.setLayers([withoutHeatmap]);
       expect(removeLayer.mock.calls).toEqual([["sample-districts:heatmap:2"]]);
       expect(adapter.drawnLayers()).toEqual([
         {
@@ -471,9 +439,9 @@ describe("the layers binding when a layer's definition is replaced", () => {
         id: SAMPLE_TILE_LAYER.id,
       };
       const { adapter, catalogue, layers } = setup([SAMPLE_TILE_LAYER]);
-      act(() => layers().setEnabled("sample-imagery", true));
+      layers().setEnabled("sample-imagery", true);
       const removeLayer = vi.spyOn(adapter, "removeLayer");
-      act(() => catalogue.setLayers([takeover]));
+      catalogue.setLayers([takeover]);
       expect(removeLayer).not.toHaveBeenCalledWith("sample-imagery");
       expect(adapter.drawnLayers().map((layer) => layer.kind)).toEqual([
         "vector",

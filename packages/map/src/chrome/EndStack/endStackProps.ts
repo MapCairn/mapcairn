@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useLayoutEffect, useRef } from "react";
-import { Leaf } from "../../lit/Leaf";
 import type { FocusTargets } from "../focusTargets";
-import type { EndStackElement } from "./EndStackElement";
 import type { EndStackContent } from "./endStackContent";
-import { endStackPart } from "./endStackPart";
-import { registerEndStackTargets } from "./endStackTargets";
 
 /** The Directions button, shown only when the host offers directions. */
 export interface EndStackDirections {
@@ -18,7 +13,7 @@ export interface EndStackDirections {
   readonly onToggle: () => void;
 }
 
-/** Props for {@link EndStack}. The app passes map state from `useMap()`. */
+/** What the end stack is told: its focus targets, the words it shows and the map and chrome state it reflects. The stack reads neither the services nor the map. */
 export interface EndStackProps {
   /**
    * The chrome's focus targets, where the buttons that open surfaces register
@@ -94,31 +89,4 @@ export interface EndStackProps {
   readonly onZoomIn: () => void;
   /** Zooms the map out one step. */
   readonly onZoomOut: () => void;
-}
-
-/**
- * The end-stack slot content, a landmark named "Map tools" holding, top to
- * bottom: the compass (only while the map is rotated and the engine can
- * rotate), the "Map controls" group (Map options, Measure, Directions and Draw
- * shapes, Locate me and Settings, each shown only when the host passes what it
- * needs, and the group left out when none is shown) and the "Zoom
- * controls" group. The zoom group is never placed anywhere else.
- *
- * @remarks The stack is drawn by a private element (`EndStackElement`); this
- *   part decides whether the zoom group shows and hands the element what it
- *   shows, with the words it is given. The zoom group follows `shouldShowZoomButtons`:
- *   the user's setting wins; otherwise it shows for a fine pointer unless the
- *   `availableHeight` the chrome measured for the stack is too short. At a zoom limit the
- *   button is `aria-disabled` but stays focusable. Map options, Measure,
- *   Directions, Draw shapes and Settings register as focus targets, so
- *   closing their surfaces returns focus to them. The stack does not read the
- *   map; the app passes its state in.
- */
-export function EndStack({ focus, ...stack }: EndStackProps) {
-  const stackRef = useRef<EndStackElement>(null);
-
-  // The element (a child, whose layout effect ran first) has drawn by now.
-  useLayoutEffect(() => registerEndStackTargets(focus, stackRef.current));
-
-  return <Leaf part={endStackPart} props={stack} elementRef={stackRef} />;
 }

@@ -12,14 +12,21 @@ import {
   createContext,
   type ReactElement,
   type ReactNode,
+  type Ref,
   useContext,
   useId,
+  useState,
 } from "react";
 import { vi } from "vitest";
 import { MapContext, type MapContextValue, useMap } from "../../host";
+import { Leaf } from "../../lit/Leaf";
 import { ServicesProvider, useMessages, usePreferences } from "../../services";
 import { LiveRegionProvider, useAnnounce } from "../../ui";
-import { Sheet, type SheetComponentProps, type SheetFeed } from "../Sheet";
+import type { SheetElement } from "../Sheet/SheetElement";
+import type { SheetFeed } from "../Sheet/sheetFeed";
+import { sheetPart } from "../Sheet/sheetPart";
+import type { SheetProps } from "../Sheet/sheetProps";
+import { createSheetWords } from "../Sheet/sheetWords";
 import type { ChromeGeometry } from "./chromeSelectors";
 
 /**
@@ -131,27 +138,42 @@ export function testChromeLayout(
   };
 }
 
+/** What {@link WiredSheet} takes: the sheet's props that the services do not give, and where to receive its element. */
+export interface WiredSheetProps
+  extends Omit<
+    SheetProps,
+    "messages" | "announce" | "reducedMotion" | "idPrefix"
+  > {
+  readonly idPrefix?: string;
+  /** Receives the sheet's element once it has drawn, to ask it for the Pin section's card (`focusCard`). */
+  readonly elementRef?: Ref<SheetElement>;
+}
+
 /**
- * The {@link Sheet} as the mount draws it: handed the catalogue, the announcer
- * and the motion preference it no longer reads for itself. Test support.
+ * The sheet as the mount draws it: handed the catalogue, the announcer and the
+ * motion preference from the services, and its words kept for as long as the
+ * catalogue is the same. Test support.
  */
 export function WiredSheet({
   idPrefix,
+  elementRef,
   ...props
-}: Omit<
-  SheetComponentProps,
-  "messages" | "announce" | "reducedMotion" | "idPrefix"
-> & {
-  readonly idPrefix?: string;
-}) {
+}: WiredSheetProps) {
   const ownPrefix = useId();
+  const [wordsOf] = useState(createSheetWords);
+  const messages = useMessages();
   return (
-    <Sheet
-      {...props}
-      idPrefix={idPrefix ?? ownPrefix}
-      messages={useMessages()}
-      announce={useAnnounce()}
-      reducedMotion={usePreferences().reducedMotion}
+    <Leaf
+      part={sheetPart}
+      props={{
+        ...props,
+        idPrefix: idPrefix ?? ownPrefix,
+        messages,
+        announce: useAnnounce(),
+        reducedMotion: usePreferences().reducedMotion,
+        words: wordsOf(messages),
+      }}
+      elementRef={elementRef}
     />
   );
 }

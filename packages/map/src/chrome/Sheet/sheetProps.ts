@@ -5,15 +5,18 @@ import type {
   MessageCatalogue,
   SheetDetent,
 } from "@mapcairn/core";
-import { type Ref, useState } from "react";
-import { Leaf } from "../../lit/Leaf";
 import type { Announce } from "../../ui";
-import type { SheetElement } from "./SheetElement";
 import type { SheetBody } from "./sheetBody";
-import { sheetPart } from "./sheetPart";
-import { createSheetWords } from "./sheetWords";
 
-/** Props for {@link Sheet}. */
+/**
+ * What the map options surface is told: a bottom sheet with peek, half and
+ * full detents on narrow screens, and a floating side panel in the panel
+ * layout. The chrome element (`MapChromeElement`) draws it outside every inert
+ * group, from `sheetPart`, which hands these to the private `SheetElement`.
+ * The element holds everything the sheet does: focus, the modal Tab loop,
+ * Escape, dragging, the detents and their announcements, and the edges it
+ * publishes for the bottom slots.
+ */
 export interface SheetProps {
   /** The catalogue the sheet's own words and its announcements come from. */
   readonly messages: MessageCatalogue;
@@ -69,37 +72,4 @@ export interface SheetProps {
   readonly publishSheetDetent: (detent: SheetDetent | null) => void;
   /** Publishes the panel's far edge while open in the panel layout, else null. */
   readonly publishPanelEdge: (px: number | null) => void;
-}
-
-/** What the React {@link Sheet} takes: the sheet's props, and where to receive its element. */
-export interface SheetComponentProps extends SheetProps {
-  /** Receives the sheet's element once it has drawn, to ask it for the Pin section's card (`focusCard`). */
-  readonly elementRef?: Ref<SheetElement>;
-}
-
-/**
- * The map options surface: a bottom sheet with peek, half and full detents on
- * narrow screens, and a floating side panel in the panel layout. Rendered by
- * the chrome element (`MapChromeElement`), outside every inert group. Only
- * tests draw this React component: the chrome draws the sheet's element
- * itself, from `sheetPart`.
- *
- * @remarks It is drawn by a private element (`SheetElement`), which holds
- *   everything it does: focus, the modal Tab loop, Escape, dragging, the
- *   detents and their announcements, and the edges it publishes for the
- *   bottom slots. This part takes the layout, where to publish the edges, the
- *   catalogue, the announcer and the motion preference as properties, builds
- *   the words and hands them over. It is absent until the private elements have loaded,
- *   which `MapView` waits for before it draws anything, and it draws only in a
- *   browser.
- */
-export function Sheet({ elementRef, ...sheet }: SheetComponentProps) {
-  const [wordsOf] = useState(createSheetWords);
-  return (
-    <Leaf
-      part={sheetPart}
-      props={{ ...sheet, words: wordsOf(sheet.messages) }}
-      elementRef={elementRef}
-    />
-  );
 }
