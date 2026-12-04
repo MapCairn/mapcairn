@@ -183,11 +183,11 @@ For clustering and tile archives see [#183] and [#192]. The reference site's Lig
 
 ## Server-side rendering
 
-| Capability                                                      | Status | Evidence                                                     | Tracked by           |
-| --------------------------------------------------------------- | ------ | ------------------------------------------------------------ | -------------------- |
-| The page shell and chrome rendered on the server, then hydrated | has    | `chromeSkeletonHtml`, `packages/web/src/entry.server.tsx`    | none                 |
-| The map itself rendered on the server                           | lacks  | the reference site draws the map in the browser, by decision | research only: [#53] |
-| Map images produced where no one is looking at the map          | lacks  | none                                                         | [#48], [#53]         |
+| Capability                                                                     | Status | Evidence                                                                 | Tracked by           |
+| ------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------------ | -------------------- |
+| The page shell and chrome rendered on the server, then replaced by the element | has    | `chromeSkeletonHtml`, `packages/web/src/server/pages/MapPlaceholder.tsx` | none                 |
+| The map itself rendered on the server                                          | lacks  | the reference site draws the map in the browser, by decision             | research only: [#53] |
+| Map images produced where no one is looking at the map                         | lacks  | none                                                                     | [#48], [#53]         |
 
 ## Accessibility
 

@@ -2,9 +2,7 @@
 // Copyright MapCairn contributors
 import { fileURLToPath } from "node:url";
 import { cloudflare } from "@cloudflare/vite-plugin";
-import { reactRouter } from "@react-router/dev/vite";
 import { vanillaExtractPlugin } from "@vanilla-extract/vite-plugin";
-import react from "@vitejs/plugin-react";
 import { FontaineTransform } from "fontaine";
 import { tsImport } from "tsx/esm/api";
 import {
@@ -82,6 +80,8 @@ export default defineConfig(async ({ mode }) => {
         ...(useCloudflare ? { build: { sourcemap: false } } : {}),
       },
     },
+    // Hono's JSX is the only JSX in the host, in the build and in the tests.
+    oxc: { jsx: { runtime: "automatic", importSource: "hono/jsx" } },
     define: {
       __MAPCAIRN_HOST_LANGUAGE_DIRECTIONS__: JSON.stringify(
         OFFERED_LANGUAGE_OPTIONS.map(({ tag }) =>
@@ -90,21 +90,19 @@ export default defineConfig(async ({ mode }) => {
       ),
     },
     plugins: [
-      // Must run before reactRouter()/cloudflare()/react(): .css.ts files
-      // need to resolve to plain CSS before route/SSR transformation or the
-      // JSX transform ever sees them.
+      // Must run before cloudflare(): .css.ts files need to resolve to plain
+      // CSS before the SSR transformation or the JSX transform ever sees them.
       vanillaExtractPlugin(),
       ...(isTest ? [] : [pageAssets()]),
       ...(useCloudflare
         ? [bundleVanillaExtractIntoWorker(), keepBrowserEngineOutOfWorker()]
         : []),
       ...(isTest
-        ? [react()]
+        ? []
         : [
             ...(useCloudflare
               ? [cloudflare({ viteEnvironment: { name: "ssr" } })]
               : []),
-            reactRouter(),
             FontaineTransform.vite({
               fallbacks: ["Arial", "sans-serif"],
               // IBM Plex Sans has a hand-declared "IBM Plex Sans Fallback" in
@@ -154,23 +152,9 @@ export default defineConfig(async ({ mode }) => {
           },
           codeSplitting: {
             groups: [
-              /**
-               * `react-dom`'s server renderer is deliberately *not* matched
-               * here, so it isn't pulled into the vendor chunk every visitor
-               * downloads before the map can paint. `MapView` imports it
-               * dynamically (to render a feature popup's markup on first
-               * click); leaving it ungrouped lets that stay a genuinely
-               * async chunk, whereas naming a group for it makes React
-               * Router emit a `modulepreload` for the chunk and fetch it up
-               * front anyway.
-               */
-              {
-                name: "react-vendor",
-                test: /node_modules\/(?:(?:react|scheduler)\/|react-dom\/(?!server|cjs\/react-dom-server))/,
-              },
               {
                 name: "ui-vendor",
-                test: /node_modules\/(@phosphor-icons\/react|zod)\//,
+                test: /node_modules\/zod\//,
               },
               // MapLibre has no group on purpose. The engine adapter imports
               // it (and its stylesheet) dynamically, so it stays an async
@@ -182,13 +166,7 @@ export default defineConfig(async ({ mode }) => {
       },
     },
     test: {
-      // The worker imports React Router's virtual server build and the page
-      // assets; tests use stand-ins so they run without the React Router plugin
-      // and the asset plugin, which test mode leaves out.
       alias: {
-        "virtual:react-router/server-build": fileURLToPath(
-          new URL("./workers/testServerBuild.ts", import.meta.url),
-        ),
         // The page assets are made by the client build, which tests do not run.
         "virtual:mapcairn/page-assets": fileURLToPath(
           new URL("./workers/testPageAssets.ts", import.meta.url),

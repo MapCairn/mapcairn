@@ -12,16 +12,25 @@ import { registerDesignGuide } from "./designGuide";
 import { incomingRequest } from "./incomingRequest";
 import { TEXT_ROUTES } from "./textRoutes";
 
-const reactRouter = vi.fn(async (_request: Request) => new Response("router"));
-
-/** The app over stand-ins for the build's assets and React Router. */
+/** The app over a stand-in for the build's assets. */
 function app(overrides: Partial<AppDependencies> = {}) {
   return createApp({
     pageAssets: testAssets,
-    reactRouter,
     mode: "production",
     development: false,
     ...overrides,
+  });
+}
+
+/** The app with a route that throws, which a guide's routes can add in a build that has them. */
+function appWithFailingRoute() {
+  return app({
+    mode: "development",
+    designGuide: (hono) => {
+      hono.get("/boom", () => {
+        throw new Error("boom");
+      });
+    },
   });
 }
 
@@ -58,7 +67,6 @@ function scriptNonces(html: string): string[] {
 let consoleError: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
-  reactRouter.mockClear();
   consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -246,14 +254,6 @@ describe("the product page", () => {
       expect(response.headers.get("Allow"), method).toBe("GET, HEAD");
     }
     expect(consoleError).not.toHaveBeenCalled();
-    expect(reactRouter).not.toHaveBeenCalled();
-  });
-
-  it("is never handed to React Router", async () => {
-    await get("/");
-    await get("/_root.data");
-
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 
   it("shows the bilingual error page in 500, logged once, when it cannot be drawn", async () => {
@@ -284,11 +284,10 @@ describe("the playground page", () => {
     return { response, html, page: parse(html) };
   }
 
-  it("is answered by the app, not by React Router, as a nonced page with the security headers", async () => {
+  it("is answered as a nonced page with the security headers", async () => {
     const { response, html } = await mapPage();
 
     expect(response.status).toBe(200);
-    expect(reactRouter).not.toHaveBeenCalled();
     expect(response.headers.get("Content-Type")).toBe("text/html");
     expect(response.headers.get("Cache-Control")).toBe("no-cache");
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
@@ -401,14 +400,12 @@ describe("the playground page", () => {
       expect(response.headers.get("Allow"), method).toBe("GET, HEAD");
     }
     expect(consoleError).not.toHaveBeenCalled();
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 
   it.each(["/map/", "/MAP", "/Map/"])(
-    "serves the page at %s, as React Router matched it, with the request's query left to the browser",
+    "serves the page at %s, with the request's query left to the browser",
     async (path) => {
       expect((await get(`${path}?layers=a`)).status).toBe(200);
-      expect(reactRouter).not.toHaveBeenCalled();
     },
   );
 
@@ -454,52 +451,32 @@ describe("the text files", () => {
 
       expect(response.status).toBe(405);
       expect(response.headers.get("Allow")).toBe("GET, HEAD");
-      expect(reactRouter).not.toHaveBeenCalled();
     },
   );
 
-  it("serves the product page as Markdown without handing it to React Router", async () => {
+  it("serves the product page as Markdown", async () => {
     const response = await get("/index.md");
 
     expect(await response.text()).toMatch(/^# /);
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 });
 
-describe("the paths React Router serves", () => {
-  it.each(["/__manifest"])(
-    "hands %s to it, with the request unchanged",
+describe("the route manifest a client router would ask for", () => {
+  it.each(["/__manifest", "/__manifest/", "/__MANIFEST/?Layers=A"])(
+    "answers %s with the not-found page, and does not log it",
     async (path) => {
-      const request = new Request(`https://mapcairn.com${path}`);
-      const response = await app().fetch(request);
+      for (const method of ["GET", "POST"]) {
+        const response = await get(path, {
+          method,
+          ...(method === "POST" ? { body: "{}" } : {}),
+        });
 
-      expect(await response.text()).toBe("router");
-      expect(reactRouter).toHaveBeenCalledExactlyOnceWith(request);
+        expect(response.status, `${method} ${path}`).toBe(404);
+        expect(await response.text()).toContain('data-testid="error-page"');
+      }
+      expect(consoleError).not.toHaveBeenCalled();
     },
   );
-
-  it("hands it a POST to a path it serves, so it gives its own answer", async () => {
-    await get("/__manifest", { method: "POST", body: "{}" });
-
-    expect(reactRouter).toHaveBeenCalledTimes(1);
-  });
-
-  it("gives its response the security headers it lacks, and keeps the policy it set", async () => {
-    reactRouter.mockResolvedValueOnce(
-      new Response("x", {
-        headers: { "Content-Security-Policy": "default-src 'nonce-abc'" },
-      }),
-    );
-
-    const response = await get("/__manifest");
-
-    expect(response.headers.get("Content-Security-Policy")).toBe(
-      "default-src 'nonce-abc'",
-    );
-    expect(response.headers.get("Strict-Transport-Security")).toBe(
-      SECURITY_HEADERS["Strict-Transport-Security"],
-    );
-  });
 });
 
 describe("the client error report endpoint", () => {
@@ -509,11 +486,10 @@ describe("the client error report endpoint", () => {
     source: "error",
   });
 
-  it("answers a report itself, without handing it to React Router", async () => {
+  it("answers a report without a length with 411", async () => {
     const response = await get("/log-error", { method: "POST", body: report });
 
     expect(response.status).toBe(411);
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 
   it("accepts a report with its length from the site's own origin", async () => {
@@ -529,7 +505,6 @@ describe("the client error report endpoint", () => {
 
     expect(response.status).toBe(204);
     expect(consoleError).toHaveBeenCalledTimes(1);
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 
   it("refuses a report from another origin, and does not log it", async () => {
@@ -561,7 +536,6 @@ describe("the client error report endpoint", () => {
       expect(response.status).toBe(405);
       expect(response.headers.get("Allow")).toBe("POST");
       expect(consoleError).not.toHaveBeenCalled();
-      expect(reactRouter).not.toHaveBeenCalled();
     },
   );
 
@@ -572,7 +546,7 @@ describe("the client error report endpoint", () => {
   });
 });
 
-describe("the way a path is matched, as React Router matched it", () => {
+describe("the way a path is matched", () => {
   it.each(["/privacy/", "/Privacy", "/PRIVACY/", "/privacy//"])(
     "serves the privacy page at %s",
     async (path) => {
@@ -596,16 +570,6 @@ describe("the way a path is matched, as React Router matched it", () => {
     },
   );
 
-  it.each(["/__manifest/", "/__MANIFEST"])(
-    "hands %s to React Router, with the request as it came",
-    async (path) => {
-      const request = new Request(`https://mapcairn.com${path}`);
-      await app().fetch(request);
-
-      expect(reactRouter).toHaveBeenCalledExactlyOnceWith(request);
-    },
-  );
-
   it("matches the style guide's paths in any case in a build that has it", async () => {
     const response = await get(
       "/Design/Two-Maps/",
@@ -614,14 +578,10 @@ describe("the way a path is matched, as React Router matched it", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 
-  it("keeps the query out of the match and in the request", async () => {
-    const request = new Request("https://mapcairn.com/__MANIFEST/?Layers=A");
-    await app().fetch(request);
-
-    expect(reactRouter).toHaveBeenCalledExactlyOnceWith(request);
+  it("keeps the query out of the match", async () => {
+    expect((await get("/Privacy/?Layers=A")).status).toBe(200);
   });
 
   it("answers /health only at exactly /health, as it did", async () => {
@@ -657,7 +617,6 @@ describe("a path nobody serves", () => {
     expect(html).toContain(`src="${testAssets.error.script}"`);
     expect(html).toContain('<template data-language="af">');
     expect(consoleError).not.toHaveBeenCalled();
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 
   it("is not found for any method, and for the scanner probes a site gets", async () => {
@@ -692,9 +651,7 @@ describe("a path nobody serves", () => {
 
 describe("a failure the Worker did not expect", () => {
   it("logs it and shows the error page with Reload in 500", async () => {
-    reactRouter.mockRejectedValueOnce(new Error("boom"));
-
-    const response = await get("/__manifest");
+    const response = await get("/boom", {}, appWithFailingRoute());
     const html = await response.text();
 
     expect(response.status).toBe(500);
@@ -708,9 +665,7 @@ describe("a failure the Worker did not expect", () => {
   });
 
   it("names the Reload button by its words alone, in each language, with a decorative icon", async () => {
-    reactRouter.mockRejectedValueOnce(new Error("boom"));
-
-    const html = await (await get("/__manifest")).text();
+    const html = await (await get("/boom", {}, appWithFailingRoute())).text();
     const page = parse(html);
     const reload = [
       ...page.querySelectorAll("button[data-reload]"),

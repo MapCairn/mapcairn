@@ -5,19 +5,14 @@ import {
   PRIVACY_PATH,
   PRODUCT_PATH,
 } from "../constants/siteConfig";
-import { reactRouterPaths } from "./reactRouterPaths";
 import { TEXT_ROUTES } from "./textRoutes";
 
 /**
  * Every page and file the Worker serves in a production build, as the sitemap
- * and `llms.txt` name them: no leading slash, and `""` for the index. React
- * Router's own data requests are left out.
+ * and `llms.txt` name them: no leading slash, and `""` for the index.
  */
 export function servedPaths(): string[] {
   return [
-    ...reactRouterPaths().filter(
-      (path) => !path.endsWith(".data") && path !== "/__manifest",
-    ),
     PRODUCT_PATH,
     PLAYGROUND_PATH,
     PRIVACY_PATH,

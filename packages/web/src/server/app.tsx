@@ -27,7 +27,6 @@ import { ErrorDocument } from "./pages/ErrorDocument";
 import { MapDocument } from "./pages/MapDocument";
 import { PrivacyDocument } from "./pages/PrivacyDocument";
 import { ProductDocument } from "./pages/ProductDocument";
-import { reactRouterPaths } from "./reactRouterPaths";
 import { type JsxElement, renderDocument } from "./render";
 import { pageResponse, withSecurityHeaders } from "./response";
 import { TEXT_ROUTES, textResponse } from "./textRoutes";
@@ -58,8 +57,6 @@ export type RegisterRoutes = (app: Hono, kit: PageKit) => void;
 export interface AppDependencies {
   /** The client entries' assets, or null where the build made none (a misbuilt Worker, which fails each page request). */
   readonly pageAssets: PageAssetsByEntry | null;
-  /** Answers a request for a path React Router still serves. */
-  readonly reactRouter: (request: Request) => Promise<Response>;
   /** The build's mode (`production`, `development`, `e2e`), which decides whether the style guide is served. */
   readonly mode: string;
   /** The style guide's routes, which a build that does not serve it leaves out so the guide is not in its bundle. */
@@ -80,20 +77,19 @@ const SERVER_ERROR = 500;
 
 /**
  * The Worker's app: it answers `/health`, redirects a page that has moved,
- * serves the pages (the product page, the privacy page) and text files it renders itself, hands React Router the
- * paths still on it (`reactRouterPaths`) and answers anything else with the
+ * serves the pages (the product page, the playground, the privacy page) and
+ * the text files it renders itself, and answers anything else with the
  * not-found page.
  *
- * @remarks Routes match as React Router did (`matchPath`): in any letter
- *   case and with or without a trailing slash, `/health` aside. Order matters. `/health` is answered first, so no redirect, nonce
- *   or not-found handling can reach it. A redirect carries no security headers,
- *   as before. Every other response gets `SECURITY_HEADERS` where it has none of
+ * @remarks Routes match in any letter case and with or without a trailing
+ *   slash (`matchPath`), `/health` aside. Order matters. `/health` is answered first, so no redirect, nonce
+ *   or not-found handling can reach it. A redirect carries no security headers.
+ *   Every other response gets `SECURITY_HEADERS` where it has none of
  *   its own, so a page's per-request policy survives. A path the Worker serves
  *   answers GET and HEAD and gives any other method a 405 with `Allow`; a 404
  *   and a 405 are expected answers and are not logged. A thrown error is the
  *   last-resort net: logged, and answered with the error page in 500 (or, if
- *   that cannot be drawn, with plain text). React Router's own `handleError`
- *   and `onError` log loader, action and render errors before they reach it.
+ *   that cannot be drawn, with plain text).
  */
 export function createApp(deps: AppDependencies): Hono {
   const app = new Hono({ getPath: matchPath });
@@ -210,10 +206,6 @@ export function createApp(deps: AppDependencies): Hono {
       page,
       notAllowed: notAllowed(READ_METHODS),
     });
-  }
-
-  for (const path of reactRouterPaths()) {
-    app.all(path, (c) => deps.reactRouter(c.req.raw));
   }
 
   app.notFound(async () => {

@@ -54,7 +54,7 @@ describe("the text routes", () => {
     ]);
   });
 
-  it("carry the types the files had as React Router routes", () => {
+  it("carry the types the files have always had", () => {
     expect(
       Object.fromEntries(
         TEXT_ROUTES.map((route) => [route.path, route.contentType]),

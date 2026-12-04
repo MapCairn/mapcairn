@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { LinksFunction, MetaDescriptor, MetaFunction } from "react-router";
 import { describe, expect, it } from "vitest";
 import { SITE_URL } from "../constants/siteConfig";
 import { OFFERED_LANGUAGE_TAGS } from "../i18n/hostLanguages";
@@ -18,30 +17,24 @@ import { PRODUCT_LINKS, PRODUCT_TAGS } from "../server/pages/ProductDocument";
  * repository.
  */
 
-interface RouteHead {
-  readonly meta: MetaFunction;
-  readonly links: LinksFunction;
+/** A meta tag or a head link, as the page documents hold them. */
+type MetaDescriptor = object;
+
+interface PageHead {
+  readonly tags: readonly MetaDescriptor[];
+  readonly links: readonly MetaDescriptor[];
 }
 
-/** The privacy page's head, in the shape of a route's `meta` and `links`. */
-const privacyHead: RouteHead = {
-  meta: (() => PRIVACY_TAGS) as unknown as MetaFunction,
-  links: (() => PRIVACY_LINKS) as unknown as LinksFunction,
-};
+/** The privacy page's head. */
+const privacyHead: PageHead = { tags: PRIVACY_TAGS, links: PRIVACY_LINKS };
 
-/** The product page's head, in the shape of a route's `meta` and `links`. */
-const productRoute: RouteHead = {
-  meta: (() => PRODUCT_TAGS) as unknown as MetaFunction,
-  links: (() => PRODUCT_LINKS) as unknown as LinksFunction,
-};
+/** The product page's head. */
+const productRoute: PageHead = { tags: PRODUCT_TAGS, links: PRODUCT_LINKS };
 
-/** The playground's head, in the shape of a route's `meta` and `links`. */
-const mapHead: RouteHead = {
-  meta: (() => MAP_TAGS) as unknown as MetaFunction,
-  links: (() => MAP_LINKS) as unknown as LinksFunction,
-};
+/** The playground's head. */
+const mapHead: PageHead = { tags: MAP_TAGS, links: MAP_LINKS };
 
-const PAGES: ReadonlyArray<readonly [string, RouteHead, string]> = [
+const PAGES: ReadonlyArray<readonly [string, PageHead, string]> = [
   ["product page", productRoute, `${SITE_URL}/`],
   ["playground", mapHead, `${SITE_URL}/map`],
   ["privacy policy", privacyHead, `${SITE_URL}/privacy`],
@@ -50,7 +43,7 @@ const PAGES: ReadonlyArray<readonly [string, RouteHead, string]> = [
 const REPO_ROOT = path.resolve(__dirname, "../../../..");
 
 /** The value of a meta tag by its name or property. */
-function tag(tags: MetaDescriptor[], key: string): string | undefined {
+function tag(tags: readonly MetaDescriptor[], key: string): string | undefined {
   const found = tags.find(
     (entry) =>
       (entry as { name?: string }).name === key ||
@@ -60,7 +53,7 @@ function tag(tags: MetaDescriptor[], key: string): string | undefined {
 }
 
 /** The page's JSON-LD, written out and read back as a crawler would. */
-function graph(tags: MetaDescriptor[]): Record<string, unknown>[] {
+function graph(tags: readonly MetaDescriptor[]): Record<string, unknown>[] {
   const scripts = tags.filter((entry) => "script:ld+json" in entry);
   expect(scripts).toHaveLength(1);
   const parsed = JSON.parse(
@@ -81,10 +74,10 @@ function node(
 }
 
 describe.each(PAGES)("the %s's head", (_name, route, url) => {
-  const tags = route.meta({} as never) ?? [];
+  const { tags } = route;
 
   it("has its own canonical URL, which Open Graph repeats", () => {
-    expect(route.links()).toContainEqual({ rel: "canonical", href: url });
+    expect(route.links).toContainEqual({ rel: "canonical", href: url });
     expect(tag(tags, "og:url")).toBe(url);
   });
 
@@ -108,7 +101,7 @@ describe.each(PAGES)("the %s's head", (_name, route, url) => {
 
 describe("the heads together", () => {
   it("give every page a different title and description", () => {
-    const heads = PAGES.map(([, route]) => route.meta({} as never) ?? []);
+    const heads = PAGES.map(([, route]) => route.tags);
     const titles = heads.map(
       (tags) =>
         (tags.find((entry) => "title" in entry) as { title: string }).title,
@@ -120,7 +113,7 @@ describe("the heads together", () => {
 });
 
 describe("the product page's structured data", () => {
-  const nodes = graph(productRoute.meta({} as never) ?? []);
+  const nodes = graph(productRoute.tags);
 
   it("describes the source code with only facts the repository holds", () => {
     const code = node(nodes, "SoftwareSourceCode");
@@ -178,7 +171,7 @@ describe("the product page's structured data", () => {
   });
 
   it("links the page's text as Markdown", () => {
-    expect(productRoute.links()).toContainEqual(
+    expect(productRoute.links).toContainEqual(
       expect.objectContaining({
         rel: "alternate",
         type: "text/markdown",
@@ -189,7 +182,7 @@ describe("the product page's structured data", () => {
 });
 
 describe("the playground's structured data", () => {
-  const nodes = graph(MAP_TAGS as unknown as MetaDescriptor[]);
+  const nodes = graph(MAP_TAGS);
 
   it("describes a free web application that needs a browser with WebGL", () => {
     expect(node(nodes, "WebApplication")).toMatchObject({
@@ -213,7 +206,7 @@ describe("the playground's structured data", () => {
 
 describe("the privacy policy's structured data", () => {
   it("is a web page with a trail back to the product page", () => {
-    const nodes = graph(privacyHead.meta({} as never) ?? []);
+    const nodes = graph(privacyHead.tags);
     expect(node(nodes, "WebPage")).toMatchObject({
       url: `${SITE_URL}/privacy`,
     });

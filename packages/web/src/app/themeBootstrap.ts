@@ -4,7 +4,7 @@ import { buildThemeBootstrapScript } from "@mapcairn/core";
 import { OFFERED_LANGUAGES } from "../i18n/hostLanguages";
 
 /**
- * The inline pre-paint theme script that `root.tsx` puts in the head. It is
+ * The inline pre-paint theme script that `server/Document.tsx` puts in the head. It is
  * the one place outside the `ThemeSource` adapter that resolves the theme,
  * and it is built by core so it cannot drift from it. It also sets `lang` from
  * the stored language and its direction when the host offers it.

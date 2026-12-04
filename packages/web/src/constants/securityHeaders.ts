@@ -11,14 +11,12 @@
  *   Production never sets it.
  * @remarks The three `sha256-` sources allow the three static inline scripts:
  *   the theme script (`app/themeBootstrap.ts`, written into every page by
- *   `server/Document.tsx` and by `root.tsx` for the router's error page), the old map link redirect (`app/mapLinkRedirect.ts`,
- *   rendered by the product page at `/`) and the product page's copy buttons
- *   (`app/copyCodeScript.ts`); `app/inlineScripts.test.ts` recomputes the
- *   hashes. The nonce covers the module script of each page the Worker
- *   renders (`server/app.tsx` makes one per request with
- *   {@link generateNonce}) and the scripts React injects for the router's
- *   error page, whose content changes per request (`entry.server.tsx` makes
- *   one the same way and passes it both here and to `renderToReadableStream`). `script-src` leaves out Rocket Loader
+ *   `server/Document.tsx`), the old map link redirect
+ *   (`app/mapLinkRedirect.ts`, rendered by the product page at `/`) and the
+ *   product page's copy buttons (`app/copyCodeScript.ts`);
+ *   `app/inlineScripts.test.ts` recomputes the hashes. The nonce covers the
+ *   module script of each page the Worker renders (`server/app.tsx` makes one
+ *   per request with {@link generateNonce}). `script-src` leaves out Rocket Loader
  *   (`https://ajax.cloudflare.com`), which the app does not use; enabling it
  *   on the zone would need that entry added deliberately. `frame-src 'none'`
  *   is explicit, matching `frame-ancestors 'none'`, so it does not fall back

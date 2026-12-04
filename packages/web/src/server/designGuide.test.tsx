@@ -7,13 +7,10 @@ import { DESIGN_GUIDE_MARKER } from "../designGuide/marker";
 import { createApp } from "./app";
 import { registerDesignGuide } from "./designGuide";
 
-const reactRouter = vi.fn(async (_request: Request) => new Response("router"));
-
 /** The app as an e2e build runs it, with the guide's routes. */
 const guideApp = () =>
   createApp({
     pageAssets: testAssets,
-    reactRouter,
     mode: "e2e",
     designGuide: registerDesignGuide,
     development: false,
@@ -24,7 +21,6 @@ const get = (path: string, init: RequestInit = {}) =>
   guideApp().fetch(new Request(`https://mapcairn.com${path}`, init));
 
 beforeEach(() => {
-  reactRouter.mockClear();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -43,7 +39,6 @@ describe("the style guide's page", () => {
     expect(html).toContain('<meta name="robots" content="noindex"');
     expect(html).toContain(`data-design-guide="${DESIGN_GUIDE_MARKER}"`);
     expect(html).toContain(`src="${testAssets.design?.script}"`);
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 
   it("answers any other method with 405 and Allow", async () => {
@@ -118,7 +113,6 @@ describe("a build without the guide", () => {
     for (const designGuide of [undefined, registerDesignGuide]) {
       const app = createApp({
         pageAssets: testAssets,
-        reactRouter,
         mode: "production",
         designGuide,
         development: false,
@@ -134,6 +128,5 @@ describe("a build without the guide", () => {
         expect(response.status, path).toBe(404);
       }
     }
-    expect(reactRouter).not.toHaveBeenCalled();
   });
 });

@@ -6,7 +6,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`npm run lint:harmony
 
 ## Accessibility
 
-- **A1** Native elements first. A `<button>` does an action, an `<a>` or React Router `<Link>` goes somewhere. No `<div>` or `<span>` with a click handler. No `tabindex` above 0 (lint).
+- **A1** Native elements first. A `<button>` does an action, an `<a>` goes somewhere. No `<div>` or `<span>` with a click handler. No `tabindex` above 0 (lint).
 - **A2** Every interactive component has an accessible name and a stable `data-testid`; every floating element has `data-chrome`. An icon-only button is named for the action ("Zoom in"; lint checks only that it has a name), and a visible label is contained in the name.
 - **A3** A form control has a `<label>` or an accessible name, and the label is clickable.
 - **A4** An image has `alt` (empty when decorative). A decorative SVG is `aria-hidden`, and the words beside a glyph carry the meaning (`markerGlyphTemplate`, `shapeGlyphTemplate`).
@@ -88,7 +88,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`npm run lint:harmony
 
 ## Components
 
-- **C1** Use the primitives that exist: `IconButton` (`iconButtonTemplate` in a Lit element), `controlGroupTemplate` (a Lit template), `Switch` and `Slider` (each a private Lit element behind a React part), `SegmentedControlElement` (a private Lit element with no React part), `Sheet`, `Icon`. In React, icons are `@phosphor-icons/react` imported by name, 24 px, through `Icon` (lint covers the import form and the size and stroke props); a Lit element draws one with `drawIcon` (`DESIGN.md`, "Tokens"). No second palette (the documented syntax palette for docs code samples aside), icon set or font, and no Shadow DOM component library.
+- **C1** Use the primitives that exist: `IconButton` (`iconButtonTemplate` in a Lit element), `controlGroupTemplate` (a Lit template), `Switch` and `Slider` (each a private Lit element behind a React part), `SegmentedControlElement` (a private Lit element with no React part), `Sheet`, `Icon`. The reference host draws icons through `server/Icon.tsx` from `icons.generated.ts`, 24 px; React icons (`@phosphor-icons/react` imported by name, through `Icon`) remain only in the documentation site and the examples (lint covers the import form and the size and stroke props); a Lit element draws one with `drawIcon` (`DESIGN.md`, "Tokens"). No second palette (the documented syntax palette for docs code samples aside), icon set or font, and no Shadow DOM component library.
 - **C2** A component matches its row in "Components and accessibility contracts" in `DESIGN.md`. If the behaviour changed, the row changed in the same pull request.
 
 ## Anti-patterns to flag

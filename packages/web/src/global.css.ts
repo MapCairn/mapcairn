@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 /**
  * The page's base styles: the one global stylesheet besides the tokens and
- * the engine style file. Imported by `root.tsx`, so it is linked in the server
+ * the engine style file. Imported by each page's client entry, so it is linked in the server
  * HTML and the first paint already has the theme's colours and type.
  *
  * Importing `tokens` here (and using it) also pulls the token stylesheet into

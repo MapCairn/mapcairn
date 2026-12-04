@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { tokenValues } from "@mapcairn/theme";
-import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { renderFragment } from "../server/render";
+import { screen, within } from "../testing/domQueries";
 import { APP_ICONS } from "./appIcons";
 import {
   DESIGN_GUIDE_MARKER,
@@ -27,7 +27,6 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
-  cleanup();
   document.body.innerHTML = "";
 });
 

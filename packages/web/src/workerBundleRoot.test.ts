@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { workerBundleRoot } from "./workerBundleRoot";
+import { workerBundleRoot, workerEntryFile } from "./workerBundleRoot";
 
 const roots: string[] = [];
 
@@ -45,5 +45,20 @@ describe("workerBundleRoot", () => {
 
   it("returns undefined where there is no build output", () => {
     expect(workerBundleRoot(webRootWith())).toBeUndefined();
+  });
+});
+
+describe("workerEntryFile", () => {
+  it("is the main module the build recorded, whatever its hashed name is", () => {
+    const root = webRootWith("v1/workers/default/bundle");
+    const worker = join(root, ".cloudflare/output/v1/workers/default");
+    writeFileSync(
+      join(worker, "worker.config.json"),
+      JSON.stringify({ manifest: { mainModule: "assets/js/index-abc123.js" } }),
+    );
+
+    expect(workerEntryFile(join(worker, "bundle"))).toBe(
+      join(worker, "bundle/assets/js/index-abc123.js"),
+    );
   });
 });

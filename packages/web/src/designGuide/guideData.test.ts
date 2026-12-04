@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 
 import { readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 import { compositeOver, contrastRatio, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
@@ -143,27 +142,8 @@ describe("colourRoleRows", () => {
   });
 });
 
-/** The names a source imports from `@phosphor-icons/react`. */
-function importedFromPhosphor(source: string): string[] {
-  const names: string[] = [];
-  for (const match of source.matchAll(
-    /import\s*\{([^}]*)\}\s*from\s*"@phosphor-icons\/react"/g,
-  )) {
-    for (const part of (match[1] ?? "").split(",")) {
-      const name = part
-        .trim()
-        .split(/\s+as\s+/)[0]
-        ?.trim();
-      if (name && !name.startsWith("type ")) {
-        names.push(name);
-      }
-    }
-  }
-  return names;
-}
-
-/** Phosphor icon names the app's sources use, imported from `@phosphor-icons/react` or drawn as Lit icon constants, outside the style guide and tests. */
-function importedIconNames(): string[] {
+/** The icon names the app's sources use as generated icon constants, outside the style guide and tests. */
+function usedIconNames(): string[] {
   const roots = [
     path.join(__dirname, "../../../map/src"),
     path.join(__dirname, ".."),
@@ -175,49 +155,26 @@ function importedIconNames(): string[] {
       if (
         !/\.tsx?$/.test(file) ||
         /\.(test|spec)\.tsx?$/.test(file) ||
+        file.endsWith("icons.generated.ts") ||
         file.split(path.sep).includes("designGuide")
       ) {
         continue;
       }
-      const source = readFileSync(path.join(root, file), "utf8");
-      const lit = file.endsWith("icons.generated.ts")
-        ? []
-        : litIconNames(source);
-      for (const name of [...lit, ...importedFromPhosphor(source)]) {
+      for (const name of litIconNames(
+        readFileSync(path.join(root, file), "utf8"),
+      )) {
         names.add(name);
       }
     }
   }
-  return [...names].sort();
-}
-
-/** A Phosphor component name as its asset's file name: `CaretDown` is `caret-down`. */
-function kebabCase(name: string): string {
-  return name
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
-    .toLowerCase();
+  return [...names].filter((name) => !name.endsWith("Fill")).sort();
 }
 
 describe("APP_ICONS", () => {
-  it("is exactly the set of Phosphor icons the app imports", () => {
-    const names = importedIconNames();
+  it("is exactly the set of regular-weight Phosphor icons the app draws", () => {
+    const names = usedIconNames();
     expect(names.length).toBeGreaterThan(10);
     expect(Object.keys(APP_ICONS).sort()).toEqual(names);
-  });
-
-  it("holds, for each icon, the path of its regular weight in the Phosphor package", () => {
-    const require = createRequire(import.meta.url);
-    for (const [name, pathData] of Object.entries(APP_ICONS)) {
-      const file = require.resolve(
-        `@phosphor-icons/core/assets/regular/${kebabCase(name)}.svg`,
-      );
-      const paths = [...readFileSync(file, "utf8").matchAll(/ d="([^"]+)"/g)];
-      expect(
-        paths.map((match) => match[1]),
-        name,
-      ).toEqual([pathData]);
-    }
   });
 
   it("gives the path of a named icon and refuses a name the app does not use", () => {

@@ -123,7 +123,7 @@ Each is licensed under the MIT licence:
 
 [IBM Plex Sans](https://github.com/IBM/plex) is self-hosted through the `@fontsource-variable/ibm-plex-sans` package, under the SIL Open Font License 1.1.
 
-Icons are from [Phosphor](https://phosphoricons.com), through the `@phosphor-icons/react` package, under the MIT licence.
+Icons are from [Phosphor](https://phosphoricons.com), as path data from the `@phosphor-icons/core` package, which the reference site and the SDK's map element copy at build time (the documentation site uses `@phosphor-icons/react`), under the MIT licence.
 
 ## Guidelines
 

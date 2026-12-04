@@ -238,7 +238,7 @@ export interface ScriptedSelectionHandle {
  * `window.__mapcairnSelection`. It runs inside the page, so it uses nothing
  * from this module, and the port's contract suite runs against it in
  * `src/e2eSelectionSeam.test.ts`. It follows the rules in `FeatureSelection`
- * with closures, because React reads `getState` and `subscribe` unbound.
+ * with closures, because callers read `getState` and `subscribe` unbound.
  */
 export function installScriptedSelection(config: {
   readonly limit: number;

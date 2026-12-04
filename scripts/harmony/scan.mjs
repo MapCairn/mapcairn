@@ -21,7 +21,6 @@ const SKIP_DIRS = new Set([
   "build",
   "dist",
   "coverage",
-  ".react-router",
   "test-results",
   "playwright-report",
   ".cloudflare",

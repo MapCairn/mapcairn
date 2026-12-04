@@ -15,32 +15,18 @@ describe("page error reporting", () => {
     vi.unstubAllGlobals();
   });
 
-  it("sends an error caught by React and the same error reaching the window only once", async () => {
-    const { installErrorReporting, reportCaughtError } = await import(
-      "./errorReporting"
-    );
+  it("sends an error reaching the window once, however often it is raised", async () => {
+    const { installErrorReporting } = await import("./errorReporting");
     const uninstall = installErrorReporting();
-    const error = new Error("render failed");
+    const error = new Error("script failed");
 
-    reportCaughtError(error);
-    const event = new Event("error") as ErrorEvent;
-    Object.defineProperty(event, "error", { value: error });
-    window.dispatchEvent(event);
+    for (let count = 0; count < 2; count += 1) {
+      const event = new Event("error") as ErrorEvent;
+      Object.defineProperty(event, "error", { value: error });
+      window.dispatchEvent(event);
+    }
     uninstall();
 
     expect(sendBeacon).toHaveBeenCalledTimes(1);
-  });
-
-  it("caps caught errors across calls, as one page load", async () => {
-    const { reportCaughtError } = await import("./errorReporting");
-    const { MAX_REPORTS_PER_PAGE } = await import(
-      "../adapters/errorReporting/BeaconErrorReporter"
-    );
-
-    for (let index = 0; index < MAX_REPORTS_PER_PAGE + 2; index += 1) {
-      reportCaughtError(new Error(`caught ${index}`));
-    }
-
-    expect(sendBeacon).toHaveBeenCalledTimes(MAX_REPORTS_PER_PAGE);
   });
 });

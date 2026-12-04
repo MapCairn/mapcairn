@@ -1,8 +1,8 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { screen } from "../../testing/domQueries";
 import { visuallyHidden } from "../VisuallyHidden/VisuallyHidden.css";
 import { LiveRegions } from "./LiveRegions";
 

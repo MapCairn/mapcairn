@@ -14,11 +14,10 @@ import {
 } from "../../../../scripts/noReact.mjs";
 
 /**
- * Plan 0019, step 18: the map, the umbrella and the adapter carry no React, and
- * no SDK manifest asks for it. The two checks at the end read this repository
- * and fail while React is left in them; they are the list the removal works
- * through. The checks above them prove the scan itself, against small
- * fixtures.
+ * The map, the umbrella, the adapter and the reference host carry no React,
+ * and no manifest of theirs asks for it. The two checks at the end read this
+ * repository and fail while React is left in them. The checks above them
+ * prove the scan itself, against small fixtures.
  */
 
 const REPO = path.resolve(
@@ -44,6 +43,17 @@ describe("reactImportsIn", () => {
     ['export type Props = import("react").HTMLAttributes<Element>;', "react"],
     ['/// <reference types="react" />\nexport {};', "react"],
     ['import("react-dom/client");', "react-dom/client"],
+    ['import { Link } from "react-router";', "react-router"],
+    ['import { HydratedRouter } from "react-router/dom";', "react-router/dom"],
+    [
+      'import { reactRouter } from "@react-router/dev/vite";',
+      "@react-router/dev/vite",
+    ],
+    ['import react from "@vitejs/plugin-react";', "@vitejs/plugin-react"],
+    [
+      'import { render } from "@testing-library/react";',
+      "@testing-library/react",
+    ],
   ])("finds the React import in %s", (source, specifier) => {
     expect(reactImportsIn(source)).toEqual([specifier]);
   });
@@ -53,6 +63,9 @@ describe("reactImportsIn", () => {
     'import { x } from "react-aria";',
     'import { y } from "./react";',
     'import { z } from "@phosphor-icons/core";',
+    'import { x } from "react-router-dom-like";',
+    'import { y } from "@testing-library/dom";',
+    'import { z } from "@react-router-like/dev";',
     '// import { useState } from "react";',
     'const text = "import x from \\"react\\"";',
     "const name = require(path);",
@@ -85,6 +98,8 @@ describe("reactManifestEntries", () => {
           "@testing-library/react": "^16.0.0",
           "@vitejs/plugin-react": "^6.0.0",
           "@types/react-dom": "^19.0.0",
+          "react-router": "^8.0.0",
+          "@react-router/dev": "^8.0.0",
           vitest: "^5.0.0",
         },
       }),
@@ -97,6 +112,8 @@ describe("reactManifestEntries", () => {
       "devDependencies: @testing-library/react",
       "devDependencies: @vitejs/plugin-react",
       "devDependencies: @types/react-dom",
+      "devDependencies: react-router",
+      "devDependencies: @react-router/dev",
     ]);
   });
 
@@ -119,14 +136,21 @@ describe("findReactOffenders", () => {
     }
   });
 
-  /** A repository with the five SDK packages, each with a manifest and a source file. */
+  /** A repository with the five SDK packages and the reference host, each with a manifest and a source file. */
   function repoWith(
     manifests: Record<string, object>,
     sources: Record<string, string>,
   ): string {
     const repo = mkdtempSync(path.join(tmpdir(), "no-react-"));
     made.push(repo);
-    for (const name of ["core", "map", "theme", "adapter-maplibre", "sdk"]) {
+    for (const name of [
+      "core",
+      "map",
+      "theme",
+      "adapter-maplibre",
+      "sdk",
+      "web",
+    ]) {
       mkdirSync(path.join(repo, "packages", name, "src"), { recursive: true });
       mkdirSync(path.join(repo, "packages", name, "e2e"), { recursive: true });
       writeFileSync(
@@ -144,7 +168,10 @@ describe("findReactOffenders", () => {
 
   it("reports a source file and a manifest entry, and skips test files and other packages", () => {
     const repo = repoWith(
-      { map: { peerDependencies: { react: "^19.0.0" } } },
+      {
+        map: { peerDependencies: { react: "^19.0.0" } },
+        web: { devDependencies: { "react-router": "^8.0.0" } },
+      },
       {
         "map/src/Part.tsx": 'import { useState } from "react";',
         "map/src/deep/Part.ts":
@@ -159,6 +186,13 @@ describe("findReactOffenders", () => {
         "sdk/src/index.ts": 'import "react";',
         "adapter-maplibre/src/index.ts": 'import "react";',
         "core/src/index.ts": 'import { useState } from "react";',
+        "web/vite.config.ts": 'import react from "@vitejs/plugin-react";',
+        "web/src/entry.client.tsx":
+          'import { hydrateRoot } from "react-dom/client";',
+        "web/src/app/Page.test.tsx":
+          'import { render } from "@testing-library/react";',
+        "web/node_modules/x/index.js": 'import "react";',
+        "web/.react-router/types/x.ts": 'import "react-router";',
       },
     );
 
@@ -169,8 +203,13 @@ describe("findReactOffenders", () => {
         "map/e2e/fixture/main.tsx: react-dom/client",
         "sdk/src/index.ts: react",
         "adapter-maplibre/src/index.ts: react",
+        "web/src/entry.client.tsx: react-dom/client",
+        "web/vite.config.ts: @vitejs/plugin-react",
       ],
-      manifests: ["map: peerDependencies: react"],
+      manifests: [
+        "map: peerDependencies: react",
+        "web: devDependencies: react-router",
+      ],
     });
   });
 
@@ -226,10 +265,10 @@ describe("findReactOffenders", () => {
   });
 });
 
-describe("the SDK packages of this repository", () => {
+describe("the SDK packages and the reference host of this repository", () => {
   const offenders = findReactOffenders(REPO);
 
-  it("have no non-test source file in map (or its browser fixture), sdk or adapter-maplibre that imports React", () => {
+  it("have no non-test source file in map (or its browser fixture), sdk, adapter-maplibre or web that imports React or React Router", () => {
     expect(offenders.imports).toEqual([]);
   });
 

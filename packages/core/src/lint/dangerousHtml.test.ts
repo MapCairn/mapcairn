@@ -37,10 +37,6 @@ const EXEMPT = new Map<string, string>([
     "a constant script of this repository, allowed by its hash in the Content-Security-Policy",
   ],
   [
-    "root.tsx: __html is THEME_BOOTSTRAP_SCRIPT",
-    "a constant script of this repository, allowed by its hash in the Content-Security-Policy",
-  ],
-  [
     "server/Document.tsx: __html is THEME_BOOTSTRAP_SCRIPT",
     "a constant script of this repository, allowed by its hash in the Content-Security-Policy",
   ],
@@ -155,7 +151,7 @@ describe("the markup the page writes as a string", () => {
     const names = FILES.map(({ name }) => name);
     for (const expected of [
       "server/pages/MapPlaceholder.tsx",
-      "root.tsx",
+      "server/Document.tsx",
       "product/ProductPage.tsx",
       "server/Brand.tsx",
     ]) {

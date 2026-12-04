@@ -24,7 +24,6 @@
   },
   "files.exclude": {
     "**/.cloudflare": true,
-    "**/.react-router": true,
     "**/build": true,
     "**/coverage": true,
     "**/playwright-report": true,
@@ -42,7 +41,7 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
-    "package.json": "package-lock.json, tsconfig*.json, biome.json*, vite.config.*, vitest.config.*, playwright.config.*, react-router.config.*, cloudflare.config.*, lefthook.yml, .dependency-cruiser.cjs, lighthouserc.json, .node-version, .npmrc",
+    "package.json": "package-lock.json, tsconfig*.json, biome.json*, vite.config.*, vitest.config.*, playwright.config.*, cloudflare.config.*, lefthook.yml, .dependency-cruiser.cjs, lighthouserc.json, .node-version, .npmrc",
     "README.md": "AGENTS.md, CLAUDE.md, ARCHITECTURE.md, DESIGN.md, ROADMAP.md, .github/CONTRIBUTING.md, .github/GOVERNANCE.md, .github/CODE_OF_CONDUCT.md, CLA.md, .github/SECURITY.md, .github/ACCESSIBILITY.md, PRIVACY.md, ATTRIBUTIONS.md, LICENSE*",
     ".gitignore": ".env*, .dev.vars*, .editorconfig, .gitattributes"
   }

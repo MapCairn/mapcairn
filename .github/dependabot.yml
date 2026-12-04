@@ -25,9 +25,7 @@ updates:
         patterns:
           - "cf"
           - "vite"
-          - "react-router"
           - "zod"
-          - "@react-router/*"
           - "@vitejs/*"
           - "@cloudflare/vite-plugin"
           - "vitest"

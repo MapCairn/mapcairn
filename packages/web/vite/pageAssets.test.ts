@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   collectPageAssets,
@@ -207,16 +208,8 @@ describe("pageAssets", () => {
     ) =>
       (plugin as unknown as Record<string, (...all: unknown[]) => unknown>)[
         name
-      ]?.call(
-        {
-          environment,
-          emitFile: (file: unknown) => emitted.push(file),
-        },
-        ...args,
-      );
-    const emitted: unknown[] = [];
+      ]?.call({ environment }, ...args);
     return {
-      emitted,
       call,
       load: (environment: { name: string; mode: string }) =>
         JSON.parse(
@@ -232,6 +225,28 @@ describe("pageAssets", () => {
   const CLIENT_BUILD = { name: "client", mode: "build" };
   const SSR_BUILD = { name: "ssr", mode: "build" };
 
+  it("builds the client environment before the Worker's, which the Cloudflare plugin builds after it", async () => {
+    const built: string[] = [];
+    const client = { name: "client", isBuilt: false };
+    const builder = {
+      environments: { client, ssr: { name: "ssr", isBuilt: false } },
+      build: async (environment: { name: string }) => {
+        built.push(environment.name);
+      },
+    };
+    const { buildApp } = pageAssets() as unknown as {
+      buildApp: {
+        order: string;
+        handler: (builder: unknown) => Promise<void>;
+      };
+    };
+
+    await buildApp.handler(builder);
+
+    expect(buildApp.order).toBe("pre");
+    expect(built).toEqual(["client"]);
+  });
+
   it("is shared across the environments, so the server build sees what the client built", () => {
     expect(pageAssets().sharedDuringBuild).toBe(true);
   });
@@ -246,46 +261,60 @@ describe("pageAssets", () => {
     expect(plugin.resolveId("./other")).toBeUndefined();
   });
 
-  it("emits one entry chunk per page in the client build, and none in the server build", () => {
-    const client = hooks(pageAssets());
-    client.call("configResolved", CLIENT_BUILD, {
-      root: "/repo/packages/web",
-      mode: "production",
+  /** The inputs the plugin gives the client build, for a mode. */
+  function clientInputs(mode: string): Record<string, string> {
+    const config = hooks(pageAssets()).call(
+      "config",
+      CLIENT_BUILD,
+      { root: "/repo/packages/web" },
+      { mode, command: "build" },
+    ) as {
+      environments: {
+        client: {
+          build: { rolldownOptions: { input: Record<string, string> } };
+        };
+      };
+    };
+    return config.environments.client.build.rolldownOptions.input;
+  }
+
+  it("makes one entry per page the client build's inputs, each named for its chunk", () => {
+    expect(clientInputs("production")).toEqual({
+      "page-privacy": "/repo/packages/web/src/client/privacy.ts",
+      "page-error": "/repo/packages/web/src/client/error.ts",
+      "page-product": "/repo/packages/web/src/client/product.ts",
+      "page-map": "/repo/packages/web/src/client/map.ts",
     });
-    client.call("buildStart", CLIENT_BUILD);
-    expect(client.emitted).toHaveLength(4);
-    expect(client.emitted).toContainEqual({
-      type: "chunk",
-      id: "/repo/packages/web/src/client/privacy.ts",
-      name: "page-privacy",
-    });
-    const server = hooks(pageAssets());
-    server.call("buildStart", SSR_BUILD);
-    expect(server.emitted).toEqual([]);
   });
 
-  it("emits the style guide's entry in an e2e or development build only", () => {
+  it("takes the working folder as the root when the configuration names none", () => {
+    const config = hooks(pageAssets()).call(
+      "config",
+      CLIENT_BUILD,
+      {},
+      { mode: "production", command: "build" },
+    ) as {
+      environments: {
+        client: {
+          build: { rolldownOptions: { input: Record<string, string> } };
+        };
+      };
+    };
+    expect(
+      config.environments.client.build.rolldownOptions.input["page-map"],
+    ).toBe(join(process.cwd(), "src/client/map.ts"));
+  });
+
+  it("adds the style guide's entry in an e2e or development build only", () => {
     for (const mode of ["e2e", "development"]) {
-      const guided = hooks(pageAssets());
-      guided.call("configResolved", CLIENT_BUILD, {
-        root: "/repo/packages/web",
-        mode,
-      });
-      guided.call("buildStart", CLIENT_BUILD);
-      expect(guided.emitted, mode).toContainEqual({
-        type: "chunk",
-        id: "/repo/packages/web/src/client/design.ts",
-        name: "page-design",
-      });
+      expect(clientInputs(mode)["page-design"], mode).toBe(
+        "/repo/packages/web/src/client/design.ts",
+      );
     }
     for (const mode of ["production", "staging"]) {
-      const plain = hooks(pageAssets());
-      plain.call("configResolved", CLIENT_BUILD, {
-        root: "/repo/packages/web",
-        mode,
-      });
-      plain.call("buildStart", CLIENT_BUILD);
-      expect(JSON.stringify(plain.emitted), mode).not.toContain("design");
+      expect(Object.keys(clientInputs(mode)), mode).not.toContain(
+        "page-design",
+      );
     }
   });
 

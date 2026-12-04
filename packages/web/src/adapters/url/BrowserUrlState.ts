@@ -63,7 +63,7 @@ function defaultDocument(): UrlStateDocument | undefined {
  *   `serialiseUrlHash`, wait for 300 ms of quiet so a drag is one update, and
  *   change the address with `history.replaceState` only, never `pushState`, so
  *   the back button is never spammed. The path and query string are kept, and
- *   so is `history.state`, which React Router stores its position in. A write
+ *   so is `history.state`. A write
  *   that would not change the hash does nothing.
  *
  *   A pending write is applied at once when the page is hidden or leaves

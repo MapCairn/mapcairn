@@ -10,7 +10,7 @@
  *
  * Exempt surfaces are the ones documented in DESIGN.md: the tokens file, the
  * engine style file, committed basemap assets and map style definitions, tests
- * and fixtures, and build output. The inline script in `packages/web/src/root.tsx`
+ * and fixtures, and build output. The inline script in `packages/web/src/app/themeBootstrap.ts`
  * is a string, so it needs no exemption: no rule here reads inside a string
  * except for colour and selector patterns, and the markup of a Lit template.
  */
@@ -91,9 +91,6 @@ export const LIVE_REGION_DIRS = [
   "packages/map/src/ui/StatusMessage/",
   "packages/web/src/parts/LiveRegions/",
 ];
-
-/** The directories that may size or stroke an icon in JSX: the host's own `Icon`. */
-export const ICON_SIZING_DIRS = ["packages/web/src/parts/Icon/"];
 
 /** Directories that may construct adapters and call `createServices`. */
 export const ADAPTER_WIRING_DIRS = [
