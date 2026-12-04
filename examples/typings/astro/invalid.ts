@@ -2,4 +2,6 @@
 // Copyright MapCairn contributors
 type MapProps = astroHTML.JSX.IntrinsicElements["mapcairn-map"];
 
-export const props: MapProps = { zomm: 9 };
+export const misspeltProperty: MapProps = { zomm: 9 };
+export const wrongTheme: MapProps = { theme: "blue" };
+export const wrongZoom: MapProps = { zoom: true };

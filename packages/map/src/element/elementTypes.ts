@@ -273,7 +273,7 @@ export type MapCairnMapProps<Tag extends HTMLElement = MapCairnMapElement> = {
 } & Partial<Pick<Tag, Extract<MapCairnMapPropertyName, keyof Tag>>>;
 
 /** The properties of the element a template sets, as opposed to what it reads or calls. */
-type MapCairnMapPropertyName =
+export type MapCairnMapPropertyName =
   | "services"
   | "messageStore"
   | "basemaps"

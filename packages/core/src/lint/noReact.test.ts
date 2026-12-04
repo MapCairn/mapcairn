@@ -178,12 +178,12 @@ describe("findReactOffenders", () => {
     const repo = repoWith(
       { sdk: { devDependencies: { "@types/react": "^19.0.0" } } },
       {
-        "sdk/src/browser/reactJsx.ts":
+        "sdk/src/browser/elementTypes.ts":
           'export type A = import("react").HTMLAttributes<Element>;',
       },
     );
     expect(findReactOffenders(repo)).toEqual({
-      imports: ["sdk/src/browser/reactJsx.ts: react"],
+      imports: ["sdk/src/browser/elementTypes.ts: react"],
       manifests: ["sdk: devDependencies: @types/react"],
     });
   });

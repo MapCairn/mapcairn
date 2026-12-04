@@ -8,6 +8,7 @@ export type {
   MapCairnMapElement,
   MapCairnMapElementClass,
   MapCairnMapEventMap,
+  MapCairnMapPropertyName,
   MapCairnMapProps,
 } from "./elementTypes";
 export { MountMapError, type MountMapErrorKind } from "./MountMapError";

@@ -104,8 +104,9 @@ export interface MapCairnMapEventMap {
     "mapcairn-view-change": CustomEvent<ViewState>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "MapCairnMapPropertyName" needs to be exported by the entry point index.d.ts
-//
+// @public
+export type MapCairnMapPropertyName = "services" | "messageStore" | "basemaps" | "layers" | "languages" | "notes" | "privacyHref" | "about" | "creditsLink" | "engineNotice" | "tour" | "regionId" | "mainLandmark" | "view";
+
 // @public
 export type MapCairnMapProps<Tag extends HTMLElement = MapCairnMapElement> = {
     latitude?: number | string;

@@ -44,9 +44,9 @@ Once the map has drawn, `map.map` is its handle, with `setView`, `update`, `choo
 
 ## Typed use in a framework
 
-`<mapcairn-map>` is a standard custom element, so it works wherever HTML and JavaScript run, with or without these types. They only make a framework's template checker accept the tag and check what you give it. The element's own types are `MapCairnMapElement` and `MapCairnMapEventMap`, and `MapCairnMapProps` is the attributes and properties a template can set, all from `@mapcairn/sdk`. A page that uses the browser route imports `MapCairnMapElement` from `@mapcairn/sdk/browser` and passes it as the type argument: `MapCairnMapProps<MapCairnMapElement>`. Plain TypeScript, DOM and Lit code need nothing more: importing `@mapcairn/sdk/browser` (or its `element` entry) adds `mapcairn-map` to `HTMLElementTagNameMap`, so `document.querySelector("mapcairn-map")` is typed.
+`<mapcairn-map>` is a standard custom element, so it works wherever HTML and JavaScript run, with or without these types. They only make a framework's template checker accept the tag and check what you give it. The element's own types are `MapCairnMapElement` and `MapCairnMapEventMap`, and `MapCairnMapProps` is the attributes and properties a template can set, all from `@mapcairn/sdk`. A page on the browser route takes `MapCairnMapElement` and `MapCairnMapEventMap` from `@mapcairn/sdk/browser` in the declarations below instead, and writes `MapCairnMapProps<MapCairnMapElement>` wherever one says `MapCairnMapProps`; CI compiles the React declaration that way. Plain TypeScript, DOM and Lit code need nothing more: importing `@mapcairn/sdk/browser` (or its `element` entry) adds `mapcairn-map` to `HTMLElementTagNameMap`, so `document.querySelector("mapcairn-map")` is typed.
 
-For a framework with a JSX or template type that can be extended, save the declaration for yours as a `.d.ts` file in your project. CI type-checks each one against React 19, Preact 11, Solid 2, Vue 3, Svelte 5, Astro 7 and Qwik 1, and checks that a misspelt property is refused. It compiles TypeScript files that use the types, not the frameworks' own template compilers or language servers, so a `.vue`, `.svelte` or `.astro` file is checked by your editor's tooling against the same types. A `.d.ts` file that augments a framework's module needs that framework installed, which a project that uses it has.
+For a framework with a JSX or template type that can be extended, save the declaration for yours as a `.d.ts` file in your project. CI type-checks each one against React 19, Preact 11, Solid 2, Vue 3, Svelte 5, Astro 7 and Qwik 1, and checks that a misspelt property, a wrong value for `theme`, `zoom`, `services` and `about`, and a misspelt field of an event's `detail` are refused. TypeScript does not check a hyphenated JSX attribute that a declaration lacks, so in React, Preact, Solid and Qwik a misspelt event name or `region-id` is not refused; Vue and Svelte refuse a misspelt event name. It compiles TypeScript files that use the types, not the frameworks' own template compilers or language servers, so a `.vue`, `.svelte` or `.astro` file is checked by your editor's tooling against the same types. A `.d.ts` file that augments a framework's module needs that framework installed, which a project that uses it has.
 
 React. Events are `on` and the event's name, and React 19 sets the properties on the element once it is defined, so load the element before the first render.
 
@@ -108,7 +108,7 @@ declare module "preact" {
 }
 ```
 
-Solid. A plain attribute is written as an attribute, so the element's properties take `prop:` (`prop:services={services}`) and the events take `on:`.
+Solid. A plain attribute is written as an attribute, so the element's properties take `prop:` (`prop:services={services}`, which Solid's runtime source handles) and the events take `on:`, which is assumed from Solid's naming and not confirmed for Solid 2. CI checks the types, not that Solid delivers an event under that name.
 
 ```ts no-check whole source="examples/typings/solid/mapcairn-map.d.ts"
 import type {
@@ -169,7 +169,7 @@ declare module "vue" {
 }
 ```
 
-Svelte. Properties are set on the element when it has them. Events are `on:mapcairn-click` or, in Svelte 5, `onmapcairn-click`.
+Svelte. Properties are set on the element when it has them. The event forms, `on:mapcairn-click` and `onmapcairn-click`, are assumed from Svelte's event naming and not confirmed for a name with a hyphen; CI checks the types, not that Svelte delivers an event under either.
 
 ```ts no-check whole source="examples/typings/svelte/mapcairn-map.d.ts"
 import type {
@@ -220,7 +220,7 @@ declare global {
 }
 ```
 
-Qwik. Qwik serialises what a component renders, so only attributes reach the element: set the properties from a `ref`. Events take the form `on-mapcairn-click$`.
+Qwik. Qwik serialises what a component renders, so only attributes reach the element: set the properties from a `ref`. The event form `on-mapcairn-click$` is assumed from Qwik's `on<event>$` naming and not confirmed for an event name with a hyphen; CI checks the types, not that Qwik delivers an event under that name.
 
 ```ts no-check whole source="examples/typings/qwik/mapcairn-map.d.ts"
 import type { QwikIntrinsicElements } from "@builder.io/qwik";

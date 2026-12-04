@@ -18,6 +18,10 @@ export function CityMap(props: { services: MapCairnMapProps["services"] }) {
         link: { href: "https://example.org", label: "The city" },
       }}
       onmapcairn-click={(event) => event.detail.lat.toFixed(2)}
+      onmapcairn-view-change={(event) => event.detail.zoom.toFixed(2)}
+      onmapcairn-feature-tap={(event) => event.detail.hits.length}
+      onmapcairn-error={(event) => event.detail.message}
+      onmapcairn-notice-action={(event) => event.detail.notice}
     />
   );
 }

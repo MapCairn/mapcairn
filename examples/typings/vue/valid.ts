@@ -2,15 +2,16 @@
 // Copyright MapCairn contributors
 import type { GlobalComponents } from "vue";
 
-type MapProps = InstanceType<GlobalComponents["mapcairn-map"]>["$props"];
+type MapInstance = InstanceType<GlobalComponents["mapcairn-map"]>;
 
-export const props: MapProps = {
+export const props: MapInstance["$props"] = {
   latitude: -33.9,
   longitude: "18.4",
   zoom: 9,
   tools: "search measure",
   "region-id": "map",
   "main-landmark": true,
+  theme: "dark",
   about: {
     heading: "About",
     text: "A map of the city.",
@@ -18,7 +19,38 @@ export const props: MapProps = {
   },
 };
 
-export const emit: InstanceType<GlobalComponents["mapcairn-map"]>["$emit"] = (
-  _event,
-  payload,
-) => payload;
+declare const emit: MapInstance["$emit"];
+
+emit(
+  "mapcairn-click",
+  new CustomEvent("mapcairn-click", { detail: { lat: 1, lng: 2 } }),
+);
+emit(
+  "mapcairn-view-change",
+  new CustomEvent("mapcairn-view-change", {
+    detail: { center: { lat: 1, lng: 2 }, zoom: 3, bearing: 0 },
+  }),
+);
+emit(
+  "mapcairn-notice-action",
+  new CustomEvent("mapcairn-notice-action", { detail: { notice: "engine" } }),
+);
+
+/** A handler that reads each event's `detail`, as a listener on `$el` does. */
+export function listen(map: MapInstance["$el"]): void {
+  map.addEventListener("mapcairn-click", (event) =>
+    event.detail.lat.toFixed(2),
+  );
+  map.addEventListener("mapcairn-view-change", (event) =>
+    event.detail.zoom.toFixed(2),
+  );
+  map.addEventListener(
+    "mapcairn-feature-tap",
+    (event) => event.detail.hits.length,
+  );
+  map.addEventListener("mapcairn-error", (event) => event.detail.message);
+  map.addEventListener(
+    "mapcairn-notice-action",
+    (event) => event.detail.notice,
+  );
+}
