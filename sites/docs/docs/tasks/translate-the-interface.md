@@ -9,7 +9,7 @@ description: Change the words the interface shows, or offer a choice of language
 
 Put the interface from [Get started](../get-started.md) in your own words, with the search box and the other controls translated, and offer two languages with a way to switch between them.
 
-The code uses [`createMessageCatalogue`](../api/core/createMessageCatalogue.md), [`EN_GB_CATALOGUE`](../api/core/EN_GB_CATALOGUE.md) and the element's `languages` property. This page describes the element, which is in releases after `0.2.0`, not in `0.2.0` or any earlier release.
+The code uses [`createMessageCatalogue`](../api/core/createMessageCatalogue.md), [`EN_GB_CATALOGUE`](../api/core/EN_GB_CATALOGUE.md) and the element's `languages` property. This page describes the element, which is in `0.3.0`.
 
 ## How the words are held
 

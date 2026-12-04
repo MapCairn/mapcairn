@@ -72,7 +72,7 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 
 ## Use one language of your own
 
-A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. The element is in releases after `0.2.0`; `0.2.0`'s `ServicesProvider` instructions are replaced in [Migrate from 0.2.0 to the map element](migrate-to-the-element.md). [Translate the interface](../tasks/translate-the-interface.md) builds a whole app around this:
+A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. The element is in `0.3.0`; `0.2.0`'s `ServicesProvider` instructions are replaced in [Migrate from 0.2.0 to the map element](migrate-to-the-element.md). [Translate the interface](../tasks/translate-the-interface.md) builds a whole app around this:
 
 ```ts check
 import {

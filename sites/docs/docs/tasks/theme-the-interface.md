@@ -7,7 +7,7 @@ description: Give the interface one brand accent, your own font and corners with
 
 # Theme the interface
 
-Give the interface from [Get started](../get-started.md) your brand with one generated stylesheet that uses [`createThemeStylesheet`](../api/theme/createThemeStylesheet.md). The stylesheet is plain CSS, so it works the same for the `<mapcairn-map>` element, which is in releases after `0.2.0`, not in `0.2.0` or any earlier release.
+Give the interface from [Get started](../get-started.md) your brand with one generated stylesheet that uses [`createThemeStylesheet`](../api/theme/createThemeStylesheet.md). The stylesheet is plain CSS, so it works the same for the `<mapcairn-map>` element, which is in `0.3.0`.
 
 ## Brand the map
 

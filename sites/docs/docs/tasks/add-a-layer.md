@@ -9,7 +9,7 @@ description: Describe a raster tile layer as data, give it to the map element an
 
 Add a raster tile layer to the map from [Get started](../get-started.md): defined as data, listed in Map options with a switch and an opacity control, turned on from a button of your own too, with its credit in the corner of the map.
 
-The code uses the [`TileLayerDefinition`](../api/core/TileLayerDefinition.md) type, [`emptyLayerCatalogue`](../api/core/emptyLayerCatalogue.md) and the element's [`layersState`](../api/map/MapLayersState.md) and `setLayerEnabled`. This page describes the element, which is in releases after `0.2.0`, not in `0.2.0` or any earlier release.
+The code uses the [`TileLayerDefinition`](../api/core/TileLayerDefinition.md) type, [`emptyLayerCatalogue`](../api/core/emptyLayerCatalogue.md) and the element's [`layersState`](../api/map/MapLayersState.md) and `setLayerEnabled`. This page describes the element, which is in `0.3.0`.
 
 ## What a layer is
 
