@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { ReadingDirection } from "@mapcairn/core";
+import type {
+  DevicePreferencesValue,
+  ReadingDirection,
+  SearchProvider,
+  Settings,
+} from "@mapcairn/core";
 import { usePreferences, useSearchProvider, useSettings } from "../../services";
 import { useAnyStandIn } from "../../services/standIns";
 import type { DirectionsPartServices } from "./directionsPart";
@@ -12,16 +17,38 @@ export type DirectionsServiceReads = Omit<
   "centre" | "direction"
 >;
 
-/** Reads what the Directions panel takes from the services, in one place. Read it inside the services. */
-export function useDirectionsServiceReads(): DirectionsServiceReads {
-  const { settings } = useSettings();
-  const { reducedMotion } = usePreferences();
+/** What {@link directionsServiceReadsOf} reads from the services. */
+export interface DirectionsServiceInputs {
+  readonly settings: Pick<Settings, "units">;
+  readonly preferences: Pick<DevicePreferencesValue, "reducedMotion">;
+  readonly searchProvider: SearchProvider;
+  /** Whether the search port only stands in for one. */
+  readonly searchIsStandIn: boolean;
+}
+
+/** Works out what the Directions panel takes from the services, in one place. */
+export function directionsServiceReadsOf({
+  settings,
+  preferences,
+  searchProvider,
+  searchIsStandIn,
+}: DirectionsServiceInputs): DirectionsServiceReads {
   return {
     units: settings.units,
-    reducedMotion,
-    searchProvider: useSearchProvider(),
-    hasPlaceSearch: !useAnyStandIn("search"),
+    reducedMotion: preferences.reducedMotion,
+    searchProvider,
+    hasPlaceSearch: !searchIsStandIn,
   };
+}
+
+/** Reads what the Directions panel takes from the services, in one place. Read it inside the services. */
+export function useDirectionsServiceReads(): DirectionsServiceReads {
+  return directionsServiceReadsOf({
+    settings: useSettings().settings,
+    preferences: usePreferences(),
+    searchProvider: useSearchProvider(),
+    searchIsStandIn: useAnyStandIn("search"),
+  });
 }
 
 /**

@@ -30,6 +30,65 @@ export interface SheetPartServices {
   readonly export: ExportPartServices;
 }
 
+/** What {@link sheetPartServicesOf} works the sheet's parts out from. */
+export interface SheetPartInputs {
+  readonly map: ExportPartServices["map"];
+  readonly catalogue: BasemapPartServices["catalogue"];
+  readonly unavailable: BasemapPartServices["unavailable"];
+  readonly clearUnavailable: () => void;
+  readonly search: PinPartServices["search"];
+  readonly clipboard: PinPartServices["clipboard"];
+  /** Whether the clipboard port only stands in for one. */
+  readonly clipboardIsStandIn: boolean;
+  /** Whether the search port only stands in for one. */
+  readonly searchIsStandIn: boolean;
+  readonly finePointer: boolean;
+  readonly settings: SettingsPartServices["settings"];
+  readonly update: SettingsPartServices["update"];
+  readonly persistent: boolean;
+  /** The languages the host offers, or undefined for none. */
+  readonly languages: readonly LanguageOption[] | undefined;
+  readonly languageLoad: SettingsPartServices["languageLoad"];
+  readonly direction: SettingsPartServices["direction"];
+}
+
+/**
+ * Works out what the sheet's parts take from the services, the device and the
+ * map, for each part. A port that only stands in would answer and do nothing,
+ * so nothing that reaches it is offered.
+ */
+export function sheetPartServicesOf(
+  inputs: SheetPartInputs,
+): SheetPartServices {
+  const { settings, update, finePointer } = inputs;
+  return {
+    basemap: {
+      catalogue: inputs.catalogue,
+      unavailable: inputs.unavailable,
+      clearUnavailable: inputs.clearUnavailable,
+    },
+    pin: {
+      search: inputs.search,
+      clipboard: inputs.clipboard,
+      canCopy: !inputs.clipboardIsStandIn,
+      canLookUp: !inputs.searchIsStandIn,
+    },
+    help: { finePointer },
+    settings: {
+      theme: settings.theme,
+      setTheme: (choice) => update({ theme: choice }),
+      settings,
+      update,
+      persistent: inputs.persistent,
+      finePointer,
+      offered: inputs.languages ?? NO_LANGUAGES,
+      languageLoad: inputs.languageLoad,
+      direction: inputs.direction,
+    },
+    export: { map: inputs.map },
+  };
+}
+
 /**
  * Reads what the sheet's parts take from the services, in one place, so the
  * parts themselves read no context. Read it inside the services. `map` is the
@@ -39,34 +98,23 @@ export interface SheetPartServices {
 export function useSheetPartServices(
   map: ExportPartServices["map"],
 ): SheetPartServices {
-  const catalogue = useBasemaps();
   const { unavailable, clear } = useBasemapAvailability();
-  const search = useSearchProvider();
-  const clipboard = useClipboard();
-  // A port that only stands in would answer and do nothing, so offer nothing
-  // that reaches it.
-  const canCopy = !useAnyStandIn("clipboard");
-  const canLookUp = !useAnyStandIn("search");
-  const { finePointer } = usePreferences();
   const { settings, update, persistent } = useSettings();
-  const offered = useLanguages()?.languages ?? NO_LANGUAGES;
-  const languageLoad = useLanguageLoad();
-  const direction = useReadingDirection();
-  return {
-    basemap: { catalogue, unavailable, clearUnavailable: () => clear() },
-    pin: { search, clipboard, canCopy, canLookUp },
-    help: { finePointer },
-    settings: {
-      theme: settings.theme,
-      setTheme: (choice) => update({ theme: choice }),
-      settings,
-      update,
-      persistent,
-      finePointer,
-      offered,
-      languageLoad,
-      direction,
-    },
-    export: { map },
-  };
+  return sheetPartServicesOf({
+    map,
+    catalogue: useBasemaps(),
+    unavailable,
+    clearUnavailable: () => clear(),
+    search: useSearchProvider(),
+    clipboard: useClipboard(),
+    clipboardIsStandIn: useAnyStandIn("clipboard"),
+    searchIsStandIn: useAnyStandIn("search"),
+    finePointer: usePreferences().finePointer,
+    settings,
+    update,
+    persistent,
+    languages: useLanguages()?.languages,
+    languageLoad: useLanguageLoad(),
+    direction: useReadingDirection(),
+  });
 }

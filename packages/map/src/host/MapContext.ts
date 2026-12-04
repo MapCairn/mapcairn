@@ -63,18 +63,18 @@ export interface MapContextValue {
    */
   readonly onUserZoom: (listener: () => void) => () => void;
   /**
-   * The name the host gave this map (`MapView`'s `label`), or undefined. The
+   * The name the host gave this map (the `label` option), or undefined. The
    * interface adds it to the names of its landmarks.
    */
   readonly label?: string;
 }
 
-/** The map context. Provided by `MapView`; read it with {@link useMap}. */
+/** The map context. Provided by the React test harnesses; read it with {@link useMap}. */
 export const MapContext = createContext<MapContextValue | null>(null);
 
 /**
- * Returns the live map. Throws outside a `MapView`, because a missing map is a
- * wiring bug, not a runtime condition.
+ * Returns the live map. Throws outside a provider of the map, because a
+ * missing map is a wiring bug, not a runtime condition.
  */
 export function useMap(): MapContextValue {
   const value = useContext(MapContext);

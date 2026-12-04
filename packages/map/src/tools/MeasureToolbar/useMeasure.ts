@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { LatLng, UnitSystem } from "@mapcairn/core";
+import type { LatLng, MessageCatalogue, UnitSystem } from "@mapcairn/core";
 import { useSessionSnapshot } from "../../hooks/useSessionSnapshot";
 import { useMessages } from "../../services";
 import {
@@ -52,7 +52,19 @@ export function useMeasureOf(
   units: UnitSystem,
 ): UseMeasure {
   const messages = useMessages();
-  const snapshot = useSessionSnapshot(session);
+  return readMeasure(session, useSessionSnapshot(session), units, messages);
+}
+
+/**
+ * What {@link useMeasureOf} returns, for a reader that is not React: the
+ * snapshot the session holds now, worded in `units` and `messages`.
+ */
+export function readMeasure(
+  session: MeasureSession,
+  snapshot: ReturnType<MeasureSession["getSnapshot"]>,
+  units: UnitSystem,
+  messages: MessageCatalogue,
+): UseMeasure {
   return {
     ...snapshot,
     readout: measureReadout(snapshot, units, messages),

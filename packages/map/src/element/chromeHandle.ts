@@ -458,6 +458,7 @@ export function createMountedChrome(
         return;
       }
       destroyed = true;
+      live = undefined;
       stopFeedback();
       feedback.dispose();
       zoom.dispose();

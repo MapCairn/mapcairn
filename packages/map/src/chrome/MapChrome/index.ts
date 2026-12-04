@@ -18,4 +18,3 @@ export {
   type ChromeState,
   createChromeSession,
 } from "./chromeSession";
-export { useChromeState } from "./useChromeState";

@@ -11,6 +11,7 @@ import {
   type ViewState,
 } from "@mapcairn/core";
 import { visuallyHidden } from "../ui/VisuallyHidden/VisuallyHidden.css";
+import { landmarkName } from "./landmarkName";
 import { createLongPress, type MapLongPressEvent } from "./longPress";
 import * as styles from "./MapView.css";
 import {
@@ -24,7 +25,6 @@ import {
   runKeyAction,
 } from "./mapKeys";
 import { createPointerPosition } from "./pointerPosition";
-import { landmarkName } from "./useLandmarkName";
 
 /** The pointer shown over the map: grab for panning, crosshair while measuring. */
 export type MapCursor = "grab" | "crosshair";
@@ -126,9 +126,8 @@ const LOADING_TEST_ID = "map-loading";
  * stop of the map, the slot the engine draws in, the thin loading track and
  * the hidden keyboard instructions, with the engine's life
  * (`createMapEngineSession`), the keys, the long-press and the pointer
- * position wired to it. An owner lends it a container, as React's
- * `MapView` does with an empty one where the chrome puts the map, and the
- * chrome element will with its own.
+ * position wired to it. An owner lends it a container: the chrome element's
+ * own box, where the chrome puts the map.
  *
  * @remarks
  * - Keyboard and long-press are implemented here once, against the adapter;

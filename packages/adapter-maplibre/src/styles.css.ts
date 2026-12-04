@@ -8,8 +8,8 @@
  * that resolves the package's source gets them from its own vanilla-extract
  * plugin, and any other host from `styles.css`.
  *
- * Every rule is prefixed with `[data-map-host]`, the attribute `MapView` puts
- * on the map region. The MapLibre adapter loads the engine stylesheet later
+ * Every rule is prefixed with `[data-map-host]`, the attribute the map region puts
+ * on itself. The MapLibre adapter loads the engine stylesheet later
  * and dynamically, and a later rule wins a specificity tie, so each rule here
  * is kept at least one attribute selector more specific than the engine rule
  * it overrides. No `!important` is needed. Selectors checked against
@@ -24,7 +24,7 @@
  * Touch: `touch-action` is left to MapLibre (`.maplibregl-touch-drag-pan`,
  * `.maplibregl-touch-zoom-rotate`); the region itself is `touch-action: none`.
  *
- * Cursor: `MapView` owns the cursor (grab, grabbing while pressed, crosshair
+ * Cursor: the map region owns the cursor (grab, grabbing while pressed, crosshair
  * while measuring), so engine elements inherit it instead of setting their own.
  */
 import { mapOverlayTokens, tokens } from "@mapcairn/theme";

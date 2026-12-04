@@ -149,6 +149,38 @@ describe("createMountSessions", () => {
 
       expect(polite(sessions)).toMatch(/^Harbour: Location found/);
     });
+
+    it("starts an assertive announcement with the label too", () => {
+      const { sessions } = setup("Harbour");
+
+      sessions.announce("Search failed", { priority: "assertive" });
+
+      expect(sessions.live.getTexts().assertive).toBe("Harbour: Search failed");
+    });
+
+    it("keeps two maps' announcements apart, each with its own label, and says the same words once for each", async () => {
+      const first = setup("Pine").sessions;
+      const second = setup("Heather").sessions;
+
+      first.announce("3 results");
+      second.announce("3 results");
+      await vi.advanceTimersByTimeAsync(THROTTLE_MS);
+
+      expect(polite(first)).toBe("Pine: 3 results");
+      expect(polite(second)).toBe("Heather: 3 results");
+    });
+
+    it("drops the same words said twice by one map, and keeps a kept message that follows", async () => {
+      const { sessions } = setup("Pine");
+
+      sessions.announce("Same");
+      await vi.advanceTimersByTimeAsync(THROTTLE_MS);
+      sessions.announce("Same");
+      sessions.announce("Kept", { keep: true });
+      await vi.advanceTimersByTimeAsync(THROTTLE_MS);
+
+      expect(polite(sessions)).toBe("Pine: Kept");
+    });
   });
 
   describe("the language", () => {
