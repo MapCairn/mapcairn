@@ -6,7 +6,7 @@ import {
   PAGE_ENTRY_FILES,
   type PageAssets,
   type PageAssetsByEntry,
-} from "../src/server/pageAssets.ts";
+} from "../src/server/pageAssets";
 
 /** What the Worker imports to learn the assets of each page's client entry. */
 export const PAGE_ASSETS_MODULE = "virtual:mapcairn/page-assets";
