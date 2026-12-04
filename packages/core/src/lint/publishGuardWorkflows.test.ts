@@ -355,7 +355,7 @@ describe("release.yml", () => {
     );
   });
 
-  it("checks the digests before it publishes, uses an npm that supports trusted publishing, installs the pinned one without scripts, and has its own group for the version", () => {
+  it("checks the digests before it publishes, stops unless the npm supports trusted publishing, installs nothing, and has its own group for the version", () => {
     const job = npmJobLines(readFileSync(file, "utf8")).join("\n");
     expect(job).toContain(
       'tarballs.mjs check release "$DIGESTS" "$NOTES_DIGEST"',
@@ -364,9 +364,8 @@ describe("release.yml", () => {
       job.indexOf('tarballs.mjs check release "$DIGESTS" "$NOTES_DIGEST"'),
     ).toBeLessThan(job.indexOf("npm publish"));
     expect(job).toContain("required=11.5.1");
-    expect(job).toContain(
-      'npm install --global --ignore-scripts "npm@$wanted"',
-    );
+    expect(job).not.toContain("npm install");
+    expect(job).toMatch(/cannot do trusted publishing[^\n]*\n\s+exit 1/);
     expect(job.indexOf("required=11.5.1")).toBeLessThan(
       job.indexOf("npm publish"),
     );
@@ -374,6 +373,20 @@ describe("release.yml", () => {
       /concurrency:\n\s+group: release-npm-\$\{\{ needs\.verify\.outputs\.version \}\}\n\s+cancel-in-progress: false/,
     );
     expect(job).not.toContain("and are exactly the four tarballs");
+  });
+
+  it("attaches the signed provenance bundle of the attestation to the GitHub Release, after the tarballs are attested", () => {
+    const job = jobLinesOf(readFileSync(file, "utf8"), "github-release").join(
+      "\n",
+    );
+    expect(job).toContain("id: attest");
+    expect(job).toContain("steps.attest.outputs.bundle-path");
+    expect(job.indexOf("steps.attest.outputs.bundle-path")).toBeLessThan(
+      job.indexOf("gh release create"),
+    );
+    expect(job).toMatch(
+      /gh release create "v\$VERSION" release\/\*\.tgz release\/\*\.sigstore\.json /,
+    );
   });
 
   it("puts the dry run of a rehearsal in a job with no environment and no OIDC token, so only a real publish ever waits for an approval", () => {
