@@ -28,7 +28,7 @@ import {
   mountOn,
 } from "./elementTestHarness";
 import type { MapCairnOptions } from "./types";
-import { ZOOM_ANNOUNCE_DELAY_MS } from "./useZoomAnnouncement";
+import { ZOOM_ANNOUNCE_DELAY_MS } from "./zoomAnnouncement";
 
 afterEach(() => {
   vi.useRealTimers();

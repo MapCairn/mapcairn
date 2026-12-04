@@ -7,4 +7,3 @@ export * from "./focusTargets";
 export * from "./MapChrome";
 export * from "./MapReadout";
 export * from "./Sheet";
-export * from "./useFocusTargets";

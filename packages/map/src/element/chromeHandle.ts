@@ -3,6 +3,7 @@
 import {
   type BasemapCatalogue,
   creditsLine,
+  type DevicePreferencesValue,
   type MessageCatalogue,
 } from "@mapcairn/core";
 import {
@@ -85,11 +86,7 @@ export interface MountedChromeLive {
     readonly units: ChromeSlotInputs["units"];
   };
   /** The preferences the chrome reads. */
-  readonly preferences: {
-    readonly finePointer: boolean;
-    readonly reducedMotion: boolean;
-    readonly online: boolean;
-  };
+  readonly preferences: DevicePreferencesValue;
   readonly routingCredits: ChromeSlotInputs["routingCredits"];
   readonly searchProvider: ChromeSlotInputs["searchProvider"];
   readonly suggestionProvider: ChromeSlotInputs["suggestionProvider"];
@@ -138,13 +135,15 @@ function createWhenChanged() {
   let last: readonly unknown[] | undefined;
   let cleanup: (() => void) | undefined;
   return {
-    run(deps: readonly unknown[], step: () => (() => void) | undefined): void {
+    run(deps: readonly unknown[], step: () => unknown): void {
       if (last?.every((value, index) => Object.is(value, deps[index]))) {
         return;
       }
       last = deps;
       cleanup?.();
-      cleanup = step() ?? undefined;
+      const result = step();
+      cleanup =
+        typeof result === "function" ? (result as () => void) : undefined;
     },
     stop(): void {
       last = undefined;

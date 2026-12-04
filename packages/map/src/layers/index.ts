@@ -14,4 +14,3 @@ export type {
 } from "./selectionResolve";
 export * from "./useDataLayers";
 export * from "./useFeatureSelection";
-export * from "./useIdentifyFeedback";
