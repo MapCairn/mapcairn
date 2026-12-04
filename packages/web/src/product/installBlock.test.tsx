@@ -21,10 +21,10 @@ const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
 
 /** What each package manager is asked to install, every one with the peers. */
 const COMMANDS = [
-  ["npm", "npm install @mapcairn/sdk react react-dom maplibre-gl"],
-  ["pnpm", "pnpm add @mapcairn/sdk react react-dom maplibre-gl"],
-  ["yarn", "yarn add @mapcairn/sdk react react-dom maplibre-gl"],
-  ["bun", "bun add @mapcairn/sdk react react-dom maplibre-gl"],
+  ["npm", "npm install @mapcairn/sdk maplibre-gl"],
+  ["pnpm", "pnpm add @mapcairn/sdk maplibre-gl"],
+  ["yarn", "yarn add @mapcairn/sdk maplibre-gl"],
+  ["bun", "bun add @mapcairn/sdk maplibre-gl"],
 ] as const;
 
 const SDK_MANIFEST = JSON.parse(
@@ -63,12 +63,12 @@ describe("the install commands", () => {
 
   it("names the peers the umbrella package requires, with the lowest versions it allows", () => {
     expect(Object.keys(SDK_MANIFEST.peerDependencies)).toEqual(
-      expect.arrayContaining(["react", "react-dom", "maplibre-gl"]),
+      expect.arrayContaining(["maplibre-gl"]),
     );
-    expect(SDK_MANIFEST.peerDependencies.react).toBe("^19.0.0");
+    expect(Object.keys(SDK_MANIFEST.peerDependencies)).not.toContain("react");
     expect(SDK_MANIFEST.peerDependencies["maplibre-gl"]).toBe("^6.18.0");
     expect(lineToText(INSTALL_REQUIREMENTS)).toBe(
-      "It adds the SDK and its three peers. Needs React 19, maplibre-gl 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
+      "It adds the SDK and its one peer. Needs maplibre-gl 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
     );
   });
 });
@@ -108,7 +108,7 @@ describe("the install block on the page", () => {
 
   it("says what the SDK needs, in one line under the block", () => {
     render(<ProductPage release={RELEASE} />);
-    const line = screen.getByText(/^It adds the SDK and its three peers/);
+    const line = screen.getByText(/^It adds the SDK and its one peer/);
     expect(line.textContent).toBe(lineToText(INSTALL_REQUIREMENTS));
     expect(
       installGroup().compareDocumentPosition(line) &
@@ -191,7 +191,7 @@ describe("the install commands in the text twins", () => {
 
   it("/index.md says what the SDK needs under the commands", async () => {
     expect(await markdownLoader().text()).toContain(
-      "It adds the SDK and its three peers. Needs React 19, `maplibre-gl` 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
+      "It adds the SDK and its one peer. Needs `maplibre-gl` 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
     );
   });
 });
