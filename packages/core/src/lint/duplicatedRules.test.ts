@@ -322,6 +322,7 @@ describe("the coverage floors", () => {
         "harmony/scan",
         "licenceHeaders",
         "moved-guides-check",
+        "noReact",
         "plans-check",
         "portability-check",
         "qualityBarCheck",

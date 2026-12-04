@@ -74,7 +74,7 @@ export default defineConfig({
         // The guard scripts hold the line floor one by one, so a healthy
         // group average cannot hide one without tests (#937, #978). Add a
         // script here when its own tests reach 80%.
-        "scripts/{apiBreakingCheck,apiReports,buildSdk,entryPoint,harmony/scan,licenceHeaders,moved-guides-check,plans-check,portability-check,qualityBarCheck,agents/{web-guidance,port,thread,docs-refs,guardWrites}}.mjs":
+        "scripts/{apiBreakingCheck,apiReports,buildSdk,entryPoint,harmony/scan,licenceHeaders,moved-guides-check,noReact,plans-check,portability-check,qualityBarCheck,agents/{web-guidance,port,thread,docs-refs,guardWrites}}.mjs":
           { lines: 80, perFile: true },
         // The host sits a little lower on branches because its layout and
         // touch-gesture code is also covered by Playwright, not only by jsdom.
