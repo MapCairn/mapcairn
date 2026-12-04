@@ -27,10 +27,7 @@ const TEST_SUPPORT =
 
 /**
  * Type-only modules that npm installs from `@types`, and that the SDK's
- * declared dependencies must therefore include. `react` is not mapped:
- * React is a peer, and a host that compiles TypeScript with React already
- * has `@types/react` for its own code, so the packages keep it as a
- * devDependency rather than ask for a second copy.
+ * declared dependencies must therefore include.
  */
 const TYPES_PACKAGES: Readonly<Record<string, string>> = {
   geojson: "@types/geojson",
@@ -157,11 +154,6 @@ const BUILT_ENTRY_POINTS: Readonly<
       types: "./dist/browser-element.d.ts",
       default: "./dist/browser-element.js",
     },
-    "./browser/react-jsx": {
-      [SOURCE_CONDITION]: "./src/browser/reactJsx.ts",
-      types: "./dist/browserReactJsx.d.ts",
-      default: "./dist/browserReactJsx.js",
-    },
   },
 };
 
@@ -277,27 +269,18 @@ function importedPackages(file: string): Set<string> {
   return found;
 }
 
-/** The file that augments the types of `react`, and so may name it with only `@types/react` installed. */
-const REACT_TYPINGS_FILE = "reactJsx.ts";
-
 /**
  * The packages a source file may import: those the package declares, plus the
- * build-time ones for a stylesheet module and the type-only ones for the React
- * typings file.
+ * build-time ones for a stylesheet module.
  */
 function allowedImports(
   file: string,
   declared: ReadonlySet<string>,
   buildTime: readonly string[],
-  typesOnly: readonly string[],
 ): ReadonlySet<string> {
-  if (file.endsWith(".css.ts")) {
-    return new Set([...declared, ...buildTime]);
-  }
-  if (file.endsWith(REACT_TYPINGS_FILE)) {
-    return new Set([...declared, ...typesOnly]);
-  }
-  return declared;
+  return file.endsWith(".css.ts")
+    ? new Set([...declared, ...buildTime])
+    : declared;
 }
 
 describe("SDK package manifests", () => {
@@ -315,17 +298,9 @@ describe("SDK package manifests", () => {
       const buildTime = Object.keys(manifest.devDependencies ?? {}).filter(
         (dependency) => dependency.startsWith("@vanilla-extract/"),
       );
-      // The umbrella's `react-jsx` typings augment `react`, whose types are a
-      // development dependency there; no other file may import it.
-      const typesOnly = Object.hasOwn(
-        manifest.devDependencies ?? {},
-        "@types/react",
-      )
-        ? ["react"]
-        : [];
       const missing = new Set<string>();
       for (const file of sourceFiles(name)) {
-        const allowed = allowedImports(file, declared, buildTime, typesOnly);
+        const allowed = allowedImports(file, declared, buildTime);
         for (const imported of importedPackages(file)) {
           if (!allowed.has(imported)) {
             missing.add(`${imported} (imported by ${file})`);
@@ -428,11 +403,12 @@ describe("SDK package manifests", () => {
   );
 
   it.each(BUILT_PACKAGES)(
-    "@mapcairn/%s takes React from the host, as a peer",
+    "@mapcairn/%s asks for no React, as a dependency or a peer",
     (name) => {
       const manifest = manifestOf(name);
       for (const shared of ["react", "react-dom"]) {
         expect(manifest.dependencies ?? {}).not.toHaveProperty(shared);
+        expect(manifest.peerDependencies ?? {}).not.toHaveProperty(shared);
       }
     },
   );

@@ -88,15 +88,11 @@ describe("the files of @mapcairn/sdk/browser", () => {
 
   // The declaration sharing between entry points once reached a bundle's type
   // through a name the root also exports, and shipped its placeholder.
-  it("import, in each of their declarations, nothing but their own files and React", () => {
-    for (const file of [
-      "browser.d.ts",
-      "browser-element.d.ts",
-      "browserReactJsx.d.ts",
-    ]) {
+  it("import, in each of their declarations, nothing but their own files", () => {
+    for (const file of ["browser.d.ts", "browser-element.d.ts"]) {
       expect(
         specifiersOf(read(file)).filter(
-          (specifier) => !specifier.startsWith(".") && specifier !== "react",
+          (specifier) => !specifier.startsWith("."),
         ),
         file,
       ).toEqual([]);

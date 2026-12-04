@@ -12,11 +12,10 @@ import {
 
 /**
  * What a TypeScript project sees of `<mapcairn-map>`, from the built
- * declarations: the tag name map is in the main declarations, and the JSX
- * entry is opt-in. API Extractor drops a `declare global` and a `declare
- * module` block, so `scripts/declarationBlocks.mjs` adds them back; these
- * tests are what says it worked. Each case is compiled by `tsc` in a folder
- * under the package, so `react` and its types resolve as they do for a project.
+ * declarations: the tag name map is in the main declarations. API Extractor
+ * drops a `declare global` block, so `scripts/declarationBlocks.mjs` adds it
+ * back; these tests are what says it worked. Each case is compiled by `tsc` in
+ * a folder under the package, so the package resolves as it does for a project.
  */
 
 const REPO = path.resolve(
@@ -57,7 +56,7 @@ function diagnosticsOf(
     path.join(path.dirname(WORK), `.typings-${cases}-`),
   );
   try {
-    writeFileSync(path.join(folder, "checked.tsx"), source);
+    writeFileSync(path.join(folder, "checked.ts"), source);
     writeFileSync(
       path.join(folder, "tsconfig.json"),
       JSON.stringify({
@@ -65,14 +64,13 @@ function diagnosticsOf(
           target: "ES2022",
           module: resolution === "bundler" ? "ESNext" : "Node16",
           moduleResolution: resolution === "bundler" ? "Bundler" : "Node16",
-          jsx: "react-jsx",
           lib: ["ES2022", "DOM"],
           strict: true,
           noEmit: true,
           skipLibCheck: false,
-          types: ["react"],
+          types: [],
         },
-        files: ["checked.tsx"],
+        files: ["checked.ts"],
       }),
     );
     const result = spawnSync(
@@ -113,53 +111,6 @@ element.addEventListener("mapcairn-click", (event) => event.detail.nope);
 `);
     expect(problems.join("\n")).toContain("'zoom' does not exist");
     expect(problems.join("\n")).toContain("'nope' does not exist");
-  });
-});
-
-describe("the JSX entry", { timeout: TSC_TIMEOUT_MS }, () => {
-  const usage = `import "@mapcairn/sdk/browser";
-export const page = <mapcairn-map zoom={5} theme="dark" tools="measure settings" className="map" />;
-`;
-
-  it("is needed before JSX accepts the tag", () => {
-    expect(diagnosticsOf(usage).join("\n")).toContain(
-      "'mapcairn-map' does not exist on type 'JSX.IntrinsicElements'",
-    );
-  });
-
-  it("makes JSX accept the tag with its attributes", () => {
-    expect(
-      diagnosticsOf(`import "@mapcairn/sdk/browser/react-jsx";\n${usage}`),
-    ).toEqual([]);
-  });
-
-  it("still refuses a theme that is not one", () => {
-    expect(
-      diagnosticsOf(`import "@mapcairn/sdk/browser/react-jsx";
-export const page = <mapcairn-map theme="blue" />;
-`),
-    ).toEqual([expect.stringContaining('"blue"')]);
-  });
-
-  it("types the properties and the events, and refuses a payload field that is not there", () => {
-    const base = `import "@mapcairn/sdk/browser/react-jsx";
-export const page = (
-  <mapcairn-map
-    services={{}}
-    layers={[]}
-    view={{ center: { lat: 1, lng: 2 }, zoom: 3, bearing: 0 }}
-    onmapcairn-click={(event) => event.detail.lat.toFixed()}
-    onmapcairn-view-change={(event) => event.detail.zoom.toFixed()}
-    onmapcairn-error={(event) => event.detail.message}
-  />
-);
-`;
-    expect(diagnosticsOf(base)).toEqual([]);
-    const wrong = diagnosticsOf(
-      base.replace("event.detail.lat.toFixed()", "event.detail.nope"),
-    );
-    expect(wrong).toHaveLength(1);
-    expect(wrong[0]).toContain("'nope' does not exist");
   });
 });
 
@@ -212,73 +163,6 @@ describe("what the build appends to the declarations", () => {
           interface HTMLElementTagNameMap {
               /** The map element: see {@link MapCairnMapElement}. */
               "mapcairn-map": MapCairnMapElement;
-          }
-      }
-      "
-    `);
-  });
-
-  it("is the JSX entry's augmentation of react, which names the element's types from the main entry", () => {
-    expect(read("browserReactJsx.d.ts")).toMatchInlineSnapshot(`
-      "/**
-       * Lets TypeScript accept the \`mapcairn-map\` tag in JSX. A React project that
-       * wants it adds one line in any file the project compiles:
-       * \`import "@mapcairn/sdk/browser/react-jsx";\`. Load the element with
-       * \`import "@mapcairn/sdk/browser/element";\` before the app renders, because
-       * React sets an object as an attribute, which reads as text, on an element that
-       * is not defined yet. Keep the objects you pass as \`services\`, \`layers\`,
-       * \`basemaps\` and \`languages\` the same from one render to the next, because a
-       * new one with other data draws the map again, and so does a change of
-       * \`regionId\`, \`mainLandmark\` (or their attributes), \`notes\`, \`privacyHref\`,
-       * \`about\`, \`creditsLink\`, \`engineNotice\` or \`tour\`.
-       * @packageDocumentation
-       */
-
-      export { }
-
-      import type { MapCairnMapElement, MapCairnMapEventMap, MountMapOptions } from "./browser.js";
-      declare module "react" {
-          namespace JSX {
-              interface IntrinsicElements {
-                  "mapcairn-map": import("react").DetailedHTMLProps<import("react").HTMLAttributes<MapCairnMapElement>, MapCairnMapElement> & {
-                      /** The attributes of the element, as JSX takes them: a number may be written as text. */
-                      latitude?: number | string;
-                      longitude?: number | string;
-                      zoom?: number | string;
-                      bearing?: number | string;
-                      basemap?: string;
-                      /** A theme choice: \`"light"\`, \`"dark"\` or \`"system"\`. */
-                      theme?: MountMapOptions["theme"];
-                      label?: string;
-                      language?: string;
-                      /** The tool names, separated by spaces. */
-                      tools?: string;
-                      /** The id of the map region, for a skip link that points at it. */
-                      "region-id"?: string;
-                      /** Present: the map is wrapped in the page's \`main\` landmark. */
-                      "main-landmark"?: boolean | "";
-                      /** The properties of the element, which React sets on it once it is defined. */
-                      services?: MapCairnMapElement["services"];
-                      basemaps?: MapCairnMapElement["basemaps"];
-                      layers?: MapCairnMapElement["layers"];
-                      languages?: MapCairnMapElement["languages"];
-                      notes?: MapCairnMapElement["notes"];
-                      privacyHref?: MapCairnMapElement["privacyHref"];
-                      about?: MapCairnMapElement["about"];
-                      creditsLink?: MapCairnMapElement["creditsLink"];
-                      engineNotice?: MapCairnMapElement["engineNotice"];
-                      tour?: MapCairnMapElement["tour"];
-                      regionId?: MapCairnMapElement["regionId"];
-                      mainLandmark?: MapCairnMapElement["mainLandmark"];
-                      view?: MapCairnMapElement["view"];
-                      /** The element's events: React listens for the event named after \`on\`. */
-                      "onmapcairn-view-change"?: (event: MapCairnMapEventMap["mapcairn-view-change"]) => void;
-                      "onmapcairn-click"?: (event: MapCairnMapEventMap["mapcairn-click"]) => void;
-                      "onmapcairn-feature-tap"?: (event: MapCairnMapEventMap["mapcairn-feature-tap"]) => void;
-                      "onmapcairn-error"?: (event: MapCairnMapEventMap["mapcairn-error"]) => void;
-                      "onmapcairn-notice-action"?: (event: MapCairnMapEventMap["mapcairn-notice-action"]) => void;
-                  };
-              }
           }
       }
       "
