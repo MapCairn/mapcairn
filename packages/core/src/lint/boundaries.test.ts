@@ -488,14 +488,14 @@ describe("Biome rules", () => {
   );
 
   const files: Record<string, string> = {
-    "packages/map/src/ui/Example/imports.tsx": lines(
+    "packages/web/src/Example/imports.tsx": lines(
       'import * as Phosphor from "@phosphor-icons/react";',
       'import Default from "@phosphor-icons/react";',
       'import { Dyn } from "@phosphor-icons/react/dist/ssr";',
       'import { FaBeer } from "react-icons/fa";',
       "export const x = [Phosphor, Default, Dyn, FaBeer];",
     ),
-    "packages/map/src/ui/Example/goodImports.tsx": lines(
+    "packages/web/src/Example/goodImports.tsx": lines(
       'import { MagnifyingGlass } from "@phosphor-icons/react";',
       "export const x = MagnifyingGlass;",
     ),
@@ -560,7 +560,7 @@ describe("Biome rules", () => {
       "  return 2;",
       "}",
     ),
-    "packages/map/src/host/quality.tsx": lines(
+    "packages/web/src/host/quality.tsx": lines(
       "export const leaked = (count: number) => <p>{count && <b>x</b>}</p>;",
     ),
     "packages/map/src/host/old.ts": lines(
@@ -579,7 +579,7 @@ describe("Biome rules", () => {
       'import { a } from "./cycleA";',
       "export const b = () => a;",
     ),
-    "packages/map/src/host/Prop.tsx": lines(
+    "packages/web/src/host/Prop.tsx": lines(
       "export function Prop(props: { a: number }) {",
       "  props.a = 2;",
       "  return <p>{props.a}</p>;",
@@ -665,7 +665,7 @@ describe("Biome rules", () => {
   });
 
   it.each([
-    ["noRestrictedImports", "packages/map/src/ui/Example/imports.tsx"],
+    ["noRestrictedImports", "packages/web/src/Example/imports.tsx"],
     ["noInlineStyles", "packages/map/src/ui/Example/a11y.tsx"],
     ["useKeyWithClickEvents", "packages/map/src/ui/Example/a11y.tsx"],
     ["noStaticElementInteractions", "packages/map/src/ui/Example/a11y.tsx"],
@@ -689,10 +689,10 @@ describe("Biome rules", () => {
     ["noShadow", "packages/map/src/host/quality.ts"],
     ["noFloatingPromises", "packages/map/src/host/quality.ts"],
     ["useExhaustiveSwitchCases", "packages/map/src/host/quality.ts"],
-    ["noLeakedRender", "packages/map/src/host/quality.tsx"],
+    ["noLeakedRender", "packages/web/src/host/quality.tsx"],
     ["noDeprecatedImports", "packages/map/src/host/useOld.ts"],
     ["noImportCycles", "packages/map/src/host/cycleA.ts"],
-    ["noReactPropAssignments", "packages/map/src/host/Prop.tsx"],
+    ["noReactPropAssignments", "packages/web/src/host/Prop.tsx"],
     ["noDuplicateDependencies", "packages/map/package.json"],
     [
       "usePlaywrightValidDescribeCallback",
@@ -711,14 +711,13 @@ describe("Biome rules", () => {
 
   it("flags namespace, default, dynamic and other icon imports separately", () => {
     const rows = findings.filter(
-      (f) =>
-        f === "noRestrictedImports: packages/map/src/ui/Example/imports.tsx",
+      (f) => f === "noRestrictedImports: packages/web/src/Example/imports.tsx",
     );
     expect(rows.length).toBeGreaterThanOrEqual(4);
   });
 
   it.each([
-    "packages/map/src/ui/Example/goodImports.tsx",
+    "packages/web/src/Example/goodImports.tsx",
     "packages/map/src/ui/Example/goodA11y.tsx",
     "packages/web/src/adapters/x/globals.ts",
     "packages/map/src/host/globals.test.ts",
