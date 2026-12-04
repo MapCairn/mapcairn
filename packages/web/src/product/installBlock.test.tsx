@@ -5,9 +5,6 @@ import path from "node:path";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { loader as markdownLoader } from "../routes/index.md";
-import { loader as llmsLoader } from "../routes/llms.txt";
-import { loader as fullLoader } from "../routes/llms-full.txt";
 import { ProductPage } from "./ProductPage";
 import {
   INSTALL_COMMAND,
@@ -15,6 +12,7 @@ import {
   INSTALL_REQUIREMENTS,
   lineToText,
 } from "./productContent";
+import { fullLoader, llmsLoader, markdownLoader } from "./textFileResponses";
 
 /** A release for the page to name, as the route's loader gives it. */
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;

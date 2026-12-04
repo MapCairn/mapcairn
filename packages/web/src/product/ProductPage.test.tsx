@@ -9,9 +9,6 @@ import { describe, expect, it } from "vitest";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
 import { DOCS_URL } from "../constants/siteConfig";
-import { loader as markdownLoader } from "../routes/index.md";
-import { loader as llmsLoader } from "../routes/llms.txt";
-import { loader as fullLoader } from "../routes/llms-full.txt";
 import { CAPTURE_SUBJECTS, CAPTURE_THEMES } from "./captureSubjects";
 import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
 import { ProductPage } from "./ProductPage";
@@ -36,6 +33,7 @@ import {
   plateCreditsText,
   REPOSITORY_PAGES,
 } from "./productContent";
+import { fullLoader, llmsLoader, markdownLoader } from "./textFileResponses";
 
 const REPO = "https://github.com/MapCairn/mapcairn";
 const MASTODON = "https://en.osm.town/@mapcairn";

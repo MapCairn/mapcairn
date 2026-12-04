@@ -1,0 +1,319 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import testAssets from "../../workers/testPageAssets";
+import { SECURITY_HEADERS } from "../constants/securityHeaders";
+import { type AppDependencies, createApp } from "./app";
+import { TEXT_ROUTES } from "./textRoutes";
+
+const reactRouter = vi.fn(async (_request: Request) => new Response("router"));
+
+/** The app over stand-ins for the build's assets and React Router. */
+function app(overrides: Partial<AppDependencies> = {}) {
+  return createApp({
+    pageAssets: testAssets,
+    reactRouter,
+    mode: "production",
+    development: false,
+    ...overrides,
+  });
+}
+
+/** A request to the app. */
+function get(
+  path: string,
+  init: RequestInit = {},
+  instance = app(),
+): Promise<Response> | Response {
+  return instance.fetch(new Request(`https://mapcairn.com${path}`, init));
+}
+
+/** The nonce a response's policy carries. */
+function policyNonce(response: Response): string | undefined {
+  return response.headers
+    .get("Content-Security-Policy")
+    ?.match(/'nonce-([^']+)'/)?.[1];
+}
+
+/** The nonces on a page's scripts. */
+function scriptNonces(html: string): string[] {
+  return [...html.matchAll(/<script[^>]* nonce="([^"]+)"/g)].map(
+    (match) => match[1] ?? "",
+  );
+}
+
+let consoleError: ReturnType<typeof vi.spyOn>;
+
+beforeEach(() => {
+  reactRouter.mockClear();
+  consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("the privacy page", () => {
+  it("is HTML, never cached without revalidation, with the security headers and a policy that carries the page's nonce", async () => {
+    const response = await get("/privacy");
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("text/html");
+    expect(response.headers.get("Cache-Control")).toBe("no-cache");
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+      if (name !== "Content-Security-Policy") {
+        expect(response.headers.get(name), name).toBe(value);
+      }
+    }
+    const nonce = policyNonce(response);
+    expect(nonce).toBeDefined();
+    expect(scriptNonces(await response.text())).toEqual([nonce]);
+  });
+
+  it("uses a fresh nonce for each request", async () => {
+    const first = await get("/privacy");
+    const second = await get("/privacy");
+
+    expect(policyNonce(first)).not.toBe(policyNonce(second));
+  });
+
+  it("starts in English, links its entry and styles, and has Afrikaans in a template", async () => {
+    const html = await (await get("/privacy")).text();
+
+    expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(html).toContain('<html lang="en-GB" dir="ltr">');
+    expect(html).toContain("<title>Privacy policy | MapCairn</title>");
+    expect(html).toContain(`src="${testAssets.privacy.script}"`);
+    expect(html).toContain(`href="${testAssets.privacy.css[0]}"`);
+    expect(html).toContain(
+      '<template data-language="af" data-title="Privaatheidsbeleid | MapCairn">',
+    );
+    expect(html).toContain("The site sets no cookies.");
+  });
+
+  it("answers HEAD with the headers and no body", async () => {
+    const response = await get("/privacy", { method: "HEAD" });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("text/html");
+    expect(await response.text()).toBe("");
+  });
+
+  it("answers any other method with 405 and Allow, and does not log it", async () => {
+    for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
+      const response = await get("/privacy", { method });
+      expect(response.status, method).toBe(405);
+      expect(response.headers.get("Allow"), method).toBe("GET, HEAD");
+    }
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it("is served on a redirected hostname only after the redirect, never from there", async () => {
+    const response = await app().fetch(
+      new Request("https://www.mapcairn.com/privacy"),
+    );
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get("Location")).toBe(
+      "https://mapcairn.com/privacy",
+    );
+  });
+});
+
+describe("the text files", () => {
+  it.each(TEXT_ROUTES)(
+    "$path is served with its type and cached",
+    async (route) => {
+      const response = await get(route.path);
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("Content-Type")).toBe(route.contentType);
+      expect(response.headers.get("Cache-Control")).toBe(
+        "public, max-age=3600",
+      );
+      expect(await response.text()).toBe(route.body);
+      expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    },
+  );
+
+  it.each(TEXT_ROUTES)(
+    "$path answers a POST with 405 and Allow",
+    async (route) => {
+      const response = await get(route.path, { method: "POST", body: "x" });
+
+      expect(response.status).toBe(405);
+      expect(response.headers.get("Allow")).toBe("GET, HEAD");
+      expect(reactRouter).not.toHaveBeenCalled();
+    },
+  );
+
+  it("serves the product page as Markdown without handing it to React Router", async () => {
+    const response = await get("/index.md");
+
+    expect(await response.text()).toMatch(/^# /);
+    expect(reactRouter).not.toHaveBeenCalled();
+  });
+});
+
+describe("the paths React Router serves", () => {
+  it.each([
+    "/",
+    "/map",
+    "/log-error",
+    "/_root.data",
+    "/map.data",
+    "/__manifest",
+  ])("hands %s to it, with the request unchanged", async (path) => {
+    const request = new Request(`https://mapcairn.com${path}`);
+    const response = await app().fetch(request);
+
+    expect(await response.text()).toBe("router");
+    expect(reactRouter).toHaveBeenCalledExactlyOnceWith(request);
+  });
+
+  it("hands it a POST to a page it serves, so it gives its own answer", async () => {
+    await get("/", { method: "POST", body: "{}" });
+
+    expect(reactRouter).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives its response the security headers it lacks, and keeps the policy it set", async () => {
+    reactRouter.mockResolvedValueOnce(
+      new Response("x", {
+        headers: { "Content-Security-Policy": "default-src 'nonce-abc'" },
+      }),
+    );
+
+    const response = await get("/map");
+
+    expect(response.headers.get("Content-Security-Policy")).toBe(
+      "default-src 'nonce-abc'",
+    );
+    expect(response.headers.get("Strict-Transport-Security")).toBe(
+      SECURITY_HEADERS["Strict-Transport-Security"],
+    );
+  });
+
+  it("serves the style guide in an e2e or development build only", async () => {
+    for (const mode of ["e2e", "development"]) {
+      reactRouter.mockClear();
+      await get("/design", {}, app({ mode }));
+      await get("/design/two-maps", {}, app({ mode }));
+      await get("/design/host-theme/ink", {}, app({ mode }));
+      expect(reactRouter, mode).toHaveBeenCalledTimes(3);
+    }
+    reactRouter.mockClear();
+    const response = await get("/design", {}, app({ mode: "production" }));
+    expect(response.status).toBe(404);
+    expect(reactRouter).not.toHaveBeenCalled();
+  });
+});
+
+describe("a path nobody serves", () => {
+  it("shows the not-found page in 404, with a nonce, the security headers and a way back to the map, and logs nothing", async () => {
+    const response = await get("/this-route-does-not-exist");
+    const html = await response.text();
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Content-Type")).toBe("text/html");
+    expect(response.headers.get("Cache-Control")).toBe("no-cache");
+    expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(scriptNonces(html)).toEqual([policyNonce(response)]);
+    expect(html).toContain('data-testid="error-page"');
+    expect(html).toContain("<h1");
+    expect(html).toContain("Page not found");
+    expect(html).toContain('href="/map"');
+    expect(html).toContain(`src="${testAssets.error.script}"`);
+    expect(html).toContain('<template data-language="af">');
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(reactRouter).not.toHaveBeenCalled();
+  });
+
+  it("is not found for any method, and for the scanner probes a site gets", async () => {
+    for (const path of ["/.env", "/.git/config", "/wp-admin", "/phpinfo.php"]) {
+      expect((await get(path)).status, path).toBe(404);
+    }
+    expect((await get("/nothing", { method: "POST", body: "x" })).status).toBe(
+      404,
+    );
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it("is not found for a path that merely starts like one the Worker serves", async () => {
+    for (const path of [
+      "/privacy/x",
+      "/privacy.html",
+      "/robots.txt/x",
+      "/maps",
+    ]) {
+      expect((await get(path)).status, path).toBe(404);
+    }
+  });
+
+  it("falls back to plain text, still logged, when the not-found page cannot be drawn", async () => {
+    const response = await get("/nothing", {}, app({ pageAssets: null }));
+
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe("Not Found");
+    expect(consoleError).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a failure the Worker did not expect", () => {
+  it("logs it and shows the error page with Reload in 500", async () => {
+    reactRouter.mockRejectedValueOnce(new Error("boom"));
+
+    const response = await get("/map");
+    const html = await response.text();
+
+    expect(response.status).toBe(500);
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("Error: boom"),
+    );
+    expect(html).toContain("data-reload");
+    expect(html).not.toContain("boom");
+    expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(scriptNonces(html)).toEqual([policyNonce(response)]);
+  });
+
+  it("fails each page request, naming the page, when the build made no assets", async () => {
+    const response = await get("/privacy", {}, app({ pageAssets: null }));
+
+    expect(response.status).toBe(500);
+    expect(await response.text()).toBe("Internal Server Error");
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('page assets of "privacy"'),
+    );
+  });
+});
+
+describe("the dev server", () => {
+  it("relaxes the policy for it only", async () => {
+    const dev = await get("/privacy", {}, app({ development: true }));
+    const built = await get("/privacy");
+
+    expect(dev.headers.get("Content-Security-Policy")).toContain(
+      "style-src 'self' 'unsafe-inline'",
+    );
+    expect(built.headers.get("Content-Security-Policy")).toContain(
+      "style-src 'self';",
+    );
+  });
+
+  it("loads Vite's client with the nonce before the entry", async () => {
+    const dev = {
+      ...testAssets,
+      privacy: { ...testAssets.privacy, dev: true },
+    };
+    const response = await get("/privacy", {}, app({ pageAssets: dev }));
+    const html = await response.text();
+
+    expect(scriptNonces(html)).toEqual([
+      policyNonce(response),
+      policyNonce(response),
+    ]);
+    expect(html.indexOf("/@vite/client")).toBeLessThan(
+      html.indexOf(testAssets.privacy.script),
+    );
+  });
+});

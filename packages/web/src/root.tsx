@@ -19,14 +19,12 @@ import {
 import { ErrorPage } from "./app/ErrorPage";
 import { isScriptless } from "./app/scriptlessPage";
 import { THEME_BOOTSTRAP_SCRIPT } from "./app/themeBootstrap";
-import { buildPageMeta } from "./buildPageMeta";
 import { reportCaughtError } from "./composition/errorReporting";
 import { BRAND_COLOUR } from "./constants/brandColour";
-import { PRODUCT_DESCRIPTION, SITE_URL } from "./constants/siteConfig";
 import { SITE_LINKS } from "./headLinks";
 import { DEFAULT_LANGUAGE, OFFERED_LANGUAGES } from "./i18n/hostLanguages";
 import { fixedPageLanguage } from "./i18n/pageLanguage";
-import { jsonLdGraph, websiteNode } from "./structuredData";
+import { siteTags } from "./siteTags";
 
 /**
  * React Router route module export: the site's own title and meta tags, for a
@@ -34,14 +32,7 @@ import { jsonLdGraph, websiteNode } from "./structuredData";
  * own `meta`, which replaces these (see `buildPageMeta`). They are read by
  * crawlers and link previews, so they stay English.
  */
-export const meta: MetaFunction = () =>
-  buildPageMeta({
-    title: "MapCairn",
-    description: PRODUCT_DESCRIPTION,
-    url: `${SITE_URL}/`,
-    image: "product",
-    structuredData: jsonLdGraph([websiteNode()]),
-  });
+export const meta: MetaFunction = () => siteTags();
 
 /**
  * React Router route module export: the font preload, icons and manifest,

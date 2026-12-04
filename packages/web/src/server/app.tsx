@@ -1,0 +1,163 @@
+/** @jsxImportSource hono/jsx */
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import { Hono } from "hono";
+import { generateNonce } from "../constants/securityHeaders";
+import { PRIVACY_PATH } from "../constants/siteConfig";
+import { answerHealth, HEALTH_PATH } from "../healthCheck";
+import { describeServerError } from "../serverErrors";
+import { offeredCatalogues } from "./catalogues";
+import { redirectMovedPage } from "./movedPages";
+import type {
+  PageAssets,
+  PageAssetsByEntry,
+  PageEntryName,
+} from "./pageAssets";
+import { ErrorDocument } from "./pages/ErrorDocument";
+import { PrivacyDocument } from "./pages/PrivacyDocument";
+import { reactRouterPaths } from "./reactRouterPaths";
+import { type JsxElement, renderDocument } from "./render";
+import { pageResponse, withSecurityHeaders } from "./response";
+import { TEXT_ROUTES, textResponse } from "./textRoutes";
+
+/** What {@link createApp} needs from the build and the platform. */
+export interface AppDependencies {
+  /** The client entries' assets, or null where the build made none (a misbuilt Worker, which fails each page request). */
+  readonly pageAssets: PageAssetsByEntry | null;
+  /** Answers a request for a path React Router still serves. */
+  readonly reactRouter: (request: Request) => Promise<Response>;
+  /** The build's mode (`production`, `development`, `e2e`), which decides whether the style guide is served. */
+  readonly mode: string;
+  /** Whether this is the Vite dev server, which the page policy is relaxed for. */
+  readonly development: boolean;
+}
+
+/** The methods a page or file the Worker serves answers. */
+const READ_METHODS = "GET, HEAD";
+
+const METHOD_NOT_ALLOWED = 405;
+const NOT_FOUND = 404;
+const SERVER_ERROR = 500;
+
+/**
+ * The Worker's app: it answers `/health`, redirects a page that has moved,
+ * serves the pages and text files it renders itself, hands React Router the
+ * paths still on it (`reactRouterPaths`) and answers anything else with the
+ * not-found page.
+ *
+ * @remarks Order matters. `/health` is answered first, so no redirect, nonce
+ *   or not-found handling can reach it. A redirect carries no security headers,
+ *   as before. Every other response gets `SECURITY_HEADERS` where it has none of
+ *   its own, so a page's per-request policy survives. A path the Worker serves
+ *   answers GET and HEAD and gives any other method a 405 with `Allow`; a 404
+ *   and a 405 are expected answers and are not logged. A thrown error is the
+ *   last-resort net: logged, and answered with the error page in 500 (or, if
+ *   that cannot be drawn, with plain text). React Router's own `handleError`
+ *   and `onError` log loader, action and render errors before they reach it.
+ */
+export function createApp(deps: AppDependencies): Hono {
+  const app = new Hono();
+
+  const assetsFor = (entry: PageEntryName): PageAssets => {
+    const assets = deps.pageAssets?.[entry];
+    if (assets === undefined) {
+      throw new Error(
+        `The page assets of "${entry}" are missing from this build.`,
+      );
+    }
+    return assets;
+  };
+
+  /** Renders a document element as the response of a page. */
+  const page = async (
+    element: (nonce: string) => JsxElement,
+    status = 200,
+  ): Promise<Response> => {
+    const nonce = generateNonce();
+    return pageResponse(await renderDocument(element(nonce)), {
+      nonce,
+      development: deps.development,
+      status,
+    });
+  };
+
+  const errorPage = async (
+    kind: "not-found" | "unexpected",
+    status: number,
+  ): Promise<Response> => {
+    const catalogues = await offeredCatalogues();
+    return page(
+      (nonce) => (
+        <ErrorDocument
+          kind={kind}
+          nonce={nonce}
+          assets={assetsFor("error")}
+          catalogues={catalogues}
+        />
+      ),
+      status,
+    );
+  };
+
+  app.all(HEALTH_PATH, (c) => withSecurityHeaders(answerHealth(c.req.raw)));
+
+  app.use("*", async (c, next) => {
+    const redirect = redirectMovedPage(c.req.raw);
+    if (redirect) {
+      return redirect;
+    }
+    await next();
+  });
+
+  app.use("*", async (c, next) => {
+    await next();
+    c.res = withSecurityHeaders(c.res);
+  });
+
+  const notAllowed = () =>
+    new Response(null, {
+      status: METHOD_NOT_ALLOWED,
+      headers: { Allow: READ_METHODS },
+    });
+
+  app.get(PRIVACY_PATH, async () => {
+    const catalogues = await offeredCatalogues();
+    return page((nonce) => (
+      <PrivacyDocument
+        nonce={nonce}
+        assets={assetsFor("privacy")}
+        catalogues={catalogues}
+      />
+    ));
+  });
+  app.all(PRIVACY_PATH, notAllowed);
+
+  for (const route of TEXT_ROUTES) {
+    app.get(route.path, () => textResponse(route));
+    app.all(route.path, notAllowed);
+  }
+
+  for (const path of reactRouterPaths(deps.mode)) {
+    app.all(path, (c) => deps.reactRouter(c.req.raw));
+  }
+
+  app.notFound(async () => {
+    try {
+      return await errorPage("not-found", NOT_FOUND);
+    } catch (error) {
+      console.error(describeServerError(error));
+      return new Response("Not Found", { status: NOT_FOUND });
+    }
+  });
+
+  app.onError(async (error) => {
+    console.error(describeServerError(error));
+    try {
+      return await errorPage("unexpected", SERVER_ERROR);
+    } catch {
+      return new Response("Internal Server Error", { status: SERVER_ERROR });
+    }
+  });
+
+  return app;
+}

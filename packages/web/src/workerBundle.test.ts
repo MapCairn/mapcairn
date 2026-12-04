@@ -10,12 +10,14 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bundleRoot = workerBundleRoot(webRoot) ?? "";
 
 /**
- * A ceiling for the whole bundle directory. The bundle is about 2.5 MB without
- * the map engine and 3.9 MB with it, so this catches the engine returning
- * under a chunk name that does not say "maplibre". Raise it on purpose, with a
- * reason, when the server code grows.
+ * A ceiling for the whole bundle directory. The bundle is about 3.0 MB without
+ * the map engine, and the engine adds more than the margin below, so this
+ * catches the engine returning under a chunk name that does not say
+ * "maplibre". Raise it on purpose, with a reason, when the server code grows:
+ * the Worker now also carries the Hono app and its JSX renderer, beside the
+ * React Router pages it still serves.
  */
-const MAX_BUNDLE_BYTES = 3_000_000;
+const MAX_BUNDLE_BYTES = 3_100_000;
 
 /**
  * The files the Cloudflare Vite plugin wrote for the Worker. The Worker only

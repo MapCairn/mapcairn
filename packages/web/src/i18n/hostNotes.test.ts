@@ -2,15 +2,9 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import {
-  createFakeServices,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-} from "@mapcairn/core";
-import { render } from "@testing-library/react";
+import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { PrivacyPage } from "../app/PrivacyPage";
-import { HostProvider } from "../host/HostProvider";
+import { privacyPageDom } from "../app/privacyPageDom";
 import { AF_CATALOGUE } from "./af";
 
 const SETTINGS_PRIVACY_NOTE = EN_GB_CATALOGUE["host.notes.privacy"];
@@ -28,17 +22,13 @@ function collapse(text: string): string {
 const policy = collapse(
   readFileSync(resolve(__dirname, "../../../../PRIVACY.md"), "utf8"),
 );
-const page = collapse(render(<PrivacyPage />).container.textContent ?? "");
+const page = collapse((await privacyPageDom()).textContent ?? "");
 const afPage = collapse(
-  render(
-    <HostProvider
-      services={createFakeServices({
-        messages: createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE),
-      })}
-    >
-      <PrivacyPage />
-    </HostProvider>,
-  ).container.textContent ?? "",
+  (
+    await privacyPageDom(
+      createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE),
+    )
+  ).textContent ?? "",
 );
 
 /**

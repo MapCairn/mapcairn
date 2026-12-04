@@ -84,24 +84,51 @@ describe("worker fetch handler", () => {
     );
   });
 
-  it("applies the full SECURITY_HEADERS, including the default Content-Security-Policy, on the 500 fallback response", async () => {
+  it("answers a thrown error with the error page in 500, with the security headers and a policy that carries a nonce", async () => {
     const { SECURITY_HEADERS } = await import(
       "../src/constants/securityHeaders"
     );
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const error = new Error("boom");
-    requestHandlerMock.mockRejectedValueOnce(error);
+    requestHandlerMock.mockRejectedValueOnce(new Error("boom"));
     const workerModule = await import("./app");
     const request = new Request("https://mapcairn.com/");
 
     const response = await workerModule.default.fetch(request);
 
+    expect(response.status).toBe(500);
     expect(response.headers.get("X-Content-Type-Options")).toBe(
       SECURITY_HEADERS["X-Content-Type-Options"],
     );
+    expect(response.headers.get("Content-Security-Policy")).toMatch(
+      /'nonce-[^']+'/,
+    );
+    expect(await response.text()).toContain('data-testid="error-page"');
+    vi.restoreAllMocks();
+  });
+
+  it("falls back to plain text, with the default policy, when the error page cannot be drawn", async () => {
+    const { SECURITY_HEADERS } = await import(
+      "../src/constants/securityHeaders"
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.resetModules();
+    vi.doMock("../src/server/catalogues", () => ({
+      offeredCatalogues: () => Promise.reject(new Error("no catalogues")),
+    }));
+    requestHandlerMock.mockRejectedValueOnce(new Error("boom"));
+    const workerModule = await import("./app");
+
+    const response = await workerModule.default.fetch(
+      new Request("https://mapcairn.com/"),
+    );
+
+    expect(response.status).toBe(500);
+    expect(await response.text()).toBe("Internal Server Error");
     expect(response.headers.get("Content-Security-Policy")).toBe(
       SECURITY_HEADERS["Content-Security-Policy"],
     );
+    vi.doUnmock("../src/server/catalogues");
+    vi.resetModules();
     vi.restoreAllMocks();
   });
 });
@@ -180,17 +207,19 @@ describe("worker /health", () => {
     expect(response.status).toBe(200);
   });
 
-  it("does not take a longer path for the endpoint", async () => {
+  it("does not take a longer path for the endpoint: it is not found, and no page is handed to React Router", async () => {
     const workerModule = await import("./app");
 
-    await workerModule.default.fetch(
+    const extra = await workerModule.default.fetch(
       new Request("https://mapcairn.com/health/extra"),
     );
-    await workerModule.default.fetch(
+    const longer = await workerModule.default.fetch(
       new Request("https://mapcairn.com/healthz"),
     );
 
-    expect(requestHandlerMock).toHaveBeenCalledTimes(2);
+    expect(extra.status).toBe(404);
+    expect(longer.status).toBe(404);
+    expect(requestHandlerMock).not.toHaveBeenCalled();
   });
 });
 

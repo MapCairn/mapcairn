@@ -3,15 +3,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Settings } from "@mapcairn/core";
-import { render, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LocalStorageSettingsStore } from "../adapters/settings/LocalStorageSettingsStore";
-import { LAST_UPDATED, PrivacyPage } from "./PrivacyPage";
-
-/** Collapses line wraps and runs of spaces, as the two copies wrap differently. */
-function collapse(text: string): string {
-  return text.replace(/\s+/g, " ").trim();
-}
+import { LAST_UPDATED } from "./PrivacyPage";
+import { collapse, heading, privacyPageDom } from "./privacyPageDom";
 
 /** The root `PRIVACY.md` as written. */
 const policyFile = readFileSync(
@@ -23,12 +18,15 @@ const policyFile = readFileSync(
 const policy = collapse(policyFile);
 
 /** The text of one `##` section of `PRIVACY.md`, collapsed. */
-function fileSection(heading: string): string {
-  const start = policyFile.indexOf(`## ${heading}\n`);
+function fileSection(title: string): string {
+  const start = policyFile.indexOf(`## ${title}\n`);
   expect(start).toBeGreaterThanOrEqual(0);
   const end = policyFile.indexOf("\n## ", start + 1);
   return collapse(policyFile.slice(start, end === -1 ? undefined : end));
 }
+
+/** The privacy page as the server writes it, in English. */
+const page = await privacyPageDom();
 
 /**
  * The text of the rendered page, collapsed. With no services above it the page
@@ -36,17 +34,14 @@ function fileSection(heading: string): string {
  * language `PRIVACY.md` is written in.
  */
 function pageText(): string {
-  return collapse(render(<PrivacyPage />).container.textContent ?? "");
+  return collapse(page.textContent ?? "");
 }
 
 /** The text of one section of the rendered page: its heading's next paragraph. */
-function pageSection(heading: string): string {
-  const { container } = render(<PrivacyPage />);
-  const title = within(container).getByRole("heading", {
-    name: heading,
-    level: 2,
-  });
-  return collapse(title.nextElementSibling?.textContent ?? "");
+function pageSection(name: string): string {
+  const title = heading(page, 2, name);
+  expect(title, name).not.toBeNull();
+  return collapse(title?.nextElementSibling?.textContent ?? "");
 }
 
 /** Asserts the page and `PRIVACY.md` both state this sentence. */
@@ -204,10 +199,10 @@ describe("the privacy policy's local storage list", () => {
   });
 
   it("says what each setting keeps, in the Local storage section of both copies", () => {
-    const page = pageSection("Local storage");
+    const onPage = pageSection("Local storage");
     const file = fileSection("Local storage");
     for (const words of Object.values(POLICY_WORDS)) {
-      expect(page).toContain(words);
+      expect(onPage).toContain(words);
       expect(file).toContain(words);
     }
   });

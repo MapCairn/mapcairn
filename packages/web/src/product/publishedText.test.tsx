@@ -4,9 +4,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { loader as markdownLoader } from "../routes/index.md";
-import { loader as llmsLoader } from "../routes/llms.txt";
-import { loader as fullLoader } from "../routes/llms-full.txt";
 import { meta } from "../routes/product";
 import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
 import { ProductPage } from "./ProductPage";
@@ -20,6 +17,7 @@ import {
   NPM_ACTION,
   REPOSITORY_PAGES,
 } from "./productContent";
+import { fullLoader, llmsLoader, markdownLoader } from "./textFileResponses";
 
 /** A release for the page to name, as the route's loader gives it. */
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PrivacyPage } from "./PrivacyPage";
+import { privacyPageDom } from "./privacyPageDom";
 
 /** The rendered markup with the build's class names removed, so only text, elements and attributes remain. */
 function markup(container: HTMLElement): string {
@@ -12,10 +11,8 @@ function markup(container: HTMLElement): string {
 }
 
 describe("PrivacyPage English markup", () => {
-  it("renders the same text, headings, lists and links as before the text moved into the catalogue", async () => {
-    const { container } = render(<PrivacyPage />);
-
-    await expect(markup(container)).toMatchFileSnapshot(
+  it("renders the same text, headings, lists and links as before the text moved into the catalogue and the page moved to the Worker", async () => {
+    await expect(markup(await privacyPageDom())).toMatchFileSnapshot(
       "./PrivacyPage.english.snap.html",
     );
   });

@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type {
@@ -5,7 +6,7 @@ import type {
   MessageKey,
   MessageParams,
 } from "@mapcairn/core";
-import { Fragment, type ReactNode } from "react";
+import type { Child } from "hono/jsx";
 
 /** Matches a `{name}` placeholder in a catalogue string, keeping the name. */
 const PLACEHOLDER = /\{(\w+)\}/g;
@@ -45,7 +46,7 @@ export interface MessagePartsProps {
   /** The catalogue key of the text, whose placeholders name the `parts`. */
   readonly messageKey: MessageKey;
   /** What to put in place of each `{name}` placeholder: a link, a `<code>` span. */
-  readonly parts: Readonly<Record<string, ReactNode>>;
+  readonly parts: Readonly<Record<string, Child>>;
 }
 
 /**
@@ -70,16 +71,11 @@ export function MessageParts({
   const pieces = splitAroundPlaceholders(messages.t(messageKey, untouched));
   return (
     <>
-      {pieces.map((piece, index) => {
-        const key = `${index}`;
-        if (typeof piece === "string") {
-          return <Fragment key={key}>{piece}</Fragment>;
-        }
-        const written = `{${piece.placeholder}}`;
-        return (
-          <Fragment key={key}>{parts[piece.placeholder] ?? written}</Fragment>
-        );
-      })}
+      {pieces.map((piece) =>
+        typeof piece === "string"
+          ? piece
+          : (parts[piece.placeholder] ?? `{${piece.placeholder}}`),
+      )}
     </>
   );
 }

@@ -40,6 +40,14 @@ const EXEMPT = new Map<string, string>([
     "root.tsx: __html is THEME_BOOTSTRAP_SCRIPT",
     "a constant script of this repository, allowed by its hash in the Content-Security-Policy",
   ],
+  [
+    "server/Document.tsx: __html is THEME_BOOTSTRAP_SCRIPT",
+    "a constant script of this repository, allowed by its hash in the Content-Security-Policy",
+  ],
+  [
+    "server/Document.tsx: __html is a call to jsonLdText",
+    "a data block that no browser runs, with every `<`, `>`, `&` and line separator written as a \\u escape by `jsonLdText` (`server/jsonLd.test.ts`), so it cannot close its own element",
+  ],
 ]);
 
 type Node = Record<string, unknown> & { type?: string };
