@@ -131,7 +131,7 @@ export interface MountedChromeHandle {
  * only when one of them is not the same as the last time: the effect of a
  * React hook, with no React.
  */
-function createWhenChanged() {
+export function createWhenChanged() {
   let last: readonly unknown[] | undefined;
   let cleanup: (() => void) | undefined;
   return {

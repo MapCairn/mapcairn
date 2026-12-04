@@ -197,7 +197,19 @@ function LoadedChrome({
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new chrome is made when these change, and the engine starts again with it.
   useEffect(() => {
     handle.current?.start();
-  }, [tags, session, region, controller]);
+  }, [
+    tags,
+    session,
+    region,
+    controller,
+    props.basemaps,
+    props.mainLandmark,
+    props.brand,
+    props.content,
+    props.tools,
+    props.hasLayers,
+    props.sheetServices,
+  ]);
 
   return <span ref={host} className={elementHost} />;
 }
