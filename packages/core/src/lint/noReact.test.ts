@@ -119,6 +119,7 @@ describe("findReactOffenders", () => {
     made.push(repo);
     for (const name of ["core", "map", "theme", "adapter-maplibre", "sdk"]) {
       mkdirSync(path.join(repo, "packages", name, "src"), { recursive: true });
+      mkdirSync(path.join(repo, "packages", name, "e2e"), { recursive: true });
       writeFileSync(
         path.join(repo, "packages", name, "package.json"),
         JSON.stringify(manifests[name] ?? {}),
@@ -140,6 +141,10 @@ describe("findReactOffenders", () => {
         "map/src/deep/Part.ts":
           'import { createRoot } from "react-dom/client";',
         "map/src/Part.test.tsx": 'import { render } from "react";',
+        "map/e2e/fixture/main.tsx":
+          'import { createRoot } from "react-dom/client";',
+        "map/e2e/states.spec.ts": 'import { test } from "@playwright/test";',
+        "map/e2e/fixture/dist/main.js": 'import "react";',
         "sdk/src/index.ts": "export const x = 1;",
         "core/src/index.ts": 'import { useState } from "react";',
       },
@@ -149,6 +154,7 @@ describe("findReactOffenders", () => {
       imports: [
         "map/src/Part.tsx: react",
         "map/src/deep/Part.ts: react-dom/client",
+        "map/e2e/fixture/main.tsx: react-dom/client",
       ],
       manifests: ["map: peerDependencies: react"],
     });
@@ -165,7 +171,7 @@ describe("findReactOffenders", () => {
 describe("the SDK packages of this repository", () => {
   const offenders = findReactOffenders(REPO);
 
-  it("have no non-test source file in map, sdk or adapter-maplibre that imports React", () => {
+  it("have no non-test source file in map (or its browser fixture), sdk or adapter-maplibre that imports React", () => {
     expect(offenders.imports).toEqual([]);
   });
 

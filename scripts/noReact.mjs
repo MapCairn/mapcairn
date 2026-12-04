@@ -6,13 +6,16 @@ import { parseSync } from "@swc/core";
 import { SDK_PACKAGES } from "./sdkPackages.mjs";
 
 /**
- * The SDK packages whose source must carry no React, by folder in `packages`:
- * the map, the umbrella and the adapter. Core and theme never had any.
+ * The folders whose files must carry no React, relative to `packages`: the
+ * source of the map, the umbrella and the adapter, and the map's browser
+ * fixture, which is built from that source and would break with it. Core and
+ * theme never had any.
  */
-export const NO_REACT_SOURCE_PACKAGES = Object.freeze([
-  "map",
-  "sdk",
-  "adapter-maplibre",
+export const NO_REACT_SOURCE_FOLDERS = Object.freeze([
+  "map/src",
+  "map/e2e",
+  "sdk/src",
+  "adapter-maplibre/src",
 ]);
 
 /** The manifest fields that name a package npm installs, or one a host must bring. */
@@ -45,6 +48,9 @@ const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
 
 /** The files the scan reads as source. */
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
+
+/** The folders of built or installed files, which the scan does not enter. */
+const GENERATED_FOLDER = /^(dist|node_modules|test-results)$/;
 
 /** @typedef {Record<string, unknown> & { type?: string }} Node */
 
@@ -161,7 +167,9 @@ function sourceFilesIn(folder, below = "") {
     (entry) => {
       const relative = path.join(below, entry.name);
       if (entry.isDirectory()) {
-        return sourceFilesIn(folder, relative);
+        return GENERATED_FOLDER.test(entry.name)
+          ? []
+          : sourceFilesIn(folder, relative);
       }
       return SOURCE_FILE.test(entry.name) && !TEST_FILE.test(entry.name)
         ? [relative.split(path.sep).join("/")]
@@ -184,11 +192,11 @@ function sourceFilesIn(folder, below = "") {
  * @returns {ReactOffenders}
  */
 export function findReactOffenders(repo, manifestPackages = SDK_PACKAGES) {
-  const imports = NO_REACT_SOURCE_PACKAGES.flatMap((name) => {
-    const folder = path.join(repo, "packages", name, "src");
+  const imports = NO_REACT_SOURCE_FOLDERS.flatMap((below) => {
+    const folder = path.join(repo, "packages", below);
     return sourceFilesIn(folder).flatMap((file) =>
       reactImportsIn(readFileSync(path.join(folder, file), "utf8")).map(
-        (specifier) => `${name}/src/${file}: ${specifier}`,
+        (specifier) => `${below}/${file}: ${specifier}`,
       ),
     );
   });
