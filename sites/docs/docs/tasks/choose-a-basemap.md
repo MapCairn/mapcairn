@@ -84,7 +84,37 @@ export const services = createFakeServices({
 
 ## Add a basemap of your own
 
-A definition of your own is plain data: an id, a name, a source and the attribution. [Extending MapCairn](../guides/extending.md#add-a-basemap) lists the fields and the other things a new basemap needs, and [Content Security Policy](../guides/content-security-policy.md) says which origins a strict policy needs for it.
+A definition of your own is plain data. `id`, `name`, `source`, `minZoom`, `maxZoom`, `attribution` and `appearance` are required. A basemap's credit is `{ text, href }`, where a data layer's is `{ text, url }`. This one is a raster basemap, offered beside the SDK's own:
+
+```ts check
+import {
+  BASEMAPS,
+  type BasemapDefinition,
+  type MapCairnMapElement,
+} from "@mapcairn/sdk";
+
+const surveyMap: BasemapDefinition = {
+  id: "survey",
+  name: "Survey map",
+  source: {
+    kind: "raster",
+    tileUrl: "https://tiles.example.org/{z}/{x}/{y}.png",
+    tileSize: 256,
+  },
+  minZoom: 0,
+  maxZoom: 18,
+  attribution: [
+    { text: "Example Survey", href: "https://example.org/copyright" },
+  ],
+  appearance: "light",
+};
+
+export function offerSurveyMap(map: MapCairnMapElement): void {
+  map.basemaps = [...BASEMAPS, surveyMap];
+}
+```
+
+[Extending MapCairn](../guides/extending.md#add-a-basemap) lists the other things a new basemap needs, and [Content Security Policy](../guides/content-security-policy.md) says which origins a strict policy needs for it.
 
 ## When it goes wrong
 

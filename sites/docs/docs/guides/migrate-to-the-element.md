@@ -367,8 +367,8 @@ import { ChromeSkeleton, chromeSkeletonCopy } from "@mapcairn/map";
 After, in `0.3.0`:
 
 ```tsx check
-import type { MessageCatalogue } from "@mapcairn/core";
-import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/map";
+import type { MessageCatalogue } from "@mapcairn/sdk";
+import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/sdk";
 
 export function Skeleton({ messages }: { readonly messages: MessageCatalogue }) {
   return (
@@ -401,7 +401,7 @@ import type { TourStep } from "@mapcairn/map";
 After, in `0.3.0`:
 
 ```ts check
-import type { TourStep } from "@mapcairn/core";
+import type { TourStep } from "@mapcairn/sdk";
 
 export const steps: readonly TourStep[] = [];
 ```

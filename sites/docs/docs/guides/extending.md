@@ -97,7 +97,36 @@ A map drawn by `mountMap` or `<mapcairn-map>` ([the browser route](browser-route
 - Its `name` is a `DefinitionText`: a `MessageKey` (`basemap.<id>.name`, with the English in `EN_GB_CATALOGUE`, so a language can translate it), a `HostText` (`{ key, text }`, translated from `MessageCatalogue.definitionTexts`) or a plain string, which is shown as written and is what a basemap of your own host can use.
 - A `raster` source is a tile URL template with 256 px tiles, and a `vector` source is a MapLibre style URL.
 - Set the zoom limits, the provider credits and `appearance`.
+- A credit in `attribution` is `{ text, href }`. A data layer's credit, in `LayerDefinition.attribution`, is `{ text, url }`: they are two separate interfaces (`BasemapAttributionEntry` and `LayerAttribution`), so write the link under the name the definition's own type uses.
 - Allow the provider's origins in your page's Content Security Policy: read the style and its tile sets to find every host they request (sprite, glyphs, terrain), and add only those (see [Content Security Policy](content-security-policy.md)).
+
+This is a whole raster basemap, added to the SDK's own. `id`, `name`, `source`, `minZoom`, `maxZoom`, `attribution` and `appearance` are required; `thumbnail`, `swatch` and `nonCommercial` are optional:
+
+```ts check
+import {
+  BASEMAPS,
+  createBasemapCatalogue,
+  type BasemapDefinition,
+} from "@mapcairn/sdk";
+
+export const surveyMap: BasemapDefinition = {
+  id: "survey",
+  name: "Survey map",
+  source: {
+    kind: "raster",
+    tileUrl: "https://tiles.example.org/{z}/{x}/{y}.png",
+    tileSize: 256,
+  },
+  minZoom: 0,
+  maxZoom: 18,
+  attribution: [
+    { text: "Example Survey", href: "https://example.org/copyright" },
+  ],
+  appearance: "light",
+};
+
+export const basemaps = createBasemapCatalogue([...BASEMAPS, surveyMap], "bright");
+```
 
 A provider whose licence the reusable SDK packages must not carry, or whose volunteer-run server should not be sent the traffic of every app built on the SDK, or that asks to be told of use, is not added to `BASEMAPS`. Define it in your host instead, pass it to `createBasemapCatalogue` with the SDK's definitions you offer, and set `nonCommercial: true` if the licence bars commercial use, which keeps it out of the WebMCP basemap tool. The picker shows a preview image from `thumbnail`, a root-relative path to a file your host serves; the SDK ships no image files. A basemap with none shows a plain swatch, so set `swatch`, a hex colour of your own, for one that is not light, so its picker tile does not look like the default.
 
@@ -181,7 +210,7 @@ Keep the mapping in small functions that take the service's raw item and return 
 A service that returns a GeoJSON `FeatureCollection`, as several open geocoders do, puts the point in `geometry.coordinates` as `[longitude, latitude]` and, when it has one, the extent in `bbox` as `[west, south, east, north]` (RFC 7946). Some services use a different order for their own extent field, so read the service's documentation and test with a recorded answer.
 
 ```ts check
-import type { Bounds, SearchResult } from "@mapcairn/core";
+import type { Bounds, SearchResult } from "@mapcairn/sdk";
 
 interface GeocoderFeature {
   readonly geometry?: { readonly coordinates?: readonly number[] };
@@ -233,7 +262,7 @@ The SDK's contract suites check what the ports promise: the shape of a result, a
 import {
   runSearchProviderContract,
   runSuggestionProviderContract,
-} from "@mapcairn/core/contracts";
+} from "@mapcairn/sdk/core/contracts";
 
 runSearchProviderContract("MySearchProvider", () => {
   const scripted = scriptedFetch(); // your test double for the service
