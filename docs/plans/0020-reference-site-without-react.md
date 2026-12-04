@@ -10,7 +10,7 @@ The reference site sends no React and no React Router to the browser, and the Wo
 
 - `main` deploys on every merge, so each step leaves the whole site working. Hono answers a moved route itself and passes the paths still on React Router to it, by an explicit list, until the last step.
 - The strict Content Security Policy (a per-request nonce, the three pinned inline-script hashes, no `unsafe-inline`), the security headers, redirects, page heads, languages, client error reporting, accessibility and the behaviour the browser specs hold do not get weaker. A change to what the privacy page says, or to `PRIVACY.md`, is the maintainer's.
-- `hono` is an approved host dependency, never an SDK dependency; it goes in through a real `npm install` and a real `npm ci --ignore-scripts`, and the pull request names what was added. Nothing else is added without asking (see the open questions on icons and `@hono/zod-validator`). The host does not add `lit` as its own dependency.
+- `hono` is an approved host dependency, never an SDK dependency; it goes in through a real `npm install` and a real `npm ci --ignore-scripts`, and the pull request names what was added. Nothing else is added without asking; the one other approved addition is `@phosphor-icons/core`, as a development dependency for the icons. The host does not add `lit` as its own dependency.
 - vanilla-extract, the tokens, Vite and `examples/embed` (a React app, so that using the element from React stays checked) are unchanged. The SDK packages and the `<mapcairn-map>` API do not change for this work.
 
 ## Baseline
@@ -88,11 +88,8 @@ Step 1: the paragraph on the Worker entry in `AGENTS.md` and `ARCHITECTURE.md` (
 
 ## Decided and open
 
-Decided: go ahead (the maintainer); Hono as the router and its JSX for server rendering; `hono` approved as a host dependency; four steps; no `lit` dependency in the host.
+Decided: go ahead (the maintainer); Hono as the router and its JSX for server rendering; `hono` approved as a host dependency; four steps; no `lit` dependency in the host; the privacy page has the server write every offered language and the browser show one (the `hono/jsx/dom` runtime is the fallback only if step 1 measures the page as larger than it); host icons are generated as inline SVG the way `packages/map` does, with `@phosphor-icons/core` as a host development dependency, and the icon rule in `.dependency-cruiser.cjs`, `DESIGN.md`, the harmony rules and Biome changes with it (step 4 removes `@phosphor-icons/react`); `@hono/zod-validator` is not added, because `log-error` checks Origin, length and size before it reads a body, so it keeps `schema.parse` in the handler.
 
 Open:
 
-- **The privacy page in the visitor's language.** Today React re-renders it after load. Options: the server writes each offered language into the page and the browser shows one by toggling `hidden` (no runtime, no HTML sink, the page grows with each language); the browser renders with `hono/jsx/dom`, a client runtime on that one page (needs a second JSX import source); or one address per language (a change to the site's addresses, which is the maintainer's). Putting server HTML into the page with `innerHTML` is not an option. Recommendation: the server writes every language, unless step 1 measures it as larger than the runtime.
-- **Icons.** The host's icons need replacing. Recommendation: generate inline SVG for the few the host uses the way `packages/map` does, which adds `@phosphor-icons/core` as a host development dependency (the maintainer's call) and changes the icon rule in `.dependency-cruiser.cjs`, `DESIGN.md`, the harmony rules and Biome. The alternative, without a dependency, is a hand-kept module of the paths, which is more to maintain.
-- **`@hono/zod-validator`.** Approved earlier, but `log-error` checks Origin, length and size before it reads a body, and a validator buffers first and answers with a JSON body. Recommendation: keep `schema.parse` in the handler and do not add it, unless step 2 finds a place it fits.
 - **Release.** The host is not a published package, so this ships as host changes. Whether release notes mention it is the maintainer's call.
