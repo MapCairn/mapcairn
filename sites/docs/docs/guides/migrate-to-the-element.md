@@ -401,10 +401,12 @@ import type { TourStep } from "@mapcairn/map";
 After, in `0.3.0`:
 
 ```ts check
-import type { TourStep } from "@mapcairn/sdk";
+import type { TourStep } from "@mapcairn/core";
 
 export const steps: readonly TourStep[] = [];
 ```
+
+An app that installs `@mapcairn/sdk` imports `TourStep` from `@mapcairn/sdk` instead, which re-exports it; an app that installs the individual packages imports it from `@mapcairn/core`, as above.
 
 An app that gives the element a tour passes `tour` as plain data. [The map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) describes it.
 
