@@ -180,6 +180,116 @@ describe("the markup the page writes as a string", () => {
   });
 });
 
+/** The module that writes markup it does not escape, which a page must never import as a value. */
+const HONO_RAW_MODULE = "hono/html";
+
+/**
+ * What a file imports from Hono that writes markup unescaped, one line each:
+ * `hono/html` (its `html` tag and `raw` write a string as it is) and `raw`
+ * from any other Hono module. A type-only import is fine. `hono/jsx` escapes,
+ * and its `dangerouslySetInnerHTML` is held to the scan above.
+ */
+function honoRawProblems(source: string, file: string): string[] {
+  const module = parseSync(source, {
+    syntax: "typescript",
+    tsx: true,
+  }) as unknown as Node;
+  const found: string[] = [];
+  for (const node of walk(module)) {
+    const from = isNode(node.source) ? String(node.source.value) : "";
+    if (
+      node.type !== "ImportDeclaration" ||
+      node.typeOnly === true ||
+      !(from === "hono" || from.startsWith("hono/"))
+    ) {
+      continue;
+    }
+    if (from === HONO_RAW_MODULE) {
+      found.push(`${file}: imports ${from}`);
+      continue;
+    }
+    const specifiers = Array.isArray(node.specifiers)
+      ? node.specifiers.filter(isNode)
+      : [];
+    for (const specifier of specifiers) {
+      const named = specifier.imported ?? specifier.local;
+      const imported = isNode(named) ? named : null;
+      if (specifier.isTypeOnly !== true && imported?.value === "raw") {
+        found.push(`${file}: imports raw from ${from}`);
+      }
+    }
+  }
+  return found;
+}
+
+/** Every source file of the host, tests left out, whatever its extension. */
+function hostSourceFiles(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(folder, entry.name);
+    if (entry.isDirectory()) {
+      return hostSourceFiles(full);
+    }
+    return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)
+      ? [full]
+      : [];
+  });
+}
+
+const HOST_FILES = hostSourceFiles(SOURCES[0] ?? "").map((full) => ({
+  name: path
+    .relative(SOURCES[0] ?? "", full)
+    .split(path.sep)
+    .join("/"),
+  text: readFileSync(full, "utf8"),
+}));
+
+describe("markup written without escaping through Hono", () => {
+  it("scans the host's files, the server's included", () => {
+    expect(HOST_FILES.map(({ name }) => name)).toContain("server/render.ts");
+  });
+
+  it.each(HOST_FILES.map(({ name, text }) => [name, text]))(
+    "%s imports neither hono/html nor raw",
+    (name, text) => {
+      expect(honoRawProblems(text as string, name as string)).toEqual([]);
+    },
+  );
+
+  it("fails the html tag and raw from hono/html, in any form of the import", () => {
+    for (const source of [
+      `import { html } from "hono/html";`,
+      `import { raw } from "hono/html";`,
+      `import * as h from "hono/html";`,
+      `import h from "hono/html";`,
+      `import "hono/html";`,
+    ]) {
+      expect(honoRawProblems(source, "x.ts"), source).toHaveLength(1);
+    }
+  });
+
+  it("fails raw from another Hono module, renamed or not", () => {
+    for (const source of [
+      `import { raw } from "hono";`,
+      `import { raw as write } from "hono/utils/html";`,
+    ]) {
+      expect(honoRawProblems(source, "x.ts"), source).toHaveLength(1);
+    }
+  });
+
+  it("passes type imports, the escaping JSX and an unrelated raw", () => {
+    for (const source of [
+      `import type { HtmlEscapedString } from "hono/utils/html";`,
+      `import { type HtmlEscapedString } from "hono/utils/html";`,
+      `import type { raw } from "hono/html";`,
+      `import { Hono } from "hono";`,
+      `import type { JSX } from "hono/jsx";`,
+      `import { raw } from "./raw";`,
+    ]) {
+      expect(honoRawProblems(source, "x.ts"), source).toEqual([]);
+    }
+  });
+});
+
 describe("the scan itself", () => {
   const page = (html: string) =>
     `export const P = () => <div dangerouslySetInnerHTML={{ __html: ${html} }} />;`;
