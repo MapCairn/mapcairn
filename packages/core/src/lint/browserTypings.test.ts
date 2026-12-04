@@ -103,6 +103,22 @@ void handle; void found;
     ).toEqual([]);
   });
 
+  it("give the props type either element, listing only the properties it has", () => {
+    expect(
+      diagnosticsOf(`import type { MapCairnMapProps } from "@mapcairn/sdk";
+import type { MapCairnMapElement } from "@mapcairn/sdk/browser";
+export const browser: MapCairnMapProps<MapCairnMapElement> = { zoom: 3, services: {}, regionId: "map" };
+export const standard: MapCairnMapProps = { zoom: "3", "region-id": "map" };
+`),
+    ).toEqual([]);
+    expect(
+      diagnosticsOf(`import type { MapCairnMapProps } from "@mapcairn/sdk";
+import type { MapCairnMapElement } from "@mapcairn/sdk/browser";
+export const browser: MapCairnMapProps<MapCairnMapElement> = { messageStore: undefined };
+`).join("\\n"),
+    ).toContain("'messageStore'");
+  });
+
   it("refuse what the element does not have", () => {
     const problems = diagnosticsOf(`import "@mapcairn/sdk/browser";
 const element = document.createElement("mapcairn-map");

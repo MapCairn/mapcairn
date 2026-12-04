@@ -42,6 +42,224 @@ export function logView(map: MapCairnMapElement): void {
 
 Once the map has drawn, `map.map` is its handle, with `setView`, `update`, `chooseBasemap`, `showMeasurement`, `showResult` and `setLayerEnabled`. It is `undefined` before the map draws and after it is removed.
 
+## Typed use in a framework
+
+`<mapcairn-map>` is a standard custom element, so it works wherever HTML and JavaScript run, with or without these types. They only make a framework's template checker accept the tag and check what you give it. The element's own types are `MapCairnMapElement` and `MapCairnMapEventMap`, and `MapCairnMapProps` is the attributes and properties a template can set, all from `@mapcairn/sdk`. A page that uses the browser route imports `MapCairnMapElement` from `@mapcairn/sdk/browser` and passes it as the type argument: `MapCairnMapProps<MapCairnMapElement>`. Plain TypeScript, DOM and Lit code need nothing more: importing `@mapcairn/sdk/browser` (or its `element` entry) adds `mapcairn-map` to `HTMLElementTagNameMap`, so `document.querySelector("mapcairn-map")` is typed.
+
+For a framework with a JSX or template type that can be extended, save the declaration for yours as a `.d.ts` file in your project. CI type-checks each one against React 19, Preact 11, Solid 2, Vue 3, Svelte 5, Astro 7 and Qwik 1, and checks that a misspelt property is refused. It compiles TypeScript files that use the types, not the frameworks' own template compilers or language servers, so a `.vue`, `.svelte` or `.astro` file is checked by your editor's tooling against the same types. A `.d.ts` file that augments a framework's module needs that framework installed, which a project that uses it has.
+
+React. Events are `on` and the event's name, and React 19 sets the properties on the element once it is defined, so load the element before the first render.
+
+```ts no-check whole source="examples/typings/react/mapcairn-map.d.ts"
+import type {
+  MapCairnMapElement,
+  MapCairnMapEventMap,
+  MapCairnMapProps,
+} from "@mapcairn/sdk";
+import type { DetailedHTMLProps, HTMLAttributes } from "react";
+
+type MapCairnMapHandlers = {
+  [Name in keyof MapCairnMapEventMap as `on${Name}`]?: (
+    event: MapCairnMapEventMap[Name],
+  ) => void;
+};
+
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "mapcairn-map": DetailedHTMLProps<
+        Omit<HTMLAttributes<MapCairnMapElement>, keyof MapCairnMapProps>,
+        MapCairnMapElement
+      > &
+        MapCairnMapProps &
+        MapCairnMapHandlers;
+    }
+  }
+}
+```
+
+Preact. The same, from Preact's own attribute types.
+
+```ts no-check whole source="examples/typings/preact/mapcairn-map.d.ts"
+import type {
+  MapCairnMapElement,
+  MapCairnMapEventMap,
+  MapCairnMapProps,
+} from "@mapcairn/sdk";
+import type { HTMLAttributes } from "preact";
+
+type MapCairnMapHandlers = {
+  [Name in keyof MapCairnMapEventMap as `on${Name}`]?: (
+    event: MapCairnMapEventMap[Name],
+  ) => void;
+};
+
+declare module "preact" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "mapcairn-map": Omit<
+        HTMLAttributes<MapCairnMapElement>,
+        keyof MapCairnMapProps
+      > &
+        MapCairnMapProps &
+        MapCairnMapHandlers;
+    }
+  }
+}
+```
+
+Solid. A plain attribute is written as an attribute, so the element's properties take `prop:` (`prop:services={services}`) and the events take `on:`.
+
+```ts no-check whole source="examples/typings/solid/mapcairn-map.d.ts"
+import type {
+  MapCairnMapElement,
+  MapCairnMapEventMap,
+  MapCairnMapProps,
+} from "@mapcairn/sdk";
+import type { JSX as SolidJSX } from "@solidjs/web";
+
+/** Solid writes a plain attribute as an attribute, so the element's properties take `prop:`. */
+type MapCairnMapSolidProps = {
+  [Name in keyof MapCairnMapProps as Name extends keyof MapCairnMapElement
+    ? `prop:${Name}`
+    : Name]: MapCairnMapProps[Name];
+};
+
+type MapCairnMapHandlers = {
+  [Name in keyof MapCairnMapEventMap as `on:${Name}`]?: (
+    event: MapCairnMapEventMap[Name],
+  ) => void;
+};
+
+declare module "@solidjs/web" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "mapcairn-map": Omit<
+        SolidJSX.HTMLAttributes<MapCairnMapElement>,
+        keyof MapCairnMapProps
+      > &
+        MapCairnMapSolidProps &
+        MapCairnMapHandlers;
+    }
+  }
+}
+```
+
+Vue. Vue sets a property on a custom element that has it, so `:services="services"` works; tell the compiler the tag is a custom element with `isCustomElement` so it is not looked up as a component.
+
+```ts no-check whole source="examples/typings/vue/mapcairn-map.d.ts"
+import type {
+  MapCairnMapElement,
+  MapCairnMapEventMap,
+  MapCairnMapProps,
+} from "@mapcairn/sdk";
+import type { HTMLAttributes } from "vue";
+
+declare module "vue" {
+  interface GlobalComponents {
+    "mapcairn-map": new () => {
+      $props: Omit<HTMLAttributes, keyof MapCairnMapProps> & MapCairnMapProps;
+      $emit: <Name extends keyof MapCairnMapEventMap>(
+        event: Name,
+        payload: MapCairnMapEventMap[Name],
+      ) => void;
+      $el: MapCairnMapElement;
+    };
+  }
+}
+```
+
+Svelte. Properties are set on the element when it has them. Events are `on:mapcairn-click` or, in Svelte 5, `onmapcairn-click`.
+
+```ts no-check whole source="examples/typings/svelte/mapcairn-map.d.ts"
+import type {
+  MapCairnMapElement,
+  MapCairnMapEventMap,
+  MapCairnMapProps,
+} from "@mapcairn/sdk";
+import type { HTMLAttributes } from "svelte/elements";
+
+type MapCairnMapHandlers = {
+  [Name in keyof MapCairnMapEventMap as `on:${Name}` | `on${Name}`]?: (
+    event: MapCairnMapEventMap[Name],
+  ) => void;
+};
+
+declare global {
+  namespace svelteHTML {
+    interface IntrinsicElements {
+      "mapcairn-map": Omit<
+        HTMLAttributes<MapCairnMapElement>,
+        keyof MapCairnMapProps
+      > &
+        MapCairnMapProps &
+        MapCairnMapHandlers;
+    }
+  }
+}
+```
+
+Astro. A `.astro` template renders to HTML, so only attributes reach the element. Set the properties from a client script, where `document.querySelector("mapcairn-map")` is typed as above.
+
+```ts no-check whole source="examples/typings/astro/mapcairn-map.d.ts"
+import type { MapCairnMapElement, MapCairnMapProps } from "@mapcairn/sdk";
+
+/**
+ * An `.astro` template renders to HTML, so only attributes reach the element:
+ * the properties (`services`, `layers`, `about` and the rest) are set from a
+ * client script, and events are listened for there too.
+ */
+type MapCairnMapAttributes = Omit<MapCairnMapProps, keyof MapCairnMapElement>;
+
+declare global {
+  namespace astroHTML.JSX {
+    interface IntrinsicElements {
+      "mapcairn-map": astroHTML.JSX.HTMLAttributes & MapCairnMapAttributes;
+    }
+  }
+}
+```
+
+Qwik. Qwik serialises what a component renders, so only attributes reach the element: set the properties from a `ref`. Events take the form `on-mapcairn-click$`.
+
+```ts no-check whole source="examples/typings/qwik/mapcairn-map.d.ts"
+import type { QwikIntrinsicElements } from "@builder.io/qwik";
+import type {
+  MapCairnMapElement,
+  MapCairnMapEventMap,
+  MapCairnMapProps,
+} from "@mapcairn/sdk";
+
+/**
+ * Qwik serialises what a component renders, so only attributes reach the
+ * element: set the properties (`services`, `layers`, `about` and the rest) from
+ * a `ref` once the element is defined.
+ */
+type MapCairnMapAttributes = Omit<MapCairnMapProps, keyof MapCairnMapElement>;
+
+type MapCairnMapHandlers = {
+  [Name in keyof MapCairnMapEventMap as `on-${Name}$`]?: (
+    event: MapCairnMapEventMap[Name],
+    element: MapCairnMapElement,
+  ) => void;
+};
+
+declare module "@builder.io/qwik" {
+  namespace QwikJSX {
+    interface IntrinsicElements {
+      "mapcairn-map": Omit<
+        QwikIntrinsicElements["div"],
+        keyof MapCairnMapAttributes
+      > &
+        MapCairnMapAttributes &
+        MapCairnMapHandlers;
+    }
+  }
+}
+```
+
+Angular has no type declaration to add. Add `CUSTOM_ELEMENTS_SCHEMA` to the component's `schemas`, and Angular accepts the tag and any binding on it, so `[services]="services"` sets the property and `(mapcairn-click)="onClick($event)"` listens. That turns off Angular's checking of the tag, so a misspelt binding is not an error and `$event` is not typed; for a typed handler, take the element with `viewChild<ElementRef<MapCairnMapElement>>("map")` and call `addEventListener` on it. CI has no Angular check.
+
 ## Another bundler
 
 Serve `maplibre-gl/dist/maplibre-gl-worker.mjs` as a same-origin file and resolve `loadWorkerUrl` to its address. The adapter makes no request until a map draws, and then asks only for what the basemap names.

@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "skipLibCheck": true },
+  "include": [
+    "../../../node_modules/astro/astro-jsx.d.ts",
+    "mapcairn-map.d.ts",
+    "valid.ts"
+  ]
+}

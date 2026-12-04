@@ -1,0 +1,25 @@
+{
+  "name": "@mapcairn/example-typings",
+  "version": "1.0.0",
+  "description": "Type-checks the declarations that let a framework's templates accept the mapcairn-map element, one folder per framework",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "npm --prefix ../.. run build:sdk && tsc -p react && tsc -p preact && tsc -p solid && tsc -p vue && tsc -p svelte && tsc -p astro && tsc -p qwik"
+  },
+  "dependencies": {
+    "@mapcairn/sdk": "0.2.0"
+  },
+  "devDependencies": {
+    "@builder.io/qwik": "^1.20.4",
+    "@solidjs/web": "^2.0.4",
+    "@types/react": "^19.3.3",
+    "astro": "^7.4.13",
+    "preact": "^11.2.0",
+    "solid-js": "^2.0.4",
+    "svelte": "^5.59.2",
+    "typescript": "^7.0.2",
+    "vue": "^3.5.46"
+  }
+}
