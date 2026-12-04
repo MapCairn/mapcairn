@@ -76,9 +76,9 @@ function structuredData(): string {
 const SOURCES: ReadonlyArray<readonly [string, () => Promise<string>]> = [
   ["the page", async () => pageText()],
   ["its structured data", async () => structuredData()],
-  ["/index.md", () => productMarkdown()],
-  ["/llms.txt", () => llmsText()],
-  ["/llms-full.txt", () => llmsFullText()],
+  ["/index.md", async () => productMarkdown()],
+  ["/llms.txt", async () => llmsText()],
+  ["/llms-full.txt", async () => llmsFullText()],
 ];
 
 /** The one phrase about commercial terms the page may use: what the licence allows. */
@@ -183,8 +183,8 @@ describe("the map credits beside the pictures", () => {
     "Map credits: © OpenStreetMap contributors, OpenFreeMap, OpenMapTiles, MapLibre.";
 
   it.each([
-    ["/index.md", () => productMarkdown()],
-    ["/llms-full.txt", () => llmsFullText()],
+    ["/index.md", async () => productMarkdown()],
+    ["/llms-full.txt", async () => llmsFullText()],
   ] as const)(
     "%s names every credit the picture's map shows",
     async (_name, read) => {
