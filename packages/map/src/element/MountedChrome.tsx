@@ -52,6 +52,7 @@ import {
   sheetTitleOf,
 } from "./chromeSlots";
 import { type HostContent, useHostText } from "./hostText";
+import { createMapReader } from "./mapReader";
 import { asksLayers } from "./mountedShortcuts";
 import { mountedTour } from "./mountedTour";
 import { mountedSheetProps } from "./sheetProps";
@@ -212,38 +213,17 @@ export function MountedChrome({
   // Here, inside the map, what is announced names the map by its label.
   useLayoutEffect(
     () =>
-      controller.connect({
-        announce,
-        measurement: { addPoint, clear },
-        drawing: { onMapClick, discardDraft },
-        directions: { addStop },
-        identification: {
-          drawnAt: (point) =>
-            identifies ? (adapter?.featuresAt(point).length ?? 0) : 0,
-          openDrawnAtCentre: () => {
-            if (!identifies || !adapter) {
-              return 0;
-            }
-            const hits = adapter.featuresAt(
-              adapter.project(adapter.getView().center),
-            );
-            if (hits.length > 0) {
-              choose(hits, { focus: true });
-            }
-            return hits.length;
-          },
-          lookUp: async (place) => {
-            if (!identifies || !adapter) {
-              return null;
-            }
-            return identifyAt(
-              { latlng: place, zoom: adapter.getView().zoom },
-              { focus: true },
-            );
-          },
-          cancel: cancelIdentify,
-        },
-      }),
+      controller.connect(
+        createMapReader({
+          announce,
+          measure: { addPoint, clear },
+          draw: { onMapClick, discardDraft },
+          directions: { addStop },
+          layers: { identifyAt, choose, cancelIdentify },
+          adapter,
+          identifies,
+        }),
+      ),
     [
       controller,
       announce,
