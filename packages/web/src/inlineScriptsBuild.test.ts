@@ -461,6 +461,25 @@ describe.skipIf(
   );
 
   /**
+   * The classes a page may carry although no stylesheet has a rule for them: a
+   * recipe variant with no declarations makes a class and no rule. The map's
+   * skeleton writes the IconButton's `pressed: false` variant
+   * (`packages/map/src/ui/IconButton/IconButton.css.ts`), whose build class is
+   * this one. Any other class without a rule is a fault; if the build renames
+   * this class, the test names the new one and this line follows it.
+   */
+  const KNOWN_CLASSES_WITHOUT_A_RULE: ReadonlySet<string> = new Set([
+    "_11r1f1s4",
+  ]);
+
+  /** A page's markup as an inert fragment, so it can be read by its elements. */
+  function parseHtml(html: string): DocumentFragment {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    return template.content;
+  }
+
+  /**
    * What a page must not load. The playground loads the map's elements chunk,
    * which it needs; no page loads React or the UI vendor chunk.
    */
@@ -475,9 +494,12 @@ describe.skipIf(
 
       /** The site-relative asset URLs a page's `href` and `src` attributes name. */
       function assetUrls(html: string): string[] {
-        return [...html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)].map(
-          ([, url]) => url ?? "",
-        );
+        return [...parseHtml(html).querySelectorAll("[href], [src]")]
+          .flatMap((element) => [
+            element.getAttribute("href"),
+            element.getAttribute("src"),
+          ])
+          .filter((url): url is string => url?.startsWith("/assets/") === true);
       }
 
       it("names only files that exist in the static assets", async () => {
@@ -495,22 +517,15 @@ describe.skipIf(
           .filter((url) => url.endsWith(".css"))
           .map((url) => readFileSync(join(assetsRoot, url), "utf8"))
           .join("\n");
-        const lists = [...html.matchAll(/ class="([^"]+)"/g)].map(([, names]) =>
-          (names ?? "").split(/\s+/),
+        const names = [...parseHtml(html).querySelectorAll("[class]")].flatMap(
+          (element) => (element.getAttribute("class") ?? "").split(/\s+/),
         );
-        expect(lists.length).toBeGreaterThan(0);
-        const defined = (name: string): boolean => css.includes(`.${name}`);
-        /*
-         * A recipe variant with no declarations makes a class and no rule, and
-         * the map's skeleton has one: on the playground an element may carry
-         * an undefined class beside a defined one. Everywhere else, and for an
-         * element none of whose classes is defined, any undefined class is a
-         * fault.
-         */
-        const faults =
-          page === "/map"
-            ? lists.filter((names) => !names.some(defined)).flat()
-            : lists.flat().filter((name) => !defined(name));
+        expect(names.length).toBeGreaterThan(0);
+        const faults = names.filter(
+          (name) =>
+            !css.includes(`.${name}`) &&
+            !KNOWN_CLASSES_WITHOUT_A_RULE.has(name),
+        );
         expect(faults).toEqual([]);
       });
 

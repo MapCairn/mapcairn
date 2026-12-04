@@ -67,7 +67,11 @@ describe("the two-maps page", () => {
     const html = await (await get("/design/two-maps?unlabelled")).text();
 
     expect(html).not.toContain("data-label=");
-    expect(html.match(/data-example-map/g)).toHaveLength(2);
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    expect(
+      template.content.querySelectorAll("[data-example-map]"),
+    ).toHaveLength(2);
   });
 });
 

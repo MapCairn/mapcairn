@@ -7,14 +7,14 @@ import { createServices } from "./createServices";
 import { installErrorReporting } from "./errorReporting";
 
 /**
- * What `startDesignPage` reads and does in a browser: this document, the
- * services the composition root builds, the map element's definition, the
+ * What `startDesignPage` reads and does in a browser: this document, how to
+ * build the services the composition root makes, the map element's definition, the
  * host's error reporting and the font gate against this document's fonts.
  */
 export function browserDesignPage(): DesignPageDependencies {
   return {
     document,
-    services: createServices(),
+    createServices,
     defineElement: () => {
       defineMapCairnElement();
     },

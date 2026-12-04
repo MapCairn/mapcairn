@@ -8,16 +8,19 @@ afterEach(() => {
 });
 
 describe("browserMapPage", () => {
-  it("is this document, over services the composition root built", () => {
+  it("is this document, with a way to build the services the composition root makes", () => {
     const page = browserMapPage();
+    const services = page.createServices();
 
     expect(page.document).toBe(document);
-    expect(page.services.search).toBeDefined();
-    expect(page.services.settings).toBeDefined();
+    expect(services.search).toBeDefined();
+    expect(services.settings).toBeDefined();
   });
 
-  it("builds fresh services for each page it is asked for", () => {
-    expect(browserMapPage().services).not.toBe(browserMapPage().services);
+  it("builds no services until it is asked, and fresh ones each time", () => {
+    const page = browserMapPage();
+
+    expect(page.createServices()).not.toBe(page.createServices());
   });
 
   it("defines the map element, and may be asked again", () => {

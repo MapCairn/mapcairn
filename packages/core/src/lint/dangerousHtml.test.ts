@@ -157,7 +157,7 @@ describe("the markup the page writes as a string", () => {
       "server/pages/MapPlaceholder.tsx",
       "root.tsx",
       "product/ProductPage.tsx",
-      "app/Brand.tsx",
+      "server/Brand.tsx",
     ]) {
       expect(names).toContain(expected);
     }

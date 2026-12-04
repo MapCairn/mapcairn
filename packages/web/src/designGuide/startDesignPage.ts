@@ -17,8 +17,11 @@ import { mountThemeControl } from "./themeControl";
 /** What {@link startDesignPage} reads and does, so a test can supply each. */
 export interface DesignPageDependencies {
   readonly document: Document;
-  /** The services the composition root built. */
-  readonly services: Services;
+  /**
+   * Builds the services the composition root makes. The page calls it once,
+   * after error reporting is installed, so a failure building them is reported.
+   */
+  readonly createServices: () => Services;
   /** Defines the `<mapcairn-map>` element. */
   readonly defineElement: () => void;
   /** Starts reporting uncaught errors, and returns a function that stops it. */
@@ -48,8 +51,9 @@ const FONT_GATE_SELECTOR = '[data-testid="font-gate"]';
  * Whatever the page does not have is left alone, so one script serves both.
  */
 export function startDesignPage(deps: DesignPageDependencies): void {
-  const { document: doc, services } = deps;
+  const { document: doc } = deps;
   deps.installErrorReporting();
+  const services = deps.createServices();
   installSkipLinks(doc);
   const messageStore = createMessageStore(services);
   followHostLanguage({ document: doc, store: messageStore, services });

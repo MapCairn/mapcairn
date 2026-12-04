@@ -19,6 +19,9 @@ import {
 
 const SITE = "https://mapcairn.com";
 
+/** The files only the playground loads: its page entry and the map's elements chunk. */
+const PLAYGROUND_FILES = /\/(page-map|elements)-/;
+
 /** Phone first, then desktop: the sizes the page is checked at. */
 const VIEWPORTS = [
   { width: 320, height: 568 },
@@ -51,11 +54,26 @@ test.describe("the product page", () => {
     // own, named for the page and the package; none of them loads.
     const paths = requests.map((url) => new URL(url).pathname);
     expect(
-      paths.filter((path) => /\/(page-map|elements)-/.test(path)),
+      paths.filter((path) => PLAYGROUND_FILES.test(path)),
       "the playground's files",
     ).toEqual([]);
     await expect(page.getByTestId("map-host")).toHaveCount(0);
     await expect(page.locator('link[rel="preconnect"]')).toHaveCount(0);
+  });
+
+  test("the check for the playground's files is not vacuous: the playground itself requests both", async ({
+    page,
+  }) => {
+    const requests: string[] = [];
+    page.on("request", (request) =>
+      requests.push(new URL(request.url()).pathname),
+    );
+
+    await page.goto("/map", { waitUntil: "domcontentloaded" });
+
+    await expect
+      .poll(() => requests.filter((path) => PLAYGROUND_FILES.test(path)).length)
+      .toBeGreaterThanOrEqual(2);
   });
 
   test("stays put for a plain address and for its own anchors", async ({
@@ -1510,34 +1528,42 @@ test.describe("the product page", () => {
 });
 
 test.describe("scripts", () => {
-  /** The page's markup as the server sends it. */
-  async function markup(
-    request: import("@playwright/test").APIRequestContext,
-    path: string,
-  ) {
-    return (await request.get(path)).text();
+  /** The scripts, preloads and router context of the page at `path`, read from its DOM. */
+  async function scriptsOf(page: Page, path: string) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    return page.evaluate(() => ({
+      scripts: [...document.querySelectorAll("script[src]")].map(
+        (script) => script.getAttribute("src") ?? "",
+      ),
+      preloads: document.querySelectorAll('link[rel="modulepreload"]').length,
+      routerContext: document.documentElement.outerHTML.includes(
+        "__reactRouterContext",
+      ),
+    }));
   }
 
   test("the product page loads no script file and lists no preloads, the map and privacy pages keep theirs and carry no router context", async ({
-    request,
+    page,
   }) => {
-    const product = await markup(request, "/");
-    expect(product).not.toMatch(/<script\b[^>]*\ssrc=/);
-    expect(product).not.toContain('rel="modulepreload"');
-    expect(product).not.toContain("__reactRouterContext");
-
-    const map = await markup(request, "/map");
-    expect(map).toContain('rel="modulepreload"');
-    expect(map).toMatch(/<script\b[^>]*\ssrc="\/assets\/js\/page-map-/);
-    expect(map).not.toContain("__reactRouterContext");
+    const product = await scriptsOf(page, "/");
+    expect(product.scripts).toEqual([]);
+    expect(product.preloads).toBe(0);
+    expect(product.routerContext).toBe(false);
 
     // The Worker renders the playground and the privacy page itself: the one
     // script of each is its own entry, with its preloads, and neither carries
     // a React Router context.
-    const privacy = await markup(request, "/privacy");
-    expect(privacy).toContain('rel="modulepreload"');
-    expect(privacy).toMatch(/<script\b[^>]*\ssrc="\/assets\/js\/page-privacy-/);
-    expect(privacy).not.toContain("__reactRouterContext");
+    const map = await scriptsOf(page, "/map");
+    expect(map.preloads).toBeGreaterThan(0);
+    expect(map.scripts).toHaveLength(1);
+    expect(map.scripts[0]).toMatch(/^\/assets\/js\/page-map-/);
+    expect(map.routerContext).toBe(false);
+
+    const privacy = await scriptsOf(page, "/privacy");
+    expect(privacy.preloads).toBeGreaterThan(0);
+    expect(privacy.scripts).toHaveLength(1);
+    expect(privacy.scripts[0]).toMatch(/^\/assets\/js\/page-privacy-/);
+    expect(privacy.routerContext).toBe(false);
   });
 });
 

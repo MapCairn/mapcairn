@@ -80,7 +80,7 @@ function start(services = createFakeServices()) {
   const defineElement = vi.fn();
   startMapPage({
     document,
-    services,
+    createServices: () => services,
     defineElement,
     installErrorReporting,
     reload,
@@ -118,6 +118,44 @@ afterEach(() => {
 });
 
 describe("the playground's script", () => {
+  it("installs error reporting before it builds the services, so a failure building them is reported", () => {
+    const order: string[] = [];
+    const failure = new Error("services failed");
+
+    expect(() =>
+      startMapPage({
+        document,
+        createServices: () => {
+          order.push("services");
+          throw failure;
+        },
+        defineElement: vi.fn(),
+        installErrorReporting: () => {
+          order.push("reporting");
+          return () => undefined;
+        },
+        reload: vi.fn(),
+      }),
+    ).toThrow(failure);
+    expect(order).toEqual(["reporting", "services"]);
+  });
+
+  it("installs error reporting before it touches the page", () => {
+    document.body.innerHTML = "";
+    const installErrorReporting = vi.fn(() => () => undefined);
+
+    expect(() =>
+      startMapPage({
+        document,
+        createServices: () => createFakeServices(),
+        defineElement: vi.fn(),
+        installErrorReporting,
+        reload: vi.fn(),
+      }),
+    ).toThrow(/nothing that matches/);
+    expect(installErrorReporting).toHaveBeenCalledTimes(1);
+  });
+
   it("starts reporting errors first and defines the element", () => {
     const { installErrorReporting, defineElement } = start();
 

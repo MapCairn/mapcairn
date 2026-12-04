@@ -16,10 +16,12 @@
 //   properties it reads (the services, the scripted layer catalogue and the
 //   sample languages);
 // - design guide: the marker the style guide page renders
-//   (src/designGuide/marker.ts).
+//   (src/designGuide/marker.ts), and the style guide's client entry, an asset
+//   named `page-design-<hash>` (src/client/design.ts), which carries no marker
+//   of its own.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const rootFlag = process.argv.indexOf("--root");
@@ -38,7 +40,11 @@ const groups = [
       "__MAPCAIRN_TEST_LANGUAGES__",
     ],
   },
-  { name: "design guide", needles: ["MAPCAIRN_DESIGN_GUIDE_MARKER"] },
+  {
+    name: "design guide",
+    needles: ["MAPCAIRN_DESIGN_GUIDE_MARKER"],
+    fileNamePrefixes: ["page-design-"],
+  },
 ];
 const expectPresent = process.argv.includes("--expect-present");
 
@@ -69,6 +75,11 @@ for (const directory of directories) {
     filesChecked += 1;
     const text = readFileSync(file, "utf8");
     for (const group of groups) {
+      for (const prefix of group.fileNamePrefixes ?? []) {
+        if (basename(file).startsWith(prefix)) {
+          found.get(group.name).push(`${relative(root, file)}: ${prefix}`);
+        }
+      }
       for (const needle of group.needles) {
         if (text.includes(needle)) {
           found.get(group.name).push(`${relative(root, file)}: ${needle}`);
@@ -92,7 +103,7 @@ if (expectPresent) {
   // Every needle of a group must be there, not just one of them, so a seam
   // that lost a part of itself fails too.
   const absent = groups.flatMap((group) =>
-    group.needles
+    [...group.needles, ...(group.fileNamePrefixes ?? [])]
       .filter(
         (needle) =>
           !found.get(group.name).some((line) => line.endsWith(`: ${needle}`)),

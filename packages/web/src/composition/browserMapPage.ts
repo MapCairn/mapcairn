@@ -7,14 +7,14 @@ import { createServices } from "./createServices";
 import { installErrorReporting } from "./errorReporting";
 
 /**
- * What `startMapPage` reads and does in a browser: this document, the services
- * the composition root builds, the map element's definition, the host's error
+ * What `startMapPage` reads and does in a browser: this document, how to build the
+ * services the composition root makes, the map element's definition, the host's error
  * reporting and reload.
  */
 export function browserMapPage(): MapPageDependencies {
   return {
     document,
-    services: createServices(),
+    createServices,
     defineElement: () => {
       defineMapCairnElement();
     },

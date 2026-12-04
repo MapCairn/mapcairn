@@ -39,7 +39,7 @@ function start(
   const defineElement = vi.fn();
   startDesignPage({
     document,
-    services,
+    createServices: () => services,
     defineElement,
     installErrorReporting,
     checkFont,
@@ -58,6 +58,28 @@ afterEach(() => {
 });
 
 describe("startDesignPage", () => {
+  it("installs error reporting before it builds the services, so a failure building them is reported", () => {
+    const order: string[] = [];
+    const failure = new Error("services failed");
+
+    expect(() =>
+      startDesignPage({
+        document,
+        createServices: () => {
+          order.push("services");
+          throw failure;
+        },
+        defineElement: vi.fn(),
+        installErrorReporting: () => {
+          order.push("reporting");
+          return () => undefined;
+        },
+        checkFont: loaded,
+      }),
+    ).toThrow(failure);
+    expect(order).toEqual(["reporting", "services"]);
+  });
+
   it("starts reporting errors before it does anything else", () => {
     document.body.innerHTML = PAGE;
     const { installErrorReporting } = start();

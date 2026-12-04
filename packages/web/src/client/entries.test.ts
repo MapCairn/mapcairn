@@ -52,8 +52,19 @@ describe("the map entry", () => {
     await import("./map");
 
     const stage = document.querySelector("[data-map-stage]");
-    expect(stage?.firstElementChild?.localName).toBe("mapcairn-map");
-    expect(stage?.firstElementChild?.getAttribute("main-landmark")).toBe("");
+    const element = stage?.firstElementChild;
+    expect(element?.localName).toBe("mapcairn-map");
+    expect(element?.getAttribute("main-landmark")).toBe("");
+    expect(document.querySelector("[data-map-placeholder]")).not.toBeNull();
+
+    // Once the element holds its map region, the placeholder goes.
+    const region = document.createElement("section");
+    region.setAttribute("data-map-host", "");
+    element?.append(region);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(document.querySelector("[data-map-placeholder]")).toBeNull();
+    expect(stage?.querySelector("mapcairn-map")).toBe(element);
   });
 });
 
