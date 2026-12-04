@@ -270,7 +270,7 @@ export function consumerManifest({ tarballs, versions, direct }) {
 }
 
 /**
- * npm's options that exempt the six SDK packages, and nothing else, from the
+ * npm's options that exempt the five SDK packages, and nothing else, from the
  * repository's minimum release age, so a version published a moment ago can be
  * installed to check it. Third-party packages keep the rule.
  */
@@ -2223,7 +2223,7 @@ function runUpgradeLeg({ root, packed, versions, upgradeFrom }) {
 
 /**
  * Runs every check and returns one line for each. With `published`, it
- * installs that version of the six packages from the registry instead of
+ * installs that version of the five packages from the registry instead of
  * packing the repository's, skips the pnpm install, and audits the
  * signatures of what it installed. The Yarn and Bun installs are skipped
  * for the published packages too, because their three-day release age would

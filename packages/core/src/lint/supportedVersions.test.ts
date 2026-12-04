@@ -28,7 +28,7 @@ const GUIDE = readFileSync(
   "utf8",
 );
 
-/** Every range one peer name carries across the six SDK packages. */
+/** Every range one peer name carries across the five SDK packages. */
 function peerRanges(name: string): string[] {
   return (SDK_PACKAGES as string[])
     .map(

@@ -133,6 +133,12 @@ function undeclaredProps(block: string): string[] {
   return unknown;
 }
 
+/** The number of packages in the release set, written as a README writes it. */
+const PACKAGE_COUNT_WORD: string =
+  ["", "one", "two", "three", "four", "five", "six", "seven"][
+    SDK_PACKAGES.length
+  ] ?? "";
+
 describe.each(BUILT_SDK_PACKAGES)("the README of @mapcairn/%s", (name) => {
   const readme = readmeOf(name);
   const packageName = `@mapcairn/${name}`;
@@ -296,6 +302,13 @@ describe.each(BUILT_SDK_PACKAGES)("the README of @mapcairn/%s", (name) => {
       .split("\n")
       .find((line) => line.startsWith("**Status:**"));
     expect(status).not.toMatch(/\bPlan \d{4}\b|from `?\d+\.\d+\.\d+-rc/);
+  });
+
+  it("counts the MapCairn packages as the release set does", () => {
+    const counted = [...readme.matchAll(/\b(\w+) MapCairn packages\b/g)].map(
+      (match) => match[1],
+    );
+    expect(counted.every((word) => word === PACKAGE_COUNT_WORD)).toBe(true);
   });
 });
 
