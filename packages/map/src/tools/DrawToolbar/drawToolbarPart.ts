@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LeafPart } from "../../lit/leafPart";
-import type { DrawToolbarProps } from "./DrawToolbar";
 import { elementHost } from "./DrawToolbar.css";
 import { selectedGroupOf } from "./drawToolbarContent";
+import type { DrawToolbarProps } from "./drawToolbarProps";
 
-/** What {@link drawToolbarPart} sets its element from: the toolbar's props, less the focus targets, which only the wrapper reads. */
+/** What {@link drawToolbarPart} sets its element from: the toolbar's props, less the focus targets, which only the chrome element reads. */
 export type DrawToolbarPartProps = Omit<DrawToolbarProps, "focus">;
 
 /** The draw toolbar as a part: the toolbar element, set from {@link DrawToolbarPartProps}. */

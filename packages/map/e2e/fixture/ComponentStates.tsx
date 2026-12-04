@@ -22,12 +22,14 @@ import {
 } from "../../src/lit/icons.generated";
 import { Leaf } from "../../src/lit/Leaf";
 import type { LeafPart } from "../../src/lit/leafPart";
-import { StatusMessage, VisuallyHidden } from "../../src/ui";
+import { VisuallyHidden } from "../../src/ui";
 import { buttonTemplate } from "../../src/ui/Button/buttonTemplate";
 import { iconButtonTemplate } from "../../src/ui/IconButton/iconButtonTemplate";
 import * as segmented from "../../src/ui/SegmentedControl/SegmentedControl.css";
 import type { SegmentedControlElement } from "../../src/ui/SegmentedControl/SegmentedControlElement";
 import * as slider from "../../src/ui/Slider/Slider.css";
+import { statusMessagePart } from "../../src/ui/StatusMessage/statusMessagePart";
+import type { StatusMessageProps } from "../../src/ui/StatusMessage/statusMessageProps";
 import * as switchStyles from "../../src/ui/Switch/Switch.css";
 import type { ComponentName } from "./componentNames";
 import * as styles from "./fixture.css";
@@ -228,6 +230,10 @@ function ButtonDemo() {
       </ul>
     </Demo>
   );
+}
+
+function StatusMessage(props: StatusMessageProps) {
+  return <Leaf part={statusMessagePart} props={props} />;
 }
 
 function StatusMessageDemo() {

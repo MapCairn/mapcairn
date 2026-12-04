@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 
 /**
- * The `data-chrome` name of the cursor readout. `MapReadout` carries it, and
+ * The `data-chrome` name of the cursor readout. The readout element (`readoutPart`) carries it, and
  * {@link createPointerPosition} keeps the last position when the pointer leaves
  * the map for an element inside it.
  */

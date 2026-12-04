@@ -39,10 +39,10 @@ export interface PointerPosition {
  * Reports the geographic position under a mouse or pen, at most once per
  * animation frame, for the cursor coordinates readout. Touch is ignored,
  * because a finger has no hover position. Leaving the map reports null and
- * drops any pending frame, except onto the cursor readout (`MapReadout`):
+ * drops any pending frame, except onto the cursor readout (`readoutPart`):
  * the readout grows to hold the coordinates and can grow under a resting
  * pointer, so the last position stays. The host then clears it from
- * `MapReadout`'s `onCursorLeave`; a host that shows the position in a
+ * readout's `onCursorLeave`; a host that shows the position in a
  * readout of its own clears it when the pointer leaves that readout.
  *
  * @remarks It holds no React: `source` is read each time something needs it.

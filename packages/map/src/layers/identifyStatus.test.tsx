@@ -3,8 +3,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type HeldFrames, holdFrames } from "../frameTestHarness";
+import { Leaf } from "../lit/Leaf";
 import { privateElements } from "../lit/privateElements";
-import { StatusMessage } from "../ui/StatusMessage";
+import { statusMessagePart } from "../ui/StatusMessage/statusMessagePart";
 import { identifyStatusProps } from "./identifyStatus";
 
 let frames: HeldFrames;
@@ -21,8 +22,9 @@ afterEach(() => {
 /** The line, given only what the mount gives it: no provider wraps it. */
 function status(onCancel = vi.fn(), focusFallback = vi.fn()) {
   return (
-    <StatusMessage
-      {...identifyStatusProps({
+    <Leaf
+      part={statusMessagePart}
+      props={identifyStatusProps({
         message: "Looking up what is here",
         dismissLabel: "Maak toe",
         focusFallback,
@@ -67,7 +69,7 @@ describe("identifyStatusProps", () => {
     await drawn();
     screen.getByRole("button", { name: "Maak toe" }).focus();
 
-    view.rerender(<></>);
+    view.unmount();
     await act(async () => {
       await Promise.resolve();
     });

@@ -7,15 +7,25 @@ import type {
   SearchResult,
   SuggestionProvider,
 } from "@mapcairn/core";
-import { useCallback } from "react";
 import type { FocusTargets } from "../../chrome/focusTargets";
-import { Leaf } from "../../lit/Leaf";
 import type { Announce } from "../../ui/LiveRegion";
-import type { SearchPillElement } from "./SearchPillElement";
 import type { SearchPillContent } from "./searchPillContent";
-import { searchPillPart } from "./searchPillPart";
 
-/** Props for {@link SearchPill}. */
+/**
+ * What the floating search pill is drawn from: a 48px pill holding an ARIA 1.2
+ * combobox and a Search button, with the results in a listbox just below it.
+ * The chrome tells the `focus` targets where the input is, so that closing the
+ * search surface can return focus to it.
+ *
+ * @remarks The pill is drawn by a private element (`SearchPillElement`), which
+ *   also owns the search, the suggestions, the open list and the active option
+ *   and holds the combobox's behaviour (its documentation has the keyboard).
+ *   `searchPillPart` hands it the words and the services it needs (the two
+ *   providers, the catalogue and the announcer) as properties, with a callback
+ *   for what the host is told. The geocoder searches only on submit, never as
+ *   the user types, because the OpenStreetMap Foundation's Nominatim policy
+ *   forbids client-side autocomplete.
+ */
 export interface SearchPillProps {
   /**
    * Every word of the pill, with the landmark's name (`searchPillContent`).
@@ -49,34 +59,4 @@ export interface SearchPillProps {
   readonly onFocus?: () => void;
   /** Called when the input loses focus, for example to close the search surface. */
   readonly onBlur?: () => void;
-}
-
-/**
- * The floating search pill: a 48px pill holding an ARIA 1.2 combobox and a
- * Search button, with the results in a listbox just below it. It tells the
- * `focus` targets where the input is, so that closing the search surface can
- * return focus to it.
- *
- * @remarks The pill is drawn by a private element (`SearchPillElement`), which
- *   also owns the search, the suggestions, the open list and the active option
- *   and holds the combobox's behaviour (its documentation has the keyboard).
- *   This part takes the words and the services the element needs (the two
- *   providers, the catalogue and the announcer) as properties, hands them on
- *   with a callback for what the host is told, and registers the input as the
- *   search focus target.
- *   The geocoder searches only on submit, never as the user types, because the
- *   OpenStreetMap Foundation's Nominatim policy forbids client-side
- *   autocomplete.
- */
-export function SearchPill({ focus, ...props }: SearchPillProps) {
-  // The focus targets are told about the input, not the element, which has no
-  // box of its own for the tour to ring or scroll to.
-  const registerInput = useCallback(
-    (pill: SearchPillElement | null) =>
-      focus.register("search", pill?.input ?? null),
-    [focus],
-  );
-  return (
-    <Leaf part={searchPillPart} props={props} elementRef={registerInput} />
-  );
 }

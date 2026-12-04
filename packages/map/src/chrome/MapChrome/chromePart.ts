@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { MapKeyProps } from "../../layers/MapKey";
+import type { MapKeyProps } from "../../layers/mapKeyProps";
 import type { LeafPart } from "../../lit/leafPart";
-import type { DrawToolbarProps } from "../../tools/DrawToolbar/DrawToolbar";
-import type { MeasureToolbarProps } from "../../tools/MeasureToolbar/MeasureToolbar";
-import type { SearchPillProps } from "../../tools/SearchPill/SearchPill";
+import type { DrawToolbarProps } from "../../tools/DrawToolbar/drawToolbarProps";
+import type { MeasureToolbarProps } from "../../tools/MeasureToolbar/measureToolbarProps";
+import type { SearchPillProps } from "../../tools/SearchPill/searchPillProps";
 import type { TourCardProps } from "../../tools/Tour/TourCard";
-import type { StatusMessageProps } from "../../ui/StatusMessage/StatusMessage";
-import type { AttributionProps } from "../Attribution/Attribution";
+import type { StatusMessageProps } from "../../ui/StatusMessage/statusMessageProps";
+import type { AttributionProps } from "../Attribution/attributionProps";
 import type { EndStackProps } from "../EndStack/EndStack";
-import type { MapReadoutProps } from "../MapReadout/MapReadout";
+import type { MapReadoutProps } from "../MapReadout/readoutProps";
 import type { SheetProps } from "../Sheet/Sheet";
 import type { ChromeSession, ChromeState } from "./chromeSession";
 import { elementHost } from "./MapChrome.css";

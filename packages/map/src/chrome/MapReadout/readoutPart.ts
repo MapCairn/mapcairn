@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LeafPart } from "../../lit/leafPart";
-import type { MapReadoutProps } from "./MapReadout";
 import { elementHost } from "./MapReadout.css";
 import type { ReadoutContent } from "./readoutContent";
+import type { MapReadoutProps } from "./readoutProps";
 
 /** What {@link readoutPart} sets its element from. */
 export interface ReadoutPartProps

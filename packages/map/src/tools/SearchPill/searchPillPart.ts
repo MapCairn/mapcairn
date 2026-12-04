@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LeafPart } from "../../lit/leafPart";
-import type { SearchPillProps } from "./SearchPill";
 import { elementHost } from "./SearchPill.css";
+import type { SearchPillProps } from "./searchPillProps";
 
-/** What {@link searchPillPart} sets its element from: the pill's props, less the focus targets, which only the wrapper reads. */
+/** What {@link searchPillPart} sets its element from: the pill's props, less the focus targets, which only the chrome element reads. */
 export type SearchPillPartProps = Omit<SearchPillProps, "focus">;
 
 /** The search pill as a part: the pill element, set from {@link SearchPillPartProps}. */

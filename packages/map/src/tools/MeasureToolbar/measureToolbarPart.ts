@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LeafPart } from "../../lit/leafPart";
-import type { MeasureToolbarProps } from "./MeasureToolbar";
 import { elementHost } from "./MeasureToolbar.css";
+import type { MeasureToolbarProps } from "./measureToolbarProps";
 
 /** The measure toolbar as a part: the toolbar element, set from {@link MeasureToolbarProps}. */
 export const measureToolbarPart: LeafPart<"measure", MeasureToolbarProps> = {

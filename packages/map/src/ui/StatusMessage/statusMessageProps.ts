@@ -1,13 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-
-import { Leaf } from "../../lit/Leaf";
 import type { StatusMessageVariant } from "./StatusMessageElement";
-import { statusMessagePart } from "./statusMessagePart";
 
 export type { StatusMessageVariant } from "./StatusMessageElement";
 
-/** Props for {@link StatusMessage}. */
+/**
+ * What a toast or banner is drawn from: an icon, text and a dismiss button, so
+ * the variant is never conveyed by colour alone. It is the one visible live
+ * region besides the hidden announcer: `role="status"` for info and success,
+ * `role="alert"` for errors.
+ *
+ * @remarks The message is drawn by a private element
+ *   (`StatusMessageElement`), which holds the live region, the countdown and
+ *   the focus hand-back (its documentation says how they behave);
+ *   `statusMessagePart` takes the Dismiss name and the stop focus falls back to
+ *   as properties (the mount gives each map's own region) and hands the
+ *   element what it shows and a callback for each thing a person can do.
+ */
 export interface StatusMessageProps {
   /** `info` and `success` are polite status messages; `error` is an alert. */
   readonly variant: StatusMessageVariant;
@@ -36,21 +45,4 @@ export interface StatusMessageProps {
   readonly className?: string;
   /** The box's `data-testid`. */
   readonly "data-testid"?: string;
-}
-
-/**
- * A toast or banner: an icon, text and a dismiss button, so the variant is
- * never conveyed by colour alone. It is the one visible live region besides
- * the hidden announcer: `role="status"` for info and success, `role="alert"`
- * for errors.
- * @remarks The message is drawn by a private element
- *   (`StatusMessageElement`), which holds the live region, the countdown and
- *   the focus hand-back (its documentation says how they behave); this part
- *   takes the Dismiss name and the stop focus falls back to as properties (the
- *   mount gives each map's own region) and hands the element what it shows
- *   and a callback for each thing a person can do. It reads no context and
- *   draws nothing until the private elements have arrived.
- */
-export function StatusMessage(props: StatusMessageProps) {
-  return <Leaf part={statusMessagePart} props={props} />;
 }
