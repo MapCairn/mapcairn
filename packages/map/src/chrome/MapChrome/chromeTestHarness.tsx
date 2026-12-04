@@ -113,7 +113,7 @@ export function useTestSheetFeed(): SheetFeed {
 /**
  * Hands a render function the map the context holds, as the mount does for the
  * parts that take the map's state as properties, so a test of such a part
- * under a real `MapView` gives it what the app would.
+ * under a real mounted map gives it what the app would.
  */
 export function WithMap({
   children,
@@ -249,8 +249,11 @@ export function renderChrome(
 
 /** Collected `ResizeObserver` callbacks, so a test can report a resize. */
 export interface ResizeObserverStub {
-  /** Calls every live observer, as if each observed element had resized. */
-  trigger(): void;
+  /**
+   * Calls every live observer, as if each observed element had resized, or
+   * only the observers watching `target`.
+   */
+  trigger(target?: Element): void;
   /** How many observers are connected. */
   readonly active: number;
   /** Whether any connected observer is watching the element. */
@@ -281,9 +284,11 @@ export function stubResizeObserver(): ResizeObserverStub {
   }
   vi.stubGlobal("ResizeObserver", ResizeObserverStubInstance);
   return {
-    trigger() {
+    trigger(target) {
       for (const observer of [...live]) {
-        observer.callback([], observer as unknown as ResizeObserver);
+        if (target === undefined || observer.targets.has(target)) {
+          observer.callback([], observer as unknown as ResizeObserver);
+        }
       }
     },
     get active() {

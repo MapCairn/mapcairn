@@ -157,7 +157,8 @@ export interface LiveRegionScopeProps {
 /**
  * Narrows the app-wide announcer for the part of the app below it: each
  * announcement is formatted with `format`, then goes to the same live
- * regions. `MapView` uses it to say which map a message came from. Without
+ * regions. A map's label is put first this way (a mounted map does it with
+ * `announceThrough` and no scope). Without
  * `format`, or outside a `LiveRegionProvider`, the announcer is unchanged.
  */
 export function LiveRegionScope({

@@ -355,7 +355,7 @@ describe("the addresses the map writes into the page", () => {
       "panels/HelpSection/HelpSectionElement.ts",
       "chrome/Attribution/CreditsElement.ts",
       "layers/FeatureCardElement.ts",
-      "host/MapView.tsx",
+      "element/mountedMap.ts",
     ]) {
       expect(names).toContain(expected);
     }

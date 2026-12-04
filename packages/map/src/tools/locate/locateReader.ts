@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LocationErrorKind, LocationFix } from "@mapcairn/core";
-import { useSessionSnapshot } from "../../hooks/useSessionSnapshot";
 import type { LocateSession, LocateState } from "./locateSession";
 
 export type { LocateState } from "./locateSession";
 
-/** What {@link useLocateOf} returns. */
+/** What {@link readLocate} returns. */
 export interface UseLocate {
   /** Whether a request is idle, running, has found a fix or failed. */
   readonly state: LocateState;
@@ -37,13 +36,16 @@ export interface UseLocate {
 
 /**
  * Reads the person's location from a `LocateSession` that the map's mount
- * makes and keeps. The session finds it through the services'
- * `LocationProvider`, one request at a time, aborts a request that a newer
- * one, `cancel` or the map's removal replaces, and announces a fix. It leaves
- * an error to the map's banner, so a screen reader hears it once.
+ * makes and keeps, as the snapshot it holds now. The session finds it through
+ * the services' `LocationProvider`, one request at a time, aborts a request
+ * that a newer one, `cancel` or the map's removal replaces, and announces a
+ * fix. It leaves an error to the map's banner, so a screen reader hears it
+ * once.
  */
-export function useLocateOf(session: LocateSession): UseLocate {
-  const snapshot = useSessionSnapshot(session);
+export function readLocate(
+  session: LocateSession,
+  snapshot: ReturnType<LocateSession["getSnapshot"]>,
+): UseLocate {
   return {
     state: snapshot.state,
     fix: snapshot.fix,

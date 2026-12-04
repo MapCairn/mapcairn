@@ -8,7 +8,7 @@
  */
 export const CURSOR_READOUT_CHROME = "map-readout";
 
-/** Matches the attribute `MapView` puts on its map host element. */
+/** Matches the attribute the map region puts on its map host element. */
 const MAP_HOST_SELECTOR = "[data-map-host]";
 
 /** Matches the cursor readout. */

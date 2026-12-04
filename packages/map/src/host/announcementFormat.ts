@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { MessageCatalogue } from "@mapcairn/core";
-import { useMemo } from "react";
-import { useMessages } from "../services";
 
 /**
  * How a map's label starts what it announces (`host.map.announcement`), or
@@ -16,12 +14,4 @@ export function announcementFormat(
     return undefined;
   }
   return (text) => messages.t("host.map.announcement", { label, text });
-}
-
-/** {@link announcementFormat} for the active catalogue, for `LiveRegionScope`'s `format`. */
-export function useAnnouncementFormat(
-  label: string | undefined,
-): ((text: string) => string) | undefined {
-  const messages = useMessages();
-  return useMemo(() => announcementFormat(label, messages), [messages, label]);
 }

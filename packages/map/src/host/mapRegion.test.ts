@@ -398,6 +398,21 @@ describe("a map region's pointer wiring", () => {
     },
   );
 
+  it("drops a pending long press when a press starts on an edit handle", async () => {
+    const onLongPress = vi.fn();
+    const { section, adapter } = await running({ onLongPress });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    adapter.setEditHandles([
+      { id: "v0", position: { lat: 10, lng: 20 }, kind: "vertex" },
+    ]);
+
+    fireEvent.pointerDown(section, DOWN);
+    adapter.simulatePointerDown({ lat: 10, lng: 20 });
+    vi.advanceTimersByTime(700);
+
+    expect(onLongPress).not.toHaveBeenCalled();
+  });
+
   it("drops a press that is still pending when it is taken down", async () => {
     const onLongPress = vi.fn();
     const { region, container, section } = await running({ onLongPress });
