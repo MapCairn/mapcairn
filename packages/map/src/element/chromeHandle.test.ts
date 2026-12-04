@@ -1,0 +1,457 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright MapCairn contributors
+import type { FocusTarget, LocationFix, MapAdapter } from "@mapcairn/core";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { ChromeSession } from "../chrome";
+import type { FocusTargets } from "../chrome/focusTargets";
+import type { PrivateElementTags } from "../lit/privateElements";
+import {
+  createMountedChrome,
+  createWhenChanged,
+  type MountedChromeFixed,
+  type MountedChromeLive,
+} from "./chromeHandle";
+import { ZOOM_ANNOUNCE_DELAY_MS } from "./zoomAnnouncement";
+
+const slotInputs = vi.hoisted(() => ({
+  last: undefined as { focus: unknown } | undefined,
+}));
+
+// The slots, the tour and the sheet have their own tests; here they only
+// have to exist, so what the handle itself decides is seen on its own.
+vi.mock("./chromeSlots", () => ({
+  chromeSlots: (inputs: { focus: unknown }) => {
+    slotInputs.last = inputs;
+    return {
+      topStart: undefined,
+      tour: undefined,
+      endStack: () => undefined,
+      mapKey: undefined,
+      bottomStart: () => undefined,
+      bottomCentre: undefined,
+      bottomEnd: undefined,
+    };
+  },
+  createChromeWords: () => ({ words: () => ({}) }),
+  creditsOf: () => [],
+  sheetTitleOf: () => "",
+}));
+vi.mock("./mountedTour", () => ({
+  mountedTour: () => ({
+    card: null,
+    side: "start",
+    holdsCredits: false,
+    start: undefined,
+  }),
+}));
+vi.mock("../chrome", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../chrome")>()),
+  chromePart: { element: "chrome", className: "chrome", configure: vi.fn() },
+}));
+
+class FakeChrome extends HTMLElement {
+  box: HTMLElement | null = document.createElement("div");
+  readonly focusPinCard = vi.fn();
+  readonly flush = vi.fn();
+  get backgroundBox() {
+    return this.box;
+  }
+}
+
+beforeAll(() => {
+  customElements.define("fake-chrome", FakeChrome);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  slotInputs.last = undefined;
+});
+
+function region() {
+  return {
+    mount: vi.fn(),
+    start: vi.fn(),
+    unmount: vi.fn(),
+  };
+}
+
+function controller() {
+  return {
+    connect: vi.fn(() => vi.fn()),
+    tileErrorChanged: vi.fn(),
+    locateErrorChanged: vi.fn(),
+    engineErrorChanged: vi.fn(),
+    takeFocusReturn: vi.fn(() => null as { target: FocusTarget } | null),
+    getState: vi.fn(() => ({ measuring: false })),
+  };
+}
+
+function fixedOf(
+  parts: ReturnType<typeof region>,
+  given: ReturnType<typeof controller>,
+  content: Record<string, unknown> = {},
+): MountedChromeFixed {
+  return {
+    tags: { chrome: "fake-chrome" } as unknown as PrivateElementTags,
+    session: {} as ChromeSession,
+    region: parts,
+    controller: given,
+    basemaps: { resolve: () => ({}) },
+    mainLandmark: false,
+    brand: undefined,
+    content,
+    onNoticeAction: vi.fn(),
+    tools: new Set(),
+    hasLayers: false,
+    sheetServices: {},
+    onCursorLeave: vi.fn(),
+  } as unknown as MountedChromeFixed;
+}
+
+interface LiveOptions {
+  readonly adapter?: MapAdapter | null;
+  readonly zoom?: number;
+  readonly fix?: LocationFix | null;
+  readonly error?: { reason: string } | null;
+  readonly tileError?: boolean;
+  readonly locateState?: string;
+  readonly identifying?: boolean;
+  readonly focusMap?: () => void;
+  readonly onUserZoom?: (listener: () => void) => () => void;
+  readonly announce?: (message: unknown) => void;
+  readonly surface?: string;
+  readonly pinFocusRequest?: number;
+}
+
+const NO_ZOOMS = () => () => {};
+
+/** What the chrome reads now, with only the members the handle itself looks at. */
+function liveOf(options: LiveOptions = {}): MountedChromeLive {
+  const { zoom = 5, announce = vi.fn(), onUserZoom = NO_ZOOMS } = options;
+  const layers = {
+    identifyAt: vi.fn(),
+    choose: vi.fn(),
+    cancelIdentify: vi.fn(),
+    identifying: options.identifying ?? false,
+    layers: [],
+  };
+  return {
+    map: {
+      adapter: options.adapter ?? null,
+      view: { zoom },
+      tileError: options.tileError ?? false,
+      error: options.error ?? null,
+      onUserZoom,
+      focusMap: options.focusMap ?? vi.fn(),
+      label: undefined,
+    },
+    text: {},
+    messages: {},
+    announce,
+    settings: { zoomButtons: null, units: "metric" },
+    preferences: { reducedMotion: false, finePointer: true, online: true },
+    routingCredits: undefined,
+    searchProvider: {},
+    suggestionProvider: undefined,
+    ids: {},
+    direction: "ltr",
+    state: {
+      surface: { surface: options.surface ?? "none" },
+      pinFocusRequest: options.pinFocusRequest ?? 0,
+      basemapId: "x",
+      tour: {},
+      sheetModal: false,
+    },
+    chromeState: {},
+    layers,
+    measure: { addPoint: vi.fn(), clear: vi.fn() },
+    draw: { onMapClick: vi.fn(), discardDraft: vi.fn() },
+    directions: { addStop: vi.fn() },
+    locate: {
+      state: options.locateState ?? "idle",
+      fix: options.fix ?? null,
+    },
+    cursor: null,
+    sheetReads: {},
+  } as unknown as MountedChromeLive;
+}
+
+function adapterOf() {
+  return {
+    fitBounds: vi.fn(),
+    zoomIn: vi.fn(),
+    zoomOut: vi.fn(),
+  } as unknown as MapAdapter & { fitBounds: ReturnType<typeof vi.fn> };
+}
+
+const FIX: LocationFix = {
+  position: { lat: 1, lng: 2 },
+  accuracyMetres: 50,
+} as LocationFix;
+
+describe("createWhenChanged", () => {
+  it("runs the first time, skips while the inputs are the same, and runs again when one differs", () => {
+    const when = createWhenChanged();
+    const step = vi.fn();
+
+    when.run([1, "a"], step);
+    when.run([1, "a"], step);
+    expect(step).toHaveBeenCalledTimes(1);
+
+    when.run([2, "a"], step);
+    expect(step).toHaveBeenCalledTimes(2);
+  });
+
+  it("cleans up the last run before the next one starts, and when it stops", () => {
+    const when = createWhenChanged();
+    const order: string[] = [];
+    when.run([1], () => {
+      order.push("run 1");
+      return () => order.push("clean 1");
+    });
+    when.run([2], () => {
+      order.push("run 2");
+      return () => order.push("clean 2");
+    });
+    when.stop();
+
+    expect(order).toEqual(["run 1", "clean 1", "run 2", "clean 2"]);
+  });
+
+  it("runs again after it has been stopped, and ignores a result that is not a function", () => {
+    const when = createWhenChanged();
+    const step = vi.fn(() => "not a cleanup");
+
+    when.run([1], step);
+    when.stop();
+    when.run([1], step);
+
+    expect(step).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("createMountedChrome", () => {
+  it("draws the map into the box the element holds, once, and takes it out when it goes", () => {
+    const parts = region();
+    const chrome = createMountedChrome(fixedOf(parts, controller()));
+    const box = (chrome.element as FakeChrome).box;
+
+    chrome.update(liveOf());
+    chrome.update(liveOf());
+    expect(parts.mount).toHaveBeenCalledOnce();
+    expect(parts.mount).toHaveBeenCalledWith(box);
+
+    chrome.destroy();
+    expect(parts.unmount).toHaveBeenCalledOnce();
+  });
+
+  it("throws when the element has no box for the map to draw into", () => {
+    const chrome = createMountedChrome(fixedOf(region(), controller()));
+    (chrome.element as FakeChrome).box = null;
+
+    expect(() => chrome.update(liveOf())).toThrow(
+      "The chrome element has no box for the map to draw into.",
+    );
+  });
+
+  it("starts the engine when asked, and not after it has gone", () => {
+    const parts = region();
+    const chrome = createMountedChrome(fixedOf(parts, controller()));
+
+    chrome.update(liveOf());
+    expect(parts.start).not.toHaveBeenCalled();
+    chrome.start();
+    expect(parts.start).toHaveBeenCalledOnce();
+
+    chrome.destroy();
+    chrome.start();
+    expect(parts.start).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing once it has gone, and goes only once", () => {
+    const parts = region();
+    const given = controller();
+    const chrome = createMountedChrome(fixedOf(parts, given));
+    chrome.update(liveOf());
+    chrome.destroy();
+    chrome.destroy();
+
+    chrome.update(liveOf({ tileError: true }));
+
+    expect(parts.unmount).toHaveBeenCalledOnce();
+    expect(given.tileErrorChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells the controller what the map reports, each time it changes", () => {
+    const given = controller();
+    const chrome = createMountedChrome(fixedOf(given && region(), given));
+
+    chrome.update(liveOf({ tileError: false }));
+    chrome.update(liveOf({ tileError: false, locateState: "error" }));
+    chrome.update(liveOf({ tileError: true, locateState: "error" }));
+
+    expect(given.tileErrorChanged.mock.calls).toEqual([[false], [true]]);
+    expect(given.locateErrorChanged.mock.calls).toEqual([[false], [true]]);
+  });
+
+  it("reports why the map cannot run when the page worded a notice", () => {
+    const given = controller();
+    const chrome = createMountedChrome(
+      fixedOf(region(), given, { engineNotice: {} }),
+    );
+
+    chrome.update(liveOf({ error: { reason: "no-webgl" } }));
+
+    expect(given.engineErrorChanged).toHaveBeenCalledWith("no-webgl");
+  });
+
+  it("reports no reason when the page worded no notice, or nothing failed", () => {
+    const unworded = controller();
+    createMountedChrome(fixedOf(region(), unworded)).update(
+      liveOf({ error: { reason: "no-webgl" } }),
+    );
+    const fine = controller();
+    createMountedChrome(fixedOf(region(), fine, { engineNotice: {} })).update(
+      liveOf({ error: null }),
+    );
+
+    expect(unworded.engineErrorChanged.mock.calls).toEqual([[null]]);
+    expect(fine.engineErrorChanged.mock.calls).toEqual([[null]]);
+  });
+
+  it("shows a location fix once for each new fix", () => {
+    const adapter = adapterOf();
+    const chrome = createMountedChrome(fixedOf(region(), controller()));
+
+    chrome.update(liveOf({ adapter }));
+    expect(adapter.fitBounds).not.toHaveBeenCalled();
+    chrome.update(liveOf({ adapter, fix: FIX }));
+    chrome.update(liveOf({ adapter, fix: FIX }));
+    expect(adapter.fitBounds).toHaveBeenCalledTimes(1);
+
+    chrome.update(liveOf({ adapter, fix: { ...FIX } }));
+    expect(adapter.fitBounds).toHaveBeenCalledTimes(2);
+  });
+
+  it("connects the controller to the interface, and takes it back when the tools change and when it goes", () => {
+    const given = controller();
+    const takeBack = vi.fn();
+    given.connect.mockReturnValue(takeBack);
+    const chrome = createMountedChrome(fixedOf(region(), given));
+    const live = liveOf();
+
+    chrome.update(live);
+    chrome.update(live);
+    expect(given.connect).toHaveBeenCalledOnce();
+
+    chrome.update({ ...live, announce: vi.fn() });
+    expect(takeBack).toHaveBeenCalledOnce();
+    expect(given.connect).toHaveBeenCalledTimes(2);
+
+    chrome.destroy();
+    expect(takeBack).toHaveBeenCalledTimes(2);
+  });
+
+  it("puts focus back when a surface closes, on the latest fallback for the map", () => {
+    const given = controller();
+    given.takeFocusReturn
+      .mockReturnValueOnce(null)
+      .mockReturnValue({ target: "map-options" });
+    const first = vi.fn();
+    const second = vi.fn();
+    const chrome = createMountedChrome(fixedOf(region(), given));
+
+    chrome.update(liveOf({ focusMap: first, surface: "none" }));
+    chrome.update(liveOf({ focusMap: second, surface: "settings" }));
+
+    expect(second).toHaveBeenCalledOnce();
+    expect(first).not.toHaveBeenCalled();
+    expect(given.takeFocusReturn).toHaveBeenCalledTimes(2);
+  });
+
+  it("remembers a control and puts focus back on it", () => {
+    const chrome = createMountedChrome(fixedOf(region(), controller()));
+    const focusMap = vi.fn();
+    chrome.update(liveOf({ focusMap }));
+    const focus = slotInputs.last?.focus as FocusTargets;
+    const opener = document.body.appendChild(document.createElement("button"));
+
+    focus.register("map-options", opener);
+    focus.restore("map-options");
+
+    expect(document.activeElement).toBe(opener);
+    expect(focusMap).not.toHaveBeenCalled();
+    opener.remove();
+  });
+
+  it("focuses the pin's card when a pin is dropped, and not for the first request of none", () => {
+    const chrome = createMountedChrome(fixedOf(region(), controller()));
+    const element = chrome.element as FakeChrome;
+
+    chrome.update(liveOf({ pinFocusRequest: 0 }));
+    expect(element.focusPinCard).not.toHaveBeenCalled();
+    chrome.update(liveOf({ pinFocusRequest: 1 }));
+    expect(element.focusPinCard).toHaveBeenCalledOnce();
+  });
+
+  describe("the zoom announcement", () => {
+    it("announces the settled zoom after a user zoom, and says nothing for zooms made in code", () => {
+      vi.useFakeTimers();
+      const announce = vi.fn();
+      let zoomed = () => {};
+      const chrome = createMountedChrome(fixedOf(region(), controller()));
+      const live = liveOf({
+        announce,
+        onUserZoom: (listener) => {
+          zoomed = listener;
+          return () => {};
+        },
+      });
+      chrome.update(live);
+
+      chrome.update(liveOf({ announce, zoom: 8 }));
+      vi.advanceTimersByTime(ZOOM_ANNOUNCE_DELAY_MS * 2);
+      expect(announce).not.toHaveBeenCalled();
+
+      chrome.update(live);
+      zoomed();
+      vi.advanceTimersByTime(ZOOM_ANNOUNCE_DELAY_MS);
+      expect(announce).toHaveBeenCalledOnce();
+    });
+
+    it("stops listening and drops a waiting announcement when it goes", () => {
+      vi.useFakeTimers();
+      const announce = vi.fn();
+      const stopListening = vi.fn();
+      let zoomed = () => {};
+      const chrome = createMountedChrome(fixedOf(region(), controller()));
+      chrome.update(
+        liveOf({
+          announce,
+          onUserZoom: (listener) => {
+            zoomed = listener;
+            return stopListening;
+          },
+        }),
+      );
+      zoomed();
+
+      chrome.destroy();
+      vi.advanceTimersByTime(ZOOM_ANNOUNCE_DELAY_MS * 2);
+
+      expect(stopListening).toHaveBeenCalledOnce();
+      expect(announce).not.toHaveBeenCalled();
+    });
+  });
+
+  it("leaves no timer for the looking-up line when it goes", () => {
+    vi.useFakeTimers();
+    const chrome = createMountedChrome(fixedOf(region(), controller()));
+    chrome.update(liveOf({ identifying: true }));
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+
+    chrome.destroy();
+
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

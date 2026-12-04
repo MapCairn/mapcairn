@@ -1,32 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import {
-  type BasemapCatalogue,
-  creditsLine,
-  type LatLng,
-} from "@mapcairn/core";
+import type { BasemapCatalogue, LatLng } from "@mapcairn/core";
 import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
-import {
-  type ChromeSession,
-  type ChromeState,
-  chromePart,
-  useFocusTargets,
-} from "../chrome";
-import type { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
+import type { ChromeSession, ChromeState } from "../chrome";
+import { elementHost } from "../chrome/MapChrome/MapChrome.css";
 import type { MapController } from "../controller/types";
 import { useReadingDirection } from "../hooks/useReadingDirection";
 import { useMap } from "../host";
 import type { MapRegion } from "../host/mapRegion";
 import { chromeIdsOf } from "../ids/chromeIds";
 import { useScopedId } from "../ids/useScopedId";
-import { type DataLayers, useIdentifyFeedback } from "../layers";
-import { Leaf } from "../lit/Leaf";
+import type { DataLayers } from "../layers";
+import { useLoadedPrivateElements } from "../lit/usePrivateElements";
 import { useSheetPartServices } from "../panels";
 import {
   useMessages,
@@ -43,28 +33,11 @@ import {
   type UseMeasure,
   useDirectionsServiceReads,
 } from "../tools";
-import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
 import { useAnnounce } from "../ui";
-import {
-  chromeSlots,
-  createChromeWords,
-  creditsOf,
-  sheetTitleOf,
-} from "./chromeSlots";
+import { createMountedChrome, type MountedChromeHandle } from "./chromeHandle";
 import { type HostContent, useHostText } from "./hostText";
-import { createMapReader } from "./mapReader";
-import { asksLayers } from "./mountedShortcuts";
-import { mountedTour } from "./mountedTour";
-import { mountedSheetProps } from "./sheetProps";
 import type { SheetServices } from "./sheetServices";
 import type { MapTool } from "./tools";
-import {
-  useReportEngineError,
-  useReportLocateError,
-  useReportTileError,
-} from "./useBannerReports";
-import { useShowFix } from "./useShowFix";
-import { useZoomAnnouncement } from "./useZoomAnnouncement";
 
 /** What the chrome of one mounted map reads and changes. */
 export interface MountedChromeProps {
@@ -105,280 +78,138 @@ export interface MountedChromeProps {
 }
 
 /**
- * Everything floating over one mounted map, laid out by the chrome element
- * (`MapChromeElement`): the always-present zoom, compass, credits and scale,
- * and what the tools add. This reads what the services say, with hooks, and
- * hands the element one set of properties (`chromePart`); the element draws
- * the parts and tells the session what it drew. The focus targets are made
- * here and handed to the parts that register a control, and focus is moved
- * here: the controller only says which control it goes back to.
+ * The React side of one mounted map's chrome: it reads what the services and
+ * sessions say with hooks and hands it to `createMountedChrome`, which draws
+ * the chrome element and does the rest in plain code. Draws nothing until the
+ * private elements have loaded.
  */
-export function MountedChrome({
-  session,
-  chromeState,
-  region,
-  controller,
-  basemaps,
-  mainLandmark,
-  brand,
-  content,
-  onNoticeAction,
-  tools,
-  hasLayers,
-  sheetServices,
-  layers,
-  measure,
-  draw,
-  directions,
-  locate,
-  cursor,
-  onCursorLeave,
-}: MountedChromeProps) {
+export function MountedChrome(props: MountedChromeProps) {
+  const elements = useLoadedPrivateElements();
+  if (elements.status !== "ready") {
+    return null;
+  }
+  return <LoadedChrome {...props} tags={elements.value} />;
+}
+
+function LoadedChrome({
+  tags,
+  ...props
+}: MountedChromeProps & {
+  readonly tags: NonNullable<
+    Extract<ReturnType<typeof useLoadedPrivateElements>, { status: "ready" }>
+  >["value"];
+}) {
   const map = useMap();
-  const requestZoomAnnouncement = useZoomAnnouncement(map);
-  const zoomBy = (direction: "in" | "out") => {
-    requestZoomAnnouncement();
-    if (direction === "in") {
-      map.adapter?.zoomIn();
-    } else {
-      map.adapter?.zoomOut();
-    }
-  };
-  const text = useHostText(content);
+  const text = useHostText(props.content);
   const { settings } = useSettings();
-  const { finePointer, reducedMotion, online } = usePreferences();
+  const preferences = usePreferences();
   const messages = useMessages();
   const routing = useRoutingProvider();
   const searchProvider = useSearchProvider();
   const suggestionProvider = useSuggestionProvider();
   const ids = chromeIdsOf(useScopedId("chrome"));
-  const readingDirection = useReadingDirection();
-  const focus = useFocusTargets(map.focusMap);
+  const direction = useReadingDirection();
   const announce = useAnnounce();
-  const chromeRef = useRef<MapChromeElement>(null);
-  const [freeCentre] = useState(createFreeCentreReader);
   const sheetReads = {
     directions: useDirectionsServiceReads(),
     parts: useSheetPartServices(map.adapter),
   };
   const state = useSyncExternalStore(
-    controller.subscribe,
-    controller.getState,
-    controller.getState,
+    props.controller.subscribe,
+    props.controller.getState,
+    props.controller.getState,
   );
-  const [wordsMemo] = useState(createChromeWords);
-  const tourParts = mountedTour(
-    controller,
-    focus,
-    state.tour,
-    content.tour,
-    { messages, announce, reducedMotion },
-    map,
-  );
-  const { pinFocusRequest, basemapId } = state;
-  const hasMapOptions = tools.has("map-options");
-  const hasSheet =
-    hasMapOptions ||
-    tools.has("settings") ||
-    tools.has("directions") ||
-    tools.has("draw");
-  const { addPoint, clear } = measure;
-  const { onMapClick, discardDraft } = draw;
-  const { addStop } = directions;
-  const { adapter } = map;
-  const { identifyAt, choose, cancelIdentify } = layers;
-  const identifies = asksLayers(tools, hasLayers);
+  // What the owner gave at the first draw is what the chrome keeps; a callback
+  // that changes between renders is read through the latest props.
+  const latest = useRef(props);
+  latest.current = props;
+  const host = useRef<HTMLSpanElement>(null);
+  const handle = useRef<MountedChromeHandle | null>(null);
+  const { session, region, controller } = props;
 
-  // The map is drawn into the box the chrome element holds for it, from the
-  // layout effect after the element has drawn (a child's effects run first), and
-  // taken out when this chrome goes: the region's life is this component's, not
-  // the element's, which can be moved in the page.
   useLayoutEffect(() => {
-    const box = chromeRef.current?.backgroundBox;
-    if (!box) {
-      throw new Error(
-        "The chrome element has no box for the map to draw into.",
-      );
+    const parent = host.current;
+    if (parent === null) {
+      return;
     }
-    region.mount(box);
-    return region.unmount;
-  }, [region]);
-  // After the effects of what is connected to the engine, which the owner's
-  // `ready` promise relies on: the engine is reported as drawing only once the
-  // interface around it is in place.
-  useEffect(() => {
-    region.start();
-  }, [region]);
-
-  // Here, inside the map, what is announced names the map by its label.
-  useLayoutEffect(
-    () =>
-      controller.connect(
-        createMapReader({
-          announce,
-          measure: { addPoint, clear },
-          draw: { onMapClick, discardDraft },
-          directions: { addStop },
-          layers: { identifyAt, choose, cancelIdentify },
-          adapter,
-          identifies,
-        }),
-      ),
-    [
+    const chrome = createMountedChrome({
+      tags,
+      session,
+      region,
       controller,
-      announce,
-      addPoint,
-      clear,
-      onMapClick,
-      discardDraft,
-      addStop,
-      adapter,
-      identifies,
-      identifyAt,
-      choose,
-      cancelIdentify,
-    ],
-  );
-  const lookingUp = useIdentifyFeedback(layers.identifying);
-  useReportTileError(controller, map.tileError);
-  useReportLocateError(controller, locate.state === "error");
-  useReportEngineError(
+      basemaps: props.basemaps,
+      mainLandmark: props.mainLandmark,
+      brand: props.brand,
+      content: props.content,
+      onNoticeAction: () => latest.current.onNoticeAction(),
+      tools: props.tools,
+      hasLayers: props.hasLayers,
+      sheetServices: props.sheetServices,
+      onCursorLeave: () => latest.current.onCursorLeave(),
+    });
+    parent.append(chrome.element);
+    handle.current = chrome;
+    return () => {
+      chrome.destroy();
+      handle.current = null;
+    };
+  }, [
+    tags,
+    session,
+    region,
     controller,
-    content.engineNotice !== undefined,
-    map.error,
-  );
-  useShowFix(map.adapter, locate.fix);
+    props.basemaps,
+    props.mainLandmark,
+    props.brand,
+    props.content,
+    props.tools,
+    props.hasLayers,
+    props.sheetServices,
+  ]);
 
-  const returnFocus = () => {
-    const back = controller.takeFocusReturn();
-    if (back) {
-      focus.restore(back.target);
-    }
-  };
-  // Focus goes back to the opener once an explicitly closed surface is gone.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the surface is the trigger; the controller says whether focus moves.
-  useEffect(returnFocus, [state.surface.surface]);
-  // A newly dropped pin takes focus on its card's heading. The sheet asks the
-  // content for it once the card has drawn, after the title took focus, so it
-  // wins over the sheet's title.
-  useEffect(() => {
-    if (pinFocusRequest > 0) {
-      chromeRef.current?.focusPinCard();
-    }
-  }, [pinFocusRequest]);
-
-  const credits = creditsOf({
-    directions,
-    routingCredits: routing?.credits,
-    messages,
-    layers,
-  });
-  const basemap = basemaps.resolve(basemapId);
-  const slots = chromeSlots({
-    controller,
-    state,
-    basemaps,
-    tools,
-    hasLayers,
-    map,
-    text,
-    messages,
-    announce,
-    reducedMotion,
-    finePointer,
-    zoomButtons: settings.zoomButtons,
-    units: settings.units,
-    routingCredits: routing?.credits,
-    searchProvider,
-    suggestionProvider,
-    focus,
-    layers,
-    measure,
-    draw,
-    directions,
-    locate,
-    cursor,
-    onCursorLeave,
-    direction: readingDirection,
-    ids,
-    lookingUp,
-    tour: tourParts,
-    onNoticeAction,
-    zoomBy,
-    words: wordsMemo.words({
+  useLayoutEffect(() => {
+    handle.current?.update({
+      map,
+      text,
       messages,
-      label: map.label,
-      basemap,
-      credits,
-      creditsLink: text.creditsLink,
-      layers: layers.layers,
-    }),
+      announce,
+      settings,
+      preferences,
+      routingCredits: routing?.credits,
+      searchProvider,
+      suggestionProvider,
+      ids,
+      direction,
+      state,
+      chromeState: props.chromeState,
+      layers: props.layers,
+      measure: props.measure,
+      draw: props.draw,
+      directions: props.directions,
+      locate: props.locate,
+      cursor: props.cursor,
+      sheetReads,
+    });
   });
-  const sheet = hasSheet
-    ? mountedSheetProps(
-        {
-          direction: readingDirection,
-          id: ids.sheet,
-          idPrefix: ids.sheetParts,
-          title: sheetTitleOf(
-            state.sheetGroup,
-            hasMapOptions,
-            messages,
-            map.label,
-          ),
-          controller,
-          state,
-          tools,
-          hasLayers,
-          layers,
-          draw,
-          directions,
-          map,
-          freeCentre,
-          sheetServices,
-          online,
-          messages,
-          announce,
-          reducedMotion,
-          units: settings.units,
-          text,
-          imageCredits: creditsLine(basemap, credits),
-          onStartTour: tourParts.start,
-          brand,
-          restoreFocus: () => {
-            // A resumed measure toolbar takes focus once its switch has
-            // drawn, unless something has taken it first, so the effect
-            // above puts it back on Measure once the toolbar has mounted.
-            if (!controller.getState().measuring) {
-              returnFocus();
-            }
-          },
-          reads: sheetReads,
-        },
-        session,
-        chromeState,
-      )
-    : undefined;
 
-  return (
-    <Leaf
-      part={chromePart}
-      elementRef={chromeRef}
-      props={{
-        session,
-        state: chromeState,
-        modal: state.sheetModal,
-        mainLandmark,
-        tourSide: tourParts.side,
-        topStart: slots.topStart,
-        tour: slots.tour?.(chromeState),
-        endStack: slots.endStack(chromeState),
-        sheet,
-        mapKey: slots.mapKey?.(chromeState),
-        bottomStart: slots.bottomStart(chromeState),
-        bottomCentre: slots.bottomCentre,
-        bottomEnd: slots.bottomEnd,
-      }}
-    />
-  );
+  // After the effects of what is connected to the engine, which the owner's
+  // `ready` promise relies on.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new chrome is made when these change, and the engine starts again with it.
+  useEffect(() => {
+    handle.current?.start();
+  }, [
+    tags,
+    session,
+    region,
+    controller,
+    props.basemaps,
+    props.mainLandmark,
+    props.brand,
+    props.content,
+    props.tools,
+    props.hasLayers,
+    props.sheetServices,
+  ]);
+
+  return <span ref={host} className={elementHost} />;
 }

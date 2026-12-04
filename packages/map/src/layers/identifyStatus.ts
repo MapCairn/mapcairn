@@ -21,8 +21,8 @@ export interface IdentifyStatusInputs
 
 /**
  * The line a host shows in the bottom-centre slot while a tap's lookup is
- * taking time, as a `StatusMessage`: show it when `useIdentifyFeedback(layers.
- * identifying)` is true, and pass `layers.cancelIdentify` as `onCancel`.
+ * taking time, as a `StatusMessage`: show it once `createIdentifyFeedback` says the
+ * lookup has taken long enough while `layers.identifying` is true, and pass `layers.cancelIdentify` as `onCancel`.
  *
  * @remarks It is a `StatusMessage`, so it says itself once, politely, when it
  *   appears at the delay, and the page's content stays inside a live region.
