@@ -149,6 +149,22 @@ describe("wiring the interface to the handle and the controller", () => {
     },
   );
 
+  it("keeps the published layers in catalogue order when the language changes", () => {
+    const { bridge, services, sessions, stop } = made(true, [
+      SAMPLE_FEED_LAYER,
+      SAMPLE_TILE_LAYER,
+    ]);
+    const ids = () => bridge.layers.getState().layers.map(({ id }) => id);
+    const catalogueOrder = [SAMPLE_FEED_LAYER.id, SAMPLE_TILE_LAYER.id];
+    expect(ids()).toEqual(catalogueOrder);
+
+    services.settings.set({ language: "af" });
+    sessions.layers.setEnabled(FEED, true);
+
+    expect(ids()).toEqual(catalogueOrder);
+    stop();
+  });
+
   it("takes everything back when it is let go", () => {
     const { bridge, controller, sessions, stop } = made();
     sessions.layers.setEnabled(FEED, true);
