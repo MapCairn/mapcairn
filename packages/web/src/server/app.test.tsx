@@ -209,6 +209,69 @@ describe("the paths React Router serves", () => {
   });
 });
 
+describe("the way a path is matched, as React Router matched it", () => {
+  it.each(["/privacy/", "/Privacy", "/PRIVACY/", "/privacy//"])(
+    "serves the privacy page at %s",
+    async (path) => {
+      const response = await get(path);
+
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('data-testid="privacy-page"');
+    },
+  );
+
+  it.each(TEXT_ROUTES)(
+    "serves $path with a trailing slash and in capitals",
+    async (route) => {
+      for (const path of [`${route.path}/`, route.path.toUpperCase()]) {
+        const response = await get(path);
+        expect(response.status, path).toBe(200);
+        expect(response.headers.get("Content-Type"), path).toBe(
+          route.contentType,
+        );
+      }
+    },
+  );
+
+  it.each(["/map/", "/MAP", "/Map/", "//", "/log-error/", "/LOG-ERROR"])(
+    "hands %s to React Router, with the request as it came",
+    async (path) => {
+      const request = new Request(`https://mapcairn.com${path}`);
+      await app().fetch(request);
+
+      expect(reactRouter).toHaveBeenCalledExactlyOnceWith(request);
+    },
+  );
+
+  it("matches the style guide's paths in any case in a build that has it", async () => {
+    await get("/Design/Two-Maps/", {}, app({ mode: "e2e" }));
+
+    expect(reactRouter).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the query out of the match and in the request", async () => {
+    const request = new Request("https://mapcairn.com/MAP/?Layers=A");
+    await app().fetch(request);
+
+    expect(reactRouter).toHaveBeenCalledExactlyOnceWith(request);
+  });
+
+  it("answers /health only at exactly /health, as it did", async () => {
+    expect((await get("/health")).status).toBe(200);
+    for (const path of ["/health/", "/Health", "/HEALTH/"]) {
+      expect((await get(path)).status, path).toBe(404);
+    }
+  });
+
+  it("still redirects a moved page whatever the case", async () => {
+    const response = await app().fetch(
+      new Request("https://www.mapcairn.com/Privacy/"),
+    );
+
+    expect(response.status).toBe(301);
+  });
+});
+
 describe("a path nobody serves", () => {
   it("shows the not-found page in 404, with a nonce, the security headers and a way back to the map, and logs nothing", async () => {
     const response = await get("/this-route-does-not-exist");

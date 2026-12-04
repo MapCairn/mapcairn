@@ -7,6 +7,7 @@ import { PRIVACY_PATH } from "../constants/siteConfig";
 import { answerHealth, HEALTH_PATH } from "../healthCheck";
 import { describeServerError } from "../serverErrors";
 import { offeredCatalogues } from "./catalogues";
+import { matchPath } from "./matchPath";
 import { redirectMovedPage } from "./movedPages";
 import type {
   PageAssets,
@@ -45,7 +46,8 @@ const SERVER_ERROR = 500;
  * paths still on it (`reactRouterPaths`) and answers anything else with the
  * not-found page.
  *
- * @remarks Order matters. `/health` is answered first, so no redirect, nonce
+ * @remarks Routes match as React Router did (`matchPath`): in any letter
+ *   case and with or without a trailing slash, `/health` aside. Order matters. `/health` is answered first, so no redirect, nonce
  *   or not-found handling can reach it. A redirect carries no security headers,
  *   as before. Every other response gets `SECURITY_HEADERS` where it has none of
  *   its own, so a page's per-request policy survives. A path the Worker serves
@@ -56,7 +58,7 @@ const SERVER_ERROR = 500;
  *   and `onError` log loader, action and render errors before they reach it.
  */
 export function createApp(deps: AppDependencies): Hono {
-  const app = new Hono();
+  const app = new Hono({ getPath: matchPath });
 
   const assetsFor = (entry: PageEntryName): PageAssets => {
     const assets = deps.pageAssets?.[entry];
@@ -99,7 +101,13 @@ export function createApp(deps: AppDependencies): Hono {
     );
   };
 
-  app.all(HEALTH_PATH, (c) => withSecurityHeaders(answerHealth(c.req.raw)));
+  // Routes match on `matchPath`, so the check here keeps `/health` exact, as it was.
+  app.all(HEALTH_PATH, (c) => {
+    if (new URL(c.req.url).pathname !== HEALTH_PATH) {
+      return c.notFound();
+    }
+    return withSecurityHeaders(answerHealth(c.req.raw));
+  });
 
   app.use("*", async (c, next) => {
     const redirect = redirectMovedPage(c.req.raw);

@@ -1,20 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const requestHandlerMock = vi.fn(async () => new Response("ok"));
+const createRequestHandlerMock = vi.fn(
+  (..._args: unknown[]) => requestHandlerMock,
+);
 
 vi.mock("react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-router")>();
   return {
     ...actual,
-    createRequestHandler: () => requestHandlerMock,
+    createRequestHandler: (...args: unknown[]) =>
+      createRequestHandlerMock(...args),
   };
 });
 
 describe("worker fetch handler", () => {
   beforeEach(() => {
     requestHandlerMock.mockClear();
+    createRequestHandlerMock.mockClear();
   });
 
   it("passes requests on the new domain through to the request handler unchanged", async () => {
@@ -381,5 +386,63 @@ describe("worker fetch handler on mapcairn.com for the old documentation path", 
 
     expect(response.status).toBe(200);
     expect(requestHandlerMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the build's mode and dev flag", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    requestHandlerMock.mockClear();
+    createRequestHandlerMock.mockClear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  /** The worker as a build of this mode would run it. */
+  async function workerIn(mode: string, dev: boolean) {
+    vi.stubEnv("MODE", mode);
+    vi.stubEnv("DEV", dev);
+    return (await import("./app")).default;
+  }
+
+  it("serves no style guide in a production build, and hands none to React Router", async () => {
+    const worker = await workerIn("production", false);
+
+    const response = await worker.fetch(
+      new Request("https://mapcairn.com/design"),
+    );
+
+    expect(response.status).toBe(404);
+    expect(requestHandlerMock).not.toHaveBeenCalled();
+  });
+
+  it("hands the style guide to React Router in an e2e build, and gives it the mode", async () => {
+    const worker = await workerIn("e2e", false);
+
+    await worker.fetch(new Request("https://mapcairn.com/design"));
+
+    expect(requestHandlerMock).toHaveBeenCalledTimes(1);
+    expect(createRequestHandlerMock).toHaveBeenCalledWith(
+      expect.any(Function),
+      "e2e",
+    );
+  });
+
+  it("sends the strict page policy in a build and the relaxed one from the dev server", async () => {
+    const policyOf = async (mode: string, dev: boolean) =>
+      (
+        await (
+          await workerIn(mode, dev)
+        ).fetch(new Request("https://mapcairn.com/privacy"))
+      ).headers.get("Content-Security-Policy");
+    vi.resetModules();
+
+    expect(await policyOf("production", false)).toContain("style-src 'self';");
+    vi.resetModules();
+    expect(await policyOf("development", true)).toContain(
+      "style-src 'self' 'unsafe-inline'",
+    );
   });
 });
