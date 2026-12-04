@@ -15,7 +15,7 @@ import {
  * not. Anything not named here, and not served by the Worker itself, is not
  * found.
  */
-const REACT_ROUTER_PAGES: readonly string[] = ["/", "/map", "/log-error"];
+const REACT_ROUTER_PAGES: readonly string[] = ["/", "/map"];
 
 /** The style guide's paths, served only by a development or e2e build. */
 const DESIGN_GUIDE_PAGES: readonly string[] = [

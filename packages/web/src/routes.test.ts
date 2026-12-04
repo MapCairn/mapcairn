@@ -60,6 +60,7 @@ describe("the route table", () => {
   it("holds no page or file the Worker serves itself", async () => {
     const served = [
       "privacy",
+      "log-error",
       "robots.txt",
       "sitemap.xml",
       "llms.txt",

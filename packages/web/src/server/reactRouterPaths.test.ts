@@ -47,6 +47,7 @@ describe("reactRouterPaths", () => {
     const paths = reactRouterPaths("e2e");
     for (const moved of [
       "/privacy",
+      "/log-error",
       "/robots.txt",
       "/sitemap.xml",
       "/llms.txt",

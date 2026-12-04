@@ -279,8 +279,10 @@ describe.each(REDIRECTED)("worker fetch handler on %s", (hostname) => {
 
     const response = await workerModule.default.fetch(request);
 
-    expect(response.status).toBe(200);
-    expect(requestHandlerMock).toHaveBeenCalledTimes(1);
+    // The report endpoint answers it, and refuses it for the length a Request
+    // made here does not carry: not a redirect, and not handed to the router.
+    expect(response.status).toBe(411);
+    expect(requestHandlerMock).not.toHaveBeenCalled();
   });
 
   it.each([

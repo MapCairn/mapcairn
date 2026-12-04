@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { Hono } from "hono";
+import { CLIENT_ERROR_REPORT_PATH } from "../constants/clientErrorReporting";
 import { generateNonce } from "../constants/securityHeaders";
 import { PRIVACY_PATH } from "../constants/siteConfig";
 import { answerHealth, HEALTH_PATH } from "../healthCheck";
 import { describeServerError } from "../serverErrors";
 import { offeredCatalogues } from "./catalogues";
+import { answerClientErrorReport } from "./logError";
 import { matchPath } from "./matchPath";
 import { redirectMovedPage } from "./movedPages";
 import type {
@@ -35,6 +37,9 @@ export interface AppDependencies {
 
 /** The methods a page or file the Worker serves answers. */
 const READ_METHODS = "GET, HEAD";
+
+/** The one method the error report endpoint answers. */
+const REPORT_METHOD = "POST";
 
 const METHOD_NOT_ALLOWED = 405;
 const NOT_FOUND = 404;
@@ -122,10 +127,10 @@ export function createApp(deps: AppDependencies): Hono {
     c.res = withSecurityHeaders(c.res);
   });
 
-  const notAllowed = () =>
+  const notAllowed = (allow: string) => () =>
     new Response(null, {
       status: METHOD_NOT_ALLOWED,
-      headers: { Allow: READ_METHODS },
+      headers: { Allow: allow },
     });
 
   app.get(PRIVACY_PATH, async () => {
@@ -138,12 +143,15 @@ export function createApp(deps: AppDependencies): Hono {
       />
     ));
   });
-  app.all(PRIVACY_PATH, notAllowed);
+  app.all(PRIVACY_PATH, notAllowed(READ_METHODS));
 
   for (const route of TEXT_ROUTES) {
     app.get(route.path, () => textResponse(route));
-    app.all(route.path, notAllowed);
+    app.all(route.path, notAllowed(READ_METHODS));
   }
+
+  app.post(CLIENT_ERROR_REPORT_PATH, (c) => answerClientErrorReport(c.req.raw));
+  app.all(CLIENT_ERROR_REPORT_PATH, notAllowed(REPORT_METHOD));
 
   for (const path of reactRouterPaths(deps.mode)) {
     app.all(path, (c) => deps.reactRouter(c.req.raw));

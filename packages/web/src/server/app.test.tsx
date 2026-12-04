@@ -156,20 +156,16 @@ describe("the text files", () => {
 });
 
 describe("the paths React Router serves", () => {
-  it.each([
-    "/",
-    "/map",
-    "/log-error",
-    "/_root.data",
-    "/map.data",
-    "/__manifest",
-  ])("hands %s to it, with the request unchanged", async (path) => {
-    const request = new Request(`https://mapcairn.com${path}`);
-    const response = await app().fetch(request);
+  it.each(["/", "/map", "/_root.data", "/map.data", "/__manifest"])(
+    "hands %s to it, with the request unchanged",
+    async (path) => {
+      const request = new Request(`https://mapcairn.com${path}`);
+      const response = await app().fetch(request);
 
-    expect(await response.text()).toBe("router");
-    expect(reactRouter).toHaveBeenCalledExactlyOnceWith(request);
-  });
+      expect(await response.text()).toBe("router");
+      expect(reactRouter).toHaveBeenCalledExactlyOnceWith(request);
+    },
+  );
 
   it("hands it a POST to a page it serves, so it gives its own answer", async () => {
     await get("/", { method: "POST", body: "{}" });
@@ -209,6 +205,45 @@ describe("the paths React Router serves", () => {
   });
 });
 
+describe("the client error report endpoint", () => {
+  const report = JSON.stringify({
+    message: "boom",
+    url: "https://mapcairn.com/",
+    source: "error",
+  });
+
+  it("answers a report itself, without handing it to React Router", async () => {
+    const response = await get("/log-error", { method: "POST", body: report });
+
+    expect(response.status).toBe(411);
+    expect(reactRouter).not.toHaveBeenCalled();
+  });
+
+  it.each(["/log-error/", "/LOG-ERROR"])("answers at %s too", async (path) => {
+    const response = await get(path, { method: "POST", body: report });
+
+    expect(response.status).toBe(411);
+  });
+
+  it.each(["GET", "HEAD", "PUT", "DELETE", "PATCH"])(
+    "answers %s with 405 and Allow, and does not log it",
+    async (method) => {
+      const response = await get("/log-error", { method });
+
+      expect(response.status).toBe(405);
+      expect(response.headers.get("Allow")).toBe("POST");
+      expect(consoleError).not.toHaveBeenCalled();
+      expect(reactRouter).not.toHaveBeenCalled();
+    },
+  );
+
+  it("gives its answers the security headers", async () => {
+    const response = await get("/log-error", { method: "POST", body: report });
+
+    expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
+});
+
 describe("the way a path is matched, as React Router matched it", () => {
   it.each(["/privacy/", "/Privacy", "/PRIVACY/", "/privacy//"])(
     "serves the privacy page at %s",
@@ -233,7 +268,7 @@ describe("the way a path is matched, as React Router matched it", () => {
     },
   );
 
-  it.each(["/map/", "/MAP", "/Map/", "//", "/log-error/", "/LOG-ERROR"])(
+  it.each(["/map/", "/MAP", "/Map/", "//"])(
     "hands %s to React Router, with the request as it came",
     async (path) => {
       const request = new Request(`https://mapcairn.com${path}`);

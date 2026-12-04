@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { ActionFunctionArgs } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CLIENT_ERROR_REPORT_MAX_BODY_BYTES,
   CLIENT_ERROR_REPORT_MAX_FIELD_LENGTH,
 } from "../constants/clientErrorReporting";
-import { action } from "./log-error";
+import { answerClientErrorReport } from "./logError";
 
 /**
- * Builds a minimal request-like object for `action()`, rather than a real
+ * Builds a minimal request-like object for `answerClientErrorReport()`, rather than a real
  * `Request`: happy-dom's `Request`/`Headers` polyfill (this project's
  * default test environment) silently strips "forbidden" request headers
  * (`Origin` and `Content-Length` among them) the same way a real browser's
@@ -23,7 +22,7 @@ function makeRequest(
   rawBody?: string,
   headers?: Record<string, string>,
   { omitContentLength = false }: { omitContentLength?: boolean } = {},
-): ActionFunctionArgs {
+): Request {
   const bodyText =
     rawBody ?? (body === undefined ? undefined : JSON.stringify(body));
   const defaultHeaders: Record<string, string> = {
@@ -47,7 +46,7 @@ function makeRequest(
     },
     json: async () => JSON.parse(rawBody ?? JSON.stringify(body)),
   } as unknown as Request;
-  return { request, params: {}, context: {} } as ActionFunctionArgs;
+  return request;
 }
 
 const VALID_REPORT = {
@@ -56,7 +55,7 @@ const VALID_REPORT = {
   source: "error",
 } as const;
 
-describe("/log-error route action", () => {
+describe("the client error report endpoint", () => {
   let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -68,7 +67,7 @@ describe("/log-error route action", () => {
   });
 
   it("logs a valid client error report and responds 204", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest({
         message: "boom",
         stack: "Error: boom\n at foo",
@@ -82,7 +81,7 @@ describe("/log-error route action", () => {
   });
 
   it("accepts a report with no stack", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest({
         message: "boom",
         url: "https://mapcairn.com/",
@@ -107,20 +106,16 @@ describe("/log-error route action", () => {
       undefined,
     ],
   ] as const)("rejects %s without logging", async (_case, body, rawBody) => {
-    const response = await action(makeRequest(body, "POST", rawBody));
+    const response = await answerClientErrorReport(
+      makeRequest(body, "POST", rawBody),
+    );
 
     expect(response.status).toBe(400);
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 
-  it("rejects non-POST methods", async () => {
-    const response = await action(makeRequest(undefined, "GET"));
-
-    expect(response.status).toBe(405);
-  });
-
   it("accepts a same-origin request with a matching Origin header", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest(VALID_REPORT, "POST", undefined, {
         Origin: "https://mapcairn.com",
       }),
@@ -130,7 +125,7 @@ describe("/log-error route action", () => {
   });
 
   it("accepts a matching Origin from the previous address, so a page still open there can report an error", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest(VALID_REPORT, "POST", undefined, {
         Origin: "https://karta.timothybrits.co.za",
       }),
@@ -140,13 +135,13 @@ describe("/log-error route action", () => {
   });
 
   it("accepts a request with no Origin header at all", async () => {
-    const response = await action(makeRequest(VALID_REPORT));
+    const response = await answerClientErrorReport(makeRequest(VALID_REPORT));
 
     expect(response.status).toBe(204);
   });
 
   it("rejects a request from a mismatched Origin without logging", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest(VALID_REPORT, "POST", undefined, {
         Origin: "https://evil.example.com",
       }),
@@ -157,7 +152,7 @@ describe("/log-error route action", () => {
   });
 
   it("rejects a request whose Content-Length exceeds the maximum body size, without parsing it", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest(VALID_REPORT, "POST", undefined, {
         "Content-Length": String(CLIENT_ERROR_REPORT_MAX_BODY_BYTES + 1),
       }),
@@ -168,7 +163,7 @@ describe("/log-error route action", () => {
   });
 
   it("accepts a request whose Content-Length is within the maximum body size", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest(VALID_REPORT, "POST", undefined, {
         "Content-Length": String(CLIENT_ERROR_REPORT_MAX_BODY_BYTES),
       }),
@@ -178,7 +173,7 @@ describe("/log-error route action", () => {
   });
 
   it("rejects a request with no Content-Length header at all, without parsing it", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest(VALID_REPORT, "POST", undefined, undefined, {
         omitContentLength: true,
       }),
@@ -189,7 +184,7 @@ describe("/log-error route action", () => {
   });
 
   it("rejects a request with a non-numeric Content-Length header, without parsing it", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest(VALID_REPORT, "POST", undefined, {
         "Content-Length": "not-a-number",
       }),
@@ -200,7 +195,7 @@ describe("/log-error route action", () => {
   });
 
   it("logs only the origin and path of the page, dropping any query or hash a client sends", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest({
         ...VALID_REPORT,
         url: "https://mapcairn.com/map?at=1#map=18/-33.92530/18.42410",
@@ -220,8 +215,12 @@ describe("/log-error route action", () => {
   });
 
   it("drops a query or hash even from a url that is not absolute", async () => {
-    await action(makeRequest({ ...VALID_REPORT, url: "/map#map=18/1/2" }));
-    await action(makeRequest({ ...VALID_REPORT, url: "/map?x=1#y" }));
+    await answerClientErrorReport(
+      makeRequest({ ...VALID_REPORT, url: "/map#map=18/1/2" }),
+    );
+    await answerClientErrorReport(
+      makeRequest({ ...VALID_REPORT, url: "/map?x=1#y" }),
+    );
 
     expect(consoleErrorSpy).toHaveBeenNthCalledWith(
       1,
@@ -236,7 +235,7 @@ describe("/log-error route action", () => {
   });
 
   it("strips control characters from logged fields before writing to Workers Logs", async () => {
-    const response = await action(
+    const response = await answerClientErrorReport(
       makeRequest({
         message: "boom\nFAKE LOG LINE: [client-error] injected",
         stack: "Error: boom\r\n at foo",
@@ -254,5 +253,51 @@ describe("/log-error route action", () => {
         url: "https://mapcairn.com/ injected",
       }),
     );
+  });
+
+  describe("checks in a fixed order, so the cheapest refusal answers first", () => {
+    const BAD_ORIGIN = { Origin: "https://evil.example.com" };
+    const TOO_LONG = {
+      "Content-Length": String(CLIENT_ERROR_REPORT_MAX_BODY_BYTES + 1),
+    };
+
+    it("answers a foreign Origin before it looks at the length", async () => {
+      const response = await answerClientErrorReport(
+        makeRequest(VALID_REPORT, "POST", undefined, {
+          ...BAD_ORIGIN,
+          ...TOO_LONG,
+        }),
+      );
+
+      expect(response.status).toBe(403);
+    });
+
+    it("answers a foreign Origin before it asks for a length", async () => {
+      const response = await answerClientErrorReport(
+        makeRequest(VALID_REPORT, "POST", undefined, BAD_ORIGIN, {
+          omitContentLength: true,
+        }),
+      );
+
+      expect(response.status).toBe(403);
+    });
+
+    it("answers a size over the limit before it reads a body that would not parse", async () => {
+      const response = await answerClientErrorReport(
+        makeRequest(undefined, "POST", "not json", TOO_LONG),
+      );
+
+      expect(response.status).toBe(413);
+    });
+
+    it("answers a missing length before it reads a body that would not parse", async () => {
+      const response = await answerClientErrorReport(
+        makeRequest(undefined, "POST", "not json", undefined, {
+          omitContentLength: true,
+        }),
+      );
+
+      expect(response.status).toBe(411);
+    });
   });
 });
