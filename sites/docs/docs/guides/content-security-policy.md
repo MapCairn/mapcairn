@@ -13,7 +13,7 @@ The reference host is the worked example. Its policy is `packages/web/public/_he
 
 ## The shape of the policy
 
-The reference host sends one strict policy on every response, in two copies: the static one in `_headers` for the responses served straight from assets, and a per-request one with a nonce added for the pages it renders (`entry.server.tsx`). Development relaxes `style-src` and `connect-src` (see below). The directives:
+The reference host sends one strict policy on every response, in two copies: the static one in `_headers` for the responses served straight from assets, and a per-request one with a nonce added for the pages it renders (`entry.server.tsx` for the React Router pages, `src/server/response.ts` for the pages the Worker renders itself, which carry the nonce on their one module script). Development relaxes `style-src` and `connect-src` (see below). The directives:
 
 - `default-src 'self'`, so anything not named below falls back to the site's own origin and fails closed.
 - `script-src`, `style-src 'self'`, `img-src`, `font-src 'self'`, `connect-src` and `worker-src`, covered one by one below.
