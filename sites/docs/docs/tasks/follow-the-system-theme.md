@@ -9,7 +9,7 @@ description: Follow the system's light or dark setting and let people choose bet
 
 Make the interface from [Get started](../get-started.md) follow the system's light or dark setting, and let people choose between light, dark and system.
 
-The code uses the [`ThemeSource`](../api/core/ThemeSource.md) port. The theme is per page: to change the colours, see [Theme the interface](theme-the-interface.md). This page describes the element, which is in releases after `0.2.0`.
+The code uses the [`ThemeSource`](../api/core/ThemeSource.md) port. The theme is per page: to change the colours, see [Theme the interface](theme-the-interface.md). This page describes the element, which is in `0.3.0`.
 
 ## Follow the system and let people choose
 

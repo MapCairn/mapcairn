@@ -9,7 +9,7 @@ description: Render the page on the server with the map element and a placeholde
 
 Put the map on a page that a server renders, whether with a framework or your own template code: the server sends the `<mapcairn-map>` tag with a placeholder inside it and runs no browser-only code, and the browser draws the map over the placeholder once your script has given the element its services.
 
-The code uses [`chromeSkeletonHtml`](../api/map/chromeSkeletonHtml.md), [`chromeSkeletonCopy`](../api/map/chromeSkeletonCopy-function.md), [`defineMapCairnElement`](../api/map/defineMapCairnElement.md) and the [`MapCairnMapElement`](../api/map/MapCairnMapElement.md) type. This page describes the element, which is in releases after `0.2.0`.
+The code uses [`chromeSkeletonHtml`](../api/map/chromeSkeletonHtml.md), [`chromeSkeletonCopy`](../api/map/chromeSkeletonCopy-function.md), [`defineMapCairnElement`](../api/map/defineMapCairnElement.md) and the [`MapCairnMapElement`](../api/map/MapCairnMapElement.md) type. This page describes the element, which is in `0.3.0`.
 
 ## What runs where
 

@@ -9,7 +9,7 @@ description: Let people pick a basemap, show its credits, offer only the basemap
 
 Give the map from [Get started](../get-started.md) a basemap picker, change which basemaps it offers, and choose one from your own page.
 
-The code uses [`BASEMAPS`](../api/core/BASEMAPS.md), [`createBasemapCatalogue`](../api/core/createBasemapCatalogue.md) and the element's [`MapHandle`](../api/map/MapHandle.md). This page describes the element, which is in releases after `0.2.0`.
+The code uses [`BASEMAPS`](../api/core/BASEMAPS.md), [`createBasemapCatalogue`](../api/core/createBasemapCatalogue.md) and the element's [`MapHandle`](../api/map/MapHandle.md). This page describes the element, which is in `0.3.0`.
 
 ## What a basemap is
 

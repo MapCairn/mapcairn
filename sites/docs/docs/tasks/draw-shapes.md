@@ -9,7 +9,7 @@ description: Add the draw tool to the map element so people can place points, li
 
 Let people draw on the map from [Get started](../get-started.md): clicks become the corners of a shape, which has handles to edit it, with a toolbar and a list of shapes that offers undo, delete and export.
 
-The code names the `draw` tool of the `<mapcairn-map>` element. This page describes the element, which is in releases after `0.2.0`.
+The code names the `draw` tool of the `<mapcairn-map>` element. This page describes the element, which is in `0.3.0`.
 
 ## Add the tool
 

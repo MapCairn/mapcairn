@@ -7,7 +7,7 @@ description: What each part of the Get started app does, what a strict Content S
 
 # Embed a map
 
-What each part of the app from [Get started](../get-started.md) is for, and what to change to make it your own. The files are on that page and are not repeated here. The map element is in releases after `0.2.0`.
+What each part of the app from [Get started](../get-started.md) is for, and what to change to make it your own. The files are on that page and are not repeated here. The map element is in `0.3.0`.
 
 ## What each part does
 
