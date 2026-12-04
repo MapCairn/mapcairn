@@ -30,6 +30,7 @@
     "icons": {
       "from": "@phosphor-icons/core",
       "module": "src/icons.generated.ts",
+      "notices": "ATTRIBUTIONS.md",
       "names": [
         "arrow-clockwise",
         "arrow-left",

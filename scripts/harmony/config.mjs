@@ -10,7 +10,7 @@
  *
  * Exempt surfaces are the ones documented in DESIGN.md: the tokens file, the
  * engine style file, committed basemap assets and map style definitions, tests
- * and fixtures, and build output. The inline script in `packages/web/src/root.tsx`
+ * and fixtures, and build output. The inline script in `packages/web/src/app/themeBootstrap.ts`
  * is a string, so it needs no exemption: no rule here reads inside a string
  * except for colour and selector patterns, and the markup of a Lit template.
  */

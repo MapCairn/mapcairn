@@ -3,6 +3,8 @@
 import * as generated from "../icons.generated";
 import { phosphorName } from "./litMirroringFaults";
 
+// The host's list is its own, but `iconMirroring.test.ts` also reads the icons `packages/map/src` draws and holds `ICON_MIRRORING` to both, so an icon added in either place needs a decision there.
+
 /** The ending of a generated constant's name. */
 const CONSTANT_ENDING = "_ICON";
 

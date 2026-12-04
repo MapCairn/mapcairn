@@ -15,12 +15,12 @@ The Worker entry (`packages/web/workers/app.ts`) wires one [Hono](https://hono.d
 
 A page is a `hono/jsx` component. Each file carries the `/** @jsxImportSource hono/jsx */` pragma, so the markup is written to a string on the server, text is escaped and attributes are quoted (`src/server/escaping.test.tsx` holds what that does). `Document` (`src/server/Document.tsx`) writes the head, the theme script, the nonce on each script and the page's entry. The pages are:
 
-| Path       | What it is                                                                                              | Script it ships                                  |
-| ---------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `/`        | The product page, static markup                                                                         | None, apart from two fixed inline scripts        |
-| `/map`     | The playground: a placeholder of the chrome, replaced by one `<mapcairn-map>` when the browser draws it | `src/client/map.ts`, which loads the map element |
-| `/privacy` | The privacy policy, in each offered language                                                            | `src/client/privacy.ts`, a few lines of language |
-| errors     | The not-found and error pages                                                                           | `src/client/error.ts`, the Reload button         |
+| Path       | What it is                                                                                              | Script it ships                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/`        | The product page, static markup                                                                         | None file: three fixed inline scripts (theme, old map link, copy buttons), and an entry that only imports styles |
+| `/map`     | The playground: a placeholder of the chrome, replaced by one `<mapcairn-map>` when the browser draws it | `src/client/map.ts`, which loads the map element                                                                 |
+| `/privacy` | The privacy policy, in each offered language                                                            | `src/client/privacy.ts`, a few lines of language                                                                 |
+| errors     | The not-found and error pages                                                                           | `src/client/error.ts`, the Reload button                                                                         |
 
 The style guide and the two-maps page exist only in development and end-to-end builds, with their own entry.
 

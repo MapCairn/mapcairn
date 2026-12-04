@@ -414,7 +414,7 @@ const cases: readonly Case[] = [
   {
     rule: "viewport",
     name: "user-scalable=no",
-    file: "packages/web/src/root.tsx",
+    file: "packages/web/src/server/Document.tsx",
     bad: `export const m = <meta name="viewport" content="width=device-width, user-scalable=no" />;`,
     good: `export const m = <meta name="viewport" content="width=device-width, initial-scale=1" />;`,
   },

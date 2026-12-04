@@ -72,6 +72,19 @@ describe("iconModuleSource", () => {
   });
 });
 
+describe("the notices file the generated header points at", () => {
+  it("is the package's THIRD-PARTY-NOTICES.md unless its manifest names another", () => {
+    const read = () => svg('<path d="M1,2Z"/>');
+
+    expect(iconModuleSource(["arrow-up"], read)).toContain(
+      "see THIRD-PARTY-NOTICES.md.",
+    );
+    expect(iconModuleSource(["arrow-up"], read, "ATTRIBUTIONS.md")).toContain(
+      "see ATTRIBUTIONS.md.",
+    );
+  });
+});
+
 describe("the map package's icons", () => {
   it("are the ones the development dependency draws", () => {
     // `npm run icons:write` writes the module again.

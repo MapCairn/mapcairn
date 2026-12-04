@@ -18,7 +18,7 @@ const METHOD_NOT_ALLOWED = 405;
  * Answers a liveness request.
  * @remarks Liveness only: the Worker is running and reachable. It reads no
  *   binding, sets no cookie, counts nothing and names no version, so it is
- *   safe to expose and cheap to poll. The router sends only `HEALTH_PATH` here,
+ *   safe to expose and cheap to poll. The Worker's app sends only `HEALTH_PATH` here,
  *   ahead of the redirects and every page, so no locale, Content-Security-Policy
  *   nonce or not-found handling can reach it.
  */

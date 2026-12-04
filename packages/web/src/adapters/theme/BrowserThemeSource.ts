@@ -62,7 +62,7 @@ function defaultDocument(): ThemeDocument | undefined {
  *   the query's `change` event, falling back to `addListener` on Safari before
  *   14, and tells a listener only when the theme really changed.
  *
- *   `apply` mirrors the inline script in `root.tsx` exactly: it sets
+ *   `apply` mirrors the inline script in `app/themeBootstrap.ts` exactly: it sets
  *   `data-theme` on the root element, sets its `color-scheme` style, and
  *   updates every `<meta name="theme-color">` (the page has one per colour
  *   scheme, and the browser uses the one whose media query matches the OS),

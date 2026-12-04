@@ -49,7 +49,7 @@ Skip a line that does not apply without comment. Each line names the place to lo
 
 **Markup and injection**
 
-- Text from a provider, a file, a link, a definition or a person is rendered as text through React or `textContent`. No `innerHTML`, `dangerouslySetInnerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function` or string timers, and no untrusted text placed in a style attribute, a class name, an `href` or `src` (allow `https:` only, never `javascript:` or `data:`), or an engine expression. The existing uses are in `root.tsx`, `ProductPage.tsx` and tests; a new one is a finding unless its input is a constant.
+- Text from a provider, a file, a link, a definition or a person is rendered as text through `hono/jsx` (which escapes) or `textContent`. No `innerHTML`, `dangerouslySetInnerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function` or string timers, and no untrusted text placed in a style attribute, a class name, an `href` or `src` (allow `https:` only, never `javascript:` or `data:`), or an engine expression. The existing uses are in `server/Document.tsx`, `product/ProductPage.tsx` and `server/pages/MapPlaceholder.tsx`, and in tests; a new one is a finding unless its input is a constant.
 - Untrusted text in logs, announcements and exported files (GeoJSON, images, share links) cannot forge a line or inject a field.
 
 **Dependencies and licences**

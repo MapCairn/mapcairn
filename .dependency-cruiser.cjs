@@ -316,8 +316,7 @@ module.exports = {
     {
       name: "icons-only-from-phosphor-core",
       severity: "error",
-      comment:
-        "@phosphor-icons/core is the only icon package, and only the icon generator reads it.",
+      comment: "@phosphor-icons/core is the only icon package.",
       from: { path: "^packages/" },
       to: { path: OTHER_ICON_PACKAGES },
     },

@@ -249,7 +249,7 @@ These surfaces hold raw values on purpose and are exempt from the harmony lint (
 - tests, fixtures and test support
 - `node_modules` and build output
 
-Text baked into basemap tiles comes from the tile source and keeps its own typeface. The inline theme script in `packages/web/src/root.tsx` is a string, so no rule reads it. The scanner's header and `scripts/harmony/config.mjs` list the same surfaces.
+Text baked into basemap tiles comes from the tile source and keeps its own typeface. The inline theme script (`packages/web/src/server/Document.tsx` writes `app/themeBootstrap.ts`) is a string, so no rule reads it. The scanner's header and `scripts/harmony/config.mjs` list the same surfaces.
 
 One other list exists. `scripts/harmony/allowlist.mjs` holds one-off, justified exceptions (rule, file, snippet and reason), and a stale entry fails the lint. The one entry for the `logical-property` rule covers the loading bar's keyframes, which cannot carry a `:dir(rtl)` selector, so the sweep is written twice.
 
@@ -287,7 +287,7 @@ Outside core, other browser APIs are allowed in components and hooks. A search o
 The code quality rules in `biome.jsonc`, all errors:
 
 - Promises: `noFloatingPromises` and `noMisusedPromises` (every promise is awaited, returned or marked `void`, and none is used as a condition), and `useExhaustiveSwitchCases` (a `switch` over a union names every case).
-- JSX, for the code that is still React (the host in `packages/web`, the documentation site, the example app and the consumer check's app): `noLeakedRender` (no value that can render as `0` or `NaN`), `noReactPropAssignments`, `useExhaustiveDependencies` and Biome's `react` domain. The icon-package restrictions (only the root of `@phosphor-icons/react`, no other icon package) apply to the same code.
+- JSX, for the code that is still React (the documentation site, the example app and the consumer check's app): `noLeakedRender` (no value that can render as `0` or `NaN`), `noReactPropAssignments`, `useExhaustiveDependencies` and Biome's `react` domain. The icon-package restrictions (only the root of `@phosphor-icons/react`, no other icon package) apply to the same code. The host in `packages/web` is not React, but it keeps the same override for `noDangerouslySetInnerHtml`, which also reads its `hono/jsx`; it draws icons from `@phosphor-icons/core` through the generator, and dependency-cruiser rejects any other icon package in `packages/`.
 - Names and shape: `noShadow`, `noNestedTernary`, `useConsistentTypeDefinitions` (`interface` for object shapes) and `useReadonlyClassProperties`.
 - Imports and manifests: `noDeprecatedImports`, `noImportCycles` and `noDuplicateDependencies`.
 - `noConsole`: only `console.error` and `console.warn` are allowed. It is off in test files, `vitest.setup.ts`, the Playwright specs in `packages/web/e2e` and the scripts in `scripts` and `packages/web/scripts`, which print on purpose.

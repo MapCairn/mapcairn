@@ -61,7 +61,7 @@ afterEach(() => {
   }
 });
 
-/** A head like `root.tsx`'s: one `theme-color` tag per colour scheme, each with its own media query. */
+/** A head like `server/Document.tsx`'s: one `theme-color` tag per colour scheme, each with its own media query. */
 function addMediaThemeColorMetas(): HTMLMetaElement[] {
   return (["light", "dark"] as const).map((scheme) => {
     const meta = document.createElement("meta");
