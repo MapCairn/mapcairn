@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { MetaDescriptor } from "react-router";
 import {
   OG_IMAGE_HEIGHT,
   OG_IMAGE_WIDTH,
@@ -29,8 +28,15 @@ export const PREVIEW_IMAGES = {
 /** Which preview image a page uses. */
 export type PreviewImage = keyof typeof PREVIEW_IMAGES;
 
+/** A `<title>`, `<meta>` or JSON-LD tag of a page's head, in the shape React Router's `meta` takes. */
+export type PageTag =
+  | { readonly title: string }
+  | { readonly name: string; readonly content: string }
+  | { readonly property: string; readonly content: string }
+  | { readonly "script:ld+json": JsonLdNode };
+
 /** The viewport tag every page carries. */
-const VIEWPORT: MetaDescriptor = {
+const VIEWPORT: PageTag = {
   name: "viewport",
   content: "width=device-width, initial-scale=1, viewport-fit=cover",
 };
@@ -66,7 +72,7 @@ export function buildPageMeta({
   url,
   image,
   structuredData,
-}: PageMeta): MetaDescriptor[] {
+}: PageMeta): PageTag[] {
   const preview = PREVIEW_IMAGES[image];
   const imageUrl = `${SITE_URL}${preview.path}`;
   return [

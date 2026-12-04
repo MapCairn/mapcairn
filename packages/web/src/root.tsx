@@ -23,7 +23,7 @@ import { buildPageMeta } from "./buildPageMeta";
 import { reportCaughtError } from "./composition/errorReporting";
 import { BRAND_COLOUR } from "./constants/brandColour";
 import { PRODUCT_DESCRIPTION, SITE_URL } from "./constants/siteConfig";
-import { fontPreloadLinks } from "./fonts/fontPreload";
+import { SITE_LINKS } from "./headLinks";
 import { DEFAULT_LANGUAGE, OFFERED_LANGUAGES } from "./i18n/hostLanguages";
 import { fixedPageLanguage } from "./i18n/pageLanguage";
 import { jsonLdGraph, websiteNode } from "./structuredData";
@@ -48,31 +48,7 @@ export const meta: MetaFunction = () =>
  * which every page needs. A page that loads more (the map's tile host) adds
  * its own links.
  */
-export const links: LinksFunction = () => [
-  ...fontPreloadLinks,
-  {
-    rel: "icon",
-    href: "/favicon.svg",
-    type: "image/svg+xml",
-    sizes: "any",
-  },
-  { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
-  {
-    rel: "icon",
-    type: "image/png",
-    sizes: "32x32",
-    href: "/favicon-32x32.png",
-  },
-  {
-    rel: "icon",
-    type: "image/png",
-    sizes: "16x16",
-    href: "/favicon-16x16.png",
-  },
-  { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
-  { rel: "mask-icon", href: "/safari-pinned-tab.svg", color: BRAND_COLOUR },
-  { rel: "manifest", href: "/site.webmanifest" },
-];
+export const links: LinksFunction = () => [...SITE_LINKS];
 
 /**
  * React Router route module export: the document shell around every route
