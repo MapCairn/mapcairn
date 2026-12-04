@@ -33,7 +33,7 @@ import type { UseDraw } from "./useDraw";
  *
  *   The toolbar is drawn by a private element (`DrawToolbarElement`);
  *   `drawToolbarPart` takes these as properties, takes the drawing state
- *   (`useDrawOf`, which the map overlay shares) and hands the element what it
+ *   (`createDrawReader`, which the map overlay shares) and hands the element what it
  *   shows and a callback for each thing a person can do.
  */
 export interface DrawToolbarProps {
@@ -49,7 +49,7 @@ export interface DrawToolbarProps {
   readonly messages: MessageCatalogue;
   /** The page's reading direction, which the switch's arrow keys follow. */
   readonly direction: ReadingDirection;
-  /** The drawing state from `useDrawOf`. */
+  /** The drawing state from `createDrawReader`. */
   readonly draw: UseDraw;
   /** Called by "Done". */
   readonly onDone: () => void;

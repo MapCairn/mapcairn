@@ -6,8 +6,6 @@ import {
   canAddStop as stopsHaveRoom,
   type TravelMode,
 } from "@mapcairn/core";
-import { useSessionSnapshot } from "../../hooks/useSessionSnapshot";
-import { useRoutingProvider } from "../../services/hooks";
 import type {
   DirectionsOutcome,
   DirectionsSession,
@@ -22,7 +20,7 @@ export type {
   RouteOutcome,
 } from "./directionsSession";
 
-/** What {@link useDirectionsOf} returns. */
+/** What {@link readDirections} returns. */
 export interface UseDirections {
   /** Whether the host provides a routing service. Without one the tool is not offered. */
   readonly available: boolean;
@@ -57,23 +55,11 @@ export interface UseDirections {
 }
 
 /**
- * The state of one set of directions, read from a `DirectionsSession` that the
- * map's mount makes and keeps. The session holds the stops, the travel mode,
- * the request and its abort, and the announcements; the mount aborts a request
- * that is running when the map is removed.
- */
-export function useDirectionsOf(session: DirectionsSession): UseDirections {
-  return readDirections(
-    session,
-    useSessionSnapshot(session),
-    useRoutingProvider() !== undefined,
-  );
-}
-
-/**
- * What {@link useDirectionsOf} returns, for a reader that is not React: the
- * snapshot the session holds now, and whether the host gave a routing
- * provider.
+ * The state of one set of directions: the snapshot the `DirectionsSession`
+ * holds now, and whether the host gave a routing provider. The session holds
+ * the stops, the travel mode, the request and its abort, and the
+ * announcements; the mount aborts a request that is running when the map is
+ * removed.
  */
 export function readDirections(
   session: DirectionsSession,

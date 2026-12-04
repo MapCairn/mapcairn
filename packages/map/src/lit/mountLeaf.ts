@@ -17,7 +17,7 @@ export interface MountedLeaf<Key extends LeafKey, Props> {
 /**
  * Makes a {@link LeafPart}'s element, with no framework: the tag it was
  * defined under, the part's class, set from `props` and rendered at once
- * (`PrivateElement.flush`). `Leaf` does the same as React commits.
+ * (`PrivateElement.flush`).
  *
  * @param tags The names the private elements were defined under, once loaded.
  * @param part The part to draw.

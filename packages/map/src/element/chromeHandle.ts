@@ -20,15 +20,10 @@ import type { chromeIdsOf } from "../ids/chromeIds";
 import type { DataLayers } from "../layers";
 import { createIdentifyFeedback } from "../layers/identifyFeedback";
 import type { PrivateElementTags } from "../lit/privateElements";
-import type { useSheetPartServices } from "../panels";
-import type {
-  UseDirections,
-  UseDraw,
-  UseLocate,
-  UseMeasure,
-  useDirectionsServiceReads,
-} from "../tools";
+import type { SheetPartServices } from "../panels";
+import type { UseDirections, UseDraw, UseLocate, UseMeasure } from "../tools";
 import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
+import type { DirectionsServiceReads } from "../tools/Directions/useDirectionsServices";
 import type { Announce } from "../ui";
 import {
   type ChromeSlotInputs,
@@ -104,8 +99,8 @@ export interface MountedChromeLive {
   /** Where the pointer is over the map, or null when it is not. */
   readonly cursor: ChromeSlotInputs["cursor"];
   readonly sheetReads: {
-    readonly directions: ReturnType<typeof useDirectionsServiceReads>;
-    readonly parts: ReturnType<typeof useSheetPartServices>;
+    readonly directions: DirectionsServiceReads;
+    readonly parts: SheetPartServices;
   };
 }
 

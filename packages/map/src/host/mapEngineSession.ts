@@ -8,7 +8,7 @@ import {
   type MapProjection,
   type ViewState,
 } from "@mapcairn/core";
-import type { MapContextValue } from "./MapContext";
+import type { MapContextValue } from "./mapContextValue";
 
 /** Zoom differences below this count as equal when deciding whether a limit is reached. */
 const ZOOM_EPSILON = 1e-6;

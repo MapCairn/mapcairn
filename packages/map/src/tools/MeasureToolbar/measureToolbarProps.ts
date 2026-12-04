@@ -31,7 +31,7 @@ export interface MeasureToolbarProps {
   readonly content: MeasureToolbarContent;
   /** The page's reading direction, which the switch's arrow keys follow. */
   readonly direction: ReadingDirection;
-  /** The measurement state from `useMeasureOf`. */
+  /** The measurement state from `readMeasure`. */
   readonly measure: UseMeasure;
   /** Called by "Add point at map centre", the keyboard and single-tap way to place a point. */
   readonly onAddPointAtCentre: () => void;

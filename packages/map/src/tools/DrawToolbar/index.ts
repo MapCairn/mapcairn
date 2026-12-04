@@ -6,6 +6,4 @@ export {
   DRAW_ANNOUNCE_DELAY_MS,
   type DrawFeedback,
   type UseDraw,
-  type UseDrawOptions,
-  useDrawOf,
 } from "./useDraw";

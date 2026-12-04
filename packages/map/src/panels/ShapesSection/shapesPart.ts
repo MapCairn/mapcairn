@@ -8,7 +8,7 @@ import type { ShapesInputs } from "./shapesBinding";
  * drawing (`draw`) there is no part.
  */
 export interface ShapesPartValues extends Omit<ShapesInputs, "draw"> {
-  /** The drawing, from `useDrawOf`. */
+  /** The drawing, from `createDrawReader`. */
   readonly draw: UseDraw | undefined;
 }
 

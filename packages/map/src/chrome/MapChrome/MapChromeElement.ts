@@ -97,8 +97,7 @@ function usedAs<Kind extends BottomCentreUse["kind"]>(
  *   (`display: contents`).
  * - Each part is a private element it takes from {@link ComposedElements} under
  *   a key and configures with the part's own `configure`. Right after it has
- *   drawn (in `updated`) it has each of them render at once (`flush`), as the
- *   React `Leaf` does as React commits, and then does what a part's wrapper does
+ *   drawn (in `updated`) it has each of them render at once (`flush`), and then does what a part's wrapper does
  *   besides drawing: registers the focus targets and runs the tour card's rules.
  *   It does not await `updateComplete` for the parts: the session measures the
  *   slots in the same commit and the sheet publishes its edges in it, and

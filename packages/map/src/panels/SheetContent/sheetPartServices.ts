@@ -1,17 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LanguageOption } from "@mapcairn/core";
-import { useReadingDirection } from "../../hooks/useReadingDirection";
-import {
-  useBasemapAvailability,
-  useBasemaps,
-  useLanguageLoad,
-  useLanguages,
-  usePreferences,
-  useSettings,
-} from "../../services";
-import { useClipboard, useSearchProvider } from "../../services/hooks";
-import { useAnyStandIn } from "../../services/standIns";
 import type { BasemapPartServices } from "../BasemapPicker/basemapPart";
 import type { ExportPartServices } from "../ExportSection/exportPart";
 import type { HelpPartServices } from "../HelpSection/helpPart";
@@ -87,34 +76,4 @@ export function sheetPartServicesOf(
     },
     export: { map: inputs.map },
   };
-}
-
-/**
- * Reads what the sheet's parts take from the services, in one place, so the
- * parts themselves read no context. Read it inside the services. `map` is the
- * engine the Save image section saves, or null before there is one (or outside
- * a map: a test, a guide).
- */
-export function useSheetPartServices(
-  map: ExportPartServices["map"],
-): SheetPartServices {
-  const { unavailable, clear } = useBasemapAvailability();
-  const { settings, update, persistent } = useSettings();
-  return sheetPartServicesOf({
-    map,
-    catalogue: useBasemaps(),
-    unavailable,
-    clearUnavailable: () => clear(),
-    search: useSearchProvider(),
-    clipboard: useClipboard(),
-    clipboardIsStandIn: useAnyStandIn("clipboard"),
-    searchIsStandIn: useAnyStandIn("search"),
-    finePointer: usePreferences().finePointer,
-    settings,
-    update,
-    persistent,
-    languages: useLanguages()?.languages,
-    languageLoad: useLanguageLoad(),
-    direction: useReadingDirection(),
-  });
 }

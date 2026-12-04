@@ -28,7 +28,7 @@ import type { UseDirections } from "./useDirections";
 
 /** What the Directions panel is drawn from. */
 export interface DirectionsPanelInputs {
-  /** The directions state and actions, from `useDirectionsOf`. */
+  /** The directions state and actions, from `readDirections`. */
   readonly directions: UseDirections;
   /** The dropped pin, offered as a stop, or null when there is none. */
   readonly pin: LatLng | null;
