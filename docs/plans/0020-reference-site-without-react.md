@@ -98,7 +98,7 @@ Step 1: the paragraph on the Worker entry in `AGENTS.md` and `ARCHITECTURE.md` (
 
 ## Decided and open
 
-Decided: go ahead (the maintainer); Hono as the router and its JSX for server rendering; `hono` approved as a host dependency; four steps; no `lit` dependency in the host; the privacy page has the server write every offered language and the browser show one (the `hono/jsx/dom` runtime is the fallback only if step 1 measures the page as larger than it); host icons are generated as inline SVG the way `packages/map` does, with `@phosphor-icons/core` as a host development dependency, and the icon rule in `.dependency-cruiser.cjs`, `DESIGN.md`, the harmony rules and Biome changes with it (step 4 removes `@phosphor-icons/react`); `@hono/zod-validator` is not added, because `log-error` checks Origin, length and size before it reads a body, so it keeps `schema.parse` in the handler.
+Decided: go ahead (the maintainer); Hono as the router and its JSX for server rendering; `hono` approved as a host dependency; four steps; no `lit` dependency in the host; the privacy page has the server write English as the page and each other offered language in a `<template>` inside `main`, which the browser clones into place (the specs hold one `main` and one `lang`); host icons are generated as inline SVG the way `packages/map` does, with `@phosphor-icons/core` as a host development dependency, and the icon rule in `.dependency-cruiser.cjs`, `DESIGN.md`, the harmony rules and Biome changes with it (step 4 removes `@phosphor-icons/react`); `@hono/zod-validator` is not added, because `log-error` checks Origin, length and size before it reads a body, so it keeps `schema.parse` in the handler.
 
 Open:
 
