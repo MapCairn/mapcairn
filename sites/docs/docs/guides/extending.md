@@ -83,7 +83,7 @@ What to know:
 
 ### Theme a mounted map
 
-This is for `@mapcairn/sdk/browser`, the route for a page that serves the SDK's files itself. It is not in `0.2.0` or any earlier release. A `<mapcairn-map>` that `defineMapCairnElement` registers takes the same stylesheet as in the section above, and writes no `data-theme` of its own: your `ThemeSource` sets it.
+This is for `@mapcairn/sdk/browser`, the route for a page that serves the SDK's files itself. It was added in `0.3.0`. A `<mapcairn-map>` that `defineMapCairnElement` registers takes the same stylesheet as in the section above, and writes no `data-theme` of its own: your `ThemeSource` sets it.
 
 A map drawn by `mountMap` or `<mapcairn-map>` ([the browser route](browser-route.md)) takes the same stylesheet. Put a class of your own on the element you pass to `mountMap`, or on the tag, use it as the scope, and link the generated file after `browser.css`. `createThemeStylesheet` is a function, so a page with no build step cannot call it: run it in Node when you prepare your site, importing it from `@mapcairn/sdk/theme` in the same installed version as the files you serve, and generate the file again when you upgrade. A browser test loads a themed map for each page and checks the colours on its element.
 
