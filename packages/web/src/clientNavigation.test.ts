@@ -24,9 +24,9 @@ const CLIENT_NAVIGATION =
   /\b(?:Link|NavLink|Navigate|redirect)\b(?=[^;]*from "react-router")|\bnavigate\((?!0\))/;
 
 /*
- * The product page runs no framework script (`app/scriptlessPage.ts`). A
- * client-side navigation to it would render its markup with nothing running,
- * so its copy buttons would stay hidden. Every link to it is a plain anchor,
+ * The product page is a document the Worker renders (`server/app.tsx`) and
+ * React Router does not know it. A client-side navigation to it would ask
+ * React Router for a page it does not have. Every link to it is a plain anchor,
  * which loads the document; `navigate(0)` is the error page's reload.
  */
 describe("client-side navigation", () => {

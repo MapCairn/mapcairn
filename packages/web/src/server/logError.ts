@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { ActionFunctionArgs } from "react-router";
 import { z } from "zod";
 import {
   CLIENT_ERROR_REPORT_MAX_BODY_BYTES,
@@ -22,15 +21,15 @@ const clientErrorReportSchema = z.object({
 });
 
 /**
- * React Router resource route action: the server-side half of client error
- * reporting. Accepts a `POST` from `BeaconErrorReporter` (started by
+ * The server-side half of client error reporting, for the app's `POST
+ * /log-error`. Accepts a report from `BeaconErrorReporter` (started by
  * `installErrorReporting()` in `composition/errorReporting.ts`), validates
  * it, and logs it via
  * `console.error` so it reaches Cloudflare Workers Logs the same way
- * server errors already do (React Router's request handler, through its
- * default `handleError`, and `entry.server.tsx`'s `onError`); this is the only place an
+ * server errors already do (`serverErrors.ts`); this is the only place an
  * uncaught client-side error becomes visible outside the visitor's own
  * browser console.
+ * @remarks The app answers any other method with 405 before it gets here.
  * @remarks Deliberately stores nothing and returns no body: this app keeps
  *   no server-side database of visitor data (see `PRIVACY.md`), and a
  *   transient log line is the full extent of what this endpoint does.
@@ -55,13 +54,9 @@ const clientErrorReportSchema = z.object({
  *   stripped of control characters ({@link sanitizeForLog}) so a report
  *   can't forge extra log lines or fields in Workers Logs.
  */
-export async function action({
-  request,
-}: ActionFunctionArgs): Promise<Response> {
-  if (request.method !== "POST") {
-    return new Response(null, { status: 405 });
-  }
-
+export async function answerClientErrorReport(
+  request: Request,
+): Promise<Response> {
   const origin = request.headers.get("Origin");
   if (origin !== null && !SITE_ORIGINS.includes(origin)) {
     return new Response(null, { status: 403 });

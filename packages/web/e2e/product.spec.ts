@@ -55,8 +55,16 @@ test.describe("the product page", () => {
     // build's own manifest, which `npm run start` served.
     const appFiles = appLayoutFiles();
     expect(appFiles.length).toBeGreaterThan(2);
+    // The stylesheets the page itself links (the tokens and the style modules
+    // of the host's own parts) are shared with the app by design.
+    const ownStyles = await page
+      .locator('link[rel="stylesheet"]')
+      .evaluateAll((links) =>
+        links.map((link) => new URL((link as HTMLLinkElement).href).pathname),
+      );
+    expect(ownStyles.length).toBeGreaterThan(0);
     const paths = requests.map((url) => new URL(url).pathname);
-    for (const file of appFiles) {
+    for (const file of appFiles.filter((path) => !ownStyles.includes(path))) {
       expect(paths, file).not.toContain(file);
     }
     await expect(page.getByTestId("map-host")).toHaveCount(0);
@@ -1628,10 +1636,10 @@ test.describe("the product page @a11y", () => {
 });
 
 /**
- * The app layout's and the map route's own chunks and stylesheets (not those the
- * product page shares with them), from the
+ * The app layout's and the map route's own chunks and stylesheets, from the
  * build's route manifest: the files that hold the services, every adapter and
- * layer definition, and the map.
+ * layer definition, and the map. A stylesheet the product page links itself is
+ * shared with them; the caller leaves those out.
  */
 function appLayoutFiles(): string[] {
   // `cf build` writes the client assets under `.cloudflare/output`, in a
@@ -1646,16 +1654,10 @@ function appLayoutFiles(): string[] {
   const manifest = JSON.parse(
     source.slice(source.indexOf("=") + 1).replace(/;\s*$/, ""),
   ) as { routes: Record<string, { module: string; css?: string[] }> };
-  const files = (ids: readonly string[]) =>
-    ids.flatMap((id) => [
-      manifest.routes[id]?.module ?? "",
-      ...(manifest.routes[id]?.css ?? []),
-    ]);
-  // A stylesheet the product page shares (the tokens) is not the app's own.
-  const shared = new Set(files(["root", "routes/product"]));
-  return files(["routes/app", "routes/map"]).filter(
-    (file) => !shared.has(file),
-  );
+  return ["routes/app", "routes/map"].flatMap((id) => [
+    manifest.routes[id]?.module ?? "",
+    ...(manifest.routes[id]?.css ?? []),
+  ]);
 }
 
 /** A hash as a literal piece of a regular expression. */

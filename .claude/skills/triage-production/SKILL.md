@@ -21,7 +21,7 @@ Run `cf builds list --worker <tag> --per-page 5`. Read the newest entry: `build_
 
 Run `cf o11y issues list --service mapcairn --order-by lastObserved --order desc --per-page 30`. For each issue read `title`, `type`, `status`, `count`, `firstObserved` and `lastObserved` (epoch milliseconds; `node -p "new Date(<n>).toISOString()"` converts one). Compare `lastObserved` with the `stopped_on` of the build that fixed the cause. An issue last seen before that deploy is stale; one seen after it is live.
 
-Client reports reach the log as `[client-error] ...` titles (`packages/web/src/routes/log-error.ts`). Read only the count, the trend and the title. Never copy a URL, user agent, address, map position or stack frame into a report: they can identify a person (`PRIVACY.md`).
+Client reports reach the log as `[client-error] ...` titles (`packages/web/src/server/logError.ts`). Read only the count, the trend and the title. Never copy a URL, user agent, address, map position or stack frame into a report: they can identify a person (`PRIVACY.md`).
 
 ## 4. The live site
 

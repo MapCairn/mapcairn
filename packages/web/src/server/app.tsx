@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { Hono } from "hono";
+import { CLIENT_ERROR_REPORT_PATH } from "../constants/clientErrorReporting";
 import { generateNonce } from "../constants/securityHeaders";
-import { PRIVACY_PATH } from "../constants/siteConfig";
+import { PRIVACY_PATH, PRODUCT_PATH } from "../constants/siteConfig";
 import { answerHealth, HEALTH_PATH } from "../healthCheck";
+import { RELEASE } from "../product/releaseFacts.server";
 import { describeServerError } from "../serverErrors";
 import { offeredCatalogues } from "./catalogues";
+import { answerClientErrorReport } from "./logError";
 import { matchPath } from "./matchPath";
 import { redirectMovedPage } from "./movedPages";
 import type {
@@ -16,6 +19,7 @@ import type {
 } from "./pageAssets";
 import { ErrorDocument } from "./pages/ErrorDocument";
 import { PrivacyDocument } from "./pages/PrivacyDocument";
+import { ProductDocument } from "./pages/ProductDocument";
 import { reactRouterPaths } from "./reactRouterPaths";
 import { type JsxElement, renderDocument } from "./render";
 import { pageResponse, withSecurityHeaders } from "./response";
@@ -36,13 +40,16 @@ export interface AppDependencies {
 /** The methods a page or file the Worker serves answers. */
 const READ_METHODS = "GET, HEAD";
 
+/** The one method the error report endpoint answers. */
+const REPORT_METHOD = "POST";
+
 const METHOD_NOT_ALLOWED = 405;
 const NOT_FOUND = 404;
 const SERVER_ERROR = 500;
 
 /**
  * The Worker's app: it answers `/health`, redirects a page that has moved,
- * serves the pages and text files it renders itself, hands React Router the
+ * serves the pages (the product page, the privacy page) and text files it renders itself, hands React Router the
  * paths still on it (`reactRouterPaths`) and answers anything else with the
  * not-found page.
  *
@@ -122,11 +129,22 @@ export function createApp(deps: AppDependencies): Hono {
     c.res = withSecurityHeaders(c.res);
   });
 
-  const notAllowed = () =>
+  const notAllowed = (allow: string) => () =>
     new Response(null, {
       status: METHOD_NOT_ALLOWED,
-      headers: { Allow: READ_METHODS },
+      headers: { Allow: allow },
     });
+
+  app.get(PRODUCT_PATH, () =>
+    page((nonce) => (
+      <ProductDocument
+        nonce={nonce}
+        assets={assetsFor("product")}
+        release={RELEASE}
+      />
+    )),
+  );
+  app.all(PRODUCT_PATH, notAllowed(READ_METHODS));
 
   app.get(PRIVACY_PATH, async () => {
     const catalogues = await offeredCatalogues();
@@ -138,12 +156,15 @@ export function createApp(deps: AppDependencies): Hono {
       />
     ));
   });
-  app.all(PRIVACY_PATH, notAllowed);
+  app.all(PRIVACY_PATH, notAllowed(READ_METHODS));
 
   for (const route of TEXT_ROUTES) {
     app.get(route.path, () => textResponse(route));
-    app.all(route.path, notAllowed);
+    app.all(route.path, notAllowed(READ_METHODS));
   }
+
+  app.post(CLIENT_ERROR_REPORT_PATH, (c) => answerClientErrorReport(c.req.raw));
+  app.all(CLIENT_ERROR_REPORT_PATH, notAllowed(REPORT_METHOD));
 
   for (const path of reactRouterPaths(deps.mode)) {
     app.all(path, (c) => deps.reactRouter(c.req.raw));

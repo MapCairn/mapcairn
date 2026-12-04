@@ -1,0 +1,507 @@
+  <div class="ProductPage_scroller" data-document-scroll="" data-testid="product-page" dir="ltr" lang="en-GB">
+    <script>
+      "(function(){try{var hash=location.hash;if(/^#[^=]+=/.test(hash))location.replace(\"/map\"+location.search+hash)}catch(e){}})()"
+    <a class="SkipLink_skipLink VisuallyHidden_visuallyHidden" href="#content">
+      "Skip to content"
+    <header class="ProductPage_header">
+      <div class="ProductPage_headerBar ProductPage_pageColumn">
+        <a class="ProductPage_brand" href="/">
+          <svg aria-hidden="true" class="Brand_mark" data-testid="brand-mark" focusable="false" viewBox="65 76 386 360">
+            <g stroke-linejoin="round" transform="translate(0 -35)">
+              <g>
+                <polygon class="Brand_halo" points="80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456" stroke-width="30">
+                <polygon class="Brand_stone" points="80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456" stroke-width="16">
+              <g>
+                <polygon class="Brand_halo" points="206,350 192,306 230,274 322,258 378,274 396,316 380,352" stroke-width="30">
+                <polygon class="Brand_stone" points="206,350 192,306 230,274 322,258 378,274 396,316 380,352" stroke-width="16">
+              <g transform="translate(20 14)">
+                <polygon class="Brand_halo" points="166,238 152,208 184,182 290,176 318,200 310,238" stroke-width="30">
+                <polygon class="Brand_stone" points="166,238 152,208 184,182 290,176 318,200 310,238" stroke-width="16">
+              <g transform="translate(-8 22)">
+                <polygon class="Brand_halo" points="240,150 232,122 262,104 312,110 330,136 316,156" stroke-width="30">
+                <polygon class="Brand_stone" points="240,150 232,122 262,104 312,110 330,136 316,156" stroke-width="16">
+          <span class="Brand_name" data-testid="brand-name">
+            "MapCairn"
+        <nav aria-label="Main" class="ProductPage_navBox">
+          <ul class="ProductPage_nav">
+            <li>
+              <a class="ProductPage_navLink" data-testid="nav-playground" href="/map">
+                "Playground"
+            <li>
+              <a class="ProductPage_navLink" data-testid="nav-docs" href="https://docs.mapcairn.com/">
+                "Docs"
+            <li>
+              <a class="ProductPage_navLink" data-testid="nav-github" href="https://github.com/MapCairn/mapcairn">
+                "GitHub"
+    <main class="ProductPage_main" id="content" tabindex="-1">
+      <div class="ProductPage_hero ProductPage_pageColumn">
+        <svg aria-hidden="true" class="ProductPage_heroMotif" data-testid="hero-motif" focusable="false" preserveAspectRatio="xMaxYMid slice" viewBox="0 0 640 480">
+          <path class="ProductPage_motifLine" d="M232.9 0.0L246.0 6.7L258.0 9.3L264.0 9.5L276.0 7.6L282.0 5.5L291.8 0.0M475.8 0.0L486.0 1.9L498.0 2.8L540.0 2.3L552.0 3.6L570.0 7.6L588.0 13.7L609.2 24.0L624.0 34.0L636.0 45.6M365.9 480.0L352.6 468.0L336.0 455.8L324.0 449.6L306.0 444.5L294.0 443.7L282.0 444.8L264.0 449.7L234.0 460.3L216.0 463.3L204.0 463.4L180.0 460.2L156.0 454.2L132.0 445.8L115.5 438.0L106.1 432.0L96.0 423.4L87.9 414.0L79.8 402.0L67.2 378.0L42.0 321.6L30.0 299.4L24.0 290.9L18.0 284.2L12.0 279.5L6.0 276.6L0.0 275.6">
+          <path class="ProductPage_motifIndex ProductPage_motifLine" d="M11.4 0.0L6.0 7.7L0.0 20.2M196.7 0.0L210.0 13.4L216.0 18.0L226.1 24.0L240.0 29.4L246.0 30.8L258.0 32.1L276.0 30.3L293.5 24.0L306.0 16.5L326.9 0.0M422.6 0.0L456.0 16.3L480.0 24.4L504.0 28.2L552.0 29.8L570.0 33.1L582.0 37.2L600.0 46.6L612.0 55.8L624.0 68.7L630.6 78.0L636.0 87.3M636.0 434.4L624.0 455.1L618.0 462.6L612.0 468.5L606.0 472.7L600.0 475.7L594.0 477.6L582.0 479.0L564.0 477.9L510.0 469.1L486.0 466.9L462.0 467.6L426.0 471.9L414.0 471.3L402.0 468.3L390.0 463.1L358.0 444.0L342.0 435.9L324.0 429.4L306.0 425.9L288.0 425.6L276.0 427.1L258.0 431.3L228.0 439.9L210.0 442.6L198.0 442.6L186.0 441.3L168.0 436.9L156.0 432.4L138.0 423.2L120.0 409.9L106.7 396.0L93.7 378.0L86.8 366.0L75.4 342.0L54.0 284.5L42.0 255.0L30.0 231.9L9.6 198.0L0.0 177.4">
+          <path class="ProductPage_motifLine" d="M78.4 0.0L54.0 6.3L41.1 12.0L30.0 20.2L24.0 27.1L18.6 36.0L12.0 54.0L8.2 78.0L7.7 90.0L8.4 108.0L12.0 132.0L16.9 150.0L21.3 162.0L29.6 180.0L48.0 216.2L55.6 234.0L62.0 252.0L82.3 318.0L89.3 336.0L97.9 354.0L104.8 366.0L113.0 378.0L126.0 392.9L136.3 402.0L144.0 407.6L162.0 417.4L180.0 423.5L192.0 425.6L204.0 426.2L216.0 425.4L228.0 423.5L264.0 414.9L276.0 412.8L294.0 411.5L312.0 412.4L324.0 414.1L342.0 418.6L363.8 426.0L396.0 438.4L408.0 441.9L420.0 444.3L474.0 449.5L534.0 459.1L552.0 461.0L570.0 460.8L582.0 458.5L588.0 456.2L594.0 453.1L600.0 448.8L606.0 443.1L612.0 435.4L620.6 420.0L625.1 408.0L628.3 396.0L630.7 378.0L631.0 366.0L629.7 348.0L624.2 306.0L623.9 288.0L625.2 276.0L627.6 264.0L636.0 232.4M148.3 0.0L175.3 24.0L192.2 36.0L210.0 44.1L222.0 47.7L234.0 49.9L252.0 51.1L264.0 50.5L276.0 48.5L288.0 45.1L307.8 36.0L336.0 17.8L348.0 10.9L360.0 6.4L372.0 4.5L384.0 5.3L402.0 9.9L456.0 32.7L468.0 37.2L486.0 42.5L504.0 46.1L546.0 50.2L564.0 53.4L576.0 57.3L588.0 63.2L600.0 71.8L606.7 78.0L616.6 90.0L624.0 102.0L630.0 114.9L636.0 132.7">
+          <path class="ProductPage_motifLine" d="M372.0 23.3L360.0 25.8L354.0 27.9L342.0 33.6L306.0 53.7L294.0 58.8L282.0 62.8L258.0 67.7L204.0 72.7L174.0 76.8L162.0 77.2L150.0 74.6L138.0 68.3L117.9 54.0L108.0 48.0L96.0 42.7L84.0 39.6L72.0 38.8L60.0 40.7L54.0 43.1L48.0 46.8L42.0 52.6L37.0 60.0L34.3 66.0L29.8 84.0L29.3 102.0L30.5 114.0L32.9 126.0L36.3 138.0L40.7 150.0L60.1 192.0L67.2 210.0L74.4 234.0L85.4 282.0L91.9 306.0L98.1 324.0L105.9 342.0L112.5 354.0L120.4 366.0L130.3 378.0L138.0 385.6L150.0 395.0L162.0 402.0L174.0 407.0L186.0 410.3L198.0 411.8L216.0 411.4L276.0 400.8L294.0 399.7L312.0 400.2L330.0 402.3L354.0 406.7L444.0 426.7L504.0 441.1L528.0 445.5L546.0 447.1L558.0 446.7L570.0 444.5L582.0 439.6L588.0 435.6L594.0 430.1L600.0 422.7L605.1 414.0L611.6 396.0L614.3 378.0L614.6 366.0L613.9 354.0L607.1 306.0L606.3 294.0L606.5 282.0L607.9 270.0L610.3 258.0L620.6 222.0L624.7 204.0L626.9 186.0L627.1 174.0L625.5 156.0L623.2 144.0L618.0 127.4L612.0 114.5L604.0 102.0L593.0 90.0L582.0 81.7L575.5 78.0L564.0 73.1L546.0 68.3L510.0 62.0L486.0 56.2L462.0 48.4L420.0 31.9L402.0 26.1L384.0 23.0L372.0 23.3Z">
+          <path class="ProductPage_motifLine" d="M366.0 40.3L348.0 46.9L312.0 65.5L294.0 73.1L276.0 78.7L234.0 89.0L216.0 95.4L198.0 105.3L168.0 126.6L156.0 132.6L150.0 134.3L138.0 135.2L126.0 132.3L115.3 126.0L96.0 108.1L90.0 103.2L84.0 99.9L78.0 98.6L72.0 100.5L70.6 102.0L67.5 108.0L66.3 114.0L66.5 120.0L70.7 138.0L81.1 168.0L85.6 186.0L89.2 210.0L94.5 258.0L98.3 282.0L106.0 312.0L113.0 330.0L118.9 342.0L126.0 353.6L132.0 361.7L141.3 372.0L150.0 379.6L156.1 384.0L168.0 390.8L186.0 397.0L198.0 398.8L210.0 399.2L228.0 397.5L258.0 392.5L277.9 390.0L300.0 389.1L324.0 390.1L396.0 397.7L420.0 401.6L444.0 408.3L492.0 425.1L510.0 430.0L522.0 432.3L534.0 433.8L546.0 434.0L558.0 432.4L570.0 428.2L576.0 424.7L582.0 419.8L587.1 414.0L591.1 408.0L596.4 396.0L600.1 378.0L600.6 366.0L600.0 354.0L593.0 306.0L592.0 282.0L594.9 258.0L607.3 210.0L609.8 198.0L611.2 186.0L611.6 174.0L610.7 162.0L608.6 150.0L604.9 138.0L600.0 127.0L591.5 114.0L579.6 102.0L570.0 95.3L552.0 87.1L486.0 68.3L426.0 46.7L408.0 41.3L396.0 38.9L384.0 38.1L372.0 39.1L366.0 40.3Z">
+          <path class="ProductPage_motifLine" d="M372.0 52.9L354.0 58.6L313.8 78.0L300.0 83.9L246.0 102.0L228.0 110.4L210.0 122.9L180.0 151.1L168.0 161.2L132.0 184.3L123.7 192.0L120.0 197.0L116.3 204.0L112.2 216.0L109.2 234.0L108.5 258.0L110.6 282.0L114.3 300.0L119.9 318.0L128.2 336.0L140.4 354.0L150.0 364.3L156.0 369.3L162.0 373.6L174.0 380.2L192.0 385.7L204.0 387.1L216.0 387.2L270.0 380.9L294.0 379.5L408.0 381.8L422.7 384.0L438.0 388.4L486.0 409.3L504.0 415.7L516.0 418.8L528.0 420.6L540.0 421.0L552.0 419.2L564.0 414.3L572.0 408.0L577.1 402.0L580.7 396.0L585.1 384.0L587.1 372.0L587.4 360.0L586.6 348.0L579.8 300.0L579.5 276.0L582.6 252.0L593.5 204.0L595.3 192.0L596.0 180.0L595.5 168.0L593.4 156.0L589.5 144.0L586.8 138.0L579.1 126.0L567.1 114.0L552.0 104.3L534.0 96.3L444.0 63.9L420.0 56.1L408.0 53.3L396.0 51.6L384.0 51.4L372.0 52.9Z">
+          <path class="ProductPage_motifIndex ProductPage_motifLine" d="M372.0 65.5L354.0 71.6L312.0 91.3L258.0 112.0L240.0 121.0L228.0 129.2L217.8 138.0L180.0 176.8L150.0 202.5L142.3 210.0L133.3 222.0L127.7 234.0L124.4 246.0L122.3 264.0L122.9 282.0L126.0 300.0L131.8 318.0L137.5 330.0L144.0 340.3L150.0 347.9L163.0 360.0L172.3 366.0L180.0 369.7L186.3 372.0L198.0 374.7L210.0 375.9L222.0 375.8L282.0 370.7L348.0 369.5L396.0 366.0L414.0 366.0L432.0 369.1L444.0 373.3L488.8 396.0L510.0 404.0L522.0 406.5L534.0 407.1L546.0 405.2L552.0 402.8L561.4 396.0L566.3 390.0L569.5 384.0L571.7 378.0L573.8 366.0L573.7 348.0L568.3 306.0L567.3 282.0L569.5 258.0L578.6 210.0L580.9 186.0L580.4 174.0L578.3 162.0L574.1 150.0L571.1 144.0L564.0 133.9L558.0 127.5L549.0 120.0L540.0 114.2L515.5 102.0L480.0 87.4L444.0 73.9L426.0 68.2L414.0 65.4L402.0 63.6L390.0 63.1L372.0 65.5Z">
+          <path class="ProductPage_motifLine" d="M372.0 77.3L354.0 83.7L312.0 103.1L270.0 120.3L258.0 126.0L246.0 133.1L234.0 142.2L225.5 150.0L192.0 186.7L156.6 222.0L147.5 234.0L141.3 246.0L137.6 258.0L135.8 270.0L135.7 282.0L138.2 300.0L141.9 312.0L147.4 324.0L155.3 336.0L160.5 342.0L167.0 348.0L174.0 353.1L186.0 359.2L204.0 363.8L216.0 364.8L228.0 364.8L276.0 362.0L336.0 359.9L360.0 357.5L402.0 351.3L420.0 351.0L436.8 354.0L450.0 358.7L462.0 364.7L492.0 381.5L510.0 388.7L522.0 391.0L528.0 391.2L534.0 390.5L540.0 388.7L547.8 384.0L553.1 378.0L556.2 372.0L558.2 366.0L559.7 354.0L559.5 342.0L555.7 300.0L555.7 282.0L558.1 258.0L565.9 210.0L567.1 192.0L566.5 180.0L564.2 168.0L558.0 152.5L552.6 144.0L547.7 138.0L540.0 130.7L528.0 121.7L503.4 108.0L468.0 92.3L438.0 81.4L414.0 75.5L402.0 74.2L390.0 74.2L372.0 77.3Z">
+          <path class="ProductPage_motifLine" d="M372.0 88.5L354.0 95.3L270.0 133.2L258.0 140.0L246.0 148.6L228.0 165.5L198.0 200.1L172.5 228.0L163.0 240.0L156.0 252.0L151.7 264.0L150.0 272.5L149.3 282.0L150.0 292.3L151.4 300.0L155.4 312.0L158.3 318.0L162.0 324.1L168.0 331.7L180.0 342.0L192.0 348.2L210.0 352.8L222.0 353.9L240.0 354.1L324.0 351.2L354.0 347.5L402.0 337.7L414.0 336.5L426.0 336.7L438.0 338.5L456.0 344.2L468.0 349.7L492.0 362.5L504.0 367.7L516.0 370.4L522.0 370.4L528.0 368.9L534.0 365.2L538.1 360.0L540.8 354.0L542.2 348.0L543.2 336.0L542.9 300.0L543.9 282.0L554.1 210.0L554.4 192.0L552.9 180.0L549.7 168.0L544.0 156.0L535.2 144.0L529.4 138.0L514.2 126.0L504.0 119.6L486.0 109.9L456.0 96.8L432.0 89.0L420.0 86.3L408.0 84.7L390.0 84.9L372.0 88.5Z">
+          <path class="ProductPage_motifLine" d="M390.0 95.2L378.0 97.7L360.0 104.0L282.0 139.8L270.0 146.3L258.0 154.2L246.0 164.2L236.2 174.0L181.6 240.0L173.7 252.0L168.0 264.0L166.2 270.0L164.3 282.0L165.0 294.0L168.0 305.3L171.1 312.0L174.9 318.0L180.0 324.1L186.0 329.3L192.0 333.2L204.0 338.5L219.5 342.0L240.0 343.6L294.0 343.6L330.0 341.2L354.0 336.9L396.0 325.8L408.0 323.7L420.0 322.7L432.0 323.0L450.0 325.8L498.0 340.5L504.0 341.1L510.0 340.2L516.8 336.0L522.0 327.8L526.1 312.0L539.3 240.0L542.5 216.0L542.9 198.0L541.5 186.0L538.4 174.0L533.0 162.0L524.6 150.0L519.1 144.0L510.0 135.9L492.0 123.5L468.0 111.0L444.0 101.6L426.0 96.8L408.0 94.4L390.0 95.2Z">
+          <path class="ProductPage_motifLine" d="M384.0 106.8L372.0 110.4L360.0 115.2L282.0 152.3L270.0 159.7L259.0 168.0L240.7 186.0L221.2 210.0L199.1 240.0L188.2 258.0L183.3 270.0L181.2 282.0L182.1 294.0L186.6 306.0L190.8 312.0L197.0 318.0L204.0 322.7L210.0 325.6L222.0 329.5L234.0 331.7L264.0 334.1L300.0 334.3L324.0 332.4L342.0 329.2L360.0 324.3L390.0 314.9L408.0 310.9L420.0 309.5L432.0 309.3L444.0 310.0L474.0 313.6L486.0 313.8L492.0 312.8L498.0 310.5L504.0 305.9L508.6 300.0L512.0 294.0L519.1 276.0L527.2 246.0L531.2 222.0L531.9 204.0L529.6 186.0L525.8 174.0L519.4 162.0L510.0 150.0L496.6 138.0L478.4 126.0L456.0 115.1L438.0 108.9L420.0 105.1L402.0 104.2L384.0 106.8Z">
+          <path class="ProductPage_motifIndex ProductPage_motifLine" d="M378.0 119.3L360.0 126.6L288.0 161.9L269.8 174.0L258.0 184.3L250.5 192.0L235.8 210.0L219.2 234.0L208.7 252.0L203.4 264.0L200.5 276.0L200.8 288.0L204.0 297.0L210.7 306.0L218.9 312.0L228.0 316.2L246.0 321.1L276.0 324.5L294.0 324.9L312.0 324.0L330.0 321.4L342.0 318.6L390.0 302.5L408.0 298.3L426.0 296.3L468.0 295.8L478.9 294.0L486.0 291.5L491.8 288.0L498.0 282.3L506.2 270.0L513.7 252.0L518.5 234.0L520.9 216.0L520.4 198.0L518.0 186.0L513.4 174.0L506.2 162.0L495.5 150.0L480.5 138.0L462.0 127.4L444.0 120.1L426.0 115.5L408.0 114.0L396.0 115.0L378.0 119.3Z">
+          <path class="ProductPage_motifLine" d="M396.0 125.6L384.0 128.7L366.0 135.8L301.1 168.0L281.4 180.0L264.0 194.8L250.7 210.0L238.2 228.0L228.2 246.0L223.4 258.0L220.6 270.0L220.4 276.0L221.2 282.0L223.3 288.0L228.0 294.9L234.0 300.3L244.4 306.0L264.0 311.7L288.0 314.4L312.0 313.6L324.0 311.8L342.0 307.3L384.0 291.7L402.0 286.8L420.0 284.0L456.0 281.4L468.0 279.3L480.0 274.4L486.0 270.3L492.0 264.3L498.0 255.6L504.0 242.6L508.0 228.0L509.7 216.0L509.7 204.0L507.9 192.0L503.9 180.0L497.2 168.0L487.1 156.0L480.0 149.6L468.0 141.2L450.0 132.1L432.0 126.5L420.0 124.6L408.0 124.3L396.0 125.6Z">
+          <path class="ProductPage_motifLine" d="M396.0 137.1L384.0 140.8L372.0 145.8L306.0 179.6L288.0 190.9L272.7 204.0L262.2 216.0L253.9 228.0L247.4 240.0L242.8 252.0L240.5 264.0L240.6 270.0L241.9 276.0L244.6 282.0L249.5 288.0L258.0 294.1L264.0 296.7L276.0 300.4L294.0 302.6L306.0 302.5L318.0 301.1L330.0 298.5L342.0 294.7L378.0 280.3L396.0 274.8L414.0 271.6L450.0 267.7L462.0 264.8L474.0 259.1L482.3 252.0L487.1 246.0L493.3 234.0L496.7 222.0L497.9 210.0L497.0 198.0L493.8 186.0L487.7 174.0L483.4 168.0L478.0 162.0L468.0 153.4L456.0 145.9L444.0 140.5L432.0 137.0L420.0 135.3L408.0 135.3L396.0 137.1Z">
+          <path class="ProductPage_motifLine" d="M402.0 148.6L384.0 154.5L368.9 162.0L312.0 192.8L300.0 200.2L287.5 210.0L281.4 216.0L272.1 228.0L268.5 234.0L263.3 246.0L261.4 258.0L261.9 264.0L263.8 270.0L267.8 276.0L276.0 282.4L288.0 286.8L300.0 288.4L318.0 287.1L336.0 282.1L372.0 267.0L390.0 261.4L408.0 258.2L438.0 254.7L450.0 252.2L462.0 247.3L471.6 240.0L476.5 234.0L480.0 227.9L482.2 222.0L484.4 210.0L483.6 198.0L482.2 192.0L480.0 186.0L472.7 174.0L467.3 168.0L456.0 159.0L450.0 155.5L438.0 150.5L432.0 148.9L420.0 147.2L414.0 147.2L402.0 148.6Z">
+          <path class="ProductPage_motifLine" d="M414.0 162.0L402.0 164.4L392.2 168.0L384.0 172.3L348.0 195.2L318.0 211.9L306.0 220.3L298.0 228.0L293.5 234.0L290.5 240.0L288.8 246.0L288.6 252.0L290.7 258.0L294.0 261.9L300.0 265.5L306.0 267.0L318.0 266.8L330.0 264.0L360.0 251.0L372.0 246.8L390.0 243.0L432.0 238.9L444.0 235.7L450.0 233.1L456.0 229.1L462.5 222.0L465.5 216.0L467.2 210.0L467.7 204.0L467.1 198.0L462.6 186.0L456.0 177.4L450.0 172.1L443.6 168.0L432.0 163.6L426.0 162.3L414.0 162.0Z">
+          <path class="ProductPage_motifIndex ProductPage_motifLine" d="M408.0 190.0L404.7 192.0L399.4 198.0L397.9 204.0L402.0 210.2L408.0 212.6L414.0 213.8L420.0 213.9L426.0 212.9L432.8 210.0L437.4 204.0L437.7 198.0L434.0 192.0L426.0 187.4L420.0 186.5L414.0 187.5L408.0 190.0Z">
+        <div class="ProductPage_heroText">
+          <h1 class="ProductPage_headline">
+            "An accessible map element for MapLibre"
+          <p class="ProductPage_lede">
+            "MapCairn is an open-source SDK for public-interest maps: the interface around a MapLibre map, as one standard custom element that works in any framework or none, with search, measuring, drawing and a layers panel, for the search and routing services you choose."
+          <p class="ProductPage_cairnLine">
+            "A cairn is a pile of stones that walkers add to, marking the way for whoever comes next."
+          <a class="ProductPage_primaryAction" data-testid="action-playground" href="/map">
+            "Try the playground"
+          <div class="ProductPage_installArea">
+            <fieldset class="ProductPage_install" data-copy-scope="">
+              <legend class="VisuallyHidden_visuallyHidden">
+                "Package manager"
+              <div class="ProductPage_installRow">
+                <div class="ProductPage_installOption" data-copy-option="">
+                  <label class="ProductPage_installChoice">
+                    <span class="ProductPage_installName">
+                      "npm"
+                    <input checked="" class="ProductPage_installRadio" name="(group)" type="radio" value="npm">
+                  <pre aria-label="Install command for npm" class="ProductPage_codeBlock ProductPage_installCommand" data-copy="{\"idle\":\"Copy code, npm install command\",\"copied\":\"Copied, npm install command\",\"failed\":\"Copy failed, npm install command\",\"said\":\"Code copied, npm install command\",\"failedSaid\":\"Could not copy npm install command. Select the code and copy it manually.\"}" role="region" tabindex="0">
+                    <code>
+                      "npm install @mapcairn/sdk maplibre-gl"
+                <div class="ProductPage_installOption" data-copy-option="">
+                  <label class="ProductPage_installChoice">
+                    <span class="ProductPage_installName">
+                      "pnpm"
+                    <input class="ProductPage_installRadio" name="(group)" type="radio" value="pnpm">
+                  <pre aria-label="Install command for pnpm" class="ProductPage_codeBlock ProductPage_installCommand" data-copy="{\"idle\":\"Copy code, pnpm install command\",\"copied\":\"Copied, pnpm install command\",\"failed\":\"Copy failed, pnpm install command\",\"said\":\"Code copied, pnpm install command\",\"failedSaid\":\"Could not copy pnpm install command. Select the code and copy it manually.\"}" role="region" tabindex="0">
+                    <code>
+                      "pnpm add @mapcairn/sdk maplibre-gl"
+                <div class="ProductPage_installOption" data-copy-option="">
+                  <label class="ProductPage_installChoice">
+                    <span class="ProductPage_installName">
+                      "yarn"
+                    <input class="ProductPage_installRadio" name="(group)" type="radio" value="yarn">
+                  <pre aria-label="Install command for yarn" class="ProductPage_codeBlock ProductPage_installCommand" data-copy="{\"idle\":\"Copy code, yarn install command\",\"copied\":\"Copied, yarn install command\",\"failed\":\"Copy failed, yarn install command\",\"said\":\"Code copied, yarn install command\",\"failedSaid\":\"Could not copy yarn install command. Select the code and copy it manually.\"}" role="region" tabindex="0">
+                    <code>
+                      "yarn add @mapcairn/sdk maplibre-gl"
+                <div class="ProductPage_installOption" data-copy-option="">
+                  <label class="ProductPage_installChoice">
+                    <span class="ProductPage_installName">
+                      "bun"
+                    <input class="ProductPage_installRadio" name="(group)" type="radio" value="bun">
+                  <pre aria-label="Install command for bun" class="ProductPage_codeBlock ProductPage_installCommand" data-copy="{\"idle\":\"Copy code, bun install command\",\"copied\":\"Copied, bun install command\",\"failed\":\"Copy failed, bun install command\",\"said\":\"Code copied, bun install command\",\"failedSaid\":\"Could not copy bun install command. Select the code and copy it manually.\"}" role="region" tabindex="0">
+                    <code>
+                      "bun add @mapcairn/sdk maplibre-gl"
+                <div class="ProductPage_installCopy" data-testid="install-copy">
+                  <button aria-label="Copy code" class="ProductPage_copyButton" data-copy-button="" data-state="idle" hidden="" type="button">
+                    <svg aria-hidden="true" class="Icon_icon ProductPage_copyIcon ProductPage_copyIconIdle" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z">
+                    <svg aria-hidden="true" class="Icon_icon ProductPage_copyIcon ProductPage_copyIconCopied" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z">
+                    <svg aria-hidden="true" class="Icon_icon ProductPage_copyIcon ProductPage_copyIconFailed" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z">
+            <p class="ProductPage_requirements">
+              "It adds the SDK and its one peer. Needs "
+              <code class="ProductPage_code">
+                "maplibre-gl"
+              " 6.18 or later and a bundler that handles CSS imports (tried with Vite)."
+          <div class="ProductPage_quietLinks">
+            <a class="ProductPage_link ProductPage_tertiaryLink" data-testid="action-github" href="https://github.com/MapCairn/mapcairn">
+              "View on GitHub"
+            <a class="ProductPage_link ProductPage_tertiaryLink" data-testid="action-npm" href="https://www.npmjs.com/package/@mapcairn/sdk">
+              "View on npm"
+          <div class="ProductPage_trust">
+            <ul aria-label="At a glance" class="ProductPage_badges">
+              <li class="ProductPage_badge">
+                "Targets WCAG 2.2 AA"
+              <li class="ProductPage_badge">
+                <a class="ProductPage_badgeLink ProductPage_link" href="#licence">
+                  "AGPL-3.0-only"
+              <li class="ProductPage_badge">
+                "MapLibre GL JS"
+            <p class="ProductPage_trustLine" data-testid="hero-release">
+              "The latest release is 0.3.0, released on 1 December 2026. "
+              <a class="ProductPage_link" href="#readiness">
+                "How ready it is"
+      <figure class="ProductPage_demo ProductPage_pageColumn" data-testid="demo">
+        <div class="ProductPage_plateFrame ProductPage_plateNarrow" data-testid="plate-hero">
+          <img alt="Screenshot: The MapCairn playground over Cape Town with the Measure tool open: a line of 3.37 km measured from Newlands to Sybrand Park, with its length and the Distance and Area choices in the toolbar." class="ProductPage_plateImage ProductPage_plateLight" decoding="async" height="520" loading="lazy" src="/src/product/captures/hero-light.webp" width="400">
+          <img alt="Screenshot: The MapCairn playground over Cape Town with the Measure tool open: a line of 3.37 km measured from Newlands to Sybrand Park, with its length and the Distance and Area choices in the toolbar." class="ProductPage_plateDark ProductPage_plateImage" decoding="async" height="520" loading="lazy" src="/src/product/captures/hero-dark.webp" width="400">
+        <div class="ProductPage_plateFrame ProductPage_plateWide" data-testid="plate-heroWide">
+          <img alt="Screenshot: The MapCairn playground over Cape Town on a wide screen with the Measure tool open: a line of 3.37 km measured from Newlands to Sybrand Park, with its length and the Distance and Area choices in the toolbar." class="ProductPage_plateImage ProductPage_plateLight" decoding="async" height="640" loading="lazy" src="/src/product/captures/heroWide-light.webp" width="1152">
+          <img alt="Screenshot: The MapCairn playground over Cape Town on a wide screen with the Measure tool open: a line of 3.37 km measured from Newlands to Sybrand Park, with its length and the Distance and Area choices in the toolbar." class="ProductPage_plateDark ProductPage_plateImage" decoding="async" height="640" loading="lazy" src="/src/product/captures/heroWide-dark.webp" width="1152">
+        <figcaption class="ProductPage_plateCaption">
+          <span>
+            "Screenshot of the playground, measuring across Cape Town. The Try the playground button above opens the real thing."
+          <span class="ProductPage_plateCredits">
+            "Map credits: "
+            <span>
+              <a class="ProductPage_link" href="https://www.openstreetmap.org/copyright">
+                "© OpenStreetMap contributors"
+              ", "
+            <span>
+              <a class="ProductPage_link" href="https://openfreemap.org">
+                "OpenFreeMap"
+              ", "
+            <span>
+              <a class="ProductPage_link" href="https://openmaptiles.org">
+                "OpenMapTiles"
+              ", "
+            <span>
+              <a class="ProductPage_link" href="https://maplibre.org">
+                "MapLibre"
+              "."
+      <section aria-labelledby="what-you-get-heading" class="ProductPage_pageColumn ProductPage_section" id="what-you-get">
+        <h2 class="ProductPage_sectionHeading" id="what-you-get-heading">
+          "What you get"
+        <ul class="ProductPage_features">
+          <li class="ProductPage_feature">
+            <h3 class="ProductPage_featureName ProductPage_subheading">
+              "Accessible by default"
+            <p class="ProductPage_featureText">
+              "WCAG 2.2 AA is the target in the light and the dark theme. Every gesture has a keyboard or single-tap equivalent, the map pans and zooms from the keyboard, screen readers are told what changes, and automated accessibility checks run on every pull request."
+          <li class="ProductPage_feature">
+            <h3 class="ProductPage_featureName ProductPage_subheading">
+              "Private by design"
+            <p class="ProductPage_featureText">
+              "It asks for nothing until a person does: the basemap's tiles when the map shows, a layer when it is turned on, a search when it is submitted. The one exception is search suggestions, which a host may turn on and which send the text typed so far. No accounts and no tracking."
+          <li class="ProductPage_feature">
+            <h3 class="ProductPage_featureName ProductPage_subheading">
+              "The whole interface, not just the map"
+            <p class="ProductPage_featureText">
+              "Search, measuring, drawing and editing shapes, directions through a routing service you choose, a layers panel, saving the map as an image and links that share what is on the map, in a light and a dark theme."
+          <li class="ProductPage_feature">
+            <h3 class="ProductPage_featureName ProductPage_subheading">
+              "Your own providers, without forking"
+            <p class="ProductPage_featureText">
+              "Use your own search, routing and tiles without forking the interface: each service it talks to can be replaced. In-memory stand-ins for every service let you test the interface without WebGL or a network."
+      <section aria-labelledby="fit-heading" class="ProductPage_pageColumn ProductPage_section" id="fit">
+        <h2 class="ProductPage_sectionHeading" id="fit-heading">
+          "When it fits, and when it does not"
+        <div class="ProductPage_groups">
+          <div class="ProductPage_group">
+            <h3 class="ProductPage_subheading">
+              "It fits a team that"
+            <ul class="ProductPage_list">
+              <li>
+                "wants a ready-made, accessible map interface as one standard custom element;"
+              <li>
+                "shows open data that the browser fetches straight from its provider, only when asked;"
+              <li>
+                "wants to test its map interface without WebGL;"
+              <li>
+                "needs the interface in its own language and can supply the words, which come from a message catalogue the host provides;"
+              <li>
+                "needs right-to-left languages: the layout mirrors, and plurals, lists, numbers and units follow the language."
+          <div class="ProductPage_group">
+            <h3 class="ProductPage_subheading">
+              "It does not fit if you need"
+            <ul class="ProductPage_list">
+              <li>
+                "a hosted service, a dataset or a GIS analysis engine;"
+              <li>
+                "a map engine other than MapLibre GL JS;"
+              <li>
+                "a prebuilt bundle for pages with no build step: releases 0.2.0 and earlier have none;"
+              <li>
+                "a bundler other than Vite or webpack that is checked with it: the consumer check builds with those two;"
+              <li>
+                "translations or fonts in the box: the SDK ships British English, and the host supplies the words for any other language and a font for a script that IBM Plex Sans does not cover;"
+              <li>
+                "more than one maintainer behind it: the project has one volunteer maintainer;"
+              <li>
+                "to keep an app's source to yourself while you distribute it: the AGPL-3.0 asks you to offer the source of an app you distribute with the SDK inside."
+      <section aria-labelledby="licence-heading" class="ProductPage_pageColumn ProductPage_section" id="licence">
+        <h2 class="ProductPage_sectionHeading" id="licence-heading">
+          "Licence and cost"
+        <div class="ProductPage_groups">
+          <div class="ProductPage_group">
+            <h3 class="ProductPage_subheading">
+              "What the AGPL-3.0 asks of your app"
+            <p class="ProductPage_paragraph">
+              "MapCairn is AGPL-3.0-only, an open-source licence that allows commercial use: you may use it, change it, sell a product built on it and charge for services that run it."
+            <p class="ProductPage_paragraph">
+              "The condition is that the source stays available. An app you distribute with the SDK inside, including by serving it to people's browsers, is offered under the AGPL-3.0 with the corresponding source of the code you combine with the SDK and serve with it."
+            <p class="ProductPage_paragraph">
+              "An app that only your own staff use is not distributed, so that does not apply to it. If you modify the SDK and let people use your version over a network, you must offer them its source."
+            <p class="ProductPage_paragraph">
+              "The "
+              <a class="ProductPage_link" href="https://docs.mapcairn.com/guides/licence/">
+                "licence guide"
+              " says it in plain words, with examples. It is not legal advice."
+          <div class="ProductPage_group">
+            <h3 class="ProductPage_subheading">
+              "What it costs"
+            <p class="ProductPage_paragraph">
+              "The SDK costs nothing to install or use."
+            <p class="ProductPage_paragraph">
+              "The services a map uses, such as tiles, search and routing, are yours to choose, and each provider has its own terms."
+            <p class="ProductPage_paragraph">
+              "The SDK's production dependencies are all permissively licensed, and the project's checks fail if one is not."
+      <section aria-labelledby="readiness-heading" class="ProductPage_pageColumn ProductPage_section" id="readiness">
+        <h2 class="ProductPage_sectionHeading" id="readiness-heading">
+          "How ready it is"
+        <p class="ProductPage_paragraph">
+          "It is before version 1.0 and not stable: a minor release can change the public API, and each release's notes say what to change."
+        <div class="ProductPage_groups">
+          <div class="ProductPage_group">
+            <h3 class="ProductPage_subheading">
+              "Where it runs"
+            <p class="ProductPage_paragraph">
+              "The reference site runs on it in production, and every change passes the project's unit, browser and accessibility tests before it is merged."
+          <div class="ProductPage_group">
+            <h3 class="ProductPage_subheading">
+              "What has been tried"
+            <p class="ProductPage_paragraph">
+              "The published packages are drawn in Chromium in a plain HTML page and a plain Vite app, and a Vite app that draws the element from React 19 is built and tested. The consumer check builds with Vite and webpack. The reference site's browser tests run in Chromium and WebKit."
+          <div class="ProductPage_group">
+            <h3 class="ProductPage_subheading">
+              "What it lacks"
+            <p class="ProductPage_paragraph">
+              "Releases 0.2.0 and earlier have no prebuilt bundle for pages with no build step, and the project has one volunteer maintainer. The "
+              <a class="ProductPage_link" href="https://docs.mapcairn.com/guides/capability-matrix/">
+                "capability matrix"
+              " lists what the SDK has, partly has and lacks."
+      <section aria-labelledby="embed-heading" class="ProductPage_pageColumn ProductPage_section" id="embed">
+        <h2 class="ProductPage_sectionHeading" id="embed-heading">
+          "Embed a map"
+        <p class="ProductPage_paragraph">
+          "The install command adds "
+          <code class="ProductPage_code">
+            "@mapcairn/sdk"
+          " and its peers. A whole Vite app is three files: "
+          <code class="ProductPage_code">
+            "index.html"
+          ", a short style sheet that gives the map a height, and "
+          <code class="ProductPage_code">
+            "src/main.ts"
+          ". This part of "
+          <code class="ProductPage_code">
+            "src/main.ts"
+          " creates the map: a "
+          <code class="ProductPage_code">
+            "<mapcairn-map>"
+          " element with a starting view, a search box and services that draw the real map."
+        <div class="ProductPage_codeExample" data-copy-scope="">
+          <div class="ProductPage_codeHeader">
+            <span class="ProductPage_codeFile">
+              "src/main.ts, an excerpt"
+            <button aria-label="Copy code" class="ProductPage_copyButton" data-copy-button="" data-state="idle" hidden="" type="button">
+              <svg aria-hidden="true" class="Icon_icon ProductPage_copyIcon ProductPage_copyIconIdle" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+                <path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z">
+              <svg aria-hidden="true" class="Icon_icon ProductPage_copyIcon ProductPage_copyIconCopied" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+                <path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z">
+              <svg aria-hidden="true" class="Icon_icon ProductPage_copyIcon ProductPage_copyIconFailed" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+                <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z">
+          <pre aria-label="src/main.ts, an excerpt" class="ProductPage_codeBlock" data-copy="{\"idle\":\"Copy code, src/main.ts, an excerpt\",\"copied\":\"Copied, src/main.ts, an excerpt\",\"failed\":\"Copy failed, src/main.ts, an excerpt\",\"said\":\"Code copied, src/main.ts, an excerpt\",\"failedSaid\":\"Could not copy src/main.ts, an excerpt. Select the code and copy it manually.\"}" role="region" tabindex="0">
+            <code>
+              <span class="ProductPage_codeKeyword">
+                "function"
+              " createMap(): "
+              <span class="ProductPage_codeName">
+                "MapCairnMapElement"
+              " {\n  defineMapCairnElement();\n  "
+              <span class="ProductPage_codeKeyword">
+                "const"
+              " map = document.createElement("
+              <span class="ProductPage_codeMuted">
+                "\"mapcairn-map\""
+              ") "
+              <span class="ProductPage_codeKeyword">
+                "as"
+              <span class="ProductPage_codeName">
+                "MapCairnMapElement"
+              ";\n  map.setAttribute("
+              <span class="ProductPage_codeMuted">
+                "\"latitude\""
+              ", "
+              <span class="ProductPage_codeMuted">
+                "\"-33.92\""
+              ");\n  map.setAttribute("
+              <span class="ProductPage_codeMuted">
+                "\"longitude\""
+              ", "
+              <span class="ProductPage_codeMuted">
+                "\"18.42\""
+              ");\n  map.setAttribute("
+              <span class="ProductPage_codeMuted">
+                "\"zoom\""
+              ", "
+              <span class="ProductPage_codeMuted">
+                "\"11\""
+              ");\n  map.setAttribute("
+              <span class="ProductPage_codeMuted">
+                "\"tools\""
+              ", "
+              <span class="ProductPage_codeMuted">
+                "\"search\""
+              ");\n  map.services = createFakeServices({ createMapAdapter });\n  "
+              <span class="ProductPage_codeKeyword">
+                "return"
+              " map;\n}"
+        <p class="ProductPage_paragraph">
+          "Search and the rest of the interface run on in-memory stand-ins until you add adapters, and the map asks a public tile provider for its tiles once it mounts, so choose the basemap whose terms and privacy you accept."
+        <p class="ProductPage_paragraph">
+          "The "
+          <a class="ProductPage_link" href="https://docs.mapcairn.com/">
+            "embedding walkthrough"
+          " has all three files, what each part does and the Content Security Policy the page needs. "
+          <a class="ProductPage_link" href="https://github.com/MapCairn/mapcairn/tree/main/examples/embed">
+            "examples/embed"
+          " is a fuller app that uses the SDK only through its public entry points."
+      <section aria-labelledby="questions-heading" class="ProductPage_pageColumn ProductPage_section" id="questions">
+        <h2 class="ProductPage_sectionHeading" id="questions-heading">
+          "Questions"
+        <div class="ProductPage_disclosures">
+          <details class="ProductPage_disclosure">
+            <summary class="ProductPage_summary">
+              <span>
+                "Which packages does it install?"
+              <svg aria-hidden="true" class="Icon_icon ProductPage_marker" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z">
+            <div class="ProductPage_detailBody">
+              <p class="ProductPage_detail">
+                "One, "
+                <code class="ProductPage_code">
+                  "@mapcairn/sdk"
+                ", which re-exports the packages below; the MapLibre adapter is at the subpath "
+                <code class="ProductPage_code">
+                  "@mapcairn/sdk/adapter-maplibre"
+                ". Each is also published on its own, as the advanced option for a host that wants fewer dependencies."
+              <p class="ProductPage_detail">
+                <code class="ProductPage_code">
+                  "@mapcairn/core"
+                ": the port interfaces, pure logic, basemap definitions, fakes and contract suites. No React and no browser globals."
+              <p class="ProductPage_detail">
+                <code class="ProductPage_code">
+                  "@mapcairn/map"
+                ": the map interface behind one element, "
+                <code class="ProductPage_code">
+                  "<mapcairn-map>"
+                ", from the chrome, the sheet and its panels to the tools."
+              <p class="ProductPage_detail">
+                <code class="ProductPage_code">
+                  "@mapcairn/theme"
+                ": the typed design tokens and their contrast calculations."
+              <p class="ProductPage_detail">
+                <code class="ProductPage_code">
+                  "@mapcairn/adapter-maplibre"
+                ": the MapLibre GL JS map adapter. It is the only part that imports a map engine, and the umbrella's root never does."
+          <details class="ProductPage_disclosure">
+            <summary class="ProductPage_summary">
+              <span>
+                "Which frameworks does it work with?"
+              <svg aria-hidden="true" class="Icon_icon ProductPage_marker" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z">
+            <div class="ProductPage_detailBody">
+              <p class="ProductPage_detail">
+                "It is one standard custom element, so it works in any framework or none, anywhere HTML and JavaScript run: a page sets properties on it and listens to its events."
+              <p class="ProductPage_detail">
+                "A plain HTML page and a plain Vite app are drawn in Chromium, and a Vite app that draws it from React 19 is built and tested. An app with a build needs a bundler that handles CSS imports: the styles are compiled stylesheets, so no style plugin is needed. The map engine is MapLibre GL JS, reached through an adapter."
+          <details class="ProductPage_disclosure">
+            <summary class="ProductPage_summary">
+              <span>
+                "What does the playground use?"
+              <svg aria-hidden="true" class="Icon_icon ProductPage_marker" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+                <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z">
+            <div class="ProductPage_detailBody">
+              <p class="ProductPage_detail">
+                "The playground is the reference site, built from these packages. Its search, directions and data layers are this site's adapters and definitions. The playground's search and directions use public community services (Nominatim for search and the FOSSGIS Valhalla server for directions) that are not meant for other sites' production traffic, so a site of your own should supply its own providers."
+              <p class="ProductPage_detail">
+                "It counts page views with Cloudflare Web Analytics, which is cookieless, and its browser contacts the map tile providers, the search and routing services when you use them, and a layer's provider when you turn it on, as "
+                <a class="ProductPage_link" href="/privacy">
+                  "its privacy policy"
+                " lists."
+              <p class="ProductPage_detail">
+                "Your app supplies its own providers. The SDK ships the interface, the MapLibre adapter and in-memory fakes."
+      <div class="ProductPage_closing ProductPage_pageColumn" data-testid="closing">
+        <div class="ProductPage_closingArt">
+          <div aria-hidden="true" class="SurveyArt_frame" data-testid="survey-art-frame">
+            <svg aria-hidden="true" class="SurveyArt_art" data-testid="survey-art" focusable="false" preserveAspectRatio="xMidYMid meet" viewBox="0 0 640 480">
+              <path class="SurveyArt_contour" d="M232.9 0.0L246.0 6.7L258.0 9.3L264.0 9.5L276.0 7.6L282.0 5.5L291.8 0.0M475.8 0.0L486.0 1.9L498.0 2.8L540.0 2.3L552.0 3.6L570.0 7.6L588.0 13.7L609.2 24.0L624.0 34.0L636.0 45.6M365.9 480.0L352.6 468.0L336.0 455.8L324.0 449.6L306.0 444.5L294.0 443.7L282.0 444.8L264.0 449.7L234.0 460.3L216.0 463.3L204.0 463.4L180.0 460.2L156.0 454.2L132.0 445.8L115.5 438.0L106.1 432.0L96.0 423.4L87.9 414.0L79.8 402.0L67.2 378.0L42.0 321.6L30.0 299.4L24.0 290.9L18.0 284.2L12.0 279.5L6.0 276.6L0.0 275.6">
+              <path class="SurveyArt_indexContour" d="M11.4 0.0L6.0 7.7L0.0 20.2M196.7 0.0L210.0 13.4L216.0 18.0L226.1 24.0L240.0 29.4L246.0 30.8L258.0 32.1L276.0 30.3L293.5 24.0L306.0 16.5L326.9 0.0M422.6 0.0L456.0 16.3L480.0 24.4L504.0 28.2L552.0 29.8L570.0 33.1L582.0 37.2L600.0 46.6L612.0 55.8L624.0 68.7L630.6 78.0L636.0 87.3M636.0 434.4L624.0 455.1L618.0 462.6L612.0 468.5L606.0 472.7L600.0 475.7L594.0 477.6L582.0 479.0L564.0 477.9L510.0 469.1L486.0 466.9L462.0 467.6L426.0 471.9L414.0 471.3L402.0 468.3L390.0 463.1L358.0 444.0L342.0 435.9L324.0 429.4L306.0 425.9L288.0 425.6L276.0 427.1L258.0 431.3L228.0 439.9L210.0 442.6L198.0 442.6L186.0 441.3L168.0 436.9L156.0 432.4L138.0 423.2L120.0 409.9L106.7 396.0L93.7 378.0L86.8 366.0L75.4 342.0L54.0 284.5L42.0 255.0L30.0 231.9L9.6 198.0L0.0 177.4">
+              <path class="SurveyArt_contour" d="M78.4 0.0L54.0 6.3L41.1 12.0L30.0 20.2L24.0 27.1L18.6 36.0L12.0 54.0L8.2 78.0L7.7 90.0L8.4 108.0L12.0 132.0L16.9 150.0L21.3 162.0L29.6 180.0L48.0 216.2L55.6 234.0L62.0 252.0L82.3 318.0L89.3 336.0L97.9 354.0L104.8 366.0L113.0 378.0L126.0 392.9L136.3 402.0L144.0 407.6L162.0 417.4L180.0 423.5L192.0 425.6L204.0 426.2L216.0 425.4L228.0 423.5L264.0 414.9L276.0 412.8L294.0 411.5L312.0 412.4L324.0 414.1L342.0 418.6L363.8 426.0L396.0 438.4L408.0 441.9L420.0 444.3L474.0 449.5L534.0 459.1L552.0 461.0L570.0 460.8L582.0 458.5L588.0 456.2L594.0 453.1L600.0 448.8L606.0 443.1L612.0 435.4L620.6 420.0L625.1 408.0L628.3 396.0L630.7 378.0L631.0 366.0L629.7 348.0L624.2 306.0L623.9 288.0L625.2 276.0L627.6 264.0L636.0 232.4M148.3 0.0L175.3 24.0L192.2 36.0L210.0 44.1L222.0 47.7L234.0 49.9L252.0 51.1L264.0 50.5L276.0 48.5L288.0 45.1L307.8 36.0L336.0 17.8L348.0 10.9L360.0 6.4L372.0 4.5L384.0 5.3L402.0 9.9L456.0 32.7L468.0 37.2L486.0 42.5L504.0 46.1L546.0 50.2L564.0 53.4L576.0 57.3L588.0 63.2L600.0 71.8L606.7 78.0L616.6 90.0L624.0 102.0L630.0 114.9L636.0 132.7">
+              <path class="SurveyArt_contour" d="M372.0 23.3L360.0 25.8L354.0 27.9L342.0 33.6L306.0 53.7L294.0 58.8L282.0 62.8L258.0 67.7L204.0 72.7L174.0 76.8L162.0 77.2L150.0 74.6L138.0 68.3L117.9 54.0L108.0 48.0L96.0 42.7L84.0 39.6L72.0 38.8L60.0 40.7L54.0 43.1L48.0 46.8L42.0 52.6L37.0 60.0L34.3 66.0L29.8 84.0L29.3 102.0L30.5 114.0L32.9 126.0L36.3 138.0L40.7 150.0L60.1 192.0L67.2 210.0L74.4 234.0L85.4 282.0L91.9 306.0L98.1 324.0L105.9 342.0L112.5 354.0L120.4 366.0L130.3 378.0L138.0 385.6L150.0 395.0L162.0 402.0L174.0 407.0L186.0 410.3L198.0 411.8L216.0 411.4L276.0 400.8L294.0 399.7L312.0 400.2L330.0 402.3L354.0 406.7L444.0 426.7L504.0 441.1L528.0 445.5L546.0 447.1L558.0 446.7L570.0 444.5L582.0 439.6L588.0 435.6L594.0 430.1L600.0 422.7L605.1 414.0L611.6 396.0L614.3 378.0L614.6 366.0L613.9 354.0L607.1 306.0L606.3 294.0L606.5 282.0L607.9 270.0L610.3 258.0L620.6 222.0L624.7 204.0L626.9 186.0L627.1 174.0L625.5 156.0L623.2 144.0L618.0 127.4L612.0 114.5L604.0 102.0L593.0 90.0L582.0 81.7L575.5 78.0L564.0 73.1L546.0 68.3L510.0 62.0L486.0 56.2L462.0 48.4L420.0 31.9L402.0 26.1L384.0 23.0L372.0 23.3Z">
+              <path class="SurveyArt_contour" d="M366.0 40.3L348.0 46.9L312.0 65.5L294.0 73.1L276.0 78.7L234.0 89.0L216.0 95.4L198.0 105.3L168.0 126.6L156.0 132.6L150.0 134.3L138.0 135.2L126.0 132.3L115.3 126.0L96.0 108.1L90.0 103.2L84.0 99.9L78.0 98.6L72.0 100.5L70.6 102.0L67.5 108.0L66.3 114.0L66.5 120.0L70.7 138.0L81.1 168.0L85.6 186.0L89.2 210.0L94.5 258.0L98.3 282.0L106.0 312.0L113.0 330.0L118.9 342.0L126.0 353.6L132.0 361.7L141.3 372.0L150.0 379.6L156.1 384.0L168.0 390.8L186.0 397.0L198.0 398.8L210.0 399.2L228.0 397.5L258.0 392.5L277.9 390.0L300.0 389.1L324.0 390.1L396.0 397.7L420.0 401.6L444.0 408.3L492.0 425.1L510.0 430.0L522.0 432.3L534.0 433.8L546.0 434.0L558.0 432.4L570.0 428.2L576.0 424.7L582.0 419.8L587.1 414.0L591.1 408.0L596.4 396.0L600.1 378.0L600.6 366.0L600.0 354.0L593.0 306.0L592.0 282.0L594.9 258.0L607.3 210.0L609.8 198.0L611.2 186.0L611.6 174.0L610.7 162.0L608.6 150.0L604.9 138.0L600.0 127.0L591.5 114.0L579.6 102.0L570.0 95.3L552.0 87.1L486.0 68.3L426.0 46.7L408.0 41.3L396.0 38.9L384.0 38.1L372.0 39.1L366.0 40.3Z">
+              <path class="SurveyArt_contour" d="M372.0 52.9L354.0 58.6L313.8 78.0L300.0 83.9L246.0 102.0L228.0 110.4L210.0 122.9L180.0 151.1L168.0 161.2L132.0 184.3L123.7 192.0L120.0 197.0L116.3 204.0L112.2 216.0L109.2 234.0L108.5 258.0L110.6 282.0L114.3 300.0L119.9 318.0L128.2 336.0L140.4 354.0L150.0 364.3L156.0 369.3L162.0 373.6L174.0 380.2L192.0 385.7L204.0 387.1L216.0 387.2L270.0 380.9L294.0 379.5L408.0 381.8L422.7 384.0L438.0 388.4L486.0 409.3L504.0 415.7L516.0 418.8L528.0 420.6L540.0 421.0L552.0 419.2L564.0 414.3L572.0 408.0L577.1 402.0L580.7 396.0L585.1 384.0L587.1 372.0L587.4 360.0L586.6 348.0L579.8 300.0L579.5 276.0L582.6 252.0L593.5 204.0L595.3 192.0L596.0 180.0L595.5 168.0L593.4 156.0L589.5 144.0L586.8 138.0L579.1 126.0L567.1 114.0L552.0 104.3L534.0 96.3L444.0 63.9L420.0 56.1L408.0 53.3L396.0 51.6L384.0 51.4L372.0 52.9Z">
+              <path class="SurveyArt_indexContour" d="M372.0 65.5L354.0 71.6L312.0 91.3L258.0 112.0L240.0 121.0L228.0 129.2L217.8 138.0L180.0 176.8L150.0 202.5L142.3 210.0L133.3 222.0L127.7 234.0L124.4 246.0L122.3 264.0L122.9 282.0L126.0 300.0L131.8 318.0L137.5 330.0L144.0 340.3L150.0 347.9L163.0 360.0L172.3 366.0L180.0 369.7L186.3 372.0L198.0 374.7L210.0 375.9L222.0 375.8L282.0 370.7L348.0 369.5L396.0 366.0L414.0 366.0L432.0 369.1L444.0 373.3L488.8 396.0L510.0 404.0L522.0 406.5L534.0 407.1L546.0 405.2L552.0 402.8L561.4 396.0L566.3 390.0L569.5 384.0L571.7 378.0L573.8 366.0L573.7 348.0L568.3 306.0L567.3 282.0L569.5 258.0L578.6 210.0L580.9 186.0L580.4 174.0L578.3 162.0L574.1 150.0L571.1 144.0L564.0 133.9L558.0 127.5L549.0 120.0L540.0 114.2L515.5 102.0L480.0 87.4L444.0 73.9L426.0 68.2L414.0 65.4L402.0 63.6L390.0 63.1L372.0 65.5Z">
+              <path class="SurveyArt_contour" d="M372.0 77.3L354.0 83.7L312.0 103.1L270.0 120.3L258.0 126.0L246.0 133.1L234.0 142.2L225.5 150.0L192.0 186.7L156.6 222.0L147.5 234.0L141.3 246.0L137.6 258.0L135.8 270.0L135.7 282.0L138.2 300.0L141.9 312.0L147.4 324.0L155.3 336.0L160.5 342.0L167.0 348.0L174.0 353.1L186.0 359.2L204.0 363.8L216.0 364.8L228.0 364.8L276.0 362.0L336.0 359.9L360.0 357.5L402.0 351.3L420.0 351.0L436.8 354.0L450.0 358.7L462.0 364.7L492.0 381.5L510.0 388.7L522.0 391.0L528.0 391.2L534.0 390.5L540.0 388.7L547.8 384.0L553.1 378.0L556.2 372.0L558.2 366.0L559.7 354.0L559.5 342.0L555.7 300.0L555.7 282.0L558.1 258.0L565.9 210.0L567.1 192.0L566.5 180.0L564.2 168.0L558.0 152.5L552.6 144.0L547.7 138.0L540.0 130.7L528.0 121.7L503.4 108.0L468.0 92.3L438.0 81.4L414.0 75.5L402.0 74.2L390.0 74.2L372.0 77.3Z">
+              <path class="SurveyArt_contour" d="M372.0 88.5L354.0 95.3L270.0 133.2L258.0 140.0L246.0 148.6L228.0 165.5L198.0 200.1L172.5 228.0L163.0 240.0L156.0 252.0L151.7 264.0L150.0 272.5L149.3 282.0L150.0 292.3L151.4 300.0L155.4 312.0L158.3 318.0L162.0 324.1L168.0 331.7L180.0 342.0L192.0 348.2L210.0 352.8L222.0 353.9L240.0 354.1L324.0 351.2L354.0 347.5L402.0 337.7L414.0 336.5L426.0 336.7L438.0 338.5L456.0 344.2L468.0 349.7L492.0 362.5L504.0 367.7L516.0 370.4L522.0 370.4L528.0 368.9L534.0 365.2L538.1 360.0L540.8 354.0L542.2 348.0L543.2 336.0L542.9 300.0L543.9 282.0L554.1 210.0L554.4 192.0L552.9 180.0L549.7 168.0L544.0 156.0L535.2 144.0L529.4 138.0L514.2 126.0L504.0 119.6L486.0 109.9L456.0 96.8L432.0 89.0L420.0 86.3L408.0 84.7L390.0 84.9L372.0 88.5Z">
+              <path class="SurveyArt_contour" d="M390.0 95.2L378.0 97.7L360.0 104.0L282.0 139.8L270.0 146.3L258.0 154.2L246.0 164.2L236.2 174.0L181.6 240.0L173.7 252.0L168.0 264.0L166.2 270.0L164.3 282.0L165.0 294.0L168.0 305.3L171.1 312.0L174.9 318.0L180.0 324.1L186.0 329.3L192.0 333.2L204.0 338.5L219.5 342.0L240.0 343.6L294.0 343.6L330.0 341.2L354.0 336.9L396.0 325.8L408.0 323.7L420.0 322.7L432.0 323.0L450.0 325.8L498.0 340.5L504.0 341.1L510.0 340.2L516.8 336.0L522.0 327.8L526.1 312.0L539.3 240.0L542.5 216.0L542.9 198.0L541.5 186.0L538.4 174.0L533.0 162.0L524.6 150.0L519.1 144.0L510.0 135.9L492.0 123.5L468.0 111.0L444.0 101.6L426.0 96.8L408.0 94.4L390.0 95.2Z">
+              <path class="SurveyArt_contour" d="M384.0 106.8L372.0 110.4L360.0 115.2L282.0 152.3L270.0 159.7L259.0 168.0L240.7 186.0L221.2 210.0L199.1 240.0L188.2 258.0L183.3 270.0L181.2 282.0L182.1 294.0L186.6 306.0L190.8 312.0L197.0 318.0L204.0 322.7L210.0 325.6L222.0 329.5L234.0 331.7L264.0 334.1L300.0 334.3L324.0 332.4L342.0 329.2L360.0 324.3L390.0 314.9L408.0 310.9L420.0 309.5L432.0 309.3L444.0 310.0L474.0 313.6L486.0 313.8L492.0 312.8L498.0 310.5L504.0 305.9L508.6 300.0L512.0 294.0L519.1 276.0L527.2 246.0L531.2 222.0L531.9 204.0L529.6 186.0L525.8 174.0L519.4 162.0L510.0 150.0L496.6 138.0L478.4 126.0L456.0 115.1L438.0 108.9L420.0 105.1L402.0 104.2L384.0 106.8Z">
+              <path class="SurveyArt_indexContour" d="M378.0 119.3L360.0 126.6L288.0 161.9L269.8 174.0L258.0 184.3L250.5 192.0L235.8 210.0L219.2 234.0L208.7 252.0L203.4 264.0L200.5 276.0L200.8 288.0L204.0 297.0L210.7 306.0L218.9 312.0L228.0 316.2L246.0 321.1L276.0 324.5L294.0 324.9L312.0 324.0L330.0 321.4L342.0 318.6L390.0 302.5L408.0 298.3L426.0 296.3L468.0 295.8L478.9 294.0L486.0 291.5L491.8 288.0L498.0 282.3L506.2 270.0L513.7 252.0L518.5 234.0L520.9 216.0L520.4 198.0L518.0 186.0L513.4 174.0L506.2 162.0L495.5 150.0L480.5 138.0L462.0 127.4L444.0 120.1L426.0 115.5L408.0 114.0L396.0 115.0L378.0 119.3Z">
+              <path class="SurveyArt_contour" d="M396.0 125.6L384.0 128.7L366.0 135.8L301.1 168.0L281.4 180.0L264.0 194.8L250.7 210.0L238.2 228.0L228.2 246.0L223.4 258.0L220.6 270.0L220.4 276.0L221.2 282.0L223.3 288.0L228.0 294.9L234.0 300.3L244.4 306.0L264.0 311.7L288.0 314.4L312.0 313.6L324.0 311.8L342.0 307.3L384.0 291.7L402.0 286.8L420.0 284.0L456.0 281.4L468.0 279.3L480.0 274.4L486.0 270.3L492.0 264.3L498.0 255.6L504.0 242.6L508.0 228.0L509.7 216.0L509.7 204.0L507.9 192.0L503.9 180.0L497.2 168.0L487.1 156.0L480.0 149.6L468.0 141.2L450.0 132.1L432.0 126.5L420.0 124.6L408.0 124.3L396.0 125.6Z">
+              <path class="SurveyArt_contour" d="M396.0 137.1L384.0 140.8L372.0 145.8L306.0 179.6L288.0 190.9L272.7 204.0L262.2 216.0L253.9 228.0L247.4 240.0L242.8 252.0L240.5 264.0L240.6 270.0L241.9 276.0L244.6 282.0L249.5 288.0L258.0 294.1L264.0 296.7L276.0 300.4L294.0 302.6L306.0 302.5L318.0 301.1L330.0 298.5L342.0 294.7L378.0 280.3L396.0 274.8L414.0 271.6L450.0 267.7L462.0 264.8L474.0 259.1L482.3 252.0L487.1 246.0L493.3 234.0L496.7 222.0L497.9 210.0L497.0 198.0L493.8 186.0L487.7 174.0L483.4 168.0L478.0 162.0L468.0 153.4L456.0 145.9L444.0 140.5L432.0 137.0L420.0 135.3L408.0 135.3L396.0 137.1Z">
+              <path class="SurveyArt_contour" d="M402.0 148.6L384.0 154.5L368.9 162.0L312.0 192.8L300.0 200.2L287.5 210.0L281.4 216.0L272.1 228.0L268.5 234.0L263.3 246.0L261.4 258.0L261.9 264.0L263.8 270.0L267.8 276.0L276.0 282.4L288.0 286.8L300.0 288.4L318.0 287.1L336.0 282.1L372.0 267.0L390.0 261.4L408.0 258.2L438.0 254.7L450.0 252.2L462.0 247.3L471.6 240.0L476.5 234.0L480.0 227.9L482.2 222.0L484.4 210.0L483.6 198.0L482.2 192.0L480.0 186.0L472.7 174.0L467.3 168.0L456.0 159.0L450.0 155.5L438.0 150.5L432.0 148.9L420.0 147.2L414.0 147.2L402.0 148.6Z">
+              <path class="SurveyArt_contour" d="M414.0 162.0L402.0 164.4L392.2 168.0L384.0 172.3L348.0 195.2L318.0 211.9L306.0 220.3L298.0 228.0L293.5 234.0L290.5 240.0L288.8 246.0L288.6 252.0L290.7 258.0L294.0 261.9L300.0 265.5L306.0 267.0L318.0 266.8L330.0 264.0L360.0 251.0L372.0 246.8L390.0 243.0L432.0 238.9L444.0 235.7L450.0 233.1L456.0 229.1L462.5 222.0L465.5 216.0L467.2 210.0L467.7 204.0L467.1 198.0L462.6 186.0L456.0 177.4L450.0 172.1L443.6 168.0L432.0 163.6L426.0 162.3L414.0 162.0Z">
+              <path class="SurveyArt_indexContour" d="M408.0 190.0L404.7 192.0L399.4 198.0L397.9 204.0L402.0 210.2L408.0 212.6L414.0 213.8L420.0 213.9L426.0 212.9L432.8 210.0L437.4 204.0L437.7 198.0L434.0 192.0L426.0 187.4L420.0 186.5L414.0 187.5L408.0 190.0Z">
+              <line class="SurveyArt_measureLine" data-anchor="measure-line" x1="240" x2="420" y1="310" y2="198">
+              <g data-anchor="cairn" stroke-linejoin="round" transform="translate(420 198) scale(0.1) translate(-258 -456)">
+                <g>
+                  <polygon class="SurveyArt_halo" points="80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456" stroke-width="40">
+                  <polygon class="SurveyArt_stone" points="80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456" stroke-width="16">
+                <g>
+                  <polygon class="SurveyArt_halo" points="206,350 192,306 230,274 322,258 378,274 396,316 380,352" stroke-width="40">
+                  <polygon class="SurveyArt_stone" points="206,350 192,306 230,274 322,258 378,274 396,316 380,352" stroke-width="16">
+                <g transform="translate(20 14)">
+                  <polygon class="SurveyArt_halo" points="166,238 152,208 184,182 290,176 318,200 310,238" stroke-width="40">
+                  <polygon class="SurveyArt_stone" points="166,238 152,208 184,182 290,176 318,200 310,238" stroke-width="16">
+                <g transform="translate(-8 22)">
+                  <polygon class="SurveyArt_halo" points="240,150 232,122 262,104 312,110 330,136 316,156" stroke-width="40">
+                  <polygon class="SurveyArt_stone" points="240,150 232,122 262,104 312,110 330,136 316,156" stroke-width="16">
+              <g data-anchor="pin" transform="translate(240 310)">
+                <path class="SurveyArt_pinBody" d="M0 0C-3 -8 -12 -14 -12 -24A12 12 0 0 1 12 -24C12 -14 3 -8 0 0Z">
+                <circle class="SurveyArt_pinDot" cx="0" cy="-24" r="4.5">
+                <circle cx="0" cy="0" data-anchor="pin-tip" r="0">
+            <span class="SurveyArt_label SurveyArt_spotHeight" data-testid="survey-art-spot-height">
+              "1,007"
+            <span class="SurveyArt_label SurveyArt_length" data-testid="survey-art-length">
+              "1.33 km"
+    <footer class="ProductPage_footer ProductPage_pageColumn">
+      <p class="ProductPage_made">
+        <svg aria-hidden="true" class="Icon_icon ProductPage_heart" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+          <path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z">
+        "Built with love in South Africa."
+      <p class="ProductPage_footerLine">
+        "MapCairn is open source under the AGPL-3.0."
+      <nav aria-label="Footer" class="ProductPage_footerNav">
+        <ul class="ProductPage_footerLinks">
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" data-testid="footer-source" href="https://github.com/MapCairn/mapcairn">
+              "Source code"
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.com/">
+              "Documentation"
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/releases">
+              "Release notes"
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.com/guides/licence/">
+              "Licence guide"
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/blob/main/.github/SECURITY.md">
+              "Security"
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/discussions">
+              "Discussions"
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" data-testid="footer-mastodon" href="https://en.osm.town/@mapcairn" rel="me">
+              "Mastodon"
+        <ul class="ProductPage_footerLinks">
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" href="/map">
+              "Try the playground"
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" href="/privacy">
+              "Privacy policy"
+    <div aria-atomic="true" aria-live="polite" class="VisuallyHidden_visuallyHidden" data-testid="live-region-polite" role="status">
+    <div aria-atomic="true" aria-live="assertive" class="VisuallyHidden_visuallyHidden" data-testid="live-region-assertive" role="alert">
+    <script>
+      "(function(){\nvar RESET_MS=4000,REGION_CLEAR_MS=50;\nvar polite=document.querySelector('[data-testid=\"live-region-polite\"]'),assertive=document.querySelector('[data-testid=\"live-region-assertive\"]');\nfunction say(region,text){\nif(!region)return;\nif(region.textContent!==text){region.textContent=text;return}\nregion.textContent=\"\";\nsetTimeout(function(){region.textContent=text},REGION_CLEAR_MS)\n}\nfunction sourceOf(scope){\nvar radio=scope.querySelector(\"input[type=radio]:checked\");\nvar holder=radio?radio.closest(\"[data-copy-option]\"):scope;\nreturn holder&&holder.querySelector(\"[data-copy]\")\n}\nfunction wordsOf(source){return JSON.parse(source.getAttribute(\"data-copy\"))}\nfunction copyByHand(text){\nvar field=document.createElement(\"textarea\"),previous=document.activeElement;\nfield.value=text;\nfield.setAttribute(\"readonly\",\"\");\nfield.setAttribute(\"aria-hidden\",\"true\");\nfield.style.cssText=\"position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px\";\ntry{\ndocument.body.appendChild(field);\nfield.focus({preventScroll:true});\nfield.select();\nfield.setSelectionRange(0,text.length);\nreturn document.execCommand(\"copy\")\n}catch(error){return false}finally{\nfield.remove();\nif(previous&&previous.focus)previous.focus({preventScroll:true})\n}\n}\nfunction write(text){\ntry{\nif(navigator.clipboard&&navigator.clipboard.writeText){\nreturn navigator.clipboard.writeText(text).then(function(){return true},function(){return copyByHand(text)})\n}\n}catch(error){}\nreturn Promise.resolve(copyByHand(text))\n}\nfunction wire(button){\nvar scope=button.closest(\"[data-copy-scope]\");\nif(!scope)return;\nvar latest=0,timer=0;\nfunction show(state){\nvar source=sourceOf(scope);\nbutton.setAttribute(\"data-state\",state);\nif(source)button.setAttribute(\"aria-label\",wordsOf(source)[state])\n}\nfunction reset(){latest+=1;clearTimeout(timer);show(\"idle\")}\nscope.addEventListener(\"change\",reset);\nbutton.addEventListener(\"click\",function(){\nvar source=sourceOf(scope);\nif(!source)return;\nvar words=wordsOf(source),click=latest+=1;\nclearTimeout(timer);\nwrite(source.textContent).then(function(copied){\nif(click!==latest)return;\nshow(copied?\"copied\":\"failed\");\nif(copied){\nsay(polite,words.said);\ntimer=setTimeout(function(){if(click===latest)show(\"idle\")},RESET_MS)\n}else say(assertive,words.failedSaid)\n})\n});\nshow(\"idle\");\nbutton.hidden=false\n}\ntry{\nArray.prototype.forEach.call(document.querySelectorAll(\"[data-copy-button]\"),wire)\n}catch(error){}\n})()"

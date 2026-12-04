@@ -415,7 +415,7 @@ const EXEMPT: readonly Exemption[] = [
       "It reads a file the person chose on their own device, not a provider's answer, after refusing one larger than the limit the caller gave.",
   },
   {
-    file: "packages/web/src/routes/log-error.ts",
+    file: "packages/web/src/server/logError.ts",
     line: "request.json()",
     reason:
       "It reads the visitor's own error report on the server, after a Content-Length gate that refuses one over 32 KiB; it is not a provider's answer.",

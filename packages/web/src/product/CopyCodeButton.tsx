@@ -1,7 +1,7 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { Check, Copy, X } from "@phosphor-icons/react";
-import { Icon } from "../parts/Icon/Icon";
+import { Icon } from "../server/Icon";
 import * as styles from "./ProductPage.css";
 import { COPY_CODE } from "./productContent";
 
@@ -22,15 +22,15 @@ export function CopyCodeButton() {
   return (
     <button
       type="button"
-      className={styles.copyButton}
+      class={styles.copyButton}
       data-copy-button=""
       data-state="idle"
       aria-label={COPY_CODE.idle}
       hidden
     >
-      <Icon icon={Copy} className={styles.copyIconIdle} />
-      <Icon icon={Check} className={styles.copyIconCopied} />
-      <Icon icon={X} className={styles.copyIconFailed} />
+      <Icon name="copy" class={styles.copyIconIdle} />
+      <Icon name="check" class={styles.copyIconCopied} />
+      <Icon name="x" class={styles.copyIconFailed} />
     </button>
   );
 }

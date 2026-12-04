@@ -2,12 +2,10 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { meta } from "../routes/product";
+import { PRODUCT_TAGS } from "../server/pages/ProductDocument";
 import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
 import { llmsFullText, llmsText } from "./llmsText";
-import { ProductPage } from "./ProductPage";
 import {
   CAIRN_LINE,
   CAPABILITY_MATRIX_LINK,
@@ -19,6 +17,7 @@ import {
   REPOSITORY_PAGES,
 } from "./productContent";
 import { productMarkdown } from "./productMarkdown";
+import { renderProductPage } from "./productPageDom";
 
 /** A release for the page to name, as the route's loader gives it. */
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
@@ -52,7 +51,7 @@ const VOLATILE =
 
 /** Everything the rendered page says and links to, as one text. */
 function pageText(): string {
-  const { container } = render(<ProductPage release={RELEASE} />);
+  const { container } = renderProductPage(RELEASE);
   // The install block's choices are the package managers' names, npm among them.
   const managers = INSTALL_OPTIONS.map(({ manager }) => manager);
   for (const choice of container.querySelectorAll("fieldset label")) {
@@ -68,9 +67,7 @@ function pageText(): string {
 
 /** The product page's structured data, as text. */
 function structuredData(): string {
-  return JSON.stringify(
-    (meta({} as never) ?? []).filter((tag) => "script:ld+json" in tag),
-  );
+  return JSON.stringify(PRODUCT_TAGS.filter((tag) => "script:ld+json" in tag));
 }
 
 const SOURCES: ReadonlyArray<readonly [string, () => Promise<string>]> = [

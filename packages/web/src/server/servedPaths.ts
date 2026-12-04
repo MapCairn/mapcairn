@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { PRIVACY_PATH } from "../constants/siteConfig";
+import { PRIVACY_PATH, PRODUCT_PATH } from "../constants/siteConfig";
 import { reactRouterPaths } from "./reactRouterPaths";
 import { TEXT_ROUTES } from "./textRoutes";
 
@@ -14,6 +14,7 @@ export function servedPaths(): string[] {
     ...reactRouterPaths("production").filter(
       (path) => !path.endsWith(".data") && path !== "/__manifest",
     ),
+    PRODUCT_PATH,
     PRIVACY_PATH,
     ...TEXT_ROUTES.map(({ path }) => path),
   ].map((path) => (path === "/" ? "" : path.slice(1)));

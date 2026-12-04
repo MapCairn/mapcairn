@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { THEME_COLOR_META } from "@mapcairn/core";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { createElement, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -133,34 +133,6 @@ describe("root meta", () => {
 });
 
 describe("root Layout", () => {
-  const scriptlessRoute = { path: "/", handle: { scripts: "none" } } as const;
-  const renderRoute = (route: object) =>
-    render(
-      createElement(RouterProvider, { router: createMemoryRouter([route]) }),
-    ).container.innerHTML;
-
-  it("leaves out the framework scripts on a page whose route says it runs none", () => {
-    const html = renderRoute({
-      ...scriptlessRoute,
-      element: createElement(Layout, null, "page"),
-    });
-    expect(html).not.toContain("framework-scripts");
-  });
-
-  it("keeps the framework scripts on that page's error page, so Reload works", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const Boom = () => {
-      throw new Error("boom");
-    };
-    const html = renderRoute({
-      ...scriptlessRoute,
-      Component: Boom,
-      errorElement: createElement(Layout, null, "error page"),
-    });
-    expect(html).toContain("error page");
-    expect(html).toContain("framework-scripts");
-  });
-
   const markup = () => {
     const router = createMemoryRouter([
       {
@@ -221,49 +193,6 @@ describe("root Root", () => {
 
     expect(screen.getByText("matched route")).toBeInTheDocument();
     expect(screen.queryByTestId("live-region-polite")).toBeNull();
-  });
-});
-
-describe("root document language", () => {
-  afterEach(() => {
-    document.documentElement.removeAttribute("lang");
-    document.documentElement.removeAttribute("dir");
-  });
-
-  it("puts a page in one language back to it, whatever the pre-paint script set", async () => {
-    document.documentElement.lang = "af";
-    document.documentElement.dir = "rtl";
-    const Stub = createRoutesStub([
-      {
-        path: "/",
-        Component: Root,
-        children: [
-          {
-            index: true,
-            Component: () => null,
-            handle: { language: "en-GB" },
-          },
-        ],
-      },
-    ]);
-    render(createElement(Stub, { initialEntries: ["/"] }));
-    await waitFor(() => expect(document.documentElement.lang).toBe("en-GB"));
-    expect(document.documentElement.dir).toBe("ltr");
-  });
-
-  it("leaves lang alone for a page that names no language", () => {
-    document.documentElement.lang = "af";
-    document.documentElement.dir = "rtl";
-    const Stub = createRoutesStub([
-      {
-        path: "/",
-        Component: Root,
-        children: [{ index: true, Component: () => null }],
-      },
-    ]);
-    render(createElement(Stub, { initialEntries: ["/"] }));
-    expect(document.documentElement.lang).toBe("af");
-    expect(document.documentElement.dir).toBe("rtl");
   });
 });
 

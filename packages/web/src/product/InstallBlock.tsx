@@ -1,7 +1,7 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { useId } from "react";
-import { VisuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden";
+import { visuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden.css";
 import { CopyCodeButton } from "./CopyCodeButton";
 import * as styles from "./ProductPage.css";
 import {
@@ -10,6 +10,9 @@ import {
   installCommandLabel,
   installCopyLabel,
 } from "./productContent";
+
+/** The name of the radio group. The page has one install block, so the name is fixed. */
+const RADIO_GROUP = "package-manager";
 
 /** Props for {@link InstallBlock}. */
 export interface InstallBlockProps {
@@ -31,33 +34,27 @@ export interface InstallBlockProps {
  * counts. Nothing is stored: the choice lasts until the page is left.
  */
 export function InstallBlock({ label, options }: InstallBlockProps) {
-  const name = useId();
-
   return (
-    <fieldset className={styles.install} data-copy-scope="">
-      <VisuallyHidden as="legend">{label}</VisuallyHidden>
-      <div className={styles.installRow}>
+    <fieldset class={styles.install} data-copy-scope="">
+      <legend class={visuallyHidden}>{label}</legend>
+      <div class={styles.installRow}>
         {options.map(({ manager, command: text }, index) => (
-          <div
-            key={manager}
-            className={styles.installOption}
-            data-copy-option=""
-          >
-            <label className={styles.installChoice}>
-              <span className={styles.installName}>{manager}</span>
+          <div key={manager} class={styles.installOption} data-copy-option="">
+            <label class={styles.installChoice}>
+              <span class={styles.installName}>{manager}</span>
               <input
                 type="radio"
-                className={styles.installRadio}
-                name={name}
+                class={styles.installRadio}
+                name={RADIO_GROUP}
                 value={manager}
-                defaultChecked={index === 0}
+                checked={index === 0}
               />
             </label>
             {/* biome-ignore lint/a11y/useSemanticElements: a pre keeps the code's whitespace; a section would not */}
             <pre
-              className={styles.installCommand}
-              // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must take focus to be scrolled from the keyboard
-              tabIndex={0}
+              class={styles.installCommand}
+              // A scrollable region must take focus to be scrolled from the keyboard.
+              tabindex={0}
               role="region"
               aria-label={installCommandLabel(manager)}
               data-copy={copyMessages(installCopyLabel(manager))}
@@ -66,7 +63,7 @@ export function InstallBlock({ label, options }: InstallBlockProps) {
             </pre>
           </div>
         ))}
-        <div className={styles.installCopy} data-testid="install-copy">
+        <div class={styles.installCopy} data-testid="install-copy">
           <CopyCodeButton />
         </div>
       </div>

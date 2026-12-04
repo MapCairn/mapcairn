@@ -38,6 +38,7 @@ function chunk(
 const ENTRIES = {
   privacy: "src/client/privacy.ts",
   error: "src/client/error.ts",
+  product: "src/client/product.ts",
 } as const;
 
 /** A bundle where both entries share a chunk, and only one chunk holds styles besides them. */
@@ -52,6 +53,10 @@ function bundle() {
     "assets/js/page-error-c.js": chunk("assets/js/page-error-c.js", {
       facade: "/repo/packages/web/src/client/error.ts",
       imports: ["assets/js/shared-b.js"],
+    }),
+    "assets/js/page-product-e.js": chunk("assets/js/page-product-e.js", {
+      facade: "/repo/packages/web/src/client/product.ts",
+      imports: ["assets/js/deep-d.js"],
     }),
     "assets/js/shared-b.js": chunk("assets/js/shared-b.js", {
       imports: ["assets/js/deep-d.js"],
@@ -126,6 +131,9 @@ describe("collectPageAssets", () => {
       "assets/js/page-error-c.js": chunk("assets/js/page-error-c.js", {
         facade: "/repo/packages/web/src/client/error.ts",
       }),
+      "assets/js/page-product-e.js": chunk("assets/js/page-product-e.js", {
+        facade: "/repo/packages/web/src/client/product.ts",
+      }),
     };
     expect(
       collectPageAssets(withoutMetadata as never, ENTRIES).privacy.css,
@@ -194,7 +202,7 @@ describe("pageAssets", () => {
     const client = hooks(pageAssets());
     client.call("configResolved", CLIENT_BUILD, { root: "/repo/packages/web" });
     client.call("buildStart", CLIENT_BUILD);
-    expect(client.emitted).toHaveLength(2);
+    expect(client.emitted).toHaveLength(3);
     expect(client.emitted).toContainEqual({
       type: "chunk",
       id: "/repo/packages/web/src/client/privacy.ts",

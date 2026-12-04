@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { incomingRequest } from "../src/server/incomingRequest";
 
 const requestHandlerMock = vi.fn(async () => new Response("ok"));
 const createRequestHandlerMock = vi.fn(
@@ -24,14 +25,66 @@ describe("worker fetch handler", () => {
 
   it("passes requests on the new domain through to the request handler unchanged", async () => {
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
     const response = await workerModule.default.fetch(request);
     expect(response.status).toBe(200);
   });
 
-  it("passes the request through to the request handler unmodified", async () => {
+  it("accepts a report with its length from the site's own origin, as the deployed Worker does", async () => {
+    const workerModule = await import("./app");
+    const body = JSON.stringify({
+      message: "boom",
+      url: `https://mapcairn.com/`,
+      source: "error",
+    });
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    const response = await workerModule.default.fetch(
+      incomingRequest(`https://mapcairn.com/log-error`, {
+        body,
+        headers: {
+          Origin: `https://mapcairn.com`,
+          "Content-Length": String(new TextEncoder().encode(body).length),
+        },
+      }),
+    );
+
+    expect(response.status).toBe(204);
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    expect(requestHandlerMock).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it("refuses a report from another origin", async () => {
+    const workerModule = await import("./app");
+
+    const response = await workerModule.default.fetch(
+      incomingRequest(`https://mapcairn.com/log-error`, {
+        body: "{}",
+        headers: { Origin: "https://elsewhere.example", "Content-Length": "2" },
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(requestHandlerMock).not.toHaveBeenCalled();
+  });
+
+  it("renders the product page itself, without asking the request handler", async () => {
     const workerModule = await import("./app");
     const request = new Request("https://mapcairn.com/");
+
+    const response = await workerModule.default.fetch(request);
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('data-testid="product-page"');
+    expect(requestHandlerMock).not.toHaveBeenCalled();
+  });
+
+  it("passes the request through to the request handler unmodified", async () => {
+    const workerModule = await import("./app");
+    const request = new Request("https://mapcairn.com/map");
 
     await workerModule.default.fetch(request);
 
@@ -46,7 +99,7 @@ describe("worker fetch handler", () => {
     const error = new Error("boom");
     requestHandlerMock.mockRejectedValueOnce(error);
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
 
     const response = await workerModule.default.fetch(request);
 
@@ -60,7 +113,7 @@ describe("worker fetch handler", () => {
       "../src/constants/securityHeaders"
     );
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
 
     const response = await workerModule.default.fetch(request);
 
@@ -80,7 +133,7 @@ describe("worker fetch handler", () => {
       }),
     );
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
 
     const response = await workerModule.default.fetch(request);
 
@@ -96,7 +149,7 @@ describe("worker fetch handler", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     requestHandlerMock.mockRejectedValueOnce(new Error("boom"));
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.com/map");
 
     const response = await workerModule.default.fetch(request);
 
@@ -124,7 +177,7 @@ describe("worker fetch handler", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/"),
+      new Request("https://mapcairn.com/map"),
     );
 
     expect(response.status).toBe(500);
@@ -279,8 +332,10 @@ describe.each(REDIRECTED)("worker fetch handler on %s", (hostname) => {
 
     const response = await workerModule.default.fetch(request);
 
-    expect(response.status).toBe(200);
-    expect(requestHandlerMock).toHaveBeenCalledTimes(1);
+    // The report endpoint answers it, and refuses it for the length a Request
+    // made here does not carry: not a redirect, and not handed to the router.
+    expect(response.status).toBe(411);
+    expect(requestHandlerMock).not.toHaveBeenCalled();
   });
 
   it.each([

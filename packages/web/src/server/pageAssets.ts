@@ -10,6 +10,7 @@
 export const PAGE_ENTRY_FILES = {
   privacy: "src/client/privacy.ts",
   error: "src/client/error.ts",
+  product: "src/client/product.ts",
 } as const;
 
 /** The name of a page's client entry. */

@@ -185,6 +185,27 @@ describe("Document", () => {
     expect(elements(html, 'link[rel="modulepreload"]')).toHaveLength(0);
   });
 
+  it("links a styles-only page's stylesheets and loads no script file and no chunk", async () => {
+    const html = await render({ stylesOnly: true });
+    expect(
+      elements(html, 'link[rel="stylesheet"]').map((tag) =>
+        tag.getAttribute("href"),
+      ),
+    ).toEqual(ASSETS.css);
+    expect(elements(html, "script[src]")).toHaveLength(0);
+    expect(elements(html, 'link[rel="modulepreload"]')).toHaveLength(0);
+  });
+
+  it("still loads a styles-only page's entry in dev, where the styles come through it", async () => {
+    const html = await render({
+      stylesOnly: true,
+      assets: { ...ASSETS, css: [], dev: true },
+    });
+    expect(
+      elements(html, "script[src]").map((tag) => tag.getAttribute("src")),
+    ).toEqual(["/@vite/client", ASSETS.script]);
+  });
+
   it("writes the page's content in the body", async () => {
     expect(elements(await render(), "main")[0]?.textContent).toBe("body");
   });

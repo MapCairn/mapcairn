@@ -13,6 +13,12 @@ const assets: PageAssetsByEntry = {
     css: ["/assets/css/page-privacy-test.css"],
     dev: false,
   },
+  product: {
+    script: "/assets/js/page-product-test.js",
+    preload: [],
+    css: ["/assets/css/page-product-test.css"],
+    dev: false,
+  },
   error: {
     script: "/assets/js/page-error-test.js",
     preload: ["/assets/js/shared-test.js"],

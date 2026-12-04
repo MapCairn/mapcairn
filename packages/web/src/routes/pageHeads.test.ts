@@ -8,8 +8,8 @@ import { SITE_URL } from "../constants/siteConfig";
 import { OFFERED_LANGUAGE_TAGS } from "../i18n/hostLanguages";
 import { faqEntries } from "../product/productContent";
 import { PRIVACY_LINKS, PRIVACY_TAGS } from "../server/pages/PrivacyDocument";
+import { PRODUCT_LINKS, PRODUCT_TAGS } from "../server/pages/ProductDocument";
 import * as mapRoute from "./map";
-import * as productRoute from "./product";
 
 /*
  * Each page's head, side by side: a title and description of its own, a
@@ -27,6 +27,12 @@ interface RouteHead {
 const privacyHead: RouteHead = {
   meta: (() => PRIVACY_TAGS) as unknown as MetaFunction,
   links: (() => PRIVACY_LINKS) as unknown as LinksFunction,
+};
+
+/** The product page's head, in the shape of a route's `meta` and `links`. */
+const productRoute: RouteHead = {
+  meta: (() => PRODUCT_TAGS) as unknown as MetaFunction,
+  links: (() => PRODUCT_LINKS) as unknown as LinksFunction,
 };
 
 const PAGES: ReadonlyArray<readonly [string, RouteHead, string]> = [

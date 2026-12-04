@@ -3,7 +3,7 @@
 
 /**
  * The inline script that makes the product page's copy buttons work. The page
- * ships no framework script (see `scriptlessPage.ts`), so a copy button is
+ * ships no script file (`server/pages/ProductDocument.tsx`), so a copy button is
  * server-rendered `hidden` and this script, run once after the content, shows
  * it and wires it up. A button sits in a `[data-copy-scope]` and copies the
  * text of the `[data-copy]` element in that scope: the one inside the checked

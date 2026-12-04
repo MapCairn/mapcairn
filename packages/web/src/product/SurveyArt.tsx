@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { STONES } from "../app/cairnStones";
@@ -35,8 +36,8 @@ function Cairn() {
     <g transform={CAIRN_TRANSFORM} strokeLinejoin="round" data-anchor="cairn">
       {STONES.map(({ points, offset }) => (
         <g key={points} transform={offset}>
-          <polygon className={styles.halo} strokeWidth="40" points={points} />
-          <polygon className={styles.stone} strokeWidth="16" points={points} />
+          <polygon class={styles.halo} strokeWidth="40" points={points} />
+          <polygon class={styles.stone} strokeWidth="16" points={points} />
         </g>
       ))}
     </g>
@@ -47,9 +48,9 @@ function Cairn() {
 function Pin() {
   return (
     <g transform={`translate(${PIN_TIP.x} ${PIN_TIP.y})`} data-anchor="pin">
-      <path className={styles.pinBody} d={PIN_PATH} />
+      <path class={styles.pinBody} d={PIN_PATH} />
       <circle
-        className={styles.pinDot}
+        class={styles.pinDot}
         cx={PIN_HEAD.cx}
         cy={PIN_HEAD.cy}
         r={PIN_HEAD.r}
@@ -62,13 +63,9 @@ function Pin() {
 /** The relief strip: decorative, hidden from assistive technology. */
 export function SurveyArt() {
   return (
-    <div
-      className={styles.frame}
-      data-testid="survey-art-frame"
-      aria-hidden="true"
-    >
+    <div class={styles.frame} data-testid="survey-art-frame" aria-hidden="true">
       <svg
-        className={styles.art}
+        class={styles.art}
         viewBox={`0 0 ${SHEET.width} ${SHEET.height}`}
         preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
@@ -78,12 +75,12 @@ export function SurveyArt() {
         {CONTOURS.map(({ index, d }) => (
           <path
             key={d}
-            className={index ? styles.indexContour : styles.contour}
+            class={index ? styles.indexContour : styles.contour}
             d={d}
           />
         ))}
         <line
-          className={styles.measureLine}
+          class={styles.measureLine}
           x1={MEASURE.from.x}
           y1={MEASURE.from.y}
           x2={MEASURE.to.x}
@@ -93,10 +90,10 @@ export function SurveyArt() {
         <Cairn />
         <Pin />
       </svg>
-      <span className={styles.spotHeight} data-testid="survey-art-spot-height">
+      <span class={styles.spotHeight} data-testid="survey-art-spot-height">
         {SPOT_HEIGHT.text}
       </span>
-      <span className={styles.length} data-testid="survey-art-length">
+      <span class={styles.length} data-testid="survey-art-length">
         {MEASURE_LABEL.text}
       </span>
     </div>

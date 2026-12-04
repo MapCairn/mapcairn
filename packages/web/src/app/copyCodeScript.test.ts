@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ProductPage } from "../product/ProductPage";
+import { productPageHtml } from "../product/productPageDom";
 import { COPY_CODE_SCRIPT } from "./copyCodeScript";
 
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
@@ -24,9 +22,7 @@ let execCommand: ReturnType<typeof vi.fn>;
 
 /** Puts the server-rendered page in the document, as a browser receives it. */
 function loadPage(): void {
-  document.body.innerHTML = renderToStaticMarkup(
-    createElement(ProductPage, { release: RELEASE }),
-  );
+  document.body.innerHTML = productPageHtml(RELEASE);
 }
 
 /** Runs the page's inline script, as the browser does when it parses it. */
