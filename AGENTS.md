@@ -59,7 +59,7 @@ CI, and the checks a pull request needs before it merges (`build`, `e2e`, `SDK p
 
 ### Browser tests
 
-`npm run playwright:install -w @mapcairn/web`, then `npm run e2e` (every Playwright test except `@a11y`) and `npm run a11y` (only those). Page objects are in `packages/web/e2e/pages`, helpers in `packages/web/e2e/support`; the component-states fixture and its specs are in `packages/map/e2e` and run in the same command; locators use role and accessible name first, then `data-testid`. The suite mocks basemap tiles, styles and Nominatim, and scripts geolocation, search, the clipboard, storage and the system theme through the test seam (`ARCHITECTURE.md`). The projects, the credits timer, `fastCredits`, the clock and the language projects are in the guide ("Browser tests"); read it before you write or change a spec.
+`npm run playwright:install -w @mapcairn/web`, then `npm run e2e` (every Playwright test except `@a11y` and `@perf`) and `npm run a11y` (only `@a11y`). `npm run perf:pan-zoom -w @mapcairn/web` runs the `@perf` pan and zoom measurement. Page objects are in `packages/web/e2e/pages`, helpers in `packages/web/e2e/support`; the component-states fixture and its specs are in `packages/map/e2e` and run in the same command; locators use role and accessible name first, then `data-testid`. The suite mocks basemap tiles, styles and Nominatim, and scripts geolocation, search, the clipboard, storage and the system theme through the test seam (`ARCHITECTURE.md`). The projects, the credits timer, `fastCredits`, the clock and the language projects are in the guide ("Browser tests"); read it before you write or change a spec.
 
 ## Engineering principles
 
