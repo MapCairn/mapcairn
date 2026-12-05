@@ -27,8 +27,9 @@ import type {
  * bubbles, with what happened in `detail`. They carry
  * a prefix because a bare `click` is the browser's own.
  */
-// Declared here too, and not re-exported from `map`: the JSX entry names it,
-// and the build would point that import at the root, which exports `map`'s.
+// Declared here too, and not re-exported from `map`: the rolled-up
+// `browser.d.ts` imports no `@mapcairn` package, and the build would point a
+// re-export at the root, which exports `map`'s.
 export interface MapCairnMapEventMap {
   /** The map stopped moving: `detail` is the view it now shows. */
   "mapcairn-view-change": CustomEvent<ViewState>;
@@ -47,7 +48,7 @@ export interface MapCairnMapEventMap {
    * it. Sent only for the action of `engineNotice`, and what it does, such as
    * reloading the page, is the page's to decide. `detail.notice` is a text, and
    * `"engine"` is the one known today, so a listener needs a default for
-   * another. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * another.
    */
   "mapcairn-notice-action": CustomEvent<NoticeAction>;
 }
@@ -81,15 +82,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * Notes in the page's words, for what the map does not know. See
    * `MountNotes`. Setting it draws the map again. The element holds the object
    * you set, not a copy, so keep it the same and do not change it afterwards.
-   * `undefined` and `null` mean none. In releases after `0.2.0`, not in `0.2.0`
-   * or any earlier release.
+   * `undefined` and `null` mean none.
    */
   notes: MountMapOptions["notes"];
-  /** Where the privacy policy is, for a link in Settings (a path or an `http` or `https` address). Setting it draws the map again. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** Where the privacy policy is, for a link in Settings (a path or an `http` or `https` address). Setting it draws the map again. */
   privacyHref: string | undefined;
-  /** The About block in Help. Setting it draws the map again; the object is held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** The About block in Help. Setting it draws the map again; the object is held, not copied. */
   about: MountMapOptions["about"];
-  /** A link to the page's About page, listed after the map credits. Setting it draws the map again; the object is held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** A link to the page's About page, listed after the map credits. Setting it draws the map again; the object is held, not copied. */
   creditsLink: MountMapOptions["creditsLink"];
   /**
    * The notice for a map that could not start or stopped working, with the
@@ -97,16 +97,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * else, because what a reload would reload is the page's to decide, so a page
    * that gives the button must listen for the event. The map has no words of
    * its own for this notice. Setting it draws the map again; the object is
-   * held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier
-   * release.
+   * held, not copied.
    */
   engineNotice: MountMapOptions["engineNotice"];
   /**
    * The first-visit tour: a welcome card, steps that each end when the person
    * does what they ask, and an ending, in the page's words. None when unset,
    * and then Help offers no tour. Setting it draws the map again; the object
-   * is held, not copied, so keep it the same. In releases after `0.2.0`, not in
-   * `0.2.0` or any earlier release.
+   * is held, not copied, so keep it the same.
    */
   tour: MountMapOptions["tour"];
   /**
@@ -115,14 +113,13 @@ export interface MapCairnMapElement extends HTMLElement {
    * are its own. An id is unique in a page, so two maps, or a map and the
    * page, must not share one, and an empty `region-id` is an error. Setting
    * `undefined` or `null` removes the attribute. Setting it draws the map
-   * again. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * again.
    */
   regionId: string | undefined;
   /**
    * Whether the map is wrapped in the page's `main` landmark, as the
    * `main-landmark` attribute. False when absent, because a page has one `main`
-   * landmark. Only `true` sets it. Setting it draws the map again. In releases
-   * after `0.2.0`, not in `0.2.0` or any earlier release.
+   * landmark. Only `true` sets it. Setting it draws the map again.
    */
   mainLandmark: boolean;
   /**
@@ -134,8 +131,7 @@ export interface MapCairnMapElement extends HTMLElement {
    * should reach. The element never moves your nodes out of it, and draws no
    * row while it holds nothing to see (no element and no text beyond white
    * space). The container itself is laid out by the map (`display: flex` and a
-   * gap), so do not rely on its own `display`. In releases after `0.2.0`, not
-   * in `0.2.0` or any earlier release.
+   * gap), so do not rely on its own `display`.
    */
   readonly brand: HTMLElement;
   /**
@@ -151,23 +147,20 @@ export interface MapCairnMapElement extends HTMLElement {
    * to the element: the same object for the element's life, whatever redraws
    * of the map there are, so a page subscribes once. Its state is `loading`,
    * with no layers, while the element has no map drawn, and its listeners are
-   * told when a map comes and goes. See `MapHandle.layersState`. In releases
-   * after `0.2.0`, not in `0.2.0` or any earlier release.
+   * told when a map comes and goes. See `MapHandle.layersState`.
    */
   readonly layersState: MapStore<MapLayersState>;
   /**
    * Turns a layer on or off. Does nothing while the element has no map. An
    * `enabled` that is not `true` or `false` is sent as `mapcairn-error`, as
-   * any mistake in what the page gave. See `MapHandle.setLayerEnabled`. In
-   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * any mistake in what the page gave. See `MapHandle.setLayerEnabled`.
    */
   setLayerEnabled(id: string, enabled: boolean): void;
   /**
    * Picks a basemap as the person does in Map options, so the choice is saved.
    * Does nothing while the element has no map. An `id` the map does not offer is
    * sent as `mapcairn-error`, as any mistake in what the page gave. See
-   * `MapHandle.chooseBasemap`. In releases after `0.2.0`, not in `0.2.0` or any
-   * earlier release.
+   * `MapHandle.chooseBasemap`.
    */
   chooseBasemap(id: string): void;
   /**
@@ -175,16 +168,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * measurement that is open. Does nothing while the element has no map. A
    * `mode` or a point that is not valid is sent as `mapcairn-error`, checked
    * first, so even when the page did not name the `measure` tool. See
-   * `MapHandle.showMeasurement`. In releases after `0.2.0`, not in `0.2.0` or
-   * any earlier release.
+   * `MapHandle.showMeasurement`.
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /**
    * Shows a search result as the search box does: fits its `bounds` to at most
    * zoom 16, or moves to its `centre` at zoom 14 when it has none. Does nothing
    * while the element has no map. A centre or bounds that are not valid are sent
-   * as `mapcairn-error`. See `MapHandle.showResult`. In releases after `0.2.0`,
-   * not in `0.2.0` or any earlier release.
+   * as `mapcairn-error`. See `MapHandle.showResult`.
    */
   showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
 

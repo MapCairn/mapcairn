@@ -89,6 +89,33 @@ describe("DataLayerStore", () => {
     expect([...engine.sources.keys()]).toEqual(["mapcairn:area"]);
   });
 
+  it("draws the layers after one the engine refuses, and still orders them, when restoring", () => {
+    const { engine, map, state, store } = setup(false);
+    for (const id of ["first", "refused", "last"]) {
+      store.set(id, { kind: "shapes", shapes: SHAPES });
+    }
+    state.ready = true;
+    const addSource = engine.addSource.bind(engine);
+    vi.spyOn(engine, "addSource").mockImplementation((id, spec) => {
+      if (id === "mapcairn:refused") {
+        throw new Error("The engine refused this source.");
+      }
+      addSource(id, spec);
+    });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const order = vi.spyOn(
+      store as unknown as { order(map: MapLibreMap): void },
+      "order",
+    );
+    expect(() => store.restore(map)).not.toThrow();
+    expect([...engine.sources.keys()]).toEqual([
+      "mapcairn:first",
+      "mapcairn:last",
+    ]);
+    expect(order).toHaveBeenCalledTimes(1);
+    expect(logged).toHaveBeenCalledTimes(1);
+  });
+
   it("tells the host of a tile layer being set or drawn again with new tiles, but not of an opacity change or of removing one it never held", () => {
     const { engine, store, changed } = setup();
     store.setTiles("imagery", OVERLAY);

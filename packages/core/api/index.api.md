@@ -1020,7 +1020,7 @@ export type DrawEvent = {
     readonly kind: DrawKind;
 } | {
     readonly type: "rejected";
-    readonly issue: DrawIssue;
+    readonly issue: DrawRefusal;
 } | {
     readonly type: "deleted";
     readonly label: string;
@@ -1102,6 +1102,9 @@ export type DrawnLayer = {
 
 // @public
 export const drawReducer: (state: DrawState, action: DrawAction) => DrawState;
+
+// @public
+export type DrawRefusal = DrawIssue | "drawing-full";
 
 // @public
 export interface DrawSelection {

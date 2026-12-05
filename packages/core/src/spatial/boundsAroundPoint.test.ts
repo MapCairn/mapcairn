@@ -49,12 +49,33 @@ describe("boundsAroundPoint", () => {
     expect(boundsAroundPoint(centre, Number.NaN)).toEqual(point);
   });
 
-  it("stays inside the Web Mercator world near the poles and the antimeridian", () => {
+  it("stays inside the Web Mercator world in latitude and finite near the poles", () => {
     const box = boundsAroundPoint({ lat: 89.9, lng: 179.99 }, 50_000);
     expect(box.north).toBe(MAX_MERCATOR_LATITUDE);
     expect(box.south).toBeLessThan(MAX_MERCATOR_LATITUDE);
-    expect(box.east).toBe(180);
-    expect(box.west).toBeGreaterThanOrEqual(-180);
     expect(Number.isFinite(box.west)).toBe(true);
+    expect(Number.isFinite(box.east)).toBe(true);
+  });
+
+  it("stays centred across the antimeridian, with east past 180 rather than clamped", () => {
+    const centre = { lat: 0, lng: 179.9995 };
+    const box = boundsAroundPoint(centre, 200);
+    expect(box.east).toBeGreaterThan(180);
+    expect(box.east + box.west).toBeCloseTo(2 * centre.lng, 9);
+    expect(distanceMetres(centre, { lat: 0, lng: box.east })).toBeCloseTo(
+      200,
+      0,
+    );
+    expect(distanceMetres(centre, { lat: 0, lng: box.west })).toBeCloseTo(
+      200,
+      0,
+    );
+  });
+
+  it("stays centred across the antimeridian on the western side too", () => {
+    const centre = { lat: -17, lng: -179.9995 };
+    const box = boundsAroundPoint(centre, 200);
+    expect(box.west).toBeLessThan(-180);
+    expect(box.east + box.west).toBeCloseTo(2 * centre.lng, 9);
   });
 });

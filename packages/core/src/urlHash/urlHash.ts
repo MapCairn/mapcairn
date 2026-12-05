@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+
 import { SHARE_PATTERN } from "../draw/share";
 import { formatFixed } from "../format/format";
+import { wrapBearing } from "../numbers/angles";
 import type { ViewState } from "../ports/geometry";
 import type { LayersUrlState, UrlStateValue } from "../ports/url";
 
@@ -67,10 +69,6 @@ function serialiseLayers(layers: LayersUrlState | undefined): string[] {
     }
   }
   return params;
-}
-
-function wrapBearing(bearing: number): number {
-  return ((bearing % 360) + 360) % 360;
 }
 
 function parseNumber(text: string | undefined): number | undefined {
