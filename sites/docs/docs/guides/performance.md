@@ -177,8 +177,65 @@ On mobile the score does not move, because both metrics stay at 0: the card cann
 
 **Fewer glyph ranges or a smaller sprite.** The first view asked for 10 Noto Sans Regular ranges in these runs (Latin, Greek, Cyrillic, Georgian, Ethiopic, punctuation and presentation forms, about 450 KB) and the 2x sprite (119 KB, because the audit emulates a high pixel ratio). The ranges come from the basemap's own labels: the symbol layers' `text-field` is `name:latin` and `name:nonlatin`, so every script that has a label at the world view needs its range. Leaving ranges out changes which labels draw, a smaller sprite or a 1x pixel ratio blurs the icons, and `localIdeographFontFamily` serves CJK only, which is not among them. All of that changes what visitors see, which the ground rules rule out. It would also gain nothing: the whole of the tiles, glyphs and sprite is the 3.6 s that showing the card without waiting removed from the largest contentful paint, and that moved no score. The remaining mobile score is bounded by the script before the first paint.
 
+### The map page: what the first paint costs
+
+Measured for [#980](https://github.com/MapCairn/mapcairn/issues/980) after the host lost React (plan 0020): the production build, Lighthouse 13.4.1 on a machine with nothing else running, five runs each, the page served as the previous sections describe. The map page is now a server-rendered skeleton and one nonced module, `page-map`, that loads the map element and the engine dynamically.
+
+| State           | Performance (each run)  | FCP   | Speed Index | LCP    | TBT           | CLS |
+| --------------- | ----------------------- | ----- | ----------- | ------ | ------------- | --- |
+| Mobile, 5 runs  | 62, 62, 62, 58, 58 (62) | 5.0 s | 5.0 s       | 15.0 s | 105 to 235 ms | 0   |
+| Desktop, 5 runs | 83, 83, 84, 84, 83 (83) | 1.0 s | 1.0 s       | 2.7 s  | 0 to 13 ms    | 0   |
+
+Accessibility, best practices and SEO are 100 in every run. Two things explain the spread on mobile. The runs of 58 had a total blocking time of 220 to 235 ms against about 105 ms in the runs of 62, and nothing else differed: every run asked for the same 12 requests (763 KB uncompressed) before the observed first paint. The engine is never among them: it is requested after the first paint in every run. With nothing else running on the machine, five further runs of the same build scored 62 every time. A single cold first run once scored 28 and has not been reproduced.
+
+**What is requested before the first paint** (the same in every run, as the audit counts them, uncompressed):
+
+| Request                                                          | KB  | Needed for                                          |
+| ---------------------------------------------------------------- | --- | --------------------------------------------------- |
+| The document, with the chrome's skeleton and its inline icons    | 16  | First paint                                         |
+| IBM Plex Sans (latin)                                            | 45  | First paint (the skeleton's labels and placeholder) |
+| `elements`, `global`, `page-map` and two small stylesheets       | 74  | First paint (the skeleton's classes)                |
+| `page-map.js`, the entry: services, messages, tools, engine glue | 425 | Starting the map                                    |
+| `elements.js`, the Lit elements for the chrome and its panels    | 194 | Starting the map                                    |
+| `pageMarkup.js` and one empty module for a stylesheet            | 7   | Starting the map                                    |
+| `site.webmanifest`                                               | 1   | Neither (the browser asks for it)                   |
+
+That is 137 KB that the first paint needs and 626 KB of script that only what follows the first paint needs. Everything the engine needs comes after the paint: `maplibre-gl.js` (1,076 KB), its stylesheet (70 KB), its worker, then the style, sprite, tiles and glyphs from the tile host. The simulation's first paint (5.0 s) is the 763 KB over the 1.6 Mbit/s link, which is why the observed 82 ms and the simulated 5.0 s differ.
+
+**What the score can gain.** Layout shift (25%) and total blocking time (30%) are at full marks, and largest contentful paint (25%) is 0 at 15 s. Its element is a paragraph of the tour card, which the map element draws after the engine's first `idle` (the card must not show for a device without WebGL, see above), so no byte saved before the first paint reaches it. Only first contentful paint (10%) and Speed Index (10%) can move, and they move together because the simulated Speed Index equals the first paint here. Together they are worth 7.4 points now and 20 at most, so the page's ceiling without a faster engine and basemap is the mid-70s.
+
+To find how much a byte buys, a throwaway copy of the build had a comment appended to `page-map.js` (the bytes are counted, the code is unchanged), five mobile runs each:
+
+| Added to `page-map.js` | FCP and Speed Index | Performance, 5 runs |
+| ---------------------- | ------------------- | ------------------- |
+| Nothing                | 5.0 s               | 62, 62, 62, 62, 62  |
+| 150 KB                 | 5.7 s               | 60, 60, 60, 60, 60  |
+| 300 KB                 | 6.5 s               | 59, 58, 59, 59, 59  |
+
+About 0.5 s of first paint for each 100 KB of script, and from 5.0 s a first paint 0.5 s earlier is worth about 1.4 points (the audit's own scoring curve gives 8.8 points for FCP and Speed Index at 4.5 s, against 7.4 now). Nothing was shipped from this experiment.
+
+**What could be saved, largest first** (raw bytes from a source map of the client build, approximate to a few hundred bytes):
+
+| Candidate                                                                                                                                                 | KB  | Projected |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------- |
+| The tools' code in `page-map.js`: draw, import and export (WKT, KML, GPX, XML), image export, directions and its provider, the WebMCP tools, measure      | 83  | +1.2      |
+| The panels' elements in `elements.js`: directions, settings, draw, layers, shapes, pin (the tour and help card stay)                                      | 54  | +0.8      |
+| Layer definitions and their validation (`core/layers`, the host's definitions), which the services need to start                                          | 58  | no change |
+| The English message catalogue, which the first render needs                                                                                               | 57  | no change |
+| The icons: 41, each used somewhere in the map package, and the bundle holds only those (15 KB of `elements.js`)                                           | 0   | none      |
+| Stylesheets: the audit calls 35 of `elements`' 47 KB and 11 of `global`'s 15 KB unused, which are panel rules, the other theme and states not yet reached | 0   | none      |
+
+Both rows that could move together are worth about two points, which is the size of the run-to-run spread on a busy machine, and the score does not separate them from it. They were not built, for these reasons that hold whatever the numbers:
+
+- A tool that loads code after the first paint cannot have it before the visitor can use it. A visitor who opens Draw before the idle prefetch finishes waits on the network, and one who goes offline before it finishes loses the tool, where today both work. Closing that window means the tools' code arrives before interaction, which is what the first-paint set is.
+- The code is in `@mapcairn/map`, `@mapcairn/core` and the adapter, not in the host. Making it load later changes how every consumer's bundle splits, which is an API and release decision for the maintainer and not a performance tweak to one page.
+- The stylesheet rows are panel rules that the same split would have to move; moving them alone would show unstyled panels until their sheet arrived.
+
+**Phase 2 and 3 of the issue.** The skeleton holds the chrome's boxes and one visually hidden heading and summary, none of which can be the largest contentful paint, so there is nothing real to promote and nothing to fake. The head already has `<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>`, and the default basemap's style, tiles, glyphs and sprite all come from that one host, so a second hint has nothing to open. Its cache headers are long (a day for the style, an hour for the tile index, a week for glyphs and ten years for sprites and tiles), and `/assets/*` is already `immutable` in `public/_headers`. Nothing changed in the host.
+
 ## Decided not to do
 
+- Split the tools' code and the panels' elements out of the map page's first-paint script. Measured, it is worth about two points of 62 for about 140 KB, it leaves a window in which a tool is not there yet or not there offline, and it changes how the published packages split ("The map page: what the first paint costs"). Revisit it if the packages are given a split of their own for hosts that want one.
 - Show the tour card before the map has loaded. Measured, it lifts the mobile score by nothing and the desktop score by about three points, and it needs a new engine-started signal on the port to avoid showing the card on a device without WebGL ("The map page").
 - Ask the first view for fewer glyph ranges or a smaller sprite. It changes the basemap's labels or icons and, measured, would not move the score.
 - Change the compression, protocol or throttling of the audit server. That would change the audit, not the site.
