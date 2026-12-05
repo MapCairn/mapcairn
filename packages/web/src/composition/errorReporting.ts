@@ -4,9 +4,7 @@ import { BeaconErrorReporter } from "../adapters/errorReporting/BeaconErrorRepor
 
 /**
  * The one reporter for this page load, created on first use. Sharing it
- * keeps de-duplication and the per-page cap across the window listeners. On
- * the server it is never asked to send anything, since it does nothing
- * without a window.
+ * keeps de-duplication and the per-page cap across the window listeners.
  */
 let pageReporter: BeaconErrorReporter | undefined;
 

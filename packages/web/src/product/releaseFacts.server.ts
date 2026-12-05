@@ -8,7 +8,7 @@ import { formatReleaseDate, type ReleaseFacts } from "./releaseDate";
  * latest version and the day it was released. Both come from the changelog in
  * the checkout the site is built from, so the build asks no service and the
  * page cannot show a version the repository has not released. The module is
- * server only (`.server.ts`): the route's loader and the Markdown twin read
+ * server only (`.server.ts`): the Worker's app and the Markdown twin read
  * it, and the changelog's text never reaches the browser.
  */
 

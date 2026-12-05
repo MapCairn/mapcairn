@@ -6,8 +6,12 @@ import {
   SITE_URL,
 } from "../constants/siteConfig";
 
-/** The path the documentation had on this origin before it had its own. */
-const DOCS_PREFIX = "/docs";
+/**
+ * The path the documentation had on this origin before it had its own. Like
+ * every route (`matchPath`) it matches in any letter case and after any number
+ * of leading slashes, and only as a whole segment, so `/docsify` is not it.
+ */
+const DOCS_PREFIX = /^\/+docs(?=\/|$)/i;
 
 /** The status of a redirect that is for good. */
 const PERMANENT_REDIRECT = 301;
@@ -30,8 +34,8 @@ function addressOn(base: string, path: string, search: string): string {
  */
 function permanentTarget(url: URL): string | null {
   const { pathname, search } = url;
-  if (pathname === DOCS_PREFIX || pathname.startsWith(`${DOCS_PREFIX}/`)) {
-    return addressOn(DOCS_URL, pathname.slice(DOCS_PREFIX.length), search);
+  if (DOCS_PREFIX.test(pathname)) {
+    return addressOn(DOCS_URL, pathname.replace(DOCS_PREFIX, ""), search);
   }
   if (REDIRECTED_HOSTNAMES.includes(url.hostname)) {
     return addressOn(SITE_URL, pathname, search);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { productPageHtml } from "../product/productPageDom";
+import { productPageHtml } from "../testing/productPageDom";
 import { COPY_CODE_SCRIPT } from "./copyCodeScript";
 
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;

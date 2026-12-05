@@ -12,8 +12,8 @@ import {
  * The language the host should speak on this device, one it offers: the
  * stored choice, else the browser's languages, else the default.
  *
- * @remarks For code that runs outside `createServices`, such as the root error
- *   boundary, which replaces the route that supplies the services. The two
+ * @remarks For code that runs without `createServices`, such as the error
+ *   page's entry, which has no services to read the language from. The two
  *   adapters it reads through never throw: blocked storage, a garbled value
  *   and unreadable browser languages all leave the default.
  */

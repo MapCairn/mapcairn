@@ -269,6 +269,111 @@ describe("the playground's script", () => {
   });
 });
 
+describe("a start-up failure after error reporting is installed", () => {
+  const failure = new Error("services failed");
+
+  function startFailing(services?: () => never) {
+    const reload = vi.fn();
+    const run = () =>
+      startMapPage({
+        document,
+        createServices:
+          services ??
+          (() => {
+            throw failure;
+          }),
+        defineElement: vi.fn(),
+        installErrorReporting: () => () => undefined,
+        reload,
+      });
+    return { run, reload };
+  }
+
+  it("replaces the skeleton with the notice the element shows for a map that cannot start, and throws the failure again for the reporter", () => {
+    const { run } = startFailing();
+
+    expect(run).toThrow(failure);
+
+    const placeholder = document.querySelector("[data-map-placeholder]");
+    expect(placeholder?.hasAttribute("aria-busy")).toBe(false);
+    expect(placeholder?.id).toBe(MAP_REGION_ID);
+    const notice = placeholder?.querySelector(
+      '[data-testid="map-start-failure"]',
+    );
+    expect(notice?.textContent).toContain(
+      EN_GB_CATALOGUE["app.banner.engineFailed"],
+    );
+    expect(placeholder?.children).toHaveLength(1);
+  });
+
+  it("moves focus to the notice, which is focusable but not in the tab order", () => {
+    const { run } = startFailing();
+    expect(run).toThrow();
+
+    const card = document.querySelector('[data-testid="map-start-failure"]');
+    expect(document.activeElement).toBe(card);
+    expect(card?.getAttribute("tabindex")).toBe("-1");
+  });
+
+  it("shows the notice over the element when the failure comes after it is in the stage", () => {
+    const services = createFakeServices();
+    const broken = {
+      get basemaps(): never {
+        throw failure;
+      },
+    };
+    const { run } = startFailing(
+      () => ({ ...services, basemaps: broken }) as never,
+    );
+
+    expect(run).toThrow(failure);
+
+    const stage = document.querySelector("[data-map-stage]");
+    expect(stage?.firstElementChild?.localName).toBe("mapcairn-map");
+    expect(
+      document.querySelector(
+        '[data-map-placeholder] [data-testid="map-start-failure"]',
+      ),
+    ).not.toBe(null);
+  });
+
+  it("offers a button that reloads the page", () => {
+    const { run, reload } = startFailing();
+    expect(run).toThrow();
+
+    const button = document.querySelector("[data-map-placeholder] button");
+    expect(button?.textContent).toBe(EN_GB_CATALOGUE["app.reload"]);
+    expect(reload).not.toHaveBeenCalled();
+    (button as HTMLButtonElement).click();
+
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("speaks the visitor's language once the message store exists", () => {
+    const services = createFakeServices({
+      messages: createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE),
+    });
+    document
+      .querySelector("[data-map-stage]")
+      ?.removeAttribute("data-map-stage");
+    const { run } = startFailing(() => services as never);
+
+    expect(run).toThrow(/nothing that matches/);
+
+    expect(
+      document.querySelector('[data-testid="map-start-failure"]')?.textContent,
+    ).toContain(AF_CATALOGUE["app.banner.engineFailed"]);
+  });
+
+  it("shows nothing when the page has no placeholder, and still throws", () => {
+    document.body.innerHTML = "";
+    const { run } = startFailing();
+
+    expect(run).toThrow(failure);
+    expect(document.body.innerHTML).toBe("");
+  });
+});
+
 describe("the placeholder over the map element", () => {
   it("stays until the element holds its map region, then goes before the browser paints", async () => {
     const { element } = start();

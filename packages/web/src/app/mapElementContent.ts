@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import type { MessageKey } from "@mapcairn/core";
 import type { MapCairnMapElement } from "@mapcairn/map";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
 
@@ -49,13 +50,12 @@ export const MAP_CREDITS_LINK: NonNullable<MapCairnMapElement["creditsLink"]> =
  * What the map says when it cannot start or stops working. Its button sends
  * `mapcairn-notice-action`, and the page reloads.
  */
-export const MAP_ENGINE_NOTICE: NonNullable<
-  MapCairnMapElement["engineNotice"]
-> = {
+export const MAP_ENGINE_NOTICE = {
   failed: "app.banner.engineFailed",
   stopped: "app.banner.engineStopped",
   action: "app.reload",
-};
+} as const satisfies NonNullable<MapCairnMapElement["engineNotice"]> &
+  Record<"failed" | "stopped" | "action", MessageKey>;
 
 /**
  * The first-visit tour. Its words are message keys, so the cards and the step

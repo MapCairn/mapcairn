@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { MessageCatalogue } from "@mapcairn/core";
+import { PrivacyPage } from "../app/PrivacyPage";
 import { ENGLISH } from "../i18n/hostLanguages";
 import { renderFragment } from "../server/render";
-import { PrivacyPage } from "./PrivacyPage";
 
 /*
  * Helpers for the privacy page's tests: the page as the server writes it,
