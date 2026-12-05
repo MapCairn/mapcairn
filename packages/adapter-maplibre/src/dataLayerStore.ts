@@ -221,9 +221,18 @@ export class DataLayerStore {
       }
     }
     for (const id of this.layers.keys()) {
-      this.draw(map, id, false);
+      this.drawAgain(map, id);
     }
     this.order(map);
+  }
+
+  /** Draws one kept layer again; one the engine refuses is logged and does not stop the others. */
+  private drawAgain(map: MapLibreMap, id: string): void {
+    try {
+      this.draw(map, id, false);
+    } catch (error) {
+      console.error(`Data layer "${id}" could not be drawn again`, error);
+    }
   }
 
   /** Forgets the label font read from the style that went, so the next draw reads the new style's. */

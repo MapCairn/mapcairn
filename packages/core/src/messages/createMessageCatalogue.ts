@@ -60,7 +60,7 @@ function substitute(
 ): string {
   const wrap = isolating ? isolate : (text: string) => text;
   return template.replace(PLACEHOLDER, (whole, name: string) => {
-    const value = params[name];
+    const value = Object.hasOwn(params, name) ? params[name] : undefined;
     if (value === undefined) {
       return whole;
     }

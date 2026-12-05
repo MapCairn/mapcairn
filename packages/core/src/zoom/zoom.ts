@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import { DEGREES_TO_RADIANS, RADIANS_TO_DEGREES } from "../numbers/angles";
 import { clamp } from "../numbers/clamp";
 import type { LatLng, PixelPoint } from "../ports/geometry";
 
@@ -48,12 +49,14 @@ export function metresPerPixel(
   latitude: number,
   normalisedZoom: number,
 ): number {
-  const clamped = Math.max(
+  const clamped = clamp(
+    latitude,
     -MAX_MERCATOR_LATITUDE,
-    Math.min(MAX_MERCATOR_LATITUDE, latitude),
+    MAX_MERCATOR_LATITUDE,
   );
   return (
-    (EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 * Math.cos((clamped * Math.PI) / 180)) /
+    (EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 *
+      Math.cos(clamped * DEGREES_TO_RADIANS)) /
     2 ** normalisedZoom
   );
 }
@@ -71,11 +74,12 @@ export function mercatorProject(
   normalisedZoom: number,
 ): PixelPoint {
   const size = worldSize(normalisedZoom);
-  const latitude = Math.max(
+  const latitude = clamp(
+    position.lat,
     -MAX_MERCATOR_LATITUDE,
-    Math.min(MAX_MERCATOR_LATITUDE, position.lat),
+    MAX_MERCATOR_LATITUDE,
   );
-  const sine = Math.sin((latitude * Math.PI) / 180);
+  const sine = Math.sin(latitude * DEGREES_TO_RADIANS);
   return {
     x: ((position.lng + 180) / 360) * size,
     y: (0.5 - Math.log((1 + sine) / (1 - sine)) / (4 * Math.PI)) * size,
@@ -90,7 +94,7 @@ export function mercatorUnproject(
   const size = worldSize(normalisedZoom);
   const n = Math.PI - (2 * Math.PI * point.y) / size;
   return {
-    lat: (180 / Math.PI) * Math.atan(Math.sinh(n)),
+    lat: RADIANS_TO_DEGREES * Math.atan(Math.sinh(n)),
     lng: (point.x / size) * 360 - 180,
   };
 }
