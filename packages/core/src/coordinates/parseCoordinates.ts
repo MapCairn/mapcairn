@@ -7,7 +7,7 @@ import {
   normaliseCoordinateText,
   withDecimalCommas,
 } from "./normaliseCoordinateText";
-import { parseUtm } from "./utm";
+import { parseUtm, roundToCentimetre } from "./utm";
 
 /**
  * The longest text {@link parseCoordinates} reads. A coordinate pair in
@@ -23,9 +23,6 @@ const MAX_LATITUDE = 90;
 const MAX_LONGITUDE = 180;
 const MINUTES_PER_DEGREE = 60;
 const SECONDS_PER_DEGREE = 3600;
-
-/** Parsed positions keep seven decimals, about a centimetre. */
-const ROUNDING_FACTOR = 10_000_000;
 
 type Axis = "lat" | "lng";
 type Unit = "degree" | "minute" | "second";
@@ -435,11 +432,6 @@ function orderParts(
     : { lat: second.degrees, lng: first.degrees };
 }
 
-function roundToCentimetre(degrees: number): number {
-  // Adding zero turns a negative zero into zero.
-  return Math.round(degrees * ROUNDING_FACTOR) / ROUNDING_FACTOR + 0;
-}
-
 /** Reads a pair from text that is already in ASCII digits, signs and separators. */
 function readPair(text: string, words: Words): LatLng | null {
   const tokens = tokenise(text, words);
@@ -462,10 +454,7 @@ function readPair(text: string, words: Words): LatLng | null {
   ) {
     return null;
   }
-  return {
-    lat: roundToCentimetre(position.lat),
-    lng: roundToCentimetre(position.lng),
-  };
+  return roundToCentimetre(position);
 }
 
 /**

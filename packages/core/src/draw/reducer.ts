@@ -3,8 +3,13 @@
 import type { LatLng } from "../ports/geometry";
 import type { MessageCatalogue } from "../ports/messages";
 import { distanceMetres } from "./geo";
-import { MAX_CIRCLE_RADIUS_METRES, shapeLabel, validateShape } from "./shape";
-import type { DrawIssue, DrawKind, DrawSelection, DrawShape } from "./types";
+import {
+  MAX_CIRCLE_RADIUS_METRES,
+  MAX_DRAWING_SHAPES,
+  shapeLabel,
+  validateShape,
+} from "./shape";
+import type { DrawKind, DrawRefusal, DrawSelection, DrawShape } from "./types";
 
 /**
  * How many undo steps are kept. Older ones are dropped.
@@ -45,7 +50,7 @@ export type DrawEvent =
     }
   | { readonly type: "finished"; readonly shapeId: string }
   | { readonly type: "discarded"; readonly kind: DrawKind }
-  | { readonly type: "rejected"; readonly issue: DrawIssue }
+  | { readonly type: "rejected"; readonly issue: DrawRefusal }
   | { readonly type: "deleted"; readonly label: string }
   | { readonly type: "cleared"; readonly count: number }
   | {
@@ -195,7 +200,7 @@ function usable(at: LatLng): boolean {
   );
 }
 
-function reject(state: DrawState, issue: DrawIssue): DrawState {
+function reject(state: DrawState, issue: DrawRefusal): DrawState {
   return { ...state, lastEvent: { type: "rejected", issue } };
 }
 
@@ -243,6 +248,9 @@ function findShape(state: DrawState, shapeId: string): DrawShape | undefined {
 type Labeller = Pick<MessageCatalogue, "t"> | undefined;
 
 function startShape(state: DrawState, at: LatLng, labels: Labeller): DrawState {
+  if (state.shapes.length >= MAX_DRAWING_SHAPES) {
+    return reject(state, "drawing-full");
+  }
   const kind = state.mode;
   const serial = state.serials[kind] + 1;
   const id = `shape-${state.nextId}`;
@@ -657,6 +665,9 @@ function load(
   inputs: readonly DrawShapeInput[],
   labels: Labeller,
 ): DrawState {
+  if (inputs.length > MAX_DRAWING_SHAPES) {
+    return reject(state, "drawing-full");
+  }
   const { shapes, nextId, serials } = finishInputs(
     inputs,
     initialDrawState,
@@ -694,6 +705,9 @@ function importShapes(
   const [first] = added;
   if (!first) {
     return state;
+  }
+  if (state.shapes.length + added.length > MAX_DRAWING_SHAPES) {
+    return reject(state, "drawing-full");
   }
   const draft = draftOf(state);
   const finished = draft ? state.shapes.slice(0, -1) : state.shapes;

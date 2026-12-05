@@ -8,6 +8,7 @@ import { intersect as turfIntersect } from "@turf/intersect";
 import { simplify as turfSimplify } from "@turf/simplify";
 import { union as turfUnion } from "@turf/union";
 import type { Feature, Geometry, Position } from "geojson";
+import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import { GeometryError } from "./errors";
 import { mapPositions } from "./positions";
 import type { GeometryInput, PolygonalGeometry } from "./types";
@@ -228,7 +229,7 @@ function simplifyShape(geometry: Geometry, tolerance: number): Geometry {
   const [, south, , north] = bbox(geometry);
   const scale = Math.max(
     MIN_LONGITUDE_SCALE,
-    Math.cos((((south + north) / 2) * Math.PI) / 180),
+    Math.cos(((south + north) / 2) * DEGREES_TO_RADIANS),
   );
   // Work on a plane where a degree east is as long as a degree north, so one
   // tolerance holds in every direction.
