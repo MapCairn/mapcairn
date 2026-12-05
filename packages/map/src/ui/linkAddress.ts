@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 
 /** The last C0 control character's code point, and the one for DEL. */

@@ -2,7 +2,7 @@
   "name": "@mapcairn/map",
   "version": "0.3.0",
   "description": "The accessible map interface of MapCairn, as one standard custom element: map controls, panels, search, measure and draw tools",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MapCairn/mapcairn.git",
@@ -42,6 +42,7 @@
   "files": [
     "dist",
     "!dist/.built",
+    "NOTICE",
     "THIRD-PARTY-NOTICES.md"
   ],
   "sideEffects": [

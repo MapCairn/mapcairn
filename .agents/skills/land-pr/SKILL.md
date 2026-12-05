@@ -28,7 +28,6 @@ Unless you ran `gh repo set-default MapCairn/mapcairn` (see `pick-up-issue`), ad
    - That the simplify step was run.
 4. `gh pr create --title "<Conventional Commit title>" --body-file <file>`, from a fork with `--repo MapCairn/mapcairn --head <your-login>:<branch>` if you do not have write access.
 5. No assistant attribution in the title or body (a `Co-Authored-By` trailer is allowed on commits), no `@mentions` of people, no maintainer name, no names of commercial products used as comparisons, and no name on the maintainer's private list (`npm run names:check` and the pull request check refuse them).
-6. A first pull request needs the CLA comment (the sentence at the end of `CLA.md`) from the author's own account. Tell the person if it is missing; do not post it for them.
 
 ## 2. Review it with fresh eyes
 
@@ -66,7 +65,7 @@ gh pr checks <n>
 
 Poll with that one-shot command, with a short sleep between polls. Do not leave `gh pr checks --watch` or any other background watcher running: a running watcher is background work of yours, so you cannot hand in your report while it runs. Report when CI on the final head is green or has failed, or has not started after the approval wait described below.
 
-The `build` and `e2e` checks are required, and the `CLA` check must be green for a contributor. A first-time contributor's workflows can wait for a maintainer to approve them, so the checks may never progress: report that and stop instead of waiting. If a check fails, read its log (`gh run view <run-id> --log-failed`), fix the cause in a new commit, and push. Do not retry a failing run blindly, weaken an assertion, or exclude code from coverage. A genuinely flaky test gets an issue; one re-run is fine, a pattern of re-runs is not. A timeout that passes when its spec runs alone is a load flake: report it as `pick-up-issue` section 5 says.
+The `build` and `e2e` checks are required. A first-time contributor's workflows can wait for a maintainer to approve them, so the checks may never progress: report that and stop instead of waiting. If a check fails, read its log (`gh run view <run-id> --log-failed`), fix the cause in a new commit, and push. Do not retry a failing run blindly, weaken an assertion, or exclude code from coverage. A genuinely flaky test gets an issue; one re-run is fine, a pattern of re-runs is not. A timeout that passes when its spec runs alone is a load flake: report it as `pick-up-issue` section 5 says.
 
 Read what the bots say as well as the check list. A scanner can comment on the pull request without failing a required check, and a failing non-required check (such as `CodeQL`) is still a finding. Once CI has started, and again before you merge:
 

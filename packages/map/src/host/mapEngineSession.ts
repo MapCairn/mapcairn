@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
   type BasemapDefinition,
@@ -8,6 +8,7 @@ import {
   type MapProjection,
   type ViewState,
 } from "@mapcairn/core";
+import { setAttributeIfChanged } from "../lit/writeIfChanged";
 import type { MapContextValue } from "./mapContextValue";
 
 /** Zoom differences below this count as equal when deciding whether a limit is reached. */
@@ -224,7 +225,9 @@ export function createMapEngineSession(
   };
 
   const writeZoom = (zoom: number) => {
-    host?.setAttribute("data-zoom", zoom.toFixed(2));
+    if (host) {
+      setAttributeIfChanged(host, "data-zoom", zoom.toFixed(2));
+    }
   };
 
   const applyBasemap = (target: MapAdapter, next: BasemapDefinition) => {

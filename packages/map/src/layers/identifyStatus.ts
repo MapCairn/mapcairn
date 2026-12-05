@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { StatusMessageProps } from "../ui/StatusMessage";
 import { IDENTIFY_TIMEOUT_MS } from "./identifyRun";

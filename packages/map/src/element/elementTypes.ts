@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type {
   BasemapDefinition,
@@ -45,7 +45,7 @@ export interface MapCairnMapEventMap {
    * it. Sent only for the action of `engineNotice`, and what it does, such as
    * reloading the page, is the page's to decide. `detail.notice` is a text, and
    * `"engine"` is the one known today, so a listener needs a default for
-   * another. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * another.
    */
   "mapcairn-notice-action": CustomEvent<NoticeAction>;
 }
@@ -84,7 +84,7 @@ export interface MapCairnMapElement extends HTMLElement {
    * speak one language, and a Try again in the map is the page's retry. The page
    * keeps the store given its services; the map never does. Setting a different
    * store draws the map again. `undefined` and `null` mean the map makes its
-   * own. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * own.
    */
   messageStore: MessageStore | undefined;
   /**
@@ -108,15 +108,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * Notes in the page's words, for what the map does not know. See
    * {@link MapCairnOptions.notes}. Setting it draws the map again. The element
    * holds the object you set, not a copy, so keep it the same and do not change
-   * it afterwards. `undefined` and `null` mean none. In releases after `0.2.0`,
-   * not in `0.2.0` or any earlier release.
+   * it afterwards. `undefined` and `null` mean none.
    */
   notes: MapCairnOptions["notes"];
-  /** Where the privacy policy is, for a link in Settings (a path or an `http` or `https` address). Setting it draws the map again. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** Where the privacy policy is, for a link in Settings (a path or an `http` or `https` address). Setting it draws the map again. */
   privacyHref: string | undefined;
-  /** The About block in Help. Setting it draws the map again; the object is held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** The About block in Help. Setting it draws the map again; the object is held, not copied. */
   about: MapCairnOptions["about"];
-  /** A link to the page's About page, listed after the map credits. Setting it draws the map again; the object is held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** A link to the page's About page, listed after the map credits. Setting it draws the map again; the object is held, not copied. */
   creditsLink: MapCairnOptions["creditsLink"];
   /**
    * The notice for a map that could not start or stopped working, with the
@@ -124,16 +123,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * else, because what a reload would reload is the page's to decide, so a page
    * that gives the button must listen for the event. The map has no words of
    * its own for this notice. Setting it draws the map again; the object is
-   * held, not copied. In releases after `0.2.0`, not in `0.2.0` or any earlier
-   * release.
+   * held, not copied.
    */
   engineNotice: MapCairnOptions["engineNotice"];
   /**
    * The first-visit tour: a welcome card, steps that each end when the person
    * does what they ask, and an ending, in the page's words. None when unset,
    * and then Help offers no tour. Setting it draws the map again; the object
-   * is held, not copied, so keep it the same. In releases after `0.2.0`, not in
-   * `0.2.0` or any earlier release.
+   * is held, not copied, so keep it the same.
    */
   tour: MapCairnOptions["tour"];
   /**
@@ -142,7 +139,7 @@ export interface MapCairnMapElement extends HTMLElement {
    * are its own. An id is unique in a page, so two maps, or a map and the
    * page, must not share one, and an empty `region-id` is an error. Setting
    * `undefined` or `null` removes the attribute. Setting it draws the map
-   * again. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * again.
    */
   regionId: string | undefined;
   /**
@@ -161,8 +158,7 @@ export interface MapCairnMapElement extends HTMLElement {
    * should reach. The element never moves your nodes out of it, and draws no
    * row while it holds nothing to see (no element and no text beyond white
    * space). The container itself is laid out by the map (`display: flex` and a
-   * gap), so do not rely on its own `display`. In releases after `0.2.0`, not
-   * in `0.2.0` or any earlier release.
+   * gap), so do not rely on its own `display`.
    */
   readonly brand: HTMLElement;
   /**
@@ -186,15 +182,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * Turns a layer on or off. Does nothing while the element has no map. An
    * `enabled` that is not `true` or `false` is sent as `mapcairn-error`, as
    * any mistake in what the page gave. See {@link MapHandle.setLayerEnabled}.
-   * In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   *
    */
   setLayerEnabled(id: string, enabled: boolean): void;
   /**
    * Picks a basemap as the person does in Map options, so the choice is saved.
    * Does nothing while the element has no map. An `id` the map does not offer is
    * sent as `mapcairn-error`, as any mistake in what the page gave. See
-   * {@link MapHandle.chooseBasemap}. In releases after `0.2.0`, not in `0.2.0`
-   * or any earlier release.
+   * {@link MapHandle.chooseBasemap}.
    */
   chooseBasemap(id: string): void;
   /**
@@ -202,16 +197,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * measurement that is open. Does nothing while the element has no map. A
    * `mode` or a point that is not valid is sent as `mapcairn-error`, checked
    * first, so even when the page did not name the `measure` tool. See
-   * {@link MapHandle.showMeasurement}. In releases after `0.2.0`, not in `0.2.0`
-   * or any earlier release.
+   * {@link MapHandle.showMeasurement}.
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /**
    * Shows a search result as the search box does: fits its `bounds` to at most
    * zoom 16, or moves to its `centre` at zoom 14 when it has none. Does nothing
    * while the element has no map. A centre or bounds that are not valid are sent
-   * as `mapcairn-error`. See {@link MapHandle.showResult}. In releases after
-   * `0.2.0`, not in `0.2.0` or any earlier release.
+   * as `mapcairn-error`. See {@link MapHandle.showResult}.
    */
   showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
 

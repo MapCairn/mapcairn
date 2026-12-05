@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -341,8 +341,8 @@ describe("SDK package manifests", () => {
       expect(manifest.files).toEqual(
         // The umbrella's bundle and the icons map copies carry notices.
         name === "sdk" || name === "map"
-          ? ["dist", "!dist/.built", "THIRD-PARTY-NOTICES.md"]
-          : ["dist", "!dist/.built"],
+          ? ["dist", "!dist/.built", "NOTICE", "THIRD-PARTY-NOTICES.md"]
+          : ["dist", "!dist/.built", "NOTICE"],
       );
       expect(manifest.sideEffects).toEqual(SIDE_EFFECTS[name]);
       expect(manifest.publishConfig).toEqual({ access: "public" });
@@ -369,7 +369,7 @@ describe("SDK package manifests", () => {
     "@mapcairn/%s says what it is and where it lives, for the npm page",
     (name) => {
       const manifest = manifestOf(name);
-      expect(manifest.license).toBe("AGPL-3.0-only");
+      expect(manifest.license).toBe("Apache-2.0");
       expect(manifest.description?.trim().length).toBeGreaterThan(0);
       expect(manifest.repository).toEqual({
         type: "git",
@@ -399,6 +399,18 @@ describe("SDK package manifests", () => {
         "utf8",
       );
       expect(licence).toBe(readFileSync(path.join(REPO, "LICENSE"), "utf8"));
+    },
+  );
+
+  it.each(BUILT_PACKAGES)(
+    "@mapcairn/%s carries the repository's NOTICE file, naming MapCairn and its contributors",
+    (name) => {
+      const notice = readFileSync(
+        path.join(REPO, "packages", name, "NOTICE"),
+        "utf8",
+      );
+      expect(notice).toBe(readFileSync(path.join(REPO, "NOTICE"), "utf8"));
+      expect(notice).toContain("MapCairn\nCopyright MapCairn contributors");
     },
   );
 

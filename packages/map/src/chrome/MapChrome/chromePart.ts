@@ -1,7 +1,7 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { MapKeyProps } from "../../layers/mapKeyProps";
-import type { LeafPart } from "../../lit/leafPart";
+import type { LeafElements, LeafPart } from "../../lit/leafPart";
 import type { DrawToolbarProps } from "../../tools/DrawToolbar/drawToolbarProps";
 import type { MeasureToolbarProps } from "../../tools/MeasureToolbar/measureToolbarProps";
 import type { SearchPillProps } from "../../tools/SearchPill/searchPillProps";
@@ -81,3 +81,25 @@ export const chromePart: LeafPart<"chrome", ChromePartProps> = {
     chrome.bottomEnd = props.bottomEnd;
   },
 };
+
+/** The parts of {@link ChromePartProps} that read the view and the pointer. */
+export type ChromeViewProps = Pick<
+  ChromePartProps,
+  "endStack" | "bottomStart" | "bottomEnd"
+>;
+
+/**
+ * Sets only the parts a pan, a zoom or a pointer move changes. A part left out
+ * keeps what it had, and the other parts keep their properties, so they do
+ * not draw again.
+ */
+export function configureView(
+  chrome: LeafElements["chrome"],
+  props: ChromeViewProps,
+): void {
+  if (props.endStack) {
+    chrome.endStack = props.endStack;
+  }
+  chrome.bottomStart = props.bottomStart;
+  chrome.bottomEnd = props.bottomEnd;
+}

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { FileOpenError, type FileOpenErrorKind } from "../ports/errors";
 import type { FileOpener, FileOpenOptions, OpenedFile } from "../ports/files";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
   type LatLng,
@@ -10,6 +10,11 @@ import {
   mapKeyAction,
   type ViewState,
 } from "@mapcairn/core";
+import {
+  setAttributeIfChanged,
+  setClassNameIfChanged,
+  setTextIfChanged,
+} from "../lit/writeIfChanged";
 import { visuallyHidden } from "../ui/VisuallyHidden/VisuallyHidden.css";
 import { landmarkName } from "./landmarkName";
 import { createLongPress, type MapLongPressEvent } from "./longPress";
@@ -211,12 +216,12 @@ export function createMapRegion(
     }
     const { section } = drawn;
     const state = session.getSnapshot();
-    section.setAttribute("aria-busy", String(state.loading));
-    section.dataset.projection = state.projection;
+    setAttributeIfChanged(section, "aria-busy", String(state.loading));
+    setAttributeIfChanged(section, "data-projection", state.projection);
     if (state.error) {
-      section.dataset.state = "error";
-    } else {
-      delete section.dataset.state;
+      setAttributeIfChanged(section, "data-state", "error");
+    } else if (section.hasAttribute("data-state")) {
+      section.removeAttribute("data-state");
     }
     if (state.loading && !loadingTrack) {
       loadingTrack = makeLoadingTrack();
@@ -236,16 +241,21 @@ export function createMapRegion(
       return;
     }
     const { messages, label, cursor, keyHelp, shortcuts } = inputs;
-    drawn.section.className = styles.host[cursor];
-    drawn.section.setAttribute(
+    setClassNameIfChanged(drawn.section, styles.host[cursor]);
+    setAttributeIfChanged(
+      drawn.section,
       "aria-label",
       landmarkName(messages, "host.map.label", label),
     );
-    drawn.section.setAttribute(
+    setAttributeIfChanged(
+      drawn.section,
       "aria-roledescription",
       messages.t("host.map.roleDescription", {}),
     );
-    drawn.help.textContent = keyboardInstructions(messages, keyHelp, shortcuts);
+    setTextIfChanged(
+      drawn.help,
+      keyboardInstructions(messages, keyHelp, shortcuts),
+    );
   };
 
   const onKeyDown = (event: KeyboardEvent) => {

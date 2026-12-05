@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -53,7 +53,7 @@ function fixture(
   const sdk = (name: string) => ({
     name: `@mapcairn/${name}`,
     version: "1.0.0",
-    license: "AGPL-3.0-only",
+    license: "Apache-2.0",
   });
   const manifests = {
     "packages/core": {

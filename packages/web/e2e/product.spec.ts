@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Locator, Page } from "@playwright/test";
 import { DOCS_URL } from "../src/constants/siteConfig";
@@ -511,7 +511,7 @@ test.describe("the product page", () => {
   }) => {
     const product = new ProductPage(page);
     await product.goto();
-    await product.main.getByRole("link", { name: "AGPL-3.0-only" }).click();
+    await product.main.getByRole("link", { name: "Apache-2.0" }).click();
     await expect(page).toHaveURL(/#licence$/);
     await expect(
       page.getByRole("heading", { level: 2, name: "Licence and cost" }),

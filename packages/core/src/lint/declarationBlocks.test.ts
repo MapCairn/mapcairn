@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import {
@@ -8,7 +8,7 @@ import {
 } from "../../../../scripts/declarationBlocks.mjs";
 
 const EMITTED = [
-  "// SPDX-License-Identifier: AGPL-3.0-only",
+  "// SPDX-License-Identifier: Apache-2.0",
   "// Copyright MapCairn contributors",
   "/** The file's own comment. */",
   'import type { Element } from "./types";',

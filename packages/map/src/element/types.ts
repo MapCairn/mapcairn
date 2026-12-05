@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type {
   BasemapDefinition,
@@ -39,8 +39,7 @@ export interface MountLanguage {
  * address only, and `about.homeLink` and `creditsLink` also take a path on the
  * page's own site (`/about`). Neither takes `javascript:`, `data:`, another
  * scheme or `//other.example`. A link needs an address and a name, so an empty
- * one is an error. In releases after `0.2.0`, not in `0.2.0` or any earlier
- * release.
+ * one is an error.
  */
 export interface MountLink {
   /** An `http` or `https` address, or, where the link allows it, a path on the page's site. */
@@ -51,7 +50,7 @@ export interface MountLink {
 
 /**
  * The About block a page adds to Help: a heading, a line of text and up to two
- * links. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+ * links.
  */
 export interface MountAbout {
   /** The block's heading. A message key, or text as written. It is a heading, so an empty one is an error. */
@@ -69,8 +68,7 @@ export interface MountAbout {
  * answers a request and what is sent to it. Each is a message key, or text as
  * written, and a note left out keeps the map's neutral default. Text is read in
  * the map's language and is not marked with a `lang` of its own, so give it in
- * that language. In releases after `0.2.0`, not in `0.2.0` or any earlier
- * release.
+ * that language.
  */
 export interface MountNotes {
   /** The privacy statement under Privacy in Settings. Leave it and `privacyHref` out and Settings has no Privacy part. */
@@ -86,8 +84,7 @@ export interface MountNotes {
  * it. The map has no words of its own for this notice, so it draws one only
  * when the page gives these, and it never reloads, because what a reload would
  * reload is the page's to decide. A map on a device with no WebGL, or whose
- * interface could not load, is said in the map's place and not here. In
- * releases after `0.2.0`, not in `0.2.0` or any earlier release.
+ * interface could not load, is said in the map's place and not here.
  */
 export interface MountEngineNotice {
   /** Said when the map could not start. A message key, or text as written. It cannot be empty. */
@@ -113,8 +110,7 @@ export interface MountEngineNotice {
  * and `opens` the section Map options opens on while the step is current. It
  * applies only when Map options is opened while that step is current, so a step
  * whose action is inside the sheet puts `opens` on the step that opens it. Each
- * value is checked when the map is mounted. In releases after `0.2.0`, not in
- * `0.2.0` or any earlier release.
+ * value is checked when the map is mounted.
  */
 export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
   /** The step's heading. */
@@ -123,7 +119,7 @@ export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
   readonly text: string;
 }
 
-/** The words of a card of the tour that is not a step. A message key, or text as written. Neither can be empty. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+/** The words of a card of the tour that is not a step. A message key, or text as written. Neither can be empty. */
 export interface MountTourCard {
   /** The card's heading. */
   readonly heading: string;
@@ -134,8 +130,7 @@ export interface MountTourCard {
 /**
  * A first-visit tour a page gives its map: a welcome card, steps that each end
  * when the person does what they ask, and an ending. The map has no tour of its
- * own, because the words and the steps are the page's. In releases after
- * `0.2.0`, not in `0.2.0` or any earlier release.
+ * own, because the words and the steps are the page's.
  */
 export interface MountTour {
   /**
@@ -216,31 +211,29 @@ export interface MapCairnOptions {
    * existed can point at it. Text without spaces. The region has no id when
    * left out. The ids that link parts inside the map to each other are the
    * map's own and are not affected. An id is unique in a page, so two maps, or
-   * a map and the page, must not share one, and an empty text is an error. In
-   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * a map and the page, must not share one, and an empty text is an error.
    */
   readonly regionId?: string;
-  /** Notes in the page's words. See {@link MountNotes}. Setting them draws the map again. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** Notes in the page's words. See {@link MountNotes}. Setting them draws the map again. */
   readonly notes?: MountNotes;
   /**
    * Where the privacy policy is, shown as a link under Privacy in Settings: a
    * path on the page's site (`/privacy`) or an `http` or `https` address. Any
    * other address (`javascript:`, `data:`, `//other.example`) is a
-   * `MountMapError` naming this option. No link when left out or empty. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * `MountMapError` naming this option. No link when left out or empty.
    */
   readonly privacyHref?: string;
-  /** The About block in Help. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** The About block in Help. None when left out. */
   readonly about?: MountAbout;
-  /** A link to the page's own About page, listed after the map credits. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** A link to the page's own About page, listed after the map credits. None when left out. */
   readonly creditsLink?: MountLink;
-  /** The notice for a map that cannot run. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** The notice for a map that cannot run. None when left out. */
   readonly engineNotice?: MountEngineNotice;
-  /** The first-visit tour. None when left out: the map then has no tour, and Help offers none. Setting it draws the map again. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** The first-visit tour. None when left out: the map then has no tour, and Help offers none. Setting it draws the map again. */
   readonly tour?: MountTour;
   /**
    * Whether the map is wrapped in the page's `main` landmark. False when left
-   * out, because a page has one `main` landmark and usually has its own. In
-   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * out, because a page has one `main` landmark and usually has its own.
    */
   readonly mainLandmark?: boolean;
   /**
@@ -250,8 +243,7 @@ export interface MapCairnOptions {
    * language, and the Try again of a language that failed to load asks the
    * page's store, which the page's `lang` follows. The map does not hand the
    * store its services: the page does, as it does for its own pages. Left out,
-   * the map makes its own. In releases after `0.2.0`, not in `0.2.0` or any
-   * earlier release.
+   * the map makes its own.
    */
   readonly messageStore?: MessageStore;
   /**
@@ -295,15 +287,13 @@ export interface MapHandleEvents {
   readonly error: MapEngineError | MountMapError;
   /**
    * The button of a notice the page worded was pressed: today the action of
-   * `engineNotice`. What it does is the page's to decide. In releases after
-   * `0.2.0`, not in `0.2.0` or any earlier release.
+   * `engineNotice`. What it does is the page's to decide.
    */
   readonly noticeaction: NoticeAction;
 }
 
 /**
- * Which notice's button was pressed. In releases after `0.2.0`, not in `0.2.0`
- * or any earlier release.
+ * Which notice's button was pressed.
  */
 export interface NoticeAction {
   /**
@@ -326,8 +316,7 @@ export interface MapHandle {
    * Shows a search result as the search box does: the map fits the result's
    * `bounds` to at most zoom 16, or, for a result with no `bounds`, moves to its
    * `centre` at zoom 14. Only `centre` and `bounds` are read. It waits for the
-   * map to draw, and does nothing after `destroy()`. In releases after `0.2.0`,
-   * not in `0.2.0` or any earlier release.
+   * map to draw, and does nothing after `destroy()`.
    * @throws MountMapError when the centre or a corner of the bounds is not a
    * position (a latitude from -90 to 90, a longitude from -180 to 180).
    */
@@ -349,8 +338,7 @@ export interface MapHandle {
    * measurement. The input is checked first, so a bad mode or point is an
    * error even when the page did not name the `measure` tool. Then it does
    * nothing when the page did not name that tool, before the interface has
-   * drawn, and after `destroy()`. The points are copied. In releases after
-   * `0.2.0`, not in `0.2.0` or any earlier release.
+   * drawn, and after `destroy()`. The points are copied.
    * @throws MountMapError when `mode` is not `"distance"` or `"area"`, or a
    * point has a latitude outside -90 to 90 or a longitude outside -180 to 180.
    */
@@ -359,14 +347,13 @@ export interface MapHandle {
    * The layers the map offers and whether each is on, as a store: read it with
    * `getState()` and listen with `subscribe(listener)`. It is `loading`, with
    * no layers, until the map has drawn its interface and after `destroy()`.
-   * In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   *
    */
   readonly layersState: MapStore<MapLayersState>;
   /**
    * Turns a layer on or off, as its switch does. An id the map does not offer is
    * ignored, and so is a call before the interface has drawn and after
-   * `destroy()`. In releases after `0.2.0`, not in `0.2.0` or any earlier
-   * release.
+   * `destroy()`.
    * @throws MountMapError when `enabled` is not `true` or `false`.
    */
   setLayerEnabled(id: string, enabled: boolean): void;

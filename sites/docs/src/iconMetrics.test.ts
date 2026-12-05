@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { expect, it } from "vitest";
 import { EXTERNAL_MARK_SIZE, ICON_SIZE, ICON_WEIGHT } from "./iconMetrics";

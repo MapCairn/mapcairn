@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { execFileSync } from "node:child_process";
 import {
@@ -20,7 +20,7 @@ export const NO_CHECK_MARK = "no-check";
 
 const WHOLE_MARK = "whole";
 const LICENCE_HEADER =
-  "// SPDX-License-Identifier: AGPL-3.0-only\n// Copyright MapCairn contributors\n";
+  "// SPDX-License-Identifier: Apache-2.0\n// Copyright MapCairn contributors\n";
 
 /** The TypeScript compiler's entry file, from the repository's own install. */
 const TSC = "node_modules/typescript/bin/tsc";
@@ -213,7 +213,10 @@ function findingsFrom(output: string, checked: readonly Snippet[]): string[] {
  * own module in a scratch folder whose `node_modules` is the repository's, so
  * `@mapcairn/sdk` resolves through its `exports` to `dist`. The folder has
  * no `vite/client` types of its own: a block that needs them brings the
- * `/// <reference types="vite/client" />` line, as a user's file does.
+ * `/// <reference types="vite/client" />` line, as a user's file does. The
+ * folder links the repository's hoisted modules, so a block that imports a
+ * package its page does not install still compiles; `installFindings` checks
+ * the page's install line for that.
  * @param repo - Absolute path of the repository root.
  * @param snippets - Blocks from `extractSnippets`; unmarked ones are skipped.
  */

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { readFileSync, statSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";

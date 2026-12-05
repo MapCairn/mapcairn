@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
   createFakeMapAdapterFactory,
@@ -120,6 +120,33 @@ describe("a map region", () => {
       container.querySelector('[data-testid="map-loading"]'),
     ).not.toBeNull();
     expect(container.querySelectorAll("[style]")).toHaveLength(0);
+  });
+
+  it("writes nothing to the region when it is told what it already shows, so a redraw for every frame of a pan costs no style work", async () => {
+    const { region, container, made, inputs } = setup();
+    region.mount(container);
+    region.start();
+    await drawn(region);
+    const section = container.querySelector("section") as HTMLElement;
+    const help = document.getElementById(HELP_ID) as HTMLElement;
+    const helpText = help.firstChild;
+    const records: MutationRecord[] = [];
+    const observer = new MutationObserver((list) => records.push(...list));
+    observer.observe(section, {
+      attributes: true,
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+
+    region.update(inputs());
+    made[0]?.setView({ center: { lat: 1, lng: 2 } });
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    expect([...records, ...observer.takeRecords()]).toEqual([]);
+    expect(help.firstChild).toBe(helpText);
+    observer.disconnect();
   });
 
   it("draws once however often it is mounted", () => {

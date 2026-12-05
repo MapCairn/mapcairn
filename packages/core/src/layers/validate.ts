@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { isIsoDate } from "./controls";
 import { MAX_MINUTES_AGO, MINUTES_PER_DAY, slotTime } from "./dateTime";

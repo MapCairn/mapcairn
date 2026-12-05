@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
  * Fails when a tarball of an SDK package would hold something it should not,
@@ -92,11 +92,17 @@ export function bundleHeadroomWarning(bundleBytes, ceiling) {
   return `bundle: ${bundleBytes} bytes gzipped leaves less than 3% of the ceiling of ${ceiling} (under ${Math.round(ceiling * HEADROOM_WARNING_SHARE)} is room): say in the pull request what grew and take it out, or raise the ceiling with the reason`;
 }
 
-/** The `files` every SDK package declares: the build, without its stamp. */
-export const EXPECTED_FILES_FIELD = ["dist", "!dist/.built"];
+/**
+ * The `files` every SDK package declares: the build, without its stamp, and
+ * the `NOTICE` file, which npm does not add by itself.
+ */
+export const EXPECTED_FILES_FIELD = ["dist", "!dist/.built", "NOTICE"];
 
-/** What npm always adds, whatever `files` says, at the top of a tarball. */
-const ROOT_FILES = new Set(["package.json", "README.md", "LICENSE"]);
+/**
+ * The files at the top of every tarball: the three npm always adds, whatever
+ * `files` says, and `NOTICE`, which the licence asks to travel with the code.
+ */
+const ROOT_FILES = new Set(["package.json", "README.md", "LICENSE", "NOTICE"]);
 
 /**
  * The endings a file under `dist` may have: JavaScript, its source map,
@@ -110,12 +116,12 @@ const TEST_NAME = /(?:\.(?:test|spec)\.|\.snap\.|(?:^|\/)__\w+__\/)/;
 
 /**
  * Why a path in a tarball is not allowed, or `undefined` when it is. A
- * tarball may hold npm's three root files and files under `dist` with a
+ * tarball may hold the root files above and files under `dist` with a
  * built ending, and no dotfile (a `.built` stamp or `.env` file) anywhere.
  *
  * @param {string} file The path in the tarball, with forward slashes.
  * @param {readonly string[]} [extraRootFiles] Root files this package may
- *   hold besides npm's three: the notices file of a bundle.
+ *   hold besides the usual four: the notices file of a bundle.
  * @returns {string | undefined}
  */
 export function classifyFile(file, extraRootFiles = []) {
@@ -126,7 +132,7 @@ export function classifyFile(file, extraRootFiles = []) {
     return undefined;
   }
   if (!file.startsWith("dist/")) {
-    return `${file}: outside the allowed set (dist, package.json, README.md, LICENSE)`;
+    return `${file}: outside the allowed set (dist, package.json, README.md, LICENSE, NOTICE)`;
   }
   if (/(?:^|\/)__\w+__\//.test(file)) {
     return `${file}: a snapshot`;
@@ -172,7 +178,7 @@ export function exportTargetsOf(manifest) {
 }
 
 /** The licence every SDK package declares. */
-export const EXPECTED_LICENCE = "AGPL-3.0-only";
+export const EXPECTED_LICENCE = "Apache-2.0";
 
 /**
  * The repository URL every SDK package declares. npm's trusted publishing

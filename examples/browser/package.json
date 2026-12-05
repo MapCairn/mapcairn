@@ -2,7 +2,7 @@
   "name": "@mapcairn/example-browser",
   "version": "1.0.0",
   "description": "A plain HTML page that draws a map with mountMap from @mapcairn/sdk/browser, with no build step and no React written by the page",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -161,6 +161,7 @@ describe("the web package's scripts", () => {
     "test:e2e",
     "e2e",
     "a11y",
+    "perf:pan-zoom",
     "catalogue:check",
   ])("run %s only after the SDK packages are built", (name) => {
     expect(scripts[name]).toMatch(/^npm --prefix \.\.\/\.\. run build:sdk && /);

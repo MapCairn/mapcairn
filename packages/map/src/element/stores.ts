@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
  * Something a page can read and listen to, in the shape of `LayerCatalogue`:
@@ -18,7 +18,6 @@ export interface MapStore<State> {
  * What a layer is doing, as a short name: `off`, `on`, `loading`, `ready`,
  * `empty`, `error`, one of the tile layer's `tiles-` states, or a zoom limit.
  * More may be added, so a reader needs a default for a name it does not know.
- * In releases after `0.2.0`, not in `0.2.0` or any earlier release.
  */
 export type MapLayerStatus =
   | "off"
@@ -33,7 +32,7 @@ export type MapLayerStatus =
   | "zoom-in"
   | "zoom-out";
 
-/** One layer of a map, as a page reads it. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+/** One layer of a map, as a page reads it. */
 export interface MapLayerState {
   /** The layer's id, as its definition gives it. */
   readonly id: string;
@@ -44,8 +43,7 @@ export interface MapLayerState {
 }
 
 /**
- * The layers of a map and whether the list is there. In releases after
- * `0.2.0`, not in `0.2.0` or any earlier release.
+ * The layers of a map and whether the list is there.
  */
 export interface MapLayersState {
   /**

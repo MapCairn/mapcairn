@@ -86,6 +86,37 @@ What shapes the figure:
 
 The first load, the bundle in the tarball and `map` have ceilings at the measured size plus 1%, rounded up to the next 1,000. The engine and worker group, and the other builds the consumer check budgets, keep their larger margins, so that a new version of the engine or a small growth in `core` or the adapter does not fail them.
 
+## Panning and zooming
+
+How smooth a drag pan and a wheel zoom are on the map, measured the same way before and after each change that touches them ([#1328](https://github.com/MapCairn/mapcairn/issues/1328), measuring spec [#1326](https://github.com/MapCairn/mapcairn/issues/1326)). The Lighthouse sections above measure how a page loads; they say nothing about a gesture.
+
+```bash
+npm run perf:pan-zoom -w @mapcairn/web
+MAPCAIRN_PERF_RUNS=5 MAPCAIRN_E2E_PORT=<port> npm run perf:pan-zoom -w @mapcairn/web
+```
+
+The spec is `packages/web/e2e/pan-zoom-perf.spec.ts`, tagged `@perf`. The default `e2e` and `test:e2e` runs leave `@perf` out, so CI does not run it; the command above builds the end-to-end bundle, serves it as the browser tests do (or reuses a server on `MAPCAIRN_E2E_PORT`) and runs only that spec in desktop Chromium. Each run loads `/map` on the mocked basemap, sets the processor four times slower than the machine's, drags the map by 80 pointer moves, waits for it to settle, then turns the wheel 24 notches. `MAPCAIRN_PERF_RUNS` is the number of runs (3 unless set). It prints one table, pooled over the runs:
+
+- The gaps are the milliseconds between consecutive animation frames while the gesture ran, taken from a `requestAnimationFrame` loop in the page: the median, the 95th percentile (nearest rank) and the worst, over every frame of every run.
+- Long frames are `long-animation-frame` entries (frames over 50 ms), the median count in a run.
+- Layouts, style recalculations, script time and layout and style time are what the browser's own counters (`Performance.getMetrics`) gained during the gesture, as a median over the runs. They are the figures to compare two builds by: the counts are the same from run to run, and they fall when the interface does less. `TaskDuration` is not reported, because under a throttled processor it is wall time and so is near the gesture's length whatever the page does.
+
+The spec fails only on a loose budget, `BUDGET` in the spec: a median gap of 200 ms, a 95th percentile of 250 ms and a worst gap of one second. On the machine below the gaps are 33, 50 and about 100 ms in every run, so the limits are six, five and ten times those. They catch a gesture that stops drawing, and a slower runner does not trip them. Frame gaps in headless Chromium come in steps of the 16.7 ms frame (33, 50, 67, 83, 100), so a small gain in a gap does not show in them; the counters are what a change is judged by, and the table is the target, not the budget.
+
+The test machine is a shared cloud container with a software-rendered GPU, so compare builds on one machine, interleaved, and read the table as relative. Build `main` before a change and the change after it, serve each on its own port, and run the command against each in turn.
+
+Figures, five runs each, medians over the runs, on one machine. Where two repeats were taken the range is shown. The first row is `main` at `0f451cc`; each later row adds one change to the one above it.
+
+| Build                                        | Pan layouts | Pan style recalculations | Pan layout and style | Pan script   | Zoom script | Pan 95th percentile gap |
+| -------------------------------------------- | ----------- | ------------------------ | -------------------- | ------------ | ----------- | ----------------------- |
+| `main`                                       | 163         | 327                      | 765 to 787 ms        | 1385 to 1459 | 407 to 417  | 50 ms                   |
+| Skip writes of unchanged values              | 83          | 246 to 248               | 446 to 476 ms        | 1409 to 1487 | 388 to 424  | 50 ms                   |
+| Draw only the readout and credits for a move | 83          | 247 to 248               | 410 to 431 ms        | 1113 to 1183 | 360 to 392  | 33 to 50 ms             |
+
+Script times are milliseconds a run. A drag of 80 pointer moves ran 163 layouts and 327 style recalculations on `main`, about two of each for every move. Skipping unchanged writes halved the layouts and the layout and style time. It left the script time alone, which the next change cut by about 20 percent by building and rendering only the parts that read the view. Long animation frames stayed at 0 in every build. The median gap stays at 33 ms in this setup, which is the frame the headless browser produces, so it is not a figure to compare builds by.
+
+Not kept, measured and reverted: drawing the scale bar, coordinates and credits at most 20 times a second. Interleaved with the build without it, three runs of five each way, twice, the drag's script time was 1148 ms (1046 to 1271) without and 1008 ms (963 to 1027) with it, the two ranges touching in the second pair, the wheel zoom's did not move, layout and style time did not move, and style recalculations rose from about 247 to about 319. Guarding the scale bar's `data-idle` write was tried and changed no count, so it was left out.
+
 ## What was tried
 
 The change below was not kept, and was measured on the host's earlier React build.

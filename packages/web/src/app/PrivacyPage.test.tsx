@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { THEME_STORAGE_KEY } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";

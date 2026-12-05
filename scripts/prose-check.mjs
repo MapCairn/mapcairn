@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
  * Fails on prose habits that make a document read as machine-written, in the
@@ -9,7 +9,9 @@
  * table rows are not read for em dashes, and code is not read for words.
  * The documents that must state the present (everything but the changelog,
  * release notes and plans) are also read for a logged date or decision
- * ("decided on", an ISO date, "since" or "until" before a date).
+ * ("decided on", an ISO date, "since" or "until" before a date). A package's
+ * source comments are read for release history, such as "in releases after
+ * `0.2.0`", because the declarations publish them and state the present.
  *
  *   node scripts/prose-check.mjs
  */
@@ -53,6 +55,9 @@ const TABLE_ROW = /^\s*\|/;
 const SKIPPED_FOLDER = /^sites\/docs\/docs\/(?:api|generated|changelog)\//;
 const SITE_PAGE = /^sites\/docs\/docs\/.+\.mdx?$/;
 const README = /(?:^|\/)README\.md$/;
+const PACKAGE_SOURCE = /^packages\/[^/]+\/src\/.+\.tsx?$/;
+const TEST_FILE = /\.test\.tsx?$/;
+const RELEASE_HISTORY = /\breleases after\b/i;
 
 /**
  * Whether the tracked file is one the check reads.
@@ -76,7 +81,6 @@ export function isChecked(path) {
  */
 export const EVERGREEN_EXEMPTIONS = {
   "PRIVACY.md": "a legal document: its revised date is part of its content",
-  "CLA.md": "a legal document: its terms carry their own dates",
   "ATTRIBUTIONS.md":
     "provider terms quote dated data, such as the first day a tile service answers",
 };
@@ -144,6 +148,41 @@ export function isEvergreen(path) {
     isChecked(path) ||
     EVERGREEN_ROOT_DOCUMENTS.has(path) ||
     path.startsWith("docs/guides/")
+  );
+}
+
+/**
+ * Whether the tracked file is a package's source, whose comments the
+ * declarations publish. Test files are left out, because a test may quote the
+ * prose it refuses.
+ *
+ * @param {string} path Repository-relative path with forward slashes.
+ * @returns {boolean}
+ */
+export function isReleaseHistorySource(path) {
+  return PACKAGE_SOURCE.test(path) && !TEST_FILE.test(path);
+}
+
+/**
+ * Every place a package source comment says what a release added, such as "in
+ * releases after `0.2.0`". Code spans and code blocks are not read, so a
+ * released version named in code is not a claim about history.
+ *
+ * @param {string} text The source text.
+ * @returns {{ line: number, rule: string, message: string }[]}
+ */
+export function findReleaseHistory(text) {
+  return proseLines(text).flatMap((content, index) =>
+    RELEASE_HISTORY.test(content)
+      ? [
+          {
+            line: index + 1,
+            rule: "release-history",
+            message:
+              "a comment states the present, not what a release added: drop the release history",
+          },
+        ]
+      : [],
   );
 }
 
@@ -282,13 +321,18 @@ function main() {
     maxBuffer: 64 * 1024 * 1024,
   })
     .split("\0")
-    .filter((file) => file !== "" && (isChecked(file) || isEvergreen(file)))
+    .filter(
+      (file) =>
+        file !== "" &&
+        (isChecked(file) || isEvergreen(file) || isReleaseHistorySource(file)),
+    )
     .filter((file) => existsSync(join(root, file)));
   const reports = files.flatMap((file) => {
     const text = readFileSync(join(root, file), "utf8");
     const problems = [
       ...(isChecked(file) ? findProseProblems(text) : []),
       ...(isEvergreen(file) ? findDatedProse(text) : []),
+      ...(isReleaseHistorySource(file) ? findReleaseHistory(text) : []),
     ];
     return problems.map(({ line, message }) => `${file}:${line}: ${message}`);
   });
