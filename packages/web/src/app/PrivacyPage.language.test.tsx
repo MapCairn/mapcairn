@@ -16,7 +16,7 @@ import {
   link,
   paragraph,
   privacyPageDom,
-} from "./privacyPageDom";
+} from "../testing/privacyPageDom";
 
 const AFRIKAANS = createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE);
 

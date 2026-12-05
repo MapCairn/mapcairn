@@ -82,9 +82,12 @@ const SERVER_ERROR = 500;
  * not-found page.
  *
  * @remarks Routes match in any letter case and with or without a trailing
- *   slash (`matchPath`), `/health` aside. Order matters. `/health` is answered first, so no redirect, nonce
- *   or not-found handling can reach it. A redirect carries no security headers.
- *   Every other response gets `SECURITY_HEADERS` where it has none of
+ *   slash (`matchPath`), `/health` aside, and so does the moved-page redirect.
+ *   Order matters. `/health` is answered first, so no redirect, nonce or
+ *   not-found handling can reach it. A redirect carries the security headers
+ *   too, because for a moved hostname it is the only response a visitor sees,
+ *   so the hostname learns `Strict-Transport-Security` from it. Every other
+ *   response gets `SECURITY_HEADERS` where it has none of
  *   its own, so a page's per-request policy survives. A path the Worker serves
  *   answers GET and HEAD and gives any other method a 405 with `Allow`; a 404
  *   and a 405 are expected answers and are not logged. A thrown error is the
@@ -148,7 +151,7 @@ export function createApp(deps: AppDependencies): Hono {
   app.use("*", async (c, next) => {
     const redirect = redirectMovedPage(c.req.raw);
     if (redirect) {
-      return redirect;
+      return withSecurityHeaders(redirect);
     }
     await next();
   });

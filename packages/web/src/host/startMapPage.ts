@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { createMessageStore, type Services } from "@mapcairn/core";
+import {
+  createMessageStore,
+  type MessageCatalogue,
+  type MessageKey,
+  type MessageStore,
+  type Services,
+} from "@mapcairn/core";
 import type { MapCairnMapElement } from "@mapcairn/map";
 import { hasMapRegion, whenDrawn } from "../app/elementDrawn";
 import {
@@ -14,7 +20,9 @@ import {
   PRIVACY_HREF,
   START_VIEW,
 } from "../app/mapElementContent";
+import * as notice from "../app/NoScriptNotice.css";
 import { mapElement } from "../app/shell.css";
+import { ENGLISH } from "../i18n/hostLanguages";
 import { MAP_TITLE } from "../i18n/pageTitle";
 import { registerMapModelContextTools } from "../webmcp/mapModelContextTools";
 import { createMapToolActions } from "../webmcp/mapToolActions";
@@ -78,6 +86,34 @@ function handOver(element: MapCairnMapElement, placeholder: Element): void {
 }
 
 /**
+ * Stands in the placeholder's place when the page could not be built: the
+ * words the map element uses when it cannot start, and a button that reloads.
+ * The placeholder stays as the page's main landmark and the target of the skip
+ * link, and stops being busy, so a visitor is not left with an inert skeleton.
+ */
+function showStartFailure(
+  placeholder: Element,
+  messages: MessageCatalogue,
+  reload: () => void,
+): void {
+  const { t } = messages;
+  const card = placeholder.ownerDocument.createElement("div");
+  card.className = notice.card;
+  card.dataset.testid = "map-start-failure";
+  const message = placeholder.ownerDocument.createElement("p");
+  message.className = notice.message;
+  message.textContent = t(MAP_ENGINE_NOTICE.failed as MessageKey, {});
+  const button = placeholder.ownerDocument.createElement("button");
+  button.type = "button";
+  button.className = notice.link;
+  button.textContent = t(MAP_ENGINE_NOTICE.action as MessageKey, {});
+  button.addEventListener("click", reload);
+  card.append(message, button);
+  placeholder.removeAttribute("aria-busy");
+  placeholder.replaceChildren(card);
+}
+
+/**
  * What `/map` runs in the browser, in plain TypeScript: report client errors,
  * make the skip link move focus, follow the visitor's language (`lang`, `dir`,
  * the tab title and the page's own words), make the `<mapcairn-map>` over the
@@ -87,14 +123,39 @@ function handOver(element: MapCairnMapElement, placeholder: Element): void {
  *
  * @remarks Reporting starts first, so a fault in the rest is reported. The
  *   element is put in the stage before the placeholder, in the same grid cell,
- *   so the placeholder stays over it until it has drawn.
+ *   so the placeholder stays over it until it has drawn. A fault in the rest
+ *   is also shown: the placeholder gives way to the notice the element shows
+ *   for a map that cannot start, in the visitor's language once the message
+ *   store exists and in English before it, and the fault is thrown again for
+ *   the reporter.
  */
 export function startMapPage(deps: MapPageDependencies): void {
   const { document: doc } = deps;
   deps.installErrorReporting();
+  let messages: MessageCatalogue = ENGLISH;
+  try {
+    buildMapPage(deps, (store) => {
+      messages = store.getState().messages;
+    });
+  } catch (error) {
+    const placeholder = doc.querySelector(`[${MAP_PLACEHOLDER_ATTRIBUTE}]`);
+    if (placeholder !== null) {
+      showStartFailure(placeholder, messages, deps.reload);
+    }
+    throw error;
+  }
+}
+
+/** Builds the page's map, in the order {@link startMapPage} describes; `onStore` is told the message store as soon as it exists. */
+function buildMapPage(
+  deps: MapPageDependencies,
+  onStore: (store: MessageStore) => void,
+): void {
+  const { document: doc } = deps;
   const services = deps.createServices();
   installSkipLinks(doc);
   const messageStore = createMessageStore(services);
+  onStore(messageStore);
   followHostLanguage({
     document: doc,
     store: messageStore,
