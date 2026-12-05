@@ -9,8 +9,8 @@ import { describe, expect, it } from "vitest";
 /**
  * Every address `@mapcairn/map` puts in a link, a frame, a form or the page's
  * location from a value a host or a definition gives goes through a check that
- * names the same value (`isSitePath`, `isWebAddress`, `acceptedAddress` or
- * `safeLink`), so a `javascript:` or `data:` address, or `//other.example`, is
+ * names the same value (`isHostLink`, `isSitePath`, `isWebAddress`,
+ * `acceptedAddress` or `safeLink`), so a `javascript:` or `data:` address, or `//other.example`, is
  * never live. The scan reads the syntax tree of every `.ts` and `.tsx` file of
  * the package, not the text, so a second link in a file that already checks
  * one is judged on its own. It also bans the other ways to write an address
@@ -67,6 +67,7 @@ const CLOSED_QUOTES = /"[^"]*"|'[^']*'/g;
 const LIT_TAG = /^(svg|\w*html)$/i;
 /** The functions that decide whether an address may be a link. */
 const CHECKS = new Set([
+  "isHostLink",
   "isSitePath",
   "isWebAddress",
   "acceptedAddress",

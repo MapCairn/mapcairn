@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { LanguageOption, MessageCatalogue } from "@mapcairn/core";
-import { isSitePath, isWebAddress } from "../../ui/linkAddress";
+import { isHostLink } from "../../ui/linkAddress";
 import { languageItems } from "./languageControl";
 
 /** One choice of a segmented field. */
@@ -71,7 +71,7 @@ export interface SettingsContentOptions {
 
 /** The address when it is one a link may take, else an empty text. */
 function acceptedAddress(href: string): string {
-  return isSitePath(href) || isWebAddress(href) ? href : "";
+  return isHostLink(href) ? href : "";
 }
 
 function privacyContent(

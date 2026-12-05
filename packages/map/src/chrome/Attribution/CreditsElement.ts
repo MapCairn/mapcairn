@@ -7,7 +7,7 @@ import { heldWhile } from "../../lit/heldWhile";
 import { INFO_ICON } from "../../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { iconButtonTemplate } from "../../ui/IconButton/iconButtonTemplate";
-import { isSitePath, isWebAddress } from "../../ui/linkAddress";
+import { isHostLink, isWebAddress } from "../../ui/linkAddress";
 import * as styles from "./Attribution.css";
 import type {
   AttributionAboutLink,
@@ -46,7 +46,7 @@ function creditLine({ text, href }: CreditEntry): unknown {
 
 /** The host's About line, if its address is a path of the host's or a web address. */
 function aboutLine(about: AttributionAboutLink | null): unknown {
-  if (about !== null && (isSitePath(about.href) || isWebAddress(about.href))) {
+  if (about !== null && isHostLink(about.href)) {
     return html`<li class=${styles.about}><a href=${about.href} class=${styles.link}>${about.label}</a></li>`;
   }
   return nothing;

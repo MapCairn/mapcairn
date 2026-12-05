@@ -40,3 +40,12 @@ export function isSitePath(href: string): boolean {
   }
   return /^\/(?![/\\])/.test(href);
 }
+
+/**
+ * Whether `href` is an address a host may supply for a link of its own: a web
+ * address or a path on its own site. Every link the host supplies and the map
+ * draws as an anchor passes this one rule.
+ */
+export function isHostLink(href: string): boolean {
+  return isSitePath(href) || isWebAddress(href);
+}
