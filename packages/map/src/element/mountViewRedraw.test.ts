@@ -119,6 +119,24 @@ describe("a mounted map while the view moves", () => {
     expect(after.endStack).toBe(before.endStack);
   });
 
+  it("draws the readout at most every 50 ms while the view moves, and always shows the last view", async () => {
+    const { element, adapter } = await mounted();
+    const readout = partIn(element, "READOUT") as unknown as {
+      zoom: number;
+      render(): unknown;
+    };
+    const rendered = vi.spyOn(readout, "render");
+
+    for (const zoom of [5, 6, 7, 8]) {
+      adapter.setView({ zoom });
+      await frame();
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
+    expect(readout.zoom).toBe(8);
+    expect(rendered.mock.calls.length).toBeLessThan(4);
+  });
+
   it("still disables the zoom button at the end of the zoom range, which the end stack draws from the view", async () => {
     const { element, adapter } = await mounted();
     expect(await button(element, "Zoom in")).not.toHaveAttribute(

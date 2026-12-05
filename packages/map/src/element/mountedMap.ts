@@ -77,6 +77,14 @@ import type { SheetServices } from "./sheetServices";
 import type { MapTool } from "./tools";
 import { onlyTheViewDiffers } from "./viewChange";
 
+/**
+ * The shortest time between two draws of the scale bar, the coordinates and
+ * the credits for a moving view or pointer, 20 a second. They are cosmetic
+ * readouts that a visitor cannot read faster, and the last change is always
+ * drawn once the interval has passed.
+ */
+const VIEW_DRAW_INTERVAL_MS = 50;
+
 /** What one mounted map's interface is drawn from. */
 export interface MountedMapInputs {
   /** The element the interface is drawn in. */
@@ -200,6 +208,9 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   let stopEngine: (() => void) | undefined;
   /** The engine's state as the last full draw saw it, which a view change is compared with. */
   let drawnMap: MapContextValue | undefined;
+  /** When the readout and the credits were last drawn for a view change, and the draw waiting for the interval to pass. */
+  let lastViewDraw = 0;
+  let viewTimer: ReturnType<typeof setTimeout> | undefined;
   let stopSessions: readonly (() => void)[] = [];
   let unwire: (() => void) | undefined;
   let chromeFrame: number | undefined;
@@ -502,6 +513,15 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       refresh();
       return;
     }
+    const wait = lastViewDraw + VIEW_DRAW_INTERVAL_MS - performance.now();
+    if (wait > 0) {
+      viewTimer ??= setTimeout(() => {
+        viewTimer = undefined;
+        refreshView();
+      }, wait);
+      return;
+    }
+    lastViewDraw = performance.now();
     chrome.updateView({ map: mapOf(region), cursor });
   }
 
@@ -677,6 +697,8 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     stopEngine?.();
     stopEngine = undefined;
     cancelChromeFrame();
+    clearTimeout(viewTimer);
+    viewTimer = undefined;
     chrome?.destroy();
     chrome = undefined;
     regionContent?.destroy();
