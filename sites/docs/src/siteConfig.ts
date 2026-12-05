@@ -34,7 +34,7 @@ export const SHARE_IMAGE_HEIGHT = 630;
 
 /** What the link preview image shows, for a person who cannot see it. */
 export const SHARE_IMAGE_ALT =
-  "MapCairn: an accessible map element for MapLibre. An open-source SDK for public-interest maps, in any framework or none, beside a survey sheet of contour lines with a pin, a measured line and a cairn.";
+  "MapCairn: an accessible map element for MapLibre. Search, measuring, drawing and layers built in, in any framework or none, beside a survey sheet of contour lines with a pin, a measured line and a cairn.";
 
 /** Where the site is served on its origin, with both slashes. */
 export const BASE_URL = "/";

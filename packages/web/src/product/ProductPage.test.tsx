@@ -124,9 +124,7 @@ describe("the product page stands on its own", () => {
     const lede = screen.getByRole("heading", { level: 1 })
       .nextElementSibling as HTMLElement;
     expect(lede.tagName).toBe("P");
-    expect(lede).toHaveTextContent(
-      "MapCairn is an open-source SDK for public-interest maps",
-    );
+    expect(lede).toHaveTextContent("MapCairn is an open-source SDK for maps");
     expect(lede).toHaveTextContent(
       "the interface around a MapLibre map, as one standard custom element that works in any framework or none, with search, measuring, drawing and a layers panel",
     );

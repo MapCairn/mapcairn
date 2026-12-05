@@ -57,7 +57,7 @@
           <h1 class="ProductPage_headline">
             "An accessible map element for MapLibre"
           <p class="ProductPage_lede">
-            "MapCairn is an open-source SDK for public-interest maps: the interface around a MapLibre map, as one standard custom element that works in any framework or none, with search, measuring, drawing and a layers panel, for the search and routing services you choose."
+            "MapCairn is an open-source SDK for maps: the interface around a MapLibre map, as one standard custom element that works in any framework or none, with search, measuring, drawing and a layers panel, for the search and routing services you choose."
           <p class="ProductPage_cairnLine">
             "A cairn is a pile of stones that walkers add to, marking the way for whoever comes next."
           <a class="ProductPage_primaryAction" data-testid="action-playground" href="/map">

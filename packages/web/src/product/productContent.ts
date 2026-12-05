@@ -223,7 +223,7 @@ export const HEADLINE = "An accessible map element for MapLibre";
 
 /** The sentence under the h1: what MapCairn is and what it gives you. */
 export const LEDE: Line = [
-  "MapCairn is an open-source SDK for public-interest maps: the interface around a MapLibre map, as one standard custom element that works in any framework or none, with search, measuring, drawing and a layers panel, for the search and routing services you choose.",
+  "MapCairn is an open-source SDK for maps: the interface around a MapLibre map, as one standard custom element that works in any framework or none, with search, measuring, drawing and a layers panel, for the search and routing services you choose.",
 ];
 
 /** What a cairn is, under the lede: the name explained in one sentence. The documentation site's introduction carries the same words. */

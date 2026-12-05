@@ -50,7 +50,7 @@ export interface ShareCardWords {
  */
 export const PRODUCT_CARD: ShareCardWords = {
   headline: "An accessible map element for MapLibre",
-  lede: "An open-source SDK for public-interest maps, in any framework or none.",
+  lede: "Search, measuring, drawing and layers built in, in any framework or none.",
 };
 
 /** The playground's card: what the map offers, in the site's own words. */

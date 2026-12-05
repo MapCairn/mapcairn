@@ -17,7 +17,7 @@ import type { JsonLdNode } from "./structuredData";
 export const PREVIEW_IMAGES = {
   product: {
     path: "/og-sdk.png",
-    alt: "MapCairn: an accessible map element for MapLibre. An open-source SDK for public-interest maps, in any framework or none, beside a survey sheet of contour lines with a pin, a measured line and a cairn.",
+    alt: "MapCairn: an accessible map element for MapLibre. Search, measuring, drawing and layers built in, in any framework or none, beside a survey sheet of contour lines with a pin, a measured line and a cairn.",
   },
   map: {
     path: "/og-image.png",
