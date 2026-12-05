@@ -1,8 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { incomingRequest } from "../src/server/incomingRequest";
 import testAssets from "./testPageAssets";
+
+/** The most the first import of the Worker may take: it transforms the whole host. */
+const FIRST_IMPORT_TIMEOUT_MS = 60_000;
+
+// Transform the Worker's modules before any test's own timeout starts.
+beforeAll(async () => {
+  await import("./app");
+}, FIRST_IMPORT_TIMEOUT_MS);
 
 /**
  * The worker as the build wires it, with the page assets it would have made.
