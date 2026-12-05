@@ -11,6 +11,8 @@ import {
   type LayerFeature,
   type MapAdapter,
   type MapFitOptions,
+  nearestLongitude,
+  type PixelPoint,
   type SheetDetent,
 } from "@mapcairn/core";
 import type { DataLayers } from "./dataLayers";
@@ -118,6 +120,34 @@ export function revealOffset(
   point: { readonly x: number; readonly y: number },
   geometry: RevealGeometry,
 ): { readonly dx: number; readonly dy: number } | null {
+  return offsetIntoFree(point, geometry, () => REVEAL_CLEARANCE);
+}
+
+/**
+ * How far to pan the map so the sheet or side panel does not hide a point. As
+ * {@link revealOffset}, but the room is kept only from the edge they cover: a
+ * point by an edge of the map that nothing covers is left where it is.
+ */
+export function uncoverOffset(
+  point: { readonly x: number; readonly y: number },
+  geometry: RevealGeometry,
+): { readonly dx: number; readonly dy: number } | null {
+  return offsetIntoFree(point, geometry, (covered) =>
+    covered > 0 ? REVEAL_CLEARANCE : 0,
+  );
+}
+
+/**
+ * The pan that puts a point in the middle of the free part of the map, or `null`
+ * where it is already far enough inside it.
+ * @param roomBy - The room to keep from a side of the free part, given how much
+ *   of the map is covered on that side. A free part too small for it keeps none.
+ */
+function offsetIntoFree(
+  point: { readonly x: number; readonly y: number },
+  geometry: RevealGeometry,
+  roomBy: (coveredPx: number) => number,
+): { readonly dx: number; readonly dy: number } | null {
   const padding = coveredPadding(geometry);
   if (!padding) {
     return null;
@@ -132,12 +162,12 @@ export function revealOffset(
   const roomy =
     free.right - free.left > 2 * REVEAL_CLEARANCE &&
     free.bottom - free.top > 2 * REVEAL_CLEARANCE;
-  const margin = roomy ? REVEAL_CLEARANCE : 0;
+  const room = (coveredPx: number) => (roomy ? roomBy(coveredPx) : 0);
   const inside =
-    point.x >= free.left + margin &&
-    point.x <= free.right - margin &&
-    point.y >= free.top + margin &&
-    point.y <= free.bottom - margin;
+    point.x >= free.left + room(padding.left) &&
+    point.x <= free.right - room(padding.right) &&
+    point.y >= free.top + room(padding.top) &&
+    point.y <= free.bottom - room(padding.bottom);
   if (inside) {
     return null;
   }
@@ -201,7 +231,7 @@ const SHOW_ON_MAP_RADIUS_METRES = 50;
 /** What showing something clear of the chrome asks of the map. */
 export type RevealMap = Pick<
   MapAdapter,
-  "fitBounds" | "getView" | "panBy" | "project" | "setView"
+  "fitBounds" | "getView" | "panBy" | "project" | "setView" | "unproject"
 >;
 
 /** What {@link tappedCard} reads of the layers state. */
@@ -239,6 +269,39 @@ export function scrollToTop(
     block: "start",
     behavior: reducedMotion ? "auto" : "smooth",
   });
+}
+
+/** How far a pixel may come back from where it started and still be on the world, in pixels. */
+const SAME_PIXEL_PX = 1;
+
+/**
+ * The pixel a place is drawn at: on a flat map, on the copy of the world
+ * nearest the view centre, so one across the antimeridian is the short way off.
+ */
+export function pixelOf(
+  map: Pick<MapAdapter, "getView" | "project">,
+  { lat, lng }: LatLng,
+): PixelPoint {
+  return map.project({
+    lat,
+    lng: nearestLongitude(lng, map.getView().center.lng),
+  });
+}
+
+/**
+ * The place under a pixel, or null where the pixel is beside the world, as
+ * round a globe zoomed far out: the engine then answers with a place at the
+ * world's edge, which is not drawn under that pixel.
+ */
+export function placeAt(
+  map: Pick<MapAdapter, "getView" | "project" | "unproject">,
+  pixel: PixelPoint,
+): LatLng | null {
+  const place = map.unproject(pixel);
+  const back = pixelOf(map, place);
+  return Math.hypot(back.x - pixel.x, back.y - pixel.y) <= SAME_PIXEL_PX
+    ? place
+    : null;
 }
 
 /** Pans so a point is not hidden by the sheet or side panel; one that shows is left where it is. */

@@ -13,6 +13,8 @@ export interface MapReaderInputs {
   readonly draw: Pick<DrawView, "onMapClick" | "discardDraft">;
   readonly directions: Pick<DirectionsView, "addStop">;
   readonly layers: Pick<DataLayers, "identifyAt" | "choose" | "cancelIdentify">;
+  /** The middle of what the sheet or side panel leaves free of the map, read when asked. */
+  readonly freeCentre: MapReader["freeCentre"];
   /** The map's adapter, or null while the engine is not there. */
   readonly adapter: MapAdapter | null;
   /** Whether a tap on a layer, and the I key, look for features. */
@@ -32,9 +34,11 @@ export function createMapReader({
   layers,
   adapter,
   identifies,
+  freeCentre,
 }: MapReaderInputs): MapReader {
   return {
     announce,
+    freeCentre,
     measurement: { addPoint: measure.addPoint, clear: measure.clear },
     drawing: { onMapClick: draw.onMapClick, discardDraft: draw.discardDraft },
     directions: { addStop: directions.addStop },

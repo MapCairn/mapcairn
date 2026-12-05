@@ -145,7 +145,7 @@ describe("the search tool", () => {
     enter(input);
     await vi.waitFor(() =>
       expect(element.textContent).toContain(
-        "Search is unavailable right now. Please try again.",
+        "You appear to be offline. Check your connection and try again.",
       ),
     );
   });
@@ -256,7 +256,7 @@ describe("the locate tool", () => {
   it("says why in the page when the provider fails, with a way to try again", async () => {
     const provider = locationProvider();
     (provider.locate as ReturnType<typeof vi.fn>).mockRejectedValue(
-      new LocationError("denied"),
+      new LocationError("unavailable"),
     );
     const element = container();
     await drawn(
@@ -271,7 +271,9 @@ describe("the locate tool", () => {
         [...element.querySelectorAll('[role="alert"]')].map(
           (node) => node.textContent,
         ),
-      ).toContainEqual(expect.stringContaining("Location access is blocked")),
+      ).toContainEqual(
+        expect.stringContaining("Your location is not available right now"),
+      ),
     );
     expect(
       element.querySelector('[data-testid="locate-error"]'),
@@ -281,6 +283,31 @@ describe("the locate tool", () => {
     );
     retry?.click();
     await vi.waitFor(() => expect(provider.locate).toHaveBeenCalledTimes(2));
+  });
+
+  it("explains a blocked permission with no retry that cannot succeed", async () => {
+    const provider = locationProvider();
+    (provider.locate as ReturnType<typeof vi.fn>).mockRejectedValue(
+      new LocationError("denied"),
+    );
+    const element = container();
+    await drawn(
+      mountOn(element, harness(), {
+        tools: ["locate"],
+        services: { location: provider },
+      }),
+    );
+    (await button(element, "Locate me")).click();
+    const error = await vi.waitFor(() => {
+      const found = element.querySelector('[data-testid="locate-error"]');
+      expect(found?.textContent).toContain("Location access is blocked");
+      return found as Element;
+    });
+    expect(
+      [...error.querySelectorAll("button")].map(
+        (node) => node.getAttribute("aria-label") ?? node.textContent?.trim(),
+      ),
+    ).toEqual(["Dismiss"]);
   });
 
   it("is left out, with one warning that names the fix, when the page wrote no provider", async () => {

@@ -870,7 +870,7 @@ test.describe("basemaps", () => {
     ).toBeChecked();
   });
 
-  test("a basemap some of whose tiles cannot load says so and offers Retry", async ({
+  test("a basemap some of whose tiles cannot load says so and offers Try again", async ({
     page,
   }) => {
     // One tile loads, so the provider is up and the rest are ordinary tile
@@ -893,7 +893,9 @@ test.describe("basemaps", () => {
       "Some of the map could not load. Check your connection.",
       { timeout: 20_000 },
     );
-    await expect(banner.getByRole("button", { name: "Retry" })).toBeVisible();
+    await expect(
+      banner.getByRole("button", { name: "Try again" }),
+    ).toBeVisible();
     await expect(page.getByTestId("basemap-error")).toHaveCount(0);
   });
 
@@ -919,7 +921,7 @@ test.describe("basemaps", () => {
       };
     }
 
-    test("returns focus to the control it came from after Retry, from the keyboard", async ({
+    test("returns focus to the control it came from after Try again, from the keyboard", async ({
       page,
       mapPage,
     }) => {
@@ -928,7 +930,7 @@ test.describe("basemaps", () => {
       const banner = page.getByTestId("tile-error");
       await expect(banner).toBeVisible({ timeout: 20_000 });
       await mapPage.searchInput.focus();
-      await banner.getByRole("button", { name: "Retry" }).focus();
+      await banner.getByRole("button", { name: "Try again" }).focus();
       tiles.heal();
       await page.keyboard.press("Enter");
       await expect(banner).toHaveCount(0, { timeout: 20_000 });

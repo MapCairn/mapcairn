@@ -139,8 +139,11 @@ export function createMapController({
     takeFocusReturn: surfaces.takeFocusReturn,
 
     dropPin: andSync(pin.drop),
+    // Under a sheet or side panel, "the centre" is the middle of what it
+    // leaves free, never the hidden centre.
     dropPinAtCentre: andSync(() => {
-      const at = centre();
+      const covered = surfaces.view().sheetOpen;
+      const at = (covered ? readerLink.reader.freeCentre() : null) ?? centre();
       if (at !== null) {
         pin.drop(at);
       }

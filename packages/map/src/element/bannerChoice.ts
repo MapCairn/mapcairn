@@ -147,7 +147,12 @@ export function bannerOf({
         dismissLabel,
         focusFallback,
         "data-testid": "locate-error",
-        action: { label: t("app.banner.tryAgain", {}), onClick: locate.locate },
+        // A blocked permission fails again at once until the person changes
+        // it in the browser, which the message says, so no retry is offered.
+        action:
+          locate.error === "denied"
+            ? undefined
+            : { label: t("app.banner.tryAgain", {}), onClick: locate.locate },
         onDismiss: locate.cancel,
         children: locate.message,
       },

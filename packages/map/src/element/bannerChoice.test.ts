@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { createFakeServices } from "@mapcairn/core";
+import { createFakeServices, type LocationErrorKind } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import type { BannersView } from "../controller/types";
 import { type BannerInputs, bannerOf } from "./bannerChoice";
@@ -42,6 +42,33 @@ function inputs(
 }
 
 describe("bannerOf", () => {
+  const located = (error: LocationErrorKind) =>
+    ({
+      locate: vi.fn(),
+      cancel: vi.fn(),
+      error,
+      message: "Location failed",
+    }) as unknown as BannerInputs["locate"];
+
+  it.each(["timeout", "unavailable"] as const)(
+    "offers Try again after a %s location",
+    (kind) => {
+      const locate = located(kind);
+      const action = bannerOf(inputs("locate", { locate }))?.props.action;
+      expect(action?.label).toBe("Try again");
+      action?.onClick();
+      expect(locate.locate).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("offers no retry for a blocked permission, which only the browser's settings can change", () => {
+    const props = bannerOf(
+      inputs("locate", { locate: located("denied") }),
+    )?.props;
+    expect(props?.action).toBeUndefined();
+    expect(props?.children).toBe("Location failed");
+  });
+
   it("draws no banner when the controller names none", () => {
     expect(bannerOf(inputs(null))).toBeNull();
   });

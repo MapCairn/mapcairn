@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { focusRing, mapOverlayTokens, tokens } from "@mapcairn/theme";
-import { style } from "@vanilla-extract/css";
+import { globalStyle, style } from "@vanilla-extract/css";
 
 /** A stop's disc on the map. */
 export const stopDisc = style({
@@ -197,6 +197,9 @@ export const statusLine = style({
   gap: tokens.space.xs,
   margin: 0,
 });
+
+/* The words give way, so a button beside them keeps its own on one line. */
+globalStyle(`${statusLine} > button`, { flexShrink: 0 });
 
 /** The icon of an error line. */
 export const errorIcon = style({

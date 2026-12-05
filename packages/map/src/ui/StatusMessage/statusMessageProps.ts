@@ -24,7 +24,7 @@ export interface StatusMessageProps {
   readonly children: string;
   /** Called when the person dismisses the message, and when it times out. */
   readonly onDismiss: () => void;
-  /** An optional action, such as "Retry". It does not dismiss the message. */
+  /** An optional action, such as "Try again". It does not dismiss the message. */
   readonly action?: { readonly label: string; readonly onClick: () => void };
   /**
    * How long an `info` or `success` message stays before `onDismiss` is
