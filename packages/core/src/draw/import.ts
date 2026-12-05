@@ -38,7 +38,15 @@ export const SHAPE_FILE_TYPES: readonly string[] = [
   "text/csv",
 ];
 
-/** The largest file the draw tool imports: 1 MB. Longer text is refused before it is read. */
+/**
+ * The most characters a file's text may have for the draw tool to import it
+ * (1,000,000). The text is measured in characters (UTF-16 code units), not in
+ * bytes, so a file of non-Latin text can be larger than 1 MB on disk. Longer
+ * text is refused before it is read.
+ *
+ * @remarks The name says bytes but the limit counts characters. The name is kept
+ *   because it is part of the public API.
+ */
 export const MAX_IMPORT_BYTES = 1_000_000;
 
 /**
@@ -612,7 +620,9 @@ function wktColumnLayout(text: string): CsvLayout | null {
   }
   return {
     columns: fields.length,
-    addRow: (collector, row) => addWktCell(collector, row[index] as string),
+    addRow: (collector, row) => {
+      addWktReadings(collector, row[index] as string);
+    },
   };
 }
 
@@ -663,20 +673,13 @@ function addWktReadings(collector: Collector, text: string): WktOutcome {
       add(collector, skipFor(reading));
     } else {
       geometries += 1;
-      addParts(collector, [reading], (geometry) =>
-        addGeometry(collector, geometry, false),
-      );
+      addGeometry(collector, reading, false);
     }
     if (collector.refusal) {
       break;
     }
   }
   return { geometries, firstError };
-}
-
-/** Adds the shapes of one cell of WKT, and one skip for each stretch of it that cannot be used. */
-function addWktCell(collector: Collector, cell: string): void {
-  addWktReadings(collector, cell);
 }
 
 function refuse(refusal: ShapeImportRefusal, detail?: Message): ShapeImport {

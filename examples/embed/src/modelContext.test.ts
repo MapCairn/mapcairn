@@ -120,6 +120,16 @@ describe("useModelContextTool", () => {
     expect(registerTool.mock.calls[1]?.[0].name).toBe("tool-b");
   });
 
+  it("passes the calling agent's input to execute", async () => {
+    const registerTool = stubModelContext();
+    const execute = vi.fn().mockReturnValue({ content: [] });
+    renderHook(() => useModelContextTool(makeTool({ execute })));
+
+    await registerTool.mock.calls[0]?.[0].execute({ place: "Cape Town" });
+
+    expect(execute).toHaveBeenCalledWith({ place: "Cape Town" });
+  });
+
   it("calls the latest execute without registering again", async () => {
     const registerTool = stubModelContext();
     const first = vi.fn().mockReturnValue({ content: [] });
@@ -130,7 +140,7 @@ describe("useModelContextTool", () => {
     );
 
     rerender({ execute: second });
-    await registerTool.mock.calls[0]?.[0].execute();
+    await registerTool.mock.calls[0]?.[0].execute(undefined);
 
     expect(registerTool).toHaveBeenCalledTimes(1);
     expect(first).not.toHaveBeenCalled();

@@ -424,7 +424,7 @@ describe("MapLibreMapAdapter data layer store", () => {
       });
       expect(() => map.fire("style.load")).not.toThrow();
       expect(error).toHaveBeenCalledWith(
-        "Data layers could not be drawn again",
+        'Data layer "area" could not be drawn again',
         expect.any(Error),
       );
     });

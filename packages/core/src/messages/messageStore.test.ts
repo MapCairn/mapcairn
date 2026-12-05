@@ -278,6 +278,22 @@ describe("createMessageStore choosing a language", () => {
     expect(spoken(store)).toBe("af");
   });
 
+  it("treats a promise that is not a native Promise as pending", async () => {
+    const foreign = {
+      // biome-ignore lint/suspicious/noThenProperty: a promise from another realm or library is a thenable, which is what the store must accept.
+      then(resolve: (catalogue: MessageCatalogue) => void) {
+        resolve(AFRIKAANS);
+      },
+    };
+    const { store, choose, listen } = setup({
+      load: () => foreign as unknown as Promise<MessageCatalogue>,
+    });
+    listen();
+    choose("af");
+    await settle();
+    expect(spoken(store)).toBe("af");
+  });
+
   it("ignores a load that finishes after the person chose another language", async () => {
     const slow = defer();
     const { store, choose, listen } = setup({ load: () => slow.promise });
