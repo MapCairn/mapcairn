@@ -186,6 +186,71 @@ function unseen(): Seen {
 }
 
 /**
+ * What differs between the reports that name the tiles a layer asks for: which
+ * layers they apply to, whether the state already holds this report, how it
+ * records it and what it says. The rest (the layer is on, its tiles are still
+ * the ones reported) is the same for each, in `reportTiles`.
+ */
+interface TilesReport {
+  /** Whether a layer of this definition can have this report. */
+  readonly applies: (definition: LayerDefinition) => boolean;
+  /** Whether `state` already holds a report that makes this one redundant. */
+  readonly held: (state: SessionState, id: string, tiles: string) => boolean;
+  /** The state with this report recorded for `tiles`. */
+  readonly record: (
+    previous: SessionState,
+    id: string,
+    tiles: string,
+  ) => SessionState;
+  /** What is said, from the layer and the values of its controls. */
+  readonly message: (
+    definition: LayerDefinition,
+    controls: Parameters<typeof describeChosenTime>[1],
+  ) => Parameters<Announce>[0];
+  /** How it is said. */
+  readonly options: AnnounceOptions;
+}
+
+const SLOW_REPORT: TilesReport = {
+  applies: isRasterTileLayer,
+  held: (state, id, tiles) =>
+    state.tilesSlow[id] === tiles || state.tilesUnavailable[id] === tiles,
+  record: (previous, id, tiles) => ({
+    ...previous,
+    tilesSlow: { ...previous.tilesSlow, [id]: tiles },
+  }),
+  message: ({ name }) => announceTilesSlow(textOrMessage(name)),
+  options: { priority: "polite", keep: true },
+};
+
+const UNAVAILABLE_REPORT: TilesReport = {
+  applies: isRasterTileLayer,
+  held: (state, id, tiles) => state.tilesUnavailable[id] === tiles,
+  record: (previous, id, tiles) => ({
+    ...previous,
+    tilesUnavailable: { ...previous.tilesUnavailable, [id]: tiles },
+    tilesSlow: reportedTilesFor(previous.tilesSlow, id, null),
+  }),
+  message: (definition, controls) =>
+    announceTilesUnavailable(
+      textOrMessage(definition.name),
+      describeChosenTime(definition, controls),
+    ),
+  options: { priority: "polite" },
+};
+
+const WRONG_FORMAT_REPORT: TilesReport = {
+  applies: isVectorTileLayer,
+  held: (state, id, tiles) => state.tilesWrongFormat[id] === tiles,
+  record: (previous, id, tiles) => ({
+    ...previous,
+    tilesWrongFormat: { ...previous.tilesWrongFormat, [id]: tiles },
+  }),
+  message: ({ name }) => announceTilesWrongFormat(textOrMessage(name)),
+  options: { priority: "polite" },
+};
+
+/**
  * The state of every data layer and the actions on it, driven entirely by the
  * definitions in the catalogue: nothing here names a layer. A list that
  * arrives is taken in as the state changes, before anyone is told, so no
@@ -482,79 +547,29 @@ export function createDataLayersSession(
     },
   );
 
-  const reportTilesSlow = action((id: string, tiles: string): void => {
-    const definition = byId.get(id);
-    if (
-      !definition ||
-      !isRasterTileLayer(definition) ||
-      !state.enabled.includes(id) ||
-      state.tilesSlow[id] === tiles ||
-      state.tilesUnavailable[id] === tiles
-    ) {
-      return;
-    }
-    if (tilesOf(definition, state.controls[id] ?? {}, now()) !== tiles) {
-      return;
-    }
-    update((previous) => ({
-      ...previous,
-      tilesSlow: { ...previous.tilesSlow, [id]: tiles },
-    }));
-    say(announceTilesSlow(textOrMessage(definition.name)), {
-      priority: "polite",
-      keep: true,
+  /** An action that records `report` for a layer that is on and still asks for `tiles`, and says so. */
+  const reportTiles = (report: TilesReport) =>
+    action((id: string, tiles: string): void => {
+      const definition = byId.get(id);
+      if (
+        !definition ||
+        !report.applies(definition) ||
+        !state.enabled.includes(id) ||
+        report.held(state, id, tiles)
+      ) {
+        return;
+      }
+      const controls = state.controls[id] ?? {};
+      if (tilesOf(definition, controls, now()) !== tiles) {
+        return;
+      }
+      update((previous) => report.record(previous, id, tiles));
+      say(report.message(definition, controls), report.options);
     });
-  });
 
-  const reportTilesUnavailable = action((id: string, tiles: string): void => {
-    const definition = byId.get(id);
-    if (
-      !definition ||
-      !isRasterTileLayer(definition) ||
-      !state.enabled.includes(id) ||
-      state.tilesUnavailable[id] === tiles
-    ) {
-      return;
-    }
-    const controls = state.controls[id] ?? {};
-    if (tilesOf(definition, controls, now()) !== tiles) {
-      return;
-    }
-    update((previous) => ({
-      ...previous,
-      tilesUnavailable: { ...previous.tilesUnavailable, [id]: tiles },
-      tilesSlow: reportedTilesFor(previous.tilesSlow, id, null),
-    }));
-    say(
-      announceTilesUnavailable(
-        textOrMessage(definition.name),
-        describeChosenTime(definition, controls),
-      ),
-      { priority: "polite" },
-    );
-  });
-
-  const reportTilesWrongFormat = action((id: string, tiles: string): void => {
-    const definition = byId.get(id);
-    if (
-      !definition ||
-      !isVectorTileLayer(definition) ||
-      !state.enabled.includes(id) ||
-      state.tilesWrongFormat[id] === tiles
-    ) {
-      return;
-    }
-    if (tilesOf(definition, state.controls[id] ?? {}, now()) !== tiles) {
-      return;
-    }
-    update((previous) => ({
-      ...previous,
-      tilesWrongFormat: { ...previous.tilesWrongFormat, [id]: tiles },
-    }));
-    say(announceTilesWrongFormat(textOrMessage(definition.name)), {
-      priority: "polite",
-    });
-  });
+  const reportTilesSlow = reportTiles(SLOW_REPORT);
+  const reportTilesUnavailable = reportTiles(UNAVAILABLE_REPORT);
+  const reportTilesWrongFormat = reportTiles(WRONG_FORMAT_REPORT);
 
   const reportTilesRecovered = action((id: string, tiles: string): void => {
     const definition = byId.get(id);
