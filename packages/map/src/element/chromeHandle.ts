@@ -469,6 +469,9 @@ export function createMountedChrome(
       live = { ...live, ...next };
       slotInputs = { ...slotInputs, ...next };
       const slots = viewSlots(slotInputs);
+      // The chrome's layout is the last full draw's: a measurement that follows
+      // asks for a full draw of its own, so the readout may use the previous
+      // layout for one frame.
       const { chromeState } = live;
       const { map } = next;
       const endStackChanged =

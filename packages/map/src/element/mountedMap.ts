@@ -493,6 +493,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   function refreshView(): void {
     if (
       destroyed ||
+      phase !== "drawn" ||
       refreshing ||
       chrome === undefined ||
       region === undefined ||
