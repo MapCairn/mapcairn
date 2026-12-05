@@ -1,14 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { randomBytes } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import config from "../docusaurus.config";
 import { writeMarkdownFiles } from "../plugins/markdownCopiesPlugin";
-import { BASE_URL, SITE_ORIGIN } from "../src/siteConfig";
-import { inlineScriptHashes } from "./builtSite";
+import {
+  BASE_URL,
+  SHARE_IMAGE_ALT,
+  SHARE_IMAGE_HEIGHT,
+  SHARE_IMAGE_URL,
+  SHARE_IMAGE_WIDTH,
+  SITE_ORIGIN,
+} from "../src/siteConfig";
+import { htmlFiles, inlineScriptHashes } from "./builtSite";
 import { MACHINE_DATA_SCHEMA_VERSION } from "./machineData";
 import { parseDocSource } from "./markdownCopies";
 import { PRIORITY_NOT_SCHEDULE } from "./roadmapPage";
@@ -42,10 +55,23 @@ const CONTEXT = {
   tagline: config.tagline ?? "",
 };
 
+/** The head tags of a page that has a complete share image. */
+const SHARE_IMAGE_TAGS = [
+  ["property", "og:image", SHARE_IMAGE_URL],
+  ["name", "twitter:image", SHARE_IMAGE_URL],
+  ["property", "og:image:width", String(SHARE_IMAGE_WIDTH)],
+  ["property", "og:image:height", String(SHARE_IMAGE_HEIGHT)],
+  ["property", "og:image:alt", SHARE_IMAGE_ALT],
+  ["name", "twitter:image:alt", SHARE_IMAGE_ALT],
+]
+  .map(([kind, key, value]) => `<meta ${kind}="${key}" content="${value}">`)
+  .join("");
+
 /** Writes a small built site: the pages, any files, and the `_headers` its inline scripts need. */
 function builtSite(
   pages: string,
   files: Record<string, string | Buffer> = {},
+  withShareImage = true,
 ): string {
   const root = mkdtempSync(join(tmpdir(), "mapcairn-verify-"));
   roots.push(root);
@@ -91,6 +117,11 @@ function builtSite(
     mkdirSync(join(root, path, ".."), { recursive: true });
     writeFileSync(join(root, path), body);
   }
+  if (withShareImage) {
+    for (const page of htmlFiles(root)) {
+      appendFileSync(join(root, page), SHARE_IMAGE_TAGS);
+    }
+  }
   return root;
 }
 
@@ -116,6 +147,13 @@ describe("verifyBuild", () => {
     expect(findings).toContain("/missing/");
     expect(findings).toContain("style attribute");
     expect(findings).toContain("https://cdn.example/a.js");
+  });
+
+  it("reports a page that has no share image tags", () => {
+    const root = builtSite("<script>one()</script>", {}, false);
+    expect(verifyBuild(root, [ONE], []).join("\n")).toContain(
+      "index.html has no og:image tag.",
+    );
   });
 
   it("reports a /health file that is missing or is not the liveness answer", () => {

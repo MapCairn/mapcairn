@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { UndoHolder } from "./useDataLayers";
+import type { UndoHolder } from "./dataLayers";
 
 /**
  * When the countdown to an Undo offer's expiry waits. It waits while a mouse

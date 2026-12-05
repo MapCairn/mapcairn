@@ -10,7 +10,7 @@ import {
   ROUTE_CASING_LAYER_ID,
   ROUTE_LAYER_ID,
 } from "./directionsMapBinding";
-import type { AreaOutcome, RouteOutcome } from "./useDirections";
+import type { AreaOutcome, RouteOutcome } from "./directionsView";
 
 const LEG: RouteLeg = {
   type: "Feature",

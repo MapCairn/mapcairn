@@ -3,15 +3,15 @@
 import type { MapAdapter } from "@mapcairn/core";
 import type { MapReader } from "../controller/types";
 import type { DataLayers } from "../layers";
-import type { UseDirections, UseDraw, UseMeasure } from "../tools";
+import type { DirectionsView, DrawView, MeasureView } from "../tools";
 
 /** What {@link createMapReader} lends the controller, and from what. */
 export interface MapReaderInputs {
   /** Says a message, naming the map by its label. */
   readonly announce: MapReader["announce"];
-  readonly measure: Pick<UseMeasure, "addPoint" | "clear">;
-  readonly draw: Pick<UseDraw, "onMapClick" | "discardDraft">;
-  readonly directions: Pick<UseDirections, "addStop">;
+  readonly measure: Pick<MeasureView, "addPoint" | "clear">;
+  readonly draw: Pick<DrawView, "onMapClick" | "discardDraft">;
+  readonly directions: Pick<DirectionsView, "addStop">;
   readonly layers: Pick<DataLayers, "identifyAt" | "choose" | "cancelIdentify">;
   /** The map's adapter, or null while the engine is not there. */
   readonly adapter: MapAdapter | null;

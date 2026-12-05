@@ -598,6 +598,43 @@ describe("the way a path is matched", () => {
 
     expect(response.status).toBe(301);
   });
+
+  it.each([
+    [
+      "/Docs/guides/Public-API/",
+      "https://docs.mapcairn.com/guides/Public-API/",
+    ],
+    ["/DOCS", "https://docs.mapcairn.com/"],
+    ["//docs/x", "https://docs.mapcairn.com/x"],
+  ])(
+    "sends %s to the documentation site whatever the case of the prefix, keeping the case of the rest",
+    async (path, expected) => {
+      const response = await get(path);
+
+      expect(response.status).toBe(301);
+      expect(response.headers.get("Location")).toBe(expected);
+    },
+  );
+
+  it("carries the security headers on a redirect, so a visitor to a moved address learns HSTS", async () => {
+    const responses = [
+      await app().fetch(new Request("https://www.mapcairn.com/map")),
+      await get("/docs/guides/"),
+    ];
+
+    expect(
+      responses.map((response) => response.headers.get("Location")),
+    ).toEqual([
+      "https://mapcairn.com/map",
+      "https://docs.mapcairn.com/guides/",
+    ]);
+    for (const response of responses) {
+      expect(response.status).toBe(301);
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+        expect(response.headers.get(name), name).toBe(value);
+      }
+    }
+  });
 });
 
 describe("a path nobody serves", () => {

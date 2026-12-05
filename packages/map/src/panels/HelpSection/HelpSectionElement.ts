@@ -3,7 +3,7 @@
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
-import { isSitePath, isWebAddress } from "../../ui/linkAddress";
+import { isHostLink, isWebAddress } from "../../ui/linkAddress";
 import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
 import { type HeadingLevel, nextHeadingLevel } from "../Section/headingLevel";
 import { link, prose, subsection } from "../Section/Section.css";
@@ -21,7 +21,8 @@ import type { HelpContent, HelpSubsection } from "./helpContent";
  * topics of its `content` and, when the host gave one, the About block. It holds
  * no copy of its own: every word of `content` is looked up by its parent, and
  * the About block is the host's. The About links are drawn only for an address
- * that passes `isWebAddress` or `isSitePath` here, where they are written.
+ * that passes `isHostLink` (the home link) or `isWebAddress` (the link to
+ * another site) here, where they are written.
  */
 export class HelpSectionElement extends SectionElement {
   static override properties: PropertyDeclarations = {
@@ -87,7 +88,7 @@ export class HelpSectionElement extends SectionElement {
       ${subheadingTemplate(level, about.heading)}
       <p class=${prose}>${about.text}</p>
       ${
-        home && (isSitePath(home.href) || isWebAddress(home.href))
+        home && isHostLink(home.href)
           ? html`<p class=${prose}><a class=${link} href=${home.href}>${home.label}</a></p>`
           : nothing
       }

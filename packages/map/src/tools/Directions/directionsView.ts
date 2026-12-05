@@ -21,7 +21,7 @@ export type {
 } from "./directionsSession";
 
 /** What {@link readDirections} returns. */
-export interface UseDirections {
+export interface DirectionsView {
   /** Whether the host provides a routing service. Without one the tool is not offered. */
   readonly available: boolean;
   /** The stops, in order. */
@@ -65,7 +65,7 @@ export function readDirections(
   session: DirectionsSession,
   { stops, mode, state }: ReturnType<DirectionsSession["getSnapshot"]>,
   available: boolean,
-): UseDirections {
+): DirectionsView {
   return {
     available,
     stops,

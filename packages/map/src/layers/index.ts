@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 
+export * from "./dataLayers";
+export * from "./featureSelectionState";
 export * from "./identifyFeedback";
 export * from "./identifyStatus";
 export * from "./mapFeatures";
@@ -12,5 +14,3 @@ export type {
   SelectedEntry,
   ShownSelection,
 } from "./selectionResolve";
-export * from "./useDataLayers";
-export * from "./useFeatureSelection";

@@ -11,6 +11,7 @@ import { screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../elementTestUtils";
 import { definePrivateElements } from "../lit/elements";
+import type { DataLayerState } from "./dataLayers";
 import type { FeatureChoicesElement } from "./FeatureChoicesElement";
 import {
   type FeatureChoicesView,
@@ -18,7 +19,6 @@ import {
 } from "./featureChoicesView";
 import { hatchPrefix } from "./glyphGeometry";
 import * as styles from "./Layers.css";
-import type { DataLayerState } from "./useDataLayers";
 
 const tags = definePrivateElements();
 const messages = new FakeMessageCatalogue();

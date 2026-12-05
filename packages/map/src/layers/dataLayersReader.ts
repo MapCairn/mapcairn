@@ -3,6 +3,7 @@
 import type { LayerAttribution } from "@mapcairn/core";
 import { memoLast } from "../lit/memoLast";
 import { catalogueView } from "./catalogueView";
+import type { DataLayers } from "./dataLayers";
 import type { DataLayersSession } from "./dataLayersSession";
 import {
   choicesOf,
@@ -12,7 +13,6 @@ import {
   turnedOffOf,
   urlValueOf,
 } from "./dataLayersView";
-import type { DataLayers } from "./useDataLayers";
 
 /** The data layers as the interface reads them, for any reader. */
 export interface DataLayersReader {

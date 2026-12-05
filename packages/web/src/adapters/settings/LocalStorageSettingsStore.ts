@@ -218,7 +218,7 @@ export interface LocalStorageSettingsStoreOptions {
  *
  *   Every storage access is guarded. The values are held in memory as well, so
  *   when storage is blocked (Safari private mode, a "block all cookies"
- *   setting, a full quota, or no `window` while rendering on the server) the
+ *   setting, a full quota, or no `window` at all, as in a test that injects none) the
  *   store keeps working for the life of the page and `persistent` is false.
  *   A write that fails later flips `persistent` to false too.
  *

@@ -37,7 +37,7 @@ export const ALLOW_LIST = [
   },
   {
     rule: "logical-property",
-    file: "packages/map/src/host/MapView.css.ts",
+    file: "packages/map/src/host/mapRegion.css.ts",
     contains: "translateX(",
     reason:
       "A keyframes rule cannot carry a selector. The sweep is written twice (slide, slideRtl) and the loading bar picks the second under a right-to-left page.",

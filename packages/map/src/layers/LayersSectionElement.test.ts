@@ -18,6 +18,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { elementHost } from "../panels/Section/Section.css";
 import { CatalogueStatusElement } from "./CatalogueStatusElement";
+import type { DataLayers } from "./dataLayers";
 import { FeatureCardElement } from "./FeatureCardElement";
 import { FeatureChoicesElement } from "./FeatureChoicesElement";
 import { LayerItemElement } from "./LayerItemElement";
@@ -33,7 +34,6 @@ import type {
 } from "./layerTypes";
 import type { RevealGeometry } from "./reveal";
 import { TurnOffRowElement } from "./TurnOffRowElement";
-import type { DataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const MINUTE = 60_000;

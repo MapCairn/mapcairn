@@ -303,8 +303,6 @@ export function mountMapCairn(
       }
       if (update.theme !== undefined) {
         assertTheme(update.theme);
-      }
-      if (update.theme !== undefined) {
         services.settings.set({ theme: update.theme });
       }
       if (update.basemap !== undefined) {

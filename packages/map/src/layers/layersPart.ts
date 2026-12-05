@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+
+import type { DataLayers } from "./dataLayers";
 import type { LayersInputs } from "./layersBinding";
 import { DEFAULT_FORMATTERS } from "./selectionSession";
-import type { DataLayers } from "./useDataLayers";
 
 /**
  * What the Layers section is drawn from, as its caller holds it: the layers

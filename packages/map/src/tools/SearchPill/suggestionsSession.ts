@@ -125,7 +125,7 @@ interface Key {
  * that suggestions are unavailable and Enter still works. It announces again
  * only after a request has worked in between. Counts go out politely.
  *
- * Nothing here reads React or the DOM, and nothing runs at import.
+ * Nothing here reads the DOM, and nothing runs at import.
  */
 export function createSuggestionsSession(
   inputs: SuggestionsSessionInputs,

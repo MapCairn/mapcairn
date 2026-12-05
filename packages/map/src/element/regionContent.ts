@@ -18,8 +18,8 @@ import {
   createDirectionsBinding,
   type DirectionsBinding,
 } from "../tools/Directions/directionsMapBinding";
+import type { DirectionsOutcome } from "../tools/Directions/directionsView";
 import { freeCentrePixelFor } from "../tools/Directions/freeCentreTarget";
-import type { DirectionsOutcome } from "../tools/Directions/useDirections";
 import type { Announce } from "../ui/LiveRegion";
 import {
   createMapBindings,

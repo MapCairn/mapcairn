@@ -32,12 +32,12 @@ import { identifyStatusProps } from "../layers/identifyStatus";
 import { mapKeyContent } from "../layers/mapKeyContent";
 import { memoLast } from "../lit/memoLast";
 import type {
+  DirectionsView,
+  DrawView,
+  LocateView,
+  MeasureView,
   SearchPillProps,
   TourCardProps,
-  UseDirections,
-  UseDraw,
-  UseLocate,
-  UseMeasure,
 } from "../tools";
 import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
 import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
@@ -162,10 +162,10 @@ export interface ChromeSlotInputs {
   readonly suggestionProvider: SuggestionProvider | undefined;
   readonly focus: FocusTargets;
   readonly layers: DataLayers;
-  readonly measure: UseMeasure;
-  readonly draw: UseDraw;
-  readonly directions: UseDirections;
-  readonly locate: UseLocate;
+  readonly measure: MeasureView;
+  readonly draw: DrawView;
+  readonly directions: DirectionsView;
+  readonly locate: LocateView;
   /** Where the pointer is over the map, or null when it is not. */
   readonly cursor: LatLng | null;
   /** Says the pointer has left the map and the readout. */
@@ -188,15 +188,6 @@ export interface ChromeSlotInputs {
 }
 
 export type { BottomCentreUse };
-
-/**
- * The key a use is drawn under in the bottom centre: a banner's own key, so a
- * different banner is drawn afresh in place of the last, and the kind for a
- * toolbar or the lookup's status, which stay while they are in use.
- */
-export function bottomCentreKey(use: BottomCentreUse): string {
-  return use.kind === "banner" ? use.banner.key : use.kind;
-}
 
 /**
  * What each slot of one mounted map's chrome is given. A part whose values
@@ -336,7 +327,7 @@ function bottomCentreOf(
 
 /** The credits a map shows: the layers', and the routing provider's while a route is drawn. */
 export function creditsOf(inputs: {
-  readonly directions: UseDirections;
+  readonly directions: DirectionsView;
   readonly routingCredits: unknown;
   readonly messages: MessageCatalogue;
   readonly layers: DataLayers;
@@ -352,7 +343,7 @@ export function creditsOf(inputs: {
 
 /**
  * What each slot of one mounted map's chrome is given, from what the owner
- * read. It is a plain function: it reads no hook, no context and no DOM.
+ * read. It is a plain function: it reads only what it is given, and no DOM.
  */
 export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
   const {

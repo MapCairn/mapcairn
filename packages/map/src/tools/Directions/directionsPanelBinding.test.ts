@@ -12,11 +12,13 @@ import {
   createDirectionsPanelBinding,
   type DirectionsPanelInputs,
 } from "./directionsPanelBinding";
-import type { UseDirections } from "./useDirections";
+import type { DirectionsView } from "./directionsView";
 
 const PARIS: LatLng = { lat: 48.8566, lng: 2.3522 };
 
-function fakeDirections(overrides: Partial<UseDirections> = {}): UseDirections {
+function fakeDirections(
+  overrides: Partial<DirectionsView> = {},
+): DirectionsView {
   return {
     stops: [],
     mode: "drive",
@@ -33,7 +35,7 @@ function fakeDirections(overrides: Partial<UseDirections> = {}): UseDirections {
     cancel: vi.fn(),
     clear: vi.fn(),
     ...overrides,
-  } as UseDirections;
+  } as DirectionsView;
 }
 
 function inputs(
@@ -163,7 +165,7 @@ describe("createDirectionsPanelBinding", () => {
     expect(after.status).not.toBe(before.status);
   });
 
-  it.each<[string, Partial<UseDirections>, LatLng | null]>([
+  it.each<[string, Partial<DirectionsView>, LatLng | null]>([
     [
       "the stops change",
       { stops: [{ id: "a", position: PARIS, label: "Paris" }] },
@@ -193,7 +195,7 @@ describe("createDirectionsPanelBinding", () => {
       directions: {
         ...first.directions,
         state: { status: "loading", request: "route" },
-      } as UseDirections,
+      } as DirectionsView,
     });
     expect(loading.status).not.toBe(miles.status);
   });

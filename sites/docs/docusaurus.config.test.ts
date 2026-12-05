@@ -5,7 +5,14 @@ import config from "./docusaurus.config";
 import { docsMissingFromSidebar, sidebarDocIds } from "./scripts/docChecks";
 import { SDK_VERSION } from "./scripts/sdkVersion";
 import { sidebar } from "./sidebars";
-import { BASE_URL, SITE_ORIGIN } from "./src/siteConfig";
+import {
+  BASE_URL,
+  SHARE_IMAGE_ALT,
+  SHARE_IMAGE_HEIGHT,
+  SHARE_IMAGE_URL,
+  SHARE_IMAGE_WIDTH,
+  SITE_ORIGIN,
+} from "./src/siteConfig";
 
 describe("docusaurus.config", () => {
   it("fails the build on a broken link, anchor or Markdown link, and on a duplicate route", () => {
@@ -36,6 +43,22 @@ describe("docusaurus.config", () => {
       `checked against <code>@mapcairn/sdk</code> ${SDK_VERSION}`,
     );
     expect(footer.copyright).not.toContain("%sdkVersion%");
+  });
+
+  it("gives every page the reference site's share image, with its size and alt text", () => {
+    const { image, metadata } = config.themeConfig as {
+      image: string;
+      metadata: Array<Record<string, string>>;
+    };
+    expect(image).toBe(SHARE_IMAGE_URL);
+    expect(metadata).toEqual(
+      expect.arrayContaining([
+        { property: "og:image:width", content: String(SHARE_IMAGE_WIDTH) },
+        { property: "og:image:height", content: String(SHARE_IMAGE_HEIGHT) },
+        { property: "og:image:alt", content: SHARE_IMAGE_ALT },
+        { name: "twitter:image:alt", content: SHARE_IMAGE_ALT },
+      ]),
+    );
   });
 
   it("holds no third-party plugin, theme, script or client module of its own", () => {

@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import { FakeFileSaver } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
+import type { DataLayers } from "./dataLayers";
 import { type LayersPartValues, layersPart } from "./layersPart";
 import { DEFAULT_FORMATTERS } from "./selectionSession";
-import type { DataLayers } from "./useDataLayers";
 
 const LAYERS = {} as DataLayers;
 

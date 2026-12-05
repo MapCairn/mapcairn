@@ -42,9 +42,9 @@ function definedEntries(
  * {@link Services}; nothing else in the app constructs an adapter.
  *
  * @remarks Returns a fresh object on every call and keeps no module-level
- *   state, so tests and server renders never share services. Safe to call
- *   while rendering on the server: adapters touch no browser API until they
- *   are used, and tolerate its absence.
+ *   state, so each page and each test gets its own services. Only the pages'
+ *   browser entries call it; the adapters read their browser API through
+ *   guarded getters, so a test with no window can build them too.
  *
  *   In builds whose Vite mode is not `production` (development, tests, the
  *   `e2e` mode), the result is merged with the services a browser test puts
@@ -76,8 +76,8 @@ export function createServices(options: CreateServicesOptions = {}): Services {
     url: new BrowserUrlState(),
     theme: new BrowserThemeSource(),
     // The server renders the default language, and the browser's first render
-    // matches it; `useMessages` then swaps in the language the person's
-    // setting or browser resolves to, through `languages`.
+    // matches it; the message store (`createMessageStore`) then swaps in the
+    // language the person's setting or browser resolves to, through `languages`.
     messages: ENGLISH,
     preferences: new BrowserDevicePreferences(),
     layers: createHostLayerCatalogue(),

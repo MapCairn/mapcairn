@@ -13,8 +13,8 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { inEnglish } from "../ui/LiveRegion/englishAnnounce";
+import type { DataLayerState } from "./dataLayers";
 import { mapKeyBlocks } from "./mapKeyBlocks";
-import type { DataLayerState } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const catalogue = new FakeMessageCatalogue();
