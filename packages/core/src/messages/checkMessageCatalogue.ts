@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { optionalPlaceholdersOf } from "./optionalPlaceholders";
 import { parsePluralForms, pluralFormsOf } from "./pluralForms";
 
 /**
@@ -12,6 +13,8 @@ import { parsePluralForms, pluralFormsOf } from "./pluralForms";
  *   exactly the `{name}` placeholders the English value has across all its
  *   forms. A plural category does not cover the same numbers in every
  *   language (Russian "one" also covers 21), so no form may leave one out.
+ *   The exception is `{how}` in `tools.directions.routeSummary`, which the
+ *   English text leaves unused and a translation may use.
  * - `pluralForms`: the forms of a plural key's value are not the categories
  *   `Intl.PluralRules` gives for the language, or its braces or bars cannot
  *   be read.
@@ -82,15 +85,24 @@ function formsByCategory(value: string): Forms {
   return pluralFormsOf(value) ?? asText(value);
 }
 
-/** The `{name}` placeholders in `forms` together, sorted and joined. */
-function placeholdersIn(forms: Iterable<string>): string {
-  const names = new Set<string | undefined>();
+/**
+ * The `{name}` placeholders in `forms` together, without the `optional` ones,
+ * sorted and joined.
+ */
+function placeholdersIn(
+  forms: Iterable<string>,
+  optional: readonly string[],
+): string {
+  const names = new Set<string>();
   for (const form of forms) {
     for (const match of form.matchAll(PLACEHOLDER)) {
-      names.add(match[1]);
+      names.add(match[1] ?? "");
     }
   }
-  return [...names].sort().join();
+  return [...names]
+    .filter((name) => !optional.includes(name))
+    .sort()
+    .join();
 }
 
 /** A form as it is compared with English: no case, no surrounding space. */
@@ -102,10 +114,14 @@ function hasEmptyForm(forms: Forms): boolean {
   return [...forms.values()].some((form) => normalised(form) === "");
 }
 
-function hasOtherPlaceholders(forms: Forms, english: Forms): boolean {
-  const expected = placeholdersIn(english.values());
+function hasOtherPlaceholders(
+  forms: Forms,
+  english: Forms,
+  optional: readonly string[],
+): boolean {
+  const expected = placeholdersIn(english.values(), optional);
   return [...forms.values()].some(
-    (form) => placeholdersIn([form]) !== expected,
+    (form) => placeholdersIn([form], optional) !== expected,
   );
 }
 
@@ -167,6 +183,7 @@ function isCopied(forms: Forms, english: Forms): boolean {
  * key is `plural`.
  */
 function formProblems(
+  key: string,
   forms: Forms,
   englishForms: Forms,
   value: string,
@@ -177,7 +194,7 @@ function formProblems(
   if (hasEmptyForm(forms)) {
     found.push("emptyForm");
   }
-  if (hasOtherPlaceholders(forms, englishForms)) {
+  if (hasOtherPlaceholders(forms, englishForms, optionalPlaceholdersOf(key))) {
     found.push("placeholders");
   }
   if (plural && hasWrongPluralForms(value, categories)) {
@@ -252,6 +269,7 @@ export function checkMessageCatalogue(
     const forms = read(value);
     const englishForms = read(englishValue);
     for (const problem of formProblems(
+      key,
       forms,
       englishForms,
       value,
