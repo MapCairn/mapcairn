@@ -341,18 +341,24 @@ export function creditsOf(inputs: {
     : inputs.layers.credits;
 }
 
+/** The slots that read the view and the pointer, which a pan, a zoom or a pointer move changes while nothing else does. */
+export type ViewSlots = Pick<
+  ChromeSlots,
+  "endStack" | "bottomStart" | "bottomEnd"
+>;
+
 /**
- * What each slot of one mounted map's chrome is given, from what the owner
- * read. It is a plain function: it reads only what it is given, and no DOM.
+ * The end stack, the readout and the credits, from what the owner read. A pan
+ * or a zoom changes only the view, and a pointer move only the cursor, so the
+ * chrome asks for these three again without building the rest.
  */
-export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
+export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
   const {
     controller,
     state,
     tools,
     map,
     messages,
-    announce,
     reducedMotion,
     finePointer,
     words,
@@ -361,34 +367,7 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
   } = inputs;
   const hasMapOptions = tools.has("map-options");
   const { measuring, drawing } = state;
-  const { card } = tour;
-  const showPick = (result: SearchResult) => {
-    if (map.adapter) {
-      showResult(map.adapter, result);
-    }
-  };
   return {
-    tour: card ? (chrome) => ({ ...card, hidden: chrome.tourHidden }) : null,
-    mapKey: inputs.hasLayers
-      ? (chrome) => ({
-          content: words.key,
-          idPrefix: ids.key,
-          viewport: { width: chrome.width, height: chrome.height },
-        })
-      : undefined,
-    topStart: tools.has("search")
-      ? {
-          content: words.search,
-          messages,
-          announce,
-          searchProvider: inputs.searchProvider,
-          suggestionProvider: inputs.suggestionProvider,
-          focus: inputs.focus,
-          onSelect: showPick,
-          onFocus: controller.searchFocused,
-          onBlur: controller.searchBlurred,
-        }
-      : undefined,
     endStack: (chrome) => ({
       availableHeight: endStackHeightOf(chrome),
       focus: inputs.focus,
@@ -445,6 +424,45 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
       onUserZoom: map.onUserZoom,
       introHeld: tour.holdsCredits,
     },
+  };
+}
+
+/**
+ * What each slot of one mounted map's chrome is given, from what the owner
+ * read. It is a plain function: it reads only what it is given, and no DOM.
+ */
+export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
+  const { controller, tools, map, messages, announce, words, tour, ids } =
+    inputs;
+  const { card } = tour;
+  const showPick = (result: SearchResult) => {
+    if (map.adapter) {
+      showResult(map.adapter, result);
+    }
+  };
+  return {
+    tour: card ? (chrome) => ({ ...card, hidden: chrome.tourHidden }) : null,
+    mapKey: inputs.hasLayers
+      ? (chrome) => ({
+          content: words.key,
+          idPrefix: ids.key,
+          viewport: { width: chrome.width, height: chrome.height },
+        })
+      : undefined,
+    topStart: tools.has("search")
+      ? {
+          content: words.search,
+          messages,
+          announce,
+          searchProvider: inputs.searchProvider,
+          suggestionProvider: inputs.suggestionProvider,
+          focus: inputs.focus,
+          onSelect: showPick,
+          onFocus: controller.searchFocused,
+          onBlur: controller.searchBlurred,
+        }
+      : undefined,
+    ...viewSlots(inputs),
     bottomCentre: bottomCentreOf(inputs),
   };
 }

@@ -6,6 +6,7 @@ import { mapKeyPart } from "../../layers/mapKeyPart";
 import { ComposedElements } from "../../lit/composedElements";
 import type { LeafElements, LeafPart } from "../../lit/leafPart";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
+import { setClassNameIfChanged } from "../../lit/writeIfChanged";
 import type { DrawToolbarElement } from "../../tools/DrawToolbar/DrawToolbarElement";
 import { defineDrawToolbar } from "../../tools/DrawToolbar/DrawToolbarElement";
 import { drawToolbarPart } from "../../tools/DrawToolbar/drawToolbarPart";
@@ -269,7 +270,7 @@ export class MapChromeElement extends PrivateElement {
       LEAF_TAGS[part.element],
     );
     if (part.className) {
-      element.className = part.className;
+      setClassNameIfChanged(element, part.className);
     }
     part.configure(element, props);
     this.#drawn.push(element);
