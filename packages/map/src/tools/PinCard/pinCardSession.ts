@@ -113,8 +113,7 @@ export function snapshotAt(
  * The state of one pin card: the address lookup and the copy of the
  * coordinates. A lookup has its own `AbortController`, aborted by a newer
  * lookup, by `reset` and by `dispose`; a lookup or a copy that was dropped
- * never changes the snapshot or says anything. Nothing here reads React or the
- * DOM.
+ * never changes the snapshot or says anything. Nothing here reads the DOM.
  */
 export function createPinCardSession(
   inputs: PinCardSessionInputs,

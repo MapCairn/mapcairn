@@ -104,16 +104,6 @@ export function mount(
   return mountMapCairn(element, options, testDefaults(dependencies), slots);
 }
 
-/** Mounts a map with the nodes an element lends it, and remembers it. */
-export function mountWithSlots(
-  element: HTMLElement,
-  tools: Harness,
-  options: MapCairnOptions,
-  slots: HostSlots,
-): MapHandle {
-  return remember(mount(element, options, tools.dependencies, slots));
-}
-
 /** Dependencies that draw with the fake engine and record what they make. */
 export function harness(
   factory?: (onCreate: (adapter: FakeMapAdapter) => void) => MapAdapterFactory,

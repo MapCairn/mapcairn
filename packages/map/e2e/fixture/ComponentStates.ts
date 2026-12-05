@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { ReadingDirection } from "@mapcairn/core";
 import { render, type TemplateResult } from "lit";
-import { pageReadingDirection } from "../../src/hooks/readingDirection";
+import { pageReadingDirection } from "../../src/element/readingDirection";
 import {
   ARROW_U_UP_LEFT_ICON,
   COPY_ICON,

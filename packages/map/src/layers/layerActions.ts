@@ -14,10 +14,10 @@ import {
   type MessageCatalogue,
   resolveText,
 } from "@mapcairn/core";
+import type { DataLayers } from "./dataLayers";
 import { dayChange } from "./dayChange";
 import { featureFile, type SaveOutcome, saveOutcome } from "./featureFile";
 import type { DataLayerState } from "./layerTypes";
-import type { DataLayers } from "./useDataLayers";
 
 /** The length of the day at the start of an ISO date and time, `YYYY-MM-DD`. */
 const DAY_LENGTH = 10;

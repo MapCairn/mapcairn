@@ -10,7 +10,7 @@ function sameMembers<State extends object>(a: State, b: State): boolean {
 
 /**
  * A state worked out by `read`, kept until a `refresh` finds a member that
- * changed, so it can be read with React's `useSyncExternalStore`.
+ * changed, so a reader can tell by identity whether it changed.
  *
  * @remarks `subscribe` only adds the listener: it starts nothing and never
  *   calls it, so a listener that throws cannot leave `subscribe` half done

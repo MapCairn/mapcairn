@@ -13,7 +13,6 @@ import {
 import { visuallyHidden } from "../ui/VisuallyHidden/VisuallyHidden.css";
 import { landmarkName } from "./landmarkName";
 import { createLongPress, type MapLongPressEvent } from "./longPress";
-import * as styles from "./MapView.css";
 import {
   createMapEngineSession,
   type MapEngineInputs,
@@ -24,6 +23,7 @@ import {
   keyboardInstructions,
   runKeyAction,
 } from "./mapKeys";
+import * as styles from "./mapRegion.css";
 import { createPointerPosition } from "./pointerPosition";
 
 /** The pointer shown over the map: grab for panning, crosshair while measuring. */
@@ -133,7 +133,7 @@ const LOADING_TEST_ID = "map-loading";
  * - Keyboard and long-press are implemented here once, against the adapter;
  *   the engine's own key handling is turned off.
  * - No style attributes are written, so it works under `style-src 'self'`.
- * - It owns no React: `update` takes the latest of everything the owner knows,
+ * - `update` takes the latest of everything the owner knows,
  *   and the engine's own changes reach it through the session.
  *
  * @param config What stays the same for the life of the region.

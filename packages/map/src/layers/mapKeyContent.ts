@@ -6,8 +6,8 @@ import {
   type LegendEntry,
   type MessageCatalogue,
 } from "@mapcairn/core";
+import type { DataLayerState } from "./dataLayers";
 import { type MapKeyBlock, mapKeyBlocks } from "./mapKeyBlocks";
-import type { DataLayerState } from "./useDataLayers";
 
 /** How many layers' glyphs the minimised chip shows; the count says the rest. */
 export const MAP_KEY_STRIP_LIMIT = 3;

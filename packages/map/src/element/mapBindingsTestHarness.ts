@@ -13,16 +13,16 @@ import type {
   MessageCatalogue,
   UnitSystem,
 } from "@mapcairn/core";
+import type { DataLayers } from "../layers/dataLayers";
 import { createDataLayersReader } from "../layers/dataLayersReader";
 import { createDataLayersSession } from "../layers/dataLayersSession";
 import { DEFAULT_FORMATTERS } from "../layers/selectionSession";
-import type { DataLayers } from "../layers/useDataLayers";
 import { createDrawReader } from "../tools/DrawToolbar/drawReader";
 import { createDrawSession } from "../tools/DrawToolbar/drawSession";
-import type { UseDraw } from "../tools/DrawToolbar/useDraw";
+import type { DrawView } from "../tools/DrawToolbar/drawView";
 import { createMapBindings, type MapBindingsInputs } from "./mapBindings";
 
-const NO_HANDLES: UseDraw["handles"] = [];
+const NO_HANDLES: DrawView["handles"] = [];
 const noop = () => undefined;
 
 /** What {@link mountLayersBinding} is given. */
@@ -118,7 +118,7 @@ export interface MountDrawBindingOptions {
 /** A draw session connected to an engine by the real bindings, and what a test does to it. */
 export interface MountedDrawBinding {
   /** The tool's state and every action on it, read as the interface reads it. */
-  readonly draw: () => UseDraw;
+  readonly draw: () => DrawView;
   /** Stops the bindings and the session, as the map leaving the page does. */
   readonly unmount: () => void;
 }

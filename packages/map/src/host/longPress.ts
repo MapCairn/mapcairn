@@ -76,7 +76,7 @@ interface Press {
  *
  * @remarks Android raises `contextmenu` during a touch long-press as well, so a
  *   press fires at most once whichever comes first. Only the primary button
- *   starts a timed press. It holds no React and no DOM of its own: `source` is
+ *   starts a timed press. It holds no DOM of its own: `source` is
  *   read each time something needs it, so it may change between events.
  *
  * @param source Reads the host, the adapter and the callback when they are used.

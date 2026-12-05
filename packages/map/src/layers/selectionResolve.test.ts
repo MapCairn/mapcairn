@@ -11,6 +11,7 @@ import {
   samplePoint,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
+import type { DataLayerState } from "./dataLayers";
 import {
   reconcileSnapshots,
   refsOfRemovedLayers,
@@ -18,7 +19,6 @@ import {
   type SelectionSnapshots,
   selectableRefs,
 } from "./selectionResolve";
-import type { DataLayerState } from "./useDataLayers";
 
 const FEED = SAMPLE_FEED_LAYER.id;
 const ALERTS = SAMPLE_ALERT_LAYER.id;

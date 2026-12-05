@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { UseDraw } from "../../tools/DrawToolbar";
+import type { DrawView } from "../../tools/DrawToolbar";
 import type { ShapesInputs } from "./shapesBinding";
 
 /**
@@ -9,7 +9,7 @@ import type { ShapesInputs } from "./shapesBinding";
  */
 export interface ShapesPartValues extends Omit<ShapesInputs, "draw"> {
   /** The drawing, from `createDrawReader`. */
-  readonly draw: UseDraw | undefined;
+  readonly draw: DrawView | undefined;
 }
 
 /** What the Shapes section is drawn from, for the drawing in `values`, or nothing without one. */

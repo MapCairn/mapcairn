@@ -40,3 +40,13 @@ export function isSitePath(href: string): boolean {
   }
   return /^\/(?![/\\])/.test(href);
 }
+
+/**
+ * Whether `href` is either kind of address a host may supply for a link to its
+ * own page: a web address ({@link isWebAddress}) or a path on its own site
+ * ({@link isSitePath}). A link that may only leave the site checks
+ * `isWebAddress` alone.
+ */
+export function isHostLink(href: string): boolean {
+  return isSitePath(href) || isWebAddress(href);
+}

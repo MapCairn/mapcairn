@@ -45,7 +45,7 @@ export interface PointerPosition {
  * readout's `onCursorLeave`; a host that shows the position in a
  * readout of its own clears it when the pointer leaves that readout.
  *
- * @remarks It holds no React: `source` is read each time something needs it.
+ * @remarks `source` is read each time something needs it.
  *   A leave event's `relatedTarget` must be the browser's own, because a
  *   framework's leave event may name an element above what a private element
  *   draws.

@@ -6,9 +6,9 @@ import {
   type MessageCatalogue,
   resolveText,
 } from "@mapcairn/core";
+import type { SelectedFeature } from "./dataLayers";
 import { featureTitle } from "./featureTitle";
 import { featureGlyphSpec, type GlyphSpec } from "./glyphSpec";
-import type { SelectedFeature } from "./useDataLayers";
 
 /** The largest radius a row's glyph is drawn at, in CSS pixels, so it fits the row. */
 export const CHOICE_GLYPH_MAX_RADIUS = 8;

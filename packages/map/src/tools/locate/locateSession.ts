@@ -83,7 +83,7 @@ const IDLE: LocateSnapshot = {
  * request, by `cancel` and by `dispose`; an aborted request never changes the
  * snapshot or announces anything. A fix is announced politely; an error is
  * announced assertively unless `announceErrors` says the app shows it itself.
- * Nothing here reads React or the DOM.
+ * Nothing here reads the DOM.
  */
 export function createLocateSession(
   inputs: LocateSessionInputs,

@@ -11,7 +11,7 @@ export type { MeasureMode } from "./measureSession";
 export { MEASURE_ANNOUNCE_DELAY_MS } from "./measureSession";
 
 /** What {@link readMeasure} returns. */
-export interface UseMeasure {
+export interface MeasureView {
   /** Whether the points make an open line (`distance`) or a closed area (`area`). */
   readonly mode: MeasureMode;
   /** The vertices, in the order they were added. */
@@ -48,7 +48,7 @@ export function readMeasure(
   snapshot: ReturnType<MeasureSession["getSnapshot"]>,
   units: UnitSystem,
   messages: MessageCatalogue,
-): UseMeasure {
+): MeasureView {
   return {
     ...snapshot,
     readout: measureReadout(snapshot, units, messages),

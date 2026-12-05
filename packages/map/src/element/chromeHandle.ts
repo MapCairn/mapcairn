@@ -21,9 +21,14 @@ import type { DataLayers } from "../layers";
 import { createIdentifyFeedback } from "../layers/identifyFeedback";
 import type { PrivateElementTags } from "../lit/privateElements";
 import type { SheetPartServices } from "../panels";
-import type { UseDirections, UseDraw, UseLocate, UseMeasure } from "../tools";
+import type {
+  DirectionsView,
+  DrawView,
+  LocateView,
+  MeasureView,
+} from "../tools";
+import type { DirectionsServiceReads } from "../tools/Directions/directionsServices";
 import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
-import type { DirectionsServiceReads } from "../tools/Directions/useDirectionsServices";
 import type { Announce } from "../ui";
 import {
   type ChromeSlotInputs,
@@ -92,10 +97,10 @@ export interface MountedChromeLive {
   /** What the chrome session says now. */
   readonly chromeState: ChromeState;
   readonly layers: DataLayers;
-  readonly measure: UseMeasure;
-  readonly draw: UseDraw;
-  readonly directions: UseDirections;
-  readonly locate: UseLocate;
+  readonly measure: MeasureView;
+  readonly draw: DrawView;
+  readonly directions: DirectionsView;
+  readonly locate: LocateView;
   /** Where the pointer is over the map, or null when it is not. */
   readonly cursor: ChromeSlotInputs["cursor"];
   readonly sheetReads: {
