@@ -18,6 +18,7 @@ import {
   reactImportsIn,
   reactInBuiltFile,
   reactManifestEntries,
+  UNREADABLE_SCRIPT,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/noReact.mjs";
 import {
@@ -152,6 +153,10 @@ describe("reactInBuiltFile", () => {
         "x.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.H=null;",
       ),
     ).toEqual(["a bundled copy of React (its internals)"]);
+  });
+
+  it("reports a script that cannot be parsed instead of throwing", () => {
+    expect(reactInBuiltFile("export const = ;")).toEqual([UNREADABLE_SCRIPT]);
   });
 
   it("finds nothing in a script that only has the word in text or a package that is not React", () => {

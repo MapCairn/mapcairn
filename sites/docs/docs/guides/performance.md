@@ -20,11 +20,11 @@ What a MapCairn page costs to load, measured on the reference site's product pag
 
 ## How it was measured
 
-Lighthouse 13.4.1 against the production build served as CI serves it (`npm run preview -w @mapcairn/web`), mobile (the CI preset) and desktop, three runs each, medians. The local machine is slower than Lighthouse's reference device, so compare states, not machines. The figures below are the production build of the current branch, with accessibility, best practices and SEO at 100 on every page (the first mobile run of `/map` was a cold start that scored 28; the other two scored 62 and 63):
+Lighthouse 13.4.1 against the production build served as CI serves it (`npm run preview -w @mapcairn/web`), mobile (the CI preset) and desktop, three runs each, medians. The local machine is slower than Lighthouse's reference device, so compare states, not machines. The figures below are the production build with the browser bundle as `@mapcairn/sdk` ships it, with accessibility, best practices and SEO at 100 on every page (the three mobile runs of `/map` scored 54, 61 and 62):
 
 | Page and form factor | Performance | LCP    | TBT    | CLS |
 | -------------------- | ----------- | ------ | ------ | --- |
-| `/map`, mobile       | 62          | 15.0 s | 102 ms | 0   |
+| `/map`, mobile       | 61          | 15.0 s | 112 ms | 0   |
 | `/map`, desktop      | 84          | 2.7 s  | 0 ms   | 0   |
 | `/`, mobile          | 99          | 2.0 s  | 0 ms   | 0   |
 
@@ -81,7 +81,7 @@ The engine and its worker are 486,284 of that (64%) and cannot be made smaller b
 
 What shapes the figure:
 
-- Nothing safe was found to remove. The engine and its worker are fixed. The tour is in the bundle because a page may pass `tour` steps; the clipboard stand-in is about 0.4 KB and the search and location stand-ins about 1.5 KB each; the layer definition checks run on every page's layers. The readers of GeoJSON, GPX, KML, CSV and WKT files are about 5.5 KB gzipped, and could load after a file is chosen, because a page of the bundle gives the map no file opener. They stay in the first load: a chunk fetched at the first import would fail on a connection that has gone since the page loaded, where an import works today, and a field tool must not lose that for 4.7 KB.
+- Nothing in the bundle is safe to remove. The engine and its worker are fixed. The tour is there because a page may pass `tour` steps; the clipboard stand-in is about 0.4 KB and the search and location stand-ins about 1.5 KB each; the layer definition checks run on every page's layers. The readers of GeoJSON, GPX, KML, CSV and WKT files stay in the first load, though a page of the bundle gives the map no file opener: loading them when a file is first imported would make an import fail on a connection that has gone since the page loaded.
 - Source maps are the weight of `@mapcairn/map`. Its tarball has 322 scripts and 321 source maps. The maps are 1.75 MB unpacked and 614 kB gzipped file by file, of which the embedded sources (`sourcesContent`) are the larger part: without them the maps would be about 160 kB gzipped file by file. The tarballs ship them on purpose, so a debugger shows the source (`docs/guides/releasing.md`).
 
 The first load, the bundle in the tarball and `map` have ceilings at the measured size plus 1%, rounded up to the next 1,000. The engine and worker group, and the other builds the consumer check budgets, keep their larger margins, so that a new version of the engine or a small growth in `core` or the adapter does not fail them.
@@ -131,7 +131,7 @@ Accessibility, best practices and SEO are asserted at 1 and fail the run. Perfor
 
 ### The map page
 
-On `/map`: mobile 62 and desktop 84 ("How it was measured"). The same build has moved by ten points on one machine under load, so a difference of a few points between two builds is noise. Preloading the basemap style, a merged stylesheet, the font preload and removing the preloads did not separate from it.
+On `/map`: mobile 61 and desktop 84 ("How it was measured"). The same build has moved by ten points on one machine under load, so a difference of a few points between two builds is noise. Preloading the basemap style, a merged stylesheet, the font preload and removing the preloads did not separate from it.
 
 What the mobile score is made of: layout shift (25%) and total blocking time (30%) score full marks, while first contentful paint (10%) and largest contentful paint (25%) score near 0. First contentful paint is far later in the simulation than as observed, because the simulation counts every script and stylesheet requested before the first paint over the 1.6 Mbit/s link, the same effect as on the product page. The largest contentful paint element is the welcome card's paragraph.
 

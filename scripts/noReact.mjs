@@ -193,6 +193,9 @@ export function reactImportsIn(source) {
   ];
 }
 
+/** What `reactInBuiltFile` reports for a file it could not parse, which it could not judge. */
+export const UNREADABLE_SCRIPT = "could not be read as a script";
+
 /**
  * The marks a bundled copy of React leaves in a built script, whose import
  * is gone: the symbol of its elements, and the internals object that
@@ -219,6 +222,18 @@ const REACT_BUNDLE_MARKS = [
  * @returns {string[]} A specifier such as `react`, or `a bundled copy of React (...)`.
  */
 export function reactInBuiltFile(source) {
+  try {
+    return reactFoundIn(source);
+  } catch {
+    return [UNREADABLE_SCRIPT];
+  }
+}
+
+/**
+ * @param {string} source The text of a script or declaration file.
+ * @returns {string[]} What `reactInBuiltFile` reports, but throws on text that does not parse.
+ */
+function reactFoundIn(source) {
   const marks = REACT_BUNDLE_MARKS.flatMap(({ pattern, label }) => {
     const found = pattern.exec(source);
     return found === null ? [] : [`a bundled copy of React (${label(found)})`];

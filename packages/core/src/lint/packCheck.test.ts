@@ -127,6 +127,27 @@ describe("a package that holds React", () => {
     expect(found[0]).toContain("a bundled copy of React");
   });
 
+  it("names a packed declaration that imports React or references its types", () => {
+    const declarations = (text: string) =>
+      problems(GOOD_FILES, {}, 1000, {
+        "dist/index.js.map": sourceMap(),
+        "dist/index.d.ts": text,
+      });
+    const imported = declarations('import type { ReactNode } from "react";');
+    expect(imported).toHaveLength(1);
+    expect(imported[0]).toContain("dist/index.d.ts");
+    expect(imported[0]).toContain("react");
+    const referenced = declarations('/// <reference types="react" />\n');
+    expect(referenced).toHaveLength(1);
+    expect(referenced[0]).toContain("dist/index.d.ts");
+    expect(declarations('import type { Lit } from "lit";')).toEqual([]);
+  });
+
+  it("says a packed script that cannot be parsed could not be read, without a stack trace", () => {
+    const found = withScript("export const = ;");
+    expect(found).toEqual(["dist/index.js: could not be read as a script"]);
+  });
+
   it("names a packed manifest that lists React as a dependency or a peer", () => {
     const found = problems(GOOD_FILES, {
       dependencies: { react: "^19.0.0" },
