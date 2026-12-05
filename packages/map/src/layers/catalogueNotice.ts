@@ -103,7 +103,7 @@ function readyNotice({
  * The one message a catalogue transition makes, or null for silence. Each
  * state is said once, when it is entered: "Loading layers" only while a layer
  * named by the link is waiting, a failed load or refresh assertively and on
- * its own, and a new list as one composed message. Pure, so the hook can keep
+ * its own, and a new list as one composed message. Pure, so a session can keep
  * it in its state and say it once from an effect.
  */
 export function catalogueNotice(

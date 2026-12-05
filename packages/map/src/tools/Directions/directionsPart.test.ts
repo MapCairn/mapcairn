@@ -3,7 +3,7 @@
 import { FakeSearchProvider } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { directionsPart } from "./directionsPart";
-import type { UseDirections } from "./useDirections";
+import type { DirectionsView } from "./directionsView";
 
 describe("directionsPart", () => {
   const services = {
@@ -14,7 +14,7 @@ describe("directionsPart", () => {
     searchProvider: new FakeSearchProvider(),
     hasPlaceSearch: true,
   } as const;
-  const directions = {} as UseDirections;
+  const directions = {} as DirectionsView;
 
   it("takes the group headings as h3 unless it is told otherwise", () => {
     expect(

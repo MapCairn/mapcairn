@@ -1076,7 +1076,7 @@ describe("harmony rule scoping", () => {
     "packages/map/src/chrome/Sheet/Sheet.css.ts",
     "packages/map/src/chrome/Attribution/Attribution.css.ts",
     "packages/map/src/ui/VisuallyHidden/VisuallyHidden.css.ts",
-    "packages/map/src/host/MapView.css.ts",
+    "packages/map/src/host/mapRegion.css.ts",
     "packages/map/src/host/overlays/overlays.css.ts",
   ])("allows absolute positioning in %s", (file) => {
     expect(scanSource(file, absolute)).toEqual([]);

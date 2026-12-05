@@ -11,7 +11,7 @@ import {
   type SheetSection,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ENGLISH_MESSAGES } from "../../services/englishMessages";
+import { ENGLISH_MESSAGES } from "../../elementTestUtils";
 import { elementHost } from "../Section/Section.css";
 import { defineSheetContent, SheetContentElement } from "./SheetContentElement";
 import type { SheetParts } from "./sheetParts";

@@ -270,7 +270,7 @@ const WRONG_FORMAT_REPORT: TilesReport = {
  *   layer and saying so) finishes before the effects run. On the paths that
  *   answer later (a tap, a load, an affected area) the effects run as the
  *   answer settles, before the message that follows it, and no effect speaks
- *   for those changes today. Nothing here reads React or the DOM.
+ *   for those changes today. Nothing here reads the DOM.
  */
 export function createDataLayersSession(
   inputs: DataLayersSessionInputs,

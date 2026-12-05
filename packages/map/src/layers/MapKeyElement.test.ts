@@ -15,10 +15,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { stubResizeObserver } from "../chrome/MapChrome/chromeTestHarness";
 import { mountElement, unmountElements } from "../elementTestUtils";
 import { definePrivateElements } from "../lit/elements";
+import type { DataLayerState } from "./dataLayers";
 import { elementHost } from "./MapKey.css";
 import type { MapKeyElement } from "./MapKeyElement";
 import { type MapKeyContent, mapKeyContent } from "./mapKeyContent";
-import type { DataLayerState } from "./useDataLayers";
 
 const tags = definePrivateElements();
 

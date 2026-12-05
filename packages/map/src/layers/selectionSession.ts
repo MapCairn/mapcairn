@@ -10,6 +10,7 @@ import {
 } from "@mapcairn/core";
 import { createSessionStore } from "../session/sessionPlumbing";
 import type { Announce } from "../ui/LiveRegion";
+import type { DataLayerState } from "./dataLayers";
 import { featureTitle } from "./featureTitle";
 import {
   addedAnnouncement,
@@ -26,7 +27,6 @@ import {
   type SelectionSnapshots,
   selectableRefs,
 } from "./selectionResolve";
-import type { DataLayerState } from "./useDataLayers";
 
 const NO_SNAPSHOTS: SelectionSnapshots = new Map();
 const NO_ENTRIES: readonly SelectedEntry[] = [];
@@ -133,7 +133,7 @@ export interface SelectionSession {
  * person makes. A change made outside (hydration, a failed save) updates the
  * snapshot and is not announced. The store gives no result, so a refused
  * batch is told from one of duplicates by comparing the set before and after.
- * Nothing here reads React or the DOM.
+ * Nothing here reads the DOM.
  */
 export function createSelectionSession(
   inputs: SelectionSessionInputs,

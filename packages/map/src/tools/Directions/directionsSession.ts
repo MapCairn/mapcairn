@@ -218,7 +218,7 @@ function describeOutcome(
  *   replaces it, and the answer to a replaced or cancelled request is ignored.
  *   Outcomes are announced through the announcer, errors assertively. Any
  *   failure the service does not describe is a `network` failure. Nothing here
- *   reads React or the DOM.
+ *   reads the DOM.
  */
 export function createDirectionsSession(
   inputs: DirectionsSessionInputs,
