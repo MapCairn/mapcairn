@@ -161,6 +161,7 @@ describe("the web package's scripts", () => {
     "test:e2e",
     "e2e",
     "a11y",
+    "perf:pan-zoom",
     "catalogue:check",
   ])("run %s only after the SDK packages are built", (name) => {
     expect(scripts[name]).toMatch(/^npm --prefix \.\.\/\.\. run build:sdk && /);

@@ -58,6 +58,34 @@ The processor alone is throttled unless the network is asked for too: `--kbps 16
 
 It finds the page by role, accessible name and `data-testid`, so the same command compares any two commits that keep them. The move of the interface to Lit (plan 0019) is measured with it against `193343e3`, the last commit in which nothing imports Lit.
 
+## Panning and zooming
+
+How smooth a drag pan and a wheel zoom are on the map, measured the same way before and after each change that touches them ([#1328](https://github.com/MapCairn/mapcairn/issues/1328), measuring spec [#1326](https://github.com/MapCairn/mapcairn/issues/1326)). The Lighthouse sections above measure how a page loads; they say nothing about a gesture.
+
+```bash
+npm run perf:pan-zoom -w @mapcairn/web
+MAPCAIRN_PERF_RUNS=5 MAPCAIRN_E2E_PORT=<port> npm run perf:pan-zoom -w @mapcairn/web
+```
+
+The spec is `packages/web/e2e/pan-zoom-perf.spec.ts`, tagged `@perf`. The default `e2e` and `test:e2e` runs leave `@perf` out, so CI does not run it; the command above builds the end-to-end bundle, serves it as the browser tests do (or reuses a server on `MAPCAIRN_E2E_PORT`) and runs only that spec in desktop Chromium. Each run loads `/map` on the mocked basemap, sets the processor four times slower than the machine's, drags the map by 80 pointer moves, waits for it to settle, then turns the wheel 24 notches. `MAPCAIRN_PERF_RUNS` is the number of runs (3 unless set). It prints one table, pooled over the runs:
+
+- The gaps are the milliseconds between consecutive animation frames while the gesture ran, taken from a `requestAnimationFrame` loop in the page: the median, the 95th percentile (nearest rank) and the worst, over every frame of every run.
+- Long frames are `long-animation-frame` entries (frames over 50 ms), the median count in a run.
+- Layouts, style recalculations, script time and layout and style time are what the browser's own counters (`Performance.getMetrics`) gained during the gesture, as a median over the runs. They are the figures to compare two builds by: the counts are the same from run to run, and they fall when the interface does less. `TaskDuration` is not reported, because under a throttled processor it is wall time and so is near the gesture's length whatever the page does.
+
+The spec fails only on a loose budget, `BUDGET` in the spec: a median gap of 200 ms, a 95th percentile of 250 ms and a worst gap of one second. On the machine below the gaps are 33, 50 and about 100 ms in every run, so the limits are six, five and ten times those. They catch a gesture that stops drawing, and a slower runner does not trip them. Frame gaps in headless Chromium come in steps of the 16.7 ms frame (33, 50, 67, 83, 100), so a small gain in a gap does not show in them; the counters are what a change is judged by, and the table is the target, not the budget.
+
+The test machine is a shared cloud container with a software-rendered GPU, so compare builds on one machine, interleaved, and read the table as relative. Build `main` before a change and the change after it, serve each on its own port, and run the command against each in turn.
+
+Figures at `0f451cc`, before any change to the redraw, five runs, two repeats (the second repeat in brackets):
+
+| Gesture    | Median gap | 95th percentile | Worst gap | Long frames | Layouts | Style recalculations | Script         | Layout and style |
+| ---------- | ---------- | --------------- | --------- | ----------- | ------- | -------------------- | -------------- | ---------------- |
+| Drag pan   | 33 ms      | 50 ms           | 83 (100)  | 0           | 163     | 327 (328)            | 1385 (1459) ms | 765 (787) ms     |
+| Wheel zoom | 33 ms      | 50 ms           | 83 (83)   | 0           | 32      | 63 (61)              | 407 (417) ms   | 200 (208) ms     |
+
+A drag of 80 pointer moves runs 163 layouts and 327 style recalculations, about two of each for every move, and the wheel zoom about one of each for every notch.
+
 ## What was tried
 
 Neither change below was kept.
