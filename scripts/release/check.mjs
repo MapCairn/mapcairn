@@ -27,6 +27,7 @@ import {
 } from "./notesCheck.mjs";
 import { isNotFound, REGISTRY_READ_FLAGS, runNpm } from "./npm.mjs";
 import { packResults } from "./packCheck.mjs";
+import { readmeLinks } from "./readmeLinksCheck.mjs";
 import { git, REPOSITORY, run } from "./tools.mjs";
 import {
   readSdkState,
@@ -64,6 +65,7 @@ const BYTES_PER_KB = 1000;
  * @property {string[]} tags The release tags, such as `v0.1.0-rc.1`.
  * @property {boolean} releasedAsTagged Whether the current version's tag is an ancestor of HEAD and CHANGELOG.md is as it was at the tag, which is the state between releases and not a Release branch.
  * @property {Array<{ name: string, files: number, size: number, problems: string[] }> | null} tarballs Null when they were not checked.
+ * @property {import("./readmeLinksCheck.mjs").LinkFinding[]} readmeLinks The links in the package READMEs that do not resolve.
  * @property {Record<string, RegistryAnswer> | null} registry Null when the registry could not be read.
  * @property {boolean} signedIn Whether `npm whoami` succeeds here.
  * @property {boolean} tokenInEnvironment Whether an npm token variable is set.
@@ -127,6 +129,7 @@ export function buildReport(facts) {
 
   versionLines({ sdk, line, blocker });
   privateLines({ facts, prepared, line, blocker });
+  readmeLinkLines({ facts, line, blocker });
   if (prepared) {
     notesLines({ facts, line, blocker });
     tagLines({ facts, line, blocker });
@@ -214,6 +217,37 @@ function privateLines({ facts, prepared, line, blocker }) {
   line(
     "Private flags",
     `${names} private, as expected until the rc.1 Release pull request removes it (with each package README's Status line).`,
+  );
+}
+
+/**
+ * The READMEs ship inside the tarballs, so a link that does not resolve
+ * cannot be repaired after the release.
+ *
+ * @param {object} input
+ * @param {Facts} input.facts
+ * @param {(label: string, text: string) => void} input.line
+ * @param {(label: string, text: string) => void} input.blocker
+ */
+function readmeLinkLines({ facts, line, blocker }) {
+  const findings = facts.readmeLinks;
+  if (findings.length === 0) {
+    line(
+      "README links",
+      "every link in the package READMEs resolves against the working tree.",
+    );
+    return;
+  }
+  blocker(
+    "README links",
+    `${findings.length} do not resolve: ${findings
+      .map(
+        ({ file, line: lineNumber, target, reason }) =>
+          `${file}:${lineNumber}: ${target} (${reason})`,
+      )
+      .join(
+        "; ",
+      )}. Published READMEs cannot be changed, so fix them before the release.`,
   );
 }
 
@@ -761,6 +795,7 @@ function readFacts(root) {
   return {
     sdk,
     privatePackages,
+    readmeLinks: readmeLinks(root),
     changelog: readChangelog(root, sdk.version),
     tags,
     releasedAsTagged: readReleasedAsTagged({

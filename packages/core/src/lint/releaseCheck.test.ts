@@ -53,6 +53,7 @@ function ready(overrides: Facts = {}): Facts {
     registry: Object.fromEntries(
       NAMES.map((name) => [name, { exists: false }]),
     ),
+    readmeLinks: [],
     signedIn: false,
     tokenInEnvironment: false,
     environment: { state: "ok" },
@@ -111,6 +112,31 @@ describe("buildReport", () => {
       ]),
     );
     expect(report({ registry }).text).toContain("no provenance");
+  });
+
+  it("holds the package READMEs' links as a blocker, since a published README cannot be changed", () => {
+    const readmeLinks = [
+      {
+        file: "packages/core/README.md",
+        line: 40,
+        target:
+          "https://github.com/MapCairn/mapcairn/blob/main/docs/guides/gone.md",
+        reason: "no such file in the repository",
+      },
+    ];
+    const { text, blockers } = report({ readmeLinks });
+    expect(text).toContain(
+      "README links: 1 do not resolve: packages/core/README.md:40: https://github.com/MapCairn/mapcairn/blob/main/docs/guides/gone.md (no such file in the repository)",
+    );
+    expect(
+      blockers.some((blocker) => blocker.startsWith("README links:")),
+    ).toBe(true);
+  });
+
+  it("reports the package READMEs' links as resolved when they all are", () => {
+    expect(report().text).toContain(
+      "README links: every link in the package READMEs resolves against the working tree.",
+    );
   });
 
   it("names the adapter and the umbrella as the two packages to upload by hand when the four others are on npm", () => {
