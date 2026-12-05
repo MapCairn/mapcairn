@@ -18,6 +18,11 @@ import { gzipSync } from "node:zlib";
 import { bundleOf, NOTICES_FILE } from "../bundleSettings.mjs";
 import { isEntryPoint } from "../entryPoint.mjs";
 import { iconSettingsOf } from "../icons.mjs";
+import {
+  reactInBuiltFile,
+  reactManifestEntries,
+  UNREADABLE_SCRIPT,
+} from "../noReact.mjs";
 import { SDK_PACKAGES } from "../sdkPackages.mjs";
 import { parsePackListing, runNpm } from "./npm.mjs";
 
@@ -444,6 +449,35 @@ function buildProblems({ paths, targets, readFile, sourceExists, bundle }) {
 }
 
 /**
+ * What a tarball holds of React: an entry of the packed manifest that names a
+ * React-only package, and each packed script and declaration that imports React or bundles a
+ * copy of it. No SDK package may have either (`npm run noreact:check` reads
+ * the source and the install tree; this reads what is shipped).
+ *
+ * @param {{ manifest: Record<string, unknown>, paths: string[], readFile: (file: string) => string | undefined }} input
+ * @returns {string[]}
+ */
+function reactProblems({ manifest, paths, readFile }) {
+  const entries = reactManifestEntries(manifest).map(
+    (entry) => `package.json: ${entry}, but no SDK package may ask for React`,
+  );
+  const scripts = paths
+    .filter(
+      (file) =>
+        file.startsWith("dist/") &&
+        (file.endsWith(".js") || file.endsWith(".d.ts")),
+    )
+    .flatMap((file) =>
+      reactInBuiltFile(readFile(file) ?? "").map((found) =>
+        found === UNREADABLE_SCRIPT
+          ? `${file}: ${found}`
+          : `${file}: ${found}, but no SDK package may hold React`,
+      ),
+    );
+  return [...entries, ...scripts];
+}
+
+/**
  * What the given files weigh gzipped, each alone, added up.
  *
  * @param {string[]} files Paths in the tarball.
@@ -606,6 +640,7 @@ export function checkPackage({
     }),
   );
   problems.push(...declarationBlockProblems(manifest, readFile));
+  problems.push(...reactProblems({ manifest, paths, readFile }));
   const expectedFiles = [...EXPECTED_FILES_FIELD, ...extraRootFiles];
   if (JSON.stringify(manifest.files) !== JSON.stringify(expectedFiles)) {
     problems.push(
