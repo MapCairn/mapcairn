@@ -386,7 +386,7 @@ export class MapChromeElement extends PrivateElement {
     );
   }
 
-  /** A banner, the toolbars in use and the lookup's status, in that order, each in a place of its own so one that stays is not moved. */
+  /** A banner, the toolbars in use and the lines that say what is being waited for, in that order, each in a place of its own so one that stays is not moved. */
   #bottomCentre(): unknown {
     const uses = this.bottomCentre;
     if (!uses) {
@@ -395,6 +395,7 @@ export class MapChromeElement extends PrivateElement {
     const banner = usedAs(uses, "banner")?.banner;
     const measure = usedAs(uses, "measure");
     const identify = usedAs(uses, "identify");
+    const locating = usedAs(uses, "locating");
     const draw = usedAs(uses, "draw");
     return this.#slot(
       "bottom-centre",
@@ -410,6 +411,10 @@ export class MapChromeElement extends PrivateElement {
       }${
         identify
           ? this.#leaf("identify", statusMessagePart, identify.props)
+          : nothing
+      }${
+        locating
+          ? this.#leaf("locating", statusMessagePart, locating.props)
           : nothing
       }${draw ? this.#leaf("draw", drawToolbarPart, draw.props) : nothing}`,
     );

@@ -541,27 +541,35 @@ describe("the private search pill element", () => {
       expect(screen.queryByTestId("location-search-retry")).toBeNull();
     });
 
-    it.each(["offline", "rate-limited", "failed"] as const)(
-      "shows one friendly message with Retry for a %s failure",
-      async (kind) => {
+    it.each([
+      [
+        "offline",
+        "You appear to be offline. Check your connection and try again.",
+      ],
+      [
+        "rate-limited",
+        "Too many searches in a short time. Wait a moment and try again.",
+      ],
+      ["failed", "Search did not work. Try again in a moment."],
+    ] as const)(
+      "shows what is announced for a %s failure, with Try again",
+      async (kind, said) => {
         const { element, services } = await mountPill();
         services.fakes.search.failWith(kind);
 
         await user(element).search("cape");
 
         expect(
-          screen.getByText(
-            "Search is unavailable right now. Please try again.",
-          ),
-        ).toBeTruthy();
+          screen.getByTestId("location-search-panel").textContent,
+        ).toContain(said);
         expect(screen.getByTestId("location-search-retry").textContent).toBe(
-          "Retry",
+          "Try again",
         );
         expect(options()).toHaveLength(0);
       },
     );
 
-    it("retries when Retry is pressed and keeps focus in the input", async () => {
+    it("retries when Try again is pressed and keeps focus in the input", async () => {
       const { element, services } = await mountPill();
       services.fakes.search.failWith("failed");
       const act = user(element);
@@ -583,7 +591,7 @@ describe("the private search pill element", () => {
       expect(screen.queryByTestId("location-search-retry")).toBeNull();
     });
 
-    it("lets a keyboard user Tab to Retry without closing the panel", async () => {
+    it("lets a keyboard user Tab to Try again without closing the panel", async () => {
       const { element, services } = await mountPill();
       services.fakes.search.failWith("failed");
       const act = user(element);

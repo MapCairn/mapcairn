@@ -413,7 +413,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "The map stopped working. Reload the page to try again.",
   "app.banner.basemapFailed": "That basemap could not be loaded.",
   "app.banner.basemapUnavailable": "{name} is not available right now.",
-  "app.banner.retry": "Retry",
+  "app.banner.retry": "Try again",
   "app.banner.tryAgain": "Try again",
   "app.banner.online": "You are back online.",
   "app.banner.usePreviousBasemap": "Use previous basemap",
@@ -565,9 +565,11 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.search.results": "Search results",
   "tools.search.searching": "Searching...",
   "tools.search.nothingMatched": "Nothing matched that search.",
+  // The interface shows `error.search.*` instead. The key stays, since removing
+  // one is a breaking change for a catalogue a host wrote.
   "tools.search.unavailable":
     "Search is unavailable right now. Please try again.",
-  "tools.search.retry": "Retry",
+  "tools.search.retry": "Try again",
   // Tools: locate
   "tools.locate.locating": "Finding your location...",
   // Tools: tour

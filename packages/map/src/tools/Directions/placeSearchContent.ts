@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { MessageCatalogue, SearchResult } from "@mapcairn/core";
+import {
+  type SearchErrorWords,
+  searchErrorWords,
+} from "../SearchPill/searchErrorWords";
 
 /** Every fixed word the Directions place search says. */
 export interface PlaceSearchContent {
@@ -16,8 +20,8 @@ export interface PlaceSearchContent {
   readonly submit: string;
   /** The line shown when a search found nothing. */
   readonly nothingMatched: string;
-  /** The line shown when the search could not be made. */
-  readonly unavailable: string;
+  /** The line shown when the search could not be made, by why it could not. */
+  readonly errors: SearchErrorWords;
   /** The text of the button that tries the search again. */
   readonly retry: string;
   /** The name of the list of results. */
@@ -28,9 +32,10 @@ export interface PlaceSearchContent {
  * What the place search says, looked up in the catalogue key by key, so the
  * element that draws it holds no copy of its own.
  */
-export function placeSearchContent({
-  t,
-}: MessageCatalogue): PlaceSearchContent {
+export function placeSearchContent(
+  messages: MessageCatalogue,
+): PlaceSearchContent {
+  const { t } = messages;
   return {
     heading: t("tools.directions.searchHeading", {}),
     form: t("tools.directions.searchForm", {}),
@@ -38,7 +43,7 @@ export function placeSearchContent({
     placeholder: t("tools.directions.searchPlaceholder", {}),
     submit: t("tools.search.label", {}),
     nothingMatched: t("tools.search.nothingMatched", {}),
-    unavailable: t("tools.search.unavailable", {}),
+    errors: searchErrorWords(messages),
     retry: t("tools.search.retry", {}),
     placesFound: t("tools.directions.placesFound", {}),
   };

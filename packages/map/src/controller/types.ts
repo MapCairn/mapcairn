@@ -150,6 +150,8 @@ export interface MapReader {
   readonly drawing: Drawing;
   readonly directions: DirectionsStops;
   readonly identification: Identification;
+  /** The place in the middle of what the sheet or side panel leaves free of the map, or null while that is not known. */
+  readonly freeCentre: () => LatLng | null;
 }
 
 /** A basemap that could not be drawn, until the person goes back. */

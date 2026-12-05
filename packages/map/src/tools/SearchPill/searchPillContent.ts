@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { MessageCatalogue } from "@mapcairn/core";
+import { type SearchErrorWords, searchErrorWords } from "./searchErrorWords";
 
 /** Every word the search pill says. */
 export interface SearchPillContent {
@@ -20,8 +21,8 @@ export interface SearchPillContent {
   readonly searching: string;
   /** The line shown when a search found nothing. */
   readonly nothingMatched: string;
-  /** The line shown when the search could not be made. */
-  readonly unavailable: string;
+  /** The line shown when the search could not be made, by why it could not. */
+  readonly errors: SearchErrorWords;
   /** The text of the button that tries the search again. */
   readonly retry: string;
 }
@@ -32,9 +33,10 @@ export interface SearchPillContent {
  * name comes from the caller because it depends on the map's label.
  */
 export function searchPillContent(
-  { t }: MessageCatalogue,
+  messages: MessageCatalogue,
   landmarkName: string,
 ): SearchPillContent {
+  const { t } = messages;
   return {
     landmarkName,
     places: t("tools.search.places", {}),
@@ -44,7 +46,7 @@ export function searchPillContent(
     results: t("tools.search.results", {}),
     searching: t("tools.search.searching", {}),
     nothingMatched: t("tools.search.nothingMatched", {}),
-    unavailable: t("tools.search.unavailable", {}),
+    errors: searchErrorWords(messages),
     retry: t("tools.search.retry", {}),
   };
 }

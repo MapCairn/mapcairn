@@ -3,6 +3,7 @@
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import type { MapPage } from "./pages/MapPage";
 import { GEOCODER_REVERSE_PATTERN } from "./support/network";
 import { copiedText, scriptClipboard } from "./support/services";
 import {
@@ -13,6 +14,11 @@ import {
 
 /** A view whose centre is easy to read back from the pin card. */
 const START = "#map=10.00/-26.20000/28.04000";
+
+/** How far a marker's drawn box may sit from the place it marks, in pixels. */
+const ANCHOR_SLACK_PX = 4;
+
+const PHONE = { width: 390, height: 844 };
 
 /**
  * Records every Nominatim reverse request, then lets the shared mock answer
@@ -90,7 +96,7 @@ test.describe("pin", () => {
     await expect(mapPage.pinMarker).toHaveCount(0);
   });
 
-  test("'Drop pin at map centre' drops a pin at the centre, and the card shows the address once asked", async ({
+  test("'Drop pin at map centre' drops a pin in the middle of what the panel leaves free, and the card shows the address once asked", async ({
     mapPage,
   }) => {
     await mapPage.goto(START);
@@ -98,7 +104,21 @@ test.describe("pin", () => {
     await mapPage.dropPinButton.click();
 
     await expect(mapPage.pinCard).toBeVisible();
-    await expect(mapPage.pinCoordinates).toHaveText("-26.20000, 28.04000");
+    await expect(mapPage.pinMarker).toBeVisible();
+    await expect
+      .poll(async () => {
+        const [pin, sheet, host] = await Promise.all([
+          mapPage.pinMarker.boundingBox(),
+          mapPage.sheet.boundingBox(),
+          mapPage.host.boundingBox(),
+        ]);
+        if (!pin || !sheet || !host) {
+          return Number.NaN;
+        }
+        const free = (sheet.x + sheet.width + host.x + host.width) / 2;
+        return Math.abs(pin.x + pin.width / 2 - free);
+      })
+      .toBeLessThan(ANCHOR_SLACK_PX);
     await expect(mapPage.pinAddress).toHaveCount(0);
     await mapPage.pinLookupButton.click();
     await expect(mapPage.pinAddress).toContainText("Diepkloof");
@@ -312,4 +332,33 @@ test.describe("pin", () => {
     await expect.poll(() => mapPage.announcements()).toContain("Pin removed");
     await expect(mapPage.region).toBeFocused();
   });
+
+  for (const [how, drop] of [
+    ["P", (mapPage: MapPage) => mapPage.page.keyboard.press("p")],
+    [
+      "a long press low down",
+      (mapPage: MapPage) => mapPage.longPress(120, 700),
+    ],
+  ] as const) {
+    test(`a pin dropped by ${how} on a phone is not left under the sheet it opens`, async ({
+      page,
+      mapPage,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await mapPage.goto(START);
+      await mapPage.focusMap();
+      await drop(mapPage);
+      await expect(mapPage.pinCard).toBeVisible();
+
+      await expect
+        .poll(async () => {
+          const [pin, sheet] = await Promise.all([
+            mapPage.pinMarker.boundingBox(),
+            mapPage.sheet.boundingBox(),
+          ]);
+          return pin && sheet ? sheet.y - (pin.y + pin.height) : Number.NaN;
+        })
+        .toBeGreaterThan(0);
+    });
+  }
 });

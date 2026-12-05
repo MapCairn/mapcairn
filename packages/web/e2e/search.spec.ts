@@ -222,7 +222,7 @@ test.describe("search", () => {
     );
   });
 
-  test("offers Retry when search fails, and recovers", async ({
+  test("offers Try again when search fails, and recovers", async ({
     page,
     mapPage,
   }) => {
@@ -230,7 +230,7 @@ test.describe("search", () => {
     await mapPage.goto();
     await mapPage.search("cape");
     await expect(mapPage.searchPanel).toContainText(
-      "Search is unavailable right now. Please try again.",
+      "Search did not work. Try again in a moment.",
     );
     await expect
       .poll(() => mapPage.announcements())
