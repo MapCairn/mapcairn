@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 
+// The limits of an import and the file types it offers sit apart from the
+// readers in `import.ts`, which a bundle can then leave out of its first load
+// (`shapeInputBounds.ts` is apart for the same reason).
+
 /**
  * The file types the import offers in the picker: GeoJSON, CSV, WKT, GPX and
  * KML, by extension and by media type. KMZ, which is KML in a zip file, is not

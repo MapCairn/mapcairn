@@ -14,8 +14,8 @@ What a MapCairn page costs to load, measured on the reference site's product pag
 - **The engine is most of the cost.** `maplibre-gl.mjs` is 1.1 MB as MapLibre ships it, and its evaluation, style processing and first draws are about 70% of the start-up CPU time (total blocking time). The rest of the reference app's start-up JavaScript is about 0.5 s unthrottled on the test machine, most of it rendering the chrome.
 - **Largest contentful paint waits for the map.** On a first visit the welcome card is the largest text, and it appears only once the engine's first `idle` event has fired, after the first view's tiles and glyphs. The wait is deliberate: the card must never show over the message for a map without WebGL (plan 0004), and showing it sooner was measured and does not lift the mobile score (see "The map page").
 - **Layout does not shift.** CLS is 0 in every run, because the server-rendered skeleton holds the chrome's boxes.
-- **Another language costs nothing until it is used.** A language other than the host's default loads the first time a visitor uses it (`LanguageCatalogue.load` may return a promise). The default is in the main bundle. While another loads, the interface keeps showing the previous one, so a slow connection never shows blank text. The reference host's `hostLanguages.ts` imports `af.ts` and `afLayerTemplates.ts` only when Afrikaans is requested. Nothing in the repository measures the bundle's size yet, so this is a loading boundary held to by the code, not a checked budget.
-- **Keep the engine out of a server bundle.** The reference Worker only renders pages, so `vite.config.ts` answers the engine's imports with an empty module in the Worker's environment, and `workerBundle.test.ts` fails when a Worker bundle holds a MapLibre file. This took the Worker bundle from 3.9 MB in 13 files to 2.5 MB in 11.
+- **Another language costs nothing until it is used.** A language other than the host's default loads the first time a visitor uses it (`LanguageCatalogue.load` may return a promise). The default is in the main bundle. While another loads, the interface keeps showing the previous one, so a slow connection never shows blank text. The reference host's `hostLanguages.ts` imports `af.ts` and `afLayerTemplates.ts` only when Afrikaans is requested. The size of the SDK's browser bundle is a checked budget ("The size of the browser bundle" below); a host's language catalogues are a loading boundary held to by the code.
+- **Keep the engine out of a server bundle.** The reference Worker only renders pages, so `vite.config.ts` answers the engine's imports with an empty module in the Worker's environment, and `workerBundle.test.ts` fails when a Worker bundle holds a MapLibre file. The Worker is one module, about 0.63 MB of script and 52 KB of CSS as built, and `workerBundle.test.ts` holds its whole folder under 710,000 bytes.
 - **A page without the map is much lighter.** The product page builds no services and loads no layer definition, engine code or engine styles, opens no connection to another host of its own, and draws its artwork as inline SVG. Moving the services off `/` and marking the map package's style modules as its only side effects took it from 870 KB of JavaScript and 72 KB of CSS (uncompressed, as built) to 510 KB and 27 KB.
 
 ## How it was measured
@@ -56,7 +56,51 @@ npm run measure:speed -w @mapcairn/web -- --base <address> --change <address> --
 
 The processor alone is throttled unless the network is asked for too: `--kbps 1600 --latency 150` holds each page's requests to the build's server to the 1.6 Mbit/s link this page cites, with 150 ms added to each (a delay chosen for these comparisons). `vite preview` sends scripts and style sheets uncompressed, so a page takes longer over that link than from a server that compresses them, and the difference between two builds is what to read.
 
-It finds the page by role, accessible name and `data-testid`, so the same command compares any two commits that keep them. The move of the interface to Lit (plan 0019) is measured with it against `193343e3`, the last commit in which nothing imports Lit.
+It finds the page by role, accessible name and `data-testid`, so the same command compares any two commits that keep them. The move of the interface to Lit was measured with it against `193343e3`, the last commit in which nothing imports Lit.
+
+## The size of the browser bundle
+
+`@mapcairn/sdk/browser` is one self-contained bundle: the interface, the MapLibre adapter, Lit and the engine. Four ceilings hold it, and the checks that read them are `npm run pack:check` and `npm run consumer:check` (`docs/guides/releasing.md` has the rules):
+
+- `BUNDLE_CEILINGS.sdk` in `scripts/release/packCheck.mjs`: every `browser*` file of the tarball and the notices file, each gzipped alone and added up.
+- `browser first load` in `scripts/release/consumerCheck.mjs`: what a page downloads before the engine.
+- `browser engine and worker` in the same file: the chunks loaded after that.
+- `SIZE_CEILINGS.map` in `packCheck.mjs`: the packed `@mapcairn/map` tarball.
+
+Where the gzipped bytes of the bundle are (each file alone, as the pack check counts them):
+
+| File                                                   | Raw (bytes) | Gzipped (bytes) |
+| ------------------------------------------------------ | ----------- | --------------- |
+| `browser-engine-<hash>.js` (`maplibre-gl`)             | 1,354,351   | 327,646         |
+| `browser-worker-<hash>.js` (the engine's worker)       | 553,961     | 158,638         |
+| `browser-shared-<hash>.js`                             | 471,128     | 135,789         |
+| `browser-elements-<hash>.js`                           | 260,107     | 73,391          |
+| `browser.d.ts`                                         | 120,398     | 32,097          |
+| `browser.css`                                          | 144,038     | 19,834          |
+| `THIRD-PARTY-NOTICES.md`                               | 67,517      | 8,192           |
+| `browser-shapeReader-<hash>.js`                        | 16,896      | 5,483           |
+| `browser.js`, `browser-element.js`, their declarations | 572         | 482             |
+| Total                                                  |             | 761,552         |
+
+The engine and its worker are 486,284 of that (64%) and cannot be made smaller by MapCairn. The rest is the interface: in `browser-shared`, about 274 KB of `core`'s code, 271 KB of `map`'s, 71 KB of the adapter and 15 KB of `theme`'s, and in `browser-elements`, the private elements (about 285 KB of `map`), Lit (27 KB) and `core` (24 KB; these are the bundler's per-module figures before the last minification, so read them as shares). The first load is 229,290 gzipped bytes: `browser-shared`, `browser-elements`, the stylesheet and the two small entry files.
+
+What shapes the figure:
+
+- The readers of shape files load when they are needed. A map reads GeoJSON, GPX, KML, CSV and WKT files only when a host gave it a file opener, and the bundle gives it none, so a page of the bundle can never run them. The draw session loads them (`tools/DrawToolbar/shapeReader.ts`) after the person has chosen a file, so the picker still opens straight from the press. That moved 16.9 KB of script (5.5 KB gzipped) out of the first load, which fell from 234,007 to 229,290 bytes. The total went up by 766 bytes, because the chunk is a file of its own, and the tarball holds it either way.
+- The rest is reachable. The tour is in the bundle because a page may pass `tour` steps; the clipboard stand-in is about 0.4 KB; the layer definition checks run on every page's layers. Of the modules the bundler lists, no other one was found that no page can reach.
+- Source maps are the weight of `@mapcairn/map`. Its tarball has 322 scripts and 321 source maps. The maps are 1.75 MB unpacked and 614 kB gzipped file by file, of which the embedded sources (`sourcesContent`) are the larger part: without them the maps would be about 160 kB gzipped file by file. The tarballs ship them on purpose, so a debugger shows the source (`docs/guides/releasing.md`).
+
+The ceilings are set at the measured size plus 1%, rounded up to the next 1,000, for the first load, the bundle in the tarball and `map`. The engine and worker group, and the other builds the consumer check budgets, keep their larger margins, so that a new version of the engine or a small growth in `core` or the adapter does not fail them.
+
+## Speed of the reference build
+
+Lighthouse 13.4.1 with its simulated throttling, three runs each against the production build served with `vite preview`, medians (the first mobile run of `/map` was a cold start at 28; the other two scored 62 and 63):
+
+| Page and form factor | Performance | LCP    | TBT    | CLS | Accessibility, best practices, SEO |
+| -------------------- | ----------- | ------ | ------ | --- | ---------------------------------- |
+| `/map`, mobile       | 62          | 15.0 s | 102 ms | 0   | 100, 100, 100                      |
+| `/map`, desktop      | 84          | 2.7 s  | 0 ms   | 0   | 100, 100, 100                      |
+| `/`, mobile          | 99          | 2.0 s  | 0 ms   | 0   | 100, 100, 100                      |
 
 ## What was tried
 

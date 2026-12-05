@@ -1282,6 +1282,24 @@ describe("createDrawSession", () => {
       }
     });
 
+    it("says the file could not be read when the reader fails to load, and adds nothing", async () => {
+      vi.resetModules();
+      vi.doMock("./shapeReader", () => {
+        throw new Error("the chunk did not load");
+      });
+      try {
+        const { createDrawSession: fresh } = await import("./drawSession");
+        const rig = await setup({ create: fresh });
+        expect(await importFile(rig, FILE)).toBeNull();
+        expect(rig.shapes()).toEqual([]);
+        expect(rig.snap().importFeedback?.text).toBe(
+          "The file could not be read. Choose it again, or another file.",
+        );
+      } finally {
+        vi.doUnmock("./shapeReader");
+      }
+    });
+
     it("drops a file that arrives after the session stopped, while the reader still loads", async () => {
       vi.resetModules();
       let release = () => {};
