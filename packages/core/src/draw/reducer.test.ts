@@ -958,20 +958,19 @@ describe("the shape cap", () => {
       { ...state, mode: "point" },
       { type: "addVertex", at: p(10, 10) },
     );
-    expect(tapped.shapes).toBe(state.shapes);
-    expect(tapped.lastEvent).toEqual({
-      type: "rejected",
-      issue: "drawing-full",
+    expect(tapped).toEqual({
+      ...state,
+      mode: "point",
+      lastEvent: { type: "rejected", issue: "drawing-full" },
     });
   });
 
   it("refuses a first corner of a polygon when the drawing is full", () => {
     const state = full();
     const tapped = drawReducer(state, { type: "addVertex", at: p(10, 10) });
-    expect(tapped.shapes).toBe(state.shapes);
-    expect(tapped.lastEvent).toEqual({
-      type: "rejected",
-      issue: "drawing-full",
+    expect(tapped).toEqual({
+      ...state,
+      lastEvent: { type: "rejected", issue: "drawing-full" },
     });
   });
 
@@ -981,10 +980,9 @@ describe("the shape cap", () => {
       type: "import",
       shapes: [pointInput(5_000)],
     });
-    expect(imported.shapes).toBe(state.shapes);
-    expect(imported.lastEvent).toEqual({
-      type: "rejected",
-      issue: "drawing-full",
+    expect(imported).toEqual({
+      ...state,
+      lastEvent: { type: "rejected", issue: "drawing-full" },
     });
   });
 
@@ -993,10 +991,71 @@ describe("the shape cap", () => {
       type: "load",
       shapes: inputs(MAX_DRAWING_SHAPES + 1),
     });
-    expect(loaded.shapes).toEqual([]);
-    expect(loaded.lastEvent).toEqual({
-      type: "rejected",
-      issue: "drawing-full",
+    expect(loaded).toEqual({
+      ...initialDrawState,
+      lastEvent: { type: "rejected", issue: "drawing-full" },
     });
+  });
+
+  it("counts the shapes a load keeps, not the inputs it is given", () => {
+    const loaded = drawReducer(initialDrawState, {
+      type: "load",
+      shapes: [
+        { kind: "line", vertices: [p(1, 1)] },
+        ...inputs(MAX_DRAWING_SHAPES),
+      ],
+    });
+    expect(loaded.shapes).toHaveLength(MAX_DRAWING_SHAPES);
+    expect(loaded.lastEvent).toEqual({
+      type: "loaded",
+      count: MAX_DRAWING_SHAPES,
+    });
+  });
+
+  it("loads exactly the cap", () => {
+    const loaded = drawReducer(initialDrawState, {
+      type: "load",
+      shapes: inputs(MAX_DRAWING_SHAPES),
+    });
+    expect(loaded.shapes).toHaveLength(MAX_DRAWING_SHAPES);
+  });
+
+  it("starts the last shape the cap allows with a tap", () => {
+    const almost = drawReducer(initialDrawState, {
+      type: "import",
+      shapes: inputs(MAX_DRAWING_SHAPES - 1),
+    });
+    const tapped = drawReducer(
+      { ...almost, mode: "point" },
+      { type: "addVertex", at: p(10, 10) },
+    );
+    expect(tapped.shapes).toHaveLength(MAX_DRAWING_SHAPES);
+    expect(tapped.lastEvent?.type).toBe("finished");
+  });
+
+  it("still extends a shape in progress when the drawing is at the cap", () => {
+    const almost = drawReducer(initialDrawState, {
+      type: "import",
+      shapes: inputs(MAX_DRAWING_SHAPES - 1),
+    });
+    const started = drawReducer(almost, { type: "addVertex", at: p(10, 10) });
+    expect(started.shapes).toHaveLength(MAX_DRAWING_SHAPES);
+    const extended = drawReducer(started, { type: "addVertex", at: p(10, 11) });
+    expect(extended.lastEvent?.type).toBe("vertex-added");
+    expect(draftOf(extended)?.vertices).toHaveLength(2);
+  });
+
+  it("accepts an import onto a drawing that takes it to exactly the cap", () => {
+    const half = MAX_DRAWING_SHAPES / 2;
+    const first = drawReducer(initialDrawState, {
+      type: "import",
+      shapes: inputs(half),
+    });
+    const second = drawReducer(first, {
+      type: "import",
+      shapes: inputs(MAX_DRAWING_SHAPES).slice(half),
+    });
+    expect(second.shapes).toHaveLength(MAX_DRAWING_SHAPES);
+    expect(second.lastEvent).toEqual({ type: "imported" });
   });
 });

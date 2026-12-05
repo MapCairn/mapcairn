@@ -665,14 +665,14 @@ function load(
   inputs: readonly DrawShapeInput[],
   labels: Labeller,
 ): DrawState {
-  if (inputs.length > MAX_DRAWING_SHAPES) {
-    return reject(state, "drawing-full");
-  }
   const { shapes, nextId, serials } = finishInputs(
     inputs,
     initialDrawState,
     labels,
   );
+  if (shapes.length > MAX_DRAWING_SHAPES) {
+    return reject(state, "drawing-full");
+  }
   if (shapes.length === 0 && state.shapes.length === 0) {
     return state;
   }
