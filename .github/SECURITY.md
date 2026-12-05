@@ -52,7 +52,7 @@ Helpful reports include:
 
 ## How a report is handled
 
-This is a volunteer-maintained public-interest project with one maintainer, so these are targets, not guarantees.
+This is a volunteer-maintained open-source project with one maintainer, so these are targets, not guarantees.
 
 1. **Acknowledgement.** The maintainer acknowledges a report within 7 days, from the private advisory or the email address above.
 2. **Triage.** The maintainer reproduces the report and decides whether it is a vulnerability in this project, in a dependency or in a third party, and what it is worth: low, medium, high or critical, using the CVSS base score as a guide. You are told the outcome and the reason, including when it is not accepted. Questions go through the same private channel.
