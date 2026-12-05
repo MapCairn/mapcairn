@@ -4,6 +4,43 @@ What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/m
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
+## 0.4.0 (2026-12-05)
+
+MapCairn is now released under Apache-2.0. `0.4.0` is the first Apache-2.0 release: `0.3.0` and every earlier version keep the licence they were published under, AGPL-3.0-only. This release also draws less while the map is panned or zoomed, and has one small breaking change to drawing, so read "What to change when you upgrade".
+
+### What is new
+
+**Apache-2.0.** The five SDK packages, the reference site, the examples and the documentation are licensed under Apache-2.0, which lets you use MapCairn in a closed-source application. It includes a patent grant from contributors. Each package ships `LICENSE` and `NOTICE` files, and the licence says what to keep when you redistribute them. The contributor licence agreement is gone: a contribution is licensed under Apache-2.0, as section 5 of the licence says, and its author keeps the copyright. [What the Apache-2.0 licence means for your project](https://github.com/MapCairn/mapcairn/blob/main/sites/docs/docs/guides/licence.md) explains it. ([#1333](https://github.com/MapCairn/mapcairn/pull/1333))
+
+### What got better
+
+- The map does less work during a pan or a zoom. While only the view changes, and for a pointer move outside the measure and draw tools, `<mapcairn-map>` updates the readout, the credits and any compass or zoom buttons that changed instead of redrawing the whole interface, and it no longer rewrites values that are the same. ([#1334](https://github.com/MapCairn/mapcairn/pull/1334))
+- `boundsAroundPoint` no longer clamps longitude. A box across the antimeridian now has `east` past 180, or `west` below -180, so fitting the map to it goes the short way. If your own code expects both to stay between -180 and 180, wrap them. ([#1316](https://github.com/MapCairn/mapcairn/pull/1316))
+- Exporting the map on screen rejects at once when the adapter has been destroyed, and a data layer that cannot be restored no longer stops the others. ([#1316](https://github.com/MapCairn/mapcairn/pull/1316))
+- A message placeholder is filled only from a value you passed, so text such as `{constructor}` is left as written, and a catalogue loaded through any thenable is awaited. ([#1316](https://github.com/MapCairn/mapcairn/pull/1316))
+- A tap on the map no longer stays on "looking up" when a layer source answers `identify` with a plain value instead of a promise. ([#1317](https://github.com/MapCairn/mapcairn/pull/1317))
+- Translators: no message key is new or removed. The English text of `host.about.text` names Apache-2.0. ([#1333](https://github.com/MapCairn/mapcairn/pull/1333))
+
+### What to change when you upgrade
+
+**A full drawing refuses another shape.** The drawing's cap of 1,000 shapes is now held by the drawing reducer, not only by the file picker, so a tap, an `import` or a `load` that would pass it is refused and announced. The `issue` of a rejected `DrawEvent` is therefore a `DrawRefusal`, a new type that is `DrawIssue` or `"drawing-full"`. If you look the issue up in `DRAW_ISSUE_MESSAGES`, use `announceDrawEvent` or handle `"drawing-full"` first. ([#1320](https://github.com/MapCairn/mapcairn/pull/1320))
+
+Before:
+
+```ts
+if (state.lastEvent?.type === "rejected") {
+  const words = DRAW_ISSUE_MESSAGES[state.lastEvent.issue];
+}
+```
+
+After:
+
+```ts
+if (state.lastEvent?.type === "rejected") {
+  const words = announceDrawEvent(state.lastEvent, state.shapes, units);
+}
+```
+
 ## 0.3.0 (2026-12-04)
 
 The interface of the SDK is now one standard custom element, `<mapcairn-map>`, and no SDK package depends on React. The React components, hooks and primitives, and the `@mapcairn/react` package, are removed, so read "What to change when you upgrade" first. [Migrate from 0.2.0 to the map element](https://github.com/MapCairn/mapcairn/blob/main/sites/docs/docs/guides/migrate-to-the-element.md) walks through each way an app used 0.2.0, with a Before and an After for it.
