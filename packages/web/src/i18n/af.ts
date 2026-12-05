@@ -283,7 +283,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "draw.loaded":
     "{count} vorm uit die skakel gelaai.|{count} vorms uit die skakel gelaai.",
   "draw.import.refusal.drawing-full":
-    "Dan sal daar meer as {max} vorms wees. Vee eers 'n paar vorms uit, of voer 'n kleiner lêer in.",
+    "Dan sal daar meer as {max} vorms wees. Vee eers 'n paar vorms uit.",
   "draw.import.refusal.empty": "Die lêer is leeg.",
   "draw.import.refusal.too-large":
     "Die lêer is groter as {megabytes} MB. Verdeel dit in kleiner lêers.",

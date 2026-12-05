@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /** What a page can ask of a mounted map through its handle: show a search result as the search box does. */
+import { boundsAroundPoint } from "@mapcairn/core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   container,
@@ -85,11 +86,6 @@ describe("showResult on the handle", () => {
       /result\.bounds\.north/,
     ],
     [
-      "bounds with a longitude outside the world",
-      { centre: CENTRE, bounds: { ...REGION, west: -181 } },
-      /result\.bounds\.west/,
-    ],
-    [
       "bounds with an infinite edge",
       { centre: CENTRE, bounds: { ...REGION, east: Number.POSITIVE_INFINITY } },
       /result\.bounds\.east/,
@@ -136,6 +132,38 @@ describe("showResult on the handle", () => {
       }),
     ).not.toThrow();
   });
+
+  it.each([
+    ["east of it", { lat: -17, lng: 179.9995 }, 200],
+    ["west of it", { lat: -17, lng: -179.9995 }, 200],
+    ["around the world", { lat: 85, lng: 180 }, 20_000_000],
+  ])(
+    "accepts the box boundsAroundPoint writes across the antimeridian, %s",
+    async (_name, centre, radius) => {
+      const handle = await mounted();
+
+      expect(() =>
+        handle.showResult({
+          centre,
+          bounds: boundsAroundPoint(centre, radius),
+        }),
+      ).not.toThrow();
+    },
+  );
+
+  it.each(["west", "east"])(
+    "refuses a %s edge more than a turn past the antimeridian",
+    async (edge) => {
+      const handle = await mounted();
+
+      expect(() =>
+        handle.showResult({
+          centre: CENTRE,
+          bounds: { ...REGION, [edge]: edge === "west" ? -541 : 541 },
+        }),
+      ).toThrow(/from -540 to 540/);
+    },
+  );
 
   it("does nothing after destroy()", async () => {
     const handle = await mounted();

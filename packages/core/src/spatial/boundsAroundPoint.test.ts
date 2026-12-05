@@ -72,6 +72,12 @@ describe("boundsAroundPoint", () => {
     );
   });
 
+  it("never spans more than the world east to west, however large the radius", () => {
+    const box = boundsAroundPoint({ lat: 85, lng: 180 }, 20_000_000);
+    expect(box.west).toBe(0);
+    expect(box.east).toBe(360);
+  });
+
   it("stays centred across the antimeridian on the western side too", () => {
     const centre = { lat: -17, lng: -179.9995 };
     const box = boundsAroundPoint(centre, 200);

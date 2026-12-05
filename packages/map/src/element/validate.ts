@@ -31,6 +31,11 @@ const MAX_LATITUDE = 90;
 const MAX_CENTER_LONGITUDE = 360;
 /** A measured point is a place on the map, so its longitude is within the world. */
 const MAX_POINT_LONGITUDE = 180;
+/**
+ * How far a bounds edge may run: a box across the antimeridian is also written
+ * with `east` past 180, up to a turn past it, or `west` as far below -180.
+ */
+const MAX_BOUNDS_LONGITUDE = 540;
 const FULL_TURN = 360;
 
 /** What a mount works from once its options are known to be usable. */
@@ -187,9 +192,9 @@ function assertEdge(value: unknown, name: string, max: number): void {
 /**
  * Throws a `MountMapError` unless `result` has a centre and, when it has
  * bounds, bounds whose four edges are numbers in range and whose south edge is
- * not north of the north edge. A west edge east of the east edge is accepted:
- * `Bounds` in `core` does not say it is invalid, and it is how a box across the
- * antimeridian is written, so the engine decides what it shows.
+ * not north of the north edge. A box across the antimeridian may be written
+ * with its west edge east of its east edge, or with an edge past 180 or -180, as
+ * `boundsAroundPoint` writes it; the engine decides what it shows.
  */
 export function assertShownResult(result: unknown): void {
   if (typeof result !== "object" || result === null) {
@@ -206,9 +211,9 @@ export function assertShownResult(result: unknown): void {
     );
   }
   assertEdge(bounds.south, "result.bounds.south", MAX_LATITUDE);
-  assertEdge(bounds.west, "result.bounds.west", MAX_POINT_LONGITUDE);
+  assertEdge(bounds.west, "result.bounds.west", MAX_BOUNDS_LONGITUDE);
   assertEdge(bounds.north, "result.bounds.north", MAX_LATITUDE);
-  assertEdge(bounds.east, "result.bounds.east", MAX_POINT_LONGITUDE);
+  assertEdge(bounds.east, "result.bounds.east", MAX_BOUNDS_LONGITUDE);
   if (bounds.south > bounds.north) {
     invalid("result.bounds.south must not be north of result.bounds.north.");
   }
