@@ -11,31 +11,27 @@ What a MapCairn page costs to load, measured on the reference site's product pag
 
 ## What to expect in your host
 
-- **The engine is most of the cost.** `maplibre-gl.mjs` is 1.1 MB as MapLibre ships it, and its evaluation, style processing and first draws are about 70% of the start-up CPU time (total blocking time). The rest of the reference app's start-up JavaScript is about 0.5 s unthrottled on the test machine, most of it rendering the chrome.
+- **The engine is most of the cost.** `maplibre-gl.mjs` is 1.1 MB as MapLibre ships it, and its evaluation, style processing and first draws are most of the start-up CPU time (total blocking time).
 - **Largest contentful paint waits for the map.** On a first visit the welcome card is the largest text, and it appears only once the engine's first `idle` event has fired, after the first view's tiles and glyphs. The wait is deliberate: the card must never show over the message for a map without WebGL (plan 0004), and showing it sooner was measured and does not lift the mobile score (see "The map page").
 - **Layout does not shift.** CLS is 0 in every run, because the server-rendered skeleton holds the chrome's boxes.
-- **Another language costs nothing until it is used.** A language other than the host's default loads the first time a visitor uses it (`LanguageCatalogue.load` may return a promise). The default is in the main bundle. While another loads, the interface keeps showing the previous one, so a slow connection never shows blank text. The reference host's `hostLanguages.ts` imports `af.ts` and `afLayerTemplates.ts` only when Afrikaans is requested. Nothing in the repository measures the bundle's size yet, so this is a loading boundary held to by the code, not a checked budget.
-- **Keep the engine out of a server bundle.** The reference Worker only renders pages, so `vite.config.ts` answers the engine's imports with an empty module in the Worker's environment, and `workerBundle.test.ts` fails when a Worker bundle holds a MapLibre file. This took the Worker bundle from 3.9 MB in 13 files to 2.5 MB in 11.
-- **A page without the map is much lighter.** The product page builds no services and loads no layer definition, engine code or engine styles, opens no connection to another host of its own, and draws its artwork as inline SVG. Moving the services off `/` and marking the map package's style modules as its only side effects took it from 870 KB of JavaScript and 72 KB of CSS (uncompressed, as built) to 510 KB and 27 KB.
+- **Another language costs nothing until it is used.** A language other than the host's default loads the first time a visitor uses it (`LanguageCatalogue.load` may return a promise). The default is in the main bundle. While another loads, the interface keeps showing the previous one, so a slow connection never shows blank text. The reference host's `hostLanguages.ts` imports `af.ts` and `afLayerTemplates.ts` only when Afrikaans is requested. The size of the SDK's browser bundle is a checked budget ("The size of the browser bundle" below); a host's language catalogues are a loading boundary held to by the code.
+- **Keep the engine out of a server bundle.** The reference Worker only renders pages, so `vite.config.ts` answers the engine's imports with an empty module in the Worker's environment, and `workerBundle.test.ts` fails when a Worker bundle holds a MapLibre file. The Worker is one module, about 0.63 MB of script and 52 KB of CSS as built, and `workerBundle.test.ts` holds its whole folder under 710,000 bytes.
+- **A page without the map is much lighter.** The product page builds no services and loads no layer definition, engine code or engine styles, opens no connection to another host of its own, runs no framework script ("The product page") and draws its artwork as inline SVG.
 
 ## How it was measured
 
-Lighthouse 13.4.1 against the production build served as CI serves it (`npm run preview -w @mapcairn/web`), mobile (the CI preset) five runs and desktop three runs per state, medians with the range, and the same tool against the production site, three runs each, with the analytics beacon blocked so audit runs are not counted as visits. The local machine is slower than Lighthouse's reference device, so compare states, not machines.
+Lighthouse 13.4.1 against the production build served as CI serves it (`npm run preview -w @mapcairn/web`), mobile (the CI preset) and desktop, three runs each, medians. The local machine is slower than Lighthouse's reference device, so compare states, not machines. The figures below are the production build with the browser bundle as `@mapcairn/sdk` ships it, with accessibility, best practices and SEO at 100 on every page (the three mobile runs of `/map` scored 54, 61 and 62):
 
-| Where                        | Performance   | LCP           | TBT           | FCP   | Speed Index | CLS |
-| ---------------------------- | ------------- | ------------- | ------------- | ----- | ----------- | --- |
-| CI, `main`, 3 runs (mobile)  | 33, 42, 42    | 9.7 to 10.0 s | 2.05 to 7.3 s |       |             | 0   |
-| Local preview, mobile median | 27 (26 to 27) | 21.8 s        | 7.8 s         | 6.2 s | 9.4 s       | 0   |
-| Local preview, desktop       | 36            | 4.4 s         | 2.0 s         | 1.3 s | 3.9 s       | 0   |
-| Production, mobile median    | 29 (28 to 29) | 19.2 s        | 5.3 s         | 5.5 s | 6.8 s       | 0   |
-| Production, desktop median   | 51 (40 to 52) | 3.4 s         | 0.7 s         | 1.1 s | 2.1 s       | 0   |
-
-Accessibility, best practices and SEO are 100 everywhere, with 24 requests to the site itself and about 46 in all.
+| Page and form factor | Performance | LCP    | TBT    | CLS |
+| -------------------- | ----------- | ------ | ------ | --- |
+| `/map`, mobile       | 61          | 15.0 s | 112 ms | 0   |
+| `/map`, desktop      | 84          | 2.7 s  | 0 ms   | 0   |
+| `/`, mobile          | 99          | 2.0 s  | 0 ms   | 0   |
 
 Two things to know when you read an audit of your own host:
 
-- Byte counts overstate transfer. The local preview server and, for the installed Chrome used here, Cloudflare's edge send script and style bodies uncompressed (`x-content-encoding-over-network`), while other clients receive zstd or Brotli (`react-vendor` is 219 KB raw and 71 KB as zstd). A change that only saves bytes looks larger in the audit than it is.
-- Stylesheets block the first paint. Four do: the shared component sheet (60 KB raw, 7.7 KB compressed), root, home and the error page's sheet (under 1 KB, loaded because the root error boundary imports it). All but the last are needed to draw the server-rendered skeleton, and the production CSP forbids inlining them.
+- Byte counts overstate transfer. The local preview server and, for the installed Chrome used here, Cloudflare's edge send script and style bodies uncompressed (`x-content-encoding-over-network`), while other clients receive zstd or Brotli. A change that only saves bytes looks larger in the audit than it is.
+- Stylesheets block the first paint, and the production CSP forbids inlining them, so a page's stylesheets are on the way to its first paint whatever their size.
 
 ## Ground rules
 
@@ -56,14 +52,45 @@ npm run measure:speed -w @mapcairn/web -- --base <address> --change <address> --
 
 The processor alone is throttled unless the network is asked for too: `--kbps 1600 --latency 150` holds each page's requests to the build's server to the 1.6 Mbit/s link this page cites, with 150 ms added to each (a delay chosen for these comparisons). `vite preview` sends scripts and style sheets uncompressed, so a page takes longer over that link than from a server that compresses them, and the difference between two builds is what to read.
 
-It finds the page by role, accessible name and `data-testid`, so the same command compares any two commits that keep them. The move of the interface to Lit (plan 0019) is measured with it against `193343e3`, the last commit in which nothing imports Lit.
+It finds the page by role, accessible name and `data-testid`, so the same command compares any two commits that keep them. The move of the interface to Lit was measured with it against `193343e3`, the last commit in which nothing imports Lit.
+
+## The size of the browser bundle
+
+`@mapcairn/sdk/browser` is one self-contained bundle: the interface, the MapLibre adapter, Lit and the engine. Three ceilings hold it, a fourth holds the packed `@mapcairn/map`, and the checks that read them are `npm run pack:check` and `npm run consumer:check` (`docs/guides/releasing.md` has the rules):
+
+- `BUNDLE_CEILINGS.sdk` in `scripts/release/packCheck.mjs`: every `browser*` file of the tarball and the notices file, each gzipped alone and added up.
+- `browser first load` in `scripts/release/consumerCheck.mjs`: what a page downloads before the engine.
+- `browser engine and worker` in the same file: the chunks loaded after that.
+- `SIZE_CEILINGS.map` in `packCheck.mjs`: the packed `@mapcairn/map` tarball.
+
+Where the gzipped bytes of the bundle are (each file alone, as the pack check counts them):
+
+| File                                                   | Raw (bytes) | Gzipped (bytes) |
+| ------------------------------------------------------ | ----------- | --------------- |
+| `browser-engine-<hash>.js` (`maplibre-gl`)             | 1,354,351   | 327,646         |
+| `browser-worker-<hash>.js` (the engine's worker)       | 553,961     | 158,638         |
+| `browser-shared-<hash>.js`                             | 487,576     | 140,527         |
+| `browser-elements-<hash>.js`                           | 260,106     | 73,372          |
+| `browser.d.ts`                                         | 120,398     | 32,097          |
+| `browser.css`                                          | 144,038     | 19,834          |
+| `THIRD-PARTY-NOTICES.md`                               | 67,517      | 8,192           |
+| `browser.js`, `browser-element.js`, their declarations | 572         | 480             |
+| Total                                                  |             | 760,786         |
+
+The engine and its worker are 486,284 of that (64%) and cannot be made smaller by MapCairn. The rest is the interface: in `browser-shared`, about 274 KB of `core`'s code, 271 KB of `map`'s, 71 KB of the adapter and 15 KB of `theme`'s, and in `browser-elements`, the private elements (about 285 KB of `map`), Lit (27 KB) and `core` (24 KB; these are the bundler's per-module figures before the last minification, so read them as shares). The first load is 234,007 gzipped bytes: `browser-shared`, `browser-elements`, the stylesheet and the two small entry files.
+
+What shapes the figure:
+
+- Nothing in the bundle is safe to remove. The engine and its worker are fixed. The tour is there because a page may pass `tour` steps; the clipboard stand-in is about 0.4 KB and the search and location stand-ins about 1.5 KB each; the layer definition checks run on every page's layers. The readers of GeoJSON, GPX, KML, CSV and WKT files stay in the first load, though a page of the bundle gives the map no file opener: loading them when a file is first imported would make an import fail on a connection that has gone since the page loaded.
+- Source maps are the weight of `@mapcairn/map`. Its tarball has 322 scripts and 321 source maps. The maps are 1.75 MB unpacked and 614 kB gzipped file by file, of which the embedded sources (`sourcesContent`) are the larger part: without them the maps would be about 160 kB gzipped file by file. The tarballs ship them on purpose, so a debugger shows the source (`docs/guides/releasing.md`).
+
+The first load, the bundle in the tarball and `map` have ceilings at the measured size plus 1%, rounded up to the next 1,000. The engine and worker group, and the other builds the consumer check budgets, keep their larger margins, so that a new version of the engine or a small growth in `core` or the adapter does not fail them.
 
 ## What was tried
 
-Neither change below was kept.
+The change below was not kept, and was measured on the host's earlier React build.
 
-1. **Engine preload.** The engine's `import("maplibre-gl")` starts in the map's mount effect, which runs only after the whole app has rendered, so the download and the first render run one after the other. `MapAdapterFactory` gained an optional `preload`, called at the top of the app's first render, so `maplibre-gl` downloaded while the chrome rendered. A first comparison, taken an hour apart on a shared machine, suggested observed LCP fell from 5.1 s to 3.7 s. Interleaved on one machine (main, change, main, change; 3 mobile runs each), it was 3.6 s (2.9 to 4.1) against 3.3 s (2.9 to 3.9) in the clean round. On the CI runner, performance was 39, 41 and 40 with the change against 33, 42 and 42 on `main`. The scores moved by a point or two either way, and TBT could not fall from starting a download earlier.
-2. **Hydrating inside `startTransition`**, as React Router's default client entry does. FCP did not move, and mobile LCP (21.5 s) and TBT (7.9 s) were no better.
+- **Engine preload.** The engine's `import("maplibre-gl")` started in the map's mount effect, after the whole app had rendered, so the download and the first render ran one after the other. `MapAdapterFactory` gained an optional `preload`, called at the top of the app's first render, so `maplibre-gl` downloaded while the chrome rendered. A first comparison, taken an hour apart on a shared machine, suggested observed LCP fell from 5.1 s to 3.7 s. Interleaved on one machine (main, change, main, change; 3 mobile runs each), it was 3.6 s (2.9 to 4.1) against 3.3 s (2.9 to 3.9) in the clean round. The scores moved by a point or two either way, and TBT could not fall from starting a download earlier.
 
 What is left is the engine itself, the first view's tiles and glyphs, and byte savings the audit overstates. A real gain would need a lighter engine, which is out of scope. Showing the tour card before the map has loaded was measured too, and moves only the desktop score by a few points ("The map page").
 
@@ -73,7 +100,7 @@ Lighthouse CI audits `/`, the product page, and `/map` (`packages/web/lighthouse
 
 ### The page runs no framework script
 
-The product page's mobile score was 65 on the preview build, three runs in CI and locally alike (largest contentful paint 5.9 s, first contentful paint 4.8 s, total blocking time near 0). Everything it needs to read is server-rendered HTML and CSS, but React Router still sent it about 640 KB of script (uncompressed, as the audit counts it): React, the map package's components, the Phosphor icons and the root and route modules, each listed in a `modulepreload` link.
+The product page's mobile score was 65 on the preview build, three runs in CI and locally alike (largest contentful paint 5.9 s, first contentful paint 4.8 s, total blocking time near 0). Everything it needs to read is server-rendered HTML and CSS, but the framework router then in use still sent it about 640 KB of script (uncompressed, as the audit counts it): the framework, the map package's components, the Phosphor icons and the root and route modules, each listed in a `modulepreload` link.
 
 Lighthouse's mobile score is simulated from one unthrottled trace. The simulation counts every request that was made before the trace's first paint, scripts included, whatever their priority, and replays them over the 1.6 Mbit/s link. So script that starts loading with the document delays the simulated first paint, though the real first paint waits for the stylesheets and font only. Moving the preload links to the end of the body only reordered them. Variants measured against the same production build, three mobile runs each:
 
@@ -104,11 +131,9 @@ Accessibility, best practices and SEO are asserted at 1 and fail the run. Perfor
 
 ### The map page
 
-On `/map`: mobile 55 to 71 locally and 38 to 44 in CI, desktop 90 to 91. The same build moved from 59 to 69 on one machine under load (total blocking time 160 to 370 ms), so a difference between two builds in CI is noise. Preloading the basemap style, a merged stylesheet, the font preload and removing the preloads did not separate from it.
+On `/map`: mobile 61 and desktop 84 ("How it was measured"). The same build has moved by ten points on one machine under load, so a difference of a few points between two builds is noise. Preloading the basemap style, a merged stylesheet, the font preload and removing the preloads did not separate from it.
 
-Measured for #385 against the production build served as CI serves it, Lighthouse 13.4.1, mobile preset, 3 runs on `main`: performance 57 (49 to 59 over the runs, the low one a cold first run), first contentful paint 6.2 to 7.7 s, largest contentful paint 17.7 s, total blocking time 60 to 70 ms, layout shift 0, the other three categories 100. Desktop, 3 runs: 77, 77 and 80, largest contentful paint 3.1 to 3.2 s.
-
-What the mobile score is made of: layout shift (25%) and total blocking time (30%) score full marks, first contentful paint (10%) and largest contentful paint (25%) score 0, and speed index (10%) scores 0.24. First contentful paint is 7.7 s in the simulation though it is 73 ms as observed, because the simulation counts every script and stylesheet requested before the first paint (about 1 MB, uncompressed as the audit counts it) over the 1.6 Mbit/s link, the same effect as on the product page. The largest contentful paint element is the welcome card's paragraph.
+What the mobile score is made of: layout shift (25%) and total blocking time (30%) score full marks, while first contentful paint (10%) and largest contentful paint (25%) score near 0. First contentful paint is far later in the simulation than as observed, because the simulation counts every script and stylesheet requested before the first paint over the 1.6 Mbit/s link, the same effect as on the product page. The largest contentful paint element is the welcome card's paragraph.
 
 **Showing the welcome card before the map's first `idle`.** An upper bound: the card shown as soon as there is no engine error, without waiting for the map to stop loading (only `map.loading` dropped from the card's condition in the chrome), interleaved with `main`, three pairs each:
 

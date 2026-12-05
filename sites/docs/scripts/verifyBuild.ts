@@ -30,6 +30,7 @@ import { noticeFindings } from "./noticeChecks";
 import { roadmapFindings } from "./roadmapChecks";
 import { SDK_VERSION } from "./sdkVersion";
 import { HEALTH_BODY } from "./securityHeaders";
+import { shareImageFindings } from "./shareImageChecks";
 import { TARGETED_CLASSES } from "./targetedClasses";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
@@ -129,7 +130,8 @@ function searchIndexSize(build: string): number {
 
 /**
  * Checks a finished build and returns what is wrong with it: a page missing
- * from the sidebar, a link that goes nowhere, a style attribute or an inline
+ * from the sidebar, a link that goes nowhere, a page without its share image
+ * tags (`shareImageChecks.ts`), a style attribute or an inline
  * script that is not on the committed list (or one on it that is gone), a
  * resource from another origin, a framework class the stylesheet targets that
  * the pages no longer carry, a page without its Markdown copy or a place in
@@ -172,6 +174,7 @@ export function verifyBuild(
   for (const page of htmlFiles(build)) {
     const html = readFileSync(join(build, page), "utf8");
     markup.push(html);
+    findings.push(...shareImageFindings(page, html));
     if (inlineStyleAttributes(html) > 0) {
       findings.push(`${page} has a style attribute, which the policy blocks.`);
     }
