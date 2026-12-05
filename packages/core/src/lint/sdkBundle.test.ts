@@ -44,6 +44,9 @@ const engineChunk = () =>
 /** What `browser.js` and `browser-element.js` share: the code of the module. */
 const sharedChunk = () =>
   bundleFiles().filter((file) => /^browser-shared-[\w-]+\.js$/.test(file));
+/** What reads a shape file, which a map loads when a file is first imported. */
+const readerChunk = () =>
+  bundleFiles().filter((file) => /^browser-shapeReader-[\w-]+\.js$/.test(file));
 const workerChunk = () =>
   bundleFiles().filter((file) => /^browser-worker-[\w-]+\.js$/.test(file));
 
@@ -113,6 +116,21 @@ describe("the files of @mapcairn/sdk/browser", () => {
     expect(read(shared)).toContain(`import("./${chunk}")`);
     expect(read(shared)).not.toContain("maplibre-gl-worker");
     expect(read("browser.js")).not.toContain("import(");
+  });
+
+  it("load the readers of GPX and KML files from a chunk of their own, so the first load holds none", () => {
+    const [chunk] = readerChunk();
+    expect(readerChunk()).toHaveLength(1);
+    // Element names only a reader of those files has.
+    for (const reader of ["trkpt", "Placemark"]) {
+      expect(read(chunk ?? ""), reader).toContain(reader);
+      for (const file of scripts().filter((name) => name !== chunk)) {
+        expect(read(file), `${file} holds ${reader}`).not.toContain(reader);
+      }
+    }
+    const [shared = ""] = sharedChunk();
+    expect(read(shared)).toContain(`import("./${chunk}")`);
+    expect(read("browser.js")).not.toContain(`./${chunk}`);
   });
 
   it("make the element's file a call of the module's own function, so a page that loads the tag loads the module once", () => {

@@ -368,6 +368,14 @@ describe("bundleLoadSizes", () => {
     ).toThrow(/neither first load nor a lazy chunk/);
   });
 
+  it("counts the file readers' chunk, which a map loads when a file is first imported, with the lazy chunks", () => {
+    const [first, lazy] = bundleLoadSizes({
+      "browser-shapeReader-AbC.js": bytes("a"),
+    });
+    expect(first.gzipBytes).toBe(0);
+    expect(lazy.gzipBytes).toBeGreaterThan(0);
+  });
+
   it("counts the private elements' chunk, which the first map loads, in the first load", () => {
     const [first, lazy] = bundleLoadSizes({
       "browser-elements-AbC.js": bytes("a"),

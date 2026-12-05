@@ -7,61 +7,21 @@ import {
   UnsupportedSridError,
   type WktAxisOrder,
 } from "../geometry/wkt";
-import { shortestLongitudeSpan } from "../globe/longitude";
-import type { Bounds, LatLng } from "../ports/geometry";
+import type { LatLng } from "../ports/geometry";
 import type { Message } from "../ports/messages";
 import { SHAPES_CSV_HEADER } from "./export";
 import { type GpxGeometry, type GpxReading, readGpx } from "./gpx";
+import {
+  MAX_IMPORT_BYTES,
+  MAX_IMPORT_DEPTH,
+  MAX_IMPORT_POINTS,
+  MAX_IMPORT_SHAPE_POINTS,
+  MAX_IMPORT_SHAPES,
+} from "./importLimits";
 import { type KmlGeometry, type KmlReading, readKml } from "./kml";
 import type { DrawShapeInput } from "./reducer";
-import { shapeRing, validateShape } from "./shape";
+import { validateShape } from "./shape";
 import type { DrawIssue } from "./types";
-
-/**
- * The file types the import offers in the picker: GeoJSON, CSV, WKT, GPX and
- * KML, by extension and by media type. KMZ, which is KML in a zip file, is not
- * offered. WKT has no media type of its own, so it is
- * offered by the extensions `.wkt` and `.txt`.
- */
-export const SHAPE_FILE_TYPES: readonly string[] = [
-  ".geojson",
-  ".json",
-  ".csv",
-  ".wkt",
-  ".txt",
-  ".gpx",
-  ".kml",
-  "application/geo+json",
-  "application/gpx+xml",
-  "application/json",
-  "application/vnd.google-earth.kml+xml",
-  "text/csv",
-];
-
-/** The largest file the draw tool imports: 1 MB. Longer text is refused before it is read. */
-export const MAX_IMPORT_BYTES = 1_000_000;
-
-/**
- * How deeply JSON may nest. The deepest GeoJSON the import reads, a
- * MultiPolygon in a GeometryCollection in a FeatureCollection, needs ten
- * levels; 32 leaves room for nested properties and is still a safe depth for
- * any engine.
- *
- * @internal
- */
-export const MAX_IMPORT_DEPTH = 32;
-
-/** The most shapes one file may hold, counting those that are skipped. */
-export const MAX_IMPORT_SHAPES = 500;
-
-/** The most points one imported shape may have. A longer shape is skipped. */
-export const MAX_IMPORT_SHAPE_POINTS = 1_000;
-
-/** The most points one file may hold in all. */
-export const MAX_IMPORT_POINTS = 10_000;
-
-/** The most shapes the drawing may hold. An import that would pass it is refused whole. */
-export const MAX_DRAWING_SHAPES = 1_000;
 
 /**
  * Why a whole file was refused. `drawing-full` is the caller's, when the
@@ -982,31 +942,4 @@ export function suggestWktAxisOrder(
     return null;
   }
   return order === "lng-lat" ? "lat-lng" : "lng-lat";
-}
-
-/**
- * The box that holds every shape in `inputs`: each vertex, and the whole
- * of a circle's outline, taking the short way across the antimeridian (so
- * `east` may pass 180). Used to fit the map to what was imported.
- * @returns `undefined` when there is nothing to hold.
- */
-export function shapeInputBounds(
-  inputs: readonly DrawShapeInput[],
-): Bounds | undefined {
-  const points = inputs.flatMap((input) =>
-    input.kind === "circle"
-      ? shapeRing({ ...input, id: "bounds", label: "", done: true })
-      : input.vertices,
-  );
-  const span = shortestLongitudeSpan(points.map((point) => point.lng));
-  if (!span) {
-    return undefined;
-  }
-  const lats = points.map((point) => point.lat);
-  return {
-    south: Math.min(...lats),
-    west: span.west,
-    north: Math.max(...lats),
-    east: span.east,
-  };
 }

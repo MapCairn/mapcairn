@@ -7,18 +7,20 @@ import { cpuMillis } from "../propertyTesting/cpuMillis";
 import { shapesToCsv, shapesToGeoJson, shapesToWkt } from "./export";
 import {
   MAX_AXIS_SCAN_CHARACTERS,
+  parseShapeFile,
+  type ShapeImport,
+  suggestWktAxisOrder,
+} from "./import";
+import {
   MAX_IMPORT_BYTES,
   MAX_IMPORT_DEPTH,
   MAX_IMPORT_POINTS,
   MAX_IMPORT_SHAPE_POINTS,
   MAX_IMPORT_SHAPES,
-  parseShapeFile,
-  type ShapeImport,
-  shapeInputBounds,
-  suggestWktAxisOrder,
-} from "./import";
+} from "./importLimits";
 import { MAX_KML_DEPTH } from "./kml";
 import type { DrawShapeInput } from "./reducer";
+import { shapeInputBounds } from "./shapeInputBounds";
 import type { DrawShape } from "./types";
 
 /** A result with the reader's `detail` in English, as the live region would say it. */

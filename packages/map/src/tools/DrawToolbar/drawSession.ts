@@ -37,7 +37,6 @@ import {
   message,
   type ParsedHandleId,
   parseHandleId,
-  parseShapeFile,
   pickShape,
   SHAPE_FILE_TYPES,
   selectedShape,
@@ -45,7 +44,6 @@ import {
   shapesToCsv,
   shapesToGeoJsonText,
   shapesToWkt,
-  suggestWktAxisOrder,
   type UnitSystem,
   type UrlState,
   unsharableShapes,
@@ -76,6 +74,9 @@ const CSV_FILENAME = "mapcairn-shapes.csv";
 
 /** The name of the WKT file. */
 const WKT_FILENAME = "mapcairn-shapes.wkt";
+
+/** What reads a shape file, loaded when a file is first imported. */
+type ShapeReader = typeof import("./shapeReader");
 
 /** What to say when no file could be opened. A cancelled picker says nothing. */
 const FILE_OPEN_MESSAGES: Readonly<
@@ -360,7 +361,8 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let spoken: DrawState["lastEvent"] = null;
   const importRequest = createAbortable();
-  let offeredText: string | null = null;
+  /** The file a WKT import offered to read the other way, and what read it, kept so that {@link DrawSession.rereadImport} needs no load. */
+  let offered: { text: string; reader: ShapeReader } | null = null;
   let press: HandlePress | null = null;
   let pressCount = 0;
 
@@ -418,7 +420,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     if (state.shapes === before.shapes) {
       show({ ...getSnapshot(), state });
     } else {
-      offeredText = null;
+      offered = null;
       show({ ...getSnapshot(), state, feedback: null, importFeedback: null });
     }
     if (state.lastEvent !== before.lastEvent) {
@@ -665,15 +667,23 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
   }
 
   /** Adds what the text holds, read in `order`, or says why not; the box of the shapes it added. */
-  function importText(text: string, order: WktAxisOrder): Bounds | null {
-    const suggested = suggestWktAxisOrder(text, order);
-    if (suggested) {
-      offeredText = text;
-      reportImport("error", describeAxisSuggestion(suggested), suggested);
+  function importText(
+    reader: ShapeReader,
+    text: string,
+    order: WktAxisOrder,
+  ): Bounds | null {
+    const reading = reader.readShapeText(text, order);
+    if (reading.kind === "other-order") {
+      offered = { text, reader };
+      reportImport(
+        "error",
+        describeAxisSuggestion(reading.suggested),
+        reading.suggested,
+      );
       return null;
     }
-    offeredText = null;
-    const result = parseShapeFile(text, { wktAxisOrder: order });
+    offered = null;
+    const { result } = reading;
     const words = describeShapeImport(result);
     if (!result.ok || result.shapes.length === 0) {
       reportImport("error", words);
@@ -712,6 +722,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     }
     const controller = importRequest.next();
     let text: string;
+    let reader: ShapeReader;
     try {
       // Opened before any await, so the browser still sees the press.
       ({ text } = await opener.open({
@@ -719,15 +730,19 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
         maxBytes: MAX_IMPORT_BYTES,
         signal: controller.signal,
       }));
+      reader = await import("./shapeReader");
     } catch (error) {
       const kind = error instanceof FileOpenError ? error.kind : "unreadable";
       if (kind !== "cancelled") {
-        offeredText = null;
+        offered = null;
         reportImport("error", FILE_OPEN_MESSAGES[kind]);
       }
       return null;
     }
-    return importText(text, getSnapshot().wktAxisOrder);
+    if (controller.signal.aborted) {
+      return null;
+    }
+    return importText(reader, text, getSnapshot().wktAxisOrder);
   }
 
   return {
@@ -822,7 +837,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     copyLink,
     importFile,
     setWktAxisOrder(order) {
-      offeredText = null;
+      offered = null;
       const { importFeedback } = getSnapshot();
       show({
         ...getSnapshot(),
@@ -834,7 +849,9 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       if (getSnapshot().wktAxisOrder !== order) {
         show({ ...getSnapshot(), wktAxisOrder: order });
       }
-      return offeredText === null ? null : importText(offeredText, order);
+      return offered === null
+        ? null
+        : importText(offered.reader, offered.text, order);
     },
   };
 }

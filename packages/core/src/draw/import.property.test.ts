@@ -28,12 +28,8 @@ import {
   shapesToGeoJsonText,
   shapesToWkt,
 } from "./export";
-import {
-  MAX_IMPORT_POINTS,
-  MAX_IMPORT_SHAPES,
-  parseShapeFile,
-  type ShapeImport,
-} from "./import";
+import { parseShapeFile, type ShapeImport } from "./import";
+import { MAX_IMPORT_POINTS, MAX_IMPORT_SHAPES } from "./importLimits";
 import type { DrawShapeInput } from "./reducer";
 import { MAX_CIRCLE_RADIUS_METRES, validateShape } from "./shape";
 import type { DrawShape } from "./types";

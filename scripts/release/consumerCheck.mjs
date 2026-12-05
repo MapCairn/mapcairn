@@ -658,19 +658,21 @@ export function engineGraphProblems(builds) {
  * The client builds are minified; the server and Worker builds are not, and
  * their gzipped size is what counts against a Worker's size limit. `browser
  * first load` is the module, its runtime chunk and the stylesheet of
- * `@mapcairn/sdk/browser`, and `browser engine and worker` the two chunks the
- * first map loads, each file gzipped alone and added up. Set at about
+ * `@mapcairn/sdk/browser`, and `browser engine and worker` the chunks a map
+ * loads after that (the engine, the worker's text and, when a person first
+ * imports a file, the readers of shape files), each file gzipped alone and
+ * added up. Set at about
  * 1.15 times the size each build has, so a bundled dependency or a lost
  * tree-shake fails and ordinary growth does not. The first load is the
  * exception, as each tool the element gains is in it: it is set at what it
- * weighs now (about 234,007) plus 1%, rounded up to the next 1,000, so a change
+ * weighs now (about 229,290) plus 1%, rounded up to the next 1,000, so a change
  * that adds to it measures it again. Raising one is a deliberate edit in a pull
  * request.
  *
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  [FIRST_LOAD_BUILD]: 237_000,
+  [FIRST_LOAD_BUILD]: 232_000,
   [ENGINE_BUILD]: 560_000,
   client: 213_000,
   server: 72_000,
