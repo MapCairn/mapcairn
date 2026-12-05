@@ -24,6 +24,12 @@ import type { DrawIssue, DrawKind, DrawShape, ShapeMeasure } from "./types";
  */
 export const CIRCLE_EXPORT_STEPS = 72;
 
+/**
+ * The most shapes the drawing may hold. The reducer refuses a shape, an import
+ * or a load that would pass it, with the `drawing-full` issue.
+ */
+export const MAX_DRAWING_SHAPES = 1_000;
+
 /** The largest radius a circle may have, in metres (10,000 km). */
 export const MAX_CIRCLE_RADIUS_METRES = 10_000_000;
 

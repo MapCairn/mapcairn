@@ -129,9 +129,9 @@ export interface RoutingProvider {
   /**
    * The credits the map lists while a route or area from this provider is
    * drawn. Read each time the credits are drawn. Leave it out when the host
-   * lists them itself or the service asks for none. In releases after
-   * `0.2.0`, the interface `<mapcairn-map>` draws reads it; an app that lays
-   * out its own `Attribution` passes the credits there.
+   * lists them itself or the service asks for none. The interface
+   * `<mapcairn-map>` draws reads it; an app that lays out its own
+   * `Attribution` passes the credits there.
    */
   readonly credits?: readonly RoutingCredit[];
   /**

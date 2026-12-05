@@ -213,7 +213,10 @@ function findingsFrom(output: string, checked: readonly Snippet[]): string[] {
  * own module in a scratch folder whose `node_modules` is the repository's, so
  * `@mapcairn/sdk` resolves through its `exports` to `dist`. The folder has
  * no `vite/client` types of its own: a block that needs them brings the
- * `/// <reference types="vite/client" />` line, as a user's file does.
+ * `/// <reference types="vite/client" />` line, as a user's file does. The
+ * folder links the repository's hoisted modules, so a block that imports a
+ * package its page does not install still compiles; `installFindings` checks
+ * the page's install line for that.
  * @param repo - Absolute path of the repository root.
  * @param snippets - Blocks from `extractSnippets`; unmarked ones are skipped.
  */

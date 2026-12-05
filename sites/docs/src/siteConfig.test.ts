@@ -3,7 +3,21 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import cloudflareConfig from "../cloudflare.config";
-import { BASE_URL, HOST_ORIGIN, SITE_ORIGIN } from "./siteConfig";
+import {
+  BASE_URL,
+  HOST_ORIGIN,
+  SHARE_IMAGE_ALT,
+  SHARE_IMAGE_HEIGHT,
+  SHARE_IMAGE_PATH,
+  SHARE_IMAGE_URL,
+  SHARE_IMAGE_WIDTH,
+  SITE_ORIGIN,
+} from "./siteConfig";
+
+const HOST_PAGE_META = readFileSync(
+  new URL("../../../packages/web/src/buildPageMeta.ts", import.meta.url),
+  "utf8",
+);
 
 const HOST_SITE_CONFIG = readFileSync(
   new URL("../../../packages/web/src/constants/siteConfig.ts", import.meta.url),
@@ -20,6 +34,18 @@ describe("siteConfig", () => {
   it("names the documentation origin the reference site links to", () => {
     expect(HOST_SITE_CONFIG).toContain(
       `export const DOCS_URL = "${SITE_ORIGIN}/";`,
+    );
+  });
+
+  it("uses the product page's share image, at the path, size and alt text the reference site gives it", () => {
+    expect(HOST_PAGE_META).toContain(`path: "${SHARE_IMAGE_PATH}"`);
+    expect(HOST_PAGE_META).toContain(`alt: "${SHARE_IMAGE_ALT}"`);
+    expect(SHARE_IMAGE_URL).toBe(`${HOST_ORIGIN}${SHARE_IMAGE_PATH}`);
+    expect(HOST_SITE_CONFIG).toContain(
+      `export const OG_IMAGE_WIDTH = ${SHARE_IMAGE_WIDTH};`,
+    );
+    expect(HOST_SITE_CONFIG).toContain(
+      `export const OG_IMAGE_HEIGHT = ${SHARE_IMAGE_HEIGHT};`,
     );
   });
 
