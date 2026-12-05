@@ -1,17 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  findReactInProductionTree,
   findReactOffenders,
   main,
   reactImportsIn,
+  reactInBuiltFile,
   reactManifestEntries,
+  UNREADABLE_SCRIPT,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/noReact.mjs";
+import {
+  SDK_PACKAGES,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/sdkPackages.mjs";
 
 /**
  * The map, the umbrella, the adapter and the reference host carry no React,
@@ -127,6 +140,69 @@ describe("reactManifestEntries", () => {
   });
 });
 
+describe("reactInBuiltFile", () => {
+  it("finds an import of React in a built script, and the marks a bundled copy of React leaves", () => {
+    expect(
+      reactInBuiltFile('import{useState as e}from"react";export{e};'),
+    ).toEqual(["react"]);
+    expect(
+      reactInBuiltFile('const a=Symbol.for("react.transitional.element");'),
+    ).toEqual(["a bundled copy of React (react.transitional.element)"]);
+    expect(
+      reactInBuiltFile(
+        "x.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.H=null;",
+      ),
+    ).toEqual(["a bundled copy of React (its internals)"]);
+  });
+
+  it("reports a script that cannot be parsed instead of throwing", () => {
+    expect(reactInBuiltFile("export const = ;")).toEqual([UNREADABLE_SCRIPT]);
+  });
+
+  it("finds nothing in a script that only has the word in text or a package that is not React", () => {
+    expect(
+      reactInBuiltFile(
+        'import{LitElement as e}from"lit";const t="reactive-element, react to it";// react',
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("findReactInProductionTree", () => {
+  /** A repository whose lockfile gives `lit` the peer `peer`, required or optional. */
+  const tree = (peerMeta: object) =>
+    ({
+      lockfile: {
+        packages: {
+          "": {},
+          "packages/map": {},
+          "node_modules/lit": {
+            version: "3.0.0",
+            peerDependencies: { react: "^19.0.0" },
+            peerDependenciesMeta: peerMeta,
+          },
+          "node_modules/react": { version: "19.0.0" },
+        },
+      },
+      manifests: Object.fromEntries(
+        SDK_PACKAGES.map((name: string) => [
+          `packages/${name}`,
+          name === "map" ? { dependencies: { lit: "^3.0.0" } } : {},
+        ]),
+      ),
+    }) as const;
+
+  it("names a React package that a dependency's required peer brings in", () => {
+    expect(findReactInProductionTree(tree({}))).toEqual(["react"]);
+  });
+
+  it("leaves an optional peer out, as npm does not install it", () => {
+    expect(
+      findReactInProductionTree(tree({ react: { optional: true } })),
+    ).toEqual([]);
+  });
+});
+
 describe("findReactOffenders", () => {
   const made: string[] = [];
 
@@ -140,6 +216,7 @@ describe("findReactOffenders", () => {
   function repoWith(
     manifests: Record<string, object>,
     sources: Record<string, string>,
+    lockEntries: Record<string, object> = {},
   ): string {
     const repo = mkdtempSync(path.join(tmpdir(), "no-react-"));
     made.push(repo);
@@ -158,6 +235,21 @@ describe("findReactOffenders", () => {
         JSON.stringify(manifests[name] ?? {}),
       );
     }
+    writeFileSync(
+      path.join(repo, "package-lock.json"),
+      JSON.stringify({
+        packages: {
+          "": {},
+          ...Object.fromEntries(
+            Object.keys(manifests).map((name) => [
+              `packages/${name}`,
+              manifests[name],
+            ]),
+          ),
+          ...lockEntries,
+        },
+      }),
+    );
     for (const [file, text] of Object.entries(sources)) {
       const full = path.join(repo, "packages", file);
       mkdirSync(path.dirname(full), { recursive: true });
@@ -265,8 +357,72 @@ describe("findReactOffenders", () => {
   });
 });
 
+describe("main and the lockfile", () => {
+  it("fails when a dependency of an SDK package needs a React package, and says which", () => {
+    const failed: string[] = [];
+    const repo = mkdtempSync(path.join(tmpdir(), "no-react-tree-"));
+    try {
+      for (const name of [...SDK_PACKAGES, "web"]) {
+        for (const folder of ["src", "e2e"]) {
+          mkdirSync(path.join(repo, "packages", name, folder), {
+            recursive: true,
+          });
+        }
+        writeFileSync(
+          path.join(repo, "packages", name, "package.json"),
+          JSON.stringify(
+            name === "map" ? { dependencies: { lit: "^3.0.0" } } : {},
+          ),
+        );
+      }
+      writeFileSync(
+        path.join(repo, "package-lock.json"),
+        JSON.stringify({
+          packages: {
+            "": {},
+            "packages/map": { dependencies: { lit: "^3.0.0" } },
+            "node_modules/lit": {
+              version: "3.0.0",
+              peerDependencies: { react: "^19.0.0" },
+            },
+            "node_modules/react": { version: "19.0.0" },
+          },
+        }),
+      );
+      expect(
+        main(
+          repo,
+          () => undefined,
+          (message: string) => failed.push(message),
+        ),
+      ).toBe(1);
+      expect(failed.join("\n")).toContain("dependency tree: react");
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("the SDK packages and the reference host of this repository", () => {
   const offenders = findReactOffenders(REPO);
+
+  it("reach no React package through their production dependencies or the required peers of those (a regression guard)", () => {
+    const manifests = Object.fromEntries(
+      SDK_PACKAGES.map((name: string) => [
+        `packages/${name}`,
+        JSON.parse(
+          readFileSync(
+            path.join(REPO, "packages", name, "package.json"),
+            "utf8",
+          ),
+        ),
+      ]),
+    );
+    const lockfile = JSON.parse(
+      readFileSync(path.join(REPO, "package-lock.json"), "utf8"),
+    );
+    expect(findReactInProductionTree({ lockfile, manifests })).toEqual([]);
+  });
 
   it("have no non-test source file in map (or its browser fixture), sdk, adapter-maplibre or web that imports React or React Router", () => {
     expect(offenders.imports).toEqual([]);

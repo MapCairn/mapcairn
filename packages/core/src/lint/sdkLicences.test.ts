@@ -30,6 +30,7 @@ interface Failure {
 
 interface Report {
   readonly checked: number;
+  readonly reached: readonly string[];
   readonly failures: readonly Failure[];
   readonly peers: Record<string, string[]>;
   readonly judgedPeers: Record<string, string[]>;
@@ -198,6 +199,19 @@ describe("isLicenceAllowed", () => {
 });
 
 describe("checkSdkLicences", () => {
+  it("names each production package it reached once, whatever its licence, and no workspace link", () => {
+    const report: Report = checkSdkLicences(
+      fixture(
+        { a: "1.0.0", b: "1.0.0" },
+        {
+          "node_modules/a": pkg("MIT", { dependencies: { b: "1.0.0" } }),
+          "node_modules/b": pkg("CC-BY-NC-4.0"),
+        },
+      ),
+    );
+    expect(report.reached).toEqual(["a", "b", "maplibre-gl"]);
+  });
+
   it("passes a permissive tree, followed down through transitive dependencies", () => {
     const report: Report = checkSdkLicences(
       fixture(

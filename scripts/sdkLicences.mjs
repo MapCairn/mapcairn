@@ -224,6 +224,7 @@ function licenceOf(entry) {
 /**
  * @typedef {object} LicenceReport
  * @property {number} checked Production packages whose licence was judged.
+ * @property {string[]} reached The name of each production package the walk reached, once, in the order it found them: what an install of the SDK packages brings, whatever its licence.
  * @property {Failure[]} failures
  * @property {Record<string, string[]>} peers Peer dependency names that are not judged, by SDK package. A peer that another SDK package requires and so judges (the umbrella's `maplibre-gl`, which the adapter requires) is left out.
  * @property {Record<string, string[]>} judgedPeers Required peer names that are judged because another SDK package depends on the package, by SDK package.
@@ -248,6 +249,7 @@ export function checkSdkLicences({ lockfile, manifests, allowlist }) {
   const judgedPeers = {};
   const dev = {};
   const seen = new Set();
+  const reached = new Set();
   const absent = new Set();
 
   /** @param {string} key @param {string} requiredBy */
@@ -274,6 +276,7 @@ export function checkSdkLicences({ lockfile, manifests, allowlist }) {
     const name =
       entry.name ??
       key.slice(key.lastIndexOf("node_modules/") + "node_modules/".length);
+    reached.add(name);
     const licence = licenceOf(entry);
     if (!isPackageLicenceAllowed(name, licence, allowlist)) {
       failures.push({
@@ -351,7 +354,7 @@ export function checkSdkLicences({ lockfile, manifests, allowlist }) {
   }
 
   const checked = [...seen].filter((key) => !packages[key].link).length;
-  return { checked, failures, peers, judgedPeers, dev };
+  return { checked, reached: [...reached], failures, peers, judgedPeers, dev };
 }
 
 /**
