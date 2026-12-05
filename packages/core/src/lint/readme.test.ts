@@ -382,7 +382,7 @@ describe("README.md", () => {
     const start = README.indexOf("## When MapCairn fits");
     const fits = README.slice(start, README.indexOf("\n## ", start + 1));
     expect(fits).not.toMatch(/offer its app's source/);
-    expect(fits).toContain("ask only that you keep the licence and notices");
+    expect(fits).toContain("asks only that you keep the licence and notices");
   });
 
   it("names the licence Apache-2.0 as the manifests do, in the badge and in the other documents that state it", () => {

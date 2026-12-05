@@ -34,7 +34,7 @@ Versions published before the licence changed keep the licence they were publish
 You pass the SDK on when you give people a copy: a package, a bundle, or an app that includes it, including one your server sends to people's browsers. Section 4 of the licence then asks you to:
 
 - give each recipient a copy of the licence;
-- mark any file you changed and pass on, so it is clear it differs from the original;
+- mark the files you changed and pass on, so it is clear they differ from the original;
 - keep the copyright, patent, trademark and attribution notices in the source form of the files you pass on;
 - carry over the readable content of the `NOTICE` file, if there is one, in a `NOTICE` file, in the documentation or on a screen of your app, wherever your own notices appear. It is for information and does not change the licence.
 

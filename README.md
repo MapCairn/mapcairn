@@ -244,7 +244,7 @@ It fits a team that:
 - wants a complete, accessible map interface in its pages, as one element, rather than a blank canvas;
 - shows open data from providers the browser can reach directly, and wants each layer requested only when a person turns it on;
 - wants to test its map interface without a browser or WebGL, against fakes;
-- is happy to keep the licence and notices when it passes the SDK on; Apache-2.0 allows commercial use (see [Licence](#licence)).
+- can ship its app under Apache-2.0, which allows commercial use and asks only that you keep the licence and notices (see [Licence](#licence)).
 
 It is not the right choice today if you need:
 
