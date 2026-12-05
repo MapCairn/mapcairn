@@ -36,6 +36,8 @@ const MAX_POINT_LONGITUDE = 180;
  * with `east` past 180, up to a turn past it, or `west` as far below -180.
  */
 const MAX_BOUNDS_LONGITUDE = 540;
+/** The widest a box can be: once round the world. */
+const MAX_BOUNDS_WIDTH = 360;
 const FULL_TURN = 360;
 
 /** What a mount works from once its options are known to be usable. */
@@ -214,6 +216,11 @@ export function assertShownResult(result: unknown): void {
   assertEdge(bounds.west, "result.bounds.west", MAX_BOUNDS_LONGITUDE);
   assertEdge(bounds.north, "result.bounds.north", MAX_LATITUDE);
   assertEdge(bounds.east, "result.bounds.east", MAX_BOUNDS_LONGITUDE);
+  if (Math.abs(bounds.east - bounds.west) > MAX_BOUNDS_WIDTH) {
+    invalid(
+      `result.bounds.east and result.bounds.west must be no more than ${MAX_BOUNDS_WIDTH} degrees apart.`,
+    );
+  }
   if (bounds.south > bounds.north) {
     invalid("result.bounds.south must not be north of result.bounds.north.");
   }

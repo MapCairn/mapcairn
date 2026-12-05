@@ -320,7 +320,7 @@ export interface MapHandle {
    * @throws MountMapError when the centre or a corner of the bounds is not a
    * position (a latitude from -90 to 90, a longitude from -180 to 180; a
    * west or east edge of the bounds may run from -540 to 540, for a box
-   * across the antimeridian).
+   * across the antimeridian, no more than 360 apart).
    */
   showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
   /** Changes the basemap or the theme. Does nothing after `destroy()`. */

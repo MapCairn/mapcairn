@@ -165,6 +165,32 @@ describe("showResult on the handle", () => {
     },
   );
 
+  it.each([
+    ["east", { ...REGION, west: 180, east: 540 }],
+    ["west", { ...REGION, west: -540, east: -180 }],
+  ])(
+    "accepts a box as far as a turn past the antimeridian, %s",
+    async (_name, bounds) => {
+      const handle = await mounted();
+
+      expect(() => handle.showResult({ centre: CENTRE, bounds })).not.toThrow();
+    },
+  );
+
+  it.each([
+    ["east of", { ...REGION, west: -540, east: 540 }],
+    ["west of", { ...REGION, west: 540, east: -540 }],
+  ])(
+    "refuses a box whose east edge is more than the world %s its west edge",
+    async (_name, bounds) => {
+      const handle = await mounted();
+
+      expect(() => handle.showResult({ centre: CENTRE, bounds })).toThrow(
+        /no more than 360/,
+      );
+    },
+  );
+
   it("does nothing after destroy()", async () => {
     const handle = await mounted();
     const before = handle.getView();
