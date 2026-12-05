@@ -332,6 +332,10 @@ See [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for checks and conventions, [`G
 
 Everyone is welcome to use the coding agent they prefer, and the same rules in [`AGENTS.md`](AGENTS.md) apply to all of them. [`docs/guides/working-with-agents.md`](docs/guides/working-with-agents.md) lists what Claude Code, Codex, OpenCode, GitHub Copilot, Antigravity, Cursor and Qwen Code read, as checked against their documentation, how to start, and what has not been tried.
 
+## Support MapCairn
+
+MapCairn is free and stays free. If it is useful to you or your organisation, you can support its upkeep with a one-off coffee or a monthly membership on [Buy Me a Coffee](https://buymeacoffee.com/mapcairn). Support buys no features, priority or access: the code, the documentation and the reference site are the same for everyone.
+
 ## Licence
 
 MapCairn is licensed under [Apache-2.0](LICENSE), an open-source licence that allows commercial use, and each SDK package (`packages/core`, `packages/map`, `packages/theme`, `packages/adapter-maplibre` and `packages/sdk`) carries its own copy and a `NOTICE` file. If you redistribute the SDK, with or without changes, include a copy of the licence and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the licence means for your project](https://docs.mapcairn.com/guides/licence/) says it in plain words and is not legal advice.
