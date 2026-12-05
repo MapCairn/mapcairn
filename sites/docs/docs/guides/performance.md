@@ -60,7 +60,7 @@ It finds the page by role, accessible name and `data-testid`, so the same comman
 
 ## The size of the browser bundle
 
-`@mapcairn/sdk/browser` is one self-contained bundle: the interface, the MapLibre adapter, Lit and the engine. Four ceilings hold it, and the checks that read them are `npm run pack:check` and `npm run consumer:check` (`docs/guides/releasing.md` has the rules):
+`@mapcairn/sdk/browser` is one self-contained bundle: the interface, the MapLibre adapter, Lit and the engine. Three ceilings hold it, a fourth holds the packed `@mapcairn/map`, and the checks that read them are `npm run pack:check` and `npm run consumer:check` (`docs/guides/releasing.md` has the rules):
 
 - `BUNDLE_CEILINGS.sdk` in `scripts/release/packCheck.mjs`: every `browser*` file of the tarball and the notices file, each gzipped alone and added up.
 - `browser first load` in `scripts/release/consumerCheck.mjs`: what a page downloads before the engine.
