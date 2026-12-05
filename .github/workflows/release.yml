@@ -206,9 +206,17 @@ jobs:
         run: |
           node scripts/release/tarballs.mjs check release "$DIGESTS" "$NOTES_DIGEST"
           node scripts/release/verifyRelease.mjs tarballs "$VERSION" release
+      # The pack check parses the packed scripts, which needs an install. It
+      # runs in a copy of the checkout, so that the consumer check below still
+      # runs from a checkout with nothing installed.
       - name: Check what each tarball holds
         if: inputs.mode != 'publish-existing'
-        run: node scripts/release/packCheck.mjs --tarballs release
+        shell: bash
+        run: |
+          cp -R . "$RUNNER_TEMP/pack-check"
+          cd "$RUNNER_TEMP/pack-check"
+          npm ci --ignore-scripts
+          node scripts/release/packCheck.mjs --tarballs "$GITHUB_WORKSPACE/release"
       - name: Install the tarballs in an app outside the repository and render the chrome
         if: inputs.mode != 'publish-existing'
         run: node scripts/release/consumerCheck.mjs --tarballs release

@@ -257,7 +257,9 @@ describe("release.yml", () => {
       expect(verify, text).not.toContain(text);
     }
     const check = job("check").join("\n");
-    expect(check).toContain("packCheck.mjs --tarballs release");
+    expect(check).toContain(
+      'packCheck.mjs --tarballs "$GITHUB_WORKSPACE/release"',
+    );
     expect(check).toContain("consumerCheck.mjs --tarballs release");
     expect(check).toContain("permissions: {}");
     expect(check).not.toMatch(/GH_TOKEN|github\.token|secrets\./);

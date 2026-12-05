@@ -1,12 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseSync } from "@swc/core";
 import { isEntryPoint } from "./entryPoint.mjs";
 import { checkSdkLicences } from "./sdkLicences.mjs";
 import { SDK_PACKAGES } from "./sdkPackages.mjs";
+
+const require = createRequire(import.meta.url);
+
+/**
+ * Parses a script. The parser is loaded on first use, so the release scripts
+ * that import this module through the pack check still load in a job that has
+ * installed nothing (`releaseUninstalled.test.ts`).
+ *
+ * @param {string} source
+ * @param {import("@swc/core").ParseOptions} options
+ */
+function parseSync(source, options) {
+  /** @type {typeof import("@swc/core")} */
+  const swc = require("@swc/core");
+  return swc.parseSync(source, options);
+}
 
 /**
  * The folders whose files must carry no React, relative to `packages`: the
