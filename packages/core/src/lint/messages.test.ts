@@ -515,7 +515,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "tools.directions.clear": [],
   "tools.directions.legs": [],
   "tools.directions.reachesArea": ["area"],
-  "tools.directions.routeSummary": ["mode", "how", "count"],
+  "tools.directions.routeSummary": ["mode", "count"],
   "tools.directions.leg": ["from", "to", "distance", "duration"],
   // Layers
   "layers.title": [],

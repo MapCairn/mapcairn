@@ -328,11 +328,11 @@ describe("resultContent for a route", () => {
     expect(content.figures.slots.distance).toMatch(/mi$/);
   });
 
-  it("says how the route was found and through how many stops", () => {
+  it("says the travel mode once and through how many stops", () => {
     const { messages, format } = setup();
     const content = resultContent(messages, format, route(2), "metric");
     expect(content.kind === "route" && content.summary).toBe(
-      "Walk, walking, through 3 stops.",
+      "Walk, through 3 stops.",
     );
   });
 
@@ -369,7 +369,7 @@ describe("resultContent for a route", () => {
     });
     expect(calls).toContainEqual({
       key: "tools.directions.routeSummary",
-      params: { mode: "Walk", how: "walking", count: 3 },
+      params: { mode: "Walk", count: 3 },
     });
   });
 });

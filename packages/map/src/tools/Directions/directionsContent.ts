@@ -298,7 +298,6 @@ function routeContent(
   units: UnitSystem,
 ): RouteResultContent {
   const { t } = messages;
-  const how = format(travelModeParticiple(result.mode));
   const figures = (distance: number, duration: number) => ({
     distance: formatDistance(distance, units, messages),
     duration: format(formatDuration(duration)),
@@ -314,7 +313,6 @@ function routeContent(
     },
     summary: messages.plural("tools.directions.routeSummary", {
       mode: format(travelModeLabel(result.mode)),
-      how,
       count: result.stops.length,
     }),
     legs:

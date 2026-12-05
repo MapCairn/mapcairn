@@ -631,7 +631,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.legs": "Skofte",
   "tools.directions.reachesArea": "Bereik 'n gebied van {area} van stop A af.",
   "tools.directions.routeSummary":
-    "{mode}, {how}, oor {count} stop.|{mode}, {how}, oor {count} stoppe.",
+    "{mode}, oor {count} stop.|{mode}, oor {count} stoppe.",
   "tools.directions.leg": "{from} na {to}: {distance}, {duration}",
   // Layers
   "layers.title": "Lae",
@@ -751,14 +751,14 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "layer.flood-alerts.emptyText": "Geen vloedwaarskuwings op die oomblik nie.",
   "layer.imagery.name": "Satellietbeelde",
   "layer.imagery.description":
-    "'n Daaglikse prent in ware kleur van die hele aarde van die NOAA-21-satelliet, met daardie dag se wolke, anders as die Satelliet-basiskaart. Die fynste detail is sowat 300 m.",
+    "'n Daaglikse prent in ware kleur van die hele aarde van die NOAA-21-satelliet, met daardie dag se wolke. Die fynste detail is sowat 300 m.",
   "layer.population.name": "Waar mense woon",
   "layer.population.description":
-    "Bevolkingsdigtheid oor die hele wêreld in 2020, van donker en leeg tot helder en druk. Die fynste detail is sowat 5 km. Antarktika word nie gewys nie.",
+    "Bevolkingsdigtheid in 2020, van donker en leeg tot helder en druk, sonder Antarktika. Die fynste detail is sowat 5 km.",
   "layer.group.people": "Mense",
   "layer.rainfall-half-hourly.name": "Reënval, elke halfuur",
   "layer.rainfall-half-hourly.description":
-    "Reën wat uit satelliete vir die hele aarde geskat word, as die reëntempo in een halfuur in millimeter per uur (mm per uur). Reën gaan van groen (lig, tot sowat 1) deur geel en oranje (sowat 1 tot 4) na rooi (sowat 5 tot 20) en donkerrooi (swaar, oor 20; die skaal stop by 53). Sneeu en ander bevrore neerslag gebruik ligte siaan, blou en pers oor dieselfde stappe. Niks onder 0,1 word geteken nie. Elke halfuur kom ses tot sewe uur laat, en die fynste detail is sowat 10 km.",
+    "Reëntempo vir die gekose halfuur, uit satelliete geskat, wat ses tot sewe uur laat kom, met detail tot sowat 10 km. In mm per uur: groen (lig) tot sowat 1, geel en oranje sowat 1 tot 4, rooi sowat 5 tot 20 en donkerrooi (swaar) oor 20, tot by 53; sneeu en ander bevrore neerslag is ligte siaan, blou en pers oor dieselfde stappe, en niks onder 0,1 word geteken nie.",
   "layer.rainfall-half-hourly.disclaimer":
     "Nie 'n voorspelling nie, en nie vir waarskuwings nie. Dit is 'n skatting uit satelliete, growwer as radar, en kan reën mis of oorskat. Onlangse halfure is vroeë skattings wat NASA later hersien. Gebruik jou nasionale weerdiens vir waarskuwings.",
   "layer.rainfall-half-hourly.control.time.label": "Halfuur gewys",
@@ -766,14 +766,14 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
     "'n Paar halfure het geen data nie. As teëls nie laai nie, probeer 'n ander tyd.",
   "layer.rainfall.name": "Reënval",
   "layer.rainfall.description":
-    "Reën wat uit satelliete vir die hele aarde geskat word, as die reëntempo vir die gekose dag in millimeter per uur (mm per uur). Reën gaan van groen (lig, tot sowat 1) deur geel en oranje (sowat 1 tot 4) na rooi (sowat 5 tot 20) en donkerrooi (swaar, oor 20; die skaal stop by 53). Sneeu en ander bevrore neerslag gebruik ligte siaan, blou en pers oor dieselfde stappe. Niks onder 0,1 word geteken nie. Elke dag kom twee tot drie dae laat, en die fynste detail is sowat 10 km.",
+    "Reëntempo vir die gekose dag, uit satelliete geskat, wat twee tot drie dae laat kom, met detail tot sowat 10 km. In mm per uur: groen (lig) tot sowat 1, geel en oranje sowat 1 tot 4, rooi sowat 5 tot 20 en donkerrooi (swaar) oor 20, tot by 53; sneeu en ander bevrore neerslag is ligte siaan, blou en pers oor dieselfde stappe, en niks onder 0,1 word geteken nie.",
   "layer.rainfall.disclaimer":
     "Nie 'n voorspelling nie, en nie vir waarskuwings nie. Dit is 'n skatting uit satelliete, growwer as radar, en kan reën mis of oorskat. Gebruik jou nasionale weerdiens vir waarskuwings.",
   "layer.rainfall.control.date.description":
     "'n Paar dae het geen data nie. As teëls nie laai nie, probeer die dag voor of ná.",
   "layer.sea-temperature-anomaly.name": "Seetemperatuur teenoor normaal",
   "layer.sea-temperature-anomaly.description":
-    "Warm kleure, van geel tot donkerrooi, wys seewater wat warmer as gewoonlik is vir die tyd van die jaar. Grys is omtrent normaal, en siaan tot blou is koeler. Ongewoon warm water langs die ewenaar in die Stille Oseaan is die teken van El Niño, en ongewoon koel water is La Niña. Die fynste detail is sowat 5 km.",
+    "Warm kleure, van geel tot donkerrooi, wys seewater wat warmer as gewoonlik is vir die tyd van die jaar, grys is omtrent normaal en siaan tot blou koeler, met detail tot sowat 5 km. Ongewoon warm water langs die ewenaar in die Stille Oseaan is die teken van El Niño, ongewoon koel water van La Niña.",
   "layer.group.oceans": "Oseane",
   "layer.volcano-alerts.name": "Vulkaanwaarskuwings",
   "layer.volcano-alerts.description":
@@ -846,7 +846,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
     "Gaan terug: los 'n punt, kanselleer die vorm en maak dan die tekening toe",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
-    "MapCairn het geen rekeninge nie, stel geen koekies nie en tel bladsybesoeke sonder om jou te volg. Kaartteëls kom van die kaartverskaffer wat jy kies. Terwyl jy in die soekbalk tik, word die teks tot nou toe gestuur na die Photon-diens, wat komoot bedryf, om plekke voor te stel. As jy Enter of Soek druk, word jou soekvraag na OpenStreetMap se Nominatim-diens gestuur, en Soek adres op 'n speld stuur die speld se ligging, tot op sowat 11 m, ook na Nominatim. 'n Soektog en 'n adresopsoek stuur ook hierdie webwerf se adres as die verwyser na Nominatim. Niks word na een van die dienste gestuur voordat jy in die soekbalk tik of 'n adres opvra nie, en 'n soektog wat as koördinate gelees word, word nie na hulle gestuur nie (teks wat nie so gelees word nie, soos 'n tikfout, word op naam gesoek), al laai die kaart wel teëls vir daardie gebied om die plek te wys, soos by enige kaartbeweging. 'n Datalaag kontak sy verskaffer net solank dit aan is. Jou instellings bly op hierdie toestel.",
+    "MapCairn het geen rekeninge nie, stel geen koekies nie en tel bladsybesoeke sonder om jou te volg. Kaartteëls vir die gebied op die skerm kom van die kaartverskaffer wat jy kies. Terwyl jy in die soekbalk tik, gaan die teks na komoot se Photon-diens vir voorstelle. Enter of Soek stuur dit na OpenStreetMap se Nominatim-diens, en Soek adres stuur 'n speld se ligging, tot op sowat 11 m, ook daarheen, albei met hierdie webwerf se adres as die verwyser. 'n Soektog wat as koördinate gelees word, word na geeneen gestuur nie. Datalae kontak hul verskaffers net solank hulle aan is. Jou instellings bly op hierdie toestel.",
   "host.notes.pinLookup":
     "Stuur die speld se ligging, tot op sowat 11 m, en hierdie webwerf se adres as die verwyser, na OpenStreetMap se Nominatim-diens.",
   "host.notes.routing":
