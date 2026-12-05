@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { privacyPageDom } from "./privacyPageDom";
+import { privacyPageDom } from "../testing/privacyPageDom";
 
 /** The rendered markup with the build's class names removed, so only text, elements and attributes remain. */
 function markup(container: HTMLElement): string {

@@ -316,4 +316,35 @@ describe("registerMapModelContextTools", () => {
     expect(app.chooseBasemap).toHaveBeenCalledExactlyOnceWith(id);
     expect(app.setTheme).toHaveBeenCalledExactlyOnceWith("dark");
   });
+
+  it.each([
+    ["set-map-basemap", /basemap/i],
+    ["set-app-theme", /theme/i],
+  ])(
+    "%s answers with an error, and changes nothing, when it is given no input, null or a wrong type",
+    async (name, wording) => {
+      const registered = stubModelContext();
+      const app = actions();
+      registerMapModelContextTools(app);
+      const execute = registered.find((entry) => entry.name === name)
+        ?.execute as (input: unknown) => Promise<{
+        content: { text: string }[];
+      }>;
+
+      for (const input of [
+        undefined,
+        null,
+        "dark",
+        5,
+        {},
+        { basemap: 5, theme: 5 },
+      ]) {
+        const result = await execute(input);
+        expect(result.content[0]?.text).toMatch(wording);
+      }
+
+      expect(app.chooseBasemap).not.toHaveBeenCalled();
+      expect(app.setTheme).not.toHaveBeenCalled();
+    },
+  );
 });

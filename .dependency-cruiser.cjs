@@ -112,6 +112,17 @@ module.exports = {
       },
     },
     {
+      name: "web-test-support-for-tests-only",
+      severity: "error",
+      comment:
+        "The host's shared test helpers (`src/testing`) import the test runner, which must never reach the Worker or the client bundles, so only a test file or another helper may import them.",
+      from: {
+        path: "^packages/web/src",
+        pathNot: "\\.test\\.tsx?$|^packages/web/src/testing/",
+      },
+      to: { path: "^packages/web/src/testing/" },
+    },
+    {
       name: "adapter-package-imported-by-composition-only",
       severity: "error",
       comment:

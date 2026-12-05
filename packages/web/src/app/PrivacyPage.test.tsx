@@ -8,7 +8,7 @@ import {
   link,
   paragraph,
   privacyPageDom,
-} from "./privacyPageDom";
+} from "../testing/privacyPageDom";
 
 /** The text of the paragraph that matches `pattern`, failing the test when there is none. */
 async function textOf(pattern: RegExp): Promise<string> {

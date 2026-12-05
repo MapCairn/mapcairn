@@ -8,6 +8,7 @@ import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
 import { DOCS_URL } from "../constants/siteConfig";
 import { screen, within } from "../testing/domQueries";
+import { productPageHtml, renderProductPage } from "../testing/productPageDom";
 import { CAPTURE_SUBJECTS, CAPTURE_THEMES } from "./captureSubjects";
 import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
 import { llmsFullText, llmsText } from "./llmsText";
@@ -33,7 +34,6 @@ import {
   REPOSITORY_PAGES,
 } from "./productContent";
 import { productMarkdown } from "./productMarkdown";
-import { productPageHtml, renderProductPage } from "./productPageDom";
 
 const REPO = "https://github.com/MapCairn/mapcairn";
 const MASTODON = "https://en.osm.town/@mapcairn";

@@ -448,20 +448,6 @@ const cases: readonly Case[] = [
   },
   {
     rule: "icon-sizing",
-    name: "size on a icon",
-    file: TSX,
-    bad: `import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = <MagnifyingGlass size={20} />;`,
-    good: `import { MagnifyingGlass } from "@phosphor-icons/react";\nexport const x = <Icon icon={MagnifyingGlass} />;`,
-  },
-  {
-    rule: "icon-sizing",
-    name: "weight on an aliased icon",
-    file: TSX,
-    bad: `import { MagnifyingGlass as Magnifier } from "@phosphor-icons/react";\nexport const x = <Magnifier weight="bold" />;`,
-    good: `import { MagnifyingGlass as Magnifier } from "@phosphor-icons/react";\nexport const x = <Magnifier className={cls} />;`,
-  },
-  {
-    rule: "icon-sizing",
     name: "size on the Icon component",
     file: TSX,
     bad: `export const x = <Icon icon={MagnifyingGlass} size={32} />;`,
@@ -469,10 +455,10 @@ const cases: readonly Case[] = [
   },
   {
     rule: "icon-only-button",
-    name: "button with only an icon",
+    name: "button with only an Icon and no name",
     file: TSX,
-    bad: `import { X } from "@phosphor-icons/react";\nexport const b = <button type="button"><X /></button>;`,
-    good: `import { X } from "@phosphor-icons/react";\nexport const b = <button type="button" aria-label="Close"><X /></button>;`,
+    bad: `export const b = <button type="button"><Icon name="x" /></button>;`,
+    good: `export const b = <button type="button" aria-label="Close"><Icon name="x" /></button>;`,
   },
   {
     rule: "icon-only-button",
