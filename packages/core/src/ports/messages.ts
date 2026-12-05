@@ -1114,6 +1114,8 @@ interface MessageParamOverrides {
   readonly "tools.directions.reachesArea": { readonly area: string };
   readonly "tools.directions.routeSummary": {
     readonly mode: string;
+    /** Unused by the English text, and there for a translation that words it. */
+    readonly how: string;
     readonly count: number;
   };
   readonly "tools.directions.leg": {

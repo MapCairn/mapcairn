@@ -369,7 +369,7 @@ describe("resultContent for a route", () => {
     });
     expect(calls).toContainEqual({
       key: "tools.directions.routeSummary",
-      params: { mode: "Walk", count: 3 },
+      params: { mode: "Walk", how: "walking", count: 3 },
     });
   });
 });

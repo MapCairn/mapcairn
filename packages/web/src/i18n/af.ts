@@ -846,7 +846,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
     "Gaan terug: los 'n punt, kanselleer die vorm en maak dan die tekening toe",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
-    "MapCairn het geen rekeninge nie, stel geen koekies nie en tel bladsybesoeke sonder om jou te volg. Kaartteëls vir die gebied op die skerm kom van die kaartverskaffer wat jy kies. Terwyl jy in die soekbalk tik, gaan die teks na komoot se Photon-diens vir voorstelle. Enter of Soek stuur dit na OpenStreetMap se Nominatim-diens, en Soek adres stuur 'n speld se ligging, tot op sowat 11 m, ook daarheen, albei met hierdie webwerf se adres as die verwyser. 'n Soektog wat as koördinate gelees word, word na geeneen gestuur nie. Datalae kontak hul verskaffers net solank hulle aan is. Jou instellings bly op hierdie toestel.",
+    "MapCairn het geen rekeninge nie, stel geen koekies nie en tel bladsybesoeke sonder om jou te volg. Kaartteëls vir die gebied op die skerm kom van die kaartverskaffer wat jy kies. Terwyl jy in die soekbalk tik, gaan die teks na komoot se Photon-diens vir voorstelle. Enter of Soek stuur dit na OpenStreetMap se Nominatim-diens, en Soek adres op stuur 'n speld se ligging, tot op sowat 11 m, ook daarheen, albei met hierdie webwerf se adres as die verwyser. 'n Soektog wat as koördinate gelees word, word na geeneen gestuur nie. Datalae kontak hul verskaffers net solank hulle aan is. Jou instellings bly op hierdie toestel.",
   "host.notes.pinLookup":
     "Stuur die speld se ligging, tot op sowat 11 m, en hierdie webwerf se adres as die verwyser, na OpenStreetMap se Nominatim-diens.",
   "host.notes.routing":

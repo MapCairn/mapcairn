@@ -11,7 +11,10 @@ import { LAYER_DEFINITIONS } from "../layers";
 import { AF_CATALOGUE } from "./af";
 import { AF_DEFINITION_TEXTS } from "./afDefinitionTexts";
 
-/** The longest description the Layers panel is asked to show. */
+/**
+ * A ceiling just above the longest description, a rainfall one that carries a
+ * colour key, so that two sentences cannot grow back into a paragraph.
+ */
 const MAX_DESCRIPTION_LENGTH = 380;
 const MAX_SENTENCES = 2;
 const SENTENCE_END = /[.!?](?:\s|$)/g;

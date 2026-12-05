@@ -73,7 +73,7 @@ const SHARED_FACTS: ReadonlyArray<{
 ];
 
 describe("the host's privacy notes", () => {
-  it("say what the reference site has always said, word for word", () => {
+  it("say what the reference site says, word for word", () => {
     expect(PIN_LOOKUP_NOTE).toBe(
       "Sends the pin's position, to about 11 m, and this site's address as the referrer, to OpenStreetMap's Nominatim service.",
     );
