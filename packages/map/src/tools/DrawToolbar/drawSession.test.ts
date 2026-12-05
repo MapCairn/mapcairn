@@ -56,18 +56,12 @@ interface Live {
 }
 
 interface Options {
-  readonly create?: typeof createDrawSession;
   readonly services?: FakeServices;
   readonly inputs?: Partial<DrawSessionInputs>;
   readonly started?: boolean;
 }
 
-async function setup({
-  create = createDrawSession,
-  services,
-  inputs,
-  started = true,
-}: Options = {}) {
+async function setup({ services, inputs, started = true }: Options = {}) {
   const fakes = services ?? createFakeServices();
   const adapter = new FakeMapAdapter();
   await adapter.mount(new FakeMapHost(), OPTIONS);
@@ -86,7 +80,7 @@ async function setup({
       });
     },
   };
-  const session = create({
+  const session = createDrawSession({
     messages: () => live.messages,
     units: () => live.units,
     announce: () => live.announce,
@@ -1259,75 +1253,6 @@ describe("createDrawSession", () => {
       });
       expect(rig.shapes()).toHaveLength(51);
       expect(rig.snap().importFeedback?.text).toBe("2 shapes imported.");
-    });
-
-    it("loads what reads a shape file only when a file is imported, once", async () => {
-      vi.resetModules();
-      let loads = 0;
-      vi.doMock("./shapeReader", async (importOriginal) => {
-        loads += 1;
-        return importOriginal();
-      });
-      try {
-        const { createDrawSession: fresh } = await import("./drawSession");
-        const rig = await setup({ create: fresh });
-        await drawTriangle(rig);
-        expect(loads).toBe(0);
-        await importFile(rig, FILE);
-        expect(loads).toBe(1);
-        await importFile(rig, FILE);
-        expect(loads).toBe(1);
-      } finally {
-        vi.doUnmock("./shapeReader");
-      }
-    });
-
-    it("says the file could not be read when the reader fails to load, and adds nothing", async () => {
-      vi.resetModules();
-      vi.doMock("./shapeReader", () => {
-        throw new Error("the chunk did not load");
-      });
-      try {
-        const { createDrawSession: fresh } = await import("./drawSession");
-        const rig = await setup({ create: fresh });
-        expect(await importFile(rig, FILE)).toBeNull();
-        expect(rig.shapes()).toEqual([]);
-        expect(rig.snap().importFeedback?.text).toBe(
-          "The file could not be read. Choose it again, or another file.",
-        );
-      } finally {
-        vi.doUnmock("./shapeReader");
-      }
-    });
-
-    it("drops a file that arrives after the session stopped, while the reader still loads", async () => {
-      vi.resetModules();
-      let release = () => {};
-      let loading = () => {};
-      const started = new Promise<void>((resolve) => {
-        loading = resolve;
-      });
-      vi.doMock("./shapeReader", async (importOriginal) => {
-        loading();
-        await new Promise<void>((resolve) => {
-          release = resolve;
-        });
-        return importOriginal();
-      });
-      try {
-        const { createDrawSession: fresh } = await import("./drawSession");
-        const rig = await setup({ create: fresh });
-        const done = rig.session.importFile();
-        rig.services.fakes.fileOpener.choose(FILE);
-        await started;
-        rig.stop();
-        release();
-        expect(await done).toBeNull();
-        expect(rig.shapes()).toEqual([]);
-        expect(rig.snap().importFeedback).toBeNull();
-      } finally {
-        vi.doUnmock("./shapeReader");
-      }
     });
 
     it("cancels a waiting import when another starts", async () => {

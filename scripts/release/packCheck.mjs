@@ -34,7 +34,7 @@ export const PACKAGES = SDK_PACKAGES;
  * The most a tarball may weigh, in bytes of the packed `.tgz`. Set at about
  * one and a half times the size each package has, so a bundled dependency or a stray data
  * file fails and ordinary growth does not. The exception is `map`, which is
- * set at the size it has (785,752 bytes) plus 1%, rounded up to the next
+ * set at the size it has (784,585 bytes) plus 1%, rounded up to the next
  * 1,000. Raising one is a deliberate edit in a pull request.
  *
  * @type {Record<string, number>}
@@ -42,7 +42,7 @@ export const PACKAGES = SDK_PACKAGES;
 export const SIZE_CEILINGS = {
   core: 1_000_000,
   theme: 96_000,
-  map: 794_000,
+  map: 793_000,
   "adapter-maplibre": 170_000,
   sdk: 25_000,
 };
@@ -51,8 +51,8 @@ export const SIZE_CEILINGS = {
  * The most the files of a package's bundle may weigh, in gzipped bytes: each
  * of its `dist` files that starts with the name of a bundle entry (`browser`),
  * and the notices file, each gzipped alone and added up. Just above what the
- * bundle weighs now plus 1%, rounded up to the next 1,000 (770,000 against
- * about 761,552), so a second copy of the
+ * bundle weighs now plus 1%, rounded up to the next 1,000 (769,000 against
+ * about 760,786), so a second copy of the
  * engine (about 330 kilobytes gzipped) does not fit. The
  * rest of such a package is measured the same way and stays under
  * `SIZE_CEILINGS`. Raising one is a deliberate edit in a pull request.
@@ -60,12 +60,12 @@ export const SIZE_CEILINGS = {
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  sdk: 770_000,
+  sdk: 769_000,
 };
 
 /**
  * The share of a bundle ceiling that is used before the check warns that the
- * headroom is thin: under 3% of the ceiling left (746,900 bytes of 770,000).
+ * headroom is thin: under 3% of the ceiling left (745,930 bytes of 769,000).
  * `docs/guides/releasing.md` says what a change that crosses it does.
  */
 export const HEADROOM_WARNING_SHARE = 0.97;

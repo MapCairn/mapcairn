@@ -27,8 +27,9 @@ import type {
  * bubbles, with what happened in `detail`. They carry
  * a prefix because a bare `click` is the browser's own.
  */
-// Declared here too, and not re-exported from `map`: the JSX entry names it,
-// and the build would point that import at the root, which exports `map`'s.
+// Declared here too, and not re-exported from `map`: the rolled-up
+// `browser.d.ts` imports no `@mapcairn` package, and the build would point a
+// re-export at the root, which exports `map`'s.
 export interface MapCairnMapEventMap {
   /** The map stopped moving: `detail` is the view it now shows. */
   "mapcairn-view-change": CustomEvent<ViewState>;

@@ -14,18 +14,16 @@ import {
   formatArea,
   formatDistance,
 } from "../units/measurement";
-import type {
-  ShapeImport,
-  ShapeImportRefusal,
-  ShapeImportSkip,
-} from "./import";
 import {
   MAX_DRAWING_SHAPES,
   MAX_IMPORT_BYTES,
   MAX_IMPORT_POINTS,
   MAX_IMPORT_SHAPE_POINTS,
   MAX_IMPORT_SHAPES,
-} from "./importLimits";
+  type ShapeImport,
+  type ShapeImportRefusal,
+  type ShapeImportSkip,
+} from "./import";
 import type { DrawEvent } from "./reducer";
 import { measureShape } from "./shape";
 import type { DrawIssue, DrawKind, DrawShape } from "./types";

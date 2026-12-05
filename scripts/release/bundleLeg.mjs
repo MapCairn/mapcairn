@@ -574,12 +574,8 @@ export function twoCopiesProblems({ copies, classesShared }) {
 const FIRST_LOAD =
   /^browser(?:-(?:rolldown-runtime|shared|elements)-[\w-]+\.js|-element\.js|\.js|\.css)$/;
 
-/**
- * What a map brings in after the first load: the engine's chunk and the
- * worker's text when the first map draws, and the chunk of the readers of
- * shape files when a person first imports one.
- */
-const LAZY = /^browser-(?:engine|worker|shapeReader)-[\w-]+\.js$/;
+/** What the first map brings in after: the engine's chunk and the worker's text. */
+const LAZY = /^browser-(?:engine|worker)-[\w-]+\.js$/;
 
 /** The names the two groups go by in `BUNDLE_CEILINGS` and in the report. */
 export const FIRST_LOAD_BUILD = "browser first load";
