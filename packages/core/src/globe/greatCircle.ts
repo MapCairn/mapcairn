@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import type { LatLng } from "../ports/geometry";
 import { MAX_MERCATOR_LATITUDE, NORMALISED_TILE_SIZE } from "../zoom/zoom";
-
-const DEGREES = Math.PI / 180;
 
 /**
  * The furthest, in pixels, a straight piece of a line drawn over a globe may
@@ -41,7 +40,7 @@ export function globeRadiusPixels(
   return (
     (NORMALISED_TILE_SIZE * 2 ** normalisedZoom) /
     (2 * Math.PI) /
-    Math.cos(latitude * DEGREES)
+    Math.cos(latitude * DEGREES_TO_RADIANS)
   );
 }
 
@@ -63,8 +62,8 @@ export function greatCircleStepRadians(
 type Vector = readonly [number, number, number];
 
 function toVector(position: LatLng): Vector {
-  const lat = position.lat * DEGREES;
-  const lng = position.lng * DEGREES;
+  const lat = position.lat * DEGREES_TO_RADIANS;
+  const lng = position.lng * DEGREES_TO_RADIANS;
   return [
     Math.cos(lat) * Math.cos(lng),
     Math.cos(lat) * Math.sin(lng),
@@ -74,8 +73,8 @@ function toVector(position: LatLng): Vector {
 
 function toPosition([x, y, z]: Vector): LatLng {
   return {
-    lat: Math.atan2(z, Math.hypot(x, y)) / DEGREES,
-    lng: Math.atan2(y, x) / DEGREES,
+    lat: Math.atan2(z, Math.hypot(x, y)) / DEGREES_TO_RADIANS,
+    lng: Math.atan2(y, x) / DEGREES_TO_RADIANS,
   };
 }
 

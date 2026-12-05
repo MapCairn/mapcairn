@@ -53,8 +53,7 @@ export interface MountServices {
    * Finds routes and travel-time areas for the `"directions"` tool, which also
    * offers a search for places when `search` is given. Throw `RoutingError`
    * when it cannot. Give the credits its service asks for as `credits`; the map
-   * lists them while a route or area is drawn. In releases after `0.2.0`, not
-   * in `0.2.0` or any earlier release.
+   * lists them while a route or area is drawn.
    */
   readonly routing?: RoutingProvider;
   /**
@@ -103,32 +102,30 @@ export interface MountMapOptions {
    * existed can point at it. Text without spaces. The region has no id when
    * left out. The ids that link parts inside the map to each other are the
    * map's own and are not affected. An id is unique in a page, so two maps, or
-   * a map and the page, must not share one, and an empty text is an error. In
-   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * a map and the page, must not share one, and an empty text is an error.
    */
   readonly regionId?: string;
   /**
    * Whether the map is wrapped in the page's `main` landmark. False when left
-   * out, because a page has one `main` landmark and usually has its own. In
-   * releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * out, because a page has one `main` landmark and usually has its own.
    */
   readonly mainLandmark?: boolean;
-  /** Notes in the page's words, for what the map does not know. See `MountNotes`. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** Notes in the page's words, for what the map does not know. See `MountNotes`. */
   readonly notes?: MountNotes;
   /**
    * Where the privacy policy is, shown as a link under Privacy in Settings: a
    * path on the page's site (`/privacy`) or an `http` or `https` address. Any
    * other address (`javascript:`, `data:`, `//other.example`) is a
-   * `MountMapError` naming this option. No link when left out or empty. In releases after `0.2.0`, not in `0.2.0` or any earlier release.
+   * `MountMapError` naming this option. No link when left out or empty.
    */
   readonly privacyHref?: string;
-  /** The About block in Help. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** The About block in Help. None when left out. */
   readonly about?: MountAbout;
-  /** A link to the page's own About page, listed after the map credits. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** A link to the page's own About page, listed after the map credits. None when left out. */
   readonly creditsLink?: MountLink;
-  /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event, which the page must listen for. None when left out. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event, which the page must listen for. None when left out. */
   readonly engineNotice?: MountEngineNotice;
-  /** The first-visit tour. None when left out: the map then has no tour, and Help offers none. See `MountTour`. In releases after `0.2.0`, not in `0.2.0` or any earlier release. */
+  /** The first-visit tour. None when left out: the map then has no tour, and Help offers none. See `MountTour`. */
   readonly tour?: MountTour;
   /** The providers the page writes. */
   readonly services?: MountServices;
