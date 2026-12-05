@@ -12,6 +12,10 @@ import {
   BASE_URL,
   HOST_ORIGIN,
   REPOSITORY_URL,
+  SHARE_IMAGE_ALT,
+  SHARE_IMAGE_HEIGHT,
+  SHARE_IMAGE_URL,
+  SHARE_IMAGE_WIDTH,
   SITE_ORIGIN,
 } from "./src/siteConfig";
 
@@ -102,6 +106,15 @@ const config: Config = {
     ],
   ],
   themeConfig: {
+    // `image` writes `og:image` and `twitter:image` on every page; the size and
+    // alt text have no field of their own, so they are site metadata.
+    image: SHARE_IMAGE_URL,
+    metadata: [
+      { property: "og:image:width", content: String(SHARE_IMAGE_WIDTH) },
+      { property: "og:image:height", content: String(SHARE_IMAGE_HEIGHT) },
+      { property: "og:image:alt", content: SHARE_IMAGE_ALT },
+      { name: "twitter:image:alt", content: SHARE_IMAGE_ALT },
+    ],
     colorMode: { defaultMode: "light", respectPrefersColorScheme: true },
     navbar: {
       items: [],
