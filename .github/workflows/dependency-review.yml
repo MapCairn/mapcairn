@@ -91,4 +91,17 @@ jobs:
             GPL-2.0-or-later,
             GPL-3.0-only,
             GPL-3.0-or-later
+          # The repository's own SDK packages are left out of the licence check
+          # only: their vulnerabilities are still reviewed. The dependency graph
+          # gives a version that is not on npm yet the licence of the published
+          # one, so a Release pull request would be judged on an old licence.
+          # Their licence is held by the manifest and pack checks in this
+          # repository. An entry has no version, so it covers every release, and
+          # dependencyReviewWorkflow.test.ts holds the list to the SDK packages.
+          allow-dependencies-licenses: >-
+            pkg:npm/@mapcairn/core,
+            pkg:npm/@mapcairn/theme,
+            pkg:npm/@mapcairn/map,
+            pkg:npm/@mapcairn/adapter-maplibre,
+            pkg:npm/@mapcairn/sdk
           comment-summary-in-pr: never
