@@ -306,6 +306,37 @@ describe("a start-up failure after error reporting is installed", () => {
     expect(placeholder?.children).toHaveLength(1);
   });
 
+  it("moves focus to the notice, which is focusable but not in the tab order", () => {
+    const { run } = startFailing();
+    expect(run).toThrow();
+
+    const card = document.querySelector('[data-testid="map-start-failure"]');
+    expect(document.activeElement).toBe(card);
+    expect(card?.getAttribute("tabindex")).toBe("-1");
+  });
+
+  it("shows the notice over the element when the failure comes after it is in the stage", () => {
+    const services = createFakeServices();
+    const broken = {
+      get basemaps(): never {
+        throw failure;
+      },
+    };
+    const { run } = startFailing(
+      () => ({ ...services, basemaps: broken }) as never,
+    );
+
+    expect(run).toThrow(failure);
+
+    const stage = document.querySelector("[data-map-stage]");
+    expect(stage?.firstElementChild?.localName).toBe("mapcairn-map");
+    expect(
+      document.querySelector(
+        '[data-map-placeholder] [data-testid="map-start-failure"]',
+      ),
+    ).not.toBe(null);
+  });
+
   it("offers a button that reloads the page", () => {
     const { run, reload } = startFailing();
     expect(run).toThrow();

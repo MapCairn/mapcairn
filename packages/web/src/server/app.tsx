@@ -85,8 +85,9 @@ const SERVER_ERROR = 500;
  *   slash (`matchPath`), `/health` aside, and so does the moved-page redirect.
  *   Order matters. `/health` is answered first, so no redirect, nonce or
  *   not-found handling can reach it. A redirect carries the security headers
- *   too, because for a moved hostname it is the only response a visitor sees,
- *   so the hostname learns `Strict-Transport-Security` from it. Every other
+ *   too (all of `SECURITY_HEADERS`, the cross-origin policies included),
+ *   because for a moved hostname it is the only response a visitor sees, so
+ *   the legacy hostnames now send `Strict-Transport-Security` and learn it. Every other
  *   response gets `SECURITY_HEADERS` where it has none of
  *   its own, so a page's per-request policy survives. A path the Worker serves
  *   answers GET and HEAD and gives any other method a 405 with `Allow`; a 404

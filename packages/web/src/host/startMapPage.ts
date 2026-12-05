@@ -3,7 +3,6 @@
 import {
   createMessageStore,
   type MessageCatalogue,
-  type MessageKey,
   type MessageStore,
   type Services,
 } from "@mapcairn/core";
@@ -90,6 +89,8 @@ function handOver(element: MapCairnMapElement, placeholder: Element): void {
  * words the map element uses when it cannot start, and a button that reloads.
  * The placeholder stays as the page's main landmark and the target of the skip
  * link, and stops being busy, so a visitor is not left with an inert skeleton.
+ * The notice takes focus (it is focusable but not in the tab order), so a
+ * screen reader reads it, as the page has no live region of its own yet.
  */
 function showStartFailure(
   placeholder: Element,
@@ -99,18 +100,20 @@ function showStartFailure(
   const { t } = messages;
   const card = placeholder.ownerDocument.createElement("div");
   card.className = notice.card;
+  card.tabIndex = -1;
   card.dataset.testid = "map-start-failure";
   const message = placeholder.ownerDocument.createElement("p");
   message.className = notice.message;
-  message.textContent = t(MAP_ENGINE_NOTICE.failed as MessageKey, {});
+  message.textContent = t(MAP_ENGINE_NOTICE.failed, {});
   const button = placeholder.ownerDocument.createElement("button");
   button.type = "button";
   button.className = notice.link;
-  button.textContent = t(MAP_ENGINE_NOTICE.action as MessageKey, {});
+  button.textContent = t(MAP_ENGINE_NOTICE.action, {});
   button.addEventListener("click", reload);
   card.append(message, button);
   placeholder.removeAttribute("aria-busy");
   placeholder.replaceChildren(card);
+  card.focus();
 }
 
 /**
@@ -127,7 +130,10 @@ function showStartFailure(
  *   is also shown: the placeholder gives way to the notice the element shows
  *   for a map that cannot start, in the visitor's language once the message
  *   store exists and in English before it, and the fault is thrown again for
- *   the reporter.
+ *   the reporter. A fault after the element is in the stage (a broken basemap
+ *   catalogue, say) shows the same notice, over the element, since the
+ *   placeholder is still stacked above it; failing to register the WebMCP
+ *   tools is not one, as that registration logs and never throws.
  */
 export function startMapPage(deps: MapPageDependencies): void {
   const { document: doc } = deps;

@@ -622,11 +622,17 @@ describe("the way a path is matched", () => {
       await get("/docs/guides/"),
     ];
 
+    expect(
+      responses.map((response) => response.headers.get("Location")),
+    ).toEqual([
+      "https://mapcairn.com/map",
+      "https://docs.mapcairn.com/guides/",
+    ]);
     for (const response of responses) {
       expect(response.status).toBe(301);
-      expect(response.headers.get("Strict-Transport-Security")).toBe(
-        SECURITY_HEADERS["Strict-Transport-Security"],
-      );
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+        expect(response.headers.get(name), name).toBe(value);
+      }
     }
   });
 });

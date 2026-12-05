@@ -276,6 +276,19 @@ describe("the client error report endpoint", () => {
     );
   });
 
+  it("leaves a no-break space, accented letters and ordinary text unchanged", async () => {
+    const text = "caf\u00e9\u00a0\u00a1 map \u2014 ok \u00a0\u00a0";
+    const response = await answerClientErrorReport(
+      makeRequest({ message: text, stack: text, url: "/map", source: "error" }),
+    );
+
+    expect(response.status).toBe(204);
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      "[client-error]",
+      expect.objectContaining({ message: text, stack: text }),
+    );
+  });
+
   describe("checks in a fixed order, so the cheapest refusal answers first", () => {
     const BAD_ORIGIN = { Origin: "https://evil.example.com" };
     const TOO_LONG = {
