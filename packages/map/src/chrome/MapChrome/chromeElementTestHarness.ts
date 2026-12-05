@@ -9,9 +9,9 @@ import {
 } from "@mapcairn/core";
 import { vi } from "vitest";
 import { drawToolbarContent } from "../../tools/DrawToolbar/drawToolbarContent";
-import type { UseDraw } from "../../tools/DrawToolbar/useDraw";
+import type { DrawView } from "../../tools/DrawToolbar/drawView";
 import { measureToolbarContent } from "../../tools/MeasureToolbar/measureToolbarContent";
-import type { UseMeasure } from "../../tools/MeasureToolbar/useMeasure";
+import type { MeasureView } from "../../tools/MeasureToolbar/measureView";
 import { searchPillContent } from "../../tools/SearchPill/searchPillContent";
 import { creditsContent } from "../Attribution/creditsContent";
 import { endStackContent } from "../EndStack";
@@ -180,7 +180,7 @@ const drawing = {
   issueMessage: "",
   canUndo: false,
   canRedo: false,
-} as unknown as UseDraw;
+} as unknown as DrawView;
 
 /** The draw toolbar as the bottom centre draws it. */
 export const drawUse = {
@@ -209,7 +209,7 @@ export const measureUse = {
       setMode: () => {},
       undo: () => {},
       clear: () => {},
-    } as unknown as UseMeasure,
+    } as unknown as MeasureView,
     onAddPointAtCentre: () => {},
     onDone: () => {},
   },

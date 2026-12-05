@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { SheetSection } from "@mapcairn/core";
 import type { LayersInputs } from "../../layers/layersBinding";
-import type { UseDraw } from "../../tools/DrawToolbar";
+import type { DrawView } from "../../tools/DrawToolbar";
 import type { HelpAbout } from "../HelpSection/helpAbout";
 import type { HelpShortcuts } from "../HelpSection/helpBinding";
 import type { PinDetails } from "../PinSection/pinBinding";
@@ -44,7 +44,7 @@ export interface SheetContentProps {
   /** What the Shapes section is drawn from (`shapesPart`). Without it there is no Shapes section. */
   readonly shapesPart?: ShapesInputs;
   /** The shapes drawn into a saved map image. Without them the image holds none. */
-  readonly imageShapes?: UseDraw["shapes"];
+  readonly imageShapes?: DrawView["shapes"];
   /** The credits drawn into a saved map image (see `creditsLine`). */
   readonly imageCredits?: string;
   /** Where the privacy policy is. Defaults to `/privacy`; an empty string draws no link. */

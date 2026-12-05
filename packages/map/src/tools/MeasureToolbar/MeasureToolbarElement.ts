@@ -26,7 +26,7 @@ import {
   toolbar,
 } from "./MeasureToolbar.css";
 import type { MeasureToolbarContent } from "./measureToolbarContent";
-import type { MeasureMode } from "./useMeasure";
+import type { MeasureMode } from "./measureView";
 
 /**
  * The measure toolbar, drawn as a private element: a `section` landmark that

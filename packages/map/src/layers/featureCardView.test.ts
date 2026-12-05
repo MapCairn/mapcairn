@@ -10,12 +10,12 @@ import {
   samplePoint,
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
+import type { DetailState } from "./dataLayers";
 import {
   CARD_GLYPH_RADIUS,
   type FeatureCardInput,
   featureCardView,
 } from "./featureCardView";
-import type { DetailState } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const messages = new FakeMessageCatalogue();

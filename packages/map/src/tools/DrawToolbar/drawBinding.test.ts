@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMapBindings } from "../../element/mapBindings";
 import { mountDrawBinding } from "../../element/mapBindingsTestHarness";
-import type { UseDraw } from "./useDraw";
+import type { DrawView } from "./drawView";
 
 const p = (lng: number, lat: number): LatLng => ({ lat, lng });
 
@@ -42,12 +42,12 @@ const HANDLE: MapEditHandle = {
 };
 
 /** A drawing whose callbacks are new functions each time, as a parent that does not memoise them would pass. */
-function drawWith(handles: readonly MapEditHandle[]): UseDraw {
+function drawWith(handles: readonly MapEditHandle[]): DrawView {
   return {
     handles,
     onHandleDrag: () => undefined,
     onHandleHover: () => undefined,
-  } as unknown as UseDraw;
+  } as unknown as DrawView;
 }
 
 describe("the draw binding", () => {

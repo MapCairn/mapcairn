@@ -14,11 +14,11 @@ import {
 } from "@mapcairn/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { englishAnnounce } from "../ui/LiveRegion/englishAnnounce";
+import type { DataLayerState } from "./dataLayers";
 import {
   createSelectionSession,
   type SelectionSession,
 } from "./selectionSession";
-import type { DataLayerState } from "./useDataLayers";
 
 const FEED = SAMPLE_FEED_LAYER.id;
 const ALERTS = SAMPLE_ALERT_LAYER.id;

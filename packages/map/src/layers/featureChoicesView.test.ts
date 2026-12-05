@@ -8,12 +8,12 @@ import {
   samplePoint,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
+import type { DataLayerState } from "./dataLayers";
 import {
   CHOICE_GLYPH_MAX_RADIUS,
   type FeatureChoicesInput,
   featureChoicesView,
 } from "./featureChoicesView";
-import type { DataLayerState } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const messages = new FakeMessageCatalogue();

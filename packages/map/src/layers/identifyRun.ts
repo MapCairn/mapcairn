@@ -19,7 +19,7 @@ import { errorKind } from "./layerStatus";
 export const MAX_IDENTIFY_LAYERS = 4;
 
 /**
- * How long one layer has to answer a tap, in milliseconds. The hook counts it
+ * How long one layer has to answer a tap, in milliseconds. The run counts it
  * itself: a source only sees that its request was aborted.
  */
 export const IDENTIFY_TIMEOUT_MS = 8_000;
@@ -226,20 +226,19 @@ export class IdentifyRun {
       controller.signal.addEventListener("abort", () => resolve(stopped()), {
         once: true,
       });
-      // A source that throws before it returns a promise fails like one that rejects.
-      let request: Promise<readonly LayerFeature[]>;
-      try {
-        request = source.identify({
-          definition: layer.definition,
-          controls: layer.controls,
-          now,
-          at,
-          signal: controller.signal,
-        });
-      } catch (error) {
-        request = Promise.reject(error);
-      }
-      request.then(
+      // The source is asked at once. A throw fails like a rejection, and a
+      // value that is not a promise is taken as the features.
+      new Promise<readonly LayerFeature[]>((answer) => {
+        answer(
+          source.identify({
+            definition: layer.definition,
+            controls: layer.controls,
+            now,
+            at,
+            signal: controller.signal,
+          }),
+        );
+      }).then(
         (features) => resolve({ kind: "found", layer, features }),
         (error: unknown) =>
           resolve(

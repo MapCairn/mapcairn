@@ -6,7 +6,7 @@ import {
   SAMPLE_IDENTIFY_LAYER,
   samplePoint,
 } from "@mapcairn/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createDataLayersHarness,
   type DataLayersHarness,
@@ -97,6 +97,17 @@ describe("createIdentifyTap", () => {
     expect(harness.said()).toHaveLength(1);
     expect(harness.said()[0]?.text).toContain("Wind");
     expect(harness.said()[0]?.options).toMatchObject({ keep: true });
+  });
+
+  it("takes a value a plain-JavaScript source returns without a promise as its answer, and clears the lookup", async () => {
+    const { harness, tap, source } = setup(RAIN);
+    vi.spyOn(source, "identify").mockReturnValue([
+      samplePoint("a"),
+    ] as unknown as ReturnType<typeof source.identify>);
+    const result = await tap.identifyAt(TAP);
+    expect(result).toEqual({ asked: 1, found: 1 });
+    expect(harness.getState().selection).toMatchObject({ featureId: "a" });
+    expect(harness.getState().identifying).toBe(false);
   });
 
   it("asks no more than the cap, in catalogue order, and says so", async () => {

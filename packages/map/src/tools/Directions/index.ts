@@ -3,5 +3,5 @@
 export * from "./directionsMapBinding";
 export * from "./directionsPanelBinding";
 export * from "./directionsPart";
-export * from "./useDirections";
-export * from "./useDirectionsServices";
+export * from "./directionsServices";
+export * from "./directionsView";

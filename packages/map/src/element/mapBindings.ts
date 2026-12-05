@@ -41,7 +41,7 @@ export interface MapBindings {
 
 /**
  * Connects the layers session and the draw tool to a live map's engine, with
- * no React or DOM: the data layers drawn through the adapter and the handles
+ * no DOM: the data layers drawn through the adapter and the handles
  * of the selected shape, the work of `createMapDataLayersBinding` and
  * `bindDrawToAdapter`. The owner of the map calls it when the engine exists,
  * and `stop` when the engine goes.

@@ -132,6 +132,20 @@ export async function geocodeAll(
 }
 
 /**
+ * The text a tool input holds under one key, or `undefined` when the input is
+ * missing, is not an object or holds something other than text there. A
+ * browser agent may not validate the input schema, so every tool reads its
+ * input through this.
+ */
+function textField(input: unknown, key: string): string | undefined {
+  if (typeof input !== "object" || input === null) {
+    return undefined;
+  }
+  const value: unknown = Reflect.get(input, key);
+  return typeof value === "string" ? value : undefined;
+}
+
+/**
  * Runs the search tool. A browser agent may not validate the input schema, so
  * the input is checked here: a query that is not text never reaches the search
  * provider, and the reply says what to give.
@@ -141,8 +155,8 @@ export async function runSearch(
   input: unknown,
   flyTo: (result: SearchResult) => void,
 ): Promise<ModelContextToolResult> {
-  const query = (input as Partial<SearchInput> | null | undefined)?.query;
-  if (typeof query !== "string") {
+  const query = textField(input, "query");
+  if (query === undefined) {
     return textResult("Give a query as text: a place name or coordinates.");
   }
   const best = await findPlace(provider, query);
@@ -223,12 +237,6 @@ export interface MapModelContextToolsOptions {
 interface SearchInput {
   readonly query: string;
 }
-interface BasemapInput {
-  readonly basemap: string;
-}
-interface ThemeInput {
-  readonly theme: string;
-}
 interface MeasureInput {
   readonly locations: readonly string[];
 }
@@ -282,7 +290,7 @@ export function registerMapModelContextTools({
   // none, so choosing one here is what tapping it in the picker does.
   const choices = basemapChoices(basemaps);
   removers.push(
-    registerModelContextTool<BasemapInput>({
+    registerModelContextTool<unknown>({
       name: "set-map-basemap",
       description:
         "Switch the map's basemap. The basemap does not change with the theme.",
@@ -298,7 +306,11 @@ export function registerMapModelContextTools({
         required: ["basemap"],
         additionalProperties: false,
       },
-      execute: ({ basemap }) => {
+      execute: (input) => {
+        const basemap = textField(input, "basemap");
+        if (basemap === undefined) {
+          return textResult("Give a basemap id as text.");
+        }
         if (!choices.includes(basemap)) {
           return textResult(`Unknown basemap "${basemap}".`);
         }
@@ -309,7 +321,7 @@ export function registerMapModelContextTools({
   );
 
   removers.push(
-    registerModelContextTool<ThemeInput>({
+    registerModelContextTool<unknown>({
       name: "set-app-theme",
       description: "Set the app's colour theme: system, light or dark.",
       inputSchema: {
@@ -320,7 +332,11 @@ export function registerMapModelContextTools({
         required: ["theme"],
         additionalProperties: false,
       },
-      execute: ({ theme }) => {
+      execute: (input) => {
+        const theme = textField(input, "theme");
+        if (theme === undefined) {
+          return textResult("Give a theme as text: system, light or dark.");
+        }
         const choice = THEME_CHOICES.find((option) => option === theme);
         if (!choice) {
           return textResult(`Unknown theme "${theme}".`);

@@ -102,7 +102,7 @@ const EMPTY: SearchSnapshot = { query: "", state: IDLE };
  * results", or the error) is announced once the search settles, and an
  * identical outcome is not repeated for consecutive searches until the box is
  * emptied (text under {@link MIN_SEARCH_LENGTH}, `settle`, `clear`) or `retry`
- * is called. Nothing here reads React or the DOM.
+ * is called. Nothing here reads the DOM.
  */
 export function createSearchSession(
   inputs: SearchSessionInputs,

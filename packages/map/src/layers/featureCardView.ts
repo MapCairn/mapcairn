@@ -13,8 +13,8 @@ import {
   type MessageCatalogue,
   resolveText,
 } from "@mapcairn/core";
+import type { DetailState } from "./dataLayers";
 import { featureClass, featureGlyphSpec, type GlyphSpec } from "./glyphSpec";
-import type { DetailState } from "./useDataLayers";
 
 /** The radius of the glyph on a card's class line, in CSS pixels. */
 export const CARD_GLYPH_RADIUS = 6;

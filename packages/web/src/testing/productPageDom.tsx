@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { afterEach } from "vitest";
-import { ProductPage } from "./ProductPage";
-import type { ReleaseFacts } from "./releaseDate";
+import { ProductPage } from "../product/ProductPage";
+import type { ReleaseFacts } from "../product/releaseDate";
 
 /*
  * Helper for the product page's tests: the page as the Worker writes it,

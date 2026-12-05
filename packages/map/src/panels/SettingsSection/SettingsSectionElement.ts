@@ -22,7 +22,7 @@ import {
 import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../../ui/Icon/Icon.css";
-import { isSitePath, isWebAddress } from "../../ui/linkAddress";
+import { isHostLink } from "../../ui/linkAddress";
 import { group } from "../../ui/SegmentedControl/SegmentedControl.css";
 import {
   defineSegmentedControl,
@@ -77,8 +77,7 @@ export interface LanguageFailure {
  * It holds no copy and decides nothing: every word of `content` is looked up by
  * its parent, which also hands it what is chosen and which language failed, and
  * is told by the callback properties what a person did. The Privacy link is
- * drawn only for an address that passes `isWebAddress` or `isSitePath` here,
- * where it is written.
+ * drawn only for an address that passes `isHostLink` here, where it is written.
  */
 export class SettingsSectionElement extends SectionElement {
   static override properties: PropertyDeclarations = {
@@ -309,7 +308,7 @@ export class SettingsSectionElement extends SectionElement {
       ${subheadingTemplate(nextHeadingLevel(this.headingLevel), privacy.heading)}
       <p class=${prose} data-testid="settings-privacy-note">${privacy.statement ?? nothing}</p>
       ${
-        address && (isSitePath(address.href) || isWebAddress(address.href))
+        address && isHostLink(address.href)
           ? html`<p class=${prose}><a class=${link} href=${address.href}>${address.label}</a></p>`
           : nothing
       }

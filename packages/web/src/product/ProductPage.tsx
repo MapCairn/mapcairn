@@ -480,8 +480,8 @@ function ProductFooter() {
  *   language the playground is in. It runs no framework script: its copy
  *   buttons are server-rendered hidden and a second inline script, the last
  *   element, shows them and announces through the page's own live regions
- *   (`app/copyCodeScript.ts`). The latest release comes from the route's
- *   loader, which reads the changelog.
+ *   (`app/copyCodeScript.ts`). The latest release is passed in by the Worker's
+ *   app, which reads the changelog.
  */
 export function ProductPage({ release }: { readonly release: ReleaseFacts }) {
   return (

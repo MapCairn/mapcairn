@@ -20,16 +20,16 @@ import {
   type StopsContent,
   stopsContent,
 } from "./directionsContent";
+import type { DirectionsView } from "./directionsView";
 import {
   type PlaceSearchContent,
   placeSearchContent,
 } from "./placeSearchContent";
-import type { UseDirections } from "./useDirections";
 
 /** What the Directions panel is drawn from. */
 export interface DirectionsPanelInputs {
   /** The directions state and actions, from `readDirections`. */
-  readonly directions: UseDirections;
+  readonly directions: DirectionsView;
   /** The dropped pin, offered as a stop, or null when there is none. */
   readonly pin: LatLng | null;
   /**
