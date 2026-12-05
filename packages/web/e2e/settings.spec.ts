@@ -127,10 +127,10 @@ test.describe("settings", () => {
       "MapCairn has no accounts, sets no cookies",
     );
     await expect(note).toContainText(
-      "the text so far is sent to the Photon service, run by komoot, to suggest places",
+      "the text goes to komoot's Photon service for suggestions",
     );
     await expect(note).toContainText(
-      "sends your query to OpenStreetMap's Nominatim service",
+      "Enter or Search sends it to OpenStreetMap's Nominatim service",
     );
     await expect(note).toContainText("Your settings stay on this device.");
   });

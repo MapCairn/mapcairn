@@ -2,6 +2,38 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import { checkMessageCatalogue } from "./checkMessageCatalogue";
+import { EN_GB_CATALOGUE } from "./en-GB";
+
+describe("checkMessageCatalogue with a placeholder English leaves unused", () => {
+  const key = "tools.directions.routeSummary";
+  const check = (value: string) =>
+    checkMessageCatalogue(
+      "af",
+      { [key]: value },
+      { [key]: EN_GB_CATALOGUE[key] },
+    );
+
+  it.each([
+    "{mode}, oor {count} stop.|{mode}, oor {count} stoppe.",
+    "{mode}, {how}, oor {count} stop.|{mode}, {how}, oor {count} stoppe.",
+    "{mode}, oor {count} stop.|{mode}, {how}, oor {count} stoppe.",
+  ])("accepts a translation with or without it: %s", (value) => {
+    expect(check(value)).toEqual([]);
+  });
+
+  it.each([
+    "{mode}, {hoe}, oor {count} stop.|{mode}, {hoe}, oor {count} stoppe.",
+    "{how}, oor {count} stop.|{how}, oor {count} stoppe.",
+  ])("still reports an unknown or a dropped one: %s", (value) => {
+    expect(check(value)).toEqual([{ key, problem: "placeholders" }]);
+  });
+
+  it("allows it only on the key that is given it", () => {
+    expect(
+      checkMessageCatalogue("af", { close: "Sluit {how}" }, { close: "Close" }),
+    ).toEqual([{ key: "close", problem: "placeholders" }]);
+  });
+});
 
 const ENGLISH = {
   close: "Close",

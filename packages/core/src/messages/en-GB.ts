@@ -617,7 +617,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.legs": "Legs",
   "tools.directions.reachesArea": "Reaches an area of {area} from stop A.",
   "tools.directions.routeSummary":
-    "{mode}, {how}, through {count} stop.|{mode}, {how}, through {count} stops.",
+    "{mode}, through {count} stop.|{mode}, through {count} stops.",
   "tools.directions.leg": "{from} to {to}: {distance}, {duration}",
   // Layers
   "layers.title": "Layers",
@@ -733,14 +733,14 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layer.flood-alerts.emptyText": "No flood alerts right now.",
   "layer.imagery.name": "Satellite imagery",
   "layer.imagery.description":
-    "A daily true-colour picture of the whole Earth from the NOAA-21 satellite, with that day's clouds, unlike the Satellite basemap. Detail stops at about 300 m.",
+    "A daily true-colour picture of the whole Earth from the NOAA-21 satellite, with that day's clouds. Detail stops at about 300 m.",
   "layer.population.name": "Where people live",
   "layer.population.description":
-    "Population density across the world in 2020, from dark and empty to bright and crowded. Detail stops at about 5 km. Antarctica is not shown.",
+    "Population density in 2020, from dark and empty to bright and crowded, without Antarctica. Detail stops at about 5 km.",
   "layer.group.people": "People",
   "layer.rainfall-half-hourly.name": "Rainfall, half-hourly",
   "layer.rainfall-half-hourly.description":
-    "Rain estimated from satellites for the whole Earth, as the rain rate in one half hour in millimetres per hour (mm per hour). Rain runs from green (light, up to about 1) through yellow and orange (about 1 to 4) to red (about 5 to 20) and dark red (heavy, over 20; the scale stops at 53). Snow and other frozen precipitation use pale cyan, blue and purple over the same steps. Nothing is drawn below 0.1. Each half hour arrives six to seven hours late, and detail stops at about 10 km.",
+    "Rain rate estimated from satellites for the chosen half hour, arriving six to seven hours late, with detail to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
   "layer.rainfall-half-hourly.disclaimer":
     "Not a forecast, and not for warnings. It is a satellite estimate, coarser than radar, and can miss or overstate rain. Recent half hours are early estimates that NASA revises later. For warnings, use your national weather service.",
   "layer.rainfall-half-hourly.control.time.label": "Half hour shown",
@@ -748,14 +748,14 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "A few half hours have no data. If tiles fail to load, try another time.",
   "layer.rainfall.name": "Rainfall",
   "layer.rainfall.description":
-    "Rain estimated from satellites for the whole Earth, as the rain rate for the chosen day in millimetres per hour (mm per hour). Rain runs from green (light, up to about 1) through yellow and orange (about 1 to 4) to red (about 5 to 20) and dark red (heavy, over 20; the scale stops at 53). Snow and other frozen precipitation use pale cyan, blue and purple over the same steps. Nothing is drawn below 0.1. Each day arrives two to three days late, and detail stops at about 10 km.",
+    "Rain rate estimated from satellites for the chosen day, arriving two to three days late, with detail to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
   "layer.rainfall.disclaimer":
     "Not a forecast, and not for warnings. It is a satellite estimate, coarser than radar, and can miss or overstate rain. For warnings, use your national weather service.",
   "layer.rainfall.control.date.description":
     "A few days have no data. If tiles fail to load, try the day before or after.",
   "layer.sea-temperature-anomaly.name": "Sea temperature compared with normal",
   "layer.sea-temperature-anomaly.description":
-    "Warm colours, from yellow to dark red, show sea water warmer than usual for the time of year. Grey is about normal, and cyan to blue is cooler. Unusually warm water along the equator in the Pacific is the sign of El Niño, and unusually cool water is La Niña. Detail stops at about 5 km.",
+    "Warm colours, from yellow to dark red, show sea water warmer than usual for the time of year, grey about normal and cyan to blue cooler, with detail to about 5 km. Unusually warm water along the Pacific equator is the sign of El Niño, unusually cool water of La Niña.",
   "layer.group.oceans": "Oceans",
   "layer.volcano-alerts.name": "Volcano alerts",
   "layer.volcano-alerts.description":
@@ -827,7 +827,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Step back: leave a point, cancel the shape, then close drawing",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
-    "MapCairn has no accounts, sets no cookies and counts page views without tracking you. Map tiles come from the map provider you choose. As you type in search, the text so far is sent to the Photon service, run by komoot, to suggest places. Pressing Enter or Search sends your query to OpenStreetMap's Nominatim service, and Look up address on a pin sends the pin's position, to about 11 m, to Nominatim too. A search and an address lookup also send this site's address to Nominatim as the referrer. Nothing is sent to either service until you type in search or ask for an address, and a search that reads as coordinates is not sent to them (text that does not, such as a typo, is searched by name), though showing the place loads map tiles for that area, as any move of the map does. A data layer contacts its provider only while it is on. Your settings stay on this device.",
+    "MapCairn has no accounts, sets no cookies and counts page views without tracking you. Map tiles for the area on screen come from the map provider you choose. As you type in search, the text goes to komoot's Photon service for suggestions. Enter or Search sends it to OpenStreetMap's Nominatim service, and Look up address sends a pin's position, to about 11 m, there too, both with this site's address as the referrer. A search that reads as coordinates is sent to neither. Data layers contact their providers only while on. Your settings stay on this device.",
   "host.notes.pinLookup":
     "Sends the pin's position, to about 11 m, and this site's address as the referrer, to OpenStreetMap's Nominatim service.",
   "host.notes.routing":
