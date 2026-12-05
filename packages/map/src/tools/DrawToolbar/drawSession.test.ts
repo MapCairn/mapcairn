@@ -1207,7 +1207,7 @@ describe("createDrawSession", () => {
       expect(rig.shapes()).toHaveLength(1000);
       expect(rig.snap().importFeedback).toEqual({
         kind: "error",
-        text: "That would make more than 1,000 shapes. Delete some shapes first, or import a smaller file.",
+        text: "That would make more than 1,000 shapes. Delete some shapes first.",
       });
     });
 

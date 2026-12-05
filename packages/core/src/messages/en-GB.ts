@@ -275,7 +275,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "draw.loaded":
     "{count} shape loaded from the link.|{count} shapes loaded from the link.",
   "draw.import.refusal.drawing-full":
-    "That would make more than {max} shapes. Delete some shapes first, or import a smaller file.",
+    "That would make more than {max} shapes. Delete some shapes first.",
   "draw.import.refusal.empty": "The file is empty.",
   "draw.import.refusal.too-large":
     "The file is larger than {megabytes} MB. Split it into smaller files.",

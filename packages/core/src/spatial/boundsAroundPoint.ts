@@ -9,6 +9,9 @@ import {
   NORMALISED_TILE_SIZE,
 } from "../zoom/zoom";
 
+/** Half a turn of longitude: the most a box reaches each side of its centre. */
+const HALF_TURN_DEGREES = 180;
+
 /** Metres in one degree of latitude, on the sphere Web Mercator uses. */
 const METRES_PER_DEGREE =
   (EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 * NORMALISED_TILE_SIZE) / 360;
@@ -24,7 +27,8 @@ const METRES_PER_DEGREE =
  *   east-west span is computed at a latitude no nearer the pole than Web
  *   Mercator reaches, so it stays finite. Longitudes are not clamped: a box
  *   across the antimeridian has `east` past 180 (or `west` below -180), as
- *   `shortestLongitudeSpan` gives, so a fit goes the short way.
+ *   `shortestLongitudeSpan` gives, so a fit goes the short way. The box is
+ *   never wider than the world.
  */
 export function boundsAroundPoint(
   centre: LatLng,
@@ -38,8 +42,10 @@ export function boundsAroundPoint(
     MAX_MERCATOR_LATITUDE,
   );
   const latSpan = radius / METRES_PER_DEGREE;
-  const lngSpan =
-    radius / (METRES_PER_DEGREE * Math.cos(latitude * DEGREES_TO_RADIANS));
+  const lngSpan = Math.min(
+    radius / (METRES_PER_DEGREE * Math.cos(latitude * DEGREES_TO_RADIANS)),
+    HALF_TURN_DEGREES,
+  );
   return {
     south: clamp(
       latitude - latSpan,

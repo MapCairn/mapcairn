@@ -190,7 +190,7 @@ describe("announceDrawEvent", () => {
 
   it("announces that the drawing is full, with the most it holds", () => {
     expect(english(say({ type: "rejected", issue: "drawing-full" }))).toBe(
-      "That would make more than 1,000 shapes. Delete some shapes first, or import a smaller file.",
+      "That would make more than 1,000 shapes. Delete some shapes first.",
     );
   });
 
@@ -412,9 +412,7 @@ describe("describeShapeImport", () => {
   it("says why a file was refused and what to do", () => {
     expect(
       english(describeShapeImport({ ok: false, refusal: "drawing-full" })),
-    ).toBe(
-      "That would make more than 1,000 shapes. Delete some shapes first, or import a smaller file.",
-    );
+    ).toBe("That would make more than 1,000 shapes. Delete some shapes first.");
     expect(english(describeShapeImport({ ok: false, refusal: "empty" }))).toBe(
       "The file is empty.",
     );
@@ -483,9 +481,7 @@ describe("draw messages as keys and parameters", () => {
         german,
         describeShapeImport({ ok: false, refusal: "drawing-full" }),
       ),
-    ).toBe(
-      "That would make more than 1.000 shapes. Delete some shapes first, or import a smaller file.",
-    );
+    ).toBe("That would make more than 1.000 shapes. Delete some shapes first.");
   });
 
   it("writes the short measure with the language's figures and its own word for radius", () => {
