@@ -12,6 +12,7 @@ import {
   chromePart,
   createFocusTargets,
 } from "../chrome";
+import { configureView } from "../chrome/MapChrome/chromePart";
 import type { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { MapContextValue } from "../host";
@@ -36,6 +37,7 @@ import {
   createChromeWords,
   creditsOf,
   sheetTitleOf,
+  viewSlots,
 } from "./chromeSlots";
 import type { HostContent, HostText } from "./hostText";
 import { createMapReader } from "./mapReader";
@@ -109,6 +111,9 @@ export interface MountedChromeLive {
   };
 }
 
+/** What a pan, a zoom or a pointer move changes of {@link MountedChromeLive}. */
+export type MountedChromeView = Pick<MountedChromeLive, "map" | "cursor">;
+
 /** One mounted map's chrome, held by plain code. */
 export interface MountedChromeHandle {
   /** The chrome element. Put it in the page where the chrome goes, then call {@link update}. */
@@ -120,6 +125,15 @@ export interface MountedChromeHandle {
    * changed since the last.
    */
   readonly update: (live: MountedChromeLive) => void;
+  /**
+   * Draws what a pan, a zoom or a pointer move changes, which is the scale
+   * bar, the coordinates, the credits and, when the compass or the zoom
+   * buttons change, the end stack, and runs the zoom announcement. It does
+   * what {@link update} does for these alone, so a move does not draw the
+   * search pill, the sheet and the rest again. Call it only when nothing but
+   * the view and the cursor differs from the last {@link update}.
+   */
+  readonly updateView: (next: MountedChromeView) => void;
   /** Starts the map's engine. Call it after the commit that drew the chrome, once what is connected to the engine is in place. */
   readonly start: () => void;
   /** Takes back what the chrome lent and stops what it started. The element stays for its owner to remove. */
@@ -169,6 +183,8 @@ export function createMountedChrome(
 ): MountedChromeHandle {
   const { controller, region, tools, hasLayers } = fixed;
   let live: MountedChromeLive | undefined;
+  /** What the last full draw gave the slots, which a view change draws from again with a new view. */
+  let slotInputs: ChromeSlotInputs | undefined;
   const chrome = document.createElement(
     fixed.tags[chromePart.element],
   ) as MapChromeElement;
@@ -255,7 +271,7 @@ export function createMountedChrome(
       layers,
     });
     const basemap = fixed.basemaps.resolve(state.basemapId);
-    const slots = chromeSlots({
+    slotInputs = {
       controller,
       state,
       basemaps: fixed.basemaps,
@@ -294,7 +310,8 @@ export function createMountedChrome(
         creditsLink: text.creditsLink,
         layers: layers.layers,
       }),
-    });
+    };
+    const slots = chromeSlots(slotInputs);
     const sheet = hasSheet
       ? mountedSheetProps(
           {
@@ -443,6 +460,28 @@ export function createMountedChrome(
       live = next;
       redraw();
       follow(next);
+    },
+    updateView(next) {
+      if (destroyed || live === undefined || slotInputs === undefined) {
+        return;
+      }
+      const before = slotInputs.map;
+      live = { ...live, ...next };
+      slotInputs = { ...slotInputs, ...next };
+      const slots = viewSlots(slotInputs);
+      const { chromeState } = live;
+      const { map } = next;
+      const endStackChanged =
+        map.canZoomIn !== before.canZoomIn ||
+        map.canZoomOut !== before.canZoomOut ||
+        map.view.bearing !== before.view.bearing;
+      configureView(chrome, {
+        endStack: endStackChanged ? slots.endStack(chromeState) : undefined,
+        bottomStart: slots.bottomStart(chromeState),
+        bottomEnd: slots.bottomEnd,
+      });
+      chrome.flush();
+      zoomWatch.run([map.view.zoom], () => zoom.zoomChanged());
     },
     start() {
       // After what is connected to the engine, which the owner's `ready`

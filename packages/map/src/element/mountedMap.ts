@@ -75,6 +75,7 @@ import {
 } from "./regionContent";
 import type { SheetServices } from "./sheetServices";
 import type { MapTool } from "./tools";
+import { onlyTheViewDiffers } from "./viewChange";
 
 /** What one mounted map's interface is drawn from. */
 export interface MountedMapInputs {
@@ -197,6 +198,8 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   let chromeHost: HTMLElement | undefined;
   let stopWaiting: (() => void) | undefined;
   let stopEngine: (() => void) | undefined;
+  /** The engine's state as the last full draw saw it, which a view change is compared with. */
+  let drawnMap: MapContextValue | undefined;
   let stopSessions: readonly (() => void)[] = [];
   let unwire: (() => void) | undefined;
   let chromeFrame: number | undefined;
@@ -272,7 +275,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
         onKeyCommand: drawn.keyCommand,
         onPointerMove: (position: LatLng | null) => {
           cursor = position;
-          refresh();
+          refreshCursor();
         },
         onLongPress: hasPinTool
           ? (event: MapLongPressEvent) => controller.longPress(event.latlng)
@@ -315,6 +318,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     const locate = readLocate(sessions.locate, sessions.locate.getSnapshot());
     const chromeState = chromeSession.getState();
     const map = mapOf(region);
+    drawnMap = map;
 
     region.update(forRegion);
     chrome.update({
@@ -480,6 +484,40 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     };
   }
 
+  /**
+   * Draws what a pan, a zoom or a pointer move changes. It happens for every
+   * animation frame of a gesture, so while nothing but the view differs from the
+   * last full draw it draws only the parts that read the view, and it falls back
+   * to a full draw for any other change to the engine.
+   */
+  function refreshView(): void {
+    if (
+      destroyed ||
+      refreshing ||
+      chrome === undefined ||
+      region === undefined ||
+      drawnMap === undefined ||
+      !onlyTheViewDiffers(drawnMap, region.session.getSnapshot())
+    ) {
+      refresh();
+      return;
+    }
+    chrome.updateView({ map: mapOf(region), cursor });
+  }
+
+  /**
+   * A pointer move draws the readout alone, except while a tool that draws
+   * under the pointer is in use: the measure and draw overlays follow it.
+   */
+  function refreshCursor(): void {
+    const { measuring, drawing } = controller.getState();
+    if (measuring || drawing) {
+      refresh();
+      return;
+    }
+    refreshView();
+  }
+
   function refresh(): void {
     if (destroyed || phase === "waiting") {
       return;
@@ -561,10 +599,10 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       sheetServices: inputs.sheetServices,
       onCursorLeave: () => {
         cursor = null;
-        refresh();
+        refreshCursor();
       },
     });
-    stopEngine = region.session.subscribe(refresh);
+    stopEngine = region.session.subscribe(refreshView);
     chromeHost = document.createElement("span");
     chromeHost.className = elementHost;
     chromeHost.append(chrome.element);
