@@ -386,7 +386,7 @@ export class MapChromeElement extends PrivateElement {
     );
   }
 
-  /** A banner, the toolbars in use and the lines that say what is being waited for, in that order, each in a place of its own so one that stays is not moved. */
+  /** A banner, the measure toolbar, the lines that say what is being waited for and the draw toolbar, in that order, each in a place of its own so one that stays is not moved. */
   #bottomCentre(): unknown {
     const uses = this.bottomCentre;
     if (!uses) {

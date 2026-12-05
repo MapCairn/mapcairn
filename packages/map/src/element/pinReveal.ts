@@ -6,7 +6,7 @@ import {
   placeAt,
   type RevealGeometry,
   type RevealMap,
-  revealOffset,
+  uncoverOffset,
 } from "../layers/reveal";
 
 /** What a new pin is brought into view from. */
@@ -35,7 +35,7 @@ export function createPinReveal() {
     }
     answered = request;
     const shown = pixelOf(map, pin);
-    const offset = revealOffset(shown, geometry);
+    const offset = uncoverOffset(shown, geometry);
     if (
       offset &&
       placeAt(map, { x: shown.x - offset.dx, y: shown.y - offset.dy })

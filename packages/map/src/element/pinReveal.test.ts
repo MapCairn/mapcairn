@@ -13,8 +13,9 @@ const PHONE: RevealGeometry = {
 const PIN: LatLng = { lat: 0, lng: 0 };
 
 /**
- * A map whose world is a disc round the middle of the phone, as a globe zoomed
- * far out is: a pixel off it answers with the place at its edge.
+ * A map, ten pixels to a degree, whose world is a disc round the middle of the
+ * phone, as a globe zoomed far out is: a pixel off it answers with the place at
+ * its edge.
  */
 function discMap(radius: number) {
   const middle = { x: 200, y: 400 };
@@ -29,12 +30,12 @@ function discMap(radius: number) {
   const panBy = vi.fn();
   const map = {
     project: ({ lat, lng }: LatLng) => ({
-      x: middle.x + lng,
-      y: middle.y - lat,
+      x: middle.x + lng * 10,
+      y: middle.y - lat * 10,
     }),
     unproject: (point: PixelPoint) => {
       const { x, y } = onDisc(point);
-      return { lat: middle.y - y, lng: x - middle.x };
+      return { lat: (middle.y - y) / 10, lng: (x - middle.x) / 10 };
     },
     getView: () => ({ center: PIN, zoom: 0, bearing: 0 }),
     panBy,
@@ -68,7 +69,7 @@ function antimeridianMap() {
 describe("placeAt", () => {
   it("is the place under a pixel of the world", () => {
     expect(placeAt(discMap(300).map, { x: 200, y: 200 })).toEqual({
-      lat: 200,
+      lat: 20,
       lng: 0,
     });
   });
@@ -105,6 +106,46 @@ describe("createPinReveal", () => {
     reveal(map);
 
     expect(panBy).toHaveBeenCalledWith(0, 200);
+  });
+
+  it.each([
+    ["the left", { lat: 20, lng: -19 }],
+    ["the right", { lat: 20, lng: 19 }],
+    ["the top", { lat: 39, lng: 0 }],
+  ])("leaves a pin by %s edge, which nothing covers", (_edge, pin) => {
+    const { map, panBy } = discMap(1000);
+
+    reveal(map, pin);
+
+    expect(panBy).not.toHaveBeenCalled();
+  });
+
+  it("pans a pin just clear of the sheet, inside the room kept from it", () => {
+    const { map, panBy } = discMap(300);
+
+    reveal(map, { lat: 2, lng: 0 });
+
+    expect(panBy).toHaveBeenCalledWith(0, 180);
+  });
+
+  it.each([
+    ["just clear of the panel", 450, 1],
+    ["by the far edge, which nothing covers", 1270, 0],
+  ])("answers a pin %s beside a side panel", (_where, x, pans) => {
+    const { map, panBy } = discMap(5000);
+
+    createPinReveal()({
+      request: 1,
+      pin: { lat: 4, lng: (x - 200) / 10 },
+      map,
+      geometry: {
+        layout: "panel",
+        viewport: { width: 1280, height: 720 },
+        panelEdge: 412,
+      },
+    });
+
+    expect(panBy).toHaveBeenCalledTimes(pans);
   });
 
   it("leaves a world too small to reach the free part where it is", () => {
