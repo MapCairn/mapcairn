@@ -34,8 +34,7 @@ export interface ThemeStylesheetOptions {
    * from the root element, which is where the SDK sets it for a page. A theme
    * change reaches the scope without any script. The scope element's own
    * `data-theme` must be `light`, `dark` or absent: any other value matches no
-   * context, so the host's colours do not apply. Reading the scope's own
-   * attribute is not in `0.2.0` or any earlier release.
+   * context, so the host's colours do not apply.
    *
    * A `#id` or `.class` scope is matched as a descendant of `:root`, so a class
    * on `<html>` itself does nothing: use `:root` to theme the whole page.

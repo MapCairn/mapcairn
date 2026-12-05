@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PRODUCT_TAGS } from "../server/pages/ProductDocument";
+import { renderProductPage } from "../testing/productPageDom";
 import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
 import { llmsFullText, llmsText } from "./llmsText";
 import {
@@ -17,7 +18,6 @@ import {
   REPOSITORY_PAGES,
 } from "./productContent";
 import { productMarkdown } from "./productMarkdown";
-import { renderProductPage } from "./productPageDom";
 
 /** A release for the page to name, as the route's loader gives it. */
 const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;

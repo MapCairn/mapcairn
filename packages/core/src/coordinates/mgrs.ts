@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import { wrapLongitude } from "../globe/longitude";
 import type { LatLng } from "../ports/geometry";
 import {
   bandIndexOf,
@@ -11,7 +12,6 @@ import {
   placeOnGrid,
   roundToCentimetre,
   truncatedNorthing,
-  wrapLng,
 } from "./utm";
 
 /**
@@ -213,7 +213,7 @@ export function parseMgrs(text: string): LatLng | null {
   );
   return roundToCentimetre({
     lat: centre.lat,
-    lng: wrapLng(centre.lng),
+    lng: wrapLongitude(centre.lng),
   });
 }
 

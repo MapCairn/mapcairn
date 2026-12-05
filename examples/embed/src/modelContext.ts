@@ -15,10 +15,14 @@ export interface ModelContextToolDefinition {
   readonly description: string;
   /** A JSON Schema object for the argument `execute` receives. */
   readonly inputSchema: Readonly<Record<string, unknown>>;
-  /** Runs the tool. */
-  readonly execute: () =>
-    | Promise<ModelContextToolResult>
-    | ModelContextToolResult;
+  /**
+   * Runs the tool with the input the calling agent gave. The agent controls
+   * that input, so it is `unknown`: check it against `inputSchema` (with a
+   * type guard) before use.
+   */
+  readonly execute: (
+    input: unknown,
+  ) => Promise<ModelContextToolResult> | ModelContextToolResult;
 }
 
 /** The part of the browser's `document.modelContext` the page uses. */
@@ -85,7 +89,7 @@ export function useModelContextTool(definition: ModelContextToolDefinition) {
         name: definition.name,
         description: definition.description,
         inputSchema: definition.inputSchema,
-        execute: () => latest.current(),
+        execute: (input) => latest.current(input),
       }),
     [definition.name],
   );

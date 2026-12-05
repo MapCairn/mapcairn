@@ -15,7 +15,6 @@ import {
   formatDistance,
 } from "../units/measurement";
 import {
-  MAX_DRAWING_SHAPES,
   MAX_IMPORT_BYTES,
   MAX_IMPORT_POINTS,
   MAX_IMPORT_SHAPE_POINTS,
@@ -25,7 +24,7 @@ import {
   type ShapeImportSkip,
 } from "./import";
 import type { DrawEvent } from "./reducer";
-import { measureShape } from "./shape";
+import { MAX_DRAWING_SHAPES, measureShape } from "./shape";
 import type { DrawIssue, DrawKind, DrawShape } from "./types";
 
 /*
@@ -264,7 +263,11 @@ export function announceDrawEvent(
     case "discarded":
       return DISCARDED[event.kind];
     case "rejected":
-      return DRAW_ISSUE_MESSAGES[event.issue];
+      return event.issue === "drawing-full"
+        ? message("draw.import.refusal.drawing-full", {
+            max: MAX_DRAWING_SHAPES,
+          })
+        : DRAW_ISSUE_MESSAGES[event.issue];
     case "deleted":
       return message("draw.deleted", { label: event.label });
     case "cleared":

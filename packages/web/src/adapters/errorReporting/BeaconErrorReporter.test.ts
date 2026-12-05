@@ -130,6 +130,30 @@ describe("BeaconErrorReporter", () => {
       expect(body.source).toBe("unhandledrejection");
     });
 
+    it("names an Error with an empty message by its name, so the route accepts the report", async () => {
+      new BeaconErrorReporter().report(new TypeError(""), "error");
+
+      const body = await readBeaconBody(sendBeacon.mock.calls[0]?.[1]);
+      expect(body.message).toBe("TypeError");
+    });
+
+    it("sends the word Error for an Error with neither message nor name", async () => {
+      const nameless = new Error("");
+      nameless.name = "";
+
+      new BeaconErrorReporter().report(nameless, "error");
+
+      const body = await readBeaconBody(sendBeacon.mock.calls[0]?.[1]);
+      expect(body.message).toBe("Error");
+    });
+
+    it("sends the word Error for an empty reason that is not an Error", async () => {
+      new BeaconErrorReporter().report("", "unhandledrejection");
+
+      const body = await readBeaconBody(sendBeacon.mock.calls[0]?.[1]);
+      expect(body.message).toBe("Error");
+    });
+
     it("cuts an oversized message to the length the route accepts", async () => {
       new BeaconErrorReporter().report(new Error("x".repeat(5000)), "error");
 

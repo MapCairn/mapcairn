@@ -99,13 +99,14 @@ function stripQueryAndHash(url: string): string {
 }
 
 /**
- * Strips ASCII control characters (including newlines and carriage returns)
- * from a client-supplied string before it's written to Workers Logs, so a
- * malicious report can't inject fake log lines or forge additional fields
- * that a text-based downstream log consumer would otherwise read as separate
- * entries.
+ * Replaces control characters from a client-supplied string with a space
+ * before it's written to Workers Logs: the ASCII and C1 controls (including
+ * newlines, carriage returns and the next-line character) and the Unicode
+ * line and paragraph separators. A malicious report can then not inject fake
+ * log lines or forge additional fields that a text-based downstream log
+ * consumer would otherwise read as separate entries.
  */
 function sanitizeForLog(value: string): string {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: intentionally matching control characters to strip them
-  return value.replace(/[\x00-\x1f\x7f]/g, " ");
+  return value.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, " ");
 }

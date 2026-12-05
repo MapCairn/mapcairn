@@ -152,6 +152,43 @@ describe("MapImageExporter", () => {
     await refused;
   });
 
+  it("stops waiting for a frame at once when the adapter is destroyed, leaving no timer behind", async () => {
+    vi.useFakeTimers();
+    const lifetime = new AbortController();
+    const { exporter, map, host } = setup({ closed: () => lifetime.signal });
+    map.triggerRepaint.mockImplementation(() => {});
+    const image = exporter.toImage();
+    const refused = expect(image).rejects.toMatchObject({
+      reason: "export-failed",
+      message: "The map is not mounted.",
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    host.mountedMap = () => undefined;
+    lifetime.abort();
+    await refused;
+    expect(vi.getTimerCount()).toBe(0);
+    expect(map.on).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops waiting for the map to load at once when the adapter is destroyed", async () => {
+    vi.useFakeTimers();
+    const lifetime = new AbortController();
+    const { exporter, map, listeners } = setup({
+      closed: () => lifetime.signal,
+    });
+    map.loaded.mockReturnValue(false);
+    const image = exporter.toImage();
+    const refused = expect(image).rejects.toMatchObject({
+      reason: "export-failed",
+      message: "The map is not mounted.",
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    lifetime.abort();
+    await refused;
+    expect(vi.getTimerCount()).toBe(0);
+    expect(listeners.size).toBe(0);
+  });
+
   it("refuses and draws no marks when the host loses the map while fonts load", async () => {
     let mounted = true;
     const { exporter, host, asMap } = setup();
