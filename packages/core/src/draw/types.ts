@@ -33,12 +33,6 @@ export type DrawIssue =
   | "radius-missing"
   | "radius-too-large";
 
-/**
- * Why the reducer refused an action: any {@link DrawIssue}, or `drawing-full`
- * when the drawing already holds `MAX_DRAWING_SHAPES` shapes.
- */
-export type DrawRefusal = DrawIssue | "drawing-full";
-
 /** What the current selection points at: a shape, and optionally one of its vertices. */
 export interface DrawSelection {
   /** The id of the selected shape. */

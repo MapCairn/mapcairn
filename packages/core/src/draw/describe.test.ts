@@ -188,12 +188,6 @@ describe("announceDrawEvent", () => {
     );
   });
 
-  it("announces that the drawing is full, with the most it holds", () => {
-    expect(english(say({ type: "rejected", issue: "drawing-full" }))).toBe(
-      "That would make more than 1,000 shapes. Delete some shapes first, or import a smaller file.",
-    );
-  });
-
   it("announces discarding, removing, inserting, deleting and clearing", () => {
     expect(english(say({ type: "discarded", kind: "polygon" }))).toBe(
       "Discarded the unfinished polygon.",
