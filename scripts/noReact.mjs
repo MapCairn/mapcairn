@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseSync } from "@swc/core";
 import { isEntryPoint } from "./entryPoint.mjs";
+import { checkSdkLicences } from "./sdkLicences.mjs";
 import { SDK_PACKAGES } from "./sdkPackages.mjs";
 
 /**
@@ -193,6 +194,39 @@ export function reactImportsIn(source) {
 }
 
 /**
+ * The marks a bundled copy of React leaves in a built script, whose import
+ * is gone: the symbol of its elements, and the internals object that
+ * `react-dom` reads from it. Each is a pattern and what the report calls it
+ * (a function of the match).
+ */
+const REACT_BUNDLE_MARKS = [
+  {
+    pattern: /Symbol\.for\(["'](react\.(?:transitional\.)?element)["']\)/,
+    label: (/** @type {RegExpExecArray} */ match) => String(match[1]),
+  },
+  {
+    pattern: /__(?:SECRET|CLIENT)_INTERNALS_DO_NOT_USE_OR/,
+    label: () => "its internals",
+  },
+];
+
+/**
+ * What a built script holds of React: an import of it or of a package built
+ * for it, and the marks a bundled copy leaves when no import is left. Words
+ * in text, such as `reactive-element` or a comment, are not React.
+ *
+ * @param {string} source The text of a script from a package's `dist`.
+ * @returns {string[]} A specifier such as `react`, or `a bundled copy of React (...)`.
+ */
+export function reactInBuiltFile(source) {
+  const marks = REACT_BUNDLE_MARKS.flatMap(({ pattern, label }) => {
+    const found = pattern.exec(source);
+    return found === null ? [] : [`a bundled copy of React (${label(found)})`];
+  });
+  return [...reactImportsIn(source), ...marks];
+}
+
+/**
  * @param {Record<string, unknown>} manifest A parsed `package.json`.
  * @returns {string[]} The entries that name a React-only package, worded `field: name`.
  */
@@ -264,6 +298,43 @@ export function findReactOffenders(
 }
 
 /**
+ * The React-only packages an install of the SDK packages brings: the ones the
+ * production dependencies reach, and the required peers of those, as the
+ * licence check walks them. A peer an SDK package declares for its host is
+ * not walked (the manifest check reads it).
+ *
+ * @param {{ lockfile: { packages: Record<string, any> }, manifests: Record<string, any> }} input The parsed `package-lock.json`, and the parsed manifest of each SDK package by workspace path (`packages/map`).
+ * @returns {string[]} The names, once each.
+ */
+export function findReactInProductionTree({ lockfile, manifests }) {
+  const { reached } = checkSdkLicences({
+    lockfile,
+    manifests,
+    allowlist: { licences: {}, packages: {} },
+  });
+  return reached.filter((name) => REACT_ONLY_PACKAGES.has(name));
+}
+
+/**
+ * @param {string} repo The root of the repository.
+ * @returns {string[]} What {@link findReactInProductionTree} finds in its lockfile.
+ */
+function reactInTreeOf(repo) {
+  const manifests = Object.fromEntries(
+    SDK_PACKAGES.map((name) => [
+      `packages/${name}`,
+      JSON.parse(
+        readFileSync(path.join(repo, "packages", name, "package.json"), "utf8"),
+      ),
+    ]),
+  );
+  const lockfile = JSON.parse(
+    readFileSync(path.join(repo, "package-lock.json"), "utf8"),
+  );
+  return findReactInProductionTree({ lockfile, manifests });
+}
+
+/**
  * Reports what {@link findReactOffenders} finds, for `npm run noreact:check`.
  *
  * @param {string} [repo] The root of the repository; the one this file is in by default.
@@ -277,13 +348,17 @@ export function main(
   error = console.error,
 ) {
   const { imports, manifests } = findReactOffenders(repo);
-  const reports = [...imports, ...manifests];
+  const reports = [
+    ...imports,
+    ...manifests,
+    ...reactInTreeOf(repo).map((name) => `dependency tree: ${name}`),
+  ];
   if (reports.length > 0) {
     error(`noreact: ${reports.length} problem(s)\n${reports.join("\n")}`);
     return 1;
   }
   log(
-    "noreact: no React in the SDK packages' or the host's source or manifests",
+    "noreact: no React in the SDK packages' or the host's source or manifests, nor in what the SDK packages install",
   );
   return 0;
 }

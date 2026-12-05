@@ -100,6 +100,43 @@ function problems(
   }) as string[];
 }
 
+describe("a package that holds React", () => {
+  /** What the packed `dist/index.js` says, beside the usual map. */
+  const withScript = (script: string, overrides = {}) =>
+    problems(GOOD_FILES, overrides, 1000, {
+      "dist/index.js.map": sourceMap(),
+      "dist/index.js": script,
+    });
+
+  it("passes a script that has no React in it", () => {
+    expect(withScript('import { LitElement } from "lit";export {};')).toEqual(
+      [],
+    );
+  });
+
+  it("names a packed script that imports React", () => {
+    const found = withScript('import { useState } from "react";export {};');
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("dist/index.js");
+    expect(found[0]).toContain("react");
+  });
+
+  it("names a packed script that bundles a copy of React", () => {
+    const found = withScript('const a=Symbol.for("react.element");');
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("a bundled copy of React");
+  });
+
+  it("names a packed manifest that lists React as a dependency or a peer", () => {
+    const found = problems(GOOD_FILES, {
+      dependencies: { react: "^19.0.0" },
+      peerDependencies: { "react-dom": "^19.0.0" },
+    });
+    expect(found.join("\n")).toContain("dependencies: react");
+    expect(found.join("\n")).toContain("peerDependencies: react-dom");
+  });
+});
+
 describe("classifyFile", () => {
   it.each([
     "package.json",
