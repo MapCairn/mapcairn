@@ -414,43 +414,14 @@ function checkDeclaration(file, decl, code, report) {
 }
 
 /**
- * Names imported from `@phosphor-icons/react`.
- * @param {string} code
- * @returns {Set<string>}
- */
-function iconImportNames(code) {
-  const names = new Set();
-  const re =
-    /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']@phosphor-icons\/react["']/g;
-  for (const m of code.matchAll(re)) {
-    const body = m[1];
-    if (body === undefined) {
-      continue;
-    }
-    for (const part of body.split(",")) {
-      const local = part
-        .trim()
-        .replace(/^type\s+/, "")
-        .split(/\s+as\s+/)
-        .pop();
-      if (local) {
-        names.add(local.trim());
-      }
-    }
-  }
-  return names;
-}
-
-/**
  * Removes icon children from the inside of a button and reports whether
  * nothing but icons was there.
  * @param {string} inner
- * @param {Set<string>} icons
  * @returns {{ onlyIcons: boolean, named: boolean }}
  */
-function analyseButtonChildren(inner, icons) {
+function analyseButtonChildren(inner) {
   /** @param {string} name @returns {boolean} */
-  const isIcon = (name) => icons.has(name) || name === "Icon" || name === "svg";
+  const isIcon = (name) => name === "Icon" || name === "svg";
   let remaining = inner.replace(/\{\s*\}/g, "");
   let removed = 0;
   let named = false;
@@ -645,14 +616,12 @@ function checkStyleProp(tag, code, report) {
 }
 
 /**
- * Checks an icon or `Icon` tag for hand-set size or weight.
+ * Checks an `Icon` tag for hand-set size or weight.
  * @param {import("./lex.mjs").JsxTag} tag
- * @param {Set<string>} icons
  * @param {Report} report
  */
-function checkIconSizing(tag, icons, report) {
-  const isIcon = icons.has(tag.name) || tag.name === "Icon";
-  if (!isIcon) {
+function checkIconSizing(tag, report) {
+  if (tag.name !== "Icon") {
     return;
   }
   for (const attr of tag.attrs) {
@@ -660,7 +629,7 @@ function checkIconSizing(tag, icons, report) {
       report(
         "icon-sizing",
         attr.line,
-        `<${tag.name} ${attr.name}=…> sizes an icon by hand. Icons take their size and weight from packages/map/src/ui/Icon.`,
+        `<${tag.name} ${attr.name}=…> sizes an icon by hand. Icons take their size and weight from the host's Icon component (packages/web/src/server/Icon.tsx).`,
       );
     }
   }
@@ -670,10 +639,9 @@ function checkIconSizing(tag, icons, report) {
  * Checks that a `<button>` holding only an icon has an accessible name.
  * @param {import("./lex.mjs").JsxTag} tag
  * @param {string} code
- * @param {Set<string>} icons
  * @param {Report} report
  */
-function checkIconOnlyButton(tag, code, icons, report) {
+function checkIconOnlyButton(tag, code, report) {
   if (tag.name !== "button" || tag.selfClosing) {
     return;
   }
@@ -683,7 +651,6 @@ function checkIconOnlyButton(tag, code, icons, report) {
   }
   const { onlyIcons, named } = analyseButtonChildren(
     code.slice(tag.end, close),
-    icons,
   );
   // A spread may carry the name, so it gets the benefit of the doubt.
   const hasName =
@@ -721,14 +688,13 @@ export function scanSource(file, source) {
     regions.push({ tokens: tokenize(code) });
   }
   if (file.endsWith(".tsx")) {
-    const icons = iconImportNames(code);
     for (const tag of findJsxTags(blankLitTemplates(code))) {
       const region = checkStyleProp(tag, code, report);
       if (region) {
         regions.push(region);
       }
-      checkIconSizing(tag, icons, report);
-      checkIconOnlyButton(tag, code, icons, report);
+      checkIconSizing(tag, report);
+      checkIconOnlyButton(tag, code, report);
     }
   }
   for (const { tokens } of regions) {
