@@ -34,7 +34,7 @@ Versions published before the licence changed keep the licence they were publish
 You pass the SDK on when you give people a copy: a package, a bundle, or an app that includes it, including one your server sends to people's browsers. Section 4 of the licence then asks you to:
 
 - give each recipient a copy of the licence;
-- mark the files you changed, so it is clear they differ from the original;
+- mark any file you changed and pass on, so it is clear it differs from the original;
 - keep the copyright, patent, trademark and attribution notices in the source form of the files you pass on;
 - carry over the readable content of the `NOTICE` file, if there is one, in a `NOTICE` file, in the documentation or on a screen of your app, wherever your own notices appear. It is for information and does not change the licence.
 
@@ -55,7 +55,7 @@ Each contributor grants you a patent licence for their contribution (section 3).
 
 | Your project                | What follows                                                                                                                                                         |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A hobby or open-source site | Use it under any licence you like. Keep the licence and notices that arrive with the packages, and mark any SDK file you change.                                     |
+| A hobby or open-source site | Your own code can be under any licence you like. Keep the licence and notices that arrive with the packages, and mark any SDK file you change and pass on.           |
 | An internal tool            | You pass nothing on, so no duty applies. Once people outside your organisation receive it, read the section above.                                                   |
 | A closed-source web service | Allowed. Include the licence and the `NOTICE` text with what you serve, for example on a page of third-party notices.                                                |
 | A mobile app                | Allowed. Include the licence and notices in the app, for example in its about screen. Apache-2.0 has no source-offer duty; read the store's terms for anything else. |
