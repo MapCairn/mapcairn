@@ -81,6 +81,10 @@ const CHECKS = new Set([
  */
 const EXEMPT = new Map<string, string>([
   [
+    "lit/writeIfChanged.ts: setAttribute of an address attribute",
+    "the helper's name parameter is typed as the six attributes the map region writes (`aria-*`, `data-*`), none of which takes an address",
+  ],
+  [
     "panels/BasemapPicker/BasemapPickerElement.ts: src={loadable} is not checked in its function",
     "an image's `src` never runs script, and a thumbnail is an image address that a basemap definition of the host gives",
   ],

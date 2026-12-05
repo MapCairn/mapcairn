@@ -10,23 +10,23 @@ import {
 describe("setAttributeIfChanged", () => {
   it("writes a value the element does not hold", () => {
     const element = document.createElement("div");
-    setAttributeIfChanged(element, "data-state", "on");
-    expect(element.getAttribute("data-state")).toBe("on");
+    setAttributeIfChanged(element, "data-zoom", "on");
+    expect(element.getAttribute("data-zoom")).toBe("on");
   });
 
   it("leaves an attribute that already holds the value alone", () => {
     const element = document.createElement("div");
-    element.setAttribute("data-state", "on");
+    element.setAttribute("data-zoom", "on");
     const write = vi.spyOn(element, "setAttribute");
-    setAttributeIfChanged(element, "data-state", "on");
+    setAttributeIfChanged(element, "data-zoom", "on");
     expect(write).not.toHaveBeenCalled();
   });
 
   it("replaces a different value", () => {
     const element = document.createElement("div");
-    element.setAttribute("data-state", "on");
-    setAttributeIfChanged(element, "data-state", "off");
-    expect(element.getAttribute("data-state")).toBe("off");
+    element.setAttribute("data-zoom", "on");
+    setAttributeIfChanged(element, "data-zoom", "off");
+    expect(element.getAttribute("data-zoom")).toBe("off");
   });
 });
 

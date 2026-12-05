@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 
+/** The attributes that are written again with each draw. None takes an address. */
+export type RewrittenAttribute =
+  | "aria-busy"
+  | "aria-label"
+  | "aria-roledescription"
+  | "data-projection"
+  | "data-state"
+  | "data-zoom";
+
 /**
  * Sets an attribute only when the element does not already hold the value.
  * The interface is drawn again for every animation frame of a pan or a zoom,
@@ -9,7 +18,7 @@
  */
 export function setAttributeIfChanged(
   element: Element,
-  name: string,
+  name: RewrittenAttribute,
   value: string,
 ): void {
   if (element.getAttribute(name) !== value) {

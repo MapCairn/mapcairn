@@ -77,14 +77,16 @@ The spec fails only on a loose budget, `BUDGET` in the spec: a median gap of 200
 
 The test machine is a shared cloud container with a software-rendered GPU, so compare builds on one machine, interleaved, and read the table as relative. Build `main` before a change and the change after it, serve each on its own port, and run the command against each in turn.
 
-Figures at `0f451cc`, before any change to the redraw, five runs, two repeats (the second repeat in brackets):
+Figures, five runs each, medians over the runs, on one machine. Where two repeats were taken the range is shown. The first row is `main` at `0f451cc`; each later row adds one change to the one above it.
 
-| Gesture    | Median gap | 95th percentile | Worst gap | Long frames | Layouts | Style recalculations | Script         | Layout and style |
-| ---------- | ---------- | --------------- | --------- | ----------- | ------- | -------------------- | -------------- | ---------------- |
-| Drag pan   | 33 ms      | 50 ms           | 83 (100)  | 0           | 163     | 327 (328)            | 1385 (1459) ms | 765 (787) ms     |
-| Wheel zoom | 33 ms      | 50 ms           | 83 (83)   | 0           | 32      | 63 (61)              | 407 (417) ms   | 200 (208) ms     |
+| Build                                        | Pan layouts | Pan style recalculations | Pan layout and style | Pan script   | Zoom script | Pan 95th percentile gap |
+| -------------------------------------------- | ----------- | ------------------------ | -------------------- | ------------ | ----------- | ----------------------- |
+| `main`                                       | 163         | 327                      | 765 to 787 ms        | 1385 to 1459 | 407 to 417  | 50 ms                   |
+| Skip writes of unchanged values              | 83          | 246 to 248               | 446 to 476 ms        | 1409 to 1487 | 388 to 424  | 50 ms                   |
+| Draw only the readout and credits for a move | 83          | 247 to 248               | 410 to 431 ms        | 1113 to 1183 | 360 to 392  | 33 to 50 ms             |
+| Draw the readouts at most 20 times a second  | 76          | 316 to 320               | 391 to 392 ms        | 937 to 961   | 332 to 350  | 33 to 50 ms             |
 
-A drag of 80 pointer moves runs 163 layouts and 327 style recalculations, about two of each for every move, and the wheel zoom about one of each for every notch.
+Script times are milliseconds a run. A drag of 80 pointer moves ran 163 layouts and 327 style recalculations on `main`, about two of each for every move. Skipping unchanged writes halved the layouts and the layout and style time. It left the script time alone, which the next change cut by about 20 percent by building and rendering only the parts that read the view. Setting the scale bar at 20 draws a second cut the script time by about another 17 percent. The style recalculation count rose with it, and its cause was not investigated; layout and style time did not rise. Guarding the scale bar's `data-idle` write was tried and gave no change in the counts, so it was left out. Long animation frames stayed at 0 in every build. The median gap stays at 33 ms in this setup, which is the frame the headless browser produces, so it is not a figure to compare builds by.
 
 ## What was tried
 
