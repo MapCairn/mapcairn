@@ -6,7 +6,7 @@ Each entry says what you can now do and what to change when you upgrade, grouped
 
 ## 0.4.0 (2026-12-05)
 
-MapCairn is now released under Apache-2.0. `0.4.0` is the first Apache-2.0 release: `0.3.0` and every earlier version keep the licence they were published under, AGPL-3.0-only. This release also draws less while the map is panned or zoomed, and has one small breaking change to drawing, so read "What to change when you upgrade".
+MapCairn is now released under Apache-2.0. `0.4.0` is the first Apache-2.0 release: `0.3.0` and every earlier version keep the licence they were published under, AGPL-3.0-only. This release also draws less while the map is panned or zoomed, and has two small changes to check when you upgrade, one of them breaking, so read "What to change when you upgrade".
 
 ### What is new
 
@@ -15,11 +15,10 @@ MapCairn is now released under Apache-2.0. `0.4.0` is the first Apache-2.0 relea
 ### What got better
 
 - The map does less work during a pan or a zoom. While only the view changes, and for a pointer move outside the measure and draw tools, `<mapcairn-map>` updates the readout, the credits and any compass or zoom buttons that changed instead of redrawing the whole interface, and it no longer rewrites values that are the same. ([#1334](https://github.com/MapCairn/mapcairn/pull/1334))
-- `boundsAroundPoint` no longer clamps longitude. A box across the antimeridian now has `east` past 180, or `west` below -180, so fitting the map to it goes the short way. If your own code expects both to stay between -180 and 180, wrap them. ([#1316](https://github.com/MapCairn/mapcairn/pull/1316))
 - Exporting the map on screen rejects at once when the adapter has been destroyed, and a data layer that cannot be restored no longer stops the others. ([#1316](https://github.com/MapCairn/mapcairn/pull/1316))
 - A message placeholder is filled only from a value you passed, so text such as `{constructor}` is left as written, and a catalogue loaded through any thenable is awaited. ([#1316](https://github.com/MapCairn/mapcairn/pull/1316))
 - A tap on the map no longer stays on "looking up" when a layer source answers `identify` with a plain value instead of a promise. ([#1317](https://github.com/MapCairn/mapcairn/pull/1317))
-- Translators: no message key is new or removed. The English text of `host.about.text` names Apache-2.0. ([#1333](https://github.com/MapCairn/mapcairn/pull/1333))
+- Translators: no message key is new or removed. The English text of `host.about.text` names Apache-2.0, and `draw.import.refusal.drawing-full` no longer suggests a smaller file, because a tap can now be refused with it. ([#1333](https://github.com/MapCairn/mapcairn/pull/1333), [#1339](https://github.com/MapCairn/mapcairn/pull/1339))
 
 ### What to change when you upgrade
 
@@ -33,12 +32,33 @@ if (state.lastEvent?.type === "rejected") {
 }
 ```
 
-After:
+After (`units` is your `UnitSystem`; `announceDrawEvent` is typed to return `Message | null`):
 
 ```ts
 if (state.lastEvent?.type === "rejected") {
   const words = announceDrawEvent(state.lastEvent, state.shapes, units);
+  if (words) {
+    // Show or announce the words.
+  }
 }
+```
+
+**A box across the antimeridian runs past 180.** `boundsAroundPoint` no longer clamps longitude, so near the antimeridian `east` is past 180, or `west` below -180, and fitting the map to the box goes the short way. It is never wider than the world, and `showResult` on the element and the handle takes it as it is. Change only code of your own that expects both edges to stay between -180 and 180. ([#1316](https://github.com/MapCairn/mapcairn/pull/1316), [#1339](https://github.com/MapCairn/mapcairn/pull/1339))
+
+Before:
+
+```ts
+const { west, east } = boundsAroundPoint(centre, radius);
+const edges = [west, east];
+```
+
+After:
+
+```ts
+const inRange = (lng: number) => ((((lng + 180) % 360) + 360) % 360) - 180;
+const { west, east } = boundsAroundPoint(centre, radius);
+// A box across the antimeridian now has its west edge east of its east edge.
+const edges = [inRange(west), inRange(east)];
 ```
 
 ## 0.3.0 (2026-12-04)
