@@ -11,16 +11,32 @@ const REPO = path.resolve(
   "../../../..",
 );
 
-const OPTION = /\n( +)allow-dependencies-licenses: >-\n((?:\1 +\S.*\n)+)/;
+const KEY = "allow-dependencies-licenses:";
 
-/** The packages the dependency review leaves out of its licence check. */
+function indentOf(line: string): number {
+  return line.length - line.trimStart().length;
+}
+
+/**
+ * The packages the dependency review leaves out of its licence check: every
+ * line of the one folded value, blank lines included, as YAML reads it.
+ */
 function licenceExclusions(): string[] {
-  const workflow = readFileSync(
+  const lines = readFileSync(
     path.join(REPO, ".github/workflows/dependency-review.yml"),
     "utf8",
+  ).split("\n");
+  const keys = lines.filter((line) => line.trim().startsWith(KEY));
+  expect(keys.map((line) => line.trim())).toEqual([`${KEY} >-`]);
+  const start = lines.indexOf(keys[0] as string);
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex(
+    (line) =>
+      line.trim() !== "" && indentOf(line) <= indentOf(keys[0] as string),
   );
-  const block = OPTION.exec(workflow)?.[2] ?? "";
-  return block
+  return rest
+    .slice(0, end === -1 ? rest.length : end)
+    .join(" ")
     .split(",")
     .map((entry) => entry.trim())
     .filter((entry) => entry !== "");
