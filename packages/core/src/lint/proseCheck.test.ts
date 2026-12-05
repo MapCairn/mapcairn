@@ -9,8 +9,10 @@ import {
   EVERGREEN_EXEMPTIONS,
   findDatedProse,
   findProseProblems,
+  findReleaseHistory,
   isChecked,
   isEvergreen,
+  isReleaseHistorySource,
   MAX_BOLD_LEAD_INS,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/prose-check.mjs";
@@ -311,6 +313,52 @@ describe("isEvergreen", () => {
     for (const reason of Object.values(EVERGREEN_EXEMPTIONS)) {
       expect(String(reason).length).toBeGreaterThan(10);
     }
+  });
+});
+
+describe("release history in package source", () => {
+  function releaseHistory(text: string): string[] {
+    return findReleaseHistory(text).map(
+      (problem: Problem) => `${problem.line} ${problem.rule}`,
+    );
+  }
+
+  it("reports a comment that says what a release added, on its line", () => {
+    expect(
+      releaseHistory(
+        "Fine.\n * In releases after `0.2.0`, not in `0.2.0` or any earlier release.\n",
+      ),
+    ).toEqual(["2 release-history"]);
+  });
+
+  it("reads any case, and a sentence broken over two lines", () => {
+    expect(
+      releaseHistory(
+        " * The tool is in releases after\n * `0.2.0`, not in `0.2.0` or any earlier release.\n",
+      ),
+    ).toEqual(["1 release-history"]);
+  });
+
+  it("does not report a released version that is merely named", () => {
+    expect(
+      releaseHistory(
+        " * Version `0.2.0` is on npm, and a release after it works.\n",
+      ),
+    ).toEqual([]);
+  });
+
+  it("reads a package's source file, and not a test or a document", () => {
+    expect(isReleaseHistorySource("packages/map/src/element/types.ts")).toBe(
+      true,
+    );
+    expect(isReleaseHistorySource("packages/core/src/port.ts")).toBe(true);
+    expect(
+      isReleaseHistorySource("packages/core/src/lint/proseCheck.test.ts"),
+    ).toBe(false);
+    expect(isReleaseHistorySource("packages/map/README.md")).toBe(false);
+    expect(isReleaseHistorySource("sites/docs/docs/guides/page.md")).toBe(
+      false,
+    );
   });
 });
 

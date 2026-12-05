@@ -11,8 +11,6 @@ import { MountMapError } from "./MountMapError";
  * needs `services.routing`), `"draw"` (drawing shapes, which needs no
  * provider), `"locate"` (Locate me, which needs `services.location`) and
  * `"settings"`. Zoom, the compass, the credits and the scale are always there.
- * `"directions"` and `"draw"` are in releases after `0.2.0`, not in `0.2.0` or
- * any earlier release.
  */
 export type MapTool =
   | "search"
