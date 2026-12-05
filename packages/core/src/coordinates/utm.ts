@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
-import type { LatLng } from "../ports/geometry";
 
-/** The WGS 84 semi-major axis, in metres. */
-const SEMI_MAJOR = 6_378_137;
+import { wrapLongitude } from "../globe/longitude";
+import { DEGREES_TO_RADIANS, RADIANS_TO_DEGREES } from "../numbers/angles";
+import { WGS84_SEMI_MAJOR_METRES } from "../numbers/earth";
+import type { LatLng } from "../ports/geometry";
 
 /** The WGS 84 flattening. */
 const FLATTENING = 1 / 298.257223563;
@@ -34,8 +35,14 @@ const NORTH_LIMIT = 84;
  */
 const BAND_LETTERS = "CDEFGHJKLMNPQRSTUVWX";
 
-const DEGREES_TO_RADIANS = Math.PI / 180;
-const RADIANS_TO_DEGREES = 180 / Math.PI;
+/** The height of a latitude band, in degrees (band X is twelve). */
+const BAND_HEIGHT_DEGREES = 8;
+
+/** The index of the last band, X, which stops at {@link NORTH_LIMIT}. */
+const LAST_BAND_INDEX = BAND_LETTERS.length - 1;
+
+/** The index of the first northern band, N. */
+const FIRST_NORTHERN_BAND_INDEX = BAND_LETTERS.indexOf("N");
 
 /**
  * The width of one degree of latitude, in metres, near enough for turning
@@ -112,7 +119,7 @@ function meridianArc(lat: number): number {
   const e4 = e2 * e2;
   const e6 = e4 * e2;
   return (
-    SEMI_MAJOR *
+    WGS84_SEMI_MAJOR_METRES *
     ((1 - e2 / 4 - (3 * e4) / 64 - (5 * e6) / 256) * latRad -
       ((3 * e2) / 8 + (3 * e4) / 32 + (45 * e6) / 1024) * Math.sin(2 * latRad) +
       ((15 * e4) / 256 + (45 * e6) / 1024) * Math.sin(4 * latRad) -
@@ -170,7 +177,8 @@ export function forward(position: LatLng): GridPoint {
   const cosLat = Math.cos(latRad);
   const tanLat = Math.tan(latRad);
   const radius =
-    SEMI_MAJOR / Math.sqrt(1 - ECCENTRICITY_SQUARED * sinLat * sinLat);
+    WGS84_SEMI_MAJOR_METRES /
+    Math.sqrt(1 - ECCENTRICITY_SQUARED * sinLat * sinLat);
   const tanSquared = tanLat * tanLat;
   const second = SECOND_ECCENTRICITY_SQUARED * cosLat * cosLat;
   const a = cosLat * lngRad;
@@ -233,7 +241,8 @@ export function inverse(
   const e4 = e2 * e2;
   const meridian = y / CENTRAL_SCALE;
   const mu =
-    meridian / (SEMI_MAJOR * (1 - e / 4 - (3 * e2) / 64 - (5 * e4) / 256));
+    meridian /
+    (WGS84_SEMI_MAJOR_METRES * (1 - e / 4 - (3 * e2) / 64 - (5 * e4) / 256));
   const footpoint =
     mu +
     ((3 * e1) / 2 - (27 * e1 * e1 * e1) / 32) * Math.sin(2 * mu) +
@@ -242,11 +251,11 @@ export function inverse(
   const sinFoot = Math.sin(footpoint);
   const cosFoot = Math.cos(footpoint);
   const tanFoot = Math.tan(footpoint);
-  const radius = SEMI_MAJOR / Math.sqrt(1 - e * sinFoot * sinFoot);
+  const radius = WGS84_SEMI_MAJOR_METRES / Math.sqrt(1 - e * sinFoot * sinFoot);
   const tanSquared = tanFoot * tanFoot;
   const second = SECOND_ECCENTRICITY_SQUARED * cosFoot * cosFoot;
   const meridianRadius =
-    (SEMI_MAJOR * (1 - e)) / (1 - e * sinFoot * sinFoot) ** 1.5;
+    (WGS84_SEMI_MAJOR_METRES * (1 - e)) / (1 - e * sinFoot * sinFoot) ** 1.5;
   const d = x / (radius * CENTRAL_SCALE);
   const d2 = d * d;
   const d4 = d2 * d2;
@@ -351,7 +360,7 @@ export function placeOnGrid(position: LatLng): LatLng | null {
   if (bandLetterFor(position.lat) === null) {
     return null;
   }
-  const lng = position.lng === 180 ? 180 : wrapLng(position.lng);
+  const lng = position.lng === 180 ? 180 : wrapLongitude(position.lng);
   return { lat: position.lat, lng };
 }
 
@@ -409,7 +418,9 @@ export function parseUtm(text: string): LatLng | null {
   if (isBandLetter && bandIndex < 0) {
     return null;
   }
-  const southern = isBandLetter ? bandIndex < 10 : letter === "S";
+  const southern = isBandLetter
+    ? bandIndex < FIRST_NORTHERN_BAND_INDEX
+    : letter === "S";
   const position = inverse(zone, easting, northing, southern);
   if (
     !Number.isFinite(position.lat) ||
@@ -426,7 +437,7 @@ export function parseUtm(text: string): LatLng | null {
   }
   return roundToCentimetre({
     lat: position.lat,
-    lng: wrapLng(position.lng),
+    lng: wrapLongitude(position.lng),
   });
 }
 
@@ -439,22 +450,14 @@ export function roundToCentimetre(position: LatLng): LatLng {
 }
 
 /**
- * Wraps a longitude into [−180, 180), so a point a hair past the
- * antimeridian, which a one-metre reference can produce at the east edge
- * of zone 60, names the same place as the one a hair before it.
- */
-export function wrapLng(lng: number): number {
-  return (((lng % 360) + 540) % 360) - 180;
-}
-
-/**
  * Whether a latitude lies in the band a band index names, within the
  * tolerance of a one-metre reference. Band X spans twelve degrees and
  * stops at 84 degrees north, which is the top of the UTM grid.
  */
 export function latInBand(lat: number, bandIndex: number): boolean {
-  const south = SOUTH_LIMIT + 8 * bandIndex;
-  const north = bandIndex === 19 ? NORTH_LIMIT : south + 8;
+  const south = SOUTH_LIMIT + BAND_HEIGHT_DEGREES * bandIndex;
+  const north =
+    bandIndex === LAST_BAND_INDEX ? NORTH_LIMIT : south + BAND_HEIGHT_DEGREES;
   return (
     lat >= south - BAND_TOLERANCE_DEGREES &&
     lat <= north + BAND_TOLERANCE_DEGREES

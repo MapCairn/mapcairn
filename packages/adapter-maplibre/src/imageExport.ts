@@ -200,11 +200,11 @@ export class MapImageExporter {
     map: MapLibreMap,
     options: MapImageOptions,
   ): Promise<Blob> {
-    await untilLoaded(map);
+    await untilLoaded(map, this.host.closed());
     // A swap can start, or a failed one can put a basemap back, while the
     // map finishes loading.
     this.readyOrRefuse();
-    const frame = await this.captureFrame(map);
+    const frame = await this.captureFrame(map, this.host.closed());
     return this.finish(frame, map, options, imageScale(frame, map));
   }
 
@@ -237,8 +237,7 @@ export class MapImageExporter {
         view: request.view,
       });
       await untilTilesLoaded(render.idle, this.tilesWaitMs, this.host.closed());
-      // A `destroy()` during the next step waits for its 3 second frame timer.
-      const frame = await this.captureFrame(render.map);
+      const frame = await this.captureFrame(render.map, this.host.closed());
       checkFrameSize(frame, request);
       return await this.finish(frame, render.map, options, request.pixelRatio);
     } finally {
@@ -295,50 +294,86 @@ export class MapImageExporter {
 
   /**
    * Asks for a repaint and copies the canvas inside the `render` event that
-   * follows, the only moment its drawing buffer can be read.
+   * follows, the only moment its drawing buffer can be read. Rejects at once
+   * when `closed` aborts.
    */
-  private captureFrame(map: MapLibreMap): Promise<Frame> {
-    return new Promise((resolve, reject) => {
-      const stop = () => {
-        clearTimeout(timer);
-        render.unsubscribe();
-      };
-      const timer = setTimeout(() => {
-        stop();
-        reject(
-          new MapEngineError(
-            "export-failed",
-            "The map did not draw a frame to save.",
-          ),
+  private captureFrame(map: MapLibreMap, closed: AbortSignal): Promise<Frame> {
+    const frame = untilMapEvent(
+      map,
+      "render",
+      closed,
+      () => {
+        this.readyOrRefuse();
+        return copyCanvas(map.getCanvas());
+      },
+      () => {
+        throw new MapEngineError(
+          "export-failed",
+          "The map did not draw a frame to save.",
         );
-      }, IMAGE_WAIT_MS);
-      const render = map.on("render", () => {
-        stop();
-        try {
-          this.readyOrRefuse();
-          resolve(copyCanvas(map.getCanvas()));
-        } catch (error) {
-          reject(error);
-        }
-      });
-      map.triggerRepaint();
-    });
+      },
+    );
+    map.triggerRepaint();
+    return frame;
   }
 }
 
-/** Resolves once the map has loaded everything, or after {@link IMAGE_WAIT_MS}, so a stuck tile cannot stall an export. */
-function untilLoaded(map: MapLibreMap): Promise<void> {
+/** Resolves once the map has loaded everything, after {@link IMAGE_WAIT_MS} so a stuck tile cannot stall an export, or rejects at once when `closed` aborts. */
+function untilLoaded(map: MapLibreMap, closed: AbortSignal): Promise<void> {
   if (map.loaded()) {
     return Promise.resolve();
   }
-  return new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer);
-      idle.unsubscribe();
-      resolve();
+  return untilMapEvent(
+    map,
+    "idle",
+    closed,
+    () => undefined,
+    () => undefined,
+  );
+}
+
+/**
+ * Waits for the map's next `event`, and settles with what `atEvent` returns
+ * (a throw rejects). After {@link IMAGE_WAIT_MS} it settles with `atTimeout`
+ * instead, and when `closed` aborts it rejects with the not-mounted error at
+ * once. The timer, the listener and the abort handler are all released
+ * whichever way it settles.
+ */
+function untilMapEvent<T>(
+  map: MapLibreMap,
+  event: "render" | "idle",
+  closed: AbortSignal,
+  atEvent: () => T,
+  atTimeout: () => T,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const settle = (produce: () => T) => {
+      stop();
+      try {
+        resolve(produce());
+      } catch (error) {
+        reject(error);
+      }
     };
-    const timer = setTimeout(done, IMAGE_WAIT_MS);
-    const idle = map.on("idle", done);
+    const stop = () => {
+      clearTimeout(timer);
+      subscription.unsubscribe();
+      closed.removeEventListener("abort", onClosed);
+    };
+    const onClosed = () => {
+      stop();
+      reject(notMounted());
+    };
+    const timer = setTimeout(() => {
+      settle(atTimeout);
+    }, IMAGE_WAIT_MS);
+    const subscription = map.on(event, () => {
+      settle(atEvent);
+    });
+    closed.addEventListener("abort", onClosed);
+    if (closed.aborted) {
+      onClosed();
+    }
   });
 }
 

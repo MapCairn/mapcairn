@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import { clamp } from "../numbers/clamp";
 import type { Bounds, LatLng } from "../ports/geometry";
 import {
@@ -19,9 +20,11 @@ const METRES_PER_DEGREE =
  *
  * @remarks Spherical, which is well within a pixel at the zooms a fix is
  *   shown at. A radius that is not a positive number gives the point itself.
- *   The box is clamped to the Web Mercator world, and the east-west span is
- *   computed at a latitude no nearer the pole than Web Mercator reaches, so
- *   it stays finite.
+ *   The latitudes are clamped to the Web Mercator world, and the
+ *   east-west span is computed at a latitude no nearer the pole than Web
+ *   Mercator reaches, so it stays finite. Longitudes are not clamped: a box
+ *   across the antimeridian has `east` past 180 (or `west` below -180), as
+ *   `shortestLongitudeSpan` gives, so a fit goes the short way.
  */
 export function boundsAroundPoint(
   centre: LatLng,
@@ -36,19 +39,19 @@ export function boundsAroundPoint(
   );
   const latSpan = radius / METRES_PER_DEGREE;
   const lngSpan =
-    radius / (METRES_PER_DEGREE * Math.cos((latitude * Math.PI) / 180));
+    radius / (METRES_PER_DEGREE * Math.cos(latitude * DEGREES_TO_RADIANS));
   return {
     south: clamp(
       latitude - latSpan,
       -MAX_MERCATOR_LATITUDE,
       MAX_MERCATOR_LATITUDE,
     ),
-    west: clamp(centre.lng - lngSpan, -180, 180),
+    west: centre.lng - lngSpan,
     north: clamp(
       latitude + latSpan,
       -MAX_MERCATOR_LATITUDE,
       MAX_MERCATOR_LATITUDE,
     ),
-    east: clamp(centre.lng + lngSpan, -180, 180),
+    east: centre.lng + lngSpan,
   };
 }

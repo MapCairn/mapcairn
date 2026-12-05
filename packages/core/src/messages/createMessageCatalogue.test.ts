@@ -164,6 +164,20 @@ describe("createMessageCatalogue", () => {
     expect(catalogue.t("settings.notSaved", {})).toBe("Has a {missing} token.");
   });
 
+  it("leaves a placeholder named like an inherited property as written", () => {
+    const catalogue = createMessageCatalogue(
+      "en-GB",
+      {
+        ...EN_GB_CATALOGUE,
+        "settings.notSaved": "{constructor} {toString} {valueOf}",
+      },
+      EN_GB_CATALOGUE,
+    );
+    expect(catalogue.t("settings.notSaved", {})).toBe(
+      "{constructor} {toString} {valueOf}",
+    );
+  });
+
   it("carries the given language", () => {
     expect(
       createMessageCatalogue("af", EN_GB_CATALOGUE, EN_GB_CATALOGUE).language,

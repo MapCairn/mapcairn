@@ -1,21 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { Feature, Geometry, Polygon, Position } from "geojson";
-
-/** The mean radius of the Earth in metres, for the distance check in tests. */
-const EARTH_RADIUS = 6_371_008.8;
+import { EARTH_RADIUS_METRES } from "../draw/geo";
+import { DEGREES_TO_RADIANS } from "../numbers/angles";
 
 /** Great-circle distance in metres between two `[lng, lat]` positions. */
 export function haversine(a: Position, b: Position): number {
-  const rad = Math.PI / 180;
-  const dLat = ((b[1] as number) - (a[1] as number)) * rad;
-  const dLng = ((b[0] as number) - (a[0] as number)) * rad;
+  const dLat = ((b[1] as number) - (a[1] as number)) * DEGREES_TO_RADIANS;
+  const dLng = ((b[0] as number) - (a[0] as number)) * DEGREES_TO_RADIANS;
   const h =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos((a[1] as number) * rad) *
-      Math.cos((b[1] as number) * rad) *
+    Math.cos((a[1] as number) * DEGREES_TO_RADIANS) *
+      Math.cos((b[1] as number) * DEGREES_TO_RADIANS) *
       Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(h));
+  return 2 * EARTH_RADIUS_METRES * Math.asin(Math.sqrt(h));
 }
 
 /** A closed axis-aligned rectangle as a polygon, corners in degrees. */

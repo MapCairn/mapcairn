@@ -1,21 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { wrapLongitude } from "../globe/longitude";
+import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import type { LatLng } from "../ports/geometry";
 
 /** Mean radius of the Earth in metres, the sphere every draw measure uses. */
 export const EARTH_RADIUS_METRES = 6_371_008.8;
 
-const DEGREES = Math.PI / 180;
-
 /** The great-circle distance between two positions, in metres (haversine). */
 export function distanceMetres(from: LatLng, to: LatLng): number {
-  const dLat = (to.lat - from.lat) * DEGREES;
-  const dLng = (to.lng - from.lng) * DEGREES;
+  const dLat = (to.lat - from.lat) * DEGREES_TO_RADIANS;
+  const dLng = (to.lng - from.lng) * DEGREES_TO_RADIANS;
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos(from.lat * DEGREES) *
-      Math.cos(to.lat * DEGREES) *
+    Math.cos(from.lat * DEGREES_TO_RADIANS) *
+      Math.cos(to.lat * DEGREES_TO_RADIANS) *
       Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_RADIUS_METRES * Math.asin(Math.min(1, Math.sqrt(a)));
 }
@@ -31,9 +30,9 @@ export function destinationPoint(
   metres: number,
 ): LatLng {
   const angular = metres / EARTH_RADIUS_METRES;
-  const theta = bearing * DEGREES;
-  const phi1 = from.lat * DEGREES;
-  const lambda1 = from.lng * DEGREES;
+  const theta = bearing * DEGREES_TO_RADIANS;
+  const phi1 = from.lat * DEGREES_TO_RADIANS;
+  const lambda1 = from.lng * DEGREES_TO_RADIANS;
   const sinPhi2 =
     Math.sin(phi1) * Math.cos(angular) +
     Math.cos(phi1) * Math.sin(angular) * Math.cos(theta);
@@ -44,7 +43,10 @@ export function destinationPoint(
       Math.sin(theta) * Math.sin(angular) * Math.cos(phi1),
       Math.cos(angular) - Math.sin(phi1) * Math.sin(phi2),
     );
-  return { lat: phi2 / DEGREES, lng: wrapLongitude(lambda2 / DEGREES) };
+  return {
+    lat: phi2 / DEGREES_TO_RADIANS,
+    lng: wrapLongitude(lambda2 / DEGREES_TO_RADIANS),
+  };
 }
 
 /**

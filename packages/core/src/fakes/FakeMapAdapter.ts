@@ -14,6 +14,7 @@ import { placePoint } from "../globe/placement";
 import { mapMetresPerPixel } from "../globe/resolution";
 import { planRequestedImage, refuseBoxOnGlobe } from "../imageExport/plan";
 import type { VectorTileEncoding } from "../layers/definition";
+import { wrapBearing } from "../numbers/angles";
 import { clamp } from "../numbers/clamp";
 import type { BasemapDefinition } from "../ports/basemap";
 import {
@@ -167,10 +168,6 @@ function firstPosition(
     case "MultiPolygon":
       return geometry.coordinates[0]?.[0]?.[0] ?? null;
   }
-}
-
-function wrapBearing(degrees: number): number {
-  return ((degrees % 360) + 360) % 360;
 }
 
 /**

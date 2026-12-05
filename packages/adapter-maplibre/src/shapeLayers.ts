@@ -62,6 +62,12 @@ const DASHES: readonly LineDash[] = ["solid", "dashed", "dotted"];
 /** How much wider than the line a casing is, in CSS pixels. */
 const CASING_EXTRA = 2 * tokenValues.dataMarker.haloWidth;
 
+/** The size of a data layer's label text, in CSS pixels. */
+const LABEL_TEXT_SIZE_PX = 12;
+
+/** How wide a label may be before it wraps, in ems. */
+const LABEL_MAX_WIDTH_EMS = 8;
+
 /** What every layer of one data source layer shares. */
 export interface ShapeSource {
   /** Starts every engine layer id: `mapcairn:<id>:<prefix>`. */
@@ -232,8 +238,8 @@ export function labelLayer(
     layout: {
       "text-field": options.text,
       "text-font": [...options.font],
-      "text-size": 12,
-      "text-max-width": 8,
+      "text-size": LABEL_TEXT_SIZE_PX,
+      "text-max-width": LABEL_MAX_WIDTH_EMS,
       ...(options.along ? { "symbol-placement": "line" } : {}),
     },
     paint: {

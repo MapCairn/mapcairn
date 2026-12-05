@@ -125,11 +125,14 @@ function unchanged(
   );
 }
 
-/** Whether a load returned a promise rather than a ready catalogue. */
+/**
+ * Whether a load returned a promise rather than a ready catalogue. Any
+ * thenable counts, so a promise from another realm or library is awaited.
+ */
 function isPending(
   loaded: MessageCatalogue | Promise<MessageCatalogue>,
 ): loaded is Promise<MessageCatalogue> {
-  return loaded instanceof Promise;
+  return typeof (loaded as Partial<PromiseLike<unknown>>).then === "function";
 }
 
 function stateOf(
