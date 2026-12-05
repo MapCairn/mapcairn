@@ -351,8 +351,8 @@ function initialState(encoded: string | undefined, reduce: Reducer): DrawState {
  *   {@link DRAW_ANNOUNCE_DELAY_MS} after it settles, and a refusal is
  *   announced assertively. What was exported or copied no longer describes the
  *   shapes once they change, and an import's result lasts only through the
- *   change it made. Nothing here reads React or the DOM, and nothing runs when
- *   the session is made, so a render that is thrown away leaves nothing behind.
+ *   change it made. Nothing here reads the DOM, and nothing runs when
+ *   the session is made, so a session that is made and dropped leaves nothing behind.
  */
 export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
   let reducer: { messages: MessageCatalogue; reduce: Reducer } | null = null;

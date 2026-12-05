@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { ReadingDirection } from "@mapcairn/core";
 import type { MeasureToolbarContent } from "./measureToolbarContent";
-import type { UseMeasure } from "./useMeasure";
+import type { MeasureView } from "./measureView";
 
 /**
  * What the measure toolbar is drawn from: a Distance or Area switch, the
@@ -32,7 +32,7 @@ export interface MeasureToolbarProps {
   /** The page's reading direction, which the switch's arrow keys follow. */
   readonly direction: ReadingDirection;
   /** The measurement state from `readMeasure`. */
-  readonly measure: UseMeasure;
+  readonly measure: MeasureView;
   /** Called by "Add point at map centre", the keyboard and single-tap way to place a point. */
   readonly onAddPointAtCentre: () => void;
   /** Called by "Done". */

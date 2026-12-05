@@ -7,7 +7,7 @@ import {
   type MeasureSession,
   measureReadout,
 } from "./measureSession";
-import { readMeasure } from "./useMeasure";
+import { readMeasure } from "./measureView";
 
 const ORIGIN: LatLng = { lat: 0, lng: 0 };
 const ONE_DEGREE_EAST: LatLng = { lat: 0, lng: 1 };

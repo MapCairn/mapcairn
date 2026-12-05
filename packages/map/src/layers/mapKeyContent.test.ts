@@ -12,8 +12,8 @@ import {
   SAMPLE_TIME_LAYER,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
+import type { DataLayerState } from "./dataLayers";
 import { MAP_KEY_STRIP_LIMIT, mapKeyContent } from "./mapKeyContent";
-import type { DataLayerState } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const TIMED_LAYER: LayerDefinition = {

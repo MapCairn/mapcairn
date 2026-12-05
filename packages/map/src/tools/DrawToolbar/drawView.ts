@@ -22,7 +22,7 @@ export { DRAW_ANNOUNCE_DELAY_MS, type DrawFeedback } from "./drawSession";
  * The state of the Draw tool as the toolbar shows it, and every way to change
  * it, as `createDrawReader` reads it from a `DrawSession`.
  */
-export interface UseDraw {
+export interface DrawView {
   /** The draw state as the reducer holds it: the shapes, the mode, the selection and the undo history. */
   readonly state: DrawState;
   /** Every shape, in the order drawn. The last may be unfinished. */
@@ -41,7 +41,7 @@ export interface UseDraw {
   readonly measure: string;
   /** Why the selected shape is not valid after an edit, or null. */
   readonly issue: DrawIssue | null;
-  /** What to do about {@link UseDraw.issue}, or an empty string. */
+  /** What to do about {@link DrawView.issue}, or an empty string. */
   readonly issueMessage: string;
   /** Whether there is a change to revert. */
   readonly canUndo: boolean;
@@ -130,7 +130,7 @@ export interface UseDraw {
   /**
    * Reads the file whose import offered {@link DrawFeedback.readAs} again in
    * `order`, and keeps `order` as the WKT axis order.
-   * @returns The box holding the shapes it added, as {@link UseDraw.importFile}
+   * @returns The box holding the shapes it added, as {@link DrawView.importFile}
    *   does, or null when it added none or there is no such file.
    */
   readonly rereadImport: (order: WktAxisOrder) => Bounds | null;

@@ -17,7 +17,7 @@ import {
 } from "@mapcairn/core";
 import { memoLast } from "../../lit/memoLast";
 import type { DrawSession } from "./drawSession";
-import type { UseDraw } from "./useDraw";
+import type { DrawView } from "./drawView";
 
 /** What the Draw tool's view depends on besides the session. */
 export interface DrawReaderInputs {
@@ -37,7 +37,7 @@ export interface DrawReader {
    * The tool's state and every action on it. The same object until the
    * session's state or an input changes.
    */
-  read(inputs: DrawReaderInputs): UseDraw;
+  read(inputs: DrawReaderInputs): DrawView;
 }
 
 /** The line for the toolbar: what is drawn or selected, or how many shapes there are. */
@@ -66,7 +66,7 @@ function statusText(
 }
 
 /**
- * Reads a draw session as {@link UseDraw}, with no framework: it works out
+ * Reads a draw session as {@link DrawView}, with no framework: it works out
  * what the toolbar shows (the line of status, the measure, the handles and
  * why a shape is not valid) and keeps each part while what it is made from is
  * the same. It never starts or stops the session (`DrawSession.start`).
@@ -74,9 +74,9 @@ function statusText(
  * @param session The session the map's mount made.
  */
 export function createDrawReader(session: DrawSession): DrawReader {
-  const handlesMemo = memoLast<UseDraw["handles"]>();
-  const issueMemo = memoLast<UseDraw["issue"]>();
-  const wholeMemo = memoLast<UseDraw>();
+  const handlesMemo = memoLast<DrawView["handles"]>();
+  const issueMemo = memoLast<DrawView["issue"]>();
+  const wholeMemo = memoLast<DrawView>();
 
   return {
     read({ units, active, projection, messages }) {

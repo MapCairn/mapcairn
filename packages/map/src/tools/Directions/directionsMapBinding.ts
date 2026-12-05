@@ -8,7 +8,7 @@ import {
 } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
-import type { DirectionsOutcome } from "./useDirections";
+import type { DirectionsOutcome } from "./directionsView";
 
 /**
  * Map ids of what directions draws. Definition ids cannot contain a colon, so they never meet a layer's.
@@ -55,7 +55,7 @@ export interface DirectionsBinding {
  * draws a route as a line with a white casing, or a travel-time area as an
  * outlined, tinted shape, through the adapter's shape layers, and fits the map
  * to it. The engine draws the shapes, so they stay sharp while the map moves
- * and come back after a basemap swap. It has no React or DOM, so the map
+ * and come back after a basemap swap. It has no DOM, so the map
  * region's content and a Lit part can share it.
  *
  * @param padding - Read once for each new result, when the map is fitted, so a

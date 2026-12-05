@@ -31,7 +31,7 @@ import {
 import type {
   AreaOutcome,
   RouteOutcome,
-} from "../tools/Directions/useDirections";
+} from "../tools/Directions/directionsView";
 import { createRegionContent, type RegionContentInputs } from "./regionContent";
 
 let tags: PrivateElementTags;

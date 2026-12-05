@@ -3,7 +3,7 @@
 import type { MessageCatalogue, ReadingDirection } from "@mapcairn/core";
 import type { FocusTargets } from "../../chrome/focusTargets";
 import type { DrawToolbarContent } from "./drawToolbarContent";
-import type { UseDraw } from "./useDraw";
+import type { DrawView } from "./drawView";
 
 /**
  * What the draw toolbar is drawn from: a switch for what to draw, the name and
@@ -50,7 +50,7 @@ export interface DrawToolbarProps {
   /** The page's reading direction, which the switch's arrow keys follow. */
   readonly direction: ReadingDirection;
   /** The drawing state from `createDrawReader`. */
-  readonly draw: UseDraw;
+  readonly draw: DrawView;
   /** Called by "Done". */
   readonly onDone: () => void;
   /** Called by "Shapes and export", which opens the list of shapes in the sheet. */

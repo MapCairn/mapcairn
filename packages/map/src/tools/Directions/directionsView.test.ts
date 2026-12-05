@@ -10,7 +10,7 @@ import {
   createDirectionsSession,
   type DirectionsSession,
 } from "./directionsSession";
-import { readDirections } from "./useDirections";
+import { readDirections } from "./directionsView";
 
 const PARIS = { lat: 48.8566, lng: 2.3522 };
 

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { memoLast } from "../lit/memoLast";
+import type { DataLayers } from "./dataLayers";
+import type { FeatureSelectionState } from "./featureSelectionState";
 import type { SelectionSession } from "./selectionSession";
-import type { DataLayers } from "./useDataLayers";
-import type { FeatureSelectionState } from "./useFeatureSelection";
 
 /** The selected set as the interface reads it, for any reader. */
 export interface FeatureSelectionReader {

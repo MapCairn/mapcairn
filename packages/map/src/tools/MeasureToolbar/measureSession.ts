@@ -109,7 +109,7 @@ function snapshotOf(
  * units have been still for {@link MEASURE_ANNOUNCE_DELAY_MS}, so adding
  * points in quick succession or dragging a vertex gives one announcement at
  * the end, not one per change. Nothing is announced before there is a total.
- * Nothing here reads React or the DOM.
+ * Nothing here reads the DOM.
  */
 export function createMeasureSession(
   inputs: MeasureSessionInputs,

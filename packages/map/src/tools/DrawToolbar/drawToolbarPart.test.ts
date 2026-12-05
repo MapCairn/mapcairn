@@ -22,7 +22,7 @@ import type { DrawSession } from "./drawSession";
 import { drawToolbarContent } from "./drawToolbarContent";
 import { type DrawToolbarPartProps, drawToolbarPart } from "./drawToolbarPart";
 import type { DrawToolbarProps } from "./drawToolbarProps";
-import type { UseDraw } from "./useDraw";
+import type { DrawView } from "./drawView";
 
 let tags: PrivateElementTags;
 
@@ -282,18 +282,18 @@ const polygon = {
 } as DrawShape;
 
 /** Only what `configure` reads of the drawing state; the rest is not touched here. */
-function drawing(state: Partial<UseDraw>): UseDraw {
+function drawing(state: Partial<DrawView>): DrawView {
   return {
     mode: "polygon",
     draft: null,
     selected: null,
     selection: null,
     ...state,
-  } as UseDraw;
+  } as DrawView;
 }
 
 /** Runs `configure` on a plain object, so only what the part sets is seen. */
-function configured(state: Partial<UseDraw>): DrawToolbarElement {
+function configured(state: Partial<DrawView>): DrawToolbarElement {
   const element = {} as DrawToolbarElement;
   const props = {
     content: {},
@@ -320,7 +320,7 @@ describe("drawToolbarPart.configure", () => {
   it("names the group by the selected point when one is selected", () => {
     const element = configured({
       selected: polygon,
-      selection: { vertex: 1 } as UseDraw["selection"],
+      selection: { vertex: 1 } as DrawView["selection"],
     });
 
     expect(element.groupLabel).toBe("Shape 1, point 2 of 3");
@@ -330,7 +330,7 @@ describe("drawToolbarPart.configure", () => {
   it("has no group while a shape is being drawn", () => {
     const element = configured({
       selected: polygon,
-      draft: {} as UseDraw["draft"],
+      draft: {} as DrawView["draft"],
     });
 
     expect(element.groupKind).toBe("none");

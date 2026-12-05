@@ -306,7 +306,7 @@ function creditsHtml(label: string): string {
  * before the map mounts (inside a wrapper that takes no box of its own,
  * `display: contents`, when the host sets it as HTML).
  *
- * @remarks It is a pure function of its options: no browser global, no hook,
+ * @remarks It is a pure function of its options: no browser global,
  *   no provider, no custom element, so a server renders it. Every word is
  *   escaped (`&`, `<`, `>`, `"` and `'`) whatever the catalogue holds, and the
  *   class names, icon paths and attribute names come from this package, so the

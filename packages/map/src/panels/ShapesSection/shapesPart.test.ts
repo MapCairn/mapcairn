@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import type { UseDraw } from "../../tools/DrawToolbar";
+import type { DrawView } from "../../tools/DrawToolbar";
 import { shapesPart } from "./shapesPart";
 
-const DRAW = {} as UseDraw;
+const DRAW = {} as DrawView;
 const REST = {
   units: "metric",
   canImport: true,

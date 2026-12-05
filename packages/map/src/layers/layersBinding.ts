@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import type { FileSaver, FormatterRegistry } from "@mapcairn/core";
 import type { PartBinding } from "../panels/SheetContent/partBinding";
+import type { DataLayers } from "./dataLayers";
 import type { LayersSectionElement } from "./LayersSectionElement";
 import type { RevealGeometry, RevealMap } from "./reveal";
-import type { DataLayers } from "./useDataLayers";
 
 /** What the Layers section is drawn from. */
 export interface LayersInputs {

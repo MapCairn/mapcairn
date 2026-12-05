@@ -42,6 +42,7 @@ import {
 import type { CardHeadingLevel } from "./cardHeadingTemplate";
 import { catalogueWords } from "./catalogueStatusView";
 import { hidesSection } from "./catalogueView";
+import type { DataLayers } from "./dataLayers";
 import {
   defineFeatureCard,
   type FeatureCardElement,
@@ -81,7 +82,6 @@ import {
   turnOffAllView,
   turnOffGroupView,
 } from "./turnOffView";
-import type { DataLayers } from "./useDataLayers";
 
 /** What the element keeps for one item it draws. */
 interface ItemState {

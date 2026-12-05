@@ -13,8 +13,8 @@ import {
   type MapFitOptions,
   type SheetDetent,
 } from "@mapcairn/core";
+import type { DataLayers } from "./dataLayers";
 import { featureBounds, featurePosition } from "./mapFeatures";
-import type { DataLayers } from "./useDataLayers";
 
 /**
  * The detent a bottom sheet rests at when a feature is shown, so its card and

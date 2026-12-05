@@ -25,7 +25,6 @@ import {
 } from "../chrome";
 import { elementHost } from "../chrome/MapChrome/MapChrome.css";
 import type { MapController, MapControllerState } from "../controller/types";
-import { pageReadingDirection } from "../hooks/readingDirection";
 import { type CannotStart, createCannotStart } from "../host/cannotStart";
 import type { MapLongPressEvent } from "../host/longPress";
 import type { MapContextValue } from "../host/mapContextValue";
@@ -34,10 +33,10 @@ import { ELEMENTS_LOAD_TIMEOUT_MS, startWaitLimit } from "../host/waitLimit";
 import { chromeIdsOf } from "../ids/chromeIds";
 import type { IdFactory } from "../ids/idFactory";
 import type { FeatureSelectionState } from "../layers";
+import type { DataLayers } from "../layers/dataLayers";
 import { createDataLayersReader } from "../layers/dataLayersReader";
 import { createFeatureSelectionReader } from "../layers/featureSelectionReader";
 import { DEFAULT_FORMATTERS } from "../layers/selectionSession";
-import type { DataLayers } from "../layers/useDataLayers";
 import { privateElements } from "../lit/privateElements";
 import { sheetPartServicesOf } from "../panels/SheetContent/sheetPartServices";
 import {
@@ -46,18 +45,18 @@ import {
   type LanguageLoad,
 } from "../services/activeMessageSource";
 import type { BasemapAvailabilityStore } from "../services/basemapAvailabilityStore";
+import { directionsServiceReadsOf } from "../tools/Directions/directionsServices";
 import {
+  type DirectionsView,
   readDirections,
-  type UseDirections,
-} from "../tools/Directions/useDirections";
-import { directionsServiceReadsOf } from "../tools/Directions/useDirectionsServices";
+} from "../tools/Directions/directionsView";
 import { createDrawReader } from "../tools/DrawToolbar/drawReader";
-import type { UseDraw } from "../tools/DrawToolbar/useDraw";
-import { readLocate, type UseLocate } from "../tools/locate/locateReader";
+import type { DrawView } from "../tools/DrawToolbar/drawView";
+import { type LocateView, readLocate } from "../tools/locate/locateReader";
 import {
+  type MeasureView,
   readMeasure,
-  type UseMeasure,
-} from "../tools/MeasureToolbar/useMeasure";
+} from "../tools/MeasureToolbar/measureView";
 import type { Announce } from "../ui/LiveRegion";
 import { createLiveRegions } from "../ui/LiveRegion/liveRegions";
 import {
@@ -68,6 +67,7 @@ import {
 import { type HostContent, hostTextOf } from "./hostText";
 import { asksLayers, mountedShortcuts } from "./mountedShortcuts";
 import type { MountSessions } from "./mountSessions";
+import { pageReadingDirection } from "./readingDirection";
 import {
   createRegionContent,
   type RegionContent,
@@ -410,12 +410,12 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   function contentInputsOf(read: {
     readonly messages: MessageCatalogue;
     readonly state: MapControllerState;
-    readonly drawn: UseDraw;
+    readonly drawn: DrawView;
     readonly layers: DataLayers;
     readonly selection: FeatureSelectionState | null;
-    readonly locate: UseLocate;
-    readonly measure: UseMeasure;
-    readonly directions: UseDirections;
+    readonly locate: LocateView;
+    readonly measure: MeasureView;
+    readonly directions: DirectionsView;
     readonly chromeState: ChromeState;
     readonly direction: ReadingDirection;
   }): RegionContentInputs {

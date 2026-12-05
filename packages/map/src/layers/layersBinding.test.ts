@@ -24,8 +24,8 @@ import {
 import { tokenValues } from "@mapcairn/theme";
 import { describe, expect, it, vi } from "vitest";
 import { mountLayersBinding } from "../element/mapBindingsTestHarness";
+import type { DataLayers } from "./dataLayers";
 import { VIEW_SETTLE_MS } from "./mapDataLayersBinding";
-import type { DataLayers } from "./useDataLayers";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 

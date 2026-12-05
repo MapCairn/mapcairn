@@ -81,7 +81,10 @@ export const POSITIONED_COMPONENTS = [
     kind: "the host's VisuallyHidden",
   },
   { prefix: "packages/web/src/parts/SkipLink/", kind: "the host's SkipLink" },
-  { prefix: "packages/map/src/host/MapView", kind: "engine host (MapView)" },
+  {
+    prefix: "packages/map/src/host/mapRegion.css",
+    kind: "engine host (map region)",
+  },
   { prefix: "packages/map/src/host/overlays/", kind: "map overlay components" },
 ];
 
