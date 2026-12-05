@@ -22,6 +22,7 @@ import type { MapRegion } from "../host/mapRegion";
 import type { chromeIdsOf } from "../ids/chromeIds";
 import type { DataLayers } from "../layers";
 import { createIdentifyFeedback } from "../layers/identifyFeedback";
+import { placeAt } from "../layers/reveal";
 import type { PrivateElementTags } from "../lit/privateElements";
 import type { SheetPartServices } from "../panels";
 import { createWaitFeedback } from "../session/waitFeedback";
@@ -228,12 +229,18 @@ export function createMountedChrome(
   let destroyed = false;
 
   /** The place in the middle of what the open sheet or side panel leaves free, as last measured. */
-  const freeCentreNow = (): LatLng | null =>
-    live === undefined
-      ? null
-      : freeCentre
-          .read(chromeGeometryOf(live.chromeState), live.map, live.direction)
-          .position();
+  const freeCentreNow = (): LatLng | null => {
+    if (!live?.map.adapter) {
+      return null;
+    }
+    const { chromeState, map, direction } = live;
+    const { pixel } = freeCentre.read(
+      chromeGeometryOf(chromeState),
+      map,
+      direction,
+    );
+    return pixel && placeAt(live.map.adapter, pixel);
+  };
 
   const returnFocus = () => {
     const back = controller.takeFocusReturn();

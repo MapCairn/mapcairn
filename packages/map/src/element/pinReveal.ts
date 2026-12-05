@@ -2,9 +2,10 @@
 // Copyright MapCairn contributors
 import type { LatLng } from "@mapcairn/core";
 import {
+  placeAt,
   type RevealGeometry,
   type RevealMap,
-  revealPoint,
+  revealOffset,
 } from "../layers/reveal";
 
 /** What a new pin is brought into view from. */
@@ -19,8 +20,9 @@ export interface PinRevealInputs {
 
 /**
  * Pans the map once for each new pin that the sheet or side panel it opened
- * would hide, as a tapped feature is. A pin that shows is left where it is. In
- * the side panel layout it waits for the panel to say where it ends.
+ * would hide, as a tapped feature is. A pin that shows is left where it is, and
+ * so is one on a world too small to reach the free part, such as a globe zoomed
+ * far out. In the side panel layout it waits for the panel to say where it ends.
  */
 export function createPinReveal() {
   let answered = 0;
@@ -31,6 +33,13 @@ export function createPinReveal() {
       return;
     }
     answered = request;
-    revealPoint(map, pin, geometry);
+    const shown = map.project(pin);
+    const offset = revealOffset(shown, geometry);
+    if (
+      offset &&
+      placeAt(map, { x: shown.x - offset.dx, y: shown.y - offset.dy })
+    ) {
+      map.panBy(offset.dx, offset.dy);
+    }
   };
 }

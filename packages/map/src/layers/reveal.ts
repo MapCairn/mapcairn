@@ -11,6 +11,7 @@ import {
   type LayerFeature,
   type MapAdapter,
   type MapFitOptions,
+  type PixelPoint,
   type SheetDetent,
 } from "@mapcairn/core";
 import type { DataLayers } from "./dataLayers";
@@ -201,7 +202,7 @@ const SHOW_ON_MAP_RADIUS_METRES = 50;
 /** What showing something clear of the chrome asks of the map. */
 export type RevealMap = Pick<
   MapAdapter,
-  "fitBounds" | "getView" | "panBy" | "project" | "setView"
+  "fitBounds" | "getView" | "panBy" | "project" | "setView" | "unproject"
 >;
 
 /** What {@link tappedCard} reads of the layers state. */
@@ -239,6 +240,25 @@ export function scrollToTop(
     block: "start",
     behavior: reducedMotion ? "auto" : "smooth",
   });
+}
+
+/** How far a pixel may come back from where it started and still be on the world, in pixels. */
+const SAME_PIXEL_PX = 1;
+
+/**
+ * The place under a pixel, or null where the pixel is beside the world, as
+ * round a globe zoomed far out: the engine then answers with a place at the
+ * world's edge, which is not drawn under that pixel.
+ */
+export function placeAt(
+  map: Pick<MapAdapter, "project" | "unproject">,
+  pixel: PixelPoint,
+): LatLng | null {
+  const place = map.unproject(pixel);
+  const back = map.project(place);
+  return Math.hypot(back.x - pixel.x, back.y - pixel.y) <= SAME_PIXEL_PX
+    ? place
+    : null;
 }
 
 /** Pans so a point is not hidden by the sheet or side panel; one that shows is left where it is. */

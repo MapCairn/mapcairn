@@ -105,6 +105,8 @@ test.describe("pin", () => {
 
     await expect(mapPage.pinCard).toBeVisible();
     await expect(mapPage.pinMarker).toBeVisible();
+    // The sheet covers the lower part of a narrow map, the panel one side of a
+    // wide one: the pin is in the middle of the rest.
     await expect
       .poll(async () => {
         const [pin, sheet, host] = await Promise.all([
@@ -115,8 +117,14 @@ test.describe("pin", () => {
         if (!pin || !sheet || !host) {
           return Number.NaN;
         }
-        const free = (sheet.x + sheet.width + host.x + host.width) / 2;
-        return Math.abs(pin.x + pin.width / 2 - free);
+        const covers = sheet.width >= host.width;
+        const from = covers ? host.x : sheet.x + sheet.width;
+        const across = Math.abs(
+          pin.x + pin.width / 2 - (from + host.x + host.width) / 2,
+        );
+        const bottom = covers ? sheet.y : host.y + host.height;
+        const down = Math.abs(pin.y + pin.height / 2 - (host.y + bottom) / 2);
+        return Math.max(across, down - pin.height);
       })
       .toBeLessThan(ANCHOR_SLACK_PX);
     await expect(mapPage.pinAddress).toHaveCount(0);

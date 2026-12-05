@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { GEOCODER_SEARCH_PATTERN } from "./support/network";
 import {
@@ -13,6 +14,19 @@ import {
   settleFrames,
   TIMER_SLACK_MS,
 } from "./support/timers";
+
+/** How many lines an element's text is set on. */
+function linesOfText(locator: Locator): Promise<number> {
+  return locator.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return new Set(
+      [...range.getClientRects()]
+        .filter((rect) => rect.width > 0)
+        .map((rect) => Math.round(rect.top)),
+    ).size;
+  });
+}
 
 test.describe("search", () => {
   test.use({ reducedMotion: "reduce" });
@@ -235,6 +249,8 @@ test.describe("search", () => {
     await expect
       .poll(() => mapPage.announcements())
       .toContain("Search did not work. Try again in a moment.");
+    // The message takes the room that is left: the button's words stay together.
+    await expect.poll(() => linesOfText(mapPage.searchRetry)).toBe(1);
 
     await updateSearchScript(page, { fail: false });
     await mapPage.searchRetry.click();

@@ -198,7 +198,7 @@ The provider owns what is particular to its service: building the request, mappi
 
 Reject only with these two, and do not let a raw `TypeError` or `SyntaxError` escape:
 
-- `SearchError`, with a `kind`: `offline` (the request could not be made because the device has no connection), `rate-limited` (the service answered HTTP 429, or its equivalent) or `failed` (anything else, including a bad status, a body that is not what the service documents and a timeout). The search box shows a message for each kind and a Retry button, and treats any other error as `failed`.
+- `SearchError`, with a `kind`: `offline` (the request could not be made because the device has no connection), `rate-limited` (the service answered HTTP 429, or its equivalent) or `failed` (anything else, including a bad status, a body that is not what the service documents and a timeout). The search box shows a message for each kind and a "Try again" button, and treats any other error as `failed`.
 - `PortAbortError`, when the `AbortSignal` fires. The search box ignores it: an aborted request never changes what is shown or reaches the live region.
 
 To honour the signal, throw `PortAbortError` at the start if `signal.aborted` is already true, pass the signal to `fetch`, and turn the `AbortError` that `fetch` rejects with (or any failure after `signal.aborted` became true) into `PortAbortError`. `getJson` in the sample's `placeSearch.ts` does all three, and tells `offline` from `failed` with `navigator.onLine`.
