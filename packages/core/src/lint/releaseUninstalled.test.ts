@@ -66,16 +66,24 @@ describe("the pack check in the release workflow's check job", () => {
   );
 
   it("installs into a copy of the checkout, so the consumer check's checkout stays uninstalled", () => {
+    const step = job
+      .split("\n      - ")
+      .find((text) => text.startsWith("name: Check what each tarball holds"));
+    expect(step).toContain("run: |");
     const order = [
-      "tarballs.mjs check release",
       'cp -R . "$RUNNER_TEMP/pack-check"',
       'cd "$RUNNER_TEMP/pack-check"',
       "npm ci --ignore-scripts",
       'packCheck.mjs --tarballs "$GITHUB_WORKSPACE/release"',
-      "consumerCheck.mjs --tarballs release",
-    ].map((text) => job.indexOf(text));
+    ].map((text) => step?.indexOf(text) ?? -1);
 
     expect(order.every((index) => index > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(job.indexOf("tarballs.mjs check release")).toBeLessThan(
+      job.indexOf("npm ci"),
+    );
+    expect(job.indexOf("packCheck.mjs")).toBeLessThan(
+      job.indexOf("consumerCheck.mjs --tarballs release"),
+    );
   });
 });

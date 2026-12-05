@@ -29,7 +29,8 @@ run-name: ${{ inputs.version && format('Release {0} {1}', inputs.mode, inputs.ve
 #
 # The tarballs are packed once, in `verify`, and uploaded at once. Their
 # SHA-256 digests leave `verify` as a job output. The `check` job runs
-# third-party code (the throwaway consumer installs from the registry). It has
+# third-party code (the throwaway consumer installs from the registry, and the
+# pack check installs the lockfile in a copy of the checkout). It has
 # no GITHUB_TOKEN permission and only reads a copy of the artifact, but the
 # runner's artifact token stays in every job, so the digests, not the
 # permissions, are what protect the release: `github-release` and `npm`

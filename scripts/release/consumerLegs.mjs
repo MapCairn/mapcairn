@@ -272,8 +272,8 @@ export function playwrightAvailable(root) {
  * GitHub Actions fails when the repository's dependencies are installed (so
  * Playwright is there) and its Chromium is not: a job that was meant to draw a
  * real map must not pass by skipping the drawing. Where Playwright is not
- * installed at all, as in the release workflow's `check` job, which installs
- * nothing, the leg skips with a warning annotation even there, because that
+ * installed at all, as in the checkout of the release workflow's `check` job,
+ * which has nothing installed, the leg skips with a warning annotation even there, because that
  * job could never draw it and a red `check` would block every release.
  *
  * @param {{ playwright: boolean, executable: string | undefined, env?: NodeJS.ProcessEnv }} input

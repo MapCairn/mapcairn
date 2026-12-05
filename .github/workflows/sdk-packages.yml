@@ -23,7 +23,7 @@ jobs:
   # should and work in an app outside this repository (`npm run pack:check` and
   # `npm run consumer:check`, plan 0014 step 6). It is a required check on `main`
   # (ruleset `main-pull-requests`), though it installs from the registry.
-  # The release workflow's `check` job installs nothing and so never draws the
+  # The release workflow's `check` job has no Playwright and so never draws the
   # real map; running this check with Chromium is a go/no-go item of the
   # `release` skill. `paths` filters a whole workflow, and a required check whose
   # workflow is filtered out never reports, so the first step decides whether the
