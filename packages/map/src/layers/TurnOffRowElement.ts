@@ -9,10 +9,10 @@ import {
 import { FocusClaim } from "../lit/focusClaim";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
 import { buttonTemplate } from "../ui/Button/buttonTemplate";
+import type { UndoHolder } from "./dataLayers";
 import * as styles from "./Layers.css";
 import type { TurnOffButton, TurnOffRowView, UndoOffer } from "./turnOffView";
 import { UndoHold } from "./undoHold";
-import type { UndoHolder } from "./useDataLayers";
 
 /**
  * One Turn off action, drawn as a private element: its button and, once it has

@@ -44,7 +44,7 @@ export interface MapDataLayersBinding {
  * through the adapter, and removes them as they go; hands the adapter's tile
  * reports and taps on features to the session; and tells layers that depend on
  * the view what it is, straight away when one is turned on and after the map
- * has been still for {@link VIEW_SETTLE_MS} otherwise. It has no React or DOM,
+ * has been still for {@link VIEW_SETTLE_MS} otherwise. It has no DOM,
  * so the map's bindings (`createMapBindings`) and a Lit part can share it.
  *
  * @remarks It draws the session's snapshot as it is when it starts and after

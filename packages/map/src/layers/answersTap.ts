@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import { isIdentifiable } from "@mapcairn/core";
-import type { DataLayerState } from "./useDataLayers";
+import type { DataLayerState } from "./dataLayers";
 
 /**
  * Whether a layer is one a tap can ask, as far as the Layers section can tell

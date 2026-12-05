@@ -10,10 +10,13 @@ import {
 } from "@mapcairn/core";
 import { fireEvent, screen } from "@testing-library/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mountElement, unmountElements } from "../../elementTestUtils";
+import {
+  ENGLISH_MESSAGES,
+  mountElement,
+  unmountElements,
+} from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
 import type { SheetParts } from "../../panels/SheetContent/sheetParts";
-import { ENGLISH_MESSAGES } from "../../services/englishMessages";
 import type { DirectionsPanelInputs } from "../../tools/Directions/directionsPanelBinding";
 import { stubResizeObserver } from "../MapChrome/chromeTestHarness";
 import {

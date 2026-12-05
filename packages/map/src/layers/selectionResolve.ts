@@ -7,7 +7,7 @@ import {
   type LayerDefinition,
   type LayerFeature,
 } from "@mapcairn/core";
-import type { DataLayerState } from "./useDataLayers";
+import type { DataLayerState } from "./dataLayers";
 
 /** A selected reference whose feature can be shown, with the definition of the layer that holds it. */
 export interface ShownSelection {

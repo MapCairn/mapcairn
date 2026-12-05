@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   directionsServiceReadsOf,
   directionsServicesOf,
-} from "./useDirectionsServices";
+} from "./directionsServices";
 
 const searchProvider = new FakeSearchProvider();
 

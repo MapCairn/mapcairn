@@ -25,10 +25,10 @@ import type { SheetParts } from "../panels/SheetContent/sheetParts";
 import {
   type DirectionsPanelInputs,
   type DirectionsServiceReads,
+  type DirectionsView,
+  type DrawView,
   directionsPart,
   directionsServicesOf,
-  type UseDirections,
-  type UseDraw,
 } from "../tools";
 import type { FreeCentreReader } from "../tools/Directions/freeCentreTarget";
 import type { Announce } from "../ui";
@@ -53,8 +53,8 @@ export interface SheetInputs {
   /** Whether the page gave layers, for the sheet's layers section. */
   readonly hasLayers: boolean;
   readonly layers: DataLayers;
-  readonly draw: UseDraw;
-  readonly directions: UseDirections;
+  readonly draw: DrawView;
+  readonly directions: DirectionsView;
   /**
    * The map's engine adapter once it exists, which "Show on map", an import
    * and Save image move or read, and its view, which decides where "at the
@@ -98,7 +98,7 @@ export interface SheetInputs {
  * panel while directions are open, the Shapes section alone for a map whose
  * only sheet content is the drawing, and otherwise the sheet's content, and
  * hands the sheet that body only while it is open. It is a plain function: the
- * owner reads the services and the hooks and gives the values.
+ * owner reads the services and the sessions and gives the values.
  */
 export function mountedSheetProps(
   {

@@ -334,7 +334,7 @@ export interface MapController {
   readonly tileErrorChanged: (failed: boolean) => void;
   /** Hides the tile error until the next failure. */
   readonly dismissTileError: () => void;
-  /** The location hook says whether Locate me has failed, so its error is shown until it is dismissed there. */
+  /** The locate session says whether Locate me has failed, so its error is shown until it is dismissed there. */
   readonly locateErrorChanged: (failed: boolean) => void;
   /** The map says why it cannot run, or null when it can. */
   readonly engineErrorChanged: (reason: MapEngineErrorReason | null) => void;

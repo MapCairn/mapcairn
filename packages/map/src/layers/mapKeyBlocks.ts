@@ -9,7 +9,7 @@ import {
   type MessageCatalogue,
   resolveText,
 } from "@mapcairn/core";
-import type { DataLayerState } from "./useDataLayers";
+import type { DataLayerState } from "./dataLayers";
 
 /** What the map key shows for one layer that is on. */
 export interface MapKeyBlock {

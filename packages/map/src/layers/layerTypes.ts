@@ -79,7 +79,7 @@ export interface UndoOffer {
   readonly group: string | null;
 }
 
-/** The part of the hook's state that decides how each layer looks. */
+/** The part of the session's state that decides how each layer looks. */
 export interface LayersViewState {
   /** The ids of the layers that are on. */
   readonly enabled: readonly string[];

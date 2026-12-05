@@ -76,7 +76,7 @@ export interface DataLayers {
   readonly urlValue: LayersUrlState;
   /** The credits of the layers that are on, for the map credits. */
   readonly credits: readonly LayerAttribution[];
-  /** The clock the hook uses, for relative times in cards and lists. */
+  /** The clock the session uses, for relative times in cards and lists. */
   readonly now: () => number;
   /** Turns a layer on or off. An unknown id, or a layer already in that state, is ignored. Turning a layer off closes its open card and list of choices. */
   setEnabled(id: string, enabled: boolean): void;

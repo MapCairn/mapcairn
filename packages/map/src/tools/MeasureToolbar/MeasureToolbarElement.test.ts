@@ -9,7 +9,7 @@ import { mirroredInRtl } from "../../ui/Icon/Icon.css";
 import { iconButton } from "../../ui/IconButton/IconButton.css";
 import type { MeasureToolbarElement } from "./MeasureToolbarElement";
 import { measureToolbarContent } from "./measureToolbarContent";
-import type { MeasureMode } from "./useMeasure";
+import type { MeasureMode } from "./measureView";
 
 const tags = definePrivateElements();
 const content = measureToolbarContent(

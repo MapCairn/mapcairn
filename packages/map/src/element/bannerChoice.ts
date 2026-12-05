@@ -12,7 +12,7 @@ import type {
   BasemapFailureView,
   MapController,
 } from "../controller/types";
-import type { UseLocate } from "../tools";
+import type { LocateView } from "../tools";
 import type { StatusMessageProps } from "../ui";
 import { basemapFailureProps } from "./basemapFailureNotice";
 import { engineNoticeProps } from "./engineNotice";
@@ -26,7 +26,7 @@ export interface BannerInputs {
   readonly banner: BannerKind | null;
   /** The basemap that could not be drawn, if one failed. */
   readonly basemapFailure: BasemapFailureView | null;
-  readonly locate: UseLocate;
+  readonly locate: LocateView;
   /** The words, from the catalogue the map uses. */
   readonly messages: MessageCatalogue;
   /** Asks the basemap's tiles again. */

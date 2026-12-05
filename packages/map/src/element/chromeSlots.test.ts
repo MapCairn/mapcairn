@@ -12,7 +12,7 @@ import { createChromeSession } from "../chrome/MapChrome/chromeSession";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import type { MapController, MapControllerState } from "../controller/types";
 import {
-  bottomCentreKey,
+  type BottomCentreUse,
   type ChromeSlotInputs,
   chromeSlots,
   createChromeWords,
@@ -22,6 +22,11 @@ import {
 
 const services = createFakeServices();
 const { messages } = services;
+
+/** The key the chrome draws a bottom-centre use under: a banner's own key, else its kind. */
+function bottomCentreKey(use: BottomCentreUse): string {
+  return use.kind === "banner" ? use.banner.key : use.kind;
+}
 
 const CONTROLLER_STATE = {
   banners: { engine: null, connection: null, tileError: false },

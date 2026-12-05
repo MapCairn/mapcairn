@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
 import type { MessageCatalogue } from "@mapcairn/core";
-import type { MeasureMode } from "./useMeasure";
+import type { MeasureMode } from "./measureView";
 
 /** One choice of the mode switch. */
 export interface MeasureModeContent {

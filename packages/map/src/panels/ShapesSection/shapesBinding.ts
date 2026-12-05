@@ -8,7 +8,7 @@ import {
   type RevealMap,
 } from "../../layers/reveal";
 import { memoLast } from "../../lit/memoLast";
-import type { UseDraw } from "../../tools/DrawToolbar/useDraw";
+import type { DrawView } from "../../tools/DrawToolbar/drawView";
 import type { PartBinding } from "../SheetContent/partBinding";
 import type { ShapesSectionElement } from "./ShapesSectionElement";
 import {
@@ -21,7 +21,7 @@ import {
 /** What the Shapes section is drawn from. */
 export interface ShapesInputs {
   /** The drawing the section lists and changes. */
-  readonly draw: UseDraw;
+  readonly draw: DrawView;
   /** The units the lengths and areas are shown in. */
   readonly units: UnitSystem;
   /** Whether there is a file opener, so shapes can be imported. */

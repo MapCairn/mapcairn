@@ -6,7 +6,7 @@ import type { LocateSession, LocateState } from "./locateSession";
 export type { LocateState } from "./locateSession";
 
 /** What {@link readLocate} returns. */
-export interface UseLocate {
+export interface LocateView {
   /** Whether a request is idle, running, has found a fix or failed. */
   readonly state: LocateState;
   /** The latest fix. Set only while `state` is `found`. */
@@ -45,7 +45,7 @@ export interface UseLocate {
 export function readLocate(
   session: LocateSession,
   snapshot: ReturnType<LocateSession["getSnapshot"]>,
-): UseLocate {
+): LocateView {
   return {
     state: snapshot.state,
     fix: snapshot.fix,

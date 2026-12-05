@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright MapCairn contributors
+import {
+  createMessageCatalogue,
+  EN_GB_CATALOGUE,
+  type MessageCatalogue,
+} from "@mapcairn/core";
 import type { LitElement } from "lit";
+
+/** The SDK's English catalogue, for a test that draws a part with no services provider. */
+export const ENGLISH_MESSAGES: MessageCatalogue = createMessageCatalogue(
+  "en-GB",
+  EN_GB_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
 
 const mounted: Element[] = [];
 
