@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { installFindings } from "./installChecks";
 import {
   extractSnippets,
   sourceFindings,
@@ -278,4 +279,15 @@ describe("the documentation's own snippets", () => {
     },
     COMPILE_TIMEOUT_MS,
   );
+});
+
+describe("the guides' install lines", () => {
+  it("name every package a checked block imports", () => {
+    const findings = pagesUnder(DOCS)
+      .filter(({ page }) => page.startsWith("guides/"))
+      .flatMap(({ page, markdown }) =>
+        installFindings(page, markdown, extractSnippets(page, markdown)),
+      );
+    expect(findings).toEqual([]);
+  });
 });
