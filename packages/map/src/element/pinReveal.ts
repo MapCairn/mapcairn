@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { LatLng } from "@mapcairn/core";
 import {
+  pixelOf,
   placeAt,
   type RevealGeometry,
   type RevealMap,
@@ -33,7 +34,7 @@ export function createPinReveal() {
       return;
     }
     answered = request;
-    const shown = map.project(pin);
+    const shown = pixelOf(map, pin);
     const offset = revealOffset(shown, geometry);
     if (
       offset &&

@@ -11,6 +11,7 @@ import {
   type LayerFeature,
   type MapAdapter,
   type MapFitOptions,
+  nearestLongitude,
   type PixelPoint,
   type SheetDetent,
 } from "@mapcairn/core";
@@ -246,16 +247,30 @@ export function scrollToTop(
 const SAME_PIXEL_PX = 1;
 
 /**
+ * The pixel a place is drawn at: on a flat map, on the copy of the world
+ * nearest the view centre, so one across the antimeridian is the short way off.
+ */
+export function pixelOf(
+  map: Pick<MapAdapter, "getView" | "project">,
+  { lat, lng }: LatLng,
+): PixelPoint {
+  return map.project({
+    lat,
+    lng: nearestLongitude(lng, map.getView().center.lng),
+  });
+}
+
+/**
  * The place under a pixel, or null where the pixel is beside the world, as
  * round a globe zoomed far out: the engine then answers with a place at the
  * world's edge, which is not drawn under that pixel.
  */
 export function placeAt(
-  map: Pick<MapAdapter, "project" | "unproject">,
+  map: Pick<MapAdapter, "getView" | "project" | "unproject">,
   pixel: PixelPoint,
 ): LatLng | null {
   const place = map.unproject(pixel);
-  const back = map.project(place);
+  const back = pixelOf(map, place);
   return Math.hypot(back.x - pixel.x, back.y - pixel.y) <= SAME_PIXEL_PX
     ? place
     : null;
