@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 
 /** What marks the map region the element draws, whether it holds a map or the notice that it could not. */

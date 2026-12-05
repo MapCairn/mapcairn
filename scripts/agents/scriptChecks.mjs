@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
  * Looks inside the short programs of `sed` and `awk` for what writes: a `sed`

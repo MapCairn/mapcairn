@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { MessageKey } from "@mapcairn/core";
 import type { MapCairnMapElement } from "@mapcairn/map";
@@ -32,7 +32,7 @@ export const MAP_NOTES: NonNullable<MapCairnMapElement["notes"]> = {
 };
 
 /**
- * The About block in Help: that the site is open source under the AGPL-3.0, a
+ * The About block in Help: that the site is open source under the Apache-2.0 licence, a
  * link to its source code and the way back to the product page at `/`.
  */
 export const MAP_ABOUT: NonNullable<MapCairnMapElement["about"]> = {

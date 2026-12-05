@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
  * Fails on prose habits that make a document read as machine-written, in the
@@ -81,7 +81,6 @@ export function isChecked(path) {
  */
 export const EVERGREEN_EXEMPTIONS = {
   "PRIVACY.md": "a legal document: its revised date is part of its content",
-  "CLA.md": "a legal document: its terms carry their own dates",
   "ATTRIBUTIONS.md":
     "provider terms quote dated data, such as the first day a tile service answers",
 };

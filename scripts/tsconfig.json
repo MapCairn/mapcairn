@@ -16,5 +16,5 @@
     "strict": false
   },
   "include": ["./**/*.mjs", "./**/*.cjs"],
-  "exclude": ["./cla/**", "./harmony/**"]
+  "exclude": ["./harmony/**"]
 }

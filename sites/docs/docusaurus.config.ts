@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Config } from "@docusaurus/types";
 import machineDataPlugin from "./plugins/machineDataPlugin";
@@ -133,7 +133,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Built with love in South Africa. MapCairn is open source under the AGPL-3.0. These pages are checked against <code>@mapcairn/sdk</code> ${sdkVersion}, the version in this repository.`,
+      copyright: `Built with love in South Africa. MapCairn is open source under the Apache-2.0 licence. These pages are checked against <code>@mapcairn/sdk</code> ${sdkVersion}, the version in this repository.`,
     },
     prism: {
       theme: classOnlyPrismTheme,

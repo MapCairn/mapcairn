@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { execFileSync } from "node:child_process";
 import {
@@ -20,7 +20,7 @@ export const NO_CHECK_MARK = "no-check";
 
 const WHOLE_MARK = "whole";
 const LICENCE_HEADER =
-  "// SPDX-License-Identifier: AGPL-3.0-only\n// Copyright MapCairn contributors\n";
+  "// SPDX-License-Identifier: Apache-2.0\n// Copyright MapCairn contributors\n";
 
 /** The TypeScript compiler's entry file, from the repository's own install. */
 const TSC = "node_modules/typescript/bin/tsc";

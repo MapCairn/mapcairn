@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { MAP_SHAPE_ATTRIBUTE } from "@mapcairn/core";
 import { tokens } from "@mapcairn/theme";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
   mkdtempSync,
@@ -34,7 +34,7 @@ const WORKFLOWS_DIR = path.join(REPO, ".github/workflows");
 
 /**
  * The checks the `main-pull-requests` ruleset requires that a workflow job
- * reports. `CLA` is a commit status a script sets, not a job.
+ * reports.
  */
 const REQUIRED_JOBS = [
   "build",

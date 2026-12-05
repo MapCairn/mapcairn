@@ -2,7 +2,7 @@
   "name": "@mapcairn/adapter-maplibre",
   "version": "0.3.0",
   "description": "The MapLibre GL JS map adapter for MapCairn, and the styles that fit the engine into the map region",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MapCairn/mapcairn.git",
@@ -40,7 +40,8 @@
   },
   "files": [
     "dist",
-    "!dist/.built"
+    "!dist/.built",
+    "NOTICE"
   ],
   "sideEffects": [
     "**/*.css",

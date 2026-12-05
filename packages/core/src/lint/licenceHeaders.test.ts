@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import {
@@ -9,24 +9,24 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/licenceHeaders.mjs";
 
-const AGPL =
-  "// SPDX-License-Identifier: AGPL-3.0-only\n// Copyright MapCairn contributors\n";
-const APACHE =
+const HEADER_TEXT =
   "// SPDX-License-Identifier: Apache-2.0\n// Copyright MapCairn contributors\n";
+const OTHER =
+  "// SPDX-License-Identifier: MIT\n// Copyright MapCairn contributors\n";
 
 describe("HEADER", () => {
-  it("is the AGPL-3.0-only identifier and the copyright line", () => {
-    expect(HEADER).toBe(AGPL);
+  it("is the Apache-2.0 identifier and the copyright line", () => {
+    expect(HEADER).toBe(HEADER_TEXT);
   });
 });
 
 describe("hasHeader", () => {
-  it("accepts the AGPL-3.0-only identifier", () => {
-    expect(hasHeader(`${AGPL}export {};\n`)).toBe(true);
+  it("accepts the Apache-2.0 identifier", () => {
+    expect(hasHeader(`${HEADER_TEXT}export {};\n`)).toBe(true);
   });
 
   it("rejects a different licence", () => {
-    expect(hasHeader(`${APACHE}export {};\n`)).toBe(false);
+    expect(hasHeader(`${OTHER}export {};\n`)).toBe(false);
   });
 
   it("rejects a file with no header", () => {
@@ -34,25 +34,25 @@ describe("hasHeader", () => {
   });
 
   it("accepts the header after a shebang", () => {
-    expect(hasHeader(`#!/usr/bin/env node\n${AGPL}`)).toBe(true);
+    expect(hasHeader(`#!/usr/bin/env node\n${HEADER_TEXT}`)).toBe(true);
   });
 });
 
 describe("namesAnIdentifier", () => {
   it("is true for any identifier, an expression included, which hasHeader refuses", () => {
     const dual =
-      "// SPDX-License-Identifier: AGPL-3.0-only OR MIT\n// Copyright MapCairn contributors\nexport {};\n";
-    expect(namesAnIdentifier(APACHE)).toBe(true);
+      "// SPDX-License-Identifier: Apache-2.0 OR MIT\n// Copyright MapCairn contributors\nexport {};\n";
+    expect(namesAnIdentifier(OTHER)).toBe(true);
     expect(namesAnIdentifier(dual)).toBe(true);
     expect(hasHeader(dual)).toBe(false);
   });
 
   it("is true after a shebang and false for no identifier or one too far down", () => {
-    expect(namesAnIdentifier(`#!/usr/bin/env node\n${AGPL}`)).toBe(true);
+    expect(namesAnIdentifier(`#!/usr/bin/env node\n${HEADER_TEXT}`)).toBe(true);
     expect(namesAnIdentifier("export {};\n")).toBe(false);
     expect(
       namesAnIdentifier(
-        `${"// a\n".repeat(5)}// SPDX-License-Identifier: AGPL-3.0-only\n`,
+        `${"// a\n".repeat(5)}// SPDX-License-Identifier: Apache-2.0\n`,
       ),
     ).toBe(false);
   });
@@ -60,12 +60,12 @@ describe("namesAnIdentifier", () => {
 
 describe("withHeader", () => {
   it("adds the header at the top", () => {
-    expect(withHeader("export {};\n")).toBe(`${AGPL}export {};\n`);
+    expect(withHeader("export {};\n")).toBe(`${HEADER_TEXT}export {};\n`);
   });
 
   it("keeps a shebang on the first line", () => {
     expect(withHeader("#!/usr/bin/env node\nrun();\n")).toBe(
-      `#!/usr/bin/env node\n${AGPL}run();\n`,
+      `#!/usr/bin/env node\n${HEADER_TEXT}run();\n`,
     );
   });
 });

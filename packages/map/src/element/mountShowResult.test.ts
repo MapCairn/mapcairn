@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /** What a page can ask of a mounted map through its handle: show a search result as the search box does. */
 import { afterEach, describe, expect, it } from "vitest";

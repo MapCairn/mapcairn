@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -30,7 +30,7 @@ const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
  * choose them) and, in `/llms.txt`, the link to the package (`NPM_ACTION`);
  * say nothing about commercial terms beyond the phrase "allows commercial
  * use" (what the licence allows, in the READMEs' own words) and nothing at
- * all about any licensing or terms other than the AGPL-3.0; link into the
+ * all about any licensing or terms other than the Apache-2.0 licence; link into the
  * repository no further than its front page and the named set below; and hold
  * no fact that is true only for a while (a percentage, a "coming soon"), so
  * the page stays true as the SDK changes. The latest release is the one
@@ -41,7 +41,7 @@ const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
 const TRACKER =
   /github\.com\/[\w.-]+\/[\w.-]+\/(issues|pull|pulls|milestones?)\b|(^|[^\w&/=.])#\d+\b/i;
 
-/** Wording about licensing or terms other than the AGPL-3.0, which the project does not publish. */
+/** Wording about licensing or terms other than the Apache-2.0 licence, which the project does not publish. */
 const OTHER_LICENSING =
   /closed-source|separate terms|other terms|not on offer|alternative licen|licen[cs]e for/i;
 
@@ -160,7 +160,7 @@ describe.each(SOURCES)("%s", (_name, read) => {
     expect(text.replaceAll(COMMERCIAL_PHRASE, "")).not.toMatch(/commercial/i);
   });
 
-  it("says nothing about licensing or terms other than the AGPL-3.0", async () => {
+  it("says nothing about licensing or terms other than the Apache-2.0 licence", async () => {
     expect(await read()).not.toMatch(OTHER_LICENSING);
   });
 

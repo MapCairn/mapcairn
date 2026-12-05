@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /** Thrown by {@link decodePolyline} for input that is not a valid encoded polyline. */
 export class PolylineDecodeError extends Error {

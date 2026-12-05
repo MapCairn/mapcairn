@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -301,7 +301,6 @@ describe("isEvergreen", () => {
     "sites/docs/docs/api/core/index.md",
     "sites/docs/docs/generated/design.md",
     "PRIVACY.md",
-    "CLA.md",
     "ATTRIBUTIONS.md",
     ".github/pull_request_template.md",
     "packages/core/src/lint/proseCheck.test.ts",

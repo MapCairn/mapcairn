@@ -123,7 +123,7 @@
                 "Targets WCAG 2.2 AA"
               <li class="ProductPage_badge">
                 <a class="ProductPage_badgeLink ProductPage_link" href="#licence">
-                  "AGPL-3.0-only"
+                  "Apache-2.0"
               <li class="ProductPage_badge">
                 "MapLibre GL JS"
             <p class="ProductPage_trustLine" data-testid="hero-release">
@@ -215,22 +215,18 @@
               <li>
                 "translations or fonts in the box: the SDK ships British English, and the host supplies the words for any other language and a font for a script that IBM Plex Sans does not cover;"
               <li>
-                "more than one maintainer behind it: the project has one volunteer maintainer;"
-              <li>
-                "to keep an app's source to yourself while you distribute it: the AGPL-3.0 asks you to offer the source of an app you distribute with the SDK inside."
+                "more than one maintainer behind it: the project has one volunteer maintainer."
       <section aria-labelledby="licence-heading" class="ProductPage_pageColumn ProductPage_section" id="licence">
         <h2 class="ProductPage_sectionHeading" id="licence-heading">
           "Licence and cost"
         <div class="ProductPage_groups">
           <div class="ProductPage_group">
             <h3 class="ProductPage_subheading">
-              "What the AGPL-3.0 asks of your app"
+              "What Apache-2.0 asks of your app"
             <p class="ProductPage_paragraph">
-              "MapCairn is AGPL-3.0-only, an open-source licence that allows commercial use: you may use it, change it, sell a product built on it and charge for services that run it."
+              "MapCairn is Apache-2.0, an open-source licence that allows commercial use: you may use it, change it, sell a product built on it and charge for services that run it."
             <p class="ProductPage_paragraph">
-              "The condition is that the source stays available. An app you distribute with the SDK inside, including by serving it to people's browsers, is offered under the AGPL-3.0 with the corresponding source of the code you combine with the SDK and serve with it."
-            <p class="ProductPage_paragraph">
-              "An app that only your own staff use is not distributed, so that does not apply to it. If you modify the SDK and let people use your version over a network, you must offer them its source."
+              "You do not have to publish or offer the source of your app. If you pass the SDK on, with or without changes, include a copy of the licence and the NOTICE file, keep its notices and say which files you changed."
             <p class="ProductPage_paragraph">
               "The "
               <a class="ProductPage_link" href="https://docs.mapcairn.com/guides/licence/">
@@ -470,7 +466,7 @@
           <path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z">
         "Built with love in South Africa."
       <p class="ProductPage_footerLine">
-        "MapCairn is open source under the AGPL-3.0."
+        "MapCairn is open source under the Apache-2.0 licence."
       <nav aria-label="Footer" class="ProductPage_footerNav">
         <ul class="ProductPage_footerLinks">
           <li>

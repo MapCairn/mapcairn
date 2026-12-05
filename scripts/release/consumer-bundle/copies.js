@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 // Two copies of the bundle on one page, as two widgets that each ship their own
 // would be: the check copies the files into a second folder, so every module,

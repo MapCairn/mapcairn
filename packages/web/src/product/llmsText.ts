@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import {
@@ -41,7 +41,7 @@ function docsPage(path: string): string {
 
 /** The one-sentence summary. */
 const SUMMARY =
-  "MapCairn is an open-source SDK, under the AGPL-3.0, for building accessible, privacy-respecting map applications on MapLibre GL JS, as one standard custom element that works in any framework or none.";
+  "MapCairn is an open-source SDK, under the Apache-2.0 licence, for building accessible, privacy-respecting map applications on MapLibre GL JS, as one standard custom element that works in any framework or none.";
 
 /** What MapCairn is, what it is not, and how to use it today, in plain words. */
 const DETAILS = `It gives a team a complete map interface, open data layers defined as data, measuring and drawing tools, and a design system, with every service behind a small interface (a port) that a host implements with its own adapter. It is not a hosted service, a dataset or a GIS analysis engine, and MapLibre GL JS is its only map engine.
@@ -52,7 +52,7 @@ It is installed as one package, \`@mapcairn/sdk\`, with the package manager you 
 ${INSTALL_OPTIONS.map((option) => option.command).join("\n")}
 \`\`\`
 
-The package re-exports the map element, the logic and the design tokens from its root, and the MapLibre adapter at \`@mapcairn/sdk/adapter-maplibre\`; \`maplibre-gl\` is a required peer, and the root never imports the engine. The individual packages (\`@mapcairn/core\`, \`@mapcairn/map\`, \`@mapcairn/theme\` and \`@mapcairn/adapter-maplibre\`) are the advanced option, for a host that wants fewer dependencies. The source is on GitHub (linked below), with an example app in \`examples/embed\` (${EXAMPLE_APP_LINK.href}). The licence allows commercial use; an app distributed with the SDK inside is offered under the AGPL-3.0 with its source. ${STATUS_LINE}`;
+The package re-exports the map element, the logic and the design tokens from its root, and the MapLibre adapter at \`@mapcairn/sdk/adapter-maplibre\`; \`maplibre-gl\` is a required peer, and the root never imports the engine. The individual packages (\`@mapcairn/core\`, \`@mapcairn/map\`, \`@mapcairn/theme\` and \`@mapcairn/adapter-maplibre\`) are the advanced option, for a host that wants fewer dependencies. The source is on GitHub (linked below), with an example app in \`examples/embed\` (${EXAMPLE_APP_LINK.href}). The licence allows commercial use, and an app built with the SDK keeps its own source and licence. ${STATUS_LINE}`;
 
 /** The playground's description, the same words its page renders for crawlers. */
 const PLAYGROUND_SUMMARY = EN_GB_CATALOGUE["host.map.summary"];
@@ -92,7 +92,7 @@ const DOCUMENTS: readonly (readonly [string, string, string])[] = [
   [
     "Licence guide",
     docsPage("guides/licence"),
-    "what the AGPL-3.0 means for an app that uses the SDK",
+    "what Apache-2.0 means for an app that uses the SDK",
   ],
   [
     "Public API",
@@ -158,7 +158,7 @@ ${docs}
 ## Policies and source
 
 - [Privacy policy](${SITE_URL}/privacy): what the reference site stores and sends, and to whom.
-- [Source code](${SOURCE_REPOSITORY_URL}): the repository, open source under the AGPL-3.0, which allows commercial use.
+- [Source code](${SOURCE_REPOSITORY_URL}): the repository, open source under the Apache-2.0 licence, which allows commercial use.
 - [${RELEASE_NOTES_LINK.text}](${RELEASE_NOTES_LINK.href}): what changed in each release.
 - [${SECURITY_LINK.text}](${SECURITY_LINK.href}): how to report a vulnerability.
 - [${DISCUSSIONS_LINK.text}](${DISCUSSIONS_LINK.href}): questions and answers in public.

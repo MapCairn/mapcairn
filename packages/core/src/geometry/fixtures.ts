@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Feature, Geometry, Polygon, Position } from "geojson";
 import { EARTH_RADIUS_METRES } from "../draw/geo";

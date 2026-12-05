@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
  * Checks, or adds, the SPDX licence header at the top of every tracked source
@@ -7,7 +7,7 @@
  *   node scripts/licenceHeaders.mjs           fails and lists files with no header
  *   node scripts/licenceHeaders.mjs --write   adds the header where it is missing
  *
- * The repository is AGPL-3.0-only, so a header that names any other licence
+ * The repository is Apache-2.0, so a header that names any other licence
  * fails. A shebang stays on the first line, with the header after it.
  * Adding is safe to repeat: a file that already has the right identifier is
  * left alone.
@@ -16,7 +16,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { isEntryPoint } from "./entryPoint.mjs";
 
-const IDENTIFIER = "AGPL-3.0-only";
+const IDENTIFIER = "Apache-2.0";
 /** The two header lines every source file starts with, after any shebang. */
 export const HEADER = `// SPDX-License-Identifier: ${IDENTIFIER}\n// Copyright MapCairn contributors\n`;
 const SOURCE_FILE = /\.(?:ts|tsx|mjs|cjs)$/;
@@ -27,7 +27,7 @@ const ANY_IDENTIFIER_LINE = /SPDX-License-Identifier:/;
 const HEADER_WINDOW_LINES = 5;
 
 /**
- * Whether the first lines of the text carry the AGPL-3.0-only identifier.
+ * Whether the first lines of the text carry the Apache-2.0 identifier.
  * A different identifier does not count.
  *
  * @param {string} text
@@ -134,7 +134,7 @@ export function main(
   }
   if (missing.length > 0) {
     error(
-      `licence headers: ${missing.length} files have no AGPL-3.0-only header. Run "npm run licence:write" to add a missing one.\n${missing.join("\n")}`,
+      `licence headers: ${missing.length} files have no Apache-2.0 header. Run "npm run licence:write" to add a missing one.\n${missing.join("\n")}`,
     );
     return 1;
   }

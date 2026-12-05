@@ -1,5 +1,5 @@
 /** @jsxImportSource hono/jsx */
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Child } from "hono/jsx";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
@@ -410,7 +410,7 @@ function ProductFooter() {
         Built with love in South Africa.
       </p>
       <p class={styles.footerLine}>
-        MapCairn is open source under the AGPL-3.0.
+        MapCairn is open source under the Apache-2.0 licence.
       </p>
       <nav aria-label="Footer" class={styles.footerNav}>
         <ul class={styles.footerLinks}>

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { DOWNLOAD_SIMPLE_ICON } from "../../lit/icons.generated";

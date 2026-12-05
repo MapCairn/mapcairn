@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
   type BasemapAttributionEntry,
@@ -138,7 +138,7 @@ export const RELEASE_NOTES_LINK: InlineLink = {
   href: `${SOURCE_REPOSITORY_URL}/releases`,
 };
 
-/** What the AGPL-3.0 means for an app that uses the SDK, in plain words. */
+/** What Apache-2.0 means for an app that uses the SDK, in plain words. */
 export const LICENCE_GUIDE_LINK: InlineLink = {
   text: "Licence guide",
   href: `${GUIDES_URL}/licence/`,
@@ -251,7 +251,7 @@ export const READINESS_ID = "readiness";
  */
 export const BADGES: readonly Badge[] = [
   { text: "Targets WCAG 2.2 AA" },
-  { text: "AGPL-3.0-only", href: `#${LICENCE_ID}` },
+  { text: "Apache-2.0", href: `#${LICENCE_ID}` },
   { text: "MapLibre GL JS" },
 ];
 
@@ -534,10 +534,7 @@ export const SECTIONS: readonly Section[] = [
                 "translations or fonts in the box: the SDK ships British English, and the host supplies the words for any other language and a font for a script that IBM Plex Sans does not cover;",
               ],
               [
-                "more than one maintainer behind it: the project has one volunteer maintainer;",
-              ],
-              [
-                "to keep an app's source to yourself while you distribute it: the AGPL-3.0 asks you to offer the source of an app you distribute with the SDK inside.",
+                "more than one maintainer behind it: the project has one volunteer maintainer.",
               ],
             ],
           },
@@ -553,16 +550,13 @@ export const SECTIONS: readonly Section[] = [
         kind: "groups",
         items: [
           {
-            heading: "What the AGPL-3.0 asks of your app",
+            heading: "What Apache-2.0 asks of your app",
             text: [
               [
-                "MapCairn is AGPL-3.0-only, an open-source licence that allows commercial use: you may use it, change it, sell a product built on it and charge for services that run it.",
+                "MapCairn is Apache-2.0, an open-source licence that allows commercial use: you may use it, change it, sell a product built on it and charge for services that run it.",
               ],
               [
-                "The condition is that the source stays available. An app you distribute with the SDK inside, including by serving it to people's browsers, is offered under the AGPL-3.0 with the corresponding source of the code you combine with the SDK and serve with it.",
-              ],
-              [
-                "An app that only your own staff use is not distributed, so that does not apply to it. If you modify the SDK and let people use your version over a network, you must offer them its source.",
+                "You do not have to publish or offer the source of your app. If you pass the SDK on, with or without changes, include a copy of the licence and the NOTICE file, keep its notices and say which files you changed.",
               ],
               [
                 "The ",

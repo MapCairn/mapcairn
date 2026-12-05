@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { focusRing, tokens, tokenValues, zLayer } from "@mapcairn/theme";
 import { style, styleVariants } from "@vanilla-extract/css";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /** One block of a WebMCP tool's result: plain text the calling agent reads. */
 export interface ModelContextToolContentBlock {

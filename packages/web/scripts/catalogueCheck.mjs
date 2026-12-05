@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 // Lists the keys a message catalogue is missing and the keys whose value is
 // the same as the English one, so a translator knows what is left to do.

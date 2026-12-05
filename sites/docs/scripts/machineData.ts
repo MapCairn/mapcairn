@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { API_FOLDER, type ApiEntry } from "./api/catalogue";
 import { type CopyContext, copyUrl, type DocPage } from "./markdownCopies";
