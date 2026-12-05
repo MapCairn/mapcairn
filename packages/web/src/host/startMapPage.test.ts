@@ -16,7 +16,6 @@ import {
   MAP_NOTES,
   MAP_REGION_ID,
   MAP_TOOLS,
-  MAP_TOUR,
   PRIVACY_HREF,
   START_VIEW,
 } from "../app/mapElementContent";
@@ -216,7 +215,7 @@ describe("the playground's script", () => {
     await vi.waitFor(() => expect(element.getAttribute("dir")).toBe("ltr"));
   });
 
-  it("is given the host's words, links and tour as data", () => {
+  it("is given the host's words and links as data", () => {
     const { element } = start();
 
     expect(element.notes).toBe(MAP_NOTES);
@@ -224,7 +223,20 @@ describe("the playground's script", () => {
     expect(element.about).toBe(MAP_ABOUT);
     expect(element.creditsLink).toBe(MAP_CREDITS_LINK);
     expect(element.engineNotice).toBe(MAP_ENGINE_NOTICE);
-    expect(element.tour).toBe(MAP_TOUR);
+  });
+
+  it.each([
+    ["en-GB", EN_GB_CATALOGUE],
+    ["af", AF_CATALOGUE],
+  ] as const)("mounts the map with no tour in %s", (language, catalogue) => {
+    const { element } = start(
+      createFakeServices({
+        messages: createMessageCatalogue(language, catalogue, EN_GB_CATALOGUE),
+      }),
+    );
+
+    expect(element.messageStore?.getState().messages.language).toBe(language);
+    expect(element.tour).toBeUndefined();
   });
 
   it("draws the brand into the element's container, and keeps the template for the server's copy", () => {

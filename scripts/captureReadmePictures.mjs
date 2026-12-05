@@ -34,7 +34,6 @@ import {
   demoPath,
   ffmpegFrameArgs,
   gifskiArgs,
-  LIVE_MAP_URL,
   liveMapUrl,
   START_VIEW,
   STILL_LINE,
@@ -42,10 +41,6 @@ import {
   stillPath,
   THEMES,
 } from "./readmePictures.mjs";
-
-/** Where the first-visit tour records that it was answered, and the version the app ships. */
-const TOUR_SEEN_KEY = "mapcairn:tourSeen";
-const TOUR_VERSION = 1;
 
 /** How long the layer is given to fetch and draw before a still is taken. */
 const LAYER_SETTLE_MS = 8_000;
@@ -63,27 +58,13 @@ const TYPING_DELAY_MS = 120;
 /** The place typed into the search box of the recording. */
 const SEARCH_TEXT = "Nairobi";
 
-/**
- * A browser context for a picture: a mouse, motion off, the theme asked for
- * and the first-visit tour already answered.
- */
+/** A browser context for a picture: a mouse, motion off and the theme asked for. */
 async function openContext(browser, theme, size, record) {
   return browser.newContext({
     viewport: size,
     deviceScaleFactor: 1,
     reducedMotion: "reduce",
     colorScheme: theme,
-    storageState: {
-      cookies: [],
-      origins: [
-        {
-          origin: new URL(LIVE_MAP_URL).origin,
-          localStorage: [
-            { name: TOUR_SEEN_KEY, value: JSON.stringify(TOUR_VERSION) },
-          ],
-        },
-      ],
-    },
     ...(record === undefined ? {} : { recordVideo: { dir: record, size } }),
   });
 }

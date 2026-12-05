@@ -9,24 +9,13 @@ import {
 } from "../../web/e2e/support/a11y";
 import { COMPONENT_NAMES } from "./fixture/componentNames";
 import { FixturePage } from "./pages/FixturePage";
+import { viewportDetails } from "./pages/viewportDetails";
 
 /**
  * How many controls the fixture holds that the Tab key reaches: the buttons,
  * the enabled switches and slider, and the segmented control as one stop.
  */
 const FOCUSABLE_CONTROLS = 19;
-
-/**
- * Tags a test at a desktop-sized viewport. The phone project of the host's
- * `playwright.config.ts` leaves these out (`DESKTOP_VIEWPORT_TAG` in
- * `packages/web/e2e/support/states.ts`): a phone emulated at 1280 pixels
- * wide is not a device anyone has, and the desktop project covers the size.
- */
-function viewportDetails(viewport: { readonly width: number }): {
-  readonly tag: string[];
-} {
-  return { tag: viewport.width >= 1280 ? ["@desktop-viewport"] : [] };
-}
 
 /*
  * The component-states fixture (e2e/fixture): every primitive of the map

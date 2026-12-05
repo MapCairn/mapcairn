@@ -40,9 +40,6 @@ const STEP_TIMEOUT_MS = 60_000;
 const BITS_PER_KILOBIT = 1000;
 const BITS_PER_BYTE = 8;
 
-/** The version of the tour the app ships, stored so no welcome card is drawn. */
-const TOUR_VERSION = 1;
-
 const FIRST_PAINT = "First contentful paint";
 const INTERFACE = "Interface drawn";
 const MAP_SETTLED = "Map settled";
@@ -152,21 +149,7 @@ async function measureOnce(
   address: string,
   options: MeasureOptions,
 ): Promise<Sample> {
-  // The tour is stored as seen, so no welcome card is drawn over the chrome.
-  const context = await browser.newContext({
-    ...devices["Pixel 7"],
-    storageState: {
-      cookies: [],
-      origins: [
-        {
-          origin: new URL(address).origin,
-          localStorage: [
-            { name: "mapcairn:tourSeen", value: JSON.stringify(TOUR_VERSION) },
-          ],
-        },
-      ],
-    },
-  });
+  const context = await browser.newContext({ ...devices["Pixel 7"] });
   try {
     const page = await context.newPage();
     // Registered first, so the mocks below answer before it: nothing else

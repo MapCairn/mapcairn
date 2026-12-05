@@ -29,12 +29,6 @@ export interface MapCairnOptions {
    */
   readonly fastCredits: boolean;
   /**
-   * Leaves the first-visit tour unanswered, so the welcome card is offered.
-   * Off by default: every other spec starts as a returning visitor, so the
-   * card never sits in its tab order or its screenshots.
-   */
-  readonly firstVisit: boolean;
-  /**
    * The reading direction of the page. `"rtl"` sets `dir="rtl"` on `<html>`
    * before the app loads, so the layout runs mirrored in the app's own
    * English: a pseudo-locale, not a shipped language. The `rtl-*` projects
@@ -52,9 +46,6 @@ export interface MapCairnOptions {
    */
   readonly language: string | null;
 }
-
-/** The tour version the app ships (`MAP_TOUR.version` in `src/app/mapElementContent.ts`). */
-export const TOUR_VERSION = 1;
 
 /** The fixtures every spec gets. */
 export interface MapCairnFixtures {
@@ -126,7 +117,6 @@ function setRightToLeft() {
  */
 export const test = base.extend<MapCairnFixtures & MapCairnOptions>({
   fastCredits: [false, { option: true }],
-  firstVisit: [false, { option: true }],
   direction: ["ltr", { option: true }],
   language: [null, { option: true }],
   messages: async ({ language }, use) => {
@@ -139,7 +129,7 @@ export const test = base.extend<MapCairnFixtures & MapCairnOptions>({
     });
     await use(messages);
   },
-  page: async ({ page, fastCredits, firstVisit, direction, language }, use) => {
+  page: async ({ page, fastCredits, direction, language }, use) => {
     if (direction === "rtl") {
       await page.addInitScript(setRightToLeft);
     }
@@ -155,15 +145,6 @@ export const test = base.extend<MapCairnFixtures & MapCairnOptions>({
     }
     if (fastCredits) {
       await page.clock.install();
-    }
-    if (!firstVisit) {
-      await page.addInitScript((version: number) => {
-        try {
-          localStorage.setItem("mapcairn:tourSeen", JSON.stringify(version));
-        } catch {
-          // Blocked storage: the app will not offer the tour anyway.
-        }
-      }, TOUR_VERSION);
     }
     await mockThirdPartyServices(page);
     await page.addInitScript(recordAnnouncements);

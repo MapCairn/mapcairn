@@ -8,7 +8,7 @@ The product page at `/` shows one real capture of the running playground, straig
 
 Before each shot the script reads the view the map reports in its address and the length the line reads, and stops if either differs from the table, so the words cannot describe another picture. A replay that fails (a missing recording, or one made for another view) says to run again once with `--record`.
 
-Each picture is taken at the size it is shown at and at twice the device pixels, with motion off, the first-visit tour answered and the credits collapsed. `captureProjection.ts` works out where the measured line's two ends fall in the picture, so the script taps them as a person would.
+Each picture is taken at the size it is shown at and at twice the device pixels, with motion off and the credits collapsed. `captureProjection.ts` works out where the measured line's two ends fall in the picture, so the script taps them as a person would.
 
 ## Taking them again
 
