@@ -1,5 +1,5 @@
 /** @jsxImportSource hono/jsx */
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { visuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden.css";
 import { CopyCodeButton } from "./CopyCodeButton";

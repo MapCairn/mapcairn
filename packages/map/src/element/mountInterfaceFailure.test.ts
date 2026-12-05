@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { EN_GB_CATALOGUE, MapEngineError } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";

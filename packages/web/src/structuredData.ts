@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
   PLAYGROUND_PATH,
@@ -19,7 +19,7 @@ import { OFFERED_LANGUAGE_TAGS } from "./i18n/hostLanguages";
 export type JsonLdNode = Readonly<Record<string, unknown>>;
 
 /** The SPDX identifier of the licence, and its canonical page. */
-const LICENCE_ID = "AGPL-3.0-only";
+const LICENCE_ID = "Apache-2.0";
 const LICENCE_URL = `https://spdx.org/licenses/${LICENCE_ID}.html`;
 
 const WEBSITE_ID = `${SITE_URL}/#website`;

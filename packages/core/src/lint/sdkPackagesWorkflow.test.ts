@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -217,7 +217,6 @@ describe("the SDK packages job in sdk-packages.yml", () => {
       "sites/docs/docs/guides/public-api.md",
       "scripts/names-check.mjs",
       ".github/workflows/ci.yml",
-      ".github/workflows/cla.yml",
       "README.md",
     ])("does not run for a change to %s", (file) => {
       expect(filter.test(file)).toBe(false);

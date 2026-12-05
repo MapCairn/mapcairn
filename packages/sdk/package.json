@@ -2,7 +2,7 @@
   "name": "@mapcairn/sdk",
   "version": "0.3.0",
   "description": "One install and one import for the MapCairn SDK: core, map and theme, with the MapLibre adapter and a browser build for pages with no build step at subpaths",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MapCairn/mapcairn.git",
@@ -81,6 +81,7 @@
   "files": [
     "dist",
     "!dist/.built",
+    "NOTICE",
     "THIRD-PARTY-NOTICES.md"
   ],
   "sideEffects": [

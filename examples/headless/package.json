@@ -2,7 +2,7 @@
   "name": "@mapcairn/example-headless",
   "version": "1.0.0",
   "description": "A plain TypeScript page that draws a map with @mapcairn/core and @mapcairn/adapter-maplibre, with no React and no interface package",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "scripts": {

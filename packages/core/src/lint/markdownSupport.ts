@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
  * Readers of Markdown and of the TypeScript in its code blocks, shared by the
@@ -148,4 +148,4 @@ export function headingAnchors(markdown: string): string[] {
  * the word "offer").
  */
 export const LICENCE_DUTY =
-  "If you distribute an app that includes the SDK, including by serving it to people's browsers, you must offer them the corresponding source of the code you combine with the SDK and serve with it, under the same licence. If you modify the SDK and let people interact with your modified version over a network, you must offer them its corresponding source.";
+  "If you redistribute the SDK, with or without changes, include a copy of the licence and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it.";

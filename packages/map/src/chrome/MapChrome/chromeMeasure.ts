@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { CHROME_GAP_PX, CHROME_INSET_PX } from "../chromeSpacing";
 import { type Span, sharesWidth } from "./sharesWidth";

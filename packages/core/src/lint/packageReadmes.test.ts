@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -237,7 +237,7 @@ describe.each(BUILT_SDK_PACKAGES)("the README of @mapcairn/%s", (name) => {
 
   it("links to the licence text, the contribution guide and the changelog", () => {
     const targets = linkTargets(readme);
-    expect(readme).toContain("AGPL-3.0-only");
+    expect(readme).toContain("Apache-2.0");
     expect(targets).toContain(`${REPOSITORY_FILES}packages/${name}/LICENSE`);
     expect(targets).toContain(`${REPOSITORY_FILES}.github/CONTRIBUTING.md`);
     expect(targets).toContain(`${REPOSITORY_FILES}CHANGELOG.md`);
@@ -476,15 +476,19 @@ describe("the licence guide", () => {
     "utf8",
   );
 
-  it("stays short and says what the duty reaches in the same words as the READMEs", () => {
+  it("stays short and says what passing the SDK on asks, with the same duties as the READMEs", () => {
     expect(guide.split("\n").length).toBeLessThan(90);
-    expect(guide).toContain(
-      "the corresponding source of the code you combine with the SDK and serve with it, under the same licence",
-    );
+    for (const duty of [
+      "a copy of the licence",
+      "NOTICE",
+      "mark the files you changed",
+    ]) {
+      expect(guide).toContain(duty);
+    }
     expect(LICENCE_DUTY).toContain(
-      "the corresponding source of the code you combine with the SDK and serve with it, under the same licence",
+      "include a copy of the licence and the NOTICE file",
     );
-    expect(guide).not.toMatch(/whole (combined )?app/);
+    expect(guide).not.toMatch(/corresponding source/);
   });
 
   it("links only to files and headings that exist", () => {

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /** Encodes one signed integer the way the polyline algorithm does. */
 function encodeValue(value: number): string {

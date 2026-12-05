@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
   existsSync,
@@ -66,7 +66,7 @@ describe("iconModuleSource", () => {
     expect(source).toContain("export const ARROW_UP_ICON = {");
     expect(source).toContain('viewBox: "0 0 256 256",');
     expect(source).toContain('path: "M1,2Z",');
-    expect(source.startsWith("// SPDX-License-Identifier: AGPL-3.0-only")).toBe(
+    expect(source.startsWith("// SPDX-License-Identifier: Apache-2.0")).toBe(
       true,
     );
   });

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
   existsSync,
@@ -79,7 +79,7 @@ describe("bundledPackagesOf", () => {
   });
 
   it("leaves out virtual modules, the project's own packages and build helpers", () => {
-    const own = install("@mapcairn/map", { license: "AGPL-3.0-only" });
+    const own = install("@mapcairn/map", { license: "Apache-2.0" });
     const helper = install("vite", { license: "MIT" });
     expect(
       bundledPackagesOf([

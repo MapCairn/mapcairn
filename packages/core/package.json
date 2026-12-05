@@ -2,7 +2,7 @@
   "name": "@mapcairn/core",
   "version": "0.3.0",
   "description": "Map interfaces, pure logic, basemaps and test fakes for MapCairn; no React, no browser globals",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MapCairn/mapcairn.git",
@@ -39,7 +39,8 @@
   },
   "files": [
     "dist",
-    "!dist/.built"
+    "!dist/.built",
+    "NOTICE"
   ],
   "sideEffects": false,
   "scripts": {

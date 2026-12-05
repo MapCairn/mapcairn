@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { ReadingDirection } from "@mapcairn/core";
 import { render, type TemplateResult } from "lit";

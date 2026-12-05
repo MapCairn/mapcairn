@@ -2,7 +2,7 @@
   "name": "@mapcairn/example-embed",
   "version": "1.0.0",
   "description": "A one-page app that embeds the MapCairn SDK through its public entry points",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "scripts": {

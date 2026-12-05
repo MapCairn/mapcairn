@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { spawnSync } from "node:child_process";
 import {
@@ -21,10 +21,10 @@ const SCRIPT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../../../scripts/licenceHeaders.mjs",
 );
-const AGPL =
-  "// SPDX-License-Identifier: AGPL-3.0-only\n// Copyright MapCairn contributors\n";
-const APACHE =
+const HEADER_TEXT =
   "// SPDX-License-Identifier: Apache-2.0\n// Copyright MapCairn contributors\n";
+const OTHER =
+  "// SPDX-License-Identifier: MIT\n// Copyright MapCairn contributors\n";
 
 /**
  * These cases start Git and Node as subprocesses. Under coverage load, the
@@ -97,17 +97,17 @@ describe("scripts/licenceHeaders.mjs, run as a command", {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it("passes when every file has the AGPL-3.0-only header", () => {
-    put("packages/core/src/a.ts", `${AGPL}export {};\n`);
-    put("scripts/b.mjs", `${AGPL}export {};\n`);
+  it("passes when every file has the Apache-2.0 header", () => {
+    put("packages/core/src/a.ts", `${HEADER_TEXT}export {};\n`);
+    put("scripts/b.mjs", `${HEADER_TEXT}export {};\n`);
     const result = run();
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("every source file has the right one");
   });
 
   it("fails and names a file with another licence or none", () => {
-    put("packages/core/src/a.ts", `${AGPL}export {};\n`);
-    put("packages/core/src/b.ts", `${APACHE}export {};\n`);
+    put("packages/core/src/a.ts", `${HEADER_TEXT}export {};\n`);
+    put("packages/core/src/b.ts", `${OTHER}export {};\n`);
     put("scripts/c.mjs", "export {};\n");
     const result = run();
     expect(result.status).toBe(1);
@@ -119,22 +119,22 @@ describe("scripts/licenceHeaders.mjs, run as a command", {
   it("does not accept a header that names two licences", () => {
     put(
       "packages/core/src/a.ts",
-      "// SPDX-License-Identifier: Apache-2.0 OR AGPL-3.0-only\nexport {};\n",
+      "// SPDX-License-Identifier: Apache-2.0 OR MIT\nexport {};\n",
     );
     expect(run().status).toBe(1);
   });
 
   it("adds the header with --write, and leaves a wrong one alone and fails", () => {
     put("packages/core/src/new.ts", "export {};\n");
-    put("packages/core/src/wrong.ts", `${APACHE}export {};\n`);
+    put("packages/core/src/wrong.ts", `${OTHER}export {};\n`);
     const result = run("--write");
     expect(result.status).toBe(1);
     expect(
       readFileSync(path.join(root, "packages/core/src/new.ts"), "utf8"),
-    ).toBe(`${AGPL}export {};\n`);
+    ).toBe(`${HEADER_TEXT}export {};\n`);
     expect(
       readFileSync(path.join(root, "packages/core/src/wrong.ts"), "utf8"),
-    ).toBe(`${APACHE}export {};\n`);
+    ).toBe(`${OTHER}export {};\n`);
     expect(result.stderr).toContain("name a different licence");
   });
 
@@ -156,8 +156,8 @@ describe("scripts/licenceHeaders.mjs, run as a command", {
   });
 
   it("checks the selected files in process and passes when all are licensed", () => {
-    put("a.ts", `${AGPL}export {};\n`);
-    put("b.mjs", `${AGPL}export {};\n`);
+    put("a.ts", `${HEADER_TEXT}export {};\n`);
+    put("b.mjs", `${HEADER_TEXT}export {};\n`);
 
     expect(runMain(["a.ts", "b.mjs"])).toEqual({
       code: 0,
@@ -167,13 +167,13 @@ describe("scripts/licenceHeaders.mjs, run as a command", {
   });
 
   it("reports only the selected files without the right licence", () => {
-    put("a.ts", `${AGPL}export {};\n`);
-    put("b.ts", `${APACHE}export {};\n`);
+    put("a.ts", `${HEADER_TEXT}export {};\n`);
+    put("b.ts", `${OTHER}export {};\n`);
     put("c.mjs", "export {};\n");
     const result = runMain(["a.ts", "b.ts", "c.mjs"]);
 
     expect(result.code).toBe(1);
-    expect(result.errors[0]).toContain("2 files have no AGPL-3.0-only header");
+    expect(result.errors[0]).toContain("2 files have no Apache-2.0 header");
     expect(result.errors[0]).toContain("b.ts");
     expect(result.errors[0]).toContain("c.mjs");
     expect(result.errors[0]).not.toContain("a.ts");
@@ -181,15 +181,15 @@ describe("scripts/licenceHeaders.mjs, run as a command", {
 
   it("writes only unlicensed files and returns 1 when another licence remains", () => {
     put("new.ts", "export {};\n");
-    put("wrong.ts", `${APACHE}export {};\n`);
+    put("wrong.ts", `${OTHER}export {};\n`);
     const result = runMain(["new.ts", "wrong.ts"], "--write");
 
     expect(result.code).toBe(1);
     expect(readFileSync(path.join(root, "new.ts"), "utf8")).toBe(
-      `${AGPL}export {};\n`,
+      `${HEADER_TEXT}export {};\n`,
     );
     expect(readFileSync(path.join(root, "wrong.ts"), "utf8")).toBe(
-      `${APACHE}export {};\n`,
+      `${OTHER}export {};\n`,
     );
     expect(result.output).toEqual(["licence headers: added to 1 files"]);
     expect(result.errors).toEqual([
@@ -204,7 +204,7 @@ describe("scripts/licenceHeaders.mjs, run as a command", {
     expect(result.code).toBe(0);
     expect(result.errors).toEqual([]);
     expect(readFileSync(path.join(root, "new.ts"), "utf8")).toBe(
-      `${AGPL}export {};\n`,
+      `${HEADER_TEXT}export {};\n`,
     );
   });
 });

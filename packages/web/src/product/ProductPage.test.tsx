@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -361,12 +361,12 @@ describe("the product page stands on its own", () => {
       within(badges)
         .getAllByRole("listitem")
         .map((badge) => badge.textContent),
-    ).toEqual(["Targets WCAG 2.2 AA", "AGPL-3.0-only", "MapLibre GL JS"]);
+    ).toEqual(["Targets WCAG 2.2 AA", "Apache-2.0", "MapLibre GL JS"]);
     expect(badges.querySelector("img, svg")).toBeNull();
     const links = within(badges).getAllByRole("link");
     expect(
       links.map((link) => [link.textContent, link.getAttribute("href")]),
-    ).toEqual([["AGPL-3.0-only", "#licence"]]);
+    ).toEqual([["Apache-2.0", "#licence"]]);
     expect(document.getElementById("licence")).toBe(
       section("Licence and cost"),
     );
@@ -479,27 +479,21 @@ describe("the product page stands on its own", () => {
       within(licence)
         .getAllByRole("heading", { level: 3 })
         .map((heading) => heading.textContent),
-    ).toEqual(["What the AGPL-3.0 asks of your app", "What it costs"]);
+    ).toEqual(["What Apache-2.0 asks of your app", "What it costs"]);
     expect(licence.querySelector(`.${styles.groups}`)).not.toBeNull();
   });
 
-  it("states the licence in the guide's words: open source under the AGPL-3.0-only, which allows commercial use, on condition the source stays available", () => {
+  it("states the licence in the guide's words: Apache-2.0, which allows commercial use and keeps your app's source yours", () => {
     renderPage();
     const licence = section("Licence and cost");
     expect(licence).toHaveTextContent(
-      "MapCairn is AGPL-3.0-only, an open-source licence that allows commercial use",
+      "MapCairn is Apache-2.0, an open-source licence that allows commercial use",
     );
     expect(licence).toHaveTextContent(
-      "The condition is that the source stays available.",
+      "You do not have to publish or offer the source of your app.",
     );
     expect(licence).toHaveTextContent(
-      "An app you distribute with the SDK inside, including by serving it to people's browsers, is offered under the AGPL-3.0 with the corresponding source of the code you combine with the SDK and serve with it.",
-    );
-    expect(licence).toHaveTextContent(
-      "An app that only your own staff use is not distributed",
-    );
-    expect(licence).toHaveTextContent(
-      "If you modify the SDK and let people use your version over a network, you must offer them its source.",
+      "include a copy of the licence and the NOTICE file, keep its notices and say which files you changed",
     );
     expect(
       within(licence).getByRole("link", { name: "licence guide" }),
@@ -569,7 +563,6 @@ describe("the product page stands on its own", () => {
       "a prebuilt bundle for pages with no build step: releases 0.2.0 and earlier have none",
       "a bundler other than Vite or webpack that is checked with it",
       "the project has one volunteer maintainer",
-      "the AGPL-3.0 asks you to offer the source of an app you distribute with the SDK inside",
     ]) {
       expect(fit).toHaveTextContent(reason);
     }
@@ -642,7 +635,7 @@ describe("the product page stands on its own", () => {
     const lines = [...footer.querySelectorAll("p")].map((p) => p.textContent);
     expect(lines).toEqual([
       "Built with love in South Africa.",
-      "MapCairn is open source under the AGPL-3.0.",
+      "MapCairn is open source under the Apache-2.0 licence.",
     ]);
     expect(footer.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     expect(

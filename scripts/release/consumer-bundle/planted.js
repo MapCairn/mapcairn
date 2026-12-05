@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 // A style attribute binding in a Lit template, which the strict policy must
 // refuse and report. The consumer check fails when it does not, because the

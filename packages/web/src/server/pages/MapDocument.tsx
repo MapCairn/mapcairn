@@ -1,5 +1,5 @@
 /** @jsxImportSource hono/jsx */
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import { MAP_REGION_ID } from "../../app/mapElementContent";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { execFileSync } from "node:child_process";
 import {
@@ -370,29 +370,26 @@ describe("README.md", () => {
     );
   });
 
-  it("describes the licence as allowing commercial use and offering the source, not publishing it", () => {
+  it("describes the licence as allowing commercial use and asking only for notices, not for the app's source", () => {
     const section = README.slice(README.indexOf("\n## Licence"));
-    expect(section).toContain("AGPL-3.0-only");
+    expect(section).toContain("Apache-2.0");
     expect(section).toContain(
       "an open-source licence that allows commercial use",
     );
     expect(section).toContain(LICENCE_DUTY);
-    expect(section).not.toMatch(/publish the corresponding source/);
+    expect(section).not.toMatch(/corresponding source/);
     expect(section).toContain("(https://docs.mapcairn.com/guides/licence/)");
     const start = README.indexOf("## When MapCairn fits");
     const fits = README.slice(start, README.indexOf("\n## ", start + 1));
-    expect(fits).not.toMatch(/can publish its source/);
-    expect(fits).toContain("to the people who use it");
+    expect(fits).not.toMatch(/offer its app's source/);
+    expect(fits).toContain("ask only that you keep the licence and notices");
   });
 
-  it("names the licence AGPL-3.0-only as the manifests do, in the badge and in the other documents that state it", () => {
-    expect(README).toContain("[![Licence: AGPL-3.0-only]");
+  it("names the licence Apache-2.0 as the manifests do, in the badge and in the other documents that state it", () => {
+    expect(README).toContain("[![Licence: Apache-2.0]");
     for (const doc of [".github/CONTRIBUTING.md", ".github/GOVERNANCE.md"]) {
       const text = readFileSync(path.join(REPO, doc), "utf8");
-      expect(
-        text.replace("the AGPL-3.0 or another OSI-approved licence", ""),
-        doc,
-      ).not.toMatch(/AGPL-3\.0(?!-only)/);
+      expect(text, doc).not.toMatch(/AGPL|CLA\.md/);
     }
     const contributing = readFileSync(
       path.join(REPO, ".github/CONTRIBUTING.md"),
@@ -401,7 +398,7 @@ describe("README.md", () => {
     expect(contributing).toContain(
       "(https://docs.mapcairn.com/guides/licence/)",
     );
-    expect(contributing).not.toMatch(/may agree other licence terms/);
+    expect(contributing).not.toMatch(/other licence terms/);
   });
 
   it("shows the GitHub Release and the npm version badges with the others, each linking to its page", () => {
@@ -416,7 +413,7 @@ describe("README.md", () => {
       "[![npm version](https://img.shields.io/npm/v/@mapcairn/sdk)](https://www.npmjs.com/package/@mapcairn/sdk)",
     );
     expect(badges).toContain("[![CI]");
-    expect(badges).toContain("[![Licence: AGPL-3.0-only]");
+    expect(badges).toContain("[![Licence: Apache-2.0]");
   });
 
   it("shows the install command under the intro, before the screenshot, with the requirements and a link to Embed a map beside it", () => {

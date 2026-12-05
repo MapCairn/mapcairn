@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { FAKE_RASTER_BASEMAP, type MapEngineError } from "@mapcairn/core";
 import type { Map as MapLibreMap } from "maplibre-gl";

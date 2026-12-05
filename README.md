@@ -10,7 +10,7 @@
 [![CI](https://github.com/MapCairn/mapcairn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MapCairn/mapcairn/actions/workflows/ci.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/MapCairn/mapcairn)](https://github.com/MapCairn/mapcairn/releases)
 [![npm version](https://img.shields.io/npm/v/@mapcairn/sdk)](https://www.npmjs.com/package/@mapcairn/sdk)
-[![Licence: AGPL-3.0-only](https://img.shields.io/badge/licence-AGPL--3.0--only-blue)](LICENSE)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16543/badge)](https://www.bestpractices.dev/projects/16543)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MapCairn/mapcairn/badge)](https://scorecard.dev/viewer/?uri=github.com/MapCairn/mapcairn)
 
@@ -244,7 +244,7 @@ It fits a team that:
 - wants a complete, accessible map interface in its pages, as one element, rather than a blank canvas;
 - shows open data from providers the browser can reach directly, and wants each layer requested only when a person turns it on;
 - wants to test its map interface without a browser or WebGL, against fakes;
-- can offer its app's source, under AGPL-3.0-only (which allows commercial use), to the people who use it (see [Licence](#licence)).
+- can ship its app under Apache-2.0 terms (which allow commercial use and ask only that you keep the licence and notices) (see [Licence](#licence)).
 
 It is not the right choice today if you need:
 
@@ -298,31 +298,31 @@ Most apps install only `@mapcairn/sdk`. The packages inside it are published on 
 
 The [documentation site](https://docs.mapcairn.com/) is built from [`sites/docs`](sites/docs) and served at its own hostname, `docs.mapcairn.com` ([plan 0017](docs/plans/0017-documentation-site.md)). Start with its [Get started](https://docs.mapcairn.com/get-started/) page. It also holds a page for each common task, the API reference generated from the packages, the roadmap, a changelog page for each release and a troubleshooting page, and it searches its own text in the browser. Its pages are available as Markdown, one file each, in [`/llms.txt`](https://docs.mapcairn.com/llms.txt) (an index with each page's size, and the full text split by area into files of at most 150,000 bytes; [`/llms-full.txt`](https://docs.mapcairn.com/llms-full.txt) lists those files and holds no page text), and as data in [`/pages.json`](https://docs.mapcairn.com/pages.json) and [`/api.json`](https://docs.mapcairn.com/api.json). The guides for people who use or extend the SDK or the reference site are its pages, and the links below go to them; the site builds its Architecture and Design system pages from `ARCHITECTURE.md` and `DESIGN.md`, which stay in the repository, cutting each by section into an overview and shorter pages. The rows with a file name are files in the repository.
 
-| Document                                                                               | Covers                                                                                                                  |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md)                                                   | Layers, ports and adapters, the map adapter, adding an adapter                                                          |
-| [`DESIGN.md`](DESIGN.md)                                                               | Tokens, layout slots, accessibility contracts and the lint rules                                                        |
-| [The public API](https://docs.mapcairn.com/guides/public-api/)                         | What counts as the SDK's public API beyond its exports, the API reports and how a change is classed                     |
-| [Embed a map](https://docs.mapcairn.com/guides/embed-a-map/)                           | What each part of the Get started app does, and a Content Security Policy to start from; the product page links it      |
-| [Extending MapCairn](https://docs.mapcairn.com/guides/extending/)                      | Embedding the SDK, and adding a basemap, a data layer, a search or routing provider, an adapter                         |
-| [Layer definitions](https://docs.mapcairn.com/guides/layer-definitions/)               | What a data layer definition holds, with a working example for each kind of layer                                       |
-| [What the AGPL means for your project](https://docs.mapcairn.com/guides/licence/)      | What the AGPL means for your project, for people who know MIT, Apache-2.0 and GPL-3.0                                   |
-| [Translate the SDK](https://docs.mapcairn.com/guides/translate-the-sdk/)               | Another language, a choice of languages, translating definitions, your own message-format library                       |
-| [Serving layers to MapCairn](https://docs.mapcairn.com/guides/serving-layers/)         | Which layer kind to serve from your own server, what each costs, and OGC API Features, WMS and WMTS layers              |
-| [Content Security Policy](https://docs.mapcairn.com/guides/content-security-policy/)   | The Content Security Policy a page hosting the SDK needs, and why                                                       |
-| [A map on a server-rendered page](https://docs.mapcairn.com/guides/browser-route/)     | `@mapcairn/sdk/browser` on a plain or server-rendered page: the files to serve, the height and labels, fonts and limits |
-| [Serving MapCairn from IIS](https://docs.mapcairn.com/guides/serving-from-iis/)        | Serving a build of the SDK from IIS and from a server-rendered page such as a Razor page                                |
-| [Using the reference site](https://docs.mapcairn.com/guides/using-the-reference-site/) | Using the playground: search, saving the map, choosing between features, drawing, import and export                     |
-| [Capability matrix](https://docs.mapcairn.com/guides/capability-matrix/)               | What a GIS application needs, what MapCairn has, partly has or lacks, and the issue for each gap                        |
-| [Performance](https://docs.mapcairn.com/guides/performance/)                           | What was measured for Lighthouse, what was tried and what was left alone                                                |
-| [`docs/guides/product-captures.md`](docs/guides/product-captures.md)                   | How the product page's pictures of the playground are taken again, their budgets and their credits                      |
-| [`docs/guides/working-with-agents.md`](docs/guides/working-with-agents.md)             | Using a coding agent on this repository: what each one reads and how to start                                           |
-| [`docs/guides/personal-preferences.md`](docs/guides/personal-preferences.md)           | Keeping your own working style for a coding agent in a git-ignored file, not in the shared rules                        |
-| [`docs/plans/`](docs/plans/README.md)                                                  | Numbered plans for work not yet built                                                                                   |
-| [`GOVERNANCE.md`](.github/GOVERNANCE.md)                                               | The maintainer role, how decisions are made, and what is not yet covered                                                |
-| [`ROADMAP.md`](ROADMAP.md)                                                             | What the project intends to do in the next twelve months, and what it will not do                                       |
-| [`docs/assurance-case.md`](docs/assurance-case.md)                                     | Security requirements, trust boundaries, threat model and the evidence for each                                         |
-| [`AGENTS.md`](AGENTS.md)                                                               | Working rules for people and AI changing the code                                                                       |
+| Document                                                                                        | Covers                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md)                                                            | Layers, ports and adapters, the map adapter, adding an adapter                                                          |
+| [`DESIGN.md`](DESIGN.md)                                                                        | Tokens, layout slots, accessibility contracts and the lint rules                                                        |
+| [The public API](https://docs.mapcairn.com/guides/public-api/)                                  | What counts as the SDK's public API beyond its exports, the API reports and how a change is classed                     |
+| [Embed a map](https://docs.mapcairn.com/guides/embed-a-map/)                                    | What each part of the Get started app does, and a Content Security Policy to start from; the product page links it      |
+| [Extending MapCairn](https://docs.mapcairn.com/guides/extending/)                               | Embedding the SDK, and adding a basemap, a data layer, a search or routing provider, an adapter                         |
+| [Layer definitions](https://docs.mapcairn.com/guides/layer-definitions/)                        | What a data layer definition holds, with a working example for each kind of layer                                       |
+| [What the Apache-2.0 licence means for your project](https://docs.mapcairn.com/guides/licence/) | What Apache-2.0 means for your project, for people who know MIT and GPL-3.0                                             |
+| [Translate the SDK](https://docs.mapcairn.com/guides/translate-the-sdk/)                        | Another language, a choice of languages, translating definitions, your own message-format library                       |
+| [Serving layers to MapCairn](https://docs.mapcairn.com/guides/serving-layers/)                  | Which layer kind to serve from your own server, what each costs, and OGC API Features, WMS and WMTS layers              |
+| [Content Security Policy](https://docs.mapcairn.com/guides/content-security-policy/)            | The Content Security Policy a page hosting the SDK needs, and why                                                       |
+| [A map on a server-rendered page](https://docs.mapcairn.com/guides/browser-route/)              | `@mapcairn/sdk/browser` on a plain or server-rendered page: the files to serve, the height and labels, fonts and limits |
+| [Serving MapCairn from IIS](https://docs.mapcairn.com/guides/serving-from-iis/)                 | Serving a build of the SDK from IIS and from a server-rendered page such as a Razor page                                |
+| [Using the reference site](https://docs.mapcairn.com/guides/using-the-reference-site/)          | Using the playground: search, saving the map, choosing between features, drawing, import and export                     |
+| [Capability matrix](https://docs.mapcairn.com/guides/capability-matrix/)                        | What a GIS application needs, what MapCairn has, partly has or lacks, and the issue for each gap                        |
+| [Performance](https://docs.mapcairn.com/guides/performance/)                                    | What was measured for Lighthouse, what was tried and what was left alone                                                |
+| [`docs/guides/product-captures.md`](docs/guides/product-captures.md)                            | How the product page's pictures of the playground are taken again, their budgets and their credits                      |
+| [`docs/guides/working-with-agents.md`](docs/guides/working-with-agents.md)                      | Using a coding agent on this repository: what each one reads and how to start                                           |
+| [`docs/guides/personal-preferences.md`](docs/guides/personal-preferences.md)                    | Keeping your own working style for a coding agent in a git-ignored file, not in the shared rules                        |
+| [`docs/plans/`](docs/plans/README.md)                                                           | Numbered plans for work not yet built                                                                                   |
+| [`GOVERNANCE.md`](.github/GOVERNANCE.md)                                                        | The maintainer role, how decisions are made, and what is not yet covered                                                |
+| [`ROADMAP.md`](ROADMAP.md)                                                                      | What the project intends to do in the next twelve months, and what it will not do                                       |
+| [`docs/assurance-case.md`](docs/assurance-case.md)                                              | Security requirements, trust boundaries, threat model and the evidence for each                                         |
+| [`AGENTS.md`](AGENTS.md)                                                                        | Working rules for people and AI changing the code                                                                       |
 
 ## Contributing, security and conduct
 
@@ -334,7 +334,7 @@ Everyone is welcome to use the coding agent they prefer, and the same rules in [
 
 ## Licence
 
-MapCairn is licensed under [AGPL-3.0-only](LICENSE), an open-source licence that allows commercial use, and each SDK package (`packages/core`, `packages/map`, `packages/theme`, `packages/adapter-maplibre` and `packages/sdk`) carries its own copy. If you distribute an app that includes the SDK, including by serving it to people's browsers, you must offer them the corresponding source of the code you combine with the SDK and serve with it, under the same licence. If you modify the SDK and let people interact with your modified version over a network, you must offer them its corresponding source. [What the licence means for your project](https://docs.mapcairn.com/guides/licence/) says it in plain words and is not legal advice.
+MapCairn is licensed under [Apache-2.0](LICENSE), an open-source licence that allows commercial use, and each SDK package (`packages/core`, `packages/map`, `packages/theme`, `packages/adapter-maplibre` and `packages/sdk`) carries its own copy and a `NOTICE` file. If you redistribute the SDK, with or without changes, include a copy of the licence and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the licence means for your project](https://docs.mapcairn.com/guides/licence/) says it in plain words and is not legal advice.
 
 The SDK packages depend only on permissively licensed packages (MIT, BSD, Apache-2.0, ISC and similar), and `npm run lint` fails when a new production dependency of one has any other licence.
 

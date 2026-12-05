@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 // Builds the app five ways with Vite's own API and prints which modules each
 // build holds, so the check can say whether the umbrella's root brings the

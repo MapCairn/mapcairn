@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { LatLng, PixelPoint, ViewState } from "../ports/geometry";
 import type { MapProjection } from "../ports/map";

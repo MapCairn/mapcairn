@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { DOCS_URL, PLAYGROUND_PATH, SITE_URL } from "../constants/siteConfig";
 import { llmsFullText, llmsText } from "../product/llmsText";

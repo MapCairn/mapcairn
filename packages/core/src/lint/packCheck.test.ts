@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
@@ -22,7 +22,7 @@ function manifest(overrides: Record<string, unknown> = {}) {
   return {
     name: "@mapcairn/example",
     version: "0.0.0",
-    license: "AGPL-3.0-only",
+    license: "Apache-2.0",
     description: "An example package",
     repository: {
       type: "git",
@@ -47,13 +47,14 @@ function manifest(overrides: Record<string, unknown> = {}) {
         default: "./dist/styles.css",
       },
     },
-    files: ["dist", "!dist/.built"],
+    files: ["dist", "!dist/.built", "NOTICE"],
     ...overrides,
   };
 }
 
 const GOOD_FILES = [
   "LICENSE",
+  "NOTICE",
   "README.md",
   "package.json",
   "dist/index.js",
@@ -105,6 +106,7 @@ describe("classifyFile", () => {
     "package.json",
     "README.md",
     "LICENSE",
+    "NOTICE",
     "dist/index.js",
     "dist/index.js.map",
     "dist/index.d.ts",
@@ -225,7 +227,7 @@ describe("checkPackage", () => {
 });
 
 describe("the files every tarball needs", () => {
-  it.each(["LICENSE", "README.md", "package.json"])(
+  it.each(["LICENSE", "NOTICE", "README.md", "package.json"])(
     "fails without %s",
     (missing) => {
       const found = problems(GOOD_FILES.filter((file) => file !== missing));
@@ -235,7 +237,7 @@ describe("the files every tarball needs", () => {
 });
 
 describe("the licence", () => {
-  it.each([undefined, "MIT", "AGPL-3.0-or-later", ""])(
+  it.each([undefined, "MIT", "GPL-3.0-or-later", ""])(
     "fails when it is %j",
     (license) => {
       expect(problems(GOOD_FILES, { license }).join("\n")).toMatch(/license/);
@@ -494,13 +496,14 @@ function bundleManifest(overrides: Record<string, unknown> = {}) {
         default: "./dist/browser.css",
       },
     },
-    files: ["dist", "!dist/.built", "THIRD-PARTY-NOTICES.md"],
+    files: ["dist", "!dist/.built", "NOTICE", "THIRD-PARTY-NOTICES.md"],
     ...overrides,
   });
 }
 
 const BUNDLE_FILES = [
   "LICENSE",
+  "NOTICE",
   "README.md",
   "package.json",
   "THIRD-PARTY-NOTICES.md",
@@ -591,7 +594,7 @@ describe("a package that copies icons", () => {
   const files = [...GOOD_FILES, "THIRD-PARTY-NOTICES.md"];
   const copying = {
     mapcairn: { icons: { from: "@phosphor-icons/core", names: ["check"] } },
-    files: ["dist", "!dist/.built", "THIRD-PARTY-NOTICES.md"],
+    files: ["dist", "!dist/.built", "NOTICE", "THIRD-PARTY-NOTICES.md"],
   };
 
   it("passes with its notices file, listed in `files`", () => {

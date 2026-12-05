@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /** Microseconds in a millisecond, the unit `process.threadCpuUsage` reports in. */
 const MICROSECONDS_PER_MILLISECOND = 1000;

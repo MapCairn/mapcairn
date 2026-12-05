@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -121,7 +121,7 @@ describe("the product page's structured data", () => {
       name: "MapCairn",
       url: `${SITE_URL}/`,
       codeRepository: "https://github.com/MapCairn/mapcairn",
-      license: "https://spdx.org/licenses/AGPL-3.0-only.html",
+      license: "https://spdx.org/licenses/Apache-2.0.html",
       programmingLanguage: "TypeScript",
       runtimePlatform: "Web browser",
     });
@@ -141,12 +141,12 @@ describe("the product page's structured data", () => {
     );
     // The licence the structured data names is the one in the repository.
     expect(readFileSync(path.join(REPO_ROOT, "LICENSE"), "utf8")).toContain(
-      "GNU AFFERO GENERAL PUBLIC LICENSE",
+      "Apache License",
     );
     const manifest = JSON.parse(
       readFileSync(path.join(REPO_ROOT, "packages/core/package.json"), "utf8"),
     ) as { license: string };
-    expect(manifest.license).toBe("AGPL-3.0-only");
+    expect(manifest.license).toBe("Apache-2.0");
   });
 
   it("lists exactly the questions the page answers, with the page's answers", () => {

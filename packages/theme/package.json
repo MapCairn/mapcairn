@@ -2,7 +2,7 @@
   "name": "@mapcairn/theme",
   "version": "0.3.0",
   "description": "MapCairn's typed design tokens, light and dark themes, and contrast checks; plain CSS, no plugin needed",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MapCairn/mapcairn.git",
@@ -38,7 +38,8 @@
   },
   "files": [
     "dist",
-    "!dist/.built"
+    "!dist/.built",
+    "NOTICE"
   ],
   "sideEffects": [
     "**/*.css"

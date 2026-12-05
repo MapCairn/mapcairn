@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { expect, test } from "./fixtures";
 import { RASTER_BASEMAP_NAME } from "./support/basemaps";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { SOURCE_REPOSITORY_URL } from "../src/constants/siteConfig";
 import { expect, test } from "./fixtures";
@@ -28,7 +28,7 @@ test.describe("the About block in Help", () => {
       about.getByRole("heading", { name: "About", level: 4 }),
     ).toBeVisible();
     await expect(about).toContainText("open source software");
-    await expect(about).toContainText("AGPL-3.0");
+    await expect(about).toContainText("Apache-2.0");
 
     const link = about.getByRole("link", {
       name: "View the source code and licence on GitHub (opens in a new tab)",
@@ -145,7 +145,7 @@ test.describe("the About block in Help", () => {
         about.getByRole("heading", { name: "Oor", level: 4 }),
       ).toBeVisible();
       await expect(about).toContainText("oopbronsagteware");
-      await expect(about).toContainText("AGPL-3.0");
+      await expect(about).toContainText("Apache-2.0");
       await expect(
         about.getByRole("link", { name: /Kyk na die bronkode en lisensie/ }),
       ).toHaveAttribute("href", SOURCE_REPOSITORY_URL);
