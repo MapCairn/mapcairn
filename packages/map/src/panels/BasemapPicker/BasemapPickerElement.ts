@@ -77,7 +77,9 @@ export class BasemapPickerElement extends PrivateElement {
   /**
    * Whether the Map style row is open. It starts closed; a person's press, or
    * the sheet being asked for the basemap section, changes it, and a draw with
-   * new content leaves it as it is.
+   * new content leaves it as it is. It is bound as an attribute, never forced
+   * on the element with `live()`: the browser reports a toggle after the row
+   * has opened, and a draw in between must not shut it.
    */
   declare open: boolean;
   /** The chosen map shape. */
@@ -250,7 +252,7 @@ export class BasemapPickerElement extends PrivateElement {
     return html`<div class=${sectionBlock} data-testid="sheet-section-basemap">
       <details
         class=${mapStyle.row}
-        .open=${live(this.open)}
+        ?open=${this.open}
         @toggle=${(event: Event) => this.toggled(event)}
       >
         <summary id=${this.headingId} class=${mapStyle.summary} data-testid="map-style-toggle"

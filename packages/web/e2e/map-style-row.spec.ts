@@ -146,7 +146,11 @@ test.describe("the Map style row", () => {
     await expect(mapPage.basemapPicker).toBeHidden();
     const again = page.getByRole("button", { name: "Try again" });
     await expect(again).toBeInViewport();
-    await expect(page.getByText("Not available right now")).toBeVisible();
+    await expect(
+      page
+        .getByTestId("sheet-section-basemap")
+        .locator("p", { hasText: "Not available right now" }),
+    ).toBeVisible();
 
     await again.click();
     await expect(again).toHaveCount(0);
@@ -158,6 +162,7 @@ test.describe("the Map style row", () => {
     test.use({ language: "af" });
 
     test("is named in Afrikaans, with the basemap in the summary and the shape switch under it", async ({
+      page,
       mapPage,
     }) => {
       await mapPage.goto();
@@ -165,7 +170,9 @@ test.describe("the Map style row", () => {
       await expect(mapPage.mapStyleToggle).toContainText("Kaartstyl");
       await expect(mapPage.mapStyleToggle).toContainText("Bright");
       await expect(
-        mapPage.mapShape.getByRole("radio", { name: "Plat" }),
+        page
+          .getByRole("radiogroup", { name: "Kaartvorm" })
+          .getByRole("radio", { name: "Plat" }),
       ).toBeVisible();
     });
   });

@@ -329,6 +329,22 @@ describe("the private basemap picker element", () => {
       expect(row(element).open).toBe(false);
     });
 
+    it("is not shut by a draw that comes before the browser reports the row opened", async () => {
+      const element = await mountPicker({ open: false });
+
+      // The browser reports a toggle in a task of its own, after this draw.
+      row(element).open = true;
+      element.content = basemapPickerContent(
+        messages,
+        BUILT_IN,
+        "liberty",
+        new Set(),
+      );
+      await element.updateComplete;
+
+      expect(row(element).open).toBe(true);
+    });
+
     it("is not held open by a failing basemap: it closes when pressed, and the note and Try again stay in view", async () => {
       const element = await mountPicker({ unavailable: ["osm"] });
 
