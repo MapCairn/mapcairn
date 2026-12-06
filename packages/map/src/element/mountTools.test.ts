@@ -141,7 +141,7 @@ describe("the search tool", () => {
     enter(input);
     await vi.waitFor(() =>
       expect(element.textContent).toContain(
-        "You are offline. Check your connection.",
+        "You seem to be offline. Check your connection.",
       ),
     );
   });
@@ -571,7 +571,9 @@ describe("the sheet", () => {
     await vi.waitFor(() =>
       expect(element.textContent).toContain(String(SAMPLE_TILE_LAYER.name)),
     );
-    expect(element.textContent).not.toContain("Nothing loads until");
+    expect(element.textContent).not.toContain(
+      "Layers load from public providers",
+    );
   });
 
   it("writes the figures in a layer's labels in the language the map shows", async () => {

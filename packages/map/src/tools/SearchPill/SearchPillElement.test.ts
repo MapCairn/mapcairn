@@ -551,7 +551,7 @@ describe("the private search pill element", () => {
     });
 
     it.each([
-      ["offline", "You are offline. Check your connection."],
+      ["offline", "You seem to be offline. Check your connection."],
       ["rate-limited", "Too many searches. Wait a moment."],
       ["failed", "Search failed. Try again."],
     ] as const)(

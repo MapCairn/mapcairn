@@ -203,7 +203,7 @@ test.describe("draw import", () => {
       buffer: Buffer.from("PK\u0003\u0004doc.kml"),
     });
     await expect(page.getByTestId("shapes-import-feedback")).toContainText(
-      "Unzip a KMZ first.",
+      "For a KMZ, unzip it and use the .kml.",
     );
     await expect(mapPage.drawShapes).toHaveCount(0);
   });
@@ -377,10 +377,10 @@ test.describe("draw import", () => {
       buffer: Buffer.from("Bring a torch."),
     });
     await expect(page.getByTestId("shapes-import-feedback")).toContainText(
-      "Not a readable shape file. Use GeoJSON, GPX, KML, WKT or CSV.",
+      "This file is not a shape file. Use GeoJSON, GPX, KML, WKT or a CSV from this map.",
     );
     await expect(mapPage.assertiveAnnouncer).toContainText(
-      "Not a readable shape file",
+      "This file is not a shape file",
     );
     await expect(mapPage.drawShapes).toHaveCount(0);
   });

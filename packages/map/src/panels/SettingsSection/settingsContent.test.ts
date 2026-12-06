@@ -36,7 +36,7 @@ describe("settingsContent words", () => {
     expect(result.units.label).toBe("Units");
     expect(result.zoomButtons).toEqual({
       label: "Show zoom buttons",
-      description: "On for mouse, off for touch.",
+      description: "Default: on for mouse, off for touch.",
     });
   });
 
@@ -138,7 +138,7 @@ describe("settingsContent not-saved note", () => {
 
   it("is the catalogue's words when storage is blocked", () => {
     expect(content({ persistent: false }).notSaved).toBe(
-      "Changes are not saved.",
+      "Changes are not kept on this device.",
     );
   });
 

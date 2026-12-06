@@ -71,10 +71,10 @@ describe("drawToolbarContent", () => {
       largerRadius: "Larger radius",
       radiusToCentre: "Set radius to map centre",
       hints: {
-        point: "Tap the map to place a point.",
-        line: "Tap the map to add points, then Finish.",
-        polygon: "Tap the map to add corners, then Finish.",
-        circle: "Tap the centre, then a point on the edge.",
+        point: "Tap the map to place a point. Or use Add point.",
+        line: "Tap the map to add points, then Finish. Or use Add point.",
+        polygon: "Tap the map to add corners, then Finish. Or use Add point.",
+        circle: "Tap the centre, then a point on the edge. Or use Add point.",
       },
       selectedHint: "Drag a point, or use arrow keys. Escape steps back.",
     });

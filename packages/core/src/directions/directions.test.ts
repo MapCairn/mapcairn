@@ -275,7 +275,7 @@ describe("reachable area size", () => {
 describe("routing error messages", () => {
   it("says what happened and what to do next for each failure", () => {
     expect(english(routingErrorMessage("network", "route"))).toMatch(
-      /unreachable.*Check your connection/,
+      /not reachable.*Check your connection/,
     );
     expect(english(routingErrorMessage("rate-limited", "route"))).toMatch(
       /busy/i,

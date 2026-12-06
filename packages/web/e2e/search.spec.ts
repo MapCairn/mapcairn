@@ -423,7 +423,7 @@ test.describe("search", () => {
       await expect(mapPage.searchRetry).toBeVisible();
       await expect
         .poll(() => mapPage.announcements())
-        .toContain("You are offline. Check your connection.");
+        .toContain("You seem to be offline. Check your connection.");
       await context.setOffline(false);
     });
   });

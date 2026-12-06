@@ -22,8 +22,8 @@ export interface LayersInputs {
    */
   readonly showTurnOffAll: boolean;
   /**
-   * The line above the layers, in place of the catalogue's `layers.intro` ("Nothing
-   * loads until you turn a layer on."), which is not true of every host (one
+   * The line above the layers, in place of the catalogue's `layers.intro` ("Layers
+   * load from public providers only when turned on."), which is not true of every host (one
    * behind a login serves its own data). An empty string leaves the line out.
    */
   readonly intro?: string;

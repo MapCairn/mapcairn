@@ -127,7 +127,7 @@ describe("search announcements", () => {
 
   it("says what happened and what to do for each error", () => {
     expect(english(announceSearchError("offline"))).toBe(
-      "You are offline. Check your connection.",
+      "You seem to be offline. Check your connection.",
     );
     expect(english(announceSearchError("rate-limited"))).toBe(
       "Too many searches. Wait a moment.",
@@ -452,7 +452,7 @@ describe("layer announcements", () => {
       "Earthquakes could not load. Check your connection.",
     );
     expect(english(announceLayerError("Earthquakes", "invalid"))).toBe(
-      "Earthquakes could not load: unexpected reply.",
+      "Earthquakes could not load: the provider sent bad data. Try later.",
     );
   });
 

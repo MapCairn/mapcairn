@@ -66,7 +66,7 @@ test.describe("settings", () => {
     await mapPage.goto();
     await mapPage.openSettings();
     const zoomSwitch = page.getByRole("switch", { name: "Show zoom buttons" });
-    // On for mouse, off for touch.
+    // Default: on for mouse, off for touch.
     if (isMobile) {
       await expect(zoomSwitch).not.toBeChecked();
       await expect(mapPage.zoomControls).toHaveCount(0);
@@ -87,7 +87,7 @@ test.describe("settings", () => {
     await mapPage.goto();
     await mapPage.openSettings();
     await expect(page.getByTestId("settings-not-saved")).toHaveText(
-      "Changes are not saved.",
+      "Changes are not kept on this device.",
     );
     // The in-memory store still works for this visit.
     await page
@@ -125,7 +125,7 @@ test.describe("settings", () => {
     const note = page.getByTestId("settings-privacy-note");
     await expect(note).toContainText("No accounts or cookies.");
     await expect(note).toContainText(
-      "Place searches go to Photon (komoot) and Nominatim (OpenStreetMap).",
+      "Text you type in search goes to Photon (komoot) for suggestions; Search sends it to Nominatim (OpenStreetMap).",
     );
     await expect(note).toContainText("Settings stay on this device.");
   });

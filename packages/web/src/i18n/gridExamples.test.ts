@@ -32,12 +32,18 @@ function examplesIn(text: string): string[] {
 describe("the grid reference examples that are printed for people", () => {
   it("in the English help text reads, and the help names the grid formats the guide explains", () => {
     const help = EN_GB_CATALOGUE["panels.help.searchDescription"];
-    const printed = help.match(HEMISPHERE_PAIR_EXAMPLE) ?? [];
-    expect(printed.length, "the help prints an example").toBeGreaterThan(0);
+    const printed = [
+      ...(help.match(HEMISPHERE_PAIR_EXAMPLE) ?? []),
+      ...examplesIn(help),
+    ];
+    expect(printed.length, "the help prints an example").toBeGreaterThan(1);
+    expect(examplesIn(help), "the help prints a grid example").not.toHaveLength(
+      0,
+    );
     for (const example of printed) {
       expect(parseCoordinates(example), example).not.toBeNull();
     }
-    expect(help).toMatch(/UTM and MGRS/);
+    expect(help).toMatch(/decimals with a point/);
   });
 
   it("in the reference site guide all read", () => {

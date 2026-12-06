@@ -326,7 +326,7 @@ describe("the private place search element", () => {
   });
 
   it.each([
-    ["offline", "You are offline. Check your connection."],
+    ["offline", "You seem to be offline. Check your connection."],
     ["rate-limited", "Too many searches. Wait a moment."],
   ] as const)(
     "shows what is announced for a %s failure",

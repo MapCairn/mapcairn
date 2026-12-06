@@ -192,7 +192,7 @@ describe("the Afrikaans catalogue", () => {
       "Die KML kon nie gelees word nie, so niks uit die lêer is ingevoer nie.",
     );
     expect(say("not-recognised")).toBe(
-      "Nie 'n leesbare vormlêer nie. Gebruik GeoJSON, GPX, KML, WKT of CSV. Pak 'n KMZ eers uit.",
+      "Hierdie lêer is nie 'n vormlêer nie. Gebruik GeoJSON, GPX, KML, WKT of 'n CSV van hierdie kaart. Pak 'n KMZ uit en gebruik die .kml.",
     );
     expect(say("too-deep")).toContain("KML");
     expect(AF_CATALOGUE["panels.shapes.import"]).toBe(

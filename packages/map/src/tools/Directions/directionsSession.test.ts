@@ -466,7 +466,7 @@ describe("createDirectionsSession", () => {
     });
 
     it.each([
-      ["network", /unreachable/],
+      ["network", /not reachable/],
       ["rate-limited", /busy/],
       ["no-route", /No route found/],
       ["invalid", /cannot be used/],

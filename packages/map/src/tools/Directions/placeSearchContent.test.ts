@@ -16,7 +16,7 @@ describe("placeSearchContent", () => {
       submit: "Search",
       nothingMatched: "Nothing matched that search.",
       errors: {
-        offline: "You are offline. Check your connection.",
+        offline: "You seem to be offline. Check your connection.",
         "rate-limited": "Too many searches. Wait a moment.",
         failed: "Search failed. Try again.",
       },

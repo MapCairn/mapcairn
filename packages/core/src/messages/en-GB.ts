@@ -26,8 +26,8 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "settings.mapShape.flat": "Flat",
   "settings.mapShape.globe": "Globe",
   "settings.zoomButtons.label": "Show zoom buttons",
-  "settings.zoomButtons.description": "On for mouse, off for touch.",
-  "settings.notSaved": "Changes are not saved.",
+  "settings.zoomButtons.description": "Default: on for mouse, off for touch.",
+  "settings.notSaved": "Changes are not kept on this device.",
   "settings.privacy.heading": "Privacy",
   "settings.privacy.link": "Privacy policy",
   "settings.privacy.default": "The policy says what each service receives.",
@@ -80,7 +80,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "duration.underMinute": "under a minute",
   "scale.label": "Scale: {distance}",
   // Errors
-  "error.search.offline": "You are offline. Check your connection.",
+  "error.search.offline": "You seem to be offline. Check your connection.",
   "error.search.rate-limited": "Too many searches. Wait a moment.",
   "error.search.failed": "Search failed. Try again.",
   "error.location.denied":
@@ -90,12 +90,12 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "error.location.timeout":
     "Location took too long. Try again, or search for a place.",
   "error.routing.network":
-    "Routing service unreachable. Check your connection.",
+    "Routing service not reachable. Check your connection.",
   "error.routing.rateLimited": "Routing service busy. Wait a moment.",
   "error.routing.noRoute":
-    "No route found. Move a stop nearer a road, or change travel mode.",
+    "No route found. Move a stop nearer a road or path, or change how you travel.",
   "error.routing.noReachableArea":
-    "Nothing reachable in that time. Move the first stop nearer a road, or change mode.",
+    "Nothing reachable in that time. Move the first stop nearer a road or path.",
   "error.routing.invalid": "Those stops cannot be used. Move them.",
   "error.routing.unsupported":
     "That way of travelling is not available here. Choose another.",
@@ -133,7 +133,8 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "announce.layersTurnedBackOn":
     "{count} layer turned back on|{count} layers turned back on",
   "announce.layerLoadFailed": "{name} could not load. Check your connection.",
-  "announce.layerInvalid": "{name} could not load: unexpected reply.",
+  "announce.layerInvalid":
+    "{name} could not load: the provider sent bad data. Try later.",
   "announce.layerOffline": "{name} did not load: you are offline.",
   "announce.tilesRecovered": "{name}: imagery is showing again.",
   "announce.imageSaved": "Map image saved.",
@@ -214,10 +215,12 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Tour skipped. Help, in Settings, can start it again.",
   "announce.timeMoved": "Time moved to {time}, the nearest available.",
   // Drawing
-  "draw.hint.point": "Tap the map to place a point.",
-  "draw.hint.line": "Tap the map to add points, then Finish.",
-  "draw.hint.polygon": "Tap the map to add corners, then Finish.",
-  "draw.hint.circle": "Tap the centre, then a point on the edge.",
+  "draw.hint.point": "Tap the map to place a point. Or use Add point.",
+  "draw.hint.line": "Tap the map to add points, then Finish. Or use Add point.",
+  "draw.hint.polygon":
+    "Tap the map to add corners, then Finish. Or use Add point.",
+  "draw.hint.circle":
+    "Tap the centre, then a point on the edge. Or use Add point.",
   "draw.issue.too-few-vertices":
     "Not enough points yet. A line needs two points and an area needs three.",
   "draw.issue.self-intersecting":
@@ -269,7 +272,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "draw.import.refusal.too-deep":
     "The file is nested too deeply to read. Check that it is a GeoJSON, GPX or KML file.",
   "draw.import.refusal.not-recognised":
-    "Not a readable shape file. Use GeoJSON, GPX, KML, WKT or CSV. Unzip a KMZ first.",
+    "This file is not a shape file. Use GeoJSON, GPX, KML, WKT or a CSV from this map. For a KMZ, unzip it and use the .kml.",
   "draw.import.refusal.wkt-unreadable":
     "The WKT could not be read, so none of the file was imported.",
   "draw.import.refusal.gpx-unreadable":
@@ -358,7 +361,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.shapes.downloadWkt": "Download WKT",
   "panels.shapes.copyLink": "Copy link with shapes",
   "panels.shapes.storageNote":
-    "Shapes stay in this browser and are not saved. Nothing is uploaded. A shared link holds the shapes in its address.",
+    "Shapes stay in this browser and are not saved. Nothing is uploaded. A shared link holds the shapes in its address, so anyone with it can see them.",
   "panels.shapes.storageNoteWithoutLink":
     "Shapes stay in this browser and are not saved. Nothing is uploaded.",
   "panels.help.title": "Help",
@@ -368,12 +371,12 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.help.tourStart": "Take the tour",
   "panels.help.searchHeading": "Search",
   "panels.help.searchDescription":
-    "Type a place name or coordinates, such as 26.2041° S, 28.0473° E, then press Enter. Coordinates, UTM and MGRS references are read on your device, not sent.",
+    "Type a place name or coordinates, such as 26.2041° S, 28.0473° E or a UTM reference like 31U 500000 5500000, then press Enter. Write decimals with a point; a decimal comma needs a semicolon between the values. Coordinates, UTM and MGRS references are read on your device, not sent.",
   "panels.help.keyboardHeading": "Keyboard",
   "panels.help.drawingHeading": "Drawing",
   "panels.help.accessibilityHeading": "Accessibility",
   "panels.help.accessibilityDescription":
-    "Aims for WCAG 2.2 AA. Every gesture also has a button or key.",
+    "MapCairn aims for WCAG 2.2 AA. Every gesture also has a button or keyboard shortcut.",
   "panels.pin.title": "Pin",
   "panels.pin.drop": "Drop pin at map centre",
   "panels.pin.note": "A pin is on the map.",
@@ -577,7 +580,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.tour.finished": "Tour finished.",
   // Tools: directions
   "tools.directions.note":
-    "Nothing is sent until you press Get route or choose a travel time.",
+    "Nothing is sent to the routing service until you press Get route or choose a travel time.",
   "tools.directions.stops": "Stops",
   "tools.directions.stopsHint": "Tap the map to add a stop.",
   "tools.directions.stopPrefix": "Stop {letter}:",
@@ -615,7 +618,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.leg": "{from} to {to}: {distance}, {duration}",
   // Layers
   "layers.title": "Layers",
-  "layers.intro": "Nothing loads until you turn a layer on.",
+  "layers.intro": "Layers load from public providers only when turned on.",
   "layers.theFeature": "the feature",
   "layers.tryAgain": "Try again",
   "layers.usesCost": "Uses {cost}.",
@@ -698,7 +701,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layer.earthquakes.control.window.option.week": "Week",
   "layer.earthquakes.control.small.label": "Include smaller earthquakes",
   "layer.earthquakes.control.small.description":
-    "Below magnitude 2.5, past day. Up to about 130 KB.",
+    "Below magnitude 2.5, in the past day. Up to about 130 KB.",
   "layer.earthquakes.key.1": "Below 2.5",
   "layer.earthquakes.key.2": "2.5 to 4.4",
   "layer.earthquakes.key.3": "4.5 to 5.9",
@@ -714,35 +717,35 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layer.group.fires": "Fires",
   "layer.fire-hotspots-viirs.name": "Fire hotspots, sharper",
   "layer.fire-hotspots-viirs.description":
-    "Sharper marks (about 375 m) from VIIRS on NOAA-21. About five times more data.",
+    "Sharper marks (about 375 m) from the VIIRS sensor on NOAA-21. About five times more data.",
   "layer.control.date": "Date",
   "layer.fire-hotspots.name": "Fire hotspots",
   "layer.fire-hotspots.description":
-    "Heat the MODIS sensor on Terra saw on the chosen day, such as fires. Marks are about 1 km.",
+    "Heat seen by the MODIS sensor on Terra on the chosen day, such as fires. Marks are about 1 km.",
   "layer.flood-alerts.name": "Flood alerts",
   "layer.flood-alerts.description":
     "Current floods that GDACS rates for their impact on people.",
   "layer.flood-alerts.emptyText": "No flood alerts right now.",
   "layer.imagery.name": "Satellite imagery",
   "layer.imagery.description":
-    "Daily true-colour Earth from NOAA-21, with that day's clouds. Detail to about 300 m.",
+    "A daily true-colour picture of Earth from NOAA-21, with that day's clouds. Detail to about 300 m.",
   "layer.population.name": "Where people live",
   "layer.population.description":
     "Population density in 2020, without Antarctica. Detail to about 5 km.",
   "layer.group.people": "People",
   "layer.rainfall-half-hourly.name": "Rainfall, half-hourly",
   "layer.rainfall-half-hourly.description":
-    "Satellite rain-rate estimate for the chosen half hour, 6 to 7 hours late, to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
+    "Satellite rain-rate estimate for the chosen half hour, delayed by 6 to 7 hours, to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
   "layer.rainfall-half-hourly.disclaimer":
-    "Not a forecast or a warning. A satellite estimate that can miss or overstate rain. Recent half hours are revised later. For warnings, use your national weather service.",
+    "Not a forecast or for warnings. A satellite estimate, coarser than radar, that can miss or overstate rain. Recent half hours are revised later. For warnings, use your national weather service.",
   "layer.rainfall-half-hourly.control.time.label": "Half hour shown",
   "layer.rainfall-half-hourly.control.time.description":
     "A few half hours have no data. If tiles fail to load, try another time.",
   "layer.rainfall.name": "Rainfall",
   "layer.rainfall.description":
-    "Satellite rain-rate estimate for the chosen day, 2 to 3 days late, to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
+    "Satellite rain-rate estimate for the chosen day, delayed by 2 to 3 days, to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
   "layer.rainfall.disclaimer":
-    "Not a forecast or a warning. A satellite estimate that can miss or overstate rain. For warnings, use your national weather service.",
+    "Not a forecast or for warnings. A satellite estimate, coarser than radar, that can miss or overstate rain. For warnings, use your national weather service.",
   "layer.rainfall.control.date.description":
     "A few days have no data. If tiles fail to load, try the day before or after.",
   "layer.sea-temperature-anomaly.name": "Sea temperature compared with normal",
@@ -838,11 +841,11 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.alreadyOpen": "{section} is open.",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
-    "No accounts or cookies. Place searches go to Photon (komoot) and Nominatim (OpenStreetMap). Tiles and layers come from their providers. Settings stay on this device.",
+    "No accounts or cookies. Text you type in search goes to Photon (komoot) for suggestions; Search sends it to Nominatim (OpenStreetMap). Tiles and layers come from their providers. Settings stay on this device.",
   "host.notes.pinLookup":
     "Sends the pin's position, to about 11 m, and this site's address as the referrer, to OpenStreetMap's Nominatim service.",
   "host.notes.routing":
-    "Only when you ask: the stops (the first, for a travel-time area), travel mode, your IP address and this site's address as referrer go to FOSSGIS's Valhalla service (OpenStreetMap data).",
+    "Only when you ask: the stops (the first, for a travel-time area), how you travel, your IP address and this site's address as referrer go to FOSSGIS's Valhalla service (OpenStreetMap data).",
   "host.credits.fixTheMap": "Fix the map",
   "host.credits.about": "About MapCairn",
   "host.title.map": "Interactive map",
@@ -893,7 +896,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "host.about.product": "About MapCairn, the SDK behind this map",
   "host.map.noScript": "The map needs JavaScript.",
   "host.map.summary":
-    "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, draw, measure and export shapes, compare basemaps and turn on open data layers.",
+    "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, measure distances and areas, draw and export shapes, compare basemaps and turn on open data layers.",
   // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
   "app.sheetTitle.layers": "Layers",
   "panels.mapStyle.title": "Map style",

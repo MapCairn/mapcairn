@@ -370,7 +370,7 @@ describe("the private help element", () => {
 
     const region = screen.getByTestId("sheet-section-help");
     const text =
-      "Aims for WCAG 2.2 AA. Every gesture also has a button or key.";
+      "MapCairn aims for WCAG 2.2 AA. Every gesture also has a button or keyboard shortcut.";
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(region.querySelector("a")).toBeNull();
     expect(region.textContent).not.toMatch(/@/);

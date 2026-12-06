@@ -135,7 +135,7 @@ describe("hintFor", () => {
   it("says how to add the next point for each mode", () => {
     expect(english(hintFor("polygon"))).toContain("Tap the map");
     expect(english(hintFor("circle"))).toBe(
-      "Tap the centre, then a point on the edge.",
+      "Tap the centre, then a point on the edge. Or use Add point.",
     );
     expect(english(hintFor("point"))).toContain("Tap the map");
   });
@@ -429,7 +429,7 @@ describe("describeShapeImport", () => {
     expect(
       english(describeShapeImport({ ok: false, refusal: "not-recognised" })),
     ).toBe(
-      "Not a readable shape file. Use GeoJSON, GPX, KML, WKT or CSV. Unzip a KMZ first.",
+      "This file is not a shape file. Use GeoJSON, GPX, KML, WKT or a CSV from this map. For a KMZ, unzip it and use the .kml.",
     );
     expect(
       english(describeShapeImport({ ok: false, refusal: "gpx-unreadable" })),

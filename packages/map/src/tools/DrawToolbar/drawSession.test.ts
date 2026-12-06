@@ -1165,7 +1165,7 @@ describe("createDrawSession", () => {
       ).toBeNull();
       expect(rig.snap().importFeedback?.kind).toBe("error");
       expect(rig.snap().importFeedback?.text).toContain(
-        "Not a readable shape file",
+        "This file is not a shape file",
       );
       expect(rig.spoken.at(-1)?.priority).toBe("assertive");
       await importFile(rig, {

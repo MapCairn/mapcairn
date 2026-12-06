@@ -597,7 +597,7 @@ describe("the private settings element", () => {
 
       expect(zoomSwitch()).toBe(screen.getByTestId("zoom-buttons-switch"));
       expect(zoomSwitch()).toHaveAccessibleDescription(
-        "On for mouse, off for touch.",
+        "Default: on for mouse, off for touch.",
       );
       expect(screen.getByTestId("zoom-buttons-switch-row")).toBeInTheDocument();
     });
@@ -651,7 +651,7 @@ describe("the private settings element", () => {
       await mountSettings({ options: { persistent: false } });
 
       const note = screen.getByTestId("settings-not-saved");
-      expect(note).toHaveTextContent("Changes are not saved.");
+      expect(note).toHaveTextContent("Changes are not kept on this device.");
       expect(note.tagName).toBe("P");
       expect(note.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
       expect(note.hasAttribute("aria-live")).toBe(false);
