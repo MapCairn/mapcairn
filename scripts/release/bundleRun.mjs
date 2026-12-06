@@ -437,7 +437,7 @@ async function readHostStyles(page) {
 /**
  * Draws and uses the private elements on a map with Settings: what each
  * `radiogroup` is made of, the Theme control's keys, and what the announcer
- * says after the map's shape is chosen.
+ * says after the map's shape is chosen in the Layers panel.
  *
  * @param {import("playwright-core").Page} page The leg's `parity.html`.
  * @returns {Promise<import("./bundleLeg.mjs").PrivateElementReading>}
@@ -464,6 +464,7 @@ async function readPrivateElements(page) {
   const checkedAfterArrow = await checked();
   await page.keyboard.press("Space");
   const checkedAfterSpace = await checked();
+  await page.getByRole("button", { name: "Layers" }).first().click();
   await page.getByRole("radio", { name: "Globe" }).click();
   const polite = '#map [role="status"][aria-live]';
   // An earlier message may still be in the region, so the wait is for this one.
