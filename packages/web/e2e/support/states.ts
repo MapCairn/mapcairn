@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 
-import type { MessageKey } from "@mapcairn/core";
 import { expect, type Page } from "@playwright/test";
 import type { MapPage } from "../pages/MapPage";
 import { filledPattern, namePattern } from "./language";
@@ -69,27 +68,16 @@ export const CREDITS_COLLAPSE_TIMEOUT_MS = 10_000;
 const CREDITS_FADE_CHECK_MS = 1_000;
 
 /**
- * Waits for the credits' first showing to start, or to be held. They begin
- * collapsed, before the map exists, so a collapsed button would otherwise pass
- * a check for "collapsed" too early. While the first-visit tour is on screen
- * the app holds the showing back and says so (`data-intro-held`); that counts
- * as settled, because the credits stay collapsed until the tour is answered,
- * the map is zoomed or moved, or the longest wait is over.
+ * Waits for the credits' first showing to start. They begin collapsed, before
+ * the map exists, so a collapsed button would otherwise pass a check for
+ * "collapsed" too early.
  */
 async function waitForCreditsIntro(mapPage: MapPage): Promise<void> {
-  await expect
-    .poll(
-      () =>
-        mapPage.page.evaluate(() => {
-          const credits = document.querySelector('[data-chrome="attribution"]');
-          return (
-            credits?.hasAttribute("data-intro-started") === true ||
-            credits?.hasAttribute("data-intro-held") === true
-          );
-        }),
-      { timeout: CREDITS_COLLAPSE_TIMEOUT_MS },
-    )
-    .toBe(true);
+  await expect(
+    mapPage.page.locator('[data-chrome="attribution"]'),
+  ).toHaveAttribute("data-intro-started", "true", {
+    timeout: CREDITS_COLLAPSE_TIMEOUT_MS,
+  });
 }
 
 /** Expects the button to say the credits are collapsed and the popover to be hidden. */
@@ -257,54 +245,6 @@ export async function leaveState(
       return;
   }
   await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
-}
-
-/**
- * The first-visit tour cards in the order a person meets them: the welcome
- * card, each step and the ending. See {@link advanceTourTo}.
- */
-export const TOUR_STATES = [
-  "welcome",
-  "step 1",
-  "step 2",
-  "step 3",
-  "ending",
-] as const;
-
-/** One of {@link TOUR_STATES}. */
-export type TourState = (typeof TOUR_STATES)[number];
-
-/** The button of the card before each state, which moves the tour on to it. */
-const TOUR_BUTTON_TO_REACH: Record<
-  Exclude<TourState, "welcome">,
-  MessageKey
-> = {
-  "step 1": "tools.tour.take",
-  "step 2": "tools.tour.next",
-  "step 3": "tools.tour.next",
-  ending: "tools.tour.finish",
-};
-
-/**
- * Moves the tour forward to the card for `state`, pressing the button of the
- * card before it. The tour only runs forward, so call this with each state of
- * {@link TOUR_STATES} in turn, from the welcome card of a first visit (the
- * `firstVisit` option); "welcome" itself changes nothing.
- */
-export async function advanceTourTo(
-  mapPage: MapPage,
-  state: TourState,
-): Promise<void> {
-  const card = mapPage.page.getByTestId("tour-card");
-  if (state !== "welcome") {
-    await card
-      .getByRole("button", {
-        name: mapPage.messages[TOUR_BUTTON_TO_REACH[state]],
-        exact: true,
-      })
-      .click();
-  }
-  await expect(card).toBeVisible();
 }
 
 /**

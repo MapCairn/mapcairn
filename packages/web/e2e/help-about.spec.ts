@@ -67,12 +67,13 @@ test.describe("the About block in Help", () => {
       name: "About MapCairn, the SDK behind this map",
     });
     const link = about.getByRole("link", { name: /source code and licence/ });
-    // The tour button is the last control in Help before the About block.
-    const tourButton = mapPage.page
-      .getByTestId("sheet-section-help")
-      .getByRole("button", { name: "Take the tour" });
-    await tourButton.focus();
-    await expect(tourButton).toBeFocused();
+    // Help's own topics hold no control, so the one before the About block is
+    // the privacy link at the end of Settings.
+    const privacy = mapPage.sheet.getByRole("link", {
+      name: "Read the privacy policy",
+    });
+    await privacy.focus();
+    await expect(privacy).toBeFocused();
     await mapPage.page.keyboard.press("Tab");
     await expect(home).toBeFocused();
     await mapPage.page.keyboard.press("Tab");
@@ -80,7 +81,7 @@ test.describe("the About block in Help", () => {
     await mapPage.page.keyboard.press("Shift+Tab");
     await expect(home).toBeFocused();
     await mapPage.page.keyboard.press("Shift+Tab");
-    await expect(tourButton).toBeFocused();
+    await expect(privacy).toBeFocused();
     for (const target of [home, link]) {
       await target.focus();
       const ring = await target.evaluate((element) => {
