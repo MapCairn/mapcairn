@@ -83,6 +83,7 @@ Pages bind Ctrl+K widely and it is not among the keys a page cannot override, bu
 | Map style    | One per basemap: chooses it. The current one has `detail` "Current"                 | the basemap's own name                                                                                                       |
 | Theme, Units | Light, Dark, System; Metric, Imperial. The current choice has `detail` "Current"    | `settings.theme.*`, `settings.units.*`, with the group titles `settings.theme.label` and `settings.units.label`              |
 | Map shape    | Flat, Globe, with the current one marked                                            | `settings.mapShape.*`. It follows the `"layers"` tool, where plan 0021 moves Map shape, not `"settings"`                     |
+| Shapes       | One per finished drawn shape: selects it, opens Draw on it and shows it on the map  | the shape's own label; the group title is `tools.draw.shapesLabel`. It follows the `"draw"` tool                             |
 
 The group title is matched too, so "theme" finds all three theme commands. A layer that failed to load is disabled with `palette.unavailable.layer`. Keywords are written in the language in use by the registrant. Save image is not in the first version: its action is private to the panel binding, and the Layers panel keeps it. If Locate me's action is private to the end stack too, it joins Save image as a later addition; step 3 names the handle it needs.
 
