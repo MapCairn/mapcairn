@@ -344,6 +344,36 @@ describe("the Map style row", () => {
       element.querySelector('[data-testid="sheet-content"]'),
     );
   });
+
+  it("opens on arrival when asked before the content has drawn for the first time", async () => {
+    const element = document.createElement(
+      defineSheetContent(),
+    ) as SheetContentElement;
+    element.idPrefix = "sheet-1";
+    element.messages = ENGLISH_MESSAGES;
+    element.announce = vi.fn();
+    element.parts = { basemap: basemapPart(), pin: pinPart() };
+    document.body.append(element);
+    element.arrive("basemap");
+    await element.updateComplete;
+    await element.updateComplete;
+
+    expect(detailsOf(element).open).toBe(true);
+    expect(summaryOf(element)).toHaveFocus();
+    expect(scrollIntoView.mock.contexts[0]).toBe(
+      element.querySelector('[data-testid="sheet-content"]'),
+    );
+  });
+
+  it("stays collapsed when the sheet arrives at another section", async () => {
+    const element = await draw({ basemap: basemapPart(), pin: pinPart() });
+
+    element.arrive("pin");
+    await element.updateComplete;
+    await element.updateComplete;
+
+    expect(detailsOf(element).open).toBe(false);
+  });
 });
 
 describe("arriving at a section", () => {

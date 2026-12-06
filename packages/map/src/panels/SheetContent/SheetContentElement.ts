@@ -9,7 +9,7 @@ import { ComposedElements } from "../../lit/composedElements";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import type { Announce } from "../../ui/LiveRegion/announcer";
 import {
-  type BasemapPickerElement,
+  BasemapPickerElement,
   defineBasemapPicker,
 } from "../BasemapPicker/BasemapPickerElement";
 import { createBasemapBinding } from "../BasemapPicker/basemapBinding";
@@ -125,6 +125,8 @@ export class SheetContentElement extends PrivateElement {
   readonly #drawn = new Set<SheetPartName>();
   /** How many moves to a section have been asked for. */
   #moves = 0;
+  /** Whether the Map style row is asked to open when the picker is next drawn. */
+  #openBasemap = false;
 
   constructor() {
     super();
@@ -151,12 +153,11 @@ export class SheetContentElement extends PrivateElement {
     const held = this.ownerDocument.activeElement;
     this.#moves += 1;
     const move = this.#moves;
-    // Its tiles are inside the Map style row, so the row opens to be arrived at.
-    const picker = this.#bound.get("basemap")?.element as
-      | BasemapPickerElement
-      | undefined;
-    if (section === "basemap" && picker !== undefined) {
-      picker.open = true;
+    // Its tiles are inside the Map style row, so the row opens to be arrived at,
+    // whether the picker is drawn yet or not: the next draw applies the request.
+    if (section === "basemap") {
+      this.#openBasemap = true;
+      this.requestUpdate();
     }
     void this.updateComplete.then(() => {
       // A move asked for since takes this one's place, and content that has
@@ -216,6 +217,9 @@ export class SheetContentElement extends PrivateElement {
     this.#composed.begin();
     this.#drawn.clear();
     const drawn = this.#draw();
+    if (this.messages !== null) {
+      this.#openBasemap = false;
+    }
     this.#composed.end();
     this.#release();
     return drawn;
@@ -255,6 +259,9 @@ export class SheetContentElement extends PrivateElement {
     const kind = PART_KINDS[name];
     const element = this.#composed.take<PartElements[Name]>(name, kind.define);
     element.className = elementHost;
+    if (element instanceof BasemapPickerElement && this.#openBasemap) {
+      element.open = true;
+    }
     let bound = this.#bound.get(name);
     if (bound?.element !== element) {
       bound = {
