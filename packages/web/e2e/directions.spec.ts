@@ -436,11 +436,10 @@ for (const viewport of VIEWPORTS) {
       test("Draw and Directions take turns, and the pin keeps the panel open", async ({
         page,
         mapPage,
-        isMobile,
       }) => {
         test.skip(
-          isMobile,
-          "On a phone the open sheet takes the bar's place, so Draw cannot be pressed over Directions.",
+          viewport.name === "bottom sheet",
+          "In the bottom sheet the open sheet takes the bar's place, so Draw cannot be pressed over Directions.",
         );
         await mapPage.goto(START);
         await openDirections(mapPage);

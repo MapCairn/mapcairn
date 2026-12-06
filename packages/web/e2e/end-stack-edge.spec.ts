@@ -32,7 +32,7 @@ test.describe("the end stack's edge", () => {
     page,
     mapPage,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 150 });
+    await page.setViewportSize({ width: 1440, height: 120 });
     await mapPage.goto();
     const stack = page.getByTestId("end-stack");
     await expect(stack).not.toHaveAttribute("data-scroll-more", "none");
