@@ -253,14 +253,13 @@ test("credits stay a gap clear of search and the capped draw toolbar with 150 pe
  * The bar of tool buttons with large text, and with a layer on: nothing
  * overlaps, leaves the screen or is covered, and the Layers button stays
  * operable. The `af-*` projects run these in Afrikaans, whose labels are
- * longer. A short landscape screen is checked at 125 percent: a label is never
- * split inside a word, so at 150 percent in Afrikaans, and at 200 percent in
- * English, its 390 px have no room for the search pill, the bar and the bottom
- * row together, and the bar gives way to the row (DESIGN.md, "Layout and slots").
+ * longer. A short landscape screen has no room for the search pill, the bar
+ * and the bottom row together at 200 percent, so the bar scrolls inside the
+ * room it has (`bar-short-landscape.spec.ts`; DESIGN.md, "Layout and slots").
  */
 for (const { viewport, textSize } of [
   { viewport: { width: 320, height: 568 }, textSize: "200%" },
-  { viewport: { width: 844, height: 390 }, textSize: "125%" },
+  { viewport: { width: 844, height: 390 }, textSize: "200%" },
 ] as const) {
   test(`the bar stays clear and operable with ${textSize} text at ${viewport.width}x${viewport.height}`, async ({
     page,
