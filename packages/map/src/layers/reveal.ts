@@ -191,6 +191,22 @@ export function fitPadding(geometry: RevealGeometry): Padding {
 }
 
 /**
+ * Fits the map to a box, as a route or imported shapes are shown: clear of the
+ * sheet or side panel and of the search pill and the end stack, and no closer
+ * than {@link FIT_MAX_ZOOM}, so a single point keeps its surroundings.
+ */
+export function fitClearOfChrome(
+  map: Pick<RevealMap, "fitBounds">,
+  bounds: Bounds,
+  geometry: RevealGeometry,
+): void {
+  map.fitBounds(bounds, {
+    maxZoom: FIT_MAX_ZOOM,
+    padding: fitPadding(geometry),
+  });
+}
+
+/**
  * The closest "Show on map" zooms out to: far enough to see the region.
  *
  * @internal

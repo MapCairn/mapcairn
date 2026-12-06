@@ -2,8 +2,7 @@
 // Copyright MapCairn contributors
 import type { Bounds, UnitSystem, WktAxisOrder } from "@mapcairn/core";
 import {
-  FIT_MAX_ZOOM,
-  fitPadding,
+  fitClearOfChrome,
   type RevealGeometry,
   type RevealMap,
 } from "../../layers/reveal";
@@ -51,16 +50,8 @@ export function createShapesBinding(): PartBinding<
       const { shapes, selection, feedback, importFeedback } = draw;
       const selectedId = selection?.shapeId ?? null;
       const fitTo = (bounds: Bounds | null) => {
-        if (bounds) {
-          map?.fitBounds(bounds, {
-            maxZoom: FIT_MAX_ZOOM,
-            padding: fitPadding({
-              layout: geometry.layout,
-              viewport: geometry.viewport,
-              panelEdge: geometry.panelEdge,
-              direction: geometry.direction,
-            }),
-          });
+        if (bounds && map) {
+          fitClearOfChrome(map, bounds, geometry);
         }
       };
       section.headingId = headingId;

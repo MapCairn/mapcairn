@@ -49,3 +49,10 @@ export const MAP_SHAPE_GROUP: PaletteGroup = {
   title: "settings.mapShape.label",
   order: 5,
 };
+
+/** One command for each finished drawn shape. */
+export const SHAPES_GROUP: PaletteGroup = {
+  id: "shapes",
+  title: "tools.draw.shapesLabel",
+  order: 6,
+};
