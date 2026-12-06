@@ -77,11 +77,14 @@ test.describe("the engine's worker", () => {
         }),
       }),
     );
+    // Listen before navigating: the map starts on page load, and a response
+    // that arrives before the listener exists would never be seen.
+    const spriteIn = page.waitForResponse(SPRITE_PATTERN);
     await page.goto("/map", { waitUntil: "domcontentloaded" });
     // The style document and its sprite are in, so the adapter knows the style
     // loaded, and the map is still busy: with no worker, the style's sources
     // never load and the engine never fires `load`.
-    await page.waitForResponse(SPRITE_PATTERN);
+    await spriteIn;
 
     // Now fail the worker. The engine fires a source-less `error` event whose
     // message `engineErrors.ts` matches, so the mount fails with the page's
