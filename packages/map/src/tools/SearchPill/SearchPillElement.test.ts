@@ -1049,6 +1049,54 @@ describe("the private search pill element", () => {
     });
   });
 
+  describe("a request from outside", () => {
+    it("fills the box, searches as Enter would and reports the request taken", async () => {
+      const { element, services, onSelect } = await mountPill();
+      services.fakes.search.setDefaultResults([CAPE_TOWN]);
+      const taken: number[] = [];
+      element.onRequestTaken = (id) => taken.push(id);
+
+      element.request = { id: 4, text: "cape" };
+      await settle(element);
+      await settle(element);
+
+      expect(onSelect).toHaveBeenCalledWith(CAPE_TOWN);
+      expect(input().value).toBe("Cape Town");
+      expect(taken).toEqual([4]);
+    });
+
+    it("acts on each request once, however often the box is drawn", async () => {
+      const { element, services } = await mountPill();
+      services.fakes.search.setDefaultResults([CAPE_TOWN, CAPRICORN]);
+      const taken: number[] = [];
+      element.onRequestTaken = (id) => taken.push(id);
+
+      element.request = { id: 7, text: "cap" };
+      await settle(element);
+      await settle(element);
+      element.request = { id: 7, text: "cap" };
+      element.requestUpdate();
+      await settle(element);
+      await settle(element);
+
+      expect(taken).toEqual([7]);
+      expect(services.fakes.search.searchCalls).toHaveLength(1);
+    });
+
+    it("does nothing when the box has left the page before it can act", async () => {
+      const { element, services } = await mountPill();
+      const taken: number[] = [];
+      element.onRequestTaken = (id) => taken.push(id);
+
+      element.request = { id: 9, text: "cape" };
+      element.remove();
+      await settle(element);
+
+      expect(taken).toEqual([]);
+      expect(services.fakes.search.searchCalls).toHaveLength(0);
+    });
+  });
+
   describe("a search that finds one place", () => {
     it("goes to it on Enter: the host is told, the box shows its name and no list opens", async () => {
       const { element, services, onSelect } = await mountPill();

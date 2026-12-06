@@ -70,7 +70,7 @@ describe("openPalette on a mounted map", () => {
         [...element.querySelectorAll('[role="option"]')].map(
           (option) => option.textContent,
         ),
-      ).toEqual([expect.stringContaining("Go north")]),
+      ).toContainEqual(expect.stringContaining("Go north")),
     );
   });
 

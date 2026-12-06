@@ -52,17 +52,18 @@ test.describe("command palette dialog", () => {
     expect(
       await palette.dialog.evaluate((dialog) => dialog.matches(":modal")),
     ).toBe(true);
-    await expect(palette.options).toHaveCount(5);
     await expect(palette.options.first()).toHaveAttribute(
       "aria-selected",
       "true",
     );
+    for (const name of ["Tools", "Map style", "Page", "Page look"]) {
+      await expect(
+        palette.dialog.getByRole("group", { name, exact: true }),
+      ).toBeVisible();
+    }
     await expect(
-      palette.dialog.getByRole("group", { name: "Tools" }),
-    ).toBeVisible();
-    await expect(
-      palette.dialog.getByRole("group", { name: "Map style" }),
-    ).toBeVisible();
+      palette.options.filter({ hasText: "Page midnight" }),
+    ).toHaveCount(1);
   });
 
   test("makes the page behind it inert, so Tab never reaches it", async ({
@@ -112,8 +113,8 @@ test.describe("command palette dialog", () => {
     );
     await expect(palette.dialog).toBeVisible();
     await expect(palette.input).toBeFocused();
-    await page.keyboard.type("dark");
-    await expect(palette.options).toHaveCount(1);
+    await page.keyboard.type("page midnight");
+    await expect(palette.options).toHaveCount(2);
 
     await page.keyboard.press("Escape");
 
@@ -138,13 +139,14 @@ test.describe("command palette dialog", () => {
       "aria-activedescendant",
       (await palette.options.nth(1).getAttribute("id")) ?? "",
     );
-    await page.keyboard.type("dark");
-    await expect(palette.options).toHaveCount(1);
-    await expect(palette.options.first()).toContainText("Dark");
+    await page.keyboard.type("page midnight");
+    await expect(palette.options).toHaveCount(2);
+    await expect(palette.options.first()).toContainText("Page midnight");
     await page.keyboard.press("Control+a");
     await page.keyboard.type("zzzz");
-    await expect(palette.options).toHaveCount(0);
-    await expect(palette.dialog.getByTestId("palette-empty")).toBeVisible();
+    await expect(palette.options).toHaveCount(1);
+    await expect(palette.options.first()).toContainText("Search for zzzz");
+    await expect(palette.dialog.getByTestId("palette-empty")).toBeHidden();
   });
 
   test("runs the active command on Enter, after the dialog has closed and focus has returned", async ({
@@ -154,11 +156,11 @@ test.describe("command palette dialog", () => {
     await palette.goto();
     await palette.open();
 
-    await page.keyboard.type("settings");
+    await page.keyboard.type("page settings");
     await page.keyboard.press("Enter");
 
     await expect(palette.dialog).toBeHidden();
-    await expect(palette.map).toHaveAttribute("data-ran", "Open Settings");
+    await expect(palette.map).toHaveAttribute("data-ran", "Page settings");
     await expect(palette.opener).toBeFocused();
   });
 
@@ -195,7 +197,7 @@ test.describe("command palette dialog", () => {
 
     // Playwright waits for an `aria-disabled` control to be enabled, so the
     // click is forced: a person can tap the row, and the dialog must answer.
-    await palette.options.filter({ hasText: "Locate me" }).click({
+    await palette.options.filter({ hasText: "Page locate" }).click({
       force: true,
     });
 
@@ -209,10 +211,50 @@ test.describe("command palette dialog", () => {
     await palette.goto();
     await palette.open();
 
-    await palette.options.filter({ hasText: "Light" }).click();
+    await palette.options.filter({ hasText: "Page daylight" }).click();
 
     await expect(palette.dialog).toBeHidden();
-    await expect(palette.map).toHaveAttribute("data-ran", "Light");
+    await expect(palette.map).toHaveAttribute("data-ran", "Page daylight");
+  });
+
+  test("runs one of the SDK's own commands, which opens the panel it names", async ({
+    page,
+  }) => {
+    const palette = new PalettePage(page);
+    await palette.goto();
+    await palette.open();
+
+    await page.keyboard.type("open settings");
+    await expect(palette.options.first()).toContainText("Open Settings");
+    await page.keyboard.press("Enter");
+
+    await expect(palette.dialog).toBeHidden();
+    await expect(
+      page.getByRole("heading", { name: "Settings and help", level: 2 }),
+    ).toBeVisible();
+  });
+
+  test("sends nothing while a person types, then hands the text to the search box when the Search row is chosen", async ({
+    page,
+  }) => {
+    const palette = new PalettePage(page);
+    await palette.goto();
+    await palette.open();
+    const requests: string[] = [];
+    page.on("request", (request) => requests.push(request.url()));
+
+    await page.keyboard.type("Cape Town", { delay: 20 });
+    await expect(palette.options.last()).toContainText("Search for Cape Town");
+    await expect(palette.live).not.toHaveText("");
+    expect(requests).toEqual([]);
+
+    await page.keyboard.press("Enter");
+
+    await expect(palette.dialog).toBeHidden();
+    await expect(page.getByTestId("location-search-input")).toHaveValue(
+      "Cape Town",
+    );
+    await expect(page.getByTestId("location-search-input")).toBeFocused();
   });
 
   test("does not run a command that cannot run, and says why", async ({
@@ -222,7 +264,7 @@ test.describe("command palette dialog", () => {
     await palette.goto();
     await palette.open();
 
-    await page.keyboard.type("locate");
+    await page.keyboard.type("page locate");
     await page.keyboard.press("Enter");
 
     await expect(palette.dialog).toBeVisible();
@@ -279,23 +321,25 @@ test.describe("command palette dialog", () => {
     await palette.goto();
     await palette.open();
 
-    await expect(palette.live).toHaveText("5 results");
-    await page.keyboard.type("dark");
-    await expect(palette.live).toHaveText("1 result");
+    const total = await palette.options.count();
+    await expect(palette.live).toHaveText(`${total} results`);
+    await page.keyboard.type("page midnight");
+    await expect(palette.live).toHaveText("2 results");
   });
 
   test("opens again after closing, with an empty field", async ({ page }) => {
     const palette = new PalettePage(page);
     await palette.goto();
     await palette.open();
-    await page.keyboard.type("dark");
+    const total = await palette.options.count();
+    await page.keyboard.type("page midnight");
     await page.keyboard.press("Escape");
     await expect(palette.dialog).toBeHidden();
 
     await palette.open();
 
     await expect(palette.input).toHaveValue("");
-    await expect(palette.options).toHaveCount(5);
+    await expect(palette.options).toHaveCount(total);
   });
 
   for (const viewport of VIEWPORTS) {

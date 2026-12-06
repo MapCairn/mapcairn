@@ -12,6 +12,9 @@ import {
 } from "@mapcairn/core";
 import { createMapController } from "../controller/createMapController";
 import { createIdFactory } from "../ids/idFactory";
+import { createDataLayersReader } from "../layers/dataLayersReader";
+import { createSdkCommandSource } from "../palette/sdkCommands/sdkCommands";
+import { activeMessages } from "../services/activeMessageSource";
 import { createBasemapAvailabilityStore } from "../services/basemapAvailabilityStore";
 import { startTheme } from "../services/startTheme";
 import { createAdapterTap } from "./adapterTap";
@@ -19,7 +22,7 @@ import { closeOnEscape } from "./closeOnEscape";
 import { keepContainerLanguage } from "./containerLanguage";
 import type { MapDefaults } from "./defaults";
 import { createInterfaceBridge } from "./interfaceBridge";
-import { wireInterface } from "./interfaceWiring";
+import { READ_LANGUAGE, wireInterface } from "./interfaceWiring";
 import { buildLayers } from "./layers";
 import { MountMapError } from "./MountMapError";
 import { createMountedMap } from "./mountedMap";
@@ -187,7 +190,23 @@ export function mountMapCairn(
   });
   const basemapAvailability = createBasemapAvailabilityStore();
   const ids = createIdFactory();
+  const layersReader = createDataLayersReader(sessions.layers);
+  // The element's registry outlives this mount, so the source goes with it.
+  const stopSdkCommands = commands.register(
+    "sdk",
+    createSdkCommandSource({
+      tools: valid.tools,
+      controller,
+      layers: () => layersReader.read(READ_LANGUAGE),
+      basemaps: valid.basemaps,
+      settings: services.settings,
+      locate: sessions.locate,
+      announce: sessions.announce,
+      messages: () => activeMessages(services, messageStore.getState()),
+    }),
+  );
   const letGo = () => {
+    stopSdkCommands();
     basemapAvailability.dispose();
     sessions.dispose();
     controller.dispose();

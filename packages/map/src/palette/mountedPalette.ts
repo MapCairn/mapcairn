@@ -17,6 +17,8 @@ export interface MountedPaletteInputs {
   readonly readCommands: () => readonly PaletteCommand[];
   /** Puts focus on the map, for when the control the dialog was opened from has gone. */
   readonly focusMap: () => void;
+  /** Hands text to the search box, or undefined when the page has none, which leaves the dialog without a Search row. */
+  readonly searchFor: ((text: string) => void) | undefined;
   /** The catalogue in use. */
   readonly messages: MessageCatalogue;
 }
@@ -47,6 +49,7 @@ export function createMountedPalette(
     target.messages = messages;
     target.readCommands = inputs.readCommands;
     target.focusMap = inputs.focusMap;
+    target.searchFor = inputs.searchFor;
   };
 
   return {

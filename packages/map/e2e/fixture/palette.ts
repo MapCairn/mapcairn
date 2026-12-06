@@ -13,8 +13,8 @@ import { createFakeServices, type PaletteGroup } from "@mapcairn/core";
 import { defineMapCairnElement, type MapCairnMapElement } from "../../src";
 import * as styles from "./palette.css";
 
-const TOOLS: PaletteGroup = { id: "tools", title: "Tools", order: 0 };
-const STYLE: PaletteGroup = { id: "style", title: "Map style", order: 1 };
+const TOOLS: PaletteGroup = { id: "page", title: "Page", order: 20 };
+const STYLE: PaletteGroup = { id: "look", title: "Page look", order: 21 };
 
 defineMapCairnElement();
 const element = document.createElement("mapcairn-map") as MapCairnMapElement;
@@ -30,27 +30,38 @@ function ran(title: string): () => void {
 }
 
 element.registerCommands(() => [
-  { id: "layers", title: "Open Layers", group: TOOLS, run: ran("Open Layers") },
+  { id: "layers", title: "Page layers", group: TOOLS, run: ran("Page layers") },
   {
     id: "settings",
-    title: "Open Settings",
+    title: "Page settings",
     group: TOOLS,
     detail: "Opens",
-    run: ran("Open Settings"),
+    run: ran("Page settings"),
   },
   {
     id: "locate",
-    title: "Locate me",
+    title: "Page locate",
     group: TOOLS,
     unavailableReason: () => "Location is not available here.",
-    run: ran("Locate me"),
+    run: ran("Page locate"),
   },
-  { id: "light", title: "Light", group: STYLE, run: ran("Light") },
-  { id: "dark", title: "Dark", group: STYLE, detail: "On", run: ran("Dark") },
+  {
+    id: "light",
+    title: "Page daylight",
+    group: STYLE,
+    run: ran("Page daylight"),
+  },
+  {
+    id: "dark",
+    title: "Page midnight",
+    group: STYLE,
+    detail: "On",
+    run: ran("Page midnight"),
+  },
 ]);
 
 /** `?rows=40` adds that many more commands, enough to need a scrolling list. */
-const MORE: PaletteGroup = { id: "more", title: "More", order: 2 };
+const MORE: PaletteGroup = { id: "more", title: "More", order: 22 };
 const extra = Number(new URLSearchParams(location.search).get("rows") ?? 0);
 element.registerCommands(() =>
   Array.from({ length: extra }, (_, index) => ({

@@ -40,6 +40,7 @@ import {
   rowIdsOf,
   stepActiveId,
 } from "./paletteRows";
+import { SEARCH_ROW_ID, type SearchRow, searchRowOf } from "./paletteSearch";
 
 /** How long the query must stay as it is before the count of rows is announced. */
 export const PALETTE_ANNOUNCE_DELAY_MS = 500;
@@ -133,6 +134,12 @@ export class PaletteElement extends PrivateElement {
   readCommands: () => readonly PaletteCommand[] = () => [];
   /** Puts focus on the map, for when the control the dialog was opened from has gone. */
   focusMap: () => void = () => {};
+  /**
+   * Hands text to the search box, which searches for it. Without it the dialog
+   * has no Search row. The dialog calls it only when the row is chosen, so
+   * typing sends nothing.
+   */
+  searchFor: ((text: string) => void) | undefined = undefined;
 
   readonly #id = `${this.localName}-${++palettes}`;
   #shown = false;
@@ -262,6 +269,7 @@ export class PaletteElement extends PrivateElement {
         <div
           id=${listboxId}
           role="listbox"
+          tabindex="-1"
           aria-label=${content.inputLabel}
           class=${listboxClass}
           data-testid="palette-list"
@@ -334,10 +342,30 @@ export class PaletteElement extends PrivateElement {
 
   #view(): View {
     const groups = this.#shown
-      ? paletteGroupsOf(this.readCommands(), this.messages, this.#query)
+      ? paletteGroupsOf(
+          this.readCommands(),
+          this.messages,
+          this.#query,
+          this.#searchRow(),
+        )
       : [];
-    const ids = rowIdsOf(groups);
-    return { groups, ids, activeId: activeIdAfter(this.#activeId, ids) };
+    return {
+      groups,
+      ids: rowIdsOf(groups),
+      activeId: activeIdAfter(this.#activeId, groups),
+    };
+  }
+
+  /** The row that hands the field's text to the search box, if there is one for it. */
+  #searchRow(): SearchRow | undefined {
+    return searchRowOf(this.#query, this.messages, this.searchFor);
+  }
+
+  /** The command a row stands for now: a registered one, or the Search row. */
+  #commandOf(id: string): PaletteCommand | undefined {
+    return id === SEARCH_ROW_ID
+      ? this.#searchRow()?.command
+      : this.readCommands().find((entry) => entry.id === id);
   }
 
   /** Shows the modal with focus in the field, and the list drawn. */
@@ -398,7 +426,7 @@ export class PaletteElement extends PrivateElement {
    * command runs after its `close` event.
    */
   #runRow(id: string): void {
-    const command = this.readCommands().find((entry) => entry.id === id);
+    const command = this.#commandOf(id);
     if (command === undefined) {
       this.#say(this.content.noResults);
       this.requestUpdate();

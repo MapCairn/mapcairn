@@ -131,6 +131,15 @@ describe("opening the dialog", () => {
     expect(palette.element.isOpen).toBe(true);
   });
 
+  it("keeps the list out of the tab order, so a list long enough to scroll is not a stop of its own", async () => {
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+
+    expect(screen.getByTestId("palette-list").getAttribute("tabindex")).toBe(
+      "-1",
+    );
+  });
+
   it("lists the commands in groups named by their titles, with the first row active", async () => {
     const palette = await made([
       command("a", "Open Layers"),
