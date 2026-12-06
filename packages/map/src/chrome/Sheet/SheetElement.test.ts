@@ -162,6 +162,8 @@ describe("the private sheet element", () => {
     expect(element.shadowRoot).toBeNull();
     expect(dialog).toHaveAttribute("id", "map-options-sheet");
     expect(dialog).toHaveAttribute("data-chrome", "sheet");
+    // The map key's CSS hides the key by this pair of attributes.
+    expect(dialog).toHaveAttribute("data-state", "open");
     expect(dialog).toHaveAttribute("data-detent", "half");
     expect(dialog).not.toHaveAttribute("aria-modal");
     expect(dialog).not.toHaveAttribute("inert");
