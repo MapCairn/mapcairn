@@ -124,7 +124,7 @@ describe("the whole of services", () => {
     element.services = hostServices({ layers: layerCatalogue() });
     document.body.append(element);
     await settle();
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     await vi.waitFor(() =>
       expect(
         element.querySelector(
@@ -141,7 +141,7 @@ describe("the whole of services", () => {
     element.layers = [SAMPLE_TILE_LAYER];
     document.body.append(element);
     await settle();
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     await vi.waitFor(() =>
       expect(
         element.querySelector(`[data-testid="layer-${SAMPLE_TILE_LAYER.id}"]`),

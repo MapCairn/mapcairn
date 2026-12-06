@@ -14,6 +14,7 @@ import { searchPillContent } from "../../tools/SearchPill/searchPillContent";
 import { creditsContent } from "../Attribution/creditsContent";
 import { endStackContent } from "../EndStack";
 import { createFocusTargets, type FocusTargets } from "../focusTargets";
+import { toolBarContent } from "../ToolBar";
 import type { ChromePartProps } from "./chromePart";
 import type { ChromeSession, ChromeState } from "./chromeSession";
 import { createChromeSession } from "./chromeSession";
@@ -84,12 +85,20 @@ export const endStack: NonNullable<ChromePartProps["endStack"]> = {
   availableHeight: 600,
   bearing: 0,
   onResetBearing: () => {},
-  mapOptionsControls: "sheet",
-  onMapOptions: () => {},
+  onLocate: () => {},
   canZoomIn: true,
   canZoomOut: true,
   onZoomIn: () => {},
   onZoomOut: () => {},
+};
+
+export const bar: NonNullable<ChromePartProps["bar"]> = {
+  focus,
+  content: toolBarContent(messages, "Toolbar"),
+  layers: { open: false, controls: "sheet", onToggle: () => {} },
+  directions: { open: false, controls: "sheet", onToggle: () => {} },
+  draw: { open: false, onToggle: () => {} },
+  settings: { open: false, controls: "sheet", onToggle: () => {} },
 };
 
 export const readout: NonNullable<ChromePartProps["bottomStart"]> = {
@@ -246,6 +255,7 @@ export function everyPart(
     mainLandmark: true,
     tourSide: "start",
     topStart: search,
+    bar,
     endStack,
     sheet,
     mapKey,

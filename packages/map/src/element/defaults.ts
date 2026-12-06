@@ -22,7 +22,7 @@ export interface MapServicesInput {
   readonly provided: Partial<Services>;
   /** The basemaps offered. */
   readonly basemaps: BasemapCatalogue;
-  /** The layers a person can turn on, empty without the Map options tool. */
+  /** The layers a person can turn on, empty without the Layers tool. */
   readonly layers: LayerCatalogue;
   /** The languages offered, when there is a choice. */
   readonly languages: LanguageCatalogue | undefined;

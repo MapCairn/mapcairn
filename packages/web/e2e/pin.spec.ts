@@ -67,14 +67,14 @@ test.describe("pin", () => {
   }) => {
     await page.clock.install();
     await mapPage.goto(START);
-    await mapPage.host.click({ position: { x: 100, y: 120 } });
+    await mapPage.host.click({ position: { x: 100, y: 300 } });
     // Run the clock past a long press, so a press the click failed to end
     // would have dropped its pin by now.
     await page.clock.runFor(LONG_PRESS_DELAY_MS + TIMER_SLACK_MS);
     await settleFrames(page);
     await expect(mapPage.pinMarker).toHaveCount(0);
 
-    await mapPage.host.click({ button: "right", position: { x: 100, y: 120 } });
+    await mapPage.host.click({ button: "right", position: { x: 100, y: 300 } });
     await expect(mapPage.pinMarker).toBeVisible();
     await expect(mapPage.pinCard).toBeVisible();
   });
@@ -320,7 +320,7 @@ test.describe("pin", () => {
     ["P", (mapPage: MapPage) => mapPage.page.keyboard.press("p")],
     [
       "a long press low down",
-      (mapPage: MapPage) => mapPage.longPress(120, 700),
+      (mapPage: MapPage) => mapPage.longPress(120, 600),
     ],
   ] as const) {
     test(`a pin dropped by ${how} on a phone is not left under the sheet it opens`, async ({

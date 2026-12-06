@@ -2,12 +2,12 @@
 
 title: Add a data layer
 sidebar_label: Add a data layer
-description: Describe a raster tile layer as data, give it to the map element and turn it on from Map options or from your page.
+description: Describe a raster tile layer as data, give it to the map element and turn it on from Layers or from your page.
 ---
 
 # Add a data layer
 
-Add a raster tile layer to the map from [Get started](../get-started.md): defined as data, listed in Map options with a switch and an opacity control, turned on from a button of your own too, with its credit in the corner of the map.
+Add a raster tile layer to the map from [Get started](../get-started.md): defined as data, listed in Layers with a switch and an opacity control, turned on from a button of your own too, with its credit in the corner of the map.
 
 The code uses the [`TileLayerDefinition`](../api/core/TileLayerDefinition.md) type, [`emptyLayerCatalogue`](../api/core/emptyLayerCatalogue.md) and the element's [`layersState`](../api/map/MapLayersState.md) and `setLayerEnabled`. This page describes the element, which is in `0.3.0`.
 
@@ -83,7 +83,7 @@ The element checks every definition when it draws and refuses the list with one 
 
 ## Turn it on
 
-Layers appear in the sheet that Map options opens, each with a switch, a legend and the controls its definition names. Every layer starts off. Open Map options, turn on "Example overlay" and the overlay draws over the basemap. Its opacity control is in the same list.
+Layers appear in the sheet that Layers opens, each with a switch, a legend and the controls its definition names. Every layer starts off. Open Layers, turn on "Example overlay" and the overlay draws over the basemap. Its opacity control is in the same list.
 
 The page can turn a layer on or off too, as the switch does. `setLayerEnabled(id, enabled)` is on the element, and does nothing until the element has drawn its map. `layersState` is a store of which layers the map offers and whether each is on; read it with `getState()` and listen with `subscribe(listener)`. This function keeps a button of your own in step with one layer and turns the layer on or off when the button is pressed:
 

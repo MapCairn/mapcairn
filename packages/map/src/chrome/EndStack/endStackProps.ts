@@ -3,17 +3,7 @@
 import type { FocusTargets } from "../focusTargets";
 import type { EndStackContent } from "./endStackContent";
 
-/** The Directions button, shown only when the host offers directions. */
-export interface EndStackDirections {
-  /** The directions panel is open. */
-  readonly active: boolean;
-  /** The id of the sheet or panel that Directions opens. */
-  readonly controls: string;
-  /** Opens the directions panel, or closes it when `active`. */
-  readonly onToggle: () => void;
-}
-
-/** What the end stack is told: its focus targets, the words it shows and the map and chrome state it reflects. The stack reads neither the services nor the map. */
+/** What the end stack is told: its focus targets, the words it shows and the map and chrome state it reflects. The tools that open a panel are in the bar (`ToolBarProps`). The stack reads neither the services nor the map. */
 export interface EndStackProps {
   /**
    * The chrome's focus targets, where the buttons that open surfaces register
@@ -42,34 +32,6 @@ export interface EndStackProps {
   readonly bearing: number;
   /** Turns the map back to north. The compass button that calls it is shown only while the bearing is not zero. */
   readonly onResetBearing: () => void;
-  /**
-   * The sheet or panel that Map options opens is the open surface. False
-   * while Settings is open, and while a pin card or Directions is shown in the
-   * sheet.
-   */
-  readonly mapOptionsOpen?: boolean;
-  /** The id of the sheet or panel that Map options opens. Without it the button sets no `aria-controls`. */
-  readonly mapOptionsControls?: string;
-  /** Opens or closes the Map options sheet or panel. Leaving it out hides the Map options button. */
-  readonly onMapOptions?: () => void;
-  /** The settings sheet or panel (Settings and Help) is open. */
-  readonly settingsOpen?: boolean;
-  /** The id of the sheet or panel that Settings opens. Without it the button sets no `aria-controls`. */
-  readonly settingsControls?: string;
-  /** Opens or closes the settings sheet or panel. Leaving it out hides the Settings button. */
-  readonly onSettings?: () => void;
-  /**
-   * The Directions button, between Map options and Locate me. Leave it out and
-   * the button is not shown, for a host with no routing service.
-   */
-  readonly directions?: EndStackDirections;
-  /**
-   * Draw is on. With `onDraw`, the stack shows a Draw shapes button between
-   * Directions and Locate me; without it the button is left out.
-   */
-  readonly drawing?: boolean;
-  /** Turns drawing on or off. Leaving it out hides the Draw shapes button. */
-  readonly onDraw?: () => void;
   /** A location request is in progress. Presses are ignored meanwhile. */
   readonly locating?: boolean;
   /**

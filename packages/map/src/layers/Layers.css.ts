@@ -199,6 +199,13 @@ export const details = style({
   gap: tokens.space.sm,
 });
 
+/** The disclosure that holds a layer's controls, key, list and downloads under its summary. */
+export const disclosure = style({
+  display: "flex",
+  flexDirection: "column",
+  gap: tokens.space.xs,
+});
+
 /** A labelled control: the visible label, then the control. */
 export const field = style({
   display: "flex",

@@ -144,18 +144,39 @@ describe("mountedSheetProps", () => {
     expect(directions).toHaveProperty("directions");
   });
 
-  it("holds the Shapes section alone for a map whose only sheet content is the drawing", () => {
+  it("holds the Shapes section alone when the Shapes sheet is open, with or without the Layers panel", () => {
     const session = createChromeSession();
 
-    const props = mountedSheetProps(
-      inputs({ tools: new Set(["draw"]) }),
-      session,
-      session.getState(),
-    );
+    for (const tools of [new Set(["draw"]), new Set(["map-options", "draw"])]) {
+      const props = mountedSheetProps(
+        inputs({
+          tools: tools as never,
+          state: controllerState({
+            sheetGroup: "shapes",
+            sheetSection: "shapes",
+          }),
+        }),
+        session,
+        session.getState(),
+      );
 
-    expect(
-      Object.keys((props.body as { content: { parts: object } }).content.parts),
-    ).toEqual(["shapes"]);
+      expect(
+        Object.keys(
+          (props.body as { content: { parts: object } }).content.parts,
+        ),
+      ).toEqual(["shapes"]);
+    }
+  });
+
+  it("leaves the Shapes section out of the Layers panel", () => {
+    const session = createChromeSession();
+
+    const props = mountedSheetProps(inputs(), session, session.getState());
+
+    const { parts } = (props.body as { content: { parts: SheetParts } })
+      .content;
+    expect(parts.shapes).toBeUndefined();
+    expect(parts.basemap).toBeDefined();
   });
 
   it("tells the Layers section where the chrome leaves the map free", () => {

@@ -34,6 +34,13 @@ import {
 } from "./elementTestHarness";
 import type { MapCairnOptions, MapHandle } from "./types";
 
+/** Whether a bar button is on: a button that opens a panel says it with `aria-expanded`, one that turns a tool on with `aria-pressed`. */
+function on(opener: HTMLElement): string | null {
+  return (
+    opener.getAttribute("aria-pressed") ?? opener.getAttribute("aria-expanded")
+  );
+}
+
 afterEach(() => {
   vi.useRealTimers();
   destroyMounted();
@@ -312,14 +319,12 @@ describe("a tap on the plain map", () => {
 
   it.each([
     ["directions", "Directions"],
-    ["drawing", "Draw shapes"],
+    ["drawing", "Draw"],
   ])("asks nothing while %s takes the taps", async (_name, opener) => {
     const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
     (await button(mounted.element, opener)).click();
     await vi.waitFor(async () =>
-      expect(
-        (await button(mounted.element, opener)).getAttribute("aria-pressed"),
-      ).toBe("true"),
+      expect(on(await button(mounted.element, opener))).toBe("true"),
     );
     mounted.adapter().simulateClick(PLACE);
     await later();
@@ -400,16 +405,14 @@ describe("the I key", () => {
 
   it.each([
     ["directions", "Directions"],
-    ["drawing", "Draw shapes"],
+    ["drawing", "Draw"],
   ])(
     "asks no raster layer while %s, and says nothing is at the centre",
     async (_name, opener) => {
       const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
       (await button(mounted.element, opener)).click();
       await vi.waitFor(async () =>
-        expect(
-          (await button(mounted.element, opener)).getAttribute("aria-pressed"),
-        ).toBe("true"),
+        expect(on(await button(mounted.element, opener))).toBe("true"),
       );
       press(await region(mounted.element), "i");
       await hears(mounted.element, "No features at the centre of the map.");
@@ -447,7 +450,7 @@ describe("layers without the Map options tool", () => {
 
   it("is the same map with Map options and a tool open, which says there is nothing at the centre within that time", async () => {
     const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
-    (await button(mounted.element, "Draw shapes")).click();
+    (await button(mounted.element, "Draw")).click();
     await tapAndKey(mounted);
     await vi.waitFor(
       () =>
@@ -507,7 +510,7 @@ describe("ending a lookup", () => {
 
   it("is what Escape does first, leaving the sheet open until the next press", async () => {
     const mounted = await waiting();
-    (await button(mounted.element, "Map options")).click();
+    (await button(mounted.element, "Layers")).click();
     await vi.waitFor(() => expect(sheetState(mounted.element)).toBe("open"));
     // Opening a surface ended that lookup, so start another one over the sheet.
     mounted.source.holdIdentify(FLOOD);
@@ -526,13 +529,13 @@ describe("ending a lookup", () => {
 
   it("is what Escape does from elsewhere in the map's element, and once only", async () => {
     const mounted = await waiting();
-    (await button(mounted.element, "Map options")).click();
+    (await button(mounted.element, "Layers")).click();
     await vi.waitFor(() => expect(sheetState(mounted.element)).toBe("open"));
     mounted.source.holdIdentify(FLOOD);
     mounted.adapter().simulateClick(PLACE);
     await vi.waitFor(() => expect(asked(mounted)).toHaveLength(2));
     const second = asked(mounted)[1];
-    press(await button(mounted.element, "Map options"), "Escape");
+    press(await button(mounted.element, "Layers"), "Escape");
     expect(second?.signal?.aborted).toBe(true);
     expect(sheetState(mounted.element)).toBe("open");
   });
@@ -569,8 +572,8 @@ describe("ending a lookup", () => {
 
   it.each([
     ["Settings", "Settings"],
-    ["drawing", "Draw shapes"],
-    ["Map options", "Map options"],
+    ["drawing", "Draw"],
+    ["Layers", "Layers"],
   ])("is what opening %s does", async (_name, opener) => {
     const mounted = await waiting();
     (await button(mounted.element, opener)).click();

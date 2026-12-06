@@ -5,6 +5,7 @@ import type { EndStackElement } from "../chrome/EndStack/EndStackElement";
 import type { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
 import type { ReadoutElement } from "../chrome/MapReadout/ReadoutElement";
 import type { SheetElement } from "../chrome/Sheet/SheetElement";
+import type { ToolBarElement } from "../chrome/ToolBar/ToolBarElement";
 import type { OverlaysElement } from "../host/overlays/OverlaysElement";
 import type { MapKeyElement } from "../layers/MapKeyElement";
 import type { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement";
@@ -36,6 +37,7 @@ export interface LeafElements {
   readonly slider: SliderElement;
   readonly status: StatusMessageElement;
   readonly switch: SwitchElement;
+  readonly toolBar: ToolBarElement;
   readonly tour: TourCardElement;
 }
 

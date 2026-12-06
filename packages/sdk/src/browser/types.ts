@@ -73,7 +73,7 @@ export interface MountMapOptions {
   readonly basemap?: string;
   /**
    * The layers a person can turn on, as plain definitions or a function that
-   * loads them. The layers are listed in the Map options sheet, so name
+   * loads them. The layers are listed in the Layers sheet, so name
    * `"layers"` in `tools`; without it they are not shown, and the map warns
    * once. Every layer starts off. A list is checked when the map is mounted,
    * even when `"layers"` is not named, and throws if it is not valid or if a layer

@@ -47,6 +47,18 @@ const inSkeleton = (page: Page) => page.getByTestId("chrome-skeleton");
 const button = (page: Page, label: string) =>
   inSkeleton(page).locator(`button[aria-label="${label}"]`);
 
+/** A labelled button of the skeleton's bar, found by its visible label. */
+const barButton = (page: Page, label: string) =>
+  inSkeleton(page)
+    .locator('[data-skeleton="bar"] button')
+    .filter({ hasText: new RegExp(`^${label}$`) });
+
+/** A button of the live bar, found by its name. */
+const liveBarButton = (page: Page, name: string) =>
+  page
+    .getByRole("region", { name: "Main tools", exact: true })
+    .getByRole("button", { name, exact: true });
+
 /** Every control of the skeleton and the live control it stands in for. */
 const PAIRS: readonly Pair[] = [
   {
@@ -65,19 +77,25 @@ const PAIRS: readonly Pair[] = [
     live: (page) => page.getByRole("group", { name: "Map controls" }),
   },
   {
-    name: "Map options",
-    skeleton: (page) => button(page, "Map options"),
-    live: (page) => page.getByRole("button", { name: "Map options" }),
+    name: "toolbar",
+    skeleton: (page) => inSkeleton(page).locator('[data-skeleton="bar"]'),
+    live: (page) =>
+      page.getByRole("region", { name: "Main tools", exact: true }),
+  },
+  {
+    name: "Layers",
+    skeleton: (page) => barButton(page, "Layers"),
+    live: (page) => liveBarButton(page, "Layers"),
   },
   {
     name: "Directions",
-    skeleton: (page) => button(page, "Directions"),
-    live: (page) => page.getByRole("button", { name: "Directions" }),
+    skeleton: (page) => barButton(page, "Directions"),
+    live: (page) => liveBarButton(page, "Directions"),
   },
   {
-    name: "Draw shapes",
-    skeleton: (page) => button(page, "Draw shapes"),
-    live: (page) => page.getByRole("button", { name: "Draw shapes" }),
+    name: "Draw",
+    skeleton: (page) => barButton(page, "Draw"),
+    live: (page) => liveBarButton(page, "Draw"),
   },
   {
     name: "Locate me",
@@ -86,8 +104,8 @@ const PAIRS: readonly Pair[] = [
   },
   {
     name: "Settings",
-    skeleton: (page) => button(page, "Settings"),
-    live: (page) => page.getByRole("button", { name: "Settings", exact: true }),
+    skeleton: (page) => barButton(page, "Settings"),
+    live: (page) => liveBarButton(page, "Settings"),
   },
   {
     name: "zoom controls",

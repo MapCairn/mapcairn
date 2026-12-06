@@ -27,10 +27,8 @@ import { defineStatusMessage } from "../../ui/StatusMessage/StatusMessageElement
 import { statusMessagePart } from "../../ui/StatusMessage/statusMessagePart";
 import { attributionPart } from "../Attribution/attributionPart";
 import { defineCredits } from "../Attribution/CreditsElement";
-import type { EndStackElement } from "../EndStack/EndStackElement";
 import { defineEndStack } from "../EndStack/EndStackElement";
 import { endStackPart } from "../EndStack/endStackPart";
-import { registerEndStackTargets } from "../EndStack/endStackTargets";
 import type { FocusTargets } from "../focusTargets";
 import { defineReadout } from "../MapReadout/ReadoutElement";
 import { readoutPart } from "../MapReadout/readoutPart";
@@ -38,6 +36,10 @@ import { createReadoutPartProps } from "../MapReadout/readoutPartProps";
 import { defineSheet, type SheetElement } from "../Sheet/SheetElement";
 import { sheetPart } from "../Sheet/sheetPart";
 import { createSheetWords } from "../Sheet/sheetWords";
+import type { ToolBarElement } from "../ToolBar/ToolBarElement";
+import { defineToolBar } from "../ToolBar/ToolBarElement";
+import { toolBarPart } from "../ToolBar/toolBarPart";
+import { registerToolBarTargets } from "../ToolBar/toolBarTargets";
 import type { SlotName } from "./chromeMeasure";
 import type { BottomCentreUse, ChromePartProps } from "./chromePart";
 import type { ChromeSession, ChromeState } from "./chromeSession";
@@ -46,6 +48,7 @@ import * as styles from "./MapChrome.css";
 /** The slots the session measures, in the order the element hands them over. */
 const SLOTS: readonly SlotName[] = [
   "top-start",
+  "bar",
   "tour",
   "map-key",
   "end-stack",
@@ -67,6 +70,7 @@ const LEAF_TAGS = {
   search: defineSearchPill,
   sheet: defineSheet,
   status: defineStatusMessage,
+  toolBar: defineToolBar,
   tour: defineTourCard,
 } as const;
 
@@ -88,10 +92,10 @@ function usedAs<Kind extends BottomCentreUse["kind"]>(
  * of its own, and the box the map's region is lent.
  *
  * @remarks
- * - It draws one template. DOM order is reading order: top-start, tour,
- *   end-stack, the sheet, the map's box (a `main` landmark or a plain `div`,
- *   chosen once, as the first render finds `mainLandmark`), the map key, then
- *   bottom-start, bottom-centre and bottom-end. The host has no box of its own
+ * - It draws one template. DOM order is reading order: top-start, tour, the
+ *   bar (panel layout only), end-stack, the sheet, the map's box (a `main` landmark or a plain `div`,
+ *   chosen once, as the first render finds `mainLandmark`), the map key, the bar
+ *   (sheet layout only), then bottom-start, bottom-centre and bottom-end. The host has no box of its own
  *   (`display: contents`).
  * - Each part is a private element it takes from {@link ComposedElements} under
  *   a key and configures with the part's own `configure`. Right after it has
@@ -117,6 +121,7 @@ export class MapChromeElement extends PrivateElement {
     tourSide: { attribute: false },
     topStart: { attribute: false },
     tour: { attribute: false },
+    bar: { attribute: false },
     endStack: { attribute: false },
     sheet: { attribute: false },
     mapKey: { attribute: false },
@@ -139,6 +144,7 @@ export class MapChromeElement extends PrivateElement {
   declare tourSide: "start" | "end";
   declare topStart: ChromePartProps["topStart"];
   declare tour: ChromePartProps["tour"];
+  declare bar: ChromePartProps["bar"];
   declare endStack: ChromePartProps["endStack"];
   declare sheet: ChromePartProps["sheet"];
   declare mapKey: ChromePartProps["mapKey"];
@@ -210,6 +216,7 @@ export class MapChromeElement extends PrivateElement {
   }
 
   protected override willUpdate(): void {
+    this.#releaseBarFocus();
     const { tour } = this;
     if (tour) {
       this.#behaviour ??= createTourCardBehaviour();
@@ -229,13 +236,15 @@ export class MapChromeElement extends PrivateElement {
     }
     this.#drawn = [];
     this.#composed.begin();
+    const panel = state.layout === "panel";
     const drawn = html`<div
       data-chrome-root=""
       data-testid="map-chrome"
       data-layout=${state.layout}
+      data-bar=${this.#barTakesRow(state) ? "true" : "false"}
       data-hide-bottom=${state.hideBottom ? "true" : "false"}
       class=${styles.root}
-    >${this.#topStart()}${this.#tour(state)}${this.#endStack()}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
+    >${this.#topStart()}${this.#tour(state)}${panel ? this.#bar(state) : nothing}${this.#endStack()}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${panel ? nothing : this.#bar(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
     this.#composed.end();
     return drawn;
   }
@@ -328,6 +337,57 @@ export class MapChromeElement extends PrivateElement {
       class=${styles.tour}
       ?inert=${state.tourHidden}
     >${card}</div>`;
+  }
+
+  /**
+   * The bar of tool buttons. In the sheet layout it gives its place to an open
+   * sheet and to the drawing toolbar (`data-covered`), which take the bottom
+   * edge; it stays in the panel layout, under the search pill.
+   */
+  #bar(state: ChromeState): unknown {
+    const { bar } = this;
+    if (!bar) {
+      return nothing;
+    }
+    return html`<div
+      data-chrome="bar"
+      data-covered=${this.#barCovered(state) ? "true" : "false"}
+      data-crowded=${state.barCrowded ? "true" : "false"}
+      class=${styles.bar}
+      ?inert=${this.modal || state.barCrowded}
+    >${this.#leaf("tool-bar", toolBarPart, bar)}</div>`;
+  }
+
+  /**
+   * Gives focus up to the search field when the bar is about to go inert with
+   * focus inside it, while focus is still there: the browser applies `inert`
+   * after.
+   */
+  #releaseBarFocus(): void {
+    if (this.state?.barCrowded !== true) {
+      return;
+    }
+    const slot = this.querySelector('[data-chrome="bar"]');
+    if (slot?.contains(slot.ownerDocument.activeElement)) {
+      this.bar?.focus?.restore("search");
+    }
+  }
+
+  #barCovered(state: ChromeState): boolean {
+    return (
+      state.layout === "sheet" &&
+      (this.sheet?.open === true ||
+        usedAs(this.bottomCentre ?? [], "draw") !== undefined)
+    );
+  }
+
+  /** Whether the bar has a row of the grid: along the bottom edge in the sheet layout, while it shows. */
+  #barTakesRow(state: ChromeState): boolean {
+    return (
+      this.bar !== undefined &&
+      state.layout === "sheet" &&
+      !this.#barCovered(state)
+    );
   }
 
   #endStack(): unknown {
@@ -435,10 +495,10 @@ export class MapChromeElement extends PrivateElement {
       (focus, pill) => focus.register("search", pill?.input ?? null),
     );
     this.#targetsOf(
-      "end-stack",
-      this.endStack?.focus,
-      this.#composed.get<EndStackElement>("end-stack"),
-      registerEndStackTargets,
+      "tool-bar",
+      this.bar?.focus,
+      this.#composed.get<ToolBarElement>("tool-bar"),
+      registerToolBarTargets,
     );
     this.#targetsOf(
       "draw",

@@ -19,6 +19,13 @@ import {
 import type { Surfaces } from "./surfaces";
 import type { TourOptions, TourView } from "./types";
 
+/** The sections of the sheet that the Layers button opens (a dropped pin's card lands on that sheet too). */
+const LAYERS_SECTIONS: ReadonlySet<SheetSection> = new Set([
+  "layers",
+  "basemap",
+  "pin",
+]);
+
 /** What the first-visit tour is built over. */
 export interface TouringOptions {
   readonly tour: TourOptions | undefined;
@@ -132,9 +139,18 @@ export function createTouring({
     layersChanged: (count: number): void => {
       layersOn = count;
     },
-    /** The section the current step asks Map options to open on, if it asks. */
-    sectionToOpen: (): SheetSection | undefined =>
-      state.status === "running" ? steps[state.step]?.opens : undefined,
+    /**
+     * The section the current step asks the Layers sheet to open on, if it
+     * asks. A section the Layers button does not open (`shapes`, `settings`
+     * and `help`, which belong to other surfaces) opens Layers.
+     */
+    sectionToOpen: (): SheetSection | undefined => {
+      const opens =
+        state.status === "running" ? steps[state.step]?.opens : undefined;
+      return opens === undefined || LAYERS_SECTIONS.has(opens)
+        ? opens
+        : "layers";
+    },
     take: (): void => {
       begin();
     },

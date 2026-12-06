@@ -7,6 +7,7 @@ export type LandmarkNameKey =
   | "host.map.label"
   | "tools.search.label"
   | "chrome.endStack.label"
+  | "chrome.bar.label"
   | "chrome.readout.label"
   | "chrome.attribution.label"
   | "tools.draw.region";

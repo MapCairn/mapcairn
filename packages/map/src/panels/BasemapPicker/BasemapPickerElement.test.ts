@@ -40,6 +40,8 @@ interface PickerOptions {
   readonly choose?: (id: string) => void;
   readonly keep?: (id: string) => void;
   readonly retry?: () => void;
+  readonly projection?: "flat" | "globe";
+  readonly setProjection?: (projection: "flat" | "globe") => void;
 }
 
 function makePicker(options: PickerOptions = {}): BasemapPickerElement {
@@ -60,6 +62,10 @@ function makePicker(options: PickerOptions = {}): BasemapPickerElement {
   if (options.retry) {
     element.retry = options.retry;
   }
+  element.projection = options.projection ?? "flat";
+  if (options.setProjection) {
+    element.setProjection = options.setProjection;
+  }
   return element;
 }
 
@@ -67,6 +73,11 @@ const mountPicker = (options: PickerOptions = {}) =>
   mountElement(makePicker(options));
 
 const radio = (name: string | RegExp) => screen.getByRole("radio", { name });
+/** The radios of the basemap tiles, not those of the Map shape control. */
+const tileRadios = () =>
+  within(screen.getByRole("radiogroup", { name: "Basemap" })).getAllByRole(
+    "radio",
+  );
 const tile = (id: string) => screen.getByTestId(`basemap-option-${id}`);
 
 describe("the private basemap picker element", () => {
@@ -98,7 +109,7 @@ describe("the private basemap picker element", () => {
       expect(radio(name)).toBeInTheDocument();
     }
     const names = new Set(
-      screen.getAllByRole("radio").map((item) => item.getAttribute("name")),
+      tileRadios().map((item) => item.getAttribute("name")),
     );
     expect(names).toEqual(new Set(["basemap-group"]));
   });
@@ -107,7 +118,9 @@ describe("the private basemap picker element", () => {
     await mountPicker({ value: "liberty" });
 
     expect(radio("Liberty")).toBeChecked();
-    expect(screen.getAllByRole("radio", { checked: true })).toHaveLength(1);
+    expect(
+      tileRadios().filter((item) => (item as HTMLInputElement).checked),
+    ).toHaveLength(1);
     expect(screen.getByTestId("basemap-selected-liberty")).toBeInTheDocument();
     expect(screen.queryByTestId("basemap-selected-positron")).toBeNull();
     expect(
@@ -173,6 +186,62 @@ describe("the private basemap picker element", () => {
 
     expect(radio("Positron")).toBeChecked();
     expect(radio("Streets")).not.toBeChecked();
+  });
+
+  describe("map shape", () => {
+    const shape = () => screen.getByRole("radiogroup", { name: "Map shape" });
+    const shapeOption = (value: string) =>
+      screen.getByTestId(`projection-option-${value}`);
+
+    it("is a radio group of Flat and Globe after the basemap tiles, in the same element", async () => {
+      const element = await mountPicker();
+
+      expect(
+        within(shape())
+          .getAllByRole("radio")
+          .map((item) => item.textContent),
+      ).toEqual(["Flat", "Globe"]);
+      expect(element.contains(shape())).toBe(true);
+      const groups = [...element.querySelectorAll('[role="radiogroup"]')];
+      expect(groups.map((group) => group.getAttribute("aria-label"))).toEqual([
+        "Basemap",
+        "Map shape",
+      ]);
+      expect(screen.getByTestId("projection-option")).toBe(shape());
+    });
+
+    it("shows the shape the parent says is chosen, and follows it", async () => {
+      const element = await mountPicker({ projection: "globe" });
+      expect(shapeOption("globe")).toHaveAttribute("aria-checked", "true");
+
+      element.projection = "flat";
+      await element.updateComplete;
+
+      expect(shapeOption("flat")).toHaveAttribute("aria-checked", "true");
+      expect(shapeOption("globe")).toHaveAttribute("aria-checked", "false");
+    });
+
+    it("tells the parent which shape was picked, and nothing about the basemap", async () => {
+      const setProjection = vi.fn();
+      const choose = vi.fn();
+      await mountPicker({ setProjection, choose });
+
+      shapeOption("globe").click();
+
+      expect(setProjection).toHaveBeenCalledExactlyOnceWith("globe");
+      expect(choose).not.toHaveBeenCalled();
+    });
+
+    it("says nothing when the shape already chosen is picked again, or when no callback is set", async () => {
+      const setProjection = vi.fn();
+      await mountPicker({ setProjection });
+      shapeOption("flat").click();
+      expect(setProjection).not.toHaveBeenCalled();
+
+      unmountElements();
+      await mountPicker();
+      expect(() => shapeOption("globe").click()).not.toThrow();
+    });
   });
 
   describe("previews", () => {
@@ -403,7 +472,7 @@ describe("the private basemap picker element", () => {
     it("has one tab stop for the group: the checked radio, the other radios being in the same native group", async () => {
       await mountPicker({ value: "liberty" });
 
-      const radios = screen.getAllByRole("radio") as HTMLInputElement[];
+      const radios = tileRadios() as HTMLInputElement[];
       expect(new Set(radios.map((item) => item.name)).size).toBe(1);
       expect(radios.filter((item) => item.checked)).toEqual([radio("Liberty")]);
     });

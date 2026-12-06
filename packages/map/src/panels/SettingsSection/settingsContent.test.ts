@@ -34,14 +34,17 @@ describe("settingsContent words", () => {
     expect(result.title).toBe("Settings");
     expect(result.theme.label).toBe("Theme");
     expect(result.units.label).toBe("Units");
-    expect(result.mapShape.label).toBe("Map shape");
     expect(result.zoomButtons).toEqual({
       label: "Show zoom buttons",
       description: "On by default with a mouse, off on touch screens.",
     });
   });
 
-  it("offers System, Light and Dark, Metric and Imperial, Flat and Globe, by value", () => {
+  it("has no Map shape field: it belongs to Map style in the Layers panel", () => {
+    expect(content()).not.toHaveProperty("mapShape");
+  });
+
+  it("offers System, Light and Dark, Metric and Imperial, by value", () => {
     const result = content();
 
     expect(result.theme.options).toEqual([
@@ -52,10 +55,6 @@ describe("settingsContent words", () => {
     expect(result.units.options).toEqual([
       { value: "metric", label: "Metric" },
       { value: "imperial", label: "Imperial" },
-    ]);
-    expect(result.mapShape.options).toEqual([
-      { value: "flat", label: "Flat" },
-      { value: "globe", label: "Globe" },
     ]);
   });
 
@@ -78,9 +77,6 @@ describe("settingsContent words", () => {
         "settings.units.label",
         "settings.units.metric",
         "settings.units.imperial",
-        "settings.mapShape.label",
-        "settings.mapShape.flat",
-        "settings.mapShape.globe",
         "settings.language.label",
         "settings.language.auto",
         "settings.language.tryAgain",

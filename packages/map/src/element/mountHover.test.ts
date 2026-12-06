@@ -46,7 +46,7 @@ function movePointer(element: HTMLElement) {
 describe("the line to the pointer", () => {
   it("is drawn by the draw tool from its last point to the pointer, and not before the pointer is over the map", async () => {
     const { element, adapter } = await mounted();
-    (await button(element, "Draw shapes")).click();
+    (await button(element, "Draw")).click();
     await vi.waitFor(() =>
       expect(element.querySelector('[data-testid="map-host"]')).not.toBeNull(),
     );
@@ -68,7 +68,7 @@ describe("the line to the pointer", () => {
 
   it("is not drawn to a pointer over a map whose unfinished shape waits under a sheet", async () => {
     const { element, adapter } = await mounted(["settings"]);
-    (await button(element, "Draw shapes")).click();
+    (await button(element, "Draw")).click();
     await vi.waitFor(() =>
       expect(element.querySelector('[data-testid="map-host"]')).not.toBeNull(),
     );

@@ -174,7 +174,7 @@ describe("the zoom level in the readout", () => {
 describe("the sheet of a mounted map", () => {
   it("carries the id the host's browser specs find it by", async () => {
     const { element } = await mounted({ tools: ["layers"] });
-    press(await button(element, "Map options"));
+    press(await button(element, "Layers"));
 
     await vi.waitFor(() =>
       expect(
@@ -189,12 +189,12 @@ describe("the crosshair of a drawing", () => {
     const { element } = await mounted({ tools: ["draw"] });
     expect(byTestId(element, "centre-crosshair")).toBeNull();
 
-    press(await button(element, "Draw shapes"));
+    press(await button(element, "Draw"));
     await vi.waitFor(() =>
       expect(byTestId(element, "centre-crosshair")).not.toBeNull(),
     );
 
-    press(await button(element, "Draw shapes"));
+    press(await button(element, "Draw"));
     await vi.waitFor(() =>
       expect(byTestId(element, "centre-crosshair")).toBeNull(),
     );

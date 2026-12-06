@@ -177,3 +177,21 @@ export const name = recipe({
   },
   defaultVariants: { selected: false },
 });
+
+/** The Map shape field under the tiles: its visible label, then the control. */
+export const shapeField = style({
+  display: "flex",
+  flexDirection: "column",
+  gap: tokens.space.xs,
+  marginBlockStart: tokens.space.md,
+});
+
+/** The visible label above the Map shape control; the group carries the name. */
+export const shapeLabel = style({
+  margin: 0,
+  color: tokens.color.textMuted,
+  fontWeight: tokens.type.weight.semibold,
+  fontSize: tokens.type.small.size,
+  lineHeight: tokens.type.small.lineHeight,
+  letterSpacing: tokens.type.small.tracking,
+});

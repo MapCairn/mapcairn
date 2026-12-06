@@ -97,7 +97,7 @@ const region = (element: HTMLElement) => find(element, "[data-map-host]");
 const sheet = (element: HTMLElement) => find(element, '[data-chrome="sheet"]');
 const MARKER = '[data-testid="pin-marker"]';
 const TOOLBAR = '[data-testid="draw-toolbar"]';
-const DRAW = "Draw shapes";
+const DRAW = "Draw";
 
 describe("where a mounted map starts", () => {
   it("is where the shared link says, over the saved view and the page's", async () => {
@@ -397,7 +397,7 @@ describe("what a mounted map keeps", () => {
       tools: ["layers"],
       layers: [SAMPLE_TILE_LAYER],
     });
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     (
       await find(
         element,
@@ -412,7 +412,7 @@ describe("what a mounted map keeps", () => {
   it("saves a basemap the person picked, once it has loaded", async () => {
     const state = hostState();
     const { element } = await mountedOver(state, { tools: ["layers"] });
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     (await find(element, 'input[type="radio"][value="liberty"]')).click();
     await vi.waitFor(() =>
       expect(state.settings.get().basemapId).toBe("liberty"),
@@ -528,7 +528,7 @@ describe("the pin on a mounted map", () => {
     const { element } = await mountedOver(hostState(), {
       tools: ["layers"],
     });
-    const opener = await button(element, "Map options");
+    const opener = await button(element, "Layers");
     press(await region(element), "p");
     await find(element, '[data-testid="pin-card"]');
     opener.click();
@@ -550,7 +550,7 @@ describe("the pin on a mounted map", () => {
 
   it("is cleared from its card, which closes the sheet", async () => {
     const { element } = await mountedOver(hostState(), {
-      tools: ["map-options"],
+      tools: ["layers"],
     });
     press(await region(element), "p");
     (await find(element, '[data-testid="pin-clear"]')).click();

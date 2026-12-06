@@ -55,6 +55,8 @@ export function sheetPartServicesOf(
       catalogue: inputs.catalogue,
       unavailable: inputs.unavailable,
       clearUnavailable: inputs.clearUnavailable,
+      projection: settings.projection,
+      setProjection: (projection) => update({ projection }),
     },
     pin: {
       search: inputs.search,

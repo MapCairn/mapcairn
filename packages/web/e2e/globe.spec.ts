@@ -6,7 +6,7 @@ import { expect, test } from "./fixtures";
 import { mockLayerProviders } from "./support/layers";
 
 /*
- * Map shape: Flat is the default, Globe is a Settings choice that is
+ * Map shape: Flat is the default, Globe is a choice in the Map style section of the Layers panel that is
  * remembered, and an overlay on the far side of a globe is not drawn.
  */
 
@@ -30,7 +30,7 @@ test.describe("map shape", () => {
   test("the map is flat by default", async ({ page, mapPage }) => {
     await mapPage.goto(VIEW);
     await expect(mapPage.host).toHaveAttribute("data-projection", "flat");
-    await mapPage.openSettings();
+    await mapPage.openMapOptions();
     await expect(
       shapeGroup(page).getByRole("radio", { name: "Flat" }),
     ).toBeChecked();
@@ -44,7 +44,7 @@ test.describe("map shape", () => {
     mapPage,
   }) => {
     await mapPage.goto(VIEW);
-    await mapPage.openSettings();
+    await mapPage.openMapOptions();
     await shapeGroup(page).getByRole("radio", { name: "Globe" }).click();
     await expect(mapPage.host).toHaveAttribute("data-projection", "globe");
     await expect
@@ -61,7 +61,7 @@ test.describe("map shape", () => {
     await page.reload();
     await mapPage.waitForMap();
     await expect(mapPage.host).toHaveAttribute("data-projection", "globe");
-    await mapPage.openSettings();
+    await mapPage.openMapOptions();
     await expect(
       shapeGroup(page).getByRole("radio", { name: "Globe" }),
     ).toBeChecked();
@@ -87,7 +87,7 @@ test.describe("map shape", () => {
     const [flatHost, flatEngine] = await colours();
     expect(flatEngine).toBe(flatHost);
 
-    await mapPage.openSettings();
+    await mapPage.openMapOptions();
     await shapeGroup(page).getByRole("radio", { name: "Globe" }).click();
     await expect.poll(async () => (await colours())[0]).not.toBe(flatHost);
     const [globeHost, globeEngine] = await colours();
@@ -154,7 +154,7 @@ test.describe("map shape", () => {
     mapPage,
   }) => {
     await mapPage.goto(VIEW);
-    await mapPage.openSettings();
+    await mapPage.openMapOptions();
     await shapeGroup(page).getByRole("radio", { name: "Globe" }).click();
     await expect(mapPage.host).toHaveAttribute("data-projection", "globe");
     await page.keyboard.press("Escape");

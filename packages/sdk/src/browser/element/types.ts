@@ -159,7 +159,7 @@ export interface MapCairnMapElement extends HTMLElement {
    */
   setLayerEnabled(id: string, enabled: boolean): void;
   /**
-   * Picks a basemap as the person does in Map options, so the choice is saved.
+   * Picks a basemap as the person does in Layers, so the choice is saved.
    * Does nothing while the element has no map. An `id` the map does not offer is
    * sent as `mapcairn-error`, as any mistake in what the page gave. See
    * `MapHandle.chooseBasemap`.

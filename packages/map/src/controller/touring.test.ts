@@ -269,18 +269,47 @@ describe("a step is done when the person does what it asks", () => {
     });
     controller.takeTour();
     controller.toggleMapOptions();
+    expect(controller.getState().sheetSection).toBe("layers");
+  });
+
+  it.each(["shapes", "settings", "help"] as const)(
+    "opens Layers, not an empty or wrong sheet, for a step that asks for %s",
+    (opens) => {
+      const named: readonly TourStep[] = [{ ...(STEPS[0] as TourStep), opens }];
+      const { controller } = testController({
+        tour: { steps: named, version: VERSION },
+      });
+      controller.takeTour();
+      controller.toggleMapOptions();
+      expect(controller.getState()).toMatchObject({
+        sheetOpen: true,
+        sheetSection: "layers",
+        mapOptionsOpen: true,
+      });
+    },
+  );
+
+  it("opens the basemap picker for a step that asks for the basemap", () => {
+    const named: readonly TourStep[] = [
+      { ...(STEPS[0] as TourStep), opens: "basemap" },
+    ];
+    const { controller } = testController({
+      tour: { steps: named, version: VERSION },
+    });
+    controller.takeTour();
+    controller.toggleMapOptions();
     expect(controller.getState().sheetSection).toBe("basemap");
   });
 
-  it("opens Map options on Basemap when no current step asks for a section", () => {
+  it("opens the Layers panel on Layers when no current step asks for a section", () => {
     const { controller } = firstVisit();
     controller.toggleMapOptions();
-    expect(controller.getState().sheetSection).toBe("basemap");
+    expect(controller.getState().sheetSection).toBe("layers");
     controller.toggleMapOptions();
     controller.takeTour();
     controller.nextTourStep();
     controller.toggleMapOptions();
-    expect(controller.getState().sheetSection).toBe("basemap");
+    expect(controller.getState().sheetSection).toBe("layers");
   });
 
   it("does not move for the layers that were on before the step began, nor for a layer turned off", () => {

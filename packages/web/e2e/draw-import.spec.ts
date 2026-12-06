@@ -69,13 +69,12 @@ async function importFrom(
 test.describe("draw import", () => {
   test.use({ reducedMotion: "reduce", fastCredits: true });
 
-  test("imports a GeoJSON file from Map options, fits the map to it and undoes in one step", async ({
+  test("imports a GeoJSON file from the Shapes sheet, fits the map to it and undoes in one step", async ({
     page,
     mapPage,
   }) => {
     await mapPage.goto(FAR_AWAY);
-    await mapPage.mapOptionsButton.click();
-    await expect(mapPage.shapesSection).toBeVisible();
+    await mapPage.openShapes();
     await importFrom(page, resolve(FILES, "shapes.geojson"));
 
     await expect(page.getByTestId("shapes-import-feedback")).toHaveText(
@@ -95,7 +94,7 @@ test.describe("draw import", () => {
     await expect(page.locator('input[type="file"]')).toHaveCount(0);
 
     await page.keyboard.press("Escape");
-    await mapPage.startDrawing();
+    await expect(mapPage.drawToolbar).toBeVisible();
     await mapPage.drawUndo.click();
     await expect(mapPage.drawShapes).toHaveCount(0);
   });
@@ -105,8 +104,7 @@ test.describe("draw import", () => {
     mapPage,
   }) => {
     await mapPage.goto(FAR_AWAY);
-    await mapPage.mapOptionsButton.click();
-    await expect(mapPage.shapesSection).toBeVisible();
+    await mapPage.openShapes();
     await importFrom(page, resolve(FILES, "walk.gpx"));
 
     await expect(page.getByTestId("shapes-import-feedback")).toHaveText(
@@ -132,7 +130,7 @@ test.describe("draw import", () => {
     mapPage,
   }) => {
     await mapPage.goto();
-    await mapPage.mapOptionsButton.click();
+    await mapPage.openShapes();
     await importFrom(page, {
       name: "broken.gpx",
       mimeType: "application/gpx+xml",
@@ -161,8 +159,7 @@ test.describe("draw import", () => {
     expect(hits).toEqual(["https://links.test/control"]);
     await control.close();
     await mapPage.goto(FAR_AWAY);
-    await mapPage.mapOptionsButton.click();
-    await expect(mapPage.shapesSection).toBeVisible();
+    await mapPage.openShapes();
     await importFrom(page, resolve(FILES, "walk.kml"));
 
     await expect(page.getByTestId("shapes-import-feedback")).toHaveText(
@@ -191,7 +188,7 @@ test.describe("draw import", () => {
     mapPage,
   }) => {
     await mapPage.goto();
-    await mapPage.mapOptionsButton.click();
+    await mapPage.openShapes();
     await importFrom(page, {
       name: "broken.kml",
       mimeType: "application/vnd.google-earth.kml+xml",
@@ -235,8 +232,7 @@ test.describe("draw import", () => {
     mapPage,
   }) => {
     await mapPage.goto(FAR_AWAY);
-    await mapPage.mapOptionsButton.click();
-    await expect(mapPage.shapesSection).toBeVisible();
+    await mapPage.openShapes();
     await importFrom(page, {
       name: "places.wkt",
       mimeType: "text/plain",
@@ -268,8 +264,7 @@ test.describe("draw import", () => {
     mapPage,
   }) => {
     await mapPage.goto(FAR_AWAY);
-    await mapPage.mapOptionsButton.click();
-    await expect(mapPage.shapesSection).toBeVisible();
+    await mapPage.openShapes();
     // Suva and Taveuni: 2.7 degrees of longitude apart, across the line.
     await importFrom(page, {
       name: "fiji.wkt",
@@ -296,8 +291,7 @@ test.describe("draw import", () => {
     mapPage,
   }) => {
     await mapPage.goto(FAR_AWAY);
-    await mapPage.mapOptionsButton.click();
-    await expect(mapPage.shapesSection).toBeVisible();
+    await mapPage.openShapes();
     await importFrom(page, {
       name: "mixed.wkt",
       mimeType: "text/plain",
@@ -325,8 +319,7 @@ test.describe("draw import", () => {
     mapPage,
   }) => {
     await mapPage.goto(FAR_AWAY);
-    await mapPage.mapOptionsButton.click();
-    await expect(mapPage.shapesSection).toBeVisible();
+    await mapPage.openShapes();
     await page
       .getByRole("combobox", { name: "WKT coordinate order" })
       .selectOption({ label: "Latitude, longitude" });
@@ -344,8 +337,7 @@ test.describe("draw import", () => {
     mapPage,
   }) => {
     await mapPage.goto(FAR_AWAY);
-    await mapPage.mapOptionsButton.click();
-    await expect(mapPage.shapesSection).toBeVisible();
+    await mapPage.openShapes();
     await importFrom(page, LATITUDE_FIRST_FILE);
 
     await expect(page.getByTestId("shapes-import-feedback")).toContainText(
@@ -378,7 +370,7 @@ test.describe("draw import", () => {
     mapPage,
   }) => {
     await mapPage.goto();
-    await mapPage.mapOptionsButton.click();
+    await mapPage.openShapes();
     await importFrom(page, {
       name: "notes.txt",
       mimeType: "text/plain",
@@ -404,7 +396,7 @@ test.describe("draw import accessibility", () => {
     }) => {
       await page.emulateMedia({ colorScheme });
       await mapPage.goto();
-      await mapPage.mapOptionsButton.click();
+      await mapPage.openShapes();
       await importFrom(page, resolve(FILES, "shapes.geojson"));
       await expect(page.getByTestId("shapes-import-feedback")).toHaveText(
         GEOJSON_RESULT,
@@ -421,7 +413,7 @@ test.describe("draw import accessibility", () => {
     }) => {
       await page.emulateMedia({ colorScheme });
       await mapPage.goto();
-      await mapPage.mapOptionsButton.click();
+      await mapPage.openShapes();
       await importFrom(page, resolve(FILES, "walk.gpx"));
       await expect(page.getByTestId("shapes-import-feedback")).toHaveText(
         GPX_RESULT,
@@ -438,7 +430,7 @@ test.describe("draw import accessibility", () => {
     }) => {
       await page.emulateMedia({ colorScheme });
       await mapPage.goto();
-      await mapPage.mapOptionsButton.click();
+      await mapPage.openShapes();
       await importFrom(page, resolve(FILES, "walk.kml"));
       await expect(page.getByTestId("shapes-import-feedback")).toHaveText(
         KML_RESULT,
@@ -455,7 +447,7 @@ test.describe("draw import accessibility", () => {
     }) => {
       await page.emulateMedia({ colorScheme });
       await mapPage.goto();
-      await mapPage.mapOptionsButton.click();
+      await mapPage.openShapes();
       await importFrom(page, LATITUDE_FIRST_FILE);
       await expect(
         page.getByRole("button", { name: "Read as latitude, longitude" }),

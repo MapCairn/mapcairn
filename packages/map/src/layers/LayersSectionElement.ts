@@ -22,16 +22,10 @@ import {
   defineUnderFreeName,
   type PrivateElement,
 } from "../lit/PrivateElement";
-import {
-  type HeadingLevel,
-  nextHeadingLevel,
-} from "../panels/Section/headingLevel";
-import { elementHost } from "../panels/Section/Section.css";
+import type { HeadingLevel } from "../panels/Section/headingLevel";
+import { elementHost, section } from "../panels/Section/Section.css";
 import { SectionElement } from "../panels/Section/SectionElement";
-import {
-  sectionTemplate,
-  subheadingTemplate,
-} from "../panels/Section/sectionTemplate";
+import { subheadingTemplate } from "../panels/Section/sectionTemplate";
 import type { Announce } from "../ui/LiveRegion/announcer";
 import {
   type CatalogueStatusElement,
@@ -180,23 +174,24 @@ export class LayersSectionElement extends SectionElement {
       intro: this.intro,
       messages,
     });
-    return sectionTemplate({
-      headingId: this.headingId,
-      level: this.headingLevel,
-      title: content.title,
-      testId: "sheet-section-layers",
-      busy: content.busy,
-      content: this.#body({ layers, messages }, content),
-    });
+    return html`<div
+      class=${section}
+      aria-busy=${content.busy ? "true" : nothing}
+      data-testid="sheet-section-layers"
+    >${this.#body({ layers, messages }, content)}</div>`;
   }
 
   #body(drawing: Drawing, content: LayersSectionContent): TemplateResult {
-    const level = nextHeadingLevel(this.headingLevel);
     // Made here, not by `repeat`, which calls its template only after the
     // render has returned: too late to take the elements a group draws.
-    const groups = content.groups.map((group) => ({
+    const groups = content.groups.map((group, index) => ({
       key: group.key,
-      template: this.#group(drawing, group, level),
+      template: this.#group(
+        drawing,
+        group,
+        this.headingLevel,
+        index === 0 ? this.headingId : undefined,
+      ),
     }));
     return html`${
       content.intro === null
@@ -314,10 +309,12 @@ export class LayersSectionElement extends SectionElement {
     return row;
   }
 
+  /** One group: its heading (the first carries the section's heading id), its action and its layers. */
   #group(
     drawing: Drawing,
     group: LayerGroup,
     level: HeadingLevel,
+    focusId: string | undefined,
   ): TemplateResult {
     const action = this.showTurnOffAll
       ? this.#turnOffGroup(drawing, group)
@@ -327,7 +324,7 @@ export class LayersSectionElement extends SectionElement {
       template: this.#item(drawing, group.key, layer),
     }));
     return html`<div class=${styles.group}>
-      <div class=${styles.groupHeader}>${subheadingTemplate(level, group.heading)}${action}</div>
+      <div class=${styles.groupHeader}>${subheadingTemplate(level, group.heading, focusId)}${action}</div>
       <ul class=${styles.layerList}>${repeat(
         items,
         ({ id }) => id,
@@ -406,6 +403,10 @@ export class LayersSectionElement extends SectionElement {
       this.requestUpdate();
     };
     item.save = (type) => void this.#save(row, layers, layer, type);
+    item.setExpanded = (expanded) => {
+      row.expanded = expanded;
+      this.requestUpdate();
+    };
   }
 
   async #save(

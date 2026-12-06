@@ -20,6 +20,7 @@ import { surface } from "../../ui/Surface/Surface.css";
 import * as attribution from "../Attribution/Attribution.css";
 import * as endStack from "../EndStack/EndStack.css";
 import * as styles from "../MapChrome/MapChrome.css";
+import * as toolBar from "../ToolBar/ToolBar.css";
 
 /** The words of the search pill's placeholder, in the host's default language. */
 export interface SearchPillSkeletonCopy {
@@ -33,16 +34,8 @@ export interface SearchPillSkeletonCopy {
 export interface EndStackSkeletonCopy {
   /** The name of the group of controls. */
   readonly controls: string;
-  /** The Map options button's name. */
-  readonly mapOptions: string;
-  /** The Directions button's name, used only when the skeleton draws it. */
-  readonly directions: string;
-  /** The Draw shapes button's name, used only when the skeleton draws it. */
-  readonly draw: string;
   /** The Locate me button's name. */
   readonly locate: string;
-  /** The Settings button's name. */
-  readonly settings: string;
   /**
    * The name the Measure button had. The skeleton draws no such button, so it
    * is ignored.
@@ -58,10 +51,24 @@ export interface EndStackSkeletonCopy {
   readonly zoomOut: string;
 }
 
+/** The labels of the bar's buttons, in the host's default language. */
+export interface BarSkeletonCopy {
+  /** The Layers button's label. */
+  readonly layers: string;
+  /** The Directions button's label, used only when the skeleton draws it. */
+  readonly directions: string;
+  /** The Draw button's label, used only when the skeleton draws it. */
+  readonly draw: string;
+  /** The Settings button's label. */
+  readonly settings: string;
+}
+
 /** The words of every control {@link chromeSkeletonHtml} draws, in the host's default language. */
 export interface ChromeSkeletonCopy {
   /** The words of the search pill's placeholder. */
   readonly search: SearchPillSkeletonCopy;
+  /** The labels of the bar's buttons. */
+  readonly bar: BarSkeletonCopy;
   /** The names of the end stack's controls. */
   readonly endStack: EndStackSkeletonCopy;
   /** The credits button's name. */
@@ -83,13 +90,15 @@ export function chromeSkeletonCopy({
       placeholder: t("tools.search.places", {}),
       searchLabel: t("tools.search.label", {}),
     },
+    bar: {
+      layers: t("chrome.bar.layers", {}),
+      directions: t("chrome.bar.directions", {}),
+      draw: t("chrome.bar.draw", {}),
+      settings: t("chrome.bar.settings", {}),
+    },
     endStack: {
       controls: t("chrome.endStack.controls", {}),
-      mapOptions: t("chrome.endStack.mapOptions", {}),
-      directions: t("chrome.endStack.directions", {}),
-      draw: t("chrome.endStack.draw", {}),
       locate: t("chrome.endStack.locate", {}),
-      settings: t("chrome.endStack.settings", {}),
       zoomControls: t("chrome.endStack.zoomControls", {}),
       zoomIn: t("chrome.endStack.zoomIn", {}),
       zoomOut: t("chrome.endStack.zoomOut", {}),
@@ -107,7 +116,7 @@ export interface ChromeSkeletonOptions {
    * offers directions, so the controls are in their final places on first paint.
    */
   readonly directions?: boolean;
-  /** Draws the Draw shapes button, so the skeleton matches a host whose live chrome offers drawing. */
+  /** Draws the Draw button, so the skeleton matches a host whose live chrome offers drawing. */
   readonly draw?: boolean;
 }
 
@@ -164,8 +173,11 @@ function element(
   return `<${name}${attributesOf(attributes)}>${content}</${name}>`;
 }
 
-/** The icon as the live controls draw it: decorative, at the system size, one path. */
-function iconHtml({ viewBox, path }: IconDrawing): string {
+/** The icon as the live controls draw it: decorative, at the system size, one path, in the grid cell of an icon button unless it is given its own class. */
+function iconHtml(
+  { viewBox, path }: IconDrawing,
+  className = `${iconClass} ${iconSlot}`,
+): string {
   return element(
     "svg",
     {
@@ -176,7 +188,7 @@ function iconHtml({ viewBox, path }: IconDrawing): string {
       viewBox,
       focusable: "false",
       "aria-hidden": "true",
-      class: `${iconClass} ${iconSlot}`,
+      class: className,
     },
     element("path", { d: path }),
   );
@@ -260,20 +272,35 @@ function controlGroupHtml(
   );
 }
 
-function endStackHtml(
-  copy: EndStackSkeletonCopy,
-  directions: boolean,
-  draw: boolean,
-): string {
-  const controls = [
-    buttonHtml({ label: copy.mapOptions, icon: STACK_ICON }),
-    ...(directions
-      ? [buttonHtml({ label: copy.directions, icon: PATH_ICON })]
-      : []),
-    ...(draw ? [buttonHtml({ label: copy.draw, icon: POLYGON_ICON })] : []),
-    buttonHtml({ label: copy.locate, icon: GPS_FIX_ICON }),
-    buttonHtml({ label: copy.settings, icon: GEAR_ICON }),
+/** A labelled button of the bar as the live one renders it: the icon above its visible label, out of the tab order. */
+function barButtonHtml(label: string, icon: IconDrawing): string {
+  return element(
+    "button",
+    { tabindex: "-1", type: "button", class: toolBar.barButton },
+    iconHtml(icon, iconClass) +
+      element("span", { class: toolBar.barLabel }, escapeHtml(label)),
+  );
+}
+
+function barHtml(copy: BarSkeletonCopy, directions: boolean, draw: boolean) {
+  const buttons = [
+    barButtonHtml(copy.layers, STACK_ICON),
+    ...(directions ? [barButtonHtml(copy.directions, PATH_ICON)] : []),
+    ...(draw ? [barButtonHtml(copy.draw, POLYGON_ICON)] : []),
+    barButtonHtml(copy.settings, GEAR_ICON),
   ];
+  return element(
+    "div",
+    {
+      "data-skeleton": "bar",
+      class: `${surface({ variant: "floating", radius: "control" })} ${toolBar.bar}`,
+    },
+    buttons.join(""),
+  );
+}
+
+function endStackHtml(copy: EndStackSkeletonCopy): string {
+  const controls = [buttonHtml({ label: copy.locate, icon: GPS_FIX_ICON })];
   const zoom = controlGroupHtml("zoom", copy.zoomControls, [
     buttonHtml({ label: copy.zoomIn, icon: PLUS_ICON }),
     buttonHtml({ label: copy.zoomOut, icon: MINUS_ICON }),
@@ -331,6 +358,7 @@ export function chromeSkeletonHtml({
     "div",
     {
       class: styles.skeletonRoot,
+      "data-bar": "true",
       "data-testid": "chrome-skeleton",
       "aria-hidden": "true",
       inert: true,
@@ -342,8 +370,13 @@ export function chromeSkeletonHtml({
     ) +
       element(
         "div",
+        { class: styles.skeletonBar, "data-skeleton-slot": "bar" },
+        barHtml(copy.bar, directions, draw),
+      ) +
+      element(
+        "div",
         { class: styles.endStack, "data-skeleton-slot": "end-stack" },
-        endStackHtml(copy.endStack, directions, draw),
+        endStackHtml(copy.endStack),
       ) +
       element(
         "div",

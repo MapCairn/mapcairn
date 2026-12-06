@@ -146,9 +146,9 @@ describe("LayersSectionElement", () => {
       });
       const section = get("sheet-section-layers");
       expect(section).toHaveAttribute("aria-busy", "true");
-      expect(section.getAttribute("aria-labelledby")).toBe("layers-heading");
-      expect(element.heading?.localName).toBe("h3");
-      expect(element.heading).toHaveTextContent("Layers");
+      expect(section).not.toHaveAttribute("aria-labelledby");
+      expect(element.querySelector("h2, h3, h4, h5, h6")).toBeNull();
+      expect(element.heading).toBeNull();
       expect(byTestId("catalogue-status")).toHaveTextContent("Loading layers");
       expect(button(/Turn off all/)).toBeUndefined();
     });
@@ -175,7 +175,7 @@ describe("LayersSectionElement", () => {
         layers: layersState([layerOf(SAMPLE_FEED_LAYER)]),
       });
       const hosts = [
-        ...element.querySelectorAll(":scope section > *, li > *, h4 ~ *"),
+        ...element.querySelectorAll(":scope > div > *, li > *, h3 ~ *"),
       ].filter((node) => node.localName.startsWith("mapcairn-"));
       expect(hosts.length).toBeGreaterThanOrEqual(4);
       for (const host of hosts) {
@@ -183,15 +183,41 @@ describe("LayersSectionElement", () => {
       }
     });
 
-    it("heads its groups one level below its own", async () => {
+    it("starts with a layer group: the panel's title is the sheet's, so it draws no heading of its own", async () => {
+      const element = await mount({
+        layers: layersState([
+          layerOf(SAMPLE_FEED_LAYER),
+          layerOf(SAMPLE_TILE_LAYER),
+        ]),
+      });
+
+      const headings = [...element.querySelectorAll("h2, h3, h4, h5, h6")];
+      expect(headings[0]).toHaveTextContent("Samples");
+      expect(headings.map((node) => node.textContent)).not.toContain("Layers");
+      expect(get("sheet-section-layers")).not.toHaveAttribute(
+        "aria-labelledby",
+      );
+    });
+
+    it("lets the sheet arrive at the panel: the first group's heading carries the heading id and takes focus", async () => {
+      const element = await mount({
+        layers: layersState([layerOf(SAMPLE_FEED_LAYER)]),
+      });
+
+      const first = element.querySelector("h3") as HTMLElement;
+      expect(first.id).toBe("layers-heading");
+      expect(first.getAttribute("tabindex")).toBe("-1");
+      expect(element.heading).toBe(first);
+      expect(element.querySelectorAll("[id='layers-heading']")).toHaveLength(1);
+    });
+
+    it("heads its groups at its own level", async () => {
       const element = await mount({
         headingLevel: 4,
         layers: layersState([layerOf(SAMPLE_FEED_LAYER)]),
       });
       expect(element.heading?.localName).toBe("h4");
-      expect(
-        [...document.querySelectorAll("h5")].map((node) => node.textContent),
-      ).toContain("Samples");
+      expect(element.heading).toHaveTextContent("Samples");
     });
 
     it("leaves the card and the list a tap found to what replaces the panel's content", async () => {

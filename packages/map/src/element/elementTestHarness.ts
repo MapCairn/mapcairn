@@ -169,16 +169,32 @@ export async function drawn(handle: MapHandle): Promise<void> {
   await handle.ready;
 }
 
-/** The button with an accessible name, once the interface has drawn it. */
+/** Whether a button has the accessible name: its `aria-label`, or, with none, its text. */
+export function hasButton(element: HTMLElement, name: string): boolean {
+  return [...element.querySelectorAll<HTMLElement>("button")].some(
+    (candidate) =>
+      candidate.getAttribute("aria-label") === name ||
+      (!candidate.hasAttribute("aria-label") &&
+        candidate.textContent?.trim() === name),
+  );
+}
+
+/**
+ * The button with an accessible name, once the interface has drawn it: one
+ * named by `aria-label`, or a labelled button of the bar, named by its text.
+ */
 export function button(
   element: HTMLElement,
   name: string,
 ): Promise<HTMLElement> {
   return vi.waitFor(() => {
-    const found = element.querySelector<HTMLElement>(
-      `button[aria-label="${name}"]`,
+    const found = [...element.querySelectorAll<HTMLElement>("button")].find(
+      (candidate) =>
+        candidate.getAttribute("aria-label") === name ||
+        (!candidate.hasAttribute("aria-label") &&
+          candidate.textContent?.trim() === name),
     );
-    expect(found, name).not.toBeNull();
+    expect(found, name).not.toBeUndefined();
     return found as HTMLElement;
   });
 }

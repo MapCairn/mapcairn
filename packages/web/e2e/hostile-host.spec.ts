@@ -37,9 +37,6 @@ const HOSTILE_BASE = `
 const LAYERED_SHEET = `@layer host-reset;\n@layer host-reset { ${RESET_RULES} }\n${HOSTILE_BASE}`;
 const UNLAYERED_SHEET = `${RESET_RULES}\n${HOSTILE_BASE}`;
 
-/** The width of a control that has lost its padding and size: its icon alone (the icon size token, 24px, in CSS pixels). */
-const ICON_SIZE_PX = 24;
-
 /** The tolerance for a layout comparison, in CSS pixels. */
 const POSITION_TOLERANCE_PX = 0.5;
 
@@ -176,7 +173,11 @@ test.describe("the chrome in a host page with hostile base styles", () => {
       await linkHostileSheet(page, LAYERED_SHEET);
       await expectHostilePage(page);
 
-      expect(await size(mapPage.settingsButton)).toEqual(settingsBefore);
+      // A bar button grows to fill its row, and the page's own margin narrows
+      // the map, so its width may change; its height and its target may not.
+      const settingsAfter = await size(mapPage.settingsButton);
+      expect(settingsAfter.h).toBe(settingsBefore.h);
+      expect(settingsAfter.w).toBeGreaterThanOrEqual(MIN_TARGET_PX);
       const after = await slotInsets(page);
       expect(movedSlots(before, after)).toEqual([]);
       const report = await measureChromeTargets(page);
@@ -216,17 +217,17 @@ test.describe("the same reset with no layer (documents the failure the guide war
     await mapPage.goto();
     await collapseCredits(mapPage);
     await waitForStableLayout(page);
-    const settingsBefore = await size(mapPage.settingsButton);
-    expect(settingsBefore.w).toBeGreaterThanOrEqual(MIN_TARGET_PX);
-    expect(settingsBefore.h).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    const locateBefore = await size(mapPage.locateButton);
+    expect(locateBefore.w).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    expect(locateBefore.h).toBeGreaterThanOrEqual(MIN_TARGET_PX);
 
     await linkHostileSheet(page, UNLAYERED_SHEET);
     await expectHostilePage(page);
 
-    const settings = await size(mapPage.settingsButton);
-    // The icon's own 24 px is all that is left of a 48 px control.
-    expect(settings.w).toBe(ICON_SIZE_PX);
-    expect(settings.h).toBeLessThan(MIN_TARGET_PX);
+    const locate = await size(mapPage.locateButton);
+    // The padding and the minimum size are gone: the icon's own size is all that is left of a 48 px control.
+    expect(locate.h).toBeLessThan(MIN_TARGET_PX);
+    expect(locate.h).toBeLessThan(locateBefore.h);
     const report = await measureChromeTargets(page);
     expect(report.small.length).toBeGreaterThan(0);
   });

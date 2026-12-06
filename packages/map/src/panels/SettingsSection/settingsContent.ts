@@ -38,7 +38,6 @@ export interface SettingsContent {
   readonly title: string;
   readonly theme: ChoiceField;
   readonly units: ChoiceField;
-  readonly mapShape: ChoiceField;
   /** Present only when the host offers more than one language. */
   readonly language: LanguageField | undefined;
   readonly zoomButtons: {
@@ -117,13 +116,6 @@ export function settingsContent(
       options: [
         { value: "metric", label: t("settings.units.metric", {}) },
         { value: "imperial", label: t("settings.units.imperial", {}) },
-      ],
-    },
-    mapShape: {
-      label: t("settings.mapShape.label", {}),
-      options: [
-        { value: "flat", label: t("settings.mapShape.flat", {}) },
-        { value: "globe", label: t("settings.mapShape.globe", {}) },
       ],
     },
     language:

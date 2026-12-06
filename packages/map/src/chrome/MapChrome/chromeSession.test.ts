@@ -361,6 +361,123 @@ describe("a chrome session that has measured", () => {
   });
 });
 
+describe("a chrome session with the bar", () => {
+  /** The bar under the search pill (the panel layout) or along the bottom edge (the sheet layout). */
+  function placeBar(top: number, height: number): void {
+    addSlot("bar");
+    place("bar", top, height, 296, 12);
+  }
+
+  it("moves where the top-start slot ends, for the side panel, to the bar's bottom edge in the panel layout", () => {
+    root.dataset.layout = "panel";
+    resize(1024, 768);
+    placeBar(72, 56);
+    observers.trigger();
+    expect(cssVar(chromeVars.topStartBottom)).toBe("128px");
+  });
+
+  it("leaves the room beside the end stack to the search pill alone, as the bar sits in the panel's column", () => {
+    root.dataset.layout = "panel";
+    resize(1024, 768);
+    placeBar(72, 56);
+    observers.trigger();
+    // The bottom row starts at 712; the pill ends at 60, not the bar's 128.
+    expect(cssVar(chromeVars.bottomEndBesideRoom)).toBe(`${712 - 12 - 60}px`);
+  });
+
+  it("leaves the top-start slot's edge alone for a bar along the bottom in the sheet layout", () => {
+    addSlot("bar");
+    resize(390, 800);
+    place("bar", 800 - 12 - 56, 56, 366, 12);
+    observers.trigger();
+    expect(cssVar(chromeVars.topStartBottom)).toBe("60px");
+  });
+
+  it("does not count the bar and its gap as the inset below the bottom row, so the row's rise over a toolbar is the same with or without it", () => {
+    addSlot("bar");
+    resize(390, 800);
+    // The bar takes the bottom edge: the bottom row rests above it, a gap clear.
+    const barHeight = 56;
+    place("bar", 800 - 12 - barHeight, barHeight, 366, 12);
+    place("bottom-start", 800 - 12 - barHeight - 12 - 30, 30, 112, 12);
+    place("bottom-end", 800 - 12 - barHeight - 12 - 44, 44, 44, 334);
+    place("bottom-centre", 800 - 12 - barHeight - 12, 40, 200, 80);
+    observers.trigger();
+    // The centre's height plus the 12 px inset, the same as with no bar.
+    expect(cssVar(chromeVars.bottomStartRaise)).toBe("-52px");
+  });
+});
+
+describe("a chrome session when the bar and the bottom row meet", () => {
+  function barAt(top: number, height: number): void {
+    root.dataset.layout = "panel";
+    addSlot("bar");
+    resize(844, 390);
+    place("bar", top, height, 360, 12);
+    observers.trigger();
+  }
+
+  it("gives the bar way in the panel layout when the bottom row would reach it", () => {
+    // The bottom row starts at 334 (the end stack's 44 px up from 390 - 12); the
+    // bar ends at 323, a gap of 11 px.
+    barAt(243, 80);
+    expect(session.getState().barCrowded).toBe(true);
+  });
+
+  it("keeps the bar while a gap is left above the bottom row", () => {
+    // The bar ends at 322, exactly one 12 px gap above the row.
+    barAt(242, 80);
+    expect(session.getState().barCrowded).toBe(false);
+  });
+
+  it("keeps the bar when the map key has no room beside it: the key gives way to the bar", () => {
+    root.dataset.layout = "panel";
+    addSlot("bar");
+    addSlot("map-key");
+    resize(844, 250);
+    place("bar", 72, 68, 360, 12);
+    place("map-key", 150, 48, 200, 12);
+    observers.trigger();
+    expect(session.getState()).toMatchObject({
+      barCrowded: false,
+      mapKeyCrowded: true,
+    });
+  });
+
+  it("gives the bar way only for the bottom row, and the key then takes the room the bar had", () => {
+    root.dataset.layout = "panel";
+    addSlot("bar");
+    addSlot("map-key");
+    resize(844, 250);
+    place("bar", 72, 130, 360, 12);
+    place("map-key", 150, 48, 200, 12);
+    observers.trigger();
+    expect(session.getState().barCrowded).toBe(true);
+  });
+
+  it("keeps the bar where the map key has room beside it", () => {
+    root.dataset.layout = "panel";
+    addSlot("bar");
+    addSlot("map-key");
+    resize(844, 390);
+    place("bar", 72, 68, 360, 12);
+    place("map-key", 250, 48, 200, 12);
+    observers.trigger();
+    expect(session.getState()).toMatchObject({
+      barCrowded: false,
+      mapKeyCrowded: false,
+    });
+  });
+
+  it("never crowds out a bar along the bottom edge in the sheet layout", () => {
+    addSlot("bar");
+    resize(390, 800);
+    place("bar", 800 - 12 - 56, 56, 366, 12);
+    observers.trigger();
+    expect(session.getState().barCrowded).toBe(false);
+  });
+});
+
 describe("a chrome session and the credits popover", () => {
   /** Lets the page's mutation observers report. */
   const reported = () => new Promise((resolve) => setTimeout(resolve));

@@ -22,7 +22,16 @@ import type { TourStep } from '@mapcairn/core';
 import type { ViewState } from '@mapcairn/core';
 
 // @public
+export interface BarSkeletonCopy {
+    readonly directions: string;
+    readonly draw: string;
+    readonly layers: string;
+    readonly settings: string;
+}
+
+// @public
 export interface ChromeSkeletonCopy {
+    readonly bar: BarSkeletonCopy;
     readonly credits: string;
     readonly endStack: EndStackSkeletonCopy;
     readonly search: SearchPillSkeletonCopy;
@@ -47,13 +56,9 @@ export function defineMapCairnElement(name?: string, defaults?: MapDefaults): Ma
 // @public
 export interface EndStackSkeletonCopy {
     readonly controls: string;
-    readonly directions: string;
-    readonly draw: string;
     readonly locate: string;
-    readonly mapOptions: string;
     // @deprecated
     readonly measure?: string;
-    readonly settings: string;
     readonly zoomControls: string;
     readonly zoomIn: string;
     readonly zoomOut: string;

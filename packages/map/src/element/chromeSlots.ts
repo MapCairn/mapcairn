@@ -21,6 +21,8 @@ import {
   endStackHeightOf,
   type MapReadoutProps,
   readoutFor,
+  type ToolBarProps,
+  toolBarContent,
 } from "../chrome";
 import type { FocusTargets } from "../chrome/focusTargets";
 import type { SheetGroup } from "../controller/surfaces";
@@ -53,6 +55,7 @@ import type { MapTool } from "./tools";
 /** What the words of the chrome's parts are made from, kept while it is the same so a part does not draw again for a new object. */
 export interface ChromeWords {
   readonly endStack: ReturnType<typeof endStackContent>;
+  readonly bar: ReturnType<typeof toolBarContent>;
   readonly credits: ReturnType<typeof creditsContent>;
   readonly draw: ReturnType<typeof drawToolbarContent>;
   readonly search: ReturnType<typeof searchPillContent>;
@@ -79,6 +82,7 @@ export interface WordsInputs {
 /** Makes the memos for one map's words, which the owner keeps for as long as the map lasts. */
 export function createChromeWords(): ChromeWordsMemo {
   const endStack = memoLast<ChromeWords["endStack"]>();
+  const bar = memoLast<ChromeWords["bar"]>();
   const credits = memoLast<ChromeWords["credits"]>();
   const draw = memoLast<ChromeWords["draw"]>();
   const search = memoLast<ChromeWords["search"]>();
@@ -91,6 +95,12 @@ export function createChromeWords(): ChromeWordsMemo {
           endStackContent(
             messages,
             landmarkName(messages, "chrome.endStack.label", label),
+          ),
+        ),
+        bar: bar([messages, label], () =>
+          toolBarContent(
+            messages,
+            landmarkName(messages, "chrome.bar.label", label),
           ),
         ),
         credits: credits(
@@ -192,6 +202,8 @@ export interface ChromeSlots {
   /** The map key, or undefined when the page gave no layers. */
   readonly mapKey: ((state: ChromeState) => MapKeyProps) | undefined;
   readonly topStart: SearchPillProps | undefined;
+  /** The bar of tool buttons, or undefined when the map names none of its tools. */
+  readonly bar: ToolBarProps | undefined;
   readonly endStack: (state: ChromeState) => EndStackProps;
   readonly bottomStart: (state: ChromeState) => MapReadoutProps;
   readonly bottomEnd: AttributionProps;
@@ -201,28 +213,23 @@ export interface ChromeSlots {
 
 /** The sheet's title, by what it holds. */
 const SHEET_TITLES = {
-  "map-options": "app.sheetTitle.mapOptions",
+  "map-options": "app.sheetTitle.layers",
   settings: "app.sheetTitle.settings",
+  shapes: "tools.draw.shapesAndExport",
   directions: "app.sheetTitle.directions",
 } as const satisfies Readonly<Record<SheetGroup, MessageKey>>;
 
 /**
- * The title of the sheet, named for the map when it has a label. Without the
- * Map options tool the Map options group is the draw tool's Shapes section
- * alone, which takes the name of the button that opens it, so the title and
- * the section's heading are not one name twice.
+ * The title of the sheet, named for the map when it has a label. The Shapes
+ * sheet takes the name of the draw tool's button that opens it, so the title
+ * and the section's heading are not one name twice.
  */
 export function sheetTitleOf(
   group: SheetGroup,
-  hasMapOptions: boolean,
   messages: MessageCatalogue,
   label: string | undefined,
 ): string {
-  const key =
-    group === "map-options" && !hasMapOptions
-      ? ("tools.draw.shapesAndExport" as const)
-      : SHEET_TITLES[group];
-  const title = messages.t(key, {});
+  const title = messages.t(SHEET_TITLES[group], {});
   return label ? `${title} (${label})` : title;
 }
 
@@ -345,20 +352,8 @@ export type ViewSlots = Pick<
  * chrome asks for these three again without building the rest.
  */
 export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
-  const {
-    controller,
-    state,
-    tools,
-    map,
-    messages,
-    reducedMotion,
-    finePointer,
-    words,
-    tour,
-    ids,
-  } = inputs;
-  const hasMapOptions = tools.has("layers");
-  const { drawing } = state;
+  const { tools, map, messages, reducedMotion, finePointer, words, tour, ids } =
+    inputs;
   return {
     endStack: (chrome) => ({
       availableHeight: endStackHeightOf(chrome),
@@ -368,21 +363,6 @@ export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
       finePointer,
       bearing: map.view.bearing,
       onResetBearing: () => map.adapter?.resetBearing(),
-      mapOptionsOpen: state.mapOptionsOpen,
-      mapOptionsControls: ids.sheet,
-      onMapOptions: hasMapOptions ? controller.toggleMapOptions : undefined,
-      settingsOpen: state.settingsOpen,
-      settingsControls: ids.sheet,
-      onSettings: tools.has("settings") ? controller.toggleSettings : undefined,
-      directions: tools.has("directions")
-        ? {
-            active: state.directionsOpen,
-            controls: ids.sheet,
-            onToggle: controller.toggleDirections,
-          }
-        : undefined,
-      drawing,
-      onDraw: tools.has("draw") ? controller.toggleDraw : undefined,
       locating: inputs.locate.state === "locating",
       onLocate: tools.has("locate") ? inputs.locate.locate : undefined,
       canZoomIn: map.canZoomIn,
@@ -414,6 +394,50 @@ export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
       onUserZoom: map.onUserZoom,
       introHeld: tour.holdsCredits,
     },
+  };
+}
+
+/**
+ * The bar of tool buttons: the tools the map names that open a panel or turn a
+ * tool on, in the bar's order. Undefined when it names none of them, so the
+ * chrome draws no bar.
+ */
+function barOf(inputs: ChromeSlotInputs): ToolBarProps | undefined {
+  const { controller, state, tools, words, ids } = inputs;
+  const layers = tools.has("layers")
+    ? {
+        open: state.mapOptionsOpen,
+        controls: ids.sheet,
+        onToggle: controller.toggleMapOptions,
+      }
+    : undefined;
+  const directions = tools.has("directions")
+    ? {
+        open: state.directionsOpen,
+        controls: ids.sheet,
+        onToggle: controller.toggleDirections,
+      }
+    : undefined;
+  const draw = tools.has("draw")
+    ? { open: state.drawing, onToggle: controller.toggleDraw }
+    : undefined;
+  const settings = tools.has("settings")
+    ? {
+        open: state.settingsOpen,
+        controls: ids.sheet,
+        onToggle: controller.toggleSettings,
+      }
+    : undefined;
+  if (!layers && !directions && !draw && !settings) {
+    return undefined;
+  }
+  return {
+    focus: inputs.focus,
+    content: words.bar,
+    layers,
+    directions,
+    draw,
+    settings,
   };
 }
 
@@ -452,6 +476,7 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
           onBlur: controller.searchBlurred,
         }
       : undefined,
+    bar: barOf(inputs),
     ...viewSlots(inputs),
     bottomCentre: bottomCentreOf(inputs),
   };

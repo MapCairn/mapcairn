@@ -25,6 +25,7 @@ import {
   container,
   destroyMounted,
   drawn,
+  findButton,
   harness,
   mount,
   mountOn,
@@ -56,7 +57,7 @@ function sourceWithFeatures(): FakeLayerSource {
 }
 
 async function openMapOptions(element: HTMLElement): Promise<void> {
-  (await button(element, "Map options")).click();
+  (await button(element, "Layers")).click();
   await vi.waitFor(() =>
     expect(
       element.querySelector('[data-testid="sheet-content"]'),
@@ -477,7 +478,7 @@ async function drawAndOpenShapes(
   element: HTMLElement,
   adapter: () => FakeMapAdapter | undefined,
 ): Promise<HTMLElement> {
-  (await button(element, "Draw shapes")).click();
+  (await button(element, "Draw")).click();
   await one(element, "draw-toolbar");
   adapter()?.simulateClick({ lat: 5, lng: 5 });
   (await one(element, "draw-shapes")).click();
@@ -521,13 +522,13 @@ async function useEveryTool(element: HTMLElement): Promise<void> {
       ),
     ).not.toBeNull(),
   );
-  (await button(element, "Draw shapes")).click();
+  (await button(element, "Draw")).click();
   await vi.waitFor(() =>
     expect(
       element.querySelector('[data-testid="draw-toolbar"]'),
     ).not.toBeNull(),
   );
-  (await button(element, "Draw shapes")).click();
+  (await button(element, "Draw")).click();
   await vi.waitFor(() =>
     expect(element.querySelector('[data-testid="draw-toolbar"]')).toBeNull(),
   );
@@ -615,8 +616,8 @@ describe("a map with every tool on the bundle's defaults", () => {
     (await button(element, "Close")).click();
     (await button(element, "Settings")).click();
     expect(element.querySelector('[role="search"]')).toBeNull();
-    expect(element.querySelector('button[aria-label="Locate me"]')).toBeNull();
-    expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
+    expect(findButton(element, "Locate me")).toBeNull();
+    expect(findButton(element, "Directions")).toBeNull();
     const shapes = await drawAndOpenShapes(element, () => tools.adapters[0]);
     expect(shapes.querySelector('[data-testid="shapes-copy-link"]')).toBeNull();
     expect(calls).toEqual([]);
@@ -720,7 +721,7 @@ describe("a map with every tool on the bundle's defaults", () => {
         layers: [SAVEABLE],
       } as never);
       await vi.advanceTimersByTimeAsync(0);
-      (await button(element, "Map options")).click();
+      (await button(element, "Layers")).click();
       await vi.advanceTimersByTimeAsync(0);
       (await layerSwitch(element, SAVEABLE.id)).click();
       // The layer's save button draws once it has loaded, which takes more
@@ -734,7 +735,7 @@ describe("a map with every tool on the bundle's defaults", () => {
       });
       save.click();
       await vi.advanceTimersByTimeAsync(0);
-      (await button(element, "Draw shapes")).click();
+      (await button(element, "Draw")).click();
       await vi.advanceTimersByTimeAsync(0);
       tools.adapters[0]?.simulateClick({ lat: 5, lng: 5 });
       await vi.advanceTimersByTimeAsync(0);

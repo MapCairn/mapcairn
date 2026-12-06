@@ -39,12 +39,7 @@ describe("mount with no options", () => {
   it("shows only the buttons it has a handler for", async () => {
     const element = container();
     await drawn(mountOn(element, harness()));
-    for (const name of [
-      "Map options",
-      "Draw shapes",
-      "Locate me",
-      "Settings",
-    ]) {
+    for (const name of ["Map options", "Draw", "Locate me", "Settings"]) {
       expect(element.querySelector(`button[aria-label="${name}"]`)).toBeNull();
     }
     expect(

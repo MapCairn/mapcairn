@@ -1,23 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  type FocusTarget,
-} from "@mapcairn/core";
+import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
 import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import { type MountedLeaf, mountLeaf } from "../../lit/mountLeaf";
 import type { PrivateElementTags } from "../../lit/privateElements";
-import { createFocusTargets } from "../focusTargets";
 import { endStackHeightOf } from "../MapChrome/chromeSelectors";
 import { createChromeSession } from "../MapChrome/chromeSession";
 import { elementHost } from "./EndStack.css";
 import { endStackContent } from "./endStackContent";
 import { endStackMinHeightForZoom } from "./endStackHeight";
 import { type EndStackPartProps, endStackPart } from "./endStackPart";
-import { registerEndStackTargets } from "./endStackTargets";
 
 let tags: PrivateElementTags;
 
@@ -47,19 +41,6 @@ function props(overrides: Partial<EndStackPartProps> = {}): EndStackPartProps {
     availableHeight: Number.POSITIVE_INFINITY,
     bearing: 0,
     onResetBearing: vi.fn(),
-    mapOptionsOpen: false,
-    mapOptionsControls: "options-sheet",
-    onMapOptions: vi.fn(),
-    settingsOpen: false,
-    settingsControls: "settings-sheet",
-    onSettings: vi.fn(),
-    directions: {
-      active: false,
-      controls: "directions-sheet",
-      onToggle: vi.fn(),
-    },
-    drawing: false,
-    onDraw: vi.fn(),
     locating: false,
     onLocate: vi.fn(),
     canZoomIn: true,
@@ -70,38 +51,25 @@ function props(overrides: Partial<EndStackPartProps> = {}): EndStackPartProps {
   };
 }
 
-const TARGETS: readonly FocusTarget[] = [
-  "map-options",
-  "directions",
-  "draw",
-  "settings",
-];
-
-const focusMap = vi.fn();
-const focus = createFocusTargets(() => focusMap());
-
 let leaf: MountedLeaf<"endStack", EndStackPartProps> | undefined;
 
-/** Draws the stack in the page, as the chrome does: set, drawn, then its buttons registered. */
+/** Draws the stack in the page, as the chrome does: set, then drawn. */
 function show(overrides: Partial<EndStackPartProps> = {}) {
   const initial = props(overrides);
   leaf = mountLeaf(tags, endStackPart, initial);
   document.body.append(leaf.element);
   // The element draws what it does once it is in the page (`updated`), so it is set again there.
   leaf.update(initial);
-  registerEndStackTargets(focus, leaf.element);
 }
 
-/** Sets the drawn stack again and registers its buttons again, as the chrome does on each set. */
+/** Sets the drawn stack again, as the chrome does. */
 function change(overrides: Partial<EndStackPartProps> = {}) {
   leaf?.update(props(overrides));
-  registerEndStackTargets(focus, leaf?.element ?? null);
 }
 
 afterEach(() => {
   leaf?.destroy();
   leaf = undefined;
-  focusMap.mockClear();
 });
 
 const stack = () => screen.getByTestId("end-stack");
@@ -122,16 +90,7 @@ describe("endStackPart", () => {
       within(stack())
         .getAllByRole("button")
         .map((found) => found.getAttribute("aria-label")),
-    ).toEqual([
-      "Reset bearing to north",
-      "Map options",
-      "Directions",
-      "Draw shapes",
-      "Locate me",
-      "Settings",
-      "Zoom in",
-      "Zoom out",
-    ]);
+    ).toEqual(["Reset bearing to north", "Locate me", "Zoom in", "Zoom out"]);
   });
 
   it("names its landmark and buttons from the words it is given", () => {
@@ -159,21 +118,6 @@ describe("endStackPart", () => {
   });
 
   it.each([
-    ["Map options", "aria-expanded", { mapOptionsOpen: true }, "true"],
-    ["Settings", "aria-expanded", { settingsOpen: true }, "true"],
-    ["Draw shapes", "aria-pressed", { drawing: true }, "true"],
-    [
-      "Directions",
-      "aria-pressed",
-      {
-        directions: {
-          active: true,
-          controls: "directions-sheet",
-          onToggle: vi.fn(),
-        },
-      },
-      "true",
-    ],
     ["Locate me", "aria-busy", { locating: true }, "true"],
     ["Zoom in", "aria-disabled", { canZoomIn: false }, "true"],
     ["Zoom out", "aria-disabled", { canZoomOut: false }, "true"],
@@ -187,26 +131,7 @@ describe("endStackPart", () => {
   });
 
   it.each([
-    ["Map options", "options-sheet"],
-    ["Settings", "settings-sheet"],
-    ["Directions", "directions-sheet"],
-  ])("hands over what %s opens", (name, controls) => {
-    show();
-
-    expect(button(name).getAttribute("aria-controls")).toBe(controls);
-  });
-
-  it("sets no aria-controls on a tool passed without the id of its surface", () => {
-    show({ mapOptionsControls: undefined });
-
-    expect(button("Map options").hasAttribute("aria-controls")).toBe(false);
-  });
-
-  it.each([
-    ["Map options", "onMapOptions"],
-    ["Draw shapes", "onDraw"],
     ["Locate me", "onLocate"],
-    ["Settings", "onSettings"],
     ["Zoom in", "onZoomIn"],
     ["Zoom out", "onZoomOut"],
     ["Reset bearing to north", "onResetBearing"],
@@ -222,81 +147,15 @@ describe("endStackPart", () => {
     expect(first).not.toHaveBeenCalled();
   });
 
-  it("hands over what to call for Directions", () => {
-    const onToggle = vi.fn();
-    show({ directions: { active: false, controls: "x", onToggle } });
-
-    press("Directions");
-
-    expect(onToggle).toHaveBeenCalledOnce();
-  });
-
-  it.each([
-    ["Map options", "onMapOptions"],
-    ["Directions", "directions"],
-    ["Draw shapes", "onDraw"],
-    ["Locate me", "onLocate"],
-    ["Settings", "onSettings"],
-  ] as const)("offers %s only while %s is passed", (name, prop) => {
-    show({ [prop]: undefined });
-    expect(missing(name)).toBeNull();
+  it("offers Locate me only while onLocate is passed", () => {
+    show({ onLocate: undefined });
+    expect(missing("Locate me")).toBeNull();
 
     change();
-    expect(button(name)).toBeInTheDocument();
+    expect(button("Locate me")).toBeInTheDocument();
 
-    change({ [prop]: undefined });
-    expect(missing(name)).toBeNull();
-  });
-
-  describe("where focus returns", () => {
-    const NAMES: Readonly<Record<string, string>> = {
-      "map-options": "Map options",
-      directions: "Directions",
-      draw: "Draw shapes",
-      settings: "Settings",
-    };
-    const NONE: Partial<EndStackPartProps> = {
-      onMapOptions: undefined,
-      directions: undefined,
-      onDraw: undefined,
-      onSettings: undefined,
-    };
-
-    it.each(TARGETS)("is the %s button from the first set", (target) => {
-      show();
-
-      focus.restore(target);
-
-      expect(button(NAMES[target] as string)).toHaveFocus();
-    });
-
-    it.each(TARGETS)(
-      "is the %s button once the tool appears, and the map once it goes",
-      (target) => {
-        show(NONE);
-        change();
-        focus.restore(target);
-        expect(button(NAMES[target] as string)).toHaveFocus();
-
-        focusMap.mockClear();
-        change(NONE);
-        focus.restore(target);
-
-        expect(focusMap).toHaveBeenCalledOnce();
-      },
-    );
-
-    it("releases the one tool that goes, and still returns to Directions", () => {
-      show();
-      change({ onMapOptions: undefined });
-
-      focusMap.mockClear();
-      focus.restore("map-options");
-      expect(focusMap).toHaveBeenCalledOnce();
-
-      focus.restore("directions");
-      expect(button("Directions")).toHaveFocus();
-    });
+    change({ onLocate: undefined });
+    expect(missing("Locate me")).toBeNull();
   });
 
   describe("the zoom group", () => {
@@ -323,7 +182,7 @@ describe("endStackPart", () => {
     );
 
     it("yields to a short stack by default, comes back with room, and stays when asked for", () => {
-      const needed = endStackMinHeightForZoom(false, true, true);
+      const needed = endStackMinHeightForZoom(false);
       show({ availableHeight: needed - 1 });
       expect(zoomGroup()).toBeNull();
       expect(stack().dataset.zoomYielded).toBe("true");
@@ -338,7 +197,7 @@ describe("endStackPart", () => {
 
     it("keeps the same Zoom in button, and its focus, while a status message changes the stack's own height", () => {
       const session = createChromeSession();
-      const needed = endStackMinHeightForZoom(false, true, true);
+      const needed = endStackMinHeightForZoom(false);
       const heightWith = (endStackMaxHeight: number) =>
         endStackHeightOf({
           ...session.getState(),
@@ -364,49 +223,24 @@ describe("endStackPart", () => {
     it("needs more room while the compass shows", () => {
       show({
         bearing: 30,
-        availableHeight: endStackMinHeightForZoom(false, true, true),
+        availableHeight: endStackMinHeightForZoom(false),
       });
 
       expect(zoomGroup()).toBeNull();
     });
 
-    it.each([
-      ["Directions", { directions: undefined }, false, true],
-      ["Draw shapes", { onDraw: undefined }, true, false],
-    ])(
-      "counts %s among what needs room",
-      (_name, without, directions, draw) => {
-        const needed = endStackMinHeightForZoom(false, directions, draw);
-        const availableHeight = needed;
-        show({ ...without, availableHeight });
-        expect(zoomGroup()).toBeInTheDocument();
+    it("needs one control less room without onLocate, and no less than that", () => {
+      const needed = endStackMinHeightForZoom(false, 0);
+      show({ onLocate: undefined, availableHeight: needed });
+      expect(zoomGroup()).toBeInTheDocument();
 
-        change({ availableHeight });
+      change({ onLocate: undefined, availableHeight: needed - 1 });
 
-        expect(zoomGroup()).toBeNull();
-      },
-    );
-
-    it.each(["onMapOptions", "onLocate", "onSettings"] as const)(
-      "needs one control less room without %s, and no less than that",
-      (handler) => {
-        const needed = endStackMinHeightForZoom(false, false, false, 2);
-        const two = {
-          directions: undefined,
-          onDraw: undefined,
-          [handler]: undefined,
-        };
-        show({ ...two, availableHeight: needed });
-        expect(zoomGroup()).toBeInTheDocument();
-
-        change({ ...two, availableHeight: needed - 1 });
-
-        expect(zoomGroup()).toBeNull();
-      },
-    );
+      expect(zoomGroup()).toBeNull();
+    });
 
     it("keeps the same Zoom in button, and its focus, while the height changes without crossing the limit", () => {
-      const needed = endStackMinHeightForZoom(false, true, true);
+      const needed = endStackMinHeightForZoom(false);
       show({ availableHeight: needed + 50 });
       const zoomIn = button("Zoom in");
       zoomIn.focus();

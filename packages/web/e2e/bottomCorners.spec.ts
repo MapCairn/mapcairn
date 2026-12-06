@@ -182,6 +182,8 @@ interface Walk {
   readonly covering: readonly Box[];
   readonly restPopover: Box;
   readonly popover: Box;
+  /** The map key gives way to the bar on a short screen, so it may be gone. */
+  readonly keyMayGiveWay: boolean;
 }
 
 /**
@@ -193,6 +195,9 @@ function checkControl(walk: Walk, name: ControlName): void {
   const now = walk.after[name];
   const context = `${name} ${walk.context}`;
   if (!before) {
+    return;
+  }
+  if (name === "key" && walk.keyMayGiveWay && !now) {
     return;
   }
   expect
@@ -341,6 +346,7 @@ function defineMatrix(
           covering: await obstructions(page),
           restPopover,
           popover: await popoverBox(mapPage),
+          keyMayGiveWay: size === LANDSCAPE_PHONE,
         };
         for (const name of Object.keys(CONTROLS) as ControlName[]) {
           checkControl(walk, name);

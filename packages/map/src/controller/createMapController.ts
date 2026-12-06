@@ -119,7 +119,7 @@ export function createMapController({
     // A tour step can ask for the section where its action is, so no scroll
     // is needed to reach it.
     toggleMapOptions: andSync(() =>
-      surfaces.toggleMapOptions(touring.sectionToOpen() ?? "basemap"),
+      surfaces.toggleMapOptions(touring.sectionToOpen() ?? "layers"),
     ),
     toggleSettings: andSync(surfaces.toggleSettings),
     closeSheet: andSync(() => surfaces.closeExplicitly()),

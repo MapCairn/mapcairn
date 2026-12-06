@@ -29,7 +29,7 @@ function prefixesIn(element: HTMLElement): ReadonlySet<string> {
 async function drawWithSheet(label: string): Promise<HTMLElement> {
   const element = container();
   await drawn(mountOn(element, harness(), { tools: ["layers"], label }));
-  (await button(element, "Map options")).click();
+  (await button(element, "Layers")).click();
   return element;
 }
 
@@ -93,14 +93,14 @@ describe("the ids of a map drawn again in the same element", () => {
       label: "One",
     });
     await drawn(first);
-    await button(element, "Map options");
+    await button(element, "Layers");
     const before = prefixesIn(element);
     first.destroy();
 
     await drawn(
       mountOn(element, harness(), { tools: ["layers"], label: "One" }),
     );
-    await button(element, "Map options");
+    await button(element, "Layers");
     const after = prefixesIn(element);
 
     expect(before.size).toBe(1);

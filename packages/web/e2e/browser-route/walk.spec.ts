@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_GB_CATALOGUE, PANEL_MIN_WIDTH } from "@mapcairn/core";
 import { expect, type Locator, test } from "@playwright/test";
 import type { MapPage } from "../pages/MapPage";
 import { tabKey } from "../support/keys";
@@ -28,20 +28,27 @@ import {
 /** A phone and a desktop: the sheet is a bottom sheet on one and a side panel on the other. */
 const VIEWPORTS = [ROUTE_VIEWPORTS[0], ROUTE_VIEWPORTS[2]] as const;
 
-/** The controls Tab visits, from the first, as locators on the page. */
-function tabOrder(mapPage: MapPage): Locator[] {
-  return [
-    mapPage.searchInput,
-    mapPage.searchSubmit,
+/**
+ * The controls Tab visits, from the first, as locators on the page. DOM order
+ * follows the layout: in the panel layout the bar comes right after the search
+ * pill, and in the sheet layout after the end stack and the map.
+ */
+function tabOrder(mapPage: MapPage, viewport: { width: number }): Locator[] {
+  const bar = [
     mapPage.mapOptionsButton,
     mapPage.drawButton,
-    mapPage.locateButton,
     mapPage.settingsButton,
+  ];
+  const stack = [
+    mapPage.locateButton,
     mapPage.zoomInButton,
     mapPage.zoomOutButton,
-    mapPage.region,
-    mapPage.creditsButton,
   ];
+  const search = [mapPage.searchInput, mapPage.searchSubmit];
+  if (viewport.width >= PANEL_MIN_WIDTH) {
+    return [...search, ...bar, ...stack, mapPage.region, mapPage.creditsButton];
+  }
+  return [...search, ...stack, mapPage.region, ...bar, mapPage.creditsButton];
 }
 
 /** The key that moves a segmented control on in the page's reading direction. */
@@ -112,7 +119,7 @@ test.describe("the browser route, keyboard walk @a11y", () => {
               "dir",
               language.direction,
             );
-            for (const control of tabOrder(mapPage)) {
+            for (const control of tabOrder(mapPage, viewport)) {
               await page.keyboard.press(tabKey(browserName));
               await expect(control).toBeFocused();
             }

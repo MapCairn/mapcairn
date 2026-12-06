@@ -23,6 +23,16 @@ export interface BasemapTileContent {
   readonly unavailable: boolean;
 }
 
+/** The Map shape field: the choices of the flat and globe switch, in the active language. */
+export interface MapShapeField {
+  /** The name of the radio group, which is also its visible label. */
+  readonly label: string;
+  readonly options: readonly {
+    readonly value: string;
+    readonly label: string;
+  }[];
+}
+
 /** What the basemap picker shows, in the active language. */
 export interface BasemapPickerContent {
   /** The name of the radio group. */
@@ -35,11 +45,14 @@ export interface BasemapPickerContent {
   readonly offerRetry: boolean;
   /** One tile for each basemap the catalogue offers, in its order. */
   readonly tiles: readonly BasemapTileContent[];
+  /** The Map shape field that follows the tiles. */
+  readonly shape: MapShapeField;
 }
 
 /**
  * Decides what the basemap picker says and shows: every word looked up by key
- * in the catalogue, the tile of each basemap on offer, and which one is shown.
+ * in the catalogue, the tile of each basemap on offer, which one is shown and
+ * the choices of the Map shape field that follows them.
  * An id that names no basemap on offer is shown as the catalogue's default. The
  * swatch of a basemap with none of its own is the light default's land colour,
  * which stays the same in both themes.
@@ -56,6 +69,13 @@ export function basemapPickerContent(
     unavailableNote: messages.t("panels.basemap.unavailable", {}),
     tryAgain: messages.t("panels.basemap.tryAgain", {}),
     offerRetry: unavailable.size > 0,
+    shape: {
+      label: messages.t("settings.mapShape.label", {}),
+      options: [
+        { value: "flat", label: messages.t("settings.mapShape.flat", {}) },
+        { value: "globe", label: messages.t("settings.mapShape.globe", {}) },
+      ],
+    },
     tiles: catalogue.basemaps.map((basemap) => ({
       id: basemap.id,
       name: resolveText(messages, basemap.name),

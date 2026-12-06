@@ -51,7 +51,8 @@ export const FOCUS_TARGETS = [
 
 /**
  * The sections of the sheet. `settings` and `help` open from the Settings
- * button and the rest from Map options, so each sheet shows only its own.
+ * button, `shapes` from the drawing toolbar, and the rest from Layers, so each
+ * sheet shows only its own.
  */
 export type SheetSection =
   | "basemap"
@@ -63,7 +64,7 @@ export type SheetSection =
 
 /**
  * Whether a section belongs to the Settings sheet (Settings and Help) rather
- * than the Map options sheet. A closed sheet (`null`) is not a settings one.
+ * than the Layers sheet. A closed sheet (`null`) is not a settings one.
  */
 export function isSettingsSection(section: SheetSection | null): boolean {
   return section === "settings" || section === "help";
@@ -151,7 +152,7 @@ export type SurfaceAction =
 
 /**
  * Opens the sheet at the half detent. Focus returns to Settings for the
- * `settings` and `help` sections and to Map options for the rest, except that
+ * `settings` and `help` sections and to Layers for the rest, except that
  * closing a sheet opened over a drawing goes back to the draw tool with focus
  * on its Shapes button.
  * @param section - The section to show. Defaults to the basemap picker.

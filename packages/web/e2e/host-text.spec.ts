@@ -75,6 +75,7 @@ test.describe("a host-keyed definition in Afrikaans", () => {
     await page.keyboard.press("Space");
     await expect(toggle).toBeChecked();
     const opacity = messages["layer.control.opacity"];
+    await mapPage.openLayerDetails(earthAtNight.id);
     await expect(item.getByRole("slider", { name: opacity })).toBeVisible();
     const spoken = messages["announce.layerOn"].replace(
       "{name}",
@@ -124,6 +125,7 @@ test.describe("a host key with no entry in the language", () => {
     await page.keyboard.press("Space");
     await expect(toggle).toBeChecked();
     const opacity = messages["layer.control.opacity"];
+    await mapPage.openLayerDetails(earthAtNight.id);
     await expect(item.getByRole("slider", { name: opacity })).toBeVisible();
     // A right-to-left sentence isolates the name, so match around the marks.
     const spoken = filledPattern(messages["announce.layerOn"], {

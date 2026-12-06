@@ -34,7 +34,7 @@ function sourceWithFeatures(): FakeLayerSource {
 }
 
 async function openMapOptions(element: HTMLElement): Promise<void> {
-  (await button(element, "Map options")).click();
+  (await button(element, "Layers")).click();
   await vi.waitFor(() =>
     expect(
       element.querySelector('[data-testid="sheet-content"]'),
@@ -158,7 +158,7 @@ describe("layers", () => {
         featureId: FEATURE.id,
       }),
     ]);
-    (await button(element, "Draw shapes")).click();
+    (await button(element, "Draw")).click();
     await vi.waitFor(() =>
       expect(
         element.querySelector('[data-testid="draw-toolbar"]'),
@@ -174,7 +174,7 @@ describe("languages", () => {
     tag: "af",
     label: "Afrikaans",
     messages: {
-      "chrome.endStack.mapOptions": "Kaartopsies",
+      "chrome.bar.layers": "Kaartopsies",
       "app.sheetTitle.settings": "Instellings en hulp",
     },
   } as const;
@@ -189,9 +189,7 @@ describe("languages", () => {
       }),
     );
     await button(element, "Kaartopsies");
-    expect(
-      element.querySelector('button[aria-label="Settings"]'),
-    ).not.toBeNull();
+    await button(element, "Settings");
   });
 
   it("switch from the language control in Settings, and back", async () => {
@@ -263,11 +261,13 @@ describe("a map with every tool", () => {
     const two = mountOn(second, tools, { tools: ["draw"], label: "Two" });
     await drawn(one);
     await drawn(two);
-    await button(first, "Map options");
-    expect(first.querySelector('button[aria-label="Draw shapes"]')).toBeNull();
-    await button(second, "Draw shapes");
-    expect(second.querySelector('button[aria-label="Map options"]')).toBeNull();
-    (await button(first, "Map options")).click();
+    await button(first, "Layers");
+    expect(first.querySelector('button[aria-label="Draw"]')).toBeNull();
+    await button(second, "Draw");
+    expect(
+      second.querySelector('[data-focus-target="map-options"]'),
+    ).toBeNull();
+    (await button(first, "Layers")).click();
     await vi.waitFor(() =>
       expect(
         first.querySelector('[data-testid="sheet-content"]'),
@@ -289,7 +289,7 @@ describe("a map with every tool", () => {
         everything(sourceWithFeatures()) as never,
       );
       await vi.advanceTimersByTimeAsync(0);
-      (await button(element, "Map options")).click();
+      (await button(element, "Layers")).click();
       await vi.advanceTimersByTimeAsync(0);
       handle.destroy();
       await vi.advanceTimersByTimeAsync(0);
@@ -309,12 +309,12 @@ describe("two maps with their own languages and layers", () => {
   const ENGLISH_AND_AFRIKAANS = {
     tag: "af",
     label: "Afrikaans",
-    messages: { "chrome.endStack.mapOptions": "Kaartopsies" },
+    messages: { "chrome.bar.layers": "Kaartopsies" },
   } as const;
   const ENGLISH_AND_FRENCH = {
     tag: "fr",
     label: "Français",
-    messages: { "chrome.endStack.mapOptions": "Options de la carte" },
+    messages: { "chrome.bar.layers": "Options de la carte" },
   } as const;
   const OTHER_TILES = { ...SAMPLE_TILE_LAYER, id: "other-tiles" };
 
@@ -366,8 +366,8 @@ describe("two maps with their own languages and layers", () => {
         label: "Two",
       }),
     );
-    (await button(first, "Map options")).click();
-    (await button(second, "Map options")).click();
+    (await button(first, "Layers")).click();
+    (await button(second, "Layers")).click();
     await layerSwitch(first, SAMPLE_TILE_LAYER.id);
     await layerSwitch(second, OTHER_TILES.id);
     expect(
@@ -431,12 +431,12 @@ describe("lang and dir on the map's element", () => {
     tag: "ar",
     label: "العربية",
     direction: "rtl",
-    messages: { "chrome.endStack.mapOptions": "خيارات الخريطة" },
+    messages: { "chrome.bar.layers": "خيارات الخريطة" },
   } as const;
   const AFRIKAANS = {
     tag: "af",
     label: "Afrikaans",
-    messages: { "chrome.endStack.mapOptions": "Kaartopsies" },
+    messages: { "chrome.bar.layers": "Kaartopsies" },
   } as const;
 
   it("are English and left to right, with no languages", async () => {
@@ -523,7 +523,7 @@ describe("text a layer carries itself", () => {
           {
             tag: "af",
             label: "Afrikaans",
-            messages: { "chrome.endStack.mapOptions": "Kaartopsies" },
+            messages: { "chrome.bar.layers": "Kaartopsies" },
           },
         ],
         language: "af",

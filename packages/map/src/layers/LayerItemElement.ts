@@ -40,6 +40,7 @@ import * as styles from "./Layers.css";
 import type {
   ChoiceView,
   ControlView,
+  DisclosureView,
   FeatureListView,
   FeatureRowView,
   KeyView,
@@ -65,8 +66,10 @@ interface Choice {
 
 /**
  * One layer in the Layers section, drawn as a private element inside the
- * item's own `li`: its switch, and while the layer is on, its status line,
- * controls, key, hint, disclaimer, list of features and save buttons. The
+ * item's own `li`: its switch, and while the layer is on, its status line and
+ * one disclosure holding its controls, key, hint, disclaimer, list of features
+ * and save buttons (open for a person who opened it, and always for a layer
+ * with a disclaimer or a failed load). The
  * controls are private elements of this copy of the package, made once for
  * each control by the names their `define` functions gave it, and drawn by
  * this element's template, so a control keeps its focus and its state while
@@ -111,6 +114,11 @@ export class LayerItemElement extends PrivateElement {
   showAll: (() => void) | undefined = undefined;
   /** Called with the file type of the save button a person pressed. */
   save: ((type: FeatureFileFormat) => void) | undefined = undefined;
+  /** Called with whether a person has opened or closed the disclosure. Never called for one that stays open. */
+  setExpanded: ((expanded: boolean) => void) | undefined = undefined;
+
+  /** Whether the disclosure was locked when it last drew, so a lock that lifts leaves it open. */
+  #wasLocked = false;
 
   /** The switch and the controls, by what they are for. */
   readonly #composed = new ComposedElements();
@@ -137,6 +145,9 @@ export class LayerItemElement extends PrivateElement {
     }
     this.#composed.begin();
     const switchNode = this.#switch(view);
+    if (view.details === null) {
+      this.#wasLocked = false;
+    }
     const details =
       view.details === null ? nothing : this.#details(view.id, view.details);
     this.#composed.end();
@@ -156,7 +167,39 @@ export class LayerItemElement extends PrivateElement {
 
   #details(id: string, details: LayerDetailsView): TemplateResult {
     return html`<div class=${styles.details}>
-      ${this.#status(id, details.status)}${details.controls.map((control) => this.#layerControl(id, control))}${this.#key(id, details.key)}${
+      ${this.#status(id, details.status)}${this.#disclosure(id, details)}
+    </div>`;
+  }
+
+  /**
+   * The one disclosure around the controls, key, hint, disclaimer, list and
+   * downloads. While it is locked (a disclaimer or a failed load) it is a plain
+   * block: its summary is hidden, so there is no button, and it is open. It is
+   * the same element either way, so focus inside it survives a lock lifting,
+   * and it then stays open until the person closes it.
+   */
+  #disclosure(id: string, details: LayerDetailsView): unknown {
+    const { disclosure } = details;
+    if (disclosure === null) {
+      return nothing;
+    }
+    const open = this.#openFor(disclosure);
+    return html`<details
+      class=${styles.disclosure}
+      data-testid=${`layer-details-${id}`}
+      .open=${live(open)}
+      @toggle=${(event: Event) => {
+        if (!disclosure.locked) {
+          this.setExpanded?.((event.target as HTMLDetailsElement).open);
+        }
+      }}
+    >
+      <summary
+        class=${styles.listSummary}
+        aria-label=${disclosure.label}
+        ?hidden=${disclosure.locked}
+      >${disclosure.summary}</summary>
+      <div class=${styles.details}>${details.controls.map((control) => this.#layerControl(id, control))}${this.#key(id, details.key)}${
         details.hint === null
           ? nothing
           : html`<p
@@ -167,8 +210,28 @@ export class LayerItemElement extends PrivateElement {
         details.disclaimer === null
           ? nothing
           : html`<p class=${styles.disclaimer}>${drawIcon(WARNING_ICON, iconClass)}${details.disclaimer}</p>`
-      }${details.list === null ? nothing : this.#list(id, details.list)}${this.#saveButtons(id, details)}
-    </div>`;
+      }${details.list === null ? nothing : this.#list(id, details.list)}${this.#saveButtons(id, details)}</div>
+    </details>`;
+  }
+
+  /**
+   * Whether the disclosure is drawn open. A lock that has just lifted leaves it
+   * open and records that as the person's choice, so it closes only when they
+   * close it.
+   */
+  #openFor(disclosure: DisclosureView): boolean {
+    if (disclosure.locked) {
+      this.#wasLocked = true;
+      return true;
+    }
+    if (!this.#wasLocked) {
+      return disclosure.open;
+    }
+    this.#wasLocked = false;
+    if (!disclosure.open) {
+      queueMicrotask(() => this.setExpanded?.(true));
+    }
+    return true;
   }
 
   #status(id: string, status: StatusView | null): unknown {

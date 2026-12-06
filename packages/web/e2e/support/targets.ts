@@ -95,6 +95,14 @@ export function measureChromeTargets(
           if (a.element.contains(b.element) || b.element.contains(a.element)) {
             continue;
           }
+          // The items of the Map shape control sit in a padded track.
+          const group = a.element.closest("[data-testid='projection-option']");
+          if (
+            group !== null &&
+            group === b.element.closest("[data-testid='projection-option']")
+          ) {
+            continue;
+          }
           const dx = Math.max(
             a.rect.left - b.rect.right,
             b.rect.left - a.rect.right,

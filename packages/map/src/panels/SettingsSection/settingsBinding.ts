@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  announceProjection,
-  type LanguageOption,
-  type ReadingDirection,
-  type Settings,
-  type ThemeChoice,
+import type {
+  LanguageOption,
+  ReadingDirection,
+  Settings,
+  ThemeChoice,
 } from "@mapcairn/core";
 import { memoLast } from "../../lit/memoLast";
 import type { PartBinding } from "../SheetContent/partBinding";
@@ -106,7 +105,6 @@ export function createSettingsBinding(): PartBinding<
       section.direction = inputs.direction;
       section.theme = inputs.theme;
       section.units = settings.units;
-      section.projection = settings.projection;
       section.zoomButtons = settings.zoomButtons ?? inputs.finePointer;
       section.selectedLanguage = selectedLanguage({
         offered,
@@ -128,10 +126,6 @@ export function createSettingsBinding(): PartBinding<
       );
       section.setTheme = inputs.setTheme;
       section.setUnits = (units) => update({ units });
-      section.setProjection = (projection) => {
-        update({ projection });
-        announce(announceProjection(projection));
-      };
       section.setZoomButtons = (zoomButtons) => update({ zoomButtons });
       section.chooseLanguage = (next) => {
         const action = languageChoice(next, {

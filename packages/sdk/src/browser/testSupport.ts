@@ -107,15 +107,28 @@ export async function drawn(handle: MapHandle): Promise<void> {
   await handle.ready;
 }
 
+/** The button with an accessible name, or null: its label, or its visible words when it has no label. */
+export function findButton(
+  element: HTMLElement,
+  name: string,
+): HTMLElement | null {
+  return (
+    [...element.querySelectorAll<HTMLElement>("button")].find(
+      (candidate) =>
+        candidate.getAttribute("aria-label") === name ||
+        (!candidate.hasAttribute("aria-label") &&
+          candidate.textContent?.trim() === name),
+    ) ?? null
+  );
+}
+
 /** The button with an accessible name, once the interface has drawn it. */
 export function button(
   element: HTMLElement,
   name: string,
 ): Promise<HTMLElement> {
   return vi.waitFor(() => {
-    const found = element.querySelector<HTMLElement>(
-      `button[aria-label="${name}"]`,
-    );
+    const found = findButton(element, name);
     expect(found, name).not.toBeNull();
     return found as HTMLElement;
   });

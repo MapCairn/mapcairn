@@ -72,7 +72,7 @@ interface SelectionHit { layerId: string; feature: LayerFeature }  // doubles as
 
 ### The panel and announcements
 
-`SelectionSection`, a region named "Selection", is a new `SheetSection` in the Map options sheet after Layers, so it adds no floating element. It holds the select-mode switch, the count against the limit, a list of buttons that centre each feature with a Remove button each, "Zoom to selection" (`fitBounds`, `fitPadding`, `FIT_MAX_ZOOM`, as import does), "Clear selection" and the not-shown line.
+`SelectionSection`, a region named "Selection", is a new `SheetSection` in the Layers sheet after the layers, so it adds no floating element. It holds the select-mode switch, the count against the limit, a list of buttons that centre each feature with a Remove button each, "Zoom to selection" (`fitBounds`, `fitPadding`, `FIT_MAX_ZOOM`, as import does), "Clear selection" and the not-shown line.
 
 One message per transition, built from the store after the call and sent through `LiveRegion`: "Added Gauge 4. 5 selected.", "12 features inside Polygon 1 added. 17 selected.", "Selection cleared.", "The selection holds 200 at most. Nothing was added." Each carries the total, so when the announcer's 600 ms throttle replaces a message the next is still true.
 

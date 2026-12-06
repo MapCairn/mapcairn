@@ -18,10 +18,10 @@ import {
 import { createFocusReturn } from "./focusReturn";
 
 /**
- * What the sheet holds, or last held: one of its two groups of sections, or the
- * directions panel.
+ * What the sheet holds, or last held: the Layers panel (`"map-options"`),
+ * Settings and Help, the draw tool's Shapes, or the directions panel.
  */
-export type SheetGroup = "map-options" | "settings" | "directions";
+export type SheetGroup = "map-options" | "settings" | "shapes" | "directions";
 
 /** What the open surface means for the interface. */
 export interface SurfacesView {
@@ -65,6 +65,9 @@ export function createSurfaces() {
     }
     if (surface.surface !== "sheet" && surface.surface !== "pin") {
       return undefined;
+    }
+    if (surface.sheetSection === "shapes") {
+      return "shapes";
     }
     return isSettingsSection(surface.sheetSection) ? "settings" : "map-options";
   };

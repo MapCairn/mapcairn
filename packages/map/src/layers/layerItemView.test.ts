@@ -56,6 +56,7 @@ function view(layer: DataLayerState, more: Partial<LayerItemViewInput> = {}) {
     formatters,
     now: NOW,
     showAll: false,
+    expanded: false,
     ...more,
   });
 }

@@ -10,11 +10,7 @@ export interface EndStackContent {
   readonly resetBearing: string;
   /** The name of the group of controls. */
   readonly controls: string;
-  readonly mapOptions: string;
-  readonly directions: string;
-  readonly draw: string;
   readonly locate: string;
-  readonly settings: string;
   /** The name of the group of zoom buttons. */
   readonly zoomControls: string;
   readonly zoomIn: string;
@@ -30,11 +26,7 @@ export function endStackContent(
     landmarkName,
     resetBearing: t("chrome.endStack.resetBearing", {}),
     controls: t("chrome.endStack.controls", {}),
-    mapOptions: t("chrome.endStack.mapOptions", {}),
-    directions: t("chrome.endStack.directions", {}),
-    draw: t("chrome.endStack.draw", {}),
     locate: t("chrome.endStack.locate", {}),
-    settings: t("chrome.endStack.settings", {}),
     zoomControls: t("chrome.endStack.zoomControls", {}),
     zoomIn: t("chrome.endStack.zoomIn", {}),
     zoomOut: t("chrome.endStack.zoomOut", {}),

@@ -15,9 +15,15 @@ import type { CatalogueText } from "./pseudoLocale";
  */
 export const ARABIC_SAMPLE: Readonly<Partial<CatalogueText>> = {
   "app.sheetTitle.directions": "الاتجاهات",
+  "app.sheetTitle.layers": "الطبقات",
   "app.sheetTitle.mapOptions": "خيارات الخريطة",
   "app.sheetTitle.settings": "الإعدادات والمساعدة",
   "chrome.attribution.label": "حقوق الخريطة",
+  "chrome.bar.directions": "الاتجاهات",
+  "chrome.bar.draw": "رسم",
+  "chrome.bar.label": "شريط الأدوات",
+  "chrome.bar.layers": "الطبقات",
+  "chrome.bar.settings": "الإعدادات",
   "chrome.endStack.controls": "عناصر التحكم في الخريطة",
   "chrome.endStack.directions": "الاتجاهات",
   "chrome.endStack.draw": "رسم الأشكال",

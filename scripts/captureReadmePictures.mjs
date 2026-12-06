@@ -102,7 +102,7 @@ async function playDemo(page) {
   await search.pressSequentially(SEARCH_TEXT, { delay: TYPING_DELAY_MS });
   await page.waitForTimeout(END_PAUSE_MS);
   await page.getByRole("button", { name: "Clear" }).click();
-  await page.getByRole("button", { name: "Map options" }).click();
+  await page.getByRole("button", { name: "Layers" }).click();
   await page.waitForTimeout(STEP_PAUSE_MS);
   await page.getByRole("switch", { name: "Earthquakes", exact: true }).click();
   await page.waitForTimeout(STEP_PAUSE_MS);

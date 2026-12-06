@@ -37,7 +37,7 @@ test.describe("the map page's controls", () => {
   }
 });
 
-test.describe("the Map options sheet", () => {
+test.describe("the Layers sheet", () => {
   for (const viewport of VIEWPORTS.slice(0, 2)) {
     for (const colorScheme of ["light", "dark"] as const) {
       test(`holds 44 px targets with 8 px between them in ${colorScheme} at ${viewport.width}x${viewport.height}`, async ({

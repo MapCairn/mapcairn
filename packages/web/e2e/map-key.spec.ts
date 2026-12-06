@@ -110,6 +110,7 @@ test.describe("the map key", () => {
 
     // The panel is open, so the map key gives way to it and the layer's own key stays.
     await expect(page.getByTestId("map-key-earthquakes")).toBeHidden();
+    await mapPage.openLayerDetails("earthquakes");
     await expect(page.getByTestId("layer-legend-earthquakes")).toBeVisible();
     await mapPage.sheetClose.click();
     await expect(page.getByTestId("map-key-earthquakes")).toBeVisible();

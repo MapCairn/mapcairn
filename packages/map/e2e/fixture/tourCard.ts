@@ -23,7 +23,7 @@ const tour: NonNullable<MapCairnMapElement["tour"]> = {
     {
       id: "layers",
       heading: "Turn on a layer",
-      text: "Open Map options and switch a layer on.",
+      text: "Open Layers and switch a layer on.",
       advance: { kind: "layer-on" },
       target: "map-options",
       side: "end",

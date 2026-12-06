@@ -29,14 +29,11 @@ test.describe("map options sheet on a phone", () => {
     );
     await mapPage.openMapOptions();
 
-    const dialog = page.getByRole("dialog", { name: "Map options" });
+    const dialog = page.getByRole("dialog", { name: "Layers" });
     await expect(dialog).toBeVisible();
     await expect(dialog).not.toHaveAttribute("aria-modal", "true");
     await expect(mapPage.sheet).toHaveAttribute("data-detent", "half");
-    await expect(mapPage.mapOptionsButton).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    await expect(mapPage.toolBar).toBeHidden();
     // Non-modal: the map and the rest of the chrome stay usable.
     await expect(page.locator('[data-chrome="top-start"]')).not.toHaveAttribute(
       "inert",
@@ -81,7 +78,7 @@ test.describe("map options sheet on a phone", () => {
     await mapPage.sheetHandle.click();
     await expect(mapPage.sheet).toHaveAttribute("data-detent", "full");
 
-    const dialog = page.getByRole("dialog", { name: "Map options" });
+    const dialog = page.getByRole("dialog", { name: "Layers" });
     await expect(dialog).toHaveAttribute("aria-modal", "true");
     for (const slot of ["top-start", "end-stack"]) {
       await expect(page.locator(`[data-chrome="${slot}"]`)).toHaveAttribute(
@@ -138,7 +135,7 @@ test.describe("map options sheet on a phone", () => {
     ).toBe(true);
   });
 
-  test("Escape and Close close it and hand focus back to Map options", async ({
+  test("Escape and Close close it and hand focus back to Layers", async ({
     page,
     mapPage,
   }) => {
@@ -267,14 +264,7 @@ test.describe("settings sheet on a phone", () => {
     await expect(
       page.getByRole("dialog", { name: "Settings and help" }),
     ).toBeVisible();
-    await expect(mapPage.settingsButton).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    await expect(mapPage.mapOptionsButton).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
+    await expect(mapPage.toolBar).toBeHidden();
     await expect(page.getByRole("region", { name: "Settings" })).toBeAttached();
     await expect(page.getByRole("region", { name: "Help" })).toBeAttached();
     // The sheet title and the Settings section must not share a name.
@@ -284,7 +274,7 @@ test.describe("settings sheet on a phone", () => {
     await expect(mapPage.basemapPicker).toHaveCount(0);
   });
 
-  test("leaves Settings and Help out of the Map options sheet", async ({
+  test("leaves Settings and Help out of the Layers panel", async ({
     page,
     mapPage,
   }) => {
@@ -294,15 +284,10 @@ test.describe("settings sheet on a phone", () => {
     await expect(page.getByRole("region", { name: "Help" })).toHaveCount(0);
   });
 
-  test("pressing Settings again closes it and hands focus back to Settings", async ({
+  test("Escape closes it and hands focus back to Settings", async ({
     page,
     mapPage,
   }) => {
-    await mapPage.openSettings();
-    await mapPage.settingsButton.click();
-    await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
-    await expect(mapPage.settingsButton).toBeFocused();
-
     await mapPage.openSettings();
     await page.keyboard.press("Escape");
     await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
@@ -323,28 +308,25 @@ test.describe("settings sheet on a phone", () => {
     await expect(mapPage.settingsButton).toBeFocused();
   });
 
-  test("each button switches the open sheet to its own without closing it", async ({
+  test("the bar gives its place to the open sheet, so the other panel opens once the first has closed", async ({
     mapPage,
   }) => {
+    await expect(mapPage.toolBar).toBeVisible();
     await mapPage.openSettings();
-    await mapPage.switchToMapOptions();
-    await expect(mapPage.sheet).toHaveAttribute("data-state", "open");
-    await expect(mapPage.basemapPicker).toBeAttached();
-    await expect(mapPage.settingsButton).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
+    await expect(mapPage.toolBar).toBeHidden();
 
-    await mapPage.switchToSettings();
-    await expect(mapPage.basemapPicker).toHaveCount(0);
-    await expect(mapPage.mapOptionsButton).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
+    await mapPage.sheetClose.click();
+    await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
+    await expect(mapPage.toolBar).toBeVisible();
+    await expect(mapPage.settingsButton).toBeFocused();
+
+    await mapPage.openMapOptions();
+    await expect(mapPage.basemapPicker).toBeAttached();
+    await expect(mapPage.toolBar).toBeHidden();
   });
 });
 
-test.describe("map options panel on a desktop", () => {
+test.describe("layers panel on a desktop", () => {
   test.use({ reducedMotion: "reduce", viewport: { width: 1280, height: 720 } });
 
   test("is a labelled complementary region, never modal and without a handle", async ({
@@ -356,7 +338,7 @@ test.describe("map options panel on a desktop", () => {
     await mapPage.openMapOptions();
 
     await expect(
-      page.getByRole("complementary", { name: "Map options" }),
+      page.getByRole("complementary", { name: "Layers" }),
     ).toBeVisible();
     await expect(mapPage.sheetHandle).toHaveCount(0);
     await expect(mapPage.sheet).not.toHaveAttribute("data-detent", /.*/);
@@ -365,10 +347,9 @@ test.describe("map options panel on a desktop", () => {
     await expect(mapPage.mapOptionsButton).toBeFocused();
   });
 
-  test("Enter and Space toggle Settings, and it is last in its group's tab order", async ({
+  test("Enter and Space toggle Settings, and it is last in the bar's tab order", async ({
     page,
     mapPage,
-    isMobile,
     browserName,
   }) => {
     await mapPage.goto();
@@ -390,18 +371,11 @@ test.describe("map options panel on a desktop", () => {
     await page.keyboard.press("Space");
     await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
 
-    await mapPage.locateButton.focus();
+    await mapPage.drawButton.focus();
     await page.keyboard.press(tabKey(browserName));
     await expect(mapPage.settingsButton).toBeFocused();
-    // The zoom group follows Settings where it shows (a mouse); on a touch
-    // device the map region is next.
-    const next = isMobile ? mapPage.region : mapPage.zoomInButton;
-    await page.keyboard.press(tabKey(browserName));
-    await expect(next).toBeFocused();
     await page.keyboard.press(tabKey(browserName, true));
-    await expect(mapPage.settingsButton).toBeFocused();
-    await page.keyboard.press(tabKey(browserName, true));
-    await expect(mapPage.locateButton).toBeFocused();
+    await expect(mapPage.drawButton).toBeFocused();
   });
 
   test("Settings opens the same side panel, titled Settings and help", async ({

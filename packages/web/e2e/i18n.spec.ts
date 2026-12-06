@@ -129,6 +129,7 @@ test.describe("with Afrikaans chosen", () => {
     await mockLayerProviders(page);
     await mapPage.goto("#layers=world-countries&map=5.00/46.50000/2.50000");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("world-countries");
     const list = page.getByTestId("layer-list-world-countries");
     await list.locator("summary").click();
     const row = list
@@ -152,13 +153,10 @@ test.describe("with Afrikaans chosen", () => {
       page.getByRole("button", { name: "Instellings", exact: true }),
     ).toBeVisible();
     await mapPage.openMapOptions();
-    await expect(mapPage.sheetHeading).toHaveText("Kaartopsies");
+    await expect(mapPage.sheetHeading).toHaveText("Lae");
     const picker = page.getByRole("radiogroup", { name: "Basiskaart" });
     await expect(picker.getByRole("radio", { name: "Strate" })).toBeVisible();
     await expect(picker.getByRole("radio", { name: "Donker" })).toBeVisible();
-    await expect(
-      mapPage.layersSection.getByRole("heading", { name: "Lae" }),
-    ).toBeVisible();
   });
 
   test("the map region describes its keyboard controls in Afrikaans", async ({

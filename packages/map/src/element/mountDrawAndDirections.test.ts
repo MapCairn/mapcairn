@@ -29,6 +29,7 @@ import {
   drawn,
   type Harness,
   harness,
+  hasButton,
   mount,
   mountOn,
   remember,
@@ -132,7 +133,7 @@ const creditsText = (element: HTMLElement) =>
   "";
 
 async function startDrawing(mounted: Mounted): Promise<HTMLElement> {
-  const opener = await button(mounted.element, "Draw shapes");
+  const opener = await button(mounted.element, "Draw");
   opener.focus();
   opener.click();
   await find(mounted.element, TOOLBAR);
@@ -166,9 +167,7 @@ describe("the draw tool on a mounted map", () => {
   it("is not there when the tool is not named", async () => {
     const { element } = await drawnMap({ tools: ["settings"] });
     await button(element, "Settings");
-    expect(
-      element.querySelector('button[aria-label="Draw shapes"]'),
-    ).toBeNull();
+    expect(element.querySelector('[data-focus-target="draw"]')).toBeNull();
   });
 
   it("opens from its button, which says it is on, and closes from it", async () => {
@@ -317,7 +316,7 @@ describe("the draw tool on a mounted map", () => {
     const mounted = await drawnMap({ tools: ["draw"] });
     await drawTwoPoints(mounted);
     await testId(mounted.element, "draw-overlay");
-    (await button(mounted.element, "Draw shapes")).click();
+    (await button(mounted.element, "Draw")).click();
     await gone(mounted.element, TOOLBAR);
     await gone(mounted.element, '[data-testid="draw-overlay"]');
     await startDrawing(mounted);
@@ -374,23 +373,20 @@ describe("the draw tool on a mounted map", () => {
     );
   });
 
-  it("opens Map options on the Shapes section when the map has it", async () => {
+  it("opens Shapes on the Draw tool's own sheet, even when the map has the Layers panel", async () => {
     const mounted = await drawnMap({ tools: ["draw", "layers"] });
     await startDrawing(mounted);
     (await testId(mounted.element, "draw-shapes")).click();
-    await testId(mounted.element, "sheet-section-basemap");
-    expect(await sheetTitle(mounted.element)).toBe("Map options");
     await testId(mounted.element, "sheet-section-shapes");
+    expect(await sheetTitle(mounted.element)).toBe("Shapes and export");
     expect(
-      (await button(mounted.element, "Map options")).getAttribute(
-        "aria-expanded",
-      ),
-    ).toBe("true");
+      mounted.element.querySelector('[data-testid="sheet-section-basemap"]'),
+    ).toBeNull();
   });
 
-  it("puts no Shapes section in Map options without the draw tool", async () => {
-    const mounted = await drawnMap({ tools: ["layers"] });
-    (await button(mounted.element, "Map options")).click();
+  it("puts no Shapes section in the Layers panel", async () => {
+    const mounted = await drawnMap({ tools: ["draw", "layers"] });
+    (await button(mounted.element, "Layers")).click();
     await testId(mounted.element, "sheet-section-basemap");
     expect(
       mounted.element.querySelector('[data-testid="sheet-section-shapes"]'),
@@ -401,14 +397,14 @@ describe("the draw tool on a mounted map", () => {
     const mounted = await drawnMap({ tools: ["draw", "layers"] });
     await drawAPoint(mounted);
     const image = vi.spyOn(mounted.adapter(), "toImage");
-    (await button(mounted.element, "Map options")).click();
+    (await button(mounted.element, "Layers")).click();
     (await testId(mounted.element, "save-image-button")).click();
     await vi.waitFor(() => expect(image).toHaveBeenCalled());
     expect(image.mock.calls[0]?.[0]).toHaveProperty("drawing");
   });
 
   it("takes a tap on a layer for itself, so the page hears no featuretap", async () => {
-    await expectNoFeatureTapUnder("Draw shapes", ["draw", "map-options"]);
+    await expectNoFeatureTapUnder("Draw", ["draw", "layers"]);
   });
 });
 
@@ -431,7 +427,7 @@ async function expectNoFeatureTapUnder(
   });
   const taps = vi.fn();
   mounted.handle.on("featuretap", taps);
-  (await button(mounted.element, "Map options")).click();
+  (await button(mounted.element, "Layers")).click();
   (
     await find(
       mounted.element,
@@ -447,7 +443,9 @@ async function expectNoFeatureTapUnder(
   const tool = await button(mounted.element, opener);
   tool.click();
   await vi.waitFor(() =>
-    expect(tool.getAttribute("aria-pressed")).toBe("true"),
+    expect(
+      tool.getAttribute("aria-pressed") ?? tool.getAttribute("aria-expanded"),
+    ).toBe("true"),
   );
   mounted.adapter().simulateFeatureTap(SAMPLE_FEED_LAYER.id, "a");
   expect(taps).toHaveBeenCalledTimes(1);
@@ -511,7 +509,7 @@ describe("a shared link's shapes on a mounted map", () => {
           ),
         ),
       );
-      (await button(element, "Draw shapes")).click();
+      (await button(element, "Draw")).click();
       (await testId(element, "draw-shapes")).click();
       const section = await testId(element, "sheet-section-shapes");
       await testId(element, "shapes-export-geojson");
@@ -609,9 +607,9 @@ async function askForRoute(mounted: Mounted): Promise<void> {
 describe("the directions tool on a mounted map", () => {
   it("is left out without a routing provider, with the warning", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { element } = await drawnMap({ tools: ["directions", "draw"] });
-    await button(element, "Draw shapes");
-    expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
+    const { element } = await drawnMap({ tools: ["directions", "settings"] });
+    await button(element, "Settings");
+    expect(hasButton(element, "Directions")).toBe(false);
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('"directions" needs a routing provider'),
     );
@@ -623,7 +621,7 @@ describe("the directions tool on a mounted map", () => {
       services: { routing: new FakeRoutingProvider() },
     });
     await button(element, "Settings");
-    expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
+    expect(hasButton(element, "Directions")).toBe(false);
   });
 
   it("opens its panel in the sheet its button controls, titled Directions, with the crosshair", async () => {
@@ -634,7 +632,7 @@ describe("the directions tool on a mounted map", () => {
     const map = await region(mounted.element);
     const plain = map.className;
     const opener = await startDirections(mounted);
-    expect(opener.getAttribute("aria-pressed")).toBe("true");
+    expect(opener.getAttribute("aria-expanded")).toBe("true");
     const panel = await sheet(mounted.element);
     expect(opener.getAttribute("aria-controls")).toBe(panel.id);
     expect(panel.id).not.toBe("");
@@ -715,7 +713,7 @@ describe("the directions tool on a mounted map", () => {
   });
 
   it("takes a tap on a layer for itself, so the page hears no featuretap", async () => {
-    await expectNoFeatureTapUnder("Directions", ["directions", "map-options"]);
+    await expectNoFeatureTapUnder("Directions", ["directions", "layers"]);
   });
 
   it("offers a place search, which asks the search provider the page gave", async () => {
@@ -1003,7 +1001,7 @@ describe("an element that draws its map again", () => {
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
     await element.map?.ready;
-    (await button(element, "Draw shapes")).click();
+    (await button(element, "Draw")).click();
     await find(element, TOOLBAR);
     press(await region(element), " ");
     await testId(element, "draw-overlay");
@@ -1011,7 +1009,7 @@ describe("an element that draws its map again", () => {
     element.setAttribute("label", "Again");
     await vi.waitFor(() => expect(element.map).not.toBe(first));
     await element.map?.ready;
-    await button(element, "Draw shapes");
+    await button(element, "Draw");
     expect(element.querySelector('[data-testid="draw-overlay"]')).toBeNull();
     expect(element.querySelector(TOOLBAR)).toBeNull();
   });

@@ -87,7 +87,7 @@ async function mountSheet(overrides: Partial<SheetElement> = {}) {
     testId: "map-options-sheet",
     idPrefix: "sheet-1",
     open: true,
-    heading: "Map options",
+    heading: "Layers",
     layout: "sheet",
     detent: "half",
     viewportHeight: VIEWPORT_HEIGHT,
@@ -127,6 +127,8 @@ function basemapPart(): NonNullable<SheetParts["basemap"]> {
     unavailable: new Set(),
     onChange: vi.fn(),
     clearUnavailable: vi.fn(),
+    projection: "flat",
+    setProjection: vi.fn(),
   };
 }
 
@@ -156,7 +158,7 @@ describe("the private sheet element", () => {
 
   it("is a dialog labelled by its heading, in the light DOM, with no text but the title", async () => {
     const { element } = await mountSheet();
-    const dialog = screen.getByRole("dialog", { name: "Map options" });
+    const dialog = screen.getByRole("dialog", { name: "Layers" });
     expect(dialog).toBe(surface());
     expect(dialog.parentElement).toBe(element);
     expect(element.shadowRoot).toBeNull();
@@ -173,14 +175,14 @@ describe("the private sheet element", () => {
     expect(title()).toHaveAttribute("data-testid", "sheet-title");
     expect(screen.getByTestId("sheet-close")).toHaveAccessibleName("Close");
     // Whitespace between the tags would be text of the page.
-    expect(element.textContent).toBe("Map options");
+    expect(element.textContent).toBe("Layers");
     expect(element.querySelector("[style]:not([data-chrome])")).toBeNull();
   });
 
   it("is a complementary region with no handle in the panel layout, and inert while closed", async () => {
     const { element } = await mountSheet({ layout: "panel", open: false });
     const panel = screen.getByRole("complementary", {
-      name: "Map options",
+      name: "Layers",
       hidden: true,
     });
     expect(panel).toHaveAttribute("data-layout", "panel");
@@ -206,7 +208,7 @@ describe("the private sheet element", () => {
       await set(element, { open: true });
       expect(title()).toHaveFocus();
       handle().focus();
-      await set(element, { heading: "Map options 2", detent: "full" });
+      await set(element, { heading: "Layers 2", detent: "full" });
       expect(handle()).toHaveFocus();
       expect(calls.restoreFocus).not.toHaveBeenCalled();
     });
@@ -929,7 +931,7 @@ describe("the private sheet element", () => {
       expect(screen.queryByTestId("sheet-content")).toBeNull();
       await set(element, { body: contentBody() });
       expect(screen.getByTestId("sheet-content")).toBeInTheDocument();
-      expect(sectionHeading("Basemap")).toBeInTheDocument();
+      expect(sectionHeading("Map style")).toBeInTheDocument();
       await set(element, { body: null });
       expect(screen.queryByTestId("sheet-content")).toBeNull();
     });

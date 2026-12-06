@@ -104,7 +104,7 @@ describe("what a labelled map announces", () => {
 
   it("starts with the label when a shape is drawn", async () => {
     const mounted = await labelledMap({ tools: ["draw"] });
-    (await button(mounted.element, "Draw shapes")).click();
+    (await button(mounted.element, "Draw")).click();
     await find(mounted.element, '[data-testid="draw-toolbar"]');
     mounted.adapter.simulateClick({ lat: 1, lng: 1 });
     startsWithLabelOnce(await heard(mounted.element, "Line 1"));
@@ -118,7 +118,7 @@ describe("what a labelled map announces", () => {
       layers: [SAMPLE_FEED_LAYER],
       services: { layerSource: source },
     });
-    (await button(mounted.element, "Map options")).click();
+    (await button(mounted.element, "Layers")).click();
     (
       await find(
         mounted.element,

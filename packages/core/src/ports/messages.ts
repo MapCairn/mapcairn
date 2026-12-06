@@ -743,6 +743,15 @@ export type MessageKey =
   | "host.about.link"
   | "host.about.product"
   | "host.map.summary"
+  | "app.sheetTitle.layers"
+  | "panels.mapStyle.title"
+  | "layers.details.summary"
+  | "layers.details.label"
+  | "chrome.bar.label"
+  | "chrome.bar.layers"
+  | "chrome.bar.directions"
+  | "chrome.bar.draw"
+  | "chrome.bar.settings"
   | "host.map.noScript";
 
 /**
@@ -1135,6 +1144,7 @@ interface MessageParamOverrides {
   // Layers
   readonly "layers.usesCost": { readonly cost: string };
   readonly "layers.keyFor": { readonly name: string };
+  readonly "layers.details.label": { readonly name: string };
   readonly "layers.status.updated": {
     readonly time: string;
     readonly count: number;

@@ -23,7 +23,6 @@ export interface LayerGroup {
 
 /** What the Layers section says and lists around the parts that draw themselves. */
 export interface LayersSectionContent {
-  readonly title: string;
   /** The line above the layers, or null for none. */
   readonly intro: string | null;
   /** Whether the catalogue is loading, which marks the section busy. */
@@ -112,7 +111,6 @@ export function layersSectionContent({
   const undoKey = groupHoldingUndo(groups, turnedOff);
   const shownIntro = intro ?? messages.t("layers.intro", {});
   return {
-    title: messages.t("layers.title", {}),
     intro: shownIntro === "" ? null : shownIntro,
     busy: loading,
     identifyCap:

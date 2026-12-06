@@ -86,8 +86,9 @@ interface Bound {
 
 /**
  * Everything inside the sheet, below its title, drawn as a private element:
- * each part its parent hands over, in one order, as a `section` named by an h3.
- * The Basemap section is drawn here around the picker; every other part is a
+ * each part its parent hands over, in one order, as a `section` named by an h3
+ * (the layers, whose groups are headed in their own right, as a plain block).
+ * The Map style section is drawn here around the picker; every other part is a
  * section element of its own. Each is made once and kept while its part is
  * drawn, so it keeps its focus and its state, and a part that leaves starts
  * afresh when it returns.
@@ -191,16 +192,17 @@ export class SheetContentElement extends PrivateElement {
     return html`<div class=${content} data-testid="sheet-content">${this.#part(
       "settings",
       messages,
-    )}${this.#part("help", messages)}${this.#basemap(messages)}${this.#part(
-      "pin",
+    )}${this.#part("help", messages)}${this.#part(
+      "layers",
       messages,
-    )}${this.#part("layers", messages)}${this.#part(
+    )}${this.#mapStyle(messages)}${this.#part("pin", messages)}${this.#part(
       "shapes",
       messages,
     )}${this.#part("export", messages)}</div>`;
   }
 
-  #basemap(messages: MessageCatalogue): unknown {
+  /** The Map style section: the basemaps and the Map shape, drawn around the picker. */
+  #mapStyle(messages: MessageCatalogue): unknown {
     const picker = this.#part("basemap", messages);
     if (picker === nothing) {
       return nothing;
@@ -208,7 +210,7 @@ export class SheetContentElement extends PrivateElement {
     return sectionTemplate({
       headingId: this.#headingId("basemap"),
       level: 3,
-      title: messages.t("panels.basemap.title", {}),
+      title: messages.t("panels.mapStyle.title", {}),
       testId: "sheet-section-basemap",
       content: html`${picker}`,
     });

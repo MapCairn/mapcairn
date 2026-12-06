@@ -121,7 +121,7 @@ describe("a mounted map while the view moves", () => {
 
   it("draws in full for a pointer move while the draw tool is open, which draws under the pointer", async () => {
     const { element } = await mounted(["draw", "search", "settings"]);
-    (await button(element, "Draw shapes")).click();
+    (await button(element, "Draw")).click();
     await frame();
     await frame();
     const before = givenToTheChrome(element);

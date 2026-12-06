@@ -81,11 +81,16 @@ export function sectionHeading(
   return Array.from(headings).find(({ id }) => id === headingId) ?? null;
 }
 
-/** A heading for a group inside a section, such as Privacy or Keyboard. */
+/**
+ * A heading for a group inside a section, such as Privacy or Keyboard. With a
+ * `focusId` it is the one a sheet moves to by that id, so it can take focus
+ * from script (`sectionHeading` finds it).
+ */
 export function subheadingTemplate(
   level: HeadingLevel,
   text: string,
+  focusId?: string,
 ): TemplateResult {
   const tag = headingTag(level);
-  return staticHtml`<${tag} class=${styles.subheading}>${text}</${tag}>`;
+  return staticHtml`<${tag} id=${focusId ?? nothing} tabindex=${focusId === undefined ? nothing : "-1"} class=${styles.subheading}>${text}</${tag}>`;
 }

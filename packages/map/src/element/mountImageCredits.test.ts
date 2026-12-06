@@ -51,7 +51,7 @@ async function savedCredits(mounted: Mounted): Promise<string | undefined> {
     '[data-testid="save-image-button"]',
   );
   if (!save) {
-    (await button(mounted.element, "Map options")).click();
+    (await button(mounted.element, "Layers")).click();
   }
   (await find(mounted.element, '[data-testid="save-image-button"]')).click();
   await vi.waitFor(() =>

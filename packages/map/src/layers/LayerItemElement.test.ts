@@ -48,7 +48,7 @@ function layerOf(
 
 function viewOf(
   layer: DataLayerState,
-  more: { online?: boolean; showAll?: boolean } = {},
+  more: { online?: boolean; showAll?: boolean; expanded?: boolean } = {},
 ): LayerItemView {
   return layerItemView({
     layer,
@@ -57,6 +57,7 @@ function viewOf(
     formatters: createFormatterRegistry(),
     now: NOW,
     showAll: more.showAll ?? false,
+    expanded: more.expanded ?? false,
   });
 }
 
@@ -70,6 +71,7 @@ function callbacks() {
     show: vi.fn(),
     showAll: vi.fn(),
     save: vi.fn(),
+    setExpanded: vi.fn(),
   };
 }
 
@@ -96,7 +98,7 @@ async function mountItem(
 async function show(
   element: LayerItemElement,
   layer: DataLayerState,
-  more: { online?: boolean; showAll?: boolean } = {},
+  more: { online?: boolean; showAll?: boolean; expanded?: boolean } = {},
 ) {
   element.view = viewOf(layer, more);
   await element.updateComplete;
@@ -675,6 +677,159 @@ describe("the private layer item element", () => {
     });
   });
 
+  describe("the disclosure", () => {
+    const savable = { ...SAMPLE_FEED_LAYER, saveFeatures: true };
+    const full = () =>
+      layerOf(savable, {
+        features: sorted(2),
+        sorted: sorted(2),
+        sortId: "newest",
+      });
+    const disclosure = (element: LayerItemElement) =>
+      element.querySelector(
+        "[data-testid='layer-details-sample-points']",
+      ) as HTMLDetailsElement;
+
+    it("keeps the switch and the status line outside it, and the controls, hint, list and downloads inside", async () => {
+      const { element } = await mountItem(
+        layerOf(SAMPLE_TIME_LAYER, {
+          controls: { time: "2026-11-09t0600", opacity: "0.8" },
+          status: { kind: "ready", updatedAt: NOW, count: 1, capped: false },
+        }),
+      );
+      const details = element.querySelector(
+        "details[data-testid^='layer-details-']",
+      ) as HTMLDetailsElement;
+
+      expect(details).not.toBeNull();
+      expect(details.querySelector("summary")).toHaveTextContent("Details");
+      expect(details.contains(element.querySelector("[role='switch']"))).toBe(
+        false,
+      );
+      expect(
+        details.contains(
+          element.querySelector("[data-testid^='layer-status-']"),
+        ),
+      ).toBe(false);
+      expect(
+        details.querySelector("[data-testid^='layer-control-']"),
+      ).not.toBeNull();
+    });
+
+    it("holds the list of features and the download buttons", async () => {
+      const { element } = await mountItem(full());
+
+      const details = disclosure(element);
+      expect(
+        details.querySelector("[data-testid='layer-list-sample-points']"),
+      ).not.toBeNull();
+      expect(
+        details.querySelector(
+          "[data-testid='layer-save-geojson-sample-points']",
+        ),
+      ).not.toBeNull();
+    });
+
+    it("holds the key and the hint to tap the map", async () => {
+      const { element } = await mountItem(layerOf(SAMPLE_IDENTIFY_LAYER));
+
+      const details = element.querySelector("details") as HTMLDetailsElement;
+      expect(
+        details.querySelector("[data-testid^='layer-identify-hint-']"),
+      ).not.toBeNull();
+    });
+
+    it("is closed until a person opens it, and tells the parent when they do", async () => {
+      const { element, calls } = await mountItem(full());
+      expect(disclosure(element).open).toBe(false);
+
+      disclosure(element).open = true;
+      disclosure(element).dispatchEvent(new Event("toggle"));
+
+      expect(calls.setExpanded).toHaveBeenCalledWith(true);
+      expect(calls.setExpanded).not.toHaveBeenCalledWith(false);
+    });
+
+    it("follows what the parent says about it, whether the person's last choice or not", async () => {
+      const { element } = await mountItem(full());
+
+      await show(element, full(), { expanded: true });
+      expect(disclosure(element).open).toBe(true);
+
+      await show(element, full(), { expanded: false });
+      expect(disclosure(element).open).toBe(false);
+    });
+
+    it("names its summary with the visible word first, then the layer", async () => {
+      const { element } = await mountItem(full());
+
+      const summary = disclosure(element).querySelector("summary");
+      expect(summary).toHaveTextContent("Details");
+      expect(summary?.getAttribute("aria-label")).toBe(
+        "Details for Sample points",
+      );
+    });
+
+    it("is a plain open block for a disclaimer: the summary is hidden, so there is no button to close it", async () => {
+      const { element } = await mountItem(layerOf(SAMPLE_ALERT_LAYER));
+
+      const details = element.querySelector("details") as HTMLDetailsElement;
+      expect(details.open).toBe(true);
+      expect(details).toHaveTextContent(
+        "Automatic estimates. Check official sources before acting.",
+      );
+      expect(details.querySelector("summary")?.hidden).toBe(true);
+    });
+
+    it("opens for a failed load with no summary button", async () => {
+      const failing = layerOf(savable, {
+        features: sorted(2),
+        sorted: sorted(2),
+        status: { kind: "error", error: "network" },
+      });
+      const { element } = await mountItem(failing);
+
+      expect(disclosure(element).open).toBe(true);
+      expect(disclosure(element).querySelector("summary")?.hidden).toBe(true);
+    });
+
+    it("stays open, with its focus, when a failed load is well again, until the person closes it", async () => {
+      const failing = layerOf(savable, {
+        features: sorted(2),
+        sorted: sorted(2),
+        status: { kind: "error", error: "network" },
+      });
+      const { element, calls } = await mountItem(failing);
+      const control = disclosure(element).querySelector<HTMLElement>(
+        "button, input, select",
+      );
+      control?.focus();
+
+      await show(element, full());
+      await Promise.resolve();
+
+      expect(disclosure(element).open).toBe(true);
+      expect(disclosure(element).querySelector("summary")?.hidden).toBe(false);
+      expect(calls.setExpanded).toHaveBeenCalledWith(true);
+      expect(control).not.toBeNull();
+      expect(document.activeElement).toBe(control);
+
+      await show(element, full(), { expanded: true });
+      disclosure(element).open = false;
+      disclosure(element).dispatchEvent(new Event("toggle"));
+      expect(calls.setExpanded).toHaveBeenLastCalledWith(false);
+    });
+
+    it("is not drawn when the layer has nothing to put in it", async () => {
+      const { element } = await mountItem(
+        layerOf({ ...SAMPLE_TILE_LAYER, controls: [] }),
+      );
+
+      expect(element.querySelector("details")).toBeNull();
+      expect(within(element).queryByText("Details")).toBeNull();
+    });
+  });
+
   describe("the key, hint and disclaimer", () => {
     it("draws the key as the layer's own list, with a glyph of the map's for each row", async () => {
       const { element } = await mountItem(layerOf(SAMPLE_ALERT_LAYER));
@@ -762,7 +917,7 @@ describe("the private layer item element", () => {
     it("draws no list when nothing is loaded", async () => {
       const { element } = await mountItem(listed(0));
 
-      expect(element.querySelector("details")).toBeNull();
+      expect(element.querySelector("[data-testid^='layer-list-']")).toBeNull();
     });
 
     it("draws a row for each feature: its glyph, title and second line, and the words that say it shows on the map", async () => {
@@ -961,6 +1116,7 @@ describe("the private layer item element", () => {
       formatters: createFormatterRegistry(),
       now: NOW,
       showAll: false,
+      expanded: false,
     });
     await mountElement(element);
 
@@ -993,7 +1149,7 @@ describe("the private layer item element", () => {
 
   it("waits for the controls it draws before its update is complete", async () => {
     const element = document.createElement(tags.layerItem) as LayerItemElement;
-    element.view = viewOf(layerOf(SAMPLE_FEED_LAYER));
+    element.view = viewOf(layerOf(SAMPLE_FEED_LAYER), { expanded: true });
     document.body.append(element);
 
     await element.updateComplete;

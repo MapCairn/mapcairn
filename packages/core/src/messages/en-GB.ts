@@ -353,8 +353,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.basemap.tryAgain": "Try again",
   "panels.basemap.unavailable": "Not available right now",
   "panels.shapes.title": "Shapes",
-  "panels.shapes.empty":
-    "Nothing drawn yet. Choose Draw shapes on the map to start.",
+  "panels.shapes.empty": "Nothing drawn yet. Choose Draw on the map to start.",
   "panels.shapes.listLabel": "Drawn shapes",
   "panels.shapes.unfinished": "{label}, unfinished",
   "panels.shapes.deleteSelected": "Delete selected shape",
@@ -423,11 +422,10 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.webgl.advice":
     "This browser has WebGL turned off or does not support it. Try a different browser, or turn on hardware acceleration in your browser settings.",
   "app.tour.layers.heading": "Turn on a layer",
-  "app.tour.layers.text":
-    "Open Map options and turn on any layer under Layers.",
+  "app.tour.layers.text": "Press Layers and turn on any layer.",
   "app.tour.mapShape.heading": "Try the globe",
   "app.tour.mapShape.text":
-    "Open Settings and switch Map shape between Flat and Globe. Help, just below it, lists the keys and can start this tour again.",
+    "Try the globe: open Layers and, under Map style, switch Map shape between Flat and Globe.",
   "app.tour.search.heading": "Find a place",
   "app.tour.search.text": "Type a place name in Search and press Enter.",
   "app.tour.welcome.heading": "New to MapCairn?",
@@ -896,4 +894,14 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "The map needs JavaScript. You can still read about MapCairn, its source code and its privacy policy.",
   "host.map.summary":
     "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, measure distances and areas, draw and export shapes, compare basemaps and turn on open data layers.",
+  // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
+  "app.sheetTitle.layers": "Layers",
+  "panels.mapStyle.title": "Map style",
+  "layers.details.summary": "Details",
+  "layers.details.label": "Details for {name}",
+  "chrome.bar.label": "Main tools",
+  "chrome.bar.layers": "Layers",
+  "chrome.bar.directions": "Directions",
+  "chrome.bar.draw": "Draw",
+  "chrome.bar.settings": "Settings",
 };

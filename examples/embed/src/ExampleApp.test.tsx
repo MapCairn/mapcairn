@@ -184,11 +184,11 @@ describe("ExampleApp", () => {
     ).toBeTruthy();
   });
 
-  it("offers its own layer in Map options and loads it from the fake source", async () => {
+  it("offers its own layer in Layers and loads it from the fake source", async () => {
     const pine = renderPine();
 
-    fireEvent.click(await pine.findByRole("button", { name: "Map options" }));
-    const layers = await pine.findByRole("region", { name: "Layers" });
+    fireEvent.click(await pine.findByRole("button", { name: /^Layers$/ }));
+    const layers = await pine.findByRole("dialog", { name: /^Layers/ });
     fireEvent.click(within(layers).getByRole("switch", { name: /Cairns/ }));
 
     expect(await within(layers).findByText(/3 shown/)).toBeTruthy();
@@ -197,8 +197,8 @@ describe("ExampleApp", () => {
   it("offers the layers its mapper made from the sample server's metadata, and loads one from the fake source", async () => {
     const pine = renderPine();
 
-    fireEvent.click(await pine.findByRole("button", { name: "Map options" }));
-    const layers = await pine.findByRole("region", { name: "Layers" });
+    fireEvent.click(await pine.findByRole("button", { name: /^Layers$/ }));
+    const layers = await pine.findByRole("dialog", { name: /^Layers/ });
     fireEvent.click(
       await within(layers).findByRole("switch", { name: /Mountain huts/ }),
     );
@@ -215,8 +215,8 @@ describe("ExampleApp", () => {
   it("leaves out the layer its mapper could not map, and logs the path of each problem", async () => {
     const pine = renderPine();
 
-    fireEvent.click(await pine.findByRole("button", { name: "Map options" }));
-    const layers = await pine.findByRole("region", { name: "Layers" });
+    fireEvent.click(await pine.findByRole("button", { name: /^Layers$/ }));
+    const layers = await pine.findByRole("dialog", { name: /^Layers/ });
     await within(layers).findByRole("switch", { name: /Mountain huts/ });
 
     expect(
@@ -236,7 +236,7 @@ describe("ExampleApp", () => {
   it("offers the SDK's basemaps as plain swatches, because the SDK names no preview image", async () => {
     const pine = renderPine();
 
-    fireEvent.click(await pine.findByRole("button", { name: "Map options" }));
+    fireEvent.click(await pine.findByRole("button", { name: /^Layers$/ }));
     const picker = await pine.findByRole("radiogroup", { name: "Basemap" });
 
     expect(within(picker).getAllByRole("radio")).toHaveLength(BASEMAPS.length);
@@ -269,15 +269,15 @@ describe("ExampleApp", () => {
     it("registers a tool that turns the layer on, once the map has drawn", async () => {
       const pine = renderPine();
       await waitFor(() => expect(tools.has("show-cairns-map-pine")).toBe(true));
-      await pine.findByRole("button", { name: "Map options" });
+      await pine.findByRole("button", { name: /^Layers$/ });
 
       const said = await act(() => tools.get("show-cairns-map-pine")?.());
 
       expect(said).toEqual({
         content: [{ type: "text", text: "The Cairns layer is on." }],
       });
-      fireEvent.click(pine.getByRole("button", { name: "Map options" }));
-      const layers = await pine.findByRole("region", { name: "Layers" });
+      fireEvent.click(pine.getByRole("button", { name: /^Layers$/ }));
+      const layers = await pine.findByRole("dialog", { name: /^Layers/ });
       expect(await within(layers).findByText(/3 shown/)).toBeTruthy();
     });
 
@@ -320,7 +320,7 @@ describe("ExampleApp", () => {
 
     fireEvent.click(await pine.findByRole("button", { name: "Settings" }));
     fireEvent.click(await pine.findByRole("radio", { name: "Dark" }));
-    fireEvent.click(pine.getByRole("button", { name: "Map options" }));
+    fireEvent.click(pine.getByRole("button", { name: /^Layers$/ }));
     const picker = await pine.findByRole("radiogroup", { name: "Basemap" });
     expect(
       (within(picker).getByRole("radio", { name: /Fiord/ }) as HTMLInputElement)
@@ -330,7 +330,7 @@ describe("ExampleApp", () => {
     fireEvent.click(within(picker).getByRole("radio", { name: /Positron/ }));
     fireEvent.click(pine.getByRole("button", { name: "Settings" }));
     fireEvent.click(await pine.findByRole("radio", { name: "Light" }));
-    fireEvent.click(pine.getByRole("button", { name: "Map options" }));
+    fireEvent.click(pine.getByRole("button", { name: /^Layers$/ }));
     expect(
       (
         within(

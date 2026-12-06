@@ -52,7 +52,7 @@ Now change `src/main.ts`. Delete `createMapAdapter` and `createMap`, and the imp
 import { createMap } from "./draw";
 ```
 
-A "Draw shapes" button joins the buttons at the end of the map. It opens the toolbar and the map takes clicks as the corners of a shape. Add `layers` to `tools` as well and the list of shapes is a section of the Map options sheet; without it the Shapes button of the toolbar opens a sheet that holds that section alone.
+A "Draw" button joins the bar of buttons. It opens the toolbar and the map takes clicks as the corners of a shape. The toolbar's Shapes button opens a sheet of its own that lists the shapes.
 
 ## What people can do
 
@@ -70,7 +70,7 @@ Export, copy and import use services you give the element. The file saver, the c
 
 ## When it goes wrong
 
-- **The list of shapes is empty.** It says "Nothing drawn yet. Choose Draw shapes on the map to start." The toolbar says "Nothing to export yet. Finish a shape first." when no shape is finished.
+- **The list of shapes is empty.** It says "Nothing drawn yet. Choose Draw on the map to start." The toolbar says "Nothing to export yet. Finish a shape first." when no shape is finished.
 - **A shape is not valid.** While a person draws, the toolbar says what is wrong, for example "The edges cross each other. Move a point so they do not, then finish." or "Tap a second point to set the circle's radius." A circle's radius is limited to 10,000 km. A shape that is not finished, or not valid, is listed as unfinished and left out of every export.
 - **An import file cannot be used.** A refusal says why: "The file is empty.", "This is not GeoJSON, GPX, KML, WKT or a CSV of shapes from this map.", "The WKT could not be read, so none of the file was imported.", or that the file is too large or holds too many shapes or points. A file that is partly usable imports what it can and says what it skipped, such as "2 skipped: 1 with edges that cross, 1 with too few points."
 - **Export and import need services you supply.** As [What you provide](#what-you-provide) says.

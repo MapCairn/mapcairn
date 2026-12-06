@@ -468,7 +468,7 @@ for (const language of [null, "af"] as const) {
       page,
       mapPage,
     }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
+      await page.setViewportSize({ width: 390, height: 640 });
       await page.emulateMedia({ forcedColors: "active" });
       await scriptSearch(page);
       await mapPage.goto();
@@ -476,15 +476,17 @@ for (const language of [null, "af"] as const) {
       await collapseCredits(mapPage);
       await drawShape(mapPage);
       await waitForStableLayout(page);
-      for (const [testId, name] of [
-        ["end-stack", "end stack"],
-        ["draw-toolbar-scroll", "draw toolbar"],
+      for (const [testId, name, overflows] of [
+        ["end-stack", "end stack", false],
+        ["draw-toolbar-scroll", "draw toolbar", true],
       ] as const) {
         const container = page.getByTestId(testId);
-        await expect(
-          container,
-          `${name} has more to scroll to`,
-        ).not.toHaveAttribute("data-scroll-more", "none");
+        if (overflows) {
+          await expect(
+            container,
+            `${name} has more to scroll to`,
+          ).not.toHaveAttribute("data-scroll-more", "none");
+        }
         const mask = await container.evaluate((element) => {
           const style = getComputedStyle(element);
           return `${style.maskImage}|${style.webkitMaskImage}`;

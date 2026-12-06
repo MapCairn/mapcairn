@@ -49,9 +49,9 @@ function content(
 }
 
 describe("layersSectionContent", () => {
-  it("names the section and writes the catalogue's intro by default", () => {
+  it("writes the catalogue's intro by default, and no title of its own: the sheet's is the panel's", () => {
+    expect(content([])).not.toHaveProperty("title");
     expect(content([])).toMatchObject({
-      title: "Layers",
       intro:
         "Open data from public providers. Nothing is requested until you turn a layer on.",
     });
