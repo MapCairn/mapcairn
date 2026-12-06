@@ -156,7 +156,10 @@ export class PaletteElement extends PrivateElement {
   #opener: HTMLElement | undefined = undefined;
   #pending: Pending | undefined = undefined;
   #composing = false;
-  #scrollActive = false;
+  /** The row last scrolled into view, so a row is scrolled to when it becomes active and not on every draw. */
+  #scrolledId: string | undefined = undefined;
+  /** The id of the command whose row the last draw made active. */
+  #drawnActiveId: string | undefined = undefined;
   #announceTimer: ReturnType<typeof setTimeout> | undefined = undefined;
 
   /** Whether the dialog is showing. */
@@ -216,6 +219,7 @@ export class PaletteElement extends PrivateElement {
   protected override render(): unknown {
     const { content } = this;
     const { groups, ids, activeId } = this.#view();
+    this.#drawnActiveId = activeId;
     const labelId = `${this.#id}-title`;
     const listboxId = `${this.#id}-listbox`;
     const optionId = (id: string) => `${this.#id}-option-${ids.indexOf(id)}`;
@@ -289,15 +293,12 @@ export class PaletteElement extends PrivateElement {
 
   protected override updated(): void {
     this.#drawRegions();
-    if (!this.#scrollActive) {
+    const active = this.querySelector('[role="option"][aria-selected="true"]');
+    if (active === null || this.#drawnActiveId === this.#scrolledId) {
       return;
     }
-    this.#scrollActive = false;
-    this.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView(
-      {
-        block: "nearest",
-      },
-    );
+    this.#scrolledId = this.#drawnActiveId;
+    active.scrollIntoView({ block: "nearest" });
   }
 
   #groupTemplate(
@@ -324,7 +325,7 @@ export class PaletteElement extends PrivateElement {
             ? html`<span class=${reasonClass}>${row.reason}</span>`
             : nothing
         }</span>${
-          row.detail === undefined
+          row.detail === undefined || disabled
             ? nothing
             : html`<span class=${detail}><bdi>${row.detail}</bdi></span>`
         }</div>`;
@@ -396,7 +397,10 @@ export class PaletteElement extends PrivateElement {
     this.#announceTimer = setTimeout(() => {
       this.#announceTimer = undefined;
       this.#announcer.announce(
-        paletteCountText(this.messages, this.#view().ids.length),
+        paletteCountText(
+          this.messages,
+          this.#view().ids.filter((id) => id !== SEARCH_ROW_ID).length,
+        ),
       );
     }, PALETTE_ANNOUNCE_DELAY_MS);
   }
@@ -487,6 +491,7 @@ export class PaletteElement extends PrivateElement {
     this.#shown = false;
     this.#query = "";
     this.#activeId = undefined;
+    this.#scrolledId = undefined;
     this.#failed = false;
     this.#resetAnnouncing();
     this.#restoreFocus();
@@ -567,7 +572,6 @@ export class PaletteElement extends PrivateElement {
   ): void {
     event.preventDefault();
     this.#activeId = next(this.#view());
-    this.#scrollActive = true;
     this.requestUpdate();
   }
 

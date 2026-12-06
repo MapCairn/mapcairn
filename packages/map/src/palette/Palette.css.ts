@@ -209,6 +209,7 @@ export const optionText = style({
   flexDirection: "column",
   flex: "1 1 auto",
   minWidth: 0,
+  overflowWrap: "anywhere",
 });
 
 /** The reason a row cannot run, in the quieter step. */

@@ -63,7 +63,7 @@ describe("openPalette on a mounted map", () => {
     expect(dialog.parentElement?.parentElement).toBe(element);
     expect(dialog.closest("[inert]")).toBeNull();
     const field = await find(element, 'input[role="combobox"]');
-    expect(field.getAttribute("aria-label")).toBe("Find a place or a command");
+    expect(field.getAttribute("aria-label")).toBe("Find a command");
     expect(document.activeElement).toBe(field);
     await vi.waitFor(() =>
       expect(

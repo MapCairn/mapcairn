@@ -324,7 +324,7 @@ test.describe("command palette dialog", () => {
     const total = await palette.options.count();
     await expect(palette.live).toHaveText(`${total} results`);
     await page.keyboard.type("page midnight");
-    await expect(palette.live).toHaveText("2 results");
+    await expect(palette.live).toHaveText("1 result");
   });
 
   test("opens again after closing, with an empty field", async ({ page }) => {
@@ -402,6 +402,38 @@ test.describe("command palette dialog", () => {
       );
     }
   }
+
+  test("scrolls the Search row into view when typing makes it the active row", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    const palette = new PalettePage(page);
+    await palette.goto();
+    await palette.open();
+
+    await page.keyboard.type("map");
+
+    const active = palette.options.filter({ hasText: "Search for map" });
+    await expect(active).toHaveAttribute("aria-selected", "true");
+    await expect(active).toBeInViewport();
+  });
+
+  test("wraps a long unbroken query inside the list, with no horizontal scrollbar", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    const palette = new PalettePage(page);
+    await palette.goto();
+    await palette.open();
+
+    await page.keyboard.type("x".repeat(200));
+
+    await expect(palette.options).toHaveCount(1);
+    const list = palette.dialog.getByTestId("palette-list");
+    expect(
+      await list.evaluate((node) => node.scrollWidth <= node.clientWidth),
+    ).toBe(true);
+  });
 
   for (const viewport of A11Y_VIEWPORTS) {
     for (const colorScheme of ["light", "dark"] as const) {

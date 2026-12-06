@@ -210,23 +210,65 @@ describe("the Search row", () => {
     );
   });
 
-  it("is the active row when no command's title starts with the text", async () => {
+  it("is the active row when no command has every word in its title", async () => {
     const mounted = await mapWith();
 
-    await openAndType(mounted, "set");
+    await openAndType(mounted, "tools");
     await vi.waitFor(() =>
-      expect(listing(mounted.element)).toEqual([
-        "# Tools",
-        "Open Settings",
-        "# Places",
-        "Search for set",
-      ]),
+      expect(listing(mounted.element).at(-1)).toBe("Search for tools"),
     );
 
     const active = mounted.element.querySelector(
       'dialog [role="option"][aria-selected="true"]',
     );
-    expect(active?.textContent).toContain("Search for set");
+    expect(active?.textContent).toContain("Search for tools");
+  });
+
+  it("gives way to a tool whose own name is typed, so Enter opens it", async () => {
+    const mounted = await mapWith({
+      tools: ["search", "directions", "settings"],
+      services: { routing: new FakeRoutingProvider() },
+    });
+    const directions = await button(mounted.element, "Directions");
+
+    const field = await openAndType(mounted, "directions");
+    await vi.waitFor(() =>
+      expect(
+        mounted.element.querySelector(
+          'dialog [role="option"][aria-selected="true"]',
+        )?.textContent,
+      ).toContain("Open Directions"),
+    );
+    enter(field);
+
+    await vi.waitFor(() =>
+      expect(directions.getAttribute("aria-expanded")).toBe("true"),
+    );
+    expect(mounted.search.searchCalls).toHaveLength(0);
+  });
+
+  it("names the field for places too only with the search tool", async () => {
+    const withSearch = await mapWith();
+    withSearch.handle.openPalette();
+    const field = await find(() => paletteInput(withSearch.element));
+    expect(field.getAttribute("aria-label")).toBe("Find a place or a command");
+    expect(field.placeholder).toBe("Find a place or a command");
+
+    const without = await mapWith({ tools: ["settings"] });
+    without.handle.openPalette();
+    const plain = await find(() => paletteInput(without.element));
+    expect(plain.getAttribute("aria-label")).toBe("Find a command");
+    expect(plain.placeholder).toBe("Find a command");
+  });
+
+  it("is shown for exactly two characters", async () => {
+    const mounted = await mapWith();
+
+    await openAndType(mounted, "Be");
+
+    await vi.waitFor(() =>
+      expect(listing(mounted.element)).toContain("Search for Be"),
+    );
   });
 
   it("is not the active row when a command's title starts with the text", async () => {
@@ -254,7 +296,25 @@ describe("the Search row", () => {
           mounted.element.querySelector(
             'dialog [data-testid="live-region-polite"]',
           )?.textContent,
-        ).toBe("2 results"),
+        ).toBe("1 result"),
+      { timeout: 3000 },
+    );
+  });
+
+  it("says no results for a query only the Search row answers", async () => {
+    const mounted = await mapWith();
+    await openAndType(mounted, "zzzz");
+    await vi.waitFor(() =>
+      expect(listing(mounted.element)).toContain("Search for zzzz"),
+    );
+
+    await vi.waitFor(
+      () =>
+        expect(
+          mounted.element.querySelector(
+            'dialog [data-testid="live-region-polite"]',
+          )?.textContent,
+        ).toBe("No results"),
       { timeout: 3000 },
     );
   });

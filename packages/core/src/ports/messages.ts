@@ -704,6 +704,7 @@ export type MessageKey =
   | "keyHelp.draw.escape"
   | "palette.title"
   | "palette.input.label"
+  | "palette.input.labelCommands"
   | "palette.runFailed"
   | "palette.group.tools"
   | "palette.group.places"
@@ -717,6 +718,7 @@ export type MessageKey =
   | "palette.unavailable.location"
   | "palette.unavailable.layer"
   | "palette.search"
+  | "palette.alreadyOpen"
   | "host.map.keyInstruction"
   | "host.notes.privacy"
   | "host.notes.pinLookup"
@@ -1161,6 +1163,7 @@ interface MessageParamOverrides {
   readonly "layers.keyFor": { readonly name: string };
   readonly "layers.details.label": { readonly name: string };
   readonly "palette.search": { readonly query: string };
+  readonly "palette.alreadyOpen": { readonly section: string };
   readonly "layers.status.updated": {
     readonly time: string;
     readonly count: number;

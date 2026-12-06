@@ -45,7 +45,7 @@ export function createMountedPalette(
   let element: PaletteElement | undefined;
 
   const configure = (target: PaletteElement) => {
-    target.content = paletteContent(messages);
+    target.content = paletteContent(messages, inputs.searchFor !== undefined);
     target.messages = messages;
     target.readCommands = inputs.readCommands;
     target.focusMap = inputs.focusMap;

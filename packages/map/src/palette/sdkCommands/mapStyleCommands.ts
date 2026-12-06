@@ -26,7 +26,8 @@ export interface MapStyleCommandInputs {
 
 /**
  * One command for each basemap, named by the basemap's own name. Running it
- * chooses the basemap and says so, as the picker does; `detail` marks the one
+ * chooses the basemap and says so, as the picker does (a basemap already shown is chosen again
+ * without a word); `detail` marks the one
  * shown.
  */
 export function mapStyleCommands({
@@ -43,7 +44,9 @@ export function mapStyleCommands({
     group: MAP_STYLE_GROUP,
     ...(basemap.id === shown ? { detail: "palette.detail.current" } : {}),
     run: () => {
-      announce(announceBasemap(resolveText(messages(), basemap.name)));
+      if (basemaps.resolve(chosenId()).id !== basemap.id) {
+        announce(announceBasemap(resolveText(messages(), basemap.name)));
+      }
       choose(basemap.id);
     },
   }));

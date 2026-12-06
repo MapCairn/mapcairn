@@ -47,7 +47,7 @@ async function made(commands: readonly PaletteCommand[]): Promise<Made> {
     focusMap: vi.fn<() => void>(),
     commands,
   };
-  result.element.content = paletteContent(ENGLISH_MESSAGES);
+  result.element.content = paletteContent(ENGLISH_MESSAGES, true);
   result.element.messages = ENGLISH_MESSAGES;
   result.element.readCommands = () => result.commands;
   result.element.focusMap = result.focusMap;

@@ -12,13 +12,17 @@ const messages = createMessageCatalogue(
 
 describe("paletteContent", () => {
   it("words the dialog from the catalogue, reusing Close and No results", () => {
-    expect(paletteContent(messages)).toEqual({
+    expect(paletteContent(messages, true)).toEqual({
       title: "Commands",
       inputLabel: "Find a place or a command",
       close: "Close",
       noResults: "No results",
       runFailed: "That command could not run.",
     });
+  });
+
+  it("names the field for commands alone when no search can follow", () => {
+    expect(paletteContent(messages, false).inputLabel).toBe("Find a command");
   });
 });
 

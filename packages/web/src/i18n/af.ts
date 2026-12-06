@@ -854,6 +854,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
     "Gaan terug: los 'n punt, kanselleer die vorm en maak dan die tekening toe",
   "palette.title": "Opdragte",
   "palette.input.label": "Soek 'n plek of opdrag",
+  "palette.input.labelCommands": "Soek 'n opdrag",
   "palette.runFailed": "Daardie opdrag kon nie uitgevoer word nie.",
   "palette.group.tools": "Gereedskap",
   "palette.group.places": "Plekke",
@@ -864,9 +865,12 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "palette.layer.on": "Aan",
   "palette.layer.off": "Af",
   "palette.detail.current": "Huidig",
-  "palette.unavailable.location": "Ligging is nie hier beskikbaar nie.",
-  "palette.unavailable.layer": "Hierdie laag kon nie gelaai word nie.",
+  "palette.unavailable.location":
+    "Ligging is nie beskikbaar nie. Kyk na die webwerf se liggingtoestemming.",
+  "palette.unavailable.layer":
+    "Hierdie laag kon nie gelaai word nie. Probeer weer by Lae.",
   "palette.search": "Soek na {query}",
+  "palette.alreadyOpen": "{section} is oop.",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
     "MapCairn het geen rekeninge nie, stel geen koekies nie en tel bladsybesoeke sonder om jou te volg. Kaartteëls vir die gebied op die skerm kom van die kaartverskaffer wat jy kies. Terwyl jy in die soekbalk tik, gaan die teks na komoot se Photon-diens vir voorstelle. Enter of Soek stuur dit na OpenStreetMap se Nominatim-diens, en Soek adres op stuur 'n speld se ligging, tot op sowat 11 m, ook daarheen, albei met hierdie webwerf se adres as die verwyser. 'n Soektog wat as koördinate gelees word, word na geeneen gestuur nie. Datalae kontak hul verskaffers net solank hulle aan is. Jou instellings bly op hierdie toestel.",

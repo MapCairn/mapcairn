@@ -181,6 +181,8 @@ export class SearchPillElement extends PrivateElement {
   #pickedLabel: string | null = null;
   /** The id of the last request acted on, so each is acted on once. */
   #lastRequestId = 0;
+  /** Whether the box has drawn before, so a request found at the first draw is known to be old. */
+  #hasDrawn = false;
   /** The active option belongs to one list of options; a new list resets it. */
   #active: {
     readonly options: readonly SearchResult[];
@@ -251,10 +253,17 @@ export class SearchPillElement extends PrivateElement {
 
   protected override updated(): void {
     const { request } = this;
+    const waiting = !this.#hasDrawn;
+    this.#hasDrawn = true;
     if (request === null || request.id === this.#lastRequestId) {
       return;
     }
     this.#lastRequestId = request.id;
+    if (waiting) {
+      // Asked of a box that was not in the page: nobody is waiting for it now.
+      this.onRequestTaken?.(request.id);
+      return;
+    }
     // After this update: taking focus and submitting draw the pill again.
     void this.updateComplete.then(() => this.#follow(request));
   }
@@ -428,11 +437,14 @@ export class SearchPillElement extends PrivateElement {
    * Does what a request from outside asks, in the order Enter in the box
    * would: focus first, because a search that finds one place goes straight
    * to it only while the box has focus, then the text, then the search, and
-   * last tells the holder it was taken. The suggestions are not asked for this
+   * last tells the holder it was taken. A request that finds the box out of the
+   * page, or arrives with its first draw, is dropped unsearched and reported
+   * taken, so a text typed long ago is never searched when the box returns. The suggestions are not asked for this
    * text: the search is under way before the box draws again.
    */
   #follow({ id, text }: SearchRequest): void {
     if (!this.isConnected) {
+      this.onRequestTaken?.(id);
       return;
     }
     this.input?.focus();

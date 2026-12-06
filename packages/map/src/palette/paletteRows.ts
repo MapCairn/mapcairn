@@ -115,19 +115,26 @@ export function rowIdsOf(groups: readonly PaletteGroupView[]): string[] {
   return groups.flatMap((group) => group.rows.map((row) => row.id));
 }
 
-/** The tiers that count as a title that starts with the query, or better. */
-const TITLE_START_OR_BETTER: readonly PaletteMatchTier[] = [
+/** The match tiers from best to worst. */
+const TIERS: readonly PaletteMatchTier[] = [
   "exact",
   "titleStart",
+  "title",
+  "other",
 ];
+
+/** The worst tier that still counts as every word found in a title. */
+const TITLE_RANK = TIERS.indexOf("title");
 
 /**
  * The active row once the list is read again: the one that was active when it
  * is still listed, so rows that arrive later never move it. Otherwise the
- * first row shown (in group order, not in rank order) when its title starts
- * with the query or better, which holds for every row of an empty query, so
- * Enter right after opening runs it; else the Search row, when there is one;
- * else the first row.
+ * best-ranked row across all groups when its tier is `title` or better (every
+ * word of the query is in its title), the first shown among equals, which
+ * holds for every row of an empty query, so Enter right after opening runs
+ * the first; else the Search row, when there is one; else the first row. The
+ * Search row ranks as `exact` only for text that reads as coordinates, where
+ * it is listed first.
  */
 export function activeIdAfter(
   current: string | undefined,
@@ -137,11 +144,19 @@ export function activeIdAfter(
   if (current !== undefined && rows.some((row) => row.id === current)) {
     return current;
   }
-  const [first] = rows;
-  if (first === undefined || TITLE_START_OR_BETTER.includes(first.tier)) {
-    return first?.id;
+  let best: PaletteRow | undefined;
+  for (const row of rows) {
+    if (
+      best === undefined ||
+      TIERS.indexOf(row.tier) < TIERS.indexOf(best.tier)
+    ) {
+      best = row;
+    }
   }
-  return rows.find((row) => row.id === SEARCH_ROW_ID)?.id ?? first.id;
+  if (best !== undefined && TIERS.indexOf(best.tier) <= TITLE_RANK) {
+    return best.id;
+  }
+  return rows.find((row) => row.id === SEARCH_ROW_ID)?.id ?? best?.id;
 }
 
 /**

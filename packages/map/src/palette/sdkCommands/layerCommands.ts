@@ -19,8 +19,8 @@ function layerReason(
 
 /**
  * One command for each data layer, named by the layer's own name from its
- * definition. Running it turns the layer on or off, and says so through the
- * layer's own announcement; `detail` says which it is now. `layers` is read
+ * definition. Running it turns the layer on, or off through the session's own off path, and
+ * says so with the announcement of that path; `detail` says which it is now. `layers` is read
  * each time the palette reads its commands, so a layer that loads later
  * appears, and again as the command runs.
  */
@@ -37,7 +37,11 @@ export function layerCommands(
       const current = now.layers.find(
         (layer) => layer.definition.id === definition.id,
       );
-      now.setEnabled(definition.id, !current?.enabled);
+      if (current?.enabled) {
+        now.turnOff([definition.id]);
+        return;
+      }
+      now.setEnabled(definition.id, true);
     },
     unavailableReason: () => layerReason(status),
   }));

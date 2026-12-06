@@ -191,7 +191,7 @@ describe("a layer's command", () => {
     await openAndType(mounted, "points");
 
     await expectRows(mounted.element, [
-      "Sample points — This layer could not be loaded. [On]",
+      "Sample points — This layer could not be loaded. Try again in Layers.",
     ]);
     expect(
       mounted.element
@@ -298,7 +298,7 @@ describe("the tools' commands", () => {
     await openAndType(mounted, "locate");
 
     await expectRows(mounted.element, [
-      "Locate me — Location is not available here.",
+      "Locate me — Location is not available. Check the site's location permission.",
     ]);
     const without = await mapWith({ tools: ["settings"] });
     await openAndType(without, "locate");
@@ -400,5 +400,243 @@ describe("the commands' life with the map", () => {
     expect(registry.commands().map((command) => command.id)).not.toContain(
       first?.id,
     );
+  });
+});
+
+/** Everything the map's polite live regions say now, the app's and the dialog's. */
+function spoken(element: HTMLElement): string {
+  return [...element.querySelectorAll('[data-testid="live-region-polite"]')]
+    .map((region) => region.textContent)
+    .join(" ");
+}
+
+describe("what the commands say", () => {
+  it("announces a layer turned off from the palette, as the panel does", async () => {
+    const mounted = await mapWith(
+      { tools: ["layers"], layers: [SAMPLE_TILE_LAYER] },
+      (services) => ({
+        ...services,
+        url: new MemoryUrlState({
+          layers: { enabled: [SAMPLE_TILE_LAYER.id], controls: {} },
+        }),
+      }),
+    );
+
+    await openAndType(mounted, "imagery");
+    await expectRows(mounted.element, ["Sample imagery [On]"]);
+    enter(mounted.element);
+
+    await vi.waitFor(() =>
+      expect(spoken(mounted.element)).toContain("1 layer turned off"),
+    );
+  });
+
+  it("announces the map shape chosen, and the basemap chosen unless it is shown already", async () => {
+    const mounted = await mapWith({ tools: ["layers"] });
+    const { element } = mounted;
+
+    await openAndType(mounted, "shape globe");
+    await expectRows(element, ["Globe"]);
+    enter(element);
+    await vi.waitFor(() => expect(spoken(element)).toContain("globe"));
+
+    await openAndType(mounted, "map style dark");
+    await expectRows(element, ["Dark"]);
+    enter(element);
+    await vi.waitFor(() => expect(spoken(element)).toContain("Dark"));
+  });
+
+  it("does not announce a basemap that is chosen again while shown", async () => {
+    const mounted = await mapWith({ tools: ["layers"] });
+    const { element } = mounted;
+    await openAndType(mounted, "map style");
+    await vi.waitFor(() =>
+      expect(
+        rows(element).filter((row) => row.endsWith("[Current]")),
+      ).toHaveLength(1),
+    );
+    const current = rows(element)
+      .find((row) => row.endsWith("[Current]"))
+      ?.replace(" [Current]", "");
+
+    await openAndType(mounted, `map style ${current}`);
+    await vi.waitFor(() => expect(rows(element)[0]).toContain(current));
+    enter(element);
+    await vi.waitFor(() => expect(dialogOf(element).open).toBe(false));
+
+    expect(spoken(element)).not.toContain(current ?? "?");
+  });
+
+  it("chooses the basemap that is run", async () => {
+    const mounted = await mapWith({ tools: ["layers"] });
+    const { element } = mounted;
+
+    await openAndType(mounted, "map style dark");
+    await expectRows(element, ["Dark"]);
+    enter(element);
+    await vi.waitFor(() => expect(dialogOf(element).open).toBe(false));
+
+    await openAndType(mounted, "map style dark");
+    await expectRows(element, ["Dark [Current]"]);
+  });
+
+  it("says which section is open when its command finds it open", async () => {
+    const mounted = await mapWith({ tools: ["layers", "settings"] });
+    const { element } = mounted;
+
+    await openAndType(mounted, "open layers");
+    enter(element);
+    await vi.waitFor(() => expect(dialogOf(element).open).toBe(false));
+    await openAndType(mounted, "open layers");
+    enter(element);
+
+    await vi.waitFor(() =>
+      expect(spoken(element)).toContain("Layers is open."),
+    );
+  });
+});
+
+describe("a tool's command that finds its surface open", () => {
+  const cases = [
+    {
+      tool: "layers",
+      query: "open layers",
+      button: "Layers",
+      attribute: "aria-expanded",
+    },
+    {
+      tool: "directions",
+      query: "open directions",
+      button: "Directions",
+      attribute: "aria-expanded",
+    },
+    {
+      tool: "draw",
+      query: "start drawing",
+      button: "Draw",
+      attribute: "aria-pressed",
+    },
+  ] as const;
+
+  for (const { tool, query, button: name, attribute } of cases) {
+    it(`leaves ${name} open`, async () => {
+      const mounted = await mapWith({
+        tools: [tool],
+        services: { routing: new FakeRoutingProvider() },
+      });
+      const { element } = mounted;
+      const control = await button(element, name);
+
+      await openAndType(mounted, query);
+      enter(element);
+      await vi.waitFor(() =>
+        expect(control.getAttribute(attribute)).toBe("true"),
+      );
+      await openAndType(mounted, query);
+      enter(element);
+
+      await vi.waitFor(() => expect(dialogOf(element).open).toBe(false));
+      expect(control.getAttribute(attribute)).toBe("true");
+    });
+  }
+});
+
+describe("Locate me's reason", () => {
+  for (const [failure, shown] of [
+    ["unavailable", true],
+    ["timeout", false],
+  ] as const) {
+    it(`${shown ? "shows" : "does not show"} a reason after ${failure}`, async () => {
+      const location = new FakeLocationProvider();
+      const mounted = await mapWith({
+        tools: ["locate"],
+        services: { location },
+      });
+      await openAndType(mounted, "locate");
+      await expectRows(mounted.element, ["Locate me"]);
+      location.failWith(failure);
+      enter(mounted.element);
+      await vi.waitFor(() =>
+        expect(dialogOf(mounted.element).open).toBe(false),
+      );
+
+      await openAndType(mounted, "locate");
+
+      await expectRows(
+        mounted.element,
+        shown
+          ? [
+              "Locate me — Location is not available. Check the site's location permission.",
+            ]
+          : ["Locate me"],
+      );
+      expect(
+        mounted.element
+          .querySelector('dialog [role="option"]')
+          ?.hasAttribute("aria-disabled"),
+      ).toBe(shown);
+    });
+  }
+});
+
+describe("which commands exist for which tools", () => {
+  async function idsFor(options: MapCairnOptions): Promise<readonly string[]> {
+    const registry = createPaletteRegistry();
+    remember(
+      mount(container(), options, harness().dependencies, {
+        commands: registry,
+      }),
+    );
+    return registry.commands().map((command) => command.id);
+  }
+  const kinds = ["layer", "basemap", "shape", "theme", "units"] as const;
+  const kindsIn = (ids: readonly string[]) =>
+    kinds.filter((kind) =>
+      ids.some((id) => id.startsWith(`mapcairn.${kind}.`)),
+    );
+
+  it("gives the Layers tool the layers, basemaps and map shape, and no setting", async () => {
+    expect(
+      kindsIn(await idsFor({ tools: ["layers"], layers: [SAMPLE_TILE_LAYER] })),
+    ).toEqual(["layer", "basemap", "shape"]);
+  });
+
+  it("gives the Settings tool the theme and units, and nothing of the Layers tool", async () => {
+    expect(
+      kindsIn(
+        await idsFor({ tools: ["settings"], layers: [SAMPLE_TILE_LAYER] }),
+      ),
+    ).toEqual(["theme", "units"]);
+  });
+
+  it("gives Directions no command without a routing provider", async () => {
+    expect(await idsFor({ tools: ["directions"] })).not.toContain(
+      "mapcairn.tool.directions",
+    );
+  });
+
+  it("puts a command of the host's own ahead of the SDK's with the same id", async () => {
+    const registry = createPaletteRegistry();
+    const group = { id: "x", title: "x", order: 0 };
+    registry.register("host", () => [
+      {
+        id: "mapcairn.tool.settings",
+        title: "Mine",
+        group,
+        run: () => undefined,
+      },
+    ]);
+    remember(
+      mount(container(), { tools: ["settings"] }, harness().dependencies, {
+        commands: registry,
+      }),
+    );
+
+    expect(
+      registry
+        .commands()
+        .filter((command) => command.id === "mapcairn.tool.settings")
+        .map((command) => command.title),
+    ).toEqual(["Mine"]);
   });
 });

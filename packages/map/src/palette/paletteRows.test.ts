@@ -245,29 +245,41 @@ describe("the active row", () => {
     expect(activeIdAfter("b", list)).toBe("z");
   });
 
-  it("starts at the first row only when its title starts with the query or better, else at the Search row, else at the first row", () => {
+  it("starts at the best-ranked command when every word is in its title, wherever its group is", () => {
     const commands = [
-      command("a", "Open Settings"),
-      command("b", "Reset Settings"),
+      command("a", "Open Directions"),
+      command("b", "Directions", { group: STYLE }),
     ];
     const searchFor = () => undefined;
-    const starts = paletteGroupsOf(
+    const ranked = paletteGroupsOf(
       commands,
       messages,
-      "open",
-      searchRowOf("open", messages, searchFor),
+      "directions",
+      searchRowOf("directions", messages, searchFor),
     );
-    expect(activeIdAfter(undefined, starts)).toBe("a");
+    expect(activeIdAfter(undefined, ranked)).toBe("b");
 
     const inside = paletteGroupsOf(
+      [command("a", "Open Directions")],
+      messages,
+      "directions",
+      searchRowOf("directions", messages, searchFor),
+    );
+    expect(activeIdAfter(undefined, inside)).toBe("a");
+  });
+
+  it("starts at the Search row when no command has every word in its title, else at the first row", () => {
+    const searchFor = () => undefined;
+    const commands = [command("a", "Open Settings")];
+    const groupOnly = paletteGroupsOf(
       commands,
       messages,
-      "set",
-      searchRowOf("set", messages, searchFor),
+      "tools",
+      searchRowOf("tools", messages, searchFor),
     );
-    expect(activeIdAfter(undefined, inside)).toBe(SEARCH_ROW_ID);
+    expect(activeIdAfter(undefined, groupOnly)).toBe(SEARCH_ROW_ID);
 
-    const without = paletteGroupsOf(commands, messages, "set");
+    const without = paletteGroupsOf(commands, messages, "tools");
     expect(activeIdAfter(undefined, without)).toBe("a");
   });
 

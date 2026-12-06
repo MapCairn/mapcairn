@@ -836,6 +836,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Step back: leave a point, cancel the shape, then close drawing",
   "palette.title": "Commands",
   "palette.input.label": "Find a place or a command",
+  "palette.input.labelCommands": "Find a command",
   "palette.runFailed": "That command could not run.",
   "palette.group.tools": "Tools",
   "palette.group.places": "Places",
@@ -846,9 +847,12 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.layer.on": "On",
   "palette.layer.off": "Off",
   "palette.detail.current": "Current",
-  "palette.unavailable.location": "Location is not available here.",
-  "palette.unavailable.layer": "This layer could not be loaded.",
+  "palette.unavailable.location":
+    "Location is not available. Check the site's location permission.",
+  "palette.unavailable.layer":
+    "This layer could not be loaded. Try again in Layers.",
   "palette.search": "Search for {query}",
+  "palette.alreadyOpen": "{section} is open.",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
     "MapCairn has no accounts, sets no cookies and counts page views without tracking you. Map tiles for the area on screen come from the map provider you choose. As you type in search, the text goes to komoot's Photon service for suggestions. Enter or Search sends it to OpenStreetMap's Nominatim service, and Look up address sends a pin's position, to about 11 m, there too, both with this site's address as the referrer. A search that reads as coordinates is sent to neither. Data layers contact their providers only while on. Your settings stay on this device.",
