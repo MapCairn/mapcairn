@@ -140,17 +140,65 @@ describe("a drawn shape's command", () => {
     );
   });
 
-  it("shows the shape on the map, whole", async () => {
+  it("shows the shape on the map, whole and clear of the chrome", async () => {
     const mounted = await mapWith({ tools: ["draw"] }, [TRIANGLE, LINE]);
+    const fitBounds = vi.spyOn(mounted.adapter(), "fitBounds");
 
     await openAndType(mounted, "area");
     await vi.waitFor(() => expect(rows(mounted.element)).toHaveLength(1));
     enter(mounted.element);
 
+    await vi.waitFor(() => expect(fitBounds).toHaveBeenCalledTimes(1));
+    const [box, options] = fitBounds.mock.calls[0] ?? [];
+    expect(box).toEqual({ south: 40, west: 10, north: 42, east: 12 });
+    expect(options?.maxZoom).toBe(16);
+    expect(Object.values(options?.padding ?? {}).some((px) => px > 32)).toBe(
+      true,
+    );
+    const { center, zoom } = mounted.adapter().getView();
+    expect(center.lat).toBeCloseTo(41, 0);
+    expect(center.lng).toBeCloseTo(11, 0);
+    // Every corner is inside the view the fit chose.
+    const span = 360 / 2 ** zoom;
+    for (const corner of TRIANGLE.vertices) {
+      expect(Math.abs(corner.lng - center.lng)).toBeLessThan(span * 2);
+    }
+  });
+
+  it("runs the shape that was found when another is also drawn", async () => {
+    const mounted = await mapWith({ tools: ["draw"] }, [TRIANGLE, LINE]);
+
+    await openAndType(mounted, "line");
+    await vi.waitFor(() => expect(rows(mounted.element)).toEqual(["Line 1"]));
+    enter(mounted.element);
+
+    await vi.waitFor(() =>
+      expect(
+        mounted.element.querySelector('[data-testid="draw-status"]')
+          ?.textContent,
+      ).toBe("Line 1"),
+    );
+  });
+
+  it("puts the Shapes group after the other groups, in the order they are designed", async () => {
+    const mounted = await mapWith({ tools: ["draw", "layers", "settings"] }, [
+      TRIANGLE,
+    ]);
+
+    await openAndType(mounted, "");
+
     await vi.waitFor(() => {
-      const { center } = mounted.adapter().getView();
-      expect(center.lat).toBeCloseTo(41, 0);
-      expect(center.lng).toBeCloseTo(11, 0);
+      const headings = [
+        ...mounted.element.querySelectorAll('dialog [role="group"]'),
+      ].map((group) => group.textContent?.trim().split("\n")[0]?.trim());
+      expect(headings).toEqual([
+        "Tools",
+        "Map style",
+        "Theme",
+        "Units",
+        "Map shape",
+        "Shapes",
+      ]);
     });
   });
 

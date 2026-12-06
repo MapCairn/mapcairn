@@ -39,7 +39,9 @@ export function shapeCommands({
     .state.shapes.filter((shape) => shape.done)
     .map(({ id, label }) => ({
       id: `${SHAPE_COMMAND_PREFIX}${id}`,
-      title: label,
+      // Host text, so the label is read as written: a plain string that equals
+      // a message key would be read as that key.
+      title: { key: `${SHAPE_COMMAND_PREFIX}${id}`, text: label },
       group: SHAPES_GROUP,
       run: () => {
         const current = draw

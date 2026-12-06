@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { DrawShape } from "@mapcairn/core";
+import {
+  type DrawShape,
+  FakeMessageCatalogue,
+  resolveText,
+} from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { shapeCommands } from "./shapeCommands";
+
+const CATALOGUE = new FakeMessageCatalogue({ language: "en-GB" });
 
 const shape = (id: string, done = true): DrawShape => ({
   id,
@@ -41,7 +47,41 @@ describe("shapeCommands", () => {
   it("names each finished shape and leaves out the one being drawn", () => {
     const { commands } = setup([shape("1"), shape("2", false)]);
 
-    expect(commands().map((command) => command.title)).toEqual(["Line 1"]);
+    expect(
+      commands().map((command) => resolveText(CATALOGUE, command.title)),
+    ).toEqual(["Line 1"]);
+  });
+
+  it("reads the label as written, even when it equals a message key or holds markup", () => {
+    const { commands } = setup([
+      { ...shape("1"), label: "tools.draw.shapesLabel" },
+      { ...shape("2"), label: "<b>x</b>" },
+    ]);
+
+    expect(
+      commands().map((command) => resolveText(CATALOGUE, command.title)),
+    ).toEqual(["tools.draw.shapesLabel", "<b>x</b>"]);
+  });
+
+  it("runs the shape that was chosen, not the first", () => {
+    const second: DrawShape = {
+      ...shape("2"),
+      vertices: [
+        { lat: 10, lng: 20 },
+        { lat: 11, lng: 22 },
+      ],
+    };
+    const { commands, select, showBox } = setup([shape("1"), second]);
+
+    void commands()[1]?.run();
+
+    expect(select).toHaveBeenCalledWith("2");
+    expect(showBox).toHaveBeenCalledWith({
+      south: 10,
+      west: 20,
+      north: 11,
+      east: 22,
+    });
   });
 
   it("selects the shape, opens Draw and shows the shape's box", () => {
