@@ -39,7 +39,7 @@ describe("a mounted map given the page's message store", () => {
     const element = container();
     await drawn(
       mountOn(element, harness(), {
-        tools: ["map-options"],
+        tools: ["layers"],
         // The map reads a store only for a page that offers languages.
         languages: [{ tag: "af", label: "Afrikaans", messages: {} }],
         messageStore: afrikaansStore(),
@@ -51,7 +51,7 @@ describe("a mounted map given the page's message store", () => {
 
   it("speaks English from its own store when none is given", async () => {
     const element = container();
-    await drawn(mountOn(element, harness(), { tools: ["map-options"] }));
+    await drawn(mountOn(element, harness(), { tools: ["layers"] }));
 
     expect(await button(element, "Layers")).toBeDefined();
   });

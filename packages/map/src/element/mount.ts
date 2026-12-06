@@ -140,9 +140,7 @@ export function mountMapCairn(
     element,
     provided,
     basemaps: valid.basemaps,
-    layers: valid.tools.has("map-options")
-      ? layers.catalogue
-      : emptyLayerCatalogue,
+    layers: valid.tools.has("layers") ? layers.catalogue : emptyLayerCatalogue,
     languages: valid.languages.catalogue,
     theme: options.theme,
     language: valid.languages.initial,
@@ -198,7 +196,7 @@ export function mountMapCairn(
         controller,
         bridge,
         sessions,
-        canMeasure: valid.tools.has("measure"),
+        canDraw: valid.tools.has("draw"),
       });
     const map = createMountedMap({
       element,

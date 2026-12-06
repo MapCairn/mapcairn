@@ -95,7 +95,7 @@ describe("no tools", () => {
       element.querySelector('[role="dialog"], [data-testid="sheet"]'),
     ).toBeNull();
     expect(element.querySelector('[data-testid="tool-bar"]')).toBeNull();
-    for (const name of ["Measure distance and area", "Locate me"]) {
+    for (const name of ["Draw", "Locate me"]) {
       expect(element.querySelector(`button[aria-label="${name}"]`)).toBeNull();
     }
   });
@@ -320,31 +320,29 @@ describe("the locate tool", () => {
     const element = container();
     await drawn(
       mountOn(element, harness(), {
-        tools: ["measure"],
+        tools: ["draw"],
         services: { location: locationProvider() },
       }),
     );
     expect(element.querySelector('button[aria-label="Locate me"]')).toBeNull();
     expect(
-      element.querySelector('button[aria-label="Measure distance and area"]'),
+      element.querySelector('button[data-focus-target="draw"]'),
     ).not.toBeNull();
   });
 });
 
-describe("the measure tool", () => {
-  it("measures from clicks on the map, still reports each click and ends with Done", async () => {
+describe("the draw tool", () => {
+  it("measures from clicks on the map and still reports each click", async () => {
     const tools = harness();
     const element = container();
-    const handle = mountOn(element, tools, { tools: ["measure"] });
+    const handle = mountOn(element, tools, { tools: ["draw"] });
     const clicks: unknown[] = [];
     handle.on("click", (position) => clicks.push(position));
     await drawn(handle);
-    (await button(element, "Measure distance and area")).click();
+    (await button(element, "Draw")).click();
     await vi.waitFor(() =>
       expect(
-        element.querySelector(
-          '[role="toolbar"], [data-testid="measure-toolbar"]',
-        ),
+        element.querySelector('[data-testid="draw-toolbar"]'),
       ).not.toBeNull(),
     );
     tools.adapters[0]?.simulateClick({ lat: 10, lng: 10 });
@@ -354,11 +352,11 @@ describe("the measure tool", () => {
   });
 });
 
-describe("the measure tool's focus", () => {
-  it("returns to Measure when the toolbar is done", async () => {
+describe("the draw tool's focus", () => {
+  it("returns to Draw when the toolbar is done", async () => {
     const element = container();
-    await drawn(mountOn(element, harness(), { tools: ["measure"] }));
-    const measure = await button(element, "Measure distance and area");
+    await drawn(mountOn(element, harness(), { tools: ["draw"] }));
+    const measure = await button(element, "Draw");
     measure.focus();
     measure.click();
     const done = await vi.waitFor(() => {
@@ -373,7 +371,7 @@ describe("the measure tool's focus", () => {
   });
 });
 
-describe("search, pin and measure from the centre", () => {
+describe("search, pin and draw from the centre", () => {
   it("fits a result that has an extent", async () => {
     const provider = searchProvider([
       { ...PLACE, bounds: { south: 56, west: -6, north: 57, east: -4 } },
@@ -406,7 +404,7 @@ describe("search, pin and measure from the centre", () => {
 
   it("drops a pin from the sheet", async () => {
     const element = container();
-    await drawn(mountOn(element, harness(), { tools: ["map-options"] }));
+    await drawn(mountOn(element, harness(), { tools: ["layers"] }));
     (await button(element, "Layers")).click();
     const drop = await vi.waitFor(() => {
       const found = element.querySelector<HTMLElement>(
@@ -423,26 +421,26 @@ describe("search, pin and measure from the centre", () => {
     );
   });
 
-  it("adds a measure point at the centre of the map", async () => {
+  it("adds a point at the centre of the map", async () => {
     const element = container();
-    await drawn(mountOn(element, harness(), { tools: ["measure"] }));
-    (await button(element, "Measure distance and area")).click();
+    await drawn(mountOn(element, harness(), { tools: ["draw"] }));
+    (await button(element, "Draw")).click();
     const add = await vi.waitFor(() => {
       const found = element.querySelector<HTMLElement>(
-        '[data-testid="measure-add-point"]',
+        '[data-testid="draw-add-point"]',
       );
       expect(found).not.toBeNull();
       return found as HTMLElement;
     });
     const undoBefore = element.querySelector<HTMLButtonElement>(
-      '[data-testid="measure-undo"]',
+      '[data-testid="draw-undo"]',
     );
     expect(undoBefore?.getAttribute("aria-disabled")).toBe("true");
     add.click();
     await vi.waitFor(() =>
       expect(
         element
-          .querySelector<HTMLButtonElement>('[data-testid="measure-undo"]')
+          .querySelector<HTMLButtonElement>('[data-testid="draw-undo"]')
           ?.getAttribute("aria-disabled"),
       ).toBeNull(),
     );
@@ -452,7 +450,7 @@ describe("search, pin and measure from the centre", () => {
 describe("the buttons that open and close", () => {
   it("close the sheet when pressed again", async () => {
     const element = container();
-    await drawn(mountOn(element, harness(), { tools: ["map-options"] }));
+    await drawn(mountOn(element, harness(), { tools: ["layers"] }));
     const opener = await button(element, "Layers");
     opener.click();
     await vi.waitFor(() =>
@@ -464,21 +462,19 @@ describe("the buttons that open and close", () => {
     );
   });
 
-  it("end measuring when Measure is pressed again", async () => {
+  it("end drawing when Draw is pressed again", async () => {
     const element = container();
-    await drawn(mountOn(element, harness(), { tools: ["measure"] }));
-    const measure = await button(element, "Measure distance and area");
-    measure.click();
+    await drawn(mountOn(element, harness(), { tools: ["draw"] }));
+    const draw = await button(element, "Draw");
+    draw.click();
     await vi.waitFor(() =>
       expect(
-        element.querySelector('[data-testid="measure-toolbar"]'),
+        element.querySelector('[data-testid="draw-toolbar"]'),
       ).not.toBeNull(),
     );
-    measure.click();
+    draw.click();
     await vi.waitFor(() =>
-      expect(
-        element.querySelector('[data-testid="measure-toolbar"]'),
-      ).toBeNull(),
+      expect(element.querySelector('[data-testid="draw-toolbar"]')).toBeNull(),
     );
   });
 });
@@ -487,7 +483,7 @@ describe("the sheet", () => {
   it("opens with the basemaps, and a basemap picked there outlasts a theme change", async () => {
     const tools = harness();
     const element = container();
-    const handle = mountOn(element, tools, { tools: ["map-options"] });
+    const handle = mountOn(element, tools, { tools: ["layers"] });
     await drawn(handle);
     const opener = await button(element, "Layers");
     opener.click();
@@ -517,7 +513,7 @@ describe("the sheet", () => {
   it("is named by the catalogue and by the map's label", async () => {
     const element = container();
     await drawn(
-      mountOn(element, harness(), { tools: ["map-options"], label: "North" }),
+      mountOn(element, harness(), { tools: ["layers"], label: "North" }),
     );
     (await button(element, "Layers")).click();
     await vi.waitFor(() =>
@@ -527,9 +523,7 @@ describe("the sheet", () => {
 
   it("returns focus to the button that opened it when it closes", async () => {
     const element = container();
-    await drawn(
-      mountOn(element, harness(), { tools: ["settings", "map-options"] }),
-    );
+    await drawn(mountOn(element, harness(), { tools: ["settings", "layers"] }));
     const opener = await button(element, "Settings");
     opener.focus();
     opener.click();
@@ -542,7 +536,7 @@ describe("the sheet", () => {
     for (const name of ["Layers", "Settings"]) {
       const element = container();
       const handle = mountOn(element, harness(), {
-        tools: ["map-options", "settings"],
+        tools: ["layers", "settings"],
       });
       await drawn(handle);
       const opener = await button(element, name);
@@ -571,7 +565,7 @@ describe("the sheet", () => {
     const element = container();
     await drawn(
       mountOn(element, harness(), {
-        tools: ["map-options"],
+        tools: ["layers"],
         layers: [SAMPLE_TILE_LAYER],
       }),
     );
@@ -600,7 +594,7 @@ describe("the sheet", () => {
     const tools = harness();
     await drawn(
       mountOn(element, tools, {
-        tools: ["map-options"],
+        tools: ["layers"],
         layers: [definition],
         services: { layerSource },
       }),
@@ -638,7 +632,7 @@ describe("the sheet", () => {
           mount(
             element,
             {
-              tools: ["map-options"],
+              tools: ["layers"],
               layers: [SAVEABLE],
               services: { layerSource },
             },
@@ -697,7 +691,7 @@ describe("the sheet", () => {
 
   it("has no layers section when the page gave no layers", async () => {
     const element = container();
-    await drawn(mountOn(element, harness(), { tools: ["map-options"] }));
+    await drawn(mountOn(element, harness(), { tools: ["layers"] }));
     (await button(element, "Layers")).click();
     await vi.waitFor(() =>
       expect(
@@ -710,10 +704,13 @@ describe("the sheet", () => {
   });
 
   it("does not show, or load, layers when the sheet is not a tool, and does not throw", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const load = vi.fn(() => Promise.resolve([SAMPLE_TILE_LAYER]));
     const element = container();
-    await drawn(
-      mountOn(element, harness(), { tools: ["measure"], layers: load }),
+    await drawn(mountOn(element, harness(), { tools: ["draw"], layers: load }));
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toContain(
+      'layers: given, but "layers" is not in tools',
     );
     expect(
       element.querySelector('[data-testid="sheet-section-layers"]'),
@@ -765,9 +762,7 @@ describe("Settings and Help on a mounted map", () => {
 });
 
 describe("keyboard help on a mounted map", () => {
-  async function mounted(
-    tools: readonly ("search" | "settings" | "map-options")[],
-  ) {
+  async function mounted(tools: readonly ("search" | "settings" | "layers")[]) {
     const element = container();
     await drawn(mountOn(element, harness(), { tools }));
     return element;
@@ -785,7 +780,7 @@ describe("keyboard help on a mounted map", () => {
   });
 
   it("lists the P key with Map options, which holds the pin, and still no identify key", async () => {
-    const element = await mounted(["map-options", "settings"]);
+    const element = await mounted(["layers", "settings"]);
     const region = element.querySelector('[aria-roledescription="map"]');
     const help = element.ownerDocument.getElementById(
       region?.getAttribute("aria-describedby") ?? "",
@@ -855,20 +850,18 @@ describe("Escape on the map region", () => {
     ).not.toBeNull();
   });
 
-  it("ends measuring", async () => {
+  it("ends drawing", async () => {
     const element = container();
-    await drawn(mountOn(element, harness(), { tools: ["measure"] }));
-    (await button(element, "Measure distance and area")).click();
+    await drawn(mountOn(element, harness(), { tools: ["draw"] }));
+    (await button(element, "Draw")).click();
     await vi.waitFor(() =>
       expect(
-        element.querySelector('[data-testid="measure-toolbar"]'),
+        element.querySelector('[data-testid="draw-toolbar"]'),
       ).not.toBeNull(),
     );
     escapeOn(element);
     await vi.waitFor(() =>
-      expect(
-        element.querySelector('[data-testid="measure-toolbar"]'),
-      ).toBeNull(),
+      expect(element.querySelector('[data-testid="draw-toolbar"]')).toBeNull(),
     );
   });
 

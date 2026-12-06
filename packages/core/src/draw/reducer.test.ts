@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import {
+  canRemoveVertex,
   createDrawReducer,
   DRAW_HISTORY_LIMIT,
   type DrawAction,
@@ -18,9 +19,12 @@ import type { DrawShape } from "./types";
 
 const p = (lng: number, lat: number) => ({ lat, lng });
 
+/** The start state with the mode most of these tests draw in. */
+const POLYGONS: DrawState = { ...initialDrawState, mode: "polygon" };
+
 function run(
   actions: readonly DrawAction[],
-  from: DrawState = initialDrawState,
+  from: DrawState = POLYGONS,
 ): DrawState {
   return actions.reduce(drawReducer, from);
 }
@@ -41,9 +45,9 @@ function onlyShape(state: DrawState): DrawShape {
 }
 
 describe("initial state", () => {
-  it("starts empty, in polygon mode, with nothing selected", () => {
+  it("starts empty, in line mode, with nothing selected", () => {
     expect(initialDrawState.shapes).toEqual([]);
-    expect(initialDrawState.mode).toBe("polygon");
+    expect(initialDrawState.mode).toBe("line");
     expect(initialDrawState.selection).toBeNull();
     expect(draftOf(initialDrawState)).toBeNull();
     expect(selectedShape(initialDrawState)).toBeNull();
@@ -58,7 +62,9 @@ describe("setMode", () => {
   });
 
   it("does nothing when the mode is unchanged", () => {
-    expect(run([{ type: "setMode", kind: "polygon" }])).toBe(initialDrawState);
+    expect(run([{ type: "setMode", kind: "line" }], initialDrawState)).toBe(
+      initialDrawState,
+    );
   });
 
   it("discards an unfinished shape, which undo brings back", () => {
@@ -81,7 +87,7 @@ describe("createDrawReducer", () => {
   it("names a shape it starts in the words of the catalogue", () => {
     const state = TRIANGLE.reduce(
       (current, action) => reduce(current, action),
-      initialDrawState,
+      POLYGONS,
     );
     expect(draftOf(state)?.label).toBe("Veelhoek 1");
   });
@@ -104,7 +110,7 @@ describe("addVertex", () => {
     const state = run([add(0, 0)]);
     const draft = draftOf(state);
     expect(draft?.kind).toBe("polygon");
-    expect(draft?.label).toBe("Polygon 1");
+    expect(draft?.label).toBe("Area 1");
     expect(draft?.vertices).toEqual([p(0, 0)]);
     expect(state.selection).toEqual({ shapeId: draft?.id, vertex: null });
     expect(state.lastEvent).toEqual({
@@ -183,9 +189,9 @@ describe("addVertex", () => {
       add(5, 5),
     ]);
     expect(state.shapes.map((shape) => shape.label)).toEqual([
-      "Polygon 1",
+      "Area 1",
       "Line 1",
-      "Polygon 2",
+      "Area 2",
     ]);
   });
 
@@ -561,6 +567,30 @@ describe("insertVertex", () => {
   });
 });
 
+describe("canRemoveVertex", () => {
+  it("allows any vertex of a shape still being drawn", () => {
+    expect(canRemoveVertex(draftOf(run([add(0, 0)])) as DrawShape)).toBe(true);
+  });
+
+  it("stops at three vertices for a finished polygon and two for a line", () => {
+    const triangle = onlyShape(run([...TRIANGLE, { type: "finish" }]));
+    expect(canRemoveVertex(triangle)).toBe(false);
+    const square = onlyShape(
+      run([...TRIANGLE, add(0.01, 0.01), { type: "finish" }]),
+    );
+    expect(canRemoveVertex(square)).toBe(true);
+    const pair = onlyShape(
+      run([
+        { type: "setMode", kind: "line" },
+        add(0, 0),
+        add(1, 1),
+        { type: "finish" },
+      ]),
+    );
+    expect(canRemoveVertex(pair)).toBe(false);
+  });
+});
+
 describe("removeVertex", () => {
   it("removes a vertex from a polygon of four and selects its neighbour", () => {
     const square = run([
@@ -725,7 +755,7 @@ describe("deleteShape and clear", () => {
     expect(state.selection).toBeNull();
     expect(state.lastEvent).toEqual({
       type: "deleted",
-      label: "Polygon 1",
+      label: "Area 1",
     });
     expect(drawReducer(state, { type: "undo" }).shapes).toHaveLength(1);
   });
@@ -822,7 +852,7 @@ describe("load", () => {
       },
     ]);
     expect(loaded.shapes.map((shape) => shape.label)).toEqual([
-      "Polygon 1",
+      "Area 1",
       "Circle 1",
       "Point 1",
     ]);
@@ -890,8 +920,8 @@ describe("import", () => {
     const drawn = run([...TRIANGLE, { type: "finish" }]);
     const imported = drawReducer(drawn, { type: "import", shapes: SHAPES });
     expect(imported.shapes.map((shape) => [shape.id, shape.label])).toEqual([
-      ["shape-1", "Polygon 1"],
-      ["shape-2", "Polygon 2"],
+      ["shape-1", "Area 1"],
+      ["shape-2", "Area 2"],
       ["shape-3", "Point 1"],
     ]);
     expect(imported.shapes.every((shape) => shape.done)).toBe(true);
@@ -915,11 +945,11 @@ describe("import", () => {
     const drafting = run([add(5, 5), add(5.01, 5)]);
     const imported = drawReducer(drafting, { type: "import", shapes: SHAPES });
     expect(imported.shapes.map((shape) => shape.label)).toEqual([
-      "Polygon 2",
+      "Area 2",
       "Point 1",
-      "Polygon 1",
+      "Area 1",
     ]);
-    expect(draftOf(imported)?.label).toBe("Polygon 1");
+    expect(draftOf(imported)?.label).toBe("Area 1");
     expect(imported.selection).toEqual(drafting.selection);
   });
 

@@ -57,7 +57,7 @@ function propsFor(open: Partial<MapControllerState>) {
     title: "Map options",
     controller: { closeSheet: vi.fn() } as unknown as MapController,
     state,
-    tools: new Set(["map-options"]),
+    tools: new Set(["layers"]),
     hasLayers: true,
     layers,
     draw: { shapes: [] },

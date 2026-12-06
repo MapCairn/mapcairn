@@ -37,13 +37,11 @@ import type {
   DirectionsView,
   DrawView,
   LocateView,
-  MeasureView,
   SearchPillProps,
   TourCardProps,
 } from "../tools";
 import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
 import { locateStatusProps } from "../tools/locate/locateStatus";
-import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
 import { searchPillContent } from "../tools/SearchPill/searchPillContent";
 import type { Announce } from "../ui";
 import { bannerOf } from "./bannerChoice";
@@ -59,7 +57,6 @@ export interface ChromeWords {
   readonly endStack: ReturnType<typeof endStackContent>;
   readonly bar: ReturnType<typeof toolBarContent>;
   readonly credits: ReturnType<typeof creditsContent>;
-  readonly measure: ReturnType<typeof measureToolbarContent>;
   readonly draw: ReturnType<typeof drawToolbarContent>;
   readonly search: ReturnType<typeof searchPillContent>;
   readonly key: ReturnType<typeof mapKeyContent>;
@@ -87,7 +84,6 @@ export function createChromeWords(): ChromeWordsMemo {
   const endStack = memoLast<ChromeWords["endStack"]>();
   const bar = memoLast<ChromeWords["bar"]>();
   const credits = memoLast<ChromeWords["credits"]>();
-  const measure = memoLast<ChromeWords["measure"]>();
   const draw = memoLast<ChromeWords["draw"]>();
   const search = memoLast<ChromeWords["search"]>();
   const key = memoLast<ChromeWords["key"]>();
@@ -121,12 +117,6 @@ export function createChromeWords(): ChromeWordsMemo {
                 label,
               ),
             }),
-        ),
-        measure: measure([messages, label], () =>
-          measureToolbarContent(
-            messages,
-            landmarkName(messages, "tools.measure.region", label),
-          ),
         ),
         draw: draw([messages, label], () =>
           drawToolbarContent(
@@ -173,7 +163,6 @@ export interface ChromeSlotInputs {
   readonly suggestionProvider: SuggestionProvider | undefined;
   readonly focus: FocusTargets;
   readonly layers: DataLayers;
-  readonly measure: MeasureView;
   readonly draw: DrawView;
   readonly directions: DirectionsView;
   readonly locate: LocateView;
@@ -246,13 +235,11 @@ export function sheetTitleOf(
 
 /** Whether anything is to be shown in the bottom centre: a banner, a toolbar or a line about a wait. */
 function showsBottomCentre({
-  state: { banner, measuring, drawing },
+  state: { banner, drawing },
   lookingUp,
   findingLocation,
 }: ChromeSlotInputs): boolean {
-  return (
-    banner !== null || measuring || drawing || lookingUp || findingLocation
-  );
+  return banner !== null || drawing || lookingUp || findingLocation;
 }
 
 /** What the bottom centre draws, from what is in use. */
@@ -297,18 +284,6 @@ function bottomCentreOf(
   const uses: BottomCentreUse[] = [];
   if (banner) {
     uses.push({ kind: "banner", banner });
-  }
-  if (state.measuring) {
-    uses.push({
-      kind: "measure",
-      props: {
-        content: words.measure,
-        direction,
-        measure: inputs.measure,
-        onAddPointAtCentre: controller.addPointAtCentre,
-        onDone: controller.finishMeasure,
-      },
-    });
   }
   if (lookingUp) {
     uses.push({
@@ -377,19 +352,8 @@ export type ViewSlots = Pick<
  * chrome asks for these three again without building the rest.
  */
 export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
-  const {
-    controller,
-    state,
-    tools,
-    map,
-    messages,
-    reducedMotion,
-    finePointer,
-    words,
-    tour,
-    ids,
-  } = inputs;
-  const { measuring } = state;
+  const { tools, map, messages, reducedMotion, finePointer, words, tour, ids } =
+    inputs;
   return {
     endStack: (chrome) => ({
       availableHeight: endStackHeightOf(chrome),
@@ -399,8 +363,6 @@ export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
       finePointer,
       bearing: map.view.bearing,
       onResetBearing: () => map.adapter?.resetBearing(),
-      measuring,
-      onMeasure: tools.has("measure") ? controller.toggleMeasure : undefined,
       locating: inputs.locate.state === "locating",
       onLocate: tools.has("locate") ? inputs.locate.locate : undefined,
       canZoomIn: map.canZoomIn,
@@ -442,7 +404,7 @@ export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
  */
 function barOf(inputs: ChromeSlotInputs): ToolBarProps | undefined {
   const { controller, state, tools, words, ids } = inputs;
-  const layers = tools.has("map-options")
+  const layers = tools.has("layers")
     ? {
         open: state.mapOptionsOpen,
         controls: ids.sheet,

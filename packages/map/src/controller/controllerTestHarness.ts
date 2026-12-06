@@ -38,8 +38,6 @@ export function clickAt(latlng: LatLng): MapClickEvent {
 /** A reader that records what the controller tells it. */
 export interface RecordingReader extends MapReader {
   readonly said: Message[];
-  readonly points: LatLng[];
-  cleared: number;
   /** The clicks the drawing was given. */
   readonly drawn: Pick<MapClickEvent, "latlng" | "point">[];
   /** How many times an unfinished shape was dropped. */
@@ -71,13 +69,10 @@ export function recordingReader(): RecordingReader {
   const kept: Message[] = [];
   const pixels: PixelPoint[] = [];
   const lookedUp: LatLng[] = [];
-  const points: LatLng[] = [];
   const drawn: Pick<MapClickEvent, "latlng" | "point">[] = [];
   const stops: unknown[][] = [];
   const reader: RecordingReader = {
     said,
-    points,
-    cleared: 0,
     drawn,
     discarded: 0,
     stops,
@@ -127,15 +122,6 @@ export function recordingReader(): RecordingReader {
       if (options?.keep === true) {
         kept.push(message);
       }
-    },
-    measurement: {
-      addPoint: (point) => {
-        points.push(point);
-      },
-      clear: () => {
-        points.length = 0;
-        reader.cleared += 1;
-      },
     },
   };
   return reader;

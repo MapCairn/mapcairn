@@ -11,8 +11,8 @@ import type {
   ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
 import type { MountMapError } from "./MountMapError";
+import type { MeasureMode } from "./measureMode";
 import type { HostSlots } from "./mount";
 import type { MapLayersState, MapStore } from "./stores";
 import type {
@@ -131,6 +131,8 @@ export interface MapCairnMapElement extends HTMLElement {
    * does what they ask, and an ending, in the page's words. None when unset,
    * and then Help offers no tour. Setting it draws the map again; the object
    * is held, not copied, so keep it the same.
+   *
+   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once each time a map is drawn with one. Delete the property; there is no replacement.
    */
   tour: MapCairnOptions["tour"];
   /**
@@ -193,10 +195,11 @@ export interface MapCairnMapElement extends HTMLElement {
    */
   chooseBasemap(id: string): void;
   /**
-   * Opens the measure tool showing these points, replacing those of a
-   * measurement that is open. Does nothing while the element has no map. A
-   * `mode` or a point that is not valid is sent as `mapcairn-error`, checked
-   * first, so even when the page did not name the `measure` tool. See
+   * Opens Draw showing these points as one unfinished line or outline,
+   * replacing the one an earlier call showed. Does nothing while the element
+   * has no map. A `mode` or a point that is not valid is sent as
+   * `mapcairn-error`, checked first, so even when the page did not name the
+   * `draw` tool. See
    * {@link MapHandle.showMeasurement}.
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;

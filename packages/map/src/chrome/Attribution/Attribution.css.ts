@@ -60,6 +60,19 @@ function roomAboveStep(
 }
 
 /**
+ * The same room for a popover that sits beside the readout, not over it. The
+ * room is measured from the top of the whole bottom row, which a toolbar that
+ * lifts the scale bar and the readout puts well above the credits button, but
+ * this popover rises only from the button, so it has the height of that lift
+ * as well.
+ */
+function roomAboveButtonStep(
+  room: typeof chromeVars.bottomEndRoom | typeof chromeVars.bottomEndBesideRoom,
+): string {
+  return `calc(${roomAboveStep(room)} + ${chromeVar(chromeVars.bottomEndRise, "0px")})`;
+}
+
+/**
  * The credits popover. It grows upwards and inwards from the button, on the
  * `chromeRaised` layer. Its width is capped at the chrome width minus both
  * insets, and its height at the room the chrome measures between the end
@@ -115,6 +128,7 @@ export const popover = style({
     "&:focus-visible": focusRing,
     '&[data-readout-clear="true"]': {
       transform: "none",
+      maxHeight: roomAboveButtonStep(chromeVars.bottomEndRoom),
     },
     // The rise follows the readout's height, which changes as the cursor
     // coordinates appear and go, so it slides rather than jumps. Only once the
@@ -134,6 +148,9 @@ export const popover = style({
       insetInlineEnd: besideOffset,
       maxWidth: `calc(${chromeVar(chromeVars.width, "100vw")} - 2 * ${tokens.space.inset} - ${besideOffset} - ${chromeVar(chromeVars.bottomStartX, "0px")})`,
       maxHeight: roomAboveStep(chromeVars.bottomEndBesideRoom),
+    },
+    '&[data-placement="beside"][data-readout-clear="true"]': {
+      maxHeight: roomAboveButtonStep(chromeVars.bottomEndBesideRoom),
     },
   },
 });

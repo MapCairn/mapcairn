@@ -52,11 +52,11 @@ Now change `src/main.ts`. Delete `createMapAdapter` and `createMap`, and the imp
 import { createMap } from "./draw";
 ```
 
-A "Draw" button joins the bar of buttons. It opens the toolbar and the map takes clicks as the corners of a shape. Add `map-options` to `tools` as well and the list of shapes is a section of the Layers sheet; without it the Shapes button of the toolbar opens a sheet that holds that section alone.
+A "Draw" button joins the bar of buttons. It opens the toolbar and the map takes clicks as the corners of a shape. The toolbar's Shapes button opens a sheet of its own that lists the shapes.
 
 ## What people can do
 
-The toolbar chooses the kind of shape: Point, Line, Polygon or Circle. A click or tap on the map adds a corner to the shape being drawn, and "Finish" completes it and selects it for editing. A selected shape shows handles at its corners and midpoints that can be dragged, and dragging a midpoint adds a corner. The toolbar also has undo and redo, delete, and a button that opens the list of shapes.
+The toolbar chooses the kind of shape: Line, Area, Circle or Point. While you draw a line or an area, the toolbar shows its length or area, so Draw is also the tool for measuring. A click or tap on the map adds a corner to the shape being drawn, and "Finish" completes it and selects it for editing. A selected shape shows handles at its corners and midpoints that can be dragged, and dragging a midpoint adds a corner. The toolbar also has Add point, Undo and Shapes buttons with their words beside the icon, redo and delete, and the Shapes button opens the list of shapes.
 
 Every action has a keyboard form. The arrow keys move a selected point, and hold Shift for a larger step. The toolbar's "Add point at map centre" button adds a corner at the centre of the map for anyone who cannot place one by pointing. The keyboard shortcuts, the draw ones included, are listed under Keyboard in Help, which is part of Settings, so name the `settings` tool to offer it.
 

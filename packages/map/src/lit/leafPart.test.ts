@@ -10,7 +10,6 @@ import { ToolBarElement } from "../chrome/ToolBar/ToolBarElement";
 import { OverlaysElement } from "../host/overlays/OverlaysElement";
 import { MapKeyElement } from "../layers/MapKeyElement";
 import { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement";
-import { MeasureToolbarElement } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { SearchPillElement } from "../tools/SearchPill/SearchPillElement";
 import { TourCardElement } from "../tools/Tour/TourCardElement";
 import { SegmentedControlElement } from "../ui/SegmentedControl/SegmentedControlElement";
@@ -31,7 +30,6 @@ const classes: { readonly [Key in LeafKey]: new () => LeafElements[Key] } = {
   draw: DrawToolbarElement,
   endStack: EndStackElement,
   mapKey: MapKeyElement,
-  measure: MeasureToolbarElement,
   overlays: OverlaysElement,
   readout: ReadoutElement,
   search: SearchPillElement,

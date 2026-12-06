@@ -10,7 +10,7 @@ export function asksLayers(
   tools: ReadonlySet<MapTool>,
   hasLayers: boolean,
 ): boolean {
-  return hasLayers && tools.has("map-options");
+  return hasLayers && tools.has("layers");
 }
 
 /**
@@ -23,7 +23,7 @@ export function mountedShortcuts(
   hasLayers: boolean,
 ) {
   return {
-    pin: tools.has("map-options"),
+    pin: tools.has("layers"),
     identify: asksLayers(tools, hasLayers),
     drawing: tools.has("draw"),
   } as const;

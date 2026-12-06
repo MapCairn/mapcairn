@@ -32,10 +32,6 @@ export interface EndStackProps {
   readonly bearing: number;
   /** Turns the map back to north. The compass button that calls it is shown only while the bearing is not zero. */
   readonly onResetBearing: () => void;
-  /** Measuring is on. */
-  readonly measuring?: boolean;
-  /** Turns measuring on or off. Leaving it out hides the Measure button. */
-  readonly onMeasure?: () => void;
   /** A location request is in progress. Presses are ignored meanwhile. */
   readonly locating?: boolean;
   /**

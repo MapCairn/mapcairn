@@ -84,7 +84,7 @@ test.describe("draw import", () => {
     await expect(mapPage.shapesSection.getByTestId("shapes-row")).toHaveText([
       /^Point 1/,
       /^Line 1/,
-      /^Polygon 1/,
+      /^Area 1/,
       /^Circle 1/,
     ]);
     await expect(mapPage.drawShapes).toHaveCount(4);
@@ -168,7 +168,7 @@ test.describe("draw import", () => {
     await expect(mapPage.shapesSection.getByTestId("shapes-row")).toHaveText([
       /^Point 1/,
       /^Line 1/,
-      /^Polygon 1/,
+      /^Area 1/,
       /^Point 2/,
       /^Line 2/,
     ]);
@@ -252,7 +252,7 @@ test.describe("draw import", () => {
     await expect(mapPage.shapesSection.getByTestId("shapes-row")).toHaveText([
       /^Point 1/,
       /^Line 1/,
-      /^Polygon 1/,
+      /^Area 1/,
     ]);
     await expect(mapPage.drawShapes).toHaveCount(3);
     // The sheet takes part of the screen, so the centre sits a little off the shapes.

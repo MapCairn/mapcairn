@@ -20,7 +20,6 @@ import {
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRAW_ANNOUNCE_DELAY_MS } from "../tools/DrawToolbar/drawSession";
-import { MEASURE_ANNOUNCE_DELAY_MS } from "../tools/MeasureToolbar/measureSession";
 import { THROTTLE_MS } from "../ui/LiveRegion/announcer";
 import {
   createMountSessions,
@@ -37,11 +36,6 @@ const AFRIKAANS = new FakeMessageCatalogue({
     "draw.shapeLabel.polygon": "Veelhoek {serial}",
   },
 });
-const LINE = [
-  { lat: 10, lng: 10 },
-  { lat: 10, lng: 11 },
-];
-
 beforeEach(() => {
   vi.useFakeTimers();
 });
@@ -247,20 +241,6 @@ describe("createMountSessions", () => {
   });
 
   describe("the units", () => {
-    it("announces a measurement again when the person changes them", async () => {
-      const { services, sessions } = setup();
-      for (const point of LINE) {
-        sessions.measure.addPoint(point);
-      }
-      await vi.advanceTimersByTimeAsync(MEASURE_ANNOUNCE_DELAY_MS);
-      expect(polite(sessions)).toMatch(/kilometres/);
-
-      services.fakes.settings.set({ units: "imperial" });
-      await vi.advanceTimersByTimeAsync(MEASURE_ANNOUNCE_DELAY_MS + 1000);
-
-      expect(polite(sessions)).toMatch(/miles/);
-    });
-
     it("words a location in the units shown when the fix arrives", async () => {
       const { services, sessions } = setup();
       const held = services.fakes.location.holdNext();
@@ -692,18 +672,6 @@ describe("createMountSessions", () => {
       expect(signal?.aborted).toBe(true);
     });
 
-    it("stops a measurement that is waiting to be announced", async () => {
-      const { sessions } = setup();
-      for (const point of LINE) {
-        sessions.measure.addPoint(point);
-      }
-
-      sessions.dispose();
-      await vi.advanceTimersByTimeAsync(MEASURE_ANNOUNCE_DELAY_MS * 2);
-
-      expect(polite(sessions)).toBe("");
-    });
-
     it("drops what the announcer still has waiting", async () => {
       const { sessions } = setup();
       sessions.announce("First");
@@ -713,16 +681,6 @@ describe("createMountSessions", () => {
       await vi.advanceTimersByTimeAsync(THROTTLE_MS * 2);
 
       expect(polite(sessions)).toBe("First");
-    });
-
-    it("stops following the settings", () => {
-      const { services, sessions } = setup();
-      const setUnits = vi.spyOn(sessions.measure, "setUnits");
-
-      sessions.dispose();
-      services.fakes.settings.set({ units: "imperial" });
-
-      expect(setUnits).not.toHaveBeenCalled();
     });
 
     it("lets go of the message store it started", () => {

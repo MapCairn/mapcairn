@@ -11,7 +11,7 @@ describe("surfaces", () => {
       sheetModal: false,
       mapOptionsOpen: false,
       settingsOpen: false,
-      measuring: false,
+      drawing: false,
       pin: null,
       sheetGroup: "map-options",
     });
@@ -26,14 +26,14 @@ describe("surfaces", () => {
       sheetSection: "layers",
       sheetDetent: "half",
     });
-    controller.toggleMeasure();
+    controller.toggleDirections();
     expect(controller.getState()).toMatchObject({
-      sheetOpen: false,
+      sheetOpen: true,
       mapOptionsOpen: false,
-      measuring: true,
+      directionsOpen: true,
     });
     controller.searchFocused();
-    expect(controller.getState().measuring).toBe(false);
+    expect(controller.getState().directionsOpen).toBe(false);
     expect(controller.getState().surface.surface).toBe("search");
     controller.searchBlurred();
     expect(controller.getState().surface.surface).toBe("none");
@@ -127,7 +127,7 @@ describe("focus return", () => {
   it("does not move focus when a surface closes because another opened", () => {
     const { controller } = testController();
     controller.toggleMapOptions();
-    controller.toggleMeasure();
+    controller.toggleDraw();
     expect(controller.takeFocusReturn()).toBeUndefined();
   });
 
@@ -135,12 +135,5 @@ describe("focus return", () => {
     const { controller } = testController();
     controller.escape();
     expect(controller.takeFocusReturn()).toBeUndefined();
-  });
-
-  it("returns to Measure when Done ends the measurement", () => {
-    const { controller } = testController();
-    controller.toggleMeasure();
-    controller.finishMeasure();
-    expect(controller.takeFocusReturn()).toEqual({ target: "measure" });
   });
 });

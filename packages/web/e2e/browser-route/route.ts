@@ -45,8 +45,8 @@ export interface BuiltLanguage {
 /** The tools the pages turn on: every optional one, with the providers for search and Locate me. */
 export const ROUTE_TOOLS = [
   "search",
-  "map-options",
-  "measure",
+  "layers",
+  "draw",
   "locate",
   "settings",
 ] as const;

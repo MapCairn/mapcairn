@@ -67,7 +67,6 @@ export const ICON_MIRRORING: Readonly<Record<string, IconMirroring>> = {
     "A clockwise turn follows the clock face, which does not mirror.",
   ),
   Path: fixed("A winding path between two points, not a direction."),
-  Ruler: fixed("A pictogram of a thing, not a direction."),
   MagnifyingGlass: fixed("The magnifier is a pictogram, as DESIGN.md records."),
   Gear: fixed("A cog, not a direction."),
   Shapes: fixed("A group of shapes, not a direction."),

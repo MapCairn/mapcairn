@@ -90,7 +90,7 @@ describe("what a labelled map announces", () => {
   });
 
   it("starts with the label once when the pin is dropped, which the controller announces", async () => {
-    const mounted = await labelledMap({ tools: ["map-options"] });
+    const mounted = await labelledMap({ tools: ["layers"] });
     const region = await find(mounted.element, "[data-map-host]");
     region.dispatchEvent(
       new KeyboardEvent("keydown", {
@@ -107,23 +107,14 @@ describe("what a labelled map announces", () => {
     (await button(mounted.element, "Draw")).click();
     await find(mounted.element, '[data-testid="draw-toolbar"]');
     mounted.adapter.simulateClick({ lat: 1, lng: 1 });
-    startsWithLabelOnce(await heard(mounted.element, "Polygon 1"));
-  });
-
-  it("starts with the label when a point is measured", async () => {
-    const mounted = await labelledMap({ tools: ["measure"] });
-    (await button(mounted.element, "Measure distance and area")).click();
-    await find(mounted.element, '[data-testid="measure-toolbar"]');
-    mounted.adapter.simulateClick({ lat: 1, lng: 1 });
-    mounted.adapter.simulateClick({ lat: 1, lng: 2 });
-    startsWithLabelOnce(await heard(mounted.element, "Total distance"));
+    startsWithLabelOnce(await heard(mounted.element, "Line 1"));
   });
 
   it("starts with the label when a layer is turned on", async () => {
     const source = new FakeLayerSource();
     source.setFeatures(SAMPLE_FEED_LAYER.id, []);
     const mounted = await labelledMap({
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: [SAMPLE_FEED_LAYER],
       services: { layerSource: source },
     });

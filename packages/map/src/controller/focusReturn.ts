@@ -9,7 +9,6 @@ export interface FocusReturn {
 
 /** The tools a closing sheet goes back to, with where focus goes in each. */
 const RESUMED_FOCUS: Readonly<Partial<Record<SurfaceKind, FocusTarget>>> = {
-  measure: "measure",
   draw: "draw-shapes",
 };
 

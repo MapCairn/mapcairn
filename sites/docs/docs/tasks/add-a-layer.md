@@ -19,7 +19,7 @@ There are tile, feed, vector tile, heatmap and query layers. A tile layer is the
 
 ## Define the layer and give it to the map
 
-Create `src/layers.ts` with this. It has its own `createMap`, which names the `map-options` tool, the sheet where layers are listed, in place of the search box from Get started. The tile address is a placeholder: use the address of tiles you may use, and read the provider's terms first.
+Create `src/layers.ts` with this. It has its own `createMap`, which names the `layers` tool, the sheet where layers are listed, in place of the search box from Get started. The tile address is a placeholder: use the address of tiles you may use, and read the provider's terms first.
 
 ```ts check
 /// <reference types="vite/client" />
@@ -63,7 +63,7 @@ export function createMap(): MapCairnMapElement {
   map.setAttribute("latitude", "-33.92");
   map.setAttribute("longitude", "18.42");
   map.setAttribute("zoom", "9");
-  map.setAttribute("tools", "map-options");
+  map.setAttribute("tools", "layers");
   map.services = createFakeServices({
     layers: emptyLayerCatalogue,
     createMapAdapter,

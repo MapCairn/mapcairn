@@ -61,7 +61,7 @@ const radio = (element: HTMLElement, id: string) =>
   ) as Promise<HTMLInputElement>;
 
 function mounted(
-  options: MapCairnOptions = { tools: ["map-options"] },
+  options: MapCairnOptions = { tools: ["layers"] },
   tools: Harness = harness(),
 ) {
   const state = {
@@ -203,7 +203,7 @@ describe("a map that cannot start on a basemap", () => {
   it("draws the default instead, and says so", async () => {
     const tools = failsOnce();
     const { element, handle } = mounted(
-      { basemap: "liberty", tools: ["map-options"] },
+      { basemap: "liberty", tools: ["layers"] },
       tools,
     );
     await handle.ready.catch(() => {});
@@ -223,7 +223,7 @@ describe("a map that cannot start on a basemap", () => {
   it("saves the default when the person goes back", async () => {
     const tools = failsOnce();
     const { element, handle, state } = mounted(
-      { basemap: "liberty", tools: ["map-options"] },
+      { basemap: "liberty", tools: ["layers"] },
       tools,
     );
     await handle.ready.catch(() => {});
@@ -282,7 +282,7 @@ describe("a basemap whose tiles all fail", () => {
         },
       },
     };
-    const made = mounted({ tools: ["map-options"] }, tools);
+    const made = mounted({ tools: ["layers"] }, tools);
     await drawn(made.handle);
     (await button(made.element, "Layers")).click();
     const adapter = adapters[0] as ReportingAdapter;

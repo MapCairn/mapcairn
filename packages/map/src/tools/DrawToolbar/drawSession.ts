@@ -49,6 +49,7 @@ import {
   type UnitSystem,
   type UrlState,
   unsharableShapes,
+  validateShape,
   type WktAxisOrder,
 } from "@mapcairn/core";
 import { overlayPlacement } from "../../host/overlays/geometry";
@@ -164,6 +165,18 @@ export interface DrawSession {
   readonly start: () => () => void;
   /** Chooses the kind of shape the next tap starts. */
   readonly setMode: (kind: DrawKind) => void;
+  /**
+   * Shows `points` as one unfinished line or outline, for a page that asks the
+   * map to measure them. The unfinished shape an earlier call made is replaced,
+   * and one of the person's own is finished first when it is valid and dropped
+   * when it is not; a finished shape stays. A position in the same place as the
+   * one before is merged, and a refusal (a full drawing) leaves no shape from
+   * the call.
+   */
+  readonly showPoints: (
+    kind: "line" | "polygon",
+    points: readonly LatLng[],
+  ) => void;
   /** Adds a point, or starts a shape, at a position. */
   readonly addPoint: (at: LatLng) => void;
   /** Adds a point at the map centre, or moves the selected vertex there. */
@@ -363,6 +376,8 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
   let offeredText: string | null = null;
   let press: HandlePress | null = null;
   let pressCount = 0;
+  /** The id of the unfinished shape the last `showPoints` made, which the next call replaces. */
+  let shown: string | null = null;
 
   function reduce(state: DrawState, action: DrawAction): DrawState {
     const messages = inputs.messages();
@@ -488,6 +503,33 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
 
   function addPoint(at: LatLng): void {
     dispatch({ type: "addVertex", at });
+  }
+
+  /** Finishes the person's own valid unfinished shape, drops one that is not valid, and drops the one a call made. */
+  function settleDraft(): void {
+    const draft = draftOf(getSnapshot().state);
+    if (draft === null) {
+      return;
+    }
+    const keep = draft.id !== shown && validateShape(draft) === null;
+    dispatch({ type: keep ? "finish" : "cancel" });
+  }
+
+  function showPoints(
+    kind: "line" | "polygon",
+    points: readonly LatLng[],
+  ): void {
+    settleDraft();
+    dispatch({ type: "setMode", kind });
+    for (const at of points) {
+      const before = getSnapshot().state.lastEvent;
+      dispatch({ type: "addVertex", at });
+      const { lastEvent } = getSnapshot().state;
+      if (lastEvent !== before && lastEvent?.type === "rejected") {
+        break;
+      }
+    }
+    shown = draftOf(getSnapshot().state)?.id ?? null;
   }
 
   function placeAtCentre(): void {
@@ -745,6 +787,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       };
     },
     setMode: (kind) => dispatch({ type: "setMode", kind }),
+    showPoints,
     addPoint,
     placeAtCentre,
     moveSelectedTo,

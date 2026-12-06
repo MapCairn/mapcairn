@@ -152,6 +152,13 @@ describe("iconButtonTemplate", () => {
     expect(target.hasAttribute("aria-controls")).toBe(false);
   });
 
+  it("names the element that describes it, only when given one", () => {
+    expect(draw().hasAttribute("aria-describedby")).toBe(false);
+    expect(
+      draw({ describedBy: "reason-1" }).getAttribute("aria-describedby"),
+    ).toBe("reason-1");
+  });
+
   it.each([true, false])(
     "says whether what it opens is open (%s), and what that is",
     (expanded) => {

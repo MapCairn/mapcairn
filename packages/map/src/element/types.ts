@@ -14,8 +14,8 @@ import type {
   TourStep,
   ViewState,
 } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
 import type { MountMapError } from "./MountMapError";
+import type { MeasureMode } from "./measureMode";
 import type { MapLayersState, MapStore } from "./stores";
 import type { MapTool } from "./tools";
 
@@ -111,6 +111,8 @@ export interface MountEngineNotice {
  * applies only when Layers is opened while that step is current, so a step
  * whose action is inside the sheet puts `opens` on the step that opens it. Each
  * value is checked when the map is mounted.
+ *
+ * @deprecated The first-visit tour is removed in a later release. Delete the `tour` option; there is no replacement.
  */
 export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
   /** The step's heading. */
@@ -119,7 +121,11 @@ export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
   readonly text: string;
 }
 
-/** The words of a card of the tour that is not a step. A message key, or text as written. Neither can be empty. */
+/**
+ * The words of a card of the tour that is not a step. A message key, or text as written. Neither can be empty.
+ *
+ * @deprecated The first-visit tour is removed in a later release. Delete the `tour` option; there is no replacement.
+ */
 export interface MountTourCard {
   /** The card's heading. */
   readonly heading: string;
@@ -131,6 +137,8 @@ export interface MountTourCard {
  * A first-visit tour a page gives its map: a welcome card, steps that each end
  * when the person does what they ask, and an ending. The map has no tour of its
  * own, because the words and the steps are the page's.
+ *
+ * @deprecated The first-visit tour is removed in a later release. Delete the `tour` option; there is no replacement.
  */
 export interface MountTour {
   /**
@@ -180,9 +188,9 @@ export interface MapCairnOptions {
   /**
    * The layers a person can turn on, as plain definitions or a function that
    * loads them. The layers are listed in the Layers sheet, so name
-   * `"map-options"` in `tools`; without it they are not shown. Every layer
-   * starts off. A list is checked when the map is mounted, even when
-   * `"map-options"` is not named, and throws if it is not valid or if a layer
+   * `"layers"` in `tools`; without it they are not shown, and the map warns
+   * once. Every layer starts off. A list is checked when the map is mounted,
+   * even when `"layers"` is not named, and throws if it is not valid or if a layer
    * in it needs `services.layerSource` (a feed, a query or a heatmap layer, or
    * a tile layer with an `identify` block) and none was given. A tile or vector
    * layer without an `identify` block never needs one. A function that fails, a
@@ -229,7 +237,11 @@ export interface MapCairnOptions {
   readonly creditsLink?: MountLink;
   /** The notice for a map that cannot run. None when left out. */
   readonly engineNotice?: MountEngineNotice;
-  /** The first-visit tour. None when left out: the map then has no tour, and Help offers none. Setting it draws the map again. */
+  /**
+   * The first-visit tour. None when left out: the map then has no tour, and Help offers none. Setting it draws the map again.
+   *
+   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once each time a map is drawn with one. Delete the option; there is no replacement.
+   */
   readonly tour?: MountTour;
   /**
    * Whether the map is wrapped in the page's `main` landmark. False when left
@@ -335,12 +347,16 @@ export interface MapHandle {
    */
   chooseBasemap(id: string): void;
   /**
-   * Opens the measure tool showing these points in this mode, replacing the
-   * mode and points of a measurement that is open. No points shows an empty
-   * measurement. The input is checked first, so a bad mode or point is an
-   * error even when the page did not name the `measure` tool. Then it does
-   * nothing when the page did not name that tool, before the interface has
-   * drawn, and after `destroy()`. The points are copied.
+   * Opens Draw showing these points as one unfinished line (`"distance"`) or
+   * outline (`"area"`), so the person sees the length or area. A later call
+   * replaces the unfinished shape an earlier call made. A shape the person had
+   * unfinished is finished first when it is valid and dropped when it is not,
+   * with no spoken outcome; a finished shape stays. No points shows Draw with
+   * nothing from the call. Focus moves into the toolbar. The input is checked
+   * first, so a bad mode or point is an error even when the page did not name
+   * the `draw` tool. Then it does nothing when the page did not name `draw`,
+   * before the interface has drawn, and after `destroy()`. The points are
+   * copied.
    * @throws MountMapError when `mode` is not `"distance"` or `"area"`, or a
    * point has a latitude outside -90 to 90 or a longitude outside -180 to 180.
    */

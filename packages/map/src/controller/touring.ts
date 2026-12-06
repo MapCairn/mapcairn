@@ -19,10 +19,11 @@ import {
 import type { Surfaces } from "./surfaces";
 import type { TourOptions, TourView } from "./types";
 
-/** The sections of the sheet that the Layers button opens. */
+/** The sections of the sheet that the Layers button opens (a dropped pin's card lands on that sheet too). */
 const LAYERS_SECTIONS: ReadonlySet<SheetSection> = new Set([
   "layers",
   "basemap",
+  "pin",
 ]);
 
 /** What the first-visit tour is built over. */

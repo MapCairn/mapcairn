@@ -39,7 +39,7 @@ export interface MapPageGotoOptions {
  *
  * @remarks Groups follow the chrome slots in DESIGN.md: the search pill
  *   (top-start), the end stack (map controls and zoom), the sheet or side
- *   panel, the measure toolbar (bottom-centre), the readout (bottom-start)
+ *   panel, the draw toolbar (bottom-centre), the readout (bottom-start)
  *   and the credits (bottom-end).
  */
 export class MapPage {
@@ -71,7 +71,6 @@ export class MapPage {
   readonly mapControls: Locator;
   /** The Layers button of the bar, which opens the panel of layers. */
   readonly mapOptionsButton: Locator;
-  readonly measureButton: Locator;
   readonly directionsButton: Locator;
   readonly drawButton: Locator;
   readonly locateButton: Locator;
@@ -103,14 +102,6 @@ export class MapPage {
   readonly pinClearButton: Locator;
   readonly pinCopyFeedback: Locator;
   readonly pinMarker: Locator;
-
-  readonly measureToolbar: Locator;
-  readonly measureReadout: Locator;
-  readonly measureAddPoint: Locator;
-  readonly measureUndo: Locator;
-  readonly measureClear: Locator;
-  readonly measureDone: Locator;
-  readonly measureOverlay: Locator;
 
   readonly drawToolbar: Locator;
   readonly drawStatus: Locator;
@@ -196,9 +187,6 @@ export class MapPage {
       name: m["chrome.bar.layers"],
       exact: true,
     });
-    this.measureButton = page.getByRole("button", {
-      name: m["chrome.endStack.measure"],
-    });
     this.directionsButton = this.toolBar.getByRole("button", {
       name: m["chrome.bar.directions"],
       exact: true,
@@ -273,24 +261,6 @@ export class MapPage {
     });
     this.pinCopyFeedback = page.getByTestId("pin-copy-feedback");
     this.pinMarker = page.getByTestId("pin-marker");
-
-    this.measureToolbar = page.getByRole("toolbar", {
-      name: m["tools.measure.label"],
-    });
-    this.measureReadout = page.getByTestId("measure-readout");
-    this.measureAddPoint = page.getByRole("button", {
-      name: m["tools.addPointAtCentre"],
-    });
-    this.measureUndo = page.getByRole("button", {
-      name: m["tools.measure.undo"],
-    });
-    this.measureClear = page.getByRole("button", {
-      name: m["tools.measure.clear"],
-    });
-    this.measureDone = this.measureToolbar.getByRole("button", {
-      name: m["tools.done"],
-    });
-    this.measureOverlay = page.getByTestId("measure-overlay");
 
     this.drawToolbar = page.getByRole("toolbar", {
       name: m["tools.draw.toolbar"],
@@ -495,16 +465,21 @@ export class MapPage {
     await this.searchInput.press("Enter");
   }
 
-  /** Starts measuring and waits for the toolbar. */
-  async startMeasuring(): Promise<void> {
-    await this.measureButton.click();
-    await expect(this.measureToolbar).toBeVisible();
-  }
-
   /** Starts drawing and waits for the toolbar. */
   async startDrawing(): Promise<void> {
     await this.drawButton.click();
     await expect(this.drawToolbar).toBeVisible();
+  }
+
+  /** Starts drawing, which opens on Line, and switches to Area. */
+  async startDrawingAreas(): Promise<void> {
+    await this.startDrawing();
+    const area = this.drawToolbar
+      .getByTestId("draw-mode")
+      .getByRole("radio")
+      .nth(1);
+    await area.click();
+    await expect(area).toBeChecked();
   }
 
   /**

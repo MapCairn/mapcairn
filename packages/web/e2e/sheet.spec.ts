@@ -374,11 +374,6 @@ test.describe("layers panel on a desktop", () => {
     await mapPage.drawButton.focus();
     await page.keyboard.press(tabKey(browserName));
     await expect(mapPage.settingsButton).toBeFocused();
-    // The end stack follows the bar: Measure is its first button.
-    await page.keyboard.press(tabKey(browserName));
-    await expect(mapPage.measureButton).toBeFocused();
-    await page.keyboard.press(tabKey(browserName, true));
-    await expect(mapPage.settingsButton).toBeFocused();
     await page.keyboard.press(tabKey(browserName, true));
     await expect(mapPage.drawButton).toBeFocused();
   });

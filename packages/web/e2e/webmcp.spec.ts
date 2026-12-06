@@ -168,17 +168,19 @@ test.describe("WebMCP tools", () => {
     expect(distance).toMatch(
       /^Distance along Cape Town → Cape Coast: [\d,.]+ km$/,
     );
-    await expect(mapPage.measureToolbar).toBeVisible();
-    await expect(mapPage.measureOverlay).toHaveAttribute(
-      "data-mode",
-      "distance",
-    );
+    await expect(mapPage.drawToolbar).toBeVisible();
+    await expect(
+      mapPage.drawToolbar.getByRole("radio", { name: "Line" }),
+    ).toBeChecked();
+    await expect(mapPage.drawMeasure).toContainText(/km$/);
 
     const area = await callTool(page, "measure-area", {
       locations: ["Cape Town", "Cape Coast", "Cape Cod"],
     });
     expect(area).toMatch(/^Area enclosed by Cape Town, Cape Coast, Cape Cod: /);
-    await expect(mapPage.measureOverlay).toHaveAttribute("data-mode", "area");
+    await expect(
+      mapPage.drawToolbar.getByRole("radio", { name: "Area" }),
+    ).toBeChecked();
 
     expect(
       await callTool(page, "measure-distance", { locations: ["Cape Town"] }),

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { FocusTarget } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { heldWhile } from "../../lit/heldWhile";
 import {
@@ -8,7 +7,6 @@ import {
   MINUS_ICON,
   NAVIGATION_ARROW_ICON,
   PLUS_ICON,
-  RULER_ICON,
 } from "../../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { controlGroupTemplate } from "../../ui/ControlGroup/controlGroupTemplate";
@@ -28,9 +26,8 @@ function control(options: Omit<IconButtonTemplateOptions, "size">): unknown {
 
 /**
  * The end stack, drawn as a private element: a landmark holding, top to bottom,
- * the compass (only while the map is rotated), the group of map controls (Measure
- * and Locate me, each shown only while it is offered, and the group left out
- * when neither is) and the group of zoom buttons. The tools that open a panel are
+ * the compass (only while the map is rotated), the group of map controls (Locate
+ * me, shown only while it is offered, and the group left out when it is not) and the group of zoom buttons. The tools that open a panel are
  * in the bar (`ToolBarElement`).
  *
  * It holds no copy, reads no map and decides nothing: its parent hands it the
@@ -46,8 +43,6 @@ export class EndStackElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
     content: { attribute: false },
     bearing: { attribute: false },
-    hasMeasure: { attribute: false },
-    measuring: { attribute: false },
     hasLocate: { attribute: false },
     locating: { attribute: false },
     canZoomIn: { attribute: false },
@@ -60,8 +55,6 @@ export class EndStackElement extends PrivateElement {
   declare content: EndStackContent | null;
   /** The map's bearing in degrees clockwise from north. The compass shows while it is not zero. */
   declare bearing: number;
-  declare hasMeasure: boolean;
-  declare measuring: boolean;
   declare hasLocate: boolean;
   /** A location request is in progress, so presses of Locate me are ignored. */
   declare locating: boolean;
@@ -76,8 +69,6 @@ export class EndStackElement extends PrivateElement {
 
   /** Called by the compass. */
   resetBearing: (() => void) | undefined = undefined;
-  /** Called by Measure. */
-  toggleMeasure: (() => void) | undefined = undefined;
   /** Called by Locate me, unless a request is in progress. */
   locate: (() => void) | undefined = undefined;
   /** Called by Zoom in, unless the map is at its maximum zoom. */
@@ -91,22 +82,12 @@ export class EndStackElement extends PrivateElement {
     super();
     this.content = null;
     this.bearing = 0;
-    this.hasMeasure = false;
-    this.measuring = false;
     this.hasLocate = false;
     this.locating = false;
     this.canZoomIn = true;
     this.canZoomOut = true;
     this.showZoom = false;
     this.zoomYielded = false;
-  }
-
-  /**
-   * The button focus returns to when the surface it opens closes, or null while
-   * it is not drawn. It is the same node for as long as it is offered.
-   */
-  focusTargetButton(target: FocusTarget): HTMLElement | null {
-    return this.querySelector<HTMLElement>(`[data-focus-target="${target}"]`);
   }
 
   override connectedCallback(): void {
@@ -169,28 +150,14 @@ export class EndStackElement extends PrivateElement {
   }
 
   #mainControls(content: EndStackContent): unknown {
-    const offered = [this.hasMeasure, this.hasLocate];
-    if (!offered.includes(true)) {
+    if (!this.hasLocate) {
       return nothing;
     }
     return controlGroupTemplate({
       label: content.controls,
       chrome: "end-stack-controls",
       className: styles.group,
-      buttons: html`${this.#measureButton(content)}${this.#locateButton(content)}`,
-    });
-  }
-
-  #measureButton(content: EndStackContent): unknown {
-    if (!this.hasMeasure) {
-      return nothing;
-    }
-    return control({
-      label: content.measure,
-      icon: RULER_ICON,
-      pressed: this.measuring,
-      focusTarget: "measure",
-      onClick: () => this.toggleMeasure?.(),
+      buttons: html`${this.#locateButton(content)}`,
     });
   }
 

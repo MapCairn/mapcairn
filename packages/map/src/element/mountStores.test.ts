@@ -17,7 +17,7 @@ afterEach(destroyMounted);
 const TILE = SAMPLE_TILE_LAYER.id;
 const SECOND_TILE_LAYER = { ...SAMPLE_TILE_LAYER, id: "second-tiles" };
 const LAYER_OPTIONS: MapCairnOptions = {
-  tools: ["map-options"],
+  tools: ["layers"],
   layers: [SAMPLE_TILE_LAYER, SECOND_TILE_LAYER],
 };
 
@@ -123,7 +123,7 @@ describe("the layers store of a mounted map", () => {
   });
 
   it("has no layers when the page gave none", async () => {
-    const { handle } = await mountedWithLayers({ tools: ["map-options"] });
+    const { handle } = await mountedWithLayers({ tools: ["layers"] });
     await listed(handle);
     expect(handle.layersState.getState().layers).toEqual([]);
   });

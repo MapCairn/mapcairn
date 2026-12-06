@@ -3,7 +3,6 @@
 import type { MapKeyProps } from "../../layers/mapKeyProps";
 import type { LeafElements, LeafPart } from "../../lit/leafPart";
 import type { DrawToolbarProps } from "../../tools/DrawToolbar/drawToolbarProps";
-import type { MeasureToolbarProps } from "../../tools/MeasureToolbar/measureToolbarProps";
 import type { SearchPillProps } from "../../tools/SearchPill/searchPillProps";
 import type { TourCardProps } from "../../tools/Tour/tourCardProps";
 import type { StatusMessageProps } from "../../ui/StatusMessage/statusMessageProps";
@@ -25,7 +24,6 @@ export type BottomCentreUse =
         readonly props: StatusMessageProps;
       };
     }
-  | { readonly kind: "measure"; readonly props: MeasureToolbarProps }
   | { readonly kind: "identify"; readonly props: StatusMessageProps }
   | { readonly kind: "locating"; readonly props: StatusMessageProps }
   | { readonly kind: "draw"; readonly props: DrawToolbarProps };

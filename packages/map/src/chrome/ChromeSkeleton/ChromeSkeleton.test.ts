@@ -60,12 +60,22 @@ describe("chromeSkeletonHtml", () => {
     ).not.toBeNull();
   });
 
-  it("draws the end stack's group with Measure and Locate me, and the bar with Layers and Settings, in the slots the live chrome uses", () => {
+  it("ignores the name of the Measure button an older host still gives", () => {
+    const withMeasure = {
+      ...COPY,
+      endStack: { ...COPY.endStack, measure: "Measure" },
+    };
+    const html = chromeSkeletonHtml({ copy: withMeasure });
+    expect(html).toBe(chromeSkeletonHtml({ copy: COPY }));
+    expect(html).not.toContain("Measure");
+  });
+
+  it("draws the end stack's group with Locate me, and the bar with Layers and Settings, in the slots the live chrome uses", () => {
     const skeleton = skeletonOf(chromeSkeletonHtml({ copy: COPY }));
     const labels = [
       ...skeleton.querySelectorAll('[data-skeleton="controls"] button'),
     ].map((button) => button.getAttribute("aria-label"));
-    expect(labels).toEqual(["Measure distance and area", "Locate me"]);
+    expect(labels).toEqual(["Locate me"]);
     expect(barLabels(skeleton)).toEqual(["Layers", "Settings"]);
     expect(
       skeleton.querySelector(
@@ -228,7 +238,6 @@ describe("chromeSkeletonHtml escaping", () => {
           "chrome.bar.directions": PLANTED,
           "chrome.bar.draw": PLANTED,
           "chrome.bar.settings": PLANTED,
-          "chrome.endStack.measure": PLANTED,
           "chrome.endStack.locate": PLANTED,
           "chrome.endStack.zoomControls": PLANTED,
           "chrome.endStack.zoomIn": PLANTED,
@@ -286,7 +295,7 @@ describe("chromeSkeletonHtml escaping", () => {
     const labels = [...skeleton.querySelectorAll("[aria-label]")].map(
       (element) => element.getAttribute("aria-label"),
     );
-    expect(labels).toHaveLength(8);
+    expect(labels).toHaveLength(7);
     expect(new Set(labels)).toEqual(new Set([PLANTED]));
     expect(new Set(barLabels(skeleton))).toEqual(new Set([PLANTED]));
     expect(barLabels(skeleton)).toHaveLength(4);

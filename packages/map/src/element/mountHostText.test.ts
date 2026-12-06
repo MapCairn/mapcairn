@@ -136,7 +136,7 @@ describe("the notes", () => {
     const element = container();
     await drawn(
       mountOn(element, harness(), {
-        tools: ["map-options"],
+        tools: ["layers"],
         notes: { pinLookup: "Lookups go to the depot's geocoder." },
       }),
     );

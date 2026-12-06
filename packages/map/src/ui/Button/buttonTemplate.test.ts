@@ -56,6 +56,13 @@ describe("buttonTemplate", () => {
     );
   });
 
+  it("names the control focus returns to, when it has one", () => {
+    expect(draw({ focusTarget: "draw-shapes" }).dataset.focusTarget).toBe(
+      "draw-shapes",
+    );
+    expect(draw().hasAttribute("data-focus-target")).toBe(false);
+  });
+
   it("is described by the element it names, and by none when it names none", () => {
     expect(
       draw({ describedBy: "note-1" }).getAttribute("aria-describedby"),

@@ -296,7 +296,7 @@ describe("the key of a mounted map, with the chrome measured", () => {
   /** Whether the key starts open once a layer is on, in a chrome of `box`. */
   async function opensAt(box: { width: number; height: number }) {
     const { element, handle } = await sizedMap(box, {
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: [SAMPLE_ALERT_LAYER],
       services: { layerSource: new FakeLayerSource() },
     });
@@ -321,7 +321,7 @@ describe("the key of a mounted map, with the chrome measured", () => {
 describe("the sheet of a mounted map, with the chrome measured", () => {
   it("is as tall as the chrome allows", async () => {
     const { element, root } = await sizedMap(PHONE, {
-      tools: ["map-options"],
+      tools: ["layers"],
     });
     await vi.waitFor(() => expect(root.dataset.layout).toBe("sheet"));
 
@@ -342,7 +342,7 @@ describe("the sheet of a mounted map, with the chrome measured", () => {
 
   it("tells the session its detent, which hides the bottom row at full", async () => {
     const { element, root } = await sizedMap(PHONE, {
-      tools: ["map-options"],
+      tools: ["layers"],
     });
     await vi.waitFor(() => expect(root.dataset.layout).toBe("sheet"));
     (await button(element, "Layers")).click();
@@ -408,7 +408,7 @@ async function pinMap(chrome: ChromeCase) {
     stubPanelBox(chrome.direction);
   }
   const map = await sizedMap(chrome.box, {
-    tools: ["map-options", "measure"],
+    tools: ["layers", "draw"],
   });
   await vi.waitFor(() => expect(map.root.dataset.layout).toBe(chrome.layout));
   // The engine is wired to the interface once Zoom in reaches it.

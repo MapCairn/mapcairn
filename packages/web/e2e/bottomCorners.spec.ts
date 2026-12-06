@@ -52,7 +52,6 @@ const SIZES = [
 
 /** The states that open something over the map, in the order the issue lists them. */
 const TOOL_STATES = [
-  "measure active",
   "draw active",
   "sheet open",
   "settings open",
@@ -358,27 +357,21 @@ defineMatrix(SIZES, TOOL_STATES);
 const LANDSCAPE_PHONE = { name: "landscape phone", width: 844, height: 390 };
 
 test.describe("landscape phone", () => {
-  defineMatrix(
-    [LANDSCAPE_PHONE],
-    ["measure active", "draw active", "sheet open"],
-  );
+  defineMatrix([LANDSCAPE_PHONE], ["draw active", "sheet open"]);
 });
 
 test.describe("right to left", () => {
   test.use({ direction: "rtl" });
-  defineMatrix(
-    [SIZES[1], SIZES[2]],
-    ["measure active", "draw active", "sheet open"],
-  );
+  defineMatrix([SIZES[1], SIZES[2]], ["draw active", "sheet open"]);
 });
 
 test.describe("Afrikaans, whose toolbar words are longer", () => {
   test.use({ language: "af" });
-  defineMatrix([SIZES[1], SIZES[2]], ["measure active", "draw active"]);
+  defineMatrix([SIZES[1], SIZES[2]], ["draw active"]);
 });
 
 test.describe("200 percent text", () => {
-  defineMatrix([SIZES[1], SIZES[2]], ["measure active", "draw active"], "200%");
+  defineMatrix([SIZES[1], SIZES[2]], ["draw active"], "200%");
 });
 
 test("a live resize with a tool open lifts the corners where the toolbar spans the row and lets them rest where it does not", async ({
@@ -389,7 +382,7 @@ test("a live resize with a tool open lifts the corners where the toolbar spans t
   await page.setViewportSize({ width: 820, height: 1180 });
   await mapPage.goto(KEYED_LAYERS);
   await collapseCredits(mapPage);
-  await mapPage.startMeasuring();
+  await mapPage.startDrawing();
   await waitForStableLayout(page);
   const restingBottom = (height: number) => height - CHROME_GAP_PX;
 
@@ -429,7 +422,7 @@ test("the credits and the readout sit a gap above a toolbar that spans their wid
   await page.setViewportSize({ width: 390, height: 844 });
   await mapPage.goto("#map=15.00/48.85660/2.35220");
   await collapseCredits(mapPage);
-  await mapPage.startMeasuring();
+  await mapPage.startDrawing();
   await waitForStableLayout(page);
   const toolbar = await boxOf(page, '[data-chrome="bottom-centre"]');
   const credits = await boxOf(page, CONTROLS.credits);

@@ -9,7 +9,6 @@ import {
   GPS_FIX_ICON,
   INFO_ICON,
   MAP_PIN_ICON,
-  RULER_ICON,
   TRASH_ICON,
   X_ICON,
 } from "../../src/lit/icons.generated";
@@ -131,7 +130,7 @@ function controlId(): string {
 }
 
 function iconButtonDemo(page: Page): HTMLElement {
-  let measuring = true;
+  let toggled = true;
   const options = { size: "control" } as const;
   return demo(
     "IconButton",
@@ -153,11 +152,11 @@ function iconButtonDemo(page: Page): HTMLElement {
         template(page, () =>
           iconButtonTemplate({
             ...options,
-            label: "Measure",
-            icon: RULER_ICON,
-            pressed: measuring,
+            label: "Toggle",
+            icon: MAP_PIN_ICON,
+            pressed: toggled,
             onClick: () => {
-              measuring = !measuring;
+              toggled = !toggled;
               redraw(page);
             },
           }),

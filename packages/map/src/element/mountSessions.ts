@@ -34,10 +34,6 @@ import {
   createLocateSession,
   type LocateSession,
 } from "../tools/locate/locateSession";
-import {
-  createMeasureSession,
-  type MeasureSession,
-} from "../tools/MeasureToolbar/measureSession";
 import type { Announce } from "../ui/LiveRegion";
 import {
   announceThrough,
@@ -89,8 +85,6 @@ export interface MountSessions {
   readonly live: LiveAnnouncer;
   /** How anything in the map announces: worded in the language shown, and starting with the label. */
   readonly announce: Announce;
-  /** The measurement. */
-  readonly measure: MeasureSession;
   /** The stops and the route or area. */
   readonly directions: DirectionsSession;
   /** The person's location. It leaves an error to the banner, which reports it. */
@@ -113,7 +107,7 @@ export interface MountSessions {
    */
   readonly selection: SelectionSession;
   /**
-   * Stops the measurement, the directions, the location, the announcer and
+   * Stops the directions, the location, the announcer and
    * everything the mount follows. The layers and the selection start and stop
    * with the interface (the reader's effects), so this does not touch them.
    */
@@ -140,10 +134,6 @@ export function createMountSessions({
   const announce = announceThrough(live.announce, catalogue, () =>
     announcementFormat(label, catalogue()),
   );
-  const measure = createMeasureSession({
-    announce: () => announce,
-    units: units(),
-  });
   const directions = createDirectionsSession({
     provider: () => services.routing,
     announce: () => announce,
@@ -183,21 +173,15 @@ export function createMountSessions({
     formatters: () => DEFAULT_FORMATTERS,
     now: layers.now,
   });
-  const stopSettings = services.settings.subscribe(() => {
-    measure.setUnits(units());
-  });
   return {
     live,
     announce,
-    measure,
     directions,
     locate,
     draw,
     layers,
     selection,
     dispose: () => {
-      stopSettings();
-      measure.dispose();
       directions.dispose();
       locate.dispose();
       live.dispose();

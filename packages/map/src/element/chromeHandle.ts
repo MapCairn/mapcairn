@@ -26,12 +26,7 @@ import { placeAt } from "../layers/reveal";
 import type { PrivateElementTags } from "../lit/privateElements";
 import type { SheetPartServices } from "../panels";
 import { createWaitFeedback } from "../session/waitFeedback";
-import type {
-  DirectionsView,
-  DrawView,
-  LocateView,
-  MeasureView,
-} from "../tools";
+import type { DirectionsView, DrawView, LocateView } from "../tools";
 import type { DirectionsServiceReads } from "../tools/Directions/directionsServices";
 import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
 import { LOCATE_FEEDBACK_MS } from "../tools/locate/locateStatus";
@@ -105,7 +100,6 @@ export interface MountedChromeLive {
   /** What the chrome session says now. */
   readonly chromeState: ChromeState;
   readonly layers: DataLayers;
-  readonly measure: MeasureView;
   readonly draw: DrawView;
   readonly directions: DirectionsView;
   readonly locate: LocateView;
@@ -208,7 +202,7 @@ export function createMountedChrome(
     () => live?.map.view.zoom ?? 0,
   );
   const hasSheet =
-    tools.has("map-options") ||
+    tools.has("layers") ||
     tools.has("settings") ||
     tools.has("directions") ||
     tools.has("draw");
@@ -262,7 +256,6 @@ export function createMountedChrome(
       state,
       chromeState,
       layers,
-      measure,
       draw,
       directions,
       locate,
@@ -312,7 +305,6 @@ export function createMountedChrome(
       suggestionProvider: live.suggestionProvider,
       focus,
       layers,
-      measure,
       draw,
       directions,
       locate,
@@ -361,14 +353,7 @@ export function createMountedChrome(
             imageCredits: creditsLine(basemap, credits),
             onStartTour: tourParts.start,
             brand: fixed.brand,
-            restoreFocus: () => {
-              // A resumed measure toolbar takes focus once its switch has
-              // drawn, unless something has taken it first, so focus goes
-              // back to Measure once the toolbar has mounted.
-              if (!controller.getState().measuring) {
-                returnFocus();
-              }
-            },
+            restoreFocus: returnFocus,
             reads: live.sheetReads,
           },
           fixed.session,
@@ -396,7 +381,7 @@ export function createMountedChrome(
 
   /** The steps that follow from what changed, in the order the chrome has always run them. */
   function follow(next: MountedChromeLive): void {
-    const { map, state, layers, locate, draw, measure, directions } = next;
+    const { map, state, layers, locate, draw, directions } = next;
     if (!drawn) {
       // The map is drawn into the box the chrome element holds for it, once
       // the element has drawn, and taken out when this chrome goes: the
@@ -414,8 +399,6 @@ export function createMountedChrome(
     connection.run(
       [
         next.announce,
-        measure.addPoint,
-        measure.clear,
         draw.onMapClick,
         draw.discardDraft,
         directions.addStop,
@@ -428,7 +411,6 @@ export function createMountedChrome(
         controller.connect(
           createMapReader({
             announce: next.announce,
-            measure,
             draw,
             directions,
             layers,

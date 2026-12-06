@@ -33,7 +33,7 @@ async function mounted(options: MapCairnOptions) {
 describe("the key of a mounted map", () => {
   it("lists a layer once it is on, in the chrome, and goes with it", async () => {
     const { element, handle } = await mounted({
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: [SAMPLE_ALERT_LAYER],
       services: { layerSource: new FakeLayerSource() },
     });
@@ -48,7 +48,7 @@ describe("the key of a mounted map", () => {
   });
 
   it("is not drawn by a map whose page gave no layers", async () => {
-    const { element } = await mounted({ tools: ["map-options"] });
+    const { element } = await mounted({ tools: ["layers"] });
     expect(key(element)).toBeNull();
   });
 });

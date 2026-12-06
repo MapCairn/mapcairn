@@ -34,6 +34,13 @@ import {
 } from "./elementTestHarness";
 import type { MapCairnOptions, MapHandle } from "./types";
 
+/** Whether a bar button is on: a button that opens a panel says it with `aria-expanded`, one that turns a tool on with `aria-pressed`. */
+function on(opener: HTMLElement): string | null {
+  return (
+    opener.getAttribute("aria-pressed") ?? opener.getAttribute("aria-expanded")
+  );
+}
+
 afterEach(() => {
   vi.useRealTimers();
   destroyMounted();
@@ -65,8 +72,7 @@ interface Mounted {
 }
 
 const DEFAULT_TOOLS: NonNullable<MapCairnOptions["tools"]> = [
-  "map-options",
-  "measure",
+  "layers",
   "directions",
   "draw",
   "settings",
@@ -126,7 +132,7 @@ async function identifyMap(
       .drawnLayers()
       .map((layer) => layer.id);
     // Without Map options the interface lists no layer, so none is drawn.
-    const listed = (options.tools ?? DEFAULT_TOOLS).includes("map-options");
+    const listed = (options.tools ?? DEFAULT_TOOLS).includes("layers");
     for (const { id } of listed ? definitions.filter(isIdentifiable) : []) {
       expect(ids).toContain(id);
     }
@@ -312,16 +318,13 @@ describe("a tap on the plain map", () => {
   });
 
   it.each([
-    ["measuring", "Measure distance and area"],
     ["directions", "Directions"],
     ["drawing", "Draw"],
   ])("asks nothing while %s takes the taps", async (_name, opener) => {
     const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
     (await button(mounted.element, opener)).click();
     await vi.waitFor(async () =>
-      expect(
-        (await button(mounted.element, opener)).getAttribute("aria-pressed"),
-      ).toBe("true"),
+      expect(on(await button(mounted.element, opener))).toBe("true"),
     );
     mounted.adapter().simulateClick(PLACE);
     await later();
@@ -401,7 +404,6 @@ describe("the I key", () => {
   });
 
   it.each([
-    ["measuring", "Measure distance and area"],
     ["directions", "Directions"],
     ["drawing", "Draw"],
   ])(
@@ -410,9 +412,7 @@ describe("the I key", () => {
       const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
       (await button(mounted.element, opener)).click();
       await vi.waitFor(async () =>
-        expect(
-          (await button(mounted.element, opener)).getAttribute("aria-pressed"),
-        ).toBe("true"),
+        expect(on(await button(mounted.element, opener))).toBe("true"),
       );
       press(await region(mounted.element), "i");
       await hears(mounted.element, "No features at the centre of the map.");
@@ -432,7 +432,7 @@ describe("the I key", () => {
 });
 
 describe("layers without the Map options tool", () => {
-  const options: MapCairnOptions = { tools: ["measure", "settings"] };
+  const options: MapCairnOptions = { tools: ["draw", "settings"] };
   const line = "Show what is at the centre of the map";
 
   /**
@@ -450,7 +450,7 @@ describe("layers without the Map options tool", () => {
 
   it("is the same map with Map options and a tool open, which says there is nothing at the centre within that time", async () => {
     const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
-    (await button(mounted.element, "Measure distance and area")).click();
+    (await button(mounted.element, "Draw")).click();
     await tapAndKey(mounted);
     await vi.waitFor(
       () =>
@@ -572,7 +572,7 @@ describe("ending a lookup", () => {
 
   it.each([
     ["Settings", "Settings"],
-    ["measuring", "Measure distance and area"],
+    ["drawing", "Draw"],
     ["Layers", "Layers"],
   ])("is what opening %s does", async (_name, opener) => {
     const mounted = await waiting();

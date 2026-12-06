@@ -82,7 +82,7 @@ afterEach(async () => {
 
 describe("the element of defineMapCairnElement without services", () => {
   it("draws nothing, makes no engine and reports no error until services is set", async () => {
-    const element = make({ tools: "measure", zoom: "7" });
+    const element = make({ tools: "draw", zoom: "7" });
     const errors = errorsOf(element);
     document.body.append(element);
     await settle();
@@ -120,7 +120,7 @@ describe("the element of defineMapCairnElement without services", () => {
 
 describe("the whole of services", () => {
   it("lists the layers of its catalogue when the page gives none", async () => {
-    const element = make({ tools: "map-options" });
+    const element = make({ tools: "layers" });
     element.services = hostServices({ layers: layerCatalogue() });
     document.body.append(element);
     await settle();
@@ -135,7 +135,7 @@ describe("the whole of services", () => {
   });
 
   it("takes the page's plain layers beside an empty catalogue", async () => {
-    const element = make({ tools: "map-options" });
+    const element = make({ tools: "layers" });
     const errors = errorsOf(element);
     element.services = hostServices();
     element.layers = [SAMPLE_TILE_LAYER];
@@ -299,7 +299,7 @@ describe("services that are not the whole of Services", () => {
   it("is refused before the page's layers are asked for", async () => {
     const load = vi.fn(() => Promise.resolve([SAMPLE_TILE_LAYER]));
     await refused({ ...hostServices(), url: undefined as never }, (element) => {
-      element.setAttribute("tools", "map-options");
+      element.setAttribute("tools", "layers");
       element.layers = load;
     });
     expect(load).not.toHaveBeenCalled();
@@ -358,7 +358,7 @@ describe("the same thing given as plain data and in services", () => {
     "%s: is a MountMapError that names the fix, and no map",
     async (name, services, give, fix) => {
       vi.spyOn(console, "error").mockImplementation(() => {});
-      const element = make({ tools: "map-options" });
+      const element = make({ tools: "layers" });
       const errors = errorsOf(element);
       const given = services();
       element.services = given;

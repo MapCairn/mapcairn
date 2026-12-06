@@ -11,8 +11,6 @@ import type { DrawToolbarElement } from "../../tools/DrawToolbar/DrawToolbarElem
 import { defineDrawToolbar } from "../../tools/DrawToolbar/DrawToolbarElement";
 import { drawToolbarPart } from "../../tools/DrawToolbar/drawToolbarPart";
 import { registerDrawToolbarTargets } from "../../tools/DrawToolbar/drawToolbarTargets";
-import { defineMeasureToolbar } from "../../tools/MeasureToolbar/MeasureToolbarElement";
-import { measureToolbarPart } from "../../tools/MeasureToolbar/measureToolbarPart";
 import type { SearchPillElement } from "../../tools/SearchPill/SearchPillElement";
 import { defineSearchPill } from "../../tools/SearchPill/SearchPillElement";
 import { searchPillPart } from "../../tools/SearchPill/searchPillPart";
@@ -29,10 +27,8 @@ import { defineStatusMessage } from "../../ui/StatusMessage/StatusMessageElement
 import { statusMessagePart } from "../../ui/StatusMessage/statusMessagePart";
 import { attributionPart } from "../Attribution/attributionPart";
 import { defineCredits } from "../Attribution/CreditsElement";
-import type { EndStackElement } from "../EndStack/EndStackElement";
 import { defineEndStack } from "../EndStack/EndStackElement";
 import { endStackPart } from "../EndStack/endStackPart";
-import { registerEndStackTargets } from "../EndStack/endStackTargets";
 import type { FocusTargets } from "../focusTargets";
 import { defineReadout } from "../MapReadout/ReadoutElement";
 import { readoutPart } from "../MapReadout/readoutPart";
@@ -70,7 +66,6 @@ const LEAF_TAGS = {
   draw: defineDrawToolbar,
   endStack: defineEndStack,
   mapKey: defineMapKey,
-  measure: defineMeasureToolbar,
   readout: defineReadout,
   search: defineSearchPill,
   sheet: defineSheet,
@@ -382,8 +377,7 @@ export class MapChromeElement extends PrivateElement {
     return (
       state.layout === "sheet" &&
       (this.sheet?.open === true ||
-        usedAs(this.bottomCentre ?? [], "draw") !== undefined ||
-        usedAs(this.bottomCentre ?? [], "measure") !== undefined)
+        usedAs(this.bottomCentre ?? [], "draw") !== undefined)
     );
   }
 
@@ -449,14 +443,13 @@ export class MapChromeElement extends PrivateElement {
     );
   }
 
-  /** A banner, the measure toolbar, the lines that say what is being waited for and the draw toolbar, in that order, each in a place of its own so one that stays is not moved. */
+  /** A banner, the lines that say what is being waited for and the draw toolbar, in that order, each in a place of its own so one that stays is not moved. */
   #bottomCentre(): unknown {
     const uses = this.bottomCentre;
     if (!uses) {
       return nothing;
     }
     const banner = usedAs(uses, "banner")?.banner;
-    const measure = usedAs(uses, "measure");
     const identify = usedAs(uses, "identify");
     const locating = usedAs(uses, "locating");
     const draw = usedAs(uses, "draw");
@@ -466,10 +459,6 @@ export class MapChromeElement extends PrivateElement {
       html`${
         banner
           ? this.#leaf(`banner:${banner.key}`, statusMessagePart, banner.props)
-          : nothing
-      }${
-        measure
-          ? this.#leaf("measure", measureToolbarPart, measure.props)
           : nothing
       }${
         identify
@@ -510,12 +499,6 @@ export class MapChromeElement extends PrivateElement {
       this.bar?.focus,
       this.#composed.get<ToolBarElement>("tool-bar"),
       registerToolBarTargets,
-    );
-    this.#targetsOf(
-      "end-stack",
-      this.endStack?.focus,
-      this.#composed.get<EndStackElement>("end-stack"),
-      registerEndStackTargets,
     );
     this.#targetsOf(
       "draw",

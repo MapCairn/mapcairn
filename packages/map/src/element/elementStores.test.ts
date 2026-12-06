@@ -25,7 +25,7 @@ function layerElement(): MapCairnMapElement {
   const element = document.createElement(name) as MapCairnMapElement;
   element.getBoundingClientRect = () =>
     ({ height: 300, width: 400 }) as DOMRect;
-  element.setAttribute("tools", "map-options");
+  element.setAttribute("tools", "layers");
   element.services = createFakeServices({
     layers: createStaticLayerCatalogue([SAMPLE_TILE_LAYER], {
       decoders: createDecoderRegistry(),

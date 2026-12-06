@@ -36,7 +36,6 @@ import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElem
 import { defineDirectionsStops } from "../tools/Directions/DirectionsStopsElement";
 import { definePlaceSearch } from "../tools/Directions/PlaceSearchElement";
 import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
-import { defineMeasureToolbar } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import { defineSearchPill } from "../tools/SearchPill/SearchPillElement";
 import { defineTourCard } from "../tools/Tour/TourCardElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
@@ -66,7 +65,6 @@ export function definePrivateElements(): PrivateElementTags {
     layerItem: defineLayerItem(),
     layersSection: defineLayersSection(),
     mapKey: defineMapKey(),
-    measure: defineMeasureToolbar(),
     overlays: defineOverlays(),
     pin: definePinSection(),
     pinCard: definePinCard(),

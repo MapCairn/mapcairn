@@ -11,7 +11,6 @@ export const CHROME_STATES = [
   "sheet open",
   "settings open",
   "search open",
-  "measure active",
   "directions open",
   "draw active",
   "pin card",
@@ -22,16 +21,15 @@ export const CHROME_STATES = [
 export type ChromeState = (typeof CHROME_STATES)[number];
 
 /**
- * The drawing status for an unfinished polygon of two points, such as
- * "Polygon 3, 2 points", with its number left as `{serial}`, because it grows
- * each time the state is walked.
+ * The drawing status for an unfinished shape of two points, such as
+ * "Area 3, 2 points", with its name left as `{label}`, because the number
+ * in it grows each time the state is walked and a mirrored language isolates
+ * the name apart from its own catalogue entry.
  */
-function polygonWithTwoPoints(mapPage: MapPage): string {
-  const m = mapPage.messages;
-  const plural = m["tools.draw.status.drawing"].split("|").at(-1) ?? "";
-  return plural
-    .replace("{label}", m["draw.shapeLabel.polygon"])
-    .replace("{count}", "2");
+function shapeWithTwoPoints(mapPage: MapPage): string {
+  const plural =
+    mapPage.messages["tools.draw.status.drawing"].split("|").at(-1) ?? "";
+  return plural.replace("{count}", "2");
 }
 
 /**
@@ -146,14 +144,6 @@ export async function enterState(
       await expect(mapPage.searchOptions).toHaveCount(3);
       await expect(mapPage.searchPanel).toBeVisible();
       return;
-    case "measure active":
-      await mapPage.startMeasuring();
-      await mapPage.measureAddPoint.click();
-      await mapPage.focusMap();
-      await mapPage.page.keyboard.press("ArrowRight");
-      await mapPage.measureAddPoint.click();
-      await expect(mapPage.measureUndo).toBeEnabled();
-      return;
     case "directions open": {
       const m = mapPage.messages;
       const addStop = mapPage.page.getByRole("button", {
@@ -186,7 +176,7 @@ export async function enterState(
       await mapPage.drawAddPoint.click();
       // The number grows each time the state is walked, so it is not pinned.
       await expect(mapPage.drawStatus).toHaveText(
-        namePattern(polygonWithTwoPoints(mapPage), ["serial"]),
+        namePattern(shapeWithTwoPoints(mapPage), ["serial"]),
       );
       return;
     case "pin card":
@@ -218,10 +208,6 @@ export async function leaveState(
       await mapPage.searchClear.click();
       await mapPage.focusMap();
       await expect(mapPage.searchPanel).toBeHidden();
-      return;
-    case "measure active":
-      await mapPage.measureDone.click();
-      await expect(mapPage.measureToolbar).toHaveCount(0);
       return;
     case "directions open":
       await mapPage.page

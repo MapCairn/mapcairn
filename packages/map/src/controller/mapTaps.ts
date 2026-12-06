@@ -12,9 +12,8 @@ type TapHandlers = Readonly<
  * What a click or tap on the map means: each tool that takes taps, with what
  * it does with one. A surface not listed takes none.
  */
-export function createMapTaps({ measurement, drawing, directions }: MapReader) {
+export function createMapTaps({ drawing, directions }: MapReader) {
   const handlers: TapHandlers = {
-    measure: (event) => measurement.addPoint(event.latlng),
     draw: (event) => drawing.onMapClick(event),
     directions: (event) => directions.addStop(event.latlng),
   };

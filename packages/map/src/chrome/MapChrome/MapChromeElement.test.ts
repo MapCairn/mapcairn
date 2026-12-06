@@ -16,7 +16,6 @@ import {
   endStack,
   everyPart,
   focus,
-  measureUse,
   readout,
   recordingSession,
   START,
@@ -217,17 +216,6 @@ describe("the slots", () => {
       expect(covered(panelLayout.element)).toBe("false");
     });
 
-    it("gives its place to the measure toolbar in the sheet layout too", () => {
-      const { element } = mount(
-        props({
-          bar,
-          bottomCentre: [measureUse],
-          state: { ...START, layout: "sheet" },
-        }),
-      );
-      expect(covered(element)).toBe("true");
-    });
-
     it("takes a row of the grid only while it shows along the bottom edge", () => {
       const rowOf = (given: Partial<ChromePartProps>) =>
         root(mount(props(given)).element)?.getAttribute("data-bar");
@@ -273,18 +261,6 @@ describe("the slots", () => {
       endStackPart.className,
     );
     expect(endStackPart.className).toBeTruthy();
-  });
-
-  it("registers the end stack's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
-    const register = vi.spyOn(focus, "register");
-    const leaf = mount(props({ endStack }));
-    expect(focus.element("measure")).not.toBeNull();
-    expect(register).toHaveBeenCalledWith("measure", expect.any(HTMLElement));
-    register.mockClear();
-
-    leaf.update(props());
-
-    expect(register).toHaveBeenCalledWith("measure", null);
   });
 
   it("keeps a part's element for as long as its key stays, and starts a different banner afresh", () => {

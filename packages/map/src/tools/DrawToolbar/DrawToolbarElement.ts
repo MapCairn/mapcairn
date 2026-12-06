@@ -52,6 +52,9 @@ const RADIUS_STEP = 1.1;
 /** The test id of the scroller, which finds it after a draw. */
 const SCROLLER_TEST_ID = "draw-toolbar-scroll";
 
+/** Gives each toolbar its own id for the reason its point buttons do nothing. */
+let reasonCount = 0;
+
 /** What the Shapes button is called in the focus registry. */
 const SHAPES_FOCUS_TARGET = "draw-shapes";
 
@@ -90,6 +93,7 @@ export class DrawToolbarElement extends PrivateElement {
     drawing: { attribute: false },
     selected: { attribute: false },
     vertexSelected: { attribute: false },
+    canRemovePoint: { attribute: false },
     canUndo: { attribute: false },
     canRedo: { attribute: false },
     groupKind: { attribute: false },
@@ -113,6 +117,8 @@ export class DrawToolbarElement extends PrivateElement {
   declare selected: boolean;
   /** Whether a point of the selected shape is selected. */
   declare vertexSelected: boolean;
+  /** Whether the selected shape can lose a point and keep to its minimum. */
+  declare canRemovePoint: boolean;
   /** Whether there is a change to revert. */
   declare canUndo: boolean;
   /** Whether there is an undone change to reapply. */
@@ -155,6 +161,7 @@ export class DrawToolbarElement extends PrivateElement {
   /** Runs a key as a draw command, and says whether it was one. */
   keyCommand: ((event: DrawKeyEvent) => boolean) | undefined = undefined;
 
+  readonly #reasonId = `draw-point-reason-${++reasonCount}`;
   readonly #modes = this.#modeSwitch();
   /** What had focus as this element joined the page, before any parent effect or later action moved it. */
   #focusedOnConnection: Element | null = null;
@@ -171,6 +178,9 @@ export class DrawToolbarElement extends PrivateElement {
       modes: [],
       addPoint: "",
       movePoint: "",
+      addPointLabel: "",
+      movePointLabel: "",
+      shapesLabel: "",
       undo: "",
       redo: "",
       cancelShape: "",
@@ -181,6 +191,9 @@ export class DrawToolbarElement extends PrivateElement {
       previousPoint: "",
       nextPoint: "",
       insertPoint: "",
+      insertPointLabel: "",
+      selectPointFirst: "",
+      atFewestPoints: "",
       removePoint: "",
       smallerRadius: "",
       largerRadius: "",
@@ -195,6 +208,7 @@ export class DrawToolbarElement extends PrivateElement {
     this.drawing = false;
     this.selected = false;
     this.vertexSelected = false;
+    this.canRemovePoint = false;
     this.canUndo = false;
     this.canRedo = false;
     this.groupKind = "none";
@@ -287,16 +301,19 @@ export class DrawToolbarElement extends PrivateElement {
 
   #actions(): unknown {
     const { content, drawing } = this;
-    return html`${iconButtonTemplate({
-      label: this.vertexSelected ? content.movePoint : content.addPoint,
+    return html`${buttonTemplate({
+      variant: "secondary",
+      label: this.vertexSelected
+        ? content.movePointLabel
+        : content.addPointLabel,
+      ariaLabel: this.vertexSelected ? content.movePoint : content.addPoint,
       icon: CROSSHAIR_ICON,
-      size: "control",
       testId: "draw-add-point",
       onClick: () => this.addPoint?.(),
-    })}${iconButtonTemplate({
+    })}${buttonTemplate({
+      variant: "secondary",
       label: content.undo,
       icon: ARROW_U_UP_LEFT_ICON,
-      size: "control",
       mirrorInRtl: true,
       disabled: !this.canUndo,
       testId: "draw-undo",
@@ -316,10 +333,11 @@ export class DrawToolbarElement extends PrivateElement {
       disabled: !drawing && !this.selected,
       testId: "draw-remove",
       onClick: () => (drawing ? this.cancel?.() : this.deleteSelected?.()),
-    })}${iconButtonTemplate({
-      label: content.shapesAndExport,
+    })}${buttonTemplate({
+      variant: "secondary",
+      label: content.shapesLabel,
+      ariaLabel: content.shapesAndExport,
       icon: SHAPES_ICON,
-      size: "control",
       focusTarget: SHAPES_FOCUS_TARGET,
       testId: "draw-shapes",
       onClick: () => this.openShapes?.(),
@@ -380,21 +398,45 @@ export class DrawToolbarElement extends PrivateElement {
       mirrorInRtl: true,
       testId: "draw-vertex-next",
       onClick: () => this.stepVertex?.(1),
-    })}${iconButtonTemplate({
-      label: content.insertPoint,
+    })}${this.#pointEditButtons()}`;
+  }
+
+  /** Why Add after or Remove does nothing now, or an empty string when both can act. */
+  #pointReason(): string {
+    const { content } = this;
+    if (!this.vertexSelected) {
+      return content.selectPointFirst;
+    }
+    return this.canRemovePoint ? "" : content.atFewestPoints;
+  }
+
+  /**
+   * Add after and remove, which are about the selected point. They are always
+   * there and stay focusable, and do nothing, with the reason beside them,
+   * while no point is selected or the shape is at its fewest points.
+   */
+  #pointEditButtons(): unknown {
+    const { content } = this;
+    const reason = this.#pointReason();
+    const described = reason === "" ? undefined : this.#reasonId;
+    return html`${buttonTemplate({
+      variant: "secondary",
+      label: content.insertPointLabel,
+      ariaLabel: content.insertPoint,
       icon: PLUS_CIRCLE_ICON,
-      size: "control",
       disabled: !this.vertexSelected,
+      describedBy: this.vertexSelected ? undefined : described,
       testId: "draw-vertex-insert",
       onClick: () => this.insertPoint?.(),
     })}${iconButtonTemplate({
       label: content.removePoint,
       icon: MINUS_CIRCLE_ICON,
       size: "control",
-      disabled: !this.vertexSelected,
+      disabled: !this.vertexSelected || !this.canRemovePoint,
+      describedBy: described,
       testId: "draw-vertex-remove",
       onClick: () => this.removePoint?.(),
-    })}`;
+    })}${reason === "" ? nothing : html`<p class=${styles.reason} id=${this.#reasonId} data-testid="draw-point-reason">${reason}</p>`}`;
   }
 
   #circleButtons(): unknown {

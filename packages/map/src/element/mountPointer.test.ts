@@ -173,7 +173,7 @@ describe("the zoom level in the readout", () => {
 
 describe("the sheet of a mounted map", () => {
   it("carries the id the host's browser specs find it by", async () => {
-    const { element } = await mounted({ tools: ["map-options"] });
+    const { element } = await mounted({ tools: ["layers"] });
     press(await button(element, "Layers"));
 
     await vi.waitFor(() =>
@@ -184,18 +184,17 @@ describe("the sheet of a mounted map", () => {
   });
 });
 
-describe("the crosshair of a measurement", () => {
-  it("is drawn over the middle of the map while the measure tool is open, and not before or after", async () => {
-    const { element } = await mounted({ tools: ["measure"] });
+describe("the crosshair of a drawing", () => {
+  it("is drawn over the middle of the map while the draw tool is open, and not before or after", async () => {
+    const { element } = await mounted({ tools: ["draw"] });
     expect(byTestId(element, "centre-crosshair")).toBeNull();
 
-    press(await button(element, "Measure distance and area"));
+    press(await button(element, "Draw"));
     await vi.waitFor(() =>
       expect(byTestId(element, "centre-crosshair")).not.toBeNull(),
     );
-    expect(byTestId(element, "measure-overlay")).not.toBeNull();
 
-    press(await button(element, "Measure distance and area"));
+    press(await button(element, "Draw"));
     await vi.waitFor(() =>
       expect(byTestId(element, "centre-crosshair")).toBeNull(),
     );

@@ -21,7 +21,6 @@ describe("endStackContent", () => {
       landmarkName: "Map tools (Pine)",
       resetBearing: "<chrome.endStack.resetBearing>",
       controls: "<chrome.endStack.controls>",
-      measure: "<chrome.endStack.measure>",
       locate: "<chrome.endStack.locate>",
       zoomControls: "<chrome.endStack.zoomControls>",
       zoomIn: "<chrome.endStack.zoomIn>",

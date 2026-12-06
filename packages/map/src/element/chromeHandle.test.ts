@@ -183,7 +183,6 @@ function liveOf(options: LiveOptions = {}): MountedChromeLive {
     },
     chromeState: {},
     layers,
-    measure: { addPoint: vi.fn(), clear: vi.fn() },
     draw: { onMapClick: vi.fn(), discardDraft: vi.fn() },
     directions: { addStop: vi.fn() },
     locate: {
@@ -391,7 +390,7 @@ describe("createMountedChrome", () => {
     expect(given.takeFocusReturn).toHaveBeenCalledTimes(3);
   });
 
-  it("puts focus back from the sheet unless a measurement is resuming, for the tools that draw a sheet", () => {
+  it("puts focus back from the sheet, for the tools that draw a sheet", () => {
     const given = controller();
     const chrome = createMountedChrome(
       fixedOf(region(), given, {}, ["settings"]),
@@ -400,10 +399,7 @@ describe("createMountedChrome", () => {
     const calls = given.takeFocusReturn.mock.calls.length;
 
     sheetInputs.last?.restoreFocus();
-    expect(given.takeFocusReturn).toHaveBeenCalledTimes(calls + 1);
 
-    given.getState.mockReturnValue({ measuring: true });
-    sheetInputs.last?.restoreFocus();
     expect(given.takeFocusReturn).toHaveBeenCalledTimes(calls + 1);
   });
 
@@ -415,9 +411,9 @@ describe("createMountedChrome", () => {
     expect(sheetInputs.last).toBeUndefined();
   });
 
-  it("draws a sheet for Map options as well as for Settings", () => {
+  it("draws a sheet for Layers as well as for Settings", () => {
     const chrome = createMountedChrome(
-      fixedOf(region(), controller(), {}, ["map-options"]),
+      fixedOf(region(), controller(), {}, ["layers"]),
     );
 
     chrome.update(liveOf());

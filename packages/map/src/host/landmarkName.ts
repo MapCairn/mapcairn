@@ -10,7 +10,6 @@ export type LandmarkNameKey =
   | "chrome.bar.label"
   | "chrome.readout.label"
   | "chrome.attribution.label"
-  | "tools.measure.region"
   | "tools.draw.region";
 
 /**

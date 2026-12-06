@@ -10,7 +10,7 @@ import {
   NAVIGATION_ARROW_ICON,
 } from "../../lit/icons.generated";
 import { controlGroup } from "../../ui/ControlGroup/ControlGroup.css";
-import { iconButton, pressedBar } from "../../ui/IconButton/IconButton.css";
+import { iconButton } from "../../ui/IconButton/IconButton.css";
 import { surface } from "../../ui/Surface/Surface.css";
 import * as styles from "./EndStack.css";
 import type { EndStackElement } from "./EndStackElement";
@@ -22,7 +22,6 @@ const CONTENT = {
   landmarkName: "Map tools",
   resetBearing: "Reset bearing to north",
   controls: "Map controls",
-  measure: "Measure distance and area",
   locate: "Locate me",
   zoomControls: "Zoom controls",
   zoomIn: "Zoom in",
@@ -30,7 +29,6 @@ const CONTENT = {
 } satisfies ReturnType<typeof endStackContent>;
 
 const EVERY_TOOL = {
-  hasMeasure: true,
   hasLocate: true,
   showZoom: true,
 } satisfies Partial<EndStackElement>;
@@ -92,10 +90,7 @@ describe("the private end stack element", () => {
   it("holds the main controls and the zoom controls, top to bottom, in groups of plain buttons", async () => {
     await mountStack();
 
-    expect(namesIn("Map controls")).toEqual([
-      "Measure distance and area",
-      "Locate me",
-    ]);
+    expect(namesIn("Map controls")).toEqual(["Locate me"]);
     expect(namesIn("Zoom controls")).toEqual(["Zoom in", "Zoom out"]);
     const groups = screen.getAllByRole("group");
     expect(groups.map((group) => group.dataset.chrome)).toEqual([
@@ -113,7 +108,7 @@ describe("the private end stack element", () => {
     await mountStack({ bearing: 20 });
 
     const buttons = screen.getAllByRole("button");
-    expect(buttons).toHaveLength(5);
+    expect(buttons).toHaveLength(4);
     // None is pressed, and only the compass adds a class after the recipe's.
     const recipe = iconButton({ size: "control", pressed: false });
     for (const found of buttons) {
@@ -121,29 +116,19 @@ describe("the private end stack element", () => {
     }
   });
 
-  it.each([
-    ["Measure distance and area", "hasMeasure"],
-    ["Locate me", "hasLocate"],
-  ] as const)(
-    "shows %s only while it is offered, as that changes",
-    async (name, offered) => {
-      const element = await mountStack({ [offered]: false });
-      expect(missing(name)).toBeNull();
-      expect(namesIn("Map controls")).toHaveLength(1);
+  it("shows Locate me only while it is offered, as that changes", async () => {
+    const element = await mountStack({ hasLocate: false });
+    expect(missing("Locate me")).toBeNull();
 
-      await set(element, { [offered]: true });
-      expect(button(name)).toBeInTheDocument();
+    await set(element, { hasLocate: true });
+    expect(button("Locate me")).toBeInTheDocument();
 
-      await set(element, { [offered]: false });
-      expect(missing(name)).toBeNull();
-    },
-  );
+    await set(element, { hasLocate: false });
+    expect(missing("Locate me")).toBeNull();
+  });
 
   it("draws no Map controls group when no tool is offered, and keeps the zoom group", async () => {
-    const element = await mountStack({
-      hasMeasure: false,
-      hasLocate: false,
-    });
+    const element = await mountStack({ hasLocate: false });
 
     expect(screen.queryByRole("group", { name: "Map controls" })).toBeNull();
     expect(namesIn("Zoom controls")).toHaveLength(2);
@@ -152,18 +137,16 @@ describe("the private end stack element", () => {
     expect(namesIn("Map controls")).toEqual(["Locate me"]);
   });
 
-  it("keeps the same buttons, and focus, as a tool comes and goes around them", async () => {
-    const element = await mountStack({ hasMeasure: false });
-    const locate = button("Locate me");
+  it("keeps the same buttons, and focus, as the compass and Locate me come and go around them", async () => {
+    const element = await mountStack({ hasLocate: false });
     const zoomIn = button("Zoom in");
-    locate.focus();
+    zoomIn.focus();
 
-    await set(element, { hasMeasure: true, bearing: 10 });
-    await set(element, { hasMeasure: false });
+    await set(element, { hasLocate: true, bearing: 10 });
+    await set(element, { hasLocate: false, bearing: 0 });
 
-    expect(button("Locate me")).toBe(locate);
     expect(button("Zoom in")).toBe(zoomIn);
-    expect(locate).toHaveFocus();
+    expect(zoomIn).toHaveFocus();
   });
 
   it("takes the zoom group away and brings it back as told, and says when it yielded", async () => {
@@ -178,32 +161,7 @@ describe("the private end stack element", () => {
     expect(stack().dataset.zoomYielded).toBe("false");
   });
 
-  it.each([["Measure distance and area", "measuring"]] as const)(
-    "is a toggle that shows when %s is on, by more than colour",
-    async (name, on) => {
-      const element = await mountStack();
-      expect(button(name).getAttribute("aria-pressed")).toBe("false");
-      expect(button(name).querySelector(`.${pressedBar}`)).toBeNull();
-
-      await set(element, { [on]: true });
-
-      expect(button(name).getAttribute("aria-pressed")).toBe("true");
-      expect(
-        button(name)
-          .querySelector(`.${pressedBar}`)
-          ?.getAttribute("aria-hidden"),
-      ).toBe("true");
-      expect(element.textContent).toBe("");
-      expect(
-        screen
-          .getAllByRole("button")
-          .filter((found) => found.getAttribute("aria-pressed") === "true"),
-      ).toEqual([button(name)]);
-    },
-  );
-
   it.each([
-    ["Measure distance and area", "toggleMeasure"],
     ["Locate me", "locate"],
     ["Zoom in", "zoomIn"],
     ["Zoom out", "zoomOut"],
@@ -296,18 +254,6 @@ describe("the private end stack element", () => {
     });
   });
 
-  it("gives the button focus returns to for Measure, and none once it goes", async () => {
-    const element = await mountStack();
-
-    const found = element.focusTargetButton("measure");
-    expect(found?.dataset.focusTarget).toBe("measure");
-    expect(found?.tagName).toBe("BUTTON");
-    expect(element.focusTargetButton("map-options")).toBeNull();
-
-    await set(element, { hasMeasure: false });
-    expect(element.focusTargetButton("measure")).toBeNull();
-  });
-
   describe("the edges of the scrolling column", () => {
     /** The observers made, with what each watches and whether it was let go. */
     function watchObservers() {
@@ -380,10 +326,10 @@ describe("the private end stack element", () => {
       expect(stack().children).toHaveLength(3);
 
       const watching = made.length;
-      await set(element, { bearing: 60, measuring: true });
+      await set(element, { bearing: 60, locating: true });
       expect(made).toHaveLength(watching);
 
-      await set(element, { hasMeasure: false, hasLocate: false });
+      await set(element, { hasLocate: false });
       expect(held(made)[0]?.watched).toEqual([stack(), ...stack().children]);
       expect(stack().children).toHaveLength(2);
     });

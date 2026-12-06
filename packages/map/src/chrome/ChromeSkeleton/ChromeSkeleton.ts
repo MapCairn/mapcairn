@@ -10,7 +10,6 @@ import {
   PATH_ICON,
   PLUS_ICON,
   POLYGON_ICON,
-  RULER_ICON,
   STACK_ICON,
 } from "../../lit/icons.generated";
 import * as searchPill from "../../tools/SearchPill/SearchPill.css";
@@ -35,10 +34,15 @@ export interface SearchPillSkeletonCopy {
 export interface EndStackSkeletonCopy {
   /** The name of the group of controls. */
   readonly controls: string;
-  /** The Measure button's name. */
-  readonly measure: string;
   /** The Locate me button's name. */
   readonly locate: string;
+  /**
+   * The name the Measure button had. The skeleton draws no such button, so it
+   * is ignored.
+   *
+   * @deprecated The map measures in Draw. The field is ignored, and is removed in a later release; delete it from the copy.
+   */
+  readonly measure?: string;
   /** The name of the group of zoom buttons. */
   readonly zoomControls: string;
   /** The Zoom in button's name. */
@@ -94,7 +98,6 @@ export function chromeSkeletonCopy({
     },
     endStack: {
       controls: t("chrome.endStack.controls", {}),
-      measure: t("chrome.endStack.measure", {}),
       locate: t("chrome.endStack.locate", {}),
       zoomControls: t("chrome.endStack.zoomControls", {}),
       zoomIn: t("chrome.endStack.zoomIn", {}),
@@ -297,10 +300,7 @@ function barHtml(copy: BarSkeletonCopy, directions: boolean, draw: boolean) {
 }
 
 function endStackHtml(copy: EndStackSkeletonCopy): string {
-  const controls = [
-    buttonHtml({ label: copy.measure, icon: RULER_ICON }),
-    buttonHtml({ label: copy.locate, icon: GPS_FIX_ICON }),
-  ];
+  const controls = [buttonHtml({ label: copy.locate, icon: GPS_FIX_ICON })];
   const zoom = controlGroupHtml("zoom", copy.zoomControls, [
     buttonHtml({ label: copy.zoomIn, icon: PLUS_ICON }),
     buttonHtml({ label: copy.zoomOut, icon: MINUS_ICON }),

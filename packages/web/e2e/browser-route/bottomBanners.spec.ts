@@ -24,7 +24,7 @@ const PHONE = ROUTE_VIEWPORTS[0];
 const SHORT_PHONE = { width: PHONE.width, height: 620 };
 /** The longer sample language, so the banners are tall and the test does not lean on short English. */
 const LANGUAGE: RouteLanguage = { tag: "en-XA", direction: "ltr" };
-const TOOLS = ["search", "map-options", "draw", "locate", "settings"] as const;
+const TOOLS = ["search", "layers", "draw", "locate", "settings"] as const;
 
 for (const theme of ["light", "dark"] as const) {
   test(`the element shows one banner at a time beside the draw toolbar at a phone size, the newest first, in the ${theme} theme`, async ({

@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 /**
  * The landmark names of the end stack, the credits, the search pill and the
- * measure and draw toolbars on a mounted map. The chrome words them, from the catalogue and the
+ * draw toolbar on a mounted map. The chrome words them, from the catalogue and the
  * map's label, and hands the words to the parts, which read neither.
  */
 import { FakeSearchProvider } from "@mapcairn/core";
@@ -53,14 +53,6 @@ describe("the landmark names of a mounted map", () => {
     await button(element, "Zoom in");
   });
 
-  it("carry the map's label on the measure toolbar, words the chrome gives it", async () => {
-    const element = await drawnMap({ label: "Pine", tools: ["measure"] });
-
-    (await button(element, "Measure distance and area")).click();
-
-    await labelled(element, "Measurement (Pine)");
-  });
-
   it("carry the map's label on the draw toolbar, words the chrome gives it", async () => {
     const element = await drawnMap({ label: "Pine", tools: ["draw"] });
 
@@ -84,10 +76,10 @@ describe("the landmark names of a mounted map", () => {
   });
 
   it("leave those toolbars with their own names for a map with no label", async () => {
-    const element = await drawnMap({ tools: ["measure"] });
+    const element = await drawnMap({ tools: ["draw"] });
 
-    (await button(element, "Measure distance and area")).click();
-    await labelled(element, "Measurement");
+    (await button(element, "Draw")).click();
+    await labelled(element, "Drawing");
     expect(element.querySelector('[aria-label*="("]')).toBeNull();
   });
 });

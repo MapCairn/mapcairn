@@ -81,7 +81,7 @@ export const scroller = style([
       // switch and its readout sit beside the buttons.
       "(max-height: 520px) and (min-width: 640px)": {
         display: "grid",
-        gridTemplateColumns: "minmax(0, 1fr) auto",
+        gridTemplateColumns: "minmax(0, 6fr) minmax(0, 5fr)",
         columnGap: tokens.space.sm,
         alignItems: "center",
       },
@@ -105,13 +105,12 @@ export const actionsRow = style({
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
-  justifyContent: "space-between",
+  justifyContent: "flex-start",
   gap: tokens.space.xs,
   "@media": {
     "(max-height: 520px) and (min-width: 640px)": {
       gridColumn: 2,
       gridRow: "1 / span 2",
-      flexWrap: "nowrap",
     },
   },
 });
@@ -175,6 +174,13 @@ export const actions = style({
   alignItems: "center",
   gap: tokens.space.xxs,
 });
+
+// The buttons and the primary button wrap together, so the labelled buttons
+// take two short rows on a phone, not three.
+globalStyle(`${actionsRow} > ${actions}`, { display: "contents" });
+
+// The primary button is the last of them, and rests at the end of its row.
+globalStyle(`${actionsRow} > :last-child`, { marginInlineStart: "auto" });
 
 /**
  * The primary button's label. Its other state's label (`data-reserve`) is
@@ -251,3 +257,6 @@ export const hint = style({
     "(max-height: 640px)": { display: "none" },
   },
 });
+
+/** Why a point button does nothing now. It takes a row of its own under the buttons. */
+export const reason = style([groupLabel, { flexBasis: "100%" }]);

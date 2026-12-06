@@ -70,6 +70,7 @@ async function draw(handlers: Handlers = {}) {
   });
   const session: DrawSession = sessions.draw;
   const stopSession = session.start();
+  session.setMode("polygon");
   const reader = createDrawReader(session);
   const read = () =>
     reader.read({
@@ -155,7 +156,7 @@ describe("the draw toolbar as a part", () => {
     }
 
     expect(screen.getByTestId("draw-status")).toHaveTextContent(
-      "Polygon 1, 3 points",
+      "Area 1, 3 points",
     );
     expect(screen.getByTestId("draw-measure").textContent).toMatch(/ha|m²/);
   });
@@ -231,13 +232,13 @@ describe("the draw toolbar as a part", () => {
     }
     fireEvent.click(button("Finish"));
     expect(
-      screen.getByRole("group", { name: /Polygon 1, 3 points/ }),
+      screen.getByRole("group", { name: /Area 1, 3 points/ }),
     ).toBeInTheDocument();
 
     fireEvent.click(button("Next point"));
 
     expect(screen.getByTestId("draw-selected-label")).toHaveTextContent(
-      "Polygon 1, point 1 of 3",
+      "Area 1, point 1 of 3",
     );
     expect(session.getSnapshot().selection?.vertex).toBe(0);
   });
@@ -330,7 +331,7 @@ describe("drawToolbarPart.configure", () => {
   it("has no group while a shape is being drawn", () => {
     const element = configured({
       selected: polygon,
-      draft: {} as DrawView["draft"],
+      draft: polygon as DrawView["draft"],
     });
 
     expect(element.groupKind).toBe("none");

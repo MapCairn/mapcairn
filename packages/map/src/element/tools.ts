@@ -5,32 +5,49 @@ import { MountMapError } from "./MountMapError";
 
 /**
  * The optional tools a page can add to the map: `"search"` (a search box,
- * which needs `services.search`), `"map-options"` (the sheet with the
- * basemaps, a pin and saving the map as an image, and the layers when `layers`
- * is given), `"measure"`, `"directions"` (routes and travel-time areas, which
- * needs `services.routing`), `"draw"` (drawing shapes, which needs no
+ * which needs `services.search`), `"layers"` (the sheet with the layers when
+ * `layers` is given, the basemaps, a pin and saving the map as an image),
+ * `"directions"` (routes and travel-time areas, which needs
+ * `services.routing`), `"draw"` (drawing and measuring shapes, which needs no
  * provider), `"locate"` (Locate me, which needs `services.location`) and
  * `"settings"`. Zoom, the compass, the credits and the scale are always there.
+ *
+ * `"map-options"` and `"measure"` are the names the tools had before. Each
+ * still works for now and warns: `"map-options"` is read as `"layers"` and
+ * `"measure"` as `"draw"`, which measures. Both are removed in the release
+ * after the one that deprecates them.
  */
 export type MapTool =
   | "search"
-  | "map-options"
-  | "measure"
+  | "layers"
   | "directions"
   | "draw"
   | "locate"
-  | "settings";
+  | "settings"
+  | "map-options"
+  | "measure";
 
-/** Every {@link MapTool}, in the order the interface lists them. */
+/** Every {@link MapTool} that is not deprecated, in the order the interface lists them. */
 export const MAP_TOOLS: readonly MapTool[] = [
   "search",
-  "map-options",
-  "measure",
+  "layers",
   "directions",
   "draw",
   "locate",
   "settings",
 ];
+
+/** What each deprecated tool name is read as. */
+const READ_AS: Readonly<Partial<Record<MapTool, MapTool>>> = {
+  "map-options": "layers",
+  measure: "draw",
+};
+
+/** How the warning says what a deprecated tool now is. */
+const NOW: Readonly<Partial<Record<MapTool, string>>> = {
+  "map-options": 'is now called "layers"',
+  measure: "now shows Draw, which also measures",
+};
 
 /** The provider a tool cannot work without, as the page names it and as a person reads it. */
 interface ProviderNeed {
@@ -49,13 +66,16 @@ function invalid(message: string): never {
 }
 
 function isTool(name: unknown): name is MapTool {
-  return MAP_TOOLS.includes(name as MapTool);
+  return (
+    MAP_TOOLS.includes(name as MapTool) ||
+    (typeof name === "string" && Object.hasOwn(READ_AS, name))
+  );
 }
 
 function assertToolsNamed(tools: unknown): asserts tools is readonly unknown[] {
   if (!Array.isArray(tools)) {
     invalid(
-      'tools must be a list of tool names, for example ["measure", "settings"].',
+      'tools must be a list of tool names, for example ["draw", "settings"].',
     );
   }
   for (const name of tools) {
@@ -64,6 +84,30 @@ function assertToolsNamed(tools: unknown): asserts tools is readonly unknown[] {
       invalid(`tools: "${String(name)}" is not a tool. Use any of: ${known}.`);
     }
   }
+}
+
+/**
+ * The tools as the rest of the map reads them: a deprecated name is replaced by
+ * the tool it is now, so nothing else sees an old name, and a tool named by both
+ * spellings is one. A name given twice must be dropped by the caller first, so
+ * each deprecated name warns once each time the map is drawn.
+ */
+function withoutDeprecatedNames(
+  tools: ReadonlySet<MapTool>,
+): ReadonlySet<MapTool> {
+  const current = new Set<MapTool>();
+  for (const tool of tools) {
+    const now = READ_AS[tool];
+    if (now === undefined) {
+      current.add(tool);
+    } else {
+      console.warn(
+        `tools: "${tool}" ${NOW[tool]}. Use "${now}" in tools; the old name will be removed in a later release.`,
+      );
+      current.add(now);
+    }
+  }
+  return current;
 }
 
 /**
@@ -105,5 +149,8 @@ export function validateTools(
     return new Set();
   }
   assertToolsNamed(tools);
-  return withProviders(new Set(tools as readonly MapTool[]), provided);
+  return withProviders(
+    withoutDeprecatedNames(new Set(tools as readonly MapTool[])),
+    provided,
+  );
 }

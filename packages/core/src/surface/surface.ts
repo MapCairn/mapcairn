@@ -2,7 +2,11 @@
 // Copyright MapCairn contributors
 import type { SheetDetent } from "../sheet/sheet";
 
-/** The one surface that is open over the map, or `"none"`. */
+/**
+ * The one surface that is open over the map, or `"none"`. The member
+ * `"measure"` is deprecated: the map measures in Draw, so the SDK never opens
+ * it, and it is removed in a later release with no replacement.
+ */
 export type SurfaceKind =
   | "none"
   | "sheet"
@@ -66,7 +70,11 @@ export function isSettingsSection(section: SheetSection | null): boolean {
   return section === "settings" || section === "help";
 }
 
-/** The control that should receive focus when a surface closes. */
+/**
+ * The control that should receive focus when a surface closes. The member
+ * `"measure"` is deprecated: no control has that name now, and it is removed in
+ * a later release with no replacement. `"map-options"` names the Layers button.
+ */
 export type FocusTarget =
   | "map-options"
   | "settings"
@@ -106,9 +114,10 @@ export interface SurfaceState {
    */
   readonly resumeDraw: boolean;
   /**
-   * True while the sheet is open over a measurement that was under way:
-   * closing the sheet then goes back to the measure tool, with its points
-   * kept and focus on the Measure button, rather than to nothing.
+   * True while the sheet is open over a measurement that was under way in the
+   * deprecated measure tool, which the map no longer has.
+   *
+   * @deprecated The map measures in Draw, so the SDK never sets this. It is removed in a later release; there is no replacement.
    */
   readonly resumeMeasure: boolean;
 }
@@ -145,8 +154,7 @@ export type SurfaceAction =
  * Opens the sheet at the half detent. Focus returns to Settings for the
  * `settings` and `help` sections and to Layers for the rest, except that
  * closing a sheet opened over a drawing goes back to the draw tool with focus
- * on its Shapes button, and over a measurement back to the measure tool with
- * focus on the Measure button.
+ * on its Shapes button.
  * @param section - The section to show. Defaults to the basemap picker.
  */
 export function openSheet(section: SheetSection = "basemap"): SurfaceAction {
@@ -163,12 +171,20 @@ export function openSearch(): SurfaceAction {
   return { type: "openSearch" };
 }
 
-/** Starts measuring. */
+/**
+ * Starts measuring.
+ *
+ * @deprecated The map measures in Draw, so nothing in the SDK calls this. It is removed in a later release; there is no replacement.
+ */
 export function startMeasure(): SurfaceAction {
   return { type: "startMeasure" };
 }
 
-/** Stops measuring. Does nothing when measure is not the active surface. */
+/**
+ * Stops measuring. Does nothing when measure is not the active surface.
+ *
+ * @deprecated The map measures in Draw, so nothing in the SDK calls this. It is removed in a later release; there is no replacement.
+ */
 export function stopMeasure(): SurfaceAction {
   return { type: "stopMeasure" };
 }

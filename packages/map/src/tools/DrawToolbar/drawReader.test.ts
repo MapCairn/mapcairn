@@ -83,7 +83,7 @@ describe("createDrawReader", () => {
     for (const point of SQUARE) {
       session.addPoint(point);
     }
-    expect(reader.read(inputs).status).toBe("Polygon 1, 4 points");
+    expect(reader.read(inputs).status).toBe("Area 1, 4 points");
     expect(reader.read(inputs).canUndo).toBe(true);
 
     session.finish();

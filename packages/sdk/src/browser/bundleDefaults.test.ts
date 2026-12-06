@@ -439,8 +439,7 @@ describe("the theme", () => {
 
 const ALL_TOOLS = [
   "search",
-  "map-options",
-  "measure",
+  "layers",
   "directions",
   "draw",
   "settings",
@@ -523,11 +522,15 @@ async function useEveryTool(element: HTMLElement): Promise<void> {
       ),
     ).not.toBeNull(),
   );
-  (await button(element, "Measure distance and area")).click();
+  (await button(element, "Draw")).click();
   await vi.waitFor(() =>
     expect(
-      element.querySelector('[data-testid="measure-toolbar"]'),
+      element.querySelector('[data-testid="draw-toolbar"]'),
     ).not.toBeNull(),
+  );
+  (await button(element, "Draw")).click();
+  await vi.waitFor(() =>
+    expect(element.querySelector('[data-testid="draw-toolbar"]')).toBeNull(),
   );
   (await button(element, "Locate me")).click();
   await vi.waitFor(() =>
@@ -552,7 +555,7 @@ describe("a map with every tool on the bundle's defaults", () => {
     });
     await drawn(
       mountOn(element, tools, {
-        tools: ["map-options"],
+        tools: ["layers"],
         layers: [SAVEABLE],
         services: { layerSource: source },
       }),
@@ -612,12 +615,6 @@ describe("a map with every tool on the bundle's defaults", () => {
     (await layerSwitch(element, SAMPLE_TILE_LAYER.id)).click();
     (await button(element, "Close")).click();
     (await button(element, "Settings")).click();
-    (await button(element, "Measure distance and area")).click();
-    await vi.waitFor(() =>
-      expect(
-        element.querySelector('[data-testid="measure-toolbar"]'),
-      ).not.toBeNull(),
-    );
     expect(element.querySelector('[role="search"]')).toBeNull();
     expect(findButton(element, "Locate me")).toBeNull();
     expect(findButton(element, "Directions")).toBeNull();
@@ -737,8 +734,6 @@ describe("a map with every tool on the bundle's defaults", () => {
         return found as HTMLElement;
       });
       save.click();
-      await vi.advanceTimersByTimeAsync(0);
-      (await button(element, "Measure distance and area")).click();
       await vi.advanceTimersByTimeAsync(0);
       (await button(element, "Draw")).click();
       await vi.advanceTimersByTimeAsync(0);

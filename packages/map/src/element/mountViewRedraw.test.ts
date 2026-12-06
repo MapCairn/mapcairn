@@ -119,9 +119,9 @@ describe("a mounted map while the view moves", () => {
     expect(after.endStack).toBe(before.endStack);
   });
 
-  it("draws in full for a pointer move while the measure tool is open, which draws under the pointer", async () => {
-    const { element } = await mounted(["measure", "search", "settings"]);
-    (await button(element, "Measure distance and area")).click();
+  it("draws in full for a pointer move while the draw tool is open, which draws under the pointer", async () => {
+    const { element } = await mounted(["draw", "search", "settings"]);
+    (await button(element, "Draw")).click();
     await frame();
     await frame();
     const before = givenToTheChrome(element);

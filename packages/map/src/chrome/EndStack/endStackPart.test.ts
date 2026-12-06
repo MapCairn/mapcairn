@@ -6,14 +6,12 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import { type MountedLeaf, mountLeaf } from "../../lit/mountLeaf";
 import type { PrivateElementTags } from "../../lit/privateElements";
-import { createFocusTargets } from "../focusTargets";
 import { endStackHeightOf } from "../MapChrome/chromeSelectors";
 import { createChromeSession } from "../MapChrome/chromeSession";
 import { elementHost } from "./EndStack.css";
 import { endStackContent } from "./endStackContent";
 import { endStackMinHeightForZoom } from "./endStackHeight";
 import { type EndStackPartProps, endStackPart } from "./endStackPart";
-import { registerEndStackTargets } from "./endStackTargets";
 
 let tags: PrivateElementTags;
 
@@ -43,8 +41,6 @@ function props(overrides: Partial<EndStackPartProps> = {}): EndStackPartProps {
     availableHeight: Number.POSITIVE_INFINITY,
     bearing: 0,
     onResetBearing: vi.fn(),
-    measuring: false,
-    onMeasure: vi.fn(),
     locating: false,
     onLocate: vi.fn(),
     canZoomIn: true,
@@ -55,31 +51,25 @@ function props(overrides: Partial<EndStackPartProps> = {}): EndStackPartProps {
   };
 }
 
-const focusMap = vi.fn();
-const focus = createFocusTargets(() => focusMap());
-
 let leaf: MountedLeaf<"endStack", EndStackPartProps> | undefined;
 
-/** Draws the stack in the page, as the chrome does: set, drawn, then its buttons registered. */
+/** Draws the stack in the page, as the chrome does: set, then drawn. */
 function show(overrides: Partial<EndStackPartProps> = {}) {
   const initial = props(overrides);
   leaf = mountLeaf(tags, endStackPart, initial);
   document.body.append(leaf.element);
   // The element draws what it does once it is in the page (`updated`), so it is set again there.
   leaf.update(initial);
-  registerEndStackTargets(focus, leaf.element);
 }
 
-/** Sets the drawn stack again and registers its buttons again, as the chrome does on each set. */
+/** Sets the drawn stack again, as the chrome does. */
 function change(overrides: Partial<EndStackPartProps> = {}) {
   leaf?.update(props(overrides));
-  registerEndStackTargets(focus, leaf?.element ?? null);
 }
 
 afterEach(() => {
   leaf?.destroy();
   leaf = undefined;
-  focusMap.mockClear();
 });
 
 const stack = () => screen.getByTestId("end-stack");
@@ -100,13 +90,7 @@ describe("endStackPart", () => {
       within(stack())
         .getAllByRole("button")
         .map((found) => found.getAttribute("aria-label")),
-    ).toEqual([
-      "Reset bearing to north",
-      "Measure distance and area",
-      "Locate me",
-      "Zoom in",
-      "Zoom out",
-    ]);
+    ).toEqual(["Reset bearing to north", "Locate me", "Zoom in", "Zoom out"]);
   });
 
   it("names its landmark and buttons from the words it is given", () => {
@@ -134,7 +118,6 @@ describe("endStackPart", () => {
   });
 
   it.each([
-    ["Measure distance and area", "aria-pressed", { measuring: true }, "true"],
     ["Locate me", "aria-busy", { locating: true }, "true"],
     ["Zoom in", "aria-disabled", { canZoomIn: false }, "true"],
     ["Zoom out", "aria-disabled", { canZoomOut: false }, "true"],
@@ -148,7 +131,6 @@ describe("endStackPart", () => {
   });
 
   it.each([
-    ["Measure distance and area", "onMeasure"],
     ["Locate me", "onLocate"],
     ["Zoom in", "onZoomIn"],
     ["Zoom out", "onZoomOut"],
@@ -165,59 +147,15 @@ describe("endStackPart", () => {
     expect(first).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["Measure distance and area", "onMeasure"],
-    ["Locate me", "onLocate"],
-  ] as const)("offers %s only while %s is passed", (name, prop) => {
-    show({ [prop]: undefined });
-    expect(missing(name)).toBeNull();
+  it("offers Locate me only while onLocate is passed", () => {
+    show({ onLocate: undefined });
+    expect(missing("Locate me")).toBeNull();
 
     change();
-    expect(button(name)).toBeInTheDocument();
+    expect(button("Locate me")).toBeInTheDocument();
 
-    change({ [prop]: undefined });
-    expect(missing(name)).toBeNull();
-  });
-
-  describe("where focus returns", () => {
-    const NONE: Partial<EndStackPartProps> = { onMeasure: undefined };
-
-    it("is the Measure button from the first set", () => {
-      show();
-
-      focus.restore("measure");
-
-      expect(button("Measure distance and area")).toHaveFocus();
-    });
-
-    it("is the Measure button once the tool appears, and the map once it goes", () => {
-      show(NONE);
-      change();
-      focus.restore("measure");
-      expect(button("Measure distance and area")).toHaveFocus();
-
-      focusMap.mockClear();
-      change(NONE);
-      focus.restore("measure");
-
-      expect(focusMap).toHaveBeenCalledOnce();
-    });
-
-    it("no longer holds the buttons that moved to the bar", () => {
-      show();
-
-      focusMap.mockClear();
-      for (const target of [
-        "map-options",
-        "directions",
-        "draw",
-        "settings",
-      ] as const) {
-        focus.restore(target);
-      }
-
-      expect(focusMap).toHaveBeenCalledTimes(4);
-    });
+    change({ onLocate: undefined });
+    expect(missing("Locate me")).toBeNull();
   });
 
   describe("the zoom group", () => {
@@ -291,19 +229,15 @@ describe("endStackPart", () => {
       expect(zoomGroup()).toBeNull();
     });
 
-    it.each(["onMeasure", "onLocate"] as const)(
-      "needs one control less room without %s, and no less than that",
-      (handler) => {
-        const needed = endStackMinHeightForZoom(false, 1);
-        const one = { [handler]: undefined };
-        show({ ...one, availableHeight: needed });
-        expect(zoomGroup()).toBeInTheDocument();
+    it("needs one control less room without onLocate, and no less than that", () => {
+      const needed = endStackMinHeightForZoom(false, 0);
+      show({ onLocate: undefined, availableHeight: needed });
+      expect(zoomGroup()).toBeInTheDocument();
 
-        change({ ...one, availableHeight: needed - 1 });
+      change({ onLocate: undefined, availableHeight: needed - 1 });
 
-        expect(zoomGroup()).toBeNull();
-      },
-    );
+      expect(zoomGroup()).toBeNull();
+    });
 
     it("keeps the same Zoom in button, and its focus, while the height changes without crossing the limit", () => {
       const needed = endStackMinHeightForZoom(false);

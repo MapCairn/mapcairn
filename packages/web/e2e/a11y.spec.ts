@@ -166,7 +166,7 @@ test.describe("focus @a11y", () => {
     expect(result.missing).toEqual([]);
 
     await mapPage.goto();
-    await mapPage.startMeasuring();
+    await mapPage.startDrawing();
     result = await findMissingFocusRings(page);
     expect(result.missing).toEqual([]);
 

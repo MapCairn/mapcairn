@@ -31,7 +31,6 @@ function bottomCentreKey(use: BottomCentreUse): string {
 const CONTROLLER_STATE = {
   banners: { engine: null, connection: null, tileError: false },
   banner: null,
-  measuring: false,
   drawing: false,
   mapOptionsOpen: false,
   settingsOpen: false,
@@ -42,13 +41,10 @@ const CONTROLLER_STATE = {
 const CONTROLLER = {
   toggleMapOptions: vi.fn(),
   toggleSettings: vi.fn(),
-  toggleMeasure: vi.fn(),
   toggleDirections: vi.fn(),
   toggleDraw: vi.fn(),
   searchFocused: vi.fn(),
   searchBlurred: vi.fn(),
-  addPointAtCentre: vi.fn(),
-  finishMeasure: vi.fn(),
   finishDraw: vi.fn(),
   openShapes: vi.fn(),
   dismissConnectionNotice: vi.fn(),
@@ -75,7 +71,7 @@ function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
     controller: CONTROLLER,
     state: CONTROLLER_STATE,
     basemaps: undefined as never,
-    tools: new Set(["search", "measure", "draw", "directions", "settings"]),
+    tools: new Set(["search", "draw", "directions", "settings"]),
     hasLayers: true,
     map: testMapContext(),
     text: {} as ChromeSlotInputs["text"],
@@ -90,7 +86,6 @@ function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
     suggestionProvider: undefined,
     focus: createFocusTargets(vi.fn()),
     layers: { layers: [], credits: [], retry: vi.fn() } as never,
-    measure: {} as never,
     draw: {} as never,
     directions: { result: null } as never,
     locate: { state: "idle", locate: vi.fn() } as never,
@@ -183,13 +178,13 @@ describe("chromeSlots, for what the controller says", () => {
       controls: "sheet-1",
       onToggle: CONTROLLER.toggleSettings,
     });
-    expect(slots.endStack(chromeState()).onMeasure).toBeUndefined();
+    expect(slots.endStack(chromeState()).onLocate).toBeUndefined();
   });
 
   it("draws a bar of the tools the map names that open a panel or turn a tool on, and none when it names none", () => {
     const named = chromeSlots(
       inputs({
-        tools: new Set(["map-options", "directions", "draw", "settings"]),
+        tools: new Set(["layers", "directions", "draw", "settings"]),
       }),
     );
     expect(Object.keys(named.bar ?? {}).sort()).toEqual([
@@ -217,7 +212,7 @@ describe("chromeSlots, for what the controller says", () => {
   it("says in the bar which panel or tool is open", () => {
     const slots = chromeSlots(
       inputs({
-        tools: new Set(["map-options", "directions", "draw", "settings"]),
+        tools: new Set(["layers", "directions", "draw", "settings"]),
         state: {
           ...CONTROLLER_STATE,
           mapOptionsOpen: true,
@@ -272,13 +267,12 @@ describe("chromeSlots, for what the controller says", () => {
     expect(chromeSlots(inputs()).bottomCentre).toBeNull();
   });
 
-  it("draws the banner, the measure toolbar, the lookup's status and the draw toolbar, in that order", () => {
+  it("draws the banner, the lookup's status and the draw toolbar, in that order", () => {
     const slots = chromeSlots(
       inputs({
         state: {
           ...CONTROLLER_STATE,
           banner: "tile",
-          measuring: true,
           drawing: true,
         },
         lookingUp: true,
@@ -287,7 +281,6 @@ describe("chromeSlots, for what the controller says", () => {
 
     expect(slots.bottomCentre?.map((use) => use.kind)).toEqual([
       "banner",
-      "measure",
       "identify",
       "draw",
     ]);
@@ -299,7 +292,6 @@ describe("chromeSlots, for what the controller says", () => {
         state: {
           ...CONTROLLER_STATE,
           banner: "tile",
-          measuring: true,
           drawing: true,
         },
         lookingUp: true,

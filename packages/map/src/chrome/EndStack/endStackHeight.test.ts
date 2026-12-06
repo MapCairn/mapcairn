@@ -4,15 +4,15 @@ import { describe, expect, it } from "vitest";
 import { endStackMinHeightForZoom } from "./endStackHeight";
 
 describe("endStackMinHeightForZoom", () => {
-  it("is room for two main controls, two zoom controls, the gap between the groups and the hairlines", () => {
-    expect(endStackMinHeightForZoom(false)).toBe(4 * 48 + 12 + 6);
+  it("is room for the main control, two zoom controls, the gap between the groups and the hairlines", () => {
+    expect(endStackMinHeightForZoom(false)).toBe(3 * 48 + 12 + 5);
   });
 
   it("counts the tools shown", () => {
-    const two = endStackMinHeightForZoom(false);
-    expect(endStackMinHeightForZoom(false, 2)).toBe(two);
+    const one = endStackMinHeightForZoom(false);
+    expect(endStackMinHeightForZoom(false, 1)).toBe(one);
     // Each tool is one 48 px control and one hairline.
-    expect(two - endStackMinHeightForZoom(false, 1)).toBe(49);
+    expect(endStackMinHeightForZoom(false, 2) - one).toBe(49);
     // With no tool there is no group, so no gap and no hairlines of its own.
     expect(endStackMinHeightForZoom(false, 0)).toBe(2 * 48 + 3);
   });
