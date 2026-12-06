@@ -235,6 +235,10 @@ export interface MapController {
   readonly dropPin: (position: LatLng) => void;
   readonly dropPinAtCentre: () => void;
   readonly clearPin: () => void;
+  /** Shows the card of the pin on the map in place of the panel's content. Does nothing without a pin. */
+  readonly showPin: () => void;
+  /** Goes back from the pin card to the panel, at its Pin section. */
+  readonly leavePin: () => void;
 
   readonly toggleMeasure: () => void;
   /** Opens the measure tool, or leaves it open when it is. */

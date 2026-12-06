@@ -136,7 +136,7 @@ test.describe("with Afrikaans chosen", () => {
       .filter({ hasText: "France" });
     await expect(row).toContainText(/Ongeveer .+ inwoners/);
     await row.click();
-    await expect(page.getByTestId("feature-card-heading")).toHaveText("France");
+    await expect(page.getByTestId("sheet-title")).toHaveText("France");
     await expect(page.getByTestId("feature-card")).toContainText(
       "Bevolking: ongeveer",
     );

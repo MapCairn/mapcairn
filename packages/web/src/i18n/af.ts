@@ -351,6 +351,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "chrome.readout.zoomSpokenAfterPosition": ", Zoemvlak {level}",
   "chrome.sheet.resize": "Verander paneelgrootte",
   "chrome.sheet.close": "Maak toe",
+  "chrome.sheet.back": "Terug",
   "host.map.label": "Kaart",
   "host.map.named": "{name} ({label})",
   "host.map.announcement": "{label}: {text}",
@@ -400,6 +401,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "panels.pin.title": "Speld",
   "panels.pin.drop": "Plaas speld in die kaartmiddel",
   "panels.pin.note": "Daar is 'n speld op die kaart.",
+  "panels.pin.show": "Wys geplaaste speld",
   "panels.export.title": "Stoor prent",
   "panels.export.description":
     "Stoor die kaart soos dit nou lyk, met sy lae en erkennings, as 'n PNG-lêer. Dit word in jou blaaier gemaak en nêrens heen gestuur nie.",

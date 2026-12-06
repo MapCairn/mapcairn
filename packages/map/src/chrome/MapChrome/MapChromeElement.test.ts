@@ -535,14 +535,14 @@ describe("every part together", () => {
     expect(drawn.words).toBe(words);
   });
 
-  it("moves focus to the sheet's pin card when asked", () => {
+  it("moves focus to the sheet's heading when asked", () => {
     const leaf = mount(everything());
     const drawn = leaf.element.querySelector(tags.sheet) as SheetElement;
-    const focusCard = vi.spyOn(drawn, "focusCard");
+    const focusTitle = vi.spyOn(drawn, "focusTitle");
 
-    leaf.element.focusPinCard();
+    leaf.element.focusSheetTitle();
 
-    expect(focusCard).toHaveBeenCalledOnce();
+    expect(focusTitle).toHaveBeenCalledOnce();
   });
 
   it("registers the search input and the draw toolbar's button, and lets each go when its part goes", () => {
@@ -602,11 +602,11 @@ describe("leaving the page", () => {
   });
 });
 
-describe("the sheet's pin card", () => {
+describe("the sheet's heading", () => {
   it("has nothing to focus while there is no sheet", () => {
     const { element } = mount(props());
 
-    expect(() => element.focusPinCard()).not.toThrow();
+    expect(() => element.focusSheetTitle()).not.toThrow();
   });
 });
 

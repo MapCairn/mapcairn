@@ -232,21 +232,19 @@ test.describe("layer kinds", () => {
       await mapPage.sheetClose.click();
       await mapPage.host.click();
       const list = page.getByTestId("feature-choices");
-      await expect(page.getByTestId("feature-choices-heading")).toHaveText(
+      await expect(page.getByTestId("sheet-title")).toHaveText(
         "3 features here",
       );
-      await expect(page.getByTestId("feature-choices-heading")).toBeFocused();
+      await expect(page.getByTestId("sheet-title")).toBeFocused();
       const rows = list.getByTestId("feature-choices-row");
       await expect(rows).toHaveCount(3);
       await expect(rows.first()).toContainText("Middle point");
       await rows.filter({ hasText: "Small area" }).click();
-      await expect(page.getByTestId("feature-card-heading")).toHaveText(
-        "Small area",
-      );
-      await expect(page.getByTestId("feature-card-heading")).toBeFocused();
-      await page.getByTestId("feature-card-back").click();
-      await expect(page.getByTestId("feature-choices-heading")).toBeFocused();
-      await page.getByTestId("feature-choices-close").click();
+      await expect(page.getByTestId("sheet-title")).toHaveText("Small area");
+      await expect(page.getByTestId("sheet-title")).toBeFocused();
+      await page.getByTestId("sheet-back").click();
+      await expect(page.getByTestId("sheet-title")).toBeFocused();
+      await page.getByTestId("sheet-close").click();
       await expect(list).toHaveCount(0);
     });
 
@@ -263,14 +261,13 @@ test.describe("layer kinds", () => {
       await mapPage.sheetClose.click();
       await mapPage.region.focus();
       await page.keyboard.press("i");
-      await expect(page.getByTestId("feature-choices-heading")).toHaveText(
+      await expect(page.getByTestId("sheet-title")).toHaveText(
         "3 features here",
       );
       await expect(mapPage.politeAnnouncer).toContainText("3 features here");
 
       // Away from every feature, nothing is found and it says so.
-      await page.getByTestId("feature-choices-close").click();
-      await mapPage.sheetClose.click();
+      await page.getByTestId("sheet-close").click();
       await mapPage.goto(
         `#layers=kind-areas,kind-points&map=7.00/10.00000/10.00000`,
       );

@@ -43,6 +43,7 @@ function controllerState(
     sheetSection: undefined,
     directionsOpen: false,
     chosenBasemapId: "fake-vector",
+    surface: { surface: "sheet" },
     ...more,
   } as unknown as MapControllerState;
 }
@@ -157,7 +158,7 @@ describe("mountedSheetProps", () => {
     ).toEqual(["shapes"]);
   });
 
-  it("tells the Layers section where the chrome leaves the map free, and how high the key reaches", () => {
+  it("tells the Layers section where the chrome leaves the map free", () => {
     const session = createChromeSession();
     const state = {
       ...session.getState(),
@@ -165,7 +166,6 @@ describe("mountedSheetProps", () => {
       width: 1000,
       height: 600,
       panelEdge: 400,
-      mapKeyClearance: 90,
     } as const;
 
     const props = mountedSheetProps(
@@ -181,7 +181,6 @@ describe("mountedSheetProps", () => {
       viewport: { width: 1000, height: 600 },
       panelEdge: 400,
       direction: "ltr",
-      mapKeyClearance: 90,
     });
   });
 

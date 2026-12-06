@@ -3,19 +3,14 @@
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { drawIcon } from "../lit/drawIcon";
 import {
-  ARROW_LEFT_ICON,
   CROSSHAIR_ICON,
   STACK_ICON,
   WARNING_ICON,
-  X_ICON,
 } from "../lit/icons.generated";
-import { defineUnderFreeName } from "../lit/PrivateElement";
-import { SectionElement } from "../panels/Section/SectionElement";
+import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
 import { buttonTemplate } from "../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../ui/Icon/Icon.css";
-import { iconButtonTemplate } from "../ui/IconButton/iconButtonTemplate";
 import { visuallyHidden } from "../ui/VisuallyHidden/VisuallyHidden.css";
-import { cardHeadingTemplate } from "./cardHeadingTemplate";
 import type { FeatureCardView } from "./featureCardView";
 import { hatchPrefix } from "./glyphGeometry";
 import { glyphTemplate } from "./glyphTemplate";
@@ -24,21 +19,22 @@ import { safeLink } from "./safeLink";
 
 /**
  * The card for one feature, drawn as a private element: an `article` named by
- * its heading with the feature's lines, class, link, disclaimer and actions. It
- * holds no copy and reads no layers state: every word is in `view`, looked up
- * by its parent, which is told what a person pressed by the callbacks.
+ * the title of the panel it replaces (`labelledBy`), with the feature's lines,
+ * class, link, disclaimer and actions. It draws no heading and no close button:
+ * the panel has one of each. It holds no copy and reads no layers state: every
+ * word is in `view`, looked up by its parent, which is told what a person
+ * pressed by the callbacks.
  */
-export class FeatureCardElement extends SectionElement {
+export class FeatureCardElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
     view: { attribute: false },
+    labelledBy: { attribute: false },
   };
 
   /** What the card says. */
   declare view: FeatureCardView | null;
-  /** Called when a person closes the card. */
-  close: (() => void) | undefined = undefined;
-  /** Called when a person goes back to the list; the button exists only when `view.back` is set. */
-  back: (() => void) | undefined = undefined;
+  /** The id of the title that names the card. Unique on the page. */
+  declare labelledBy: string;
   /** Called when a person asks to see the feature on the map. */
   showOnMap: (() => void) | undefined = undefined;
   /** Called when a person presses the affected-area button, which shows the area or hides it. */
@@ -47,6 +43,7 @@ export class FeatureCardElement extends SectionElement {
   constructor() {
     super();
     this.view = null;
+    this.labelledBy = "";
   }
 
   protected override render(): unknown {
@@ -56,23 +53,9 @@ export class FeatureCardElement extends SectionElement {
     }
     return html`<article
       class=${styles.card}
-      aria-labelledby=${this.headingId}
+      aria-labelledby=${this.labelledBy}
       data-testid="feature-card"
     >
-      <div class=${styles.cardHeader}>
-        ${cardHeadingTemplate({
-          level: this.headingLevel,
-          id: this.headingId,
-          testId: "feature-card-heading",
-          content: html`<bdi>${view.title}</bdi>`,
-        })}
-        ${iconButtonTemplate({
-          label: view.close,
-          icon: X_ICON,
-          testId: "feature-card-close",
-          onClick: () => this.close?.(),
-        })}
-      </div>
       <p class=${styles.muted}>${view.layerName}</p>
       ${this.classLine(view)}
       ${view.lines.map((line) => html`<p class=${styles.cardLine}><bdi>${line}</bdi></p>`)}
@@ -83,18 +66,6 @@ export class FeatureCardElement extends SectionElement {
           : nothing
       }
       <div class=${styles.cardActions}>
-        ${
-          view.back
-            ? buttonTemplate({
-                variant: "quiet",
-                label: view.back,
-                icon: ARROW_LEFT_ICON,
-                mirrorInRtl: true,
-                testId: "feature-card-back",
-                onClick: () => this.back?.(),
-              })
-            : nothing
-        }
         ${buttonTemplate({
           variant: "secondary",
           label: view.showOnMap,
@@ -125,7 +96,7 @@ export class FeatureCardElement extends SectionElement {
     if (classLine === null) {
       return nothing;
     }
-    return html`<p class=${styles.cardLevel} data-testid="feature-card-class">${glyphTemplate(classLine.glyph, `${hatchPrefix(this.headingId)}-class`)}${classLine.text}</p>`;
+    return html`<p class=${styles.cardLevel} data-testid="feature-card-class">${glyphTemplate(classLine.glyph, `${hatchPrefix(this.labelledBy)}-class`)}${classLine.text}</p>`;
   }
 
   /** The provider's link, only when its address passes `safeLink`. */

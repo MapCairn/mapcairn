@@ -57,23 +57,21 @@ test.describe("brand in the side panel", () => {
 test.describe("brand in the bottom sheet", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("shows at half and full and is left out at peek", async ({
-    mapPage,
-  }) => {
+  test("is not drawn at any detent", async ({ mapPage }) => {
     await mapPage.goto();
     await collapseCredits(mapPage);
     await mapPage.mapOptionsButton.click();
     await expect(mapPage.sheet).toHaveAttribute("data-detent", "half");
-    await expect(mapPage.sheetBrand).toBeVisible();
+    await expect(mapPage.sheetBrand).toHaveCount(0);
 
     await mapPage.sheetHandle.focus();
     await mapPage.page.keyboard.press("ArrowUp");
     await expect(mapPage.sheet).toHaveAttribute("data-detent", "full");
-    await expect(mapPage.sheetBrand).toBeVisible();
+    await expect(mapPage.sheetBrand).toHaveCount(0);
 
     await mapPage.page.keyboard.press("ArrowDown");
     await mapPage.page.keyboard.press("ArrowDown");
     await expect(mapPage.sheet).toHaveAttribute("data-detent", "peek");
-    await expect(mapPage.sheetBrand).toBeHidden();
+    await expect(mapPage.sheetBrand).toHaveCount(0);
   });
 });

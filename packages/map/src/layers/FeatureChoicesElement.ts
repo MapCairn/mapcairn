@@ -2,12 +2,8 @@
 // Copyright MapCairn contributors
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { repeat } from "lit/directives/repeat.js";
-import { X_ICON } from "../lit/icons.generated";
-import { defineUnderFreeName } from "../lit/PrivateElement";
-import { SectionElement } from "../panels/Section/SectionElement";
-import { iconButtonTemplate } from "../ui/IconButton/iconButtonTemplate";
+import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
 import { visuallyHidden } from "../ui/VisuallyHidden/VisuallyHidden.css";
-import { cardHeadingTemplate } from "./cardHeadingTemplate";
 import type {
   FeatureChoiceRow,
   FeatureChoicesView,
@@ -18,25 +14,29 @@ import * as styles from "./Layers.css";
 
 /**
  * The list a tap opens when it finds several features together, drawn as a
- * private element: a `section` named by its heading, with one plain button for
- * each feature. It holds no copy and reads no layers state: every word is in
- * `view`, and a person's choice reaches the parent by index through `choose`.
+ * private element: a `section` named by the title of the panel it replaces
+ * (`labelledBy`), with one plain button for each feature. It draws no heading
+ * and no close button: the panel has one of each. It holds no copy and reads no
+ * layers state: every word is in `view`, and a person's choice reaches the
+ * parent by index through `choose`.
  */
-export class FeatureChoicesElement extends SectionElement {
+export class FeatureChoicesElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
     view: { attribute: false },
+    labelledBy: { attribute: false },
   };
 
   /** What the list says. */
   declare view: FeatureChoicesView | null;
+  /** The id of the title that names the list. Unique on the page. */
+  declare labelledBy: string;
   /** Called with the position of the row a person chose, in `view.rows`. */
   choose: ((index: number) => void) | undefined = undefined;
-  /** Called when a person closes the list. */
-  close: (() => void) | undefined = undefined;
 
   constructor() {
     super();
     this.view = null;
+    this.labelledBy = "";
   }
 
   protected override render(): unknown {
@@ -46,23 +46,9 @@ export class FeatureChoicesElement extends SectionElement {
     }
     return html`<section
       class=${styles.card}
-      aria-labelledby=${this.headingId}
+      aria-labelledby=${this.labelledBy}
       data-testid="feature-choices"
     >
-      <div class=${styles.cardHeader}>
-        ${cardHeadingTemplate({
-          level: this.headingLevel,
-          id: this.headingId,
-          testId: "feature-choices-heading",
-          content: view.heading,
-        })}
-        ${iconButtonTemplate({
-          label: view.close,
-          icon: X_ICON,
-          testId: "feature-choices-close",
-          onClick: () => this.close?.(),
-        })}
-      </div>
       <p class=${styles.muted}>${view.hint}</p>
       <ul class=${styles.rows}>
         ${repeat(
@@ -86,7 +72,7 @@ export class FeatureChoicesElement extends SectionElement {
         class=${styles.row}
         data-testid="feature-choices-row"
         @click=${() => this.choose?.(index)}
-      >${glyph ? glyphTemplate(glyph, `${hatchPrefix(this.headingId)}-${index}`) : nothing}<span class=${styles.rowText}><span class=${styles.rowTitle}><bdi>${title}</bdi></span><span class=${styles.rowSecondary}>${layerName}</span></span><span class=${visuallyHidden}>, ${view.openDetails}</span></button>
+      >${glyph ? glyphTemplate(glyph, `${hatchPrefix(this.labelledBy)}-${index}`) : nothing}<span class=${styles.rowText}><span class=${styles.rowTitle}><bdi>${title}</bdi></span><span class=${styles.rowSecondary}>${layerName}</span></span><span class=${visuallyHidden}>, ${view.openDetails}</span></button>
     </li>`;
   }
 }

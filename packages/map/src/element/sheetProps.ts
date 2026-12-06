@@ -14,13 +14,14 @@ import {
   type SheetProps,
   sheetFeedOf,
 } from "../chrome";
+import type { SheetTakeover } from "../chrome/Sheet/sheetBody";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { MapContextValue } from "../host";
 import type { DataLayers } from "../layers";
+import { type FoundTakeover, foundTakeover } from "../layers/foundTakeover";
 import { layersPart } from "../layers/layersPart";
 import { type SheetPartServices, sheetContentParts } from "../panels";
 import { shapesPart } from "../panels/ShapesSection/shapesPart";
-import { sheetGeometryOf } from "../panels/SheetContent/sheetGeometry";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
 import {
   type DirectionsPanelInputs,
@@ -131,17 +132,16 @@ export function mountedSheetProps(
   session: ChromeSession,
   chromeState: ChromeState,
 ): SheetProps {
-  const { geometry, mapKeyClearance } = sheetGeometryOf(chromeState, direction);
+  // Where the chrome covers the map, and on which side the side panel is.
+  const geometry = { ...chromeGeometryOf(chromeState), direction };
   const layersInputs = layersPart({
     layers: hasLayers ? layers : undefined,
     onShowOnMap: controller.revealMap,
     intro: "",
     map: map.adapter,
     saver: sheetServices.saver,
-    reducedMotion,
     online,
     geometry,
-    mapKeyClearance,
   });
   // The Shapes section is the draw tool's: without the tool there is none, in
   // the shapes-only body too (which, without Map options, only that tool's
@@ -180,6 +180,7 @@ export function mountedSheetProps(
           }
         : undefined,
       onDropPin: controller.dropPinAtCentre,
+      onShowPin: controller.showPin,
       layersPart: layersInputs,
       shapesPart: shapes,
       imageShapes: tools.has("draw") ? draw.shapes : undefined,
@@ -192,8 +193,27 @@ export function mountedSheetProps(
     },
     reads.parts,
   );
-  const shapesOnly =
-    state.sheetGroup === "map-options" && !tools.has("map-options");
+  const hasPanel = tools.has("map-options");
+  const body = chooseBody({
+    open: state.sheetOpen,
+    directionsOpen: state.directionsOpen,
+    shapesOnly: state.sheetGroup === "map-options" && !hasPanel,
+    directions: directionsInputs,
+    parts,
+    shapes,
+    section: state.sheetSection,
+  });
+  // Only the panel's own content gives way to a card: not Settings or Directions.
+  const replaceable =
+    body?.content !== undefined && state.sheetGroup === "map-options";
+  const found = replaceable
+    ? foundTakeover(layersInputs, messages, hasPanel)
+    : null;
+  const pinCard = replaceable
+    ? pinTakeover(state, parts.pin, messages, hasPanel, controller.leavePin)
+    : null;
+  // A dropped pin that holds the sheet wins over a card left open under it.
+  const takeover = pinCard ?? found;
   return {
     ...sheetFeedOf(session, chromeState),
     id,
@@ -203,22 +223,46 @@ export function mountedSheetProps(
     reducedMotion,
     testId: "map-options-sheet",
     open: state.sheetOpen,
-    title,
+    title: takeover?.title ?? title,
     detent: state.sheetDetent,
     onDetentChange: controller.setDetent,
     onModalChange: controller.setSheetModal,
-    onClose: controller.closeSheet,
+    onClose:
+      takeover !== null && takeover === found
+        ? closingFound(controller.closeSheet, found)
+        : controller.closeSheet,
     brand,
     restoreFocus,
-    body: chooseBody({
-      open: state.sheetOpen,
-      directionsOpen: state.directionsOpen,
-      shapesOnly,
-      directions: directionsInputs,
-      parts,
-      shapes,
-      section: state.sheetSection,
-    }),
+    body: takeover === null ? body : { ...body, takeover },
+  };
+}
+
+/** The pin's card, while a dropped pin holds the sheet, else null. */
+function pinTakeover(
+  { surface }: MapControllerState,
+  pin: SheetParts["pin"],
+  messages: MessageCatalogue,
+  hasPanel: boolean,
+  leavePin: () => void,
+): SheetTakeover | null {
+  if (surface.surface !== "pin" || pin?.pin === undefined) {
+    return null;
+  }
+  return {
+    key: "pin",
+    title: messages.t("tools.pin.heading", {}),
+    back: hasPanel
+      ? { label: messages.t("chrome.sheet.back", {}), press: leavePin }
+      : undefined,
+    pin,
+  };
+}
+
+/** The sheet's close while a card or a list is shown: closing also lets it go, so the panel opens on its content next time. */
+function closingFound(close: () => void, found: FoundTakeover): () => void {
+  return () => {
+    close();
+    found.dismiss();
   };
 }
 

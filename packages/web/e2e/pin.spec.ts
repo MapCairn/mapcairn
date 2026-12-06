@@ -130,32 +130,7 @@ test.describe("pin", () => {
     await expect(mapPage.pinAddress).toHaveCount(0);
     await mapPage.pinLookupButton.click();
     await expect(mapPage.pinAddress).toContainText("Diepkloof");
-    await expect(mapPage.page.getByTestId("pin-note")).toHaveText(
-      "A pin is on the map.",
-    );
-  });
-
-  test("sizes the card heading below the Pin section heading above it", async ({
-    mapPage,
-  }) => {
-    await mapPage.goto(START);
-    await mapPage.openMapOptions();
-    await mapPage.dropPinButton.click();
-
-    const fontSize = (id: string) =>
-      mapPage.page
-        .getByTestId(id)
-        .evaluate((element) =>
-          Number.parseFloat(getComputedStyle(element).fontSize),
-        );
-    const section = await mapPage.page
-      .getByTestId("sheet-section-pin")
-      .getByRole("heading", { level: 3 })
-      .evaluate((element) =>
-        Number.parseFloat(getComputedStyle(element).fontSize),
-      );
-    const card = await fontSize("pin-card-heading");
-    expect(card).toBeLessThan(section);
+    await expect(mapPage.page.getByTestId("pin-note")).toHaveCount(0);
   });
 
   test("says when there is no address at the pin", async ({

@@ -134,6 +134,7 @@ function pinPart(): NonNullable<SheetParts["pin"]> {
   return {
     pin: { position: { lat: 1, lng: 2 }, onClear: vi.fn() },
     dropPin: vi.fn(),
+    showPin: vi.fn(),
     search: new FakeSearchProvider(),
     clipboard: new FakeClipboard(),
     canCopy: true,
@@ -167,6 +168,8 @@ describe("the private sheet element", () => {
     expect(dialog.className).toBe(styles.surface);
     expect(title()).toHaveAttribute("id", "sheet-1-title");
     expect(title()).toHaveAttribute("tabindex", "-1");
+    expect(title()).toHaveAttribute("data-testid", "sheet-title");
+    expect(screen.getByTestId("sheet-close")).toHaveAccessibleName("Close");
     // Whitespace between the tags would be text of the page.
     expect(element.textContent).toBe("Map options");
     expect(element.querySelector("[style]:not([data-chrome])")).toBeNull();
@@ -814,15 +817,31 @@ describe("the private sheet element", () => {
       return node;
     }
     const mark = '<svg data-testid="host-brand"></svg>';
+    const mountPanel = (overrides: Partial<SheetElement>) =>
+      mountSheet({ layout: "panel", ...overrides });
 
     it("draws no row for a container with nothing to see", async () => {
-      await mountSheet({ brand: brandNode(" ") });
+      await mountPanel({ brand: brandNode(" ") });
       expect(screen.queryByTestId("sheet-brand")).toBeNull();
+    });
+
+    it("shows the row in the side panel only, and lets it go and takes it back as the layout changes", async () => {
+      const node = brandNode(mark);
+      const { element } = await mountSheet({ brand: node });
+      expect(screen.queryByTestId("sheet-brand")).toBeNull();
+      expect(node.parentElement).toBeNull();
+
+      await set(element, { layout: "panel" });
+      expect(screen.getByTestId("sheet-brand")).toContainElement(node);
+
+      await set(element, { layout: "sheet" });
+      expect(screen.queryByTestId("sheet-brand")).toBeNull();
+      expect(node.parentElement).toBeNull();
     });
 
     it("draws the container in a decorative row above the title, with nothing in it to focus", async () => {
       const node = brandNode(mark);
-      await mountSheet({ brand: node });
+      await mountPanel({ brand: node });
       const row = screen.getByTestId("sheet-brand");
       expect(row).toHaveAttribute("aria-hidden", "true");
       expect(row.firstElementChild).toHaveAttribute("inert");
@@ -838,7 +857,7 @@ describe("the private sheet element", () => {
 
     it("draws the row when the host fills the container later, and takes it away when it empties it", async () => {
       const node = brandNode();
-      const { element } = await mountSheet({ brand: node });
+      const { element } = await mountPanel({ brand: node });
       expect(screen.queryByTestId("sheet-brand")).toBeNull();
       node.innerHTML = mark;
       await vi.waitFor(() =>
@@ -855,7 +874,7 @@ describe("the private sheet element", () => {
 
     it("releases the old container and places the new one when the brand is replaced", async () => {
       const first = brandNode(mark);
-      const { element } = await mountSheet({ brand: first });
+      const { element } = await mountPanel({ brand: first });
       const second = brandNode("<b>New</b>");
       await set(element, { brand: second });
       expect(first.parentElement).toBeNull();
@@ -870,7 +889,7 @@ describe("the private sheet element", () => {
 
     it("takes the brand away when it is dropped", async () => {
       const node = brandNode(mark);
-      const { element } = await mountSheet({ brand: node });
+      const { element } = await mountPanel({ brand: node });
       await set(element, { brand: undefined });
       expect(screen.queryByTestId("sheet-brand")).toBeNull();
       expect(node.parentElement).toBeNull();
@@ -878,7 +897,7 @@ describe("the private sheet element", () => {
 
     it("stops watching the container and leaves what the host put in it when the sheet leaves the page", async () => {
       const node = brandNode(mark);
-      const { element } = await mountSheet({ brand: node });
+      const { element } = await mountPanel({ brand: node });
       const disconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
       element.remove();
       expect(disconnect).toHaveBeenCalled();
@@ -891,11 +910,6 @@ describe("the private sheet element", () => {
       document.body.append(element);
       await element.updateComplete;
       expect(screen.getByTestId("sheet-brand")).toContainElement(node);
-    });
-
-    it("marks the detent on the surface, so the stylesheet can leave the row out at peek", async () => {
-      await mountSheet({ brand: brandNode(mark), detent: "peek" });
-      expect(surface()).toHaveAttribute("data-detent", "peek");
     });
   });
 
@@ -982,19 +996,114 @@ describe("the private sheet element", () => {
       expect(title()).toHaveFocus();
     });
 
-    it("moves focus to the pin's card when asked, after the title took it", async () => {
+    it("moves focus to the heading when asked, and does nothing before it has drawn", async () => {
       const { element } = await mountSheet({ body: contentBody() });
+      title().blur();
+
+      element.focusTitle();
+
       expect(title()).toHaveFocus();
-      element.focusCard();
-      await vi.waitFor(() =>
-        expect(screen.getByTestId("pin-card-heading")).toHaveFocus(),
-      );
+      const fresh = document.createElement(tags.sheet) as SheetElement;
+      expect(() => fresh.focusTitle()).not.toThrow();
     });
 
-    it("has nothing to focus for a pin's card while the content is not drawn", async () => {
-      const { element } = await mountSheet({ body: null });
-      expect(() => element.focusCard()).not.toThrow();
-      expect(title()).toHaveFocus();
+    describe("when something replaces the content", () => {
+      const over = (name: string) => ({
+        ...contentBody(),
+        takeover: {
+          key: name,
+          title: name,
+          back: { label: "Back", press: vi.fn() },
+        },
+      });
+      const scroller = () =>
+        surface().querySelector(`.${styles.content}`) as HTMLElement;
+      const dropButton = () => screen.getByTestId("drop-pin-button");
+      const back = () => screen.getByTestId("sheet-back");
+
+      it("keeps one heading and one Close, hides the content without letting it go, and draws Back", async () => {
+        const { element } = await mountSheet({ body: contentBody() });
+        const content = screen.getByTestId("sheet-content").parentElement;
+
+        await set(element, { body: over("card a"), heading: "Alert A" });
+
+        expect(screen.getAllByRole("heading")).toEqual([title()]);
+        expect(title()).toHaveTextContent("Alert A");
+        expect(title().querySelector("bdi")).not.toBeNull();
+        expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(
+          1,
+        );
+        expect(content?.hidden).toBe(true);
+        expect(content?.isConnected).toBe(true);
+        expect(back()).toHaveTextContent("Back");
+      });
+
+      it("focuses the heading and starts at the top, and puts focus and scroll back with the content", async () => {
+        const { element } = await mountSheet({ body: contentBody() });
+        const origin = dropButton();
+        origin.focus();
+        scroller().scrollTop = 40;
+
+        await set(element, { body: over("card a") });
+        expect(title()).toHaveFocus();
+        expect(scroller().scrollTop).toBe(0);
+
+        scroller().scrollTop = 7;
+        back().focus();
+        await set(element, { body: over("card b") });
+        expect(title()).toHaveFocus();
+        expect(scroller().scrollTop).toBe(0);
+
+        await set(element, { body: contentBody() });
+        expect(origin).toHaveFocus();
+        expect(scroller().scrollTop).toBe(40);
+        expect(screen.queryByTestId("sheet-takeover")).toBeNull();
+      });
+
+      it("focuses the heading on the way back when what had focus has gone", async () => {
+        const { element } = await mountSheet({ body: contentBody() });
+        const origin = dropButton();
+        origin.focus();
+        await set(element, { body: over("card a") });
+        origin.remove();
+
+        await set(element, { body: contentBody() });
+
+        expect(title()).toHaveFocus();
+      });
+
+      it("takes focus that has been left with nothing, and leaves focus elsewhere on the page alone", async () => {
+        const outside = document.createElement("button");
+        document.body.append(outside);
+        const { element } = await mountSheet({ body: contentBody() });
+        title().blur();
+        await set(element, { body: over("card a") });
+        expect(title()).toHaveFocus();
+
+        outside.focus();
+        await set(element, { body: over("card b") });
+        expect(outside).toHaveFocus();
+      });
+
+      it("keeps focus where it is while the same thing is drawn again", async () => {
+        const { element } = await mountSheet({ body: over("card a") });
+        back().focus();
+
+        await set(element, { body: over("card a") });
+
+        expect(back()).toHaveFocus();
+      });
+
+      it("opens on it with focus on the heading, and forgets the place once closed", async () => {
+        const { element } = await mountSheet({ body: over("card a") });
+        expect(title()).toHaveFocus();
+
+        await set(element, { open: false, body: null });
+        title().blur();
+        await set(element, { open: true, body: contentBody() });
+
+        expect(title()).toHaveFocus();
+      });
     });
 
     it("tells the content what it needs, so a part can announce and scroll", async () => {

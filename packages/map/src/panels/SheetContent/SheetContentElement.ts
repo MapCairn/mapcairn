@@ -72,7 +72,7 @@ const PART_KINDS: PartKinds = {
   settings: { define: defineSettingsSection, bind: createSettingsBinding },
   help: { define: defineHelpSection, bind: createHelpBinding },
   basemap: { define: defineBasemapPicker, bind: createBasemapBinding },
-  pin: { define: definePinSection, bind: createPinBinding },
+  pin: { define: definePinSection, bind: () => createPinBinding() },
   layers: { define: defineLayersSection, bind: createLayersBinding },
   shapes: { define: defineShapesSection, bind: createShapesBinding },
   export: { define: defineExportSection, bind: createExportBinding },
@@ -129,10 +129,7 @@ export class SheetContentElement extends PrivateElement {
   }
 
   /**
-   * Does what follows a change once the content has drawn: brings `section`
-   * into view, then has the Layers section answer a tap on the map. The card a
-   * tap opened takes focus after the section's heading, and its scroll is the
-   * one that lasts.
+   * Brings `section` into view once the content has drawn.
    *
    * The parent calls this after its own work for the same change, not the
    * element from its render: a sheet focuses its title as it opens, and this
@@ -143,43 +140,21 @@ export class SheetContentElement extends PrivateElement {
    *   scroll, and unmounts the content when the sheet closes.
    */
   arrive(section?: SheetSection): void {
-    const held = this.ownerDocument.activeElement;
-    if (section !== undefined) {
-      this.#moves += 1;
+    if (section === undefined) {
+      return;
     }
+    const held = this.ownerDocument.activeElement;
+    this.#moves += 1;
     const move = this.#moves;
-    this.#onceDrawn(() => {
-      // A move asked for since takes this one's place.
-      if (section !== undefined && move === this.#moves) {
+    void this.updateComplete.then(() => {
+      // A move asked for since takes this one's place, and content that has
+      // left the page, or given way to a card, has nothing to take focus.
+      if (this.isConnected && !this.hidden && move === this.#moves) {
         arriveAtHeading(
           sectionHeading(this, this.#headingId(section)),
           held,
           this.reducedMotion,
         );
-      }
-      this.#composed.get<LayersSectionElement>("layers")?.answerTap();
-    });
-  }
-
-  /**
-   * Moves focus to the pin's card once it has drawn, so a newly dropped pin is
-   * read. It comes after a move to a section asked for before it.
-   */
-  focusCard(): void {
-    this.#onceDrawn(() =>
-      this.#composed.get<PinSectionElement>("pin")?.focusCard(),
-    );
-  }
-
-  /**
-   * Acts once this and all it composes have drawn, unless the content has left
-   * the page by then: nothing there can take focus, and a tap answered there
-   * would be used up, so its card would not take focus when the sheet reopens.
-   */
-  #onceDrawn(act: () => void): void {
-    void this.updateComplete.then(() => {
-      if (this.isConnected) {
-        act();
       }
     });
   }

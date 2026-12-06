@@ -33,10 +33,8 @@ export interface FeatureChoiceRow {
   readonly glyph: GlyphSpec | null;
 }
 
-/** Everything the list says, looked up and filled, as plain data. */
+/** Everything the list says below the panel's title, looked up and filled, as plain data. */
 export interface FeatureChoicesView {
-  readonly heading: string;
-  readonly close: string;
   readonly hint: string;
   /** The words a screen reader adds after each row. */
   readonly openDetails: string;
@@ -52,10 +50,6 @@ export function featureChoicesView({
 }: FeatureChoicesInput): FeatureChoicesView {
   const context = { now, catalogue: messages };
   return {
-    heading: messages.plural("layers.choices.heading", {
-      count: choices.length,
-    }),
-    close: messages.t("layers.choices.close", {}),
     hint: messages.t("layers.choices.hint", {}),
     openDetails: messages.t("layers.choices.openDetails", {}),
     rows: choices.map(({ layer, feature }) => {

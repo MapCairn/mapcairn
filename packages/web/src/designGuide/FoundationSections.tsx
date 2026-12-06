@@ -364,7 +364,7 @@ export function BrandSection() {
     <GuideSection
       id="brand"
       title="Brand"
-      intro="The decorative mark and name at the top of the sheet and side panel, in a row above the title. The stones take the accent and the halo the map halo role, so it reads on the panel surface in both themes. The bottom sheet leaves the row out at its peek detent."
+      intro="The decorative mark and name at the top of the side panel, in a row above the title. The stones take the accent and the halo the map halo role, so it reads on the panel surface in both themes. The bottom sheet has no row."
     >
       <div class={styles.brandRow}>
         <Brand />

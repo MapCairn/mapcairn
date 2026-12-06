@@ -94,7 +94,7 @@ test.describe("the map key", () => {
     await expect(mapPage.mapKey).toHaveCount(0);
   });
 
-  test("follows the Layers section: a layer turned on adds its block, and the section keeps its own key", async ({
+  test("follows the Layers section: a layer turned on adds its block once the panel closes, and the section keeps its own key", async ({
     page,
     mapPage,
   }) => {
@@ -108,9 +108,13 @@ test.describe("the map key", () => {
       .getByRole("switch", { name: /Earthquakes/ })
       .click();
 
-    await expect(page.getByTestId("map-key-earthquakes")).toBeVisible();
+    // The panel is open, so the map key gives way to it and the layer's own key stays.
+    await expect(page.getByTestId("map-key-earthquakes")).toBeHidden();
     await expect(page.getByTestId("layer-legend-earthquakes")).toBeVisible();
+    await mapPage.sheetClose.click();
+    await expect(page.getByTestId("map-key-earthquakes")).toBeVisible();
 
+    await mapPage.openMapOptions();
     await page
       .getByTestId("layer-earthquakes")
       .getByRole("switch", { name: /Earthquakes/ })

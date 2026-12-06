@@ -523,23 +523,45 @@ describe("the pin on a mounted map", () => {
     });
   });
 
-  it("is cleared from the open sheet, with focus on the Pin heading", async () => {
+  it("shows its card again from the panel, and goes back to the Pin section", async () => {
     const { element } = await mountedOver(hostState(), {
       tools: ["map-options"],
     });
     const opener = await button(element, "Map options");
     press(await region(element), "p");
-    await find(element, '[data-testid="pin-clear"]');
+    await find(element, '[data-testid="pin-card"]');
     opener.click();
+    await gone(element, '[data-testid="pin-card"]');
+
+    (await find(element, '[data-testid="show-pin-button"]')).click();
+    await find(element, '[data-testid="pin-card"]');
     await vi.waitFor(() =>
-      expect(opener.getAttribute("aria-expanded")).toBe("true"),
+      expect(document.activeElement?.textContent).toBe("Dropped pin"),
     );
-    (await find(element, '[data-testid="pin-clear"]')).click();
-    await gone(element, MARKER);
+    (await find(element, '[data-testid="sheet-back"]')).click();
+
+    await gone(element, '[data-testid="pin-card"]');
     await vi.waitFor(() => {
       expect(document.activeElement?.tagName).toBe("H3");
       expect(document.activeElement?.textContent).toBe("Pin");
     });
+  });
+
+  it("is cleared from its card, which closes the sheet", async () => {
+    const { element } = await mountedOver(hostState(), {
+      tools: ["map-options"],
+    });
+    press(await region(element), "p");
+    (await find(element, '[data-testid="pin-clear"]')).click();
+
+    await gone(element, MARKER);
+    await vi.waitFor(() =>
+      expect(
+        element
+          .querySelector('[data-testid="map-options-sheet"]')
+          ?.getAttribute("data-state"),
+      ).toBe("closed"),
+    );
   });
 
   it("is dropped at the place pressed, not at the centre", async () => {

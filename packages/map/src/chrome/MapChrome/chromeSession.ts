@@ -42,8 +42,6 @@ export interface ChromeState {
   readonly tourHidden: boolean;
   /** Whether the map key has too little room and gives way. */
   readonly mapKeyCrowded: boolean;
-  /** How far up from the bottom edge the shown key reaches, or null. */
-  readonly mapKeyClearance: number | null;
   /** The tallest the end stack may be, or null before the first measurement. */
   readonly endStackMaxHeight: number | null;
   /** The height the end stack's zoom group is judged by, or null before the first measurement. */
@@ -319,7 +317,6 @@ class Session implements ChromeSession {
       tourCrowded: settled.tourCrowded,
       tourHidden: settled.tourHidden,
       mapKeyCrowded: settled.mapKeyCrowded,
-      mapKeyClearance: settled.mapKeyClearance,
       endStackMaxHeight: settled.room?.endStackMaxHeight ?? null,
       endStackZoomHeight: settled.endStackZoomHeight,
     };

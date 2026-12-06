@@ -20,15 +20,24 @@ export function createPin(
 ) {
   let position: LatLng | null = null;
   let focusRequest = 0;
+  /** Opens the pin's card, unless a tool that takes the map's taps is open. */
+  const openCard = (): void => {
+    surfaces.dispatch(dropPin());
+    if (surfaces.current().surface === "pin") {
+      surfaces.openPanelAtHalf();
+      focusRequest += 1;
+    }
+  };
   return {
     drop: (at: LatLng): void => {
       position = at;
-      surfaces.dispatch(dropPin());
-      if (surfaces.current().surface === "pin") {
-        surfaces.openPanelAtHalf();
-        focusRequest += 1;
-      }
+      openCard();
       announce(announcePinDropped(at));
+    },
+    show: (): void => {
+      if (position !== null) {
+        openCard();
+      }
     },
     clear: (): void => {
       position = null;
