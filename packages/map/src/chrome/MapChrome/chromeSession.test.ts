@@ -418,17 +418,19 @@ describe("a chrome session when the bar and the bottom row meet", () => {
   }
 
   it("gives the bar way in the panel layout when the bottom row would reach it", () => {
-    // The bottom row starts at 348 (390 - 12 - 30); the bar ends at 340.
-    barAt(260, 80);
+    // The bottom row starts at 334 (the end stack's 44 px up from 390 - 12); the
+    // bar ends at 323, a gap of 11 px.
+    barAt(243, 80);
     expect(session.getState().barCrowded).toBe(true);
   });
 
   it("keeps the bar while a gap is left above the bottom row", () => {
-    barAt(100, 80);
+    // The bar ends at 322, exactly one 12 px gap above the row.
+    barAt(242, 80);
     expect(session.getState().barCrowded).toBe(false);
   });
 
-  it("gives the bar way before the map key, which keeps its room under the search pill", () => {
+  it("keeps the bar when the map key has no room beside it: the key gives way to the bar", () => {
     root.dataset.layout = "panel";
     addSlot("bar");
     addSlot("map-key");
@@ -437,9 +439,20 @@ describe("a chrome session when the bar and the bottom row meet", () => {
     place("map-key", 150, 48, 200, 12);
     observers.trigger();
     expect(session.getState()).toMatchObject({
-      barCrowded: true,
-      mapKeyCrowded: false,
+      barCrowded: false,
+      mapKeyCrowded: true,
     });
+  });
+
+  it("gives the bar way only for the bottom row, and the key then takes the room the bar had", () => {
+    root.dataset.layout = "panel";
+    addSlot("bar");
+    addSlot("map-key");
+    resize(844, 250);
+    place("bar", 72, 130, 360, 12);
+    place("map-key", 150, 48, 200, 12);
+    observers.trigger();
+    expect(session.getState().barCrowded).toBe(true);
   });
 
   it("keeps the bar where the map key has room beside it", () => {

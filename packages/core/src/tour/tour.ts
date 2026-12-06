@@ -46,10 +46,12 @@ export interface TourStep {
   /** In the panel layout, which side the card sits against. Defaults to start. */
   readonly side?: "start" | "end";
   /**
-   * Applies only when Map options is opened while this step is current: a step
+   * Applies only when Layers is opened while this step is current: a step
    * whose action is inside the sheet puts `opens` on the step that opens it,
-   * not on the step after. The section Map options opens on while the step is current, so the step's
-   * action is in view without a scroll. Basemap when left out.
+   * not on the step after. The section Layers opens on while the step is
+   * current, so the step's action is in view without a scroll. Layers when left
+   * out. Only `layers` and `basemap` are sections of that sheet: `shapes`,
+   * `settings` and `help` belong to other surfaces and open Layers.
    */
   readonly opens?: SheetSection;
 }

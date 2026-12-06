@@ -103,7 +103,7 @@ for (const viewport of VIEWPORTS) {
       }) => {
         await mapPage.goto(START);
         await expect(mapPage.directionsButton).toHaveAttribute(
-          "aria-pressed",
+          "aria-expanded",
           "false",
         );
         await openDirections(mapPage);

@@ -109,7 +109,7 @@ describe("the private tool bar element", () => {
     expect(layers.onToggle).not.toHaveBeenCalled();
   });
 
-  it("says Layers and Settings are expanded while their panel is open, and Directions and Draw pressed", async () => {
+  it("says Layers, Directions and Settings are expanded while their panel is open, and Draw pressed", async () => {
     await mountBar({
       layers: tool({ open: true, controls: "sheet" }),
       directions: tool({ open: true, controls: "sheet" }),
@@ -126,7 +126,8 @@ describe("the private tool bar element", () => {
       "false",
     );
     const directions = screen.getByRole("button", { name: "Directions" });
-    expect(directions).toHaveAttribute("aria-pressed", "true");
+    expect(directions).toHaveAttribute("aria-expanded", "true");
+    expect(directions).not.toHaveAttribute("aria-pressed");
     expect(directions).toHaveAttribute("aria-controls", "sheet");
     expect(screen.getByRole("button", { name: "Draw" })).toHaveAttribute(
       "aria-pressed",

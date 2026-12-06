@@ -275,8 +275,9 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
   // and is shown first, and hides when the room under the search pill is too
   // small for its chip.
   const withBar = mapKeyPlacementAt(measurements, keyLift, keyTourEdge);
-  // The bar gives way before the key does: a key with no room beside the bar
-  // is given the room the bar was taking.
+  // The bar never gives way to the map key: the key gives way to the bar. The
+  // bar yields only while the bottom row comes up to it, and the key then takes
+  // the room it was using.
   const withoutBar = mapKeyPlacementAt(
     measurements && {
       ...measurements,
@@ -285,11 +286,7 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
     keyLift,
     keyTourEdge,
   );
-  const barCrowded =
-    isBarCrowded(measurements, lifts) ||
-    (measurements?.barBottom != null &&
-      isMapKeyCrowded(withBar) &&
-      !isMapKeyCrowded(withoutBar));
+  const barCrowded = isBarCrowded(measurements, lifts);
   const placement = barCrowded ? withoutBar : withBar;
   const mapKeyCrowded = isMapKeyCrowded(placement);
   return {

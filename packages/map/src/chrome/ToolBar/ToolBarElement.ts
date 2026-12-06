@@ -29,7 +29,7 @@ const TOOLS = [
     key: "directions",
     icon: PATH_ICON,
     focusTarget: "directions",
-    says: "pressed",
+    says: "expanded",
   },
   { key: "draw", icon: POLYGON_ICON, focusTarget: "draw", says: "pressed" },
   {

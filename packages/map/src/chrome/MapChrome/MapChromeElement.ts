@@ -97,10 +97,10 @@ function usedAs<Kind extends BottomCentreUse["kind"]>(
  * of its own, and the box the map's region is lent.
  *
  * @remarks
- * - It draws one template. DOM order is reading order: top-start, tour,
- *   end-stack, the sheet, the map's box (a `main` landmark or a plain `div`,
- *   chosen once, as the first render finds `mainLandmark`), the map key, then
- *   bottom-start, bottom-centre and bottom-end. The host has no box of its own
+ * - It draws one template. DOM order is reading order: top-start, tour, the
+ *   bar (panel layout only), end-stack, the sheet, the map's box (a `main` landmark or a plain `div`,
+ *   chosen once, as the first render finds `mainLandmark`), the map key, the bar
+ *   (sheet layout only), then bottom-start, bottom-centre and bottom-end. The host has no box of its own
  *   (`display: contents`).
  * - Each part is a private element it takes from {@link ComposedElements} under
  *   a key and configures with the part's own `configure`. Right after it has
@@ -221,6 +221,7 @@ export class MapChromeElement extends PrivateElement {
   }
 
   protected override willUpdate(): void {
+    this.#releaseBarFocus();
     const { tour } = this;
     if (tour) {
       this.#behaviour ??= createTourCardBehaviour();
@@ -240,6 +241,7 @@ export class MapChromeElement extends PrivateElement {
     }
     this.#drawn = [];
     this.#composed.begin();
+    const panel = state.layout === "panel";
     const drawn = html`<div
       data-chrome-root=""
       data-testid="map-chrome"
@@ -247,7 +249,7 @@ export class MapChromeElement extends PrivateElement {
       data-bar=${this.#barTakesRow(state) ? "true" : "false"}
       data-hide-bottom=${state.hideBottom ? "true" : "false"}
       class=${styles.root}
-    >${this.#topStart()}${this.#tour(state)}${this.#bar(state)}${this.#endStack()}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
+    >${this.#topStart()}${this.#tour(state)}${panel ? this.#bar(state) : nothing}${this.#endStack()}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${panel ? nothing : this.#bar(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
     this.#composed.end();
     return drawn;
   }
@@ -359,6 +361,21 @@ export class MapChromeElement extends PrivateElement {
       class=${styles.bar}
       ?inert=${this.modal || state.barCrowded}
     >${this.#leaf("tool-bar", toolBarPart, bar)}</div>`;
+  }
+
+  /**
+   * Gives focus up to the search field when the bar is about to go inert with
+   * focus inside it, while focus is still there: the browser applies `inert`
+   * after.
+   */
+  #releaseBarFocus(): void {
+    if (this.state?.barCrowded !== true) {
+      return;
+    }
+    const slot = this.querySelector('[data-chrome="bar"]');
+    if (slot?.contains(slot.ownerDocument.activeElement)) {
+      this.bar?.focus?.restore("search");
+    }
   }
 
   #barCovered(state: ChromeState): boolean {

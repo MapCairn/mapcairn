@@ -249,6 +249,48 @@ test("credits stay a gap clear of search and the capped draw toolbar with 150 pe
   }
 });
 
+/**
+ * The bar of tool buttons with large text, and with a layer on: nothing
+ * overlaps, leaves the screen or is covered, and the Layers button stays
+ * operable. The `af-*` projects run these in Afrikaans, whose labels are
+ * longer. A short landscape screen is checked at 150 percent: at 200 percent
+ * its 390 px have no room for the search pill, the bar and the bottom row
+ * together, so the bar gives way to the row (DESIGN.md, "Layout and slots").
+ */
+for (const { viewport, textSize } of [
+  { viewport: { width: 320, height: 568 }, textSize: "200%" },
+  { viewport: { width: 844, height: 390 }, textSize: "150%" },
+] as const) {
+  test(`the bar stays clear and operable with ${textSize} text at ${viewport.width}x${viewport.height}`, async ({
+    page,
+    mapPage,
+  }) => {
+    await page.setViewportSize(viewport);
+    await mockLayerProviders(page);
+    await mapPage.goto(KEYED_LAYERS);
+    await collapseCredits(mapPage);
+    await page.evaluate((size) => {
+      document.documentElement.style.fontSize = size;
+    }, textSize);
+    await waitForStableLayout(page);
+
+    const report = await inspectChromeLayout(page);
+    const context = JSON.stringify(report.boxes);
+    expect(report.overlaps, context).toEqual([]);
+    expect(report.outside, context).toEqual([]);
+    expect(report.obscured, context).toEqual([]);
+    await expect(page.locator('[data-chrome="bar"]')).toHaveAttribute(
+      "data-crowded",
+      "false",
+    );
+
+    await expect(mapPage.mapOptionsButton).toBeVisible();
+    await expect(mapPage.mapOptionsButton).toBeEnabled();
+    await mapPage.mapOptionsButton.click();
+    await expect(mapPage.sheet).toHaveAttribute("data-state", "open");
+  });
+}
+
 /*
  * The layout collision test (DESIGN.md, "Layout and slots"). For every
  * viewport, theme and chrome state, no two floating elements overlap,

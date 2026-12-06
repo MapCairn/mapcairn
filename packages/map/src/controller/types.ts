@@ -214,9 +214,9 @@ export interface MapController {
   /** Lends the reader's announcer and tools. Returns the function that takes them back. */
   readonly connect: (reader: MapReader) => () => void;
 
-  /** Opens Map options, closes it when it is open, or switches to it from Settings. */
+  /** Opens the Layers panel, closes it when it is open, or switches to it from Settings. */
   readonly toggleMapOptions: () => void;
-  /** Opens Settings, closes it when it is open, or switches to it from Map options. */
+  /** Opens Settings, closes it when it is open, or switches to it from the Layers panel. */
   readonly toggleSettings: () => void;
   /** Closes the open surface because the person asked to, so focus returns to its opener. */
   readonly closeSheet: () => void;

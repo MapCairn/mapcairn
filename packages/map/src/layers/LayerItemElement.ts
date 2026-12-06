@@ -40,6 +40,7 @@ import * as styles from "./Layers.css";
 import type {
   ChoiceView,
   ControlView,
+  DisclosureView,
   FeatureListView,
   FeatureRowView,
   KeyView,
@@ -116,6 +117,9 @@ export class LayerItemElement extends PrivateElement {
   /** Called with whether a person has opened or closed the disclosure. Never called for one that stays open. */
   setExpanded: ((expanded: boolean) => void) | undefined = undefined;
 
+  /** Whether the disclosure was locked when it last drew, so a lock that lifts leaves it open. */
+  #wasLocked = false;
+
   /** The switch and the controls, by what they are for. */
   readonly #composed = new ComposedElements();
 
@@ -141,6 +145,9 @@ export class LayerItemElement extends PrivateElement {
     }
     this.#composed.begin();
     const switchNode = this.#switch(view);
+    if (view.details === null) {
+      this.#wasLocked = false;
+    }
     const details =
       view.details === null ? nothing : this.#details(view.id, view.details);
     this.#composed.end();
@@ -166,17 +173,21 @@ export class LayerItemElement extends PrivateElement {
 
   /**
    * The one disclosure around the controls, key, hint, disclaimer, list and
-   * downloads. A locked one stays open: its summary does nothing when pressed.
+   * downloads. While it is locked (a disclaimer or a failed load) it is a plain
+   * block: its summary is hidden, so there is no button, and it is open. It is
+   * the same element either way, so focus inside it survives a lock lifting,
+   * and it then stays open until the person closes it.
    */
   #disclosure(id: string, details: LayerDetailsView): unknown {
     const { disclosure } = details;
     if (disclosure === null) {
       return nothing;
     }
+    const open = this.#openFor(disclosure);
     return html`<details
       class=${styles.disclosure}
       data-testid=${`layer-details-${id}`}
-      .open=${live(disclosure.open)}
+      .open=${live(open)}
       @toggle=${(event: Event) => {
         if (!disclosure.locked) {
           this.setExpanded?.((event.target as HTMLDetailsElement).open);
@@ -185,11 +196,8 @@ export class LayerItemElement extends PrivateElement {
     >
       <summary
         class=${styles.listSummary}
-        @click=${(event: Event) => {
-          if (disclosure.locked) {
-            event.preventDefault();
-          }
-        }}
+        aria-label=${disclosure.label}
+        ?hidden=${disclosure.locked}
       >${disclosure.summary}</summary>
       <div class=${styles.details}>${details.controls.map((control) => this.#layerControl(id, control))}${this.#key(id, details.key)}${
         details.hint === null
@@ -204,6 +212,26 @@ export class LayerItemElement extends PrivateElement {
           : html`<p class=${styles.disclaimer}>${drawIcon(WARNING_ICON, iconClass)}${details.disclaimer}</p>`
       }${details.list === null ? nothing : this.#list(id, details.list)}${this.#saveButtons(id, details)}</div>
     </details>`;
+  }
+
+  /**
+   * Whether the disclosure is drawn open. A lock that has just lifted leaves it
+   * open and records that as the person's choice, so it closes only when they
+   * close it.
+   */
+  #openFor(disclosure: DisclosureView): boolean {
+    if (disclosure.locked) {
+      this.#wasLocked = true;
+      return true;
+    }
+    if (!this.#wasLocked) {
+      return disclosure.open;
+    }
+    this.#wasLocked = false;
+    if (!disclosure.open) {
+      queueMicrotask(() => this.setExpanded?.(true));
+    }
+    return true;
   }
 
   #status(id: string, status: StatusView | null): unknown {

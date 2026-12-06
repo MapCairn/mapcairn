@@ -56,7 +56,7 @@ const barButton = (page: Page, label: string) =>
 /** A button of the live bar, found by its name. */
 const liveBarButton = (page: Page, name: string) =>
   page
-    .getByRole("region", { name: "Toolbar", exact: true })
+    .getByRole("region", { name: "Main tools", exact: true })
     .getByRole("button", { name, exact: true });
 
 /** Every control of the skeleton and the live control it stands in for. */
@@ -79,7 +79,8 @@ const PAIRS: readonly Pair[] = [
   {
     name: "toolbar",
     skeleton: (page) => inSkeleton(page).locator('[data-skeleton="bar"]'),
-    live: (page) => page.getByRole("region", { name: "Toolbar", exact: true }),
+    live: (page) =>
+      page.getByRole("region", { name: "Main tools", exact: true }),
   },
   {
     name: "Layers",

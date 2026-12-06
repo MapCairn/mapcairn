@@ -131,12 +131,22 @@ describe("the slots", () => {
     ]);
   });
 
-  it("draws the bar's slot before the end stack's, so Tab reaches the tools first", () => {
-    const { element } = mount(props({ bar, endStack }));
+  it("draws the bar's slot after the end stack in the sheet layout, so Tab reaches the end stack first", () => {
+    const { element } = mount(
+      props({ bar, endStack, state: { ...START, layout: "sheet" } }),
+    );
 
-    expect(slotNames(element)).toEqual(["bar", "end-stack", "main"]);
+    expect(slotNames(element)).toEqual(["end-stack", "main", "bar"]);
     expect(slot(element, "bar")?.querySelector(tags.toolBar)).not.toBeNull();
     expect(element.querySelector(`${tags.toolBar} button`)).not.toBeNull();
+  });
+
+  it("draws the bar's slot before the end stack's in the panel layout, right after the search pill", () => {
+    const { element } = mount(
+      props({ bar, endStack, state: { ...START, layout: "panel" } }),
+    );
+
+    expect(slotNames(element)).toEqual(["bar", "end-stack", "main"]);
   });
 
   it("registers the bar's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
@@ -288,6 +298,55 @@ describe("the slots", () => {
     expect(slot(leaf.element, "bottom-centre")?.firstElementChild).not.toBe(
       first,
     );
+  });
+});
+
+describe("when the bar gives way to the bottom row", () => {
+  const crowded = { ...START, layout: "panel" as const, barCrowded: true };
+
+  it("marks the bar's slot crowded and inert, and not otherwise", () => {
+    const { element } = mount(props({ bar, state: crowded }));
+    expect(slot(element, "bar")?.getAttribute("data-crowded")).toBe("true");
+    expect(slot(element, "bar")?.hasAttribute("inert")).toBe(true);
+
+    const room = mount(
+      props({ bar, state: { ...crowded, barCrowded: false } }),
+    ).element;
+    expect(slot(room, "bar")?.getAttribute("data-crowded")).toBe("false");
+    expect(slot(room, "bar")?.hasAttribute("inert")).toBe(false);
+  });
+
+  it("gives focus up to the search field before the slot is made inert, while focus is inside the bar", () => {
+    const leaf = mount(
+      props({ bar, state: { ...crowded, barCrowded: false } }),
+    );
+    leaf.element
+      .querySelector<HTMLButtonElement>(`${tags.toolBar} button`)
+      ?.focus();
+    let inertWhenAsked: boolean | null = null;
+    const restore = vi.fn(() => {
+      inertWhenAsked = slot(leaf.element, "bar")?.hasAttribute("inert") ?? null;
+    });
+
+    leaf.update(
+      props({ bar: { ...bar, focus: { ...focus, restore } }, state: crowded }),
+    );
+
+    expect(restore).toHaveBeenCalledExactlyOnceWith("search");
+    expect(inertWhenAsked).toBe(false);
+  });
+
+  it("leaves focus alone when it is not inside the bar", () => {
+    const leaf = mount(
+      props({ bar, state: { ...crowded, barCrowded: false } }),
+    );
+    const restore = vi.fn();
+
+    leaf.update(
+      props({ bar: { ...bar, focus: { ...focus, restore } }, state: crowded }),
+    );
+
+    expect(restore).not.toHaveBeenCalled();
   });
 });
 
@@ -564,16 +623,21 @@ const everything = everyPart;
 
 describe("every part together", () => {
   it("draws the slots and the sheet in reading order, with the map's box after the sheet and before the key", () => {
-    const { element } = mount(everything({ tour: tourProps(false) }));
+    const { element } = mount(
+      everything({
+        tour: tourProps(false),
+        state: { ...START, layout: "sheet" },
+      }),
+    );
 
     expect(slotNames(element)).toEqual([
       "top-start",
       "tour",
-      "bar",
       "end-stack",
       tags.sheet,
       "main",
       "map-key",
+      "bar",
       "bottom-start",
       "bottom-centre",
       "bottom-end",

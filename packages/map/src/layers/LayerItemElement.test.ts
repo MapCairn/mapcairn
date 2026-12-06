@@ -760,7 +760,17 @@ describe("the private layer item element", () => {
       expect(disclosure(element).open).toBe(false);
     });
 
-    it("stays open for a disclaimer, which a press on its summary does not close", async () => {
+    it("names its summary with the visible word first, then the layer", async () => {
+      const { element } = await mountItem(full());
+
+      const summary = disclosure(element).querySelector("summary");
+      expect(summary).toHaveTextContent("Details");
+      expect(summary?.getAttribute("aria-label")).toBe(
+        "Details for Sample points",
+      );
+    });
+
+    it("is a plain open block for a disclaimer: the summary is hidden, so there is no button to close it", async () => {
       const { element } = await mountItem(layerOf(SAMPLE_ALERT_LAYER));
 
       const details = element.querySelector("details") as HTMLDetailsElement;
@@ -768,23 +778,46 @@ describe("the private layer item element", () => {
       expect(details).toHaveTextContent(
         "Automatic estimates. Check official sources before acting.",
       );
-      (details.querySelector("summary") as HTMLElement).click();
-      await element.updateComplete;
-      expect(details.open).toBe(true);
+      expect(details.querySelector("summary")?.hidden).toBe(true);
     });
 
-    it("opens for a failed load, and is closed again once the layer is well", async () => {
+    it("opens for a failed load with no summary button", async () => {
       const failing = layerOf(savable, {
         features: sorted(2),
         sorted: sorted(2),
         status: { kind: "error", error: "network" },
       });
       const { element } = await mountItem(failing);
+
       expect(disclosure(element).open).toBe(true);
+      expect(disclosure(element).querySelector("summary")?.hidden).toBe(true);
+    });
+
+    it("stays open, with its focus, when a failed load is well again, until the person closes it", async () => {
+      const failing = layerOf(savable, {
+        features: sorted(2),
+        sorted: sorted(2),
+        status: { kind: "error", error: "network" },
+      });
+      const { element, calls } = await mountItem(failing);
+      const control = disclosure(element).querySelector<HTMLElement>(
+        "button, input, select",
+      );
+      control?.focus();
 
       await show(element, full());
+      await Promise.resolve();
 
-      expect(disclosure(element).open).toBe(false);
+      expect(disclosure(element).open).toBe(true);
+      expect(disclosure(element).querySelector("summary")?.hidden).toBe(false);
+      expect(calls.setExpanded).toHaveBeenCalledWith(true);
+      expect(control).not.toBeNull();
+      expect(document.activeElement).toBe(control);
+
+      await show(element, full(), { expanded: true });
+      disclosure(element).open = false;
+      disclosure(element).dispatchEvent(new Event("toggle"));
+      expect(calls.setExpanded).toHaveBeenLastCalledWith(false);
     });
 
     it("is not drawn when the layer has nothing to put in it", async () => {

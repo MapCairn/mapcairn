@@ -170,6 +170,8 @@ export interface KeyView {
 export interface DisclosureView {
   /** The summary's words. */
   readonly summary: string;
+  /** The summary's accessible name: its words first, then the layer it is for. */
+  readonly label: string;
   /** Whether it is open: the person's choice, or always while it is locked. */
   readonly open: boolean;
   /**
@@ -504,6 +506,7 @@ function listView(input: LayerItemViewInput): FeatureListView | null {
 /** The disclosure of a layer's details, or null when they hold nothing beyond the status line. */
 function disclosureView(
   details: Omit<LayerDetailsView, "disclosure">,
+  name: string,
   { messages, expanded }: LayerItemViewInput,
 ): DisclosureView | null {
   const holdsSomething =
@@ -520,6 +523,7 @@ function disclosureView(
     details.disclaimer !== null || details.status?.kind === "error";
   return {
     summary: messages.t("layers.details.summary", {}),
+    label: messages.t("layers.details.label", { name }),
     open: locked || expanded,
     locked,
   };
@@ -550,7 +554,7 @@ function detailsView(input: LayerItemViewInput): LayerDetailsView {
         ? saveFeaturesContent(messages, name)
         : null,
   };
-  return { ...details, disclosure: disclosureView(details, input) };
+  return { ...details, disclosure: disclosureView(details, name, input) };
 }
 
 /**

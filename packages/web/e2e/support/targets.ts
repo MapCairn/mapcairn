@@ -95,11 +95,11 @@ export function measureChromeTargets(
           if (a.element.contains(b.element) || b.element.contains(a.element)) {
             continue;
           }
-          // The items of one segmented control sit in a padded track.
-          const group = a.element.closest("[role='radiogroup']");
+          // The items of the Map shape control sit in a padded track.
+          const group = a.element.closest("[data-testid='projection-option']");
           if (
             group !== null &&
-            group === b.element.closest("[role='radiogroup']")
+            group === b.element.closest("[data-testid='projection-option']")
           ) {
             continue;
           }

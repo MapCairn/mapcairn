@@ -253,19 +253,28 @@ test.describe("draw", () => {
 
   test("opens a toolbar with focus on the shape type, and is one tool at a time", async ({
     mapPage,
+    isMobile,
   }) => {
     await mapPage.goto(START);
     await expect(mapPage.drawToolbar).toHaveCount(0);
     await expect(mapPage.drawButton).toHaveAttribute("aria-pressed", "false");
 
     await mapPage.startDrawing();
+    if (!isMobile) {
+      // On a phone the toolbar takes the bar's place, so the button is not there to read.
+      await expect(mapPage.drawButton).toHaveAttribute("aria-pressed", "true");
+    }
     await expect(mapPage.drawToolbar.locator(":focus")).toHaveCount(1);
     await expect(mapPage.drawStatus).toHaveText("Nothing drawn yet");
 
     await mapPage.startMeasuring();
     await expect(mapPage.drawToolbar).toHaveCount(0);
     // On a phone the measure toolbar takes the bar's place until it is done.
-    await mapPage.measureDone.click();
+    if (isMobile) {
+      await mapPage.measureDone.click();
+    } else {
+      await expect(mapPage.drawButton).toHaveAttribute("aria-pressed", "false");
+    }
 
     await mapPage.startDrawing();
     await expect(mapPage.measureToolbar).toHaveCount(0);

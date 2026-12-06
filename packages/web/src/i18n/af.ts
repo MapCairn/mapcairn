@@ -364,7 +364,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "panels.basemap.unavailable": "Nou nie beskikbaar nie",
   "panels.shapes.title": "Vorms",
   "panels.shapes.empty":
-    "Nog niks geteken nie. Kies Teken vorms op die kaart om te begin.",
+    "Niks geteken nie. Kies Teken op die kaart om te begin.",
   "panels.shapes.listLabel": "Getekende vorms",
   "panels.shapes.unfinished": "{label}, onvoltooid",
   "panels.shapes.deleteSelected": "Vee gekose vorm uit",
@@ -434,11 +434,10 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "app.webgl.advice":
     "Hierdie blaaier het WebGL afgeskakel of ondersteun dit nie. Probeer 'n ander blaaier, of skakel hardewareversnelling aan in jou blaaier se instellings.",
   "app.tour.layers.heading": "Skakel 'n laag aan",
-  "app.tour.layers.text":
-    "Maak Kaartopsies oop en skakel enige laag onder Lae aan.",
+  "app.tour.layers.text": "Druk Lae en skakel enige laag aan.",
   "app.tour.mapShape.heading": "Probeer die aardbol",
   "app.tour.mapShape.text":
-    "Maak Instellings oop en kies Plat of Aardbol by Kaartvorm. Hulp, net daaronder, wys die sleutels en begin die toer weer.",
+    "Probeer die aardbol: maak Lae oop en skakel onder Kaartstyl Kaartvorm tussen Plat en Aardbol.",
   "app.tour.search.heading": "Vind 'n plek",
   "app.tour.search.text": "Tik 'n pleknaam in Soek en druk Enter.",
   "app.tour.welcome.heading": "Nuut by MapCairn?",
@@ -910,7 +909,8 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "app.sheetTitle.layers": "Lae",
   "panels.mapStyle.title": "Kaartstyl",
   "layers.details.summary": "Besonderhede",
-  "chrome.bar.label": "Gereedskapbalk",
+  "layers.details.label": "Besonderhede vir {name}",
+  "chrome.bar.label": "Hoofgereedskap",
   "chrome.bar.layers": "Lae",
   "chrome.bar.directions": "Aanwysings",
   "chrome.bar.draw": "Teken",
