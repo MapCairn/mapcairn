@@ -802,12 +802,22 @@ describe("the private draw toolbar element", () => {
       expect(screen.getByText(/add corners/)).toBeTruthy();
     });
 
-    it("gives way to the point controls, which already say what to do, to keep the toolbar short", async () => {
-      await mountToolbar({ selected: true, groupKind: "path" });
+    it.each([
+      ["path", "Next point"],
+      ["circle", "Larger radius"],
+    ] as const)(
+      "gives way to the controls of a selected %s, which already say what to do, to keep the toolbar short",
+      async (groupKind, control) => {
+        await mountToolbar({ selected: true, groupKind });
 
-      expect(screen.getByTestId("draw-selected-group")).toBeTruthy();
-      expect(screen.queryByText(/Drag a point, or use arrow keys/)).toBeNull();
-    });
+        expect(screen.getByTestId("draw-selected-group")).toBeTruthy();
+        expect(button(control)).toBeTruthy();
+        expect(
+          screen.queryByText(/Drag a point, or use arrow keys/),
+        ).toBeNull();
+        expect(screen.queryByText(/add corners/)).toBeNull();
+      },
+    );
   });
 
   describe("keys", () => {

@@ -168,11 +168,12 @@ test.describe("what the toolbar says", () => {
     await mapPage.goto(START);
     await mapPage.startDrawingAreas();
     const { width, height } = await mapPage.mapSize();
+    // Clear of the bar, which wraps to a second row on a wide screen.
     await mapPage.tapMap(
-      [width * 0.2, height * 0.25],
-      [width * 0.5, height * 0.25],
-      [width * 0.5, height * 0.4],
-      [width * 0.2, height * 0.4],
+      [width * 0.4, height * 0.3],
+      [width * 0.55, height * 0.3],
+      [width * 0.55, height * 0.42],
+      [width * 0.4, height * 0.42],
     );
     await expect(mapPage.drawStatus).toHaveText("Area 1, 4 points");
     await expect
@@ -205,6 +206,52 @@ test.describe("what the toolbar says", () => {
     await mapPage.drawPrimary.click();
     await expect(mapPage.drawPrimary).toHaveText("Done");
     await expect(mapPage.drawToolbar).not.toContainText(/then Finish/);
+  });
+});
+
+test.describe("with Afrikaans chosen", () => {
+  test.use({ language: "af" });
+
+  test("shows the short labels of a selected line's and circle's buttons in Afrikaans", async ({
+    mapPage,
+    messages,
+  }) => {
+    await mapPage.goto(START);
+    await mapPage.startDrawing();
+    await mapPage.drawToolbar
+      .getByRole("radio", { name: messages["tools.draw.mode.circle"] })
+      .click();
+    const { width, height } = await mapPage.mapSize();
+    await mapPage.tapMap(
+      [width * 0.3, height * 0.3],
+      [width * 0.45, height * 0.3],
+    );
+    for (const key of [
+      "tools.draw.smallerRadiusLabel",
+      "tools.draw.largerRadiusLabel",
+      "tools.draw.radiusToCentreLabel",
+    ] as const) {
+      await expect(
+        mapPage.drawToolbar.getByText(messages[key], { exact: true }),
+        key,
+      ).toBeVisible();
+    }
+
+    await mapPage.drawToolbar
+      .getByRole("radio", { name: messages["tools.draw.mode.line"] })
+      .click();
+    await tapTwoPoints(mapPage);
+    await mapPage.drawPrimary.click();
+    for (const key of [
+      "tools.draw.shapesLabel",
+      "tools.draw.insertPointLabel",
+      "tools.draw.removePointLabel",
+    ] as const) {
+      await expect(
+        mapPage.drawToolbar.getByText(messages[key], { exact: true }),
+        key,
+      ).toBeVisible();
+    }
   });
 });
 
@@ -269,5 +316,62 @@ test.describe("editing a drawn shape", () => {
     await mapPage.tapMap([60, height * 0.7]);
 
     await expect(mapPage.drawToolbar).toHaveCount(0);
+  });
+
+  test("leaves an open panel in place when a shape is tapped above it", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mapPage.goto(START);
+    const edge = await drawAreaAndClose(mapPage);
+    await mapPage.openLayers();
+
+    await mapPage.tapMap(edge);
+
+    await expect(mapPage.drawToolbar).toHaveCount(0);
+    await expect(mapPage.sheet).toBeVisible();
+  });
+
+  test("moves focus to the shape's kind when a tap opens Draw, and back to the Draw button after Done", async ({
+    mapPage,
+  }) => {
+    await mapPage.goto(START);
+    const edge = await drawAreaAndClose(mapPage);
+
+    await mapPage.tapMap(edge);
+
+    await expect(
+      mapPage.drawToolbar.getByRole("radio", { name: "Area" }),
+    ).toBeFocused();
+    await mapPage.drawPrimary.click();
+    await expect(mapPage.drawToolbar).toHaveCount(0);
+    await expect(mapPage.drawButton).toBeFocused();
+  });
+
+  test("reaches a finished shape from the keyboard alone: the Draw button, Shapes, then its row", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto(START);
+    await drawAreaAndClose(mapPage);
+
+    await mapPage.drawButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(mapPage.drawToolbar).toBeVisible();
+    await mapPage.drawShapesButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(mapPage.shapesSection).toBeVisible();
+    const row = page.getByTestId("shapes-row").first().getByRole("button");
+    await row.focus();
+    await page.keyboard.press("Enter");
+    await expect(row).toHaveAttribute("aria-current", "true");
+    await page.keyboard.press("Escape");
+
+    await expect(mapPage.drawStatus).toHaveText("Area 1");
+    await expect(
+      mapPage.drawToolbar.getByRole("radio", { name: "Area" }),
+    ).toBeChecked();
+    await expect(mapPage.drawSelectedGroup).toBeVisible();
   });
 });

@@ -223,7 +223,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "draw.issue.too-few-vertices":
     "Not enough points yet. A line needs two points and an area needs three.",
   "draw.issue.self-intersecting":
-    "The edges cross each other. Move a point so they do not, then finish.",
+    "The edges cross each other. Move a point so they do not.",
   "draw.issue.degenerate":
     "That would have no size. Choose a place further from the others.",
   "draw.issue.radius-missing": "Tap a second point to set the circle's radius.",

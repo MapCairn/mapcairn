@@ -234,7 +234,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "draw.issue.too-few-vertices":
     "Nog nie genoeg punte nie. 'n Lyn het twee punte nodig en 'n oppervlakte drie.",
   "draw.issue.self-intersecting":
-    "Die kante kruis mekaar. Skuif 'n punt sodat hulle nie kruis nie, en voltooi dan.",
+    "Die kante kruis mekaar. Skuif 'n punt sodat hulle nie kruis nie.",
   "draw.issue.degenerate":
     "Dit sal geen grootte hê nie. Kies 'n plek verder van die ander af.",
   "draw.issue.radius-missing":

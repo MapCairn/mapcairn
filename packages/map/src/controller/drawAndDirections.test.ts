@@ -81,6 +81,24 @@ describe("a click on the map", () => {
       expect(reader.shapePixels).toEqual([]);
       expect(controller.getState().surface.surface).toBe("directions");
     });
+
+    it.each([
+      ["Layers", "toggleMapOptions", "sheet"],
+      ["Settings", "toggleSettings", "sheet"],
+      ["search", "searchFocused", "search"],
+      ["a pin's card", "dropPinAtCentre", "pin"],
+    ] as const)(
+      "does not replace %s, an open panel: the click goes to the layers as before",
+      (_name, open, surface) => {
+        const { controller, reader } = testController();
+        reader.shapeHere = true;
+        controller[open]();
+        controller.mapClick(clickAt(PLACE));
+        expect(controller.getState().surface.surface).toBe(surface);
+        expect(reader.shapePixels).toEqual([]);
+        expect(reader.lookedUp).toEqual([PLACE]);
+      },
+    );
   });
 
   it("gives directions the position alone, so a stop gets no name", () => {

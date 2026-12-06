@@ -176,8 +176,13 @@ export function createMapController({
       const { surface } = surfaces.current();
       if (taps.takes(surface)) {
         taps.tap(surface, event);
-      } else if (readerLink.reader.drawing.selectAt(event.point)) {
-        // A tap on a drawn shape edits it: Draw opens on the shape.
+      } else if (
+        surface === "none" &&
+        readerLink.reader.drawing.selectAt(event.point)
+      ) {
+        // With no panel open, a tap on a drawn shape edits it: Draw opens on
+        // the shape. A panel that is open keeps the tap, so it is never
+        // replaced by a tap meant for the map.
         andSync(drawing.open)();
       } else {
         identifying.tap(event);
