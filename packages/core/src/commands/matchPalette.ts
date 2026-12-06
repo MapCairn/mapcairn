@@ -39,9 +39,13 @@ export interface PaletteMatch {
   readonly tier: PaletteMatchTier;
 }
 
-/** What a word matched: lower is better. The group's title ranks last. */
+/** A word that matched a title word: the best field. */
 const FIELD_TITLE = 0;
+
+/** A word that matched a keyword. */
 const FIELD_KEYWORD = 1;
+
+/** A word that matched only the group's title: the weakest field. */
 const FIELD_GROUP = 2;
 
 /** Anything that is not a letter, a mark or a number separates words. */
@@ -62,7 +66,7 @@ const UNSPACED_SCRIPT =
  */
 function fold(text: string): string {
   return text
-    .replace(/[İı]/gu, "i")
+    .replaceAll("ı", "i")
     .toLowerCase()
     .replaceAll("ß", "ss")
     .replaceAll("ς", "σ")
@@ -171,6 +175,10 @@ function compare(a: Scored, b: Scored): number {
   );
 }
 
+function byIndex(a: Scored, b: Scored): number {
+  return a.entry.index - b.entry.index;
+}
+
 function tierOf(scored: Scored): PaletteMatchTier {
   if (scored.exact) {
     return "exact";
@@ -215,8 +223,4 @@ export function matchPalette(
       .sort(queryWords.length === 0 ? byIndex : compare)
       .map((entry) => ({ id: entry.entry.id, tier: tierOf(entry) })),
   );
-}
-
-function byIndex(a: Scored, b: Scored): number {
-  return a.entry.index - b.entry.index;
 }

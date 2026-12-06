@@ -272,4 +272,77 @@ describe("matchPalette properties", () => {
       PROPERTY_PARAMETERS,
     );
   });
+
+  it("returns a candidate when the query is the start of its title", () => {
+    fc.assert(
+      fc.property(
+        candidatesArbitrary.filter((candidates) => candidates.length > 0),
+        fc.nat(),
+        fc.nat(),
+        (candidates, pick, cut) => {
+          const target = candidates[pick % candidates.length];
+          const first = (target?.title.split(" ")[0] ?? "").normalize("NFC");
+          const query = first.slice(0, (cut % first.length) + 1);
+
+          expect(ids(query, candidates)).toContain(target?.id);
+        },
+      ),
+      PROPERTY_PARAMETERS,
+    );
+  });
+});
+
+describe("matchPalette tiers and scripts", () => {
+  function tiers(query: string, candidates: readonly PaletteCandidate[]) {
+    return matchPalette(query, candidates).map(
+      (match) => `${match.id}:${match.tier}`,
+    );
+  }
+
+  it("calls a prefix of a one-word title titleStart, not exact", () => {
+    expect(tiers("lay", [candidate("Layers")])).toEqual(["Layers:titleStart"]);
+  });
+
+  it("calls words out of order title, not titleStart", () => {
+    expect(tiers("lay open", [candidate("Open Layers")])).toEqual([
+      "Open Layers:title",
+    ]);
+  });
+
+  it("needs the second word to start the second title word for titleStart", () => {
+    expect(tiers("open set", [candidate("Open Layers Settings")])).toEqual([
+      "Open Layers Settings:title",
+    ]);
+  });
+
+  it("calls a group-only match other", () => {
+    expect(tiers("tools", [candidate("Zed")])).toEqual(["Zed:other"]);
+  });
+
+  it("ranks a keyword above a group hit when the group row is shorter and first", () => {
+    const candidates = [
+      candidate("Al", { id: "group", group: "Sea" }),
+      candidate("Beta", { id: "keyword", group: "Sea", keywords: ["sea"] }),
+    ];
+
+    expect(ids("sea", candidates)).toEqual(["keyword", "group"]);
+  });
+
+  it("treats digits as word characters", () => {
+    expect(ids("3", [candidate("Zoom 3"), candidate("Pan")])).toEqual([
+      "Zoom 3",
+    ]);
+  });
+
+  it("matches Katakana in the middle of a title", () => {
+    expect(ids("トウ", [candidate("ヒトウタ")])).toEqual(["ヒトウタ"]);
+  });
+
+  it("does not match two CJK words anywhere", () => {
+    expect(ids("東 京", [candidate("東京都")])).toEqual([]);
+  });
+
+  it("does not match a Hangul syllable by its first jamo pair", () => {
+    expect(ids("하", [candidate("한")])).toEqual([]);
+  });
 });

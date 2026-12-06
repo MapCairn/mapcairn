@@ -173,4 +173,60 @@ describe("createPaletteRegistry", () => {
       { id: "mine", title: "First", order: 3 },
     ]);
   });
+
+  it("takes a host-only group's title and order from its first enabled command", () => {
+    const registry = createPaletteRegistry();
+    registry.register("host", () => [
+      command(
+        "a",
+        { id: "mine", title: "First", order: 1 },
+        { enabledWhen: () => false },
+      ),
+      command("b", { id: "mine", title: "Second", order: 2 }),
+    ]);
+
+    expect(registry.commands().map((entry) => entry.group)).toEqual([
+      { id: "mine", title: "Second", order: 2 },
+    ]);
+  });
+
+  it("removes the first registration when it is unregistered", () => {
+    const registry = createPaletteRegistry();
+    const unregister = registry.register("sdk", () => [command("a")]);
+
+    unregister();
+
+    expect(registry.commands()).toEqual([]);
+  });
+
+  it("passes the optional fields and run through unchanged", () => {
+    const registry = createPaletteRegistry();
+    const reason = () => "No";
+    const run = () => undefined;
+    const added = command("a", TOOLS, {
+      unavailableReason: reason,
+      detail: "On",
+      keywords: ["x", "y"],
+      run,
+    });
+    registry.register("sdk", () => [added]);
+
+    expect(registry.commands()[0]).toEqual(added);
+    expect(registry.commands()[0]?.unavailableReason).toBe(reason);
+    expect(registry.commands()[0]?.run).toBe(run);
+  });
+
+  it("never reads enabledWhen of a command a host replaced", () => {
+    const registry = createPaletteRegistry();
+    registry.register("sdk", () => [
+      command("a", TOOLS, {
+        enabledWhen: () => {
+          throw new Error("read");
+        },
+      }),
+    ]);
+    registry.register("host", () => [command("a")]);
+
+    expect(ids(registry.commands())).toEqual(["a"]);
+  });
 });
