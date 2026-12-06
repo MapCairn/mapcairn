@@ -14,10 +14,16 @@ import {
   type MessageCatalogue,
   resolveText,
 } from "@mapcairn/core";
+import type { Announce } from "../ui/LiveRegion/announcer";
 import type { DataLayers } from "./dataLayers";
 import { dayChange } from "./dayChange";
 import { featureFile, type SaveOutcome, saveOutcome } from "./featureFile";
 import type { DataLayerState } from "./layerTypes";
+import {
+  type RevealGeometry,
+  type RevealMap,
+  showFeatureOnMap,
+} from "./reveal";
 
 /** The length of the day at the start of an ISO date and time, `YYYY-MM-DD`. */
 const DAY_LENGTH = 10;
@@ -107,4 +113,47 @@ export function showingFeature(
         )
       : null;
   return announceShowingFeature(title ?? messages.t("layers.theFeature", {}));
+}
+
+/** What {@link showFeature} reaches the layers, the map and the page with. */
+export interface ShowFeaturePorts {
+  readonly layers: DataLayers;
+  readonly messages: MessageCatalogue;
+  /** The map to move, or null where there is none. */
+  readonly map: RevealMap | null;
+  /** Where the chrome covers the map, and the page's reading direction. */
+  readonly geometry: RevealGeometry;
+  readonly formatters: FormatterRegistry;
+  readonly announce: Announce | undefined;
+  /** Called last, so the host can make room for the map. */
+  readonly onShowOnMap: (() => void) | undefined;
+}
+
+/** "Show on map": opens the feature's card, moves the map to it and says so. */
+export function showFeature(
+  {
+    layers,
+    messages,
+    map,
+    geometry,
+    formatters,
+    announce,
+    onShowOnMap,
+  }: ShowFeaturePorts,
+  layerId: string,
+  feature: LayerFeature,
+): void {
+  layers.select(layerId, feature.id);
+  if (map) {
+    showFeatureOnMap(map, feature, geometry);
+  }
+  announce?.(
+    showingFeature(
+      layers.layers.find((layer) => layer.definition.id === layerId),
+      feature,
+      { formatters, messages, now: layers.now() },
+    ),
+    { priority: "polite" },
+  );
+  onShowOnMap?.();
 }

@@ -149,6 +149,8 @@ export function createMapController({
       }
     }),
     clearPin: andSync(pin.clear),
+    showPin: andSync(pin.show),
+    leavePin: andSync(surfaces.leavePin),
 
     toggleMeasure: andSync(measuring.toggle),
     openMeasure: andSync(measuring.open),

@@ -42,7 +42,6 @@ function input(overrides: Partial<FeatureCardInput> = {}): FeatureCardInput {
     messages,
     now: () => NOW,
     detail: null,
-    hasChoices: false,
     ...overrides,
   };
 }
@@ -61,24 +60,15 @@ describe("featureCardView", () => {
     expect(now).not.toHaveBeenCalled();
   });
 
-  it("gives the title, the layer's name and the lines the template fills, leaving out an empty one", () => {
+  it("gives the layer's name and the lines the template fills, leaving out an empty one", () => {
     const view = featureCardView(
       input({ feature: samplePoint("a", { title: "Alert A", level: "Red" }) }),
     );
 
-    expect(view?.title).toBe("Alert A");
     expect(view?.layerName).toBe("Sample alerts");
     expect(view?.lines[0]).toBe("Red alert");
     expect(view?.lines.every((line) => line.trim() !== "")).toBe(true);
     expect(view?.lines).not.toContain("");
-  });
-
-  it("falls back to the layer's name when the title fills to nothing", () => {
-    const view = featureCardView(
-      input({ feature: samplePoint("a", { title: null, level: "Red" }) }),
-    );
-
-    expect(view?.title).toBe("Sample alerts");
   });
 
   it("gives a feed feature the glyph of its class at the card's radius, with the class's words", () => {
@@ -147,19 +137,10 @@ describe("featureCardView", () => {
     ).toBe("");
   });
 
-  it("offers a way back only when the card was opened from a list", () => {
-    expect(featureCardView(input())?.back).toBeNull();
-    expect(featureCardView(input({ hasChoices: true }))?.back).toBe(
-      t("layers.card.back"),
-    );
-  });
-
   it("looks up each fixed word by its own key", () => {
     const words = new FakeMessageCatalogue({
       overrides: {
-        "layers.card.close": "close-word",
         "layers.card.showOnMap": "show-word",
-        "layers.card.back": "back-word",
         "layers.card.opensInNewTab": "new-tab-word",
         "layers.card.hideArea": "hide-word",
         "layers.tryAgain": "retry-word",
@@ -173,15 +154,12 @@ describe("featureCardView", () => {
           definition: WITH_LINK,
           feature: samplePoint("a", { title: "A", more: "https://x.test/" }),
           messages: words,
-          hasChoices: true,
           detail,
         }),
       );
 
     const idle = view(null);
-    expect(idle?.close).toBe("close-word");
     expect(idle?.showOnMap).toBe("show-word");
-    expect(idle?.back).toBe("back-word");
     expect(idle?.link?.opensInNewTab).toBe("new-tab-word");
     expect(idle?.note).toBe("cost-word");
     expect(view(detailOf("shown"))?.detail?.label).toBe("hide-word");
@@ -195,11 +173,7 @@ describe("featureCardView", () => {
     featureCardView(input({ messages: words }));
 
     expect(new Set(words.calls.map((call) => call.key))).toEqual(
-      new Set([
-        "layers.card.close",
-        "layers.card.showOnMap",
-        "layers.usesCost",
-      ]),
+      new Set(["layers.card.showOnMap", "layers.usesCost"]),
     );
   });
 

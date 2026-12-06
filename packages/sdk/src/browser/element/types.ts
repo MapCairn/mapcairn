@@ -126,7 +126,7 @@ export interface MapCairnMapElement extends HTMLElement {
    * The container for the brand in the sheet: a node the element made when it
    * was constructed, and keeps for its life. Put a mark and a name in it, with
    * `append` or by rendering into it with a framework's portal, and the sheet
-   * draws them in a row above its title. It is decoration: the row is hidden
+   * draws them in a row above its title, in the side panel only. It is decoration: the row is hidden
    * from assistive technology and inert, so put nothing in it that a person
    * should reach. The element never moves your nodes out of it, and draws no
    * row while it holds nothing to see (no element and no text beyond white

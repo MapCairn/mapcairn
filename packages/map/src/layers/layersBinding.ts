@@ -30,8 +30,6 @@ export interface LayersInputs {
   readonly intro?: string;
   /** The map "Show on map" and a tap move, or null where there is none. */
   readonly map: RevealMap | null;
-  /** Whether the person prefers reduced motion. */
-  readonly reducedMotion: boolean;
   /** Writes a layer's saved features to a file. */
   readonly saver: FileSaver;
   /**
@@ -58,7 +56,6 @@ export function createLayersBinding(): PartBinding<
       section.showTurnOffAll = inputs.showTurnOffAll;
       section.intro = inputs.intro;
       section.map = inputs.map;
-      section.reducedMotion = inputs.reducedMotion;
       section.announce = announce;
       section.saver = inputs.saver;
       section.onShowOnMap = inputs.onShowOnMap;

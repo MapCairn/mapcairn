@@ -227,8 +227,8 @@ export const tour = style({
  * also uses, from the top), aligned to its bottom edge. The chrome moves it
  * up to a gap above the lifted bottom row and caps its height, and moves it
  * clear of the side panel the way it moves bottom-start. It gives way when
- * there is no room (`data-crowded`), at the full detent and while the
- * credits popover, which grows over this corner, is open.
+ * there is no room (`data-crowded`), while the sheet or side panel is open and
+ * while the credits popover, which grows over this corner, is open.
  */
 export const mapKey = style({
   ...bottomBase,
@@ -242,8 +242,8 @@ export const mapKey = style({
     '[dir="rtl"] &': {
       transform: `translate(calc(-1 * ${shiftX}), ${chromeVar(chromeVars.bottomLift, "0px")})`,
     },
-    [whenHidden]: hidden,
     '&[data-crowded="true"]': hidden,
+    [`${root}:has([data-chrome="sheet"][data-state="open"]) &`]: hidden,
     [`${root}:has([data-chrome="attribution-popover"]:not([hidden])) &`]:
       hidden,
   },

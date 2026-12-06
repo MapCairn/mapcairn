@@ -41,21 +41,9 @@ function input(overrides: Partial<FeatureChoicesInput> = {}) {
 }
 
 describe("featureChoicesView", () => {
-  it("counts the features in the heading, by the catalogue's plural", () => {
-    expect(featureChoicesView(input()).heading).toBe(
-      messages.plural("layers.choices.heading", { count: 2 }),
-    );
-    expect(
-      featureChoicesView(input({ choices: input().choices.slice(0, 1) }))
-        .heading,
-    ).toBe(messages.plural("layers.choices.heading", { count: 1 }));
-  });
-
-  it("looks up each word by its own key, and the heading by its plural with the count", () => {
+  it("looks up each word by its own key", () => {
     const words = new FakeMessageCatalogue({
       overrides: {
-        "layers.choices.heading": "heading-word",
-        "layers.choices.close": "close-word",
         "layers.choices.hint": "hint-word",
         "layers.choices.openDetails": "open-word",
       },
@@ -64,14 +52,8 @@ describe("featureChoicesView", () => {
     const view = featureChoicesView(input({ messages: words }));
 
     expect(view).toMatchObject({
-      heading: "heading-word",
-      close: "close-word",
       hint: "hint-word",
       openDetails: "open-word",
-    });
-    expect(words.calls).toContainEqual({
-      key: "layers.choices.heading",
-      params: { count: 2 },
     });
   });
 

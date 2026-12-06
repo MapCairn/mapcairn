@@ -11,7 +11,6 @@ import { screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../elementTestUtils";
 import { definePrivateElements } from "../lit/elements";
-import { mirroredInRtl } from "../ui/Icon/Icon.css";
 import type { FeatureCardElement } from "./FeatureCardElement";
 import { type FeatureCardView, featureCardView } from "./featureCardView";
 import { hatchPrefix } from "./glyphGeometry";
@@ -44,7 +43,6 @@ function viewOf(
     messages,
     now: () => Date.UTC(2026, 10, 9, 12),
     detail: null,
-    hasChoices: false,
     ...overrides,
   });
   if (view === null) {
@@ -55,8 +53,7 @@ function viewOf(
 
 interface CardProperties {
   readonly view?: FeatureCardView | null;
-  readonly level?: 3 | 4 | 5 | 6;
-  readonly headingId?: string;
+  readonly labelledBy?: string;
 }
 
 let made = 0;
@@ -68,8 +65,7 @@ async function mountCard(
   const element = document.createElement(
     tags.featureCard,
   ) as FeatureCardElement;
-  element.headingId = properties.headingId ?? `card-heading-${made}`;
-  element.headingLevel = properties.level ?? 4;
+  element.labelledBy = properties.labelledBy ?? `panel-title-${made}`;
   element.view = properties.view === undefined ? viewOf() : properties.view;
   return mountElement(element);
 }
@@ -77,50 +73,24 @@ async function mountCard(
 describe("the private feature card element", () => {
   afterEach(unmountElements);
 
-  it("is an article named by its heading, drawn in the light DOM with its test id and no style", async () => {
-    const element = await mountCard();
+  it("is an article named by the panel's title, with no heading or close button of its own, drawn in the light DOM", async () => {
+    const title = document.createElement("h2");
+    title.id = "title-of-the-panel";
+    title.textContent = "Alert A";
+    document.body.append(title);
+    const element = await mountCard({ labelledBy: title.id });
 
     const card = screen.getByTestId("feature-card");
     expect(card.localName).toBe("article");
     expect(card.parentElement).toBe(element);
     expect(card.className).toBe(styles.card);
     expect(screen.getByRole("article", { name: "Alert A" })).toBe(card);
+    expect(within(element).queryByRole("heading")).toBeNull();
+    expect(screen.queryByTestId("feature-card-close")).toBeNull();
+    expect(screen.queryByTestId("feature-card-back")).toBeNull();
     expect(element.shadowRoot).toBeNull();
     expect(element.querySelector("[style]")).toBeNull();
-  });
-
-  it("names the card by a heading that script can focus but the tab key skips, at the level it was given", async () => {
-    for (const level of [3, 4, 5, 6] as const) {
-      const element = await mountCard({ level });
-      const heading = within(element).getByRole("heading", { level });
-
-      expect(heading.getAttribute("tabindex")).toBe("-1");
-      expect(heading.dataset.testid).toBe("feature-card-heading");
-      expect(heading.className).toBe(styles.cardHeading);
-      expect(heading.textContent).toBe("Alert A");
-      expect(heading.id).toBe(element.headingId);
-      expect(element.heading).toBe(heading);
-      heading.focus();
-      expect(document.activeElement).toBe(heading);
-    }
-  });
-
-  it("draws a different level when the level is set again", async () => {
-    const element = await mountCard({ level: 4 });
-
-    element.headingLevel = 5;
-    await element.updateComplete;
-
-    expect(within(element).queryByRole("heading", { level: 4 })).toBeNull();
-    expect(element.heading?.localName).toBe("h5");
-  });
-
-  it("keeps the title in its own text direction", async () => {
-    const element = await mountCard({
-      view: viewOf({}, { title: "שלום" }),
-    });
-
-    expect(element.heading?.querySelector("bdi")?.textContent).toBe("שלום");
+    title.remove();
   });
 
   it("says the layer's name, the lines, the class line with its glyph and the disclaimer", async () => {
@@ -162,7 +132,6 @@ describe("the private feature card element", () => {
     expect(screen.queryByTestId("feature-card-disclaimer")).toBeNull();
     expect(screen.queryByTestId("feature-card-link")).toBeNull();
     expect(screen.queryByTestId("feature-card-detail")).toBeNull();
-    expect(screen.queryByTestId("feature-card-back")).toBeNull();
   });
 
   it("draws nothing without a view, and draws the card once it has one", async () => {
@@ -176,19 +145,6 @@ describe("the private feature card element", () => {
   });
 
   describe("the buttons", () => {
-    it("close the card, in a compact icon button named by the view", async () => {
-      const view = viewOf();
-      const element = await mountCard({ view });
-      const close = vi.fn();
-      element.close = close;
-
-      const button = screen.getByRole("button", { name: view.close });
-      expect(button.dataset.testid).toBe("feature-card-close");
-      button.click();
-
-      expect(close).toHaveBeenCalledOnce();
-    });
-
     it("show the feature on the map", async () => {
       const view = viewOf();
       const element = await mountCard({ view });
@@ -199,22 +155,6 @@ describe("the private feature card element", () => {
 
       expect(showOnMap).toHaveBeenCalledOnce();
       expect(screen.getByTestId("feature-card-show")).toBeTruthy();
-    });
-
-    it("go back to the list only when the card was opened from one, with an arrow that flips in right-to-left text", async () => {
-      const view = viewOf({ hasChoices: true });
-      const element = await mountCard({ view });
-      const back = vi.fn();
-      element.back = back;
-
-      const button = screen.getByTestId("feature-card-back");
-      expect(button.textContent?.trim()).toBe(view.back);
-      expect(button.querySelector("svg")?.getAttribute("class")).toContain(
-        mirroredInRtl,
-      );
-      button.click();
-
-      expect(back).toHaveBeenCalledOnce();
     });
 
     it("show or hide the affected area, which the parent decides, and show it busy while it loads", async () => {
@@ -246,15 +186,10 @@ describe("the private feature card element", () => {
     });
 
     it("do nothing, and do not throw, when the parent has set no callback", async () => {
-      await mountCard({ view: viewOf({ hasChoices: true }) });
+      await mountCard();
 
       expect(() => {
-        for (const id of [
-          "feature-card-close",
-          "feature-card-back",
-          "feature-card-show",
-          "feature-card-detail",
-        ]) {
+        for (const id of ["feature-card-show", "feature-card-detail"]) {
           screen.getByTestId(id).click();
         }
       }).not.toThrow();
@@ -316,10 +251,10 @@ describe("the private feature card element", () => {
       text: "Dense",
     };
 
-    it("takes its pattern id from the card's heading id, and finds it", async () => {
+    it("takes its pattern id from the id of the title that names it, and finds it", async () => {
       const element = await mountCard({
         view: { ...viewOf(), classLine: hatched },
-        headingId: ":r7:",
+        labelledBy: ":r7:",
       });
 
       const pattern = element.querySelector("pattern");

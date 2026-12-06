@@ -44,18 +44,13 @@ function viewOf(): FeatureChoicesView {
 let made = 0;
 
 async function mountList(
-  properties: {
-    view?: FeatureChoicesView | null;
-    level?: 3 | 4 | 5 | 6;
-    headingId?: string;
-  } = {},
+  properties: { view?: FeatureChoicesView | null; labelledBy?: string } = {},
 ): Promise<FeatureChoicesElement> {
   made += 1;
   const element = document.createElement(
     tags.featureChoices,
   ) as FeatureChoicesElement;
-  element.headingId = properties.headingId ?? `choices-heading-${made}`;
-  element.headingLevel = properties.level ?? 4;
+  element.labelledBy = properties.labelledBy ?? `panel-title-${made}`;
   element.view = properties.view === undefined ? viewOf() : properties.view;
   return mountElement(element);
 }
@@ -63,28 +58,23 @@ async function mountList(
 describe("the private feature choices element", () => {
   afterEach(unmountElements);
 
-  it("is a region named by its heading, drawn in the light DOM with its test id and no style", async () => {
-    const element = await mountList();
+  it("is a region named by the panel's title, with no heading or close button of its own, drawn in the light DOM", async () => {
+    const title = document.createElement("h2");
+    title.id = "title-of-the-list";
+    title.textContent = "2 features here";
+    document.body.append(title);
+    const element = await mountList({ labelledBy: title.id });
 
     const list = screen.getByTestId("feature-choices");
     expect(list.localName).toBe("section");
     expect(list.parentElement).toBe(element);
     expect(list.className).toBe(styles.card);
-    expect(screen.getByRole("region", { name: viewOf().heading })).toBe(list);
+    expect(screen.getByRole("region", { name: "2 features here" })).toBe(list);
+    expect(within(element).queryByRole("heading")).toBeNull();
+    expect(screen.queryByTestId("feature-choices-close")).toBeNull();
     expect(element.shadowRoot).toBeNull();
     expect(element.querySelector("[style]")).toBeNull();
-  });
-
-  it("names the list by a heading that script can focus but the tab key skips, at the level it was given", async () => {
-    for (const level of [3, 4, 5, 6] as const) {
-      const element = await mountList({ level });
-      const heading = within(element).getByRole("heading", { level });
-
-      expect(heading.getAttribute("tabindex")).toBe("-1");
-      expect(heading.dataset.testid).toBe("feature-choices-heading");
-      expect(heading.textContent).toBe(viewOf().heading);
-      expect(element.heading).toBe(heading);
-    }
+    title.remove();
   });
 
   it("says the hint and lists a row for each feature, with its title, its layer and the hidden words", async () => {
@@ -124,24 +114,10 @@ describe("the private feature choices element", () => {
     expect(choose).toHaveBeenLastCalledWith(0);
   });
 
-  it("closes the list from a compact icon button named by the view", async () => {
-    const view = viewOf();
-    const element = await mountList({ view });
-    const close = vi.fn();
-    element.close = close;
-
-    const button = screen.getByRole("button", { name: view.close });
-    expect(button.dataset.testid).toBe("feature-choices-close");
-    button.click();
-
-    expect(close).toHaveBeenCalledOnce();
-  });
-
   it("does nothing, and does not throw, when the parent has set no callback", async () => {
     await mountList();
 
     expect(() => {
-      screen.getByTestId("feature-choices-close").click();
       screen.getAllByTestId("feature-choices-row")[0]?.click();
     }).not.toThrow();
   });
@@ -166,7 +142,7 @@ describe("the private feature choices element", () => {
     expect(screen.getAllByTestId("feature-choices-row")[0]).toBe(first);
   });
 
-  it("gives each hatched glyph in a list an id of its own, from the heading id", async () => {
+  it("gives each hatched glyph in a list an id of its own, from the id of the title that names it", async () => {
     const hatched: FeatureChoicesView = {
       ...viewOf(),
       rows: ["x", "y"].map((key) => ({
@@ -181,7 +157,7 @@ describe("the private feature choices element", () => {
         },
       })),
     };
-    const element = await mountList({ view: hatched, headingId: ":r9:" });
+    const element = await mountList({ view: hatched, labelledBy: ":r9:" });
 
     const ids = [...element.querySelectorAll("pattern")].map(({ id }) => id);
     expect(new Set(ids).size).toBe(2);

@@ -39,10 +39,8 @@ test.describe("identify at a tap", () => {
     await page.mouse.move(width / 3, height / 3);
     await page.mouse.move(width / 2, height / 2);
     await mapPage.host.click();
-    await expect(page.getByTestId("feature-card-heading")).toHaveText(
-      "Gauge 4",
-    );
-    await expect(page.getByTestId("feature-card-heading")).toBeFocused();
+    await expect(page.getByTestId("sheet-title")).toHaveText("Gauge 4");
+    await expect(page.getByTestId("sheet-title")).toBeFocused();
     await expect(mapPage.sheet).toHaveAttribute("data-state", "open");
     await expect(page.getByTestId("feature-card")).toContainText("Depth 1.5 m");
     expect(service.queries).toHaveLength(1);
@@ -62,24 +60,20 @@ test.describe("identify at a tap", () => {
     service.set("rain", "found");
     await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTRE}`);
     await mapPage.host.click();
-    await expect(page.getByTestId("feature-choices-heading")).toHaveText(
-      "2 features here",
-    );
-    await expect(page.getByTestId("feature-choices-heading")).toBeFocused();
+    await expect(page.getByTestId("sheet-title")).toHaveText("2 features here");
+    await expect(page.getByTestId("sheet-title")).toBeFocused();
     await expect(mapPage.politeAnnouncer).toContainText(
       "2 features here. Choose one from the list.",
     );
     const rows = page.getByTestId("feature-choices-row");
     await expect(rows).toHaveCount(2);
     await rows.filter({ hasText: "Rain gauge 7" }).click();
-    await expect(page.getByTestId("feature-card-heading")).toHaveText(
-      "Rain gauge 7",
-    );
-    await page.getByTestId("feature-card-back").click();
-    await expect(page.getByTestId("feature-choices-heading")).toBeFocused();
+    await expect(page.getByTestId("sheet-title")).toHaveText("Rain gauge 7");
+    await page.getByTestId("sheet-back").click();
+    await expect(page.getByTestId("sheet-title")).toBeFocused();
   });
 
-  test("draws the list and the card in private elements that add no box, so each sits in the Layers section as before", async ({
+  test("replaces the panel's content with one heading, one close button and Back, and hides the map key", async ({
     page,
     mapPage,
   }) => {
@@ -89,31 +83,22 @@ test.describe("identify at a tap", () => {
     await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTRE}`);
     await mapPage.host.click();
 
-    const listHost = page.getByTestId("feature-choices").locator("xpath=..");
-    expect(await listHost.evaluate((element) => element.localName)).toMatch(
-      /^mapcairn-feature-choices-\d+$/,
-    );
-    await expect(listHost).toHaveCSS("display", "contents");
-    expect(
-      await listHost.evaluate(
-        (element) => element.parentElement?.dataset.testid,
-      ),
-    ).toBe("sheet-section-layers");
+    const sheet = mapPage.sheet;
+    await expect(sheet.getByTestId("feature-choices")).toBeVisible();
+    await expect(sheet.getByTestId("sheet-section-layers")).toBeHidden();
+    await expect(sheet.getByRole("heading")).toHaveCount(1);
+    await expect(sheet.getByTestId("sheet-back")).toBeVisible();
 
     await page
       .getByTestId("feature-choices-row")
       .filter({ hasText: "Rain gauge 7" })
       .click();
-    const cardHost = page.getByTestId("feature-card").locator("xpath=..");
-    expect(await cardHost.evaluate((element) => element.localName)).toMatch(
-      /^mapcairn-feature-card-\d+$/,
-    );
-    await expect(cardHost).toHaveCSS("display", "contents");
-    expect(
-      await cardHost.evaluate(
-        (element) => element.parentElement?.dataset.testid,
-      ),
-    ).toBe("sheet-section-layers");
+    await expect(sheet.getByRole("heading")).toHaveCount(1);
+    await expect(sheet.getByRole("heading")).toHaveText("Rain gauge 7");
+    await expect(sheet.getByRole("button", { name: "Close" })).toHaveCount(1);
+    await expect(sheet.getByTestId("sheet-back")).toBeVisible();
+    await expect(sheet.getByTestId("sheet-section-layers")).toBeHidden();
+    await expect(mapPage.mapKeySlot).toBeHidden();
   });
 
   test("says when nothing was found, and opens nothing", async ({
@@ -151,9 +136,7 @@ test.describe("identify at a tap", () => {
     service.set("rain", "error");
     await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTRE}`);
     await mapPage.host.click();
-    await expect(page.getByTestId("feature-card-heading")).toHaveText(
-      "Gauge 4",
-    );
+    await expect(page.getByTestId("sheet-title")).toHaveText("Gauge 4");
     await expect(mapPage.politeAnnouncer).toContainText(
       "Sample rainfall did not answer.",
     );
@@ -180,9 +163,7 @@ test.describe("identify at a tap", () => {
       // The result then goes through the announcer, which the wait did not use.
       expect(await mapPage.announcements()).toEqual([]);
       await service.release();
-      await expect(page.getByTestId("feature-card-heading")).toHaveText(
-        "Gauge 4",
-      );
+      await expect(page.getByTestId("sheet-title")).toHaveText("Gauge 4");
       await expect(line).toHaveCount(0);
     });
 
@@ -221,9 +202,7 @@ test.describe("identify at a tap", () => {
       await expect.poll(() => service.queries.length).toBe(2);
       service.set("flood", "found");
       await service.release();
-      await expect(page.getByTestId("feature-card-heading")).toHaveText(
-        "Gauge 4",
-      );
+      await expect(page.getByTestId("sheet-title")).toHaveText("Gauge 4");
       await expect(page.getByTestId("feature-card")).toHaveCount(1);
     });
   });
@@ -238,10 +217,8 @@ test.describe("identify at a tap", () => {
       await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
       await mapPage.focusMap();
       await page.keyboard.press("i");
-      await expect(page.getByTestId("feature-card-heading")).toHaveText(
-        "Gauge 4",
-      );
-      await expect(page.getByTestId("feature-card-heading")).toBeFocused();
+      await expect(page.getByTestId("sheet-title")).toHaveText("Gauge 4");
+      await expect(page.getByTestId("sheet-title")).toBeFocused();
       const asked = new URL(service.queries[0] as string).searchParams;
       expect(Number(asked.get("lng"))).toBeCloseTo(31, 1);
       expect(Number(asked.get("lat"))).toBeCloseTo(30, 1);

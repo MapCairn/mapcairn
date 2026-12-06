@@ -132,25 +132,6 @@ function centreTopWithoutStatus(
   return centreTop + m.statusHeight;
 }
 
-/** How far a fitted feature must stay above the visible key at the bottom. */
-function clearanceAboveMapKey(
-  measurements: Measurements | null,
-  crowded: boolean,
-  placement: ReturnType<typeof placeMapKey>,
-): number | null {
-  if (
-    !measurements ||
-    measurements.mapKeyBottom === null ||
-    placement === null ||
-    crowded
-  ) {
-    return null;
-  }
-  const top =
-    measurements.mapKeyBottom - measurements.mapKeyHeight + placement.shift;
-  return measurements.height - top;
-}
-
 /** Places the key from a complete measurement, when one exists. */
 function mapKeyPlacementAt(
   measurements: Measurements | null,
@@ -204,15 +185,12 @@ export interface ChromeSettled {
   /** The tour edge the map key is placed against, or null while the tour is hidden. */
   readonly keyTourEdge: number | null;
   readonly mapKeyCrowded: boolean;
-  /** How far up from the bottom edge the shown key reaches, or null. */
-  readonly mapKeyClearance: number | null;
 }
 
 /**
  * Works out everything the chrome decides from a measurement: the layout, the
- * lifts of the bottom slots, the rooms, whether the tour card or the map key
- * gives way and where the key reaches. A pure function, so the session that
- * calls it holds no rule.
+ * lifts of the bottom slots, the rooms and whether the tour card or the map key
+ * gives way. A pure function, so the session that calls it holds no rule.
  */
 export function settleChrome(inputs: SettleInputs): ChromeSettled {
   const { measurements, sheetTop, sheetDetent, panelEdge, modal } = inputs;
@@ -297,10 +275,5 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
     tourHidden,
     keyTourEdge,
     mapKeyCrowded,
-    mapKeyClearance: clearanceAboveMapKey(
-      measurements,
-      mapKeyCrowded,
-      placement,
-    ),
   };
 }

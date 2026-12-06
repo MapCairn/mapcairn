@@ -7,7 +7,11 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import type { PinCardSnapshot } from "../../tools/PinCard/pinCardSession";
-import { pinCardView, pinSectionContent } from "./pinSectionContent";
+import {
+  pinCardContent,
+  pinCardView,
+  pinSectionContent,
+} from "./pinSectionContent";
 
 const POSITION: LatLng = { lat: -26.2041, lng: 28.0473 };
 
@@ -18,8 +22,7 @@ describe("pinSectionContent", () => {
       overrides: {
         "panels.pin.title": "Speld",
         "panels.pin.drop": "Los speld",
-        "panels.pin.note": "n Speld is op die kaart.",
-        "tools.pin.heading": "Gelaatde speld",
+        "panels.pin.show": "Wys speld",
         "tools.pin.lookUp": "Soek adres",
         "tools.tryAgain": "Probeer weer",
         "tools.pin.lookingUp": "Soek tans",
@@ -36,27 +39,25 @@ describe("pinSectionContent", () => {
     expect(pinSectionContent(messages)).toEqual({
       title: "Speld",
       drop: "Los speld",
-      note: "n Speld is op die kaart.",
-      card: {
-        heading: "Gelaatde speld",
-        lookUp: "Soek adres",
-        tryAgain: "Probeer weer",
-        lookingUp: "Soek tans",
-        lookupFailed: "Kon nie soek nie",
-        lookupNote: "Stuur die posisie.",
-        noAddress: "Geen adres.",
-        copy: "Kopieer",
-        copied: "Gekopieer",
-        copyFailed: "Kon nie kopieer nie",
-        clear: "Vee speld uit",
-      },
+      show: "Wys speld",
+    });
+    expect(pinCardContent(messages)).toEqual({
+      lookUp: "Soek adres",
+      tryAgain: "Probeer weer",
+      lookingUp: "Soek tans",
+      lookupFailed: "Kon nie soek nie",
+      lookupNote: "Stuur die posisie.",
+      noAddress: "Geen adres.",
+      copy: "Kopieer",
+      copied: "Gekopieer",
+      copyFailed: "Kon nie kopieer nie",
+      clear: "Vee speld uit",
     });
     expect(messages.calls.map((call) => call.key).sort()).toEqual(
       [
         "panels.pin.title",
         "panels.pin.drop",
-        "panels.pin.note",
-        "tools.pin.heading",
+        "panels.pin.show",
         "tools.pin.lookUp",
         "tools.tryAgain",
         "tools.pin.lookingUp",
@@ -72,16 +73,16 @@ describe("pinSectionContent", () => {
   });
 
   it("says the catalogue's note about the lookup, which names no provider, when the host gives none", () => {
-    const { card } = pinSectionContent(new FakeMessageCatalogue());
+    const card = pinCardContent(new FakeMessageCatalogue());
     expect(card.lookupNote).toBe(EN_GB_CATALOGUE["tools.pin.lookupNote"]);
   });
 
   it("says the host's note instead, and keeps an empty one empty", () => {
     const messages = new FakeMessageCatalogue();
-    expect(
-      pinSectionContent(messages, "Sends it to Example.").card.lookupNote,
-    ).toBe("Sends it to Example.");
-    expect(pinSectionContent(messages, "").card.lookupNote).toBe("");
+    expect(pinCardContent(messages, "Sends it to Example.").lookupNote).toBe(
+      "Sends it to Example.",
+    );
+    expect(pinCardContent(messages, "").lookupNote).toBe("");
   });
 });
 

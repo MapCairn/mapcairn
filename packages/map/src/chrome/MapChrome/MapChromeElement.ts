@@ -187,9 +187,9 @@ export class MapChromeElement extends PrivateElement {
     );
   }
 
-  /** Moves focus to the heading of the Pin section's card, so a newly dropped pin is read. */
-  focusPinCard(): void {
-    this.#composed.get<SheetElement>("sheet")?.focusCard();
+  /** Moves focus to the sheet's heading, so a newly dropped pin's card is read. */
+  focusSheetTitle(): void {
+    this.#composed.get<SheetElement>("sheet")?.focusTitle();
   }
 
   override connectedCallback(): void {

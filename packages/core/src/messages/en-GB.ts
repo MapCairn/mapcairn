@@ -341,6 +341,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "chrome.readout.zoomSpokenAfterPosition": ", Zoom {level}",
   "chrome.sheet.resize": "Resize panel",
   "chrome.sheet.close": "Close",
+  "chrome.sheet.back": "Back",
   "host.map.label": "Map",
   "host.map.named": "{name} ({label})",
   "host.map.announcement": "{label}: {text}",
@@ -390,6 +391,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.pin.title": "Pin",
   "panels.pin.drop": "Drop pin at map centre",
   "panels.pin.note": "A pin is on the map.",
+  "panels.pin.show": "Show dropped pin",
   "panels.export.title": "Save image",
   "panels.export.description":
     "Saves the map as it looks now, with its layers and credits, as a PNG file. It is made in your browser and sent nowhere.",

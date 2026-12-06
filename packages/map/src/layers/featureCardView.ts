@@ -30,8 +30,6 @@ export interface FeatureCardInput {
   readonly now: () => number;
   /** The affected area of this feature, when one was asked for. */
   readonly detail: DetailState | null;
-  /** Whether the card was opened from a list, which it can go back to. */
-  readonly hasChoices: boolean;
 }
 
 /** The affected-area button. */
@@ -44,11 +42,11 @@ export interface DetailButtonView {
 }
 
 /**
- * Everything a feature card says, looked up and filled, as plain data: the
- * element that draws the card holds no copy and calls no catalogue.
+ * Everything a feature card says below the panel's title (`featureTitle`),
+ * looked up and filled, as plain data: the element that draws the card holds no
+ * copy and calls no catalogue.
  */
 export interface FeatureCardView {
-  readonly title: string;
   readonly layerName: string;
   /** The words for the feature's class with the glyph the map draws for it; none for a feature found by a tap, which has no style. */
   readonly classLine: {
@@ -66,9 +64,6 @@ export interface FeatureCardView {
     readonly opensInNewTab: string;
   } | null;
   readonly disclaimer: string | null;
-  readonly close: string;
-  /** The label of the way back to the list, or null when the card was not opened from one. */
-  readonly back: string | null;
   readonly showOnMap: string;
   readonly detail: DetailButtonView | null;
   /** What the affected area costs, or that it failed; null while it is shown. */
@@ -99,7 +94,6 @@ export function featureCardView({
   messages,
   now,
   detail,
-  hasChoices,
 }: FeatureCardInput): FeatureCardView | null {
   if (!hasCard(definition)) {
     return null;
@@ -112,7 +106,6 @@ export function featureCardView({
     formatTemplate(template, feature.fields, formatters, context);
   const linkValue = card.link ? feature.fields[card.link.field] : undefined;
   return {
-    title: fill(card.title) ?? resolveText(messages, definition.name),
     layerName: resolveText(messages, definition.name),
     classLine: feed
       ? {
@@ -135,8 +128,6 @@ export function featureCardView({
     disclaimer: definition.disclaimer
       ? resolveText(messages, definition.disclaimer)
       : null,
-    close: messages.t("layers.card.close", {}),
-    back: hasChoices ? messages.t("layers.card.back", {}) : null,
     showOnMap: messages.t("layers.card.showOnMap", {}),
     detail: detailSource
       ? {

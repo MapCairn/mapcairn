@@ -3,7 +3,7 @@
 import { focusRing, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
-/** The card body. The sheet or peek that holds it provides the surface. */
+/** The card body. The sheet or panel that holds it provides the surface and the title. */
 export const card = style({
   display: "flex",
   flexDirection: "column",
@@ -16,20 +16,6 @@ export const card = style({
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
-});
-
-/**
- * The card's heading, in the body step: it is a subheading of the Pin section,
- * whose own heading is larger. It is focusable by script only, so the sheet
- * can move focus here.
- */
-export const cardHeading = style({
-  margin: 0,
-  fontWeight: tokens.type.weight.semibold,
-  fontSize: tokens.type.body.size,
-  lineHeight: tokens.type.body.lineHeight,
-  letterSpacing: tokens.type.body.tracking,
-  selectors: { "&:focus-visible": focusRing },
 });
 
 /** The coordinates, selectable so they can be copied by hand. */

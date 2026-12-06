@@ -477,12 +477,11 @@ export function createMountedChrome(
         direction: next.direction,
       },
     });
-    // A newly dropped pin takes focus on its card's heading. The sheet asks
-    // the content for it once the card has drawn, after the title took focus,
-    // so it wins over the sheet's title.
+    // A newly dropped pin takes focus on the heading over its card, also when
+    // the card was already open.
     pinFocus.run([state.pinFocusRequest], () => {
       if (state.pinFocusRequest > 0) {
-        chrome.focusPinCard();
+        chrome.focusSheetTitle();
       }
     });
   }

@@ -70,7 +70,7 @@ describe("ICON_MIRRORING", () => {
 
   it("fails when the Lit back button stops mirroring", () => {
     const card = litSources().find(({ file }) =>
-      file.endsWith("FeatureCardElement.ts"),
+      file.endsWith("SheetTakeoverElement.ts"),
     );
     const broken = (card?.source ?? "").replace(/mirrorInRtl: true,/, "");
     expect(broken).not.toBe(card?.source);

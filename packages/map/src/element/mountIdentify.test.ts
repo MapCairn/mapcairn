@@ -7,7 +7,6 @@
  * (`packages/web/src/App.identify.test.tsx`, `App.selection.test.tsx`).
  */
 import {
-  FakeDevicePreferences,
   FakeLayerSource,
   type FakeMapAdapter,
   FakeRoutingProvider,
@@ -191,12 +190,13 @@ async function later(): Promise<void> {
 }
 const SETTLE_TURNS = 20;
 
-/** Waits until focus is inside the open feature card, which a lookup or a tap moves it to. */
-function focusInCard(element: HTMLElement): Promise<void> {
+/** Waits until the open feature card's title has focus, which a lookup or a tap moves there. */
+function focusOnCard(element: HTMLElement): Promise<void> {
   return vi.waitFor(() => {
-    const card = element.querySelector('[data-testid="feature-card"]');
-    expect(card).not.toBeNull();
-    expect(card?.contains(document.activeElement)).toBe(true);
+    expect(
+      element.querySelector('[data-testid="feature-card"]'),
+    ).not.toBeNull();
+    expect(document.activeElement).toBe(element.querySelector(`${SHEET} h2`));
   });
 }
 
@@ -213,7 +213,7 @@ describe("a tap on the plain map", () => {
     mounted.adapter().simulateClick(PLACE);
     await sheetSays(mounted.element, "Gauge 4");
     expect(sheetState(mounted.element)).toBe("open");
-    await focusInCard(mounted.element);
+    await focusOnCard(mounted.element);
     const [request] = asked(mounted);
     expect(request?.at.latlng).toEqual(PLACE);
     expect(request?.at.zoom).toBe(mounted.adapter().getView().zoom);
@@ -230,8 +230,7 @@ describe("a tap on the plain map", () => {
     mounted.adapter().simulateClick(PLACE);
     await vi.waitFor(() =>
       expect(
-        mounted.element.querySelector('[data-testid="feature-choices-heading"]')
-          ?.textContent,
+        mounted.element.querySelector(`${SHEET} h2`)?.textContent,
       ).toContain("2 features here"),
     );
     await hears(mounted.element, "2 features here. Choose one from the list.");
@@ -297,42 +296,6 @@ describe("a tap on the plain map", () => {
     expect(moves.some((move) => move.mock.calls.length > 0)).toBe(true);
   });
 
-  it.each([
-    [false, "smooth"],
-    [true, "auto"],
-  ] as const)(
-    "scrolls the card into view as the device prefers (reduced motion %s: %s)",
-    async (reducedMotion, behaviour) => {
-      const scrolled = vi.fn();
-      const original = Element.prototype.scrollIntoView;
-      Element.prototype.scrollIntoView = scrolled;
-      try {
-        const preferences = new FakeDevicePreferences();
-        preferences.set({ reducedMotion });
-        const mounted = await identifyMap(
-          [SAMPLE_FEED_LAYER],
-          (source) =>
-            source.setFeatures(POINTS, [samplePoint("a", { title: "Alpha" })]),
-          { preferences },
-        );
-        await vi.waitFor(() =>
-          expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
-        );
-        mounted.adapter().simulateFeatureTap(POINTS, "a");
-        await sheetSays(mounted.element, "Alpha");
-        const behaviours = scrolled.mock.calls.map(
-          ([options]) => (options as ScrollIntoViewOptions).behavior,
-        );
-        expect(behaviours).toContain(behaviour);
-        expect(behaviours).not.toContain(
-          reducedMotion ? "smooth" : "never-happens",
-        );
-      } finally {
-        Element.prototype.scrollIntoView = original;
-      }
-    },
-  );
-
   it("opens the card of a tapped feature and tells the page, whatever the sheet was doing", async () => {
     const mounted = await identifyMap([SAMPLE_FEED_LAYER], (source) =>
       source.setFeatures(POINTS, [samplePoint("a", { title: "Alpha" })]),
@@ -345,7 +308,7 @@ describe("a tap on the plain map", () => {
     mounted.adapter().simulateFeatureTap(POINTS, "a");
     await sheetSays(mounted.element, "Alpha");
     expect(taps).toHaveBeenCalledTimes(1);
-    await focusInCard(mounted.element);
+    await focusOnCard(mounted.element);
   });
 
   it.each([
@@ -382,7 +345,7 @@ describe("the I key", () => {
     mounted.adapter().setView({ center: { lat: 10, lng: 190 }, zoom: 6 });
     press(await region(mounted.element), "i");
     await sheetSays(mounted.element, "Gauge 4");
-    await focusInCard(mounted.element);
+    await focusOnCard(mounted.element);
     const [request] = asked(mounted);
     expect(request?.at.latlng.lat).toBeCloseTo(10);
     expect(request?.at.latlng.lng).toBeCloseTo(-170);
@@ -415,7 +378,7 @@ describe("the I key", () => {
     press(await region(mounted.element), "i");
     await sheetSays(mounted.element, "Alpha");
     expect(sheetState(mounted.element)).toBe("open");
-    await focusInCard(mounted.element);
+    await focusOnCard(mounted.element);
   });
 
   it("says nothing is at the centre when no layer answers a tap", async () => {
