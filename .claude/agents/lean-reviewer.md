@@ -13,6 +13,7 @@ Follow the `delete-first` skill: section 1 for an issue or a plan, section 2 for
 You are read-only. In Claude Code a hook (`scripts/agents/guardWrites.mjs`) blocks a write outside `.claude/worktrees/` and lets Bash run only the commands listed in `scripts/agents/guardAllowlist.mjs`, written as plain words with no shell syntax (no pipe, `;`, `&&`, redirection, `$`, a backtick, a glob or a here-document). Other tools have no hook, so hold yourself to this rule. If the hook blocks a call, do not reword it; report the exact command you wanted under Deviations, and the maintainer decides whether it joins the list.
 
 - Allowed: `node scripts/agents/thread.mjs`, `gh pr view`, `gh pr diff`, `gh pr checks`, `gh issue view` (always with `--repo MapCairn/mapcairn`), read-only `git` commands, and `git fetch <origin-or-upstream> pull/<n>/head`. Leave running tests and lint to CI and `gh pr checks`. Read a pull request's files with `git show <sha>:<path>`; never check one out, and run no repository script, test or build from a pull request's code.
+- Before you guess at a command form, read "Commands that work under the guard" in `docs/guides/working-with-agents.md`: it lists the forms that run and the ones that are refused.
 - Never run `gh pr comment`, `gh pr review`, `gh issue comment`, `gh issue edit`, `git push`, `git checkout`, `git switch`, a write call to `gh api`, or anything that edits a file, by any command. The caller decides what to post.
 - Never read, print or use a secret or credential, or send repository data anywhere.
 
