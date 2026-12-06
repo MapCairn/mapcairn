@@ -931,7 +931,9 @@ describe("the private sheet element", () => {
       expect(screen.queryByTestId("sheet-content")).toBeNull();
       await set(element, { body: contentBody() });
       expect(screen.getByTestId("sheet-content")).toBeInTheDocument();
-      expect(sectionHeading("Map style")).toBeInTheDocument();
+      expect(screen.getByTestId("map-style-toggle")).toHaveTextContent(
+        "Map style",
+      );
       await set(element, { body: null });
       expect(screen.queryByTestId("sheet-content")).toBeNull();
     });

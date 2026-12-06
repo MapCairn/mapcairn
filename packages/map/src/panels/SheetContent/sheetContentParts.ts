@@ -13,7 +13,7 @@ import type { SheetParts } from "./sheetParts";
 
 /**
  * The parts of the sheet's content, each with what it is drawn from: Settings
- * and Help for the `settings` and `help` sections, and Layers, Map style, Pin
+ * and Help for the `settings` and `help` sections, and Map style, Layers, Pin
  * and Save image for any other section or none. It builds what both
  * groups need whichever it returns, so that one component can draw either.
  * What the parts take from the services comes in as `services`.
