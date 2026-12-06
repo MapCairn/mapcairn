@@ -19,6 +19,7 @@ import {
   creditsOf,
   sheetTitleOf,
 } from "./chromeSlots";
+import type { MapTool } from "./tools";
 
 const services = createFakeServices();
 const { messages } = services;
@@ -179,6 +180,37 @@ describe("chromeSlots, for what the controller says", () => {
       onToggle: CONTROLLER.toggleSettings,
     });
     expect(slots.endStack(chromeState()).onLocate).toBeUndefined();
+  });
+
+  it("marks the place a person chose from the search with the pin, but only on a map that has the pin", () => {
+    const markPlace = vi.fn();
+    const controller = { ...CONTROLLER, markPlace } as unknown as MapController;
+    const result = {
+      id: "ct",
+      label: "Cape Town",
+      centre: { lat: -33.92, lng: 18.42 },
+    };
+
+    const withTool = new Set<MapTool>(["search", "layers"]);
+    const withoutTool = new Set<MapTool>(["search"]);
+
+    chromeSlots(inputs({ controller, tools: withTool })).topStart?.onSelect(
+      result,
+    );
+    expect(markPlace).toHaveBeenCalledExactlyOnceWith(result.centre);
+
+    // The tool decides, not whether layer data was given.
+    markPlace.mockClear();
+    chromeSlots(
+      inputs({ controller, tools: withTool, hasLayers: false }),
+    ).topStart?.onSelect(result);
+    expect(markPlace).toHaveBeenCalledOnce();
+
+    markPlace.mockClear();
+    chromeSlots(
+      inputs({ controller, tools: withoutTool, hasLayers: true }),
+    ).topStart?.onSelect(result);
+    expect(markPlace).not.toHaveBeenCalled();
   });
 
   it("draws a bar of the tools the map names that open a panel or turn a tool on, and none when it names none", () => {

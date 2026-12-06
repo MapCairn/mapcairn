@@ -68,7 +68,7 @@ describe("the private pin section element", () => {
 
     element.hasPin = true;
     await element.updateComplete;
-    const button = screen.getByRole("button", { name: "Show dropped pin" });
+    const button = screen.getByRole("button", { name: "Show pin" });
     expect(button).toBe(screen.getByTestId("show-pin-button"));
     button.click();
 

@@ -242,6 +242,12 @@ export interface MapController {
 
   readonly dropPin: (position: LatLng) => void;
   readonly dropPinAtCentre: () => void;
+  /**
+   * Puts the pin at a place the person chose, such as a search result, so the
+   * map shows what was found. Unlike `dropPin` it opens nothing, moves no focus
+   * and says nothing, because the choice was already announced.
+   */
+  readonly markPlace: (position: LatLng) => void;
   readonly clearPin: () => void;
   /** Shows the card of the pin on the map in place of the panel's content. Does nothing without a pin. */
   readonly showPin: () => void;

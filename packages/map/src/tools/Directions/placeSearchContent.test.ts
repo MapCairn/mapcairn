@@ -11,8 +11,8 @@ describe("placeSearchContent", () => {
     expect(placeSearchContent(new FakeMessageCatalogue())).toEqual({
       heading: "Add a stop by search",
       form: "Search for a stop",
-      input: "Search for a place to add as a stop",
-      placeholder: "Search for a place",
+      input: "Search places to add as a stop",
+      placeholder: "Search places",
       submit: "Search",
       nothingMatched: "Nothing matched that search.",
       errors: {

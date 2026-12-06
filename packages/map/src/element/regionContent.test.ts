@@ -358,7 +358,7 @@ describe("createRegionContent: directions", () => {
     const content = createRegionContent(region, tags, panel(300, ROUTE));
     expect(fit).toHaveBeenCalledWith(expect.anything(), {
       maxZoom: FIT_MAX_ZOOM,
-      padding: { top: 88, right: 332, bottom: 32, left: 80 },
+      padding: { top: 112, right: 356, bottom: 56, left: 104 },
     });
 
     content.update(panel(400, ROUTE));
@@ -367,7 +367,7 @@ describe("createRegionContent: directions", () => {
 
     expect(fit).toHaveBeenLastCalledWith(expect.anything(), {
       maxZoom: FIT_MAX_ZOOM,
-      padding: { top: 88, right: 432, bottom: 32, left: 80 },
+      padding: { top: 112, right: 456, bottom: 56, left: 104 },
     });
   });
 });
