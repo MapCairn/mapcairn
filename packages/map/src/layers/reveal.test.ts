@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   coveredPadding,
   FIT_MAX_ZOOM,
+  fitClearOfChrome,
   fitPadding,
   freeCentre,
   REVEAL_CLEARANCE,
@@ -77,6 +78,25 @@ describe("fitPadding", () => {
       }),
     ).toEqual({ top: 88, right: 80, bottom: 32, left: 32 });
   });
+});
+
+describe("fitClearOfChrome", () => {
+  const BOX = { south: 1, west: 2, north: 3, east: 4 };
+
+  it.each([
+    ["the side panel", DESKTOP, { top: 88, right: 80, bottom: 32, left: 444 }],
+    ["the bottom sheet", PHONE, { top: 88, right: 80, bottom: 454, left: 32 }],
+  ])(
+    "fits a box clear of %s and no closer than street level",
+    (_name, geometry, padding) => {
+      const fitBounds = vi.fn();
+
+      fitClearOfChrome({ fitBounds }, BOX, geometry);
+
+      expect(fitBounds).toHaveBeenCalledTimes(1);
+      expect(fitBounds).toHaveBeenCalledWith(BOX, { maxZoom: 16, padding });
+    },
+  );
 });
 
 describe("coveredPadding", () => {

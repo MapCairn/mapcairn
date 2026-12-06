@@ -200,6 +200,8 @@ export function mountMapCairn(
       layers: () => layersReader.read(READ_LANGUAGE),
       basemaps: valid.basemaps,
       settings: services.settings,
+      draw: sessions.draw,
+      showBox: (bounds) => map.fitTo(bounds),
       locate: sessions.locate,
       announce: sessions.announce,
       messages: () => activeMessages(services, messageStore.getState()),

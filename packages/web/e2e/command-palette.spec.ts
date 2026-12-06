@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { encodeShapes } from "@mapcairn/core";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
@@ -125,6 +126,46 @@ test.describe("the Commands button", () => {
     const popup = await opened;
     expect(popup.url()).toContain("github.com");
     expect(await popup.evaluate(() => window.opener)).toBeNull();
+  });
+});
+
+test.describe("a drawn shape in the palette", () => {
+  test.use({ fastCredits: true, reducedMotion: "reduce" });
+
+  test("is found by its name, and Enter opens Draw on it", async ({
+    page,
+    mapPage,
+  }) => {
+    // A shared link's shapes are loaded with Draw closed.
+    const shapes = encodeShapes([
+      {
+        id: "shape-1",
+        kind: "polygon",
+        label: "Area 1",
+        done: true,
+        vertices: [
+          { lat: 48.8566, lng: 2.3522 },
+          { lat: 48.8566, lng: 2.3562 },
+          { lat: 48.8596, lng: 2.3542 },
+        ],
+      },
+    ]);
+    await mapPage.goto(`#map=15.00/48.85660/2.35220&shapes=${shapes}`);
+    await expect(mapPage.drawToolbar).toHaveCount(0);
+
+    await mapPage.commandsButton.click();
+    await page.getByTestId("palette-input").fill("area 1");
+    // The Search row is there too, and is not the one Enter must pick.
+    const option = page
+      .getByTestId("palette-option")
+      .filter({ hasText: /^Area 1/ });
+    await expect(option).toHaveCount(1);
+    await expect(option).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByTestId("palette")).toBeHidden();
+    await expect(mapPage.drawToolbar).toBeVisible();
+    await expect(mapPage.drawStatus).toHaveText("Area 1");
   });
 });
 

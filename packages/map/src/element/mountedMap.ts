@@ -3,6 +3,7 @@
 import {
   type BasemapCatalogue,
   type BasemapDefinition,
+  type Bounds,
   BUILT_IN_BASEMAP_CATALOGUE,
   type DevicePreferencesValue,
   DRAW_KEY_HELP,
@@ -38,6 +39,7 @@ import type { FeatureSelectionState } from "../layers";
 import type { DataLayers } from "../layers/dataLayers";
 import { createDataLayersReader } from "../layers/dataLayersReader";
 import { createFeatureSelectionReader } from "../layers/featureSelectionReader";
+import { fitClearOfChrome } from "../layers/reveal";
 import { DEFAULT_FORMATTERS } from "../layers/selectionSession";
 import { privateElements } from "../lit/privateElements";
 import {
@@ -134,6 +136,8 @@ export interface MountedMapInputs {
 
 /** One mounted map's interface, held by plain code. */
 export interface MountedMap {
+  /** Shows a box on the map, clear of the sheet, the side panel and the bar. Does nothing while the engine is not there. */
+  readonly fitTo: (bounds: Bounds) => void;
   /** Shows the command palette. Does nothing until the interface is drawn, or after it is taken down. */
   readonly openPalette: () => void;
   /** Takes everything down: the interface, what it follows and the live regions. */
@@ -786,6 +790,15 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   }
 
   return {
+    fitTo: (bounds) => {
+      const adapter = lastMap?.adapter;
+      if (!destroyed && adapter) {
+        fitClearOfChrome(adapter, bounds, {
+          ...chromeGeometryOf(chromeSession.getState()),
+          direction: pageReadingDirection.getSnapshot(),
+        });
+      }
+    },
     openPalette: () => {
       if (!destroyed) {
         palette?.open();
