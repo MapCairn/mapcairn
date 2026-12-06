@@ -229,6 +229,30 @@ The older shell rules (`guardCommands.mjs`, with `guardGit.mjs` and `guardGh.mjs
 
 A refused command gets a message that names `scripts/agents/guardAllowlist.mjs` and tells the reviewer to name the exact command under Deviations in its report, without rewording it. The maintainer decides whether it joins the list. A new entry names the command, its options with a check on each value, where it may run and whether only `test-reviewer` may run it, and comes with a test in `packages/core/src/lint/guardAllowlist.test.ts` that it is allowed and that its risky neighbours are not.
 
+### Commands that work under the guard
+
+Each form below is read from `guardAllowlist.mjs` (the first layer; the second layer can still add a refusal). Write a command as plain words in one call, from the project folder.
+
+Allowed:
+
+- `git grep -n -F <string> <sha>` (the pattern first, then the revision; add `-- <path>` to narrow it)
+- `git show <sha>:<path>`
+- `git diff <sha> <sha> -- <one path>`
+- `git ls-tree -r --name-only <sha> -- <path>`
+- `gh pr diff <n> --repo MapCairn/mapcairn` (also `--name-only`, `--patch`), and `gh pr view`, `gh issue view` (also `--json <fields>`, `--comments`) and `gh pr checks` (also `--json <fields>`, `--required`) in the same form; `--repo` is required
+- `node scripts/agents/thread.mjs pr <n>`
+- `grep -rn <pattern> <path>` and `rg <pattern> <path>`, with the pattern and at least one path
+- `test-reviewer` only, in its worktree: `cd .claude/worktrees/review-<n> && npx --no-install vitest run <file>`, after `npm ci --ignore-scripts` there
+
+Refused, so do not try them:
+
+- `git -C <folder>`, `git grep -E` (use `-F`, or `grep` for a pattern), `git ls-tree` with two revisions (one revision, then paths after `--`), and every other option the allowlist does not name.
+- `gh` with `--jq` or `-q` (use `--json <fields>` and read the JSON), `gh pr view` without `--repo MapCairn/mapcairn`, and `gh api` other than the contents read.
+- A backslash outside single quotes, and `*`, `?`, `[`, `~`, `^`, `$`, `;`, `|`, `<`, `>` and a backtick outside quotes. Write a revision as a full sha instead of `HEAD~1` or `main^`. Single-quoted text is read as plain text, but the second layer can still refuse it.
+- `rm`, `npm run`, `npm exec`, and `npm ci` or `npx` outside `test-reviewer`'s worktree.
+
+Only `test-reviewer` edits code, and only inside its worktree. It puts any temporary test in one clearly named file (`tmpKill.test.ts`) and gives the file's path in its report, so that its caller removes it; `git worktree remove` refuses a worktree that holds an untracked file, and no reviewer runs `rm`. A reviewer whose command is refused stops that line of work and names the command under Deviations.
+
 ### What the guard does not stop
 
 The guard is a tripwire for tools that run hooks, not a sandbox:
