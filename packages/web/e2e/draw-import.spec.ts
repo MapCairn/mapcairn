@@ -377,10 +377,10 @@ test.describe("draw import", () => {
       buffer: Buffer.from("Bring a torch."),
     });
     await expect(page.getByTestId("shapes-import-feedback")).toContainText(
-      "This is not GeoJSON, GPX, KML, WKT or a CSV of shapes from this map.",
+      "Not a readable shape file. Use GeoJSON, GPX, KML, WKT or CSV.",
     );
     await expect(mapPage.assertiveAnnouncer).toContainText(
-      "This is not GeoJSON",
+      "Not a readable shape file",
     );
     await expect(mapPage.drawShapes).toHaveCount(0);
   });

@@ -910,7 +910,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "host.about.product": "Oor MapCairn, die SDK agter hierdie kaart",
   "host.map.noScript": "Die kaart het JavaScript nodig.",
   "host.map.summary":
-    "Die MapCairn-speelgrond is 'n interaktiewe kaart wat met die MapCairn-SDK gebou is. Soek plekke of koördinate, meet afstande en oppervlaktes, teken en voer vorms uit, vergelyk basiskaarte en skakel oop datalae aan.",
+    "Die MapCairn-speelgrond is 'n interaktiewe kaart wat met die MapCairn-SDK gebou is. Soek plekke of koördinate, teken, meet en voer vorms uit, vergelyk basiskaarte en skakel oop datalae aan.",
   // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
   "app.sheetTitle.layers": "Lae",
   "panels.mapStyle.title": "Kaartstyl",

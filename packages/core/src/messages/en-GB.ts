@@ -893,7 +893,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "host.about.product": "About MapCairn, the SDK behind this map",
   "host.map.noScript": "The map needs JavaScript.",
   "host.map.summary":
-    "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, measure distances and areas, draw and export shapes, compare basemaps and turn on open data layers.",
+    "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, draw, measure and export shapes, compare basemaps and turn on open data layers.",
   // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
   "app.sheetTitle.layers": "Layers",
   "panels.mapStyle.title": "Map style",

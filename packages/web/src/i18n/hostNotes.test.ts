@@ -79,6 +79,13 @@ describe("the host's privacy notes", () => {
     );
   });
 
+  it("say what the routing note sends and to whom", () => {
+    const routing = EN_GB_CATALOGUE["host.notes.routing"];
+    expect(routing).toMatch(/FOSSGIS[\s\S]*Valhalla/);
+    expect(routing).toMatch(/IP address/);
+    expect(routing).toMatch(/referrer/);
+  });
+
   it("say in the search help that typed coordinates are not sent", () => {
     expect(SEARCH_HELP).toMatch(/UTM and MGRS/);
     expect(SEARCH_HELP).toMatch(/not sent/);

@@ -145,7 +145,7 @@ test.describe("the About block in Help", () => {
       await expect(
         about.getByRole("heading", { name: "Oor", level: 4 }),
       ).toBeVisible();
-      await expect(about).toContainText("oopbronsagteware");
+      await expect(about).toContainText("Oopbronsagteware");
       await expect(about).toContainText("Apache-2.0");
       await expect(
         about.getByRole("link", { name: /Kyk na die bronkode en lisensie/ }),
