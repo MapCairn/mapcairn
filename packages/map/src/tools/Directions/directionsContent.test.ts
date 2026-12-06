@@ -162,7 +162,8 @@ describe("stopsContent", () => {
       hasPin: false,
     });
     expect(content.heading).toBe("Stops");
-    expect(content.hint).toMatch(/Tap the map to add a stop/);
+    expect(content.hint).toBe("Tap the map to add a stop.");
+    expect(content.hint).not.toContain(content.addAtCentre);
     expect(content.addAtCentre).toBe("Add stop at map centre");
     expect(content.rows).toEqual(stopRows(messages, STOPS));
   });

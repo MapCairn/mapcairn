@@ -34,6 +34,9 @@ export function createPin(
       openCard();
       announce(announcePinDropped(at));
     },
+    place: (at: LatLng): void => {
+      position = at;
+    },
     show: (): void => {
       if (position !== null) {
         openCard();
