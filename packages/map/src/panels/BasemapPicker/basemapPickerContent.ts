@@ -35,6 +35,10 @@ export interface MapShapeField {
 
 /** What the basemap picker shows, in the active language. */
 export interface BasemapPickerContent {
+  /** The name of the Map style row, which is the summary's label. */
+  readonly title: string;
+  /** The name of the basemap shown, at the end of the summary: what the map looks like now. */
+  readonly summary: string;
   /** The name of the radio group. */
   readonly groupLabel: string;
   /** The note inside the label of an unavailable basemap. */
@@ -63,8 +67,11 @@ export function basemapPickerContent(
   value: string,
   unavailable: ReadonlySet<string>,
 ): BasemapPickerContent {
-  const shownId = catalogue.resolve(value).id;
+  const shown = catalogue.resolve(value);
+  const shownId = shown.id;
   return {
+    title: messages.t("panels.mapStyle.title", {}),
+    summary: resolveText(messages, shown.name),
     groupLabel: messages.t("panels.basemap.groupLabel", {}),
     unavailableNote: messages.t("panels.basemap.unavailable", {}),
     tryAgain: messages.t("panels.basemap.tryAgain", {}),

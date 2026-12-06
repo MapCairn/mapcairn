@@ -50,6 +50,7 @@ export function createBasemapBinding(): PartBinding<
   return {
     draw(picker, inputs, { headingId, messages, announce }) {
       const { catalogue, value, unavailable, onChange } = inputs;
+      picker.headingId = headingId;
       picker.groupName = `${headingId}-group`;
       picker.content = memo([messages, catalogue, value, unavailable], () =>
         basemapPickerContent(messages, catalogue, value, unavailable),

@@ -39,7 +39,7 @@ describe("basemapPickerContent", () => {
     expect(content.tryAgain).toBe("again-word");
   });
 
-  it("asks the catalogue for those three keys and the Map shape words, and no others, when no name is keyed", () => {
+  it("asks the catalogue for those three keys, the Map style title and the Map shape words, and no others, when no name is keyed", () => {
     const asked = new FakeMessageCatalogue();
 
     basemapPickerContent(
@@ -53,10 +53,29 @@ describe("basemapPickerContent", () => {
       "panels.basemap.groupLabel",
       "panels.basemap.tryAgain",
       "panels.basemap.unavailable",
+      "panels.mapStyle.title",
       "settings.mapShape.flat",
       "settings.mapShape.globe",
       "settings.mapShape.label",
     ]);
+  });
+
+  it("titles the Map style row and sums it up with the name of the basemap shown", () => {
+    const content = basemapPickerContent(messages, builtIn, "liberty", none);
+
+    expect(content.title).toBe("Map style");
+    expect(content.summary).toBe("Liberty");
+  });
+
+  it("sums an id it does not hold up as the default basemap, by name", () => {
+    const fallback = builtIn.resolve("nowhere");
+    const content = basemapPickerContent(messages, builtIn, "nowhere", none);
+
+    expect(content.summary).toBe(
+      content.tiles.find((tile) => tile.id === fallback.id)?.name,
+    );
+    expect(content.summary).not.toBe("");
+    expect(content.summary).not.toBe("nowhere");
   });
 
   it("offers the Map shape choices, flat then globe, in the active language", () => {

@@ -193,14 +193,14 @@ export class LayersSectionElement extends SectionElement {
         index === 0 ? this.headingId : undefined,
       ),
     }));
-    return html`${
-      content.intro === null
-        ? nothing
-        : html`<p class=${styles.intro}>${content.intro}</p>`
-    }${this.#catalogueStatus(drawing)}${
+    return html`${this.#catalogueStatus(drawing)}${
       this.showTurnOffAll && drawing.layers.layers.length > 0
         ? this.#turnOffAll(drawing, content.enabledIds)
         : nothing
+    }${
+      content.intro === null
+        ? nothing
+        : html`<p class=${styles.intro}>${content.intro}</p>`
     }${
       content.identifyCap === null
         ? nothing

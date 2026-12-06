@@ -5,7 +5,7 @@ import { html, nothing, type PropertyDeclarations } from "lit";
 import { live } from "lit/directives/live.js";
 import { ref } from "lit/directives/ref.js";
 import { drawIcon } from "../../lit/drawIcon";
-import { CHECK_ICON } from "../../lit/icons.generated";
+import { CARET_DOWN_ICON, CHECK_ICON } from "../../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { icon } from "../../ui/Icon/Icon.css";
@@ -15,6 +15,7 @@ import {
   type SegmentedControlElement,
 } from "../../ui/SegmentedControl/SegmentedControlElement";
 import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
+import { section as sectionBlock } from "../Section/Section.css";
 import {
   badge,
   badgeIcon,
@@ -34,19 +35,22 @@ import type {
   BasemapPickerContent,
   BasemapTileContent,
 } from "./basemapPickerContent";
+import * as mapStyle from "./MapStyleRow.css";
 
 /** Intrinsic size of a basemap preview, in CSS pixels. Reserves the space before load. */
 const THUMB_WIDTH = 160;
 const THUMB_HEIGHT = 120;
 
 /**
- * The basemap picker, drawn as a private element: a radio group of tiles, each
- * a native radio inside a label, and, while any basemap is marked unavailable,
- * a "Try again" button under the group, then the Map shape field (flat or
- * globe) that belongs to the same Map style section. It holds no copy and
- * knows no catalogue: `content` says what every tile and the shape field show,
- * in the active language, and the parent is told what a person did by the
- * `choose`, `keep`, `retry` and `setProjection` callbacks.
+ * The Map style section, drawn as a private element, in three lines. The first
+ * is a disclosure row, collapsed by default, whose summary names the basemap
+ * shown and whose body is a radio group of tiles, each a native radio inside a
+ * label. Under it, while any basemap is marked unavailable, a note and a "Try
+ * again" button, outside the disclosure so a closed row never hides them. Then
+ * the Map shape field (flat or globe), also outside it, always in view. The
+ * element holds no copy and knows no catalogue: `content` says what every
+ * line shows, in the active language, and the parent is told what a person did
+ * by the `choose`, `keep`, `retry` and `setProjection` callbacks.
  *
  * @remarks Native radios give one tab stop for the group and arrow keys that
  *   move and select in one step. The radio is drawn with `live()` and the
@@ -57,6 +61,8 @@ export class BasemapPickerElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
     content: { attribute: false },
     groupName: { attribute: false },
+    headingId: { attribute: false },
+    open: { attribute: false },
     projection: { attribute: false },
     direction: { attribute: false },
     failedPreviews: { state: true },
@@ -66,6 +72,16 @@ export class BasemapPickerElement extends PrivateElement {
   declare content: BasemapPickerContent;
   /** The `name` shared by the radios, which makes them one native group. Unique on the page. */
   declare groupName: string;
+  /** The id of the row's summary, which the sheet moves focus to. Unique on the page. */
+  declare headingId: string;
+  /**
+   * Whether the Map style row is open. It starts closed; a person's press, or
+   * the sheet being asked for the basemap section, changes it, and a draw with
+   * new content leaves it as it is. It is bound as an attribute, never forced
+   * on the element with `live()`: the browser reports a toggle after the row
+   * has opened, and a draw in between must not shut it.
+   */
+  declare open: boolean;
   /** The chosen map shape. */
   declare projection: MapProjection;
   /** The page's reading direction, which the Map shape arrow keys follow. */
@@ -90,6 +106,8 @@ export class BasemapPickerElement extends PrivateElement {
   constructor() {
     super();
     this.content = {
+      title: "",
+      summary: "",
       groupLabel: "",
       unavailableNote: "",
       tryAgain: "",
@@ -98,6 +116,8 @@ export class BasemapPickerElement extends PrivateElement {
       shape: { label: "", options: [] },
     };
     this.groupName = "";
+    this.headingId = "";
+    this.open = false;
     this.projection = "flat";
     this.direction = "ltr";
     this.failedPreviews = new Set();
@@ -146,10 +166,18 @@ export class BasemapPickerElement extends PrivateElement {
   }
 
   // Clearing the marks removes the button, so focus moves to the chosen radio
-  // instead of being lost with it.
+  // instead of being lost with it, or to the summary while the row is closed
+  // and the radio cannot take it.
   private tryAgain(): void {
     this.retry?.();
-    this.querySelector<HTMLInputElement>("input:checked")?.focus();
+    const target = this.open
+      ? this.querySelector<HTMLInputElement>("input:checked")
+      : this.querySelector<HTMLElement>("summary");
+    target?.focus();
+  }
+
+  private toggled(event: Event): void {
+    this.open = (event.target as HTMLDetailsElement).open;
   }
 
   private failPreview(address: string): void {
@@ -221,17 +249,29 @@ export class BasemapPickerElement extends PrivateElement {
   }
 
   protected override render(): unknown {
-    return html`<div
-        role="radiogroup"
-        aria-label=${this.content.groupLabel}
-        class=${grid}
-        data-testid="basemap-picker"
+    return html`<div class=${sectionBlock} data-testid="sheet-section-basemap">
+      <details
+        class=${mapStyle.row}
+        ?open=${this.open}
+        @toggle=${(event: Event) => this.toggled(event)}
       >
-        ${this.content.tiles.map((item) => this.tileTemplate(item))}
-      </div>
+        <summary id=${this.headingId} class=${mapStyle.summary} data-testid="map-style-toggle"
+          ><span class=${mapStyle.label}>${this.content.title}</span
+          ><span class=${mapStyle.value}>${this.content.summary}</span>${drawIcon(CARET_DOWN_ICON, `${icon} ${mapStyle.caret}`)}</summary
+        >
+        <div
+          role="radiogroup"
+          aria-label=${this.content.groupLabel}
+          class=${grid}
+          data-testid="basemap-picker"
+        >
+          ${this.content.tiles.map((item) => this.tileTemplate(item))}
+        </div>
+      </details>
       ${
         this.content.offerRetry
           ? html`<div class=${retry}>
+              <p class=${dataNote}>${this.content.unavailableNote}</p>
               ${buttonTemplate({
                 variant: "quiet",
                 label: this.content.tryAgain,
@@ -243,7 +283,8 @@ export class BasemapPickerElement extends PrivateElement {
       }
       <div class=${shapeField}>
         <p class=${shapeLabel} aria-hidden="true">${this.content.shape.label}</p>${this.#shape}
-      </div>`;
+      </div>
+    </div>`;
   }
 }
 

@@ -42,11 +42,15 @@ interface PickerOptions {
   readonly retry?: () => void;
   readonly projection?: "flat" | "globe";
   readonly setProjection?: (projection: "flat" | "globe") => void;
+  /** Whether the Map style row is open. Open by default, so the tiles can be read. */
+  readonly open?: boolean;
 }
 
 function makePicker(options: PickerOptions = {}): BasemapPickerElement {
   const element = document.createElement(tags.basemap) as BasemapPickerElement;
   element.groupName = "basemap-group";
+  element.headingId = "map-style";
+  element.open = options.open ?? true;
   element.content = basemapPickerContent(
     messages,
     options.catalogue ?? BUILT_IN,
@@ -244,6 +248,137 @@ describe("the private basemap picker element", () => {
     });
   });
 
+  describe("the Map style row", () => {
+    const row = (element: Element) =>
+      element.querySelector("details") as HTMLDetailsElement;
+    const summary = (element: Element) =>
+      element.querySelector("summary") as HTMLElement;
+
+    /** Presses the summary and waits for the toggle event the browser fires after it. */
+    async function press(element: BasemapPickerElement): Promise<void> {
+      const toggled = new Promise((resolve) =>
+        row(element).addEventListener("toggle", resolve, { once: true }),
+      );
+      summary(element).click();
+      await toggled;
+      await element.updateComplete;
+    }
+
+    it("is one collapsed row until it is opened, and names the basemap shown, not the shape", async () => {
+      const element = await mountPicker({ open: false, value: "liberty" });
+
+      expect(row(element).open).toBe(false);
+      expect(summary(element)).toHaveTextContent("Map style");
+      expect(summary(element)).toHaveTextContent("Liberty");
+      expect(summary(element)).not.toHaveTextContent("Flat");
+      expect(summary(element).id).toBe("map-style");
+      expect(screen.getByTestId("sheet-section-basemap")).toBeInTheDocument();
+    });
+
+    it("keeps the tiles in the page while collapsed, so they keep their state, and the shape control out of the disclosure", async () => {
+      const element = await mountPicker({ open: false });
+
+      const group = screen.getByTestId("basemap-picker");
+      expect(row(element).contains(group)).toBe(true);
+      expect(
+        row(element).contains(screen.getByTestId("projection-option")),
+      ).toBe(false);
+      expect(
+        screen.getByRole("radiogroup", { name: "Map shape" }),
+      ).toBeVisible();
+      await press(element);
+      expect(screen.getByTestId("basemap-picker")).toBe(group);
+    });
+
+    it("follows the basemap shown in its summary", async () => {
+      const element = await mountPicker({ open: false, value: "liberty" });
+
+      element.content = basemapPickerContent(
+        messages,
+        BUILT_IN,
+        "positron",
+        new Set(),
+      );
+      await element.updateComplete;
+
+      expect(summary(element)).toHaveTextContent("Positron");
+    });
+
+    it("opens when pressed and stays as the person left it when the content draws again, open or closed", async () => {
+      const element = await mountPicker({ open: false });
+
+      await press(element);
+      expect(row(element).open).toBe(true);
+      element.content = basemapPickerContent(
+        messages,
+        BUILT_IN,
+        "liberty",
+        new Set(),
+      );
+      await element.updateComplete;
+      expect(row(element).open).toBe(true);
+
+      await press(element);
+      element.content = basemapPickerContent(
+        messages,
+        BUILT_IN,
+        "positron",
+        new Set(),
+      );
+      await element.updateComplete;
+      expect(row(element).open).toBe(false);
+    });
+
+    it("is not shut by a draw that comes before the browser reports the row opened", async () => {
+      const element = await mountPicker({ open: false });
+
+      // The browser reports a toggle in a task of its own, after this draw.
+      row(element).open = true;
+      element.content = basemapPickerContent(
+        messages,
+        BUILT_IN,
+        "liberty",
+        new Set(),
+      );
+      await element.updateComplete;
+
+      expect(row(element).open).toBe(true);
+    });
+
+    it("is not held open by a failing basemap: it closes when pressed, and the note and Try again stay in view", async () => {
+      const element = await mountPicker({ unavailable: ["osm"] });
+
+      await press(element);
+
+      expect(row(element).open).toBe(false);
+      expect(
+        row(element).contains(
+          screen.getByRole("button", { name: "Try again" }),
+        ),
+      ).toBe(false);
+      expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+      const outside = screen
+        .getAllByText("Not available right now")
+        .filter((note) => !row(element).contains(note));
+      expect(outside).toHaveLength(1);
+      expect(outside[0]).toBeVisible();
+    });
+
+    it("moves focus to the summary, not to a hidden radio, when Try again is pressed while the row is closed", async () => {
+      const retry = vi.fn();
+      const element = await mountPicker({
+        open: false,
+        unavailable: ["osm"],
+        retry,
+      });
+
+      screen.getByRole("button", { name: "Try again" }).click();
+
+      expect(retry).toHaveBeenCalledOnce();
+      expect(summary(element)).toHaveFocus();
+    });
+  });
+
   describe("previews", () => {
     it("gives each preview an empty alt, intrinsic size, lazy loading and no style", async () => {
       await mountPicker({ catalogue: PREVIEWED_CATALOGUE });
@@ -389,7 +524,8 @@ describe("the private basemap picker element", () => {
           .getAllByRole("radio")
           .filter((item) => item.hasAttribute("disabled")),
       ).toEqual([streets()]);
-      expect(screen.getAllByText("Not available right now")).toHaveLength(1);
+      // Once on the tile, and once outside the row with Try again.
+      expect(screen.getAllByText("Not available right now")).toHaveLength(2);
     });
 
     it("keeps the selected basemap enabled, so the group stays reachable, and still says it is unavailable", async () => {
@@ -507,7 +643,7 @@ describe("the private basemap picker element", () => {
     await mountElement(element);
 
     expect(screen.getByRole("radiogroup", { name: "Kaart" })).toBeVisible();
-    expect(screen.getByText("Nie nou beskikbaar nie")).toBeVisible();
+    expect(screen.getAllByText("Nie nou beskikbaar nie")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Probeer weer" })).toBeVisible();
   });
 
