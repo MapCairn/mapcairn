@@ -86,7 +86,7 @@ async function mounted(
         }),
       },
     },
-    { tools: ["map-options", "settings", "search"], ...options },
+    { tools: ["layers", "settings", "search"], ...options },
   );
   await drawn(handle);
   return { element, settings };

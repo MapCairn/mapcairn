@@ -40,8 +40,6 @@ export interface SurfacesView {
   readonly mapOptionsOpen: boolean;
   /** The Settings sheet is the open surface. */
   readonly settingsOpen: boolean;
-  /** Measuring is the open surface, so a click on the map adds a point. */
-  readonly measuring: boolean;
   /** Drawing is the open surface, so a click on the map draws or selects. */
   readonly drawing: boolean;
   /** Directions is the open surface, so a click on the map adds a stop. */
@@ -138,7 +136,6 @@ export function createSurfaces() {
         sheetModal: modal && sheetOpen,
         mapOptionsOpen: ownSheet && group === "map-options",
         settingsOpen: ownSheet && group === "settings",
-        measuring: kind === "measure",
         drawing: kind === "draw",
         directionsOpen: kind === "directions",
       };

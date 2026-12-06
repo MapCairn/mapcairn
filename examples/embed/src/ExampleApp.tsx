@@ -18,7 +18,7 @@ const NOTES = {
     "This example runs on the SDK's scripted fakes. Search looks only at a short list of invented places held in the page, and nothing is sent to any service.",
 };
 /** What each map shows. Zoom, the compass, the credits and the scale are always there. */
-const TOOLS = "search map-options measure locate settings";
+const TOOLS = "search layers draw locate settings";
 const START = { latitude: 57.05, longitude: -3.65, zoom: 11 };
 
 /**

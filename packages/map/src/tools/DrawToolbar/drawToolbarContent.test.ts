@@ -42,13 +42,16 @@ describe("drawToolbarContent", () => {
       label: "Draw",
       shapeToDraw: "Shape to draw",
       modes: [
-        { value: "point", label: "Point" },
         { value: "line", label: "Line" },
-        { value: "polygon", label: "Polygon" },
+        { value: "polygon", label: "Area" },
         { value: "circle", label: "Circle" },
+        { value: "point", label: "Point" },
       ],
       addPoint: "Add point at map centre",
       movePoint: "Move point to map centre",
+      addPointLabel: "Add point",
+      movePointLabel: "Move point",
+      shapesLabel: "Shapes",
       undo: "Undo",
       redo: "Redo",
       cancelShape: "Cancel shape",
@@ -58,7 +61,11 @@ describe("drawToolbarContent", () => {
       done: "Done",
       previousPoint: "Previous point",
       nextPoint: "Next point",
-      insertPoint: "Add point after this one at map centre",
+      insertPoint: "Add after this point, at the map centre",
+      insertPointLabel: "Add after",
+      selectPointFirst: "Select a point first",
+      atFewestPoints:
+        "This is the fewest points: a line needs two and an area three",
       removePoint: "Remove point",
       smallerRadius: "Smaller radius",
       largerRadius: "Larger radius",
@@ -67,7 +74,7 @@ describe("drawToolbarContent", () => {
         point: "Tap the map to place a point, or use Add point at map centre.",
         line: "Tap the map to add points, then Finish. Or use Add point at map centre.",
         polygon:
-          "Tap the map to add corners, then Finish. Or use Add point at map centre.",
+          "Tap the map to add the corners of the area, then Finish. Or use Add point at map centre.",
         circle:
           "Tap the centre, then a second point to set the radius. Or use Add point at map centre.",
       },
@@ -111,10 +118,10 @@ describe("drawToolbarContent", () => {
     expect(content.label).toBe("Teken");
     expect(content.shapeToDraw).toBe("Vorm");
     expect(content.modes.map((mode) => mode.label)).toEqual([
-      "Punt",
       "Lyn",
       "Veelhoek",
       "Sirkel",
+      "Punt",
     ]);
     expect(content.addPoint).toBe("Voeg punt by");
     expect(content.movePoint).toBe("Skuif punt");

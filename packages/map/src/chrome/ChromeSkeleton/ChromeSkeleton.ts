@@ -10,7 +10,6 @@ import {
   PATH_ICON,
   PLUS_ICON,
   POLYGON_ICON,
-  RULER_ICON,
   STACK_ICON,
 } from "../../lit/icons.generated";
 import * as searchPill from "../../tools/SearchPill/SearchPill.css";
@@ -36,8 +35,6 @@ export interface EndStackSkeletonCopy {
   readonly controls: string;
   /** The Map options button's name. */
   readonly mapOptions: string;
-  /** The Measure button's name. */
-  readonly measure: string;
   /** The Directions button's name, used only when the skeleton draws it. */
   readonly directions: string;
   /** The Draw shapes button's name, used only when the skeleton draws it. */
@@ -46,6 +43,13 @@ export interface EndStackSkeletonCopy {
   readonly locate: string;
   /** The Settings button's name. */
   readonly settings: string;
+  /**
+   * The name the Measure button had. The skeleton draws no such button, so it
+   * is ignored.
+   *
+   * @deprecated The map measures in Draw. The field is ignored, and is removed in a later release; delete it from the copy.
+   */
+  readonly measure?: string;
   /** The name of the group of zoom buttons. */
   readonly zoomControls: string;
   /** The Zoom in button's name. */
@@ -82,7 +86,6 @@ export function chromeSkeletonCopy({
     endStack: {
       controls: t("chrome.endStack.controls", {}),
       mapOptions: t("chrome.endStack.mapOptions", {}),
-      measure: t("chrome.endStack.measure", {}),
       directions: t("chrome.endStack.directions", {}),
       draw: t("chrome.endStack.draw", {}),
       locate: t("chrome.endStack.locate", {}),
@@ -264,7 +267,6 @@ function endStackHtml(
 ): string {
   const controls = [
     buttonHtml({ label: copy.mapOptions, icon: STACK_ICON }),
-    buttonHtml({ label: copy.measure, icon: RULER_ICON }),
     ...(directions
       ? [buttonHtml({ label: copy.directions, icon: PATH_ICON })]
       : []),

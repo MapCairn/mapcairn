@@ -34,7 +34,7 @@ function tabOrder(mapPage: MapPage): Locator[] {
     mapPage.searchInput,
     mapPage.searchSubmit,
     mapPage.mapOptionsButton,
-    mapPage.measureButton,
+    mapPage.drawButton,
     mapPage.locateButton,
     mapPage.settingsButton,
     mapPage.zoomInButton,
@@ -193,7 +193,7 @@ test.describe("the browser route, keyboard walk @a11y", () => {
             }
           });
 
-          test("the search and the measure tool work from the keyboard @a11y", async ({
+          test("the search and the draw tool work from the keyboard @a11y", async ({
             page,
           }) => {
             const mapPage = await openRoute(page, {
@@ -209,13 +209,13 @@ test.describe("the browser route, keyboard walk @a11y", () => {
             await page.keyboard.press("Escape");
             await expect(mapPage.searchPanel).toBeHidden();
 
-            await mapPage.measureButton.focus();
+            await mapPage.drawButton.focus();
             await page.keyboard.press("Enter");
-            await expect(mapPage.measureToolbar).toBeVisible();
-            await mapPage.measureDone.focus();
+            await expect(mapPage.drawToolbar).toBeVisible();
+            await mapPage.drawPrimary.focus();
             await page.keyboard.press("Enter");
-            await expect(mapPage.measureToolbar).toHaveCount(0);
-            await expect(mapPage.measureButton).toBeFocused();
+            await expect(mapPage.drawToolbar).toHaveCount(0);
+            await expect(mapPage.drawButton).toBeFocused();
           });
 
           test("a segmented control in Settings follows the page's reading direction @a11y", async ({

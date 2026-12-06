@@ -142,21 +142,19 @@ async function startDrawing(mounted: Mounted): Promise<HTMLElement> {
 async function drawTwoPoints(mounted: Mounted): Promise<void> {
   await startDrawing(mounted);
   mounted.adapter().simulateClick({ lat: 1, lng: 1 });
-  await says(mounted.element, "draw-status", "Polygon 1, 1 point");
+  await says(mounted.element, "draw-status", "Line 1, 1 point");
   mounted.adapter().simulateClick({ lat: 1, lng: 2 });
-  await says(mounted.element, "draw-status", "Polygon 1, 2 points");
+  await says(mounted.element, "draw-status", "Line 1, 2 points");
 }
 
 /** Draws a finished point, which is selected and has a handle. */
 async function drawAPoint(mounted: Mounted): Promise<void> {
   await startDrawing(mounted);
-  (await testId(mounted.element, "draw-mode"))
-    .querySelector<HTMLElement>('[role="radio"]')
-    ?.click();
+  (await testId(mounted.element, "draw-mode-point")).click();
   await vi.waitFor(() =>
     expect(
       mounted.element
-        .querySelector('[data-testid="draw-mode"] [role="radio"]')
+        .querySelector('[data-testid="draw-mode-point"]')
         ?.getAttribute("aria-checked"),
     ).toBe("true"),
   );
@@ -166,8 +164,8 @@ async function drawAPoint(mounted: Mounted): Promise<void> {
 
 describe("the draw tool on a mounted map", () => {
   it("is not there when the tool is not named", async () => {
-    const { element } = await drawnMap({ tools: ["measure"] });
-    await button(element, "Measure distance and area");
+    const { element } = await drawnMap({ tools: ["settings"] });
+    await button(element, "Settings");
     expect(
       element.querySelector('button[aria-label="Draw shapes"]'),
     ).toBeNull();
@@ -246,7 +244,7 @@ describe("the draw tool on a mounted map", () => {
     await startDrawing(mounted);
     const map = await region(mounted.element);
     expect(press(map, " ").defaultPrevented).toBe(true);
-    await says(mounted.element, "draw-status", "Polygon 1, 1 point");
+    await says(mounted.element, "draw-status", "Line 1, 1 point");
     press(map, "Escape");
     await says(mounted.element, "draw-status", "Nothing drawn yet");
     expect(mounted.element.querySelector(TOOLBAR)).not.toBeNull();
@@ -270,6 +268,30 @@ describe("the draw tool on a mounted map", () => {
     press(await testId(mounted.element, "draw-done"), "Escape");
     await gone(mounted.element, TOOLBAR);
     await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it("keeps focus in the toolbar when Escape from a point button deselects the point", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await startDrawing(mounted);
+    for (const lng of [1, 2, 3]) {
+      mounted.adapter().simulateClick({ lat: 1, lng });
+    }
+    await says(mounted.element, "draw-status", "Line 1, 3 points");
+    (await testId(mounted.element, "draw-done")).click();
+    (await testId(mounted.element, "draw-vertex-next")).click();
+    const add = await testId(mounted.element, "draw-vertex-insert");
+    add.focus();
+
+    press(add, "Escape");
+
+    await vi.waitFor(() =>
+      expect(
+        mounted.element.querySelector('[data-testid="draw-point-reason"]')
+          ?.textContent,
+      ).toBe("Select a point first"),
+    );
+    expect(document.activeElement).not.toBe(document.body);
+    expect(mounted.element.contains(document.activeElement)).toBe(true);
   });
 
   it("lists the draw keys in the map's instructions only while drawing", async () => {
@@ -319,7 +341,7 @@ describe("the draw tool on a mounted map", () => {
     (await button(mounted.element, "Settings")).click();
     await gone(mounted.element, TOOLBAR);
     press(await sheet(mounted.element), "Escape");
-    await says(mounted.element, "draw-status", "Polygon 1, 2 points");
+    await says(mounted.element, "draw-status", "Line 1, 2 points");
     await vi.waitFor(() =>
       expect(document.activeElement).toBe(
         mounted.element.querySelector('[data-testid="draw-shapes"]'),
@@ -344,7 +366,7 @@ describe("the draw tool on a mounted map", () => {
     );
     expect(content.querySelector("h3")?.textContent).toBe("Shapes");
     (await button(mounted.element, "Close")).click();
-    await says(mounted.element, "draw-status", "Polygon 1, 2 points");
+    await says(mounted.element, "draw-status", "Line 1, 2 points");
     await vi.waitFor(() =>
       expect(document.activeElement).toBe(
         mounted.element.querySelector('[data-testid="draw-shapes"]'),
@@ -353,7 +375,7 @@ describe("the draw tool on a mounted map", () => {
   });
 
   it("opens Map options on the Shapes section when the map has it", async () => {
-    const mounted = await drawnMap({ tools: ["draw", "map-options"] });
+    const mounted = await drawnMap({ tools: ["draw", "layers"] });
     await startDrawing(mounted);
     (await testId(mounted.element, "draw-shapes")).click();
     await testId(mounted.element, "sheet-section-basemap");
@@ -367,7 +389,7 @@ describe("the draw tool on a mounted map", () => {
   });
 
   it("puts no Shapes section in Map options without the draw tool", async () => {
-    const mounted = await drawnMap({ tools: ["map-options"] });
+    const mounted = await drawnMap({ tools: ["layers"] });
     (await button(mounted.element, "Map options")).click();
     await testId(mounted.element, "sheet-section-basemap");
     expect(
@@ -376,7 +398,7 @@ describe("the draw tool on a mounted map", () => {
   });
 
   it("draws the shapes into a saved image of the map", async () => {
-    const mounted = await drawnMap({ tools: ["draw", "map-options"] });
+    const mounted = await drawnMap({ tools: ["draw", "layers"] });
     await drawAPoint(mounted);
     const image = vi.spyOn(mounted.adapter(), "toImage");
     (await button(mounted.element, "Map options")).click();
@@ -449,10 +471,7 @@ describe("a shared link's shapes on a mounted map", () => {
   // What is said of them comes only from loading them, so shapes that are not
   // loaded are not spoken of either.
   it("are not loaded without the draw tool", async () => {
-    const mounted = await drawnMap(
-      { tools: ["map-options"] },
-      { url: linked() },
-    );
+    const mounted = await drawnMap({ tools: ["layers"] }, { url: linked() });
     // A pin is drawn on the layer the shapes would be on, which draws what it
     // holds at once: shapes that had been loaded would be there with it.
     press(await region(mounted.element), "p");
@@ -590,8 +609,8 @@ async function askForRoute(mounted: Mounted): Promise<void> {
 describe("the directions tool on a mounted map", () => {
   it("is left out without a routing provider, with the warning", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { element } = await drawnMap({ tools: ["directions", "measure"] });
-    await button(element, "Measure distance and area");
+    const { element } = await drawnMap({ tools: ["directions", "draw"] });
+    await button(element, "Draw shapes");
     expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('"directions" needs a routing provider'),
@@ -600,10 +619,10 @@ describe("the directions tool on a mounted map", () => {
 
   it("is not there when the tool is not named, even with a provider", async () => {
     const { element } = await drawnMap({
-      tools: ["measure"],
+      tools: ["settings"],
       services: { routing: new FakeRoutingProvider() },
     });
-    await button(element, "Measure distance and area");
+    await button(element, "Settings");
     expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
   });
 
@@ -686,7 +705,7 @@ describe("the directions tool on a mounted map", () => {
 
   it("offers the dropped pin as a stop", async () => {
     const mounted = await drawnMap({
-      tools: ["directions", "map-options"],
+      tools: ["directions", "layers"],
       services: { routing: new FakeRoutingProvider() },
     });
     await startDirections(mounted);
@@ -876,7 +895,7 @@ describe("two maps with these tools", () => {
     ).toBeNull();
     await startDrawing(second);
     second.adapter().simulateClick({ lat: 1, lng: 1 });
-    await says(second.element, "draw-status", "Polygon 1, 1 point");
+    await says(second.element, "draw-status", "Line 1, 1 point");
     expect(first.element.querySelector(STATUS)).toBeNull();
     expect(first.element.querySelector(PANEL)).not.toBeNull();
   });
@@ -967,7 +986,7 @@ describe("an element that draws its map again", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
-  it("drops the shapes drawn, as it drops the pin and a measurement", async () => {
+  it("drops the shapes drawn, as it drops the pin", async () => {
     defineMapCairnElement("test-redraw-draw");
     const element = document.createElement(
       "test-redraw-draw",

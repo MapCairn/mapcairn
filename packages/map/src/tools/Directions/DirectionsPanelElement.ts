@@ -249,7 +249,7 @@ export class DirectionsPanelElement extends PrivateElement {
   /** The parts are written with no space between their tags, so the panel's text holds none of its own. */
   protected override render(): unknown {
     this.#composed.begin();
-    const parts = html`<div class=${panel} data-testid="directions-panel">${this.#stops()}${this.#route()}${this.#search()}${this.#areas()}<div data-testid="directions-status">${this.#status()}</div>${this.#clear()}</div>`;
+    const parts = html`<div class=${panel} data-testid="directions-panel">${this.#search()}${this.#stops()}${this.#route()}<div data-testid="directions-status">${this.#status()}</div>${this.#areas()}${this.#clear()}</div>`;
     this.#composed.end();
     return parts;
   }

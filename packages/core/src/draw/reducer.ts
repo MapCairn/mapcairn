@@ -110,10 +110,10 @@ export interface DrawState {
   readonly lastEvent: DrawEvent | null;
 }
 
-/** Nothing drawn, polygon mode, nothing selected. */
+/** Nothing drawn, line mode, nothing selected. */
 export const initialDrawState: DrawState = {
   shapes: [],
-  mode: "polygon",
+  mode: "line",
   selection: null,
   past: [],
   future: [],
@@ -478,6 +478,11 @@ function minimumVertices(shape: DrawShape): number {
   return shape.kind === "polygon" ? 3 : 2;
 }
 
+/** Whether a vertex can be taken from the shape without leaving it with too few. */
+export function canRemoveVertex(shape: DrawShape): boolean {
+  return shape.vertices.length - 1 >= minimumVertices(shape);
+}
+
 function removeVertex(
   state: DrawState,
   action: Extract<DrawAction, { type: "removeVertex" }>,
@@ -492,7 +497,7 @@ function removeVertex(
   ) {
     return state;
   }
-  if (shape.vertices.length - 1 < minimumVertices(shape)) {
+  if (!canRemoveVertex(shape)) {
     return reject(state, "too-few-vertices");
   }
   const vertices = shape.vertices.filter((_, at) => at !== action.index);

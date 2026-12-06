@@ -78,17 +78,17 @@ describe("chooseBasemap on the element", () => {
 });
 
 describe("showMeasurement on the element", () => {
-  const READOUT = '[data-testid="measure-readout"]';
+  const READOUT = '[data-testid="draw-measure"]';
   const LINE = [
     { lat: 10, lng: 10 },
     { lat: 10, lng: 11 },
   ];
 
-  it("opens the measure tool with the points", async () => {
-    const { element } = drawnElement("measure");
+  it("opens Draw with the points", async () => {
+    const { element } = drawnElement("draw");
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
-    // The interface lends the action when the engine has mounted. A Measure
+    // The interface lends the action when the engine has mounted. A Draw
     // button can be in the page a moment before, and a call then does nothing.
     await drawn(element.map as MapHandle);
 

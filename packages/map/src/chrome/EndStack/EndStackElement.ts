@@ -11,7 +11,6 @@ import {
   PATH_ICON,
   PLUS_ICON,
   POLYGON_ICON,
-  RULER_ICON,
   STACK_ICON,
 } from "../../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
@@ -52,8 +51,6 @@ export class EndStackElement extends PrivateElement {
     hasMapOptions: { attribute: false },
     mapOptionsOpen: { attribute: false },
     mapOptionsControls: { attribute: false },
-    hasMeasure: { attribute: false },
-    measuring: { attribute: false },
     hasDirections: { attribute: false },
     directionsActive: { attribute: false },
     directionsControls: { attribute: false },
@@ -78,8 +75,6 @@ export class EndStackElement extends PrivateElement {
   declare hasMapOptions: boolean;
   declare mapOptionsOpen: boolean;
   declare mapOptionsControls: string | undefined;
-  declare hasMeasure: boolean;
-  declare measuring: boolean;
   declare hasDirections: boolean;
   declare directionsActive: boolean;
   declare directionsControls: string | undefined;
@@ -104,8 +99,6 @@ export class EndStackElement extends PrivateElement {
   resetBearing: (() => void) | undefined = undefined;
   /** Called by Map options. */
   toggleMapOptions: (() => void) | undefined = undefined;
-  /** Called by Measure. */
-  toggleMeasure: (() => void) | undefined = undefined;
   /** Called by Directions. */
   toggleDirections: (() => void) | undefined = undefined;
   /** Called by Draw shapes. */
@@ -128,8 +121,6 @@ export class EndStackElement extends PrivateElement {
     this.hasMapOptions = false;
     this.mapOptionsOpen = false;
     this.mapOptionsControls = undefined;
-    this.hasMeasure = false;
-    this.measuring = false;
     this.hasDirections = false;
     this.directionsActive = false;
     this.directionsControls = undefined;
@@ -216,7 +207,6 @@ export class EndStackElement extends PrivateElement {
   #mainControls(content: EndStackContent): unknown {
     const offered = [
       this.hasMapOptions,
-      this.hasMeasure,
       this.hasDirections,
       this.hasDraw,
       this.hasLocate,
@@ -229,7 +219,7 @@ export class EndStackElement extends PrivateElement {
       label: content.controls,
       chrome: "end-stack-controls",
       className: styles.group,
-      buttons: html`${this.#mapOptionsButton(content)}${this.#measureButton(content)}${this.#directionsButton(content)}${this.#drawButton(content)}${this.#locateButton(content)}${this.#settingsButton(content)}`,
+      buttons: html`${this.#mapOptionsButton(content)}${this.#directionsButton(content)}${this.#drawButton(content)}${this.#locateButton(content)}${this.#settingsButton(content)}`,
     });
   }
 
@@ -244,19 +234,6 @@ export class EndStackElement extends PrivateElement {
       controls: this.mapOptionsControls,
       focusTarget: "map-options",
       onClick: () => this.toggleMapOptions?.(),
-    });
-  }
-
-  #measureButton(content: EndStackContent): unknown {
-    if (!this.hasMeasure) {
-      return nothing;
-    }
-    return control({
-      label: content.measure,
-      icon: RULER_ICON,
-      pressed: this.measuring,
-      focusTarget: "measure",
-      onClick: () => this.toggleMeasure?.(),
     });
   }
 

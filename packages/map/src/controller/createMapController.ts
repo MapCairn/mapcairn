@@ -7,7 +7,6 @@ import { createDrawing } from "./drawing";
 import { createIdentifying } from "./identifying";
 import { createLinkAndSavedView } from "./linkAndSavedView";
 import { createMapTaps } from "./mapTaps";
-import { createMeasuring } from "./measuring";
 import { createPin } from "./pin";
 import { createReaderLink } from "./readerLink";
 import { createStore } from "./store";
@@ -39,7 +38,6 @@ export function createMapController({
   const surfaces = createSurfaces();
   const readerLink = createReaderLink();
   const pin = createPin(surfaces, readerLink.reader.announce);
-  const measuring = createMeasuring(surfaces, readerLink.reader.measurement);
   const drawing = createDrawing(surfaces, readerLink.reader.drawing);
   const taps = createMapTaps(readerLink.reader);
   const identifying = createIdentifying({
@@ -95,7 +93,6 @@ export function createMapController({
       shownSurface = surface;
       identifying.cancel();
     }
-    measuring.discardIfLeft();
     drawing.discardIfLeft();
     choice.followTheme();
     banners.basemapFailureChanged(choice.failureView() !== null);
@@ -134,7 +131,12 @@ export function createMapController({
     },
     setDetent: andSync(surfaces.setDetent),
     setSheetModal: andSync(surfaces.setModal),
-    searchFocused: andSync(() => surfaces.dispatch(openSearch())),
+    // Drawing stays open under the search, so its shape is not lost.
+    searchFocused: andSync(() => {
+      if (!drawing.isOpen()) {
+        surfaces.dispatch(openSearch());
+      }
+    }),
     searchBlurred: andSync(() => surfaces.dispatch(blurSearch())),
     takeFocusReturn: surfaces.takeFocusReturn,
 
@@ -152,12 +154,8 @@ export function createMapController({
     showPin: andSync(pin.show),
     leavePin: andSync(surfaces.leavePin),
 
-    toggleMeasure: andSync(measuring.toggle),
-    openMeasure: andSync(measuring.open),
-    finishMeasure: andSync(measuring.finish),
-    addPointAtCentre: () => measuring.addPoint(centre()),
-
     toggleDraw: andSync(drawing.toggle),
+    openDraw: andSync(drawing.open),
     finishDraw: andSync(drawing.finish),
     openShapes: andSync(drawing.openShapes),
     toggleDirections: andSync(surfaces.toggleDirections),

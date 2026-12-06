@@ -6,7 +6,6 @@ import type { EndStackElement } from "./EndStackElement";
 /** The buttons of the stack that open a surface, which register as focus targets. */
 export const END_STACK_TARGETS: readonly FocusName[] = [
   "map-options",
-  "measure",
   "directions",
   "draw",
   "settings",

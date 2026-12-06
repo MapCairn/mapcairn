@@ -122,7 +122,7 @@ frame-ancestors 'none';
 
 The policy covers the default basemaps only. Add origins for anything else you offer:
 
-- **More basemaps.** With the `"map-options"` tool and no `basemaps` option, a person can choose any built-in basemap, and some are served from `tile.openstreetmap.org` and `tiles.versatiles.org`. Allow each basemap you offer in `img-src` and `connect-src`, or pass `basemaps` with only those you allow. A basemap's style can name more hosts than its address does.
+- **More basemaps.** With the `"layers"` tool and no `basemaps` option, a person can choose any built-in basemap, and some are served from `tile.openstreetmap.org` and `tiles.versatiles.org`. Allow each basemap you offer in `img-src` and `connect-src`, or pass `basemaps` with only those you allow. A basemap's style can name more hosts than its address does.
 - **Layers.** A feed or query layer's origin and its detail origins go in `connect-src`. A tile layer's tile origin goes in `img-src` and `connect-src`, and the origin of its `identify` request, if it has one, in `connect-src` ([connect-src](#connect-src)).
 - **Providers.** The origin your search, suggestion, location or layer source provider calls goes in `connect-src`.
 - **Another origin for the files.** If the map's files are not on your origin, that origin goes in `script-src` and `style-src`. No check serves them that way.

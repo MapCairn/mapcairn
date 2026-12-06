@@ -74,9 +74,9 @@ export interface MountMapOptions {
   /**
    * The layers a person can turn on, as plain definitions or a function that
    * loads them. The layers are listed in the Map options sheet, so name
-   * `"map-options"` in `tools`; without it they are not shown. Every layer
-   * starts off. A list is checked when the map is mounted, even when
-   * `"map-options"` is not named, and throws if it is not valid or if a layer
+   * `"layers"` in `tools`; without it they are not shown, and the map warns
+   * once. Every layer starts off. A list is checked when the map is mounted,
+   * even when `"layers"` is not named, and throws if it is not valid or if a layer
    * in it needs `services.layerSource` (a feed, a query or a heatmap layer, or
    * a tile layer with an `identify` block) and none was given. A tile or vector
    * layer without an `identify` block never needs one. A function that fails, a
@@ -125,7 +125,11 @@ export interface MountMapOptions {
   readonly creditsLink?: MountLink;
   /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event, which the page must listen for. None when left out. */
   readonly engineNotice?: MountEngineNotice;
-  /** The first-visit tour. None when left out: the map then has no tour, and Help offers none. See `MountTour`. */
+  /**
+   * The first-visit tour. None when left out: the map then has no tour, and Help offers none. See `MountTour`.
+   *
+   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once each time a map is drawn with one. Delete the option; there is no replacement.
+   */
   readonly tour?: MountTour;
   /** The providers the page writes. */
   readonly services?: MountServices;

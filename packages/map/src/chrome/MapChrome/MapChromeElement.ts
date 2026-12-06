@@ -11,8 +11,6 @@ import type { DrawToolbarElement } from "../../tools/DrawToolbar/DrawToolbarElem
 import { defineDrawToolbar } from "../../tools/DrawToolbar/DrawToolbarElement";
 import { drawToolbarPart } from "../../tools/DrawToolbar/drawToolbarPart";
 import { registerDrawToolbarTargets } from "../../tools/DrawToolbar/drawToolbarTargets";
-import { defineMeasureToolbar } from "../../tools/MeasureToolbar/MeasureToolbarElement";
-import { measureToolbarPart } from "../../tools/MeasureToolbar/measureToolbarPart";
 import type { SearchPillElement } from "../../tools/SearchPill/SearchPillElement";
 import { defineSearchPill } from "../../tools/SearchPill/SearchPillElement";
 import { searchPillPart } from "../../tools/SearchPill/searchPillPart";
@@ -65,7 +63,6 @@ const LEAF_TAGS = {
   draw: defineDrawToolbar,
   endStack: defineEndStack,
   mapKey: defineMapKey,
-  measure: defineMeasureToolbar,
   readout: defineReadout,
   search: defineSearchPill,
   sheet: defineSheet,
@@ -386,14 +383,13 @@ export class MapChromeElement extends PrivateElement {
     );
   }
 
-  /** A banner, the measure toolbar, the lines that say what is being waited for and the draw toolbar, in that order, each in a place of its own so one that stays is not moved. */
+  /** A banner, the lines that say what is being waited for and the draw toolbar, in that order, each in a place of its own so one that stays is not moved. */
   #bottomCentre(): unknown {
     const uses = this.bottomCentre;
     if (!uses) {
       return nothing;
     }
     const banner = usedAs(uses, "banner")?.banner;
-    const measure = usedAs(uses, "measure");
     const identify = usedAs(uses, "identify");
     const locating = usedAs(uses, "locating");
     const draw = usedAs(uses, "draw");
@@ -403,10 +399,6 @@ export class MapChromeElement extends PrivateElement {
       html`${
         banner
           ? this.#leaf(`banner:${banner.key}`, statusMessagePart, banner.props)
-          : nothing
-      }${
-        measure
-          ? this.#leaf("measure", measureToolbarPart, measure.props)
           : nothing
       }${
         identify

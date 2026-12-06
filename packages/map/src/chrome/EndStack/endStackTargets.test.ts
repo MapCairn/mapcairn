@@ -37,7 +37,6 @@ function stackProps(): EndStackPartProps {
     onResetBearing: vi.fn(),
     onMapOptions: vi.fn(),
     onSettings: vi.fn(),
-    onMeasure: vi.fn(),
     directions: { active: false, controls: "sheet", onToggle: vi.fn() },
     onDraw: vi.fn(),
     onLocate: vi.fn(),
@@ -93,7 +92,6 @@ describe("registerEndStackTargets", () => {
     registerEndStackTargets(focus, leaf.element);
 
     expect(registered.get("draw")).toBeNull();
-    expect(registered.get("measure")).toBeInstanceOf(HTMLElement);
   });
 
   it("releases every button when there is no stack", () => {

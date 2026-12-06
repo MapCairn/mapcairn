@@ -22,7 +22,6 @@ describe("endStackContent", () => {
       resetBearing: "<chrome.endStack.resetBearing>",
       controls: "<chrome.endStack.controls>",
       mapOptions: "<chrome.endStack.mapOptions>",
-      measure: "<chrome.endStack.measure>",
       directions: "<chrome.endStack.directions>",
       draw: "<chrome.endStack.draw>",
       locate: "<chrome.endStack.locate>",

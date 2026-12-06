@@ -37,6 +37,8 @@ export interface IconButtonTemplateOptions {
   readonly focusTarget?: string;
   /** Sets `aria-expanded` for a button that opens a popover or panel. */
   readonly expanded?: boolean;
+  /** The id of the element that describes the button, for `aria-describedby`. */
+  readonly describedBy?: string;
   /** Sets `aria-controls` to the id of the element it opens or changes. */
   readonly controls?: string;
   /**
@@ -67,6 +69,7 @@ export function iconButtonTemplate({
   focusTarget,
   expanded,
   controls,
+  describedBy,
   pressed,
   className,
 }: IconButtonTemplateOptions): TemplateResult {
@@ -96,6 +99,7 @@ export function iconButtonTemplate({
     aria-pressed=${pressed ?? nothing}
     aria-expanded=${expanded ?? nothing}
     aria-controls=${controls ?? nothing}
+    aria-describedby=${describedBy ?? nothing}
     aria-disabled=${disabled ? "true" : nothing}
     aria-busy=${busy ? "true" : nothing}
     data-testid=${testId ?? nothing}

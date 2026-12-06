@@ -168,7 +168,7 @@ Where each part of the composed interface went:
 - **`MapView`'s `basemap`.** The `basemap` attribute, also a first-visit default that the link and the saved `basemapId` win over. Without it the element draws the default basemap for the theme. Later, `chooseBasemap(id)` picks one as a person does.
 - **`MapView`'s `id`.** The `region-id` attribute.
 - **`onViewChange`, `onClick`, `onEngineError` and the `onFeatureTap` of `MapDataLayers`.** The events `mapcairn-view-change`, `mapcairn-click`, `mapcairn-error` and `mapcairn-feature-tap`, shown below. A basemap that fails to load is dealt with inside the element, which says so over the map with a Use previous basemap button, so the `onBasemap...` callbacks have no replacement.
-- **`MapChrome`'s slots.** The search box is the `search` tool, and the sheet, the end buttons, the measure, draw, directions and locate tools and Settings are the other names in the `tools` attribute. Zoom, the compass, the credits and the scale are always drawn. The `tour` slot is the `tour` property. A mark and name above the sheet's title go in the `brand` node of the element. The `bottomStart` and `bottomCentre` slots, and `keyHelp`, `cursor` and the pointer and key callbacks of `MapView`, have no equivalent: put your own content beside the element.
+- **`MapChrome`'s slots.** The search box is the `search` tool, and the sheet, the end buttons, the draw (which also measures), directions and locate tools and Settings are the other names in the `tools` attribute. Zoom, the compass, the credits and the scale are always drawn. The `tour` slot is the `tour` property, which is deprecated. A mark and name above the sheet's title go in the `brand` node of the element. The `bottomStart` and `bottomCentre` slots, and `keyHelp`, `cursor` and the pointer and key callbacks of `MapView`, have no equivalent: put your own content beside the element.
 - **Children of `MapView`, such as `MapDataLayers` and `MapDirections`.** The `layers` property or the layer catalogue in `services`, and the `directions` tool with `services.routing`.
 
 Events, which bubble and carry what happened in `detail`:
@@ -408,7 +408,7 @@ export const steps: readonly TourStep[] = [];
 
 An app that installs the individual packages imports `TourStep` from `@mapcairn/core`. The umbrella re-exports it, so the import above works for an app that installs `@mapcairn/sdk`.
 
-An app that gives the element a tour passes `tour` as plain data. [The map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) describes it.
+An app that gives the element a tour passes `tour` as plain data. The option is deprecated, still works and warns once each time the map is drawn; delete it. [The map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) describes it.
 
 **`ScaleBar`.** The component `ScaleBar` and `ScaleBarProps` are removed from `@mapcairn/map`. The element draws its own scale. In `0.2.0`, `ScaleBar` from `@mapcairn/sdk` was that component, and `@mapcairn/core` declared a type of the same name, which was reachable only at `@mapcairn/sdk/core`. Now `ScaleBar` from `@mapcairn/sdk` is the type of `@mapcairn/core`, the measurement that `computeScaleBar` returns, so the name is the same in the root and at `./core`. An app that rendered the component draws the scale of its own interface from that measurement, or uses the element's.
 

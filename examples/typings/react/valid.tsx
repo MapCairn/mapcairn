@@ -8,7 +8,7 @@ export function CityMap(props: { services: MapCairnMapProps["services"] }) {
       latitude={-33.9}
       longitude="18.4"
       zoom={9}
-      tools="search measure"
+      tools="search draw"
       region-id="map"
       main-landmark
       services={props.services}

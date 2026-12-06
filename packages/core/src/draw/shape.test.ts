@@ -192,7 +192,7 @@ describe("measureShape", () => {
 
 describe("shapeLabel", () => {
   it("names a shape by its kind and number", () => {
-    expect(shapeLabel("polygon", 2)).toBe("Polygon 2");
+    expect(shapeLabel("polygon", 2)).toBe("Area 2");
     expect(shapeLabel("point", 1)).toBe("Point 1");
     expect(shapeLabel("line", 3)).toBe("Line 3");
     expect(shapeLabel("circle", 4)).toBe("Circle 4");
@@ -214,7 +214,7 @@ describe("a polygon across the antimeridian", () => {
   const across: DrawShape = {
     id: "a",
     kind: "polygon",
-    label: "Polygon 1",
+    label: "Area 1",
     done: true,
     vertices: [p(170, 0), p(-170, 0), p(-170, 10), p(170, 10)],
   };

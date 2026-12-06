@@ -28,7 +28,7 @@ function prefixesIn(element: HTMLElement): ReadonlySet<string> {
 /** Draws a map with its Map options sheet open, so the sheet's ids exist. */
 async function drawWithSheet(label: string): Promise<HTMLElement> {
   const element = container();
-  await drawn(mountOn(element, harness(), { tools: ["map-options"], label }));
+  await drawn(mountOn(element, harness(), { tools: ["layers"], label }));
   (await button(element, "Map options")).click();
   return element;
 }
@@ -89,7 +89,7 @@ describe("the ids of a map drawn again in the same element", () => {
   it("are new, so nothing the page kept from the first map points at the second", async () => {
     const element = container();
     const first = mountOn(element, harness(), {
-      tools: ["map-options"],
+      tools: ["layers"],
       label: "One",
     });
     await drawn(first);
@@ -98,7 +98,7 @@ describe("the ids of a map drawn again in the same element", () => {
     first.destroy();
 
     await drawn(
-      mountOn(element, harness(), { tools: ["map-options"], label: "One" }),
+      mountOn(element, harness(), { tools: ["layers"], label: "One" }),
     );
     await button(element, "Map options");
     const after = prefixesIn(element);

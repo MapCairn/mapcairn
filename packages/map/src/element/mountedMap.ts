@@ -53,10 +53,6 @@ import {
 import { createDrawReader } from "../tools/DrawToolbar/drawReader";
 import type { DrawView } from "../tools/DrawToolbar/drawView";
 import { type LocateView, readLocate } from "../tools/locate/locateReader";
-import {
-  type MeasureView,
-  readMeasure,
-} from "../tools/MeasureToolbar/measureView";
 import type { Announce } from "../ui/LiveRegion";
 import { createLiveRegions } from "../ui/LiveRegion/liveRegions";
 import {
@@ -91,7 +87,7 @@ export interface MountedMapInputs {
   readonly ids: IdFactory;
   /** The ports that only stand in for one. */
   readonly standIns: ReadonlySet<keyof Services>;
-  /** The measurement, the shapes, the stops, the location, the layers and the announcer, which the mount holds. */
+  /** The shapes, the stops, the location, the layers and the announcer, which the mount holds. */
   readonly sessions: MountSessions;
   /** What the interface does. */
   readonly controller: MapController;
@@ -185,7 +181,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   const drawReader = createDrawReader(sessions.draw);
   const chromeIds = chromeIdsOf(ids.next("chrome"));
   const helpId = ids.next("map-help");
-  const hasPinTool = tools.has("map-options");
+  const hasPinTool = tools.has("layers");
   const identifies = asksLayers(tools, hasLayers);
 
   let phase: Phase = "waiting";
@@ -304,12 +300,6 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     const { draw: drawn, region: forRegion } = regionInputs(messages);
     const layers = layersReader.read(messages.language);
     const selection = selectionReader.read(layers);
-    const measure = readMeasure(
-      sessions.measure,
-      sessions.measure.getSnapshot(),
-      settings.units,
-      messages,
-    );
     const directions = readDirections(
       sessions.directions,
       sessions.directions.getSnapshot(),
@@ -336,7 +326,6 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       state,
       chromeState,
       layers,
-      measure,
       draw: drawn,
       directions,
       locate,
@@ -356,7 +345,6 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       layers,
       selection,
       locate,
-      measure,
       directions,
       chromeState,
       direction,
@@ -418,13 +406,11 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     readonly layers: DataLayers;
     readonly selection: FeatureSelectionState | null;
     readonly locate: LocateView;
-    readonly measure: MeasureView;
     readonly directions: DirectionsView;
     readonly chromeState: ChromeState;
     readonly direction: ReadingDirection;
   }): RegionContentInputs {
-    const { messages, state, drawn, layers, locate, measure, directions } =
-      read;
+    const { messages, state, drawn, layers, locate, directions } = read;
     return {
       bindings: {
         layers: hasLayers
@@ -467,13 +453,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
               accuracyMetres: locate.fix.accuracyMetres,
             }
           : null,
-      measure: state.measuring
-        ? {
-            points: measure.points,
-            mode: measure.mode,
-            hover: cursor ?? undefined,
-          }
-        : null,
+      centreCrosshair: state.drawing,
       stops: {
         stops: directions.stops,
         showCrosshair: state.directionsOpen,
@@ -508,11 +488,10 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
 
   /**
    * A pointer move draws the readout alone, except while a tool that draws
-   * under the pointer is in use: the measure and draw overlays follow it.
+   * under the pointer is in use: the draw overlay follows it.
    */
   function refreshCursor(): void {
-    const { measuring, drawing } = controller.getState();
-    if (measuring || drawing) {
+    if (controller.getState().drawing) {
       refresh();
       return;
     }
@@ -704,7 +683,6 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     sessions.directions.subscribe(refresh),
     sessions.layers.subscribe(refresh),
     sessions.selection.subscribe(refresh),
-    sessions.measure.subscribe(refresh),
     sessions.locate.subscribe(refresh),
     chromeSession.subscribe(refreshLater),
   ];

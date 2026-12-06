@@ -308,7 +308,7 @@ describe("attributes read when the element connects", () => {
     const element = make(test, {
       label: "Depots",
       language: "en-GB",
-      tools: "measure  settings",
+      tools: "draw  settings",
       basemap: "dark",
       theme: "dark",
       latitude: "-33.9",
@@ -321,7 +321,7 @@ describe("attributes read when the element connects", () => {
     expect(test.options[0]).toEqual({
       label: "Depots",
       language: "en-GB",
-      tools: ["measure", "settings"],
+      tools: ["draw", "settings"],
       basemap: "dark",
       theme: "dark",
       view: { center: { lat: -33.9, lng: 18.4 }, zoom: 9, bearing: 90 },
@@ -424,7 +424,7 @@ describe("attributes that change after the map is drawn", () => {
   it.each([
     ["label", "Other"],
     ["language", "en-GB"],
-    ["tools", "measure"],
+    ["tools", "draw"],
   ])("draws the map again when only %s changes", async (attribute, value) => {
     const { test, handle, element } = await drawn();
     element.setAttribute(attribute, value);
@@ -440,13 +440,13 @@ describe("attributes that change after the map is drawn", () => {
     expect(test.mountFn).toHaveBeenCalledTimes(1);
     element.setAttribute("label", "Other");
     element.setAttribute("language", "en-GB");
-    element.setAttribute("tools", "measure");
+    element.setAttribute("tools", "draw");
     await settle();
     expect(test.mountFn).toHaveBeenCalledTimes(2);
     expect(test.options[1]).toMatchObject({
       label: "Other",
       language: "en-GB",
-      tools: ["measure"],
+      tools: ["draw"],
     });
   });
 

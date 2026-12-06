@@ -87,11 +87,11 @@ Shapes across the antimeridian: a buffer that would cross it is refused, a shape
 
 | Capability                                                       | Status                   | Evidence                                                                             | Tracked by |
 | ---------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------ | ---------- |
-| Distance and area on the ground (great circle), with unit choice | has                      | `packages/core/src/spatial/measurement.ts`, the `measure` tool of the element        | none       |
+| Distance and area on the ground (great circle), with unit choice | has                      | `packages/core/src/spatial/measurement.ts`, the `draw` tool of the element           | none       |
 | An elevation profile along a line                                | lacks                    | none; through an optional port, so no data source is built in                        | [#180]     |
 | Areas reachable within a travel time                             | has                      | `ReachableAreaRequest` in `packages/core/src/ports/routing.ts`, the Directions panel | none       |
 | Features near a point from a spatial index                       | lacks                    | none; for hosts with a database                                                      | [#187]     |
-| Bearing and angle between points                                 | lacks                    | none; a small addition to the measure tool once someone asks                         | none       |
+| Bearing and angle between points                                 | lacks                    | none; a small addition to the draw tool once someone asks                            | none       |
 | Overlay analysis, summary statistics and geoprocessing chains    | out of scope by decision | `README.md`: "not a GIS analysis engine"                                             | none       |
 
 ## Search and geocoding

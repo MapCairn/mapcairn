@@ -41,7 +41,7 @@ describe("mount with no options", () => {
     await drawn(mountOn(element, harness()));
     for (const name of [
       "Map options",
-      "Measure distance and area",
+      "Draw shapes",
       "Locate me",
       "Settings",
     ]) {

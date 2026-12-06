@@ -58,18 +58,14 @@ export interface EndStackProps {
   readonly settingsControls?: string;
   /** Opens or closes the settings sheet or panel. Leaving it out hides the Settings button. */
   readonly onSettings?: () => void;
-  /** Measuring is on. */
-  readonly measuring?: boolean;
-  /** Turns measuring on or off. Leaving it out hides the Measure button. */
-  readonly onMeasure?: () => void;
   /**
-   * The Directions button, between Measure and Locate me. Leave it out and
+   * The Directions button, between Map options and Locate me. Leave it out and
    * the button is not shown, for a host with no routing service.
    */
   readonly directions?: EndStackDirections;
   /**
    * Draw is on. With `onDraw`, the stack shows a Draw shapes button between
-   * Measure and Locate me; without it the button is left out.
+   * Directions and Locate me; without it the button is left out.
    */
   readonly drawing?: boolean;
   /** Turns drawing on or off. Leaving it out hides the Draw shapes button. */

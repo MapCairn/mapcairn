@@ -9,10 +9,11 @@ import {
   type ThemeChoice,
   type ViewState,
 } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
 import type { MapDefaults } from "./defaults";
 import { type BuiltLanguages, buildLanguages } from "./languages";
 import { MountMapError } from "./MountMapError";
+import type { MeasureMode } from "./measureMode";
+import { warnOfOptionsWithNowhereToShow } from "./optionWarnings";
 import { type MapTool, validateTools } from "./tools";
 import type { MapCairnOptions } from "./types";
 import { assertHostText } from "./validateHostText";
@@ -325,12 +326,14 @@ export function validateOptions(
   if (options.basemap !== undefined) {
     assertBasemap(basemaps, options.basemap);
   }
+  const tools = validateTools(options.tools, options.services ?? {});
+  warnOfOptionsWithNowhereToShow(options, tools);
   return {
     view,
     basemaps,
     basemapId: options.basemap ?? null,
     label: options.label === "" ? undefined : options.label,
-    tools: validateTools(options.tools, options.services ?? {}),
+    tools,
     languages: buildLanguages(
       options.languages,
       options.language,

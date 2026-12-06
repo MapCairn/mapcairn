@@ -193,7 +193,7 @@ export function mountedSheetProps(
     },
     reads.parts,
   );
-  const hasPanel = tools.has("map-options");
+  const hasPanel = tools.has("layers");
   const body = chooseBody({
     open: state.sheetOpen,
     directionsOpen: state.directionsOpen,

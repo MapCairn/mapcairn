@@ -11,12 +11,12 @@ const ZOOM_CONTROLS = 2;
 /** The divider between the two zoom buttons and the group's two borders. */
 const ZOOM_HAIRLINES = 3;
 
-/** The tools of the main group a host normally passes: Map options, Measure, Locate me and Settings. */
-const DEFAULT_TOOL_COUNT = 4;
+/** The tools of the main group a host normally passes: Map options, Locate me and Settings. */
+const DEFAULT_TOOL_COUNT = 3;
 
 /**
  * The height the end stack needs to show the zoom group under the main
- * group: the tools shown (four by default: Map options, Measure, Locate me and
+ * group: the tools shown (three by default: Map options, Locate me and
  * Settings), the two zoom controls, the gap between the groups and the
  * hairlines (the dividers between neighbours and the groups' borders), plus
  * the compass and its gap while it shows, and one more control and hairline
@@ -28,8 +28,8 @@ const DEFAULT_TOOL_COUNT = 4;
  * @param compassShown - The compass shows.
  * @param directionsShown - The Directions button shows.
  * @param drawShown - The Draw shapes button shows.
- * @param toolsShown - How many of Map options, Measure, Locate me and
- *   Settings show. Defaults to all four.
+ * @param toolsShown - How many of Map options, Locate me and
+ *   Settings show. Defaults to all three.
  * @remarks The stack's own padding is not counted. It lives in its own file,
  *   with no styles, so that the browser tests can read it too.
  */

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { LatLng } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
+import type { MeasureMode } from "./measureMode";
 import {
   createValueStore,
   type MapLayersState,
@@ -14,7 +14,7 @@ import {
 export interface InterfaceActions {
   /** Turns a layer on or off. An id the map does not offer is ignored. */
   readonly setLayerEnabled: (id: string, enabled: boolean) => void;
-  /** Opens the measure tool with these points, replacing those of an open measurement. */
+  /** Opens Draw with these points as an unfinished line or area, replacing the unfinished shape an earlier call made. */
   readonly showMeasurement: (
     mode: MeasureMode,
     points: readonly LatLng[],

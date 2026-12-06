@@ -24,12 +24,18 @@ export interface DrawToolbarContent {
   readonly label: string;
   /** The name of the shape switch. */
   readonly shapeToDraw: string;
-  /** Point, Line, Polygon, then Circle. */
+  /** Line, Area, Circle, then Point. */
   readonly modes: readonly DrawModeContent[];
   /** The name of the button that adds a point at the map centre. */
   readonly addPoint: string;
   /** The name of that button while a point is selected, when it moves the point. */
   readonly movePoint: string;
+  /** The words on the add point button, which its name holds. */
+  readonly addPointLabel: string;
+  /** The words on that button while a point is selected, which its name holds. */
+  readonly movePointLabel: string;
+  /** The words on the button that opens the list of shapes, which its name holds. */
+  readonly shapesLabel: string;
   /** The name of the undo button. */
   readonly undo: string;
   /** The name of the redo button. */
@@ -50,6 +56,12 @@ export interface DrawToolbarContent {
   readonly nextPoint: string;
   /** The name of the button that adds a point after the selected one. */
   readonly insertPoint: string;
+  /** The words on that button, which its name holds. */
+  readonly insertPointLabel: string;
+  /** Why the point buttons do nothing while no point is selected. */
+  readonly selectPointFirst: string;
+  /** Why Remove point does nothing when the shape has the fewest points it can keep. */
+  readonly atFewestPoints: string;
   /** The name of the button that removes the selected point. */
   readonly removePoint: string;
   /** The name of the button that shrinks a circle. */
@@ -64,7 +76,7 @@ export interface DrawToolbarContent {
   readonly selectedHint: string;
 }
 
-const KINDS: readonly DrawKind[] = ["point", "line", "polygon", "circle"];
+const KINDS: readonly DrawKind[] = ["line", "polygon", "circle", "point"];
 
 /**
  * What the draw toolbar says, looked up in the catalogue key by key, so the
@@ -87,6 +99,9 @@ export function drawToolbarContent(
     })),
     addPoint: t("tools.addPointAtCentre", {}),
     movePoint: t("tools.draw.movePoint", {}),
+    addPointLabel: t("tools.draw.addPointLabel", {}),
+    movePointLabel: t("tools.draw.movePointLabel", {}),
+    shapesLabel: t("tools.draw.shapesLabel", {}),
     undo: t("tools.draw.undo", {}),
     redo: t("tools.draw.redo", {}),
     cancelShape: t("tools.draw.cancelShape", {}),
@@ -97,6 +112,9 @@ export function drawToolbarContent(
     previousPoint: t("tools.draw.previousPoint", {}),
     nextPoint: t("tools.draw.nextPoint", {}),
     insertPoint: t("tools.draw.insertPoint", {}),
+    insertPointLabel: t("tools.draw.insertPointLabel", {}),
+    selectPointFirst: t("tools.draw.selectPointFirst", {}),
+    atFewestPoints: t("tools.draw.atFewestPoints", {}),
     removePoint: t("tools.draw.removePoint", {}),
     smallerRadius: t("tools.draw.smallerRadius", {}),
     largerRadius: t("tools.draw.largerRadius", {}),

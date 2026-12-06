@@ -70,12 +70,6 @@ const PAIRS: readonly Pair[] = [
     live: (page) => page.getByRole("button", { name: "Map options" }),
   },
   {
-    name: "Measure",
-    skeleton: (page) => button(page, "Measure distance and area"),
-    live: (page) =>
-      page.getByRole("button", { name: "Measure distance and area" }),
-  },
-  {
     name: "Directions",
     skeleton: (page) => button(page, "Directions"),
     live: (page) => page.getByRole("button", { name: "Directions" }),

@@ -392,11 +392,11 @@ describe("the store", () => {
   it("keeps two controllers apart", () => {
     const first = testController();
     const second = testController();
-    first.controller.toggleMeasure();
+    first.controller.toggleDraw();
     first.controller.dropPin({ lat: 1, lng: 1 });
     first.controller.setPageBasemap("dark");
     expect(second.controller.getState()).toMatchObject({
-      measuring: false,
+      drawing: false,
       pin: null,
       basemapId: "bright",
     });

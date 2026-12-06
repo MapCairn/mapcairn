@@ -75,7 +75,7 @@ function props(more: Partial<SheetInputs>) {
     title: "Map options",
     controller: controller(),
     state: sheetState("sheet", false),
-    tools: new Set(["map-options"]),
+    tools: new Set(["layers"]),
     hasLayers: true,
     layers: layersState({}),
     draw: { shapes: [] },

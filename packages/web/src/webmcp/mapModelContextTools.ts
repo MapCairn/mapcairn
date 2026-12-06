@@ -225,7 +225,7 @@ export interface MapModelContextToolsOptions {
   readonly chooseBasemap: (id: string) => void;
   /** Stores a theme choice, as the settings do. */
   readonly setTheme: (choice: ThemeChoice) => void;
-  /** Opens the measure tool showing these points, so the person sees them. */
+  /** Opens Draw showing these points, so the person sees them. */
   readonly showMeasurement: (
     mode: MeasureMode,
     points: readonly LatLng[],
@@ -250,7 +250,7 @@ interface MeasureInput {
  * @remarks The tools cover search, the basemap, the theme and measuring; no
  *   data layer tool is offered. Coordinates are read in the browser, as in
  *   the search box (see {@link findPlace}). Measuring looks up each place,
- *   then opens the measure tool with those points, so the result is on screen
+ *   then opens Draw with those points, so the result is on screen
  *   as well as in the reply.
  */
 export function registerMapModelContextTools({

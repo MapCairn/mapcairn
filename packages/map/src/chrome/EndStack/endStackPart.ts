@@ -12,7 +12,7 @@ export type EndStackPartProps = Omit<EndStackProps, "focus">;
 /**
  * The end-stack slot content, a landmark named "Map tools" holding, top to
  * bottom: the compass (only while the map is rotated and the engine can
- * rotate), the "Map controls" group (Map options, Measure, Directions and Draw
+ * rotate), the "Map controls" group (Map options, Directions and Draw
  * shapes, Locate me and Settings, each shown only when the host passes what it
  * needs, and the group left out when none is shown) and the "Zoom
  * controls" group. The zoom group is never placed anywhere else.
@@ -22,7 +22,7 @@ export type EndStackPartProps = Omit<EndStackProps, "focus">;
  *   shows, with the words it is given. The zoom group follows `shouldShowZoomButtons`:
  *   the user's setting wins; otherwise it shows for a fine pointer unless the
  *   `availableHeight` the chrome measured for the stack is too short. At a zoom limit the
- *   button is `aria-disabled` but stays focusable. Map options, Measure,
+ *   button is `aria-disabled` but stays focusable. Map options,
  *   Directions, Draw shapes and Settings register as focus targets (the chrome
  *   calls `registerEndStackTargets` after each set), so closing their surfaces
  *   returns focus to them. The stack does not read the map; the app passes its
@@ -32,14 +32,7 @@ export const endStackPart: LeafPart<"endStack", EndStackPartProps> = {
   element: "endStack",
   className: elementHost,
   configure(stack, props) {
-    const {
-      directions,
-      onMapOptions,
-      onMeasure,
-      onDraw,
-      onLocate,
-      onSettings,
-    } = props;
+    const { directions, onMapOptions, onDraw, onLocate, onSettings } = props;
     const zoom = shouldShowZoomButtons({
       setting: props.zoomButtons,
       finePointer: props.finePointer,
@@ -48,7 +41,7 @@ export const endStackPart: LeafPart<"endStack", EndStackPartProps> = {
         props.bearing !== 0,
         directions !== undefined,
         onDraw !== undefined,
-        [onMapOptions, onMeasure, onLocate, onSettings].filter(
+        [onMapOptions, onLocate, onSettings].filter(
           (handler) => handler !== undefined,
         ).length,
       ),
@@ -58,8 +51,6 @@ export const endStackPart: LeafPart<"endStack", EndStackPartProps> = {
     stack.hasMapOptions = onMapOptions !== undefined;
     stack.mapOptionsOpen = props.mapOptionsOpen ?? false;
     stack.mapOptionsControls = props.mapOptionsControls;
-    stack.hasMeasure = onMeasure !== undefined;
-    stack.measuring = props.measuring ?? false;
     stack.hasDirections = directions !== undefined;
     stack.directionsActive = directions?.active === true;
     stack.directionsControls = directions?.controls;
@@ -76,7 +67,6 @@ export const endStackPart: LeafPart<"endStack", EndStackPartProps> = {
     stack.zoomYielded = zoom.yieldedToHeight;
     stack.resetBearing = props.onResetBearing;
     stack.toggleMapOptions = onMapOptions;
-    stack.toggleMeasure = onMeasure;
     stack.toggleDirections = directions?.onToggle;
     stack.toggleDraw = onDraw;
     stack.locate = onLocate;

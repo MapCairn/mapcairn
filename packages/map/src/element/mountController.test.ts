@@ -96,8 +96,8 @@ function press(target: Element, key: string): void {
 const region = (element: HTMLElement) => find(element, "[data-map-host]");
 const sheet = (element: HTMLElement) => find(element, '[data-chrome="sheet"]');
 const MARKER = '[data-testid="pin-marker"]';
-const TOOLBAR = '[data-testid="measure-toolbar"]';
-const MEASURE = "Measure distance and area";
+const TOOLBAR = '[data-testid="draw-toolbar"]';
+const DRAW = "Draw shapes";
 
 describe("where a mounted map starts", () => {
   it("is where the shared link says, over the saved view and the page's", async () => {
@@ -317,7 +317,7 @@ describe("what a mounted map keeps", () => {
     const id = SAMPLE_TILE_LAYER.id;
     state.url.write({ layers: { enabled: [id], controls: {} } });
     const { handle, tools } = await mountedOver(state, {
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: [SAMPLE_TILE_LAYER],
     });
     await vi.waitFor(() =>
@@ -372,6 +372,7 @@ describe("what a mounted map keeps", () => {
   });
 
   it("leaves a link's layers out of the link without Map options, which shows no layer", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const state = hostState();
     state.url.write({
       layers: { enabled: [SAMPLE_TILE_LAYER.id], controls: {} },
@@ -384,12 +385,16 @@ describe("what a mounted map keeps", () => {
     expect(serialiseUrlHash(state.url.read())).toBe(
       "#map=12.35/-26.20410/28.04730&basemap=bright",
     );
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toContain(
+      'layers: given, but "layers" is not in tools',
+    );
   });
 
   it("writes the layers to the link as one is turned on", async () => {
     const state = hostState();
     const { element } = await mountedOver(state, {
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: [SAMPLE_TILE_LAYER],
     });
     (await button(element, "Map options")).click();
@@ -406,7 +411,7 @@ describe("what a mounted map keeps", () => {
 
   it("saves a basemap the person picked, once it has loaded", async () => {
     const state = hostState();
-    const { element } = await mountedOver(state, { tools: ["map-options"] });
+    const { element } = await mountedOver(state, { tools: ["layers"] });
     (await button(element, "Map options")).click();
     (await find(element, 'input[type="radio"][value="liberty"]')).click();
     await vi.waitFor(() =>
@@ -416,59 +421,55 @@ describe("what a mounted map keeps", () => {
   });
 });
 
-describe("measuring on a mounted map", () => {
-  async function measuringTwoPoints() {
+describe("drawing on a mounted map", () => {
+  async function drawingTwoPoints() {
     const mounted = await mountedOver(hostState(), {
-      tools: ["measure", "settings"],
+      tools: ["draw", "settings"],
     });
-    (await button(mounted.element, MEASURE)).click();
+    (await button(mounted.element, DRAW)).click();
     await find(mounted.element, TOOLBAR);
     mounted.tools.adapters[0]?.simulateClick({ lat: 10, lng: 10 });
     mounted.tools.adapters[0]?.simulateClick({ lat: 10, lng: 11 });
-    const readout = await vi.waitFor(() => {
-      const text = mounted.element.querySelector(
-        '[data-testid="measure-readout"]',
-      )?.textContent;
-      expect(text).toMatch(/km/);
-      return text as string;
-    });
-    return { ...mounted, readout };
+    await vi.waitFor(() =>
+      expect(
+        mounted.element.querySelector('[data-testid="draw-measure"]'),
+      ).not.toBeNull(),
+    );
+    return mounted;
   }
 
-  it("keeps the points under a sheet, and returns to the tool with focus on Measure", async () => {
-    const { element, readout } = await measuringTwoPoints();
+  it("returns to the tool from a sheet with Escape", async () => {
+    const { element } = await drawingTwoPoints();
     (await button(element, "Settings")).click();
     await gone(element, TOOLBAR);
     press(await sheet(element), "Escape");
-    expect(
-      (await find(element, '[data-testid="measure-readout"]')).textContent,
-    ).toBe(readout);
-    const measure = await button(element, MEASURE);
-    await vi.waitFor(() => expect(document.activeElement).toBe(measure));
+    await find(element, TOOLBAR);
   });
 
-  it("returns from the sheet to the measurement with Escape on the map region", async () => {
-    const { element, readout } = await measuringTwoPoints();
+  it("returns from the sheet to the toolbar with Escape on the map region", async () => {
+    const { element } = await drawingTwoPoints();
     (await button(element, "Settings")).click();
     await gone(element, TOOLBAR);
     press(await region(element), "Escape");
-    expect(
-      (await find(element, '[data-testid="measure-readout"]')).textContent,
-    ).toBe(readout);
+    await find(element, TOOLBAR);
   });
 
-  it("ends with Escape from the toolbar, and returns focus to Measure", async () => {
-    const { element } = await measuringTwoPoints();
-    press(await find(element, '[data-testid="measure-done"]'), "Escape");
+  it("drops the unfinished shape with Escape, then ends with Escape from the toolbar, and returns focus to Draw", async () => {
+    const { element } = await drawingTwoPoints();
+    press(await find(element, '[data-testid="draw-done"]'), "Escape");
+    await gone(element, '[data-testid="draw-measure"]');
+    press(await find(element, '[data-testid="draw-done"]'), "Escape");
     await gone(element, TOOLBAR);
-    const measure = await button(element, MEASURE);
-    await vi.waitFor(() => expect(document.activeElement).toBe(measure));
+    const draw = await button(element, DRAW);
+    await vi.waitFor(() => expect(document.activeElement).toBe(draw));
   });
 
   it("is ended by Escape on its own map only", async () => {
-    const first = await measuringTwoPoints();
-    const second = await measuringTwoPoints();
-    press(await find(first.element, '[data-testid="measure-done"]'), "Escape");
+    const first = await drawingTwoPoints();
+    const second = await drawingTwoPoints();
+    for (let presses = 0; presses < 2; presses += 1) {
+      press(await find(first.element, '[data-testid="draw-done"]'), "Escape");
+    }
     await gone(first.element, TOOLBAR);
     expect(second.element.querySelector(TOOLBAR)).not.toBeNull();
   });
@@ -480,7 +481,7 @@ describe("the pin on a mounted map", () => {
 
   it("is dropped with P, announced, with focus on the heading of its card", async () => {
     const { element } = await mountedOver(hostState(), {
-      tools: ["map-options"],
+      tools: ["layers"],
     });
     press(await region(element), "p");
     await find(element, MARKER);
@@ -492,7 +493,7 @@ describe("the pin on a mounted map", () => {
 
   it("is dropped where the map is right-clicked or long-pressed", async () => {
     const { element } = await mountedOver(hostState(), {
-      tools: ["map-options"],
+      tools: ["layers"],
     });
     (await region(element)).dispatchEvent(
       new MouseEvent("contextmenu", {
@@ -507,7 +508,7 @@ describe("the pin on a mounted map", () => {
 
   it("is cleared with a button, announced, with focus back on the map", async () => {
     const { element } = await mountedOver(hostState(), {
-      tools: ["map-options"],
+      tools: ["layers"],
     });
     const map = await region(element);
     press(map, "p");
@@ -525,7 +526,7 @@ describe("the pin on a mounted map", () => {
 
   it("shows its card again from the panel, and goes back to the Pin section", async () => {
     const { element } = await mountedOver(hostState(), {
-      tools: ["map-options"],
+      tools: ["layers"],
     });
     const opener = await button(element, "Map options");
     press(await region(element), "p");
@@ -566,7 +567,7 @@ describe("the pin on a mounted map", () => {
 
   it("is dropped at the place pressed, not at the centre", async () => {
     const { element, tools } = await mountedOver(hostState(), {
-      tools: ["map-options"],
+      tools: ["layers"],
     });
     const point = { x: 100, y: 50 };
     (await region(element)).dispatchEvent(
@@ -703,7 +704,7 @@ describe("one surface at a time on a mounted map", () => {
 
   it("keeps the Settings title while the sheet closes", async () => {
     const { element } = await mountedOver(hostState(), {
-      tools: ["settings", "map-options"],
+      tools: ["settings", "layers"],
     });
     const opener = await button(element, "Settings");
     opener.click();

@@ -685,7 +685,6 @@ const TALL_READOUT_VIEWPORTS = [
 const POINTER_OVER_MAP_STATES = [
   "rest",
   "search open",
-  "measure active",
   "draw active",
   "attribution open",
 ] as const satisfies readonly (typeof CHROME_STATES)[number][];

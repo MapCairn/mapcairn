@@ -65,8 +65,7 @@ interface Mounted {
 }
 
 const DEFAULT_TOOLS: NonNullable<MapCairnOptions["tools"]> = [
-  "map-options",
-  "measure",
+  "layers",
   "directions",
   "draw",
   "settings",
@@ -126,7 +125,7 @@ async function identifyMap(
       .drawnLayers()
       .map((layer) => layer.id);
     // Without Map options the interface lists no layer, so none is drawn.
-    const listed = (options.tools ?? DEFAULT_TOOLS).includes("map-options");
+    const listed = (options.tools ?? DEFAULT_TOOLS).includes("layers");
     for (const { id } of listed ? definitions.filter(isIdentifiable) : []) {
       expect(ids).toContain(id);
     }
@@ -312,7 +311,6 @@ describe("a tap on the plain map", () => {
   });
 
   it.each([
-    ["measuring", "Measure distance and area"],
     ["directions", "Directions"],
     ["drawing", "Draw shapes"],
   ])("asks nothing while %s takes the taps", async (_name, opener) => {
@@ -401,7 +399,6 @@ describe("the I key", () => {
   });
 
   it.each([
-    ["measuring", "Measure distance and area"],
     ["directions", "Directions"],
     ["drawing", "Draw shapes"],
   ])(
@@ -432,7 +429,7 @@ describe("the I key", () => {
 });
 
 describe("layers without the Map options tool", () => {
-  const options: MapCairnOptions = { tools: ["measure", "settings"] };
+  const options: MapCairnOptions = { tools: ["draw", "settings"] };
   const line = "Show what is at the centre of the map";
 
   /**
@@ -450,7 +447,7 @@ describe("layers without the Map options tool", () => {
 
   it("is the same map with Map options and a tool open, which says there is nothing at the centre within that time", async () => {
     const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
-    (await button(mounted.element, "Measure distance and area")).click();
+    (await button(mounted.element, "Draw shapes")).click();
     await tapAndKey(mounted);
     await vi.waitFor(
       () =>
@@ -572,7 +569,7 @@ describe("ending a lookup", () => {
 
   it.each([
     ["Settings", "Settings"],
-    ["measuring", "Measure distance and area"],
+    ["drawing", "Draw shapes"],
     ["Map options", "Map options"],
   ])("is what opening %s does", async (_name, opener) => {
     const mounted = await waiting();

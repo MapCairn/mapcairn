@@ -6,7 +6,7 @@ export function CityMap() {
       latitude={-33.9}
       longitude="18.4"
       zoom={9}
-      tools="search measure"
+      tools="search draw"
       region-id="map"
       main-landmark
       class="city-map"

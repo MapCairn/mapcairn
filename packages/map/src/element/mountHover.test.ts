@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * The line a measurement or a drawing stretches from its last point to the
+ * The line a drawing stretches from its last point to the
  * pointer, which the map draws only while the pointer is over it.
  */
 import type { FakeMapAdapter } from "@mapcairn/core";
@@ -21,13 +21,10 @@ afterEach(destroyMounted);
 const PREVIEW = '[class*="measurePreview"]';
 const POINTER = { x: 120, y: 80 };
 
-async function mounted(
-  tool: "measure" | "draw",
-  more: readonly "settings"[] = [],
-) {
+async function mounted(more: readonly "settings"[] = []) {
   const tools = harness();
   const element = container();
-  await drawn(mountOn(element, tools, { tools: [tool, ...more] }));
+  await drawn(mountOn(element, tools, { tools: ["draw", ...more] }));
   return { element, adapter: tools.adapters[0] as FakeMapAdapter };
 }
 
@@ -47,39 +44,30 @@ function movePointer(element: HTMLElement) {
 }
 
 describe("the line to the pointer", () => {
-  it.each([
-    ["measure", "Measure distance and area", "measure-overlay"],
-    ["draw", "Draw shapes", "draw-overlay"],
-  ] as const)(
-    "is drawn by the %s tool from its last point to the pointer, and not before the pointer is over the map",
-    async (tool, opener, overlayId) => {
-      const { element, adapter } = await mounted(tool);
-      (await button(element, opener)).click();
-      await vi.waitFor(() =>
-        expect(
-          element.querySelector('[data-testid="map-host"]'),
-        ).not.toBeNull(),
-      );
-      adapter.simulateClick({ lat: 1, lng: 1 });
-      const overlay = () =>
-        element.querySelector(`[data-testid="${overlayId}"]`);
-      await vi.waitFor(() => expect(overlay()).not.toBeNull());
-      expect(overlay()?.querySelector(PREVIEW)).toBeNull();
+  it("is drawn by the draw tool from its last point to the pointer, and not before the pointer is over the map", async () => {
+    const { element, adapter } = await mounted();
+    (await button(element, "Draw shapes")).click();
+    await vi.waitFor(() =>
+      expect(element.querySelector('[data-testid="map-host"]')).not.toBeNull(),
+    );
+    adapter.simulateClick({ lat: 1, lng: 1 });
+    const overlay = () => element.querySelector('[data-testid="draw-overlay"]');
+    await vi.waitFor(() => expect(overlay()).not.toBeNull());
+    expect(overlay()?.querySelector(PREVIEW)).toBeNull();
 
-      movePointer(element);
+    movePointer(element);
 
-      await vi.waitFor(() =>
-        expect(overlay()?.querySelector(PREVIEW)).not.toBeNull(),
-      );
-      const [x, y] = previewEnd(overlay()) ?? [];
-      const wanted = adapter.project(adapter.unproject(POINTER));
-      expect(x).toBeCloseTo(wanted.x, 0);
-      expect(y).toBeCloseTo(wanted.y, 0);
-    },
-  );
+    await vi.waitFor(() =>
+      expect(overlay()?.querySelector(PREVIEW)).not.toBeNull(),
+    );
+    const [x, y] = previewEnd(overlay()) ?? [];
+    const wanted = adapter.project(adapter.unproject(POINTER));
+    expect(x).toBeCloseTo(wanted.x, 0);
+    expect(y).toBeCloseTo(wanted.y, 0);
+  });
 
   it("is not drawn to a pointer over a map whose unfinished shape waits under a sheet", async () => {
-    const { element, adapter } = await mounted("draw", ["settings"]);
+    const { element, adapter } = await mounted(["settings"]);
     (await button(element, "Draw shapes")).click();
     await vi.waitFor(() =>
       expect(element.querySelector('[data-testid="map-host"]')).not.toBeNull(),

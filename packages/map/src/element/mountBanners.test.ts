@@ -198,7 +198,7 @@ describe("Try again after the connection comes back", () => {
     source.fail(SAMPLE_FEED_LAYER.id, "network");
     const { element, preferences } = await mounted(
       {
-        tools: ["map-options"],
+        tools: ["layers"],
         layers: [SAMPLE_FEED_LAYER],
         services: { layerSource: source },
       },

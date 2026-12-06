@@ -58,11 +58,11 @@ async function triangleTaps(
 }
 
 async function drawTriangle(mapPage: MapPage): Promise<void> {
-  await mapPage.startDrawing();
+  await mapPage.startDrawingAreas();
   await mapPage.tapMap(...(await triangleTaps(mapPage)));
-  await expect(mapPage.drawStatus).toHaveText("Polygon 1, 3 points");
+  await expect(mapPage.drawStatus).toHaveText("Area 1, 3 points");
   await mapPage.drawPrimary.click();
-  await expect(mapPage.drawStatus).toHaveText("Polygon 1");
+  await expect(mapPage.drawStatus).toHaveText("Area 1");
 }
 
 /** The `points` of the shape's polygon, which change when a vertex moves. */
@@ -114,7 +114,7 @@ for (const language of ["en", "af"] as const) {
             document.documentElement.style.fontSize = size;
           }, fontSize);
         }
-        await mapPage.startDrawing();
+        await mapPage.startDrawingAreas();
         const map = await mapPage.mapSize();
         const first: [number, number] = [map.width * 0.3, map.height * 0.3];
         const second: [number, number] = [map.width * 0.5, map.height * 0.3];
@@ -174,7 +174,7 @@ const PRIMARY_LABELS = {
 } as const;
 
 /** The position of each shape switch option that these tests draw with. */
-const SHAPE_OPTION = { Line: 1, Polygon: 2 } as const;
+const SHAPE_OPTION = { Line: 0, Area: 1 } as const;
 
 for (const language of ["en", "af"] as const) {
   test.describe(`draw primary button (${language})`, () => {
@@ -185,7 +185,7 @@ for (const language of ["en", "af"] as const) {
     });
 
     for (const { name, width, height, fontSize } of LABEL_CHANGES_CASES) {
-      for (const shape of ["Polygon", "Line"] as const) {
+      for (const shape of ["Area", "Line"] as const) {
         test(`keeps the toolbar and the bottom slots still when Done becomes Finish on ${name} drawing a ${shape.toLowerCase()}`, async ({
           page,
           mapPage,
@@ -263,13 +263,12 @@ test.describe("draw", () => {
     await expect(mapPage.drawToolbar.locator(":focus")).toHaveCount(1);
     await expect(mapPage.drawStatus).toHaveText("Nothing drawn yet");
 
-    await mapPage.startMeasuring();
+    await mapPage.directionsButton.click();
     await expect(mapPage.drawToolbar).toHaveCount(0);
     await expect(mapPage.drawButton).toHaveAttribute("aria-pressed", "false");
 
     await mapPage.startDrawing();
-    await expect(mapPage.measureToolbar).toHaveCount(0);
-    await expect(mapPage.measureButton).toHaveAttribute(
+    await expect(mapPage.directionsButton).toHaveAttribute(
       "aria-pressed",
       "false",
     );
@@ -279,15 +278,15 @@ test.describe("draw", () => {
     mapPage,
   }) => {
     await mapPage.goto(START);
-    await mapPage.startDrawing();
+    await mapPage.startDrawingAreas();
     const taps = await triangleTaps(mapPage);
     await mapPage.tapMap(taps[0] as [number, number]);
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1, 1 point");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 1 point");
     await mapPage.tapMap(
       taps[1] as [number, number],
       taps[2] as [number, number],
     );
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1, 3 points");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 3 points");
     await expect(mapPage.drawMeasure).toContainText(/(ha|m²).*·.*(m|km)$/);
     await expect(mapPage.drawShapes.first()).toHaveAttribute(
       "data-done",
@@ -302,22 +301,22 @@ test.describe("draw", () => {
     await expect(mapPage.drawPrimary).toHaveText("Done");
     await expect
       .poll(() => mapPage.announcements())
-      .toContainEqual(expect.stringMatching(/^Polygon 1 finished\. Area /));
+      .toContainEqual(expect.stringMatching(/^Area 1 finished\. Area /));
   });
 
   test("draws a polygon with the keyboard alone", async ({ page, mapPage }) => {
     await mapPage.goto(START);
-    await mapPage.startDrawing();
+    await mapPage.startDrawingAreas();
     await mapPage.focusMap();
     await page.keyboard.press(" ");
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1, 1 point");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 1 point");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press(" ");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press(" ");
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1, 3 points");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 3 points");
     await page.keyboard.press("Enter");
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1");
+    await expect(mapPage.drawStatus).toHaveText("Area 1");
     await expect(mapPage.drawMeasure).toContainText(/ha|m²/);
   });
 
@@ -325,7 +324,7 @@ test.describe("draw", () => {
     mapPage,
   }) => {
     await mapPage.goto(START);
-    await mapPage.startDrawing();
+    await mapPage.startDrawingAreas();
     const { width, height } = await mapPage.mapSize();
     const cx = width / 2;
     const cy = height * 0.4;
@@ -387,7 +386,7 @@ test.describe("draw", () => {
     mapPage,
   }) => {
     await mapPage.goto(START);
-    await mapPage.startDrawing();
+    await mapPage.startDrawingAreas();
     const { width, height } = await mapPage.mapSize();
     const cx = width / 2;
     const cy = height * 0.4;
@@ -455,7 +454,7 @@ test.describe("draw", () => {
     await drawTriangle(mapPage);
     await page.getByRole("button", { name: "Next point" }).click();
     await page
-      .getByRole("button", { name: "Add point after this one at map centre" })
+      .getByRole("button", { name: "Add after this point, at the map centre" })
       .click();
     await expect(page.getByTestId("draw-selected-label")).toContainText(
       "point 2 of 4",
@@ -466,11 +465,11 @@ test.describe("draw", () => {
     await mapPage.goto(START);
     await drawTriangle(mapPage);
     await mapPage.drawUndo.click();
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1, 3 points");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 3 points");
     await mapPage.drawUndo.click();
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1, 2 points");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 2 points");
     await mapPage.drawRedo.click();
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1, 3 points");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 3 points");
   });
 
   test("drops an unfinished shape when another tool opens, but keeps it while the sheet is open over it", async ({
@@ -478,29 +477,29 @@ test.describe("draw", () => {
     mapPage,
   }) => {
     await mapPage.goto(START);
-    await mapPage.startDrawing();
+    await mapPage.startDrawingAreas();
     const taps = await triangleTaps(mapPage);
     const twoTaps = [taps[0], taps[1]] as [
       readonly [number, number],
       readonly [number, number],
     ];
     await mapPage.tapMap(...twoTaps);
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1, 2 points");
-    await mapPage.startMeasuring();
-    await mapPage.startDrawing();
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 2 points");
+    await mapPage.directionsButton.click();
+    await mapPage.startDrawingAreas();
     await expect(mapPage.drawStatus).toHaveText("Nothing drawn yet");
 
     await mapPage.tapMap(...twoTaps);
     await mapPage.drawShapesButton.click();
     await expect(mapPage.sheet).toHaveAttribute("data-state", "open");
     await page.keyboard.press("Escape");
-    // The dropped shape used up Polygon 1, so this one is Polygon 2.
-    await expect(mapPage.drawStatus).toHaveText("Polygon 2, 2 points");
+    // The dropped shape used up Area 1, so this one is Area 2.
+    await expect(mapPage.drawStatus).toHaveText("Area 2, 2 points");
   });
 
   test("cancels a shape that is being drawn", async ({ mapPage }) => {
     await mapPage.goto(START);
-    await mapPage.startDrawing();
+    await mapPage.startDrawingAreas();
     const taps = await triangleTaps(mapPage);
     await mapPage.tapMap(
       taps[0] as [number, number],
@@ -651,17 +650,17 @@ test.describe("draw", () => {
       mapPage,
     }) => {
       await mapPage.goto(START);
-      await mapPage.startDrawing();
+      await mapPage.startDrawingAreas();
       const taps = await triangleTaps(mapPage);
       await mapPage.tapMap(...taps.slice(0, 2));
-      await expect(mapPage.drawStatus).toHaveText("Polygon 1, 2 points");
+      await expect(mapPage.drawStatus).toHaveText("Area 1, 2 points");
 
       await mapPage.settingsButton.click();
       await expect(mapPage.settingsHeading).toBeVisible();
       await expect(mapPage.drawToolbar).toHaveCount(0);
       await page.keyboard.press("Escape");
       await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
-      await expect(mapPage.drawStatus).toHaveText("Polygon 1, 2 points");
+      await expect(mapPage.drawStatus).toHaveText("Area 1, 2 points");
       await expect(mapPage.drawShapesButton).toBeFocused();
       await expect(mapPage.drawShapes).toHaveCount(1);
     });
@@ -682,7 +681,7 @@ test.describe("draw", () => {
       await page.keyboard.press("Escape");
       await expect(mapPage.drawToolbar).toBeVisible();
       await expect(page.getByTestId("draw-selected-label")).toContainText(
-        "Polygon 1",
+        "Area 1",
       );
     });
 
@@ -764,7 +763,7 @@ test.describe("draw on touch", () => {
       "Touch input needs the touch project.",
     );
     await mapPage.goto(START);
-    await mapPage.startDrawing();
+    await mapPage.startDrawingAreas();
     const box = await mapPage.host.boundingBox();
     if (!box) {
       throw new Error("The map has no box.");
@@ -778,7 +777,7 @@ test.describe("draw on touch", () => {
     ] as const) {
       await page.touchscreen.tap(x, y);
     }
-    await expect(mapPage.drawStatus).toHaveText("Polygon 1, 3 points");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 3 points");
     await mapPage.drawPrimary.click();
 
     const vertex = mapPage.drawHandles.and(

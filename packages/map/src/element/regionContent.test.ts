@@ -208,7 +208,7 @@ function inputsFor(
     selected: null,
     drawn: null,
     accuracy: null,
-    measure: null,
+    centreCrosshair: false,
     stops: { stops: [], showCrosshair: false },
     pin: null,
     highlights: null,
@@ -399,21 +399,19 @@ describe("createRegionContent: overlays", () => {
     expect(testId(container, "directions-crosshair")).toBeNull();
   });
 
-  it("draws the accuracy circle and the measurement", () => {
+  it("draws the accuracy circle and the centre crosshair", () => {
     const { region, container } = stubRegion(new FakeMapAdapter());
     createRegionContent(
       region,
       tags,
       inputsFor({
         accuracy: { center: POINT, accuracyMetres: 500 },
-        measure: { points: [POINT, { lat: 10.5, lng: 20.5 }], mode: "area" },
+        centreCrosshair: true,
       }),
     );
 
     expect(testId(container, "accuracy-circle")).not.toBeNull();
-    expect(
-      testId(container, "measure-overlay")?.getAttribute("data-mode"),
-    ).toBe("area");
+    expect(testId(container, "centre-crosshair")).not.toBeNull();
   });
 
   it("draws the feature whose card is open", () => {

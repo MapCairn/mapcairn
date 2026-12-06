@@ -51,7 +51,8 @@ export interface EndStackSkeletonCopy {
     readonly draw: string;
     readonly locate: string;
     readonly mapOptions: string;
-    readonly measure: string;
+    // @deprecated
+    readonly measure?: string;
     readonly settings: string;
     readonly zoomControls: string;
     readonly zoomIn: string;
@@ -88,6 +89,7 @@ export interface MapCairnMapElement extends HTMLElement {
     setLayerEnabled(id: string, enabled: boolean): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
+    // @deprecated
     tour: MapCairnOptions["tour"];
     view: ViewState | undefined;
 }
@@ -141,6 +143,7 @@ export interface MapCairnOptions {
     readonly services?: Partial<Services>;
     readonly theme?: ThemeChoice;
     readonly tools?: readonly MapTool[];
+    // @deprecated
     readonly tour?: MountTour;
     readonly view?: ViewState;
 }
@@ -217,7 +220,7 @@ export interface MapStore<State> {
 }
 
 // @public
-export type MapTool = "search" | "map-options" | "measure" | "directions" | "draw" | "locate" | "settings";
+export type MapTool = "search" | "layers" | "directions" | "draw" | "locate" | "settings" | "map-options" | "measure";
 
 // @public
 export interface MapUpdate {
@@ -276,7 +279,7 @@ export interface MountNotes {
     readonly routing?: string;
 }
 
-// @public
+// @public @deprecated
 export interface MountTour {
     readonly ending: MountTourCard;
     readonly steps: readonly MountTourStep[];
@@ -286,13 +289,13 @@ export interface MountTour {
     };
 }
 
-// @public
+// @public @deprecated
 export interface MountTourCard {
     readonly heading: string;
     readonly text: string;
 }
 
-// @public
+// @public @deprecated
 export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
     readonly heading: string;
     readonly text: string;

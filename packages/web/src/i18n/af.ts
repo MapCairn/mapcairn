@@ -235,11 +235,11 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "draw.hint.line":
     "Tik op die kaart om punte by te voeg, dan Voltooi. Of gebruik Plaas punt in die kaartmiddel.",
   "draw.hint.polygon":
-    "Tik op die kaart om hoeke by te voeg, dan Voltooi. Of gebruik Plaas punt in die kaartmiddel.",
+    "Tik op die kaart om die hoeke van die oppervlakte by te voeg, dan Voltooi. Of gebruik Plaas punt in die kaartmiddel.",
   "draw.hint.circle":
     "Tik op die middelpunt en dan op 'n tweede punt vir die radius. Of gebruik Plaas punt in die kaartmiddel.",
   "draw.issue.too-few-vertices":
-    "Nog nie genoeg punte nie. 'n Lyn het twee punte nodig en 'n veelhoek drie.",
+    "Nog nie genoeg punte nie. 'n Lyn het twee punte nodig en 'n oppervlakte drie.",
   "draw.issue.self-intersecting":
     "Die kante kruis mekaar. Skuif 'n punt sodat hulle nie kruis nie, en voltooi dan.",
   "draw.issue.degenerate":
@@ -273,7 +273,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "draw.shapeSelected": "{label} gekies.",
   "draw.discarded.point": "Onvoltooide punt weggegooi.",
   "draw.discarded.line": "Onvoltooide lyn weggegooi.",
-  "draw.discarded.polygon": "Onvoltooide veelhoek weggegooi.",
+  "draw.discarded.polygon": "Onvoltooide oppervlakte weggegooi.",
   "draw.discarded.circle": "Onvoltooide sirkel weggegooi.",
   "draw.deleted": "{label} uitgevee. Ontdoen bring dit terug.",
   "draw.clearedOne": "1 vorm uitgevee.",
@@ -461,7 +461,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   // Default shape labels
   "draw.shapeLabel.point": "Punt {serial}",
   "draw.shapeLabel.line": "Lyn {serial}",
-  "draw.shapeLabel.polygon": "Veelhoek {serial}",
+  "draw.shapeLabel.polygon": "Oppervlakte {serial}",
   "draw.shapeLabel.circle": "Sirkel {serial}",
   // WKT reader faults
   "wkt.atPosition": "{fault} by posisie {position}.",
@@ -514,18 +514,25 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.shapeToDraw": "Vorm om te teken",
   "tools.draw.mode.point": "Punt",
   "tools.draw.mode.line": "Lyn",
-  "tools.draw.mode.polygon": "Veelhoek",
+  "tools.draw.mode.polygon": "Oppervlakte",
   "tools.draw.mode.circle": "Sirkel",
   "tools.draw.selectedPoints": "{label}, {count} punt|{label}, {count} punte",
   "tools.draw.selectedPoint": "{label}, punt {index} van {total}",
   "tools.draw.previousPoint": "Vorige punt",
   "tools.draw.nextPoint": "Volgende punt",
-  "tools.draw.insertPoint": "Plaas punt ná hierdie een in die kaartmiddel",
+  "tools.draw.insertPoint": "Plaas ná hierdie punt, in die kaartmiddel",
   "tools.draw.removePoint": "Verwyder punt",
   "tools.draw.smallerRadius": "Kleiner radius",
   "tools.draw.largerRadius": "Groter radius",
   "tools.draw.radiusToCentre": "Stel radius tot by die kaartmiddel",
   "tools.draw.movePoint": "Skuif punt na die kaartmiddel",
+  "tools.draw.addPointLabel": "Plaas punt",
+  "tools.draw.movePointLabel": "Skuif punt",
+  "tools.draw.shapesLabel": "Vorms",
+  "tools.draw.insertPointLabel": "Plaas ná",
+  "tools.draw.selectPointFirst": "Kies eers 'n punt",
+  "tools.draw.atFewestPoints":
+    "Dit is die minste punte: 'n lyn het twee nodig en 'n oppervlakte drie",
   "tools.draw.cancelShape": "Kanselleer vorm",
   "tools.draw.deleteShape": "Vee vorm uit",
   "tools.draw.undo": "Ontdoen",

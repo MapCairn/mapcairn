@@ -14,14 +14,13 @@ import { overlayPlacement } from "./geometry";
 import {
   accuracyTemplate,
   crosshairTemplate,
-  measureTemplate,
   pinTemplate,
 } from "./overlayTemplates";
 
 const VIEW: ViewState = { center: { lat: 10, lng: 20 }, zoom: 6, bearing: 0 };
 const A: LatLng = { lat: 10, lng: 20 };
 const B: LatLng = { lat: 10.5, lng: 20.5 };
-const C: LatLng = { lat: 9.5, lng: 21 };
+const _C: LatLng = { lat: 9.5, lng: 21 };
 /** Opposite the view centre, so a globe hides it. */
 const FAR: LatLng = { lat: -10, lng: -160 };
 
@@ -116,118 +115,8 @@ describe("crosshairTemplate", () => {
   });
 });
 
-describe("measureTemplate", () => {
-  it("draws a halo and a line under the vertices of a distance", async () => {
-    const { placement } = await mapOf();
-    const group = draw(
-      measureTemplate(placement, [A, B, C], "distance", undefined, "m"),
-    ).querySelector('[data-testid="m"]');
-    expect(group?.getAttribute("data-mode")).toBe("distance");
-    expect(group?.querySelectorAll("polyline")).toHaveLength(2);
-    expect(group?.querySelectorAll("polygon")).toHaveLength(0);
-    expect(group?.querySelectorAll("circle")).toHaveLength(3);
-  });
-
-  it("fills a closed area and previews the pointer back to its first point", async () => {
-    const { placement } = await mapOf();
-    const group = draw(
-      measureTemplate(placement, [A, B], "area", C, "m"),
-    ).querySelector('[data-testid="m"]');
-    expect(group?.querySelectorAll("polygon")).toHaveLength(1);
-    const preview = group?.querySelectorAll("polyline")[3];
-    expect(preview?.getAttribute("points")?.split(" ")).toHaveLength(3);
-  });
-
-  it("draws nothing for a pointer with no point to connect it to", async () => {
-    const { placement } = await mapOf();
-    const group = draw(
-      measureTemplate(placement, [], "distance", C, "m"),
-    ).querySelector('[data-testid="m"]');
-    expect(group?.childElementCount).toBe(0);
-  });
-
-  it("stops at the horizon of a globe", async () => {
-    const { placement } = await mapOf("globe");
-    const svg = draw(measureTemplate(placement, [A, B, FAR, C], "distance"));
-    expect(svg.querySelectorAll("circle")).toHaveLength(3);
-    expect(svg.querySelectorAll("polyline")).toHaveLength(4);
-  });
-
-  it("bends a long line along its great circle on a globe, and keeps it straight on a flat map", async () => {
-    const far: LatLng = { lat: 40, lng: 50 };
-    const pointCount = (svg: SVGSVGElement) =>
-      (svg.querySelectorAll("polyline")[1]?.getAttribute("points") ?? "").split(
-        " ",
-      ).length;
-    const globe = await mapOf("globe");
-    expect(
-      pointCount(draw(measureTemplate(globe.placement, [A, far], "distance"))),
-    ).toBeGreaterThan(10);
-    const flat = await mapOf();
-    expect(
-      pointCount(draw(measureTemplate(flat.placement, [A, far], "distance"))),
-    ).toBe(2);
-  });
-
-  it("draws a closed area of three points as a fill and a halo and line outline, with vertices of the set radius", async () => {
-    const { placement } = await mapOf();
-    const svg = draw(measureTemplate(placement, [A, B, C], "area"));
-    expect(svg.querySelectorAll("polygon")).toHaveLength(3);
-    expect(svg.querySelector("polyline")).toBeNull();
-    const vertices = svg.querySelectorAll("circle");
-    expect(vertices).toHaveLength(3);
-    expect(vertices[0]?.getAttribute("r")).toBe("5");
-  });
-
-  it("previews the pointer from a single point of an area, with no fill", async () => {
-    const { placement } = await mapOf();
-    const svg = draw(measureTemplate(placement, [A], "area", C));
-    expect(svg.querySelector("polygon")).toBeNull();
-    const lines = svg.querySelectorAll("polyline");
-    expect(lines).toHaveLength(2);
-    expect(lines[1]?.getAttribute("points")?.split(" ")).toHaveLength(2);
-  });
-
-  it("does not fill the area when the pointer is beyond the horizon of a globe", async () => {
-    const { placement } = await mapOf("globe");
-    const svg = draw(measureTemplate(placement, [A, B, C], "area", FAR));
-    // Only the outline's halo and line: no fill under them.
-    expect(svg.querySelectorAll("polygon")).toHaveLength(2);
-  });
-
-  it("draws no fill for an area while a vertex is hidden on a globe", async () => {
-    const { placement } = await mapOf("globe");
-    const svg = draw(measureTemplate(placement, [A, B, FAR], "area"));
-    expect(svg.querySelector("polygon")).toBeNull();
-    expect(svg.querySelectorAll("polyline")).toHaveLength(2);
-  });
-});
-
 describe("across the antimeridian on a flat map", () => {
-  const EAST: LatLng = { lat: 10, lng: 170 };
   const WEST: LatLng = { lat: 10, lng: -170 };
-  /** Twenty degrees of longitude at zoom 4, in pixels. */
-  const TWENTY_DEGREES_PX = 4096 / 18;
-
-  it("draws a segment from 170 E to 170 W the short way, from either side", async () => {
-    for (const lng of [178, -178]) {
-      const { adapter, placement } = await mapOf("flat", {
-        center: { lat: 10, lng },
-        zoom: 4,
-        bearing: 0,
-      });
-      const [first, second] = (
-        draw(measureTemplate(placement, [EAST, WEST], "distance"))
-          .querySelectorAll("polyline")[1]
-          ?.getAttribute("points") ?? ""
-      )
-        .split(" ")
-        .map((pair) => Number(pair.split(",")[0]));
-      expect((second ?? 0) - (first ?? 0)).toBeCloseTo(TWENTY_DEGREES_PX, 1);
-      const centre = adapter.project(adapter.getView().center).x;
-      expect(Math.abs((first ?? 0) - centre)).toBeLessThan(TWENTY_DEGREES_PX);
-    }
-  });
 
   it("draws a pin just across the antimeridian beside the centre, not a world away", async () => {
     const { adapter, placement } = await mapOf("flat", {
