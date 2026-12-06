@@ -145,6 +145,75 @@ test.describe("search suggestions", () => {
     await expect(input).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("lists a town once when Photon answers with the town and its boundary", async ({
+    page,
+    mapPage,
+  }) => {
+    const town = {
+      name: "Stellenbosch",
+      county: "Stellenbosch Local Municipality",
+      state: "Western Cape",
+      country: "South Africa",
+    };
+    await page.route(SUGGESTION_PATTERN, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              geometry: { type: "Point", coordinates: [18.8668, -33.9346] },
+              properties: { osm_type: "N", osm_id: 29031043, ...town },
+            },
+            {
+              type: "Feature",
+              geometry: { type: "Point", coordinates: [18.8602, -33.9321] },
+              properties: {
+                osm_type: "R",
+                osm_id: 9186557,
+                extent: [18.82, -33.9, 18.9, -33.97],
+                ...town,
+              },
+            },
+          ],
+        }),
+      }),
+    );
+    await page.clock.install();
+    await mapPage.goto();
+    await mapPage.searchInput.fill("stellen");
+    await pauseTyping(page);
+
+    await expect(
+      page.getByRole("listbox", { name: "Suggestions" }).getByRole("option"),
+    ).toHaveCount(1);
+    await expect.poll(() => mapPage.announcements()).toContain("1 suggestion");
+  });
+
+  test("marks the chosen place with the pin, with nothing opened and no request for it", async ({
+    page,
+    mapPage,
+  }) => {
+    await scriptSuggestions(page);
+    await scriptSearch(page);
+    await page.clock.install();
+    await mapPage.goto();
+    await expect(mapPage.pinMarker).toHaveCount(0);
+    await mapPage.searchInput.fill("cape");
+    await pauseTyping(page);
+    await page
+      .getByRole("listbox", { name: "Suggestions" })
+      .getByRole("option", { name: /Cape Point/ })
+      .click();
+
+    await expect(mapPage.pinMarker).toBeVisible();
+    await expect(mapPage.searchInput).toBeFocused();
+    await expect(mapPage.pinCard).toHaveCount(0);
+    expect(await searchedQueries(page)).toEqual([]);
+  });
+
   test("picks a suggestion with a tap", async ({ page, mapPage }) => {
     const queries = await scriptSuggestions(page);
     await scriptSearch(page);

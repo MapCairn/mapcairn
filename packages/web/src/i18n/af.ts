@@ -605,8 +605,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.note":
     "Niks word gestuur voordat jy vra nie. Kry roete stuur die stoppe en die manier van reis na die roetediens. 'n Reistydgebied stuur die eerste stop.",
   "tools.directions.stops": "Stoppe",
-  "tools.directions.stopsHint":
-    "Tik op die kaart om 'n stop by te voeg, of gebruik Plaas stop in die kaartmiddel.",
+  "tools.directions.stopsHint": "Tik op die kaart om 'n stop by te voeg.",
   "tools.directions.stopPrefix": "Stop {letter}:",
   "tools.directions.moveUp": "Skuif stop {letter} op",
   "tools.directions.moveDown": "Skuif stop {letter} af",

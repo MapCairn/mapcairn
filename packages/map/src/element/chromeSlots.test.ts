@@ -181,6 +181,25 @@ describe("chromeSlots, for what the controller says", () => {
     expect(slots.endStack(chromeState()).onLocate).toBeUndefined();
   });
 
+  it("marks the place a person chose from the search with the pin, but only on a map that has the pin", () => {
+    const markPlace = vi.fn();
+    const controller = { ...CONTROLLER, markPlace } as unknown as MapController;
+    const result = {
+      id: "ct",
+      label: "Cape Town",
+      centre: { lat: -33.92, lng: 18.42 },
+    };
+
+    chromeSlots(inputs({ controller })).topStart?.onSelect(result);
+    expect(markPlace).toHaveBeenCalledExactlyOnceWith(result.centre);
+
+    markPlace.mockClear();
+    chromeSlots(inputs({ controller, hasLayers: false })).topStart?.onSelect(
+      result,
+    );
+    expect(markPlace).not.toHaveBeenCalled();
+  });
+
   it("draws a bar of the tools the map names that open a panel or turn a tool on, and none when it names none", () => {
     const named = chromeSlots(
       inputs({

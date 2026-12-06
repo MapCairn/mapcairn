@@ -9,6 +9,7 @@ import {
   createDirectionsBinding,
   ROUTE_CASING_LAYER_ID,
   ROUTE_LAYER_ID,
+  STOP_DISC_RADIUS_PX,
 } from "./directionsMapBinding";
 import type { AreaOutcome, RouteOutcome } from "./directionsView";
 
@@ -133,9 +134,22 @@ describe("createDirectionsBinding", () => {
     binding.show(ROUTE);
     expect(fit).toHaveBeenCalledWith(expect.anything(), {
       maxZoom: FIT_MAX_ZOOM,
-      padding: PADDING,
+      padding: expect.anything(),
     });
     expect(padding).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a stop's whole disc inside the room it is given, on every side", () => {
+    const { adapter, binding } = bound();
+    const fit = vi.spyOn(adapter, "fitBounds");
+    binding.show(ROUTE);
+    const room = STOP_DISC_RADIUS_PX * 2;
+    expect(fit.mock.calls[0]?.[1]?.padding).toEqual({
+      top: PADDING.top + room,
+      right: PADDING.right + room,
+      bottom: PADDING.bottom + room,
+      left: PADDING.left + room,
+    });
   });
 
   it("neither draws nor fits again for the result it already shows", () => {

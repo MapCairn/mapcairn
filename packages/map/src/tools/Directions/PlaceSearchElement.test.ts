@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
 import { button as buttonRecipe } from "../../ui/Button/Button.css";
+import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
 import * as styles from "./Directions.css";
 import type { PlaceSearchElement } from "./PlaceSearchElement";
 import { placeSearchContent } from "./placeSearchContent";
@@ -133,7 +134,7 @@ describe("the private place search element", () => {
     const heading = screen.getByRole("heading", { level: 4 });
     expect(heading.id).toBe("place-search-heading");
     expect(heading.getAttribute("tabindex")).toBe("-1");
-    expect(heading.className).toBe(styles.groupHeading);
+    expect(heading.className).toBe(visuallyHidden);
     expect(element.heading).toBe(heading);
 
     element.headingLevel = 3;
@@ -151,13 +152,32 @@ describe("the private place search element", () => {
     expect(box.getAttribute("aria-label")).toBe(
       "Search for a place to add as a stop",
     );
-    expect(box.placeholder).toBe("Search for a place");
+    expect(box.placeholder).toBe("Search places");
     expect(box.getAttribute("autocomplete")).toBe("off");
     expect(box.getAttribute("autocapitalize")).toBe("off");
     expect(box.getAttribute("spellcheck")).toBe("false");
     expect(box.getAttribute("enterkeyhint")).toBe("search");
     expect(box.hasAttribute("role")).toBe(false);
     expect(box.value).toBe("");
+  });
+
+  it("names the group for a screen reader but shows no heading over the box, which says what to do", async () => {
+    await mountSearch();
+
+    const heading = screen.getByRole("heading", {
+      name: "Add a stop by search",
+    });
+    expect(heading.className).toBe(visuallyHidden);
+  });
+
+  it("puts the Search button beside the box as an icon with its name, in one row", async () => {
+    await mountSearch();
+
+    const row = input().parentElement;
+    expect(row?.className).toBe(styles.searchRow);
+    expect(submitButton().parentElement).toBe(row);
+    expect(submitButton().getAttribute("aria-label")).toBe("Search");
+    expect(submitButton().textContent?.trim()).toBe("");
   });
 
   it("sends nothing while the text is typed", async () => {
@@ -432,7 +452,7 @@ describe("the private place search element", () => {
     expect(
       screen.getByRole("heading", { name: "Voeg 'n stop by deur te soek" }),
     ).toBeInTheDocument();
-    expect(submitButton().textContent).toContain("Soek");
+    expect(submitButton().getAttribute("aria-label")).toBe("Soek");
   });
 
   it("drops a search that is under way when it leaves the page, and its late answer changes nothing", async () => {

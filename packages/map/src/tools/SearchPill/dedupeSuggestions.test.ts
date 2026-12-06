@@ -1,0 +1,113 @@
+// @vitest-environment node
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import type { SearchResult } from "@mapcairn/core";
+import { describe, expect, it } from "vitest";
+import { dedupeSuggestions } from "./dedupeSuggestions";
+
+/** What a geocoder answers for "Stellenbosch": a town node, then its boundary. */
+const STELLENBOSCH_NODE: SearchResult = {
+  id: "photon:N29031043",
+  label: "Stellenbosch",
+  secondaryLabel: "Stellenbosch Local Municipality, Western Cape, South Africa",
+  centre: { lat: -33.9346, lng: 18.8668 },
+};
+const STELLENBOSCH_BOUNDARY: SearchResult = {
+  id: "photon:R9186557",
+  label: "Stellenbosch",
+  secondaryLabel: "Stellenbosch Local Municipality, Western Cape, South Africa",
+  centre: { lat: -33.9321, lng: 18.8602 },
+  bounds: { south: -33.97, west: 18.82, north: -33.9, east: 18.9 },
+};
+const STELLENBOSCH_FARM: SearchResult = {
+  id: "photon:N1",
+  label: "Stellenbosch",
+  secondaryLabel: "Free State, South Africa",
+  centre: { lat: -28.1, lng: 26.5 },
+};
+const CAPE_TOWN: SearchResult = {
+  id: "photon:N2",
+  label: "Cape Town",
+  secondaryLabel: "Western Cape, South Africa",
+  centre: { lat: -33.9249, lng: 18.4241 },
+};
+
+describe("dedupeSuggestions", () => {
+  it("keeps the first of two places with the same name and area", () => {
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, STELLENBOSCH_BOUNDARY]),
+    ).toEqual([STELLENBOSCH_NODE]);
+  });
+
+  it("keeps places with the same name in different areas", () => {
+    const list = [STELLENBOSCH_NODE, STELLENBOSCH_FARM];
+    expect(dedupeSuggestions(list)).toEqual(list);
+  });
+
+  it("keeps the order of what remains", () => {
+    expect(
+      dedupeSuggestions([
+        CAPE_TOWN,
+        STELLENBOSCH_NODE,
+        STELLENBOSCH_FARM,
+        STELLENBOSCH_BOUNDARY,
+      ]),
+    ).toEqual([CAPE_TOWN, STELLENBOSCH_NODE, STELLENBOSCH_FARM]);
+  });
+
+  it("ignores case, spacing and accents in the comparison", () => {
+    const same: SearchResult = {
+      ...STELLENBOSCH_BOUNDARY,
+      label: "  STELLENBOSCH ",
+      secondaryLabel:
+        "stellenbösch local municipality,  western cape, south africa",
+    };
+    expect(dedupeSuggestions([STELLENBOSCH_NODE, same])).toEqual([
+      STELLENBOSCH_NODE,
+    ]);
+  });
+
+  it("joins a place with the same name that lies within a short walk, whatever its area says", () => {
+    const near: SearchResult = {
+      ...STELLENBOSCH_NODE,
+      id: "other",
+      secondaryLabel: "South Africa",
+      centre: { lat: -33.9348, lng: 18.8669 },
+    };
+    expect(dedupeSuggestions([STELLENBOSCH_NODE, near])).toEqual([
+      STELLENBOSCH_NODE,
+    ]);
+  });
+
+  it("keeps a place with a different name at the same position", () => {
+    const street: SearchResult = {
+      ...STELLENBOSCH_NODE,
+      id: "street",
+      label: "Dorp Street",
+    };
+    expect(dedupeSuggestions([STELLENBOSCH_NODE, street])).toEqual([
+      STELLENBOSCH_NODE,
+      street,
+    ]);
+  });
+
+  it("treats a place with no area as different from one that has an area, unless they lie close", () => {
+    const bare: SearchResult = {
+      id: "bare",
+      label: "Stellenbosch",
+      centre: { lat: -30, lng: 20 },
+    };
+    expect(dedupeSuggestions([STELLENBOSCH_NODE, bare])).toEqual([
+      STELLENBOSCH_NODE,
+      bare,
+    ]);
+    expect(dedupeSuggestions([bare, { ...bare, id: "bare2" }])).toEqual([bare]);
+  });
+
+  it("returns the same array when nothing repeats, and an empty one for none", () => {
+    const list = [CAPE_TOWN, STELLENBOSCH_NODE];
+    expect(dedupeSuggestions(list)).toBe(list);
+    const none: readonly SearchResult[] = [];
+    expect(dedupeSuggestions(none)).toBe(none);
+  });
+});

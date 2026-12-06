@@ -25,6 +25,26 @@ describe("the pin", () => {
     expect(reader.said).toEqual([announcePinDropped(PLACE)]);
   });
 
+  it("marks a place quietly: no sheet, no announcement and no request for focus", () => {
+    const { controller, reader } = testController();
+    controller.markPlace(PLACE);
+    expect(controller.getState()).toMatchObject({
+      pin: PLACE,
+      sheetOpen: false,
+      pinFocusRequest: 0,
+    });
+    expect(reader.said).toEqual([]);
+  });
+
+  it("replaces a dropped pin when a place is marked, and can be cleared like it", () => {
+    const { controller } = testController();
+    controller.dropPin(PLACE);
+    controller.markPlace(CENTRE);
+    expect(controller.getState().pin).toEqual(CENTRE);
+    controller.clearPin();
+    expect(controller.getState().pin).toBeNull();
+  });
+
   it("asks for focus again when another is dropped over it", () => {
     const { controller } = testController();
     controller.dropPin(PLACE);

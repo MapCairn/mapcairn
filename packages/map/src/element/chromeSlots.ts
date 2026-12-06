@@ -450,6 +450,9 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
     inputs;
   const { card } = tour;
   const showPick = (result: SearchResult) => {
+    if (inputs.hasLayers) {
+      controller.markPlace(result.centre);
+    }
     if (map.adapter) {
       showResult(map.adapter, result);
     }

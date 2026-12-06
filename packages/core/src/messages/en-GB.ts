@@ -593,8 +593,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.note":
     "Nothing is sent until you ask. Get route sends the stops and the way of travelling to the routing service. A travel time area sends the first stop.",
   "tools.directions.stops": "Stops",
-  "tools.directions.stopsHint":
-    "Tap the map to add a stop, or use Add stop at map centre.",
+  "tools.directions.stopsHint": "Tap the map to add a stop.",
   "tools.directions.stopPrefix": "Stop {letter}:",
   "tools.directions.moveUp": "Move stop {letter} up",
   "tools.directions.moveDown": "Move stop {letter} down",
@@ -612,7 +611,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.searchHeading": "Add a stop by search",
   "tools.directions.searchForm": "Search for a stop",
   "tools.directions.searchInput": "Search for a place to add as a stop",
-  "tools.directions.searchPlaceholder": "Search for a place",
+  "tools.directions.searchPlaceholder": "Search places",
   "tools.directions.placesFound": "Places found",
   "tools.directions.addPlace": "Add {place}",
   "tools.directions.areaHeading": "Travel time area",

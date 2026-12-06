@@ -120,22 +120,20 @@ export const actions = style({
 });
 
 /**
- * The place search: the text field, then its button below it, as wide as its
- * label like the panel's other buttons. The field takes the panel's whole
- * width, so a longer placeholder has the most room a field can have; beside
- * the button, even an icon-only one, it has too little room for a
- * placeholder 40 percent longer than English on a 320 pixel phone.
+ * The place search: the text field with its icon button beside it, the field
+ * taking what the button leaves. With large text the field would be too
+ * narrow to read its placeholder, so the button drops below it instead.
  */
 export const searchRow = style({
   display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-start",
+  flexWrap: "wrap",
+  alignItems: "center",
   gap: tokens.space.sm,
 });
 
-/** The text field of the place search. */
+/** The text field of the place search, never narrower than four controls wide. */
 export const searchInput = style({
-  alignSelf: "stretch",
+  flex: `1 1 calc(${tokens.size.control} * 4)`,
   minWidth: 0,
   minHeight: tokens.size.control,
   boxSizing: "border-box",

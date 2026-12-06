@@ -219,6 +219,81 @@ for (const viewport of VIEWPORTS) {
         );
       });
 
+      test("keeps the Search button beside the field, in one row, and the field wide enough to type in", async ({
+        page,
+        mapPage,
+      }) => {
+        await mapPage.goto(START);
+        await openDirections(mapPage);
+
+        const field = page.getByTestId("directions-search-input");
+        const search = page.getByTestId("directions-search-submit");
+        const fieldBox = await field.boundingBox();
+        const searchBox = await search.boundingBox();
+        expect(fieldBox).not.toBeNull();
+        expect(searchBox).not.toBeNull();
+        if (!fieldBox || !searchBox) {
+          return;
+        }
+        expect(Math.abs(fieldBox.y - searchBox.y)).toBeLessThanOrEqual(4);
+        expect(searchBox.x).toBeGreaterThanOrEqual(
+          fieldBox.x + fieldBox.width - 1,
+        );
+        expect(fieldBox.width).toBeGreaterThan(160);
+      });
+
+      test("fits a route with both whole stops in the part of the map the panel leaves free", async ({
+        page,
+        mapPage,
+      }) => {
+        await mapPage.goto(START);
+        await openDirections(mapPage);
+        await tapTwoStops(mapPage);
+        await expect(stopRows(page)).toHaveCount(2);
+        await getRoute(page).click();
+        await expect(page.getByTestId("directions-figures")).toBeVisible();
+
+        const map = await mapPage.host.boundingBox();
+        const sheet = await mapPage.sheet.boundingBox();
+        expect(map).not.toBeNull();
+        expect(sheet).not.toBeNull();
+        if (!map || !sheet) {
+          return;
+        }
+        const discRadius = 12;
+        const free =
+          viewport.width > 700
+            ? {
+                left: sheet.x + sheet.width,
+                top: map.y,
+                right: map.x + map.width,
+                bottom: map.y + map.height,
+              }
+            : {
+                left: map.x,
+                top: map.y,
+                right: map.x + map.width,
+                bottom: sheet.y,
+              };
+        await expect
+          .poll(async () => {
+            const discs = page.getByTestId("directions-stop");
+            const boxes = [
+              await discs.nth(0).boundingBox(),
+              await discs.nth(1).boundingBox(),
+            ];
+            return boxes.every(
+              (box) =>
+                box !== null &&
+                box.x >= free.left + discRadius &&
+                box.y >= free.top + discRadius &&
+                box.x + box.width <= free.right - discRadius &&
+                box.y + box.height <= free.bottom,
+            );
+          })
+          .toBe(true);
+      });
+
       test("brings the result into the visible part of the screen after Get route", async ({
         page,
         mapPage,

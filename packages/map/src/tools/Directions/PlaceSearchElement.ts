@@ -21,7 +21,9 @@ import { SectionElement } from "../../panels/Section/SectionElement";
 import { headingTag } from "../../panels/Section/sectionTemplate";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { iconTemplate } from "../../ui/Icon/iconTemplate";
+import { iconButtonTemplate } from "../../ui/IconButton/iconButtonTemplate";
 import type { Announce } from "../../ui/LiveRegion";
+import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
 import { NO_SEARCH_ERROR_WORDS } from "../SearchPill/searchErrorWords";
 import {
   createSearchSession,
@@ -31,7 +33,6 @@ import {
 import {
   errorIcon,
   group,
-  groupHeading,
   hint,
   resultList,
   searchInput,
@@ -45,6 +46,10 @@ import { addPlaceLabel, type PlaceSearchContent } from "./placeSearchContent";
  * by its heading, holding a named form with a text box and a Search button,
  * and below them the places found as buttons that add a stop, or a line that
  * nothing matched or that search is unavailable, with Retry.
+ *
+ * The heading names the group for a screen reader and is not drawn, because
+ * the placeholder already says what the box is for. The Search button is an
+ * icon beside the box, so the two read as one field.
  *
  * It owns the search: it makes a search session (`searchSession`) and reads
  * it. Its parent hands it the words (`placeSearchContent`), the provider, the
@@ -134,7 +139,7 @@ export class PlaceSearchElement extends SectionElement {
     const { query, state } = this.#search.getSnapshot();
     const tag = headingTag(this.headingLevel);
     return html`<section class=${group} aria-labelledby=${this.headingId}>
-      ${staticHtml`<${tag} id=${this.headingId} tabindex="-1" class=${groupHeading}>${content.heading}</${tag}>`}
+      ${staticHtml`<${tag} id=${this.headingId} tabindex="-1" class=${visuallyHidden}>${content.heading}</${tag}>`}
       <form
         aria-label=${content.form}
         class=${group}
@@ -154,10 +159,10 @@ export class PlaceSearchElement extends SectionElement {
             data-testid="directions-search-input"
             @input=${this.#onInput}
           />
-          ${buttonTemplate({
-            variant: "secondary",
+          ${iconButtonTemplate({
             icon: MAGNIFYING_GLASS_ICON,
             label: content.submit,
+            size: "control",
             disabled: query.trim().length < MIN_SEARCH_LENGTH || full,
             busy: state.status === "loading",
             testId: "directions-search-submit",

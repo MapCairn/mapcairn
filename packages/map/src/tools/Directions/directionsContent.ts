@@ -6,7 +6,8 @@ import {
   formatArea,
   formatDistance,
   formatDuration,
-  formatLatLng,
+  formatFixed,
+  type LatLng,
   MAX_DIRECTION_STOPS,
   type Message,
   type MessageCatalogue,
@@ -153,6 +154,14 @@ const RETRYABLE: ReadonlySet<DirectionsFailure> = new Set([
   "rate-limited",
 ]);
 
+/** Decimals in the coordinates that name a stop nobody named: about ten metres. */
+const STOP_DECIMALS = 4;
+
+/** The name of a stop that was tapped, not searched for: its position, short. */
+function positionName(position: LatLng): string {
+  return `${formatFixed(position.lat, STOP_DECIMALS)}, ${formatFixed(position.lng, STOP_DECIMALS)}`;
+}
+
 /** The rows of the stop list, with every word looked up by key. */
 export function stopRows(
   { t }: MessageCatalogue,
@@ -166,7 +175,7 @@ export function stopRows(
       prefix: t("tools.directions.stopPrefix", { letter }),
       name:
         stop.label === undefined
-          ? { text: formatLatLng(stop.position), figure: true }
+          ? { text: positionName(stop.position), figure: true }
           : { text: stop.label, figure: false },
       moveUp: {
         label: t("tools.directions.moveUp", { letter }),

@@ -22,6 +22,7 @@ import {
 } from "../chrome/MapChrome/chromeTestHarness";
 import type { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
 import { fitPadding, freeCentre } from "../layers/reveal";
+import { STOP_DISC_RADIUS_PX } from "../tools/Directions/directionsMapBinding";
 import {
   button,
   container,
@@ -82,6 +83,14 @@ const geometryOf = ({ layout, box, panelEdge, direction }: ChromeCase) => ({
   viewport: box,
   panelEdge,
   direction,
+});
+
+/** A route's fit adds a whole stop disc to every side of the room the chrome leaves. */
+const withDiscRoom = (padding: ReturnType<typeof fitPadding>) => ({
+  top: padding.top + STOP_DISC_RADIUS_PX * 2,
+  right: padding.right + STOP_DISC_RADIUS_PX * 2,
+  bottom: padding.bottom + STOP_DISC_RADIUS_PX * 2,
+  left: padding.left + STOP_DISC_RADIUS_PX * 2,
 });
 
 /**
@@ -240,7 +249,7 @@ describe.each(CASES)("the directions on a mounted map in $name", (chrome) => {
     await vi.waitFor(() =>
       expect(fit).toHaveBeenCalledWith(expect.anything(), {
         maxZoom: expect.any(Number),
-        padding: fitPadding(geometryOf(chrome)),
+        padding: withDiscRoom(fitPadding(geometryOf(chrome))),
       }),
     );
   });
