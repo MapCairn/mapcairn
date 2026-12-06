@@ -5,6 +5,7 @@
 // map engine into a client, a server or a Worker bundle. Nothing is written:
 // every build runs with `write: false`. The last two builds go through the
 // adapter on purpose (`src/realMap.ts`), as controls that must hold the engine.
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
@@ -86,4 +87,47 @@ const builds = [
     }),
   ),
 ];
+
+/** The first language pack the installed umbrella offers as a subpath, or `undefined` for a release before packs. */
+function languageSubpath() {
+  const manifest = JSON.parse(
+    readFileSync("node_modules/@mapcairn/sdk/package.json", "utf8"),
+  );
+  const key = Object.keys(manifest.exports).find((name) =>
+    name.startsWith("./languages/"),
+  );
+  return key === undefined ? undefined : `@mapcairn/sdk/${key.slice(2)}`;
+}
+
+const pack = languageSubpath();
+if (pack !== undefined) {
+  const virtualEntry = "\0language-control";
+  builds.push(
+    graphOf(
+      "client via a language",
+      await build({
+        ...quiet,
+        plugins: [
+          {
+            name: "language-control",
+            resolveId: (id) =>
+              id === "virtual:language" ? virtualEntry : null,
+            load: (id) =>
+              id === virtualEntry ? `export * from "${pack}";` : null,
+          },
+        ],
+        build: {
+          write: false,
+          outDir: "dist/graph",
+          lib: {
+            entry: "virtual:language",
+            formats: ["es"],
+            fileName: "language",
+          },
+          minify: true,
+        },
+      }),
+    ),
+  );
+}
 process.stdout.write(JSON.stringify(builds));

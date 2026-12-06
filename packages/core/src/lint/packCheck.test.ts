@@ -101,6 +101,76 @@ function problems(
   }) as string[];
 }
 
+describe("the language packs in a tarball", () => {
+  const languageExport = {
+    "./languages/af": {
+      "@mapcairn/source": "./src/languages/af.ts",
+      types: "./dist/languages-af.d.ts",
+      default: "./dist/languages-af.js",
+    },
+  };
+  const languageFiles = [
+    ...GOOD_FILES,
+    "dist/languages-af.js",
+    "dist/languages-af.js.map",
+    "dist/languages-af.d.ts",
+  ];
+  /** A tarball with the Afrikaans pack, its scripts being `scripts` by path. */
+  const packed = (scripts: Record<string, string>) =>
+    problems(
+      languageFiles,
+      { exports: { ...manifest().exports, ...languageExport } },
+      1000,
+      {
+        "dist/index.js.map": sourceMap(),
+        "dist/languages-af.js.map": sourceMap({ file: "languages-af.js" }),
+        ...scripts,
+      },
+    );
+
+  it("passes a pack that imports nothing, with no other file naming it", () => {
+    expect(
+      packed({
+        "dist/languages-af.js": "const AFRIKAANS = {};\nexport { AFRIKAANS };",
+        "dist/index.js": 'export * from "./messages/en-GB.js";',
+      }),
+    ).toEqual([]);
+  });
+
+  it("does not mistake the word import inside a message for an import", () => {
+    expect(
+      packed({
+        "dist/languages-af.js":
+          'export const A = {\n\t"x": "import a file (import)",\n\t"y": "export from here"\n};',
+      }),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["a static import", 'import { x } from "./other.js";\nexport const A = x;'],
+    ["a re-export", 'export * from "@mapcairn/core";'],
+    ["a dynamic import", 'export const A = () => import("./other.js");'],
+  ])(
+    "names a pack with %s, which a page loading it alone could not run",
+    (_, script) => {
+      const found = packed({ "dist/languages-af.js": script });
+      expect(found).toHaveLength(1);
+      expect(found[0]).toContain("dist/languages-af.js");
+      expect(found[0]).toContain("imports nothing");
+    },
+  );
+
+  it("names a file that imports a pack, because it would then bring a language every page that loads it", () => {
+    const found = packed({
+      "dist/languages-af.js": "export const AFRIKAANS = {};",
+      "dist/index.js": 'export { AFRIKAANS } from "./languages-af.js";',
+    });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("dist/index.js");
+    expect(found[0]).toContain("languages-af.js");
+  });
+});
+
 describe("a package that holds React", () => {
   /** What the packed `dist/index.js` says, beside the usual map. */
   const withScript = (script: string, overrides = {}) =>

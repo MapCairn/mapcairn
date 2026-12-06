@@ -71,6 +71,11 @@ const BUILT_ENTRY_POINTS: Readonly<
       types: "./dist/contracts.d.ts",
       default: "./dist/contracts.js",
     },
+    "./languages/af": {
+      [SOURCE_CONDITION]: "./src/languages/af.ts",
+      types: "./dist/languages-af.d.ts",
+      default: "./dist/languages-af.js",
+    },
   },
   map: {
     ".": {
@@ -153,6 +158,11 @@ const BUILT_ENTRY_POINTS: Readonly<
       [SOURCE_CONDITION]: "./src/browser/element/register.ts",
       types: "./dist/browser-element.d.ts",
       default: "./dist/browser-element.js",
+    },
+    "./languages/af": {
+      [SOURCE_CONDITION]: "./src/languages/af.ts",
+      types: "./dist/languages-af.d.ts",
+      default: "./dist/languages-af.js",
     },
   },
 };

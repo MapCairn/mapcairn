@@ -3,6 +3,7 @@
 import * as adapter from "@mapcairn/adapter-maplibre";
 import * as core from "@mapcairn/core";
 import * as contracts from "@mapcairn/core/contracts";
+import * as afrikaans from "@mapcairn/core/languages/af";
 import * as map from "@mapcairn/map";
 import * as theme from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
@@ -10,6 +11,8 @@ import * as sdkAdapter from "./adapterMaplibre";
 import * as sdkCore from "./core";
 import * as sdkContracts from "./coreContracts";
 import * as sdk from "./index";
+import * as sdkAfrikaans from "./languages/af";
+import type { MountLanguage } from "./map";
 import * as sdkMap from "./map";
 import * as sdkTheme from "./theme";
 
@@ -52,6 +55,17 @@ describe("the umbrella root", () => {
     }
   });
 
+  it("hands a language pack to mountMap as it is, with no conversion", () => {
+    const language: MountLanguage = sdkAfrikaans.AFRIKAANS;
+    expect(language.tag).toBe("af");
+  });
+
+  it("leaves out every language pack, which a page imports by its own subpath", () => {
+    for (const name of Object.keys(afrikaans)) {
+      expect(Object.keys(sdk), name).not.toContain(name);
+    }
+  });
+
   it("leaves out the contract suites, which import a test runner", () => {
     for (const name of Object.keys(contracts)) {
       expect(Object.keys(sdk), name).not.toContain(name);
@@ -65,6 +79,7 @@ describe.each([
   ["@mapcairn/sdk/map", sdkMap, map],
   ["@mapcairn/sdk/adapter-maplibre", sdkAdapter, adapter],
   ["@mapcairn/sdk/theme", sdkTheme, theme],
+  ["@mapcairn/sdk/languages/af", sdkAfrikaans, afrikaans],
 ] as const)("%s", (_name, subpath, original) => {
   it("exports the same names as the package it stands for", () => {
     expect(Object.keys(subpath).sort()).toEqual(Object.keys(original).sort());

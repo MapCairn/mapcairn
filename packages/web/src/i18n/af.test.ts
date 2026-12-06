@@ -7,70 +7,35 @@ import {
   describeShapeImport,
   EN_GB_CATALOGUE,
   formatMessage,
+  type HostMessageKey,
   hemispheresFor,
+  isHostMessageKey,
   type MessageKey,
   parseCoordinates,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { AF_CATALOGUE } from "./af";
+import { AF_CATALOGUE } from "./afCatalogue";
+import { AF_HOST_MESSAGES } from "./afHost";
 
 const KEYS = Object.keys(EN_GB_CATALOGUE) as MessageKey[];
 
-/** The keys whose value is the same in both languages, and why that is right. */
-const SAME_AS_ENGLISH: Partial<Record<MessageKey, string>> = {
-  "common.followedBy": "Only placeholders and a space.",
-  "common.commaJoined": "Only placeholders and a comma.",
-  "common.dotJoined": "Only placeholders and a middle dot.",
-  "format.hemisphereNorth": "The letter N is the same in Afrikaans.",
-  "format.hemisphereSouth": "The letter S is the same in Afrikaans.",
-  "format.hemisphereWest": "The letter W is the same in Afrikaans.",
-  "units.symbol.metre": "The symbol m is the same in Afrikaans.",
-  "units.symbol.kilometre": "The symbol km is the same in Afrikaans.",
-  "units.symbol.foot": "The symbol ft is the same in Afrikaans.",
-  "units.symbol.squareMetre": "The symbol m² is the same in Afrikaans.",
-  "units.symbol.hectare": "The symbol ha is the same in Afrikaans.",
-  "units.symbol.squareKilometre": "The symbol km² is the same in Afrikaans.",
-  "units.symbol.squareFoot": "The symbol ft² is the same in Afrikaans.",
-  "units.reading": "Only placeholders and a space.",
-  "format.day": "Only a placeholder.",
-  "format.utcTime": "A time and the UTC abbreviation, which stays as written.",
-  "announce.layerStatus": "Only placeholders and a colon.",
-  "announce.coordinateResult": "Only placeholders and a comma.",
-  "draw.measure.radiusAndArea":
-    "Radius is the Afrikaans word too; the rest is placeholders and a middle dot.",
-  "draw.import.refusalWithDetail": "Only placeholders and a space.",
-  "common.itemCount": "Item and items are spelled the same in both languages.",
-  "chrome.readout.zoomShort": "The symbol z for the zoom level.",
-  "duration.short.day": "The unit symbol d.",
-  "duration.short.minute":
-    "The unit abbreviation min is the same in Afrikaans.",
-  "directions.stop": "Stop is the Afrikaans word too.",
-  "tools.tour.stepAnnouncement": "Only placeholders and punctuation.",
-  "tools.directions.stopPrefix": "Stop is the Afrikaans word too.",
+/** The host keys whose value is the same in both languages, and why that is right. */
+const HOST_SAME_AS_ENGLISH: Partial<Record<HostMessageKey, string>> = {
   "layer.earthquakes.control.window.option.week":
     "Week is the Afrikaans word too.",
-  "basemap.bright.name": "The name of a map style, kept as published.",
-  "basemap.liberty.name": "The name of a map style, kept as published.",
-  "basemap.colorful.name": "The name of a map style, kept as published.",
-  "basemap.fiord.name": "The name of a map style, kept as published.",
-  "basemap.positron.name": "The name of a map style, kept as published.",
-  "keyHelp.keys.p": "The label on the P key.",
-  "keyHelp.keys.i": "The label on the I key.",
-  "keyHelp.keys.escape": "The label on the Escape key.",
-  "keyHelp.keys.enter": "The label on the Enter key.",
-  "keyHelp.keys.paletteCtrl": "The labels on the Ctrl and K keys.",
-  "keyHelp.keys.paletteMeta": "The labels on the Command and K keys.",
-  "host.map.keyInstruction": "Only placeholders and punctuation.",
-  "host.map.named": "Only placeholders and brackets.",
-  "host.map.announcement": "Only placeholders and a colon.",
   "privacy.contact.issuesLink": "The name of a service, kept as published.",
 };
 
+/** English with only the host keys, which `AF_HOST_MESSAGES` is checked against. */
+const HOST_ENGLISH: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(EN_GB_CATALOGUE).filter(([key]) => isHostMessageKey(key)),
+);
+
 describe("the Afrikaans catalogue", () => {
-  it("passes the catalogue check against English, with every allowance used", () => {
+  it("passes the catalogue check against English for the host's own keys, with every allowance used", () => {
     expect(
-      checkMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE, {
-        sameAsEnglish: SAME_AS_ENGLISH,
+      checkMessageCatalogue("af", AF_HOST_MESSAGES, HOST_ENGLISH, {
+        sameAsEnglish: HOST_SAME_AS_ENGLISH,
       }),
     ).toEqual([]);
   });

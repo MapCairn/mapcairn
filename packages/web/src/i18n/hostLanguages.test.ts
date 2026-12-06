@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
-import { AF_CATALOGUE } from "./af";
+import { AF_CATALOGUE } from "./afCatalogue";
 import {
   DEFAULT_LANGUAGE,
   HOST_LANGUAGE_CATALOGUE,

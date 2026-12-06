@@ -19,7 +19,7 @@ import {
   PRIVACY_HREF,
   START_VIEW,
 } from "../app/mapElementContent";
-import { AF_CATALOGUE } from "../i18n/af";
+import { AF_CATALOGUE } from "../i18n/afCatalogue";
 import { basemapChoices } from "../webmcp/mapModelContextTools";
 import { startMapPage } from "./startMapPage";
 

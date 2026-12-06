@@ -564,6 +564,22 @@ const ENGINE_MODULE =
 const SDK_MODULE = /@mapcairn[\\/](?:core|map|theme)[\\/]/;
 
 /**
+ * The control build for languages: an app that imports one pack through the
+ * umbrella's subpath, which must hold that pack and no other. The report has
+ * it only when the installed umbrella ships a language pack, so a published
+ * release from before packs is not asked for one.
+ */
+export const LANGUAGE_CONTROL_BUILD = "client via a language";
+
+/**
+ * A language pack of `@mapcairn/core` or `@mapcairn/sdk`, as a built file
+ * (`languages-af.js`) or a source module (`languages/af.ts`). A language is
+ * opt-in, so a build through a root imports none.
+ */
+const LANGUAGE_PACK_MODULE =
+  /@mapcairn[\\/](?:core|sdk)[\\/](?:dist[\\/]|src[\\/])?languages[-\\/][\w-]+\.(?:js|ts)/;
+
+/**
  * The adapter's own stylesheet. The umbrella's `styles.css` imports it on
  * purpose, and it holds no engine code, so it does not count.
  */
@@ -591,10 +607,10 @@ export function engineModules(ids) {
 
 /**
  * What is wrong with the module graphs of the umbrella app's builds: a root
- * build that reaches the engine or the adapter package or emits a file named
- * for the engine, a root build that never reached the umbrella (an empty graph
- * proves nothing), a control build that does not hold the engine (the detector
- * is blind), and a build missing from the report.
+ * build that reaches the engine, the adapter package or a language pack, or
+ * emits a file named for the engine, a root build that never reached the
+ * umbrella (an empty graph proves nothing), a control build that does not hold
+ * the engine (the detector is blind), and a build missing from the report.
  *
  * @param {BuildGraph[]} builds
  * @returns {string[]}
@@ -620,6 +636,12 @@ export function engineGraphProblems(builds) {
         `the ${name} build through the umbrella's root reaches the map engine: ${reached.slice(0, 3).join(", ")}`,
       );
     }
+    const packs = build.ids.filter((id) => LANGUAGE_PACK_MODULE.test(id));
+    if (packs.length > 0) {
+      problems.push(
+        `the ${name} build through the umbrella's root reaches a language pack, which a page must import by its own subpath: ${packs.slice(0, 3).join(", ")}`,
+      );
+    }
     const named = build.files.filter((file) => /maplibre/i.test(file));
     if (named.length > 0) {
       problems.push(
@@ -629,6 +651,15 @@ export function engineGraphProblems(builds) {
     if (!build.ids.some((id) => SDK_MODULE.test(id))) {
       problems.push(
         `the ${name} build never reached the SDK's code, so its module graph proves nothing`,
+      );
+    }
+  }
+  const language = byName.get(LANGUAGE_CONTROL_BUILD);
+  if (language !== undefined) {
+    const held = language.ids.filter((id) => LANGUAGE_PACK_MODULE.test(id));
+    if (held.length !== 1) {
+      problems.push(
+        `the ${LANGUAGE_CONTROL_BUILD} build does not hold exactly one language pack (found ${held.length}: ${held.join(", ")}), so a pack cannot be told from the rest`,
       );
     }
   }

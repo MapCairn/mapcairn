@@ -454,6 +454,50 @@ function buildProblems({ paths, targets, readFile, sourceExists, bundle }) {
   return problems;
 }
 
+/** A built language pack: `dist/languages-af.js`, one for each language the package ships. */
+const LANGUAGE_PACK = /^dist\/languages-[\w-]+\.js$/;
+
+/**
+ * An import, a re-export or a dynamic import: any way a module reaches
+ * another. A static one starts a line, so the word inside a message does not
+ * count.
+ */
+const MODULE_REFERENCE =
+  /^\s*import\b|^\s*export\b[^\n]*\bfrom\b|\bimport\s*\(/m;
+
+/**
+ * What is wrong with a tarball's language packs. A language is opt-in: a pack
+ * imports nothing, so a page that loads it alone gets that language and no
+ * more, and no other file names a pack, so nothing a page loads brings one
+ * along. (`languageOptIn.test.ts` proves the same of the source; this reads
+ * what is shipped.)
+ *
+ * @param {{ paths: string[], readFile: (file: string) => string | undefined }} input
+ * @returns {string[]}
+ */
+function languagePackProblems({ paths, readFile }) {
+  const packs = paths.filter((file) => LANGUAGE_PACK.test(file));
+  const names = packs.map((file) => path.posix.basename(file));
+  return paths
+    .filter((file) => file.startsWith("dist/") && file.endsWith(".js"))
+    .flatMap((file) => {
+      const text = readFile(file) ?? "";
+      if (packs.includes(file)) {
+        return MODULE_REFERENCE.test(text)
+          ? [
+              `${file}: a language pack imports nothing, so a page can load it alone`,
+            ]
+          : [];
+      }
+      return names
+        .filter((name) => text.includes(name))
+        .map(
+          (name) =>
+            `${file}: names ${name}, so loading it would bring a language the page did not ask for`,
+        );
+    });
+}
+
 /**
  * What a tarball holds of React: an entry of the packed manifest that names a
  * React-only package, and each packed script and declaration that imports React or bundles a
@@ -647,6 +691,7 @@ export function checkPackage({
   );
   problems.push(...declarationBlockProblems(manifest, readFile));
   problems.push(...reactProblems({ manifest, paths, readFile }));
+  problems.push(...languagePackProblems({ paths, readFile }));
   const expectedFiles = [...EXPECTED_FILES_FIELD, ...extraRootFiles];
   if (JSON.stringify(manifest.files) !== JSON.stringify(expectedFiles)) {
     problems.push(

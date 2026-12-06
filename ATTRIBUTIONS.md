@@ -90,7 +90,7 @@ The public server is a free service, not part of the open data, and it is used u
 
 ## Translations
 
-The interface text is written in British English. The Afrikaans catalogue (`packages/web/src/i18n/af.ts`) began as a machine-translated draft and was reviewed by the maintainer, a fluent speaker.
+The interface text is written in British English. The Afrikaans catalogue (the SDK's pack in `packages/core/src/languages/af.ts` and the host's own keys in `packages/web/src/i18n/afHost.ts`) began as a machine-translated draft and was reviewed by the maintainer, a fluent speaker.
 
 ## Software
 

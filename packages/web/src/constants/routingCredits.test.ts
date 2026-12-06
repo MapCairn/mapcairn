@@ -6,7 +6,7 @@ import {
   resolveText,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { AF_CATALOGUE } from "../i18n/af";
+import { AF_CATALOGUE } from "../i18n/afCatalogue";
 import { ROUTING_CREDITS } from "./routingCredits";
 
 const FIX_THE_MAP = "https://www.openstreetmap.org/fixthemap";

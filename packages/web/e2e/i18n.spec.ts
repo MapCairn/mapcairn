@@ -8,7 +8,7 @@ import {
   EN_GB_CATALOGUE,
 } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
-import { AF_CATALOGUE } from "../src/i18n/af";
+import { AF_CATALOGUE } from "../src/i18n/afCatalogue";
 import { expect, test } from "./fixtures";
 import { MapPage } from "./pages/MapPage";
 import { axeViolations } from "./support/a11y";

@@ -1874,6 +1874,12 @@ export function hintFor(kind: DrawKind): Message;
 export function hitTestHandle(handles: readonly ProjectedHandle[], at: PixelPoint, tolerancePx: number): ProjectedHandle | null;
 
 // @public
+export const HOST_MESSAGE_KEY_PREFIXES: readonly ["layer.", "privacy."];
+
+// @public
+export type HostMessageKey = Extract<MessageKey, `${(typeof HOST_MESSAGE_KEY_PREFIXES)[number]}${string}`>;
+
+// @public
 export interface HostText {
     readonly key: string;
     readonly text: string;
@@ -1971,6 +1977,9 @@ export function isFeedLayer(definition: LayerDefinition): definition is FeedLaye
 export function isHeatmapLayer(definition: LayerDefinition): definition is HeatmapLayerDefinition;
 
 // @public
+export function isHostMessageKey(key: string): key is HostMessageKey;
+
+// @public
 export function isIdentifiable(definition: LayerDefinition): definition is IdentifiableLayerDefinition;
 
 // @public
@@ -2038,6 +2047,14 @@ export function languageDirection(tag: string, offered?: readonly LanguageOption
 export interface LanguageOption {
     readonly direction?: "ltr" | "rtl";
     readonly label: string;
+    readonly tag: string;
+}
+
+// @public
+export interface LanguagePack {
+    readonly direction?: "ltr" | "rtl";
+    readonly label: string;
+    readonly messages: Readonly<Record<SdkMessageKey, string>>;
     readonly tag: string;
 }
 
@@ -3484,6 +3501,9 @@ export interface ScaleBarInput {
     readonly metresPerPixel: number;
     readonly units: UnitSystem;
 }
+
+// @public
+export type SdkMessageKey = Exclude<MessageKey, HostMessageKey>;
 
 // @public
 export class SearchError extends Error {

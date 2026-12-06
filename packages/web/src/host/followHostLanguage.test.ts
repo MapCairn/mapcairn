@@ -10,7 +10,7 @@ import {
   type MessageCatalogue,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AF_CATALOGUE } from "../i18n/af";
+import { AF_CATALOGUE } from "../i18n/afCatalogue";
 import { MAP_TITLE } from "../i18n/pageTitle";
 import { followHostLanguage } from "./followHostLanguage";
 

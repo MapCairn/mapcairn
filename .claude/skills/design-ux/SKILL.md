@@ -17,7 +17,7 @@ Example: an issue asks for one announcement when the device goes offline. Walkin
 ## 1. Read
 
 1. `DESIGN.md`: "Principles", "Layout and slots", the "Components and accessibility contracts" row of every component involved, and the `LiveRegion` row.
-2. The current flow in code: the components and hooks, the existing words in `packages/core/src/messages/en-GB.ts` and `packages/web/src/i18n/af.ts`, the message builders in `packages/core/src/announce`, and the Playwright specs for the area. Reuse a component, a key or a builder before adding one; search for an unused one too.
+2. The current flow in code: the components and hooks, the existing words in `packages/core/src/messages/en-GB.ts` and `packages/core/src/languages/af.ts`, the message builders in `packages/core/src/announce`, and the Playwright specs for the area. Reuse a component, a key or a builder before adding one; search for an unused one too.
 3. Walk the current flow in the running app where the change is visible (`visual-check` section 1 says how to start it on a free port, section 4 how to stop it and check the port is free). A read-only reviewer does not start the app: it works from the code and asks the caller to run `visual-check`.
 
 ## 2. Flows
@@ -59,7 +59,7 @@ Recovery: what is kept after a failure, how the person retries (only when they a
 
 ## 4. Copy
 
-A table: key, English (en-GB), Afrikaans (af), where it shows, placeholders. A new key goes into the `MessageKey` union, `en-GB.ts` and `af.ts` in the same pull request; a test fails on an Afrikaans value left as English. Note any Afrikaans you are unsure of in the pull request description, not in the code.
+A table: key, English (en-GB), Afrikaans (af), where it shows, placeholders. A new key goes into the `MessageKey` union, `en-GB.ts` and `languages/af.ts` (or `afHost.ts` for a `layer.` or `privacy.` key) in the same pull request; a test fails on an Afrikaans value left as English. Note any Afrikaans you are unsure of in the pull request description, not in the code.
 
 - British English, sentence case, plain. Say what happened, then what to do: "Could not load. Check your connection." No blame, no jokes, no exclamation marks.
 - Buttons are verbs, and a visible label is contained in the accessible name.

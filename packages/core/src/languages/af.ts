@@ -1,0 +1,812 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import type { LanguagePack } from "../messages/languagePack";
+
+/**
+ * Afrikaans, the SDK's text for every key the interface uses, in the same order
+ * as `EN_GB_CATALOGUE`. The text only the reference host shows (the data
+ * layers and the privacy page) is translated in the host. The review is
+ * credited in `ATTRIBUTIONS.md` ("Translations").
+ *
+ * @remarks The register is everyday Afrikaans with "jy" and "jou". One word
+ *   stands for one idea throughout, as `lint/glossary.ts` records: Lae
+ *   (layers), Basiskaart (basemap), Instellings (settings), Aanwysings
+ *   (directions), Vorms (shapes), Speld (pin), Voer in and Voer uit (import
+ *   and export), item (a map feature), kaartmiddel (map centre) and aflyn
+ *   (offline). Units after a number stay singular ("5 meter"), as Afrikaans
+ *   writes them. `lint/languagePacks.test.ts` checks the keys, the placeholders
+ *   and the plural forms against English, and the terms against the glossary.
+ *   Import it from `@mapcairn/core/languages/af`.
+ */
+export const AFRIKAANS: LanguagePack = {
+  tag: "af",
+  label: "Afrikaans",
+  messages: {
+    "settings.title": "Instellings",
+    "settings.theme.label": "Tema",
+    "settings.theme.system": "Stelsel",
+    "settings.theme.light": "Lig",
+    "settings.theme.dark": "Donker",
+    "settings.units.label": "Eenhede",
+    "settings.units.metric": "Metriek",
+    "settings.units.imperial": "Imperiaal",
+    "settings.mapShape.label": "Kaartvorm",
+    "settings.mapShape.flat": "Plat",
+    "settings.mapShape.globe": "Aardbol",
+    "settings.zoomButtons.label": "Wys zoemknoppies",
+    "settings.zoomButtons.description":
+      "Verstek: aan vir muis, af vir raakskerm.",
+    "settings.notSaved": "Veranderinge word nie op hierdie toestel behou nie.",
+    "settings.privacy.heading": "Privaatheid",
+    "settings.privacy.link": "Privaatheidsbeleid",
+    "settings.privacy.default": "Die beleid sê wat elke diens ontvang.",
+    // Common joins
+    "common.followedBy": "{first} {second}",
+    "common.commaJoined": "{first}, {second}",
+    "common.dotJoined": "{first} · {second}",
+    // Formatting
+    "format.hemisphereNorth": "N",
+    "format.hemisphereSouth": "S",
+    "format.hemisphereEast": "O",
+    "format.hemisphereWest": "W",
+    "format.wordNorth": "noord",
+    "format.wordSouth": "suid",
+    "format.wordEast": "oos",
+    "format.wordWest": "wes",
+    "format.wordDegree": "graad grade",
+    "format.wordMinute": "minuut minute",
+    "format.wordSecond": "sekonde sekondes",
+    "format.day": "{date}",
+    "format.utcTime": "{time} UTC",
+    "format.utcRange": "{start} tot {end} UTC",
+    "format.timeOnDay": "{time} op {day}",
+    "search.coordinatesLabel": "Koördinate {latitude}, {longitude}",
+    // Units and durations
+    "units.metre": "{count} meter|{count} meter",
+    "units.kilometre": "{count} kilometer|{count} kilometer",
+    "units.foot": "{count} voet|{count} voet",
+    "units.mile": "{count} myl|{count} myl",
+    "units.squareMetre": "{count} vierkante meter|{count} vierkante meter",
+    "units.hectare": "{count} hektaar|{count} hektaar",
+    "units.squareKilometre":
+      "{count} vierkante kilometer|{count} vierkante kilometer",
+    "units.squareFoot": "{count} vierkante voet|{count} vierkante voet",
+    "units.acre": "{count} akker|{count} akker",
+    "units.squareMile": "{count} vierkante myl|{count} vierkante myl",
+    "units.symbol.metre": "m",
+    "units.symbol.kilometre": "km",
+    "units.symbol.foot": "ft",
+    "units.symbol.mile": "myl",
+    "units.symbol.squareMetre": "m²",
+    "units.symbol.hectare": "ha",
+    "units.symbol.squareKilometre": "km²",
+    "units.symbol.squareFoot": "ft²",
+    "units.symbol.acre": "akker",
+    "units.symbol.squareMile": "myl²",
+    "units.reading": "{number} {symbol}",
+    "duration.day": "{count} dag|{count} dae",
+    "duration.hour": "{count} uur|{count} uur",
+    "duration.minute": "{count} minuut|{count} minute",
+    "duration.underMinute": "minder as 'n minuut",
+    "scale.label": "Skaal: {distance}",
+    // Errors
+    "error.search.offline": "Jy lyk aflyn. Kyk na jou verbinding.",
+    "error.search.rate-limited": "Te veel soektogte. Wag 'n oomblik.",
+    "error.search.failed": "Soektog het misluk. Probeer weer.",
+    "error.location.denied":
+      "Ligging is geblokkeer. Laat dit toe in blaaierinstellings, of soek 'n plek.",
+    "error.location.unavailable":
+      "Ligging nie beskikbaar nie. Skakel liggingdienste aan, of soek 'n plek.",
+    "error.location.timeout":
+      "Ligging het te lank gevat. Probeer weer, of soek 'n plek.",
+    "error.routing.network":
+      "Roetediens is nie bereikbaar nie. Kyk na jou verbinding.",
+    "error.routing.rateLimited": "Roetediens is besig. Wag 'n oomblik.",
+    "error.routing.noRoute":
+      "Geen roete gevind nie. Skuif 'n stop nader aan 'n pad of paadjie, of verander hoe jy reis.",
+    "error.routing.noReachableArea":
+      "Niks bereikbaar in daardie tyd nie. Skuif die eerste stop nader aan 'n pad of paadjie.",
+    "error.routing.invalid":
+      "Daardie stoppe kan nie gebruik word nie. Skuif hulle.",
+    "error.routing.unsupported":
+      "Daardie manier van reis is nie hier beskikbaar nie. Kies 'n ander een.",
+    // Directions
+    "directions.participle.drive": "met die motor",
+    "directions.participle.walk": "te voet",
+    "directions.participle.cycle": "per fiets",
+    // Layer status lines
+    "describe.zoomIn":
+      "Zoem in tot vlak {level} of nader om hierdie laag te laai.",
+    "describe.zoomOut":
+      "Zoem uit tot onder vlak {level} om hierdie laag te sien.",
+    "describe.layersLoading": "Lae word gelaai",
+    "describe.layersLoadFailed": "Die lae kon nie laai nie.",
+    "describe.noLayers": "Geen lae is beskikbaar nie.",
+    "describe.layersRefreshFailed":
+      "Die lae kon nie opdateer nie. Die vorige lys word gewys.",
+    "describe.layersSkipped":
+      "{count} laag kon nie gewys word nie|{count} lae kon nie gewys word nie",
+    "describe.tilesNoImagery":
+      "Geen beelde vir {when} gevind nie. Probeer 'n ander een.",
+    "describe.tilesUnavailable": "Kon nie laai nie. Kyk na jou verbinding.",
+    "describe.tilesSlow":
+      "Wag nog op beelde. Die verskaffer is dalk stadig of antwoord nie.",
+    "describe.tilesWrongFormat":
+      "Hierdie laag se teëls is in 'n ander formaat.",
+    // Announcements
+    "announce.layerLoaded": "{name}: {count} op die kaart gewys.",
+    "announce.layerStatus": "{name}: {status}",
+    "announce.layerCapped":
+      "{name}: die eerste {shown} word gewys. Zoem in om meer te sien.",
+    "announce.layerZoomIn":
+      "{name}: zoem in tot vlak {level} of nader om hierdie laag te laai.",
+    "announce.layerZoomOut":
+      "{name}: zoem uit tot onder vlak {level} om hierdie laag te sien.",
+    "announce.layerOn": "{name} is aan.",
+    "announce.layersTurnedOff":
+      "{count} laag afgeskakel. Jy kan dit ontdoen|{count} lae afgeskakel. Jy kan dit ontdoen",
+    "announce.layersTurnedBackOn":
+      "{count} laag weer aangeskakel|{count} lae weer aangeskakel",
+    "announce.layerLoadFailed":
+      "{name} kon nie laai nie. Kyk na jou verbinding.",
+    "announce.layerInvalid":
+      "{name} kon nie laai nie: die verskaffer het swak data gestuur. Probeer later.",
+    "announce.layerOffline": "{name} het nie gelaai nie: jy is aflyn.",
+    "announce.tilesRecovered": "{name}: die beelde wys weer.",
+    "announce.imageSaved": "Kaartprent gestoor.",
+    "announce.imageFailed":
+      "Die kaartprent kon nie gestoor word nie. Probeer weer.",
+    "announce.noFeaturesHere": "Geen items in die middel van die kaart nie.",
+    "announce.featuresFound": "{count} items hier. Kies een uit die lys.",
+    "announce.nothingFoundHere": "Niks hier gevind nie.",
+    "announce.layersDidNotAnswer": "{names} het nie geantwoord nie.",
+    "announce.askedOfAvailable": "{asked} van {available} lae gevra.",
+    "announce.layerUnavailable":
+      "{name} is nie meer beskikbaar nie en is afgeskakel.",
+    "announce.layersUnavailable":
+      "{count} lae is nie meer beskikbaar nie en is afgeskakel.",
+    "announce.linkLayersUnavailable":
+      "{count} laag in die skakel is nie beskikbaar nie.|{count} lae in die skakel is nie beskikbaar nie.",
+    "announce.layersSkipped":
+      "{count} laag kon nie gewys word nie.|{count} lae kon nie gewys word nie.",
+    "announce.layersAdded": "{count} bygevoeg",
+    "announce.layersRemoved": "{count} verwyder",
+    "announce.layersUpdated": "Lae opgedateer: {changes}.",
+    "announce.featureSelected": "{title} bygevoeg. {total} gekies.",
+    "announce.featuresSelected":
+      "{count} item bygevoeg. {total} gekies.|{count} items bygevoeg. {total} gekies.",
+    "announce.featureDeselected": "{title} verwyder. {total} gekies.",
+    "announce.featuresDeselected":
+      "{count} item verwyder. {total} gekies.|{count} items verwyder. {total} gekies.",
+    "announce.selectionCleared": "Keuse skoongemaak.",
+    "announce.selectionFull":
+      "Jy kan hoogstens {limit} kies. Niks is bygevoeg nie.",
+    "announce.showingFeature": "{title} word op die kaart gewys.",
+    "announce.detailShown": "Geraakte gebied van {title} op die kaart gewys.",
+    "announce.detailError":
+      "Die geraakte gebied kon nie laai nie. Probeer weer.",
+    "announce.searchResults": "{count} resultaat|{count} resultate",
+    "announce.searchPicked": "{label} word op die kaart gewys.",
+    "announce.coordinateResult": "{results}, {label}",
+    "announce.noResults": "Geen resultate",
+    "announce.suggestions": "{count} voorstel|{count} voorstelle",
+    "announce.noSuggestions": "Geen voorstelle",
+    "announce.suggestionsUnavailable":
+      "Voorstelle is nie beskikbaar nie. Druk Enter om te soek.",
+    "announce.locationFound": "Ligging gevind, akkuraat tot sowat {accuracy}",
+    "announce.copied": "Koördinate gekopieer",
+    "announce.copyFailed":
+      "Kon nie kopieer nie. Kies die koördinate en kopieer hulle self.",
+    "announce.pinDropped": "Speld geplaas by {position}",
+    "announce.pinCleared": "Speld verwyder",
+    "announce.measureDistance": "Totale afstand {distance}",
+    "announce.measureArea": "Totale oppervlakte {area}",
+    "announce.basemapChanged": "Basiskaart verander na {name}",
+    "announce.projection.flat": "Kaartvorm: plat",
+    "announce.projection.globe": "Kaartvorm: aardbol",
+    "announce.zoom": "Zoemvlak {level}",
+    "announce.detent.peek": "Paneel kleingemaak",
+    "announce.detent.half": "Paneel op halwe hoogte",
+    "announce.detent.full": "Paneel op volle hoogte",
+    "announce.surfaceOpened": "{name} oopgemaak",
+    "announce.surfaceClosed": "{name} toegemaak",
+    "announce.tileError":
+      "Sommige dele van die kaart kon nie laai nie. Kyk na jou verbinding.",
+    "announce.offline": "Jy is aflyn. Dele van die kaart laai dalk nie.",
+    "announce.addressFound": "Adres gevind: {address}",
+    "announce.addressNotFound": "Geen adres hier gevind nie",
+    "announce.addressError":
+      "Kon nie die adres opsoek nie. Kyk na jou verbinding en probeer weer.",
+    "announce.stopAdded":
+      "Stop {letter} bygevoeg, {count} stop|Stop {letter} bygevoeg, {count} stoppe",
+    "announce.stopLimit":
+      "Jy kan tot {max} stoppe byvoeg. Verwyder een om nog een by te voeg.",
+    "announce.stopRemoved": "Stop {letter} verwyder",
+    "announce.stopMoved":
+      "Stop geskuif na plek {position} van {total}, nou stop {letter}",
+    "announce.routeFound": "Roete gevind, {distance}, {duration} {mode}",
+    "announce.areaFound":
+      "Gebied binne {count} minuut {mode} gevind, {area} groot|Gebied binne {count} minute {mode} gevind, {area} groot",
+    "announce.routingCancelled": "Gekanselleer",
+    "announce.directionsCleared": "Aanwysings skoongemaak",
+    "announce.tourSkipped":
+      "Toer oorgeslaan. Hulp, in Instellings, kan dit weer begin.",
+    "announce.timeMoved": "Tyd geskuif na {time}, die naaste beskikbare.",
+    // Drawing
+    "draw.hint.point":
+      "Tik op die kaart om 'n punt te plaas. Of gebruik Plaas punt.",
+    "draw.hint.line":
+      "Tik op die kaart om punte by te voeg. Of gebruik Plaas punt.",
+    "draw.hint.polygon":
+      "Tik op die kaart om hoeke by te voeg. Of gebruik Plaas punt.",
+    "draw.hint.circle":
+      "Tik op die middelpunt, dan op 'n punt op die rand. Of gebruik Plaas punt.",
+    "draw.issue.too-few-vertices":
+      "Nog nie genoeg punte nie. 'n Lyn het twee punte nodig en 'n oppervlakte drie.",
+    "draw.issue.self-intersecting":
+      "Die kante kruis mekaar. Skuif 'n punt sodat hulle nie kruis nie.",
+    "draw.issue.degenerate":
+      "Dit sal geen grootte hê nie. Kies 'n plek verder van die ander af.",
+    "draw.issue.radius-missing":
+      "Tik op 'n tweede punt om die sirkel se radius te stel.",
+    "draw.issue.radius-too-large":
+      "Daardie radius is te groot. Dit kan hoogstens 10 000 km wees.",
+    "draw.measure.circle": "radius {radius}, oppervlakte {area}",
+    "draw.measure.line": "lengte {length}",
+    "draw.measure.polygonArea": "oppervlakte {area}",
+    "draw.measure.polygon": "oppervlakte {area}, omtrek {perimeter}",
+    "draw.measure.radiusAndArea": "{radius} radius · {area}",
+    "draw.sentence.circle": "Radius {radius}, oppervlakte {area}.",
+    "draw.sentence.line": "Lengte {length}.",
+    "draw.sentence.polygonArea": "Oppervlakte {area}.",
+    "draw.sentence.polygon": "Oppervlakte {area}, omtrek {perimeter}.",
+    "draw.vertexAdded": "Punt {count} bygevoeg.",
+    "draw.vertexAddedTo": "Punt {count} by {label} gevoeg.",
+    "draw.circleChanged": "{label} verander.",
+    "draw.pointMoved": "{label} geskuif.",
+    "draw.vertexMoved": "Punt {index} van {label} geskuif.",
+    "draw.vertexInserted":
+      "Punt by {label} gevoeg as punt {index} van {count}.",
+    "draw.vertexRemoved":
+      "Punt uit {label} verwyder. {count} punt oor.|Punt uit {label} verwyder. {count} punte oor.",
+    "draw.pointAdded": "{label} bygevoeg.",
+    "draw.finished": "{label} voltooi.",
+    "draw.vertexSelected": "Punt {index} van {count} in {label} gekies.",
+    "draw.pathSelected":
+      "{label} gekies. {count} punt.|{label} gekies. {count} punte.",
+    "draw.shapeSelected": "{label} gekies.",
+    "draw.discarded.point": "Onvoltooide punt weggegooi.",
+    "draw.discarded.line": "Onvoltooide lyn weggegooi.",
+    "draw.discarded.polygon": "Onvoltooide oppervlakte weggegooi.",
+    "draw.discarded.circle": "Onvoltooide sirkel weggegooi.",
+    "draw.deleted": "{label} uitgevee. Ontdoen bring dit terug.",
+    "draw.clearedOne": "1 vorm uitgevee.",
+    "draw.clearedAll": "Al {count} vorms uitgevee.",
+    "draw.undone": "Ontdoen.",
+    "draw.redone": "Herdoen.",
+    "draw.loaded":
+      "{count} vorm uit die skakel gelaai.|{count} vorms uit die skakel gelaai.",
+    "draw.import.refusal.drawing-full":
+      "Dan sal daar meer as {max} vorms wees. Vee eers 'n paar vorms uit.",
+    "draw.import.refusal.empty": "Die lêer is leeg.",
+    "draw.import.refusal.too-large":
+      "Die lêer is groter as {megabytes} MB. Verdeel dit in kleiner lêers.",
+    "draw.import.refusal.too-deep":
+      "Die lêer is te diep genestel om te lees. Kyk of dit 'n GeoJSON-, GPX- of KML-lêer is.",
+    "draw.import.refusal.not-recognised":
+      "Hierdie lêer is nie 'n vormlêer nie. Gebruik GeoJSON, GPX, KML, WKT of 'n CSV van hierdie kaart. Pak 'n KMZ uit en gebruik die .kml.",
+    "draw.import.refusal.wkt-unreadable":
+      "Die WKT kon nie gelees word nie, so niks uit die lêer is ingevoer nie.",
+    "draw.import.refusal.gpx-unreadable":
+      "Die GPX kon nie gelees word nie, so niks uit die lêer is ingevoer nie.",
+    "draw.import.refusal.kml-unreadable":
+      "Die KML kon nie gelees word nie, so niks uit die lêer is ingevoer nie.",
+    "draw.import.refusal.too-many-shapes":
+      "Die lêer het meer as {max} vorms. Voer hoogstens {max} op 'n slag in.",
+    "draw.import.refusal.too-many-points":
+      "Die lêer het meer as {max} punte. Vereenvoudig die vorms of verdeel die lêer.",
+    "draw.import.refusalWithDetail": "{refusal} {detail}",
+    "draw.import.skip.self-intersecting": "{count} met kante wat kruis",
+    "draw.import.skip.degenerate": "{count} sonder lengte of oppervlakte",
+    "draw.import.skip.too-few-vertices": "{count} met te min punte",
+    "draw.import.skip.radius-missing": "{count} sonder radius",
+    "draw.import.skip.radius-too-large":
+      "{count} met 'n radius van meer as 10 000 km",
+    "draw.import.skip.out-of-range": "{count} met 'n posisie buite die wêreld",
+    "draw.import.skip.too-many-points": "{count} met meer as {max} punte",
+    "draw.import.skip.malformed":
+      "{count} met koördinate wat nie gelees kon word nie",
+    "draw.import.skip.unsupported":
+      "{count} van 'n soort wat nie geteken kan word nie",
+    "draw.import.skip.other-srid":
+      "{count} in 'n ander koördinaatstelsel as SRID {srid}",
+    "draw.import.skipped": "{total} oorgeslaan: {reasons}.",
+    "draw.import.noShapes": "Die lêer het geen vorms nie.",
+    "draw.import.noneImported": "Geen vorms ingevoer nie.",
+    "draw.import.imported": "{count} vorm ingevoer.|{count} vorms ingevoer.",
+    "draw.import.holesLeftOut":
+      "Gate in {count} veelhoek is uitgelaat.|Gate in {count} veelhoeke is uitgelaat.",
+    "draw.import.axisHint.lat-lng":
+      "Geen vorms ingevoer nie. Die eerste posisie lê buite die wêreld as lengtegraad, breedtegraad, maar dit pas as breedtegraad, lengtegraad.",
+    "draw.import.axisHint.lng-lat":
+      "Geen vorms ingevoer nie. Die eerste posisie lê buite die wêreld as breedtegraad, lengtegraad, maar dit pas as lengtegraad, breedtegraad.",
+    "common.itemCount": "{count} item|{count} items",
+    "settings.language.label": "Taal",
+    "settings.language.auto": "Outomaties",
+    "settings.language.loadFailed": "{language} kon nie gelaai word nie.",
+    "settings.language.tryAgain": "Probeer weer",
+    // Components: chrome, host, ui, panels and the app shell
+    "chrome.endStack.label": "Kaartgereedskap",
+    "chrome.endStack.resetBearing": "Draai kaart terug na noord",
+    "chrome.endStack.controls": "Kaartbeheer",
+    "chrome.endStack.mapOptions": "Kaartopsies",
+    "chrome.endStack.measure": "Meet afstand en oppervlakte",
+    "chrome.endStack.directions": "Aanwysings",
+    "chrome.endStack.draw": "Teken vorms",
+    "chrome.endStack.locate": "Vind my",
+    "chrome.endStack.settings": "Instellings",
+    "chrome.endStack.zoomControls": "Zoembeheer",
+    "chrome.endStack.zoomIn": "Zoem in",
+    "chrome.endStack.zoomOut": "Zoem uit",
+    "chrome.attribution.label": "Kaarterkennings",
+    "chrome.readout.label": "Kaartskaal",
+    "chrome.readout.zoomShort": "z {level}",
+    "chrome.readout.zoomSpoken": "Zoemvlak {level}",
+    "chrome.readout.zoomSpokenAfterPosition": ", Zoemvlak {level}",
+    "chrome.sheet.resize": "Verander paneelgrootte",
+    "chrome.sheet.close": "Maak toe",
+    "chrome.sheet.back": "Terug",
+    "host.map.label": "Kaart",
+    "host.map.named": "{name} ({label})",
+    "host.map.announcement": "{label}: {text}",
+    "host.map.roleDescription": "kaart",
+    "ui.skipToMap": "Spring na die kaart",
+    "ui.dismiss": "Maak toe",
+    "panels.basemap.title": "Basiskaart",
+    "panels.basemap.groupLabel": "Basiskaart",
+    "panels.basemap.tryAgain": "Probeer weer",
+    "panels.basemap.unavailable": "Nou nie beskikbaar nie",
+    "panels.shapes.title": "Vorms",
+    "panels.shapes.empty":
+      "Niks geteken nie. Kies Teken op die kaart om te begin.",
+    "panels.shapes.listLabel": "Getekende vorms",
+    "panels.shapes.unfinished": "{label}, onvoltooid",
+    "panels.shapes.deleteSelected": "Vee gekose vorm uit",
+    "panels.shapes.deleteAll": "Vee alle vorms uit",
+    "panels.shapes.importHeading": "Voer in",
+    "panels.shapes.import": "Voer GeoJSON, GPX, KML, CSV of WKT in",
+    "panels.shapes.axisOrderLabel": "WKT-koördinaatvolgorde",
+    "panels.shapes.axisOrder.lng-lat": "Lengtegraad, breedtegraad (verstek)",
+    "panels.shapes.axisOrder.lat-lng": "Breedtegraad, lengtegraad",
+    "panels.shapes.axisReread.lat-lng": "Lees as breedtegraad, lengtegraad",
+    "panels.shapes.axisReread.lng-lat": "Lees as lengtegraad, breedtegraad",
+    "panels.shapes.exportHeading": "Voer uit",
+    "panels.shapes.downloadGeoJson": "Laai GeoJSON af",
+    "panels.shapes.downloadCsv": "Laai CSV af",
+    "panels.shapes.downloadWkt": "Laai WKT af",
+    "panels.shapes.copyLink": "Kopieer skakel met vorms",
+    "panels.shapes.storageNote":
+      "Vorms bly in hierdie blaaier en word nie gestoor nie. Niks word opgelaai nie. 'n Gedeelde skakel hou die vorms in sy adres, so enigiemand met die skakel kan hulle sien.",
+    "panels.shapes.storageNoteWithoutLink":
+      "Vorms bly in hierdie blaaier en word nie gestoor nie. Niks word opgelaai nie.",
+    "panels.help.title": "Hulp",
+    "panels.help.tourHeading": "Toer",
+    "panels.help.tourDescription":
+      "'n Paar kort stappe wat die vernaamste beheerknoppies wys deur hulle te gebruik.",
+    "panels.help.tourStart": "Begin die toer",
+    "panels.help.searchHeading": "Soek",
+    "panels.help.searchDescription":
+      "Tik 'n pleknaam of koördinate, soos 26.2041° S, 28.0473° O of 'n UTM-verwysing soos 31N 500000 5500000, en druk Enter. Skryf desimale met 'n punt; 'n desimale komma werk net met 'n kommapunt tussen die waardes. Koördinate, UTM- en MGRS-verwysings word op jou toestel gelees, nie gestuur nie.",
+    "panels.help.keyboardHeading": "Sleutelbord",
+    "panels.help.drawingHeading": "Teken",
+    "panels.help.accessibilityHeading": "Toeganklikheid",
+    "panels.help.accessibilityDescription":
+      "MapCairn mik om aan WCAG 2.2 AA te voldoen. Elke gebaar het ook 'n knoppie of sleutelbordkortpad.",
+    "panels.pin.title": "Speld",
+    "panels.pin.drop": "Plaas speld in die kaartmiddel",
+    "panels.pin.note": "Daar is 'n speld op die kaart.",
+    "panels.pin.show": "Wys speld",
+    "panels.export.title": "Stoor prent",
+    "panels.export.description":
+      "Stoor die kaart as PNG, met lae en erkennings. In jou blaaier gemaak; niks word gestuur nie.",
+    "panels.export.save": "Stoor prent",
+    "panels.export.error":
+      "Die kaartprent kon nie gestoor word nie. Probeer weer.",
+    "app.reload": "Herlaai",
+    "app.loadingMap": "Die kaart word gelaai",
+    "app.sheetTitle.directions": "Aanwysings",
+    "app.sheetTitle.settings": "Instellings en hulp",
+    "app.sheetTitle.mapOptions": "Kaartopsies",
+    "app.error.notFound.title": "Bladsy nie gevind nie",
+    "app.error.notFound.message":
+      "Niks by hierdie adres nie. Kyk na die skakel, of gaan terug na die kaart.",
+    "app.error.notFound.link": "Gaan na die kaart",
+    "app.error.unexpected.title": "Iets het skeefgeloop",
+    "app.error.unexpected.message":
+      "MapCairn het onverwags gestop. Herlaai om oor te begin. Instellings bly behoue.",
+    "app.banner.engineFailed":
+      "Die kaart kon nie begin nie. Herlaai die bladsy om weer te probeer.",
+    "app.banner.engineStopped":
+      "Die kaart het opgehou werk. Herlaai die bladsy om weer te probeer.",
+    "app.banner.basemapFailed": "Daardie basiskaart kon nie laai nie.",
+    "app.banner.basemapUnavailable": "{name} is nou nie beskikbaar nie.",
+    "app.banner.retry": "Probeer weer",
+    "app.banner.tryAgain": "Probeer weer",
+    "app.banner.online": "Jy is weer aanlyn.",
+    "app.banner.usePreviousBasemap": "Gebruik vorige basiskaart",
+    "app.webgl.title": "MapCairn het WebGL nodig om die kaart te teken.",
+    "app.webgl.advice":
+      "WebGL is af of word hier nie ondersteun nie. Probeer 'n ander blaaier, of skakel hardewareversnelling aan.",
+    "app.tour.layers.heading": "Skakel 'n laag aan",
+    "app.tour.layers.text": "Druk Lae en skakel enige laag aan.",
+    "app.tour.mapShape.heading": "Probeer die aardbol",
+    "app.tour.mapShape.text":
+      "Probeer die aardbol: maak Lae oop en skakel onder Kaartstyl Kaartvorm tussen Plat en Aardbol.",
+    "app.tour.search.heading": "Vind 'n plek",
+    "app.tour.search.text": "Tik 'n pleknaam in Soek en druk Enter.",
+    "app.tour.welcome.heading": "Nuut by MapCairn?",
+    "app.tour.welcome.text":
+      "Data soos aardbewings en brande word eers geteken wanneer jy die laag aanskakel. Hierdie toer van drie stappe wys hoe.",
+    "app.tour.welcome.announcement":
+      "Nuut by MapCairn? 'n Toer van drie stappe volg ná die soekbalk, met Begin die toer en Slaan oor.",
+    "app.tour.ending.heading": "Toer klaar",
+    "app.tour.ending.text": "Hulp, in Instellings, kan dit weer begin.",
+    // Short durations
+    "duration.short.day": "{count} d",
+    "duration.short.hour": "{count} uur",
+    "duration.short.minute": "{count} min",
+    "duration.short.underMinute": "Minder as 1 min",
+    // Travel modes and stops
+    "directions.mode.drive": "Ry",
+    "directions.mode.walk": "Stap",
+    "directions.mode.cycle": "Fiets",
+    "directions.stop": "Stop {letter}, {place}",
+    // Default shape labels
+    "draw.shapeLabel.point": "Punt {serial}",
+    "draw.shapeLabel.line": "Lyn {serial}",
+    "draw.shapeLabel.polygon": "Oppervlakte {serial}",
+    "draw.shapeLabel.circle": "Sirkel {serial}",
+    // WKT reader faults
+    "wkt.atPosition": "{fault} by posisie {position}.",
+    "wkt.unexpectedCharacter": "Onverwagte karakter",
+    "wkt.unexpectedText": "Onverwagte teks ná die geometrie",
+    "wkt.expectedKeyword": 'Het "{kind}" verwag',
+    "wkt.expectedNumber": "Het 'n getal verwag",
+    "wkt.invalidNumber": "Nie 'n geldige getal nie",
+    "wkt.zNeedsThree": "'n Z-posisie het drie getalle nodig",
+    "wkt.expectedSrid": "Het 'n SRID verwag",
+    "wkt.sridDigits":
+      "'n SRID moet 'n heelgetal van hoogstens {max} syfers wees",
+    "wkt.expectedType": "Het 'n geometriesoort verwag",
+    "wkt.unknownType": 'Onbekende geometriesoort "{keyword}"',
+    "wkt.unexpectedWord": "Onverwagte woord",
+    "wkt.nestedTooDeep": "Geometrieversamelings is te diep genestel",
+    "wkt.mixedBrackets": "Punte moet almal tussen hakies staan of almal sonder",
+    "wkt.measureUnsupported":
+      "Koördinate met 'n meetwaarde (M) word nie ondersteun nie.",
+    "wkt.typeUnsupported": "Die WKT-soort {keyword} word nie ondersteun nie.",
+    "wkt.onlySrid":
+      "Net SRID {supported} (WGS 84) word ondersteun, nie SRID {srid} nie.",
+    // Layer formatters and class labels
+    "layers.formatter.agoDay": "{count} dag gelede|{count} dae gelede",
+    "layers.formatter.agoHour": "{count} uur gelede|{count} uur gelede",
+    "layers.formatter.agoMinute": "{count} minuut gelede|{count} minute gelede",
+    "layers.formatter.inDay": "oor {count} dag|oor {count} dae",
+    "layers.formatter.inHour": "oor {count} uur|oor {count} uur",
+    "layers.formatter.inMinute": "oor {count} minuut|oor {count} minute",
+    "layers.formatter.justNow": "nou net",
+    "layers.interval.upTo": "Tot {high}{unit}",
+    "layers.interval.andAbove": "{low}{unit} en meer",
+    "layers.interval.range": "{low} tot {high}{unit}",
+    // Tools: shared
+    "tools.done": "Klaar",
+    "tools.addPointAtCentre": "Plaas punt in die kaartmiddel",
+    "tools.tryAgain": "Probeer weer",
+    // Tools: measure
+    "tools.measure.region": "Meting",
+    "tools.measure.label": "Meet",
+    "tools.measure.distance": "Afstand",
+    "tools.measure.area": "Oppervlakte",
+    "tools.measure.total": "Totaal",
+    "tools.measure.undo": "Ontdoen laaste punt",
+    "tools.measure.clear": "Vee punte uit",
+    "tools.measure.hint": "Tik op die kaart om punte by te voeg.",
+    // Tools: draw
+    "tools.draw.region": "Tekening",
+    "tools.draw.toolbar": "Teken",
+    "tools.draw.shapeToDraw": "Vorm om te teken",
+    "tools.draw.mode.point": "Punt",
+    "tools.draw.mode.line": "Lyn",
+    "tools.draw.mode.polygon": "Oppervlakte",
+    "tools.draw.mode.circle": "Sirkel",
+    "tools.draw.selectedPoints": "{label}, {count} punt|{label}, {count} punte",
+    "tools.draw.selectedPoint": "{label}, punt {index} van {total}",
+    "tools.draw.previousPoint": "Vorige punt",
+    "tools.draw.nextPoint": "Volgende punt",
+    "tools.draw.insertPoint": "Plaas ná hierdie punt, in die kaartmiddel",
+    "tools.draw.pointOf": "Punt {index} van {total}",
+    "tools.draw.removePoint": "Verwyder punt",
+    "tools.draw.removePointLabel": "Verwyder",
+    "tools.draw.smallerRadius": "Kleiner radius",
+    "tools.draw.smallerRadiusLabel": "Kleiner",
+    "tools.draw.largerRadius": "Groter radius",
+    "tools.draw.largerRadiusLabel": "Groter",
+    "tools.draw.radiusToCentre": "Stel radius tot by die kaartmiddel",
+    "tools.draw.radiusToCentreLabel": "Middel",
+    "tools.draw.movePoint": "Skuif punt na die kaartmiddel",
+    "tools.draw.addPointLabel": "Plaas punt",
+    "tools.draw.movePointLabel": "Skuif punt",
+    "tools.draw.shapesLabel": "Vorms",
+    "tools.draw.insertPointLabel": "Plaas ná",
+    "tools.draw.selectPointFirst": "Kies eers 'n punt",
+    "tools.draw.atFewestPoints": "'n Lyn hou twee punte, 'n oppervlakte drie",
+    "tools.draw.cancelShape": "Kanselleer vorm",
+    "tools.draw.deleteShape": "Vee vorm uit",
+    "tools.draw.undo": "Ontdoen",
+    "tools.draw.redo": "Herdoen",
+    "tools.draw.shapesAndExport": "Vorms en uitvoer",
+    "tools.draw.finish": "Voltooi",
+    "tools.draw.selectedHint":
+      "Sleep 'n punt, of gebruik pyltjies. Escape gaan een stap terug.",
+    "tools.draw.status.empty": "Nog niks geteken nie",
+    "tools.draw.status.drawing": "{label}, {count} punt|{label}, {count} punte",
+    "tools.draw.status.shapes": "{count} vorm|{count} vorms",
+    "tools.draw.file.unreadable":
+      "Die lêer kon nie gelees word nie. Kies dit weer, of 'n ander lêer.",
+    "tools.draw.file.unsupported":
+      "Hierdie blaaier kan nie hier lêers oopmaak nie.",
+    "tools.draw.linkLimitNote":
+      "'n Skakel dra hoogstens {max} vorms, so laai 'n lêer af om almal te deel.",
+    "tools.draw.nothingToExport":
+      "Nog niks om uit te voer nie. Voltooi eers 'n vorm.",
+    "tools.draw.saved":
+      "{count} vorm gestoor as {filename}.|{count} vorms gestoor as {filename}.",
+    "tools.draw.saveFailed":
+      "Die lêer kon nie gestoor word nie. Probeer eerder 'n skakel kopieer.",
+    "tools.draw.tooManyToShare":
+      "Te veel vorms om in 'n skakel te deel. Voer eerder 'n lêer uit.",
+    "tools.draw.nothingToShare":
+      "Nog niks om te deel nie. Voltooi eers 'n vorm.",
+    "tools.draw.nothingToCopy":
+      "Niks om te kopieer nie: {count} vorm is te klein vir 'n skakel. Voer eerder 'n lêer uit.|Niks om te kopieer nie: {count} vorms is te klein vir 'n skakel. Voer eerder 'n lêer uit.",
+    "tools.draw.linkCopied": "Skakel met vorms gekopieer.",
+    "tools.draw.linkCopiedLeftOut":
+      "Skakel met vorms gekopieer. {count} vorm is te klein vir 'n skakel en is uitgelaat. Voer 'n lêer uit om dit te hou.|Skakel met vorms gekopieer. {count} vorms is te klein vir 'n skakel en is uitgelaat. Voer 'n lêer uit om hulle te hou.",
+    "tools.draw.linkCopyFailed":
+      "Die skakel kon nie gekopieer word nie. Voer eerder 'n lêer uit.",
+    // Tools: pin card
+    "tools.pin.heading": "Geplaasde speld",
+    "tools.pin.close": "Maak speld toe",
+    "tools.pin.noAddress": "Geen adres hier gevind nie.",
+    "tools.pin.lookUp": "Soek adres op",
+    "tools.pin.lookingUp": "Adres word opgesoek",
+    "tools.pin.lookupFailed":
+      "Kon nie die adres opsoek nie. Kyk na jou verbinding en probeer weer.",
+    "tools.pin.lookupNote":
+      "Stuur die speld se posisie, tot op sowat 11 m, na die adresdiens.",
+    "tools.pin.copy": "Kopieer koördinate",
+    "tools.pin.clear": "Verwyder speld",
+    "tools.pin.copied": "Gekopieer",
+    "tools.pin.copyFailed": "Kon nie kopieer nie",
+    // Tools: search
+    "tools.search.label": "Soek",
+    "tools.search.places": "Soek plekke",
+    "tools.search.clear": "Vee soektog uit",
+    "tools.search.suggestions": "Voorstelle",
+    "tools.search.results": "Soekresultate",
+    "tools.search.searching": "Soek tans...",
+    "tools.search.nothingMatched": "Niks gevind vir daardie soektog nie.",
+    "tools.search.unavailable": "Soek werk nou nie. Probeer asseblief weer.",
+    "tools.search.retry": "Probeer weer",
+    // Tools: locate
+    "tools.locate.locating": "Soek jou ligging...",
+    // Tools: tour
+    "tools.tour.progress": "Stap {step} van {total}",
+    "tools.tour.take": "Begin die toer",
+    "tools.tour.skip": "Slaan oor",
+    "tools.tour.next": "Verder",
+    "tools.tour.finish": "Klaar",
+    "tools.tour.skipTour": "Slaan oor",
+    "tools.tour.close": "Maak toe",
+    "tools.tour.stepAnnouncement": "{progress}, {heading}. {text}",
+    "tools.tour.finished": "Toer klaar.",
+    // Tools: directions
+    "tools.directions.note":
+      "Niks word na die roetediens gestuur voordat jy Kry roete druk of 'n reistyd kies nie.",
+    "tools.directions.stops": "Stoppe",
+    "tools.directions.stopsHint": "Tik op die kaart om 'n stop by te voeg.",
+    "tools.directions.stopPrefix": "Stop {letter}:",
+    "tools.directions.moveUp": "Skuif stop {letter} op",
+    "tools.directions.moveDown": "Skuif stop {letter} af",
+    "tools.directions.remove": "Verwyder stop {letter}",
+    "tools.directions.addAtCentre": "Plaas stop in die kaartmiddel",
+    "tools.directions.addPin": "Voeg geplaasde speld by",
+    "tools.directions.droppedPin": "Geplaasde speld",
+    "tools.directions.full":
+      "Jy kan tot {max} stoppe byvoeg. Verwyder een om nog een by te voeg.",
+    "tools.directions.route": "Roete",
+    "tools.directions.travelMode": "Reiswyse",
+    "tools.directions.getRoute": "Kry roete",
+    "tools.directions.cancel": "Kanselleer",
+    "tools.directions.needTwo":
+      "Voeg ten minste twee stoppe by om 'n roete te kry.",
+    "tools.directions.searchHeading": "Soek 'n stop om by te voeg",
+    "tools.directions.searchForm": "Soek 'n stop",
+    "tools.directions.searchInput": "Soek plekke om as stop by te voeg",
+    "tools.directions.searchPlaceholder": "Soek plekke",
+    "tools.directions.placesFound": "Plekke gevind",
+    "tools.directions.addPlace": "Voeg {place} by",
+    "tools.directions.areaHeading": "Reistydgebied",
+    "tools.directions.areaHint":
+      "Wys hoe ver jy van stop A af kan kom in die tyd wat jy kies.",
+    "tools.directions.showArea":
+      "Wys die gebied wat binne {count} minuut bereikbaar is|Wys die gebied wat binne {count} minute bereikbaar is",
+    "tools.directions.findingRoute": "Soek 'n roete...",
+    "tools.directions.findingArea": "Soek die gebied...",
+    "tools.directions.clear": "Vee aanwysings uit",
+    "tools.directions.legs": "Skofte",
+    "tools.directions.reachesArea":
+      "Bereik 'n gebied van {area} van stop A af.",
+    "tools.directions.routeSummary":
+      "{mode}, oor {count} stop.|{mode}, oor {count} stoppe.",
+    "tools.directions.leg": "{from} na {to}: {distance}, {duration}",
+    // Layers
+    "layers.title": "Lae",
+    "layers.intro":
+      "Lae laai net van openbare verskaffers wanneer hulle aan is.",
+    "layers.theFeature": "die item",
+    "layers.tryAgain": "Probeer weer",
+    "layers.usesCost": "Gebruik {cost}.",
+    "layers.keyFor": "Legende vir {name}",
+    "layers.status.loading": "Laai tans",
+    "layers.status.updated": "Opgedateer {time}, {count} gewys",
+    "layers.status.updatedCapped":
+      "Opgedateer {time}. Die eerste {count} word gewys. Zoem in om meer te sien.",
+    "layers.status.updatedEmpty": "Opgedateer {time}. {text}",
+    "layers.status.loadFailedNetwork":
+      "Kon nie laai nie. Kyk na jou verbinding.",
+    "layers.status.loadFailedOffline": "Kon nie laai nie. Jy is aflyn.",
+    "layers.status.loadFailedInvalid":
+      "Kon nie laai nie: die verskaffer het iets onverwags gestuur.",
+    "layers.identify.hint":
+      "Tik op die kaart om besonderhede vir hierdie laag te sien.",
+    "layers.identify.cap":
+      "Slegs die eerste {count} lae word met een tik nagevra.",
+    "layers.identify.lookingUp": "Soek tans wat hier is",
+    "layers.list.summary": "Lys van {count} op die kaart",
+    "layers.list.sortBy": "Sorteer volgens",
+    "layers.list.showOnMap": "wys op kaart",
+    "layers.list.showAll": "Wys al {count}",
+    "layers.save.group": "Stoor die kenmerke van {name}",
+    "layers.save.geojson": "Stoor as GeoJSON",
+    "layers.save.csv": "Stoor as CSV",
+    "layers.save.note":
+      "Stoor die gelaaide kenmerke, hoogstens {max}, met erkenning en datum. Niks word gestuur nie.",
+    "layers.save.done":
+      "{count} kenmerk van {name} gestoor as {filename}.|{count} kenmerke van {name} gestoor as {filename}.",
+    "layers.save.doneCapped":
+      "Die eerste {count} van {total} kenmerke van {name} gestoor as {filename}.",
+    "layers.save.failed": "Die lêer kon nie gestoor word nie.",
+    "layers.card.close": "Maak kaartjie toe",
+    "layers.card.opensInNewTab": "(maak in 'n nuwe oortjie oop)",
+    "layers.card.back": "Terug na lys",
+    "layers.card.showOnMap": "Wys op kaart",
+    "layers.card.hideArea": "Versteek geraakte gebied",
+    "layers.card.areaFailed": "Die geraakte gebied kon nie laai nie.",
+    "layers.choices.heading": "{count} item hier|{count} items hier",
+    "layers.choices.close": "Maak lys toe",
+    "layers.choices.hint": "Kies een om sy besonderhede te sien.",
+    "layers.choices.openDetails": "maak besonderhede oop",
+    "layers.turnOff.all": "Skakel alle lae af",
+    "layers.turnOff.count": "{count} aan",
+    "layers.turnOff.group": "Skakel {count} in {group} af",
+    "layers.turnOff.doneAll":
+      "{count} laag afgeskakel.|{count} lae afgeskakel.",
+    "layers.turnOff.undo": "Ontdoen",
+    "layers.turnOff.undoAll":
+      "Ontdoen, skakel {count} laag weer aan|Ontdoen, skakel {count} lae weer aan",
+    "layers.turnOff.doneGroup": "{count} in {group} afgeskakel.",
+    "layers.turnOff.undoGroup": "Ontdoen, skakel {count} in {group} weer aan",
+    "layers.key.title": "Kaartlegende",
+    "layers.key.toggle": "Legende, {count} laag|Legende, {count} lae",
+    "layers.key.chip": "Legende, {count} laag|Legende, {count} lae",
+    "layers.key.scrolling": "Laaglegendes",
+    "layers.key.showing": "Wys tans {time}",
+    "layers.key.nameKey": "Legende vir {name}",
+    "layers.time.date": "Datum (UTC)",
+    "layers.time.time": "Tyd (UTC)",
+    "layers.time.status": "Wys tans {slot}. Nuutste: {newest}.",
+    "basemap.bright.name": "Bright",
+    "basemap.liberty.name": "Liberty",
+    "basemap.colorful.name": "Colorful",
+    "basemap.fiord.name": "Fiord",
+    "basemap.dark.name": "Donker",
+    "basemap.positron.name": "Positron",
+    "basemap.osm.name": "Strate",
+    "keyHelp.keys.arrowKeys": "Pyltjies",
+    "keyHelp.keys.shiftUpDown": "Shift met pyltjie op of af",
+    "keyHelp.keys.shiftLeftRight": "Shift met pyltjie links of regs",
+    "keyHelp.keys.plusMinus": "Plus of minus",
+    "keyHelp.keys.homeOr0": "Home of 0",
+    "keyHelp.keys.p": "P",
+    "keyHelp.keys.i": "I",
+    "keyHelp.keys.escape": "Escape",
+    "keyHelp.keys.space": "Spasiebalk",
+    "keyHelp.keys.enter": "Enter",
+    "keyHelp.keys.squareBrackets": "Vierkanthakies",
+    "keyHelp.keys.deleteBackspace": "Delete of Backspace",
+    "keyHelp.keys.undo": "Control of Command met Z",
+    "keyHelp.keys.paletteCtrl": "Ctrl + K",
+    "keyHelp.keys.paletteMeta": "Command + K",
+    "keyHelp.map.pan": "Skuif die kaart",
+    "keyHelp.map.panFurther": "Skuif die kaart verder",
+    "keyHelp.map.rotate": "Draai die kaart",
+    "keyHelp.map.zoom": "Zoem in of uit",
+    "keyHelp.map.north": "Draai die kaart weer na noord",
+    "keyHelp.map.pin": "Plaas 'n speld in die middel van die kaart",
+    "keyHelp.map.identify": "Wys wat in die middel van die kaart is",
+    "keyHelp.map.escape": "Maak die oop paneel toe",
+    "keyHelp.map.palette": "Maak opdragte oop",
+    "keyHelp.draw.addPoint":
+      "Terwyl jy teken: plaas 'n punt in die kaartmiddel, of skuif die gekose punt daarheen",
+    "keyHelp.draw.finish": "Terwyl jy teken: voltooi die vorm",
+    "keyHelp.draw.nudge":
+      "As 'n punt gekies is: skuif dit 'n bietjie; hou Shift in vir meer",
+    "keyHelp.draw.selectPoint": "Kies die vorige of volgende punt",
+    "keyHelp.draw.remove":
+      "Verwyder die gekose punt of vorm, of die laaste punt terwyl jy teken",
+    "keyHelp.draw.undo": "Ontdoen; met Shift daarby herdoen jy",
+    "keyHelp.draw.escape":
+      "Gaan terug: los 'n punt, kanselleer die vorm en maak dan die tekening toe",
+    "palette.title": "Opdragte",
+    "palette.input.label": "Soek 'n plek of opdrag",
+    "palette.input.labelCommands": "Soek 'n opdrag",
+    "palette.runFailed": "Daardie opdrag kon nie uitgevoer word nie.",
+    "palette.site.about": "Oor MapCairn",
+    "palette.site.source": "Bronkode",
+    "palette.site.sourceDetail": "Maak GitHub oop",
+    "palette.group.tools": "Gereedskap",
+    "palette.group.places": "Plekke",
+    "palette.open.layers": "Maak Lae oop",
+    "palette.open.directions": "Maak Aanwysings oop",
+    "palette.open.draw": "Begin teken",
+    "palette.open.settings": "Maak Instellings oop",
+    "palette.layer.on": "Aan",
+    "palette.layer.off": "Af",
+    "palette.detail.current": "Huidig",
+    "palette.unavailable.location":
+      "Ligging is nie beskikbaar nie. Kyk na die webwerf se liggingtoestemming.",
+    "palette.unavailable.layer":
+      "Hierdie laag kon nie gelaai word nie. Probeer weer by Lae.",
+    "palette.search": "Soek na {query}",
+    "palette.alreadyOpen": "{section} is oop.",
+    "host.map.keyInstruction": "{keys}: {description}.",
+    "host.notes.privacy":
+      "Geen rekeninge of koekies nie. Teks wat jy in die soek tik, gaan na Photon (komoot) vir voorstelle; Soek stuur dit na Nominatim (OpenStreetMap). Teëls en lae kom van hul verskaffers. Instellings bly op hierdie toestel.",
+    "host.notes.pinLookup":
+      "Stuur die speld se ligging, tot op sowat 11 m, en hierdie webwerf se adres as die verwyser, na OpenStreetMap se Nominatim-diens.",
+    "host.notes.routing":
+      "Net as jy vra: die stoppe (die eerste, vir 'n reistydgebied), hoe jy reis, jou IP-adres en hierdie webwerf se adres as die verwyser gaan na die Valhalla-diens van FOSSGIS (OpenStreetMap-data).",
+    "host.credits.fixTheMap": "Maak die kaart reg",
+    "host.credits.about": "Oor MapCairn",
+    "host.title.map": "Interaktiewe kaart",
+    "host.about.heading": "Oor",
+    "host.about.text": "Oopbronsagteware onder die Apache-2.0-lisensie.",
+    "host.about.link": "Kyk na die bronkode en lisensie op GitHub",
+    "host.about.product": "Oor MapCairn, die SDK agter hierdie kaart",
+    "host.map.noScript": "Die kaart het JavaScript nodig.",
+    "host.map.summary":
+      "Die MapCairn-speelgrond is 'n interaktiewe kaart wat met die MapCairn-SDK gebou is. Soek plekke of koördinate, meet afstande en oppervlaktes, teken en voer vorms uit, vergelyk basiskaarte en skakel oop datalae aan.",
+    // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
+    "app.sheetTitle.layers": "Lae",
+    "panels.mapStyle.title": "Kaartstyl",
+    "layers.details.summary": "Besonderhede",
+    "layers.details.label": "Besonderhede vir {name}",
+    "chrome.bar.label": "Hoofgereedskap",
+    "chrome.bar.layers": "Lae",
+    "chrome.bar.directions": "Aanwysings",
+    "chrome.bar.draw": "Teken",
+    "chrome.bar.settings": "Instellings",
+    "chrome.bar.commands": "Opdragte",
+  },
+};
