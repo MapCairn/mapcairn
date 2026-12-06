@@ -124,7 +124,12 @@ test.describe("measure", () => {
   test("keeps its points when Settings opens over it, and goes back to the tool with focus on Measure", async ({
     page,
     mapPage,
+    isMobile,
   }) => {
+    test.skip(
+      isMobile,
+      "The measure toolbar takes the bar's place on a phone.",
+    );
     await mapPage.goto(START);
     await mapPage.startMeasuring();
     await mapPage.measureAddPoint.click();
