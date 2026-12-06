@@ -38,6 +38,15 @@ describe("arriveAtHeading", () => {
     expect(scrollIntoView).toHaveBeenCalledOnce();
   });
 
+  it("scrolls what it is told to instead of the heading, and still focuses the heading", () => {
+    const heading = focusable("h3");
+    const top = focusable("div");
+    arriveAtHeading(heading, document.body, false, top);
+    expect(heading).toHaveFocus();
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(scrollIntoView.mock.contexts[0]).toBe(top);
+  });
+
   it("focuses the heading when nothing had focus and nothing has it", () => {
     const heading = focusable("h3");
     arriveAtHeading(heading, document.body, false);

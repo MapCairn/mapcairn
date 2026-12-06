@@ -87,6 +87,8 @@ export class MapPage {
   readonly sheetHandle: Locator;
   readonly sheetClose: Locator;
   readonly basemapPicker: Locator;
+  /** The Map style row at the top of the Layers sheet: its summary names the basemap and the shape. */
+  readonly mapStyleToggle: Locator;
   readonly dropPinButton: Locator;
 
   readonly pinCard: Locator;
@@ -234,6 +236,7 @@ export class MapPage {
     this.basemapPicker = page.getByRole("radiogroup", {
       name: m["panels.basemap.groupLabel"],
     });
+    this.mapStyleToggle = page.getByTestId("map-style-toggle");
     this.dropPinButton = page.getByRole("button", {
       name: m["panels.pin.drop"],
     });
@@ -374,11 +377,23 @@ export class MapPage {
     await expect(this.region).toBeFocused();
   }
 
-  /** Opens the map options sheet (or side panel) from the end stack. */
-  async openMapOptions(): Promise<void> {
+  /**
+   * Opens the Layers sheet (or side panel) from the bar, as it starts: its
+   * Map style row collapsed.
+   */
+  async openLayers(): Promise<void> {
     await this.mapOptionsButton.click();
     await expect(this.sheet).toHaveAttribute("data-state", "open");
     await expect(this.sheetHeading).toBeFocused();
+  }
+
+  /**
+   * Opens the Layers sheet and its Map style row, so the basemaps and the Map
+   * shape are in view. Most specs that choose a basemap or a shape start here.
+   */
+  async openMapOptions(): Promise<void> {
+    await this.openLayers();
+    await this.openMapStyle();
   }
 
   /**
@@ -434,6 +449,18 @@ export class MapPage {
     return this.chrome.getAttribute("data-layout");
   }
 
+  /**
+   * Opens the Map style row of the open Layers sheet, which starts collapsed,
+   * unless it is open already. Its basemaps and Map shape are then in view.
+   */
+  async openMapStyle(): Promise<void> {
+    const details = this.mapStyleToggle.locator("xpath=..");
+    if ((await details.getAttribute("open")) === null) {
+      await this.mapStyleToggle.click();
+    }
+    await expect(details).toHaveAttribute("open", "");
+  }
+
   /** Chooses a basemap in the open sheet by its visible name. */
   async chooseBasemap(name: string): Promise<void> {
     await this.pressBasemapTile(name);
@@ -449,6 +476,7 @@ export class MapPage {
    * so the caller asserts that outcome instead.
    */
   async pressBasemapTile(name: string): Promise<void> {
+    await this.openMapStyle();
     // The native radio is visually hidden; a person clicks its tile (the label).
     await this.basemapPicker
       .locator("label")

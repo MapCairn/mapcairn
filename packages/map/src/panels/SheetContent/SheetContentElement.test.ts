@@ -140,7 +140,7 @@ describe("the sheet content element", () => {
       basemap: basemapPart(),
     });
 
-    expect(headings(element)).toEqual(["Map style", "Pin", "Save image"]);
+    expect(headings(element)).toEqual(["Pin", "Save image"]);
     const content = element.querySelector('[data-testid="sheet-content"]');
     const basemap = element.querySelector(
       '[data-testid="sheet-section-basemap"]',
@@ -163,13 +163,13 @@ describe("the sheet content element", () => {
     });
 
     expect([...element.querySelectorAll("h3")].map(({ id }) => id)).toEqual([
-      "sheet-1-basemap",
       "sheet-1-pin",
       "sheet-1-export",
     ]);
+    expect(element.querySelector("summary")?.id).toBe("sheet-1-basemap");
   });
 
-  it("puts the layers first, then Map style, the pin and Save image, and starts with a layer group", async () => {
+  it("puts Map style first as one short row, then the layers, the pin and Save image, and starts with a layer group", async () => {
     const element = await draw({
       export: exportPart(),
       pin: pinPart(),
@@ -190,8 +190,8 @@ describe("the sheet content element", () => {
         ].includes(id ?? ""),
       );
     expect(sections).toEqual([
-      "sheet-section-layers",
       "sheet-section-basemap",
+      "sheet-section-layers",
       "sheet-section-pin",
       "sheet-section-export",
     ]);
@@ -221,7 +221,7 @@ describe("the sheet content element", () => {
     await element.updateComplete;
 
     expect(heading(element, "Save image")).toBe(before);
-    expect(headings(element)).toEqual(["Map style", "Save image"]);
+    expect(headings(element)).toEqual(["Save image"]);
   });
 
   it("says it has drawn only once the controls its sections compose have", async () => {
@@ -265,6 +265,130 @@ describe("the sheet content element", () => {
     await element.updateComplete;
 
     expect(announce).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the Map style row", () => {
+  const summaryOf = (element: Element) =>
+    element.querySelector("summary") as HTMLElement;
+  const detailsOf = (element: Element) =>
+    element.querySelector(
+      '[data-testid="sheet-section-basemap"] details',
+    ) as HTMLDetailsElement;
+
+  /** Presses the summary and waits for the toggle event the browser fires after it. */
+  async function press(element: SheetContentElement): Promise<void> {
+    const toggled = new Promise((resolve) =>
+      detailsOf(element).addEventListener("toggle", resolve, { once: true }),
+    );
+    summaryOf(element).click();
+    await toggled;
+    await element.updateComplete;
+  }
+
+  it("is one collapsed row that names the basemap and the shape in the summary", async () => {
+    const element = await draw({ basemap: basemapPart() });
+
+    expect(detailsOf(element).open).toBe(false);
+    expect(summaryOf(element)).toHaveTextContent("Map style");
+    expect(summaryOf(element)).toHaveTextContent("Liberty, Flat");
+    expect(
+      element.querySelector('[data-testid="sheet-section-basemap"]'),
+    ).toHaveAccessibleName("Map style");
+  });
+
+  it("keeps the picker in the page while collapsed, so it keeps its state", async () => {
+    const element = await draw({ basemap: basemapPart() });
+
+    const picker = element.querySelector('[data-testid="basemap-picker"]');
+    expect(picker).not.toBeNull();
+    await press(element);
+    expect(element.querySelector('[data-testid="basemap-picker"]')).toBe(
+      picker,
+    );
+  });
+
+  it("opens when pressed and stays as the person left it when the content draws again", async () => {
+    const parts = { basemap: basemapPart() };
+    const element = await draw(parts);
+
+    await press(element);
+    expect(detailsOf(element).open).toBe(true);
+
+    element.parts = { basemap: { ...parts.basemap, value: "positron" } };
+    await element.updateComplete;
+    expect(detailsOf(element).open).toBe(true);
+
+    await press(element);
+    element.parts = { basemap: { ...parts.basemap, value: "liberty" } };
+    await element.updateComplete;
+    expect(detailsOf(element).open).toBe(false);
+  });
+
+  it("follows the basemap and the map shape in its summary", async () => {
+    const parts = basemapPart();
+    const element = await draw({ basemap: parts });
+
+    element.parts = { basemap: { ...parts, projection: "globe" } };
+    await element.updateComplete;
+    expect(summaryOf(element)).toHaveTextContent("Liberty, Globe");
+
+    element.parts = {
+      basemap: { ...parts, projection: "globe", value: "positron" },
+    };
+    await element.updateComplete;
+    expect(summaryOf(element)).toHaveTextContent("Positron, Globe");
+  });
+
+  it("asks for the summary by key, with the basemap and the shape as parameters", async () => {
+    const messages = new FakeMessageCatalogue();
+    await draw({ basemap: basemapPart() }, (element) => {
+      element.messages = messages;
+    });
+
+    expect(messages.calls).toContainEqual({
+      key: "panels.mapStyle.summary",
+      params: { basemap: expect.any(String), shape: expect.any(String) },
+    });
+  });
+
+  it("stays open while a basemap is marked unavailable, so its note and Try again are in view", async () => {
+    const parts = basemapPart();
+    const element = await draw({
+      basemap: { ...parts, unavailable: new Set(["liberty"]) },
+    });
+
+    expect(detailsOf(element).open).toBe(true);
+    expect(
+      element.querySelector('[data-testid="basemap-try-again"]'),
+    ).not.toBeNull();
+
+    // Pressing the summary cannot close it: it is drawn open again.
+    const closed = new Promise((resolve) =>
+      detailsOf(element).addEventListener("toggle", resolve, { once: true }),
+    );
+    summaryOf(element).click();
+    await closed;
+    await element.updateComplete;
+    expect(detailsOf(element).open).toBe(true);
+
+    // Once the failure is cleared the row stays as it was, so the tile that
+    // Try again moves focus to is not hidden.
+    element.parts = { basemap: parts };
+    await element.updateComplete;
+    expect(detailsOf(element).open).toBe(true);
+  });
+
+  it("is where the sheet arrives when asked for the basemap section: open, focused and at the top", async () => {
+    const element = await draw({ basemap: basemapPart(), pin: pinPart() });
+
+    element.arrive("basemap");
+    await element.updateComplete;
+    await element.updateComplete;
+
+    expect(detailsOf(element).open).toBe(true);
+    expect(summaryOf(element)).toHaveFocus();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -367,6 +491,19 @@ describe("arriving at a section", () => {
 
     expect(title).toHaveFocus();
     expect(scrollIntoView.mock.contexts[0]).toBe(heading(element, "Help"));
+  });
+
+  it("scrolls the whole content to its top for the layers, not their first group heading, so what stands above that heading stays in view", async () => {
+    const element = await draw({
+      basemap: basemapPart(),
+      layers: layersPart(),
+    });
+    await arrive(element, "layers");
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(
+      element.querySelector('[data-testid="sheet-content"]'),
+    );
   });
 
   it("does nothing for a section it does not draw", async () => {

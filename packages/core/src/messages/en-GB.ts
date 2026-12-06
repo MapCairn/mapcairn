@@ -916,6 +916,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
   "app.sheetTitle.layers": "Layers",
   "panels.mapStyle.title": "Map style",
+  "panels.mapStyle.summary": "{basemap}, {shape}",
   "layers.details.summary": "Details",
   "layers.details.label": "Details for {name}",
   "chrome.bar.label": "Main tools",

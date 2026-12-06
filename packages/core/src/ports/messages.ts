@@ -762,6 +762,7 @@ export type MessageKey =
   | "host.map.summary"
   | "app.sheetTitle.layers"
   | "panels.mapStyle.title"
+  | "panels.mapStyle.summary"
   | "layers.details.summary"
   | "layers.details.label"
   | "chrome.bar.label"
@@ -1161,6 +1162,10 @@ interface MessageParamOverrides {
   // Layers
   readonly "layers.usesCost": { readonly cost: string };
   readonly "layers.keyFor": { readonly name: string };
+  readonly "panels.mapStyle.summary": {
+    readonly basemap: string;
+    readonly shape: string;
+  };
   readonly "layers.details.label": { readonly name: string };
   readonly "palette.search": { readonly query: string };
   readonly "palette.alreadyOpen": { readonly section: string };

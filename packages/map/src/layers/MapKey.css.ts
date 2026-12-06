@@ -96,14 +96,23 @@ export const chipText = style({
 
 /**
  * What scrolls inside the panel. It has a tab stop, with the focus ring, only
- * while its content is taller than it is, so the keyboard can scroll it.
+ * while its content is taller than it is, so the keyboard can scroll it. The
+ * ring is drawn inside its edge: the panel's shape would cut a ring drawn
+ * outside it, and the box is as tall as the room the chrome gives the key, so
+ * there is none beyond it.
  */
 export const body = style({
   minHeight: 0,
   overflowY: "auto",
   overscrollBehavior: "contain",
   padding: `0 ${tokens.space.md} ${tokens.space.md}`,
-  selectors: { "&:focus-visible": focusRing },
+  selectors: {
+    "&:focus-visible": {
+      ...focusRing,
+      outlineOffset: `calc(-1 * ${tokens.focus.outerWidth})`,
+      boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.color.focusRingInner}`,
+    },
+  },
 });
 
 /** The blocks, one under another. */
