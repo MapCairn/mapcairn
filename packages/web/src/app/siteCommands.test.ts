@@ -46,7 +46,7 @@ describe("the reference site's commands", () => {
     expect(links.openTab.mock.calls).toEqual([[SOURCE_REPOSITORY_URL]]);
   });
 
-  it("reuse the words the interface already has, in English and in Afrikaans", () => {
+  it("have very short titles, and the source command says it opens GitHub, in English and in Afrikaans", () => {
     const { list } = commands();
     const english = createMessageCatalogue(
       "en-GB",
@@ -61,15 +61,28 @@ describe("the reference site's commands", () => {
     const titles = (messages: typeof english) =>
       list.map((command) => resolveText(messages, command.title));
 
+    const details = (messages: typeof english) =>
+      list.map((command) =>
+        command.detail === undefined
+          ? undefined
+          : resolveText(messages, command.detail),
+      );
+
     expect(titles(english)).toEqual([
       "Privacy policy",
-      "About MapCairn, the SDK behind this map",
-      "View the source code and licence on GitHub",
+      "About MapCairn",
+      "Source code",
     ]);
     expect(titles(afrikaans)).toEqual([
       "Privaatheidsbeleid",
-      "Oor MapCairn, die SDK agter hierdie kaart",
-      "Kyk na die bronkode en lisensie op GitHub",
+      "Oor MapCairn",
+      "Bronkode",
+    ]);
+    expect(details(english)).toEqual([undefined, undefined, "Opens GitHub"]);
+    expect(details(afrikaans)).toEqual([
+      undefined,
+      undefined,
+      "Maak GitHub oop",
     ]);
     expect(resolveText(english, list[0]?.group.title ?? "")).toBe("About");
     expect(resolveText(afrikaans, list[0]?.group.title ?? "")).toBe("Oor");

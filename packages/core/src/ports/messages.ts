@@ -709,6 +709,9 @@ export type MessageKey =
   | "palette.input.label"
   | "palette.input.labelCommands"
   | "palette.runFailed"
+  | "palette.site.about"
+  | "palette.site.source"
+  | "palette.site.sourceDetail"
   | "palette.group.tools"
   | "palette.group.places"
   | "palette.open.layers"
@@ -722,7 +725,6 @@ export type MessageKey =
   | "palette.unavailable.layer"
   | "palette.search"
   | "palette.alreadyOpen"
-  | "palette.footer"
   | "host.map.keyInstruction"
   | "host.notes.privacy"
   | "host.notes.pinLookup"
@@ -1169,7 +1171,6 @@ interface MessageParamOverrides {
   readonly "layers.details.label": { readonly name: string };
   readonly "palette.search": { readonly query: string };
   readonly "palette.alreadyOpen": { readonly section: string };
-  readonly "palette.footer": { readonly keys: string };
   readonly "layers.status.updated": {
     readonly time: string;
     readonly count: number;

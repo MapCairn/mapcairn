@@ -143,6 +143,10 @@ export interface MountedMap {
 /** How many passes one change may start before the map leaves the rest to the next change, so parts that keep changing each other cannot lock the page. */
 const MAX_PASSES_PER_REFRESH = 8;
 
+/** The elements a person types into, so a key typed there is theirs and not the shortcut's. */
+const EDITABLE =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+
 /** Where the interface stands: waiting for its private elements, drawn, or showing the notice. */
 type Phase = "waiting" | "drawn" | "failed";
 
@@ -200,7 +204,6 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   /** The extra lines of the hidden keyboard instructions: the palette's key, and the draw keys while drawing. One array each, so the region is handed the same one until the drawing starts or stops. */
   const paletteHelp =
     shortcuts.palette === undefined ? [] : [shortcuts.palette];
-  const idleKeyHelp = paletteHelp;
   const drawingKeyHelp = [...DRAW_KEY_HELP, ...paletteHelp];
 
   let phase: Phase = "waiting";
@@ -287,7 +290,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
         label: inputs.label,
         cursor: state.takesTaps ? ("crosshair" as const) : ("grab" as const),
         // The draw keys come before the map's own, and only while drawing.
-        keyHelp: state.drawing ? drawingKeyHelp : idleKeyHelp,
+        keyHelp: state.drawing ? drawingKeyHelp : paletteHelp,
         shortcuts,
         onKeyCommand: drawn.keyCommand,
         onPointerMove: (position: LatLng | null) => {
@@ -572,27 +575,45 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   }
 
   /**
-   * Opens the palette on its shortcut. The listener is on the map's element
-   * alone, so it fires while focus is inside the map and never takes the key
-   * from the page, and two maps on one page do not both open. The key is
-   * claimed only when it opens the palette, and not while the palette is open.
+   * Opens the palette on its shortcut, and claims the key whenever it matches,
+   * the palette open or not, so the browser's own Ctrl+K never runs over the
+   * dialog. On an embedded map the listener is on the map's element alone, so
+   * it fires while focus is inside the map and never takes the key from the
+   * page, and two maps on one page do not both open. A map that is the whole
+   * page listens on the document, so the shortcut works from a fresh load,
+   * with focus on the page itself, and still leaves a field outside the map to
+   * its own use.
    */
   function listenForPaletteKey(): void {
     stopPaletteKey = new AbortController();
-    element.addEventListener(
-      "keydown",
-      (event) => {
-        if (
-          palette === undefined ||
-          palette.isOpen() ||
-          !isPaletteKey(event, shortcut.platform)
-        ) {
-          return;
-        }
-        event.preventDefault();
+    const options = { signal: stopPaletteKey.signal };
+    const onPage = inputs.mainLandmark;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (
+        palette === undefined ||
+        !isPaletteKey(event, shortcut.platform) ||
+        (onPage && typesOutsideMap(event.target))
+      ) {
+        return;
+      }
+      event.preventDefault();
+      if (!palette.isOpen()) {
         palette.open();
-      },
-      { signal: stopPaletteKey.signal },
+      }
+    };
+    if (onPage) {
+      element.ownerDocument.addEventListener("keydown", onKeyDown, options);
+      return;
+    }
+    element.addEventListener("keydown", onKeyDown, options);
+  }
+
+  /** Whether the key was typed in a field of the page outside the map, which keeps it. */
+  function typesOutsideMap(target: EventTarget | null): boolean {
+    return (
+      target instanceof HTMLElement &&
+      !element.contains(target) &&
+      target.matches(EDITABLE)
     );
   }
 
@@ -645,6 +666,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       searchFor: tools.has("search") ? controller.searchFor : undefined,
       messages,
       shortcut: hasCommands ? shortcut : undefined,
+      finePointer: () => services.preferences.get().finePointer,
     });
     if (hasCommands) {
       listenForPaletteKey();

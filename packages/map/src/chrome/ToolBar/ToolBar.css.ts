@@ -26,7 +26,8 @@ export const bar = style({
 
 /**
  * One button of the bar: the icon above its label, at least the 48 px control
- * size, with the label wrapping inside the button when it must. The open tool
+ * height and never narrower than its longest word, so a word is not split; the
+ * label wraps on its spaces when it must. The open tool
  * is tinted and its label underlined (see `barLabel`) so that it reads without colour.
  */
 export const barButton = style({
@@ -37,7 +38,6 @@ export const barButton = style({
   justifyContent: "center",
   gap: tokens.space.xxs,
   boxSizing: "border-box",
-  minWidth: tokens.size.control,
   minHeight: tokens.size.control,
   margin: 0,
   paddingBlock: tokens.space.xxs,

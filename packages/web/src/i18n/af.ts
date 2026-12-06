@@ -848,6 +848,9 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "palette.input.label": "Soek 'n plek of opdrag",
   "palette.input.labelCommands": "Soek 'n opdrag",
   "palette.runFailed": "Daardie opdrag kon nie uitgevoer word nie.",
+  "palette.site.about": "Oor MapCairn",
+  "palette.site.source": "Bronkode",
+  "palette.site.sourceDetail": "Maak GitHub oop",
   "palette.group.tools": "Gereedskap",
   "palette.group.places": "Plekke",
   "palette.open.layers": "Maak Lae oop",
@@ -863,7 +866,6 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
     "Hierdie laag kon nie gelaai word nie. Probeer weer by Lae.",
   "palette.search": "Soek na {query}",
   "palette.alreadyOpen": "{section} is oop.",
-  "palette.footer": "Kortpad: {keys}",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
     "Geen rekeninge of koekies nie. Teks wat jy in die soek tik, gaan na Photon (komoot) vir voorstelle; Soek stuur dit na Nominatim (OpenStreetMap). Teëls en lae kom van hul verskaffers. Instellings bly op hierdie toestel.",

@@ -5,7 +5,7 @@
  * shortcut that open the palette, and Help's line for the shortcut. The dialog
  * itself is tested in `PaletteElement.test.ts`.
  */
-import { FakeSearchProvider } from "@mapcairn/core";
+import { FakeDevicePreferences, FakeSearchProvider } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   button,
@@ -28,9 +28,22 @@ function runOn(platform: "MacIntel" | "Win32"): void {
 
 async function mapWith(
   options: MapCairnOptions,
+  preferences?: FakeDevicePreferences,
 ): Promise<{ element: HTMLElement; handle: MapHandle }> {
   const element = container();
-  const handle = remember(mount(element, options, harness().dependencies));
+  const { dependencies } = harness();
+  const handle = remember(
+    mount(
+      element,
+      options,
+      preferences === undefined
+        ? dependencies
+        : {
+            ...dependencies,
+            decorateServices: (services) => ({ ...services, preferences }),
+          },
+    ),
+  );
   await drawn(handle);
   await vi.waitFor(() =>
     expect(element.querySelector("[data-map-host]")).not.toBeNull(),
@@ -214,7 +227,38 @@ describe("the shortcut", () => {
     expect(dialogOf(element)).toBeNull();
   });
 
-  it("is not claimed again while the palette is open", async () => {
+  it("is claimed again while the palette is open, so the browser's own Ctrl+K does not run over the dialog, and opens nothing more", async () => {
+    runOn("Win32");
+    const { element } = await mapWith({ tools: ["commands"] });
+    press(region(element), { key: "k", ctrlKey: true });
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+    const field = element.querySelector(
+      'input[role="combobox"]',
+    ) as HTMLInputElement;
+    field.value = "be";
+
+    const event = press(field, { key: "k", ctrlKey: true });
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(element.querySelectorAll("dialog")).toHaveLength(1);
+    expect(field.value).toBe("be");
+  });
+
+  it("opens from a key of a layout whose K is not a Latin letter", async () => {
+    runOn("Win32");
+    const { element } = await mapWith({ tools: ["commands"] });
+
+    const event = press(region(element), {
+      key: "л",
+      code: "KeyK",
+      ctrlKey: true,
+    });
+
+    expect(event.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+  });
+
+  it("opens again at once after Escape, before the dialog has finished closing", async () => {
     runOn("Win32");
     const { element } = await mapWith({ tools: ["commands"] });
     press(region(element), { key: "k", ctrlKey: true });
@@ -223,19 +267,179 @@ describe("the shortcut", () => {
       'input[role="combobox"]',
     ) as HTMLInputElement;
 
+    press(dialogOf(element) as HTMLElement, { key: "Escape" });
     const event = press(field, { key: "k", ctrlKey: true });
 
-    expect(event.defaultPrevented).toBe(false);
+    expect(event.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
   });
 
-  it("stops listening when the map is taken down", async () => {
+  it("ignores an event with no key, as a browser's autofill sends", async () => {
     runOn("Win32");
-    const { element, handle } = await mapWith({ tools: ["commands"] });
-    const target = region(element);
+    const { element } = await mapWith({ tools: ["commands"] });
 
-    handle.destroy();
-    const event = press(target, { key: "k", ctrlKey: true });
+    const event = press(region(element), { ctrlKey: true });
 
     expect(event.defaultPrevented).toBe(false);
+    expect(dialogOf(element)).toBeNull();
+  });
+
+  it("stops listening when the map is taken down: the listener's own signal is aborted", async () => {
+    runOn("Win32");
+    const element = container();
+    const added = vi.spyOn(element, "addEventListener");
+    const handle = remember(
+      mount(element, { tools: ["commands"] }, harness().dependencies),
+    );
+    await drawn(handle);
+    await vi.waitFor(() => expect(region(element)).not.toBeNull());
+    const signals = keydownSignals(added);
+    expect(signals.length).toBeGreaterThan(0);
+    expect(signals.some((signal) => signal.aborted)).toBe(false);
+
+    handle.destroy();
+
+    expect(signals.every((signal) => signal.aborted)).toBe(true);
+    expect(press(element, { key: "k", ctrlKey: true }).defaultPrevented).toBe(
+      false,
+    );
+  });
+});
+
+/** The abort signals of the `keydown` listeners a spy saw added. */
+function keydownSignals(spy: {
+  readonly mock: { readonly calls: readonly (readonly unknown[])[] };
+}): AbortSignal[] {
+  return spy.mock.calls.flatMap(([type, , options]) =>
+    type === "keydown" &&
+    typeof options === "object" &&
+    options !== null &&
+    "signal" in options &&
+    options.signal instanceof AbortSignal
+      ? [options.signal]
+      : [],
+  );
+}
+
+describe("the dialog's footer", () => {
+  const footer = (element: HTMLElement) =>
+    element.querySelector('[data-testid="palette-footer"]');
+
+  it("names just the keys where there is a fine pointer, and so a keyboard", async () => {
+    runOn("Win32");
+    const { element } = await mapWith({ tools: ["commands"] });
+
+    press(region(element), { key: "k", ctrlKey: true });
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+
+    expect(footer(element)?.textContent).toBe("Ctrl + K");
+  });
+
+  it("is left out on a touch screen, where there is no keyboard to press it on", async () => {
+    runOn("Win32");
+    const { element } = await mapWith(
+      { tools: ["commands"] },
+      new FakeDevicePreferences({ finePointer: false }),
+    );
+
+    press(region(element), { key: "k", ctrlKey: true });
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+
+    expect(footer(element)).toBeNull();
+  });
+
+  it("follows the pointer when it changes between two openings", async () => {
+    runOn("Win32");
+    const preferences = new FakeDevicePreferences({ finePointer: false });
+    const { element } = await mapWith({ tools: ["commands"] }, preferences);
+    press(region(element), { key: "k", ctrlKey: true });
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+    press(dialogOf(element) as HTMLElement, { key: "Escape" });
+    await vi.waitFor(() => expect(isOpen(element)).toBe(false));
+
+    preferences.set({ finePointer: true });
+    press(region(element), { key: "k", ctrlKey: true });
+
+    await vi.waitFor(() =>
+      expect(footer(element)?.textContent).toBe("Ctrl + K"),
+    );
+  });
+});
+
+describe("the shortcut of a map that is the whole page", () => {
+  it("works from a fresh load, with focus on the page itself", async () => {
+    runOn("Win32");
+    const { element } = await mapWith({
+      tools: ["commands"],
+      mainLandmark: true,
+    });
+
+    const event = press(document.body, { key: "k", ctrlKey: true });
+
+    expect(event.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(isOpen(element)).toBe(true));
+  });
+
+  it("still leaves a key typed in a field outside the map alone", async () => {
+    runOn("Win32");
+    const { element } = await mapWith({
+      tools: ["commands"],
+      mainLandmark: true,
+    });
+    const outside = document.createElement("input");
+    document.body.append(outside);
+
+    const event = press(outside, { key: "k", ctrlKey: true });
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(dialogOf(element)).toBeNull();
+  });
+
+  it("leaves a key typed in an editable region or a text area outside the map alone", async () => {
+    runOn("Win32");
+    const { element } = await mapWith({
+      tools: ["commands"],
+      mainLandmark: true,
+    });
+    const notes = document.createElement("textarea");
+    const editable = document.createElement("div");
+    editable.contentEditable = "true";
+    document.body.append(notes, editable);
+
+    expect(press(notes, { key: "k", ctrlKey: true }).defaultPrevented).toBe(
+      false,
+    );
+    expect(press(editable, { key: "k", ctrlKey: true }).defaultPrevented).toBe(
+      false,
+    );
+    expect(dialogOf(element)).toBeNull();
+  });
+
+  it("stops listening on the page when the map is taken down: the listener's own signal is aborted", async () => {
+    runOn("Win32");
+    const added = vi.spyOn(document, "addEventListener");
+    const { handle } = await mapWith({
+      tools: ["commands"],
+      mainLandmark: true,
+    });
+    const signals = keydownSignals(added);
+    expect(signals.length).toBeGreaterThan(0);
+
+    handle.destroy();
+
+    expect(signals.every((signal) => signal.aborted)).toBe(true);
+    expect(
+      press(document.body, { key: "k", ctrlKey: true }).defaultPrevented,
+    ).toBe(false);
+  });
+
+  it("is left to the map's own element when the map is not the page", async () => {
+    runOn("Win32");
+    const { element } = await mapWith({ tools: ["commands"] });
+
+    const event = press(document.body, { key: "k", ctrlKey: true });
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(dialogOf(element)).toBeNull();
   });
 });

@@ -24,9 +24,9 @@ const SITE_GROUP: PaletteGroup = {
 
 /**
  * The commands the reference site adds to the palette: its privacy policy, the
- * page about the SDK behind it and its source code. Each title is a message
- * key the interface already uses for the same link, so the palette says what
- * the link does and nothing is worded twice.
+ * page about the SDK behind it and its source code. The privacy title is the
+ * word Settings already uses for that link; the others are short titles of
+ * their own, and the source command says it opens GitHub in a new tab.
  */
 export function siteCommands({ goTo, openTab }: SiteLinks): PaletteSource {
   return () => [
@@ -38,13 +38,14 @@ export function siteCommands({ goTo, openTab }: SiteLinks): PaletteSource {
     },
     {
       id: "site.about",
-      title: "host.about.product",
+      title: "palette.site.about",
       group: SITE_GROUP,
       run: () => goTo(PRODUCT_PATH),
     },
     {
       id: "site.source",
-      title: "host.about.link",
+      title: "palette.site.source",
+      detail: "palette.site.sourceDetail",
       group: SITE_GROUP,
       run: () => openTab(SOURCE_REPOSITORY_URL),
     },

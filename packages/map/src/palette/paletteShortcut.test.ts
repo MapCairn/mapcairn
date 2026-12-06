@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   paletteKeyHelp,
   paletteKeyPlatform,
@@ -29,8 +29,34 @@ describe("paletteKeyPlatform", () => {
     },
   );
 
-  it("treats a page with no navigator as another platform", () => {
+  it("treats a source of none as another platform", () => {
     expect(paletteKeyPlatform(undefined)).toBe("other");
+  });
+
+  describe("with no navigator at all, as on a server", () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+
+    afterEach(() => {
+      if (original !== undefined) {
+        Object.defineProperty(globalThis, "navigator", original);
+      }
+    });
+
+    it("reads the default source and finds none, so the answer is another platform", () => {
+      expect(Reflect.deleteProperty(globalThis, "navigator")).toBe(true);
+      expect(typeof navigator).toBe("undefined");
+
+      expect(paletteKeyPlatform()).toBe("other");
+    });
+  });
+
+  it("reads the page's own navigator when it is given none", () => {
+    const platform = vi.spyOn(navigator, "platform", "get");
+
+    platform.mockReturnValue("MacIntel");
+    expect(paletteKeyPlatform()).toBe("apple");
+    platform.mockReturnValue("Win32");
+    expect(paletteKeyPlatform()).toBe("other");
   });
 });
 

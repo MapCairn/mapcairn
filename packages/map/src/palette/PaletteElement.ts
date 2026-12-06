@@ -155,6 +155,10 @@ export class PaletteElement extends PrivateElement {
   #announcer = createLiveAnnouncer();
   #regions: LiveRegions | undefined = undefined;
   #opener: HTMLElement | undefined = undefined;
+  /** Whether the dialog is yet to give focus back, which it does once for each opening. */
+  #focusDue = false;
+  /** How many times the dialog has been shown, so a close can tell that it was shown again. */
+  #openings = 0;
   #pending: Pending | undefined = undefined;
   #composing = false;
   /** The row last scrolled into view, so a row is scrolled to when it becomes active and not on every draw. */
@@ -163,9 +167,9 @@ export class PaletteElement extends PrivateElement {
   #drawnActiveId: string | undefined = undefined;
   #announceTimer: ReturnType<typeof setTimeout> | undefined = undefined;
 
-  /** Whether the dialog is showing. */
+  /** Whether the dialog is showing, which is false from the moment it hides. */
   get isOpen(): boolean {
-    return this.#shown;
+    return this.#dialog?.open === true;
   }
 
   override connectedCallback(): void {
@@ -188,6 +192,9 @@ export class PaletteElement extends PrivateElement {
     this.#opener = undefined;
     this.#query = "";
     this.#failed = false;
+    // The page has already taken the dialog out of the top layer, and with no
+    // `close` event, so the attribute is cleared for `isOpen` and the next `open`.
+    this.#dialog?.removeAttribute("open");
   }
 
   /**
@@ -200,14 +207,27 @@ export class PaletteElement extends PrivateElement {
     if (dialog === null || dialog.open) {
       return;
     }
+    // Closed a moment ago and its close event is yet to come: start afresh.
+    this.#forgetOpening();
     this.#opener = focusedControl(this.ownerDocument);
+    this.#focusDue = true;
     this.#show();
     this.#scheduleCount();
   }
 
   /** Closes the dialog and puts focus back. Does nothing while it is closed. */
   close(): void {
-    this.#dialog?.close();
+    if (this.#dialog?.open !== true) {
+      return;
+    }
+    const opening = this.#openings;
+    this.#dialog.close();
+    // At once, not in the `close` event a task later, which would undo a focus
+    // change made in between. Where the event came at once and a failed command
+    // opened the dialog again, that opening has the focus.
+    if (this.#openings === opening) {
+      this.#restoreFocus();
+    }
   }
 
   /** Draws again with what the registry says now, as when a layer has loaded. */
@@ -378,6 +398,7 @@ export class PaletteElement extends PrivateElement {
   /** Shows the modal with focus in the field, and the list drawn. */
   #show(): void {
     this.#shown = true;
+    this.#openings += 1;
     this.#dialog?.showModal();
     this.#field?.focus();
     this.requestUpdate();
@@ -467,6 +488,7 @@ export class PaletteElement extends PrivateElement {
       return;
     }
     this.#opener = focusedControl(this.ownerDocument);
+    this.#focusDue = true;
     this.#query = query;
     this.#failed = true;
     this.#activeId = undefined;
@@ -482,6 +504,10 @@ export class PaletteElement extends PrivateElement {
 
   /** Puts focus back where the dialog was opened from, else on the map. */
   #restoreFocus(): void {
+    if (!this.#focusDue) {
+      return;
+    }
+    this.#focusDue = false;
     const opener = this.#opener;
     this.#opener = undefined;
     opener?.focus();
@@ -490,9 +516,8 @@ export class PaletteElement extends PrivateElement {
     }
   }
 
-  readonly #onClose = (): void => {
-    const pending = this.#pending;
-    this.#pending = undefined;
+  /** Forgets what the last opening held, so the next starts empty. */
+  #forgetOpening(): void {
     this.#stopAnnouncing();
     this.#shown = false;
     this.#query = "";
@@ -500,8 +525,21 @@ export class PaletteElement extends PrivateElement {
     this.#scrolledId = undefined;
     this.#failed = false;
     this.#resetAnnouncing();
-    this.#restoreFocus();
-    this.requestUpdate();
+  }
+
+  /**
+   * The dialog's `close` event comes a task after the dialog hides. If the
+   * palette has opened again by then, the event belongs to the opening before
+   * it, so it only runs the command that opening chose.
+   */
+  readonly #onClose = (): void => {
+    const pending = this.#pending;
+    this.#pending = undefined;
+    if (this.#dialog?.open !== true) {
+      this.#forgetOpening();
+      this.#restoreFocus();
+      this.requestUpdate();
+    }
     if (pending !== undefined) {
       void this.#execute(pending);
     }

@@ -44,11 +44,7 @@ export function paletteContent(
     noResults: messages.t("announce.noResults", {}),
     runFailed: messages.t("palette.runFailed", {}),
     footer:
-      shortcut === undefined
-        ? undefined
-        : messages.t("palette.footer", {
-            keys: resolveText(messages, shortcut.keys),
-          }),
+      shortcut === undefined ? undefined : resolveText(messages, shortcut.keys),
   };
 }
 

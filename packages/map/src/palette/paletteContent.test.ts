@@ -23,13 +23,13 @@ describe("paletteContent", () => {
     });
   });
 
-  it("words the footer with the shortcut's keys for the platform, and has none without a shortcut", () => {
+  it("words the footer as the shortcut's keys for the platform, and has none without a shortcut", () => {
     expect(
       paletteContent(messages, true, paletteShortcutOf("other")).footer,
-    ).toBe("Shortcut: Ctrl + K");
+    ).toBe("Ctrl + K");
     expect(
       paletteContent(messages, true, paletteShortcutOf("apple")).footer,
-    ).toBe("Shortcut: Command + K");
+    ).toBe("Command + K");
   });
 
   it("names the field for commands alone when no search can follow", () => {

@@ -24,6 +24,8 @@ export interface MountedPaletteInputs {
   readonly messages: MessageCatalogue;
   /** The shortcut the footer names, or undefined when the page has none, which leaves the dialog without a footer. */
   readonly shortcut?: PaletteShortcut;
+  /** Whether the device has a fine pointer, read each time the dialog opens. The footer shows only then, as a touch screen has no keyboard to press it on. */
+  readonly finePointer: () => boolean;
 }
 
 /** One map's command palette, kept by plain code. */
@@ -53,7 +55,7 @@ export function createMountedPalette(
     target.content = paletteContent(
       messages,
       inputs.searchFor !== undefined,
-      inputs.shortcut,
+      inputs.finePointer() ? inputs.shortcut : undefined,
     );
     target.messages = messages;
     target.readCommands = inputs.readCommands;
@@ -69,6 +71,8 @@ export function createMountedPalette(
         configure(element);
         inputs.parent.insertBefore(element, inputs.before);
         element.flush();
+      } else {
+        configure(element);
       }
       element.open();
     },

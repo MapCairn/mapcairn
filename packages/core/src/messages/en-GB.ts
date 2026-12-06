@@ -827,6 +827,9 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.input.label": "Find a place or a command",
   "palette.input.labelCommands": "Find a command",
   "palette.runFailed": "That command could not run.",
+  "palette.site.about": "About MapCairn",
+  "palette.site.source": "Source code",
+  "palette.site.sourceDetail": "Opens GitHub",
   "palette.group.tools": "Tools",
   "palette.group.places": "Places",
   "palette.open.layers": "Open Layers",
@@ -842,7 +845,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "This layer could not be loaded. Try again in Layers.",
   "palette.search": "Search for {query}",
   "palette.alreadyOpen": "{section} is open.",
-  "palette.footer": "Shortcut: {keys}",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
     "No accounts or cookies. Text you type in search goes to Photon (komoot) for suggestions; Search sends it to Nominatim (OpenStreetMap). Tiles and layers come from their providers. Settings stay on this device.",

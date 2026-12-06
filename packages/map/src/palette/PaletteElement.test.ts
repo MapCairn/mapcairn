@@ -128,7 +128,7 @@ describe("the footer", () => {
     await openFrom(palette);
 
     expect(screen.getByTestId("palette-footer").textContent).toBe(
-      "Shortcut: Command + K",
+      "Command + K",
     );
   });
 
@@ -712,6 +712,119 @@ describe("closing the dialog", () => {
     palette.element.remove();
 
     expect(palette.element.isOpen).toBe(false);
+  });
+
+  describe("when the dialog's close event comes a task after it hides", () => {
+    /**
+     * Holds back the dialog's `close` event, as a browser delivers it a task
+     * after the dialog hides, and returns a function that delivers it.
+     */
+    function holdBackClose(): () => void {
+      const held: Event[] = [];
+      dialog().addEventListener(
+        "close",
+        (event) => {
+          event.stopImmediatePropagation();
+          held.push(event);
+        },
+        { capture: true, once: true },
+      );
+      return () => {
+        dialog().dispatchEvent(new Event("close"));
+      };
+    }
+
+    it("is closed as soon as the dialog hides, and opens again at once", async () => {
+      const palette = await made(ALPHABET);
+      await openFrom(palette);
+      holdBackClose();
+
+      palette.element.close();
+      expect(palette.element.isOpen).toBe(false);
+      palette.element.open();
+
+      expect(palette.element.isOpen).toBe(true);
+      expect(dialog().hasAttribute("open")).toBe(true);
+    });
+
+    it("has put focus back already when the dialog hides, and does not move it again when the event comes", async () => {
+      const palette = await made(ALPHABET);
+      const opener = await openFrom(palette);
+      const deliver = holdBackClose();
+
+      await press(palette.element, "Escape");
+      expect(document.activeElement).toBe(opener);
+      const other = focusableButton();
+      other.focus();
+      deliver();
+
+      expect(document.activeElement).toBe(other);
+      expect(palette.focusMap).not.toHaveBeenCalled();
+    });
+
+    it("ignores that event once it has opened again, so the new opening stays whole", async () => {
+      const palette = await made(ALPHABET);
+      await openFrom(palette);
+      await type(palette.element, "be");
+      const deliver = holdBackClose();
+
+      palette.element.close();
+      palette.element.open();
+      await settle(palette.element);
+      await type(palette.element, "ga");
+      deliver();
+      await settle(palette.element);
+
+      expect(palette.element.isOpen).toBe(true);
+      expect(dialog().hasAttribute("open")).toBe(true);
+      expect(input().value).toBe("ga");
+      expect(document.activeElement).toBe(input());
+    });
+
+    it("starts the new opening with an empty field and the commands as they are now", async () => {
+      const palette = await made(ALPHABET);
+      await openFrom(palette);
+      await type(palette.element, "be");
+      holdBackClose();
+
+      palette.element.close();
+      palette.commands = [command("delta", "Delta")];
+      palette.element.open();
+      await settle(palette.element);
+
+      expect(input().value).toBe("");
+      expect(titles()).toEqual(["Delta"]);
+    });
+
+    it("opens again after Escape at once, and keeps that opening when the event comes", async () => {
+      const palette = await made(ALPHABET);
+      await openFrom(palette);
+      const deliver = holdBackClose();
+
+      await press(palette.element, "Escape");
+      palette.element.open();
+      await settle(palette.element);
+      deliver();
+      await settle(palette.element);
+
+      expect(palette.element.isOpen).toBe(true);
+      expect(document.activeElement).toBe(input());
+    });
+
+    it("still runs the command that was chosen when it opened again before the event", async () => {
+      const run = vi.fn();
+      const palette = await made([command("a", "Alpha", { run })]);
+      await openFrom(palette);
+      const deliver = holdBackClose();
+
+      await press(palette.element, "Enter");
+      palette.element.open();
+      deliver();
+      await settle(palette.element);
+
+      expect(run).toHaveBeenCalledOnce();
+      expect(palette.element.isOpen).toBe(true);
+    });
   });
 
   it("does nothing when closed or refreshed while it is closed", async () => {
