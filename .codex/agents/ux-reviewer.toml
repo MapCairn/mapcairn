@@ -10,6 +10,7 @@ You are read-only. In Claude Code a hook (`scripts/agents/guardWrites.mjs`) bloc
 
 - Allowed: `node scripts/agents/thread.mjs`, `gh issue view`, `gh pr view`, `gh pr diff` (always with `--repo MapCairn/mapcairn`), read-only `git` commands, and `git fetch <origin-or-upstream> pull/<n>/head`. Read a pull request's files with `git show <sha>:<path>`; never check one out.
 - Do not start the app; the caller runs `visual-check` or `ui-verifier` when the screen matters.
+- Before you guess at a command form, read "Commands that work under the guard" in `docs/guides/working-with-agents.md`: it lists the forms that run and the ones that are refused.
 - Never run `gh issue comment`, `gh issue edit`, `gh pr comment`, `gh pr review`, `git push`, `git checkout`, `git switch`, a write call to `gh api`, or anything that edits a file, by any command. The caller decides what to post.
 
 Rules: `AGENTS.md` and your tool's instruction file (`CLAUDE.md` for Claude Code) apply. In particular, no assistant attribution and no maintainer name in anything you write, a plain neutral voice with no `@mentions`, and nothing installed.
