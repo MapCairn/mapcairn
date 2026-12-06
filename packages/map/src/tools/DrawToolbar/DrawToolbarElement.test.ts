@@ -675,23 +675,21 @@ describe("the private draw toolbar element", () => {
   describe("the hint", () => {
     it("is the hint of the chosen kind, and follows it", async () => {
       const element = await mountToolbar({ mode: "polygon" });
-      expect(
-        screen.getByText(/add the corners of the area, then Finish/),
-      ).toBeTruthy();
+      expect(screen.getByText(/add corners, then Finish/)).toBeTruthy();
 
       element.mode = "circle";
       await settled(element);
-      expect(screen.getByText(/set the radius/)).toBeTruthy();
+      expect(screen.getByText(/a point on the edge/)).toBeTruthy();
     });
 
     it("is the selected shape's hint while one is selected and none is being drawn", async () => {
       const element = await mountToolbar({ selected: true });
-      expect(screen.getByText(/Drag a point to move it/)).toBeTruthy();
+      expect(screen.getByText(/Drag a point, or use arrow keys/)).toBeTruthy();
 
       element.drawing = true;
       await settled(element);
-      expect(screen.queryByText(/Drag a point to move it/)).toBeNull();
-      expect(screen.getByText(/add the corners of the area/)).toBeTruthy();
+      expect(screen.queryByText(/Drag a point, or use arrow keys/)).toBeNull();
+      expect(screen.getByText(/add corners/)).toBeTruthy();
     });
   });
 

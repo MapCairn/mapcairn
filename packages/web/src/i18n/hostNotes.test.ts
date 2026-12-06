@@ -9,10 +9,7 @@ import { AF_CATALOGUE } from "./af";
 
 const SETTINGS_PRIVACY_NOTE = EN_GB_CATALOGUE["host.notes.privacy"];
 const PIN_LOOKUP_NOTE = EN_GB_CATALOGUE["host.notes.pinLookup"];
-const AF_NOTES: readonly string[] = [
-  AF_CATALOGUE["host.notes.privacy"],
-  AF_CATALOGUE["host.notes.pinLookup"],
-];
+const SEARCH_HELP = EN_GB_CATALOGUE["panels.help.searchDescription"];
 
 /** Collapses line wraps and runs of spaces, as the copies wrap differently. */
 function collapse(text: string): string {
@@ -46,14 +43,14 @@ const SHARED_FACTS: ReadonlyArray<{
     notes: [SETTINGS_PRIVACY_NOTE, PIN_LOOKUP_NOTE],
   },
   {
-    fact: "a search and an address lookup send this site's address as the referrer",
-    pattern: /referrer|verwyser/,
-    notes: [SETTINGS_PRIVACY_NOTE, PIN_LOOKUP_NOTE],
+    fact: "a search or an address lookup sent to Nominatim carries this site's address as the referrer",
+    pattern: /search or an address lookup[\s\S]{0,160}as the referrer/,
+    notes: [],
   },
   {
     fact: "an address lookup sends the pin's position to about 11 m",
     pattern: /11 m/,
-    notes: [SETTINGS_PRIVACY_NOTE, PIN_LOOKUP_NOTE],
+    notes: [PIN_LOOKUP_NOTE],
   },
   {
     fact: "the text typed in search is sent to Photon, run by komoot, as it is typed",
@@ -68,7 +65,7 @@ const SHARED_FACTS: ReadonlyArray<{
   {
     fact: "typed coordinates are not sent to the geocoder",
     pattern: /search that reads as coordinates/,
-    notes: [SETTINGS_PRIVACY_NOTE],
+    notes: [],
   },
 ];
 
@@ -78,7 +75,37 @@ describe("the host's privacy notes", () => {
       "Sends the pin's position, to about 11 m, and this site's address as the referrer, to OpenStreetMap's Nominatim service.",
     );
     expect(SETTINGS_PRIVACY_NOTE).toBe(
-      "MapCairn has no accounts, sets no cookies and counts page views without tracking you. Map tiles for the area on screen come from the map provider you choose. As you type in search, the text goes to komoot's Photon service for suggestions. Enter or Search sends it to OpenStreetMap's Nominatim service, and Look up address sends a pin's position, to about 11 m, there too, both with this site's address as the referrer. A search that reads as coordinates is sent to neither. Data layers contact their providers only while on. Your settings stay on this device.",
+      "No accounts or cookies. Text you type in search goes to Photon (komoot) for suggestions; Search sends it to Nominatim (OpenStreetMap). Tiles and layers come from their providers. Settings stay on this device.",
+    );
+  });
+
+  it("say at the point of use that typed search text goes out as it is typed", () => {
+    expect(SETTINGS_PRIVACY_NOTE).toMatch(
+      /Text you type in search goes to Photon \(komoot\) for suggestions; Search sends it to Nominatim/,
+    );
+    expect(AF_CATALOGUE["host.notes.privacy"]).toMatch(
+      /Teks wat jy in die soek tik, gaan na Photon \(komoot\) vir voorstelle; Soek stuur dit na Nominatim/,
+    );
+  });
+
+  it("say the search referrer in Afrikaans on the Afrikaans privacy page", () => {
+    expect(afPage).toMatch(
+      /Soektog of 'n adresopsoek[\s\S]{0,160}as die verwyser/,
+    );
+  });
+
+  it("say what the routing note sends and to whom", () => {
+    const routing = EN_GB_CATALOGUE["host.notes.routing"];
+    expect(routing).toMatch(/FOSSGIS[\s\S]*Valhalla/);
+    expect(routing).toMatch(/IP address/);
+    expect(routing).toMatch(/referrer/);
+  });
+
+  it("say in the search help that typed coordinates are not sent", () => {
+    expect(SEARCH_HELP).toMatch(/UTM and MGRS/);
+    expect(SEARCH_HELP).toMatch(/read on your device, not sent/);
+    expect(AF_CATALOGUE["panels.help.searchDescription"]).toMatch(
+      /op jou toestel gelees, nie gestuur nie/,
     );
   });
 
@@ -94,7 +121,8 @@ describe("the host's privacy notes", () => {
   );
 
   it("state the same facts in Afrikaans, and so does the Afrikaans privacy page", () => {
-    const [privacy, pinLookup] = AF_NOTES;
+    const privacy = AF_CATALOGUE["host.notes.privacy"];
+    const pinLookup = AF_CATALOGUE["host.notes.pinLookup"];
     for (const pattern of [
       /Nominatim/,
       /Photon[\s\S]*komoot|komoot[\s\S]*Photon/,
@@ -107,10 +135,9 @@ describe("the host's privacy notes", () => {
     expect(privacy).toMatch(/Nominatim/);
     expect(privacy).toMatch(/Photon[\s\S]*komoot|komoot[\s\S]*Photon/);
     expect(privacy).toMatch(/koekies/);
-    expect(privacy).toMatch(/11 m/);
-    expect(privacy).toMatch(/koördinate/);
     expect(pinLookup).toMatch(/Nominatim/);
     expect(pinLookup).toMatch(/11 m/);
+    expect(pinLookup).toMatch(/verwyser/);
     expect(AF_CATALOGUE["host.notes.routing"]).toMatch(
       /Valhalla[\s\S]*FOSSGIS/,
     );

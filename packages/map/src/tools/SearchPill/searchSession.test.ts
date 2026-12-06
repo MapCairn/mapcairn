@@ -327,15 +327,9 @@ describe("createSearchSession", () => {
   });
 
   it.each([
-    [
-      "offline",
-      "You appear to be offline. Check your connection and try again.",
-    ],
-    [
-      "rate-limited",
-      "Too many searches in a short time. Wait a moment and try again.",
-    ],
-    ["failed", "Search did not work. Try again in a moment."],
+    ["offline", "You seem to be offline. Check your connection."],
+    ["rate-limited", "Too many searches. Wait a moment."],
+    ["failed", "Search failed. Try again."],
   ] as const)(
     "maps a %s failure to an error state and an assertive announcement",
     async (kind, text) => {

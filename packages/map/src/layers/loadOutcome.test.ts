@@ -99,8 +99,7 @@ describe("outcomeOfFailure", () => {
       result: { status: { kind: "error", error: "network" }, features: [] },
       spoken: {
         state: "error",
-        message:
-          "Sample points could not load. Check your connection and try again.",
+        message: "Sample points could not load. Check your connection.",
         priority: "assertive",
       },
     });
@@ -123,8 +122,7 @@ describe("outcomeOfFailure", () => {
       },
       spoken: {
         state: "error",
-        message:
-          "Sample points did not load because you are offline. Try again when you are back online.",
+        message: "Sample points did not load: you are offline.",
         priority: "polite",
       },
     });

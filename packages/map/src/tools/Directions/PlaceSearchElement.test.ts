@@ -349,9 +349,7 @@ describe("the private place search element", () => {
     services.fakes.search.failWith("failed");
     await search(element, "Nowhere");
 
-    expect(
-      screen.getByText("Search did not work. Try again in a moment."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Search failed. Try again.")).toBeInTheDocument();
     services.fakes.search.clearFailure();
     services.fakes.search.setDefaultResults([NAIROBI]);
     const retry = screen.getByRole("button", { name: "Try again" });
@@ -365,14 +363,8 @@ describe("the private place search element", () => {
   });
 
   it.each([
-    [
-      "offline",
-      "You appear to be offline. Check your connection and try again.",
-    ],
-    [
-      "rate-limited",
-      "Too many searches in a short time. Wait a moment and try again.",
-    ],
+    ["offline", "You seem to be offline. Check your connection."],
+    ["rate-limited", "Too many searches. Wait a moment."],
   ] as const)(
     "shows what is announced for a %s failure",
     async (kind, said) => {
@@ -392,7 +384,7 @@ describe("the private place search element", () => {
     await search(element, "Nowhere");
 
     const line = screen
-      .getByText("Search did not work. Try again in a moment.")
+      .getByText("Search failed. Try again.")
       .closest("p") as HTMLElement;
     expect(line.className).toBe(styles.statusLine);
     const icon = line.querySelector("svg");

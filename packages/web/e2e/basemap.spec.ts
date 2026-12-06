@@ -647,7 +647,7 @@ test.describe("basemaps", () => {
     await expect(message).toContainText(
       "MapCairn needs WebGL to draw the map.",
     );
-    await expect(message).toContainText("Try a different browser");
+    await expect(message).toContainText("Try another browser");
     await expect(message).toContainText("hardware acceleration");
     await expect(mapPage.region).toContainText(
       "MapCairn needs WebGL to draw the map.",

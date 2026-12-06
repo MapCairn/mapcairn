@@ -288,10 +288,10 @@ describe("errorContent", () => {
   it("words the failure for its request", () => {
     const { format } = setup();
     expect(errorContent(format, "no-route", "route").message).toMatch(
-      /No route was found/,
+      /No route found/,
     );
     expect(errorContent(format, "no-route", "area").message).toMatch(
-      /Nothing is reachable/,
+      /Nothing reachable/,
     );
   });
 

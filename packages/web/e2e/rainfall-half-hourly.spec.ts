@@ -103,9 +103,7 @@ test.describe("half-hourly rainfall layer", () => {
     await expect(group).toContainText(
       "Showing 13:00 to 13:30 UTC on 11 November 2026.",
     );
-    await expect(group).toContainText(
-      "Newest available: 13:00 UTC on 11 November 2026. Newer times may not be out yet, so they are not offered.",
-    );
+    await expect(group).toContainText("Newest: 13:00 UTC on 11 November 2026.");
 
     const count = requestedTimes(requests.urls).length;
     await group.getByLabel("Date (UTC)").fill("2026-06-15");

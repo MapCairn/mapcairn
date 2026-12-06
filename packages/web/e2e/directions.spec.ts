@@ -110,7 +110,7 @@ for (const viewport of VIEWPORTS) {
         await expect(panel(page)).toContainText("Tap the map to add a stop");
         await expect(getRoute(page)).toHaveAttribute("aria-disabled", "true");
         await expect(page.getByTestId("directions-note")).toContainText(
-          "Nothing is sent until you ask",
+          "Only when you ask",
         );
         await addTwoStopsAtCentre(page, mapPage);
         expect(routing.requests).toEqual([]);
@@ -556,11 +556,11 @@ test.describe("directions failures", () => {
     routing.mode = "busy";
     await getRoute(page).click();
     await expect(page.getByTestId("directions-error")).toContainText(
-      "The routing service is busy",
+      "Routing service busy",
     );
     await expect
       .poll(() => mapPage.announcements())
-      .toContainEqual(expect.stringContaining("The routing service is busy"));
+      .toContainEqual(expect.stringContaining("Routing service busy"));
     routing.mode = "ok";
     await page.getByTestId("directions-retry").click();
     await expect(page.getByTestId("directions-result")).toBeVisible();
@@ -580,17 +580,17 @@ test.describe("directions failures", () => {
     routing.mode = "no-route";
     await getRoute(page).click();
     await expect(page.getByTestId("directions-error")).toContainText(
-      "No route was found",
+      "No route found",
     );
     await expect(page.getByTestId("directions-retry")).toHaveCount(0);
   });
 
-  test("a failed connection says the visitor may be offline", async ({
-    page,
-  }) => {
+  test("a failed connection says to check the connection", async ({ page }) => {
     routing.mode = "offline";
     await getRoute(page).click();
-    await expect(page.getByTestId("directions-error")).toContainText("offline");
+    await expect(page.getByTestId("directions-error")).toContainText(
+      "Check your connection",
+    );
     routing.mode = "ok";
     await page.getByTestId("directions-retry").click();
     await expect(page.getByTestId("directions-result")).toBeVisible();
@@ -600,7 +600,7 @@ test.describe("directions failures", () => {
     routing.mode = "no-route";
     await button(page, "Show the area reachable within 5 minutes").click();
     await expect(page.getByTestId("directions-error")).toContainText(
-      "Nothing is reachable",
+      "Nothing reachable",
     );
   });
 

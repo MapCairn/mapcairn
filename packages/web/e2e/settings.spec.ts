@@ -66,7 +66,7 @@ test.describe("settings", () => {
     await mapPage.goto();
     await mapPage.openSettings();
     const zoomSwitch = page.getByRole("switch", { name: "Show zoom buttons" });
-    // On by default with a mouse, off on touch screens.
+    // Default: on for mouse, off for touch.
     if (isMobile) {
       await expect(zoomSwitch).not.toBeChecked();
       await expect(mapPage.zoomControls).toHaveCount(0);
@@ -87,7 +87,7 @@ test.describe("settings", () => {
     await mapPage.goto();
     await mapPage.openSettings();
     await expect(page.getByTestId("settings-not-saved")).toHaveText(
-      "Changes will not be remembered on this device.",
+      "Changes are not kept on this device.",
     );
     // The in-memory store still works for this visit.
     await page
@@ -123,22 +123,17 @@ test.describe("settings", () => {
     await mapPage.goto();
     await mapPage.openSettings();
     const note = page.getByTestId("settings-privacy-note");
+    await expect(note).toContainText("No accounts or cookies.");
     await expect(note).toContainText(
-      "MapCairn has no accounts, sets no cookies",
+      "Text you type in search goes to Photon (komoot) for suggestions; Search sends it to Nominatim (OpenStreetMap).",
     );
-    await expect(note).toContainText(
-      "the text goes to komoot's Photon service for suggestions",
-    );
-    await expect(note).toContainText(
-      "Enter or Search sends it to OpenStreetMap's Nominatim service",
-    );
-    await expect(note).toContainText("Your settings stay on this device.");
+    await expect(note).toContainText("Settings stay on this device.");
   });
 
   test("links to the privacy policy", async ({ page, mapPage }) => {
     await mapPage.goto();
     await mapPage.openSettings();
-    await page.getByRole("link", { name: "Read the privacy policy" }).click();
+    await page.getByRole("link", { name: "Privacy policy" }).click();
     await expect(page).toHaveURL(/\/privacy$/);
     await expect(
       page.getByRole("heading", { level: 1, name: /privacy/i }),
