@@ -137,15 +137,16 @@ describe("the private tool bar element", () => {
     );
   });
 
-  it("marks an open tool with more than colour, in a place every button keeps", async () => {
+  it("draws only an icon and a label in each button, so an open tool is marked by its label's own style", async () => {
     await mountBar({ layers: tool({ open: true }) });
 
-    const markOf = (name: string) =>
-      screen
-        .getByRole("button", { name })
-        .querySelector('span[aria-hidden="true"]')?.className;
-    expect(markOf("Layers")).toBe(styles.openMark);
-    expect(markOf("Settings")).toBe(styles.shutMark);
+    for (const name of ["Layers", "Settings"]) {
+      const button = screen.getByRole("button", { name });
+      expect([...button.children].map((child) => child.localName)).toEqual([
+        "svg",
+        "span",
+      ]);
+    }
   });
 
   it("names the control focus returns to on each button, with Layers as map-options", async () => {

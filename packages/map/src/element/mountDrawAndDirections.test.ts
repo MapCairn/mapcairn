@@ -29,6 +29,7 @@ import {
   drawn,
   type Harness,
   harness,
+  hasButton,
   mount,
   mountOn,
   remember,
@@ -587,7 +588,7 @@ describe("the directions tool on a mounted map", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { element } = await drawnMap({ tools: ["directions", "measure"] });
     await button(element, "Measure distance and area");
-    expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
+    expect(hasButton(element, "Directions")).toBe(false);
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('"directions" needs a routing provider'),
     );
@@ -599,7 +600,7 @@ describe("the directions tool on a mounted map", () => {
       services: { routing: new FakeRoutingProvider() },
     });
     await button(element, "Measure distance and area");
-    expect(element.querySelector('button[aria-label="Directions"]')).toBeNull();
+    expect(hasButton(element, "Directions")).toBe(false);
   });
 
   it("opens its panel in the sheet its button controls, titled Directions, with the crosshair", async () => {

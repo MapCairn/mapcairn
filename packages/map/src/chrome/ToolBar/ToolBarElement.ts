@@ -117,7 +117,7 @@ export class ToolBarElement extends PrivateElement {
       aria-controls=${state.controls ?? nothing}
       data-focus-target=${tool.focusTarget}
       @click=${() => state.onToggle()}
-    >${drawIcon(tool.icon, iconClass)}<span class=${styles.barLabel}>${content[tool.key]}</span><span class=${state.open ? styles.openMark : styles.shutMark} aria-hidden="true"></span></button>`;
+    >${drawIcon(tool.icon, iconClass)}<span class=${styles.barLabel}>${content[tool.key]}</span></button>`;
   }
 }
 

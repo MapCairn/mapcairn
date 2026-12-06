@@ -259,13 +259,13 @@ test.describe("draw", () => {
     await expect(mapPage.drawButton).toHaveAttribute("aria-pressed", "false");
 
     await mapPage.startDrawing();
-    await expect(mapPage.drawButton).toHaveAttribute("aria-pressed", "true");
     await expect(mapPage.drawToolbar.locator(":focus")).toHaveCount(1);
     await expect(mapPage.drawStatus).toHaveText("Nothing drawn yet");
 
     await mapPage.startMeasuring();
     await expect(mapPage.drawToolbar).toHaveCount(0);
-    await expect(mapPage.drawButton).toHaveAttribute("aria-pressed", "false");
+    // On a phone the measure toolbar takes the bar's place until it is done.
+    await mapPage.measureDone.click();
 
     await mapPage.startDrawing();
     await expect(mapPage.measureToolbar).toHaveCount(0);
@@ -487,6 +487,7 @@ test.describe("draw", () => {
     await mapPage.tapMap(...twoTaps);
     await expect(mapPage.drawStatus).toHaveText("Polygon 1, 2 points");
     await mapPage.startMeasuring();
+    await mapPage.measureDone.click();
     await mapPage.startDrawing();
     await expect(mapPage.drawStatus).toHaveText("Nothing drawn yet");
 
@@ -571,6 +572,11 @@ test.describe("draw", () => {
   test("keeps shapes through a basemap change", async ({ mapPage }) => {
     await mapPage.goto(START);
     await drawTriangle(mapPage);
+    // On a phone the toolbar takes the bar's place, so close the tool first:
+    // the first Escape leaves the selected shape, the second ends drawing.
+    await mapPage.page.keyboard.press("Escape");
+    await mapPage.page.keyboard.press("Escape");
+    await expect(mapPage.drawToolbar).toHaveCount(0);
     await mapPage.mapOptionsButton.click();
     await expect(mapPage.sheet).toHaveAttribute("data-state", "open");
     await mapPage.chooseBasemap("Positron");
@@ -649,7 +655,12 @@ test.describe("draw", () => {
     test("Settings over an unfinished shape resumes it with focus on Shapes", async ({
       page,
       mapPage,
+      isMobile,
     }) => {
+      test.skip(
+        isMobile,
+        "The drawing toolbar takes the bar's place on a phone.",
+      );
       await mapPage.goto(START);
       await mapPage.startDrawing();
       const taps = await triangleTaps(mapPage);

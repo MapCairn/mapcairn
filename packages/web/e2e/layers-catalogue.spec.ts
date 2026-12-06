@@ -42,7 +42,7 @@ test.describe("a layer catalogue that loads", () => {
     expect(await mapPage.announcements()).not.toContain("Loading layers");
   });
 
-  test("shows a failed load with Try again, which works from the keyboard and returns focus to the Layers heading", async ({
+  test("shows a failed load with Try again, which works from the keyboard and returns focus to the first group's heading", async ({
     page,
     mapPage,
   }) => {
@@ -73,7 +73,7 @@ test.describe("a layer catalogue that loads", () => {
     ).toBeVisible();
     await expect(tryAgain).toHaveCount(0);
     await expect(
-      mapPage.layersSection.getByRole("heading", { name: "Layers" }),
+      mapPage.layersSection.getByRole("heading").first(),
     ).toBeFocused();
   });
 

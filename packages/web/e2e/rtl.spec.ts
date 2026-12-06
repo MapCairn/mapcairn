@@ -68,9 +68,10 @@ test.describe("right to left", () => {
       "The side panel is a desktop layout.",
     );
     await mockLayerProviders(page);
-    // 1. Open the country layer and Map options.
+    // 1. Open the country layer and Layers.
     await mapPage.goto("#layers=world-countries&map=2.00/0.00000/0.00000");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("world-countries");
     const list = page.getByTestId("layer-list-world-countries");
     await expect(list).toBeVisible();
     // 2. Choose Australia from the list.

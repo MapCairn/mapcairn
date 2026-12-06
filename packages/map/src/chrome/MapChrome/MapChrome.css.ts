@@ -131,6 +131,16 @@ export const topStart = style({
   alignSelf: "start",
 });
 
+const hidden = {
+  opacity: 0,
+  visibility: "hidden",
+  transition: [
+    `transform ${tokens.motion.duration.fast} ${tokens.motion.easing}`,
+    `opacity ${tokens.motion.duration.base} ${tokens.motion.easing}`,
+    `visibility 0s linear ${tokens.motion.duration.base}`,
+  ].join(", "),
+} as const;
+
 /** The bar's place in the panel layout: the first column's cell under the search pill, at its top. */
 const panelBar = {
   gridArea: "2 / 1",
@@ -149,6 +159,7 @@ export const bar = style({
   alignSelf: "end",
   selectors: {
     '&[data-covered="true"]': { display: "none" },
+    '&[data-crowded="true"]': hidden,
     [`${root}[data-layout="panel"] &`]: panelBar,
   },
 });
@@ -177,16 +188,6 @@ const bottomBase = {
   alignSelf: "end",
   opacity: 1,
   transition: slideTransition,
-} as const;
-
-const hidden = {
-  opacity: 0,
-  visibility: "hidden",
-  transition: [
-    `transform ${tokens.motion.duration.fast} ${tokens.motion.easing}`,
-    `opacity ${tokens.motion.duration.base} ${tokens.motion.easing}`,
-    `visibility 0s linear ${tokens.motion.duration.base}`,
-  ].join(", "),
 } as const;
 
 const whenHidden = `${root}[data-hide-bottom="true"] &`;

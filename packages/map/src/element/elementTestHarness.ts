@@ -169,6 +169,16 @@ export async function drawn(handle: MapHandle): Promise<void> {
   await handle.ready;
 }
 
+/** Whether a button has the accessible name: its `aria-label`, or, with none, its text. */
+export function hasButton(element: HTMLElement, name: string): boolean {
+  return [...element.querySelectorAll<HTMLElement>("button")].some(
+    (candidate) =>
+      candidate.getAttribute("aria-label") === name ||
+      (!candidate.hasAttribute("aria-label") &&
+        candidate.textContent?.trim() === name),
+  );
+}
+
 /**
  * The button with an accessible name, once the interface has drawn it: one
  * named by `aria-label`, or a labelled button of the bar, named by its text.

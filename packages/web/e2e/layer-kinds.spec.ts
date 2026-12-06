@@ -75,6 +75,7 @@ test.describe("layer kinds", () => {
       await expect(page.getByTestId("layer-status-kind-heat")).toContainText(
         "4 shown",
       );
+      await mapPage.openLayerDetails("kind-heat");
       const key = page.getByTestId("layer-legend-kind-heat");
       await expect(key.getByRole("listitem")).toHaveText([
         "Sparse",
@@ -317,7 +318,11 @@ test.describe("layer kinds", () => {
       await expect(mapPage.politeAnnouncer).toContainText("Map image saved.");
       expect(
         requested.filter(
-          (url) => !url.startsWith("blob:") && !url.startsWith("data:"),
+          (url) =>
+            !url.startsWith("blob:") &&
+            !url.startsWith("data:") &&
+            // The basemap thumbnails below the layers load as they scroll in.
+            !new URL(url).pathname.startsWith("/basemaps/"),
         ),
       ).toEqual([]);
     });
@@ -363,6 +368,8 @@ test.describe("long layer units", () => {
     await expectLegendToFit(wrappedLegend);
 
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("kind-long-unit-areas");
+    await mapPage.openLayerDetails("kind-long-unit-heat");
     const stackedLegend = page.getByTestId("layer-legend-kind-long-unit-areas");
     await expect(stackedLegend).toBeVisible();
     await expectLegendToFit(stackedLegend);

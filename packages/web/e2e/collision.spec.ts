@@ -40,7 +40,7 @@ test.setTimeout(120_000);
  * the browser lays out. Then either everything fits and both zoom buttons are
  * on screen and not covered, or the stack scrolls (DESIGN.md, "Layout and
  * slots"): both zoom buttons are then on screen or scrolled away inside it,
- * and scrolling to the end brings both of them and the Settings button fully
+ * and scrolling to the end brings both of them and the Locate me button fully
  * into the stack's visible box.
  */
 async function checkEndStackAtRest(
@@ -61,7 +61,7 @@ async function checkEndStackAtRest(
   });
   const contentHeight = measured.scrollHeight - measured.padding;
   expect(
-    Math.abs(contentHeight - endStackMinHeightForZoom(false, true, true)),
+    Math.abs(contentHeight - endStackMinHeightForZoom(false)),
     `content ${contentHeight}px against endStackMinHeightForZoom`,
   ).toBeLessThanOrEqual(1);
 
@@ -84,7 +84,7 @@ async function checkEndStackAtRest(
   for (const button of [
     mapPage.zoomInButton,
     mapPage.zoomOutButton,
-    mapPage.settingsButton,
+    mapPage.locateButton,
   ]) {
     const box = await button.boundingBox();
     if (!box) {

@@ -43,6 +43,7 @@ test.describe("saving a layer's features", () => {
   }) => {
     const section = mapPage.layersSection;
     await section.getByRole("switch", { name: "Rainfall" }).click();
+    await mapPage.openLayerDetails("catalogue-rain");
     await expect(
       section.getByTestId("layer-list-catalogue-rain"),
     ).toBeVisible();
@@ -50,6 +51,7 @@ test.describe("saving a layer's features", () => {
       0,
     );
     await section.getByRole("switch", { name: "Saveable" }).click();
+    await mapPage.openLayerDetails("catalogue-save");
     await expect(
       section.getByRole("group", { name: "Save the features of Saveable" }),
     ).toBeVisible();
@@ -85,6 +87,7 @@ test.describe("saving a layer's features", () => {
   }) => {
     const section = mapPage.layersSection;
     await section.getByRole("switch", { name: "Saveable" }).click();
+    await mapPage.openLayerDetails("catalogue-save");
     const button = section.getByRole("button", { name: "Save as GeoJSON" });
     await button.focus();
     const download = page.waitForEvent("download");
@@ -120,6 +123,7 @@ test.describe("saving a layer's features", () => {
   }) => {
     const section = mapPage.layersSection;
     await section.getByRole("switch", { name: "Saveable" }).click();
+    await mapPage.openLayerDetails("catalogue-save");
     const download = page.waitForEvent("download");
     await section.getByRole("button", { name: "Save as CSV" }).click();
     const file = await download;
@@ -172,6 +176,7 @@ test.describe("the save buttons @a11y", () => {
         await mapPage.openMapOptions();
         const section = mapPage.layersSection;
         await section.getByRole("switch", { name: "Saveable" }).click();
+        await mapPage.openLayerDetails("catalogue-save");
         const group = section.getByRole("group", {
           name: "Save the features of Saveable",
         });

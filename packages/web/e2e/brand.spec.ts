@@ -40,7 +40,7 @@ test.describe("brand in the side panel", () => {
 
     // The title still names the region.
     await expect(
-      mapPage.page.getByRole("complementary", { name: "Map options" }),
+      mapPage.page.getByRole("complementary", { name: "Layers" }),
     ).toBeVisible();
   });
 

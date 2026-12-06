@@ -73,7 +73,7 @@ class BrowserRoutePage extends MapPage {
       host: page.locator("[data-map-host]"),
       sheet,
       sheetHeading: sheet.getByRole("heading", {
-        name: messages["app.sheetTitle.mapOptions"],
+        name: messages["app.sheetTitle.layers"],
         level: 2,
       }),
       settingsHeading: sheet.getByRole("heading", {

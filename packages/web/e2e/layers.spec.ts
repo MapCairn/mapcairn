@@ -53,6 +53,7 @@ test.describe("data layers", () => {
       if (await status.count()) {
         await expect(status).not.toHaveText("Loading");
       }
+      await mapPage.openLayerDetails(id);
       const list = page.getByTestId(`layer-list-${id}`);
       if (await list.count()) {
         await list.locator("summary").click();
@@ -77,6 +78,7 @@ test.describe("data layers", () => {
     await mapPage.openMapOptions();
     const quakes = page.getByTestId("layer-earthquakes");
     await expect(quakes.getByRole("switch").first()).toBeChecked();
+    await mapPage.openLayerDetails("earthquakes");
     await expect(quakes.getByRole("radio", { name: "Week" })).toBeChecked();
     await expect(page.getByTestId("layer-status-earthquakes")).toContainText(
       "shown",
@@ -90,6 +92,7 @@ test.describe("data layers", () => {
     await mockLayerProviders(page);
     await mapPage.goto("#layers=earthquakes");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("earthquakes");
     const list = page.getByTestId("layer-list-earthquakes");
     await list.locator("summary").focus();
     await page.keyboard.press("Enter");
@@ -109,6 +112,7 @@ test.describe("data layers", () => {
     await mockLayerProviders(page);
     await mapPage.goto("#layers=earthquakes");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("earthquakes");
     const list = page.getByTestId("layer-list-earthquakes");
     await list.locator("summary").click();
     await list.getByTestId("layer-list-row").first().click();
@@ -158,6 +162,7 @@ test.describe("data layers", () => {
     const requests = await mockLayerProviders(page);
     await mapPage.goto("#layers=cyclones");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("cyclones");
     const list = page.getByTestId("layer-list-cyclones");
     await list.locator("summary").click();
     await list.getByTestId("layer-list-row").first().click();
@@ -176,6 +181,7 @@ test.describe("data layers", () => {
     await mockLayerProviders(page);
     await mapPage.goto("#layers=earthquakes,imagery,fire-alerts");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("earthquakes");
     const list = page.getByTestId("layer-list-earthquakes");
     await list.locator("summary").click();
     await list.getByTestId("layer-list-row").first().click();

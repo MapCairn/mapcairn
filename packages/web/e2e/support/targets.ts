@@ -95,6 +95,14 @@ export function measureChromeTargets(
           if (a.element.contains(b.element) || b.element.contains(a.element)) {
             continue;
           }
+          // The items of one segmented control sit in a padded track.
+          const group = a.element.closest("[role='radiogroup']");
+          if (
+            group !== null &&
+            group === b.element.closest("[role='radiogroup']")
+          ) {
+            continue;
+          }
           const dx = Math.max(
             a.rect.left - b.rect.right,
             b.rect.left - a.rect.right,

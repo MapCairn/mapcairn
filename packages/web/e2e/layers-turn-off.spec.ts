@@ -50,6 +50,7 @@ test.describe("turning layers off at once", () => {
     await expect(quakes.first()).toBeChecked();
     await expect(page).toHaveURL(/layers=earthquakes,imagery/);
     await expect(page).toHaveURL(/earthquakes\.window=week/);
+    await mapPage.openLayerDetails("earthquakes");
     await expect(
       page
         .getByTestId("layer-earthquakes")

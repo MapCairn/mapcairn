@@ -66,7 +66,10 @@ export class MapPage {
   readonly searchRetry: Locator;
   readonly searchSubmit: Locator;
 
+  /** The bar of labelled tool buttons. */
+  readonly toolBar: Locator;
   readonly mapControls: Locator;
+  /** The Layers button of the bar, which opens the panel of layers. */
   readonly mapOptionsButton: Locator;
   readonly measureButton: Locator;
   readonly directionsButton: Locator;
@@ -185,23 +188,30 @@ export class MapPage {
     this.mapControls = page.getByRole("group", {
       name: m["chrome.endStack.controls"],
     });
-    this.mapOptionsButton = page.getByRole("button", {
-      name: m["chrome.endStack.mapOptions"],
+    this.toolBar = page.getByRole("region", {
+      name: m["chrome.bar.label"],
+      exact: true,
+    });
+    this.mapOptionsButton = this.toolBar.getByRole("button", {
+      name: m["chrome.bar.layers"],
+      exact: true,
     });
     this.measureButton = page.getByRole("button", {
       name: m["chrome.endStack.measure"],
     });
-    this.directionsButton = page.getByRole("button", {
-      name: m["chrome.endStack.directions"],
+    this.directionsButton = this.toolBar.getByRole("button", {
+      name: m["chrome.bar.directions"],
+      exact: true,
     });
-    this.drawButton = page.getByRole("button", {
-      name: m["chrome.endStack.draw"],
+    this.drawButton = this.toolBar.getByRole("button", {
+      name: m["chrome.bar.draw"],
+      exact: true,
     });
     this.locateButton = page.getByRole("button", {
       name: m["chrome.endStack.locate"],
     });
-    this.settingsButton = page.getByRole("button", {
-      name: m["chrome.endStack.settings"],
+    this.settingsButton = this.toolBar.getByRole("button", {
+      name: m["chrome.bar.settings"],
       exact: true,
     });
     this.zoomControls = page.getByRole("group", {
@@ -219,7 +229,7 @@ export class MapPage {
 
     this.sheet = page.getByTestId("map-options-sheet");
     this.sheetHeading = this.sheet.getByRole("heading", {
-      name: m["app.sheetTitle.mapOptions"],
+      name: m["app.sheetTitle.layers"],
       level: 2,
     });
     this.settingsHeading = this.sheet.getByRole("heading", {
@@ -402,6 +412,19 @@ export class MapPage {
   }
 
   /**
+   * Opens the disclosure that holds a layer's controls, key, list and
+   * downloads, unless it is open already, and returns it.
+   */
+  async openLayerDetails(id: string): Promise<Locator> {
+    const details = this.page.getByTestId(`layer-details-${id}`);
+    if ((await details.getAttribute("open")) === null) {
+      await details.locator(":scope > summary").click();
+    }
+    await expect(details).toHaveAttribute("open", "");
+    return details;
+  }
+
+  /**
    * Opens the settings sheet (Settings and Help) from the end stack's
    * Settings button.
    */
@@ -482,6 +505,16 @@ export class MapPage {
   async startDrawing(): Promise<void> {
     await this.drawButton.click();
     await expect(this.drawToolbar).toBeVisible();
+  }
+
+  /**
+   * Starts drawing and opens the Shapes sheet from the toolbar's Shapes
+   * button, waiting for its section.
+   */
+  async openShapes(): Promise<void> {
+    await this.startDrawing();
+    await this.drawShapesButton.click();
+    await expect(this.shapesSection).toBeVisible();
   }
 
   /**

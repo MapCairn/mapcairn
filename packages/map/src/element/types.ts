@@ -107,8 +107,8 @@ export interface MountEngineNotice {
  * heading and the text as plain text, a message key or text as written. The
  * `id` is unique among the steps, `advance` is how the step ends, `target` a
  * control to ring, `side` the side of the panel layout the card sits against
- * and `opens` the section Map options opens on while the step is current. It
- * applies only when Map options is opened while that step is current, so a step
+ * and `opens` the section Layers opens on while the step is current. It
+ * applies only when Layers is opened while that step is current, so a step
  * whose action is inside the sheet puts `opens` on the step that opens it. Each
  * value is checked when the map is mounted.
  */
@@ -179,7 +179,7 @@ export interface MapCairnOptions {
   readonly basemap?: string;
   /**
    * The layers a person can turn on, as plain definitions or a function that
-   * loads them. The layers are listed in the Map options sheet, so name
+   * loads them. The layers are listed in the Layers sheet, so name
    * `"map-options"` in `tools`; without it they are not shown. Every layer
    * starts off. A list is checked when the map is mounted, even when
    * `"map-options"` is not named, and throws if it is not valid or if a layer
@@ -326,7 +326,7 @@ export interface MapHandle {
   /** Changes the basemap or the theme. Does nothing after `destroy()`. */
   update(update: MapUpdate): void;
   /**
-   * Picks a basemap as the person does in Map options: the choice is saved, and
+   * Picks a basemap as the person does in Layers: the choice is saved, and
    * written to the shared link, once the map has loaded it, and a basemap whose
    * provider proves to be down is undone. `update({ basemap })` is the page's
    * own choice and saves nothing. Does nothing after `destroy()`. In releases

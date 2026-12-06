@@ -17,7 +17,7 @@ export const FIT_VIEWPORTS = [
 const FIT_CLEAR_OF = ["end-stack", "map-key"] as const;
 
 /**
- * Opens Map options, picks a country from the country layer's list and
+ * Opens Layers, picks a country from the country layer's list and
  * chooses "Show on map" on its card.
  */
 export async function showCountryOnMap(
@@ -26,6 +26,7 @@ export async function showCountryOnMap(
   country: string,
 ): Promise<void> {
   await mapPage.openMapOptions();
+  await mapPage.openLayerDetails("world-countries");
   const list = page.getByTestId("layer-list-world-countries");
   await list.locator("summary").click();
   await list.getByTestId("layer-list-row").filter({ hasText: country }).click();

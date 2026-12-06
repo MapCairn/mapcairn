@@ -113,7 +113,7 @@ export interface ChromeSkeletonOptions {
    * offers directions, so the controls are in their final places on first paint.
    */
   readonly directions?: boolean;
-  /** Draws the Draw shapes button, so the skeleton matches a host whose live chrome offers drawing. */
+  /** Draws the Draw button, so the skeleton matches a host whose live chrome offers drawing. */
   readonly draw?: boolean;
 }
 

@@ -209,7 +209,12 @@ test.describe("basemaps", () => {
         .getByRole("radio"),
     ).toBeChecked();
     await page.keyboard.press(tabKey(browserName));
-    await expect(mapPage.dropPinButton).toBeFocused();
+    // The Map shape control follows the basemaps in the same section.
+    await expect(
+      page
+        .getByRole("radiogroup", { name: "Map shape" })
+        .getByRole("radio", { name: "Flat" }),
+    ).toBeFocused();
   });
 
   test("arrow keys wrap from the first basemap to the last and back", async ({
@@ -397,8 +402,11 @@ test.describe("basemaps", () => {
       const swatch = mapPage.basemapPicker.getByTestId(
         `basemap-swatch-${DARK_BASEMAP_ID}`,
       );
-      // Previews load lazily, so bring the tile into view before it is judged.
-      await swatch.scrollIntoViewIfNeeded();
+      // Previews load lazily, and the layers come first, so bring the tile into
+      // view before it is judged: it shows its swatch once its preview fails.
+      await mapPage.basemapPicker
+        .getByTestId(`basemap-option-${DARK_BASEMAP_ID}`)
+        .scrollIntoViewIfNeeded();
       await expect(swatch).toBeVisible();
       expect(await axeViolations(page)).toEqual([]);
     });

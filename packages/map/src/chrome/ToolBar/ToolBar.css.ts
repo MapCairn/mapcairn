@@ -15,16 +15,15 @@ const notDisabled = ':not([aria-disabled="true"])';
 export const bar = style({
   display: "flex",
   flexWrap: "wrap",
-  gap: tokens.space.xxs,
+  gap: tokens.space.xs,
   padding: tokens.space.xxs,
-  width: "100%",
   boxSizing: "border-box",
 });
 
 /**
  * One button of the bar: the icon above its label, at least the 48 px control
  * size, with the label wrapping inside the button when it must. The open tool
- * is tinted and carries a mark (`openMark`) so that it reads without colour.
+ * is tinted and its label underlined (see `barLabel`) so that it reads without colour.
  */
 export const barButton = style({
   display: "flex",
@@ -37,7 +36,7 @@ export const barButton = style({
   minWidth: tokens.size.control,
   minHeight: tokens.size.control,
   margin: 0,
-  paddingBlock: tokens.space.xs,
+  paddingBlock: tokens.space.xxs,
   paddingInline: tokens.space.xs,
   border: "none",
   borderRadius: tokens.radius.inner,
@@ -75,32 +74,16 @@ export const barLabel = style({
   maxWidth: "100%",
   textAlign: "center",
   overflowWrap: "break-word",
-});
-
-/**
- * The place under a button's label for the mark of an open tool. It is in the
- * flow, with the same box open or shut, so a button keeps its height as it opens.
- */
-const markBox = {
-  alignSelf: "center",
-  flexShrink: 0,
-  width: tokens.space.md,
-  height: tokens.space.xxs,
-  borderRadius: tokens.radius.inner,
-} as const;
-
-/** The mark of a shut tool: the place, with nothing drawn in it. */
-export const shutMark = style({ ...markBox, backgroundColor: "transparent" });
-
-/**
- * The mark of an open tool, which keeps its own colour under forced colours,
- * where the accent maps to a system colour that a forced background would
- * erase.
- */
-export const openMark = style({
-  ...markBox,
-  backgroundColor: tokens.color.accent,
-  forcedColorAdjust: "none",
+  selectors: {
+    // An open tool is underlined as well as tinted, so it reads without
+    // colour, and in forced colours, which keep text decoration.
+    [`${barButton}[aria-expanded="true"] &, ${barButton}[aria-pressed="true"] &`]:
+      {
+        textDecoration: "underline",
+        textDecorationThickness: tokens.space.xxs,
+        textUnderlineOffset: tokens.space.xxs,
+      },
+  },
 });
 
 // Last in the file: a style added earlier renumbers the class names after it,

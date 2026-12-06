@@ -112,7 +112,7 @@ test.describe("the About block in Help", () => {
     ).toBeVisible();
   });
 
-  test("is not in the Map options sheet", async ({ mapPage }) => {
+  test("is not in the Layers sheet", async ({ mapPage }) => {
     await mapPage.goto();
     await mapPage.openMapOptions();
     await expect(mapPage.page.getByTestId("help-about")).toHaveCount(0);

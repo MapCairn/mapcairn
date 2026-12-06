@@ -147,10 +147,10 @@ test.describe("focus @a11y", () => {
     await mapPage.openMapOptions();
     result = await findMissingFocusRings(page, 120);
     // The walk starts in the open sheet, then goes round the chrome. Measured:
-    // 34 stops on a phone and 36 with a mouse (which has the zoom buttons),
-    // the sheet's Basemap, Pin, Layers, Shapes and Save image controls
-    // included. Settings and Help moved to their own sheet.
-    expect(result.visited).toBeGreaterThanOrEqual(34);
+    // 30 stops on a phone and 32 with a mouse (which has the zoom buttons),
+    // the sheet's Layers, Map style, Pin and Save image controls included.
+    // Settings and Help have their own sheet, Shapes the draw tool's.
+    expect(result.visited).toBeGreaterThanOrEqual(30);
     expect(result.missing).toEqual([]);
 
     // Each walk wraps round to the search box, and focusing it opens search,

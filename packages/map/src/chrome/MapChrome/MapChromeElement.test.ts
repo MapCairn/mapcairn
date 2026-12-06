@@ -16,6 +16,7 @@ import {
   endStack,
   everyPart,
   focus,
+  measureUse,
   readout,
   recordingSession,
   START,
@@ -204,6 +205,17 @@ describe("the slots", () => {
         }),
       );
       expect(covered(panelLayout.element)).toBe("false");
+    });
+
+    it("gives its place to the measure toolbar in the sheet layout too", () => {
+      const { element } = mount(
+        props({
+          bar,
+          bottomCentre: [measureUse],
+          state: { ...START, layout: "sheet" },
+        }),
+      );
+      expect(covered(element)).toBe("true");
     });
 
     it("takes a row of the grid only while it shows along the bottom edge", () => {

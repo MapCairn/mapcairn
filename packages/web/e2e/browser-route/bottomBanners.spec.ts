@@ -20,6 +20,8 @@ import { openRoute, ROUTE_VIEWPORTS, type RouteLanguage } from "./route";
 
 /** The size the issue reports. */
 const PHONE = ROUTE_VIEWPORTS[0];
+/** A phone short enough that the banner leaves the end stack, now only Measure, Locate me and zoom, too little room. */
+const SHORT_PHONE = { width: PHONE.width, height: 620 };
 /** The longer sample language, so the banners are tall and the test does not lean on short English. */
 const LANGUAGE: RouteLanguage = { tag: "en-XA", direction: "ltr" };
 const TOOLS = ["search", "map-options", "draw", "locate", "settings"] as const;
@@ -76,7 +78,7 @@ for (const theme of ["light", "dark"] as const) {
   test(`the zoom buttons stay reachable beside the draw toolbar and a tall location error at a phone size in the ${theme} theme`, async ({
     page,
   }) => {
-    await page.setViewportSize(PHONE);
+    await page.setViewportSize(SHORT_PHONE);
     const mapPage = await openRoute(page, {
       route: "element",
       language: LANGUAGE,

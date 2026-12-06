@@ -54,6 +54,19 @@ function isTourCrowded(
 }
 
 /**
+ * Whether the bar under the search pill has to give way: the bottom row (lifted
+ * above the sheet or a toolbar) comes up to it, as when the search results are
+ * open on a short screen. The bar keeps its box while it is out of the way, so
+ * the measurement that decides this does not change with the decision.
+ */
+function isBarCrowded(m: Measurements | null, lifts: BottomLifts): boolean {
+  if (m === null || m.barBottom === null) {
+    return false;
+  }
+  return m.barBottom + CHROME_GAP_PX > liftedRowTop(m, lifts);
+}
+
+/**
  * How far the map key is lifted for the key's placement: with the bottom-start
  * slot, and further where the key, which can be wider than the readout,
  * shares width with the bottom-centre slot and has to clear its top.
@@ -100,7 +113,7 @@ function verticalRoom(m: Measurements, lifts: BottomLifts) {
       inset: CHROME_INSET_PX,
     }),
     bottomEndRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.endStackBottom),
-    bottomEndBesideRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.topStartBottom),
+    bottomEndBesideRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.searchBottom),
   };
 }
 
@@ -185,6 +198,8 @@ export interface ChromeSettled {
   /** The tour edge the map key is placed against, or null while the tour is hidden. */
   readonly keyTourEdge: number | null;
   readonly mapKeyCrowded: boolean;
+  /** Whether the bar under the search pill gives way to the bottom row. */
+  readonly barCrowded: boolean;
 }
 
 /**
@@ -259,7 +274,23 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
   // The map key gives way to the tour card, which is there for a first visit
   // and is shown first, and hides when the room under the search pill is too
   // small for its chip.
-  const placement = mapKeyPlacementAt(measurements, keyLift, keyTourEdge);
+  const withBar = mapKeyPlacementAt(measurements, keyLift, keyTourEdge);
+  // The bar gives way before the key does: a key with no room beside the bar
+  // is given the room the bar was taking.
+  const withoutBar = mapKeyPlacementAt(
+    measurements && {
+      ...measurements,
+      topStartBottom: measurements.searchBottom,
+    },
+    keyLift,
+    keyTourEdge,
+  );
+  const barCrowded =
+    isBarCrowded(measurements, lifts) ||
+    (measurements?.barBottom != null &&
+      isMapKeyCrowded(withBar) &&
+      !isMapKeyCrowded(withoutBar));
+  const placement = barCrowded ? withoutBar : withBar;
   const mapKeyCrowded = isMapKeyCrowded(placement);
   return {
     layout,
@@ -275,5 +306,6 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
     tourHidden,
     keyTourEdge,
     mapKeyCrowded,
+    barCrowded,
   };
 }

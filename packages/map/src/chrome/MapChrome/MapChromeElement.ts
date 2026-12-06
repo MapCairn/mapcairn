@@ -355,8 +355,9 @@ export class MapChromeElement extends PrivateElement {
     return html`<div
       data-chrome="bar"
       data-covered=${this.#barCovered(state) ? "true" : "false"}
+      data-crowded=${state.barCrowded ? "true" : "false"}
       class=${styles.bar}
-      ?inert=${this.modal}
+      ?inert=${this.modal || state.barCrowded}
     >${this.#leaf("tool-bar", toolBarPart, bar)}</div>`;
   }
 
@@ -364,7 +365,8 @@ export class MapChromeElement extends PrivateElement {
     return (
       state.layout === "sheet" &&
       (this.sheet?.open === true ||
-        usedAs(this.bottomCentre ?? [], "draw") !== undefined)
+        usedAs(this.bottomCentre ?? [], "draw") !== undefined ||
+        usedAs(this.bottomCentre ?? [], "measure") !== undefined)
     );
   }
 

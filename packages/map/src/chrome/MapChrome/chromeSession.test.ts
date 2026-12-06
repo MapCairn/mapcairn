@@ -376,6 +376,15 @@ describe("a chrome session with the bar", () => {
     expect(cssVar(chromeVars.topStartBottom)).toBe("128px");
   });
 
+  it("leaves the room beside the end stack to the search pill alone, as the bar sits in the panel's column", () => {
+    root.dataset.layout = "panel";
+    resize(1024, 768);
+    placeBar(72, 56);
+    observers.trigger();
+    // The bottom row starts at 712; the pill ends at 60, not the bar's 128.
+    expect(cssVar(chromeVars.bottomEndBesideRoom)).toBe(`${712 - 12 - 60}px`);
+  });
+
   it("leaves the top-start slot's edge alone for a bar along the bottom in the sheet layout", () => {
     addSlot("bar");
     resize(390, 800);
@@ -396,6 +405,63 @@ describe("a chrome session with the bar", () => {
     observers.trigger();
     // The centre's height plus the 12 px inset, the same as with no bar.
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("-52px");
+  });
+});
+
+describe("a chrome session when the bar and the bottom row meet", () => {
+  function barAt(top: number, height: number): void {
+    root.dataset.layout = "panel";
+    addSlot("bar");
+    resize(844, 390);
+    place("bar", top, height, 360, 12);
+    observers.trigger();
+  }
+
+  it("gives the bar way in the panel layout when the bottom row would reach it", () => {
+    // The bottom row starts at 348 (390 - 12 - 30); the bar ends at 340.
+    barAt(260, 80);
+    expect(session.getState().barCrowded).toBe(true);
+  });
+
+  it("keeps the bar while a gap is left above the bottom row", () => {
+    barAt(100, 80);
+    expect(session.getState().barCrowded).toBe(false);
+  });
+
+  it("gives the bar way before the map key, which keeps its room under the search pill", () => {
+    root.dataset.layout = "panel";
+    addSlot("bar");
+    addSlot("map-key");
+    resize(844, 250);
+    place("bar", 72, 68, 360, 12);
+    place("map-key", 150, 48, 200, 12);
+    observers.trigger();
+    expect(session.getState()).toMatchObject({
+      barCrowded: true,
+      mapKeyCrowded: false,
+    });
+  });
+
+  it("keeps the bar where the map key has room beside it", () => {
+    root.dataset.layout = "panel";
+    addSlot("bar");
+    addSlot("map-key");
+    resize(844, 390);
+    place("bar", 72, 68, 360, 12);
+    place("map-key", 250, 48, 200, 12);
+    observers.trigger();
+    expect(session.getState()).toMatchObject({
+      barCrowded: false,
+      mapKeyCrowded: false,
+    });
+  });
+
+  it("never crowds out a bar along the bottom edge in the sheet layout", () => {
+    addSlot("bar");
+    resize(390, 800);
+    place("bar", 800 - 12 - 56, 56, 366, 12);
+    observers.trigger();
+    expect(session.getState().barCrowded).toBe(false);
   });
 });
 

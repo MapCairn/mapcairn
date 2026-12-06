@@ -17,7 +17,7 @@ A basemap is a `BasemapDefinition`: an id, a name and a source, which is a vecto
 
 ## The picker and the credits
 
-Name the `map-options` tool and the element lists every basemap in the sheet that Map options opens, as tiles, with the one on screen marked. The credits the basemap's providers ask for are always on the map, in the credits button, so there is nothing to add. In `src/main.ts` from Get started, change the line that sets `tools` to `map.setAttribute("tools", "search map-options");`.
+Name the `map-options` tool and the element lists every basemap in the sheet that Layers opens, as tiles, with the one on screen marked. The credits the basemap's providers ask for are always on the map, in the credits button, so there is nothing to add. In `src/main.ts` from Get started, change the line that sets `tools` to `map.setAttribute("tools", "search map-options");`.
 
 With no `basemap` attribute the element shows Bright in the light theme and Fiord in the dark theme with the built-in catalogue. After a person picks one in the sheet, their choice stays, is saved through `services.settings` and is written to the link through `services.url`. The picker's tiles are plain colour swatches, because the built-in definitions name no preview image; a definition of your own can name one in `thumbnail`. An id saved earlier that the catalogue no longer holds opens on the catalogue's default.
 
@@ -37,7 +37,7 @@ A later change of the attribute changes the basemap on a map that is showing.
 
 ## Choose a basemap from your page
 
-There are two ways to change the basemap after the map has drawn. `chooseBasemap(id)` does what a person does in Map options: the choice is saved and written to the link once the map has loaded the basemap, and one whose provider turns out to be down is undone. `update({ basemap: id })` on the handle, `map.map`, is the page's own choice and saves nothing. On the handle, an id the map does not offer throws a `MountMapError`; on the element, `chooseBasemap` sends a `mapcairn-error` instead. The handle is `undefined` until the map has drawn, and `chooseBasemap` on the element does nothing until then. This function wires a `<select>` of your own to `chooseBasemap`:
+There are two ways to change the basemap after the map has drawn. `chooseBasemap(id)` does what a person does in Layers: the choice is saved and written to the link once the map has loaded the basemap, and one whose provider turns out to be down is undone. `update({ basemap: id })` on the handle, `map.map`, is the page's own choice and saves nothing. On the handle, an id the map does not offer throws a `MountMapError`; on the element, `chooseBasemap` sends a `mapcairn-error` instead. The handle is `undefined` until the map has drawn, and `chooseBasemap` on the element does nothing until then. This function wires a `<select>` of your own to `chooseBasemap`:
 
 ```ts check
 import type { MapCairnMapElement } from "@mapcairn/sdk";

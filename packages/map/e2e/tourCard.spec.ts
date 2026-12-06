@@ -62,7 +62,7 @@ test.describe("tour card layout state", () => {
       tour.card.getByRole("heading", { name: "Turn on a layer" }),
     ).toBeFocused();
     await expect(
-      page.getByRole("button", { name: "Map options" }),
+      page.getByRole("button", { name: "Layers", exact: true }),
     ).toHaveAttribute("data-tour-highlight", "true");
   });
 

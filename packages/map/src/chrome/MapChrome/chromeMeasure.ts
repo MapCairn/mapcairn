@@ -61,6 +61,10 @@ export interface Measurements {
   readonly popoverCentreRise: number;
   /** Bottom edge of the tour card's slot, or null while it is empty. */
   readonly tourBottom: number | null;
+  /** Bottom edge of the search pill's slot alone, without the bar under it. */
+  readonly searchBottom: number;
+  /** Bottom edge of the bar under the search pill in the panel layout, or null where it is not there. */
+  readonly barBottom: number | null;
   /** Bottom edge of the map key's slot before any lift, or null while it is empty. */
   readonly mapKeyBottom: number | null;
   /**
@@ -237,14 +241,23 @@ function popoverRiseOverCentre(
 function barTakes(
   root: HTMLElement,
   bar: SlotBox | null,
-): { readonly clearedTo: number; readonly reservedBelow: number } {
+): {
+  readonly clearedTo: number;
+  readonly reservedBelow: number;
+  readonly panelBottom: number | null;
+} {
   if (bar === null || bar.height === 0) {
-    return { clearedTo: 0, reservedBelow: 0 };
+    return { clearedTo: 0, reservedBelow: 0, panelBottom: null };
   }
   if (root.dataset.layout === "panel") {
-    return { clearedTo: bar.top + bar.height, reservedBelow: 0 };
+    const bottom = bar.top + bar.height;
+    return { clearedTo: bottom, reservedBelow: 0, panelBottom: bottom };
   }
-  return { clearedTo: 0, reservedBelow: bar.height + CHROME_GAP_PX };
+  return {
+    clearedTo: 0,
+    reservedBelow: bar.height + CHROME_GAP_PX,
+    panelBottom: null,
+  };
 }
 
 /**
@@ -302,6 +315,7 @@ export function measure(
   return {
     width,
     height,
+    searchBottom: topStart ? topStart.top + topStart.height : CHROME_INSET_PX,
     topStartBottom: Math.max(
       topStart ? topStart.top + topStart.height : CHROME_INSET_PX,
       barTaken.clearedTo,
@@ -338,6 +352,7 @@ export function measure(
       },
     ),
     tourBottom: tour && tour.height > 0 ? tour.top + tour.height : null,
+    barBottom: barTaken.panelBottom,
     mapKeyBottom:
       mapKey && mapKey.height > 0 ? mapKey.top + mapKey.height : null,
     ...statusOf(slots.get("bottom-centre")),

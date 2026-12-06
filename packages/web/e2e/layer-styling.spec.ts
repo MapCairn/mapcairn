@@ -28,6 +28,7 @@ test.describe("polygon styling", () => {
     await expect(
       page.getByTestId("layer-status-world-countries"),
     ).toContainText("6 shown");
+    await mapPage.openLayerDetails("world-countries");
     const key = page.getByTestId("layer-legend-world-countries");
     const entries = key.getByRole("listitem");
     await expect(entries).toHaveCount(5);
@@ -52,6 +53,7 @@ test.describe("polygon styling", () => {
     // France sits at the centre of this view.
     await mapPage.goto("#layers=world-countries&map=5.00/46.50000/2.50000");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("world-countries");
     const list = page.getByTestId("layer-list-world-countries");
     await list.locator("summary").click();
     await list
@@ -83,6 +85,7 @@ test.describe("polygon styling", () => {
     await mockLayerProviders(page);
     await mapPage.goto("#layers=world-countries&map=2.00/0.00000/0.00000");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("world-countries");
     const list = page.getByTestId("layer-list-world-countries");
     await list.locator("summary").click();
     await list
@@ -119,6 +122,7 @@ test.describe("polygon styling", () => {
     await mockLayerProviders(page);
     await mapPage.goto("#layers=world-countries");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails("world-countries");
     const list = page.getByTestId("layer-list-world-countries");
     await list.locator("summary").click();
     await list.getByTestId("layer-list-row").first().click();

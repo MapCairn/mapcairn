@@ -42,6 +42,8 @@ export interface ChromeState {
   readonly tourHidden: boolean;
   /** Whether the map key has too little room and gives way. */
   readonly mapKeyCrowded: boolean;
+  /** Whether the bar under the search pill gives way to the bottom row. */
+  readonly barCrowded: boolean;
   /** The tallest the end stack may be, or null before the first measurement. */
   readonly endStackMaxHeight: number | null;
   /** The height the end stack's zoom group is judged by, or null before the first measurement. */
@@ -131,6 +133,8 @@ class Session implements ChromeSession {
   #lifts: BottomLifts = { start: 0, end: 0 };
   // The tour edge the map key was last placed against.
   #keyTourEdge: number | null = null;
+  /** Whether the bar has given way, so the key is placed under the search pill alone. */
+  #barYields = false;
   #settled: ChromeSettled;
   #state: ChromeState;
   // The state the reader has drawn.
@@ -234,7 +238,14 @@ class Session implements ChromeSession {
     if (popover) {
       this.#observer.observe(popover);
     }
-    applyMapKeyPlacement(root, placeMapKey(next, 0, this.#keyTourEdge));
+    applyMapKeyPlacement(
+      root,
+      placeMapKey(
+        this.#barYields ? { ...next, topStartBottom: next.searchBottom } : next,
+        0,
+        this.#keyTourEdge,
+      ),
+    );
     if (!sameMeasurements(this.#measurements, next)) {
       this.#measurements = next;
     }
@@ -317,6 +328,7 @@ class Session implements ChromeSession {
       tourCrowded: settled.tourCrowded,
       tourHidden: settled.tourHidden,
       mapKeyCrowded: settled.mapKeyCrowded,
+      barCrowded: settled.barCrowded,
       endStackMaxHeight: settled.room?.endStackMaxHeight ?? null,
       endStackZoomHeight: settled.endStackZoomHeight,
     };
@@ -342,7 +354,9 @@ class Session implements ChromeSession {
     const liftMoved =
       this.#lifts.start !== settled.lifts.start ||
       this.#lifts.end !== settled.lifts.end;
-    const edgeMoved = this.#keyTourEdge !== settled.keyTourEdge;
+    const edgeMoved =
+      this.#keyTourEdge !== settled.keyTourEdge ||
+      this.#barYields !== settled.barCrowded;
     const shiftMoved =
       this.#measurements !== null && this.#startShiftX !== settled.startShiftX;
     if (!liftMoved && !edgeMoved && !shiftMoved) {
@@ -350,6 +364,7 @@ class Session implements ChromeSession {
     }
     this.#lifts = settled.lifts;
     this.#keyTourEdge = settled.keyTourEdge;
+    this.#barYields = settled.barCrowded;
     if (this.#measurements !== null) {
       this.#startShiftX = settled.startShiftX;
     }
