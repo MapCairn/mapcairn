@@ -10,6 +10,8 @@ export interface ChoiceItem {
   readonly label: string;
   /** The language the label is written in, when it differs from the page's. */
   readonly lang?: string;
+  /** The reading direction of that language. */
+  readonly dir?: "ltr" | "rtl";
 }
 
 /** A labelled single-choice field. */
@@ -54,6 +56,8 @@ export interface SettingsContent {
 export interface SettingsContentOptions {
   /** The languages the host offers. */
   readonly offered: readonly LanguageOption[];
+  /** The tag Automatic resolves to, which the Automatic choice names. */
+  readonly automatic: string;
   /** Whether settings are remembered on this device. */
   readonly persistent: boolean;
   /**
@@ -122,7 +126,7 @@ export function settingsContent(
       options.offered.length > 1
         ? {
             label: t("settings.language.label", {}),
-            options: languageItems(t, options.offered),
+            options: languageItems(t, options.offered, options.automatic),
             tryAgain: t("settings.language.tryAgain", {}),
           }
         : undefined,

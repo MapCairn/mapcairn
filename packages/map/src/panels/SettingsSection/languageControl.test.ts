@@ -5,10 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { Announce } from "../../ui/LiveRegion";
 import {
   AUTOMATIC,
+  announceLanguageChange,
   announceLanguageFailure,
-  failedLanguageLabel,
   languageChoice,
   languageItems,
+  languageLabel,
   selectedLanguage,
 } from "./languageControl";
 
@@ -18,24 +19,50 @@ const OFFERED: readonly LanguageOption[] = [
 ];
 
 describe("languageItems", () => {
-  it("lists Automatic first, then each offered language in its own language", () => {
-    const english = new FakeMessageCatalogue();
+  const items = (automatic: string, offered = OFFERED) =>
+    languageItems(new FakeMessageCatalogue().t, offered, automatic);
 
-    expect(languageItems(english.t, OFFERED)).toEqual([
-      { value: AUTOMATIC, label: "Automatic" },
-      { value: "en-GB", label: "English", lang: "en-GB" },
-      { value: "af", label: "Afrikaans", lang: "af" },
+  it("lists Automatic first, naming the language it resolves to, then each offered language in the host's order", () => {
+    expect(items("af")).toEqual([
+      { value: AUTOMATIC, label: "Automatic (Afrikaans)" },
+      { value: "en-GB", label: "English", lang: "en-GB", dir: "ltr" },
+      { value: "af", label: "Afrikaans", lang: "af", dir: "ltr" },
     ]);
   });
 
-  it("asks the catalogue for the Automatic label by its key", () => {
+  it("never sorts the languages", () => {
+    const reversed = [...OFFERED].reverse();
+
+    expect(items("en-GB", reversed).map(({ value }) => value)).toEqual([
+      AUTOMATIC,
+      "af",
+      "en-GB",
+    ]);
+  });
+
+  it("marks a right-to-left language with its direction, from the host's option or the tag", () => {
+    const offered: readonly LanguageOption[] = [
+      { tag: "en-GB", label: "English" },
+      { tag: "ar", label: "العربية" },
+      { tag: "xx", label: "Xx", direction: "rtl" },
+    ];
+
+    expect(items("en-GB", offered).map(({ dir }) => dir)).toEqual([
+      undefined,
+      "ltr",
+      "rtl",
+      "rtl",
+    ]);
+  });
+
+  it("asks the catalogue for the Automatic label by its key, with the language's name", () => {
     const english = new FakeMessageCatalogue();
 
-    languageItems(english.t, OFFERED);
+    languageItems(english.t, OFFERED, "af");
 
     expect(english.calls).toContainEqual({
-      key: "settings.language.auto",
-      params: {},
+      key: "settings.language.autoNamed",
+      params: { language: "Afrikaans" },
     });
   });
 
@@ -45,17 +72,17 @@ describe("languageItems", () => {
   });
 });
 
-describe("failedLanguageLabel", () => {
-  it("names the language that failed, as the host labels it", () => {
-    expect(failedLanguageLabel(OFFERED, "af")).toBe("Afrikaans");
+describe("languageLabel", () => {
+  it("names the language, as the host labels it", () => {
+    expect(languageLabel(OFFERED, "af")).toBe("Afrikaans");
   });
 
-  it("is undefined when nothing failed", () => {
-    expect(failedLanguageLabel(OFFERED, null)).toBeUndefined();
+  it("is undefined for no language", () => {
+    expect(languageLabel(OFFERED, null)).toBeUndefined();
   });
 
-  it("is undefined for a failure of a language the host does not offer", () => {
-    expect(failedLanguageLabel(OFFERED, "fr")).toBeUndefined();
+  it("is undefined for a language the host does not offer", () => {
+    expect(languageLabel(OFFERED, "fr")).toBeUndefined();
   });
 });
 
@@ -152,5 +179,18 @@ describe("announceLanguageFailure", () => {
     announceLanguageFailure(announce, undefined);
 
     expect(announce).not.toHaveBeenCalled();
+  });
+});
+
+describe("announceLanguageChange", () => {
+  it("says the language now shown, as a message and politely, without keeping it", () => {
+    const announce = vi.fn<Announce>();
+
+    announceLanguageChange(announce, "Français");
+
+    expect(announce).toHaveBeenCalledExactlyOnceWith({
+      key: "settings.language.changed",
+      params: { language: "Français" },
+    });
   });
 });

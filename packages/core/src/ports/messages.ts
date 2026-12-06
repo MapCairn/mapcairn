@@ -257,7 +257,8 @@ export type MessageKey =
   | "draw.import.axisHint.lng-lat"
   | "common.itemCount"
   | "settings.language.label"
-  | "settings.language.auto"
+  | "settings.language.autoNamed"
+  | "settings.language.changed"
   | "settings.language.loadFailed"
   | "settings.language.tryAgain"
   // Components: chrome, host, ui, panels and the app shell
@@ -1062,6 +1063,8 @@ interface MessageParamOverrides {
   readonly "draw.import.holesLeftOut": { readonly count: number };
   /** `{count}`, consumed by {@link MessageCatalogue.plural}. */
   readonly "common.itemCount": { readonly count: number };
+  readonly "settings.language.autoNamed": { readonly language: string };
+  readonly "settings.language.changed": { readonly language: string };
   readonly "settings.language.loadFailed": { readonly language: string };
   // Components: chrome, host, ui, panels and the app shell
   readonly "chrome.readout.zoomShort": { readonly level: string };

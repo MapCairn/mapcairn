@@ -52,6 +52,22 @@ function layerSwitch(element: HTMLElement, id: string): Promise<HTMLElement> {
   });
 }
 
+/** Picks a language in Settings' Language select, as a person does. */
+async function chooseInSettings(
+  element: HTMLElement,
+  tag: string,
+): Promise<void> {
+  const select = await vi.waitFor(() => {
+    const found = element.querySelector<HTMLSelectElement>(
+      '[data-testid="language-select"]',
+    );
+    expect(found).not.toBeNull();
+    return found as HTMLSelectElement;
+  });
+  select.value = tag;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 describe("layers", () => {
   it("are listed off, turn on and are drawn, and turn off and are taken away", async () => {
     const tools = harness();
@@ -202,16 +218,7 @@ describe("languages", () => {
       }),
     );
     (await button(element, "Settings")).click();
-    const afrikaans = await vi.waitFor(() => {
-      const found = [
-        ...element.querySelectorAll<HTMLElement>(
-          '[role="radio"], button, label',
-        ),
-      ].find((node) => node.textContent?.trim() === "Afrikaans");
-      expect(found).toBeDefined();
-      return found as HTMLElement;
-    });
-    afrikaans.click();
+    await chooseInSettings(element, "af");
     await button(element, "Kaartopsies");
   });
 
@@ -471,14 +478,7 @@ describe("lang and dir on the map's element", () => {
     await vi.waitFor(() => expect(element.getAttribute("lang")).toBe("af"));
     expect(element.getAttribute("dir")).toBe("ltr");
     (await button(element, "Settings")).click();
-    const arabic = await vi.waitFor(() => {
-      const found = [
-        ...element.querySelectorAll<HTMLElement>("button, label"),
-      ].find((node) => node.textContent?.trim() === ARABIC.label);
-      expect(found).toBeDefined();
-      return found as HTMLElement;
-    });
-    arabic.click();
+    await chooseInSettings(element, "ar");
     await vi.waitFor(() => expect(element.getAttribute("lang")).toBe("ar"));
     expect(element.getAttribute("dir")).toBe("rtl");
   });

@@ -7,11 +7,15 @@ import {
   type PropertyDeclarations,
   type PropertyValues,
 } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
+import { createRef, ref } from "lit/directives/ref.js";
+import { dateInput } from "../../layers/Layers.css";
 import { drawIcon } from "../../lit/drawIcon";
 import { FocusClaim } from "../../lit/focusClaim";
 import {
   ARROW_CLOCKWISE_ICON,
   INFO_ICON,
+  TRANSLATE_ICON,
   WARNING_ICON,
 } from "../../lit/icons.generated";
 import { defineUnderFreeName } from "../../lit/PrivateElement";
@@ -44,6 +48,7 @@ import {
 import {
   field,
   fieldLabel,
+  languageLabel,
   languageStatus,
   languageStatusError,
 } from "./SettingsSection.css";
@@ -63,8 +68,8 @@ export interface LanguageFailure {
 
 /**
  * Settings, drawn as a private element: a `section` named by its heading, a
- * segmented control each for theme, units, map shape and (when the host offers
- * a choice) language, the zoom buttons switch, a note when changes will not be
+ * native select for language (first, when the host offers a choice), a
+ * segmented control each for theme and units, the zoom buttons switch, a note when changes will not be
  * remembered, and the Privacy subsection. The controls are private elements of
  * this copy of the package, made by their own names and drawn by this element's
  * template, and `updateComplete` waits for them too.
@@ -117,9 +122,7 @@ export class SettingsSectionElement extends SectionElement {
   readonly #units = this.#segmented("units-option", (value) =>
     this.setUnits?.(value as UnitSystem),
   );
-  readonly #language = this.#segmented("language-option", (value) =>
-    this.chooseLanguage?.(value),
-  );
+  readonly #languageSelect = createRef<HTMLSelectElement>();
   readonly #zoom = this.#switch();
   readonly #claim = new FocusClaim();
   #wasFailing = false;
@@ -146,7 +149,7 @@ export class SettingsSectionElement extends SectionElement {
   /** Resolves when this and the controls it draws have drawn. */
   protected override async getUpdateComplete(): Promise<boolean> {
     const done = await super.getUpdateComplete();
-    const drawn = [this.#theme, this.#units, this.#language, this.#zoom].filter(
+    const drawn = [this.#theme, this.#units, this.#zoom].filter(
       (control) => control.isConnected,
     );
     await Promise.all(drawn.map((control) => control.updateComplete));
@@ -157,9 +160,6 @@ export class SettingsSectionElement extends SectionElement {
     const { content } = this;
     this.#hand(this.#theme, content.theme, this.theme);
     this.#hand(this.#units, content.units, this.units);
-    if (content.language) {
-      this.#hand(this.#language, content.language, this.selectedLanguage);
-    }
     this.#zoom.label = content.zoomButtons.label;
     this.#zoom.description = content.zoomButtons.description;
     this.#zoom.checked = this.zoomButtons;
@@ -175,13 +175,22 @@ export class SettingsSectionElement extends SectionElement {
     this.#claim.during(() => super.update(changed));
   }
 
-  /** Focus goes to the selected language when the failure goes and Try again had focus. */
+  /**
+   * The select shows the selected language after each draw, which is also what
+   * takes a choice the parent did not keep (a language that failed to load)
+   * back to the language on screen. Focus goes to it when the failure goes and
+   * Try again had focus.
+   */
   protected override updated(): void {
+    const select = this.#languageSelect.value;
+    if (select && select.value !== this.selectedLanguage) {
+      select.value = this.selectedLanguage;
+    }
     const failing = this.languageFailure !== undefined;
     const gone = this.#wasFailing && !failing;
     this.#wasFailing = failing;
     if (gone && this.#claim.settle(false)) {
-      void this.#focusSelectedLanguage();
+      this.#focusSelectedLanguage();
     }
   }
 
@@ -192,7 +201,7 @@ export class SettingsSectionElement extends SectionElement {
       level: this.headingLevel,
       title: content.title,
       testId: "sheet-section-settings",
-      content: html`${this.#field(content.theme.label, this.#theme)}${this.#field(content.units.label, this.#units)}${this.#languageField()}${this.#zoom}${this.#notSaved(content.notSaved)}${this.#privacy(content.privacy)}`,
+      content: html`${this.#languageField()}${this.#field(content.theme.label, this.#theme)}${this.#field(content.units.label, this.#units)}${this.#zoom}${this.#notSaved(content.notSaved)}${this.#privacy(content.privacy)}`,
     });
   }
 
@@ -238,14 +247,40 @@ export class SettingsSectionElement extends SectionElement {
     </div>`;
   }
 
+  /**
+   * A native select named by its visible label. Each option is in its own
+   * language, so it carries `lang` and `dir`. The selection is read back from
+   * `selectedLanguage` after each change, so a choice the parent does not keep
+   * (a language that failed to load) shows the language still on screen.
+   */
   #languageField(): unknown {
     const language = this.content.language;
     if (language === undefined) {
       return nothing;
     }
+    const id = `${this.headingId}-language`;
     return html`<div class=${field}>
-      <p class=${fieldLabel} aria-hidden="true">${language.label}</p>${this.#language}${this.#languageStatus(language.tryAgain)}
+      <label class=${`${fieldLabel} ${languageLabel}`} for=${id}>${drawIcon(TRANSLATE_ICON, iconClass)}${language.label}</label>
+      <select
+        id=${id}
+        class=${dateInput}
+        data-testid="language-select"
+        ${ref(this.#languageSelect)}
+        @change=${(event: Event) => this.#chooseLanguage(event)}
+      >${language.options.map(
+        (item) =>
+          html`<option
+            value=${item.value}
+            lang=${ifDefined(item.lang)}
+            dir=${ifDefined(item.dir)}
+          >${item.label}</option>`,
+      )}</select>${this.#languageStatus(language.tryAgain)}
     </div>`;
+  }
+
+  #chooseLanguage(event: Event): void {
+    this.chooseLanguage?.((event.target as HTMLSelectElement).value);
+    this.requestUpdate();
   }
 
   #languageStatus(tryAgain: string): unknown {
@@ -295,12 +330,9 @@ export class SettingsSectionElement extends SectionElement {
     </div>`;
   }
 
-  /** Focus goes to the selected language once the control has drawn it. */
-  async #focusSelectedLanguage(): Promise<void> {
-    await this.#language.updateComplete;
-    this.#language
-      .querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
-      ?.focus();
+  /** Focus goes to the language select, which shows the selected language. */
+  #focusSelectedLanguage(): void {
+    this.#languageSelect.value?.focus();
   }
 }
 

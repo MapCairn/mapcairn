@@ -19,6 +19,7 @@ const TWO: readonly LanguageOption[] = [
 
 const DEFAULTS: SettingsContentOptions = {
   offered: [],
+  automatic: "en-GB",
   persistent: true,
   privacyHref: "/privacy",
   privacyNote: undefined,
@@ -78,7 +79,7 @@ describe("settingsContent words", () => {
         "settings.units.metric",
         "settings.units.imperial",
         "settings.language.label",
-        "settings.language.auto",
+        "settings.language.autoNamed",
         "settings.language.tryAgain",
         "settings.zoomButtons.label",
         "settings.zoomButtons.description",
@@ -89,7 +90,11 @@ describe("settingsContent words", () => {
       ]),
     );
     for (const call of catalogue.calls) {
-      expect(call.params).toEqual({});
+      expect(call.params).toEqual(
+        call.key === "settings.language.autoNamed"
+          ? { language: "English" }
+          : {},
+      );
     }
   });
 
@@ -124,10 +129,16 @@ describe("settingsContent language", () => {
     expect(result?.label).toBe("Language");
     expect(result?.tryAgain).toBe("Try again");
     expect(result?.options).toEqual([
-      { value: "auto", label: "Automatic" },
-      { value: "en-GB", label: "English", lang: "en-GB" },
-      { value: "af", label: "Afrikaans", lang: "af" },
+      { value: "auto", label: "Automatic (English)" },
+      { value: "en-GB", label: "English", lang: "en-GB", dir: "ltr" },
+      { value: "af", label: "Afrikaans", lang: "af", dir: "ltr" },
     ]);
+  });
+
+  it("names the language Automatic resolves to", () => {
+    const result = content({ offered: TWO, automatic: "af" }).language;
+
+    expect(result?.options[0]?.label).toBe("Automatic (Afrikaans)");
   });
 });
 

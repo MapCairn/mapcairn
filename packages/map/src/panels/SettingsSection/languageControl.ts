@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type LanguageOption,
+  languageDirection,
   type MessageCatalogue,
   message,
 } from "@mapcairn/core";
@@ -16,25 +17,43 @@ export interface LanguageItem {
   readonly label: string;
   /** The language the label is written in, so it is read in that language. */
   readonly lang?: string;
+  /** The reading direction of that language, so a right-to-left name sits right. */
+  readonly dir?: "ltr" | "rtl";
 }
 
-/** Automatic, then each language the host offers, named in its own language. */
+/**
+ * Automatic, which names the language it resolves to, then each language the
+ * host offers in the host's order, named in its own language.
+ * @param automatic - The tag Automatic resolves to.
+ */
 export function languageItems(
   t: MessageCatalogue["t"],
   offered: readonly LanguageOption[],
+  automatic: string,
 ): readonly LanguageItem[] {
+  const resolved = offered.find(({ tag }) => tag === automatic)?.label;
   return [
-    { value: AUTOMATIC, label: t("settings.language.auto", {}) },
-    ...offered.map(({ tag, label }) => ({ value: tag, label, lang: tag })),
+    {
+      value: AUTOMATIC,
+      label: t("settings.language.autoNamed", {
+        language: resolved ?? automatic,
+      }),
+    },
+    ...offered.map(({ tag, label }) => ({
+      value: tag,
+      label,
+      lang: tag,
+      dir: languageDirection(tag, offered),
+    })),
   ];
 }
 
-/** The label of the language that failed to load, or undefined when none did or the host does not offer it. */
-export function failedLanguageLabel(
+/** The label of a language the host offers, or undefined for none (null) or a tag it does not offer. */
+export function languageLabel(
   offered: readonly LanguageOption[],
-  failed: string | null,
+  language: string | null,
 ): string | undefined {
-  return offered.find(({ tag }) => tag === failed)?.label;
+  return offered.find(({ tag }) => tag === language)?.label;
 }
 
 /** What {@link selectedLanguage} reads. */
@@ -104,4 +123,15 @@ export function announceLanguageFailure(
   announce(message("settings.language.loadFailed", { language: failedLabel }), {
     keep: true,
   });
+}
+
+/**
+ * Announces, politely and not kept, the language now shown. Arrowing past
+ * several languages on a closed select speaks only the last.
+ */
+export function announceLanguageChange(
+  announce: Announce,
+  label: string,
+): void {
+  announce(message("settings.language.changed", { language: label }));
 }

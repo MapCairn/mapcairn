@@ -21,6 +21,7 @@ const TWO: readonly LanguageOption[] = [
 
 const DEFAULTS: SettingsContentOptions = {
   offered: [],
+  automatic: "en-GB",
   persistent: true,
   privacyHref: "/privacy",
   privacyNote: undefined,
@@ -81,6 +82,18 @@ const FAILED = { text: "Afrikaans could not be loaded.", retrying: false };
 
 const option = (group: string, value: string) =>
   screen.getByTestId(`${group}-option-${value}`);
+const languageSelect = () =>
+  screen.getByRole("combobox", { name: "Language" }) as HTMLSelectElement;
+const languageOption = (value: string) =>
+  within(languageSelect())
+    .getAllByRole("option")
+    .find((item) => (item as HTMLOptionElement).value === value) as HTMLElement;
+/** What a person does: picks another item, which the browser reports as a change. */
+function pickLanguage(value: string): void {
+  const select = languageSelect();
+  select.value = value;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+}
 const zoomSwitch = () =>
   screen.getByRole("switch", { name: "Show zoom buttons" });
 
@@ -182,7 +195,7 @@ describe("the private settings element", () => {
       ).toEqual(["Theme", "Units"]);
     });
 
-    it("hides the Language label too, when there is a Language field", async () => {
+    it("shows the Language label to assistive technology too, because it names the select", async () => {
       await mountSettings({ options: { offered: TWO } });
       const region = screen.getByTestId("sheet-section-settings");
 
@@ -190,18 +203,23 @@ describe("the private settings element", () => {
         [...region.querySelectorAll('p[aria-hidden="true"]')].map(
           (item) => item.textContent,
         ),
-      ).toEqual(["Theme", "Units", "Language"]);
+      ).toEqual(["Theme", "Units"]);
+      expect(region.querySelector("label")).toHaveTextContent("Language");
     });
 
-    it("draws the fields in order: theme, units, language, zoom buttons, and no map shape", async () => {
+    it("draws the fields in order: language, theme, units, zoom buttons, and no map shape", async () => {
       await mountSettings({ options: { offered: TWO } });
 
       const names = [
         ...screen
           .getByTestId("sheet-section-settings")
-          .querySelectorAll("[role='radiogroup'], [role='switch']"),
-      ].map((control) => control.getAttribute("aria-label") ?? control.id);
-      expect(names.slice(0, 3)).toEqual(["Theme", "Units", "Language"]);
+          .querySelectorAll("select, [role='radiogroup'], [role='switch']"),
+      ].map((control) =>
+        control.tagName === "SELECT"
+          ? "Language"
+          : (control.getAttribute("aria-label") ?? control.id),
+      );
+      expect(names.slice(0, 3)).toEqual(["Language", "Theme", "Units"]);
       expect(names).not.toContain("Map shape");
       expect(
         screen
@@ -323,7 +341,7 @@ describe("the private settings element", () => {
 
       option("theme", "dark").click();
       option("units", "imperial").click();
-      option("language", "af").click();
+      pickLanguage("af");
       zoomSwitch().click();
       screen.getByRole("button", { name: "Try again" }).click();
 
@@ -351,39 +369,49 @@ describe("the private settings element", () => {
     it("is left out when the host offers no choice of language", async () => {
       await mountSettings();
 
-      expect(screen.queryByRole("radiogroup", { name: "Language" })).toBeNull();
+      expect(screen.queryByRole("combobox", { name: "Language" })).toBeNull();
     });
 
-    it("is a radio group of Automatic and each language, each named in its own language", async () => {
+    it("is a native select named by its visible label, with Automatic and each language in the host's order", async () => {
       await mountSettings({ options: { offered: TWO } });
 
-      const group = screen.getByRole("radiogroup", { name: "Language" });
+      const select = languageSelect();
+      expect(select.tagName).toBe("SELECT");
+      expect(select.multiple).toBe(false);
+      expect(select).toBe(screen.getByTestId("language-select"));
       expect(
-        within(group)
-          .getAllByRole("radio")
-          .map((radio) => radio.textContent),
-      ).toEqual(["Automatic", "English", "Afrikaans"]);
-      expect(option("language", "en-GB")).toHaveAttribute("lang", "en-GB");
-      expect(option("language", "af")).toHaveAttribute("lang", "af");
-      expect(option("language", "auto")).not.toHaveAttribute("lang");
-      expect(screen.getByTestId("language-option")).toBe(group);
+        within(select)
+          .getAllByRole("option")
+          .map((item) => item.textContent),
+      ).toEqual(["Automatic (English)", "English", "Afrikaans"]);
     });
 
-    it("shows the selected language the parent hands it", async () => {
+    it("names each language in its own language, with its own lang and direction on the option", async () => {
+      await mountSettings({
+        options: {
+          offered: [...TWO, { tag: "ar", label: "العربية", direction: "rtl" }],
+        },
+      });
+
+      expect(languageOption("en-GB")).toHaveAttribute("lang", "en-GB");
+      expect(languageOption("af")).toHaveAttribute("lang", "af");
+      expect(languageOption("ar")).toHaveAttribute("lang", "ar");
+      expect(languageOption("ar")).toHaveAttribute("dir", "rtl");
+      expect(languageOption("auto")).not.toHaveAttribute("lang");
+    });
+
+    it("shows the selected language the parent hands it, and follows it", async () => {
       const { element } = await mountSettings({
         options: { offered: TWO },
         selectedLanguage: "af",
       });
 
-      expect(option("language", "af")).toHaveAttribute("aria-checked", "true");
+      expect(languageSelect().value).toBe("af");
 
       element.selectedLanguage = "auto";
       await element.updateComplete;
 
-      expect(option("language", "auto")).toHaveAttribute(
-        "aria-checked",
-        "true",
-      );
+      expect(languageSelect().value).toBe("auto");
     });
 
     it("tells the parent which item was picked, Automatic as its own value", async () => {
@@ -392,11 +420,42 @@ describe("the private settings element", () => {
         selectedLanguage: "af",
       });
 
-      option("language", "auto").click();
-      option("language", "en-GB").click();
+      pickLanguage("auto");
+      pickLanguage("en-GB");
 
       expect(reports.chooseLanguage.mock.calls).toEqual([["auto"], ["en-GB"]]);
       expect(reports.setTheme).not.toHaveBeenCalled();
+    });
+
+    it("goes back to the language the parent shows when the parent keeps it", async () => {
+      const { element } = await mountSettings({
+        options: { offered: TWO },
+        selectedLanguage: "en-GB",
+      });
+
+      pickLanguage("af");
+      await element.updateComplete;
+
+      expect(languageSelect().value).toBe("en-GB");
+    });
+
+    it("has a language glyph, hidden from assistive technology, in its label", async () => {
+      await mountSettings({ options: { offered: TWO } });
+
+      const label = screen
+        .getByTestId("sheet-section-settings")
+        .querySelector("label");
+      expect(label?.querySelector("svg")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
+      expect(languageSelect()).toHaveAccessibleName("Language");
+    });
+
+    it("is not disabled while a language loads", async () => {
+      await mountSettings({ options: { offered: TWO } });
+
+      expect(languageSelect()).toBeEnabled();
     });
 
     it("shows no status while nothing has failed", async () => {
@@ -454,11 +513,7 @@ describe("the private settings element", () => {
     it("shows the language on screen as selected, as the parent hands it", async () => {
       await withFailure();
 
-      expect(option("language", "en-GB")).toHaveAttribute(
-        "aria-checked",
-        "true",
-      );
-      expect(option("language", "af")).toHaveAttribute("aria-checked", "false");
+      expect(languageSelect().value).toBe("en-GB");
     });
 
     it("asks the parent to retry when Try again is pressed, once for each press", async () => {
@@ -517,7 +572,7 @@ describe("the private settings element", () => {
       element.selectedLanguage = "af";
       await element.updateComplete;
 
-      expect(option("language", "af")).toHaveFocus();
+      expect(languageSelect()).toHaveFocus();
     });
 
     it("moves focus on when the browser blurs Try again as the status is taken off the page, while it is still on it", async () => {
@@ -539,7 +594,7 @@ describe("the private settings element", () => {
       element.selectedLanguage = "af";
       await element.updateComplete;
 
-      expect(option("language", "af")).toHaveFocus();
+      expect(languageSelect()).toHaveFocus();
     });
 
     it("leaves focus alone when the person had moved on before the language loaded", async () => {
@@ -564,7 +619,7 @@ describe("the private settings element", () => {
       element.selectedLanguage = "af";
       await element.updateComplete;
 
-      expect(option("language", "af")).not.toHaveFocus();
+      expect(languageSelect()).not.toHaveFocus();
       expect(document.activeElement).toBe(document.body);
     });
 
@@ -575,7 +630,7 @@ describe("the private settings element", () => {
       element.selectedLanguage = "af";
       await element.updateComplete;
 
-      expect(option("language", "af")).not.toHaveFocus();
+      expect(languageSelect()).not.toHaveFocus();
       expect(document.activeElement).toBe(document.body);
     });
 
@@ -750,7 +805,7 @@ describe("the private settings element", () => {
       const { element } = await mountSettings({ options: { offered: TWO } });
 
       const groups = element.querySelectorAll(tags.segmented);
-      expect(groups).toHaveLength(3);
+      expect(groups).toHaveLength(2);
       expect(element.querySelectorAll(tags.switch)).toHaveLength(1);
     });
 
@@ -795,48 +850,6 @@ describe("the private settings element", () => {
       release(true);
       await element.updateComplete;
       expect(complete).toBe(true);
-    });
-
-    it("waits for the Language control when the field appears after the first draw", async () => {
-      const { element } = await mountSettings();
-      const prototype = customElements.get(tags.segmented)?.prototype as {
-        getUpdateComplete: () => Promise<boolean>;
-      };
-      const original = prototype.getUpdateComplete;
-      let release: (done: boolean) => void = () => undefined;
-      const gate = new Promise<boolean>((resolve) => {
-        release = resolve;
-      });
-      vi.spyOn(prototype, "getUpdateComplete").mockImplementation(function (
-        this: Element,
-      ) {
-        return this.getAttribute("data-testid") === "language-option"
-          ? gate
-          : original.call(this);
-      });
-
-      element.content = settingsContent(english, {
-        ...DEFAULTS,
-        offered: TWO,
-      });
-      let complete = false;
-      void element.updateComplete.then(() => {
-        complete = true;
-      });
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      expect(screen.getByTestId("language-option")).toBeInTheDocument();
-      expect(complete).toBe(false);
-
-      release(true);
-      await element.updateComplete;
-      expect(complete).toBe(true);
-    });
-
-    it("does not wait for a control it is not drawing, so it still completes without a Language field", async () => {
-      const { element } = await mountSettings();
-
-      expect(element.querySelector(tags.segmented)).not.toBeNull();
-      await expect(element.updateComplete).resolves.toBe(true);
     });
 
     it("draws the same words from the content, so it holds no copy of its own", async () => {

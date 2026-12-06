@@ -184,21 +184,24 @@ test("the Language setting switches to Afrikaans and back, and is remembered", a
   await english.goto();
   await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
   await english.openSettings();
-  const languages = page.getByRole("radiogroup", { name: "Language" });
-  await expect(languages.getByRole("radio")).toHaveText([
-    "Automatic",
+  const languages = page.getByRole("combobox", { name: "Language" });
+  await expect(languages.getByRole("option")).toHaveText([
+    "Automatic (English)",
     "English",
     "Afrikaans",
   ]);
   await expect(
-    languages.getByRole("radio", { name: "Afrikaans" }),
+    languages.getByRole("option", { name: "Afrikaans" }),
   ).toHaveAttribute("lang", "af");
 
-  await languages.getByRole("radio", { name: "Afrikaans" }).click();
+  await languages.selectOption("af");
   const afrikaans = new MapPage(page, AF_CATALOGUE);
   await expect(page.locator("html")).toHaveAttribute("lang", "af");
   await expect(afrikaans.settingsHeading).toBeVisible();
-  await expect(page.getByRole("radiogroup", { name: "Taal" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Taal" })).toHaveValue("af");
+  await expect(page.getByTestId("live-region-polite")).toHaveText(
+    "Taal: Afrikaans",
+  );
 
   await page.reload();
   await afrikaans.waitForMap();
@@ -206,12 +209,12 @@ test("the Language setting switches to Afrikaans and back, and is remembered", a
   await expect(afrikaans.searchInput).toBeVisible();
 
   await afrikaans.openSettings();
-  await page
-    .getByRole("radiogroup", { name: "Taal" })
-    .getByRole("radio", { name: "English" })
-    .click();
+  await page.getByRole("combobox", { name: "Taal" }).selectOption("en-GB");
   await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
   await expect(english.settingsHeading).toBeVisible();
+  await expect(page.getByTestId("live-region-polite")).toHaveText(
+    "Language: English",
+  );
 });
 
 test.describe("when the Afrikaans messages fail to load", () => {
@@ -233,8 +236,8 @@ test.describe("when the Afrikaans messages fail to load", () => {
     const english = new MapPage(page, EN_GB_CATALOGUE);
     await english.goto();
     await english.openSettings();
-    const languages = page.getByRole("radiogroup", { name: "Language" });
-    await languages.getByRole("radio", { name: "Afrikaans" }).click();
+    const languages = page.getByRole("combobox", { name: "Language" });
+    await languages.selectOption("af");
     return { english, languages };
   }
 
@@ -247,9 +250,7 @@ test.describe("when the Afrikaans messages fail to load", () => {
     await expect(status).toHaveText("Afrikaans could not be loaded.Try again");
     await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
     await expect(english.settingsHeading).toBeVisible();
-    await expect(
-      languages.getByRole("radio", { name: "English" }),
-    ).toHaveAttribute("aria-checked", "true");
+    await expect(languages).toHaveValue("en-GB");
 
     await status.getByRole("button", { name: "Try again" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "af");
@@ -266,7 +267,7 @@ test.describe("when the Afrikaans messages fail to load", () => {
     await retry.focus();
     await page.keyboard.press("Enter");
     await expect(page.locator("html")).toHaveAttribute("lang", "af");
-    await expect(page.getByRole("radio", { name: "Afrikaans" })).toBeFocused();
+    await expect(page.getByRole("combobox", { name: "Taal" })).toBeFocused();
   });
 
   test("announces the failure once, politely", async ({ page }) => {
