@@ -244,11 +244,11 @@ test.describe("search", () => {
     await mapPage.goto();
     await mapPage.search("cape");
     await expect(mapPage.searchPanel).toContainText(
-      "Search did not work. Try again in a moment.",
+      "Search failed. Try again.",
     );
     await expect
       .poll(() => mapPage.announcements())
-      .toContain("Search did not work. Try again in a moment.");
+      .toContain("Search failed. Try again.");
     // The message takes the room that is left: the button's words stay together.
     await expect.poll(() => linesOfText(mapPage.searchRetry)).toBe(1);
 
@@ -408,9 +408,7 @@ test.describe("search", () => {
       await expect(mapPage.searchRetry).toBeVisible();
       await expect
         .poll(() => mapPage.announcements())
-        .toContain(
-          "Too many searches in a short time. Wait a moment and try again.",
-        );
+        .toContain("Too many searches. Wait a moment.");
     });
 
     test("reports being offline when the network is down", async ({
@@ -425,9 +423,7 @@ test.describe("search", () => {
       await expect(mapPage.searchRetry).toBeVisible();
       await expect
         .poll(() => mapPage.announcements())
-        .toContain(
-          "You appear to be offline. Check your connection and try again.",
-        );
+        .toContain("You seem to be offline. Check your connection.");
       await context.setOffline(false);
     });
   });

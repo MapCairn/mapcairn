@@ -16,9 +16,7 @@ test.describe("the map page without scripts", () => {
     await page.goto("/map");
     const notice = page.getByTestId("no-script-notice");
     await expect(notice).toBeVisible();
-    await expect(notice).toContainText(
-      "The map needs JavaScript. You can still read about MapCairn, its source code and its privacy policy.",
-    );
+    await expect(notice).toContainText("The map needs JavaScript.");
     const product = notice.getByRole("link", {
       name: "About MapCairn, the SDK behind this map",
     });
@@ -29,7 +27,7 @@ test.describe("the map page without scripts", () => {
       }),
     ).toHaveAttribute("href", "https://github.com/MapCairn/mapcairn");
     await expect(
-      notice.getByRole("link", { name: "Read the privacy policy" }),
+      notice.getByRole("link", { name: "Privacy policy" }),
     ).toHaveAttribute("href", "/privacy");
 
     await product.click();

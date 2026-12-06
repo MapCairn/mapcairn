@@ -551,15 +551,9 @@ describe("the private search pill element", () => {
     });
 
     it.each([
-      [
-        "offline",
-        "You appear to be offline. Check your connection and try again.",
-      ],
-      [
-        "rate-limited",
-        "Too many searches in a short time. Wait a moment and try again.",
-      ],
-      ["failed", "Search did not work. Try again in a moment."],
+      ["offline", "You seem to be offline. Check your connection."],
+      ["rate-limited", "Too many searches. Wait a moment."],
+      ["failed", "Search failed. Try again."],
     ] as const)(
       "shows what is announced for a %s failure, with Try again",
       async (kind, said) => {

@@ -52,8 +52,7 @@ describe("layersSectionContent", () => {
   it("writes the catalogue's intro by default, and no title of its own: the sheet's is the panel's", () => {
     expect(content([])).not.toHaveProperty("title");
     expect(content([])).toMatchObject({
-      intro:
-        "Open data from public providers. Nothing is requested until you turn a layer on.",
+      intro: "Layers load from public providers only when turned on.",
     });
   });
 

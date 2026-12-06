@@ -28,12 +28,11 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "settings.mapShape.globe": "Aardbol",
   "settings.zoomButtons.label": "Wys zoemknoppies",
   "settings.zoomButtons.description":
-    "Gewoonlik aan met 'n muis en af op raakskerms.",
-  "settings.notSaved": "Veranderinge word nie op hierdie toestel onthou nie.",
+    "Verstek: aan vir muis, af vir raakskerm.",
+  "settings.notSaved": "Veranderinge word nie op hierdie toestel behou nie.",
   "settings.privacy.heading": "Privaatheid",
-  "settings.privacy.link": "Lees die privaatheidsbeleid",
-  "settings.privacy.default":
-    "Die privaatheidsbeleid sê wat elke diens wat hierdie kaart gebruik, ontvang.",
+  "settings.privacy.link": "Privaatheidsbeleid",
+  "settings.privacy.default": "Die beleid sê wat elke diens ontvang.",
   // Common joins
   "common.followedBy": "{first} {second}",
   "common.commaJoined": "{first}, {second}",
@@ -84,28 +83,24 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "duration.underMinute": "minder as 'n minuut",
   "scale.label": "Skaal: {distance}",
   // Errors
-  "error.search.offline":
-    "Dit lyk of jy aflyn is. Kyk na jou verbinding en probeer weer.",
-  "error.search.rate-limited":
-    "Te veel soektogte in 'n kort tyd. Wag 'n oomblik en probeer weer.",
-  "error.search.failed":
-    "Die soektog het nie gewerk nie. Probeer oor 'n oomblik weer.",
+  "error.search.offline": "Jy lyk aflyn. Kyk na jou verbinding.",
+  "error.search.rate-limited": "Te veel soektogte. Wag 'n oomblik.",
+  "error.search.failed": "Soektog het misluk. Probeer weer.",
   "error.location.denied":
-    "Toegang tot jou ligging is geblokkeer. Laat dit toe in jou blaaier se instellings, of soek eerder 'n plek.",
+    "Ligging is geblokkeer. Laat dit toe in blaaierinstellings, of soek 'n plek.",
   "error.location.unavailable":
-    "Jou ligging is nou nie beskikbaar nie. Kyk of liggingdienste aan is, of soek eerder 'n plek.",
+    "Ligging nie beskikbaar nie. Skakel liggingdienste aan, of soek 'n plek.",
   "error.location.timeout":
-    "Dit het te lank gevat om jou ligging te kry. Probeer weer, of soek eerder 'n plek.",
+    "Ligging het te lank gevat. Probeer weer, of soek 'n plek.",
   "error.routing.network":
-    "Die roetediens kon nie bereik word nie. Jy is dalk aflyn. Kyk na jou verbinding en probeer weer.",
-  "error.routing.rateLimited":
-    "Die roetediens is besig. Wag 'n oomblik en probeer weer.",
+    "Roetediens is nie bereikbaar nie. Kyk na jou verbinding.",
+  "error.routing.rateLimited": "Roetediens is besig. Wag 'n oomblik.",
   "error.routing.noRoute":
-    "Geen roete tussen hierdie stoppe gevind nie. Skuif 'n stop nader aan 'n pad of paadjie, of kies 'n ander manier om te reis.",
+    "Geen roete gevind nie. Skuif 'n stop nader aan 'n pad of paadjie, of verander hoe jy reis.",
   "error.routing.noReachableArea":
-    "Niks is in daardie tyd van die eerste stop af bereikbaar nie. Skuif dit nader aan 'n pad of paadjie, of kies 'n ander manier om te reis.",
+    "Niks bereikbaar in daardie tyd nie. Skuif die eerste stop nader aan 'n pad of paadjie.",
   "error.routing.invalid":
-    "Die roetediens kon nie daardie stoppe gebruik nie. Skuif hulle en probeer weer.",
+    "Daardie stoppe kan nie gebruik word nie. Skuif hulle.",
   "error.routing.unsupported":
     "Daardie manier van reis is nie hier beskikbaar nie. Kies 'n ander een.",
   // Directions
@@ -144,12 +139,10 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
     "{count} laag afgeskakel. Jy kan dit ontdoen|{count} lae afgeskakel. Jy kan dit ontdoen",
   "announce.layersTurnedBackOn":
     "{count} laag weer aangeskakel|{count} lae weer aangeskakel",
-  "announce.layerLoadFailed":
-    "{name} kon nie laai nie. Kyk na jou verbinding en probeer weer.",
+  "announce.layerLoadFailed": "{name} kon nie laai nie. Kyk na jou verbinding.",
   "announce.layerInvalid":
-    "{name} kon nie laai nie: die verskaffer het iets onverwags gestuur. Probeer later weer.",
-  "announce.layerOffline":
-    "{name} het nie gelaai nie omdat jy aflyn is. Probeer weer wanneer jy weer aanlyn is.",
+    "{name} kon nie laai nie: die verskaffer het swak data gestuur. Probeer later.",
+  "announce.layerOffline": "{name} het nie gelaai nie: jy is aflyn.",
   "announce.tilesRecovered": "{name}: die beelde wys weer.",
   "announce.imageSaved": "Kaartprent gestoor.",
   "announce.imageFailed":
@@ -231,13 +224,13 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "announce.timeMoved": "Tyd geskuif na {time}, die naaste beskikbare.",
   // Drawing
   "draw.hint.point":
-    "Tik op die kaart om 'n punt te plaas, of gebruik Plaas punt in die kaartmiddel.",
+    "Tik op die kaart om 'n punt te plaas. Of gebruik Plaas punt.",
   "draw.hint.line":
-    "Tik op die kaart om punte by te voeg, dan Voltooi. Of gebruik Plaas punt in die kaartmiddel.",
+    "Tik op die kaart om punte by te voeg, dan Voltooi. Of gebruik Plaas punt.",
   "draw.hint.polygon":
-    "Tik op die kaart om die hoeke van die oppervlakte by te voeg, dan Voltooi. Of gebruik Plaas punt in die kaartmiddel.",
+    "Tik op die kaart om hoeke by te voeg, dan Voltooi. Of gebruik Plaas punt.",
   "draw.hint.circle":
-    "Tik op die middelpunt en dan op 'n tweede punt vir die radius. Of gebruik Plaas punt in die kaartmiddel.",
+    "Tik op die middelpunt, dan op 'n punt op die rand. Of gebruik Plaas punt.",
   "draw.issue.too-few-vertices":
     "Nog nie genoeg punte nie. 'n Lyn het twee punte nodig en 'n oppervlakte drie.",
   "draw.issue.self-intersecting":
@@ -290,7 +283,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "draw.import.refusal.too-deep":
     "Die lêer is te diep genestel om te lees. Kyk of dit 'n GeoJSON-, GPX- of KML-lêer is.",
   "draw.import.refusal.not-recognised":
-    "Dit is nie GeoJSON, GPX, KML, WKT of 'n CSV met vorms van hierdie kaart nie. Kies 'n .geojson-, .json-, .gpx-, .kml-, .wkt-, .txt- of .csv-lêer. 'n KMZ-lêer word nie gelees nie: pak dit uit en kies die .kml daarin.",
+    "Hierdie lêer is nie 'n vormlêer nie. Gebruik GeoJSON, GPX, KML, WKT of 'n CSV van hierdie kaart. Pak 'n KMZ uit en gebruik die .kml.",
   "draw.import.refusal.wkt-unreadable":
     "Die WKT kon nie gelees word nie, so niks uit die lêer is ingevoer nie.",
   "draw.import.refusal.gpx-unreadable":
@@ -382,9 +375,9 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "panels.shapes.downloadWkt": "Laai WKT af",
   "panels.shapes.copyLink": "Kopieer skakel met vorms",
   "panels.shapes.storageNote":
-    "Vorms bly in hierdie blaaier en word nie gestoor nie. Lêers word op jou toestel gemaak en gelees, en niks word opgelaai nie. 'n Skakel met vorms hou hulle in sy adres, so enigiemand vir wie jy dit stuur, kan hulle sien.",
+    "Vorms bly in hierdie blaaier en word nie gestoor nie. Niks word opgelaai nie. 'n Gedeelde skakel hou die vorms in sy adres, so enigiemand met die skakel kan hulle sien.",
   "panels.shapes.storageNoteWithoutLink":
-    "Vorms bly in hierdie blaaier en word nie gestoor nie. Lêers word op jou toestel gemaak en gelees, en niks word opgelaai nie.",
+    "Vorms bly in hierdie blaaier en word nie gestoor nie. Niks word opgelaai nie.",
   "panels.help.title": "Hulp",
   "panels.help.tourHeading": "Toer",
   "panels.help.tourDescription":
@@ -392,19 +385,19 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "panels.help.tourStart": "Begin die toer",
   "panels.help.searchHeading": "Soek",
   "panels.help.searchDescription":
-    "Tik 'n pleknaam of 'n koördinaatpaar, soos -26.2041, 28.0473 of 26.2041° S, 28.0473° O, en druk dan Enter of Soek. Skryf elke waarde met 'n desimale punt of 'n gradeteken. 'n Desimale komma werk ook as 'n kommapunt die waardes skei, of as spasies dit doen en elke getal 'n komma het. Teks wat as koördinate gelees word, word op hierdie toestel gelees en nie na die geokodeerder gestuur nie, en ander teks word op naam gesoek; die kaart laai dan kaartteëls vir daardie gebied, soos met enige skuif.",
+    "Tik 'n pleknaam of koördinate, soos 26.2041° S, 28.0473° O of 'n UTM-verwysing soos 31N 500000 5500000, en druk Enter. Skryf desimale met 'n punt; 'n desimale komma werk net met 'n kommapunt tussen die waardes. Koördinate, UTM- en MGRS-verwysings word op jou toestel gelees, nie gestuur nie.",
   "panels.help.keyboardHeading": "Sleutelbord",
   "panels.help.drawingHeading": "Teken",
   "panels.help.accessibilityHeading": "Toeganklikheid",
   "panels.help.accessibilityDescription":
-    "MapCairn mik om aan WCAG 2.2 vlak AA te voldoen. Elke aksie wat 'n gebaar gebruik, soos 'n lang druk of 'n sleep, het ook 'n knoppie of 'n sleutelbordkortpad.",
+    "MapCairn mik om aan WCAG 2.2 AA te voldoen. Elke gebaar het ook 'n knoppie of sleutelbordkortpad.",
   "panels.pin.title": "Speld",
   "panels.pin.drop": "Plaas speld in die kaartmiddel",
   "panels.pin.note": "Daar is 'n speld op die kaart.",
   "panels.pin.show": "Wys geplaaste speld",
   "panels.export.title": "Stoor prent",
   "panels.export.description":
-    "Stoor die kaart soos dit nou lyk, met sy lae en erkennings, as 'n PNG-lêer. Dit word in jou blaaier gemaak en nêrens heen gestuur nie.",
+    "Stoor die kaart as PNG, met lae en erkennings. In jou blaaier gemaak; niks word gestuur nie.",
   "panels.export.save": "Stoor prent",
   "panels.export.error":
     "Die kaartprent kon nie gestoor word nie. Probeer weer.",
@@ -415,11 +408,11 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "app.sheetTitle.mapOptions": "Kaartopsies",
   "app.error.notFound.title": "Bladsy nie gevind nie",
   "app.error.notFound.message":
-    "Daar is niks by hierdie adres nie. Kyk na die skakel, of gaan terug na die kaart.",
+    "Niks by hierdie adres nie. Kyk na die skakel, of gaan terug na die kaart.",
   "app.error.notFound.link": "Gaan na die kaart",
   "app.error.unexpected.title": "Iets het skeefgeloop",
   "app.error.unexpected.message":
-    "MapCairn het gestop weens 'n onverwagte probleem. Herlaai die bladsy om oor te begin. Jou instellings bly behoue.",
+    "MapCairn het onverwags gestop. Herlaai om oor te begin. Instellings bly behoue.",
   "app.banner.engineFailed":
     "Die kaart kon nie begin nie. Herlaai die bladsy om weer te probeer.",
   "app.banner.engineStopped":
@@ -432,7 +425,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "app.banner.usePreviousBasemap": "Gebruik vorige basiskaart",
   "app.webgl.title": "MapCairn het WebGL nodig om die kaart te teken.",
   "app.webgl.advice":
-    "Hierdie blaaier het WebGL afgeskakel of ondersteun dit nie. Probeer 'n ander blaaier, of skakel hardewareversnelling aan in jou blaaier se instellings.",
+    "WebGL is af of word hier nie ondersteun nie. Probeer 'n ander blaaier, of skakel hardewareversnelling aan.",
   "app.tour.layers.heading": "Skakel 'n laag aan",
   "app.tour.layers.text": "Druk Lae en skakel enige laag aan.",
   "app.tour.mapShape.heading": "Probeer die aardbol",
@@ -505,8 +498,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "tools.measure.total": "Totaal",
   "tools.measure.undo": "Ontdoen laaste punt",
   "tools.measure.clear": "Vee punte uit",
-  "tools.measure.hint":
-    "Tik op die kaart om punte by te voeg, of gebruik Plaas punt in die kaartmiddel.",
+  "tools.measure.hint": "Tik op die kaart om punte by te voeg.",
   // Tools: draw
   "tools.draw.region": "Tekening",
   "tools.draw.toolbar": "Teken",
@@ -539,7 +531,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.shapesAndExport": "Vorms en uitvoer",
   "tools.draw.finish": "Voltooi",
   "tools.draw.selectedHint":
-    "Sleep 'n punt om dit te skuif, of gebruik die pyltjies. Escape gaan een stap terug.",
+    "Sleep 'n punt, of gebruik pyltjies. Escape gaan een stap terug.",
   "tools.draw.status.empty": "Nog niks geteken nie",
   "tools.draw.status.drawing": "{label}, {count} punt|{label}, {count} punte",
   "tools.draw.status.shapes": "{count} vorm|{count} vorms",
@@ -603,10 +595,9 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "tools.tour.finished": "Toer klaar.",
   // Tools: directions
   "tools.directions.note":
-    "Niks word gestuur voordat jy vra nie. Kry roete stuur die stoppe en die manier van reis na die roetediens. 'n Reistydgebied stuur die eerste stop.",
+    "Niks word na die roetediens gestuur voordat jy Kry roete druk of 'n reistyd kies nie.",
   "tools.directions.stops": "Stoppe",
-  "tools.directions.stopsHint":
-    "Tik op die kaart om 'n stop by te voeg, of gebruik Plaas stop in die kaartmiddel.",
+  "tools.directions.stopsHint": "Tik op die kaart om 'n stop by te voeg.",
   "tools.directions.stopPrefix": "Stop {letter}:",
   "tools.directions.moveUp": "Skuif stop {letter} op",
   "tools.directions.moveDown": "Skuif stop {letter} af",
@@ -643,8 +634,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.leg": "{from} na {to}: {distance}, {duration}",
   // Layers
   "layers.title": "Lae",
-  "layers.intro":
-    "Oop data van openbare verskaffers. Niks word opgevra voordat jy 'n laag aanskakel nie.",
+  "layers.intro": "Lae laai net van openbare verskaffers wanneer hulle aan is.",
   "layers.theFeature": "die item",
   "layers.tryAgain": "Probeer weer",
   "layers.usesCost": "Gebruik {cost}.",
@@ -704,12 +694,11 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "layers.key.nameKey": "Legende vir {name}",
   "layers.time.date": "Datum (UTC)",
   "layers.time.time": "Tyd (UTC)",
-  "layers.time.status":
-    "Wys tans {slot}. Nuutste beskikbaar: {newest}. Nuwer tye is dalk nog nie uit nie, so jy kan hulle nie kies nie.",
+  "layers.time.status": "Wys tans {slot}. Nuutste: {newest}.",
   // Definition text: layer and basemap fields, keyboard help
   "layer.cyclones.name": "Tropiese siklone",
   "layer.cyclones.description":
-    "Huidige tropiese storms en siklone met hul sterkste winde. Wys geraakte gebied teken die baan en die windsones.",
+    "Huidige tropiese storms en hul sterkste winde. Wys geraakte gebied teken die baan en windsones.",
   "layer.cyclones.emptyText":
     "Geen waarskuwings vir tropiese siklone op die oomblik nie.",
   "layer.group.floodsStormsAndDroughts": "Vloede, storms en droogtes",
@@ -731,7 +720,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "layer.earthquakes.control.window.option.week": "Week",
   "layer.earthquakes.control.small.label": "Wys ook kleiner aardbewings",
   "layer.earthquakes.control.small.description":
-    "Onder sterkte 2,5, vir die afgelope dag. Tot sowat 130 KB.",
+    "Onder sterkte 2,5, in die afgelope dag. Tot sowat 130 KB.",
   "layer.earthquakes.key.1": "Onder 2,5",
   "layer.earthquakes.key.2": "2,5 tot 4,4",
   "layer.earthquakes.key.3": "4,5 tot 5,9",
@@ -748,40 +737,40 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "layer.group.fires": "Brande",
   "layer.fire-hotspots-viirs.name": "Brandkolle, skerper",
   "layer.fire-hotspots-viirs.description":
-    "Dieselfde soort hittemerke van die VIIRS-sensor op die NOAA-21-satelliet, op sowat 375 m. Gebruik sowat vyf keer meer data.",
+    "Skerper merke (sowat 375 m) van die VIIRS-sensor op NOAA-21. Sowat vyf keer meer data.",
   "layer.control.date": "Datum",
   "layer.fire-hotspots.name": "Brandkolle",
   "layer.fire-hotspots.description":
-    "Plekke waar die MODIS-sensor op die Terra-satelliet op die gekose dag ongewone hitte gesien het, soos brande. Elke merk is sowat 1 km.",
+    "Hitte, soos brande, deur die MODIS-sensor op Terra op die gekose dag gesien. Merke is sowat 1 km.",
   "layer.flood-alerts.name": "Vloedwaarskuwings",
   "layer.flood-alerts.description":
     "Huidige vloede wat GDACS gradeer volgens hul impak op mense.",
   "layer.flood-alerts.emptyText": "Geen vloedwaarskuwings op die oomblik nie.",
   "layer.imagery.name": "Satellietbeelde",
   "layer.imagery.description":
-    "'n Daaglikse prent in ware kleur van die hele aarde van die NOAA-21-satelliet, met daardie dag se wolke. Die fynste detail is sowat 300 m.",
+    "Daaglikse ware-kleur-prent van die aarde van NOAA-21, met daardie dag se wolke. Detail tot sowat 300 m.",
   "layer.population.name": "Waar mense woon",
   "layer.population.description":
-    "Bevolkingsdigtheid in 2020, van donker en leeg tot helder en druk, sonder Antarktika. Die fynste detail is sowat 5 km.",
+    "Bevolkingsdigtheid in 2020, sonder Antarktika. Detail tot sowat 5 km.",
   "layer.group.people": "Mense",
   "layer.rainfall-half-hourly.name": "Reënval, elke halfuur",
   "layer.rainfall-half-hourly.description":
-    "Reëntempo vir die gekose halfuur, uit satelliete geskat, wat ses tot sewe uur laat kom, met detail tot sowat 10 km. In mm per uur: groen (lig) tot sowat 1, geel en oranje sowat 1 tot 4, rooi sowat 5 tot 20 en donkerrooi (swaar) oor 20, tot by 53; sneeu en ander bevrore neerslag is ligte siaan, blou en pers oor dieselfde stappe, en niks onder 0,1 word geteken nie.",
+    "Reëntempo, uit satelliete geskat, vir die gekose halfuur; 6 tot 7 uur laat, tot sowat 10 km. In mm per uur: groen (lig) tot sowat 1, geel en oranje sowat 1 tot 4, rooi sowat 5 tot 20 en donkerrooi (swaar) oor 20, tot by 53; sneeu en ander bevrore neerslag is ligte siaan, blou en pers oor dieselfde stappe, en niks onder 0,1 word geteken nie.",
   "layer.rainfall-half-hourly.disclaimer":
-    "Nie 'n voorspelling nie, en nie vir waarskuwings nie. Dit is 'n skatting uit satelliete, growwer as radar, en kan reën mis of oorskat. Onlangse halfure is vroeë skattings wat NASA later hersien. Gebruik jou nasionale weerdiens vir waarskuwings.",
+    "Nie 'n voorspelling of vir waarskuwings nie. 'n Satellietskatting, growwer as radar, wat reën kan mis of oorskat. Onlangse halfure word later hersien. Gebruik jou nasionale weerdiens vir waarskuwings.",
   "layer.rainfall-half-hourly.control.time.label": "Halfuur gewys",
   "layer.rainfall-half-hourly.control.time.description":
     "'n Paar halfure het geen data nie. As teëls nie laai nie, probeer 'n ander tyd.",
   "layer.rainfall.name": "Reënval",
   "layer.rainfall.description":
-    "Reëntempo vir die gekose dag, uit satelliete geskat, wat twee tot drie dae laat kom, met detail tot sowat 10 km. In mm per uur: groen (lig) tot sowat 1, geel en oranje sowat 1 tot 4, rooi sowat 5 tot 20 en donkerrooi (swaar) oor 20, tot by 53; sneeu en ander bevrore neerslag is ligte siaan, blou en pers oor dieselfde stappe, en niks onder 0,1 word geteken nie.",
+    "Reëntempo, uit satelliete geskat, vir die gekose dag; 2 tot 3 dae laat, tot sowat 10 km. In mm per uur: groen (lig) tot sowat 1, geel en oranje sowat 1 tot 4, rooi sowat 5 tot 20 en donkerrooi (swaar) oor 20, tot by 53; sneeu en ander bevrore neerslag is ligte siaan, blou en pers oor dieselfde stappe, en niks onder 0,1 word geteken nie.",
   "layer.rainfall.disclaimer":
-    "Nie 'n voorspelling nie, en nie vir waarskuwings nie. Dit is 'n skatting uit satelliete, growwer as radar, en kan reën mis of oorskat. Gebruik jou nasionale weerdiens vir waarskuwings.",
+    "Nie 'n voorspelling of vir waarskuwings nie. 'n Satellietskatting, growwer as radar, wat reën kan mis of oorskat. Gebruik jou nasionale weerdiens vir waarskuwings.",
   "layer.rainfall.control.date.description":
     "'n Paar dae het geen data nie. As teëls nie laai nie, probeer die dag voor of ná.",
   "layer.sea-temperature-anomaly.name": "Seetemperatuur teenoor normaal",
   "layer.sea-temperature-anomaly.description":
-    "Warm kleure, van geel tot donkerrooi, wys seewater wat warmer as gewoonlik is vir die tyd van die jaar, grys is omtrent normaal en siaan tot blou koeler, met detail tot sowat 5 km. Ongewoon warm water langs die ewenaar in die Stille Oseaan is die teken van El Niño, ongewoon koel water van La Niña.",
+    "Seetemperatuur teen die seisoenale norm: geel tot donkerrooi warmer, grys normaal, siaan tot blou koeler. Sowat 5 km detail.",
   "layer.group.oceans": "Oseane",
   "layer.volcano-alerts.name": "Vulkaanwaarskuwings",
   "layer.volcano-alerts.description":
@@ -873,11 +862,11 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "palette.alreadyOpen": "{section} is oop.",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
-    "MapCairn het geen rekeninge nie, stel geen koekies nie en tel bladsybesoeke sonder om jou te volg. Kaartteëls vir die gebied op die skerm kom van die kaartverskaffer wat jy kies. Terwyl jy in die soekbalk tik, gaan die teks na komoot se Photon-diens vir voorstelle. Enter of Soek stuur dit na OpenStreetMap se Nominatim-diens, en Soek adres op stuur 'n speld se ligging, tot op sowat 11 m, ook daarheen, albei met hierdie webwerf se adres as die verwyser. 'n Soektog wat as koördinate gelees word, word na geeneen gestuur nie. Datalae kontak hul verskaffers net solank hulle aan is. Jou instellings bly op hierdie toestel.",
+    "Geen rekeninge of koekies nie. Teks wat jy in die soek tik, gaan na Photon (komoot) vir voorstelle; Soek stuur dit na Nominatim (OpenStreetMap). Teëls en lae kom van hul verskaffers. Instellings bly op hierdie toestel.",
   "host.notes.pinLookup":
     "Stuur die speld se ligging, tot op sowat 11 m, en hierdie webwerf se adres as die verwyser, na OpenStreetMap se Nominatim-diens.",
   "host.notes.routing":
-    "Niks word gestuur voordat jy dit vra nie. Kry roete stuur die stoppe en die manier van reis, en 'n reistydgebied stuur die eerste stop, saam met jou IP-adres en hierdie webwerf se adres as die verwyser, na die Valhalla-roetediens wat FOSSGIS bedryf. Dit gebruik OpenStreetMap-data.",
+    "Net as jy vra: die stoppe (die eerste, vir 'n reistydgebied), hoe jy reis, jou IP-adres en hierdie webwerf se adres as die verwyser gaan na die Valhalla-diens van FOSSGIS (OpenStreetMap-data).",
   "host.credits.fixTheMap": "Maak die kaart reg",
   "host.credits.about": "Oor MapCairn",
   "host.title.map": "Interaktiewe kaart",
@@ -923,12 +912,10 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "privacy.backToProduct": "Terug na die produkbladsy",
   "privacy.back": "Terug na die kaart",
   "host.about.heading": "Oor",
-  "host.about.text":
-    "Hierdie webwerf is oopbronsagteware wat onder die Apache-2.0-lisensie vrygestel word. 'n Steenhoop (cairn) is 'n hoop klippe waarby stappers klippe voeg om die pad te wys vir wie ook al volgende kom. Mense bou dit al duisende jare: die Cairn van Barnenez in Bretagne is in die vyfde millennium vC begin, en die woord kom van die Gaeliese càrn.",
+  "host.about.text": "Oopbronsagteware onder die Apache-2.0-lisensie.",
   "host.about.link": "Kyk na die bronkode en lisensie op GitHub",
   "host.about.product": "Oor MapCairn, die SDK agter hierdie kaart",
-  "host.map.noScript":
-    "Die kaart het JavaScript nodig. Jy kan steeds oor MapCairn, die bronkode en die privaatheidsbeleid lees.",
+  "host.map.noScript": "Die kaart het JavaScript nodig.",
   "host.map.summary":
     "Die MapCairn-speelgrond is 'n interaktiewe kaart wat met die MapCairn-SDK gebou is. Soek plekke of koördinate, meet afstande en oppervlaktes, teken en voer vorms uit, vergelyk basiskaarte en skakel oop datalae aan.",
   // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)

@@ -18,11 +18,9 @@ describe("searchPillContent", () => {
       searching: "Searching...",
       nothingMatched: "Nothing matched that search.",
       errors: {
-        offline:
-          "You appear to be offline. Check your connection and try again.",
-        "rate-limited":
-          "Too many searches in a short time. Wait a moment and try again.",
-        failed: "Search did not work. Try again in a moment.",
+        offline: "You seem to be offline. Check your connection.",
+        "rate-limited": "Too many searches. Wait a moment.",
+        failed: "Search failed. Try again.",
       },
       retry: "Try again",
     });

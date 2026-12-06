@@ -173,7 +173,7 @@ test.describe("with Afrikaans chosen", () => {
     await mapPage.openSettings();
     await expect(
       mapPage.page.getByTestId("settings-privacy-note"),
-    ).toContainText("MapCairn het geen rekeninge nie");
+    ).toContainText("Geen rekeninge of koekies nie");
   });
 });
 
