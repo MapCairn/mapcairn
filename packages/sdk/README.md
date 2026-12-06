@@ -88,8 +88,9 @@ element.services = { search: mySearchProvider };
 | `@mapcairn/sdk/browser`            | `mountMap(element)`, a map for a page with no React          |
 | `@mapcairn/sdk/browser/styles.css` | that map's stylesheet, `browser.css`                         |
 | `@mapcairn/sdk/browser/element`    | registers `<mapcairn-map>` when it is imported               |
+| `@mapcairn/sdk/languages/af`       | the Afrikaans language pack, a file with no imports          |
 
-Each entry point that stands for a package is an `export * from` it, never a copy, so a type from the umbrella is the same type as the package's own. The contract suites are not in the root, because they import a test runner.
+Each entry point that stands for a package is an `export * from` it in the source, so a type from the umbrella is the same type as the package's own. The one built exception is a language pack: its file in `dist` is a standalone copy of core's, so a page with no build step can load it, and a check keeps the two equal. The contract suites are not in the root, because they import a test runner.
 
 No name is declared by more than one of the three packages. A new name that two of them declare fails the type check until the umbrella settles it.
 

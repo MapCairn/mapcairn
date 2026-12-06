@@ -35,6 +35,11 @@
       "@mapcairn/source": "./src/contracts/index.ts",
       "types": "./dist/contracts.d.ts",
       "default": "./dist/contracts.js"
+    },
+    "./languages/af": {
+      "@mapcairn/source": "./src/languages/af.ts",
+      "types": "./dist/languages-af.d.ts",
+      "default": "./dist/languages-af.js"
     }
   },
   "files": [
@@ -43,6 +48,11 @@
     "NOTICE"
   ],
   "sideEffects": false,
+  "mapcairn": {
+    "standalone": [
+      "languages-af"
+    ]
+  },
   "scripts": {
     "build": "node ../../scripts/buildPackage.mjs",
     "test": "vitest run",

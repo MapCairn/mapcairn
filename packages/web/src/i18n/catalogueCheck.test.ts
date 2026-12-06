@@ -68,9 +68,9 @@ describe("the catalogue:check command", () => {
   );
 
   it(
-    "reads a TypeScript module's only export, relative to where npm ran",
+    "reads a language pack's messages, against the English the SDK ships, relative to where npm ran",
     () => {
-      const { status, stdout } = run("af", "src/i18n/af.ts");
+      const { status, stdout } = run("af", "../core/src/languages/af.ts");
       expect(status).toBe(0);
       expect(stdout).toMatch(/^af: 0 missing, \d+ the same as English\n/);
       expect(stdout).not.toContain("Missing:");
@@ -81,10 +81,14 @@ describe("the catalogue:check command", () => {
   it(
     "names the module's exports when the one asked for is not there",
     () => {
-      const { status, stderr } = run("af", "src/i18n/af.ts", "FR_CATALOGUE");
+      const { status, stderr } = run(
+        "af",
+        "../core/src/languages/af.ts",
+        "FR_CATALOGUE",
+      );
       expect(status).toBe(1);
       expect(stderr).toContain(
-        "has no export named FR_CATALOGUE; its exports are AF_CATALOGUE.",
+        "has no export named FR_CATALOGUE; its exports are AFRIKAANS.",
       );
     },
     TEST_TIMEOUT_MS,

@@ -1874,6 +1874,9 @@ export function hintFor(kind: DrawKind): Message;
 export function hitTestHandle(handles: readonly ProjectedHandle[], at: PixelPoint, tolerancePx: number): ProjectedHandle | null;
 
 // @public
+export type HostMessageKey = Extract<MessageKey, `layer.${string}` | `privacy.${string}`>;
+
+// @public
 export interface HostText {
     readonly key: string;
     readonly text: string;
@@ -2038,6 +2041,14 @@ export function languageDirection(tag: string, offered?: readonly LanguageOption
 export interface LanguageOption {
     readonly direction?: "ltr" | "rtl";
     readonly label: string;
+    readonly tag: string;
+}
+
+// @public
+export interface LanguagePack {
+    readonly direction?: "ltr" | "rtl";
+    readonly label: string;
+    readonly messages: Readonly<Record<SdkMessageKey, string>>;
     readonly tag: string;
 }
 
@@ -3484,6 +3495,9 @@ export interface ScaleBarInput {
     readonly metresPerPixel: number;
     readonly units: UnitSystem;
 }
+
+// @public
+export type SdkMessageKey = Exclude<MessageKey, HostMessageKey>;
 
 // @public
 export class SearchError extends Error {

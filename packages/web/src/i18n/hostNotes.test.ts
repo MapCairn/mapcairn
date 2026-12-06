@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
+import { AF_CATALOGUE } from "../testing/afCatalogue";
 import { privacyPageDom } from "../testing/privacyPageDom";
-import { AF_CATALOGUE } from "./af";
 
 const SETTINGS_PRIVACY_NOTE = EN_GB_CATALOGUE["host.notes.privacy"];
 const PIN_LOOKUP_NOTE = EN_GB_CATALOGUE["host.notes.pinLookup"];

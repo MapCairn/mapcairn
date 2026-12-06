@@ -52,6 +52,28 @@ interface StylesheetExport {
   readonly default: string;
 }
 
+/** The entry point of each language file in a package's `src/languages`, so a new language needs no edit here. */
+function languageEntryPoints(
+  folder: string,
+): Record<string, ConditionalExport> {
+  const files = readdirSync(
+    path.join(REPO, "packages", folder, "src/languages"),
+  ).filter((file) => file.endsWith(".ts"));
+  return Object.fromEntries(
+    files.map((file) => {
+      const tag = file.replace(/\.ts$/, "");
+      return [
+        `./languages/${tag}`,
+        {
+          [SOURCE_CONDITION]: `./src/languages/${file}`,
+          types: `./dist/languages-${tag}.d.ts`,
+          default: `./dist/languages-${tag}.js`,
+        },
+      ];
+    }),
+  );
+}
+
 /**
  * Every entry point each built SDK package offers, and nothing else. A
  * stylesheet is a plain path, since it has no source form.
@@ -71,6 +93,7 @@ const BUILT_ENTRY_POINTS: Readonly<
       types: "./dist/contracts.d.ts",
       default: "./dist/contracts.js",
     },
+    ...languageEntryPoints("core"),
   },
   map: {
     ".": {
@@ -154,6 +177,7 @@ const BUILT_ENTRY_POINTS: Readonly<
       types: "./dist/browser-element.d.ts",
       default: "./dist/browser-element.js",
     },
+    ...languageEntryPoints("sdk"),
   },
 };
 

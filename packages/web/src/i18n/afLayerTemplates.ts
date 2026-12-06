@@ -8,7 +8,7 @@
  * `layers/definitions`; provider-supplied values such as a place name or an
  * alert level are filled in as published.
  *
- * @remarks These words follow the register of `af.ts`.
+ * @remarks These words follow the register of the Afrikaans pack (`packages/core/src/languages/af.ts`).
  *   `afLayerTemplates.test.ts` checks the keys and placeholders against the
  *   definitions.
  */

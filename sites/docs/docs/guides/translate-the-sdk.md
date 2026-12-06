@@ -27,7 +27,7 @@ The host supplies:
 - `<html lang>` and `<html dir>`, kept in step with the language in use;
 - a font for any script that IBM Plex Sans does not cover.
 
-The SDK ships British English. It has no machine translation and falls back to English for a missing key, it ships no non-Latin font, and a catalogue is a plain object, not a translator-friendly file format. It sends the visitor's language to a search or routing provider only if that provider's adapter does (see "What a language does not change").
+The SDK ships British English, and Afrikaans as a language pack a page opts in to (see "Use a language the SDK ships"). It has no machine translation and falls back to English for a missing key, it ships no non-Latin font, and a catalogue is a plain object, not a translator-friendly file format. It sends the visitor's language to a search or routing provider only if that provider's adapter does (see "What a language does not change").
 
 ## How the text is organised
 
@@ -94,6 +94,30 @@ export const messages = createMessageCatalogue(
 
 A key the catalogue leaves out falls back to the English value, with one `console.warn` for each missing key, so a half-finished translation still works. To change one word and keep the rest English, pass only that key: `{ "layers.title": "Data" }`. A fallback record in another language is supported with `fallbackLanguage` in the fourth argument, for example `{ fallbackLanguage: "af" }`. Plural selection uses that fallback language, while number and day formatting uses the active language with its numbering system.
 
+## Use a language the SDK ships
+
+A language other than English is a pack: a file of data with the language's tag, its name in that language and its text for every key the SDK's interface uses. `@mapcairn/sdk/languages/af` (Afrikaans) is the first; each pack is its own subpath, and no root carries one. A page gets English by default, and a language only when it imports that pack, so a page that imports none ships none and a bundler drops a pack nothing imports. Importing one pack brings no other.
+
+A shipped pack is a `LanguagePack` (`{ tag, label, direction?, messages }`), which is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MountLanguage`), so it goes there as it is. A language you write yourself needs no `LanguagePack`: give those two a `MountLanguage` with your own messages.
+
+```ts no-check
+import { mountMap } from "@mapcairn/sdk/browser";
+import { AFRIKAANS } from "@mapcairn/sdk/languages/af";
+
+mountMap(element, { languages: [AFRIKAANS], language: "af" });
+```
+
+A page with no build step can load the pack as a module by its address, because the umbrella's `dist/languages-af.js` imports nothing: serve it from your own origin, or from a CDN that serves the installed package, and import it with the address of that file. Load the pack from the same version as `browser.js` (the example page copies both from the installed package), because a pack is checked against the keys of its own release. A host that builds its own `LanguageCatalogue` imports the pack the same way, inside the `load` it gives to `createLanguageCatalogue`, so the pack downloads only when that language is chosen:
+
+```ts no-check
+const load = async (tag: string) => {
+  const { AFRIKAANS } = await import("@mapcairn/sdk/languages/af");
+  return createMessageCatalogue(tag, AFRIKAANS.messages, EN_GB_CATALOGUE);
+};
+```
+
+A pack holds the SDK's own text only. Text that belongs to a host, such as the reference site's layer descriptions and privacy page (the keys under `layer.` and `privacy.`, which `HostMessageKey` names; `SdkMessageKey` is every other key), is the host's to translate, so a pack leaves those keys out and a host adds its own on top of the pack: `{ ...AFRIKAANS.messages, ...hostMessages }`. A key added to the SDK in a later release is added to every pack in the same release.
+
 ## Offer more than one language
 
 A host that offers a choice builds a `LanguageCatalogue` and passes it as `Services.languages`. [Translate the interface](../tasks/translate-the-interface.md) has a whole example with a switcher. The parts to know:
@@ -143,7 +167,7 @@ A key is plural when its English value or the translation has forms, read as `cr
 
 The problems come in English key order, then unknown keys, then unused entries and keys in both lists.
 
-To see what is left to translate, a host can copy `packages/web/scripts/catalogueCheck.mjs`. It uses only `checkMessageCatalogue` and `EN_GB_CATALOGUE`, prints how many keys a catalogue is missing and how many are the same as English, then lists each. In this repository it runs as `npm run catalogue:check -- <language> <file>`.
+To see what is left to translate, a host can copy `packages/web/scripts/catalogueCheck.mjs`. It uses only `checkMessageCatalogue`, `EN_GB_CATALOGUE` and `isHostMessageKey`, prints how many keys a catalogue is missing and how many are the same as English, then lists each. In this repository it runs as `npm run catalogue:check -- <language> <file>`; a file whose export is a language pack is read as the pack's messages and compared with the English the SDK's keys have, without the host-only keys.
 
 ## Translate definitions
 

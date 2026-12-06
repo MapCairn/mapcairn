@@ -8,7 +8,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { LAYER_DEFINITIONS } from "../layers";
-import { AF_CATALOGUE } from "./af";
+import { AF_CATALOGUE } from "../testing/afCatalogue";
 import { AF_DEFINITION_TEXTS } from "./afDefinitionTexts";
 
 /**

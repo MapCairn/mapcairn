@@ -6,7 +6,7 @@
  * `{ key, text }` names and descriptions in `layers/definitions`, loaded
  * together with `AF_CATALOGUE`. The key is the host's, not a `MessageKey`.
  *
- * @remarks These words follow the register of `af.ts`.
+ * @remarks These words follow the register of the Afrikaans pack (`packages/core/src/languages/af.ts`).
  *   `afDefinitionTexts.test.ts` checks the keys against the definitions.
  */
 export const AF_DEFINITION_TEXTS: Readonly<Record<string, string>> = {

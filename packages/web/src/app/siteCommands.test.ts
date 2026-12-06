@@ -9,7 +9,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
-import { AF_CATALOGUE } from "../i18n/af";
+import { AF_CATALOGUE } from "../testing/afCatalogue";
 import { PRIVACY_HREF } from "./mapElementContent";
 import { siteCommands } from "./siteCommands";
 
