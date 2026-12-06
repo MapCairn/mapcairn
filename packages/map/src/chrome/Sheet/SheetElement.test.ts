@@ -1062,6 +1062,28 @@ describe("the private sheet element", () => {
         expect(screen.queryByTestId("sheet-takeover")).toBeNull();
       });
 
+      it("puts back the place of the latest trip out and back, not the first", async () => {
+        const { element } = await mountSheet({ body: contentBody() });
+        const first = dropButton();
+        first.focus();
+        scroller().scrollTop = 40;
+        await set(element, { body: over("card a") });
+        await set(element, { body: contentBody() });
+        expect(scroller().scrollTop).toBe(40);
+
+        const second = [
+          ...scroller().querySelectorAll<HTMLElement>("button, input"),
+        ].find((control) => control !== first);
+        expect(second).toBeDefined();
+        second?.focus();
+        scroller().scrollTop = 7;
+        await set(element, { body: over("card b") });
+        await set(element, { body: contentBody() });
+
+        expect(scroller().scrollTop).toBe(7);
+        expect(second).toHaveFocus();
+      });
+
       it("focuses the heading on the way back when what had focus has gone", async () => {
         const { element } = await mountSheet({ body: contentBody() });
         const origin = dropButton();
