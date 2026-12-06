@@ -93,6 +93,11 @@ export interface TourView {
 /** The drawing the controller passes clicks to and drops an unfinished shape of. */
 export interface Drawing {
   readonly onMapClick: (event: Pick<MapClickEvent, "latlng" | "point">) => void;
+  /**
+   * Selects the finished shape whose outline is at a pixel of the map, and says
+   * whether there was one. It works whether or not the tool is open.
+   */
+  readonly selectAt: (point: PixelPoint) => boolean;
   readonly discardDraft: () => void;
 }
 

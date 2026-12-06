@@ -175,6 +175,9 @@ export function createMapController({
       const { surface } = surfaces.current();
       if (taps.takes(surface)) {
         taps.tap(surface, event);
+      } else if (readerLink.reader.drawing.selectAt(event.point)) {
+        // A tap on a drawn shape edits it: Draw opens on the shape.
+        andSync(drawing.open)();
       } else {
         identifying.tap(event);
       }

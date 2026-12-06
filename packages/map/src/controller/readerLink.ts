@@ -22,6 +22,7 @@ export function createReaderLink() {
     },
     drawing: {
       onMapClick: (event) => connected?.drawing.onMapClick(event),
+      selectAt: (point) => connected?.drawing.selectAt(point) ?? false,
       discardDraft: () => connected?.drawing.discardDraft(),
     },
     directions: {

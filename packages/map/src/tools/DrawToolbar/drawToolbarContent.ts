@@ -64,12 +64,20 @@ export interface DrawToolbarContent {
   readonly atFewestPoints: string;
   /** The name of the button that removes the selected point. */
   readonly removePoint: string;
+  /** The words on that button, which its name holds. */
+  readonly removePointLabel: string;
   /** The name of the button that shrinks a circle. */
   readonly smallerRadius: string;
+  /** The words on that button, which its name holds. */
+  readonly smallerRadiusLabel: string;
   /** The name of the button that grows a circle. */
   readonly largerRadius: string;
+  /** The words on that button, which its name holds. */
+  readonly largerRadiusLabel: string;
   /** The name of the button that sets a circle's radius to the map centre. */
   readonly radiusToCentre: string;
+  /** The words on that button, which its name holds. */
+  readonly radiusToCentreLabel: string;
   /** The instruction line for each kind of shape to draw. */
   readonly hints: Readonly<Record<DrawKind, string>>;
   /** The instruction line while a shape is selected. */
@@ -116,9 +124,13 @@ export function drawToolbarContent(
     selectPointFirst: t("tools.draw.selectPointFirst", {}),
     atFewestPoints: t("tools.draw.atFewestPoints", {}),
     removePoint: t("tools.draw.removePoint", {}),
+    removePointLabel: t("tools.draw.removePointLabel", {}),
     smallerRadius: t("tools.draw.smallerRadius", {}),
+    smallerRadiusLabel: t("tools.draw.smallerRadiusLabel", {}),
     largerRadius: t("tools.draw.largerRadius", {}),
+    largerRadiusLabel: t("tools.draw.largerRadiusLabel", {}),
     radiusToCentre: t("tools.draw.radiusToCentre", {}),
+    radiusToCentreLabel: t("tools.draw.radiusToCentreLabel", {}),
     hints: {
       point: formatMessage(messages, hintFor("point")),
       line: formatMessage(messages, hintFor("line")),
@@ -138,6 +150,8 @@ export interface DrawGroupView {
   readonly kind: DrawGroupKind;
   /** The group's name, such as "Polygon 1, point 2 of 3". Empty for `none`. */
   readonly label: string;
+  /** Which point is selected, such as "Point 2 of 3", for the line above the buttons. Empty when none is, and for a circle. */
+  readonly caption: string;
 }
 
 /** The group's name: the shape, and how many points or which one is selected. */
@@ -162,7 +176,22 @@ export function selectedGroupLabel(
       });
 }
 
-const NO_GROUP: DrawGroupView = { kind: "none", label: "" };
+const NO_GROUP: DrawGroupView = { kind: "none", label: "", caption: "" };
+
+/** Which point is selected, such as "Point 2 of 3", or an empty string when none is or the shape is not a path. */
+function pointCaption(
+  messages: MessageCatalogue,
+  shape: DrawShape,
+  vertex: number | null,
+): string {
+  if (vertex === null || (shape.kind !== "line" && shape.kind !== "polygon")) {
+    return "";
+  }
+  return messages.t("tools.draw.pointOf", {
+    index: vertex + 1,
+    total: shape.vertices.length,
+  });
+}
 
 /**
  * The group of controls for the selected shape, if it has one: a line or a
@@ -181,5 +210,6 @@ export function selectedGroupOf(
   return {
     kind: selected.kind === "circle" ? "circle" : "path",
     label: selectedGroupLabel(messages, selected, vertex),
+    caption: pointCaption(messages, selected, vertex),
   };
 }

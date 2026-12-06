@@ -725,7 +725,41 @@ function importShapes(
   });
 }
 
+/**
+ * Keeps the mode in step with what is selected: when an action moves the
+ * selection to a shape of another kind (selecting, importing, undo and redo),
+ * the mode becomes that kind, so the switch never reads Line while an area is
+ * being edited. A `select` always counts, even of the shape already selected.
+ * Choosing a kind while the same shape stays selected is left alone, and so is
+ * a shape being drawn, which owns the mode.
+ */
+function followSelection(
+  before: DrawState,
+  after: DrawState,
+  action: DrawAction,
+): DrawState {
+  const moved =
+    action.type === "select" ||
+    after.selection?.shapeId !== before.selection?.shapeId;
+  if (!moved) {
+    return after;
+  }
+  const shape = selectedShape(after);
+  if (!shape || draftOf(after) || shape.kind === after.mode) {
+    return after;
+  }
+  return { ...after, mode: shape.kind };
+}
+
 function reduceDraw(
+  state: DrawState,
+  action: DrawAction,
+  labels: Labeller,
+): DrawState {
+  return followSelection(state, applyAction(state, action, labels), action);
+}
+
+function applyAction(
   state: DrawState,
   action: DrawAction,
   labels: Labeller,

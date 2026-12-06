@@ -38,8 +38,6 @@ export const ICON_MIRRORING: Readonly<Record<string, IconMirroring>> = {
   CaretRight: mirrors("A next chevron points along the reading direction."),
   CaretUp: fixed("Vertical: it points up in both directions."),
   CheckCircle: fixed("A tick means done in every direction."),
-  MinusCircle: fixed("A minus sign has no direction."),
-  PlusCircle: fixed("A plus sign has no direction."),
   Copy: fixed("Two sheets of paper, not a direction."),
   Crosshair: fixed("A symmetric target."),
   DownloadSimple: fixed("Points down in both directions."),

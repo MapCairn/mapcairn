@@ -3,10 +3,11 @@
 
 /**
  * The most of the screen's height the draw toolbar may take, as a fraction.
- * Half: the idle toolbar is at most 41 percent of a 320 by 568 screen at the
- * default text size, so the default layouts never reach the cap, while at large
- * text the other half stays for the search pill, the end stack and the map. It
- * lives in a file with no styles so the browser tests can read it too.
+ * Half, less the inset below the toolbar and a step of clear map, so the
+ * toolbar never reaches the map centre, where Add point at map centre puts its
+ * point. At large text the other half stays for the search pill, the end stack
+ * and the map. It lives in a file with no styles so the browser tests can read
+ * it too.
  */
 export const TOOLBAR_MAX_SCREEN_SHARE = 0.5;
 

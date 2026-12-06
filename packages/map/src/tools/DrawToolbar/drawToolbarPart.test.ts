@@ -142,7 +142,7 @@ describe("the draw toolbar as a part", () => {
         "true",
       ),
     );
-    expect(screen.getByText(/set the radius/)).toBeInTheDocument();
+    expect(screen.getByText(/a second point/)).toBeInTheDocument();
   });
 
   it("shows the name and measures of the shape being drawn", async () => {

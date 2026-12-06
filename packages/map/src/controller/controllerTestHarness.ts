@@ -42,6 +42,10 @@ export interface RecordingReader extends MapReader {
   readonly drawn: Pick<MapClickEvent, "latlng" | "point">[];
   /** How many times an unfinished shape was dropped. */
   discarded: number;
+  /** The pixels the drawing was asked to select a shape at. */
+  readonly shapePixels: PixelPoint[];
+  /** Whether a finished shape is drawn at a pixel, as the drawing answers. */
+  shapeHere: boolean;
   /** The stops directions were given, with whatever else came with them. */
   readonly stops: unknown[][];
   /** The messages said with `keep`, which a later message must not replace. */
@@ -70,15 +74,22 @@ export function recordingReader(): RecordingReader {
   const pixels: PixelPoint[] = [];
   const lookedUp: LatLng[] = [];
   const drawn: Pick<MapClickEvent, "latlng" | "point">[] = [];
+  const shapePixels: PixelPoint[] = [];
   const stops: unknown[][] = [];
   const reader: RecordingReader = {
     said,
     drawn,
     discarded: 0,
+    shapePixels,
+    shapeHere: false,
     stops,
     drawing: {
       onMapClick: (event) => {
         drawn.push(event);
+      },
+      selectAt: (point) => {
+        shapePixels.push(point);
+        return reader.shapeHere;
       },
       discardDraft: () => {
         reader.discarded += 1;

@@ -430,10 +430,15 @@ export type MessageKey =
   | "tools.draw.previousPoint"
   | "tools.draw.nextPoint"
   | "tools.draw.insertPoint"
+  | "tools.draw.pointOf"
   | "tools.draw.removePoint"
+  | "tools.draw.removePointLabel"
   | "tools.draw.smallerRadius"
+  | "tools.draw.smallerRadiusLabel"
   | "tools.draw.largerRadius"
+  | "tools.draw.largerRadiusLabel"
   | "tools.draw.radiusToCentre"
+  | "tools.draw.radiusToCentreLabel"
   | "tools.draw.movePoint"
   | "tools.draw.addPointLabel"
   | "tools.draw.movePointLabel"
@@ -1111,6 +1116,10 @@ interface MessageParamOverrides {
   };
   readonly "tools.draw.selectedPoint": {
     readonly label: string;
+    readonly index: number;
+    readonly total: number;
+  };
+  readonly "tools.draw.pointOf": {
     readonly index: number;
     readonly total: number;
   };

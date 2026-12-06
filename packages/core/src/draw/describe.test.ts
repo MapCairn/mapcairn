@@ -134,7 +134,7 @@ describe("describeShapeMeasure", () => {
 describe("hintFor", () => {
   it("says how to add the next point for each mode", () => {
     expect(english(hintFor("polygon"))).toContain("Tap the map");
-    expect(english(hintFor("circle"))).toContain("radius");
+    expect(english(hintFor("circle"))).toContain("second point");
     expect(english(hintFor("point"))).toContain("Tap the map");
   });
 });

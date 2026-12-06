@@ -230,14 +230,10 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
     "Toer oorgeslaan. Hulp, in Instellings, kan dit weer begin.",
   "announce.timeMoved": "Tyd geskuif na {time}, die naaste beskikbare.",
   // Drawing
-  "draw.hint.point":
-    "Tik op die kaart om 'n punt te plaas, of gebruik Plaas punt in die kaartmiddel.",
-  "draw.hint.line":
-    "Tik op die kaart om punte by te voeg, dan Voltooi. Of gebruik Plaas punt in die kaartmiddel.",
-  "draw.hint.polygon":
-    "Tik op die kaart om die hoeke van die oppervlakte by te voeg, dan Voltooi. Of gebruik Plaas punt in die kaartmiddel.",
-  "draw.hint.circle":
-    "Tik op die middelpunt en dan op 'n tweede punt vir die radius. Of gebruik Plaas punt in die kaartmiddel.",
+  "draw.hint.point": "Tik op die kaart om 'n punt te plaas.",
+  "draw.hint.line": "Tik op die kaart om punte by te voeg.",
+  "draw.hint.polygon": "Tik op die kaart om hoeke by te voeg.",
+  "draw.hint.circle": "Tik op die middelpunt, dan 'n tweede punt.",
   "draw.issue.too-few-vertices":
     "Nog nie genoeg punte nie. 'n Lyn het twee punte nodig en 'n oppervlakte drie.",
   "draw.issue.self-intersecting":
@@ -520,18 +516,22 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.previousPoint": "Vorige punt",
   "tools.draw.nextPoint": "Volgende punt",
   "tools.draw.insertPoint": "Plaas ná hierdie punt, in die kaartmiddel",
+  "tools.draw.pointOf": "Punt {index} van {total}",
   "tools.draw.removePoint": "Verwyder punt",
+  "tools.draw.removePointLabel": "Verwyder",
   "tools.draw.smallerRadius": "Kleiner radius",
+  "tools.draw.smallerRadiusLabel": "Kleiner",
   "tools.draw.largerRadius": "Groter radius",
+  "tools.draw.largerRadiusLabel": "Groter",
   "tools.draw.radiusToCentre": "Stel radius tot by die kaartmiddel",
+  "tools.draw.radiusToCentreLabel": "Middel",
   "tools.draw.movePoint": "Skuif punt na die kaartmiddel",
   "tools.draw.addPointLabel": "Plaas punt",
   "tools.draw.movePointLabel": "Skuif punt",
   "tools.draw.shapesLabel": "Vorms",
   "tools.draw.insertPointLabel": "Plaas ná",
   "tools.draw.selectPointFirst": "Kies eers 'n punt",
-  "tools.draw.atFewestPoints":
-    "Dit is die minste punte: 'n lyn het twee nodig en 'n oppervlakte drie",
+  "tools.draw.atFewestPoints": "'n Lyn hou twee punte, 'n oppervlakte drie",
   "tools.draw.cancelShape": "Kanselleer vorm",
   "tools.draw.deleteShape": "Vee vorm uit",
   "tools.draw.undo": "Ontdoen",

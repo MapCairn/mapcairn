@@ -25,7 +25,11 @@ function inputs(own: Partial<MapReaderInputs> = {}) {
   };
   const all: MapReaderInputs = {
     announce: vi.fn(),
-    draw: { onMapClick: vi.fn(), discardDraft: vi.fn() },
+    draw: {
+      onMapClick: vi.fn(),
+      selectAt: vi.fn(() => false),
+      discardDraft: vi.fn(),
+    },
     directions: { addStop: vi.fn() },
     layers,
     adapter: adapterOf(HITS),
@@ -42,6 +46,7 @@ describe("createMapReader", () => {
 
     expect(reader.announce).toBe(all.announce);
     expect(reader.drawing.onMapClick).toBe(all.draw.onMapClick);
+    expect(reader.drawing.selectAt).toBe(all.draw.selectAt);
     expect(reader.drawing.discardDraft).toBe(all.draw.discardDraft);
     expect(reader.directions.addStop).toBe(all.directions.addStop);
     expect(reader.freeCentre).toBe(all.freeCentre);

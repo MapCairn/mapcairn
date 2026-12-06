@@ -64,19 +64,20 @@ describe("drawToolbarContent", () => {
       insertPoint: "Add after this point, at the map centre",
       insertPointLabel: "Add after",
       selectPointFirst: "Select a point first",
-      atFewestPoints:
-        "This is the fewest points: a line needs two and an area three",
+      atFewestPoints: "A line keeps two points, an area three",
       removePoint: "Remove point",
+      removePointLabel: "Remove",
       smallerRadius: "Smaller radius",
+      smallerRadiusLabel: "Smaller",
       largerRadius: "Larger radius",
+      largerRadiusLabel: "Larger",
       radiusToCentre: "Set radius to map centre",
+      radiusToCentreLabel: "Centre",
       hints: {
-        point: "Tap the map to place a point, or use Add point at map centre.",
-        line: "Tap the map to add points, then Finish. Or use Add point at map centre.",
-        polygon:
-          "Tap the map to add the corners of the area, then Finish. Or use Add point at map centre.",
-        circle:
-          "Tap the centre, then a second point to set the radius. Or use Add point at map centre.",
+        point: "Tap the map to place a point.",
+        line: "Tap the map to add points.",
+        polygon: "Tap the map to add corners.",
+        circle: "Tap the centre, then a second point.",
       },
       selectedHint:
         "Drag a point to move it, or use the arrow keys. Escape steps back.",
@@ -193,28 +194,33 @@ describe("selectedGroupOf", () => {
     expect(selectedGroupOf(messages, null, false, null)).toEqual({
       kind: "none",
       label: "",
+      caption: "",
     });
   });
 
   it("has no group while a shape is being drawn", () => {
     expect(
       selectedGroupOf(messages, shape("polygon", TRIANGLE), true, null),
-    ).toEqual({ kind: "none", label: "" });
+    ).toEqual({ kind: "none", label: "", caption: "" });
   });
 
   it("has no group for a point", () => {
     expect(
       selectedGroupOf(messages, shape("point", [at(0, 0)]), false, 0),
-    ).toEqual({ kind: "none", label: "" });
+    ).toEqual({ kind: "none", label: "", caption: "" });
   });
 
-  it("is a path group for a line and a polygon, named by the shape", () => {
+  it("is a path group for a line and a polygon, named by the shape, with a caption only once a point is selected", () => {
     expect(
       selectedGroupOf(messages, shape("line", TRIANGLE), false, null),
-    ).toEqual({ kind: "path", label: "Shape 1, 3 points" });
+    ).toEqual({ kind: "path", label: "Shape 1, 3 points", caption: "" });
     expect(
       selectedGroupOf(messages, shape("polygon", TRIANGLE), false, 2),
-    ).toEqual({ kind: "path", label: "Shape 1, point 3 of 3" });
+    ).toEqual({
+      kind: "path",
+      label: "Shape 1, point 3 of 3",
+      caption: "Point 3 of 3",
+    });
   });
 
   it("is a circle group for a circle", () => {
@@ -225,6 +231,6 @@ describe("selectedGroupOf", () => {
         false,
         0,
       ),
-    ).toEqual({ kind: "circle", label: "Shape 1" });
+    ).toEqual({ kind: "circle", label: "Shape 1", caption: "" });
   });
 });

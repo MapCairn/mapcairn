@@ -712,6 +712,81 @@ describe("selection", () => {
     ).toBe(triangle);
   });
 
+  describe("the mode follows the selected shape's kind", () => {
+    const lines: DrawState = { ...initialDrawState, mode: "line" };
+    it("when a shape of another kind is selected, even the one already selected", () => {
+      const state = run(
+        [
+          { type: "setMode", kind: "line" },
+          { type: "select", shapeId: id },
+        ],
+        triangle,
+      );
+      expect(state.mode).toBe("polygon");
+    });
+
+    it("when an import selects its first shape", () => {
+      const state = run(
+        [
+          {
+            type: "import",
+            shapes: [
+              { kind: "polygon", vertices: [p(0, 0), p(1, 0), p(0, 1)] },
+            ],
+          },
+        ],
+        lines,
+      );
+      expect(selectedShape(state)?.kind).toBe("polygon");
+      expect(state.mode).toBe("polygon");
+    });
+
+    it("when undo or redo brings back a selection of another kind", () => {
+      const deleted = run(
+        [
+          { type: "setMode", kind: "line" },
+          add(5, 5),
+          add(6, 6),
+          { type: "finish" },
+          { type: "select", shapeId: id },
+          { type: "deleteShape", shapeId: id },
+          { type: "setMode", kind: "line" },
+        ],
+        triangle,
+      );
+      expect(deleted.selection).toBeNull();
+      expect(deleted.mode).toBe("line");
+      const undone = drawReducer(deleted, { type: "undo" });
+      expect(selectedShape(undone)?.kind).toBe("polygon");
+      expect(undone.mode).toBe("polygon");
+    });
+
+    it("but not when the person chooses another kind with the same shape selected", () => {
+      const state = run(
+        [
+          { type: "select", shapeId: id },
+          { type: "setMode", kind: "line" },
+        ],
+        triangle,
+      );
+      expect(state.mode).toBe("line");
+      expect(state.selection?.shapeId).toBe(id);
+    });
+
+    it("but not while a shape is being drawn", () => {
+      const state = run(
+        [
+          { type: "setMode", kind: "line" },
+          add(5, 5),
+          { type: "select", shapeId: id },
+        ],
+        triangle,
+      );
+      expect(draftOf(state)).not.toBeNull();
+      expect(state.mode).toBe("line");
+    });
+  });
+
   it("does not touch the history", () => {
     const state = drawReducer(triangle, { type: "select", shapeId: id });
     expect(state.past).toBe(triangle.past);
@@ -1068,7 +1143,10 @@ describe("the shape cap", () => {
       type: "import",
       shapes: inputs(MAX_DRAWING_SHAPES - 1),
     });
-    const started = drawReducer(almost, { type: "addVertex", at: p(10, 10) });
+    const started = drawReducer(
+      { ...almost, mode: "line" },
+      { type: "addVertex", at: p(10, 10) },
+    );
     expect(started.shapes).toHaveLength(MAX_DRAWING_SHAPES);
     const extended = drawReducer(started, { type: "addVertex", at: p(10, 11) });
     expect(extended.lastEvent?.type).toBe("vertex-added");

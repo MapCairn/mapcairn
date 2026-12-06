@@ -34,18 +34,45 @@ const roomForRestOfChrome = [
 ].join(" + ");
 
 /**
- * The toolbar's height cap: half the screen, or less on a screen so short, or
- * text so large, that the end stack would be left without room for a button.
- * Beyond it the toolbar scrolls inside itself, so at large text it never grows
- * over the map and the controls above it. The floor keeps one row of controls
- * showing whatever the screen.
+ * The most the toolbar may take so that it never covers the map centre, where
+ * Add point at map centre puts its point: the top half of the screen, less the
+ * inset the toolbar rests above the bottom edge and a step of clear map for the
+ * crosshair's arms.
  */
-const maxBlockSize = `max(calc(${tokens.size.control} + ${tokens.space.xs} * 2), min(${TOOLBAR_MAX_SCREEN_SHARE_CSS}, calc(100dvh - (${roomForRestOfChrome}))))`;
+const aboveMapCentre = `calc(${TOOLBAR_MAX_SCREEN_SHARE_CSS} - ${tokens.space.inset} - ${tokens.space.md})`;
+
+/** The readout's two lines, name and measures, which are reserved from the start. */
+const readoutLines = `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} + ${tokens.type.large.size} * ${tokens.type.large.lineHeight})`;
+
+/** The footer's height: the taller of the readout and the primary button, in its padding and under its hairline. */
+const footerRoom = `calc(max(${readoutLines}, ${tokens.size.control}) + ${tokens.space.xs} * 2 + 1px)`;
+
+/** The issue line's own cap, three lines of small text, past which it scrolls. */
+const issueRoom = `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} * 3)`;
+
+/** The least the toolbar needs: one row of controls above the footer, whatever the screen. */
+const floorBlockSize = `calc(${tokens.size.control} + ${tokens.space.xs} * 2 + ${footerRoom})`;
+
+/**
+ * The toolbar's height cap: the room below the map centre, or less on a screen
+ * so short, or text so large, that the end stack would be left without room
+ * for a button. Beyond it the controls scroll inside the toolbar, and the
+ * readout and the primary button, which stay put, are always in view. The
+ * floor keeps one row of controls showing above the footer whatever the
+ * screen, and grows by the issue line when there is one.
+ */
+const maxBlockSize = `max(${floorBlockSize}, min(${aboveMapCentre}, calc(100dvh - (${roomForRestOfChrome}))))`;
+
+/** The same cap with room for the issue line in its floor. */
+const maxBlockSizeWithIssue = `max(calc(${floorBlockSize} + ${issueRoom}), min(${aboveMapCentre}, calc(100dvh - (${roomForRestOfChrome}))))`;
+
+/** A landscape phone has width to spare and little height, so the footer sits beside the controls. */
+const landscape = "(max-height: 520px) and (min-width: 640px)";
 
 /**
  * The toolbar surface. It holds the cap and the shadow; the controls scroll in
  * {@link scroller} inside it, because a fade mask on the surface would cut the
- * shadow away.
+ * shadow away, and the {@link footer} stays below them.
  */
 export const toolbar = style({
   display: "flex",
@@ -55,64 +82,44 @@ export const toolbar = style({
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
+  selectors: {
+    "&[data-has-issue]": { maxBlockSize: maxBlockSizeWithIssue },
+  },
+  "@media": {
+    [landscape]: { flexDirection: "row" },
+  },
 });
 
 /**
- * The toolbar's rows, scrolling inside the surface when the cap is reached.
- * The scrollbar is hidden, as the end stack's is, and the fade at the end that
- * has more tells a person to scroll.
+ * The toolbar's controls, scrolling inside the surface when the cap is
+ * reached. The scrollbar is hidden, as the end stack's is, and the fade at the
+ * end that has more tells a person to scroll.
  */
 export const scroller = style([
   scrollFade,
   {
     display: "flex",
     flexDirection: "column",
+    flex: "1 1 auto",
     gap: tokens.space.xs,
     padding: tokens.space.xs,
     minBlockSize: 0,
+    minInlineSize: 0,
     overflowY: "auto",
     overscrollBehavior: "contain",
     scrollbarWidth: "none",
     selectors: {
       "&::-webkit-scrollbar": { display: "none" },
     },
-    "@media": {
-      // A landscape phone has width to spare and little height, so the shape
-      // switch and its readout sit beside the buttons.
-      "(max-height: 520px) and (min-width: 640px)": {
-        display: "grid",
-        gridTemplateColumns: "minmax(0, 6fr) minmax(0, 5fr)",
-        columnGap: tokens.space.sm,
-        alignItems: "center",
-      },
-    },
   },
 ]);
 
-/** The shape switch row. On a landscape phone it takes the first column. */
+/** The shape switch row. */
 export const modesRow = style({
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
   gap: tokens.space.xs,
-  "@media": {
-    "(max-height: 520px) and (min-width: 640px)": { gridColumn: 1, gridRow: 1 },
-  },
-});
-
-/** The buttons row. On a landscape phone it takes the second column, beside the shape switch. */
-export const actionsRow = style({
-  display: "flex",
-  flexWrap: "wrap",
-  alignItems: "center",
-  justifyContent: "flex-start",
-  gap: tokens.space.xs,
-  "@media": {
-    "(max-height: 520px) and (min-width: 640px)": {
-      gridColumn: 2,
-      gridRow: "1 / span 2",
-    },
-  },
 });
 
 /** The mode switch takes the free width of its row. */
@@ -133,6 +140,39 @@ globalStyle(`${modes} [role="radio"]`, {
 });
 
 /**
+ * What is always in view below the controls: what is drawn and its measures,
+ * with the primary button beside them, and what is wrong with it above. A
+ * hairline sets it apart from the controls that scroll above it.
+ */
+export const footer = style({
+  display: "flex",
+  flexDirection: "column",
+  flex: "none",
+  gap: tokens.space.xs,
+  padding: tokens.space.xs,
+  borderBlockStart: `1px solid ${tokens.color.hairline}`,
+  "@media": {
+    [landscape]: {
+      flex: "0 1 38%",
+      minInlineSize: 0,
+      justifyContent: "center",
+      borderBlockStart: 0,
+      borderInlineStart: `1px solid ${tokens.color.hairline}`,
+    },
+  },
+});
+
+/** The readout and the primary button on one row. */
+export const summary = style({
+  display: "flex",
+  alignItems: "center",
+  gap: tokens.space.xs,
+  "@media": {
+    [landscape]: { flexDirection: "column", alignItems: "stretch" },
+  },
+});
+
+/**
  * The shape's name, with its measures on the line below. Figures keep their
  * width as they change. The two lines are reserved from the start, so the
  * toolbar, and the bottom slots that ride above it, do not move when the
@@ -141,46 +181,57 @@ globalStyle(`${modes} [role="radio"]`, {
  */
 export const readout = style({
   margin: 0,
-  minBlockSize: `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} + ${tokens.type.large.size} * ${tokens.type.large.lineHeight})`,
-  "@media": {
-    "(max-height: 520px) and (min-width: 640px)": { gridColumn: 1, gridRow: 2 },
-  },
+  flex: "1 1 0",
+  minInlineSize: 0,
+  minBlockSize: readoutLines,
   paddingInline: tokens.space.xs,
   display: "flex",
   flexDirection: "column",
   fontVariantNumeric: "tabular-nums",
+  "@media": {
+    [landscape]: { flex: "none" },
+  },
 });
 
-/** The shape's name. */
+/**
+ * The shape's name, on one line that is cut short rather than wrapped, so the
+ * footer, which never scrolls, stays two lines tall at any text size.
+ */
 export const status = style({
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
   color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
 });
 
-/** The measures of the shape, larger than its name. */
+/**
+ * The comma that joins the name to the measures for a screen reader. It stays
+ * in the text flow and is only drawn clear, because an absolutely positioned
+ * one is read as a separate element and gets a space before it.
+ */
+export const joiner = style({ color: "transparent", userSelect: "none" });
+
+/** The measures of the shape, larger than its name and on one line too. */
 export const measure = style({
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
   fontSize: tokens.type.large.size,
   lineHeight: tokens.type.large.lineHeight,
   letterSpacing: tokens.type.large.tracking,
   fontWeight: tokens.type.weight.semibold,
 });
 
-/** The icon buttons, and the primary button at the end. */
+/** The buttons of a row. */
 export const actions = style({
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
   gap: tokens.space.xxs,
 });
-
-// The buttons and the primary button wrap together, so the labelled buttons
-// take two short rows on a phone, not three.
-globalStyle(`${actionsRow} > ${actions}`, { display: "contents" });
-
-// The primary button is the last of them, and rests at the end of its row.
-globalStyle(`${actionsRow} > :last-child`, { marginInlineStart: "auto" });
 
 /**
  * The primary button's label. Its other state's label (`data-reserve`) is
@@ -212,15 +263,11 @@ export const group = style({
   paddingBlockStart: tokens.space.xs,
   border: 0,
   borderBlockStart: `1px solid ${tokens.color.hairline}`,
-  "@media": {
-    "(max-height: 520px) and (min-width: 640px)": { gridColumn: "1 / -1" },
-  },
 });
 
-/** The name of the group: which shape and which point. */
-export const groupLabel = style({
+/** The line above a path's buttons: which point is selected, or why they do nothing yet. */
+export const caption = style({
   margin: 0,
-  padding: 0,
   paddingInline: tokens.space.xs,
   color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
@@ -230,13 +277,12 @@ export const groupLabel = style({
 
 /** What is wrong with the selected shape, with an icon so it never rests on colour. */
 export const issue = style({
-  "@media": {
-    "(max-height: 520px) and (min-width: 640px)": { gridColumn: 1 },
-  },
   display: "flex",
   alignItems: "flex-start",
   gap: tokens.space.xs,
   margin: 0,
+  maxBlockSize: issueRoom,
+  overflowY: "auto",
   paddingInline: tokens.space.xs,
   color: tokens.color.danger,
   fontSize: tokens.type.small.size,
@@ -257,6 +303,3 @@ export const hint = style({
     "(max-height: 640px)": { display: "none" },
   },
 });
-
-/** Why a point button does nothing now. It takes a row of its own under the buttons. */
-export const reason = style([groupLabel, { flexBasis: "100%" }]);

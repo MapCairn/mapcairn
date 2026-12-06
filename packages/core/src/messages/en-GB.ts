@@ -223,14 +223,10 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Tour skipped. Help, in Settings, can start it again.",
   "announce.timeMoved": "Time moved to {time}, the nearest available.",
   // Drawing
-  "draw.hint.point":
-    "Tap the map to place a point, or use Add point at map centre.",
-  "draw.hint.line":
-    "Tap the map to add points, then Finish. Or use Add point at map centre.",
-  "draw.hint.polygon":
-    "Tap the map to add the corners of the area, then Finish. Or use Add point at map centre.",
-  "draw.hint.circle":
-    "Tap the centre, then a second point to set the radius. Or use Add point at map centre.",
+  "draw.hint.point": "Tap the map to place a point.",
+  "draw.hint.line": "Tap the map to add points.",
+  "draw.hint.polygon": "Tap the map to add corners.",
+  "draw.hint.circle": "Tap the centre, then a second point.",
   "draw.issue.too-few-vertices":
     "Not enough points yet. A line needs two points and an area needs three.",
   "draw.issue.self-intersecting":
@@ -507,18 +503,22 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.previousPoint": "Previous point",
   "tools.draw.nextPoint": "Next point",
   "tools.draw.insertPoint": "Add after this point, at the map centre",
+  "tools.draw.pointOf": "Point {index} of {total}",
   "tools.draw.removePoint": "Remove point",
+  "tools.draw.removePointLabel": "Remove",
   "tools.draw.smallerRadius": "Smaller radius",
+  "tools.draw.smallerRadiusLabel": "Smaller",
   "tools.draw.largerRadius": "Larger radius",
+  "tools.draw.largerRadiusLabel": "Larger",
   "tools.draw.radiusToCentre": "Set radius to map centre",
+  "tools.draw.radiusToCentreLabel": "Centre",
   "tools.draw.movePoint": "Move point to map centre",
   "tools.draw.addPointLabel": "Add point",
   "tools.draw.movePointLabel": "Move point",
   "tools.draw.shapesLabel": "Shapes",
   "tools.draw.insertPointLabel": "Add after",
   "tools.draw.selectPointFirst": "Select a point first",
-  "tools.draw.atFewestPoints":
-    "This is the fewest points: a line needs two and an area three",
+  "tools.draw.atFewestPoints": "A line keeps two points, an area three",
   "tools.draw.cancelShape": "Cancel shape",
   "tools.draw.deleteShape": "Delete shape",
   "tools.draw.undo": "Undo",
