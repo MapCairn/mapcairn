@@ -708,9 +708,14 @@ describe("the sheet", () => {
   });
 
   it("does not show, or load, layers when the sheet is not a tool, and does not throw", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const load = vi.fn(() => Promise.resolve([SAMPLE_TILE_LAYER]));
     const element = container();
     await drawn(mountOn(element, harness(), { tools: ["draw"], layers: load }));
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toContain(
+      'layers: given, but "layers" is not in tools',
+    );
     expect(
       element.querySelector('[data-testid="sheet-section-layers"]'),
     ).toBeNull();

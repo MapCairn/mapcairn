@@ -22,7 +22,7 @@ export type ChromeState = (typeof CHROME_STATES)[number];
 
 /**
  * The drawing status for an unfinished shape of two points, such as
- * "Polygon 3, 2 points", with its name left as `{label}`, because the number
+ * "Area 3, 2 points", with its name left as `{label}`, because the number
  * in it grows each time the state is walked and a mirrored language isolates
  * the name apart from its own catalogue entry.
  */

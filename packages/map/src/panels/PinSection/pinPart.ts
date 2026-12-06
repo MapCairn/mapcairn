@@ -3,7 +3,8 @@
 import type { PinInputs } from "./pinBinding";
 
 /** What the Pin section is told from outside the sheet's content. */
-export interface PinPartProps extends Pick<PinInputs, "pin" | "dropPin"> {}
+export interface PinPartProps
+  extends Pick<PinInputs, "pin" | "dropPin" | "showPin"> {}
 
 /**
  * What the Pin section takes from the services: the search provider, the
@@ -18,8 +19,8 @@ export type PinPartServices = Pick<
 
 /** What the Pin section is drawn from. */
 export function pinPart(
-  { pin, dropPin }: PinPartProps,
+  { pin, dropPin, showPin }: PinPartProps,
   services: PinPartServices,
 ): PinInputs {
-  return { pin, dropPin, ...services };
+  return { pin, dropPin, showPin, ...services };
 }

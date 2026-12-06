@@ -21,6 +21,9 @@ import { mountMapCairn } from "./mount";
 
 afterEach(destroyMounted);
 
+/** The title of the sheet or side panel. */
+const TITLE = '[data-testid="map-options-sheet"] h2';
+
 function find(element: HTMLElement, selector: string): Promise<HTMLElement> {
   return vi.waitFor(() => {
     const found = element.querySelector<HTMLElement>(selector);
@@ -62,11 +65,11 @@ async function withPin(standIns: readonly (keyof Services)[] = []) {
 }
 
 describe("the pin card of a mounted map", () => {
-  it("shows the coordinates of the pin under a heading", async () => {
+  it("shows the coordinates of the pin under the panel's one title", async () => {
     const { element, centre } = await withPin();
-    const heading = await find(element, '[data-testid="pin-card-heading"]');
-    expect(heading.tagName).toBe("H4");
+    const heading = await find(element, TITLE);
     expect(heading.textContent).toBe("Dropped pin");
+    expect(element.querySelector("h3")?.closest("[hidden]")).not.toBeNull();
     expect(
       (await find(element, '[data-testid="pin-coordinates"]')).textContent,
     ).toContain(formatLatLng(centre as NonNullable<typeof centre>));
@@ -74,7 +77,7 @@ describe("the pin card of a mounted map", () => {
 
   it("takes the focus on its heading when the pin is dropped, so the person hears what was dropped", async () => {
     const { element } = await withPin();
-    const heading = await find(element, '[data-testid="pin-card-heading"]');
+    const heading = await find(element, TITLE);
     await vi.waitFor(() => expect(document.activeElement).toBe(heading));
   });
 

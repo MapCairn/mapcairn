@@ -112,7 +112,7 @@ export interface MountEngineNotice {
  * whose action is inside the sheet puts `opens` on the step that opens it. Each
  * value is checked when the map is mounted.
  *
- * Part of the deprecated `tour` option, removed with it in a later release.
+ * @deprecated The first-visit tour is removed in a later release. Delete the `tour` option; there is no replacement.
  */
 export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
   /** The step's heading. */
@@ -124,7 +124,7 @@ export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
 /**
  * The words of a card of the tour that is not a step. A message key, or text as written. Neither can be empty.
  *
- * Part of the deprecated `tour` option, removed with it in a later release.
+ * @deprecated The first-visit tour is removed in a later release. Delete the `tour` option; there is no replacement.
  */
 export interface MountTourCard {
   /** The card's heading. */
@@ -138,7 +138,7 @@ export interface MountTourCard {
  * when the person does what they ask, and an ending. The map has no tour of its
  * own, because the words and the steps are the page's.
  *
- * Part of the deprecated `tour` option, removed with it in a later release.
+ * @deprecated The first-visit tour is removed in a later release. Delete the `tour` option; there is no replacement.
  */
 export interface MountTour {
   /**
@@ -240,7 +240,7 @@ export interface MapCairnOptions {
   /**
    * The first-visit tour. None when left out: the map then has no tour, and Help offers none. Setting it draws the map again.
    *
-   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once when a map is given one. Delete the option; there is no replacement.
+   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once each time a map is drawn with one. Delete the option; there is no replacement.
    */
   readonly tour?: MountTour;
   /**
@@ -347,12 +347,16 @@ export interface MapHandle {
    */
   chooseBasemap(id: string): void;
   /**
-   * Opens the measure tool showing these points in this mode, replacing the
-   * mode and points of a measurement that is open. No points shows an empty
-   * measurement. The input is checked first, so a bad mode or point is an
-   * error even when the page did not name the `measure` tool. Then it does
-   * nothing when the page did not name that tool, before the interface has
-   * drawn, and after `destroy()`. The points are copied.
+   * Opens Draw showing these points as one unfinished line (`"distance"`) or
+   * outline (`"area"`), so the person sees the length or area. A later call
+   * replaces the unfinished shape an earlier call made. A shape the person had
+   * unfinished is finished first when it is valid and dropped when it is not,
+   * with no spoken outcome; a finished shape stays. No points shows Draw with
+   * nothing from the call. Focus moves into the toolbar. The input is checked
+   * first, so a bad mode or point is an error even when the page did not name
+   * the `draw` tool. Then it does nothing when the page did not name `draw`,
+   * before the interface has drawn, and after `destroy()`. The points are
+   * copied.
    * @throws MountMapError when `mode` is not `"distance"` or `"area"`, or a
    * point has a latitude outside -90 to 90 or a longitude outside -180 to 180.
    */

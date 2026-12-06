@@ -41,8 +41,9 @@ describe("the parts of the sheet", () => {
     });
   });
 
-  it("hand the Pin section its pin, its drop and the services", () => {
+  it("hand the Pin section its pin, its drop, the way to its card and the services", () => {
     const dropPin = vi.fn();
+    const showPin = vi.fn();
     const services = {
       search: new FakeSearchProvider(),
       clipboard: new FakeClipboard(),
@@ -56,9 +57,10 @@ describe("the parts of the sheet", () => {
       lookupNote: "Lookup note",
     };
 
-    expect(pinPart({ pin, dropPin }, services)).toStrictEqual({
+    expect(pinPart({ pin, dropPin, showPin }, services)).toStrictEqual({
       pin,
       dropPin,
+      showPin,
       ...services,
     });
   });

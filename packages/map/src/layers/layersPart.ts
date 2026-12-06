@@ -11,19 +11,14 @@ import { DEFAULT_FORMATTERS } from "./selectionSession";
  * word, which may be unknown.
  */
 export interface LayersPartValues
-  extends Pick<
-      LayersInputs,
-      "intro" | "onShowOnMap" | "map" | "reducedMotion" | "saver"
-    >,
+  extends Pick<LayersInputs, "intro" | "onShowOnMap" | "map" | "saver">,
     Partial<Pick<LayersInputs, "formatters" | "showTurnOffAll">> {
   /** The layers state, from `createDataLayersReader`. Without it there is no part. */
   readonly layers?: DataLayers;
   /** Whether the device says it is online. Anything but false counts as online. */
   readonly online?: boolean;
   /** Where the chrome covers the map, and the page's reading direction. */
-  readonly geometry: Omit<LayersInputs["geometry"], "mapKeyClearance">;
-  /** How far up from the bottom edge the map key reaches while it shows. */
-  readonly mapKeyClearance: number | null | undefined;
+  readonly geometry: LayersInputs["geometry"];
 }
 
 /**
@@ -36,8 +31,6 @@ export function layersPart({
   online,
   formatters = DEFAULT_FORMATTERS,
   showTurnOffAll = true,
-  geometry,
-  mapKeyClearance,
   ...rest
 }: LayersPartValues): LayersInputs | undefined {
   return (
@@ -47,7 +40,6 @@ export function layersPart({
       online: online !== false,
       formatters,
       showTurnOffAll,
-      geometry: { ...geometry, mapKeyClearance },
     }
   );
 }

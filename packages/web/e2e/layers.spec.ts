@@ -59,8 +59,8 @@ test.describe("data layers", () => {
         await list.getByTestId("layer-list-row").first().click();
         const card = page.getByTestId("feature-card");
         await expect(card).toBeVisible();
-        await expect(page.getByTestId("feature-card-heading")).not.toBeEmpty();
-        await page.getByTestId("feature-card-close").click();
+        await expect(page.getByTestId("sheet-title")).not.toBeEmpty();
+        await page.getByTestId("sheet-back").click();
         await expect(card).toHaveCount(0);
       }
       await toggle.click();
@@ -112,10 +112,10 @@ test.describe("data layers", () => {
     const list = page.getByTestId("layer-list-earthquakes");
     await list.locator("summary").click();
     await list.getByTestId("layer-list-row").first().click();
-    await expect(page.getByTestId("feature-card-heading")).toBeInViewport();
+    await expect(page.getByTestId("sheet-title")).toBeInViewport();
     await expect(page.getByTestId("feature-card-show")).toBeInViewport();
     await page.getByTestId("feature-card-show").click();
-    await expect(page.getByTestId("feature-card-heading")).toBeInViewport();
+    await expect(page.getByTestId("sheet-title")).toBeInViewport();
     await expect(page.getByTestId("feature-card-show")).toBeInViewport();
     if (await mapPage.sheetHandle.isVisible()) {
       await expect(mapPage.sheet).toHaveAttribute("data-detent", "half");

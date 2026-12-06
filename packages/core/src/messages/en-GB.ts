@@ -228,11 +228,11 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "draw.hint.line":
     "Tap the map to add points, then Finish. Or use Add point at map centre.",
   "draw.hint.polygon":
-    "Tap the map to add corners, then Finish. Or use Add point at map centre.",
+    "Tap the map to add the corners of the area, then Finish. Or use Add point at map centre.",
   "draw.hint.circle":
     "Tap the centre, then a second point to set the radius. Or use Add point at map centre.",
   "draw.issue.too-few-vertices":
-    "Not enough points yet. A line needs two points and a polygon needs three.",
+    "Not enough points yet. A line needs two points and an area needs three.",
   "draw.issue.self-intersecting":
     "The edges cross each other. Move a point so they do not, then finish.",
   "draw.issue.degenerate":
@@ -265,7 +265,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "draw.shapeSelected": "{label} selected.",
   "draw.discarded.point": "Discarded the unfinished point.",
   "draw.discarded.line": "Discarded the unfinished line.",
-  "draw.discarded.polygon": "Discarded the unfinished polygon.",
+  "draw.discarded.polygon": "Discarded the unfinished area.",
   "draw.discarded.circle": "Discarded the unfinished circle.",
   "draw.deleted": "Deleted {label}. Undo brings it back.",
   "draw.clearedOne": "Deleted 1 shape.",
@@ -341,6 +341,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "chrome.readout.zoomSpokenAfterPosition": ", Zoom {level}",
   "chrome.sheet.resize": "Resize panel",
   "chrome.sheet.close": "Close",
+  "chrome.sheet.back": "Back",
   "host.map.label": "Map",
   "host.map.named": "{name} ({label})",
   "host.map.announcement": "{label}: {text}",
@@ -390,6 +391,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.pin.title": "Pin",
   "panels.pin.drop": "Drop pin at map centre",
   "panels.pin.note": "A pin is on the map.",
+  "panels.pin.show": "Show dropped pin",
   "panels.export.title": "Save image",
   "panels.export.description":
     "Saves the map as it looks now, with its layers and credits, as a PNG file. It is made in your browser and sent nowhere.",
@@ -448,7 +450,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   // Default shape labels
   "draw.shapeLabel.point": "Point {serial}",
   "draw.shapeLabel.line": "Line {serial}",
-  "draw.shapeLabel.polygon": "Polygon {serial}",
+  "draw.shapeLabel.polygon": "Area {serial}",
   "draw.shapeLabel.circle": "Circle {serial}",
   // WKT reader faults
   "wkt.atPosition": "{fault} at position {position}.",
@@ -506,7 +508,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.selectedPoint": "{label}, point {index} of {total}",
   "tools.draw.previousPoint": "Previous point",
   "tools.draw.nextPoint": "Next point",
-  "tools.draw.insertPoint": "Add point after this one at map centre",
+  "tools.draw.insertPoint": "Add after this point, at the map centre",
   "tools.draw.removePoint": "Remove point",
   "tools.draw.smallerRadius": "Smaller radius",
   "tools.draw.largerRadius": "Larger radius",
@@ -515,6 +517,10 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.addPointLabel": "Add point",
   "tools.draw.movePointLabel": "Move point",
   "tools.draw.shapesLabel": "Shapes",
+  "tools.draw.insertPointLabel": "Add after",
+  "tools.draw.selectPointFirst": "Select a point first",
+  "tools.draw.atFewestPoints":
+    "This is the fewest points: a line needs two and an area three",
   "tools.draw.cancelShape": "Cancel shape",
   "tools.draw.deleteShape": "Delete shape",
   "tools.draw.undo": "Undo",

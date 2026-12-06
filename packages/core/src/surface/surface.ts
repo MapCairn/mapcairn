@@ -113,9 +113,8 @@ export interface SurfaceState {
    */
   readonly resumeDraw: boolean;
   /**
-   * True while the sheet is open over a measurement that was under way:
-   * closing the sheet then goes back to the measure tool, with its points
-   * kept and focus on the Measure button, rather than to nothing.
+   * True while the sheet is open over a measurement that was under way in the
+   * deprecated measure tool, which the map no longer has.
    *
    * @deprecated The map measures in Draw, so the SDK never sets this. It is removed in a later release; there is no replacement.
    */
@@ -154,8 +153,7 @@ export type SurfaceAction =
  * Opens the sheet at the half detent. Focus returns to Settings for the
  * `settings` and `help` sections and to Map options for the rest, except that
  * closing a sheet opened over a drawing goes back to the draw tool with focus
- * on its Shapes button, and over a measurement back to the measure tool with
- * focus on the Measure button.
+ * on its Shapes button.
  * @param section - The section to show. Defaults to the basemap picker.
  */
 export function openSheet(section: SheetSection = "basemap"): SurfaceAction {

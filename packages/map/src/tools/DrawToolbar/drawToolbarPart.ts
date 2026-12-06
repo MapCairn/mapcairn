@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { canRemoveVertex, type DrawShape } from "@mapcairn/core";
 import type { LeafPart } from "../../lit/leafPart";
 import { elementHost } from "./DrawToolbar.css";
 import { selectedGroupOf } from "./drawToolbarContent";
@@ -19,6 +20,7 @@ export const drawToolbarPart: LeafPart<"draw", DrawToolbarPartProps> = {
     const { draft, selected, selection } = draw;
     const drawing = draft !== null;
     const vertex = selection?.vertex ?? null;
+    const open: DrawShape | null = draft ?? selected;
     const group = selectedGroupOf(messages, selected, drawing, vertex);
     toolbar.content = content;
     toolbar.mode = draw.mode;
@@ -28,6 +30,7 @@ export const drawToolbarPart: LeafPart<"draw", DrawToolbarPartProps> = {
     toolbar.drawing = drawing;
     toolbar.selected = selected !== null;
     toolbar.vertexSelected = vertex !== null;
+    toolbar.canRemovePoint = open !== null && canRemoveVertex(open);
     toolbar.canUndo = draw.canUndo;
     toolbar.canRedo = draw.canRedo;
     toolbar.groupKind = group.kind;

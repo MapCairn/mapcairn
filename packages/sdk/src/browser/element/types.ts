@@ -105,6 +105,8 @@ export interface MapCairnMapElement extends HTMLElement {
    * does what they ask, and an ending, in the page's words. None when unset,
    * and then Help offers no tour. Setting it draws the map again; the object
    * is held, not copied, so keep it the same.
+   *
+   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once each time the map is drawn. Delete the property; there is no replacement.
    */
   tour: MountMapOptions["tour"];
   /**
@@ -126,7 +128,7 @@ export interface MapCairnMapElement extends HTMLElement {
    * The container for the brand in the sheet: a node the element made when it
    * was constructed, and keeps for its life. Put a mark and a name in it, with
    * `append` or by rendering into it with a framework's portal, and the sheet
-   * draws them in a row above its title. It is decoration: the row is hidden
+   * draws them in a row above its title, in the side panel only. It is decoration: the row is hidden
    * from assistive technology and inert, so put nothing in it that a person
    * should reach. The element never moves your nodes out of it, and draws no
    * row while it holds nothing to see (no element and no text beyond white
@@ -164,10 +166,11 @@ export interface MapCairnMapElement extends HTMLElement {
    */
   chooseBasemap(id: string): void;
   /**
-   * Opens the measure tool showing these points, replacing those of a
-   * measurement that is open. Does nothing while the element has no map. A
-   * `mode` or a point that is not valid is sent as `mapcairn-error`, checked
-   * first, so even when the page did not name the `measure` tool. See
+   * Opens Draw showing these points as one unfinished line or outline,
+   * replacing the one an earlier call showed. Does nothing while the element
+   * has no map. A `mode` or a point that is not valid is sent as
+   * `mapcairn-error`, checked first, so even when the page did not name the
+   * `draw` tool. See
    * `MapHandle.showMeasurement`.
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;

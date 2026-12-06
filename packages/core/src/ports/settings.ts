@@ -42,7 +42,7 @@ export interface Settings {
    * skipped, or made unnecessary by turning a layer on), or `null` for a new
    * visitor. A host that bumps its tour version offers the tour once more.
    *
-   * Used only by the deprecated first-visit tour, and removed with it in a later release.
+   * @deprecated The first-visit tour is removed in a later release, and this setting with it. There is no replacement.
    */
   readonly tourSeen: number | null;
   /**

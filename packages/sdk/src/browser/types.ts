@@ -128,7 +128,7 @@ export interface MountMapOptions {
   /**
    * The first-visit tour. None when left out: the map then has no tour, and Help offers none. See `MountTour`.
    *
-   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once when a map is given one. Delete the option; there is no replacement.
+   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once each time a map is drawn with one. Delete the option; there is no replacement.
    */
   readonly tour?: MountTour;
   /** The providers the page writes. */

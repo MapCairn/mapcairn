@@ -59,13 +59,13 @@ test.describe("polygon styling", () => {
       .filter({ hasText: "France" })
       .click();
     const card = page.getByTestId("feature-card");
-    await expect(page.getByTestId("feature-card-heading")).toHaveText("France");
+    await expect(page.getByTestId("sheet-title")).toHaveText("France");
     await expect(card).toContainText("Population about");
     await expect(card).toContainText("Europe");
     // The class is named in words beside its swatch.
     await expect(card).toContainText("50 to 200 million");
     await expect(page.getByTestId("selection-marker")).toBeVisible();
-    await page.getByTestId("feature-card-close").click();
+    await page.getByTestId("sheet-close").click();
     await expect(card).toHaveCount(0);
   });
 
@@ -73,7 +73,7 @@ test.describe("polygon styling", () => {
     await mockLayerProviders(page);
     await mapPage.goto("#layers=world-countries&map=5.00/46.50000/2.50000");
     await mapPage.host.click();
-    await expect(page.getByTestId("feature-card-heading")).toHaveText("France");
+    await expect(page.getByTestId("sheet-title")).toHaveText("France");
   });
 
   test("Show on map fits the whole polygon in view", async ({

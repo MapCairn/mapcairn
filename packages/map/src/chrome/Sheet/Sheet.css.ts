@@ -162,9 +162,8 @@ export const grabber = style({
 });
 
 /**
- * The host's decorative brand, a small row above the title. It takes no
- * room without a brand (an empty grid row has no height), and it is left out
- * at the peek detent of the bottom sheet, which has no room for a row.
+ * The host's decorative brand, a small row above the side panel's title. It
+ * takes no room without a brand (an empty grid row has no height).
  */
 export const brand = style({
   gridArea: "brand",
@@ -172,11 +171,6 @@ export const brand = style({
   alignItems: "center",
   gap: tokens.space.xs,
   paddingBlockEnd: tokens.space.xs,
-  selectors: {
-    [`${surface}[data-layout="sheet"][data-detent="peek"] &`]: {
-      display: "none",
-    },
-  },
 });
 
 /** The title. Focus lands here when the surface opens. */

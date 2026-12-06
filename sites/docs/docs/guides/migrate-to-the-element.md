@@ -408,7 +408,7 @@ export const steps: readonly TourStep[] = [];
 
 An app that installs the individual packages imports `TourStep` from `@mapcairn/core`. The umbrella re-exports it, so the import above works for an app that installs `@mapcairn/sdk`.
 
-An app that gives the element a tour passes `tour` as plain data. The option is deprecated, still works and warns once; delete it. [The map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) describes it.
+An app that gives the element a tour passes `tour` as plain data. The option is deprecated, still works and warns once each time the map is drawn; delete it. [The map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) describes it.
 
 **`ScaleBar`.** The component `ScaleBar` and `ScaleBarProps` are removed from `@mapcairn/map`. The element draws its own scale. In `0.2.0`, `ScaleBar` from `@mapcairn/sdk` was that component, and `@mapcairn/core` declared a type of the same name, which was reachable only at `@mapcairn/sdk/core`. Now `ScaleBar` from `@mapcairn/sdk` is the type of `@mapcairn/core`, the measurement that `computeScaleBar` returns, so the name is the same in the root and at `./core`. An app that rendered the component draws the scale of its own interface from that measurement, or uses the element's.
 

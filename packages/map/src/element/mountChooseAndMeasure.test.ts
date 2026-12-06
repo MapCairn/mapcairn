@@ -52,6 +52,12 @@ function readout(element: HTMLElement): string {
   return element.querySelector(READOUT)?.textContent ?? "";
 }
 
+function statusOf(element: HTMLElement): string {
+  return (
+    element.querySelector('[data-testid="draw-status"]')?.textContent ?? ""
+  );
+}
+
 function shows(element: HTMLElement, pattern: RegExp): Promise<void> {
   return vi.waitFor(() => expect(readout(element)).toMatch(pattern));
 }
@@ -173,9 +179,56 @@ describe("showMeasurement on the handle", () => {
       expect(readout(element)).toMatch(/km/);
       expect(readout(element)).not.toBe(first);
     });
+    expect(statusOf(element)).toMatch(/^Line \d+, 2 points$/);
 
     handle.showMeasurement("area", OUTLINE);
     await shows(element, /²/);
+    expect(statusOf(element)).toMatch(/^Area \d+, 3 points$/);
+  });
+
+  async function press(element: HTMLElement, testId: string): Promise<void> {
+    const control = await vi.waitFor(() => {
+      const found = element.querySelector<HTMLElement>(
+        `[data-testid="${testId}"]`,
+      );
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    control.click();
+  }
+
+  it("keeps a valid line the page showed when the person presses Finish", async () => {
+    const { element, handle } = await mounted();
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+
+    await press(element, "draw-done");
+
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="draw-selected-group"]'),
+      ).not.toBeNull(),
+    );
+    expect(readout(element)).toMatch(/km/);
+  });
+
+  it("keeps the finished line on the map when the person then presses Done", async () => {
+    const { element, handle } = await mounted();
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+    await press(element, "draw-done");
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="draw-selected-group"]'),
+      ).not.toBeNull(),
+    );
+
+    await press(element, "draw-done");
+
+    await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
+    expect(
+      element.querySelector('[data-testid="draw-overlay"]'),
+    ).not.toBeNull();
   });
 
   it("keeps its own copy of the points, so a later change by the page changes nothing", async () => {
@@ -232,7 +285,7 @@ describe("showMeasurement on the handle", () => {
     const { element, handle } = await mounted({ tools: ["settings"] });
 
     handle.showMeasurement("distance", LINE);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await drawn(handle);
 
     expect(element.querySelector(TOOLBAR)).toBeNull();
   });

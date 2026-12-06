@@ -25,6 +25,7 @@ export function sheetContentParts(
     onBasemapChange,
     pin,
     onDropPin,
+    onShowPin,
     layersPart,
     shapesPart,
     imageShapes,
@@ -51,7 +52,7 @@ export function sheetContentParts(
       { value: basemapId, onChange: onBasemapChange },
       services.basemap,
     ),
-    pin: pinPart({ pin, dropPin: onDropPin }, services.pin),
+    pin: pinPart({ pin, dropPin: onDropPin, showPin: onShowPin }, services.pin),
     layers: layersPart,
     shapes: shapesPart,
     export: exportPart(

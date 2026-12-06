@@ -56,6 +56,12 @@ export interface DrawToolbarContent {
   readonly nextPoint: string;
   /** The name of the button that adds a point after the selected one. */
   readonly insertPoint: string;
+  /** The words on that button, which its name holds. */
+  readonly insertPointLabel: string;
+  /** Why the point buttons do nothing while no point is selected. */
+  readonly selectPointFirst: string;
+  /** Why Remove point does nothing when the shape has the fewest points it can keep. */
+  readonly atFewestPoints: string;
   /** The name of the button that removes the selected point. */
   readonly removePoint: string;
   /** The name of the button that shrinks a circle. */
@@ -106,6 +112,9 @@ export function drawToolbarContent(
     previousPoint: t("tools.draw.previousPoint", {}),
     nextPoint: t("tools.draw.nextPoint", {}),
     insertPoint: t("tools.draw.insertPoint", {}),
+    insertPointLabel: t("tools.draw.insertPointLabel", {}),
+    selectPointFirst: t("tools.draw.selectPointFirst", {}),
+    atFewestPoints: t("tools.draw.atFewestPoints", {}),
     removePoint: t("tools.draw.removePoint", {}),
     smallerRadius: t("tools.draw.smallerRadius", {}),
     largerRadius: t("tools.draw.largerRadius", {}),

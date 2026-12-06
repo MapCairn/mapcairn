@@ -1062,31 +1062,6 @@ describe("the chrome's map key slot", () => {
     expect(cssVar(chromeVars.mapKeyLift)).toBe(`${744 - 12 - 732}px`);
   });
 
-  it("tells the layers how far up from the bottom edge the shown key reaches", () => {
-    mount({ mapKey });
-    resize(390, 800);
-    expect(chromeState().mapKeyClearance).toBeNull();
-    placeKey(60);
-    // The key rests from 672 to 732, so its top is 800 - 672 above the bottom.
-    expect(chromeState().mapKeyClearance).toBe(800 - 672);
-  });
-
-  it("tells the layers nothing about a key that has given way or is hidden at the full detent", () => {
-    mount({ mapKey });
-    resize(390, 800);
-    placeKey(60);
-    session.publishSheetTop(12);
-    session.publishSheetDetent("full");
-    expect(chromeState().mapKeyClearance).toBeNull();
-    session.publishSheetTop(null);
-    session.publishSheetDetent(null);
-    expect(chromeState().mapKeyClearance).toBe(800 - 672);
-    place("bottom-centre", 150, 406);
-    triggerObservers();
-    expect(crowded("map-key")).toBe("true");
-    expect(chromeState().mapKeyClearance).toBeNull();
-  });
-
   it("sets nothing while the slot has no size, as when no layer has a key", () => {
     mount({ mapKey });
     resize(390, 800);

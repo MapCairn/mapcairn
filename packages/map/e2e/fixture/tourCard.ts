@@ -34,7 +34,7 @@ const tour: NonNullable<MapCairnMapElement["tour"]> = {
 defineMapCairnElement();
 const element = document.createElement("mapcairn-map") as MapCairnMapElement;
 element.className = styles.map;
-element.setAttribute("tools", "search map-options settings");
+element.setAttribute("tools", "search layers settings");
 element.setAttribute("main-landmark", "");
 Object.assign(element, { services: createFakeServices(), tour });
 document.body.append(element);

@@ -10,7 +10,6 @@ import {
   type Message,
   SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
-  SAMPLE_IDENTIFY_LAYER,
   SAMPLE_TILE_LAYER,
   SAMPLE_TIME_LAYER,
   samplePoint,
@@ -19,23 +18,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { elementHost } from "../panels/Section/Section.css";
 import { CatalogueStatusElement } from "./CatalogueStatusElement";
 import type { DataLayers } from "./dataLayers";
-import { FeatureCardElement } from "./FeatureCardElement";
-import { FeatureChoicesElement } from "./FeatureChoicesElement";
 import { LayerItemElement } from "./LayerItemElement";
 import * as styles from "./Layers.css";
 import {
   defineLayersSection,
   LayersSectionElement,
 } from "./LayersSectionElement";
-import type {
-  DataLayerState,
-  DetailState,
-  SelectedFeature,
-} from "./layerTypes";
+import { alert, gauge, layerOf, layersStates, NOW } from "./layersTestUtils";
+import type { DataLayerState } from "./layerTypes";
 import type { RevealGeometry } from "./reveal";
 import { TurnOffRowElement } from "./TurnOffRowElement";
 
-const NOW = Date.UTC(2026, 10, 9, 12);
 const MINUTE = 60_000;
 const PHONE: RevealGeometry = {
   layout: "sheet",
@@ -48,77 +41,7 @@ const FEATURES = [
   samplePoint("b", { title: "Beta" }, [30, 40]),
 ];
 
-function layerOf(
-  definition: LayerDefinition,
-  more: Partial<DataLayerState> = {},
-): DataLayerState {
-  const features = more.features ?? [];
-  return {
-    definition,
-    enabled: true,
-    controls: {},
-    status: { kind: "on" },
-    features,
-    sortId: "",
-    sorted: features,
-    ...more,
-  };
-}
-
-const alert: SelectedFeature = {
-  layer: layerOf(SAMPLE_ALERT_LAYER),
-  feature: samplePoint("a", { title: "Alert A", level: "Red" }, [10, 20]),
-};
-const gauge: SelectedFeature = {
-  layer: layerOf(SAMPLE_IDENTIFY_LAYER),
-  feature: samplePoint("b", { title: "Gauge 5" }),
-};
-
-const CALLS = [
-  "retryCatalogue",
-  "consumeFocus",
-  "setEnabled",
-  "turnOff",
-  "undoTurnOff",
-  "holdUndo",
-  "releaseUndo",
-  "setControl",
-  "setSort",
-  "retry",
-  "select",
-  "backToChoices",
-  "showDetail",
-  "hideDetail",
-] as const;
-
-type Calls = Record<(typeof CALLS)[number], ReturnType<typeof vi.fn>>;
-
-/** A layers state with a spy for each action. `more` replaces any part of it. */
-function layersState(
-  layers: readonly DataLayerState[],
-  more: Partial<DataLayers> = {},
-): DataLayers & Calls {
-  const calls = Object.fromEntries(CALLS.map((name) => [name, vi.fn()]));
-  return {
-    layers,
-    catalogue: {
-      status: "ready",
-      skipped: 0,
-      refresh: "idle",
-      failed: false,
-      awaited: false,
-    },
-    selected: null,
-    choices: null,
-    detail: null,
-    focusPending: false,
-    turnedOff: null,
-    now: () => NOW,
-    ...calls,
-    ...more,
-  } as unknown as DataLayers & Calls;
-}
-
+const layersState = layersStates(() => vi.fn());
 const messages = new FakeMessageCatalogue();
 const formatters = createFormatterRegistry();
 const say = (said: unknown) => formatMessage(messages, said as Message);
@@ -135,7 +58,6 @@ type Properties = Partial<
     | "intro"
     | "headingLevel"
     | "map"
-    | "reducedMotion"
     | "announce"
     | "saver"
     | "onShowOnMap"
@@ -250,34 +172,40 @@ describe("LayersSectionElement", () => {
 
     it("lays every element it composes out as if it added no box", async () => {
       const element = await mount({
-        layers: layersState([layerOf(SAMPLE_FEED_LAYER)], { selected: alert }),
+        layers: layersState([layerOf(SAMPLE_FEED_LAYER)]),
       });
       const hosts = [
         ...element.querySelectorAll(":scope section > *, li > *, h4 ~ *"),
       ].filter((node) => node.localName.startsWith("mapcairn-"));
-      expect(hosts.length).toBeGreaterThanOrEqual(5);
+      expect(hosts.length).toBeGreaterThanOrEqual(4);
       for (const host of hosts) {
         expect(host.className).toBe(elementHost);
       }
     });
 
-    it("heads its groups and cards one level below its own", async () => {
+    it("heads its groups one level below its own", async () => {
       const element = await mount({
         headingLevel: 4,
-        layers: layersState([layerOf(SAMPLE_FEED_LAYER)], { selected: alert }),
+        layers: layersState([layerOf(SAMPLE_FEED_LAYER)]),
       });
       expect(element.heading?.localName).toBe("h4");
-      expect(get("feature-card-heading").localName).toBe("h5");
       expect(
         [...document.querySelectorAll("h5")].map((node) => node.textContent),
       ).toContain("Samples");
+    });
+
+    it("leaves the card and the list a tap found to what replaces the panel's content", async () => {
+      const element = await mount({
+        layers: layersState([layerOf(SAMPLE_ALERT_LAYER)], { selected: alert }),
+      });
+      expect(byTestId("feature-card")).toBeNull();
 
       await update(element, {
-        layers: layersState([layerOf(SAMPLE_FEED_LAYER)], {
+        layers: layersState([layerOf(SAMPLE_ALERT_LAYER)], {
           choices: [alert, gauge],
         }),
       });
-      expect(get("feature-choices-heading").localName).toBe("h5");
+      expect(byTestId("feature-choices")).toBeNull();
     });
 
     it("takes the host's intro and leaves the turn-off actions out when asked", async () => {
@@ -294,14 +222,11 @@ describe("LayersSectionElement", () => {
 
     it("keeps the ids of two sections on a page apart", async () => {
       const state = () =>
-        layersState(
-          [
-            layerOf(SAMPLE_TIME_LAYER, {
-              controls: { time: "2026-11-09t0600", opacity: "0.8" },
-            }),
-          ],
-          { selected: alert },
-        );
+        layersState([
+          layerOf(SAMPLE_TIME_LAYER, {
+            controls: { time: "2026-11-09t0600", opacity: "0.8" },
+          }),
+        ]);
       await mount({ layers: state() }, "first");
       await mount({ layers: state() }, "second");
 
@@ -345,9 +270,7 @@ describe("LayersSectionElement", () => {
 
   describe("the elements it composes", () => {
     const state = () =>
-      layersState([layerOf(SAMPLE_FEED_LAYER), layerOf(SAMPLE_TILE_LAYER)], {
-        selected: alert,
-      });
+      layersState([layerOf(SAMPLE_FEED_LAYER), layerOf(SAMPLE_TILE_LAYER)]);
     const composed = () =>
       [...document.querySelectorAll("*")].filter((node) =>
         node.localName.startsWith("mapcairn-"),
@@ -370,8 +293,6 @@ describe("LayersSectionElement", () => {
 
     const prototypes = {
       item: LayerItemElement,
-      card: FeatureCardElement,
-      list: FeatureChoicesElement,
       row: TurnOffRowElement,
       status: CatalogueStatusElement,
     };
@@ -383,28 +304,20 @@ describe("LayersSectionElement", () => {
         ),
       );
 
-    it.each([
-      ["a card", { selected: alert }],
-      ["a list", { choices: [alert, gauge] }],
-    ])(
-      "are not drawn again when a new state changes nothing they read, with %s open",
-      async (_name, open) => {
-        const definitions = [layerOf(SAMPLE_FEED_LAYER)];
-        const fixed = layersState(definitions, open);
-        const draws = spyOnDraws();
-        const element = await mount({ layers: fixed });
-        const drawn = draws.map((draw) => draw.mock.calls.length);
+    it("are not drawn again when a new state changes nothing they read", async () => {
+      const fixed = layersState([layerOf(SAMPLE_FEED_LAYER)]);
+      const draws = spyOnDraws();
+      const element = await mount({ layers: fixed });
+      const drawn = draws.map((draw) => draw.mock.calls.length);
 
-        await update(element, { layers: { ...fixed } });
-        await update(element, { geometry: { ...PHONE } });
+      await update(element, { layers: { ...fixed } });
+      await update(element, { geometry: { ...PHONE } });
 
-        expect(draws.map((draw) => draw.mock.calls.length)).toEqual(drawn);
-      },
-    );
+      expect(draws.map((draw) => draw.mock.calls.length)).toEqual(drawn);
+    });
 
-    it("draw the new words of the list, the catalogue's status and a group's action", async () => {
+    it("draw the new words of the catalogue's status and a group's action", async () => {
       const layers = layersState([layerOf(SAMPLE_FEED_LAYER)], {
-        choices: [alert, gauge],
         catalogue: {
           status: "ready",
           skipped: 1,
@@ -418,7 +331,6 @@ describe("LayersSectionElement", () => {
       await update(element, {
         messages: new FakeMessageCatalogue({
           overrides: {
-            "layers.choices.heading": "{count} hier|{count} hier",
             "describe.layersSkipped": "{count} oorgeslaan|{count} oorgeslaan",
             "layers.turnOff.group":
               "{count} af in {group}|{count} af in {group}",
@@ -426,31 +338,8 @@ describe("LayersSectionElement", () => {
         }),
       });
 
-      expect(get("feature-choices-heading")).toHaveTextContent("2 hier");
       expect(get("catalogue-skipped")).toHaveTextContent("1 oorgeslaan");
       expect(button("1 af in Samples")).toBeDefined();
-    });
-
-    it("draws a card and a list again with the formatters it is handed", async () => {
-      const element = await mount({
-        layers: layersState([layerOf(SAMPLE_ALERT_LAYER)], { selected: alert }),
-      });
-      const card = () =>
-        get("feature-card").parentElement as FeatureCardElement;
-      const before = card().view;
-
-      await update(element, { formatters: createFormatterRegistry() });
-      expect(card().view).not.toBe(before);
-
-      const found = layersState([layerOf(SAMPLE_ALERT_LAYER)], {
-        choices: [alert, gauge],
-      });
-      await update(element, { layers: found });
-      const list = () =>
-        get("feature-choices").parentElement as FeatureChoicesElement;
-      const rows = list().view;
-      await update(element, { formatters: createFormatterRegistry() });
-      expect(list().view).not.toBe(rows);
     });
 
     it("counts the layers on again in a group's action and the one for all", async () => {
@@ -476,14 +365,10 @@ describe("LayersSectionElement", () => {
 
       await update(element, {
         messages: new FakeMessageCatalogue({
-          overrides: {
-            "layers.card.close": "Maak toe",
-            "layers.turnOff.all": "Alles af",
-          },
+          overrides: { "layers.turnOff.all": "Alles af" },
         }),
       });
 
-      expect(get("feature-card-close")).toHaveAccessibleName("Maak toe");
       expect(button(/^Alles af/)).toBeDefined();
     });
 
@@ -821,186 +706,6 @@ describe("LayersSectionElement", () => {
     });
   });
 
-  describe("the feature card", () => {
-    const open = (more: Partial<DataLayers> = {}) =>
-      layersState([layerOf(SAMPLE_ALERT_LAYER)], { selected: alert, ...more });
-
-    it("closes by hiding the affected area and then clearing the selection of its layer", async () => {
-      const layers = open();
-      await mount({ layers });
-
-      get("feature-card-close").click();
-
-      expect(layers.hideDetail).toHaveBeenCalledOnce();
-      expect(layers.select).toHaveBeenCalledExactlyOnceWith(
-        SAMPLE_ALERT_LAYER.id,
-        null,
-      );
-      expect(layers.hideDetail.mock.invocationCallOrder[0]).toBeLessThan(
-        layers.select.mock.invocationCallOrder[0] as number,
-      );
-    });
-
-    it("shows its feature on the map", async () => {
-      const layers = open();
-      const map = new FakeMapAdapter();
-      const onShowOnMap = vi.fn();
-      await mount({ layers, map, onShowOnMap });
-
-      get("feature-card-show").click();
-
-      expect(layers.select).toHaveBeenCalledExactlyOnceWith(
-        SAMPLE_ALERT_LAYER.id,
-        "a",
-      );
-      expect(map.getView().center.lat).toBeCloseTo(20);
-      expect(onShowOnMap).toHaveBeenCalledOnce();
-    });
-
-    it("goes back to the list, with focus, only when it was opened from one", async () => {
-      const element = await mount({ layers: open() });
-      expect(byTestId("feature-card-back")).toBeNull();
-      const layers = open({ choices: [alert, gauge] });
-      await update(element, { layers });
-
-      get("feature-card-back").click();
-
-      expect(layers.backToChoices).toHaveBeenCalledExactlyOnceWith({
-        focus: true,
-      });
-      expect(byTestId("feature-choices")).toBeNull();
-    });
-
-    it("asks for the affected area of this feature, and hides it once it is shown", async () => {
-      const idle = open();
-      const element = await mount({ layers: idle });
-      get("feature-card-detail").click();
-      expect(idle.showDetail).toHaveBeenCalledExactlyOnceWith(
-        SAMPLE_ALERT_LAYER.id,
-        "a",
-      );
-      expect(idle.hideDetail).not.toHaveBeenCalled();
-
-      const detail: DetailState = {
-        layerId: SAMPLE_ALERT_LAYER.id,
-        featureId: "a",
-        status: "shown",
-        shapes: [],
-      };
-      const shown = open({ detail });
-      await update(element, { layers: shown });
-      get("feature-card-detail").click();
-      expect(shown.hideDetail).toHaveBeenCalledOnce();
-      expect(shown.showDetail).not.toHaveBeenCalled();
-    });
-
-    it.each([
-      ["feature", { featureId: "other" }],
-      ["layer", { layerId: "other" }],
-    ])("ignores the affected area of another %s", async (_name, other) => {
-      await mount({
-        layers: open({
-          detail: {
-            layerId: SAMPLE_ALERT_LAYER.id,
-            featureId: "a",
-            status: "loading",
-            shapes: [],
-            ...other,
-          },
-        }),
-      });
-
-      expect(get("feature-card-detail").hasAttribute("aria-busy")).toBe(false);
-    });
-
-    it("is not drawn for a layer whose features have no card", async () => {
-      await mount({
-        layers: open({
-          selected: {
-            layer: layerOf(SAMPLE_TILE_LAYER),
-            feature: samplePoint("a"),
-          },
-        }),
-      });
-      expect(byTestId("feature-card")).toBeNull();
-    });
-
-    it("is a fresh element once it has been closed, so nothing of the earlier card is kept", async () => {
-      const element = await mount({ layers: open() });
-      const card = () => document.querySelector("article")?.parentElement;
-      const first = card();
-      await update(element, {
-        layers: layersState([layerOf(SAMPLE_ALERT_LAYER)]),
-      });
-      await update(element, { layers: open() });
-
-      expect(card()).not.toBe(first);
-    });
-  });
-
-  describe("the list of features found together", () => {
-    const found = (choices: readonly SelectedFeature[] = [alert, gauge]) =>
-      layersState([layerOf(SAMPLE_ALERT_LAYER)], { choices });
-
-    it("opens the card of the row chosen, with focus and keeping the list to go back to", async () => {
-      const layers = found();
-      await mount({ layers });
-
-      all("feature-choices-row")[1]?.click();
-      all("feature-choices-row")[0]?.click();
-
-      expect(layers.select.mock.calls).toEqual([
-        [SAMPLE_IDENTIFY_LAYER.id, "b", { focus: true, keepChoices: true }],
-        [SAMPLE_ALERT_LAYER.id, "a", { focus: true, keepChoices: true }],
-      ]);
-    });
-
-    it("ignores a row that is no longer there", async () => {
-      const layers = found();
-      await mount({ layers });
-      const list = document.querySelector("[data-testid='feature-choices']")
-        ?.parentElement as FeatureChoicesElement;
-
-      list.choose?.(9);
-
-      expect(layers.select).not.toHaveBeenCalled();
-    });
-
-    it("closes by clearing the selection of the first feature's layer, and of none without a feature", async () => {
-      const layers = found();
-      const element = await mount({ layers });
-      get("feature-choices-close").click();
-      expect(layers.select).toHaveBeenCalledExactlyOnceWith(
-        SAMPLE_ALERT_LAYER.id,
-        null,
-      );
-
-      const empty = found([]);
-      await update(element, { layers: empty });
-      get("feature-choices-close").click();
-      expect(empty.select).not.toHaveBeenCalled();
-    });
-
-    it("names each feature's layer from a key, and isolates each title", async () => {
-      const named = (name: string): SelectedFeature => ({
-        layer: layerOf({ ...SAMPLE_ALERT_LAYER, name }),
-        feature: samplePoint("a", { title: "Brand", level: "Green" }),
-      });
-      await mount({
-        messages: new FakeMessageCatalogue({
-          overrides: { "layer.fire-alerts.name": "Brandwaarskuwings" },
-        }),
-        layers: found([named("layer.fire-alerts.name"), named("Plain layer")]),
-      });
-
-      const rows = all("feature-choices-row");
-      expect(rows[0]).toHaveTextContent("Brandwaarskuwings");
-      expect(rows[1]).toHaveTextContent("Plain layer");
-      expect(rows[0]?.querySelector("bdi")).not.toBeNull();
-      expect(rows[0]?.querySelector("bdi")).not.toHaveAttribute("dir");
-    });
-  });
-
   describe("turning layers off", () => {
     const both = (more: Partial<DataLayers> = {}) =>
       layersState(
@@ -1135,147 +840,6 @@ describe("LayersSectionElement", () => {
       expect(get("catalogue-skipped")).toHaveTextContent(
         "3 layers could not be shown",
       );
-    });
-  });
-
-  describe("answering a tap", () => {
-    const tapped = (more: Partial<DataLayers> = {}) =>
-      layersState([layerOf(SAMPLE_ALERT_LAYER)], {
-        selected: alert,
-        focusPending: true,
-        ...more,
-      });
-    const scrolls = () => {
-      const spy = vi.fn();
-      Element.prototype.scrollIntoView = spy;
-      return spy;
-    };
-    afterEach(() => {
-      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
-    });
-
-    it("consumes it, then focuses the card's heading and scrolls to it, after the caller's own focus", async () => {
-      const scroll = scrolls();
-      const layers = tapped();
-      const element = await mount({ layers });
-      expect(layers.consumeFocus).not.toHaveBeenCalled();
-
-      element.answerTap();
-      element.heading?.focus();
-
-      expect(layers.consumeFocus).toHaveBeenCalledOnce();
-      await vi.waitFor(() => expect(get("feature-card-heading")).toHaveFocus());
-      expect(scroll.mock.instances).toEqual([get("feature-card-heading")]);
-      expect(scroll).toHaveBeenCalledWith({
-        block: "start",
-        behavior: "smooth",
-      });
-    });
-
-    it("scrolls at once for a person who prefers reduced motion", async () => {
-      const scroll = scrolls();
-      const element = await mount({ layers: tapped(), reducedMotion: true });
-
-      element.answerTap();
-
-      await vi.waitFor(() =>
-        expect(scroll).toHaveBeenCalledWith({
-          block: "start",
-          behavior: "auto",
-        }),
-      );
-    });
-
-    it("waits for a card it has not finished drawing", async () => {
-      const element = await mount({
-        layers: layersState([layerOf(SAMPLE_ALERT_LAYER)]),
-      });
-      element.layers = tapped();
-      element.answerTap();
-
-      await vi.waitFor(() => expect(get("feature-card-heading")).toHaveFocus());
-    });
-
-    it("focuses the list a tap found, and moves no map", async () => {
-      const map = new FakeMapAdapter();
-      const pan = vi.spyOn(map, "panBy");
-      const element = await mount({
-        layers: tapped({ selected: null, choices: [alert, gauge] }),
-        map,
-      });
-
-      element.answerTap();
-
-      await vi.waitFor(() =>
-        expect(get("feature-choices-heading")).toHaveFocus(),
-      );
-      expect(pan).not.toHaveBeenCalled();
-    });
-
-    it("pans a point the sheet would hide", async () => {
-      const map = new FakeMapAdapter();
-      map.setView({ center: { lat: 20, lng: 10 }, zoom: 5 });
-      const pan = vi.spyOn(map, "panBy");
-      const element = await mount({ layers: tapped(), map });
-
-      element.answerTap();
-
-      expect(pan).toHaveBeenCalledExactlyOnceWith(0, 150);
-    });
-
-    it.each([
-      ["no tap asks", tapped({ focusPending: false }), PHONE],
-      [
-        "the side panel has not said where it ends",
-        tapped(),
-        { ...PHONE, layout: "panel" } as const,
-      ],
-    ])("does nothing while %s", async (_name, layers, geometry) => {
-      const map = new FakeMapAdapter();
-      const pan = vi.spyOn(map, "panBy");
-      const element = await mount({ layers, geometry, map });
-
-      element.answerTap();
-      await element.updateComplete;
-
-      expect(layers.consumeFocus).not.toHaveBeenCalled();
-      expect(get("feature-card-heading")).not.toHaveFocus();
-      expect(pan).not.toHaveBeenCalled();
-    });
-
-    it("does nothing before it has been handed the layers", async () => {
-      const element = await mount();
-      expect(() => element.answerTap()).not.toThrow();
-    });
-
-    it("brings the card into view with the state that follows Show on map, and only that one", async () => {
-      const scroll = scrolls();
-      const before = layersState([
-        layerOf(SAMPLE_ALERT_LAYER, {
-          features: [alert.feature],
-          sorted: [alert.feature],
-          sortId: "newest",
-        }),
-      ]);
-      const element = await mount({ layers: before, reducedMotion: true });
-
-      all("layer-list-row")[0]?.click();
-      // The section draws again for a reason of its own first, as it does
-      // when a save answers: that is not the state that follows.
-      element.requestUpdate();
-      await element.updateComplete;
-      expect(scroll).not.toHaveBeenCalled();
-
-      await update(element, {
-        layers: layersState(before.layers, { selected: alert }),
-      });
-      expect(scroll.mock.instances).toEqual([get("feature-card-heading")]);
-      expect(scroll).toHaveBeenCalledWith({ block: "start", behavior: "auto" });
-
-      await update(element, {
-        layers: layersState(before.layers, { selected: alert }),
-      });
-      expect(scroll).toHaveBeenCalledOnce();
     });
   });
 

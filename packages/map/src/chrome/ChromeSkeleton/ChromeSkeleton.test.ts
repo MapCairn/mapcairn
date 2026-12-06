@@ -54,6 +54,16 @@ describe("chromeSkeletonHtml", () => {
     ).not.toBeNull();
   });
 
+  it("ignores the name of the Measure button an older host still gives", () => {
+    const withMeasure = {
+      ...COPY,
+      endStack: { ...COPY.endStack, measure: "Measure" },
+    };
+    const html = chromeSkeletonHtml({ copy: withMeasure });
+    expect(html).toBe(chromeSkeletonHtml({ copy: COPY }));
+    expect(html).not.toContain("Measure");
+  });
+
   it("always draws the Settings button, last in the main group after Locate me", () => {
     const skeleton = skeletonOf(chromeSkeletonHtml({ copy: COPY }));
     const labels = [

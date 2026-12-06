@@ -142,9 +142,9 @@ async function startDrawing(mounted: Mounted): Promise<HTMLElement> {
 async function drawTwoPoints(mounted: Mounted): Promise<void> {
   await startDrawing(mounted);
   mounted.adapter().simulateClick({ lat: 1, lng: 1 });
-  await says(mounted.element, "draw-status", "Polygon 1, 1 point");
+  await says(mounted.element, "draw-status", "Line 1, 1 point");
   mounted.adapter().simulateClick({ lat: 1, lng: 2 });
-  await says(mounted.element, "draw-status", "Polygon 1, 2 points");
+  await says(mounted.element, "draw-status", "Line 1, 2 points");
 }
 
 /** Draws a finished point, which is selected and has a handle. */
@@ -244,7 +244,7 @@ describe("the draw tool on a mounted map", () => {
     await startDrawing(mounted);
     const map = await region(mounted.element);
     expect(press(map, " ").defaultPrevented).toBe(true);
-    await says(mounted.element, "draw-status", "Polygon 1, 1 point");
+    await says(mounted.element, "draw-status", "Line 1, 1 point");
     press(map, "Escape");
     await says(mounted.element, "draw-status", "Nothing drawn yet");
     expect(mounted.element.querySelector(TOOLBAR)).not.toBeNull();
@@ -268,6 +268,30 @@ describe("the draw tool on a mounted map", () => {
     press(await testId(mounted.element, "draw-done"), "Escape");
     await gone(mounted.element, TOOLBAR);
     await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it("keeps focus in the toolbar when Escape from a point button deselects the point", async () => {
+    const mounted = await drawnMap({ tools: ["draw"] });
+    await startDrawing(mounted);
+    for (const lng of [1, 2, 3]) {
+      mounted.adapter().simulateClick({ lat: 1, lng });
+    }
+    await says(mounted.element, "draw-status", "Line 1, 3 points");
+    (await testId(mounted.element, "draw-done")).click();
+    (await testId(mounted.element, "draw-vertex-next")).click();
+    const add = await testId(mounted.element, "draw-vertex-insert");
+    add.focus();
+
+    press(add, "Escape");
+
+    await vi.waitFor(() =>
+      expect(
+        mounted.element.querySelector('[data-testid="draw-point-reason"]')
+          ?.textContent,
+      ).toBe("Select a point first"),
+    );
+    expect(document.activeElement).not.toBe(document.body);
+    expect(mounted.element.contains(document.activeElement)).toBe(true);
   });
 
   it("lists the draw keys in the map's instructions only while drawing", async () => {
@@ -317,7 +341,7 @@ describe("the draw tool on a mounted map", () => {
     (await button(mounted.element, "Settings")).click();
     await gone(mounted.element, TOOLBAR);
     press(await sheet(mounted.element), "Escape");
-    await says(mounted.element, "draw-status", "Polygon 1, 2 points");
+    await says(mounted.element, "draw-status", "Line 1, 2 points");
     await vi.waitFor(() =>
       expect(document.activeElement).toBe(
         mounted.element.querySelector('[data-testid="draw-shapes"]'),
@@ -342,7 +366,7 @@ describe("the draw tool on a mounted map", () => {
     );
     expect(content.querySelector("h3")?.textContent).toBe("Shapes");
     (await button(mounted.element, "Close")).click();
-    await says(mounted.element, "draw-status", "Polygon 1, 2 points");
+    await says(mounted.element, "draw-status", "Line 1, 2 points");
     await vi.waitFor(() =>
       expect(document.activeElement).toBe(
         mounted.element.querySelector('[data-testid="draw-shapes"]'),
@@ -871,7 +895,7 @@ describe("two maps with these tools", () => {
     ).toBeNull();
     await startDrawing(second);
     second.adapter().simulateClick({ lat: 1, lng: 1 });
-    await says(second.element, "draw-status", "Polygon 1, 1 point");
+    await says(second.element, "draw-status", "Line 1, 1 point");
     expect(first.element.querySelector(STATUS)).toBeNull();
     expect(first.element.querySelector(PANEL)).not.toBeNull();
   });

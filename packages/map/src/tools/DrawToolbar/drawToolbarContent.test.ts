@@ -61,7 +61,11 @@ describe("drawToolbarContent", () => {
       done: "Done",
       previousPoint: "Previous point",
       nextPoint: "Next point",
-      insertPoint: "Add point after this one at map centre",
+      insertPoint: "Add after this point, at the map centre",
+      insertPointLabel: "Add after",
+      selectPointFirst: "Select a point first",
+      atFewestPoints:
+        "This is the fewest points: a line needs two and an area three",
       removePoint: "Remove point",
       smallerRadius: "Smaller radius",
       largerRadius: "Larger radius",
@@ -70,7 +74,7 @@ describe("drawToolbarContent", () => {
         point: "Tap the map to place a point, or use Add point at map centre.",
         line: "Tap the map to add points, then Finish. Or use Add point at map centre.",
         polygon:
-          "Tap the map to add corners, then Finish. Or use Add point at map centre.",
+          "Tap the map to add the corners of the area, then Finish. Or use Add point at map centre.",
         circle:
           "Tap the centre, then a second point to set the radius. Or use Add point at map centre.",
       },

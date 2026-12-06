@@ -67,7 +67,7 @@ vi.mock("../chrome", async (importOriginal) => ({
 
 class FakeChrome extends HTMLElement {
   box: HTMLElement | null = document.createElement("div");
-  readonly focusPinCard = vi.fn();
+  readonly focusSheetTitle = vi.fn();
   readonly flush = vi.fn();
   get backgroundBox() {
     return this.box;
@@ -507,14 +507,14 @@ describe("createMountedChrome", () => {
     opener.remove();
   });
 
-  it("focuses the pin's card when a pin is dropped, and not for the first request of none", () => {
+  it("focuses the sheet's heading when a pin is dropped, and not for the first request of none", () => {
     const chrome = createMountedChrome(fixedOf(region(), controller()));
     const element = chrome.element as FakeChrome;
 
     chrome.update(liveOf({ pinFocusRequest: 0 }));
-    expect(element.focusPinCard).not.toHaveBeenCalled();
+    expect(element.focusSheetTitle).not.toHaveBeenCalled();
     chrome.update(liveOf({ pinFocusRequest: 1 }));
-    expect(element.focusPinCard).toHaveBeenCalledOnce();
+    expect(element.focusSheetTitle).toHaveBeenCalledOnce();
   });
 
   describe("the zoom announcement", () => {

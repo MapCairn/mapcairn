@@ -66,7 +66,10 @@ function invalid(message: string): never {
 }
 
 function isTool(name: unknown): name is MapTool {
-  return MAP_TOOLS.includes(name as MapTool) || (name as MapTool) in READ_AS;
+  return (
+    MAP_TOOLS.includes(name as MapTool) ||
+    (typeof name === "string" && Object.hasOwn(READ_AS, name))
+  );
 }
 
 function assertToolsNamed(tools: unknown): asserts tools is readonly unknown[] {
@@ -87,7 +90,7 @@ function assertToolsNamed(tools: unknown): asserts tools is readonly unknown[] {
  * The tools as the rest of the map reads them: a deprecated name is replaced by
  * the tool it is now, so nothing else sees an old name, and a tool named by both
  * spellings is one. A name given twice must be dropped by the caller first, so
- * each deprecated name warns once.
+ * each deprecated name warns once each time the map is drawn.
  */
 function withoutDeprecatedNames(
   tools: ReadonlySet<MapTool>,

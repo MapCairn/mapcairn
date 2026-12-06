@@ -101,6 +101,11 @@ export function createSurfaces() {
       }
     },
     escape: () => closeExplicitly(pressEscape()),
+    /** Goes from the pin card to the panel's Pin section, keeping the detent. */
+    leavePin: () => {
+      dispatch(openSheet("pin"));
+      dispatch(setDetent(panelDetent));
+    },
     openPanelAtHalf: () => {
       panelDetent = "half";
     },

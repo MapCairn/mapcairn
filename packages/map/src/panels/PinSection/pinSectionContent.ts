@@ -12,10 +12,8 @@ import {
   snapshotAt,
 } from "../../tools/PinCard/pinCardSession";
 
-/** What the pin card says, in the active language. */
+/** What the pin card says below the panel's title, in the active language. */
 export interface PinCardContent {
-  /** The card's heading. */
-  readonly heading: string;
   /** The label of the address lookup button. */
   readonly lookUp: string;
   /** The label the lookup button takes after a failure. */
@@ -44,38 +42,39 @@ export interface PinSectionContent {
   readonly title: string;
   /** The label of the button that drops a pin at the centre of the map. */
   readonly drop: string;
-  /** Shown beside the card while a pin is on the map. */
-  readonly note: string;
-  /** The words of the card. */
-  readonly card: PinCardContent;
+  /** The label of the button that shows the card of the pin on the map. */
+  readonly show: string;
 }
 
-/**
- * Every word of the Pin section and its card, looked up by key in the
- * catalogue. A `lookupNote` from the host replaces the catalogue's, and an
- * empty one stays empty, so a host that has nothing to say there says nothing.
- */
-export function pinSectionContent(
-  { t }: MessageCatalogue,
-  lookupNote?: string,
-): PinSectionContent {
+/** Every word of the Pin section, looked up by key in the catalogue. */
+export function pinSectionContent({ t }: MessageCatalogue): PinSectionContent {
   return {
     title: t("panels.pin.title", {}),
     drop: t("panels.pin.drop", {}),
-    note: t("panels.pin.note", {}),
-    card: {
-      heading: t("tools.pin.heading", {}),
-      lookUp: t("tools.pin.lookUp", {}),
-      tryAgain: t("tools.tryAgain", {}),
-      lookingUp: t("tools.pin.lookingUp", {}),
-      lookupFailed: t("tools.pin.lookupFailed", {}),
-      lookupNote: lookupNote ?? t("tools.pin.lookupNote", {}),
-      noAddress: t("tools.pin.noAddress", {}),
-      copy: t("tools.pin.copy", {}),
-      copied: t("tools.pin.copied", {}),
-      copyFailed: t("tools.pin.copyFailed", {}),
-      clear: t("tools.pin.clear", {}),
-    },
+    show: t("panels.pin.show", {}),
+  };
+}
+
+/**
+ * Every word of the pin card, looked up by key in the catalogue. A
+ * `lookupNote` from the host replaces the catalogue's, and an empty one stays
+ * empty, so a host that has nothing to say there says nothing.
+ */
+export function pinCardContent(
+  { t }: MessageCatalogue,
+  lookupNote?: string,
+): PinCardContent {
+  return {
+    lookUp: t("tools.pin.lookUp", {}),
+    tryAgain: t("tools.tryAgain", {}),
+    lookingUp: t("tools.pin.lookingUp", {}),
+    lookupFailed: t("tools.pin.lookupFailed", {}),
+    lookupNote: lookupNote ?? t("tools.pin.lookupNote", {}),
+    noAddress: t("tools.pin.noAddress", {}),
+    copy: t("tools.pin.copy", {}),
+    copied: t("tools.pin.copied", {}),
+    copyFailed: t("tools.pin.copyFailed", {}),
+    clear: t("tools.pin.clear", {}),
   };
 }
 

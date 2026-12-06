@@ -79,9 +79,7 @@ test.describe("right to left", () => {
       .getByTestId("layer-list-row")
       .filter({ hasText: "Australia" })
       .click();
-    await expect(page.getByTestId("feature-card-heading")).toHaveText(
-      "Australia",
-    );
+    await expect(page.getByTestId("sheet-title")).toHaveText("Australia");
     const outline = page.getByTestId("selection-marker");
     await expect(outline).toBeVisible();
     const clearOfPanel = async () => {

@@ -329,9 +329,9 @@ async function setMapKey(
  * The map key in the layout collision test (DESIGN.md, "Layout and slots").
  * With layers on, open and minimised, it shares the screen with no other
  * floating element in any chrome state, and stays inside the viewport. It
- * is either shown and clear, or it has given way (`data-crowded`, or the
- * credits are open) and is hidden and inert, never left under another
- * element.
+ * is either shown and clear, or it has given way (`data-crowded`, the
+ * credits are open, or the sheet or side panel is open) and is hidden and
+ * inert, never left under another element.
  */
 for (const viewport of MAP_KEY_VIEWPORTS) {
   test(
@@ -361,7 +361,9 @@ for (const viewport of MAP_KEY_VIEWPORTS) {
               (await mapPage.mapKeySlot.getAttribute("data-crowded")) ===
               "true";
             const shown = report.boxes.some((box) => box.name === "map-key");
-            if (state === "attribution open" || crowded) {
+            const panelOpen =
+              (await mapPage.sheet.getAttribute("data-state")) === "open";
+            if (state === "attribution open" || crowded || panelOpen) {
               expect(shown, context).toBe(false);
               await expect(mapPage.mapKey, context).toBeHidden();
             } else {

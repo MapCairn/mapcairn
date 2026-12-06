@@ -28,7 +28,7 @@ const p = (lng: number, lat: number) => ({ lat, lng });
 const SQUARE: DrawShape = {
   id: "shape-1",
   kind: "polygon",
-  label: "Polygon 1",
+  label: "Area 1",
   vertices: [p(0, 0), p(0.01, 0), p(0.01, 0.01), p(0, 0.01)],
   done: true,
 };
@@ -161,7 +161,7 @@ describe("announceDrawEvent", () => {
   it("announces points added with the running measure", () => {
     expect(
       english(say({ type: "vertex-added", shapeId: "shape-1", count: 4 })),
-    ).toMatch(/^Point 4 added to Polygon 1\. Area /);
+    ).toMatch(/^Point 4 added to Area 1\. Area /);
     const started = [{ ...LINE, vertices: [p(0, 0)], done: false }];
     expect(
       english(
@@ -172,7 +172,7 @@ describe("announceDrawEvent", () => {
 
   it("announces a finished shape with its measures", () => {
     expect(english(say({ type: "finished", shapeId: "shape-1" }))).toMatch(
-      /^Polygon 1 finished\. Area /,
+      /^Area 1 finished\. Area /,
     );
     expect(english(say({ type: "finished", shapeId: "shape-4" }))).toBe(
       "Point 1 added.",
@@ -196,11 +196,11 @@ describe("announceDrawEvent", () => {
 
   it("announces discarding, removing, inserting, deleting and clearing", () => {
     expect(english(say({ type: "discarded", kind: "polygon" }))).toBe(
-      "Discarded the unfinished polygon.",
+      "Discarded the unfinished area.",
     );
     expect(
       english(say({ type: "vertex-removed", shapeId: "shape-1", count: 3 })),
-    ).toBe("Point removed from Polygon 1. 3 points left.");
+    ).toBe("Point removed from Area 1. 3 points left.");
     expect(
       english(
         say({
@@ -210,9 +210,9 @@ describe("announceDrawEvent", () => {
           count: 5,
         }),
       ),
-    ).toBe("Point added to Polygon 1 as point 3 of 5.");
-    expect(english(say({ type: "deleted", label: "Polygon 1" }))).toBe(
-      "Deleted Polygon 1. Undo brings it back.",
+    ).toBe("Point added to Area 1 as point 3 of 5.");
+    expect(english(say({ type: "deleted", label: "Area 1" }))).toBe(
+      "Deleted Area 1. Undo brings it back.",
     );
     expect(english(say({ type: "cleared", count: 1 }))).toBe(
       "Deleted 1 shape.",
@@ -234,10 +234,10 @@ describe("announceDrawEvent", () => {
   it("announces selection", () => {
     expect(
       english(say({ type: "selected", shapeId: "shape-1", vertex: null })),
-    ).toBe("Polygon 1 selected. 4 points.");
+    ).toBe("Area 1 selected. 4 points.");
     expect(
       english(say({ type: "selected", shapeId: "shape-1", vertex: 1 })),
-    ).toBe("Point 2 of 4 selected in Polygon 1.");
+    ).toBe("Point 2 of 4 selected in Area 1.");
     expect(
       english(say({ type: "selected", shapeId: "shape-4", vertex: null })),
     ).toBe("Point 1 selected.");
@@ -275,7 +275,7 @@ describe("announceDrawEvent", () => {
     });
     expect(
       english(announceDrawEvent(state.lastEvent, state.shapes, "metric")),
-    ).toBe("Point 1 added to Polygon 1.");
+    ).toBe("Point 1 added to Line 1.");
   });
 });
 
@@ -469,7 +469,7 @@ describe("draw messages as keys and parameters", () => {
       ),
     ).toEqual({
       key: "draw.vertexRemoved",
-      params: { label: "Polygon 1", count: 3 },
+      params: { label: "Area 1", count: 3 },
     });
     expect(hintFor("line")).toEqual({ key: "draw.hint.line", params: {} });
   });

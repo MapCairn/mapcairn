@@ -14,9 +14,11 @@ const TABBABLE = [
   '[tabindex]:not([tabindex="-1"]):not([data-focus-sentinel])',
 ].join(", ");
 
-/** The controls in the sheet that Tab can reach, in order. */
+/** The controls in the sheet that Tab can reach, in order. One in content that is hidden is not among them. */
 export function tabbableIn(container: HTMLElement): HTMLElement[] {
-  return [...container.querySelectorAll<HTMLElement>(TABBABLE)];
+  return [...container.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    (control) => control.closest("[hidden]") === null,
+  );
 }
 
 /**

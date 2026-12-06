@@ -17,12 +17,14 @@ export interface PrivateElementTags {
   readonly export: string;
   readonly featureCard: string;
   readonly featureChoices: string;
+  readonly found: string;
   readonly help: string;
   readonly layerItem: string;
   readonly layersSection: string;
   readonly mapKey: string;
   readonly overlays: string;
   readonly pin: string;
+  readonly pinCard: string;
   readonly placeSearch: string;
   readonly readout: string;
   readonly saveFeatures: string;
@@ -32,6 +34,7 @@ export interface PrivateElementTags {
   readonly shapes: string;
   readonly sheet: string;
   readonly sheetContent: string;
+  readonly sheetTakeover: string;
   readonly slider: string;
   readonly status: string;
   readonly switch: string;

@@ -151,6 +151,8 @@ export function createMapController({
       }
     }),
     clearPin: andSync(pin.clear),
+    showPin: andSync(pin.show),
+    leavePin: andSync(surfaces.leavePin),
 
     toggleDraw: andSync(drawing.toggle),
     openDraw: andSync(drawing.open),

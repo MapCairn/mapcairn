@@ -15,6 +15,7 @@ import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
 import { defineDateTimeControl } from "../layers/DateTimeControlElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
+import { defineFound } from "../layers/FoundElement";
 import { defineLayerItem } from "../layers/LayerItemElement";
 import { defineLayersSection } from "../layers/LayersSectionElement";
 import { defineMapKey } from "../layers/MapKeyElement";
@@ -23,10 +24,12 @@ import { defineTurnOffRow } from "../layers/TurnOffRowElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
+import { definePinCard } from "../panels/PinSection/PinCardElement";
 import { definePinSection } from "../panels/PinSection/PinSectionElement";
 import { defineSettingsSection } from "../panels/SettingsSection/SettingsSectionElement";
 import { defineShapesSection } from "../panels/ShapesSection/ShapesSectionElement";
 import { defineSheetContent } from "../panels/SheetContent/SheetContentElement";
+import { defineSheetTakeover } from "../panels/SheetTakeover/SheetTakeoverElement";
 import { defineDirectionsPanel } from "../tools/Directions/DirectionsPanelElement";
 import { defineDirectionsResult } from "../tools/Directions/DirectionsResultElement";
 import { defineDirectionsStops } from "../tools/Directions/DirectionsStopsElement";
@@ -56,12 +59,14 @@ export function definePrivateElements(): PrivateElementTags {
     export: defineExportSection(),
     featureCard: defineFeatureCard(),
     featureChoices: defineFeatureChoices(),
+    found: defineFound(),
     help: defineHelpSection(),
     layerItem: defineLayerItem(),
     layersSection: defineLayersSection(),
     mapKey: defineMapKey(),
     overlays: defineOverlays(),
     pin: definePinSection(),
+    pinCard: definePinCard(),
     placeSearch: definePlaceSearch(),
     readout: defineReadout(),
     saveFeatures: defineSaveFeatures(),
@@ -71,6 +76,7 @@ export function definePrivateElements(): PrivateElementTags {
     shapes: defineShapesSection(),
     sheet: defineSheet(),
     sheetContent: defineSheetContent(),
+    sheetTakeover: defineSheetTakeover(),
     slider: defineSlider(),
     status: defineStatusMessage(),
     switch: defineSwitch(),

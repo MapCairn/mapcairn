@@ -28,6 +28,7 @@ interface ToolbarProperties {
   readonly drawing?: boolean;
   readonly selected?: boolean;
   readonly vertexSelected?: boolean;
+  readonly canRemovePoint?: boolean;
   readonly canUndo?: boolean;
   readonly canRedo?: boolean;
   readonly groupKind?: DrawGroupKind;
@@ -66,6 +67,7 @@ function create(
   element.drawing = properties.drawing ?? false;
   element.selected = properties.selected ?? false;
   element.vertexSelected = properties.vertexSelected ?? false;
+  element.canRemovePoint = properties.canRemovePoint ?? true;
   element.canUndo = properties.canUndo ?? false;
   element.canRedo = properties.canRedo ?? false;
   element.groupKind = properties.groupKind ?? "none";
@@ -431,6 +433,7 @@ describe("the private draw toolbar element", () => {
       await mountToolbar({
         groupKind: "path",
         vertexSelected: true,
+        canRemovePoint: true,
         groupLabel: "Polygon 1, 3 points",
       });
 
@@ -439,7 +442,6 @@ describe("the private draw toolbar element", () => {
         "Delete shape",
         "Previous point",
         "Next point",
-        "Add point after this one at map centre",
         "Remove point",
       ]) {
         expect(button(name).className).toBe(
@@ -501,7 +503,7 @@ describe("the private draw toolbar element", () => {
         "Done",
         "Previous point",
         "Next point",
-        "Add point after this one at map centre",
+        "Add after this point, at the map centre",
         "Remove point",
       ]) {
         expect(() => fireEvent.click(button(name))).not.toThrow();
@@ -534,6 +536,7 @@ describe("the private draw toolbar element", () => {
           groupKind: "path",
           groupLabel: "Polygon 1, point 1 of 3",
           vertexSelected: true,
+          canRemovePoint: true,
         },
         { stepVertex, insertPoint, removePoint },
       );
@@ -552,7 +555,7 @@ describe("the private draw toolbar element", () => {
       expect(stepVertex).toHaveBeenLastCalledWith(-1);
       fireEvent.click(button("Next point"));
       expect(stepVertex).toHaveBeenLastCalledWith(1);
-      fireEvent.click(button("Add point after this one at map centre"));
+      fireEvent.click(button("Add after this point, at the map centre"));
       expect(insertPoint).toHaveBeenCalledTimes(1);
       fireEvent.click(button("Remove point"));
       expect(removePoint).toHaveBeenCalledTimes(1);
@@ -560,13 +563,13 @@ describe("the private draw toolbar element", () => {
       expect(button("Previous point").dataset.testid).toBe("draw-vertex-prev");
       expect(button("Next point").dataset.testid).toBe("draw-vertex-next");
       expect(
-        button("Add point after this one at map centre").dataset.testid,
+        button("Add after this point, at the map centre").dataset.testid,
       ).toBe("draw-vertex-insert");
       expect(button("Remove point").dataset.testid).toBe("draw-vertex-remove");
       expect(screen.queryByTestId("draw-radius-larger")).toBeNull();
     });
 
-    it("shows the add and remove point buttons only while a point is selected, and steps whatever is selected", async () => {
+    it("always draws the add after and remove buttons, disabled with a reason while no point is selected, and steps whatever is selected", async () => {
       const stepVertex = vi.fn();
       const insertPoint = vi.fn();
       const removePoint = vi.fn();
@@ -575,21 +578,54 @@ describe("the private draw toolbar element", () => {
         { stepVertex, insertPoint, removePoint },
       );
 
-      for (const name of [
-        "Add point after this one at map centre",
-        "Remove point",
-      ]) {
-        expect(screen.queryByRole("button", { name })).toBeNull();
+      const insert = button("Add after this point, at the map centre");
+      const remove = button("Remove point");
+      expect(insert.textContent?.trim()).toBe("Add after");
+      for (const control of [insert, remove]) {
+        expect(control.getAttribute("aria-disabled")).toBe("true");
+        const reason = screen.getByTestId("draw-point-reason");
+        expect(control.getAttribute("aria-describedby")).toBe(reason.id);
+        expect(reason.textContent).toBe("Select a point first");
+        fireEvent.click(control);
       }
+      expect(insertPoint).not.toHaveBeenCalled();
+      expect(removePoint).not.toHaveBeenCalled();
       fireEvent.click(button("Next point"));
       expect(stepVertex).toHaveBeenCalledWith(1);
 
       element.vertexSelected = true;
+      element.canRemovePoint = true;
       await settled(element);
-      expect(button("Remove point").hasAttribute("aria-disabled")).toBe(false);
-      fireEvent.click(button("Remove point"));
-      fireEvent.click(button("Add point after this one at map centre"));
+      expect(remove.hasAttribute("aria-disabled")).toBe(false);
+      expect(insert.hasAttribute("aria-disabled")).toBe(false);
+      expect(screen.queryByTestId("draw-point-reason")).toBeNull();
+      fireEvent.click(remove);
+      fireEvent.click(insert);
       expect(removePoint).toHaveBeenCalledTimes(1);
+      expect(insertPoint).toHaveBeenCalledTimes(1);
+    });
+
+    it("disables remove, with the reason, when the shape has the fewest points it can keep, and add after still works", async () => {
+      const insertPoint = vi.fn();
+      const removePoint = vi.fn();
+      await mountToolbar(
+        {
+          groupKind: "path",
+          groupLabel: "Area 1, point 1 of 3",
+          vertexSelected: true,
+          canRemovePoint: false,
+        },
+        { insertPoint, removePoint },
+      );
+
+      const remove = button("Remove point");
+      expect(remove.getAttribute("aria-disabled")).toBe("true");
+      expect(screen.getByTestId("draw-point-reason").textContent).toContain(
+        "fewest points",
+      );
+      fireEvent.click(remove);
+      fireEvent.click(button("Add after this point, at the map centre"));
+      expect(removePoint).not.toHaveBeenCalled();
       expect(insertPoint).toHaveBeenCalledTimes(1);
     });
 
@@ -640,7 +676,7 @@ describe("the private draw toolbar element", () => {
     it("is the hint of the chosen kind, and follows it", async () => {
       const element = await mountToolbar({ mode: "polygon" });
       expect(
-        screen.getByText(/Tap the map to add corners, then Finish/),
+        screen.getByText(/add the corners of the area, then Finish/),
       ).toBeTruthy();
 
       element.mode = "circle";
@@ -655,7 +691,7 @@ describe("the private draw toolbar element", () => {
       element.drawing = true;
       await settled(element);
       expect(screen.queryByText(/Drag a point to move it/)).toBeNull();
-      expect(screen.getByText(/Tap the map to add corners/)).toBeTruthy();
+      expect(screen.getByText(/add the corners of the area/)).toBeTruthy();
     });
   });
 

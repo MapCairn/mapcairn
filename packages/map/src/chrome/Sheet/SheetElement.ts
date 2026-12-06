@@ -25,6 +25,10 @@ import {
   defineSheetContent,
   type SheetContentElement,
 } from "../../panels/SheetContent/SheetContentElement";
+import {
+  defineSheetTakeover,
+  type SheetTakeoverElement,
+} from "../../panels/SheetTakeover/SheetTakeoverElement";
 import { elementHost as directionsHost } from "../../tools/Directions/Directions.css";
 import {
   type DirectionsPanelElement,
@@ -68,6 +72,12 @@ interface Drag {
   samples: Sample[];
 }
 
+/** Where focus and the content's scroll were, to put back when the content returns. */
+interface Place {
+  readonly focus: Element | null;
+  readonly scrollTop: number;
+}
+
 /** The brand node and the row it sits in, kept as one key while both stay the same. */
 interface BrandPlacement {
   readonly node: HTMLElement;
@@ -102,6 +112,12 @@ interface BrandPlacement {
  * both layouts (its role and `data-layout` change) so content stays mounted
  * across a rotation. The detent heights take no bottom safe-area inset; the
  * content pads for it.
+ *
+ * It has one heading and one Close. What replaces the content for a while
+ * (`body.takeover`) is drawn under its own title while the content stays,
+ * hidden. When what is shown changes and focus was in the sheet or nowhere,
+ * focus moves to the heading; going back to the content puts focus and scroll
+ * where they were.
  *
  * What it published, the animation frame, the observers and the brand's place
  * are let go when it leaves the page and when what they watch is replaced.
@@ -144,7 +160,8 @@ export class SheetElement extends PrivateElement {
   declare messages: MessageCatalogue | null;
   /**
    * The host's decorative brand container. It is drawn in a row above the
-   * title while it holds something to see, and the element never fills it.
+   * side panel's title while it holds something to see, and the element never
+   * fills it. The bottom sheet has no room for it.
    */
   declare brand: HTMLElement | undefined;
   /** What the sheet holds below its title, or null while it holds nothing. */
@@ -194,6 +211,12 @@ export class SheetElement extends PrivateElement {
   #wasOpen = false;
   #announcedDetent: SheetDetent | null = null;
   #notedSection: SheetSection | undefined;
+  /** The key of what last replaced the content, undefined while the content showed. */
+  #shownKey: string | undefined;
+  /** Where focus and scroll were just before this draw. */
+  #held: Place = { focus: null, scrollTop: 0 };
+  /** Where they were in the content when something replaced it. */
+  #left: Place | null = null;
 
   constructor() {
     super();
@@ -211,12 +234,9 @@ export class SheetElement extends PrivateElement {
     this.body = null;
   }
 
-  /**
-   * Moves focus to the pin's card once it has drawn, so a newly dropped pin is
-   * read. It comes after the title took focus as the sheet opened.
-   */
-  focusCard(): void {
-    this.#composed.get<SheetContentElement>("content")?.focusCard();
+  /** Moves focus to the heading, so what the sheet now shows is read. */
+  focusTitle(): void {
+    this.#surface?.querySelector<HTMLElement>(`.${styles.title}`)?.focus();
   }
 
   override connectedCallback(): void {
@@ -262,6 +282,20 @@ export class SheetElement extends PrivateElement {
     return `${this.idPrefix}-title`;
   }
 
+  get #scroller(): HTMLElement | null {
+    return (
+      this.#surface?.querySelector<HTMLElement>(`.${styles.content}`) ?? null
+    );
+  }
+
+  /** Notes where focus and scroll are before the draw that may replace the content. */
+  protected override willUpdate(): void {
+    this.#held = {
+      focus: this.ownerDocument.activeElement,
+      scrollTop: this.#scroller?.scrollTop ?? 0,
+    };
+  }
+
   protected override render(): unknown {
     const { words } = this;
     if (words === null) {
@@ -299,11 +333,13 @@ export class SheetElement extends PrivateElement {
     >${isSheet ? this.#handle(words) : nothing}${this.#brandRow()}<h2
       id=${this.#titleId}
       tabindex="-1"
+      data-testid="sheet-title"
       class=${styles.title}
-    >${this.heading}</h2>${iconButtonTemplate({
+    ><bdi>${this.heading}</bdi></h2>${iconButtonTemplate({
       label: words.close,
       icon: X_ICON,
       size: "compact",
+      testId: "sheet-close",
       className: styles.close,
       onClick: () => this.onClose?.(),
     })}</div><div class=${styles.content}>${body}</div>${modal ? this.#sentinel("end") : nothing}</div>`;
@@ -335,14 +371,15 @@ export class SheetElement extends PrivateElement {
   }
 
   /**
-   * The host's decorative brand in a row above the title, or nothing while the
-   * host has put nothing in it, so no empty row is drawn. The row is
-   * `aria-hidden` and `inert`: the brand is decoration, so nothing in it can
-   * take focus.
+   * The host's decorative brand in a row above the side panel's title, or
+   * nothing in the bottom sheet and while the host has put nothing in it, so no
+   * empty row is drawn. The row is `aria-hidden` and `inert`: the brand is
+   * decoration, so nothing in it can take focus.
    */
   #brandRow(): unknown {
     const { brand } = this;
-    this.#brandShown = brand !== undefined && hasVisibleContent(brand);
+    this.#brandShown =
+      !this.#isSheet && brand !== undefined && hasVisibleContent(brand);
     if (!this.#brandShown) {
       return nothing;
     }
@@ -358,7 +395,23 @@ export class SheetElement extends PrivateElement {
     if (body === null || messages === null) {
       return nothing;
     }
-    return html`${this.#content(body, messages)}${this.#directionsPanel(body, messages)}`;
+    return html`${this.#takeover(body, messages)}${this.#content(body, messages)}${this.#directionsPanel(body, messages)}`;
+  }
+
+  #takeover(body: SheetBody, messages: MessageCatalogue): unknown {
+    if (body.takeover === undefined) {
+      return nothing;
+    }
+    const takeover = this.#composed.take<SheetTakeoverElement>(
+      "takeover",
+      defineSheetTakeover,
+    );
+    takeover.className = contentHost;
+    takeover.labelledBy = this.#titleId;
+    takeover.messages = messages;
+    takeover.announce = this.announce;
+    takeover.takeover = body.takeover;
+    return takeover;
   }
 
   #content(body: SheetBody, messages: MessageCatalogue): unknown {
@@ -370,6 +423,7 @@ export class SheetElement extends PrivateElement {
       defineSheetContent,
     );
     content.className = contentHost;
+    content.hidden = body.takeover !== undefined;
     content.idPrefix = `${this.idPrefix}-body`;
     content.messages = messages;
     content.announce = this.announce;
@@ -537,20 +591,23 @@ export class SheetElement extends PrivateElement {
   }
 
   /**
-   * Asks the content to bring a section into view, then moves focus to the
-   * heading as the sheet opens, in that order: the content notes where focus
-   * is as it is asked, and leaves the title its focus when the title took it
-   * since. After the sheet closes, once the page has drawn what that brought,
-   * focus goes back to where it came from.
+   * Follows what replaced the content, or the content's return, then asks the
+   * content to bring a new section into view, then moves focus to the heading
+   * as the sheet opens, in that order: the content notes where focus is as it
+   * is asked, and leaves the title its focus when the title took it since. A
+   * section asked for while the content is replaced waits for its return. A tap
+   * that found what replaced the content is answered with focus on the heading.
+   * After the sheet closes, once the page has drawn what that brought, focus
+   * goes back to where it came from.
    */
   #settleFocus(): void {
-    const content = this.#composed.get<SheetContentElement>("content");
-    const section = this.body?.content?.section;
-    const opened = section === this.#notedSection ? undefined : section;
-    this.#notedSection = section;
-    content?.arrive(opened);
+    this.#followTakeover();
+    this.#arriveAtSection();
+    this.#composed
+      .get<SheetTakeoverElement>("takeover")
+      ?.arrive(() => this.focusTitle());
     if (this.open && !this.#wasOpen) {
-      this.#surface?.querySelector<HTMLElement>(`.${styles.title}`)?.focus();
+      this.focusTitle();
     }
     if (!this.open && this.#wasOpen) {
       // After the commit that closed it, so a control that came back with the
@@ -563,6 +620,59 @@ export class SheetElement extends PrivateElement {
       });
     }
     this.#wasOpen = this.open;
+  }
+
+  /** Asks the content for a section it has not been asked for, while it shows. */
+  #arriveAtSection(): void {
+    if (this.body?.takeover !== undefined) {
+      return;
+    }
+    const section = this.body?.content?.section;
+    const opened = section === this.#notedSection ? undefined : section;
+    this.#notedSection = section;
+    this.#composed.get<SheetContentElement>("content")?.arrive(opened);
+  }
+
+  /**
+   * Starts what replaced the content at the top, keeping the place left in the
+   * content, and puts that place back with the content. Focus that was in the
+   * sheet, or nowhere, follows; focus elsewhere on the page is left alone.
+   */
+  #followTakeover(): void {
+    const shown = this.#shownKey;
+    const key = this.body?.takeover?.key;
+    this.#shownKey = key;
+    if (!this.open || !this.#wasOpen) {
+      this.#left = null;
+      return;
+    }
+    if (key === shown) {
+      return;
+    }
+    if (shown === undefined) {
+      this.#left = this.#held;
+    }
+    const left = key === undefined ? this.#left : null;
+    const scroller = this.#scroller;
+    if (scroller) {
+      scroller.scrollTop = left?.scrollTop ?? 0;
+    }
+    const { focus } = this.#held;
+    const free =
+      focus === this.ownerDocument.body || this.#surface?.contains(focus);
+    if (!free) {
+      return;
+    }
+    const origin = left?.focus;
+    if (
+      origin instanceof HTMLElement &&
+      origin.isConnected &&
+      this.#composed.get<SheetContentElement>("content")?.contains(origin)
+    ) {
+      origin.focus({ preventScroll: true });
+    } else {
+      this.focusTitle();
+    }
   }
 
   /** Redraws the brand row when what the host put in its container changes. */
@@ -633,6 +743,8 @@ export class SheetElement extends PrivateElement {
     this.#wasOpen = false;
     this.#announcedDetent = null;
     this.#notedSection = undefined;
+    this.#shownKey = undefined;
+    this.#left = null;
     this.#placed([], () => true);
     this.#published([], () => true);
     this.#modalReported([], () => true);

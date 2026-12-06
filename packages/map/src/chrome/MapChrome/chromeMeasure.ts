@@ -59,8 +59,6 @@ export interface Measurements {
   readonly tourBottom: number | null;
   /** Bottom edge of the map key's slot before any lift, or null while it is empty. */
   readonly mapKeyBottom: number | null;
-  /** Height of the map key's slot as laid out, within its room cap. */
-  readonly mapKeyHeight: number;
   /**
    * How much of the bottom-centre slot's height its status messages take, each
    * counted from its top to the next child's top (or the slot's end), so the
@@ -310,7 +308,6 @@ export function measure(
     tourBottom: tour && tour.height > 0 ? tour.top + tour.height : null,
     mapKeyBottom:
       mapKey && mapKey.height > 0 ? mapKey.top + mapKey.height : null,
-    mapKeyHeight: mapKey?.height ?? 0,
     ...statusOf(slots.get("bottom-centre")),
   };
 }

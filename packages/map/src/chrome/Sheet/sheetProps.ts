@@ -50,10 +50,9 @@ export interface SheetProps {
   readonly testId?: string;
   /**
    * The host's decorative brand container (a mark and name), shown in a row
-   * above the title while it holds something to see. It is `aria-hidden`, so
-   * the title stays the accessible name; pass nothing for no row. In the sheet
-   * layout the row is left out at the peek detent, where there is no room for
-   * it.
+   * above the side panel's title while it holds something to see. It is
+   * `aria-hidden`, so the title stays the accessible name; pass nothing for no
+   * row. The bottom sheet draws none.
    */
   readonly brand?: HTMLElement;
   /**

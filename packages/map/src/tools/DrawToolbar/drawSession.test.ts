@@ -63,9 +63,16 @@ interface Options {
   readonly services?: FakeServices;
   readonly inputs?: Partial<DrawSessionInputs>;
   readonly started?: boolean;
+  /** Leave the mode the session opens in (a line), instead of drawing areas. */
+  readonly openingMode?: boolean;
 }
 
-async function setup({ services, inputs, started = true }: Options = {}) {
+async function setup({
+  services,
+  inputs,
+  started = true,
+  openingMode = false,
+}: Options = {}) {
   const fakes = services ?? createFakeServices();
   const adapter = new FakeMapAdapter();
   await adapter.mount(new FakeMapHost(), OPTIONS);
@@ -99,6 +106,9 @@ async function setup({ services, inputs, started = true }: Options = {}) {
     ...inputs,
   });
   const stop = started ? session.start() : () => {};
+  if (started && !openingMode) {
+    session.setMode("polygon");
+  }
   const snap = () => session.getSnapshot();
   const shapes = () => snap().state.shapes;
   const draw = (points: readonly LatLng[]) => {
@@ -159,10 +169,10 @@ describe("createDrawSession", () => {
   });
 
   describe("reading it", () => {
-    it("starts empty in polygon mode with nothing to report", async () => {
-      const { snap } = await setup();
+    it("starts empty in line mode with nothing to report", async () => {
+      const { snap } = await setup({ openingMode: true });
       expect(snap().state.shapes).toEqual([]);
-      expect(snap().state.mode).toBe("polygon");
+      expect(snap().state.mode).toBe("line");
       expect(snap().hoveredHandle).toBeNull();
       expect(snap().feedback).toBeNull();
       expect(snap().importFeedback).toBeNull();
@@ -309,7 +319,7 @@ describe("createDrawSession", () => {
       expect(rig.shapes()).toEqual([]);
       expect(rig.snap().state.mode).toBe("line");
       await settle();
-      expect(rig.spoken.at(-1)?.text).toBe("Discarded the unfinished polygon.");
+      expect(rig.spoken.at(-1)?.text).toBe("Discarded the unfinished area.");
       rig.session.undo();
       expect(rig.shapes()[0]?.vertices).toHaveLength(2);
     });
@@ -330,7 +340,7 @@ describe("createDrawSession", () => {
       expect(rig.shapes()).toEqual([]);
       await settle();
       expect(rig.spoken).toEqual([
-        { text: "Discarded the unfinished polygon.", priority: "polite" },
+        { text: "Discarded the unfinished area.", priority: "polite" },
       ]);
     });
 
@@ -363,7 +373,7 @@ describe("createDrawSession", () => {
       expect(rig.shapes()[0]?.label).toBe("Veelhoek 1");
       rig.live.messages = rig.services.messages;
       rig.draw([p(3, 3)]);
-      expect(rig.shapes()[1]?.label).toBe("Polygon 2");
+      expect(rig.shapes()[1]?.label).toBe("Area 2");
     });
   });
 
@@ -801,7 +811,7 @@ describe("createDrawSession", () => {
       rig.draw(TRIANGLE);
       await settle();
       expect(rig.spoken.at(-1)).toEqual({
-        text: expect.stringMatching(/^Point 3 added to Polygon 1\. Area /),
+        text: expect.stringMatching(/^Point 3 added to Area 1\. Area /),
         priority: "polite",
       });
     });
@@ -812,7 +822,7 @@ describe("createDrawSession", () => {
       await settle();
       expect(rig.services.fakes.messages.calls).toContainEqual({
         key: "draw.vertexAddedTo",
-        params: { count: 3, label: "Polygon 1" },
+        params: { count: 3, label: "Area 1" },
       });
     });
 
@@ -836,7 +846,7 @@ describe("createDrawSession", () => {
       expect(rig.spoken).toEqual([]);
       await settle(1);
       expect(rig.spoken).toHaveLength(1);
-      expect(rig.spoken[0]?.text).toMatch(/^Point 1 of Polygon 1 moved\./);
+      expect(rig.spoken[0]?.text).toMatch(/^Point 1 of Area 1 moved\./);
     });
 
     it("lets a newer event replace one still waiting", async () => {
@@ -910,7 +920,7 @@ describe("createDrawSession", () => {
         started: false,
       });
       expect(rig.shapes()).toHaveLength(1);
-      expect(rig.shapes()[0]?.label).toBe("Polygon 1");
+      expect(rig.shapes()[0]?.label).toBe("Area 1");
       expect(read).toHaveBeenCalledTimes(1);
       await settle();
       expect(rig.spoken).toEqual([]);
@@ -1117,7 +1127,7 @@ describe("createDrawSession", () => {
         east: 2.35,
       });
       expect(rig.shapes().map((shape) => shape.label)).toEqual([
-        "Polygon 1",
+        "Area 1",
         "Point 1",
       ]);
       expect(rig.snap().importFeedback).toEqual({
@@ -1489,6 +1499,15 @@ describe("createDrawSession showPoints", () => {
       areaMetres: null,
       lengthMetres: null,
     });
+  });
+
+  it("drops the person's own unfinished line that is not yet valid, and keeps only the shown one", async () => {
+    const { session, shapes } = await setup();
+    session.setMode("line");
+    session.addPoint(p(3, 3));
+    session.showPoints("line", LINE.slice(0, 2));
+    expect(shapes()).toHaveLength(1);
+    expect(shapes()[0]?.vertices).toHaveLength(2);
   });
 
   it("shows two points of an area as an outline with a length and no area", async () => {

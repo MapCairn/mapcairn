@@ -6,7 +6,6 @@ import {
   type FileSaver,
   type FormatterRegistry,
   formatMessage,
-  hasCard,
   type LayerFeature,
   type MessageCatalogue,
 } from "@mapcairn/core";
@@ -14,7 +13,6 @@ import {
   html,
   nothing,
   type PropertyDeclarations,
-  type PropertyValues,
   type TemplateResult,
 } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -39,43 +37,20 @@ import {
   type CatalogueStatusElement,
   defineCatalogueStatus,
 } from "./CatalogueStatusElement";
-import type { CardHeadingLevel } from "./cardHeadingTemplate";
 import { catalogueWords } from "./catalogueStatusView";
 import { hidesSection } from "./catalogueView";
 import type { DataLayers } from "./dataLayers";
-import {
-  defineFeatureCard,
-  type FeatureCardElement,
-} from "./FeatureCardElement";
-import {
-  defineFeatureChoices,
-  type FeatureChoicesElement,
-} from "./FeatureChoicesElement";
-import { type FeatureCardView, featureCardView } from "./featureCardView";
-import { featureChoicesView } from "./featureChoicesView";
 import { defineLayerItem, type LayerItemElement } from "./LayerItemElement";
 import * as styles from "./Layers.css";
-import {
-  changeLayerDay,
-  saveLayerFeatures,
-  showingFeature,
-} from "./layerActions";
+import { changeLayerDay, saveLayerFeatures, showFeature } from "./layerActions";
 import { LayerRow } from "./layerRow";
 import {
   type LayerGroup,
   type LayersSectionContent,
   layersSectionContent,
 } from "./layersSectionContent";
-import type { DataLayerState, SelectedFeature } from "./layerTypes";
-import { featurePosition } from "./mapFeatures";
-import {
-  type RevealGeometry,
-  type RevealMap,
-  revealPoint,
-  scrollToTop,
-  showFeatureOnMap,
-  tappedCard,
-} from "./reveal";
+import type { DataLayerState } from "./layerTypes";
+import type { RevealGeometry, RevealMap } from "./reveal";
 import { defineTurnOffRow, type TurnOffRowElement } from "./TurnOffRowElement";
 import {
   type TurnOffRowView,
@@ -101,14 +76,15 @@ interface Drawing {
  * entirely from the layer definitions: a switch per layer with its data cost,
  * and while a layer is on, its status, controls, legend, disclaimer and the
  * list of what loaded. The open feature's card, or the list of what a tap
- * found, sits at the top. When the catalogue is loading, has failed, is empty
- * or skipped definitions, it says so (`CatalogueStatusElement`), and focus
- * comes to the section's heading when Try again has recovered. It draws
- * nothing for a host whose layers were there from the start and are none.
+ * found, replaces the panel's content (`FoundElement`), so neither is here.
+ * When the catalogue is loading, has failed, is empty or skipped definitions,
+ * it says so (`CatalogueStatusElement`), and focus comes to the section's
+ * heading when Try again has recovered. It draws nothing for a host whose
+ * layers were there from the start and are none.
  *
- * It composes the card, the list, the catalogue status, the turn-off rows and
- * one layer item in each `li`, each made once and kept while it is drawn, so
- * each keeps its focus and its state. It looks nothing up on the page: its
+ * It composes the catalogue status, the turn-off rows and one layer item in
+ * each `li`, each made once and kept while it is drawn, so each keeps its focus
+ * and its state. It looks nothing up on the page: its
  * parent hands it the layers state, the words, the map to move, where the
  * chrome is and how to announce. It keeps, for each item, whether its list
  * shows every row and what its last save said (`LayerRow`).
@@ -139,10 +115,8 @@ export class LayersSectionElement extends SectionElement {
   /** The line above the layers, in place of the catalogue's; an empty one leaves it out. */
   declare intro: string | undefined;
 
-  /** The map "Show on map" and a tap move, or null where there is none, as in a guide. */
+  /** The map "Show on map" moves, or null where there is none, as in a guide. */
   map: RevealMap | null = null;
-  /** Whether the person prefers reduced motion, read when the section scrolls. */
-  reducedMotion = false;
   /** Says what happened, through the page's one live region. */
   announce: Announce | undefined = undefined;
   /** Writes a layer's saved features to a file. */
@@ -160,8 +134,6 @@ export class LayersSectionElement extends SectionElement {
   /** The view each composed element was last handed, so equal inputs do not draw it again. */
   readonly #views = new WeakMap<PrivateElement, ReturnType<typeof memoLast>>();
   #itemCount = 0;
-  /** Whether "Show on map" waits for the next layers state, to bring its card into view. */
-  #showsCard = false;
 
   constructor() {
     super();
@@ -178,60 +150,11 @@ export class LayersSectionElement extends SectionElement {
     this.intro = undefined;
   }
 
-  /**
-   * Answers a tap on the map that selected a point or found several features
-   * (`layers.focusPending`): moves focus to the card or the list and scrolls
-   * to it, and pans so the sheet or side panel does not hide the point (one
-   * that shows stays where it is). It is acted on once, and waits for the side
-   * panel to say where it ends.
-   *
-   * The parent calls this after its own work for the same change is done, not
-   * the element from its render: a sheet that opens for the tap focuses the
-   * section's heading as it opens, and the card must take focus after that.
-   * Focus moves once the section has drawn, in a microtask, and the scroll is
-   * the last one asked for, so it is not cut short.
-   */
-  answerTap(): void {
-    const { layers } = this;
-    if (layers === null) {
-      return;
-    }
-    const asked = tappedCard(layers, this.geometry);
-    if (asked === null) {
-      return;
-    }
-    layers.consumeFocus();
-    void this.updateComplete.then(() => {
-      const heading = this.#headingOf(asked);
-      heading?.focus({ preventScroll: true });
-      scrollToTop(heading, this.reducedMotion);
-    });
-    const position = layers.selected
-      ? featurePosition(layers.selected.feature)
-      : null;
-    if (this.map && position) {
-      revealPoint(this.map, position, this.geometry);
-    }
-  }
-
   /** Resolves when this and everything it composes have drawn. */
   protected override async getUpdateComplete(): Promise<boolean> {
     const done = await super.getUpdateComplete();
     await this.#composed.settled();
     return done;
-  }
-
-  /**
-   * "Show on map" lowers the sheet to a detent that shows the map as well as
-   * the card, but the card sits above wherever the list was scrolled to.
-   */
-  protected override updated(changed: PropertyValues): void {
-    if (this.#showsCard && changed.has("layers")) {
-      this.#showsCard = false;
-      void this.updateComplete.then(() =>
-        scrollToTop(this.#headingOf("card"), this.reducedMotion),
-      );
-    }
   }
 
   protected override render(): unknown {
@@ -275,7 +198,7 @@ export class LayersSectionElement extends SectionElement {
       key: group.key,
       template: this.#group(drawing, group, level),
     }));
-    return html`${this.#found(drawing, level as CardHeadingLevel)}${
+    return html`${
       content.intro === null
         ? nothing
         : html`<p class=${styles.intro}>${content.intro}</p>`
@@ -316,98 +239,6 @@ export class LayersSectionElement extends SectionElement {
       this.#views.set(element, memo);
     }
     return memo(inputs, make) as View;
-  }
-
-  /** What sits at the top: the open feature's card, else the list a tap found. */
-  #found(drawing: Drawing, level: CardHeadingLevel): unknown {
-    const { selected, choices } = drawing.layers;
-    if (selected) {
-      return this.#card(drawing, selected, level);
-    }
-    return choices ? this.#choices(drawing, choices, level) : nothing;
-  }
-
-  #card(
-    { layers, messages }: Drawing,
-    selected: SelectedFeature,
-    level: CardHeadingLevel,
-  ): unknown {
-    const { definition } = selected.layer;
-    const { feature } = selected;
-    if (!hasCard(definition)) {
-      return nothing;
-    }
-    const detail =
-      layers.detail?.layerId === definition.id &&
-      layers.detail.featureId === feature.id
-        ? layers.detail
-        : null;
-    const hasChoices = Boolean(layers.choices);
-    const { formatters } = this;
-    const { now } = layers;
-    const card = this.#take<FeatureCardElement>("card", defineFeatureCard);
-    const view = this.#view(
-      card,
-      [definition, feature, formatters, messages, now, detail, hasChoices],
-      () =>
-        featureCardView({
-          definition,
-          feature,
-          formatters,
-          messages,
-          now,
-          detail,
-          hasChoices,
-        }) as FeatureCardView,
-    );
-    card.headingId = `${this.headingId}-card`;
-    card.headingLevel = level;
-    card.view = view;
-    card.close = () => {
-      layers.hideDetail();
-      layers.select(definition.id, null);
-    };
-    card.back = () => layers.backToChoices({ focus: true });
-    card.showOnMap = () => this.#show(definition.id, feature);
-    card.toggleDetail = () =>
-      view.detail?.shown
-        ? layers.hideDetail()
-        : layers.showDetail(definition.id, feature.id);
-    return card;
-  }
-
-  #choices(
-    { layers, messages }: Drawing,
-    choices: readonly SelectedFeature[],
-    level: CardHeadingLevel,
-  ): FeatureChoicesElement {
-    const { formatters } = this;
-    const { now } = layers;
-    const list = this.#take<FeatureChoicesElement>(
-      "choices",
-      defineFeatureChoices,
-    );
-    list.headingId = `${this.headingId}-choices`;
-    list.headingLevel = level;
-    list.view = this.#view(list, [choices, formatters, messages, now], () =>
-      featureChoicesView({ choices, formatters, messages, now: now() }),
-    );
-    list.close = () => {
-      const [first] = choices;
-      if (first) {
-        layers.select(first.layer.definition.id, null);
-      }
-    };
-    list.choose = (index) => {
-      const chosen = choices[index];
-      if (chosen) {
-        layers.select(chosen.layer.definition.id, chosen.feature.id, {
-          focus: true,
-          keepChoices: true,
-        });
-      }
-    };
-    return list;
   }
 
   /** Stays drawn while it says nothing, so it knows Try again had focus when it goes. */
@@ -602,30 +433,22 @@ export class LayersSectionElement extends SectionElement {
 
   /** Shows a feature: opens its card, moves the map to it and says so. */
   #show(layerId: string, feature: LayerFeature): void {
-    const { layers, messages, map } = this;
+    const { layers, messages, map, geometry, formatters, announce } = this;
     if (layers === null || messages === null) {
       return;
     }
-    this.#showsCard = true;
-    layers.select(layerId, feature.id);
-    if (map) {
-      showFeatureOnMap(map, feature, this.geometry);
-    }
-    this.announce?.(
-      showingFeature(
-        layers.layers.find((layer) => layer.definition.id === layerId),
-        feature,
-        { formatters: this.formatters, messages, now: layers.now() },
-      ),
-      { priority: "polite" },
-    );
-    this.onShowOnMap?.();
-  }
-
-  #headingOf(key: "card" | "choices"): HTMLHeadingElement | null {
-    return (
-      this.#composed.get<FeatureCardElement | FeatureChoicesElement>(key)
-        ?.heading ?? null
+    showFeature(
+      {
+        layers,
+        messages,
+        map,
+        geometry,
+        formatters,
+        announce,
+        onShowOnMap: this.onShowOnMap,
+      },
+      layerId,
+      feature,
     );
   }
 }

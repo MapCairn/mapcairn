@@ -4,6 +4,7 @@ import { FakeRoutingProvider } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MountMapError } from "./MountMapError";
 import { MAP_TOOLS, validateTools } from "./tools";
+import { validateOptions } from "./validate";
 
 const SEARCH = { search: () => Promise.resolve([]) } as never;
 const LOCATION = { locate: () => Promise.resolve({}) } as never;
@@ -123,6 +124,15 @@ describe("validateTools", () => {
     );
   });
 
+  it.each(["constructor", "toString", "__proto__", "hasOwnProperty"])(
+    "refuses %s, a name every object has",
+    (name) => {
+      expect(problem(() => validateTools([name], {}))).toContain(
+        `"${name}" is not a tool`,
+      );
+    },
+  );
+
   it("refuses the names the tools had before they were merged", () => {
     expect(problem(() => validateTools(["basemaps"], {}))).toContain(
       '"basemaps" is not a tool',
@@ -144,6 +154,43 @@ describe("validateTools", () => {
     expect(warn).toHaveBeenCalledWith(
       'tools: "locate" needs a location provider, so it is not shown. Pass services.location, or remove "locate" from tools.',
     );
+  });
+
+  it("warns, when options are validated, of one that has nowhere to show", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    validateOptions({ privacyHref: "/privacy", tools: ["draw"] });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toContain("privacyHref");
+  });
+
+  it("warns, when options are validated, of the deprecated tour", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    validateOptions({
+      tour: {
+        version: 1,
+        welcome: { heading: "h", text: "t", announcement: "a" },
+        ending: { heading: "h", text: "t" },
+        steps: [
+          {
+            id: "search",
+            heading: "h",
+            text: "t",
+            advance: { kind: "surface", surface: "search" },
+            target: "search",
+          },
+        ],
+      },
+    });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toContain("tour: the first-visit tour");
+  });
+
+  it("warns again each time options are validated again", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const options = { privacyHref: "/privacy", tools: ["draw" as const] };
+    validateOptions(options);
+    validateOptions(options);
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 
   it("keeps search and locate, quietly, with their providers", () => {

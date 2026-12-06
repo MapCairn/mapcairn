@@ -257,3 +257,6 @@ export const hint = style({
     "(max-height: 640px)": { display: "none" },
   },
 });
+
+/** Why a point button does nothing now. It takes a row of its own under the buttons. */
+export const reason = style([groupLabel, { flexBasis: "100%" }]);

@@ -77,34 +77,6 @@ describe("fitPadding", () => {
       }),
     ).toEqual({ top: 88, right: 80, bottom: 32, left: 32 });
   });
-
-  it("keeps a fitted result above the shown map key", () => {
-    expect(fitPadding({ ...DESKTOP, mapKeyClearance: 240 })).toEqual({
-      top: 88,
-      right: 80,
-      bottom: 272,
-      left: 444,
-    });
-  });
-});
-
-describe("fitPadding with a map key", () => {
-  it("leaves the key out where clearing it would leave too little map", () => {
-    // 720 - 88 at the top leaves 632; a key reaching 560 up would leave 40.
-    expect(fitPadding({ ...DESKTOP, mapKeyClearance: 560 })).toEqual(
-      fitPadding(DESKTOP),
-    );
-  });
-
-  it("keeps clear of the key while the map left is twice the reveal clearance", () => {
-    const clearance = 720 - 88 - 2 * REVEAL_CLEARANCE - 32;
-    expect(fitPadding({ ...DESKTOP, mapKeyClearance: clearance }).bottom).toBe(
-      clearance + 32,
-    );
-    expect(
-      fitPadding({ ...DESKTOP, mapKeyClearance: clearance + 1 }).bottom,
-    ).toBe(32);
-  });
 });
 
 describe("coveredPadding", () => {
@@ -327,10 +299,9 @@ describe("showFeatureOnMap", () => {
   const point = samplePoint("a", {}, [10, 20]);
   const area = sampleArea("zone", {}, [2.35, 48.85], 2);
 
-  it("fits a shape whole, clear of the sheet, the search pill, the end stack and the map key", () => {
+  it("fits a shape whole, clear of the sheet, the search pill and the end stack", () => {
     const { map, fit } = spies();
-    const keyed = { ...geometry, mapKeyClearance: 340 };
-    showFeatureOnMap(map, area, keyed);
+    showFeatureOnMap(map, area, geometry);
     expect(fit).toHaveBeenCalledTimes(1);
     expect(fit.mock.calls[0]?.[0]).toEqual({
       west: expect.closeTo(0.35),
@@ -338,7 +309,7 @@ describe("showFeatureOnMap", () => {
       south: expect.any(Number),
       north: expect.any(Number),
     });
-    expect(fit.mock.calls[0]?.[1]).toEqual({ padding: fitPadding(keyed) });
+    expect(fit.mock.calls[0]?.[1]).toEqual({ padding: fitPadding(geometry) });
   });
 
   it("centres a point in what the sheet leaves free, from no closer than the regional zoom", () => {

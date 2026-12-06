@@ -448,6 +448,17 @@ export class MapPage {
     await expect(this.drawToolbar).toBeVisible();
   }
 
+  /** Starts drawing, which opens on Line, and switches to Area. */
+  async startDrawingAreas(): Promise<void> {
+    await this.startDrawing();
+    const area = this.drawToolbar
+      .getByTestId("draw-mode")
+      .getByRole("radio")
+      .nth(1);
+    await area.click();
+    await expect(area).toBeChecked();
+  }
+
   /**
    * Taps the map at points relative to its top-left, as a finger or a click
    * would. Each tap waits for the toolbar to say the point was added.

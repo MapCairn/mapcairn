@@ -107,7 +107,7 @@ describe("what a labelled map announces", () => {
     (await button(mounted.element, "Draw shapes")).click();
     await find(mounted.element, '[data-testid="draw-toolbar"]');
     mounted.adapter.simulateClick({ lat: 1, lng: 1 });
-    startsWithLabelOnce(await heard(mounted.element, "Polygon 1"));
+    startsWithLabelOnce(await heard(mounted.element, "Line 1"));
   });
 
   it("starts with the label when a layer is turned on", async () => {

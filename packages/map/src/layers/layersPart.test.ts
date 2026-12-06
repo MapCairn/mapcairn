@@ -13,13 +13,11 @@ function values(extra: Partial<LayersPartValues> = {}): LayersPartValues {
     layers: LAYERS,
     map: null,
     saver: new FakeFileSaver(),
-    reducedMotion: false,
     geometry: {
       layout: "sheet",
       viewport: { width: 400, height: 800 },
       panelEdge: null,
     },
-    mapKeyClearance: null,
     ...extra,
   };
 }
@@ -42,14 +40,5 @@ describe("the Layers part", () => {
     expect(layersPart(values({ online: undefined }))?.online).toBe(true);
     expect(layersPart(values({ online: true }))?.online).toBe(true);
     expect(layersPart(values({ online: false }))?.online).toBe(false);
-  });
-
-  it("carries the map key's reach with the chrome's geometry", () => {
-    expect(layersPart(values({ mapKeyClearance: 120 }))?.geometry).toEqual({
-      layout: "sheet",
-      viewport: { width: 400, height: 800 },
-      panelEdge: null,
-      mapKeyClearance: 120,
-    });
   });
 });

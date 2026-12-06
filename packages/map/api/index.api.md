@@ -51,6 +51,8 @@ export interface EndStackSkeletonCopy {
     readonly draw: string;
     readonly locate: string;
     readonly mapOptions: string;
+    // @deprecated
+    readonly measure?: string;
     readonly settings: string;
     readonly zoomControls: string;
     readonly zoomIn: string;
@@ -277,7 +279,7 @@ export interface MountNotes {
     readonly routing?: string;
 }
 
-// @public
+// @public @deprecated
 export interface MountTour {
     readonly ending: MountTourCard;
     readonly steps: readonly MountTourStep[];
@@ -287,13 +289,13 @@ export interface MountTour {
     };
 }
 
-// @public
+// @public @deprecated
 export interface MountTourCard {
     readonly heading: string;
     readonly text: string;
 }
 
-// @public
+// @public @deprecated
 export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
     readonly heading: string;
     readonly text: string;

@@ -21,10 +21,12 @@ export interface SheetContentProps {
   readonly basemapId: string;
   /** Called with the basemap id the user chose. */
   readonly onBasemapChange: (id: string) => void;
-  /** The pin on the map, drawn as a card in the Pin section. Without one the section has no card and no note. */
+  /** The pin on the map. With one, the Pin section offers to show its card. */
   readonly pin?: PinDetails;
   /** Drops a pin at the centre of the map. */
   readonly onDropPin: () => void;
+  /** Shows the card of the pin on the map, in place of the content. */
+  readonly onShowPin: () => void;
   /**
    * The section to bring into view, which also picks what the sheet holds:
    * Settings and Help for `settings` and `help`, and Basemap, Pin, Layers,
