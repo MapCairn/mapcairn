@@ -37,6 +37,7 @@ Review the opened pull request before it merges, and fix what is real. A review 
 - Reading the head: never check the branch out in the main working tree. Run `git fetch <origin-or-upstream> pull/<n>/head`, note `git rev-parse FETCH_HEAD`, and read a file with `git show FETCH_HEAD:<path>`. The next fetch overwrites `FETCH_HEAD`, so when one may have run, read by the noted SHA (`git show <sha>:<path>`).
 - Checklist: does it solve the issue; is there a test that failed first and still means something; behaviour on the keyboard and for a screen reader; no id, kind or provider switched on in code; package boundaries respected; docs match the behaviour; copy in British English; nothing sent over the network that `PRIVACY.md` does not mention; no secrets, no identifying data, no dependency added without need; the description's claims about checks are true (`gh pr checks`); for a changed `packages/*/api` report, the public API steps below.
 - Misses that reviews keep finding, so look for them first: a stale sentence about the old behaviour left in another document (grep every document); a test that cannot fail without the fix (run it against the unfixed code, or reason from the diff that it would fail; `review-tests`, or the `test-reviewer` agent, is the full method); a vacuous assertion (state checked before the action); a documented claim the code does not back; a rule in a TSDoc or comment that nothing enforces; no adversarial input tests for code that parses hostile data (oversized numbers, missing properties, reserved names, duplicates).
+- A pull request that raises a size ceiling (`SIZE_CEILINGS` or `BUNDLE_CEILINGS` in `scripts/release/packCheck.mjs`, or the ceilings in `scripts/release/consumerCheck.mjs`) gets a `lean-reviewer` pass (`delete-first`) before it merges, asking whether the growth can be lazy-loaded or deleted.
 - Other open pull requests: the caller gives the reviewer the list of open pull requests so it can say which files are likely to conflict.
 - Report only findings with a file, a line and a fix, most serious first (blocking, should fix, minor). Leave out style preferences and anything the lint enforces, and say what you could not check. "No findings" is a valid result.
 - Author: apply fixes as new commits, push, and re-run the affected checks. Leave a short comment on the pull request saying what the review found and what changed. A finding you decline gets a one-line reason.
@@ -63,7 +64,13 @@ Report each as `path:line - change, class, what disagrees`, with the other findi
 gh pr checks <n>
 ```
 
-Poll with that one-shot command, with a short sleep between polls. Do not leave `gh pr checks --watch` or any other background watcher running: a running watcher is background work of yours, so you cannot hand in your report while it runs. Report when CI on the final head is green or has failed, or has not started after the approval wait described below.
+`gh pr checks <n>` is a one-shot read: it exits 0 when every check passed, 8 while one is pending and 1 on a failure. To wait, start a loop in the background (the tool's background option), with a long interval, once the first checks are listed (before that it reports none and exits 1):
+
+```bash
+until gh pr checks <n> --required; [ $? -ne 8 ]; do sleep 120; done
+```
+
+`gh run watch <run-id> --exit-status` does the same for one run. Read the loop's output only when it finishes, then read `gh pr checks <n>` once more for the final state. Do not poll in the foreground, and do not hand in your report while a loop or watcher is still running: it is background work of yours, so stop it first. Report when CI on the final head is green or has failed, or has not started after the approval wait described below.
 
 The `build` and `e2e` checks are required. A first-time contributor's workflows can wait for a maintainer to approve them, so the checks may never progress: report that and stop instead of waiting. If a check fails, read its log (`gh run view <run-id> --log-failed`), fix the cause in a new commit, and push. Do not retry a failing run blindly, weaken an assertion, or exclude code from coverage. A genuinely flaky test gets an issue; one re-run is fine, a pattern of re-runs is not. A timeout that passes when its spec runs alone is a load flake: report it as `pick-up-issue` section 5 says.
 

@@ -37,6 +37,7 @@ Read the diff for these, each with `path:line` and the deletion or the simplific
 - A flag argument, a configuration key nobody reads, an option with one caller.
 - A document that restates the code, repeats another document, or describes something not built.
 - A test that repeats another test's assertions with different data and no different outcome. Say what it duplicates and where the remaining coverage lives; the author decides.
+- A raised size ceiling (`SIZE_CEILINGS` or `BUNDLE_CEILINGS` in `scripts/release/packCheck.mjs`, the ceilings in `scripts/release/consumerCheck.mjs`): whether the growth can be lazy-loaded or deleted instead.
 - Net lines: added minus removed, and for each large file whether the size is the work or the repetition.
 
 Give each proposal's saving in lines or files, as information for the author; it is not a ranking. Check it before you propose it: grep for users of what you would delete, and read the test that covers it.
