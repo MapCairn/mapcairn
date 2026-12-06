@@ -9,7 +9,7 @@ import { ComposedElements } from "../../lit/composedElements";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import type { Announce } from "../../ui/LiveRegion/announcer";
 import {
-  type BasemapPickerElement,
+  BasemapPickerElement,
   defineBasemapPicker,
 } from "../BasemapPicker/BasemapPickerElement";
 import { createBasemapBinding } from "../BasemapPicker/basemapBinding";
@@ -29,7 +29,7 @@ import {
 } from "../PinSection/PinSectionElement";
 import { createPinBinding } from "../PinSection/pinBinding";
 import { elementHost } from "../Section/Section.css";
-import { sectionHeading, sectionTemplate } from "../Section/sectionTemplate";
+import { sectionHeading } from "../Section/sectionTemplate";
 import {
   defineSettingsSection,
   type SettingsSectionElement,
@@ -78,6 +78,9 @@ const PART_KINDS: PartKinds = {
   export: { define: defineExportSection, bind: createExportBinding },
 };
 
+/** The sections at the head of the content, which arrival scrolls the content's top to. */
+const HEAD_SECTIONS: ReadonlySet<SheetSection> = new Set(["basemap", "layers"]);
+
 /** What is kept for one part while its element is drawn. */
 interface Bound {
   readonly element: PrivateElement;
@@ -86,10 +89,11 @@ interface Bound {
 
 /**
  * Everything inside the sheet, below its title, drawn as a private element:
- * each part its parent hands over, in one order, as a `section` named by an h3
- * (the layers, whose groups are headed in their own right, as a plain block).
- * The Map style section is drawn here around the picker; every other part is a
- * section element of its own. Each is made once and kept while its part is
+ * each part its parent hands over, in one order, as an element of its own. Most
+ * are a `section` named by an h3; the layers, whose groups are headed in their
+ * own right, are a plain block, and Map style, first of the Layers panel, is a
+ * disclosure row with no heading of its own, followed by its failure note and
+ * the Map shape control. Each element is made once and kept while its part is
  * drawn, so it keeps its focus and its state, and a part that leaves starts
  * afresh when it returns.
  *
@@ -121,6 +125,8 @@ export class SheetContentElement extends PrivateElement {
   readonly #drawn = new Set<SheetPartName>();
   /** How many moves to a section have been asked for. */
   #moves = 0;
+  /** Whether the Map style row is asked to open when the picker is next drawn. */
+  #openBasemap = false;
 
   constructor() {
     super();
@@ -147,17 +153,50 @@ export class SheetContentElement extends PrivateElement {
     const held = this.ownerDocument.activeElement;
     this.#moves += 1;
     const move = this.#moves;
+    // Its tiles are inside the Map style row, so the row opens to be arrived at,
+    // whether the picker is drawn yet or not: the next draw applies the request.
+    if (section === "basemap") {
+      this.#openBasemap = true;
+      this.requestUpdate();
+    }
     void this.updateComplete.then(() => {
       // A move asked for since takes this one's place, and content that has
       // left the page, or given way to a card, has nothing to take focus.
       if (this.isConnected && !this.hidden && move === this.#moves) {
+        const target = this.#arrivalTarget(section);
         arriveAtHeading(
-          sectionHeading(this, this.#headingId(section)),
+          target,
           held,
           this.reducedMotion,
+          this.#scrollTarget(section, target),
         );
       }
     });
+  }
+
+  /** What takes focus on arrival: the Map style row's summary, or the section's heading. */
+  #arrivalTarget(section: SheetSection): HTMLElement | null {
+    const id = this.#headingId(section);
+    if (section === "basemap") {
+      return this.querySelector<HTMLElement>(`summary[id="${id}"]`);
+    }
+    return sectionHeading(this, id);
+  }
+
+  /**
+   * What is scrolled to the top on arrival. The Map style row and the layers
+   * sit at the head of the content, and the layers' own first heading is below
+   * the intro, the status and Turn off all layers, which the sheet's header
+   * would cover if that heading were the top; so for them the content's top is.
+   */
+  #scrollTarget(
+    section: SheetSection,
+    target: HTMLElement | null,
+  ): HTMLElement | null {
+    if (target === null || !HEAD_SECTIONS.has(section)) {
+      return target;
+    }
+    return this.querySelector<HTMLElement>('[data-testid="sheet-content"]');
   }
 
   override disconnectedCallback(): void {
@@ -178,6 +217,9 @@ export class SheetContentElement extends PrivateElement {
     this.#composed.begin();
     this.#drawn.clear();
     const drawn = this.#draw();
+    if (this.messages !== null) {
+      this.#openBasemap = false;
+    }
     this.#composed.end();
     this.#release();
     return drawn;
@@ -192,28 +234,13 @@ export class SheetContentElement extends PrivateElement {
     return html`<div class=${content} data-testid="sheet-content">${this.#part(
       "settings",
       messages,
-    )}${this.#part("help", messages)}${this.#part(
+    )}${this.#part("help", messages)}${this.#part("basemap", messages)}${this.#part(
       "layers",
       messages,
-    )}${this.#mapStyle(messages)}${this.#part("pin", messages)}${this.#part(
-      "shapes",
+    )}${this.#part("pin", messages)}${this.#part("shapes", messages)}${this.#part(
+      "export",
       messages,
-    )}${this.#part("export", messages)}</div>`;
-  }
-
-  /** The Map style section: the basemaps and the Map shape, drawn around the picker. */
-  #mapStyle(messages: MessageCatalogue): unknown {
-    const picker = this.#part("basemap", messages);
-    if (picker === nothing) {
-      return nothing;
-    }
-    return sectionTemplate({
-      headingId: this.#headingId("basemap"),
-      level: 3,
-      title: messages.t("panels.mapStyle.title", {}),
-      testId: "sheet-section-basemap",
-      content: html`${picker}`,
-    });
+    )}</div>`;
   }
 
   #headingId(name: SheetPartName | SheetSection): string {
@@ -232,6 +259,9 @@ export class SheetContentElement extends PrivateElement {
     const kind = PART_KINDS[name];
     const element = this.#composed.take<PartElements[Name]>(name, kind.define);
     element.className = elementHost;
+    if (element instanceof BasemapPickerElement && this.#openBasemap) {
+      element.open = true;
+    }
     let bound = this.#bound.get(name);
     if (bound?.element !== element) {
       bound = {

@@ -246,6 +246,20 @@ describe("LayersSectionElement", () => {
       expect(button(/Turn off/)).toBeUndefined();
     });
 
+    it("puts Turn off all layers first and the intro line after it, so the action is the first thing under the Map shape control", async () => {
+      await mount({ layers: layersState([layerOf(SAMPLE_FEED_LAYER)]) });
+
+      const turnOff = button(/^Turn off all/) as HTMLElement;
+      const intro = get("sheet-section-layers").querySelector(
+        "p",
+      ) as HTMLElement;
+      expect(intro).toHaveTextContent("Layers load from public providers");
+      expect(
+        turnOff.compareDocumentPosition(intro) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
     it("keeps the ids of two sections on a page apart", async () => {
       const state = () =>
         layersState([

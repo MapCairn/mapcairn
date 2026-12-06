@@ -9,12 +9,14 @@ import type { PinDetails } from "../PinSection/pinBinding";
 
 /**
  * What the sheet's content is told from outside: everything inside the sheet,
- * under its own h2 title, each part a `section` named by an h3
- * (`sheetContentParts` turns it into the parts). For the `settings` and
- * `help` sections that is Settings and Help. Otherwise it is Layers (only when
- * the host has layers or a catalogue that loads), Map style (the basemaps and
- * the Map shape), Pin and Save image. The draw tool's Shapes have a sheet of
- * their own.
+ * under its own h2 title (`sheetContentParts` turns it into the parts). Most
+ * parts are a `section` named by an h3; Layers is a block whose groups are
+ * headed in their own right, and Map style is a disclosure row with no heading
+ * of its own, followed by its failure note and the Map shape control. For the
+ * `settings` and `help` sections that is Settings and Help. Otherwise it is
+ * Map style (a row that opens to the basemaps, with the Map shape under it),
+ * Layers (only when the host has layers or a catalogue that loads), Pin and
+ * Save image. The draw tool's Shapes have a sheet of their own.
  */
 export interface SheetContentProps {
   /** The chosen basemap id. */
@@ -29,7 +31,7 @@ export interface SheetContentProps {
   readonly onShowPin: () => void;
   /**
    * The section to bring into view, which also picks what the sheet holds:
-   * Settings and Help for `settings` and `help`, and Layers, Map style, Pin and
+   * Settings and Help for `settings` and `help`, and Map style, Layers, Pin and
    * Save image for any other section or none. When it changes, the
    * section scrolls to the top of the sheet and its heading takes focus.
    * Choosing the same section again while the sheet stays open does nothing:
