@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import {
+  announceSearchResults,
+  formatMessage,
+  type MessageCatalogue,
+} from "@mapcairn/core";
+
+/** Every fixed word of the command palette, in the language in use. */
+export interface PaletteContent {
+  /** The dialog's heading, which names it. */
+  readonly title: string;
+  /** The text field's name. */
+  readonly inputLabel: string;
+  /** The Close button's name. */
+  readonly close: string;
+  /** What the dialog says when nothing matches. */
+  readonly noResults: string;
+  /** What the dialog says when a command it ran could not run. */
+  readonly runFailed: string;
+}
+
+/** The dialog's words from `messages`. */
+export function paletteContent(messages: MessageCatalogue): PaletteContent {
+  return {
+    title: messages.t("palette.title", {}),
+    inputLabel: messages.t("palette.input.label", {}),
+    close: messages.t("chrome.sheet.close", {}),
+    noResults: messages.t("announce.noResults", {}),
+    runFailed: messages.t("palette.runFailed", {}),
+  };
+}
+
+/**
+ * What is announced for a list of `count` rows: "3 results", "1 result" or, for
+ * an empty list, "No results".
+ */
+export function paletteCountText(
+  messages: MessageCatalogue,
+  count: number,
+): string {
+  return count === 0
+    ? messages.t("announce.noResults", {})
+    : formatMessage(messages, announceSearchResults(count));
+}

@@ -8,6 +8,7 @@ import type {
   MapFeatureTap,
   MessageKey,
   MessageStore,
+  PaletteSource,
   SearchResult,
   Services,
   ThemeChoice,
@@ -375,6 +376,24 @@ export interface MapHandle {
    * @throws MountMapError when `enabled` is not `true` or `false`.
    */
   setLayerEnabled(id: string, enabled: boolean): void;
+  /**
+   * Adds commands to the command palette, which `openPalette()` shows. The
+   * source is a function the palette calls each time it opens and again just
+   * before it runs a command, so it can list what exists at that moment. A
+   * command of yours beats one of the SDK's with the same `id`, and returning
+   * `false` from its `enabledWhen` hides that one. Returns a function that
+   * removes the source; calling it again does nothing. The source stays when
+   * the map is drawn again, and ends when the map is destroyed. After
+   * `destroy()` this adds nothing.
+   */
+  registerCommands(source: PaletteSource): () => void;
+  /**
+   * Shows the command palette, a dialog that lists the registered commands and
+   * finds them as a person types. It does nothing before the interface has
+   * drawn and after `destroy()`. Nothing opens it for the person yet: a page
+   * calls this from its own control.
+   */
+  openPalette(): void;
   /** Listens for an event and returns the function that stops listening. */
   on<K extends keyof MapHandleEvents>(
     type: K,

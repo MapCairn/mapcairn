@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import { focusRing, tokens } from "@mapcairn/theme";
+import { style } from "@vanilla-extract/css";
+import { safeArea } from "../chrome/safeArea";
+
+/**
+ * The private element that holds the dialog adds no box of its own, so the
+ * dialog's own box is the only one.
+ */
+export const elementHost = style({ display: "contents" });
+
+/**
+ * The dialog: a transparent box over the whole viewport, in the top layer.
+ * `display` is set only while it is open, because setting it unconditionally
+ * would override the closed state. The scrim and the panel are inside it, so
+ * the scrim comes from a token and not from `::backdrop`, which does not
+ * reliably inherit custom properties. Nothing animates, so there is no motion
+ * for `prefers-reduced-motion` to switch off.
+ */
+export const dialog = style({
+  position: "fixed",
+  inset: 0,
+  boxSizing: "border-box",
+  width: "100%",
+  height: "100%",
+  maxWidth: "none",
+  maxHeight: "none",
+  margin: 0,
+  padding: 0,
+  border: "none",
+  backgroundColor: "transparent",
+  color: tokens.color.text,
+  fontFamily: tokens.type.family,
+  overflow: "hidden",
+  overscrollBehavior: "contain",
+  selectors: {
+    "&[open]": {
+      display: "flex",
+      alignItems: "flex-start",
+      justifyContent: "center",
+      paddingBlockStart: `max(${tokens.space.xl}, ${safeArea.top})`,
+      paddingBlockEnd: `max(${tokens.space.md}, ${safeArea.bottom})`,
+      paddingInlineStart: `max(${tokens.space.inset}, ${safeArea.ltr.start})`,
+      paddingInlineEnd: `max(${tokens.space.inset}, ${safeArea.ltr.end})`,
+    },
+    '[dir="rtl"] &[open]': {
+      paddingInlineStart: `max(${tokens.space.inset}, ${safeArea.rtl.start})`,
+      paddingInlineEnd: `max(${tokens.space.inset}, ${safeArea.rtl.end})`,
+    },
+  },
+});
+
+/** The scrim: a click on it closes the dialog. */
+export const backdrop = style({
+  position: "absolute",
+  inset: 0,
+  backgroundColor: tokens.color.scrim,
+});
+
+/**
+ * The panel, which sits above the scrim. Its height follows the dynamic
+ * viewport, so the on-screen keyboard leaves the list visible, and the list
+ * scrolls.
+ */
+export const panel = style({
+  position: "relative",
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr) auto",
+  gridTemplateAreas:
+    '"title close" "field field" "message message" "list list"',
+  alignContent: "start",
+  columnGap: tokens.space.sm,
+  rowGap: tokens.space.xs,
+  boxSizing: "border-box",
+  width: "100%",
+  maxWidth: "28rem",
+  maxHeight: "100%",
+  minHeight: 0,
+  padding: tokens.space.md,
+  overflow: "hidden",
+});
+
+/** The heading, which names the dialog. */
+export const title = style({
+  gridArea: "title",
+  alignSelf: "center",
+  margin: 0,
+  fontWeight: tokens.type.weight.semibold,
+  fontSize: tokens.type.large.size,
+  lineHeight: tokens.type.large.lineHeight,
+  letterSpacing: tokens.type.large.tracking,
+});
+
+/** The Close button, in the corner whatever its place in the tab order. */
+export const closeButton = style({ gridArea: "close" });
+
+/** The text field, 17px (the `large` step) so iOS does not zoom on focus. */
+export const field = style({
+  gridArea: "field",
+  boxSizing: "border-box",
+  width: "100%",
+  minHeight: tokens.size.control,
+  margin: 0,
+  paddingInline: tokens.space.md,
+  border: `1px solid ${tokens.color.controlBoundary}`,
+  borderRadius: tokens.radius.control,
+  backgroundColor: "transparent",
+  color: tokens.color.text,
+  fontFamily: tokens.type.family,
+  fontWeight: tokens.type.weight.regular,
+  fontSize: tokens.type.large.size,
+  lineHeight: tokens.type.large.lineHeight,
+  letterSpacing: tokens.type.large.tracking,
+  selectors: {
+    "&:focus-visible": focusRing,
+    "&::placeholder": { color: tokens.color.textMuted, opacity: 1 },
+  },
+});
+
+/** A line of text under the field: that a command failed, or that nothing matched. */
+export const message = style({
+  gridArea: "message",
+  margin: 0,
+  paddingBlock: tokens.space.xs,
+  fontSize: tokens.type.body.size,
+  lineHeight: tokens.type.body.lineHeight,
+  letterSpacing: tokens.type.body.tracking,
+  selectors: {
+    "&[hidden]": { display: "none" },
+  },
+});
+
+/** The listbox, which scrolls. It is hidden while it has no rows. */
+export const listbox = style({
+  gridArea: "list",
+  minHeight: 0,
+  margin: 0,
+  padding: 0,
+  overflowY: "auto",
+  overscrollBehavior: "contain",
+  selectors: {
+    "&:empty": { display: "none" },
+  },
+});
+
+/** A group of rows. */
+export const group = style({
+  display: "flex",
+  flexDirection: "column",
+  selectors: {
+    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
+  },
+});
+
+/** A group's heading. */
+export const groupTitle = style({
+  paddingBlock: tokens.space.xs,
+  paddingInline: tokens.space.md,
+  color: tokens.color.textMuted,
+  fontWeight: tokens.type.weight.semibold,
+  fontSize: tokens.type.small.size,
+  lineHeight: tokens.type.small.lineHeight,
+  letterSpacing: tokens.type.small.tracking,
+});
+
+/**
+ * One row. The active row has a tint and a start bar (a border, so forced
+ * colours still draws it), so it never relies on colour alone. A row that
+ * cannot run is dimmed and says why.
+ */
+export const option = style({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: tokens.space.sm,
+  boxSizing: "border-box",
+  minHeight: tokens.size.control,
+  paddingBlock: tokens.space.xs,
+  paddingInline: tokens.space.md,
+  borderInlineStart: `${tokens.space.xxs} solid transparent`,
+  color: tokens.color.text,
+  cursor: "pointer",
+  fontSize: tokens.type.body.size,
+  lineHeight: tokens.type.body.lineHeight,
+  letterSpacing: tokens.type.body.tracking,
+  selectors: {
+    '&[aria-selected="true"]': {
+      backgroundColor: tokens.color.accentTint,
+      borderInlineStartColor: tokens.color.accent,
+    },
+    '&[aria-disabled="true"]': { color: tokens.color.textMuted },
+  },
+  "@media": {
+    "(hover: hover)": {
+      selectors: {
+        '&:hover:not([aria-selected="true"])': {
+          backgroundColor: tokens.color.hairline,
+        },
+      },
+    },
+  },
+});
+
+/** A row's title and, under it, the reason it cannot run. */
+export const optionText = style({
+  display: "flex",
+  flexDirection: "column",
+  flex: "1 1 auto",
+  minWidth: 0,
+});
+
+/** The reason a row cannot run, in the quieter step. */
+export const reason = style({
+  color: tokens.color.textMuted,
+  fontSize: tokens.type.small.size,
+  lineHeight: tokens.type.small.lineHeight,
+  letterSpacing: tokens.type.small.tracking,
+});
+
+/** A row's state, such as On or Current. */
+export const detail = style({
+  flexShrink: 0,
+  color: tokens.color.textMuted,
+  fontSize: tokens.type.small.size,
+  lineHeight: tokens.type.small.lineHeight,
+  letterSpacing: tokens.type.small.tracking,
+});

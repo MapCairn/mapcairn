@@ -32,7 +32,7 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     rolldownOptions: {
-      input: ["index.html", "tour-card.html"].map((page) =>
+      input: ["index.html", "tour-card.html", "palette.html"].map((page) =>
         join(import.meta.dirname, page),
       ),
     },

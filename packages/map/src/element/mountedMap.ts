@@ -12,6 +12,7 @@ import {
   type MapFeatureTap,
   type MessageCatalogue,
   type MessageStore,
+  type PaletteCommand,
   type ReadingDirection,
   type Services,
   type Settings,
@@ -38,6 +39,10 @@ import { createDataLayersReader } from "../layers/dataLayersReader";
 import { createFeatureSelectionReader } from "../layers/featureSelectionReader";
 import { DEFAULT_FORMATTERS } from "../layers/selectionSession";
 import { privateElements } from "../lit/privateElements";
+import {
+  createMountedPalette,
+  type MountedPalette,
+} from "../palette/mountedPalette";
 import { sheetPartServicesOf } from "../panels/SheetContent/sheetPartServices";
 import {
   type ActiveMessagesView,
@@ -101,6 +106,8 @@ export interface MountedMapInputs {
   readonly brand: HTMLElement | undefined;
   /** The words and links the page gave. */
   readonly content: HostContent;
+  /** The enabled commands of the command palette, in display order. */
+  readonly readCommands: () => readonly PaletteCommand[];
   readonly onNoticeAction: () => void;
   /** The tools to compose. Zoom, the compass, the credits and the scale are always there. */
   readonly tools: ReadonlySet<MapTool>;
@@ -122,6 +129,8 @@ export interface MountedMapInputs {
 
 /** One mounted map's interface, held by plain code. */
 export interface MountedMap {
+  /** Shows the command palette. Does nothing until the interface is drawn, or after it is taken down. */
+  readonly openPalette: () => void;
   /** Takes everything down: the interface, what it follows and the live regions. */
   readonly destroy: () => void;
 }
@@ -192,6 +201,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   let regionContent: RegionContent | undefined;
   let cannotStart: CannotStart | undefined;
   let chromeHost: HTMLElement | undefined;
+  let palette: MountedPalette | undefined;
   let stopWaiting: (() => void) | undefined;
   let stopEngine: (() => void) | undefined;
   /** The engine's state as the last full draw saw it, which a view change is compared with. */
@@ -311,6 +321,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     drawnMap = map;
 
     region.update(forRegion);
+    palette?.update(messages);
     chrome.update({
       map,
       text: hostTextOf(messages, inputs.content),
@@ -587,6 +598,14 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     chromeHost.className = elementHost;
     chromeHost.append(chrome.element);
     element.insertBefore(chromeHost, live.polite);
+    palette = createMountedPalette({
+      tags,
+      parent: element,
+      before: live.polite,
+      readCommands: inputs.readCommands,
+      focusMap: () => drawnMap?.focusMap(),
+      messages,
+    });
     refresh();
     // The chrome's own layout has published what it measured by now.
     refresh();
@@ -662,6 +681,8 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     regionContent?.destroy();
     regionContent = undefined;
     region = undefined;
+    palette?.destroy();
+    palette = undefined;
     chromeHost?.remove();
     chromeHost = undefined;
     for (const stop of stopSessions) {
@@ -698,6 +719,11 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   }
 
   return {
+    openPalette: () => {
+      if (!destroyed && phase === "drawn") {
+        palette?.open();
+      }
+    },
     destroy: () => {
       if (destroyed) {
         return;

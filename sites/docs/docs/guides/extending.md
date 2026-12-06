@@ -316,6 +316,34 @@ The search box suggests places as the person types only when `services.suggestio
 
 When to ask is not the adapter's job. The search box waits for a pause in typing, asks for at least three characters, cancels what a newer keystroke supersedes, stops for a cooldown after repeated failures and announces once that suggestions are unavailable. A public service has terms of its own: read them, and a host that is commercial, or that expects real traffic, should run its own server. To change the reference site's provider, follow [Add to the reference site](add-to-the-reference-site.md#add-search-suggestions).
 
+## Add commands to the command palette
+
+The map has a command palette: a dialog that lists commands in groups and finds them as a person types. A command is data, and the page registers a source of them on the element or on the handle `mountMap` returns:
+
+```ts check
+import type { MapCairnMapElement, PaletteGroup } from "@mapcairn/sdk";
+
+declare const element: MapCairnMapElement;
+
+const pages: PaletteGroup = { id: "pages", title: "Pages", order: 10 };
+
+const stop = element.registerCommands(() => [
+  {
+    id: "about",
+    title: "About this map",
+    group: pages,
+    keywords: ["help", "credits"],
+    run: () => location.assign("/about"),
+  },
+]);
+
+element.openPalette();
+```
+
+A source is a function the palette calls each time it opens and again just before it runs a command, so it can list what exists at that moment. `registerCommands` returns a function that removes the source, and calling it again does nothing. It works before the map is drawn, the source stays when the map is drawn again, and `destroy()` ends it. A command has an `id`, a `title`, a `group` (an `id`, a `title` and an `order`) and `run`, which may return a promise, and optionally `keywords` that also match, a short `detail` such as "On", an `enabledWhen` that hides it by returning `false`, and an `unavailableReason` that shows the command as unavailable, with the reason, while it returns text. The `title`, `group.title`, `keywords`, `detail` and the reason are plain text or a message key, which the palette words in the language in use. A command of yours beats one of the SDK's with the same `id`.
+
+`openPalette()` shows the dialog, and does nothing before the interface has drawn or after `destroy()`. Nothing in the interface opens it yet, so a page calls it from a control of its own. The dialog is a native modal, so the page behind it cannot be reached while it is open. Escape, the Close button or a tap outside it closes it and puts focus back where it was. A command that throws or rejects opens the dialog again with what the person typed and a message, and the cause goes to `console.error`. Matching runs on the device and the palette sends nothing.
+
 ## Add an adapter
 
 Define the port, write its fake and contract suite, and write the real adapter. A host that builds its own `Services` may supply any adapter that passes the port's contract suite (the suites import `vitest`, which `@mapcairn/core` declares as an optional peer, so the host installs it with its tests). `fileOpener` and `suggestions` are optional, as `routing` is: leave it out and the Shapes section has no Import control, or supply one, for example a native app's own picker, that passes `runFileOpenerContract`. To add a port to the SDK or the reference site, [`ARCHITECTURE.md`](https://github.com/MapCairn/mapcairn/blob/main/ARCHITECTURE.md#adding-an-adapter) has the steps.

@@ -852,6 +852,9 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.draw.undo": "Ontdoen; met Shift daarby herdoen jy",
   "keyHelp.draw.escape":
     "Gaan terug: los 'n punt, kanselleer die vorm en maak dan die tekening toe",
+  "palette.title": "Opdragte",
+  "palette.input.label": "Soek 'n plek of opdrag",
+  "palette.runFailed": "Daardie opdrag kon nie uitgevoer word nie.",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
     "MapCairn het geen rekeninge nie, stel geen koekies nie en tel bladsybesoeke sonder om jou te volg. Kaartteëls vir die gebied op die skerm kom van die kaartverskaffer wat jy kies. Terwyl jy in die soekbalk tik, gaan die teks na komoot se Photon-diens vir voorstelle. Enter of Soek stuur dit na OpenStreetMap se Nominatim-diens, en Soek adres op stuur 'n speld se ligging, tot op sowat 11 m, ook daarheen, albei met hierdie webwerf se adres as die verwyser. 'n Soektog wat as koördinate gelees word, word na geeneen gestuur nie. Datalae kontak hul verskaffers net solank hulle aan is. Jou instellings bly op hierdie toestel.",

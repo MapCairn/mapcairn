@@ -2,9 +2,11 @@
 // Copyright MapCairn contributors
 import {
   createMessageStore,
+  createPaletteRegistry,
   emptyLayerCatalogue,
   type MapAdapter,
   type MapEngineError,
+  type PaletteRegistry,
   type Services,
   type ViewState,
 } from "@mapcairn/core";
@@ -71,6 +73,15 @@ function warnAboutLabels(
 export interface HostSlots {
   /** The container for the brand in the sheet. A row is drawn only while it has content. */
   readonly brand?: HTMLElement;
+  /**
+   * The command palette's registry. The element makes it when it is
+   * constructed, so a page can register before the map is drawn and the
+   * registrations outlive a redraw. A mount given none makes its own, which
+   * ends with it.
+   *
+   * @internal
+   */
+  readonly commands?: PaletteRegistry;
 }
 
 /**
@@ -145,6 +156,7 @@ export function mountMapCairn(
     theme: options.theme,
     language: valid.languages.initial,
   });
+  const commands = slots.commands ?? createPaletteRegistry();
   const bridge = createInterfaceBridge();
   const tap = createAdapterTap(valid.view);
   const controller = createMapController({
@@ -216,6 +228,7 @@ export function mountMapCairn(
       mainLandmark: valid.mainLandmark,
       brand: slots.brand,
       content: options,
+      readCommands: commands.commands,
       onNoticeAction: () => emit("noticeaction", { notice: "engine" }),
       onDrawn: wire,
       onViewChange: (view: ViewState) => {
@@ -328,6 +341,17 @@ export function mountMapCairn(
       }
       assertLayerEnabled(enabled);
       bridge.setLayerEnabled(id, enabled);
+    },
+    registerCommands: (source) => {
+      if (destroyed) {
+        return () => {};
+      }
+      return commands.register("host", source);
+    },
+    openPalette: () => {
+      if (!destroyed) {
+        map.openPalette();
+      }
     },
     on: (type, listener) => {
       if (destroyed) {

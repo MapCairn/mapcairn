@@ -15,6 +15,8 @@ import type { MapFeatureTap } from '@mapcairn/core';
 import type { MessageCatalogue } from '@mapcairn/core';
 import type { MessageKey } from '@mapcairn/core';
 import type { MessageStore } from '@mapcairn/core';
+import { PaletteRegistry } from '@mapcairn/core';
+import type { PaletteSource } from '@mapcairn/core';
 import type { SearchResult } from '@mapcairn/core';
 import type { Services } from '@mapcairn/core';
 import type { ThemeChoice } from '@mapcairn/core';
@@ -67,6 +69,7 @@ export interface EndStackSkeletonCopy {
 // @internal
 export interface HostSlots {
     readonly brand?: HTMLElement;
+    readonly commands?: PaletteRegistry;
 }
 
 // @public
@@ -86,8 +89,10 @@ export interface MapCairnMapElement extends HTMLElement {
     readonly map: MapHandle | undefined;
     messageStore: MessageStore | undefined;
     notes: MapCairnOptions["notes"];
+    openPalette(): void;
     privacyHref: string | undefined;
     regionId: string | undefined;
+    registerCommands(source: PaletteSource): () => void;
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: Services | undefined;
@@ -174,7 +179,9 @@ export interface MapHandle {
     getView(): ViewState;
     readonly layersState: MapStore<MapLayersState>;
     on<K extends keyof MapHandleEvents>(type: K, listener: (event: MapHandleEvents[K]) => void): () => void;
+    openPalette(): void;
     readonly ready: Promise<void>;
+    registerCommands(source: PaletteSource): () => void;
     setLayerEnabled(id: string, enabled: boolean): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
