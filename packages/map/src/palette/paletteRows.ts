@@ -92,7 +92,11 @@ export function rowIdsOf(groups: readonly PaletteGroupView[]): string[] {
 
 /**
  * The active row once the list is read again: the one that was active when it
- * is still listed, so rows that arrive later never move it, else the first.
+ * is still listed, so rows that arrive later never move it, else the first row
+ * shown, which is in group order and not in rank order, and is active even with
+ * an empty query, so Enter right after opening runs it. The plan's rule for
+ * which row starts active (a title that starts with the query or better, else
+ * the Search row, else the first row) arrives with the Search row in step 3.
  */
 export function activeIdAfter(
   current: string | undefined,

@@ -228,7 +228,7 @@ export class PaletteElement extends PrivateElement {
         class=${`${surface({ variant: "floating", radius: "control" })} ${panel}`}
         @mousedown=${keepFocus}
       >
-        <h1 id=${labelId} class=${titleClass}>${content.title}</h1>
+        <h2 id=${labelId} class=${titleClass}>${content.title}</h2>
         <input
           class=${fieldClass}
           type="text"
@@ -302,20 +302,18 @@ export class PaletteElement extends PrivateElement {
     return html`<div role="group" aria-labelledby=${headingId} class=${groupClass}>
       <div id=${headingId} class=${groupTitle}><bdi>${view.title}</bdi></div>
       ${view.rows.map((row) => {
-        const reasonId = `${optionId(row.id)}-reason`;
         const disabled = row.reason !== undefined;
         return html`<div
           id=${optionId(row.id)}
           role="option"
           aria-selected=${String(row.id === activeId)}
           aria-disabled=${disabled ? "true" : nothing}
-          aria-describedby=${disabled ? reasonId : nothing}
           class=${optionClass}
           data-testid="palette-option"
           @click=${() => this.#runRow(row.id)}
         ><span class=${optionText}><span><bdi>${row.title}</bdi></span>${
           disabled
-            ? html`<span id=${reasonId} class=${reasonClass}>${row.reason}</span>`
+            ? html`<span class=${reasonClass}>${row.reason}</span>`
             : nothing
         }</span>${
           row.detail === undefined
@@ -403,11 +401,13 @@ export class PaletteElement extends PrivateElement {
     const command = this.readCommands().find((entry) => entry.id === id);
     if (command === undefined) {
       this.#say(this.content.noResults);
+      this.requestUpdate();
       return;
     }
     const unavailable = command.unavailableReason?.();
     if (unavailable !== undefined) {
       this.#say(resolveText(this.messages, unavailable));
+      this.requestUpdate();
       return;
     }
     this.#pending = { command, query: this.#query };
@@ -433,7 +433,13 @@ export class PaletteElement extends PrivateElement {
     this.#failed = true;
     this.#activeId = undefined;
     this.#show();
-    this.#say(this.content.runFailed);
+    // The regions are drawn by this update. Text that is in a region when it
+    // is inserted is not read out, so the message follows as a change to it.
+    void this.updateComplete.then(() => {
+      if (this.#shown) {
+        this.#say(this.content.runFailed);
+      }
+    });
   }
 
   /** Puts focus back where the dialog was opened from, else on the map. */

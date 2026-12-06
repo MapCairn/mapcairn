@@ -31,7 +31,9 @@ function region(
  * Draws the two live regions of an announcer that something else made and
  * keeps, at the end of `parent`, and keeps their text in step with it. Nothing
  * else in the app may create a live region except `StatusMessage`, which is a
- * visible message. Whoever made the announcer disposes it.
+ * visible message, and the command palette's dialog, which draws a pair of its
+ * own because the page behind a modal is inert. Whoever made the announcer
+ * disposes it.
  *
  * @param live The announcer whose two regions are drawn.
  * @param parent Where the regions are appended.

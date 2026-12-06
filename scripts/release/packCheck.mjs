@@ -38,7 +38,7 @@ export const PACKAGES = SDK_PACKAGES;
  * The most a tarball may weigh, in bytes of the packed `.tgz`. Set at about
  * one and a half times the size each package has, so a bundled dependency or a stray data
  * file fails and ordinary growth does not. The exception is `map`, which is
- * set at the size it has (811,072 bytes) plus 1%, rounded up to the next
+ * set at the size it has (811,450 bytes) plus 1%, rounded up to the next
  * 1,000. Raising one is a deliberate edit in a pull request.
  *
  * @type {Record<string, number>}
@@ -56,7 +56,7 @@ export const SIZE_CEILINGS = {
  * of its `dist` files that starts with the name of a bundle entry (`browser`),
  * and the notices file, each gzipped alone and added up. Just above what the
  * bundle weighs now plus 1%, rounded up to the next 1,000 (777,000 against
- * about 769,185), so a second copy of the
+ * about 769,181), so a second copy of the
  * engine (about 330 kilobytes gzipped) does not fit. The
  * rest of such a package is measured the same way and stays under
  * `SIZE_CEILINGS`. Raising one is a deliberate edit in a pull request.

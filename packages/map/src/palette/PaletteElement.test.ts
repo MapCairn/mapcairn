@@ -180,6 +180,16 @@ describe("opening the dialog", () => {
     expect(input().value).toBe("be");
   });
 
+  it("keeps the first opener when opened again while it is open", async () => {
+    const palette = await made(ALPHABET);
+    const opener = await openFrom(palette);
+
+    palette.element.open();
+    palette.element.close();
+
+    expect(document.activeElement).toBe(opener);
+  });
+
   it("starts with an empty field each time it opens", async () => {
     const palette = await made(ALPHABET);
     await openFrom(palette);
@@ -194,6 +204,18 @@ describe("opening the dialog", () => {
 });
 
 describe("finding commands", () => {
+  it("makes the first row active again when the query changes, whatever row was active", async () => {
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+    await press(palette.element, "ArrowDown");
+    expect(activeTitle()).toBe("Beta");
+
+    await type(palette.element, " ");
+
+    expect(titles()).toEqual(["Alpha", "Beta", "Gamma"]);
+    expect(activeTitle()).toBe("Alpha");
+  });
+
   it("filters as the person types and makes the first match active", async () => {
     const palette = await made(ALPHABET);
     await openFrom(palette);
@@ -371,6 +393,36 @@ describe("running a command", () => {
     expect(status()).toBe("No results");
   });
 
+  it("draws the list again when the row chosen has gone, so the row disappears", async () => {
+    const palette = await made([command("a", "Alpha"), command("b", "Beta")]);
+    await openFrom(palette);
+
+    palette.commands = [command("b", "Beta")];
+    fireEvent.click(options()[0] as HTMLElement);
+    await settle(palette.element);
+
+    expect(titles()).toEqual(["Beta"]);
+    expect(activeTitle()).toBe("Beta");
+    expect(dialog().hasAttribute("open")).toBe(true);
+  });
+
+  it("draws the list again when the row chosen cannot run now, so it shows why", async () => {
+    const run = vi.fn();
+    const palette = await made([command("a", "Alpha", { run })]);
+    await openFrom(palette);
+
+    palette.commands = [
+      command("a", "Alpha", { run, unavailableReason: () => "Not now." }),
+    ];
+    fireEvent.click(options()[0] as HTMLElement);
+    await settle(palette.element);
+
+    expect(run).not.toHaveBeenCalled();
+    expect(options()[0]?.getAttribute("aria-disabled")).toBe("true");
+    expect(options()[0]?.textContent).toContain("Not now.");
+    expect(status()).toBe("Not now.");
+  });
+
   it("does nothing on Enter when no row is listed", async () => {
     const palette = await made(ALPHABET);
     await openFrom(palette);
@@ -393,9 +445,9 @@ describe("running a command", () => {
 
     const row = options()[0] as HTMLElement;
     expect(row.getAttribute("aria-disabled")).toBe("true");
-    expect(row.getAttribute("aria-describedby")).toBe(
-      screen.getByText("Location is not available here.").id,
-    );
+    // The reason is part of the row's text, so a screen reader reads it once.
+    expect(row.hasAttribute("aria-describedby")).toBe(false);
+    expect(row.textContent).toContain("Location is not available here.");
     await press(palette.element, "Enter");
 
     expect(run).not.toHaveBeenCalled();
@@ -452,6 +504,40 @@ describe("running a command", () => {
       );
     },
   );
+
+  it("writes the failure into a live region that is already on the page, so it is spoken", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const palette = await made([
+      command("a", "Alpha", {
+        run: () => {
+          throw new Error("boom");
+        },
+      }),
+    ]);
+    await openFrom(palette);
+    // A region that is inserted already holding text is not read out, so the
+    // text must arrive as a change to a region that is attached.
+    const changed: Node[] = [];
+    const watcher = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === "childList") {
+          changed.push(record.target);
+        }
+      }
+    });
+    watcher.observe(document.body, { childList: true, subtree: true });
+
+    await press(palette.element, "Enter");
+    await vi.waitFor(() => expect(dialog().hasAttribute("open")).toBe(true));
+    await settle(palette.element);
+    await vi.waitFor(() =>
+      expect(status()).toBe("That command could not run."),
+    );
+    await Promise.resolve();
+    watcher.disconnect();
+
+    expect(changed).toContain(screen.getByTestId("live-region-polite"));
+  });
 
   it("drops the failure message when the person types again", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -722,6 +808,19 @@ describe("what the dialog announces", () => {
     await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS);
     await settle(palette.element);
     expect(status()).toBe("3 results");
+  });
+
+  it("stops waiting to say the count when it leaves the page", async () => {
+    vi.useFakeTimers();
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+    const live = screen.getByTestId("live-region-polite");
+
+    palette.element.remove();
+
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS);
+    expect(live.textContent).toBe("");
   });
 
   it("says nothing more once it is closed", async () => {

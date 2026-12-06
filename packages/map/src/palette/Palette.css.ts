@@ -23,7 +23,7 @@ export const dialog = style({
   inset: 0,
   boxSizing: "border-box",
   width: "100%",
-  height: "100%",
+  height: ["100%", "100dvh"],
   maxWidth: "none",
   maxHeight: "none",
   margin: 0,
@@ -67,6 +67,7 @@ export const panel = style({
   position: "relative",
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr) auto",
+  gridTemplateRows: "auto auto auto minmax(0, 1fr)",
   gridTemplateAreas:
     '"title close" "field field" "message message" "list list"',
   alignContent: "start",

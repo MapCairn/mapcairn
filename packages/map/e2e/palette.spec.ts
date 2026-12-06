@@ -19,6 +19,12 @@ const VIEWPORTS = [
   { width: 1280, height: 720 },
 ] as const;
 
+/** A small phone upright and on its side, where a long list must scroll. */
+const SHORT_VIEWPORTS = [
+  { width: 320, height: 568 },
+  { width: 568, height: 320 },
+] as const;
+
 /** The sizes the plan asks axe to scan the dialog at: a small phone, a tablet and a desktop. */
 const A11Y_VIEWPORTS = [
   { width: 320, height: 568 },
@@ -153,6 +159,49 @@ test.describe("command palette dialog", () => {
 
     await expect(palette.dialog).toBeHidden();
     await expect(palette.map).toHaveAttribute("data-ran", "Open Settings");
+    await expect(palette.opener).toBeFocused();
+  });
+
+  test("keeps Shift+Tab inside the dialog too", async ({ page }) => {
+    const palette = new PalettePage(page);
+    await palette.goto();
+    await palette.open();
+
+    let reachedClose = false;
+    for (let press = 0; press < 6; press += 1) {
+      await page.keyboard.press("Shift+Tab");
+      reachedClose ||= await palette.close.evaluate(
+        (button) => document.activeElement === button,
+      );
+      expect(
+        await page.evaluate(() => {
+          const focused = document.activeElement;
+          return (
+            focused === document.body || focused?.closest("dialog") != null
+          );
+        }),
+      ).toBe(true);
+    }
+    expect(reachedClose).toBe(true);
+    await expect(palette.opener).not.toBeFocused();
+  });
+
+  test("a click on a row that cannot run says why and leaves the dialog open", async ({
+    page,
+  }) => {
+    const palette = new PalettePage(page);
+    await palette.goto();
+    await palette.open();
+
+    // Playwright waits for an `aria-disabled` control to be enabled, so the
+    // click is forced: a person can tap the row, and the dialog must answer.
+    await palette.options.filter({ hasText: "Locate me" }).click({
+      force: true,
+    });
+
+    await expect(palette.dialog).toBeVisible();
+    await expect(palette.live).toHaveText("Location is not available here.");
+    await expect(palette.map).not.toHaveAttribute("data-ran", /.+/);
   });
 
   test("runs the command that is clicked", async ({ page }) => {
@@ -272,6 +321,42 @@ test.describe("command palette dialog", () => {
         await expect(palette.input).toBeInViewport();
       },
     );
+  }
+
+  for (const viewport of SHORT_VIEWPORTS) {
+    for (const textSize of ["100%", "200%"]) {
+      test(
+        `scrolls a long list inside the panel at ${viewport.width}x${viewport.height} with text at ${textSize}`,
+        viewportDetails(viewport),
+        async ({ page }) => {
+          await page.setViewportSize(viewport);
+          const palette = new PalettePage(page);
+          await palette.goto(60);
+          await page.evaluate((size) => {
+            document.documentElement.style.fontSize = size;
+          }, textSize);
+          await palette.open();
+
+          const panel = await palette.dialog
+            .locator("[data-testid='palette-list']")
+            .evaluate((list) => {
+              const box = list.getBoundingClientRect();
+              return {
+                bottom: box.bottom,
+                scrolls: list.scrollHeight > list.clientHeight,
+                viewport: window.innerHeight,
+              };
+            });
+          expect(panel.scrolls).toBe(true);
+          expect(panel.bottom).toBeLessThanOrEqual(panel.viewport);
+          // Up from the first row wraps to the last, which scrolls into view.
+          await page.keyboard.press("ArrowUp");
+          await expect(palette.options.last()).toBeInViewport();
+          await expect(palette.close).toBeInViewport();
+          await expect(palette.input).toBeInViewport();
+        },
+      );
+    }
   }
 
   for (const viewport of A11Y_VIEWPORTS) {

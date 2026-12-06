@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { PaletteCommand, PaletteGroup } from "@mapcairn/core";
+import {
+  createPaletteRegistry,
+  type PaletteCommand,
+  type PaletteGroup,
+} from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   button,
@@ -8,7 +12,9 @@ import {
   destroyMounted,
   drawn,
   harness,
+  mount,
   mountOn,
+  remember,
 } from "./elementTestHarness";
 
 afterEach(destroyMounted);
@@ -136,6 +142,19 @@ describe("openPalette on a mounted map", () => {
 
     expect(element.querySelector("dialog")).toBeNull();
     expect(() => stop()).not.toThrow();
+  });
+
+  it("adds no source to the registry after destroy", async () => {
+    const registry = createPaletteRegistry();
+    const element = container();
+    const handle = remember(
+      mount(element, {}, harness().dependencies, { commands: registry }),
+    );
+    handle.destroy();
+
+    handle.registerCommands(() => [command("a", "Alpha")]);
+
+    expect(registry.commands()).toEqual([]);
   });
 
   it("takes the dialog down with the map, open or not", async () => {

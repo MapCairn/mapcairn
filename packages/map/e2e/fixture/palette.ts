@@ -49,6 +49,18 @@ element.registerCommands(() => [
   { id: "dark", title: "Dark", group: STYLE, detail: "On", run: ran("Dark") },
 ]);
 
+/** `?rows=40` adds that many more commands, enough to need a scrolling list. */
+const MORE: PaletteGroup = { id: "more", title: "More", order: 2 };
+const extra = Number(new URLSearchParams(location.search).get("rows") ?? 0);
+element.registerCommands(() =>
+  Array.from({ length: extra }, (_, index) => ({
+    id: `more.${index}`,
+    title: `Extra command ${index + 1}`,
+    group: MORE,
+    run: ran(`Extra command ${index + 1}`),
+  })),
+);
+
 const opener = document.createElement("button");
 opener.type = "button";
 opener.textContent = "Commands";

@@ -720,7 +720,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
 
   return {
     openPalette: () => {
-      if (!destroyed && phase === "drawn") {
+      if (!destroyed) {
         palette?.open();
       }
     },

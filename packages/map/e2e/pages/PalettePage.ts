@@ -36,8 +36,8 @@ export class PalettePage {
   }
 
   /** Loads the page and waits for the map's interface. */
-  async goto(): Promise<void> {
-    const response = await this.page.goto(PALETTE_PATH);
+  async goto(rows = 0): Promise<void> {
+    const response = await this.page.goto(`${PALETTE_PATH}?rows=${rows}`);
     expect(response?.status()).toBe(200);
     await expect(this.opener).toBeVisible();
     await expect(
