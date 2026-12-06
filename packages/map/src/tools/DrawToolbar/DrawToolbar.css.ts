@@ -105,7 +105,7 @@ export const actionsRow = style({
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
-  justifyContent: "space-between",
+  justifyContent: "flex-start",
   gap: tokens.space.xs,
   "@media": {
     "(max-height: 520px) and (min-width: 640px)": {
@@ -175,13 +175,12 @@ export const actions = style({
   gap: tokens.space.xxs,
 });
 
-// On a landscape phone the buttons and the primary button wrap together in
-// the second column, so the labelled buttons take two short rows and not three.
-globalStyle(`${actionsRow} > ${actions}`, {
-  "@media": {
-    "(max-height: 520px) and (min-width: 640px)": { display: "contents" },
-  },
-});
+// The buttons and the primary button wrap together, so the labelled buttons
+// take two short rows on a phone, not three.
+globalStyle(`${actionsRow} > ${actions}`, { display: "contents" });
+
+// The primary button is the last of them, and rests at the end of its row.
+globalStyle(`${actionsRow} > :last-child`, { marginInlineStart: "auto" });
 
 /**
  * The primary button's label. Its other state's label (`data-reserve`) is
