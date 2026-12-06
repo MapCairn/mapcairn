@@ -1,6 +1,6 @@
 # 0022: A command palette
 
-Status: in progress. Tracking issue: [#175](https://github.com/MapCairn/mapcairn/issues/175).
+Status: in progress; steps 1 to 4 are built and step 5 (drawn shapes, [#1375](https://github.com/MapCairn/mapcairn/issues/1375)) remains. Tracking issue: [#175](https://github.com/MapCairn/mapcairn/issues/175).
 
 ## Goal
 

@@ -11,6 +11,8 @@ export interface ToolBarContent {
   readonly directions: string;
   readonly draw: string;
   readonly settings: string;
+  /** The label of the button that opens the command palette. */
+  readonly commands: string;
 }
 
 /** The bar's words from the catalogue, around the landmark's name. */
@@ -24,5 +26,6 @@ export function toolBarContent(
     directions: t("chrome.bar.directions", {}),
     draw: t("chrome.bar.draw", {}),
     settings: t("chrome.bar.settings", {}),
+    commands: t("chrome.bar.commands", {}),
   };
 }

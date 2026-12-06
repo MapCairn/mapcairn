@@ -1,0 +1,509 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { MapPage } from "./pages/MapPage";
+import { axeViolations } from "./support/a11y";
+import {
+  GEOCODER_REVERSE_PATTERN,
+  GEOCODER_SEARCH_PATTERN,
+  SUGGESTION_PATTERN,
+} from "./support/network";
+import { collapseCredits, waitForStableLayout } from "./support/states";
+
+/*
+ * The Commands button and its shortcut on the reference site: the button opens
+ * the palette and gives focus back to itself, Command + K or Ctrl + K opens it
+ * from inside the map but never from a field elsewhere on the page, Help and
+ * the dialog's footer name the keys, the site's own commands are there, and
+ * the bar keeps every label at the sizes where it wraps.
+ */
+
+/** The two platforms the shortcut tells apart, with the modifier each presses. */
+const PLATFORMS = [
+  { platform: "MacIntel", modifier: "Meta", keys: "Command + K" },
+  { platform: "Win32", modifier: "Control", keys: "Ctrl + K" },
+] as const;
+
+/**
+ * The viewports where the bar has the least room, with the largest text size
+ * at which it stays on screen, as a percentage of the page's root size. A
+ * short landscape screen has no room for the search pill, the bar and the
+ * bottom row at 150 percent in Afrikaans, whose labels are longer, nor at 200
+ * percent in English, so the bar gives way to the row there (DESIGN.md, "Layout
+ * and slots"), as `collision.spec.ts` checks.
+ */
+const NARROW_VIEWPORTS = [
+  { width: 320, height: 568, textPercent: 200 },
+  { width: 390, height: 844, textPercent: 200 },
+  { width: 844, height: 390, textPercent: 125 },
+] as const;
+
+/** Makes the page say it runs on `platform`, before any script of the page runs. */
+async function pretendPlatform(page: Page, platform: string): Promise<void> {
+  await page.addInitScript((name) => {
+    Object.defineProperty(Navigator.prototype, "platform", {
+      get: () => name,
+    });
+    // The page reads the user-agent data first, where a browser has it.
+    Object.defineProperty(Navigator.prototype, "userAgentData", {
+      get: () => undefined,
+    });
+  }, platform);
+}
+
+/** Opens the map with the platform named, and waits for the layout to rest. */
+async function openOn(
+  page: Page,
+  mapPage: MapPage,
+  platform: string,
+): Promise<void> {
+  await pretendPlatform(page, platform);
+  await mapPage.goto();
+  await collapseCredits(mapPage);
+}
+
+test.describe("the Commands button", () => {
+  test.use({ fastCredits: true });
+
+  test("opens the palette, and Escape gives focus back to the button", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto();
+    await collapseCredits(mapPage);
+    await mapPage.commandsButton.click();
+    await expect(page.getByTestId("palette")).toBeVisible();
+    await expect(page.getByTestId("palette-input")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("palette")).toBeHidden();
+    await expect(mapPage.commandsButton).toBeFocused();
+  });
+
+  test("offers the site's own commands, and a command that leaves the page goes to it", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto();
+    await mapPage.commandsButton.click();
+    const options = page.getByTestId("palette-option");
+    await expect(
+      options.filter({ hasText: mapPage.messages["settings.privacy.link"] }),
+    ).toHaveCount(1);
+    await expect(
+      options.filter({ hasText: mapPage.messages["palette.site.about"] }),
+    ).toHaveCount(1);
+    const source = options.filter({
+      hasText: mapPage.messages["palette.site.source"],
+    });
+    await expect(source).toHaveCount(1);
+    // The row says, in words, that it opens GitHub.
+    await expect(source).toContainText(
+      mapPage.messages["palette.site.sourceDetail"],
+    );
+    await options
+      .filter({ hasText: mapPage.messages["settings.privacy.link"] })
+      .click();
+    await expect(page).toHaveURL(/\/privacy$/);
+  });
+
+  test("the source command opens the repository in a new tab", async ({
+    page,
+    mapPage,
+  }) => {
+    await page
+      .context()
+      .route(/github\.com/, (route) =>
+        route.fulfill({ status: 200, body: "" }),
+      );
+    await mapPage.goto();
+    await mapPage.commandsButton.click();
+    const opened = page.waitForEvent("popup");
+    await page
+      .getByTestId("palette-option")
+      .filter({ hasText: mapPage.messages["palette.site.source"] })
+      .click();
+    const popup = await opened;
+    expect(popup.url()).toContain("github.com");
+    expect(await popup.evaluate(() => window.opener)).toBeNull();
+  });
+});
+
+test.describe("the shortcut", () => {
+  test.use({ fastCredits: true });
+
+  for (const { platform, modifier, keys } of PLATFORMS) {
+    test.describe(`on ${platform}`, () => {
+      test(`${modifier}+K opens the palette from the map, the search field and the Layers panel`, async ({
+        page,
+        mapPage,
+      }) => {
+        await openOn(page, mapPage, platform);
+        const palette = page.getByTestId("palette");
+
+        await mapPage.focusMap();
+        await page.keyboard.press(`${modifier}+K`);
+        await expect(palette).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(palette).toBeHidden();
+        await expect(mapPage.region).toBeFocused();
+
+        await mapPage.searchInput.focus();
+        await page.keyboard.press(`${modifier}+K`);
+        await expect(palette).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(palette).toBeHidden();
+        await expect(mapPage.searchInput).toBeFocused();
+
+        await mapPage.mapOptionsButton.click();
+        await expect(mapPage.sheet).toHaveAttribute("data-state", "open");
+        await mapPage.sheetHeading.focus();
+        await page.keyboard.press(`${modifier}+K`);
+        await expect(palette).toBeVisible();
+      });
+
+      test(`Escape and then ${modifier}+K at once opens it again`, async ({
+        page,
+        mapPage,
+      }) => {
+        await openOn(page, mapPage, platform);
+        const palette = page.getByTestId("palette");
+        await mapPage.focusMap();
+        await page.keyboard.press(`${modifier}+K`);
+        await expect(palette).toBeVisible();
+
+        await page.keyboard.press("Escape");
+        await page.keyboard.press(`${modifier}+K`);
+
+        await expect(palette).toBeVisible();
+        await expect(page.getByTestId("palette-input")).toBeFocused();
+      });
+
+      test(`${modifier}+K after typing in the search box opens it, and the typing is still there after`, async ({
+        page,
+        mapPage,
+      }) => {
+        await openOn(page, mapPage, platform);
+        await mapPage.searchInput.fill("Cape");
+
+        await page.keyboard.press(`${modifier}+K`);
+        await expect(page.getByTestId("palette")).toBeVisible();
+        await page.keyboard.press("Escape");
+
+        await expect(page.getByTestId("palette")).toBeHidden();
+        await expect(mapPage.searchInput).toBeFocused();
+        await expect(mapPage.searchInput).toHaveValue("Cape");
+      });
+
+      test(`${modifier}+K works from a fresh load, with focus on the page itself`, async ({
+        page,
+        mapPage,
+      }) => {
+        await openOn(page, mapPage, platform);
+        await page.evaluate(() => {
+          if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
+        });
+
+        await page.keyboard.press(`${modifier}+K`);
+
+        await expect(page.getByTestId("palette")).toBeVisible();
+      });
+
+      test(`the other platform's modifier does nothing, and the button names ${keys}`, async ({
+        page,
+        mapPage,
+      }) => {
+        await openOn(page, mapPage, platform);
+        const other = modifier === "Meta" ? "Control" : "Meta";
+        await mapPage.focusMap();
+        await page.keyboard.press(`${other}+K`);
+        await expect(page.getByTestId("palette")).toBeHidden();
+        await expect(mapPage.commandsButton).toHaveAttribute(
+          "aria-keyshortcuts",
+          `${modifier}+K`,
+        );
+      });
+
+      test(`the dialog's footer says just ${keys} where there is a fine pointer, and nothing on a touch screen`, async ({
+        page,
+        mapPage,
+        isMobile,
+      }) => {
+        await openOn(page, mapPage, platform);
+        await mapPage.commandsButton.click();
+        await expect(page.getByTestId("palette")).toBeVisible();
+        const footer = page.getByTestId("palette-footer");
+        if (isMobile) {
+          await expect(footer).toHaveCount(0);
+          return;
+        }
+        await expect(footer).toHaveText(keys);
+      });
+
+      test(`Help lists ${keys}`, async ({ page, mapPage, isMobile }) => {
+        // Help leaves its Keyboard topic out for a touch screen.
+        test.skip(isMobile, "the Keyboard topic is for a fine pointer");
+        await openOn(page, mapPage, platform);
+        await mapPage.openSettings();
+        const keyboard = page.getByTestId("help-keyboard");
+        await expect(
+          keyboard.getByText(mapPage.messages["keyHelp.map.palette"]),
+        ).toBeVisible();
+        await expect(keyboard.getByText(keys, { exact: true })).toBeVisible();
+      });
+    });
+  }
+
+  test("does nothing in a field outside the map", async ({ page, mapPage }) => {
+    await openOn(page, mapPage, "Win32");
+    await page.evaluate(() => {
+      const field = document.createElement("input");
+      field.id = "outside-field";
+      field.setAttribute("aria-label", "Outside field");
+      document.body.append(field);
+    });
+    await page.locator("#outside-field").focus();
+    await page.keyboard.press("Control+K");
+    await expect(page.getByTestId("palette")).toBeHidden();
+    await expect(page.locator("#outside-field")).toBeFocused();
+  });
+});
+
+test.describe("the bar keeps every label", () => {
+  test.use({ fastCredits: true, reducedMotion: "reduce" });
+
+  for (const language of [null, "af"] as const) {
+    test.describe(language ?? "English", () => {
+      test.use({ language });
+
+      for (const viewport of NARROW_VIEWPORTS) {
+        test(`at ${viewport.textPercent} percent text and ${viewport.width}x${viewport.height}`, async ({
+          page,
+          mapPage,
+        }) => {
+          await page.setViewportSize(viewport);
+          await mapPage.goto();
+          await page.evaluate((percent) => {
+            document.documentElement.style.fontSize = `${percent}%`;
+          }, viewport.textPercent);
+          await waitForStableLayout(page);
+          await collapseCredits(mapPage);
+          await expect(page.locator('[data-chrome="bar"]')).toHaveAttribute(
+            "data-crowded",
+            "false",
+          );
+
+          const m = mapPage.messages;
+          const labels = [
+            m["chrome.bar.layers"],
+            m["chrome.bar.directions"],
+            m["chrome.bar.draw"],
+            m["chrome.bar.settings"],
+            m["chrome.bar.commands"],
+          ];
+          for (const label of labels) {
+            const button = mapPage.toolBar.getByRole("button", {
+              name: label,
+              exact: true,
+            });
+            // The capped bar scrolls at large text: every button must be reachable.
+            await button.scrollIntoViewIfNeeded();
+            await expect(button).toBeInViewport({ ratio: 1 });
+            const clipped = await button.evaluate(
+              (element) => element.scrollWidth > element.clientWidth,
+            );
+            expect(clipped, `${label} is not cut off`).toBe(false);
+            expect(await button.textContent()).toContain(label);
+            expect(
+              await wordsSplit(button),
+              `${label} keeps each of its words whole`,
+            ).toEqual([]);
+          }
+        });
+      }
+    });
+  }
+
+  test("takes under half the screen at 320x568 and 200 percent text, and shows that it scrolls", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await mapPage.goto();
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    await waitForStableLayout(page);
+    await collapseCredits(mapPage);
+
+    const box = await mapPage.toolBar.boundingBox();
+    expect(box).not.toBeNull();
+    // A literal half, not the cap's own constant, which would agree with itself.
+    expect((box?.height ?? 0) / 568).toBeLessThanOrEqual(0.5);
+    const scroller = page.getByTestId("tool-bar-scroll");
+    await expect(scroller).toHaveAttribute("data-scroll-more", "below");
+    await scroller.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expect(scroller).toHaveAttribute("data-scroll-more", "above");
+  });
+
+  for (const language of [null, "af"] as const) {
+    test.describe(`at 390 wide and 100 percent text in ${language ?? "English"}`, () => {
+      test.use({ language });
+
+      test("five buttons go three to a row, then two", async ({
+        page,
+        mapPage,
+      }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await mapPage.goto();
+        await waitForStableLayout(page);
+        await collapseCredits(mapPage);
+
+        const tops = await page
+          .getByTestId("tool-bar-scroll")
+          .locator("button")
+          .evaluateAll((buttons) =>
+            buttons.map((button) =>
+              Math.round(button.getBoundingClientRect().top),
+            ),
+          );
+
+        expect(tops).toHaveLength(5);
+        expect(new Set(tops.slice(0, 3)).size).toBe(1);
+        expect(new Set(tops.slice(3)).size).toBe(1);
+        expect(tops[3]).toBeGreaterThan(tops[0] ?? 0);
+      });
+    });
+  }
+});
+
+/** The words of a button's label that the page breaks in the middle, as a Range over each word is taller than one line. */
+async function wordsSplit(button: Locator): Promise<string[]> {
+  return button.evaluate((element) => {
+    const label = element.querySelector("span");
+    const node = [...(label?.childNodes ?? [])].find(
+      (child) => child.nodeType === Node.TEXT_NODE,
+    );
+    if (label === null || node === undefined) {
+      return ["(no label text)"];
+    }
+    const text = node.textContent ?? "";
+    const lineHeight = Number.parseFloat(getComputedStyle(label).lineHeight);
+    const split: string[] = [];
+    for (const match of text.matchAll(/\S+/g)) {
+      const range = document.createRange();
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      if (range.getBoundingClientRect().height > lineHeight * 1.5) {
+        split.push(match[0]);
+      }
+    }
+    return split;
+  });
+}
+
+test.describe("what a page puts in the palette, and what typing sends", () => {
+  test.use({ fastCredits: true });
+
+  test("shows a hostile title, detail and group title as literal text, and runs nothing", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto();
+    await page.evaluate(() => {
+      const markup = '<img src=x onerror="window.hostileRan = true">';
+      const bidi = "‮evil‬";
+      const map = document.querySelector("mapcairn-map") as unknown as {
+        registerCommands(source: () => unknown[]): () => void;
+      };
+      map.registerCommands(() => [
+        {
+          id: "hostile",
+          title: markup,
+          detail: `${bidi}${markup}`,
+          group: { id: "hostile", title: `${bidi}${markup}`, order: 9 },
+          run: () => undefined,
+        },
+      ]);
+    });
+    await mapPage.commandsButton.click();
+    const dialog = page.getByTestId("palette");
+    await expect(dialog).toBeVisible();
+    await page.getByTestId("palette-input").fill("img");
+
+    // The page's command, and the Search row that every query adds.
+    await expect(page.getByTestId("palette-option")).toHaveCount(2);
+    const option = page
+      .getByTestId("palette-option")
+      .filter({ hasText: "onerror" });
+    await expect(option).toHaveCount(1);
+    // The title and the detail each sit in their own isolate, as text.
+    await expect(option.locator("bdi")).toHaveText([
+      '<img src=x onerror="window.hostileRan = true">',
+      '‮evil‬<img src=x onerror="window.hostileRan = true">',
+    ]);
+    await expect(dialog.locator("img")).toHaveCount(0);
+    await expect(dialog.getByRole("group").first()).toHaveAccessibleName(
+      /onerror="window.hostileRan = true"/,
+    );
+    await page.waitForTimeout(300);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { hostileRan?: boolean }).hostileRan,
+      ),
+    ).toBeUndefined();
+  });
+
+  test("sends no search request while a query is typed, until the Search row is chosen", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto();
+    await mapPage.commandsButton.click();
+    await expect(page.getByTestId("palette")).toBeVisible();
+    const sent: string[] = [];
+    page.on("request", (request) => {
+      const url = request.url();
+      if (
+        GEOCODER_SEARCH_PATTERN.test(url) ||
+        GEOCODER_REVERSE_PATTERN.test(url) ||
+        SUGGESTION_PATTERN.test(url)
+      ) {
+        sent.push(url);
+      }
+    });
+
+    await page.getByTestId("palette-input").pressSequentially("Cape Town");
+    await expect(page.getByTestId("palette-option")).toHaveCount(1);
+    // Past the palette's own settle time for a query.
+    await page.waitForTimeout(1500);
+    expect(sent).toEqual([]);
+
+    const searched = page.waitForRequest(
+      (request) =>
+        GEOCODER_SEARCH_PATTERN.test(request.url()) ||
+        SUGGESTION_PATTERN.test(request.url()),
+    );
+    await page.keyboard.press("Enter");
+    await searched;
+  });
+});
+
+test.describe("axe @a11y", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`the open palette passes in ${colorScheme} @a11y`, async ({
+      page,
+      mapPage,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await mapPage.goto();
+      await mapPage.commandsButton.click();
+      await expect(page.getByTestId("palette")).toBeVisible();
+      expect(await axeViolations(page)).toEqual([]);
+    });
+  }
+});

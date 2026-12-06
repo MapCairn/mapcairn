@@ -58,6 +58,8 @@ const SAME_AS_ENGLISH: Partial<Record<MessageKey, string>> = {
   "keyHelp.keys.i": "The label on the I key.",
   "keyHelp.keys.escape": "The label on the Escape key.",
   "keyHelp.keys.enter": "The label on the Enter key.",
+  "keyHelp.keys.paletteCtrl": "The labels on the Ctrl and K keys.",
+  "keyHelp.keys.paletteMeta": "The labels on the Command and K keys.",
   "host.map.keyInstruction": "Only placeholders and punctuation.",
   "host.map.named": "Only placeholders and brackets.",
   "host.map.announcement": "Only placeholders and a colon.",

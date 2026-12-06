@@ -4,6 +4,7 @@ import type { FocusTarget } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { drawIcon, type IconDrawing } from "../../lit/drawIcon";
 import {
+  COMMAND_ICON,
   GEAR_ICON,
   PATH_ICON,
   POLYGON_ICON,
@@ -12,9 +13,13 @@ import {
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { icon as iconClass } from "../../ui/Icon/Icon.css";
 import { surface } from "../../ui/Surface/Surface.css";
+import { refreshScrollEdges, watchScrollEdges } from "../scrollEdges";
 import * as styles from "./ToolBar.css";
 import type { ToolBarContent } from "./toolBarContent";
-import type { ToolBarTool } from "./toolBarProps";
+import type { ToolBarCommands, ToolBarTool } from "./toolBarProps";
+
+/** The test id of the scroller, which finds it after a draw. */
+const SCROLLER_TEST_ID = "tool-bar-scroll";
 
 /** The tools of the bar, in the order they are drawn. */
 const TOOLS = [
@@ -47,7 +52,7 @@ const TOOLS = [
 
 /**
  * The bar, drawn as a private element: a landmark holding the buttons the host
- * offers, Layers, Directions, Draw and Settings, each an icon above a visible
+ * offers, Layers, Directions, Draw, Settings and Commands, each an icon above a visible
  * label that is its name, on one floating surface. It draws nothing while no
  * button is offered.
  *
@@ -62,6 +67,7 @@ export class ToolBarElement extends PrivateElement {
     directions: { attribute: false },
     draw: { attribute: false },
     settings: { attribute: false },
+    commands: { attribute: false },
   };
 
   /** Every word of the bar, or null before the parent has handed it over. */
@@ -71,6 +77,12 @@ export class ToolBarElement extends PrivateElement {
   declare directions: ToolBarTool | undefined;
   declare draw: ToolBarTool | undefined;
   declare settings: ToolBarTool | undefined;
+  /** The Commands button, or undefined when it is not offered. */
+  declare commands: ToolBarCommands | undefined;
+
+  /** The scroller whose edges are being watched, once it has drawn. */
+  #watched: HTMLElement | null = null;
+  #unwatch: (() => void) | undefined = undefined;
 
   constructor() {
     super();
@@ -79,6 +91,7 @@ export class ToolBarElement extends PrivateElement {
     this.directions = undefined;
     this.draw = undefined;
     this.settings = undefined;
+    this.commands = undefined;
   }
 
   /**
@@ -90,9 +103,9 @@ export class ToolBarElement extends PrivateElement {
   }
 
   protected override render(): unknown {
-    const { content } = this;
+    const { content, commands } = this;
     const offered = TOOLS.filter(({ key }) => this[key] !== undefined);
-    if (content === null || offered.length === 0) {
+    if (content === null || (offered.length === 0 && commands === undefined)) {
       return nothing;
     }
     // A space between two tags is text of the page, so tags meet.
@@ -100,7 +113,62 @@ export class ToolBarElement extends PrivateElement {
       aria-label=${content.landmarkName}
       data-testid="tool-bar"
       class=${`${surface({ variant: "floating", radius: "control" })} ${styles.bar}`}
-    >${offered.map((tool) => this.#button(tool, content))}</section>`;
+    ><div class=${styles.barScroller} data-testid=${SCROLLER_TEST_ID}>${offered.map((tool) => this.#button(tool, content))}${commands === undefined ? nothing : this.#commandsButton(commands, content)}</div></section>`;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasUpdated) {
+      // The scroller is still drawn, but nothing watches it now.
+      this.requestUpdate();
+    }
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#stopWatching();
+  }
+
+  /** Keeps `data-scroll-more` current on the scroller, which only scrolls once the cap is reached. */
+  protected override updated(): void {
+    const scroller = this.querySelector<HTMLElement>(
+      `[data-testid="${SCROLLER_TEST_ID}"]`,
+    );
+    if (scroller === null) {
+      this.#stopWatching();
+      return;
+    }
+    if (scroller !== this.#watched) {
+      this.#stopWatching();
+      this.#watched = scroller;
+      this.#unwatch = watchScrollEdges(scroller);
+    }
+    refreshScrollEdges(scroller);
+  }
+
+  #stopWatching(): void {
+    this.#unwatch?.();
+    this.#unwatch = undefined;
+    this.#watched = null;
+  }
+
+  /**
+   * The button that opens the command palette. It takes focus before it opens
+   * the dialog, because Safari and Firefox on macOS do not focus a button that
+   * is clicked, and the palette gives focus back to the control it was opened
+   * from.
+   */
+  #commandsButton(commands: ToolBarCommands, content: ToolBarContent): unknown {
+    return html`<button
+      type="button"
+      class=${styles.barButton}
+      aria-haspopup="dialog"
+      aria-keyshortcuts=${commands.keyShortcuts}
+      @click=${(event: Event) => {
+        (event.currentTarget as HTMLElement).focus();
+        commands.onOpen();
+      }}
+    >${drawIcon(COMMAND_ICON, iconClass)}<span class=${styles.barLabel}>${content.commands}</span></button>`;
   }
 
   #button(tool: (typeof TOOLS)[number], content: ToolBarContent): unknown {

@@ -54,6 +54,7 @@ describe("the tools the host gives the map element", () => {
       "draw",
       "locate",
       "settings",
+      "commands",
     ]);
   });
 });

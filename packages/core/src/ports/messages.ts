@@ -692,6 +692,8 @@ export type MessageKey =
   | "keyHelp.keys.squareBrackets"
   | "keyHelp.keys.deleteBackspace"
   | "keyHelp.keys.undo"
+  | "keyHelp.keys.paletteCtrl"
+  | "keyHelp.keys.paletteMeta"
   | "keyHelp.map.pan"
   | "keyHelp.map.panFurther"
   | "keyHelp.map.rotate"
@@ -700,6 +702,7 @@ export type MessageKey =
   | "keyHelp.map.pin"
   | "keyHelp.map.identify"
   | "keyHelp.map.escape"
+  | "keyHelp.map.palette"
   | "keyHelp.draw.addPoint"
   | "keyHelp.draw.finish"
   | "keyHelp.draw.nudge"
@@ -711,6 +714,9 @@ export type MessageKey =
   | "palette.input.label"
   | "palette.input.labelCommands"
   | "palette.runFailed"
+  | "palette.site.about"
+  | "palette.site.source"
+  | "palette.site.sourceDetail"
   | "palette.group.tools"
   | "palette.group.places"
   | "palette.open.layers"
@@ -774,6 +780,7 @@ export type MessageKey =
   | "chrome.bar.directions"
   | "chrome.bar.draw"
   | "chrome.bar.settings"
+  | "chrome.bar.commands"
   | "host.map.noScript";
 
 /**

@@ -25,7 +25,7 @@ function problem(run: () => unknown): string {
 }
 
 describe("validateTools", () => {
-  it("names the six tools, each after what it shows", () => {
+  it("names the seven tools, each after what it shows", () => {
     expect(MAP_TOOLS).toEqual([
       "search",
       "layers",
@@ -33,7 +33,14 @@ describe("validateTools", () => {
       "draw",
       "locate",
       "settings",
+      "commands",
     ]);
+  });
+
+  it("keeps commands with no provider at all, and quietly", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(validateTools(["commands"], {}).has("commands")).toBe(true);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("reads map-options as layers, with one warning that names the fix", () => {
@@ -120,7 +127,7 @@ describe("validateTools", () => {
 
   it("refuses an unknown name and lists the ones there are", () => {
     expect(problem(() => validateTools(["measures"], {}))).toBe(
-      'tools: "measures" is not a tool. Use any of: "search", "layers", "directions", "draw", "locate", "settings".',
+      'tools: "measures" is not a tool. Use any of: "search", "layers", "directions", "draw", "locate", "settings", "commands".',
     );
   });
 

@@ -20,6 +20,7 @@ import {
 } from "../app/mapElementContent";
 import * as notice from "../app/NoScriptNotice.css";
 import { mapElement } from "../app/shell.css";
+import { type SiteLinks, siteCommands } from "../app/siteCommands";
 import { ENGLISH } from "../i18n/hostLanguages";
 import { MAP_TITLE } from "../i18n/pageTitle";
 import { registerMapModelContextTools } from "../webmcp/mapModelContextTools";
@@ -47,6 +48,8 @@ export interface MapPageDependencies {
   readonly installErrorReporting: () => () => void;
   /** Reloads the page, which the notice for a map that cannot run asks for. */
   readonly reload: () => void;
+  /** Where the site's palette commands take a person. */
+  readonly links: SiteLinks;
 }
 
 /** The `<mapcairn-map>` event its notice sends when its button is pressed. */
@@ -194,6 +197,7 @@ function buildMapPage(
     },
   );
   placeBrand(doc, element);
+  element.registerCommands(siteCommands(deps.links));
   element.addEventListener(NOTICE_ACTION_EVENT, () => deps.reload());
   stage.prepend(element);
   handOver(element, placeholder);

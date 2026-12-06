@@ -24,6 +24,7 @@ import type { DataLayers } from "../layers";
 import { createIdentifyFeedback } from "../layers/identifyFeedback";
 import { placeAt } from "../layers/reveal";
 import type { PrivateElementTags } from "../lit/privateElements";
+import type { PaletteShortcut } from "../palette/paletteShortcut";
 import type { SheetPartServices } from "../panels";
 import { createWaitFeedback } from "../session/waitFeedback";
 import type { DirectionsView, DrawView, LocateView } from "../tools";
@@ -75,6 +76,10 @@ export interface MountedChromeFixed {
   readonly sheetServices: SheetServices;
   /** Says the pointer has left the map and the readout. */
   readonly onCursorLeave: () => void;
+  /** The palette's shortcut, which the Commands button names. */
+  readonly shortcut: PaletteShortcut;
+  /** Opens the command palette, for the Commands button. */
+  readonly onOpenCommands: () => void;
 }
 
 /** What the chrome reads and changes now, which its owner reads from the services and the sessions. */
@@ -316,6 +321,8 @@ export function createMountedChrome(
       findingLocation: locate.state === "locating" && locateWait.getSnapshot(),
       tour: tourParts,
       onNoticeAction: fixed.onNoticeAction,
+      shortcut: fixed.shortcut,
+      onOpenCommands: fixed.onOpenCommands,
       zoomBy,
       words: words.words({
         messages,
@@ -354,6 +361,7 @@ export function createMountedChrome(
             onStartTour: tourParts.start,
             brand: fixed.brand,
             restoreFocus: returnFocus,
+            shortcut: fixed.shortcut,
             reads: live.sheetReads,
           },
           fixed.session,

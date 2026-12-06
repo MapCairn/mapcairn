@@ -2,8 +2,9 @@
 // Copyright MapCairn contributors
 import { tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
+import { BOTTOM_ROW_MAX_SCREEN_SHARE_CSS } from "../../chrome/bottomRowCap";
+import { roomForRestOfChrome } from "../../chrome/bottomRowCap.css";
 import { scrollFade } from "../../chrome/scrollFade.css";
-import { TOOLBAR_MAX_SCREEN_SHARE_CSS } from "./toolbarCap";
 
 /**
  * The private element's own box, which has no layout of its own: the landmark
@@ -18,28 +19,12 @@ export const root = style({
 });
 
 /**
- * What the rest of the chrome needs on a screen with the toolbar open, in the
- * same units it is drawn in, so it grows with the text size: the screen inset
- * above and below, the search pill and one end stack button (a control each),
- * the credits button, the three gaps between the rows (search, end stack,
- * credits, toolbar) and the end stack's own padding. Whatever is left over is
- * the most the toolbar can have while the end stack keeps room for one button.
- */
-const roomForRestOfChrome = [
-  `2 * ${tokens.space.inset}`,
-  `2 * ${tokens.size.control}`,
-  tokens.size.minTarget,
-  `3 * ${tokens.space.sm}`,
-  `2 * ${tokens.space.xs}`,
-].join(" + ");
-
-/**
  * The most the toolbar may take so that it never covers the map centre, where
  * Add point at map centre puts its point: the top half of the screen, less the
  * inset the toolbar rests above the bottom edge and a step of clear map for the
  * crosshair's arms.
  */
-const aboveMapCentre = `calc(${TOOLBAR_MAX_SCREEN_SHARE_CSS} - ${tokens.space.inset} - ${tokens.space.md})`;
+const aboveMapCentre = `calc(${BOTTOM_ROW_MAX_SCREEN_SHARE_CSS} - ${tokens.space.inset} - ${tokens.space.md})`;
 
 /** The readout's two lines, name and measures, which are reserved from the start. */
 const readoutLines = `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} + ${tokens.type.large.size} * ${tokens.type.large.lineHeight})`;

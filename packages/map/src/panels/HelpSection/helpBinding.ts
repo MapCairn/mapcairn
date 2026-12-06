@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MapKeyOptions } from "@mapcairn/core";
+import type { MapKeyOptions, ShippedKeyHelpEntry } from "@mapcairn/core";
 import { memoLast } from "../../lit/memoLast";
 import type { PartBinding } from "../SheetContent/partBinding";
 import type { HelpSectionElement } from "./HelpSectionElement";
@@ -10,11 +10,14 @@ import { type HelpContent, helpContent } from "./helpContent";
 /**
  * Which shortcut lines Help lists: `pin` (P), `identify` (I) and `drawing`
  * (the Drawing group), each true by default. A map without that tool sets it
- * false so Help lists only keys that work.
+ * false so Help lists only keys that work. The palette's line is listed only
+ * when `palette` gives it.
  */
 export interface HelpShortcuts extends MapKeyOptions {
   /** The Drawing group of the keyboard help. */
   readonly drawing?: boolean;
+  /** The line for the shortcut that opens the command palette, when the map has it. */
+  readonly palette?: ShippedKeyHelpEntry;
 }
 
 /** What the Help section is drawn from. */
@@ -49,16 +52,25 @@ export function createHelpBinding(): PartBinding<
     draw(help, inputs, { headingId, messages }) {
       const { finePointer, startTour, about, hasSearch, shortcuts } = inputs;
       const hasTour = startTour !== undefined;
-      const { pin, identify, drawing } = shortcuts;
+      const { pin, identify, drawing, palette } = shortcuts;
       help.headingId = headingId;
       help.content = content(
-        [messages, finePointer, hasTour, hasSearch, pin, identify, drawing],
+        [
+          messages,
+          finePointer,
+          hasTour,
+          hasSearch,
+          pin,
+          identify,
+          drawing,
+          palette?.keys,
+        ],
         () =>
           helpContent(messages, {
             finePointer,
             hasTour,
             hasSearch,
-            shortcuts: { pin, identify, drawing },
+            shortcuts: { pin, identify, drawing, palette },
           }),
       );
       help.about = about;

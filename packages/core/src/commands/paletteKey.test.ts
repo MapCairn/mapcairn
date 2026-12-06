@@ -51,6 +51,37 @@ describe("isPaletteKey", () => {
     expect(isPaletteKey(press(), "other")).toBe(false);
   });
 
+  it("accepts the K position on a layout whose key for it is not a Latin letter", () => {
+    expect(
+      isPaletteKey(press({ key: "л", code: "KeyK", ctrlKey: true }), "other"),
+    ).toBe(true);
+    expect(
+      isPaletteKey(press({ key: "ك", code: "KeyK", metaKey: true }), "apple"),
+    ).toBe(true);
+  });
+
+  it("does not take the K position for K when the layout puts another Latin letter there", () => {
+    expect(
+      isPaletteKey(press({ key: "v", code: "KeyK", ctrlKey: true }), "other"),
+    ).toBe(false);
+  });
+
+  it("does not take another position for K because its key is not a Latin letter", () => {
+    expect(
+      isPaletteKey(press({ key: "л", code: "KeyL", ctrlKey: true }), "other"),
+    ).toBe(false);
+    expect(isPaletteKey(press({ key: "Dead", ctrlKey: true }), "other")).toBe(
+      false,
+    );
+  });
+
+  it("refuses an event with no key, as a browser's autofill sends", () => {
+    const keyless = { ...press({ ctrlKey: true }), key: undefined };
+    expect(isPaletteKey(keyless as unknown as PaletteKeyEvent, "other")).toBe(
+      false,
+    );
+  });
+
   it("refuses a key during IME composition", () => {
     expect(
       isPaletteKey(press({ ctrlKey: true, isComposing: true }), "other"),

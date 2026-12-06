@@ -3,6 +3,7 @@
 import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { paletteContent, paletteCountText } from "./paletteContent";
+import { paletteShortcutOf } from "./paletteShortcut";
 
 const messages = createMessageCatalogue(
   "en-GB",
@@ -18,7 +19,17 @@ describe("paletteContent", () => {
       close: "Close",
       noResults: "No results",
       runFailed: "That command could not run.",
+      footer: undefined,
     });
+  });
+
+  it("words the footer as the shortcut's keys for the platform, and has none without a shortcut", () => {
+    expect(
+      paletteContent(messages, true, paletteShortcutOf("other")).footer,
+    ).toBe("Ctrl + K");
+    expect(
+      paletteContent(messages, true, paletteShortcutOf("apple")).footer,
+    ).toBe("Command + K");
   });
 
   it("names the field for commands alone when no search can follow", () => {

@@ -4,6 +4,7 @@ import type { MessageCatalogue, PaletteCommand } from "@mapcairn/core";
 import type { PrivateElementTags } from "../lit/privateElements";
 import type { PaletteElement } from "./PaletteElement";
 import { paletteContent } from "./paletteContent";
+import type { PaletteShortcut } from "./paletteShortcut";
 
 /** What one map's palette is made from. */
 export interface MountedPaletteInputs {
@@ -21,10 +22,16 @@ export interface MountedPaletteInputs {
   readonly searchFor: ((text: string) => void) | undefined;
   /** The catalogue in use. */
   readonly messages: MessageCatalogue;
+  /** The shortcut the footer names, or undefined when the page has none, which leaves the dialog without a footer. */
+  readonly shortcut?: PaletteShortcut;
+  /** Whether the device has a fine pointer, read each time the dialog opens. The footer shows only then, as a touch screen has no keyboard to press it on. */
+  readonly finePointer: () => boolean;
 }
 
 /** One map's command palette, kept by plain code. */
 export interface MountedPalette {
+  /** Whether the dialog is showing. */
+  isOpen(): boolean;
   /** Shows the dialog, drawing it first if this is the first time. */
   open(): void;
   /** Takes the catalogue in use and reads the commands again while the dialog is showing. */
@@ -45,7 +52,11 @@ export function createMountedPalette(
   let element: PaletteElement | undefined;
 
   const configure = (target: PaletteElement) => {
-    target.content = paletteContent(messages, inputs.searchFor !== undefined);
+    target.content = paletteContent(
+      messages,
+      inputs.searchFor !== undefined,
+      inputs.finePointer() ? inputs.shortcut : undefined,
+    );
     target.messages = messages;
     target.readCommands = inputs.readCommands;
     target.focusMap = inputs.focusMap;
@@ -53,12 +64,15 @@ export function createMountedPalette(
   };
 
   return {
+    isOpen: () => element?.isOpen ?? false,
     open() {
       if (element === undefined) {
         element = document.createElement(inputs.tags.palette) as PaletteElement;
         configure(element);
         inputs.parent.insertBefore(element, inputs.before);
         element.flush();
+      } else {
+        configure(element);
       }
       element.open();
     },

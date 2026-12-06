@@ -67,6 +67,7 @@ export const ICON_MIRRORING: Readonly<Record<string, IconMirroring>> = {
   Path: fixed("A winding path between two points, not a direction."),
   MagnifyingGlass: fixed("The magnifier is a pictogram, as DESIGN.md records."),
   Gear: fixed("A cog, not a direction."),
+  Command: fixed("The Command key's symbol, not a direction."),
   Shapes: fixed("A group of shapes, not a direction."),
   Trash: fixed("A bin, not a direction."),
   Warning: fixed("A warning sign, not a direction."),

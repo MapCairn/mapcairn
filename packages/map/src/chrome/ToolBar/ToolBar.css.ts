@@ -1,28 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { focusRing, tokens } from "@mapcairn/theme";
-import { style } from "@vanilla-extract/css";
+import { globalStyle, style } from "@vanilla-extract/css";
+import { bottomRowMaxBlockSize } from "../bottomRowCap.css";
+import { scrollFade } from "../scrollFade.css";
 
 const notDisabled = ':not([aria-disabled="true"])';
 
 /**
- * The bar: its labelled buttons on one floating surface (the surface classes
- * come from the template). The buttons share the row and grow to fill it, each
- * as wide as its label, and a button that no longer fits goes to the next row,
- * so a long label, a narrow screen or large text never cuts a label or draws
- * one over another.
+ * The bar: one floating surface (the surface classes come from the template)
+ * that holds the shadow and the height cap. Along the bottom edge the cap is
+ * the draw toolbar's, so at large text the bar never takes the room the end
+ * stack needs and its buttons scroll in {@link barScroller} instead. The panel
+ * layout has no end stack under it, so no cap there.
  */
 export const bar = style({
   display: "flex",
-  flexWrap: "wrap",
-  gap: tokens.space.xs,
-  padding: tokens.space.xxs,
+  flexDirection: "column",
   boxSizing: "border-box",
+  maxBlockSize: bottomRowMaxBlockSize,
+  selectors: {
+    '[data-layout="panel"] &': { maxBlockSize: "none" },
+  },
 });
 
 /**
  * One button of the bar: the icon above its label, at least the 48 px control
- * size, with the label wrapping inside the button when it must. The open tool
+ * height and never narrower than its longest word, so a word is not split; the
+ * label wraps on its spaces when it must. The open tool
  * is tinted and its label underlined (see `barLabel`) so that it reads without colour.
  */
 export const barButton = style({
@@ -33,7 +38,6 @@ export const barButton = style({
   justifyContent: "center",
   gap: tokens.space.xxs,
   boxSizing: "border-box",
-  minWidth: tokens.size.control,
   minHeight: tokens.size.control,
   margin: 0,
   paddingBlock: tokens.space.xxs,
@@ -84,6 +88,39 @@ export const barLabel = style({
         textUnderlineOffset: tokens.space.xxs,
       },
   },
+});
+
+/**
+ * The buttons of the bar. They share the row and grow to fill it, each as wide
+ * as its label, and a button that no longer fits goes to the next row, so a
+ * long label, a narrow screen or large text never cuts a label or draws one
+ * over another. Past the surface's cap the rows scroll, with the scrollbar
+ * hidden and the fade at the end that has more (`scrollFade`), because a mask on
+ * the surface would cut its shadow away.
+ */
+export const barScroller = style([
+  scrollFade,
+  {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: tokens.space.xs,
+    padding: tokens.space.xxs,
+    boxSizing: "border-box",
+    minBlockSize: 0,
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    scrollbarWidth: "none",
+    selectors: {
+      "&::-webkit-scrollbar": { display: "none" },
+    },
+  },
+]);
+
+// Five buttons go three to a row, then two, at every width. Whether five fit
+// on one row of a phone depends on the font and the text size, so the row they
+// landed on would change with the page's own styles.
+globalStyle(`${barScroller}:has(> :nth-child(5)) > *`, {
+  flexBasis: `calc((100% - 2 * ${tokens.space.xs}) / 3)`,
 });
 
 // Last in the file: a style added earlier renumbers the class names after it,
