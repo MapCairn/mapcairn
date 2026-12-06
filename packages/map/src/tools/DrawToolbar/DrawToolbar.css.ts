@@ -44,8 +44,8 @@ const aboveMapCentre = `calc(${TOOLBAR_MAX_SCREEN_SHARE_CSS} - ${tokens.space.in
 /** The readout's two lines, name and measures, which are reserved from the start. */
 const readoutLines = `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} + ${tokens.type.large.size} * ${tokens.type.large.lineHeight})`;
 
-/** The footer's height: the primary button, in its padding and under its hairline. It is one line whatever the text, so the floor below is exact. */
-const footerRoom = `calc(${tokens.size.control} + ${tokens.space.xs} * 2 + 1px)`;
+/** The footer's height: the primary button in its padding. Its hairline is an inset shadow and takes no room. It is one line whatever the text, so the floor below is exact. */
+const footerRoom = `calc(${tokens.size.control} + ${tokens.space.xs} * 2)`;
 
 /** The surface's border, a pixel above and below, which the height cap includes. */
 const surfaceBorders = "2px";
@@ -141,13 +141,13 @@ export const footer = style({
   display: "flex",
   flex: "none",
   padding: tokens.space.xs,
-  borderBlockStart: `1px solid ${tokens.color.hairline}`,
+  boxShadow: `inset 0 1px 0 ${tokens.color.hairline}`,
   "@media": {
     [landscape]: {
       flex: "0 1 38%",
       minInlineSize: 0,
       alignItems: "center",
-      borderBlockStart: 0,
+      boxShadow: "none",
       borderInlineStart: `1px solid ${tokens.color.hairline}`,
     },
   },
@@ -211,6 +211,12 @@ export const actions = style({
   alignItems: "center",
   gap: tokens.space.xxs,
 });
+
+// The row's four buttons are close to the width of a phone in a long language,
+// where one more would wrap onto a row of its own and cost a whole row of
+// height. A little less padding at their sides keeps them on one row; the
+// targets stay as high and wide as ever.
+globalStyle(`${actions} > button`, { paddingInline: tokens.space.xs });
 
 /**
  * The primary button's label. Its other state's label (`data-reserve`) is

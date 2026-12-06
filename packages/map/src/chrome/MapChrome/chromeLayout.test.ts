@@ -567,6 +567,25 @@ describe("the chrome's layout", () => {
       );
     });
 
+    it("gives the end stack whole pixels of height when the toolbar's height is a fraction", () => {
+      mount({ mapKey });
+      resize(390, 844);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 334, 44);
+      place("bottom-centre", 844 - 12 - 150, 150, 366);
+      span("bottom-centre", 12, 366);
+      mockRect(slot("bottom-centre"), {
+        left: 12,
+        top: 844 - 12 - 150.4,
+        width: 366,
+        height: 150.4,
+      });
+      triggerObservers();
+      const height = Number.parseFloat(cssVar(chromeVars.endStackMaxHeight));
+      expect(height).toBeGreaterThan(0);
+      expect(Number.isInteger(height)).toBe(true);
+    });
+
     it("holds the map key still when the toolbar is clear of it", () => {
       mount({ mapKey });
       resize(1440, 900);
