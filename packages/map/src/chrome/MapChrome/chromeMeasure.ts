@@ -7,6 +7,10 @@ import { type Span, sharesWidth } from "./sharesWidth";
 export interface Measurements {
   readonly width: number;
   readonly height: number;
+  /**
+   * Distance from the container top to the bottom edge of what the side panel
+   * must clear: the top-start slot, and the bar under it in the panel layout.
+   */
   readonly topStartBottom: number;
   readonly endStackTop: number;
   readonly endStackBottom: number;
@@ -116,6 +120,7 @@ function statusOf(slot: HTMLElement | undefined): {
 /** The slots the chrome measures, by their `data-chrome` name. */
 export type SlotName =
   | "top-start"
+  | "bar"
   | "tour"
   | "map-key"
   | "end-stack"
@@ -223,6 +228,26 @@ function popoverRiseOverCentre(
 }
 
 /**
+ * What the bar takes from the rest of the chrome, from the layout the root
+ * says it has: in the panel layout it sits under the search pill, so the side
+ * panel starts below it (`clearedTo`); in the sheet layout it sits along the
+ * bottom edge, so the room under the bottom row is its height and a gap
+ * (`reservedBelow`). A bar with no height (hidden, or not drawn) takes nothing.
+ */
+function barTakes(
+  root: HTMLElement,
+  bar: SlotBox | null,
+): { readonly clearedTo: number; readonly reservedBelow: number } {
+  if (bar === null || bar.height === 0) {
+    return { clearedTo: 0, reservedBelow: 0 };
+  }
+  if (root.dataset.layout === "panel") {
+    return { clearedTo: bar.top + bar.height, reservedBelow: 0 };
+  }
+  return { clearedTo: 0, reservedBelow: bar.height + CHROME_GAP_PX };
+}
+
+/**
  * Reads the container and the slots as they are laid out now.
  *
  * @param root The chrome container.
@@ -237,13 +262,17 @@ export function measure(
 ): Measurements {
   const { width, height } = root.getBoundingClientRect();
   const topStart = box(slots, "top-start");
+  const barTaken = barTakes(root, box(slots, "bar"));
   const endStack = box(slots, "end-stack");
   const bottomStart = box(slots, "bottom-start");
   const bottomEnd = box(slots, "bottom-end");
   const bottomCentre = box(slots, "bottom-centre");
   const tour = box(slots, "tour");
   const mapKey = box(slots, "map-key");
-  const restingBottom = height - CHROME_INSET_PX;
+  // The room a bar along the bottom edge takes is not the inset the bottom row
+  // rests a gap above its toolbars by.
+  const barReserved = barTaken.reservedBelow;
+  const restingBottom = height - CHROME_INSET_PX - barReserved;
   const shown = [bottomStart, bottomEnd].filter(
     (slot): slot is NonNullable<typeof slot> =>
       slot !== null && slot.height > 0,
@@ -252,7 +281,7 @@ export function measure(
     shown.length > 0
       ? Math.max(...shown.map((slot) => slot.top + slot.height))
       : restingBottom;
-  const bottomInset = Math.max(0, height - rowBottom);
+  const bottomInset = Math.max(0, height - rowBottom - barReserved);
   const rowTop =
     shown.length > 0 ? Math.min(...shown.map((slot) => slot.top)) : rowBottom;
   const rtl = getComputedStyle(root).direction === "rtl";
@@ -273,7 +302,10 @@ export function measure(
   return {
     width,
     height,
-    topStartBottom: topStart ? topStart.top + topStart.height : CHROME_INSET_PX,
+    topStartBottom: Math.max(
+      topStart ? topStart.top + topStart.height : CHROME_INSET_PX,
+      barTaken.clearedTo,
+    ),
     endStackTop: endStack?.top ?? CHROME_INSET_PX,
     endStackBottom: endStack ? endStack.top + endStack.height : CHROME_INSET_PX,
     endStackWidth: endStack?.width ?? 0,

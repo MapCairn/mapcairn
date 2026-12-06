@@ -893,7 +893,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.sheetTitle.layers": "Layers",
   "panels.mapStyle.title": "Map style",
   "layers.details.summary": "Details",
-  "chrome.bar.label": "Tools",
+  "chrome.bar.label": "Toolbar",
   "chrome.bar.layers": "Layers",
   "chrome.bar.directions": "Directions",
   "chrome.bar.draw": "Draw",

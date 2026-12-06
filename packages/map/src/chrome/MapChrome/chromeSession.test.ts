@@ -361,6 +361,44 @@ describe("a chrome session that has measured", () => {
   });
 });
 
+describe("a chrome session with the bar", () => {
+  /** The bar under the search pill (the panel layout) or along the bottom edge (the sheet layout). */
+  function placeBar(top: number, height: number): void {
+    addSlot("bar");
+    place("bar", top, height, 296, 12);
+  }
+
+  it("moves where the top-start slot ends, for the side panel, to the bar's bottom edge in the panel layout", () => {
+    root.dataset.layout = "panel";
+    resize(1024, 768);
+    placeBar(72, 56);
+    observers.trigger();
+    expect(cssVar(chromeVars.topStartBottom)).toBe("128px");
+  });
+
+  it("leaves the top-start slot's edge alone for a bar along the bottom in the sheet layout", () => {
+    addSlot("bar");
+    resize(390, 800);
+    place("bar", 800 - 12 - 56, 56, 366, 12);
+    observers.trigger();
+    expect(cssVar(chromeVars.topStartBottom)).toBe("60px");
+  });
+
+  it("does not count the bar and its gap as the inset below the bottom row, so the row's rise over a toolbar is the same with or without it", () => {
+    addSlot("bar");
+    resize(390, 800);
+    // The bar takes the bottom edge: the bottom row rests above it, a gap clear.
+    const barHeight = 56;
+    place("bar", 800 - 12 - barHeight, barHeight, 366, 12);
+    place("bottom-start", 800 - 12 - barHeight - 12 - 30, 30, 112, 12);
+    place("bottom-end", 800 - 12 - barHeight - 12 - 44, 44, 44, 334);
+    place("bottom-centre", 800 - 12 - barHeight - 12, 40, 200, 80);
+    observers.trigger();
+    // The centre's height plus the 12 px inset, the same as with no bar.
+    expect(cssVar(chromeVars.bottomStartRaise)).toBe("-52px");
+  });
+});
+
 describe("a chrome session and the credits popover", () => {
   /** Lets the page's mutation observers report. */
   const reported = () => new Promise((resolve) => setTimeout(resolve));

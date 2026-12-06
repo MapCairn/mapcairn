@@ -910,7 +910,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "app.sheetTitle.layers": "Lae",
   "panels.mapStyle.title": "Kaartstyl",
   "layers.details.summary": "Besonderhede",
-  "chrome.bar.label": "Gereedskap",
+  "chrome.bar.label": "Gereedskapbalk",
   "chrome.bar.layers": "Lae",
   "chrome.bar.directions": "Aanwysings",
   "chrome.bar.draw": "Teken",
