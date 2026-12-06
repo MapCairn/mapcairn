@@ -686,6 +686,8 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "keyHelp.keys.squareBrackets": [],
   "keyHelp.keys.deleteBackspace": [],
   "keyHelp.keys.undo": [],
+  "keyHelp.keys.paletteCtrl": [],
+  "keyHelp.keys.paletteMeta": [],
   "keyHelp.map.pan": [],
   "keyHelp.map.panFurther": [],
   "keyHelp.map.rotate": [],
@@ -694,6 +696,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "keyHelp.map.pin": [],
   "keyHelp.map.identify": [],
   "keyHelp.map.escape": [],
+  "keyHelp.map.palette": [],
   "keyHelp.draw.addPoint": [],
   "keyHelp.draw.finish": [],
   "keyHelp.draw.nudge": [],
@@ -718,6 +721,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "palette.unavailable.layer": [],
   "palette.search": ["query"],
   "palette.alreadyOpen": ["section"],
+  "palette.footer": ["keys"],
   "host.map.keyInstruction": ["keys", "description"],
   "host.map.named": ["name", "label"],
   "host.map.announcement": ["label", "text"],
@@ -777,6 +781,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "chrome.bar.directions": [],
   "chrome.bar.draw": [],
   "chrome.bar.settings": [],
+  "chrome.bar.commands": [],
   "host.map.noScript": [],
 };
 

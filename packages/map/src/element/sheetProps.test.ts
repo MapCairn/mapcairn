@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createChromeSession } from "../chrome/MapChrome/chromeSession";
 import type { MapController, MapControllerState } from "../controller/types";
 import { freeCentre } from "../layers/reveal";
+import { paletteShortcutOf } from "../palette/paletteShortcut";
 import type { SheetPartServices } from "../panels";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
 import type { DirectionsPanelInputs } from "../tools";
@@ -77,6 +78,7 @@ function inputs(more: Partial<SheetInputs> = {}): SheetInputs {
     onStartTour: undefined,
     brand: undefined,
     restoreFocus: vi.fn(),
+    shortcut: paletteShortcutOf("other"),
     reads: { directions: {} as never, parts: SHEET_PART_SERVICES },
     ...more,
   };

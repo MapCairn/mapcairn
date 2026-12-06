@@ -833,6 +833,8 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.keys.squareBrackets": "Vierkanthakies",
   "keyHelp.keys.deleteBackspace": "Delete of Backspace",
   "keyHelp.keys.undo": "Control of Command met Z",
+  "keyHelp.keys.paletteCtrl": "Ctrl + K",
+  "keyHelp.keys.paletteMeta": "Command + K",
   "keyHelp.map.pan": "Skuif die kaart",
   "keyHelp.map.panFurther": "Skuif die kaart verder",
   "keyHelp.map.rotate": "Draai die kaart",
@@ -841,6 +843,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.map.pin": "Plaas 'n speld in die middel van die kaart",
   "keyHelp.map.identify": "Wys wat in die middel van die kaart is",
   "keyHelp.map.escape": "Maak die oop paneel toe",
+  "keyHelp.map.palette": "Maak opdragte oop",
   "keyHelp.draw.addPoint":
     "Terwyl jy teken: plaas 'n punt in die kaartmiddel, of skuif die gekose punt daarheen",
   "keyHelp.draw.finish": "Terwyl jy teken: voltooi die vorm",
@@ -871,6 +874,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
     "Hierdie laag kon nie gelaai word nie. Probeer weer by Lae.",
   "palette.search": "Soek na {query}",
   "palette.alreadyOpen": "{section} is oop.",
+  "palette.footer": "Kortpad: {keys}",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
     "MapCairn het geen rekeninge nie, stel geen koekies nie en tel bladsybesoeke sonder om jou te volg. Kaartteëls vir die gebied op die skerm kom van die kaartverskaffer wat jy kies. Terwyl jy in die soekbalk tik, gaan die teks na komoot se Photon-diens vir voorstelle. Enter of Soek stuur dit na OpenStreetMap se Nominatim-diens, en Soek adres op stuur 'n speld se ligging, tot op sowat 11 m, ook daarheen, albei met hierdie webwerf se adres as die verwyser. 'n Soektog wat as koördinate gelees word, word na geeneen gestuur nie. Datalae kontak hul verskaffers net solank hulle aan is. Jou instellings bly op hierdie toestel.",
@@ -941,4 +945,5 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "chrome.bar.directions": "Aanwysings",
   "chrome.bar.draw": "Teken",
   "chrome.bar.settings": "Instellings",
+  "chrome.bar.commands": "Opdragte",
 };

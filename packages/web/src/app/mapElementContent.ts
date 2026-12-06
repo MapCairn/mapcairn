@@ -15,7 +15,8 @@ export const MAP_REGION_ID = "map";
 export const START_VIEW = { latitude: 20, longitude: 10, zoom: 2 } as const;
 
 /** The tools the reference site's map offers, besides zoom, the compass, the credits and the scale. */
-export const MAP_TOOLS = "search layers directions draw locate settings";
+export const MAP_TOOLS =
+  "search layers directions draw locate settings commands";
 
 /** The path of the privacy page, which Settings links to. */
 export const PRIVACY_HREF = "/privacy";

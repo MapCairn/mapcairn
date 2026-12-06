@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import {
+  createMessageCatalogue,
+  EN_GB_CATALOGUE,
+  matchPalette,
+  type PaletteCommand,
+  resolveText,
+} from "@mapcairn/core";
+import { describe, expect, it, vi } from "vitest";
+import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
+import { AF_CATALOGUE } from "../i18n/af";
+import { PRIVACY_HREF } from "./mapElementContent";
+import { siteCommands } from "./siteCommands";
+
+function commands() {
+  const links = { goTo: vi.fn(), openTab: vi.fn() };
+  return { links, list: siteCommands(links)() };
+}
+
+const byId = (list: readonly PaletteCommand[], id: string) =>
+  list.find((command) => command.id === id) as PaletteCommand;
+
+describe("the reference site's commands", () => {
+  it("are the privacy policy, About and the source code, in one group", () => {
+    const { list } = commands();
+
+    expect(list.map((command) => command.id)).toEqual([
+      "site.privacy",
+      "site.about",
+      "site.source",
+    ]);
+    expect(new Set(list.map((command) => command.group.id))).toEqual(
+      new Set(["site"]),
+    );
+  });
+
+  it("go to the privacy page and the product page in this tab, and to the source in a new one", async () => {
+    const { links, list } = commands();
+
+    await byId(list, "site.privacy").run();
+    await byId(list, "site.about").run();
+    await byId(list, "site.source").run();
+
+    expect(links.goTo.mock.calls).toEqual([[PRIVACY_HREF], [PRODUCT_PATH]]);
+    expect(links.openTab.mock.calls).toEqual([[SOURCE_REPOSITORY_URL]]);
+  });
+
+  it("reuse the words the interface already has, in English and in Afrikaans", () => {
+    const { list } = commands();
+    const english = createMessageCatalogue(
+      "en-GB",
+      EN_GB_CATALOGUE,
+      EN_GB_CATALOGUE,
+    );
+    const afrikaans = createMessageCatalogue(
+      "af",
+      AF_CATALOGUE,
+      EN_GB_CATALOGUE,
+    );
+    const titles = (messages: typeof english) =>
+      list.map((command) => resolveText(messages, command.title));
+
+    expect(titles(english)).toEqual([
+      "Read the privacy policy",
+      "About MapCairn, the SDK behind this map",
+      "View the source code and licence on GitHub",
+    ]);
+    expect(titles(afrikaans)).toEqual([
+      "Lees die privaatheidsbeleid",
+      "Oor MapCairn, die SDK agter hierdie kaart",
+      "Kyk na die bronkode en lisensie op GitHub",
+    ]);
+    expect(resolveText(english, list[0]?.group.title ?? "")).toBe("About");
+    expect(resolveText(afrikaans, list[0]?.group.title ?? "")).toBe("Oor");
+  });
+
+  it("are found by the words a person types", () => {
+    const { list } = commands();
+    const english = createMessageCatalogue(
+      "en-GB",
+      EN_GB_CATALOGUE,
+      EN_GB_CATALOGUE,
+    );
+    const found = (query: string) =>
+      matchPalette(
+        query,
+        list.map((command) => ({
+          id: command.id,
+          title: resolveText(english, command.title),
+          group: resolveText(english, command.group.title),
+          keywords: [],
+        })),
+      ).map((match) => match.id);
+
+    expect(found("privacy")).toEqual(["site.privacy"]);
+    expect(found("source")).toEqual(["site.source"]);
+    expect(found("about")[0]).toBe("site.about");
+  });
+});

@@ -18,6 +18,7 @@ const CONTENT = {
   directions: "Directions",
   draw: "Draw",
   settings: "Settings",
+  commands: "Commands",
 } satisfies ReturnType<typeof toolBarContent>;
 
 function tool(more: Partial<ToolBarTool> = {}): ToolBarTool {
@@ -58,6 +59,24 @@ describe("the private tool bar element", () => {
     expect(element.textContent?.replace(/\s/g, "")).toBe(
       "LayersDirectionsDrawSettings",
     );
+  });
+
+  it("holds its buttons in a scroller that says whether it has more to scroll to, so a bar cut short by the cap can be scrolled", async () => {
+    const element = await mountBar();
+
+    const scroller = screen.getByTestId("tool-bar-scroll");
+    expect(scroller.className).toContain(styles.barScroller);
+    expect(scroller.parentElement).toBe(screen.getByTestId("tool-bar"));
+    expect(scroller.querySelectorAll("button")).toHaveLength(4);
+    expect(scroller.dataset.scrollMore).toBe("none");
+
+    // In a layout engine the content outgrows the box: the bar says so.
+    Object.defineProperty(scroller, "scrollHeight", { value: 300 });
+    Object.defineProperty(scroller, "clientHeight", { value: 100 });
+    fireEvent.scroll(scroller);
+    expect(scroller.dataset.scrollMore).toBe("below");
+
+    element.remove();
   });
 
   it("draws nothing before it is handed its words, and nothing while no tool is offered", async () => {
@@ -166,6 +185,77 @@ describe("the private tool bar element", () => {
       screen.getByRole("button", { name: "Settings" }),
     );
     expect(element.focusTargetButton("search")).toBeNull();
+  });
+
+  describe("the Commands button", () => {
+    const commands = () => ({
+      keyShortcuts: "Control+K",
+      onOpen: vi.fn(),
+    });
+
+    it("is drawn after Settings, with an icon above its label", async () => {
+      await mountBar({ commands: commands() });
+
+      expect(names()).toEqual([
+        "Layers",
+        "Directions",
+        "Draw",
+        "Settings",
+        "Commands",
+      ]);
+      const button = screen.getByRole("button", { name: "Commands" });
+      expect([...button.children].map((child) => child.localName)).toEqual([
+        "svg",
+        "span",
+      ]);
+    });
+
+    it("says it opens a dialog and names its shortcut, and is neither expanded nor pressed", async () => {
+      await mountBar({ commands: commands() });
+
+      const button = screen.getByRole("button", { name: "Commands" });
+      expect(button).toHaveAttribute("aria-haspopup", "dialog");
+      expect(button).toHaveAttribute("aria-keyshortcuts", "Control+K");
+      expect(button).not.toHaveAttribute("aria-expanded");
+      expect(button).not.toHaveAttribute("aria-pressed");
+    });
+
+    it("takes focus, then opens the palette, on a press", async () => {
+      const given = commands();
+      await mountBar({ commands: given });
+      const button = screen.getByRole("button", { name: "Commands" });
+      given.onOpen.mockImplementation(() =>
+        expect(document.activeElement).toBe(button),
+      );
+
+      fireEvent.click(button);
+
+      expect(given.onOpen).toHaveBeenCalledOnce();
+    });
+
+    it("is not a focus target, which the palette's own focus return replaces", async () => {
+      const element = await mountBar({ commands: commands() });
+
+      expect(element.querySelectorAll("[data-focus-target]")).toHaveLength(4);
+    });
+
+    it("is the only button of a bar with no other tool", async () => {
+      await mountBar({
+        layers: undefined,
+        directions: undefined,
+        draw: undefined,
+        settings: undefined,
+        commands: commands(),
+      });
+
+      expect(names()).toEqual(["Commands"]);
+    });
+
+    it("is left out when the host does not offer it", async () => {
+      await mountBar();
+
+      expect(screen.queryByRole("button", { name: "Commands" })).toBeNull();
+    });
   });
 
   it("keeps the same button node while the tool stays offered", async () => {

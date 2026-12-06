@@ -4,7 +4,9 @@ import {
   announceSearchResults,
   formatMessage,
   type MessageCatalogue,
+  resolveText,
 } from "@mapcairn/core";
+import type { PaletteShortcut } from "./paletteShortcut";
 
 /** Every fixed word of the command palette, in the language in use. */
 export interface PaletteContent {
@@ -18,12 +20,19 @@ export interface PaletteContent {
   readonly noResults: string;
   /** What the dialog says when a command it ran could not run. */
   readonly runFailed: string;
+  /** The footer that names the shortcut, or undefined when the page has none. */
+  readonly footer: string | undefined;
 }
 
-/** The dialog's words from `messages`. The field says "place" only when a Search row can follow its text (`withSearch`). */
+/**
+ * The dialog's words from `messages`. The field says "place" only when a
+ * Search row can follow its text (`withSearch`), and the footer names the
+ * shortcut only when the page has one.
+ */
 export function paletteContent(
   messages: MessageCatalogue,
   withSearch: boolean,
+  shortcut?: PaletteShortcut,
 ): PaletteContent {
   return {
     title: messages.t("palette.title", {}),
@@ -34,6 +43,12 @@ export function paletteContent(
     close: messages.t("chrome.sheet.close", {}),
     noResults: messages.t("announce.noResults", {}),
     runFailed: messages.t("palette.runFailed", {}),
+    footer:
+      shortcut === undefined
+        ? undefined
+        : messages.t("palette.footer", {
+            keys: resolveText(messages, shortcut.keys),
+          }),
   };
 }
 

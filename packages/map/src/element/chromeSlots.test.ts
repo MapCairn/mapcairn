@@ -11,6 +11,7 @@ import { createFocusTargets } from "../chrome/focusTargets";
 import { createChromeSession } from "../chrome/MapChrome/chromeSession";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import type { MapController, MapControllerState } from "../controller/types";
+import { paletteShortcutOf } from "../palette/paletteShortcut";
 import {
   type BottomCentreUse,
   type ChromeSlotInputs,
@@ -97,6 +98,8 @@ function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
     findingLocation: false,
     tour: NO_TOUR,
     onNoticeAction: vi.fn(),
+    shortcut: paletteShortcutOf("other"),
+    onOpenCommands: vi.fn(),
     zoomBy: vi.fn(),
     words,
     ...more,
@@ -188,6 +191,7 @@ describe("chromeSlots, for what the controller says", () => {
       }),
     );
     expect(Object.keys(named.bar ?? {}).sort()).toEqual([
+      "commands",
       "content",
       "directions",
       "draw",
@@ -207,6 +211,25 @@ describe("chromeSlots, for what the controller says", () => {
       chromeSlots(inputs({ tools: new Set(["search", "locate", "measure"]) }))
         .bar,
     ).toBeUndefined();
+  });
+
+  it("adds the Commands button with the shortcut and the opener when the map names the tool, and a bar of only that", () => {
+    const onOpenCommands = vi.fn();
+    const only = chromeSlots(
+      inputs({
+        tools: new Set(["commands"]),
+        shortcut: paletteShortcutOf("apple"),
+        onOpenCommands,
+      }),
+    ).bar;
+
+    expect(only?.commands).toEqual({
+      keyShortcuts: "Meta+K",
+      onOpen: onOpenCommands,
+    });
+    expect(only?.layers).toBeUndefined();
+
+    expect(chromeSlots(inputs()).bar?.commands).toBeUndefined();
   });
 
   it("says in the bar which panel or tool is open", () => {

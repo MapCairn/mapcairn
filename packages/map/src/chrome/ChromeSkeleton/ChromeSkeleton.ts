@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { MessageCatalogue } from "@mapcairn/core";
 import {
+  COMMAND_ICON,
   GEAR_ICON,
   GPS_FIX_ICON,
   INFO_ICON,
@@ -61,6 +62,11 @@ export interface BarSkeletonCopy {
   readonly draw: string;
   /** The Settings button's label. */
   readonly settings: string;
+  /**
+   * The Commands button's label, used only when the skeleton draws it. A copy
+   * written before the button existed has none, and then no button is drawn.
+   */
+  readonly commands?: string;
 }
 
 /** The words of every control {@link chromeSkeletonHtml} draws, in the host's default language. */
@@ -95,6 +101,7 @@ export function chromeSkeletonCopy({
       directions: t("chrome.bar.directions", {}),
       draw: t("chrome.bar.draw", {}),
       settings: t("chrome.bar.settings", {}),
+      commands: t("chrome.bar.commands", {}),
     },
     endStack: {
       controls: t("chrome.endStack.controls", {}),
@@ -118,6 +125,8 @@ export interface ChromeSkeletonOptions {
   readonly directions?: boolean;
   /** Draws the Draw button, so the skeleton matches a host whose live chrome offers drawing. */
   readonly draw?: boolean;
+  /** Draws the Commands button, so the skeleton matches a host whose live chrome names the `"commands"` tool. */
+  readonly commands?: boolean;
 }
 
 /** The drawing of an icon, as `icons.generated.ts` holds it. */
@@ -282,12 +291,24 @@ function barButtonHtml(label: string, icon: IconDrawing): string {
   );
 }
 
-function barHtml(copy: BarSkeletonCopy, directions: boolean, draw: boolean) {
+interface BarButtons {
+  readonly directions: boolean;
+  readonly draw: boolean;
+  readonly commands: boolean;
+}
+
+function barHtml(
+  copy: BarSkeletonCopy,
+  { directions, draw, commands }: BarButtons,
+) {
   const buttons = [
     barButtonHtml(copy.layers, STACK_ICON),
     ...(directions ? [barButtonHtml(copy.directions, PATH_ICON)] : []),
     ...(draw ? [barButtonHtml(copy.draw, POLYGON_ICON)] : []),
     barButtonHtml(copy.settings, GEAR_ICON),
+    ...(commands && copy.commands !== undefined
+      ? [barButtonHtml(copy.commands, COMMAND_ICON)]
+      : []),
   ];
   return element(
     "div",
@@ -295,7 +316,7 @@ function barHtml(copy: BarSkeletonCopy, directions: boolean, draw: boolean) {
       "data-skeleton": "bar",
       class: `${surface({ variant: "floating", radius: "control" })} ${toolBar.bar}`,
     },
-    buttons.join(""),
+    element("div", { class: toolBar.barScroller }, buttons.join("")),
   );
 }
 
@@ -353,6 +374,7 @@ export function chromeSkeletonHtml({
   copy,
   directions = false,
   draw = false,
+  commands = false,
 }: ChromeSkeletonOptions): string {
   return element(
     "div",
@@ -371,7 +393,7 @@ export function chromeSkeletonHtml({
       element(
         "div",
         { class: styles.skeletonBar, "data-skeleton-slot": "bar" },
-        barHtml(copy.bar, directions, draw),
+        barHtml(copy.bar, { directions, draw, commands }),
       ) +
       element(
         "div",

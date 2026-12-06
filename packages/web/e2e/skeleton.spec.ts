@@ -108,6 +108,11 @@ const PAIRS: readonly Pair[] = [
     live: (page) => liveBarButton(page, "Settings"),
   },
   {
+    name: "Commands",
+    skeleton: (page) => barButton(page, "Commands"),
+    live: (page) => liveBarButton(page, "Commands"),
+  },
+  {
     name: "zoom controls",
     skeleton: (page) => inSkeleton(page).locator('[data-skeleton="zoom"]'),
     live: (page) => page.getByRole("group", { name: "Zoom controls" }),

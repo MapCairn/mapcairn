@@ -8,7 +8,7 @@ export const props: MapInstance["$props"] = {
   latitude: -33.9,
   longitude: "18.4",
   zoom: 9,
-  tools: "search draw",
+  tools: "search draw commands",
   "region-id": "map",
   "main-landmark": true,
   theme: "dark",

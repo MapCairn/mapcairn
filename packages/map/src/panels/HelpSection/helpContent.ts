@@ -6,6 +6,7 @@ import {
   type MessageCatalogue,
   mapKeyHelp,
   resolveText,
+  type ShippedKeyHelpEntry,
 } from "@mapcairn/core";
 
 /** One shortcut line: the keys to press, then what they do, in words. */
@@ -45,8 +46,11 @@ export interface HelpContentOptions {
   readonly hasTour: boolean;
   /** Whether the map has a search box. */
   readonly hasSearch: boolean;
-  /** Which of the pin, identify and drawing shortcut lines to list. */
-  readonly shortcuts: MapKeyOptions & { readonly drawing?: boolean };
+  /** Which of the pin, identify and drawing shortcut lines to list, and the palette's line when the map has that shortcut. */
+  readonly shortcuts: MapKeyOptions & {
+    readonly drawing?: boolean;
+    readonly palette?: ShippedKeyHelpEntry;
+  };
 }
 
 /**
@@ -85,7 +89,10 @@ export function helpContent(
     subsections.push({
       testId: "help-keyboard",
       heading: t("panels.help.keyboardHeading", {}),
-      shortcuts: lines(mapKeyHelp(shortcuts)),
+      shortcuts: lines([
+        ...mapKeyHelp(shortcuts),
+        ...(shortcuts.palette === undefined ? [] : [shortcuts.palette]),
+      ]),
     });
   }
   if (finePointer && shortcuts.drawing !== false) {

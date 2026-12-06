@@ -75,6 +75,7 @@ export class MapPage {
   readonly drawButton: Locator;
   readonly locateButton: Locator;
   readonly settingsButton: Locator;
+  readonly commandsButton: Locator;
   readonly zoomControls: Locator;
   readonly zoomInButton: Locator;
   readonly zoomOutButton: Locator;
@@ -193,6 +194,10 @@ export class MapPage {
     });
     this.drawButton = this.toolBar.getByRole("button", {
       name: m["chrome.bar.draw"],
+      exact: true,
+    });
+    this.commandsButton = this.toolBar.getByRole("button", {
+      name: m["chrome.bar.commands"],
       exact: true,
     });
     this.locateButton = page.getByRole("button", {

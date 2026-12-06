@@ -103,6 +103,29 @@ describe("chromeSkeletonHtml", () => {
     ]);
   });
 
+  it("draws the Commands button last, only when the host offers it, and only when the copy has its label", () => {
+    const labelsOf = (options: object, copy = COPY) =>
+      barLabels(skeletonOf(chromeSkeletonHtml({ copy, ...options })));
+    expect(labelsOf({ commands: true })).toEqual([
+      "Layers",
+      "Settings",
+      "Commands",
+    ]);
+    expect(labelsOf({ directions: true, draw: true, commands: true })).toEqual([
+      "Layers",
+      "Directions",
+      "Draw",
+      "Settings",
+      "Commands",
+    ]);
+    // An older host's copy has no label for it, and the skeleton draws no button without one.
+    const older = { ...COPY, bar: { ...COPY.bar, commands: undefined } };
+    expect(labelsOf({ commands: true }, older)).toEqual(["Layers", "Settings"]);
+    expect(chromeSkeletonHtml({ copy: COPY, commands: false })).toBe(
+      chromeSkeletonHtml({ copy: COPY }),
+    );
+  });
+
   it("gives each bar button a visible label, which is its name, with no aria-label to differ from it", () => {
     const skeleton = skeletonOf(
       chromeSkeletonHtml({ copy: COPY, directions: true, draw: true }),
@@ -160,6 +183,7 @@ describe("chromeSkeletonHtml", () => {
     { directions: true, draw: false },
     { directions: false, draw: true },
     { directions: true, draw: true },
+    { directions: true, draw: true, commands: true },
   ])("keeps the markup the server writes for %j", (options) => {
     expect(chromeSkeletonHtml({ copy: COPY, ...options })).toMatchSnapshot();
   });
@@ -238,6 +262,7 @@ describe("chromeSkeletonHtml escaping", () => {
           "chrome.bar.directions": PLANTED,
           "chrome.bar.draw": PLANTED,
           "chrome.bar.settings": PLANTED,
+          "chrome.bar.commands": PLANTED,
           "chrome.endStack.locate": PLANTED,
           "chrome.endStack.zoomControls": PLANTED,
           "chrome.endStack.zoomIn": PLANTED,
@@ -252,6 +277,7 @@ describe("chromeSkeletonHtml escaping", () => {
       copy: planted(),
       directions: true,
       draw: true,
+      commands: true,
     });
     expect(html).not.toContain("<img");
     expect(html).not.toContain("<b>");
@@ -287,7 +313,12 @@ describe("chromeSkeletonHtml escaping", () => {
 
   it("gives every word back unchanged once the browser has read it", () => {
     const skeleton = skeletonOf(
-      chromeSkeletonHtml({ copy: planted(), directions: true, draw: true }),
+      chromeSkeletonHtml({
+        copy: planted(),
+        directions: true,
+        draw: true,
+        commands: true,
+      }),
     );
     expect(skeleton.querySelector("input")?.getAttribute("placeholder")).toBe(
       PLANTED,
@@ -298,7 +329,7 @@ describe("chromeSkeletonHtml escaping", () => {
     expect(labels).toHaveLength(7);
     expect(new Set(labels)).toEqual(new Set([PLANTED]));
     expect(new Set(barLabels(skeleton))).toEqual(new Set([PLANTED]));
-    expect(barLabels(skeleton)).toHaveLength(4);
+    expect(barLabels(skeleton)).toHaveLength(5);
   });
 });
 

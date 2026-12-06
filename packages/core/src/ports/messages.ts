@@ -687,6 +687,8 @@ export type MessageKey =
   | "keyHelp.keys.squareBrackets"
   | "keyHelp.keys.deleteBackspace"
   | "keyHelp.keys.undo"
+  | "keyHelp.keys.paletteCtrl"
+  | "keyHelp.keys.paletteMeta"
   | "keyHelp.map.pan"
   | "keyHelp.map.panFurther"
   | "keyHelp.map.rotate"
@@ -695,6 +697,7 @@ export type MessageKey =
   | "keyHelp.map.pin"
   | "keyHelp.map.identify"
   | "keyHelp.map.escape"
+  | "keyHelp.map.palette"
   | "keyHelp.draw.addPoint"
   | "keyHelp.draw.finish"
   | "keyHelp.draw.nudge"
@@ -719,6 +722,7 @@ export type MessageKey =
   | "palette.unavailable.layer"
   | "palette.search"
   | "palette.alreadyOpen"
+  | "palette.footer"
   | "host.map.keyInstruction"
   | "host.notes.privacy"
   | "host.notes.pinLookup"
@@ -769,6 +773,7 @@ export type MessageKey =
   | "chrome.bar.directions"
   | "chrome.bar.draw"
   | "chrome.bar.settings"
+  | "chrome.bar.commands"
   | "host.map.noScript";
 
 /**
@@ -1164,6 +1169,7 @@ interface MessageParamOverrides {
   readonly "layers.details.label": { readonly name: string };
   readonly "palette.search": { readonly query: string };
   readonly "palette.alreadyOpen": { readonly section: string };
+  readonly "palette.footer": { readonly keys: string };
   readonly "layers.status.updated": {
     readonly time: string;
     readonly count: number;

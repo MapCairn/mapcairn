@@ -25,6 +25,7 @@ import type { ViewState } from '@mapcairn/core';
 
 // @public
 export interface BarSkeletonCopy {
+    readonly commands?: string;
     readonly directions: string;
     readonly draw: string;
     readonly layers: string;
@@ -47,6 +48,7 @@ export function chromeSkeletonHtml(input: ChromeSkeletonOptions): string;
 
 // @public
 export interface ChromeSkeletonOptions {
+    readonly commands?: boolean;
     readonly copy: ChromeSkeletonCopy;
     readonly directions?: boolean;
     readonly draw?: boolean;
@@ -232,7 +234,7 @@ export interface MapStore<State> {
 }
 
 // @public
-export type MapTool = "search" | "layers" | "directions" | "draw" | "locate" | "settings" | "map-options" | "measure";
+export type MapTool = "search" | "layers" | "directions" | "draw" | "locate" | "settings" | "commands" | "map-options" | "measure";
 
 // @public
 export interface MapUpdate {

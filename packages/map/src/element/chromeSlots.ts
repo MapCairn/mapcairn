@@ -33,6 +33,7 @@ import type { DataLayers, MapKeyProps } from "../layers";
 import { identifyStatusProps } from "../layers/identifyStatus";
 import { mapKeyContent } from "../layers/mapKeyContent";
 import { memoLast } from "../lit/memoLast";
+import type { PaletteShortcut } from "../palette/paletteShortcut";
 import type {
   DirectionsView,
   DrawView,
@@ -184,6 +185,10 @@ export interface ChromeSlotInputs {
   readonly tour: TourParts;
   /** Says the engine notice's button was pressed, for the page to act on. */
   readonly onNoticeAction: () => void;
+  /** The palette's shortcut, which the Commands button names. */
+  readonly shortcut: PaletteShortcut;
+  /** Opens the command palette, for the Commands button. */
+  readonly onOpenCommands: () => void;
   /** Zooms the map one step, and has it announced. */
   readonly zoomBy: (direction: "in" | "out") => void;
   readonly words: ChromeWords;
@@ -428,7 +433,13 @@ function barOf(inputs: ChromeSlotInputs): ToolBarProps | undefined {
         onToggle: controller.toggleSettings,
       }
     : undefined;
-  if (!layers && !directions && !draw && !settings) {
+  const commands = tools.has("commands")
+    ? {
+        keyShortcuts: inputs.shortcut.keyShortcuts,
+        onOpen: inputs.onOpenCommands,
+      }
+    : undefined;
+  if (!layers && !directions && !draw && !settings && !commands) {
     return undefined;
   }
   return {
@@ -438,6 +449,7 @@ function barOf(inputs: ChromeSlotInputs): ToolBarProps | undefined {
     directions,
     draw,
     settings,
+    commands,
   };
 }
 

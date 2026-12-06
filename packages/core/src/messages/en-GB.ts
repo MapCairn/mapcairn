@@ -815,6 +815,8 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.keys.squareBrackets": "Square bracket keys",
   "keyHelp.keys.deleteBackspace": "Delete or Backspace",
   "keyHelp.keys.undo": "Control or Command with Z",
+  "keyHelp.keys.paletteCtrl": "Ctrl + K",
+  "keyHelp.keys.paletteMeta": "Command + K",
   "keyHelp.map.pan": "Pan the map",
   "keyHelp.map.panFurther": "Pan the map further",
   "keyHelp.map.rotate": "Rotate the map",
@@ -823,6 +825,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.map.pin": "Drop a pin at the centre of the map",
   "keyHelp.map.identify": "Show what is at the centre of the map",
   "keyHelp.map.escape": "Close the open panel",
+  "keyHelp.map.palette": "Open commands",
   "keyHelp.draw.addPoint":
     "While drawing, add a point at the map centre, or move the selected point there",
   "keyHelp.draw.finish": "While drawing, finish the shape",
@@ -853,6 +856,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "This layer could not be loaded. Try again in Layers.",
   "palette.search": "Search for {query}",
   "palette.alreadyOpen": "{section} is open.",
+  "palette.footer": "Shortcut: {keys}",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
     "MapCairn has no accounts, sets no cookies and counts page views without tracking you. Map tiles for the area on screen come from the map provider you choose. As you type in search, the text goes to komoot's Photon service for suggestions. Enter or Search sends it to OpenStreetMap's Nominatim service, and Look up address sends a pin's position, to about 11 m, there too, both with this site's address as the referrer. A search that reads as coordinates is sent to neither. Data layers contact their providers only while on. Your settings stay on this device.",
@@ -923,4 +927,5 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "chrome.bar.directions": "Directions",
   "chrome.bar.draw": "Draw",
   "chrome.bar.settings": "Settings",
+  "chrome.bar.commands": "Commands",
 };

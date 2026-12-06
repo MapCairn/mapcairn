@@ -21,6 +21,7 @@ import {
   detail,
   dialog as dialogClass,
   field as fieldClass,
+  footer as footerClass,
   group as groupClass,
   groupTitle,
   listbox as listboxClass,
@@ -286,6 +287,11 @@ export class PaletteElement extends PrivateElement {
           testId: "palette-close",
           onClick: () => this.close(),
         })}
+        ${
+          content.footer === undefined
+            ? nothing
+            : html`<p class=${footerClass} data-testid="palette-footer">${content.footer}</p>`
+        }
         <div data-palette-live></div>
       </div>
     </dialog>`;

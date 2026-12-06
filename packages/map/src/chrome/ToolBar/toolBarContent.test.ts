@@ -19,6 +19,7 @@ describe("toolBarContent", () => {
       directions: "<chrome.bar.directions>",
       draw: "<chrome.bar.draw>",
       settings: "<chrome.bar.settings>",
+      commands: "<chrome.bar.commands>",
     });
   });
 });

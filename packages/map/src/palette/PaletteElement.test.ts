@@ -12,6 +12,7 @@ import { definePrivateElements } from "../lit/elements";
 import type { PaletteElement } from "./PaletteElement";
 import { PALETTE_ANNOUNCE_DELAY_MS, PALETTE_PAGE_ROWS } from "./PaletteElement";
 import { paletteContent } from "./paletteContent";
+import { paletteShortcutOf } from "./paletteShortcut";
 
 const tags = definePrivateElements();
 
@@ -115,6 +116,29 @@ async function type(element: PaletteElement, text: string): Promise<void> {
 const ALPHABET = ["Alpha", "Beta", "Gamma"].map((title) =>
   command(title.toLowerCase(), title),
 );
+
+describe("the footer", () => {
+  it("names the shortcut for the platform when the page has one", async () => {
+    const palette = await made(ALPHABET);
+    palette.element.content = paletteContent(
+      ENGLISH_MESSAGES,
+      true,
+      paletteShortcutOf("apple"),
+    );
+    await openFrom(palette);
+
+    expect(screen.getByTestId("palette-footer").textContent).toBe(
+      "Shortcut: Command + K",
+    );
+  });
+
+  it("is not drawn when the page has no shortcut", async () => {
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+
+    expect(screen.queryByTestId("palette-footer")).toBeNull();
+  });
+});
 
 describe("opening the dialog", () => {
   it("shows a modal dialog named by its heading, with focus in the labelled field", async () => {

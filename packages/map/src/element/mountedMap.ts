@@ -6,6 +6,7 @@ import {
   BUILT_IN_BASEMAP_CATALOGUE,
   type DevicePreferencesValue,
   DRAW_KEY_HELP,
+  isPaletteKey,
   type LatLng,
   type MapClickEvent,
   type MapEngineError,
@@ -43,6 +44,10 @@ import {
   createMountedPalette,
   type MountedPalette,
 } from "../palette/mountedPalette";
+import {
+  paletteKeyPlatform,
+  paletteShortcutOf,
+} from "../palette/paletteShortcut";
 import { sheetPartServicesOf } from "../panels/SheetContent/sheetPartServices";
 import {
   type ActiveMessagesView,
@@ -135,9 +140,6 @@ export interface MountedMap {
   readonly destroy: () => void;
 }
 
-/** No extra key help. One array, so a map that is not drawing hands the region the same one. */
-const NO_KEY_HELP: readonly never[] = [];
-
 /** How many passes one change may start before the map leaves the rest to the next change, so parts that keep changing each other cannot lock the page. */
 const MAX_PASSES_PER_REFRESH = 8;
 
@@ -192,6 +194,14 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   const helpId = ids.next("map-help");
   const hasPinTool = tools.has("layers");
   const identifies = asksLayers(tools, hasLayers);
+  const shortcut = paletteShortcutOf(paletteKeyPlatform());
+  const hasCommands = tools.has("commands");
+  const shortcuts = mountedShortcuts(tools, hasLayers, shortcut);
+  /** The extra lines of the hidden keyboard instructions: the palette's key, and the draw keys while drawing. One array each, so the region is handed the same one until the drawing starts or stops. */
+  const paletteHelp =
+    shortcuts.palette === undefined ? [] : [shortcuts.palette];
+  const idleKeyHelp = paletteHelp;
+  const drawingKeyHelp = [...DRAW_KEY_HELP, ...paletteHelp];
 
   let phase: Phase = "waiting";
   let destroyed = false;
@@ -202,6 +212,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   let cannotStart: CannotStart | undefined;
   let chromeHost: HTMLElement | undefined;
   let palette: MountedPalette | undefined;
+  let stopPaletteKey: AbortController | undefined;
   let stopWaiting: (() => void) | undefined;
   let stopEngine: (() => void) | undefined;
   /** The engine's state as the last full draw saw it, which a view change is compared with. */
@@ -276,8 +287,8 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
         label: inputs.label,
         cursor: state.takesTaps ? ("crosshair" as const) : ("grab" as const),
         // The draw keys come before the map's own, and only while drawing.
-        keyHelp: state.drawing ? DRAW_KEY_HELP : NO_KEY_HELP,
-        shortcuts: mountedShortcuts(tools, hasLayers),
+        keyHelp: state.drawing ? drawingKeyHelp : idleKeyHelp,
+        shortcuts,
         onKeyCommand: drawn.keyCommand,
         onPointerMove: (position: LatLng | null) => {
           cursor = position;
@@ -560,6 +571,31 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     }
   }
 
+  /**
+   * Opens the palette on its shortcut. The listener is on the map's element
+   * alone, so it fires while focus is inside the map and never takes the key
+   * from the page, and two maps on one page do not both open. The key is
+   * claimed only when it opens the palette, and not while the palette is open.
+   */
+  function listenForPaletteKey(): void {
+    stopPaletteKey = new AbortController();
+    element.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          palette === undefined ||
+          palette.isOpen() ||
+          !isPaletteKey(event, shortcut.platform)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        palette.open();
+      },
+      { signal: stopPaletteKey.signal },
+    );
+  }
+
   function drawInterface(
     tags: Parameters<typeof createMountedChrome>[0]["tags"],
   ) {
@@ -592,6 +628,8 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
         cursor = null;
         refreshCursor();
       },
+      shortcut,
+      onOpenCommands: () => palette?.open(),
     });
     stopEngine = region.session.subscribe(refreshView);
     chromeHost = document.createElement("span");
@@ -606,7 +644,11 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       focusMap: () => drawnMap?.focusMap(),
       searchFor: tools.has("search") ? controller.searchFor : undefined,
       messages,
+      shortcut: hasCommands ? shortcut : undefined,
     });
+    if (hasCommands) {
+      listenForPaletteKey();
+    }
     refresh();
     // The chrome's own layout has published what it measured by now.
     refresh();
@@ -682,6 +724,8 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     regionContent?.destroy();
     regionContent = undefined;
     region = undefined;
+    stopPaletteKey?.abort();
+    stopPaletteKey = undefined;
     palette?.destroy();
     palette = undefined;
     chromeHost?.remove();

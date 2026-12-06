@@ -10,7 +10,9 @@ import { MountMapError } from "./MountMapError";
  * `"directions"` (routes and travel-time areas, which needs
  * `services.routing`), `"draw"` (drawing and measuring shapes, which needs no
  * provider), `"locate"` (Locate me, which needs `services.location`) and
- * `"settings"`. Zoom, the compass, the credits and the scale are always there.
+ * `"settings"`. `"commands"` adds the Commands button and its keyboard
+ * shortcut, which open the command palette, and needs no provider. Zoom, the
+ * compass, the credits and the scale are always there.
  *
  * `"map-options"` and `"measure"` are the names the tools had before. Each
  * still works for now and warns: `"map-options"` is read as `"layers"` and
@@ -24,6 +26,7 @@ export type MapTool =
   | "draw"
   | "locate"
   | "settings"
+  | "commands"
   | "map-options"
   | "measure";
 
@@ -35,6 +38,7 @@ export const MAP_TOOLS: readonly MapTool[] = [
   "draw",
   "locate",
   "settings",
+  "commands",
 ];
 
 /** What each deprecated tool name is read as. */
