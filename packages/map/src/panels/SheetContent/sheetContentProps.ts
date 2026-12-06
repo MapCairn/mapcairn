@@ -9,12 +9,14 @@ import type { PinDetails } from "../PinSection/pinBinding";
 
 /**
  * What the sheet's content is told from outside: everything inside the sheet,
- * under its own h2 title, each part a `section` named by an h3
- * (`sheetContentParts` turns it into the parts). For the `settings` and
- * `help` sections that is Settings and Help. Otherwise it is Map style (a row
- * that opens to the basemaps and the Map shape), Layers (only when the host
- * has layers or a catalogue that loads), Pin and Save image. The draw tool's Shapes have a sheet of
- * their own.
+ * under its own h2 title (`sheetContentParts` turns it into the parts). Most
+ * parts are a `section` named by an h3; Layers is a block whose groups are
+ * headed in their own right, and Map style is a disclosure row with no heading
+ * of its own, followed by its failure note and the Map shape control. For the
+ * `settings` and `help` sections that is Settings and Help. Otherwise it is
+ * Map style (a row that opens to the basemaps, with the Map shape under it),
+ * Layers (only when the host has layers or a catalogue that loads), Pin and
+ * Save image. The draw tool's Shapes have a sheet of their own.
  */
 export interface SheetContentProps {
   /** The chosen basemap id. */

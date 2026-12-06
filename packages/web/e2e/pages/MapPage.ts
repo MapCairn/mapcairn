@@ -87,8 +87,10 @@ export class MapPage {
   readonly sheetHandle: Locator;
   readonly sheetClose: Locator;
   readonly basemapPicker: Locator;
-  /** The Map style row at the top of the Layers sheet: its summary names the basemap and the shape. */
+  /** The Map style row at the top of the Layers sheet: its summary names the basemap. */
   readonly mapStyleToggle: Locator;
+  /** The Flat and Globe switch, on a line of its own under the Map style row. */
+  readonly mapShape: Locator;
   readonly dropPinButton: Locator;
 
   readonly pinCard: Locator;
@@ -237,6 +239,7 @@ export class MapPage {
       name: m["panels.basemap.groupLabel"],
     });
     this.mapStyleToggle = page.getByTestId("map-style-toggle");
+    this.mapShape = page.getByRole("radiogroup", { name: "Map shape" });
     this.dropPinButton = page.getByRole("button", {
       name: m["panels.pin.drop"],
     });
@@ -388,8 +391,9 @@ export class MapPage {
   }
 
   /**
-   * Opens the Layers sheet and its Map style row, so the basemaps and the Map
-   * shape are in view. Most specs that choose a basemap or a shape start here.
+   * Opens the Layers sheet and its Map style row, so the basemaps are in view.
+   * Most specs that choose a basemap start here; Map shape needs only
+   * `openLayers`.
    */
   async openMapOptions(): Promise<void> {
     await this.openLayers();
@@ -451,7 +455,7 @@ export class MapPage {
 
   /**
    * Opens the Map style row of the open Layers sheet, which starts collapsed,
-   * unless it is open already. Its basemaps and Map shape are then in view.
+   * unless it is open already. Its basemaps are then in view.
    */
   async openMapStyle(): Promise<void> {
     const details = this.mapStyleToggle.locator("xpath=..");

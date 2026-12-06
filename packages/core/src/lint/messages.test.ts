@@ -770,7 +770,6 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "host.map.summary": [],
   "app.sheetTitle.layers": [],
   "panels.mapStyle.title": [],
-  "panels.mapStyle.summary": ["basemap", "shape"],
   "layers.details.summary": [],
   "layers.details.label": ["name"],
   "chrome.bar.label": [],

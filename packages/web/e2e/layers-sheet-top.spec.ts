@@ -7,7 +7,7 @@ import { viewportDetails } from "./support/states";
 
 /*
  * The Layers sheet opens at its top, so the first things in it (the Map style
- * row and Turn off all layers) are on screen, uncovered, and the first Tab
+ * row, Map shape and Turn off all layers) are on screen, uncovered, and the first Tab
  * stops after Close land on controls a person can see.
  */
 
@@ -19,8 +19,8 @@ const VIEWPORTS = [
   { width: 1440, height: 900 },
 ] as const;
 
-/** How many Tab presses to follow from the title: Close, Map style, Turn off all layers. */
-const FIRST_TAB_STOPS = 3;
+/** How many Tab presses to follow from the title: Close, Map style, Map shape, Turn off all layers. */
+const FIRST_TAB_STOPS = 4;
 
 /** Whether the element with focus is wholly on screen and is what a click at its centre would reach. */
 function focusIsSeen(page: Page) {

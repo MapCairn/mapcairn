@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { mockLayerProviders } from "./support/layers";
 import { collapseCredits, waitForStableLayout } from "./support/states";
 
 /*
- * The open map key on a small phone: every row is seen, clear of the search
- * pill and the bar. Where the content is taller than the room (large text),
- * the key scrolls inside itself, reaches its last row, and its focus ring is
- * not cut off.
+ * The open map key on a small phone: clear of the search pill and the bar.
+ * Where the content is taller than the room, the key scrolls inside itself,
+ * reaches its first and last rows, and its focus ring is drawn inside its edge,
+ * so it is not cut off, in forced colours too.
  */
 
 test.use({ reducedMotion: "reduce", fastCredits: true });
@@ -32,18 +32,42 @@ async function setTextSize(page: Page, percent: number): Promise<void> {
 const PHONE = { width: 390, height: 844 } as const;
 
 /**
- * Where the key is read. At 320x568 with 200% text the bar wraps to two rows
- * and the search pill grows, which leaves the key a sliver, so only its place
- * and its focus ring are checked there; a later change to the bar's labels
- * gives the rows their room back.
+ * Where the key is read, and whether the room the chrome leaves it is shorter
+ * than its two layers, so that it scrolls inside itself. At 320x568 with 200%
+ * text the bar wraps to several rows and the search pill grows, which leaves
+ * the key a sliver, so only its place, its toggle and its focus ring are
+ * checked there; its rows are not reached, and a change to the bar gives them
+ * their room back.
  */
 const CASES = [
-  { viewport: SMALL_PHONE, percent: 100, rowsReached: true },
-  { viewport: SMALL_PHONE, percent: 200, rowsReached: false },
-  { viewport: PHONE, percent: 200, rowsReached: true },
+  { viewport: SMALL_PHONE, percent: 100, rowsReached: true, scrolling: true },
+  { viewport: SMALL_PHONE, percent: 200, rowsReached: false, scrolling: true },
+  { viewport: PHONE, percent: 200, rowsReached: true, scrolling: true },
 ] as const;
 
-for (const { viewport, percent, rowsReached } of CASES) {
+/** How the open key's body draws its focus ring, read from its computed style. */
+async function readRing(body: Locator) {
+  return body.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const width = Number.parseFloat(style.outlineWidth);
+    const offset = Number.parseFloat(style.outlineOffset);
+    const box = element.getBoundingClientRect();
+    const surface = element.parentElement?.getBoundingClientRect();
+    return {
+      width,
+      offset,
+      outlineStyle: style.outlineStyle,
+      boxShadow: style.boxShadow,
+      // How far the ring reaches outside the box: none when it is drawn inside.
+      reach: Math.max(0, width + offset),
+      start: box.left - (surface?.left ?? 0),
+      end: (surface?.right ?? 0) - box.right,
+      bottom: (surface?.bottom ?? 0) - box.bottom,
+    };
+  });
+}
+
+for (const { viewport, percent, rowsReached, scrolling } of CASES) {
   test(`the open key is clear of the search pill and the bar, shows its rows and keeps its focus ring at ${viewport.width}x${viewport.height} and ${percent}% text`, async ({
     page,
     mapPage,
@@ -82,9 +106,7 @@ for (const { viewport, percent, rowsReached } of CASES) {
       };
       const first = items[0];
       const last = items[items.length - 1];
-      // With no scrolling every row is in view at once; with it, each end is
-      // reached by scrolling to it.
-      const cutAtRest = items.filter(outside).length;
+      // Each end is reached by scrolling to it.
       element.scrollTo({ top: element.scrollHeight });
       const lastCut = last === undefined || outside(last);
       element.scrollTo({ top: 0 });
@@ -92,7 +114,6 @@ for (const { viewport, percent, rowsReached } of CASES) {
       return {
         scrolls,
         count: items.length,
-        cutAtRest,
         reachable: !(lastCut || firstCut),
       };
     });
@@ -100,40 +121,53 @@ for (const { viewport, percent, rowsReached } of CASES) {
     if (rowsReached) {
       expect(rows.reachable, "the first and last rows are reached").toBe(true);
     }
-    if (rowsReached && !rows.scrolls) {
-      expect(rows.cutAtRest, "rows cut off in a key that does not scroll").toBe(
-        0,
-      );
+    expect(rows.scrolls, "the key scrolls inside itself in this room").toBe(
+      scrolling,
+    );
+    await mapPage.mapKeyToggle.focus();
+    await page.keyboard.press("Tab");
+    await expect(body).toBeFocused();
+    const ring = await readRing(body);
+    expect(ring.width, "the focus ring has a width").toBeGreaterThan(0);
+    expect(ring.boxShadow, "the inner ring is drawn inside").toContain("inset");
+    for (const edge of [ring.start, ring.end, ring.bottom]) {
+      expect(
+        edge + PIXEL_SLACK,
+        "room outside the box for the part of the ring that is outside it",
+      ).toBeGreaterThanOrEqual(ring.reach);
     }
-    if (rows.scrolls) {
-      await mapPage.mapKeyToggle.focus();
-      await page.keyboard.press("Tab");
-      await expect(body).toBeFocused();
-      const ring = await body.evaluate((element) => {
-        const style = getComputedStyle(element);
-        const width = Number.parseFloat(style.outlineWidth);
-        // How far the ring reaches outside the box: none when it is drawn inside.
-        const reach = Math.max(
-          0,
-          width + Number.parseFloat(style.outlineOffset),
-        );
-        const box = element.getBoundingClientRect();
-        const surface = element.parentElement?.getBoundingClientRect();
-        return {
-          width,
-          reach,
-          start: box.left - (surface?.left ?? 0),
-          end: (surface?.right ?? 0) - box.right,
-          bottom: (surface?.bottom ?? 0) - box.bottom,
-        };
-      });
-      expect(ring.width, "the focus ring has a width").toBeGreaterThan(0);
-      for (const edge of [ring.start, ring.end, ring.bottom]) {
-        expect(
-          edge + PIXEL_SLACK,
-          "room outside the box for the part of the ring that is outside it",
-        ).toBeGreaterThanOrEqual(ring.reach);
-      }
-    }
+    await mapPage.mapKeyToggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(mapPage.mapKeyToggle).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   });
 }
+
+test("the key's focus ring stays drawn, inside its edge, in forced colours, with the key scrolled", async ({
+  page,
+  mapPage,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await mockLayerProviders(page);
+  await page.setViewportSize(SMALL_PHONE);
+  await mapPage.goto(KEYED);
+  await collapseCredits(mapPage);
+  await mapPage.mapKeyToggle.click();
+  await waitForStableLayout(page);
+  const body = page.getByTestId("map-key-body");
+  await body.evaluate((element) => {
+    element.scrollTo({ top: element.scrollHeight });
+  });
+  await mapPage.mapKeyToggle.focus();
+  await page.keyboard.press("Tab");
+  await expect(body).toBeFocused();
+
+  const ring = await readRing(body);
+  expect(ring.outlineStyle, "an outline, which forced colours keep").not.toBe(
+    "none",
+  );
+  expect(ring.width).toBeGreaterThan(0);
+  expect(ring.reach, "none of the ring is outside the box").toBe(0);
+});

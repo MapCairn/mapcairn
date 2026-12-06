@@ -934,7 +934,6 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
   "app.sheetTitle.layers": "Lae",
   "panels.mapStyle.title": "Kaartstyl",
-  "panels.mapStyle.summary": "{basemap}, {shape}",
   "layers.details.summary": "Besonderhede",
   "layers.details.label": "Besonderhede vir {name}",
   "chrome.bar.label": "Hoofgereedskap",

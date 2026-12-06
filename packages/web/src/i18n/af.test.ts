@@ -61,7 +61,6 @@ const SAME_AS_ENGLISH: Partial<Record<MessageKey, string>> = {
   "host.map.keyInstruction": "Only placeholders and punctuation.",
   "host.map.named": "Only placeholders and brackets.",
   "host.map.announcement": "Only placeholders and a colon.",
-  "panels.mapStyle.summary": "Only placeholders and a comma.",
   "privacy.contact.issuesLink": "The name of a service, kept as published.",
 };
 

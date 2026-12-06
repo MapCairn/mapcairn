@@ -85,11 +85,12 @@ export const thumb = recipe({
   defaultVariants: { selected: false, unavailable: false },
 });
 
-/** The row under the grid that holds "Try again". */
+/** The block under the Map style row that holds the failure note and "Try again". */
 export const retry = style({
   display: "flex",
-  justifyContent: "center",
-  marginTop: tokens.space.sm,
+  flexDirection: "column",
+  alignItems: "center",
+  gap: tokens.space.xs,
 });
 
 /** The preview image, filling the frame. */
@@ -178,12 +179,11 @@ export const name = recipe({
   defaultVariants: { selected: false },
 });
 
-/** The Map shape field under the tiles: its visible label, then the control. */
+/** The Map shape field under the Map style row: its visible label, then the control. */
 export const shapeField = style({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.xs,
-  marginBlockStart: tokens.space.md,
 });
 
 /** The visible label above the Map shape control; the group carries the name. */

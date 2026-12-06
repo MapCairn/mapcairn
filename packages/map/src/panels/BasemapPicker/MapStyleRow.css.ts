@@ -12,7 +12,7 @@ export const row = style({
 
 /**
  * The summary: one row the height of a target, with the name of the section on
- * the start side, the current basemap and shape beside it and a caret at the
+ * the start side, the current basemap beside it and a caret at the
  * end. Its name is its visible text, so what a person reads is what is announced.
  */
 export const summary = style({
@@ -42,7 +42,7 @@ export const label = style({
   fontWeight: tokens.type.weight.semibold,
 });
 
-/** The basemap and shape now shown. It gives way before the name, and wraps rather than clips. */
+/** The basemap now shown. It gives way before the name, and wraps rather than clips. */
 export const value = style({
   flex: "1 1 auto",
   minWidth: 0,
