@@ -145,6 +145,12 @@ const hidden = {
 const panelBar = {
   gridArea: "2 / 1",
   alignSelf: "start",
+  // The cell's own height is the most the bar may take: past it the buttons
+  // scroll inside the bar (`barScroller`), so none is out of reach on a short
+  // screen at large text.
+  display: "flex",
+  flexDirection: "column",
+  maxBlockSize: "100%",
 } as const;
 
 /**
@@ -161,6 +167,9 @@ export const bar = style({
     '&[data-covered="true"]': { display: "none" },
     '&[data-crowded="true"]': hidden,
     [`${root}[data-layout="panel"] &`]: panelBar,
+    [`${root}[data-layout="panel"] &[data-covered="true"]`]: {
+      display: "none",
+    },
   },
 });
 

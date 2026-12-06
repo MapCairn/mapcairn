@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { PANEL_MAX_HEIGHT_EXCLUSIVE } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { defineMapKey } from "../../layers/MapKeyElement";
 import { mapKeyPart } from "../../layers/mapKeyPart";
@@ -373,11 +374,20 @@ export class MapChromeElement extends PrivateElement {
     }
   }
 
+  /**
+   * Whether the bar gives its place to what is open: along the bottom edge, a
+   * sheet or the drawing toolbar; on a short screen with the side panel, the
+   * sheet, which needs the height the bar would take.
+   */
   #barCovered(state: ChromeState): boolean {
+    if (state.layout === "panel") {
+      return (
+        this.sheet?.open === true && state.height < PANEL_MAX_HEIGHT_EXCLUSIVE
+      );
+    }
     return (
-      state.layout === "sheet" &&
-      (this.sheet?.open === true ||
-        usedAs(this.bottomCentre ?? [], "draw") !== undefined)
+      this.sheet?.open === true ||
+      usedAs(this.bottomCentre ?? [], "draw") !== undefined
     );
   }
 
