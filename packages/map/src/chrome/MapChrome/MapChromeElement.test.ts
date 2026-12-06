@@ -184,16 +184,40 @@ describe("the slots", () => {
       expect(covered(element)).toBe("false");
     });
 
-    it("gives its place to an open sheet in the sheet layout, and not in the panel layout", () => {
+    it("gives its place to an open sheet in the sheet layout, and in the panel layout only on a short screen", () => {
       const sheetLayout = mount(
         props({ bar, sheet: open, state: { ...START, layout: "sheet" } }),
       );
       expect(covered(sheetLayout.element)).toBe("true");
 
-      const panelLayout = mount(
-        props({ bar, sheet: open, state: { ...START, layout: "panel" } }),
+      const tallPanel = mount(
+        props({
+          bar,
+          sheet: open,
+          state: { ...START, layout: "panel", height: 900 },
+        }),
       );
-      expect(covered(panelLayout.element)).toBe("false");
+      expect(covered(tallPanel.element)).toBe("false");
+
+      const shortPanel = mount(
+        props({
+          bar,
+          sheet: open,
+          state: { ...START, layout: "panel", height: 390 },
+        }),
+      );
+      expect(covered(shortPanel.element)).toBe("true");
+    });
+
+    it("stays for a closed sheet on a short screen with the side panel", () => {
+      const shortPanel = mount(
+        props({
+          bar,
+          sheet: { ...sheet, open: false },
+          state: { ...START, layout: "panel", height: 390 },
+        }),
+      );
+      expect(covered(shortPanel.element)).toBe("false");
     });
 
     it("gives its place to the drawing toolbar in the sheet layout, and not in the panel layout", () => {

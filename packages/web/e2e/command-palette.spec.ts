@@ -27,16 +27,15 @@ const PLATFORMS = [
 
 /**
  * The viewports where the bar has the least room, with the largest text size
- * at which it stays on screen, as a percentage of the page's root size. A
- * short landscape screen has no room for the search pill, the bar and the
- * bottom row at 150 percent in Afrikaans, whose labels are longer, nor at 200
- * percent in English, so the bar gives way to the row there (DESIGN.md, "Layout
- * and slots"), as `collision.spec.ts` checks.
+ * checked, as a percentage of the page's root size. A short landscape screen
+ * has no room for the search pill, the bar and the bottom row at that size, so
+ * the bar scrolls inside the room it has and each button is reached by
+ * scrolling (`bar-short-landscape.spec.ts`; DESIGN.md, "Layout and slots").
  */
 const NARROW_VIEWPORTS = [
   { width: 320, height: 568, textPercent: 200 },
   { width: 390, height: 844, textPercent: 200 },
-  { width: 844, height: 390, textPercent: 125 },
+  { width: 844, height: 390, textPercent: 200 },
 ] as const;
 
 /** Makes the page say it runs on `platform`, before any script of the page runs. */

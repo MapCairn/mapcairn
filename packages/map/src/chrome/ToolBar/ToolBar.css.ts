@@ -12,7 +12,7 @@ const notDisabled = ':not([aria-disabled="true"])';
  * that holds the shadow and the height cap. Along the bottom edge the cap is
  * the draw toolbar's, so at large text the bar never takes the room the end
  * stack needs and its buttons scroll in {@link barScroller} instead. The panel
- * layout has no end stack under it, so no cap there.
+ * layout has no end stack under it, so its cap is the slot's cell.
  */
 export const bar = style({
   display: "flex",
@@ -20,7 +20,9 @@ export const bar = style({
   boxSizing: "border-box",
   maxBlockSize: bottomRowMaxBlockSize,
   selectors: {
-    '[data-layout="panel"] &': { maxBlockSize: "none" },
+    // The slot caps the panel layout's bar at its cell, so the surface only
+    // has to be allowed to shrink to it.
+    '[data-layout="panel"] &': { maxBlockSize: "none", minBlockSize: 0 },
   },
 });
 

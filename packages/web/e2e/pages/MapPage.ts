@@ -246,7 +246,9 @@ export class MapPage {
       name: m["panels.basemap.groupLabel"],
     });
     this.mapStyleToggle = page.getByTestId("map-style-toggle");
-    this.mapShape = page.getByRole("radiogroup", { name: "Map shape" });
+    this.mapShape = page.getByRole("radiogroup", {
+      name: m["settings.mapShape.label"],
+    });
     this.dropPinButton = page.getByRole("button", {
       name: m["panels.pin.drop"],
     });
