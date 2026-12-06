@@ -111,7 +111,8 @@ if (pack !== undefined) {
           {
             name: "language-control",
             resolveId: (id) =>
-              id === "virtual:language" ? virtualEntry : null,
+              // A library entry is resolved against the root, so match its end.
+              id.endsWith("virtual:language") ? virtualEntry : null,
             load: (id) =>
               id === virtualEntry ? `export * from "${pack}";` : null,
           },
