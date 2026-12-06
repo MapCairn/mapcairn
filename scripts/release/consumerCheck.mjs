@@ -663,14 +663,14 @@ export function engineGraphProblems(builds) {
  * 1.15 times the size each build has, so a bundled dependency or a lost
  * tree-shake fails and ordinary growth does not. The first load is the
  * exception, as each tool the element gains is in it: it is set at what it
- * weighs now (about 234,007) plus 1%, rounded up to the next 1,000, so a change
+ * weighs now (about 240,853) plus 1%, rounded up to the next 1,000, so a change
  * that adds to it measures it again. Raising one is a deliberate edit in a pull
  * request.
  *
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  [FIRST_LOAD_BUILD]: 237_000,
+  [FIRST_LOAD_BUILD]: 244_000,
   [ENGINE_BUILD]: 560_000,
   client: 213_000,
   server: 72_000,
