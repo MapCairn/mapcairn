@@ -62,12 +62,12 @@ describe("the reference site's commands", () => {
       list.map((command) => resolveText(messages, command.title));
 
     expect(titles(english)).toEqual([
-      "Read the privacy policy",
+      "Privacy policy",
       "About MapCairn, the SDK behind this map",
       "View the source code and licence on GitHub",
     ]);
     expect(titles(afrikaans)).toEqual([
-      "Lees die privaatheidsbeleid",
+      "Privaatheidsbeleid",
       "Oor MapCairn, die SDK agter hierdie kaart",
       "Kyk na die bronkode en lisensie op GitHub",
     ]);
