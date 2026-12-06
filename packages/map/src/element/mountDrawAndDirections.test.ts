@@ -517,7 +517,7 @@ describe("a shared link's shapes on a mounted map", () => {
         element.querySelector('[data-testid="shapes-copy-link"]'),
         port,
       ).toBeNull();
-      expect(section.textContent).toContain("nothing is uploaded.");
+      expect(section.textContent).toContain("Nothing is uploaded.");
       expect(section.textContent).not.toContain("link");
     }
   });

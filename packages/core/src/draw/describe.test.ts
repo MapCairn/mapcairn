@@ -134,7 +134,9 @@ describe("describeShapeMeasure", () => {
 describe("hintFor", () => {
   it("says how to add the next point for each mode", () => {
     expect(english(hintFor("polygon"))).toContain("Tap the map");
-    expect(english(hintFor("circle"))).toContain("radius");
+    expect(english(hintFor("circle"))).toBe(
+      "Tap the centre, then a point on the edge.",
+    );
     expect(english(hintFor("point"))).toContain("Tap the map");
   });
 });
@@ -427,7 +429,7 @@ describe("describeShapeImport", () => {
     expect(
       english(describeShapeImport({ ok: false, refusal: "not-recognised" })),
     ).toBe(
-      "This is not GeoJSON, GPX, KML, WKT or a CSV of shapes from this map. Choose a .geojson, .json, .gpx, .kml, .wkt, .txt or .csv file. A KMZ file is not read: unzip it and choose the .kml inside.",
+      "Not a readable shape file. Use GeoJSON, GPX, KML, WKT or CSV. Unzip a KMZ first.",
     );
     expect(
       english(describeShapeImport({ ok: false, refusal: "gpx-unreadable" })),

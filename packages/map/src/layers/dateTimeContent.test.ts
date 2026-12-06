@@ -18,7 +18,7 @@ describe("dateTimeContent", () => {
     const content = dateTimeContent(messages, control, "2026-11-09t0600", NOW);
 
     expect(content.status).toBe(
-      "Showing 06:00 to 06:30 UTC on 9 November 2026. Newest available: 06:00 UTC on 9 November 2026. Newer times may not be out yet, so they are not offered.",
+      "Showing 06:00 to 06:30 UTC on 9 November 2026. Newest: 06:00 UTC on 9 November 2026.",
     );
   });
 
@@ -109,8 +109,6 @@ describe("dateTimeContent", () => {
     );
 
     expect(later.max).toBe("2026-11-10");
-    expect(later.status).toContain(
-      "Newest available: 06:00 UTC on 10 November 2026",
-    );
+    expect(later.status).toContain("Newest: 06:00 UTC on 10 November 2026");
   });
 });

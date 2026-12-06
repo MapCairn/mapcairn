@@ -127,13 +127,13 @@ describe("search announcements", () => {
 
   it("says what happened and what to do for each error", () => {
     expect(english(announceSearchError("offline"))).toBe(
-      "You appear to be offline. Check your connection and try again.",
+      "You are offline. Check your connection.",
     );
     expect(english(announceSearchError("rate-limited"))).toBe(
-      "Too many searches in a short time. Wait a moment and try again.",
+      "Too many searches. Wait a moment.",
     );
     expect(english(announceSearchError("failed"))).toBe(
-      "Search did not work. Try again in a moment.",
+      "Search failed. Try again.",
     );
   });
 });
@@ -156,13 +156,13 @@ describe("location announcements", () => {
 
   it("gives a next step for each location error", () => {
     expect(english(announceLocationError("denied"))).toBe(
-      "Location access is blocked. Allow it in your browser settings, or search for a place instead.",
+      "Location is blocked. Allow it in browser settings, or search for a place.",
     );
     expect(english(announceLocationError("unavailable"))).toBe(
-      "Your location is not available right now. Check that location services are on, or search for a place instead.",
+      "Location unavailable. Turn on location services, or search for a place.",
     );
     expect(english(announceLocationError("timeout"))).toBe(
-      "Finding your location took too long. Try again, or search for a place instead.",
+      "Location took too long. Try again, or search for a place.",
     );
   });
 });
@@ -449,16 +449,16 @@ describe("layer announcements", () => {
 
   it("says a layer failed and what to do", () => {
     expect(english(announceLayerError("Earthquakes", "network"))).toBe(
-      "Earthquakes could not load. Check your connection and try again.",
+      "Earthquakes could not load. Check your connection.",
     );
     expect(english(announceLayerError("Earthquakes", "invalid"))).toBe(
-      "Earthquakes could not load: the provider sent something unexpected. Try again later.",
+      "Earthquakes could not load: unexpected reply.",
     );
   });
 
   it("says a layer did not load because the device is offline, without blaming the provider", () => {
     expect(english(announceLayerOffline("Earthquakes"))).toBe(
-      "Earthquakes did not load because you are offline. Try again when you are back online.",
+      "Earthquakes did not load: you are offline.",
     );
   });
 

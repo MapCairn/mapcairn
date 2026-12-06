@@ -146,9 +146,9 @@ describe("createLocateSession", () => {
   });
 
   it.each([
-    ["denied", "Location access is blocked"],
-    ["unavailable", "Your location is not available right now"],
-    ["timeout", "Finding your location took too long"],
+    ["denied", "Location is blocked"],
+    ["unavailable", "Location unavailable"],
+    ["timeout", "Location took too long"],
   ] as const)(
     "reports %s and announces it assertively",
     async (kind, start) => {
@@ -175,7 +175,7 @@ describe("createLocateSession", () => {
     session.locate();
     await flush();
     expect(session.getSnapshot().state).toBe("error");
-    expect(session.getSnapshot().message).toMatch(/Location access is blocked/);
+    expect(session.getSnapshot().message).toMatch(/Location is blocked/);
     expect(spoken).toEqual([]);
   });
 

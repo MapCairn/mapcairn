@@ -203,7 +203,7 @@ test.describe("draw import", () => {
       buffer: Buffer.from("PK\u0003\u0004doc.kml"),
     });
     await expect(page.getByTestId("shapes-import-feedback")).toContainText(
-      "A KMZ file is not read: unzip it and choose the .kml inside.",
+      "Unzip a KMZ first.",
     );
     await expect(mapPage.drawShapes).toHaveCount(0);
   });

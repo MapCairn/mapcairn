@@ -597,7 +597,7 @@ describe("the private settings element", () => {
 
       expect(zoomSwitch()).toBe(screen.getByTestId("zoom-buttons-switch"));
       expect(zoomSwitch()).toHaveAccessibleDescription(
-        "On by default with a mouse, off on touch screens.",
+        "On for mouse, off for touch.",
       );
       expect(screen.getByTestId("zoom-buttons-switch-row")).toBeInTheDocument();
     });
@@ -651,9 +651,7 @@ describe("the private settings element", () => {
       await mountSettings({ options: { persistent: false } });
 
       const note = screen.getByTestId("settings-not-saved");
-      expect(note).toHaveTextContent(
-        "Changes will not be remembered on this device.",
-      );
+      expect(note).toHaveTextContent("Changes are not saved.");
       expect(note.tagName).toBe("P");
       expect(note.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
       expect(note.hasAttribute("aria-live")).toBe(false);
@@ -669,7 +667,7 @@ describe("the private settings element", () => {
         english.t("settings.privacy.default", {}),
       );
       expect(
-        screen.getByRole("link", { name: "Read the privacy policy" }),
+        screen.getByRole("link", { name: "Privacy policy" }),
       ).toHaveAttribute("href", "/privacy");
     });
 
@@ -686,7 +684,7 @@ describe("the private settings element", () => {
 
       expect(screen.getByTestId("settings-privacy-note")).toBeEmptyDOMElement();
       expect(
-        screen.getByRole("link", { name: "Read the privacy policy" }),
+        screen.getByRole("link", { name: "Privacy policy" }),
       ).toBeInTheDocument();
     });
 
@@ -695,9 +693,7 @@ describe("the private settings element", () => {
         options: { privacyHref: "", privacyNote: "Host note." },
       });
 
-      expect(
-        screen.queryByRole("link", { name: "Read the privacy policy" }),
-      ).toBeNull();
+      expect(screen.queryByRole("link", { name: "Privacy policy" })).toBeNull();
       expect(screen.getByTestId("settings-privacy-note")).toHaveTextContent(
         "Host note.",
       );
@@ -722,14 +718,12 @@ describe("the private settings element", () => {
         privacy: {
           heading: "Privacy",
           statement: "Host note.",
-          link: { href, label: "Read the privacy policy" },
+          link: { href, label: "Privacy policy" },
         },
       };
       await element.updateComplete;
 
-      expect(
-        screen.queryByRole("link", { name: "Read the privacy policy" }),
-      ).toBeNull();
+      expect(screen.queryByRole("link", { name: "Privacy policy" })).toBeNull();
     });
 
     it("draws a link for a web address", async () => {

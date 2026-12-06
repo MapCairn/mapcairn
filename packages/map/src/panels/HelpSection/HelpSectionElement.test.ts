@@ -202,14 +202,11 @@ describe("the private help element", () => {
       screen.getByRole("heading", { name: "Search", level: 4 }),
     ).toBeInTheDocument();
     expect(search).toHaveTextContent("a place name or coordinates");
-    expect(search).toHaveTextContent("-26.2041, 28.0473");
     expect(search).toHaveTextContent("26.2041° S, 28.0473° E");
     expect(search).toHaveTextContent(/UTM/);
     expect(search).toHaveTextContent(/MGRS/);
-    expect(search).toHaveTextContent("then press Enter or Search");
-    expect(search).toHaveTextContent("a decimal point or a degree sign");
-    expect(search).toHaveTextContent("not sent to the geocoder");
-    expect(search).toHaveTextContent("loads map tiles for that area");
+    expect(search).toHaveTextContent("then press Enter");
+    expect(search).toHaveTextContent("read on your device, not sent");
   });
 
   describe("the tour", () => {
@@ -373,7 +370,7 @@ describe("the private help element", () => {
 
     const region = screen.getByTestId("sheet-section-help");
     const text =
-      "MapCairn aims to meet WCAG 2.2 level AA. Every action that uses a gesture, such as a long press or a drag, also has a button or a keyboard shortcut.";
+      "Aims for WCAG 2.2 AA. Every gesture also has a button or key.";
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(region.querySelector("a")).toBeNull();
     expect(region.textContent).not.toMatch(/@/);

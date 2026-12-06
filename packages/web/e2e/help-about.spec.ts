@@ -27,7 +27,7 @@ test.describe("the About block in Help", () => {
     await expect(
       about.getByRole("heading", { name: "About", level: 4 }),
     ).toBeVisible();
-    await expect(about).toContainText("open source software");
+    await expect(about).toContainText("Open source software");
     await expect(about).toContainText("Apache-2.0");
 
     const link = about.getByRole("link", {
@@ -70,7 +70,7 @@ test.describe("the About block in Help", () => {
     // Help's own topics hold no control, so the one before the About block is
     // the privacy link at the end of Settings.
     const privacy = mapPage.sheet.getByRole("link", {
-      name: "Read the privacy policy",
+      name: "Privacy policy",
     });
     await privacy.focus();
     await expect(privacy).toBeFocused();
