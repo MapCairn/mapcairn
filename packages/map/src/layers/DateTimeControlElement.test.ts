@@ -126,14 +126,14 @@ describe("the private date and time element", () => {
 
     const status = group().querySelector(`p.${muted}`);
     expect(status).toHaveTextContent(
-      "Showing 06:00 to 06:30 UTC on 9 November 2026. Newest available: 06:00 UTC on 9 November 2026.",
+      "Showing 06:00 to 06:30 UTC on 9 November 2026. Newest: 06:00 UTC on 9 November 2026.",
     );
     expect(group()).toHaveTextContent("Some half hours have no data.");
     expect(date()).toHaveAccessibleDescription(
       /Showing 06:00 to 06:30 UTC.*Some half hours have no data\./,
     );
     expect(time()).toHaveAccessibleDescription(
-      /Newest available.*Some half hours have no data\./,
+      /Newest.*Some half hours have no data\./,
     );
   });
 
@@ -142,7 +142,7 @@ describe("the private date and time element", () => {
     await mountTime({ content: contentAt("2026-11-09t0600", bare) });
 
     expect(time()).toHaveAccessibleDescription(
-      "Showing 06:00 to 06:30 UTC on 9 November 2026. Newest available: 06:00 UTC on 9 November 2026. Newer times may not be out yet, so they are not offered.",
+      "Showing 06:00 to 06:30 UTC on 9 November 2026. Newest: 06:00 UTC on 9 November 2026.",
     );
     expect(date().getAttribute("aria-describedby")).toBe("time-1-status");
   });

@@ -29,6 +29,15 @@ export const ROUTE_LAYER_ID = ":route";
  */
 export const AREA_LAYER_ID = ":area";
 
+/** Radius of a stop's disc on the map, in pixels. */
+export const STOP_DISC_RADIUS_PX = 12;
+
+/**
+ * The room added to every side of the fit, a whole disc, so a stop at the end
+ * of the route is drawn clear of the edge the fit leaves and not on it.
+ */
+const STOP_FIT_ROOM_PX = STOP_DISC_RADIUS_PX * 2;
+
 /** Width of the route line, in pixels, and of the white casing under it. */
 const ROUTE_WIDTH_PX = 5;
 const ROUTE_CASING_WIDTH_PX = 9;
@@ -108,7 +117,16 @@ export function createDirectionsBinding(
     if (!bounds) {
       return;
     }
-    adapter.fitBounds(bounds, { maxZoom: FIT_MAX_ZOOM, padding: padding() });
+    const { top, right, bottom, left } = padding();
+    adapter.fitBounds(bounds, {
+      maxZoom: FIT_MAX_ZOOM,
+      padding: {
+        top: top + STOP_FIT_ROOM_PX,
+        right: right + STOP_FIT_ROOM_PX,
+        bottom: bottom + STOP_FIT_ROOM_PX,
+        left: left + STOP_FIT_ROOM_PX,
+      },
+    });
   }
 
   return {

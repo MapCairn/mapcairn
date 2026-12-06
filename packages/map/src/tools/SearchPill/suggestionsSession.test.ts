@@ -106,6 +106,17 @@ describe("createSuggestionsSession", () => {
     expect(spoken).toEqual([{ text: "2 suggestions", priority: "polite" }]);
   });
 
+  it("shows a place the provider lists twice once, and counts it once", async () => {
+    const services = createFakeServices();
+    const twin: SearchResult = { ...CAPE_TOWN, id: "ct-boundary" };
+    services.fakes.suggestions.setDefaultResults([CAPE_TOWN, twin, CAPRICORN]);
+    const { session, ask, spoken } = setup({}, services);
+    ask("cap");
+    await advance(SUGGEST_DEBOUNCE_MS);
+    expect(session.getSnapshot().suggestions).toEqual([CAPE_TOWN, CAPRICORN]);
+    expect(spoken).toEqual([{ text: "2 suggestions", priority: "polite" }]);
+  });
+
   it("announces when nothing matches", async () => {
     const { session, ask, spoken } = setup();
     ask("zzz");

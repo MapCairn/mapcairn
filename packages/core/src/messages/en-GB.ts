@@ -26,13 +26,11 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "settings.mapShape.flat": "Flat",
   "settings.mapShape.globe": "Globe",
   "settings.zoomButtons.label": "Show zoom buttons",
-  "settings.zoomButtons.description":
-    "On by default with a mouse, off on touch screens.",
-  "settings.notSaved": "Changes will not be remembered on this device.",
+  "settings.zoomButtons.description": "Default: on for mouse, off for touch.",
+  "settings.notSaved": "Changes are not kept on this device.",
   "settings.privacy.heading": "Privacy",
-  "settings.privacy.link": "Read the privacy policy",
-  "settings.privacy.default":
-    "The privacy policy says what each service this map uses receives.",
+  "settings.privacy.link": "Privacy policy",
+  "settings.privacy.default": "The policy says what each service receives.",
   // Common joins
   "common.followedBy": "{first} {second}",
   "common.commaJoined": "{first}, {second}",
@@ -82,27 +80,23 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "duration.underMinute": "under a minute",
   "scale.label": "Scale: {distance}",
   // Errors
-  "error.search.offline":
-    "You appear to be offline. Check your connection and try again.",
-  "error.search.rate-limited":
-    "Too many searches in a short time. Wait a moment and try again.",
-  "error.search.failed": "Search did not work. Try again in a moment.",
+  "error.search.offline": "You seem to be offline. Check your connection.",
+  "error.search.rate-limited": "Too many searches. Wait a moment.",
+  "error.search.failed": "Search failed. Try again.",
   "error.location.denied":
-    "Location access is blocked. Allow it in your browser settings, or search for a place instead.",
+    "Location is blocked. Allow it in browser settings, or search for a place.",
   "error.location.unavailable":
-    "Your location is not available right now. Check that location services are on, or search for a place instead.",
+    "Location unavailable. Turn on location services, or search for a place.",
   "error.location.timeout":
-    "Finding your location took too long. Try again, or search for a place instead.",
+    "Location took too long. Try again, or search for a place.",
   "error.routing.network":
-    "The routing service could not be reached. You may be offline. Check your connection and try again.",
-  "error.routing.rateLimited":
-    "The routing service is busy. Wait a moment and try again.",
+    "Routing service not reachable. Check your connection.",
+  "error.routing.rateLimited": "Routing service busy. Wait a moment.",
   "error.routing.noRoute":
-    "No route was found between these stops. Move a stop closer to a road or path, or choose another way to travel.",
+    "No route found. Move a stop nearer a road or path, or change how you travel.",
   "error.routing.noReachableArea":
-    "Nothing is reachable from the first stop in that time. Move it closer to a road or path, or choose another way to travel.",
-  "error.routing.invalid":
-    "The routing service could not use those stops. Move them and try again.",
+    "Nothing reachable in that time. Move the first stop nearer a road or path.",
+  "error.routing.invalid": "Those stops cannot be used. Move them.",
   "error.routing.unsupported":
     "That way of travelling is not available here. Choose another.",
   // Directions
@@ -138,12 +132,10 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "{count} layer turned off. Undo available|{count} layers turned off. Undo available",
   "announce.layersTurnedBackOn":
     "{count} layer turned back on|{count} layers turned back on",
-  "announce.layerLoadFailed":
-    "{name} could not load. Check your connection and try again.",
+  "announce.layerLoadFailed": "{name} could not load. Check your connection.",
   "announce.layerInvalid":
-    "{name} could not load: the provider sent something unexpected. Try again later.",
-  "announce.layerOffline":
-    "{name} did not load because you are offline. Try again when you are back online.",
+    "{name} could not load: the provider sent bad data. Try later.",
+  "announce.layerOffline": "{name} did not load: you are offline.",
   "announce.tilesRecovered": "{name}: imagery is showing again.",
   "announce.imageSaved": "Map image saved.",
   "announce.imageFailed": "The map image could not be saved. Try again.",
@@ -223,14 +215,12 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Tour skipped. Help, in Settings, can start it again.",
   "announce.timeMoved": "Time moved to {time}, the nearest available.",
   // Drawing
-  "draw.hint.point":
-    "Tap the map to place a point, or use Add point at map centre.",
-  "draw.hint.line":
-    "Tap the map to add points, then Finish. Or use Add point at map centre.",
+  "draw.hint.point": "Tap the map to place a point. Or use Add point.",
+  "draw.hint.line": "Tap the map to add points, then Finish. Or use Add point.",
   "draw.hint.polygon":
-    "Tap the map to add the corners of the area, then Finish. Or use Add point at map centre.",
+    "Tap the map to add corners, then Finish. Or use Add point.",
   "draw.hint.circle":
-    "Tap the centre, then a second point to set the radius. Or use Add point at map centre.",
+    "Tap the centre, then a point on the edge. Or use Add point.",
   "draw.issue.too-few-vertices":
     "Not enough points yet. A line needs two points and an area needs three.",
   "draw.issue.self-intersecting":
@@ -282,7 +272,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "draw.import.refusal.too-deep":
     "The file is nested too deeply to read. Check that it is a GeoJSON, GPX or KML file.",
   "draw.import.refusal.not-recognised":
-    "This is not GeoJSON, GPX, KML, WKT or a CSV of shapes from this map. Choose a .geojson, .json, .gpx, .kml, .wkt, .txt or .csv file. A KMZ file is not read: unzip it and choose the .kml inside.",
+    "This file is not a shape file. Use GeoJSON, GPX, KML, WKT or a CSV from this map. For a KMZ, unzip it and use the .kml.",
   "draw.import.refusal.wkt-unreadable":
     "The WKT could not be read, so none of the file was imported.",
   "draw.import.refusal.gpx-unreadable":
@@ -371,9 +361,9 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.shapes.downloadWkt": "Download WKT",
   "panels.shapes.copyLink": "Copy link with shapes",
   "panels.shapes.storageNote":
-    "Shapes stay in this browser and are not saved. Files are made and read on your device, and nothing is uploaded. A link with shapes holds them in its address, so anyone you send it to can see them.",
+    "Shapes stay in this browser and are not saved. Nothing is uploaded. A shared link holds the shapes in its address, so anyone with it can see them.",
   "panels.shapes.storageNoteWithoutLink":
-    "Shapes stay in this browser and are not saved. Files are made and read on your device, and nothing is uploaded.",
+    "Shapes stay in this browser and are not saved. Nothing is uploaded.",
   "panels.help.title": "Help",
   "panels.help.tourHeading": "Tour",
   "panels.help.tourDescription":
@@ -381,19 +371,19 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.help.tourStart": "Take the tour",
   "panels.help.searchHeading": "Search",
   "panels.help.searchDescription":
-    "Type a place name or coordinates, such as -26.2041, 28.0473 or 26.2041° S, 28.0473° E, a UTM reference such as 31U 500000 5500000, or an MGRS reference such as 31U CT 12345 67890, then press Enter or Search. After the zone of a UTM reference, N or S is the hemisphere, not a band letter. The letters of an MGRS reference are all capitals or all lower case; a mixed-case reference is searched by name. Write each value of a pair with a decimal point or a degree sign. A decimal comma also works when a semicolon separates the values, or when spaces do and every number has one. Text that reads as coordinates is read on this device and not sent to the geocoder, and other text is searched by name; the map then loads map tiles for that area, as it does for any move.",
+    "Type a place name or coordinates, such as 26.2041° S, 28.0473° E or a UTM reference like 31U 500000 5500000, then press Enter. Write decimals with a point; a decimal comma needs a semicolon between the values. Coordinates, UTM and MGRS references are read on your device, not sent.",
   "panels.help.keyboardHeading": "Keyboard",
   "panels.help.drawingHeading": "Drawing",
   "panels.help.accessibilityHeading": "Accessibility",
   "panels.help.accessibilityDescription":
-    "MapCairn aims to meet WCAG 2.2 level AA. Every action that uses a gesture, such as a long press or a drag, also has a button or a keyboard shortcut.",
+    "MapCairn aims for WCAG 2.2 AA. Every gesture also has a button or keyboard shortcut.",
   "panels.pin.title": "Pin",
   "panels.pin.drop": "Drop pin at map centre",
   "panels.pin.note": "A pin is on the map.",
-  "panels.pin.show": "Show dropped pin",
+  "panels.pin.show": "Show pin",
   "panels.export.title": "Save image",
   "panels.export.description":
-    "Saves the map as it looks now, with its layers and credits, as a PNG file. It is made in your browser and sent nowhere.",
+    "Saves the map as a PNG, with layers and credits. Made in your browser; nothing is sent.",
   "panels.export.save": "Save image",
   "panels.export.error": "The map image could not be saved. Try again.",
   "app.reload": "Reload",
@@ -403,11 +393,11 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.sheetTitle.mapOptions": "Map options",
   "app.error.notFound.title": "Page not found",
   "app.error.notFound.message":
-    "There is nothing at this address. Check the link, or go back to the map.",
+    "Nothing at this address. Check the link, or go back to the map.",
   "app.error.notFound.link": "Go to the map",
   "app.error.unexpected.title": "Something went wrong",
   "app.error.unexpected.message":
-    "MapCairn stopped because of an unexpected problem. Reload the page to start again. Your settings are kept.",
+    "MapCairn stopped unexpectedly. Reload to start again. Settings are kept.",
   "app.banner.engineFailed":
     "The map could not start. Reload the page to try again.",
   "app.banner.engineStopped":
@@ -420,7 +410,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.banner.usePreviousBasemap": "Use previous basemap",
   "app.webgl.title": "MapCairn needs WebGL to draw the map.",
   "app.webgl.advice":
-    "This browser has WebGL turned off or does not support it. Try a different browser, or turn on hardware acceleration in your browser settings.",
+    "WebGL is off or unsupported here. Try another browser, or turn on hardware acceleration.",
   "app.tour.layers.heading": "Turn on a layer",
   "app.tour.layers.text": "Press Layers and turn on any layer.",
   "app.tour.mapShape.heading": "Try the globe",
@@ -492,8 +482,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.measure.total": "Total",
   "tools.measure.undo": "Undo last point",
   "tools.measure.clear": "Clear points",
-  "tools.measure.hint":
-    "Tap the map to add points, or use Add point at map centre.",
+  "tools.measure.hint": "Tap the map to add points.",
   // Tools: draw
   "tools.draw.region": "Drawing",
   "tools.draw.toolbar": "Draw",
@@ -526,7 +515,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.shapesAndExport": "Shapes and export",
   "tools.draw.finish": "Finish",
   "tools.draw.selectedHint":
-    "Drag a point to move it, or use the arrow keys. Escape steps back.",
+    "Drag a point, or use arrow keys. Escape steps back.",
   "tools.draw.status.empty": "Nothing drawn yet",
   "tools.draw.status.drawing": "{label}, {count} point|{label}, {count} points",
   "tools.draw.status.shapes": "{count} shape|{count} shapes",
@@ -591,10 +580,9 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.tour.finished": "Tour finished.",
   // Tools: directions
   "tools.directions.note":
-    "Nothing is sent until you ask. Get route sends the stops and the way of travelling to the routing service. A travel time area sends the first stop.",
+    "Nothing is sent to the routing service until you press Get route or choose a travel time.",
   "tools.directions.stops": "Stops",
-  "tools.directions.stopsHint":
-    "Tap the map to add a stop, or use Add stop at map centre.",
+  "tools.directions.stopsHint": "Tap the map to add a stop.",
   "tools.directions.stopPrefix": "Stop {letter}:",
   "tools.directions.moveUp": "Move stop {letter} up",
   "tools.directions.moveDown": "Move stop {letter} down",
@@ -611,8 +599,8 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.needTwo": "Add at least two stops to get a route.",
   "tools.directions.searchHeading": "Add a stop by search",
   "tools.directions.searchForm": "Search for a stop",
-  "tools.directions.searchInput": "Search for a place to add as a stop",
-  "tools.directions.searchPlaceholder": "Search for a place",
+  "tools.directions.searchInput": "Search places to add as a stop",
+  "tools.directions.searchPlaceholder": "Search places",
   "tools.directions.placesFound": "Places found",
   "tools.directions.addPlace": "Add {place}",
   "tools.directions.areaHeading": "Travel time area",
@@ -630,8 +618,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.leg": "{from} to {to}: {distance}, {duration}",
   // Layers
   "layers.title": "Layers",
-  "layers.intro":
-    "Open data from public providers. Nothing is requested until you turn a layer on.",
+  "layers.intro": "Layers load from public providers only when turned on.",
   "layers.theFeature": "the feature",
   "layers.tryAgain": "Try again",
   "layers.usesCost": "Uses {cost}.",
@@ -690,12 +677,11 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layers.key.nameKey": "{name} key",
   "layers.time.date": "Date (UTC)",
   "layers.time.time": "Time (UTC)",
-  "layers.time.status":
-    "Showing {slot}. Newest available: {newest}. Newer times may not be out yet, so they are not offered.",
+  "layers.time.status": "Showing {slot}. Newest: {newest}.",
   // Definition text: layer and basemap fields, keyboard help
   "layer.cyclones.name": "Tropical cyclones",
   "layer.cyclones.description":
-    "Current tropical storms and cyclones with their strongest winds. Show affected area draws the track and wind zones.",
+    "Current tropical storms and their strongest winds. Show affected area draws the track and wind zones.",
   "layer.cyclones.emptyText": "No tropical cyclone alerts right now.",
   "layer.group.floodsStormsAndDroughts": "Floods, storms and droughts",
   "layer.drought-alerts.name": "Drought alerts",
@@ -715,7 +701,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layer.earthquakes.control.window.option.week": "Week",
   "layer.earthquakes.control.small.label": "Include smaller earthquakes",
   "layer.earthquakes.control.small.description":
-    "Below magnitude 2.5, for the past day. Up to about 130 KB.",
+    "Below magnitude 2.5, in the past day. Up to about 130 KB.",
   "layer.earthquakes.key.1": "Below 2.5",
   "layer.earthquakes.key.2": "2.5 to 4.4",
   "layer.earthquakes.key.3": "4.5 to 5.9",
@@ -731,40 +717,40 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layer.group.fires": "Fires",
   "layer.fire-hotspots-viirs.name": "Fire hotspots, sharper",
   "layer.fire-hotspots-viirs.description":
-    "The same kind of heat marks from the VIIRS sensor on the NOAA-21 satellite, at about 375 m. Uses about five times more data.",
+    "Sharper marks (about 375 m) from the VIIRS sensor on NOAA-21. About five times more data.",
   "layer.control.date": "Date",
   "layer.fire-hotspots.name": "Fire hotspots",
   "layer.fire-hotspots.description":
-    "Places where the MODIS sensor on the Terra satellite saw unusual heat on the chosen day, such as fires. Each mark is about 1 km.",
+    "Heat seen by the MODIS sensor on Terra on the chosen day, such as fires. Marks are about 1 km.",
   "layer.flood-alerts.name": "Flood alerts",
   "layer.flood-alerts.description":
     "Current floods that GDACS rates for their impact on people.",
   "layer.flood-alerts.emptyText": "No flood alerts right now.",
   "layer.imagery.name": "Satellite imagery",
   "layer.imagery.description":
-    "A daily true-colour picture of the whole Earth from the NOAA-21 satellite, with that day's clouds. Detail stops at about 300 m.",
+    "A daily true-colour picture of Earth from NOAA-21, with that day's clouds. Detail to about 300 m.",
   "layer.population.name": "Where people live",
   "layer.population.description":
-    "Population density in 2020, from dark and empty to bright and crowded, without Antarctica. Detail stops at about 5 km.",
+    "Population density in 2020, without Antarctica. Detail to about 5 km.",
   "layer.group.people": "People",
   "layer.rainfall-half-hourly.name": "Rainfall, half-hourly",
   "layer.rainfall-half-hourly.description":
-    "Rain rate estimated from satellites for the chosen half hour, arriving six to seven hours late, with detail to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
+    "Satellite rain-rate estimate for the chosen half hour, delayed by 6 to 7 hours, to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
   "layer.rainfall-half-hourly.disclaimer":
-    "Not a forecast, and not for warnings. It is a satellite estimate, coarser than radar, and can miss or overstate rain. Recent half hours are early estimates that NASA revises later. For warnings, use your national weather service.",
+    "Not a forecast or for warnings. A satellite estimate, coarser than radar, that can miss or overstate rain. Recent half hours are revised later. For warnings, use your national weather service.",
   "layer.rainfall-half-hourly.control.time.label": "Half hour shown",
   "layer.rainfall-half-hourly.control.time.description":
     "A few half hours have no data. If tiles fail to load, try another time.",
   "layer.rainfall.name": "Rainfall",
   "layer.rainfall.description":
-    "Rain rate estimated from satellites for the chosen day, arriving two to three days late, with detail to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
+    "Satellite rain-rate estimate for the chosen day, delayed by 2 to 3 days, to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
   "layer.rainfall.disclaimer":
-    "Not a forecast, and not for warnings. It is a satellite estimate, coarser than radar, and can miss or overstate rain. For warnings, use your national weather service.",
+    "Not a forecast or for warnings. A satellite estimate, coarser than radar, that can miss or overstate rain. For warnings, use your national weather service.",
   "layer.rainfall.control.date.description":
     "A few days have no data. If tiles fail to load, try the day before or after.",
   "layer.sea-temperature-anomaly.name": "Sea temperature compared with normal",
   "layer.sea-temperature-anomaly.description":
-    "Warm colours, from yellow to dark red, show sea water warmer than usual for the time of year, grey about normal and cyan to blue cooler, with detail to about 5 km. Unusually warm water along the Pacific equator is the sign of El Niño, unusually cool water of La Niña.",
+    "Sea temperature against the seasonal norm: yellow to dark red warmer, grey normal, cyan to blue cooler. About 5 km detail.",
   "layer.group.oceans": "Oceans",
   "layer.volcano-alerts.name": "Volcano alerts",
   "layer.volcano-alerts.description":
@@ -859,11 +845,11 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.footer": "Shortcut: {keys}",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
-    "MapCairn has no accounts, sets no cookies and counts page views without tracking you. Map tiles for the area on screen come from the map provider you choose. As you type in search, the text goes to komoot's Photon service for suggestions. Enter or Search sends it to OpenStreetMap's Nominatim service, and Look up address sends a pin's position, to about 11 m, there too, both with this site's address as the referrer. A search that reads as coordinates is sent to neither. Data layers contact their providers only while on. Your settings stay on this device.",
+    "No accounts or cookies. Text you type in search goes to Photon (komoot) for suggestions; Search sends it to Nominatim (OpenStreetMap). Tiles and layers come from their providers. Settings stay on this device.",
   "host.notes.pinLookup":
     "Sends the pin's position, to about 11 m, and this site's address as the referrer, to OpenStreetMap's Nominatim service.",
   "host.notes.routing":
-    "Nothing is sent until you ask. Get route sends the stops and the way of travelling, and a travel time area sends the first stop, with your IP address and this site's address as the referrer, to the Valhalla routing service run by FOSSGIS. It uses OpenStreetMap data.",
+    "Only when you ask: the stops (the first, for a travel-time area), how you travel, your IP address and this site's address as referrer go to FOSSGIS's Valhalla service (OpenStreetMap data).",
   "host.credits.fixTheMap": "Fix the map",
   "host.credits.about": "About MapCairn",
   "host.title.map": "Interactive map",
@@ -909,12 +895,10 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "privacy.backToProduct": "Back to the product page",
   "privacy.back": "Back to the map",
   "host.about.heading": "About",
-  "host.about.text":
-    "This site is open source software, released under the Apache-2.0 licence. A cairn is a pile of stones that walkers add to, marking the way for whoever comes next. People have built them for thousands of years: the Cairn of Barnenez in Brittany was begun in the fifth millennium BC, and the word comes from the Gaelic càrn.",
+  "host.about.text": "Open source software under the Apache-2.0 licence.",
   "host.about.link": "View the source code and licence on GitHub",
   "host.about.product": "About MapCairn, the SDK behind this map",
-  "host.map.noScript":
-    "The map needs JavaScript. You can still read about MapCairn, its source code and its privacy policy.",
+  "host.map.noScript": "The map needs JavaScript.",
   "host.map.summary":
     "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, measure distances and areas, draw and export shapes, compare basemaps and turn on open data layers.",
   // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)

@@ -28,7 +28,7 @@ export class PinSectionElement extends SectionElement {
 
   /** Called when a person presses Drop pin at map centre. */
   dropPin: (() => void) | undefined = undefined;
-  /** Called when a person presses Show dropped pin. */
+  /** Called when a person presses Show pin. */
   showPin: (() => void) | undefined = undefined;
 
   constructor() {

@@ -538,7 +538,7 @@ async function useEveryTool(element: HTMLElement): Promise<void> {
       [...element.querySelectorAll('[role="alert"]')]
         .map((node) => node.textContent)
         .join(" "),
-    ).toContain("location is not available"),
+    ).toContain("Location unavailable"),
   );
 }
 
@@ -636,7 +636,7 @@ describe("a map with every tool on the bundle's defaults", () => {
     await one(element, "shapes-export-geojson");
     expect(shapes.querySelector('[data-testid="shapes-copy-link"]')).toBeNull();
     expect(shapes.querySelector('[data-testid="shapes-import"]')).toBeNull();
-    expect(shapes.textContent).toContain("nothing is uploaded.");
+    expect(shapes.textContent).toContain("Nothing is uploaded.");
     expect(shapes.textContent).not.toContain("link");
     (await button(element, "Directions")).click();
     await one(element, "directions-get-route");

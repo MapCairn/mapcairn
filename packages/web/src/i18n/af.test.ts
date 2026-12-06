@@ -194,7 +194,7 @@ describe("the Afrikaans catalogue", () => {
       "Die KML kon nie gelees word nie, so niks uit die lêer is ingevoer nie.",
     );
     expect(say("not-recognised")).toBe(
-      "Dit is nie GeoJSON, GPX, KML, WKT of 'n CSV met vorms van hierdie kaart nie. Kies 'n .geojson-, .json-, .gpx-, .kml-, .wkt-, .txt- of .csv-lêer. 'n KMZ-lêer word nie gelees nie: pak dit uit en kies die .kml daarin.",
+      "Hierdie lêer is nie 'n vormlêer nie. Gebruik GeoJSON, GPX, KML, WKT of 'n CSV van hierdie kaart. Pak 'n KMZ uit en gebruik die .kml.",
     );
     expect(say("too-deep")).toContain("KML");
     expect(AF_CATALOGUE["panels.shapes.import"]).toBe(
