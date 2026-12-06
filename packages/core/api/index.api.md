@@ -603,6 +603,9 @@ export function createMessageStore(services: MessageStoreServices): Configurable
 // @public
 export function createNamedRegistry<T>(entries: Iterable<readonly [string, T]>): NamedRegistry<T>;
 
+// @internal
+export function createPaletteRegistry(): PaletteRegistry;
+
 // @public
 export function createRuntimeLayerCatalogue(input: RuntimeLayerCatalogueOptions): RuntimeLayerCatalogue;
 
@@ -1982,6 +1985,9 @@ export function isolate(text: string): string;
 // @public
 export function isOrdinalSlot(value: unknown): value is OrdinalSlot;
 
+// @internal
+export function isPaletteKey(event: PaletteKeyEvent, platform: PaletteKeyPlatform): boolean;
+
 // @public
 export function isPaletteSlot(value: unknown): value is CategoricalSlot | OrdinalSlot;
 
@@ -2656,6 +2662,9 @@ export interface MarkerStyle {
 // @public
 export function matchesFilter(feature: LayerFeature, filter: FeatureFilter): boolean;
 
+// @internal
+export function matchPalette(query: string, candidates: readonly PaletteCandidate[]): readonly PaletteMatch[];
+
 // @public
 export const MAX_AXIS_SCAN_CHARACTERS = 4096;
 
@@ -2948,8 +2957,64 @@ export type OrdinalSlot = (typeof ORDINAL_SLOTS)[number];
 // @public
 export const PALETTE_SLOTS: readonly (CategoricalSlot | OrdinalSlot)[];
 
+// @internal
+export interface PaletteCandidate {
+    readonly group: string;
+    readonly id: string;
+    readonly keywords: readonly string[];
+    readonly title: string;
+}
+
+// @public
+export interface PaletteCommand {
+    readonly detail?: DefinitionText;
+    readonly enabledWhen?: () => boolean;
+    readonly group: PaletteGroup;
+    readonly id: string;
+    readonly keywords?: readonly DefinitionText[];
+    readonly run: () => void | Promise<void>;
+    readonly title: DefinitionText;
+    readonly unavailableReason?: () => DefinitionText | undefined;
+}
+
+// @public
+export interface PaletteGroup {
+    readonly id: string;
+    readonly order: number;
+    readonly title: DefinitionText;
+}
+
+// @internal
+export interface PaletteKeyEvent extends MapKeyEvent {
+    readonly isComposing?: boolean;
+}
+
+// @internal
+export type PaletteKeyPlatform = "apple" | "other";
+
+// @internal
+export interface PaletteMatch {
+    readonly id: string;
+    readonly tier: PaletteMatchTier;
+}
+
+// @internal
+export type PaletteMatchTier = "exact" | "titleStart" | "title" | "other";
+
+// @internal
+export interface PaletteRegistry {
+    commands(): readonly PaletteCommand[];
+    register(tier: PaletteRegistryTier, source: PaletteSource): () => void;
+}
+
+// @internal
+export type PaletteRegistryTier = "sdk" | "host";
+
 // @public
 export type PaletteSlot = string;
+
+// @public
+export type PaletteSource = () => readonly PaletteCommand[];
 
 // @public
 export const PANEL_MAX_HEIGHT_EXCLUSIVE = 500;
