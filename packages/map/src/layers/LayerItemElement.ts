@@ -65,8 +65,10 @@ interface Choice {
 
 /**
  * One layer in the Layers section, drawn as a private element inside the
- * item's own `li`: its switch, and while the layer is on, its status line,
- * controls, key, hint, disclaimer, list of features and save buttons. The
+ * item's own `li`: its switch, and while the layer is on, its status line and
+ * one disclosure holding its controls, key, hint, disclaimer, list of features
+ * and save buttons (open for a person who opened it, and always for a layer
+ * with a disclaimer or a failed load). The
  * controls are private elements of this copy of the package, made once for
  * each control by the names their `define` functions gave it, and drawn by
  * this element's template, so a control keeps its focus and its state while
@@ -111,6 +113,8 @@ export class LayerItemElement extends PrivateElement {
   showAll: (() => void) | undefined = undefined;
   /** Called with the file type of the save button a person pressed. */
   save: ((type: FeatureFileFormat) => void) | undefined = undefined;
+  /** Called with whether a person has opened or closed the disclosure. Never called for one that stays open. */
+  setExpanded: ((expanded: boolean) => void) | undefined = undefined;
 
   /** The switch and the controls, by what they are for. */
   readonly #composed = new ComposedElements();
@@ -156,7 +160,38 @@ export class LayerItemElement extends PrivateElement {
 
   #details(id: string, details: LayerDetailsView): TemplateResult {
     return html`<div class=${styles.details}>
-      ${this.#status(id, details.status)}${details.controls.map((control) => this.#layerControl(id, control))}${this.#key(id, details.key)}${
+      ${this.#status(id, details.status)}${this.#disclosure(id, details)}
+    </div>`;
+  }
+
+  /**
+   * The one disclosure around the controls, key, hint, disclaimer, list and
+   * downloads. A locked one stays open: its summary does nothing when pressed.
+   */
+  #disclosure(id: string, details: LayerDetailsView): unknown {
+    const { disclosure } = details;
+    if (disclosure === null) {
+      return nothing;
+    }
+    return html`<details
+      class=${styles.disclosure}
+      data-testid=${`layer-details-${id}`}
+      .open=${live(disclosure.open)}
+      @toggle=${(event: Event) => {
+        if (!disclosure.locked) {
+          this.setExpanded?.((event.target as HTMLDetailsElement).open);
+        }
+      }}
+    >
+      <summary
+        class=${styles.listSummary}
+        @click=${(event: Event) => {
+          if (disclosure.locked) {
+            event.preventDefault();
+          }
+        }}
+      >${disclosure.summary}</summary>
+      <div class=${styles.details}>${details.controls.map((control) => this.#layerControl(id, control))}${this.#key(id, details.key)}${
         details.hint === null
           ? nothing
           : html`<p
@@ -167,8 +202,8 @@ export class LayerItemElement extends PrivateElement {
         details.disclaimer === null
           ? nothing
           : html`<p class=${styles.disclaimer}>${drawIcon(WARNING_ICON, iconClass)}${details.disclaimer}</p>`
-      }${details.list === null ? nothing : this.#list(id, details.list)}${this.#saveButtons(id, details)}
-    </div>`;
+      }${details.list === null ? nothing : this.#list(id, details.list)}${this.#saveButtons(id, details)}</div>
+    </details>`;
   }
 
   #status(id: string, status: StatusView | null): unknown {

@@ -32,7 +32,6 @@ interface Properties {
   readonly headingLevel?: 2 | 3 | 4 | 5 | 6;
   readonly theme?: "system" | "light" | "dark";
   readonly units?: "metric" | "imperial";
-  readonly projection?: "flat" | "globe";
   readonly zoomButtons?: boolean;
   readonly selectedLanguage?: string;
   readonly languageFailure?: { text: string; retrying: boolean };
@@ -42,7 +41,6 @@ interface Properties {
 interface Reports {
   readonly setTheme: ReturnType<typeof vi.fn>;
   readonly setUnits: ReturnType<typeof vi.fn>;
-  readonly setProjection: ReturnType<typeof vi.fn>;
   readonly setZoomButtons: ReturnType<typeof vi.fn>;
   readonly chooseLanguage: ReturnType<typeof vi.fn>;
   readonly retryLanguage: ReturnType<typeof vi.fn>;
@@ -63,7 +61,6 @@ async function mountSettings(properties: Properties = {}) {
   });
   element.theme = properties.theme ?? "system";
   element.units = properties.units ?? "metric";
-  element.projection = properties.projection ?? "flat";
   element.zoomButtons = properties.zoomButtons ?? true;
   element.selectedLanguage = properties.selectedLanguage ?? "auto";
   element.languageFailure = properties.languageFailure;
@@ -71,7 +68,6 @@ async function mountSettings(properties: Properties = {}) {
   const reports: Reports = {
     setTheme: vi.fn(),
     setUnits: vi.fn(),
-    setProjection: vi.fn(),
     setZoomButtons: vi.fn(),
     chooseLanguage: vi.fn(),
     retryLanguage: vi.fn(),
@@ -183,7 +179,7 @@ describe("the private settings element", () => {
         [...region.querySelectorAll('p[aria-hidden="true"]')].map(
           (item) => item.textContent,
         ),
-      ).toEqual(["Theme", "Units", "Map shape"]);
+      ).toEqual(["Theme", "Units"]);
     });
 
     it("hides the Language label too, when there is a Language field", async () => {
@@ -194,10 +190,10 @@ describe("the private settings element", () => {
         [...region.querySelectorAll('p[aria-hidden="true"]')].map(
           (item) => item.textContent,
         ),
-      ).toEqual(["Theme", "Units", "Map shape", "Language"]);
+      ).toEqual(["Theme", "Units", "Language"]);
     });
 
-    it("draws the fields in order: theme, units, map shape, language, zoom buttons", async () => {
+    it("draws the fields in order: theme, units, language, zoom buttons, and no map shape", async () => {
       await mountSettings({ options: { offered: TWO } });
 
       const names = [
@@ -205,12 +201,8 @@ describe("the private settings element", () => {
           .getByTestId("sheet-section-settings")
           .querySelectorAll("[role='radiogroup'], [role='switch']"),
       ].map((control) => control.getAttribute("aria-label") ?? control.id);
-      expect(names.slice(0, 4)).toEqual([
-        "Theme",
-        "Units",
-        "Map shape",
-        "Language",
-      ]);
+      expect(names.slice(0, 3)).toEqual(["Theme", "Units", "Language"]);
+      expect(names).not.toContain("Map shape");
       expect(
         screen
           .getByTestId("sheet-section-settings")
@@ -219,11 +211,10 @@ describe("the private settings element", () => {
     });
   });
 
-  describe("theme, units and map shape", () => {
+  describe("theme and units", () => {
     it.each([
       ["Theme", ["System", "Light", "Dark"]],
       ["Units", ["Metric", "Imperial"]],
-      ["Map shape", ["Flat", "Globe"]],
     ])("%s is a radio group of %j", async (name, labels) => {
       await mountSettings();
 
@@ -244,8 +235,6 @@ describe("the private settings element", () => {
         "theme-option-dark",
         "units-option-metric",
         "units-option-imperial",
-        "projection-option-flat",
-        "projection-option-globe",
       ]) {
         expect(screen.getByTestId(id)).toBeInTheDocument();
       }
@@ -255,16 +244,12 @@ describe("the private settings element", () => {
       expect(screen.getByTestId("units-option")).toBe(
         screen.getByRole("radiogroup", { name: "Units" }),
       );
-      expect(screen.getByTestId("projection-option")).toBe(
-        screen.getByRole("radiogroup", { name: "Map shape" }),
-      );
     });
 
     it("shows what the parent says is chosen, and follows it", async () => {
       const { element } = await mountSettings({
         theme: "dark",
         units: "imperial",
-        projection: "globe",
       });
       const checked = (group: string, value: string) =>
         option(group, value).getAttribute("aria-checked");
@@ -272,16 +257,13 @@ describe("the private settings element", () => {
       expect(checked("theme", "dark")).toBe("true");
       expect(checked("theme", "system")).toBe("false");
       expect(checked("units", "imperial")).toBe("true");
-      expect(checked("projection", "globe")).toBe("true");
 
       element.theme = "light";
       element.units = "metric";
-      element.projection = "flat";
       await element.updateComplete;
 
       expect(checked("theme", "light")).toBe("true");
       expect(checked("units", "metric")).toBe("true");
-      expect(checked("projection", "flat")).toBe("true");
     });
 
     it("tells the parent which theme was picked, and nothing else", async () => {
@@ -291,7 +273,6 @@ describe("the private settings element", () => {
 
       expect(reports.setTheme).toHaveBeenCalledExactlyOnceWith("dark");
       expect(reports.setUnits).not.toHaveBeenCalled();
-      expect(reports.setProjection).not.toHaveBeenCalled();
       expect(reports.setZoomButtons).not.toHaveBeenCalled();
       expect(reports.chooseLanguage).not.toHaveBeenCalled();
     });
@@ -303,17 +284,6 @@ describe("the private settings element", () => {
 
       expect(reports.setUnits).toHaveBeenCalledExactlyOnceWith("imperial");
       expect(reports.setTheme).not.toHaveBeenCalled();
-      expect(reports.setProjection).not.toHaveBeenCalled();
-    });
-
-    it("tells the parent which map shape was picked, and nothing else", async () => {
-      const reports = await mountSettings();
-
-      option("projection", "globe").click();
-
-      expect(reports.setProjection).toHaveBeenCalledExactlyOnceWith("globe");
-      expect(reports.setTheme).not.toHaveBeenCalled();
-      expect(reports.setUnits).not.toHaveBeenCalled();
     });
 
     it("says nothing when the chosen item is picked again", async () => {
@@ -321,11 +291,9 @@ describe("the private settings element", () => {
 
       option("theme", "system").click();
       option("units", "metric").click();
-      option("projection", "flat").click();
 
       expect(reports.setTheme).not.toHaveBeenCalled();
       expect(reports.setUnits).not.toHaveBeenCalled();
-      expect(reports.setProjection).not.toHaveBeenCalled();
     });
 
     it("calls the callback the parent has set now, not the one it had when it drew", async () => {
@@ -346,7 +314,6 @@ describe("the private settings element", () => {
       for (const name of [
         "setTheme",
         "setUnits",
-        "setProjection",
         "setZoomButtons",
         "chooseLanguage",
         "retryLanguage",
@@ -356,7 +323,6 @@ describe("the private settings element", () => {
 
       option("theme", "dark").click();
       option("units", "imperial").click();
-      option("projection", "globe").click();
       option("language", "af").click();
       zoomSwitch().click();
       screen.getByRole("button", { name: "Try again" }).click();
@@ -367,7 +333,7 @@ describe("the private settings element", () => {
     it("hands each group the page's reading direction, which its arrow keys follow", async () => {
       const { element } = await mountSettings({ direction: "rtl" });
 
-      for (const group of ["theme", "units", "projection"]) {
+      for (const group of ["theme", "units"]) {
         expect(screen.getByTestId(`${group}-option`)).toHaveAttribute(
           "dir",
           "rtl",
@@ -790,7 +756,7 @@ describe("the private settings element", () => {
       const { element } = await mountSettings({ options: { offered: TWO } });
 
       const groups = element.querySelectorAll(tags.segmented);
-      expect(groups).toHaveLength(4);
+      expect(groups).toHaveLength(3);
       expect(element.querySelectorAll(tags.switch)).toHaveLength(1);
     });
 

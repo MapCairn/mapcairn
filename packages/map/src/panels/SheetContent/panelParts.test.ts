@@ -18,10 +18,11 @@ import {
 } from "../SettingsSection/settingsPart";
 
 describe("the parts of the sheet", () => {
-  it("hand the basemap picker what it is told and what the services give", () => {
+  it("hand the basemap picker what it is told and what the services give, with the map shape", () => {
     const onChange = vi.fn();
     const clearUnavailable = vi.fn();
     const unavailable = new Set(["a"]);
+    const setProjection = vi.fn();
 
     expect(
       basemapPart(
@@ -30,6 +31,8 @@ describe("the parts of the sheet", () => {
           catalogue: BUILT_IN_BASEMAP_CATALOGUE,
           unavailable,
           clearUnavailable,
+          projection: "globe",
+          setProjection,
         },
       ),
     ).toStrictEqual({
@@ -38,6 +41,8 @@ describe("the parts of the sheet", () => {
       unavailable,
       onChange,
       clearUnavailable,
+      projection: "globe",
+      setProjection,
     });
   });
 

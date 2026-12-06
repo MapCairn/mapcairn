@@ -6,10 +6,14 @@ import type { BasemapInputs } from "./basemapBinding";
 export interface BasemapPartProps
   extends Pick<BasemapInputs, "value" | "onChange"> {}
 
-/** What the picker takes from the services: the basemaps on offer and which are marked unavailable. */
+/** What the picker takes from the services: the basemaps on offer, which are marked unavailable and the chosen map shape. */
 export type BasemapPartServices = Pick<
   BasemapInputs,
-  "catalogue" | "unavailable" | "clearUnavailable"
+  | "catalogue"
+  | "unavailable"
+  | "clearUnavailable"
+  | "projection"
+  | "setProjection"
 >;
 
 /** What the basemap picker is drawn from. */

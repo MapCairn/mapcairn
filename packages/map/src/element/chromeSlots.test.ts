@@ -301,20 +301,20 @@ describe("the words of the chrome's parts", () => {
 
 describe("the sheet's title", () => {
   it("is named for what the sheet holds, and for the map when it has a label", () => {
-    expect(sheetTitleOf("settings", true, messages, undefined)).toBe(
+    expect(sheetTitleOf("settings", messages, undefined)).toBe(
       messages.t("app.sheetTitle.settings", {}),
     );
-    expect(sheetTitleOf("directions", true, messages, "Town")).toBe(
+    expect(sheetTitleOf("directions", messages, "Town")).toBe(
       `${messages.t("app.sheetTitle.directions", {})} (Town)`,
     );
   });
 
-  it("takes the draw tool's name for the Shapes section alone, without Map options", () => {
-    expect(sheetTitleOf("map-options", false, messages, undefined)).toBe(
+  it("takes the draw tool's name for the Shapes sheet, and Layers for the panel of the Layers button", () => {
+    expect(sheetTitleOf("shapes", messages, undefined)).toBe(
       messages.t("tools.draw.shapesAndExport", {}),
     );
-    expect(sheetTitleOf("map-options", true, messages, undefined)).toBe(
-      messages.t("app.sheetTitle.mapOptions", {}),
+    expect(sheetTitleOf("map-options", messages, undefined)).toBe(
+      messages.t("app.sheetTitle.layers", {}),
     );
   });
 });

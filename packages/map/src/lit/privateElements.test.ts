@@ -144,10 +144,10 @@ describe("two copies of the package on one page", () => {
     const first = await draw(tags.settings);
     const other = await draw(second.settings);
 
-    expect(first.querySelectorAll(tags.segmented)).toHaveLength(3);
+    expect(first.querySelectorAll(tags.segmented)).toHaveLength(2);
     expect(first.querySelectorAll(second.segmented)).toHaveLength(0);
     expect(first.querySelectorAll(tags.switch)).toHaveLength(1);
-    expect(other.querySelectorAll(second.segmented)).toHaveLength(3);
+    expect(other.querySelectorAll(second.segmented)).toHaveLength(2);
     expect(other.querySelectorAll(tags.segmented)).toHaveLength(0);
     expect(other.querySelectorAll(second.switch)).toHaveLength(1);
   });

@@ -212,28 +212,23 @@ export interface ChromeSlots {
 
 /** The sheet's title, by what it holds. */
 const SHEET_TITLES = {
-  "map-options": "app.sheetTitle.mapOptions",
+  "map-options": "app.sheetTitle.layers",
   settings: "app.sheetTitle.settings",
+  shapes: "tools.draw.shapesAndExport",
   directions: "app.sheetTitle.directions",
 } as const satisfies Readonly<Record<SheetGroup, MessageKey>>;
 
 /**
- * The title of the sheet, named for the map when it has a label. Without the
- * Map options tool the Map options group is the draw tool's Shapes section
- * alone, which takes the name of the button that opens it, so the title and
- * the section's heading are not one name twice.
+ * The title of the sheet, named for the map when it has a label. The Shapes
+ * sheet takes the name of the draw tool's button that opens it, so the title
+ * and the section's heading are not one name twice.
  */
 export function sheetTitleOf(
   group: SheetGroup,
-  hasMapOptions: boolean,
   messages: MessageCatalogue,
   label: string | undefined,
 ): string {
-  const key =
-    group === "map-options" && !hasMapOptions
-      ? ("tools.draw.shapesAndExport" as const)
-      : SHEET_TITLES[group];
-  const title = messages.t(key, {});
+  const title = messages.t(SHEET_TITLES[group], {});
   return label ? `${title} (${label})` : title;
 }
 

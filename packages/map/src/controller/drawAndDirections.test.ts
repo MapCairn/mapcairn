@@ -170,14 +170,14 @@ describe("drawing", () => {
     expect(reader.discarded).toBe(0);
   });
 
-  it("opens the Map options sheet on Shapes, over the drawing", () => {
+  it("opens the Shapes sheet, the draw tool's own, over the drawing", () => {
     const { controller, reader } = drawing();
     controller.openShapes();
     expect(controller.getState()).toMatchObject({
       sheetOpen: true,
       sheetSection: "shapes",
-      sheetGroup: "map-options",
-      mapOptionsOpen: true,
+      sheetGroup: "shapes",
+      mapOptionsOpen: false,
       settingsOpen: false,
     });
     controller.escape();

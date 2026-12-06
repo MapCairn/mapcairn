@@ -162,6 +162,23 @@ export interface KeyView {
   readonly entries: readonly LegendEntry[];
 }
 
+/**
+ * The one disclosure that holds a layer's controls, key, hint, list of
+ * features, downloads and disclaimer, so a layer that is on shows its switch
+ * and status line and little else until a person asks.
+ */
+export interface DisclosureView {
+  /** The summary's words. */
+  readonly summary: string;
+  /** Whether it is open: the person's choice, or always while it is locked. */
+  readonly open: boolean;
+  /**
+   * Whether it stays open: a disclaimer or a failed load is never only inside
+   * a closed disclosure.
+   */
+  readonly locked: boolean;
+}
+
 /** What a layer shows while it is on. */
 export interface LayerDetailsView {
   readonly status: StatusView | null;
@@ -175,6 +192,8 @@ export interface LayerDetailsView {
   readonly list: FeatureListView | null;
   /** The save buttons' words, or null when the layer offers none. */
   readonly save: SaveFeaturesContent | null;
+  /** The disclosure around everything but the status line, or null when the layer has nothing to put in it. */
+  readonly disclosure: DisclosureView | null;
 }
 
 /** What one layer in the Layers section draws, in the active language. */
@@ -202,6 +221,8 @@ export interface LayerItemViewInput {
   readonly now: number;
   /** Whether the list shows every row and not a page. */
   readonly showAll: boolean;
+  /** Whether the person has opened the layer's disclosure. */
+  readonly expanded: boolean;
 }
 
 /** The time of day a layer last updated, written for `locale`. */
@@ -480,13 +501,37 @@ function listView(input: LayerItemViewInput): FeatureListView | null {
   };
 }
 
+/** The disclosure of a layer's details, or null when they hold nothing beyond the status line. */
+function disclosureView(
+  details: Omit<LayerDetailsView, "disclosure">,
+  { messages, expanded }: LayerItemViewInput,
+): DisclosureView | null {
+  const holdsSomething =
+    details.controls.length > 0 ||
+    details.key !== null ||
+    details.hint !== null ||
+    details.disclaimer !== null ||
+    details.list !== null ||
+    details.save !== null;
+  if (!holdsSomething) {
+    return null;
+  }
+  const locked =
+    details.disclaimer !== null || details.status?.kind === "error";
+  return {
+    summary: messages.t("layers.details.summary", {}),
+    open: locked || expanded,
+    locked,
+  };
+}
+
 /** What a layer that is on shows. */
 function detailsView(input: LayerItemViewInput): LayerDetailsView {
   const { layer, messages, online, now } = input;
   const { definition } = layer;
   const name = resolveText(messages, definition.name);
   const { entries } = legendFor(definition, messages);
-  return {
+  const details = {
     status: statusView(layer, online, messages),
     controls: definition.controls.map((control) =>
       controlView(layer, control, messages, now),
@@ -505,6 +550,7 @@ function detailsView(input: LayerItemViewInput): LayerDetailsView {
         ? saveFeaturesContent(messages, name)
         : null,
   };
+  return { ...details, disclosure: disclosureView(details, input) };
 }
 
 /**
@@ -531,8 +577,9 @@ export function clockKey(definition: LayerDefinition, now: number): string {
 /**
  * Everything one layer in the Layers section says, looked up in the catalogue
  * by key: the switch's words, and while the layer is on, its status line, its
- * controls, key, hint, disclaimer, list of features and save buttons. The
- * element that draws it holds no copy and calls no catalogue.
+ * controls, key, hint, disclaimer, list of features and save buttons, and the
+ * disclosure that holds all but the status. The element that draws it holds no
+ * copy and calls no catalogue.
  */
 export function layerItemView(input: LayerItemViewInput): LayerItemView {
   const { layer, messages } = input;

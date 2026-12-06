@@ -889,4 +889,13 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "The map needs JavaScript. You can still read about MapCairn, its source code and its privacy policy.",
   "host.map.summary":
     "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, measure distances and areas, draw and export shapes, compare basemaps and turn on open data layers.",
+  // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
+  "app.sheetTitle.layers": "Layers",
+  "panels.mapStyle.title": "Map style",
+  "layers.details.summary": "Details",
+  "chrome.bar.label": "Tools",
+  "chrome.bar.layers": "Layers",
+  "chrome.bar.directions": "Directions",
+  "chrome.bar.draw": "Draw",
+  "chrome.bar.settings": "Settings",
 };

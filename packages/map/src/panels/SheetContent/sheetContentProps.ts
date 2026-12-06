@@ -6,15 +6,15 @@ import type { DrawView } from "../../tools/DrawToolbar";
 import type { HelpAbout } from "../HelpSection/helpAbout";
 import type { HelpShortcuts } from "../HelpSection/helpBinding";
 import type { PinDetails } from "../PinSection/pinBinding";
-import type { ShapesInputs } from "../ShapesSection/shapesBinding";
 
 /**
  * What the sheet's content is told from outside: everything inside the sheet,
  * under its own h2 title, each part a `section` named by an h3
  * (`sheetContentParts` turns it into the parts). For the `settings` and
- * `help` sections that is Settings and Help. Otherwise it is Basemap, Pin,
- * Layers (only when the host has layers or a catalogue that loads), Shapes
- * (only when the host offers drawing) and Save image.
+ * `help` sections that is Settings and Help. Otherwise it is Layers (only when
+ * the host has layers or a catalogue that loads), Map style (the basemaps and
+ * the Map shape), Pin and Save image. The draw tool's Shapes have a sheet of
+ * their own.
  */
 export interface SheetContentProps {
   /** The chosen basemap id. */
@@ -29,8 +29,8 @@ export interface SheetContentProps {
   readonly onShowPin: () => void;
   /**
    * The section to bring into view, which also picks what the sheet holds:
-   * Settings and Help for `settings` and `help`, and Basemap, Pin, Layers,
-   * Shapes and Save image for any other section or none. When it changes, the
+   * Settings and Help for `settings` and `help`, and Layers, Map style, Pin and
+   * Save image for any other section or none. When it changes, the
    * section scrolls to the top of the sheet and its heading takes focus.
    * Choosing the same section again while the sheet stays open does nothing:
    * the sheet unmounts its content when it closes.
@@ -43,8 +43,6 @@ export interface SheetContentProps {
    * empty).
    */
   readonly layersPart?: LayersInputs;
-  /** What the Shapes section is drawn from (`shapesPart`). Without it there is no Shapes section. */
-  readonly shapesPart?: ShapesInputs;
   /** The shapes drawn into a saved map image. Without them the image holds none. */
   readonly imageShapes?: DrawView["shapes"];
   /** The credits drawn into a saved map image (see `creditsLine`). */

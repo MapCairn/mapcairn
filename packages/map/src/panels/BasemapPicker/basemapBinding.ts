@@ -2,7 +2,9 @@
 // Copyright MapCairn contributors
 import {
   announceBasemap,
+  announceProjection,
   type BasemapCatalogue,
+  type MapProjection,
   resolveText,
 } from "@mapcairn/core";
 import { memoLast } from "../../lit/memoLast";
@@ -33,9 +35,13 @@ export interface BasemapInputs {
   readonly onChange: (id: string) => void;
   /** Clears every unavailable mark. */
   readonly clearUnavailable: () => void;
+  /** The chosen map shape, flat or globe. */
+  readonly projection: MapProjection;
+  /** Stores the map shape a person picked. */
+  readonly setProjection: (projection: MapProjection) => void;
 }
 
-/** Hands the picker its words and tiles, and announces a choice before reporting it. */
+/** Hands the picker its words, tiles and map shape, and announces a choice before reporting it. */
 export function createBasemapBinding(): PartBinding<
   BasemapPickerElement,
   BasemapInputs
@@ -56,6 +62,11 @@ export function createBasemapBinding(): PartBinding<
       };
       picker.keep = onChange;
       picker.retry = () => inputs.clearUnavailable();
+      picker.projection = inputs.projection;
+      picker.setProjection = (projection) => {
+        inputs.setProjection(projection);
+        announce(announceProjection(projection));
+      };
     },
   };
 }

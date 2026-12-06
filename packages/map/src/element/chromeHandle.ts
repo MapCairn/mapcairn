@@ -207,9 +207,8 @@ export function createMountedChrome(
     (message) => live?.announce(message),
     () => live?.map.view.zoom ?? 0,
   );
-  const hasMapOptions = tools.has("map-options");
   const hasSheet =
-    hasMapOptions ||
+    tools.has("map-options") ||
     tools.has("settings") ||
     tools.has("directions") ||
     tools.has("draw");
@@ -342,12 +341,7 @@ export function createMountedChrome(
             direction: live.direction,
             id: live.ids.sheet,
             idPrefix: live.ids.sheetParts,
-            title: sheetTitleOf(
-              state.sheetGroup,
-              hasMapOptions,
-              messages,
-              map.label,
-            ),
+            title: sheetTitleOf(state.sheetGroup, messages, map.label),
             controller,
             state,
             tools,

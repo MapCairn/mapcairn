@@ -906,4 +906,13 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
     "Die kaart het JavaScript nodig. Jy kan steeds oor MapCairn, die bronkode en die privaatheidsbeleid lees.",
   "host.map.summary":
     "Die MapCairn-speelgrond is 'n interaktiewe kaart wat met die MapCairn-SDK gebou is. Soek plekke of koördinate, meet afstande en oppervlaktes, teken en voer vorms uit, vergelyk basiskaarte en skakel oop datalae aan.",
+  // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
+  "app.sheetTitle.layers": "Lae",
+  "panels.mapStyle.title": "Kaartstyl",
+  "layers.details.summary": "Besonderhede",
+  "chrome.bar.label": "Gereedskap",
+  "chrome.bar.layers": "Lae",
+  "chrome.bar.directions": "Aanwysings",
+  "chrome.bar.draw": "Teken",
+  "chrome.bar.settings": "Instellings",
 };

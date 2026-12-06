@@ -188,7 +188,7 @@ describe("ExampleApp", () => {
     const pine = renderPine();
 
     fireEvent.click(await pine.findByRole("button", { name: "Map options" }));
-    const layers = await pine.findByRole("region", { name: "Layers" });
+    const layers = await pine.findByRole("dialog", { name: /^Layers/ });
     fireEvent.click(within(layers).getByRole("switch", { name: /Cairns/ }));
 
     expect(await within(layers).findByText(/3 shown/)).toBeTruthy();
@@ -198,7 +198,7 @@ describe("ExampleApp", () => {
     const pine = renderPine();
 
     fireEvent.click(await pine.findByRole("button", { name: "Map options" }));
-    const layers = await pine.findByRole("region", { name: "Layers" });
+    const layers = await pine.findByRole("dialog", { name: /^Layers/ });
     fireEvent.click(
       await within(layers).findByRole("switch", { name: /Mountain huts/ }),
     );
@@ -216,7 +216,7 @@ describe("ExampleApp", () => {
     const pine = renderPine();
 
     fireEvent.click(await pine.findByRole("button", { name: "Map options" }));
-    const layers = await pine.findByRole("region", { name: "Layers" });
+    const layers = await pine.findByRole("dialog", { name: /^Layers/ });
     await within(layers).findByRole("switch", { name: /Mountain huts/ });
 
     expect(
@@ -277,7 +277,7 @@ describe("ExampleApp", () => {
         content: [{ type: "text", text: "The Cairns layer is on." }],
       });
       fireEvent.click(pine.getByRole("button", { name: "Map options" }));
-      const layers = await pine.findByRole("region", { name: "Layers" });
+      const layers = await pine.findByRole("dialog", { name: /^Layers/ });
       expect(await within(layers).findByText(/3 shown/)).toBeTruthy();
     });
 

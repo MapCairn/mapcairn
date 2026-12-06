@@ -23,7 +23,7 @@ describe("surfaces", () => {
     expect(controller.getState()).toMatchObject({
       sheetOpen: true,
       mapOptionsOpen: true,
-      sheetSection: "basemap",
+      sheetSection: "layers",
       sheetDetent: "half",
     });
     controller.toggleMeasure();

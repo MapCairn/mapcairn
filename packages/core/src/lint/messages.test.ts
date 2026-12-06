@@ -745,6 +745,14 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "host.about.link": [],
   "host.about.product": [],
   "host.map.summary": [],
+  "app.sheetTitle.layers": [],
+  "panels.mapStyle.title": [],
+  "layers.details.summary": [],
+  "chrome.bar.label": [],
+  "chrome.bar.layers": [],
+  "chrome.bar.directions": [],
+  "chrome.bar.draw": [],
+  "chrome.bar.settings": [],
   "host.map.noScript": [],
 };
 

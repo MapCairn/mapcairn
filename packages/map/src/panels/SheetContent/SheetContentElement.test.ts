@@ -2,14 +2,18 @@
 // Copyright MapCairn contributors
 import {
   BUILT_IN_BASEMAP_CATALOGUE,
+  createFormatterRegistry,
   FakeClipboard,
+  FakeFileSaver,
   FakeMessageCatalogue,
   FakeSearchProvider,
   MemorySettingsStore,
+  SAMPLE_FEED_LAYER,
   type SheetSection,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENGLISH_MESSAGES } from "../../elementTestUtils";
+import { layerOf, layersStates } from "../../layers/layersTestUtils";
 import { elementHost } from "../Section/Section.css";
 import { defineSheetContent, SheetContentElement } from "./SheetContentElement";
 import type { SheetParts } from "./sheetParts";
@@ -34,6 +38,24 @@ function basemapPart(): NonNullable<SheetParts["basemap"]> {
     unavailable: new Set(),
     onChange: vi.fn(),
     clearUnavailable: vi.fn(),
+    projection: "flat",
+    setProjection: vi.fn(),
+  };
+}
+
+function layersPart(): NonNullable<SheetParts["layers"]> {
+  return {
+    layers: layersStates(() => vi.fn())([layerOf(SAMPLE_FEED_LAYER)]),
+    online: true,
+    formatters: createFormatterRegistry(),
+    geometry: {
+      layout: "sheet",
+      viewport: { width: 800, height: 600 },
+      panelEdge: null,
+    },
+    showTurnOffAll: true,
+    map: null,
+    saver: new FakeFileSaver(),
   };
 }
 
@@ -118,7 +140,7 @@ describe("the sheet content element", () => {
       basemap: basemapPart(),
     });
 
-    expect(headings(element)).toEqual(["Basemap", "Pin", "Save image"]);
+    expect(headings(element)).toEqual(["Map style", "Pin", "Save image"]);
     const content = element.querySelector('[data-testid="sheet-content"]');
     const basemap = element.querySelector(
       '[data-testid="sheet-section-basemap"]',
@@ -147,14 +169,43 @@ describe("the sheet content element", () => {
     ]);
   });
 
-  it("asks for the Basemap section title by key", async () => {
+  it("puts the layers first, then Map style, the pin and Save image, and starts with a layer group", async () => {
+    const element = await draw({
+      export: exportPart(),
+      pin: pinPart(),
+      basemap: basemapPart(),
+      layers: layersPart(),
+    });
+
+    const sections = [
+      ...element.querySelectorAll("[data-testid^='sheet-section-']"),
+    ]
+      .map((section) => section.getAttribute("data-testid"))
+      .filter((id) =>
+        [
+          "sheet-section-layers",
+          "sheet-section-basemap",
+          "sheet-section-pin",
+          "sheet-section-export",
+        ].includes(id ?? ""),
+      );
+    expect(sections).toEqual([
+      "sheet-section-layers",
+      "sheet-section-basemap",
+      "sheet-section-pin",
+      "sheet-section-export",
+    ]);
+    expect(element.querySelector("h3")).toHaveTextContent("Samples");
+  });
+
+  it("asks for the Map style section title by key", async () => {
     const messages = new FakeMessageCatalogue();
     await draw({ basemap: basemapPart() }, (element) => {
       element.messages = messages;
     });
 
     expect(messages.calls).toContainEqual({
-      key: "panels.basemap.title",
+      key: "panels.mapStyle.title",
       params: {},
     });
   });
@@ -170,7 +221,7 @@ describe("the sheet content element", () => {
     await element.updateComplete;
 
     expect(heading(element, "Save image")).toBe(before);
-    expect(headings(element)).toEqual(["Basemap", "Save image"]);
+    expect(headings(element)).toEqual(["Map style", "Save image"]);
   });
 
   it("says it has drawn only once the controls its sections compose have", async () => {

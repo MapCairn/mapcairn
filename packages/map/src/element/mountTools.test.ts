@@ -525,7 +525,7 @@ describe("the sheet", () => {
     );
     (await button(element, "Map options")).click();
     await vi.waitFor(() =>
-      expect(element.textContent).toContain("Map options (North)"),
+      expect(element.textContent).toContain("Layers (North)"),
     );
   });
 

@@ -96,9 +96,9 @@ export interface SheetInputs {
 /**
  * What the sheet of one mounted map is given, for the chrome the session
  * measured (`state`). It reads what the sheet holds, which is the Directions
- * panel while directions are open, the Shapes section alone for a map whose
- * only sheet content is the drawing, and otherwise the sheet's content, and
- * hands the sheet that body only while it is open. It is a plain function: the
+ * panel while directions are open, the Shapes section alone while the draw
+ * tool's Shapes sheet is open, and otherwise the sheet's content, and hands
+ * the sheet that body only while it is open. It is a plain function: the
  * owner reads the services and the sessions and gives the values.
  */
 export function mountedSheetProps(
@@ -143,9 +143,8 @@ export function mountedSheetProps(
     online,
     geometry,
   });
-  // The Shapes section is the draw tool's: without the tool there is none, in
-  // the shapes-only body too (which, without Map options, only that tool's
-  // button opens).
+  // The Shapes section is the draw tool's own sheet: without the tool there is
+  // none.
   const shapes = shapesPart({
     draw: tools.has("draw") ? draw : undefined,
     units,
@@ -182,7 +181,6 @@ export function mountedSheetProps(
       onDropPin: controller.dropPinAtCentre,
       onShowPin: controller.showPin,
       layersPart: layersInputs,
-      shapesPart: shapes,
       imageShapes: tools.has("draw") ? draw.shapes : undefined,
       privacyHref: text.privacyHref,
       privacyNote: text.privacyNote,
@@ -197,7 +195,7 @@ export function mountedSheetProps(
   const body = chooseBody({
     open: state.sheetOpen,
     directionsOpen: state.directionsOpen,
-    shapesOnly: state.sheetGroup === "map-options" && !hasPanel,
+    shapesOnly: state.sheetGroup === "shapes",
     directions: directionsInputs,
     parts,
     shapes,

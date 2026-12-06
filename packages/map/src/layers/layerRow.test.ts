@@ -93,6 +93,24 @@ describe("LayerRow", () => {
     expect(rows(layer)).toBe(50);
   });
 
+  it("keeps whether the disclosure is open while the layer is on, and closes it once the layer has been off", () => {
+    const row = new LayerRow();
+    const layer = layerOf(SAMPLE_FEED_LAYER, {
+      features: many,
+      sorted: many,
+      sortId: "newest",
+    });
+    const open = (of: DataLayerState) =>
+      row.view(input(of)).details?.disclosure?.open;
+    expect(open(layer)).toBe(false);
+
+    row.expanded = true;
+    expect(open(layer)).toBe(true);
+
+    row.view(input({ ...layer, enabled: false }));
+    expect(open(layer)).toBe(false);
+  });
+
   it("keeps the outcome of a save while there are features to save, and forgets it once there are none or the layer is off", () => {
     const savable: LayerDefinition = {
       ...SAMPLE_FEED_LAYER,

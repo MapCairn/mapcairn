@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type {
-  MapProjection,
-  ReadingDirection,
-  ThemeChoice,
-  UnitSystem,
-} from "@mapcairn/core";
+import type { ReadingDirection, ThemeChoice, UnitSystem } from "@mapcairn/core";
 import {
   html,
   nothing,
@@ -85,7 +80,6 @@ export class SettingsSectionElement extends SectionElement {
     direction: { attribute: false },
     theme: { attribute: false },
     units: { attribute: false },
-    projection: { attribute: false },
     zoomButtons: { attribute: false },
     selectedLanguage: { attribute: false },
     languageFailure: { attribute: false },
@@ -99,8 +93,6 @@ export class SettingsSectionElement extends SectionElement {
   declare theme: ThemeChoice;
   /** The chosen units. */
   declare units: UnitSystem;
-  /** The chosen map shape. */
-  declare projection: MapProjection;
   /** Whether the zoom buttons are on. */
   declare zoomButtons: boolean;
   /** The language the control shows as selected: a tag, or `auto`. */
@@ -112,8 +104,6 @@ export class SettingsSectionElement extends SectionElement {
   setTheme: ((theme: ThemeChoice) => void) | undefined = undefined;
   /** Called with the units a person picked. */
   setUnits: ((units: UnitSystem) => void) | undefined = undefined;
-  /** Called with the map shape a person picked. */
-  setProjection: ((projection: MapProjection) => void) | undefined = undefined;
   /** Called with the state a person asked the zoom buttons switch to. */
   setZoomButtons: ((on: boolean) => void) | undefined = undefined;
   /** Called with the language a person picked: a tag, or `auto`. */
@@ -126,9 +116,6 @@ export class SettingsSectionElement extends SectionElement {
   );
   readonly #units = this.#segmented("units-option", (value) =>
     this.setUnits?.(value as UnitSystem),
-  );
-  readonly #projection = this.#segmented("projection-option", (value) =>
-    this.setProjection?.(value as MapProjection),
   );
   readonly #language = this.#segmented("language-option", (value) =>
     this.chooseLanguage?.(value),
@@ -143,7 +130,6 @@ export class SettingsSectionElement extends SectionElement {
       title: "",
       theme: { label: "", options: [] },
       units: { label: "", options: [] },
-      mapShape: { label: "", options: [] },
       language: undefined,
       zoomButtons: { label: "", description: "" },
       notSaved: undefined,
@@ -152,7 +138,6 @@ export class SettingsSectionElement extends SectionElement {
     this.direction = "ltr";
     this.theme = "system";
     this.units = "metric";
-    this.projection = "flat";
     this.zoomButtons = false;
     this.selectedLanguage = "auto";
     this.languageFailure = undefined;
@@ -161,13 +146,9 @@ export class SettingsSectionElement extends SectionElement {
   /** Resolves when this and the controls it draws have drawn. */
   protected override async getUpdateComplete(): Promise<boolean> {
     const done = await super.getUpdateComplete();
-    const drawn = [
-      this.#theme,
-      this.#units,
-      this.#projection,
-      this.#language,
-      this.#zoom,
-    ].filter((control) => control.isConnected);
+    const drawn = [this.#theme, this.#units, this.#language, this.#zoom].filter(
+      (control) => control.isConnected,
+    );
     await Promise.all(drawn.map((control) => control.updateComplete));
     return done;
   }
@@ -176,7 +157,6 @@ export class SettingsSectionElement extends SectionElement {
     const { content } = this;
     this.#hand(this.#theme, content.theme, this.theme);
     this.#hand(this.#units, content.units, this.units);
-    this.#hand(this.#projection, content.mapShape, this.projection);
     if (content.language) {
       this.#hand(this.#language, content.language, this.selectedLanguage);
     }
@@ -212,7 +192,7 @@ export class SettingsSectionElement extends SectionElement {
       level: this.headingLevel,
       title: content.title,
       testId: "sheet-section-settings",
-      content: html`${this.#field(content.theme.label, this.#theme)}${this.#field(content.units.label, this.#units)}${this.#field(content.mapShape.label, this.#projection)}${this.#languageField()}${this.#zoom}${this.#notSaved(content.notSaved)}${this.#privacy(content.privacy)}`,
+      content: html`${this.#field(content.theme.label, this.#theme)}${this.#field(content.units.label, this.#units)}${this.#languageField()}${this.#zoom}${this.#notSaved(content.notSaved)}${this.#privacy(content.privacy)}`,
     });
   }
 

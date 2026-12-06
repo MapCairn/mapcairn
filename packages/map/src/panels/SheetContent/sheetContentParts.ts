@@ -13,8 +13,8 @@ import type { SheetParts } from "./sheetParts";
 
 /**
  * The parts of the sheet's content, each with what it is drawn from: Settings
- * and Help for the `settings` and `help` sections, and Basemap, Pin, Layers,
- * Shapes and Save image for any other section or none. It builds what both
+ * and Help for the `settings` and `help` sections, and Layers, Map style, Pin
+ * and Save image for any other section or none. It builds what both
  * groups need whichever it returns, so that one component can draw either.
  * What the parts take from the services comes in as `services`.
  */
@@ -27,7 +27,6 @@ export function sheetContentParts(
     onDropPin,
     onShowPin,
     layersPart,
-    shapesPart,
     imageShapes,
     imageCredits,
     privacyHref,
@@ -54,7 +53,6 @@ export function sheetContentParts(
     ),
     pin: pinPart({ pin, dropPin: onDropPin, showPin: onShowPin }, services.pin),
     layers: layersPart,
-    shapes: shapesPart,
     export: exportPart(
       {
         credits: imageCredits,

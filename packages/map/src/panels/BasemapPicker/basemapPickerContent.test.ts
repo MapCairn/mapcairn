@@ -39,7 +39,7 @@ describe("basemapPickerContent", () => {
     expect(content.tryAgain).toBe("again-word");
   });
 
-  it("asks the catalogue for those three keys and no others when no name is keyed", () => {
+  it("asks the catalogue for those three keys and the Map shape words, and no others, when no name is keyed", () => {
     const asked = new FakeMessageCatalogue();
 
     basemapPickerContent(
@@ -53,6 +53,19 @@ describe("basemapPickerContent", () => {
       "panels.basemap.groupLabel",
       "panels.basemap.tryAgain",
       "panels.basemap.unavailable",
+      "settings.mapShape.flat",
+      "settings.mapShape.globe",
+      "settings.mapShape.label",
+    ]);
+  });
+
+  it("offers the Map shape choices, flat then globe, in the active language", () => {
+    const content = basemapPickerContent(messages, builtIn, "positron", none);
+
+    expect(content.shape.label).toBe("Map shape");
+    expect(content.shape.options).toEqual([
+      { value: "flat", label: "Flat" },
+      { value: "globe", label: "Globe" },
     ]);
   });
 

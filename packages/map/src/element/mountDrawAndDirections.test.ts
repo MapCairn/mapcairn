@@ -352,22 +352,19 @@ describe("the draw tool on a mounted map", () => {
     );
   });
 
-  it("opens Map options on the Shapes section when the map has it", async () => {
+  it("opens Shapes on the Draw tool's own sheet, even when the map has the Layers panel", async () => {
     const mounted = await drawnMap({ tools: ["draw", "map-options"] });
     await startDrawing(mounted);
     (await testId(mounted.element, "draw-shapes")).click();
-    await testId(mounted.element, "sheet-section-basemap");
-    expect(await sheetTitle(mounted.element)).toBe("Map options");
     await testId(mounted.element, "sheet-section-shapes");
+    expect(await sheetTitle(mounted.element)).toBe("Shapes and export");
     expect(
-      (await button(mounted.element, "Map options")).getAttribute(
-        "aria-expanded",
-      ),
-    ).toBe("true");
+      mounted.element.querySelector('[data-testid="sheet-section-basemap"]'),
+    ).toBeNull();
   });
 
-  it("puts no Shapes section in Map options without the draw tool", async () => {
-    const mounted = await drawnMap({ tools: ["map-options"] });
+  it("puts no Shapes section in the Layers panel", async () => {
+    const mounted = await drawnMap({ tools: ["draw", "map-options"] });
     (await button(mounted.element, "Map options")).click();
     await testId(mounted.element, "sheet-section-basemap");
     expect(
