@@ -149,6 +149,12 @@ describe("DRAW_ISSUE_MESSAGES", () => {
       expect(text).not.toContain("—");
     }
   });
+
+  it("never names the primary button, which reads Finish or Done", () => {
+    for (const issue of Object.values(DRAW_ISSUE_MESSAGES)) {
+      expect(english(issue)).not.toMatch(/\b(finish|done)\b/i);
+    }
+  });
 });
 
 describe("announceDrawEvent", () => {

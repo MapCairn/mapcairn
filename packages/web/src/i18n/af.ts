@@ -226,15 +226,15 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "draw.hint.point":
     "Tik op die kaart om 'n punt te plaas. Of gebruik Plaas punt.",
   "draw.hint.line":
-    "Tik op die kaart om punte by te voeg, dan Voltooi. Of gebruik Plaas punt.",
+    "Tik op die kaart om punte by te voeg. Of gebruik Plaas punt.",
   "draw.hint.polygon":
-    "Tik op die kaart om hoeke by te voeg, dan Voltooi. Of gebruik Plaas punt.",
+    "Tik op die kaart om hoeke by te voeg. Of gebruik Plaas punt.",
   "draw.hint.circle":
     "Tik op die middelpunt, dan op 'n punt op die rand. Of gebruik Plaas punt.",
   "draw.issue.too-few-vertices":
     "Nog nie genoeg punte nie. 'n Lyn het twee punte nodig en 'n oppervlakte drie.",
   "draw.issue.self-intersecting":
-    "Die kante kruis mekaar. Skuif 'n punt sodat hulle nie kruis nie, en voltooi dan.",
+    "Die kante kruis mekaar. Skuif 'n punt sodat hulle nie kruis nie.",
   "draw.issue.degenerate":
     "Dit sal geen grootte hê nie. Kies 'n plek verder van die ander af.",
   "draw.issue.radius-missing":
@@ -512,18 +512,22 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.previousPoint": "Vorige punt",
   "tools.draw.nextPoint": "Volgende punt",
   "tools.draw.insertPoint": "Plaas ná hierdie punt, in die kaartmiddel",
+  "tools.draw.pointOf": "Punt {index} van {total}",
   "tools.draw.removePoint": "Verwyder punt",
+  "tools.draw.removePointLabel": "Verwyder",
   "tools.draw.smallerRadius": "Kleiner radius",
+  "tools.draw.smallerRadiusLabel": "Kleiner",
   "tools.draw.largerRadius": "Groter radius",
+  "tools.draw.largerRadiusLabel": "Groter",
   "tools.draw.radiusToCentre": "Stel radius tot by die kaartmiddel",
+  "tools.draw.radiusToCentreLabel": "Middel",
   "tools.draw.movePoint": "Skuif punt na die kaartmiddel",
   "tools.draw.addPointLabel": "Plaas punt",
   "tools.draw.movePointLabel": "Skuif punt",
   "tools.draw.shapesLabel": "Vorms",
   "tools.draw.insertPointLabel": "Plaas ná",
   "tools.draw.selectPointFirst": "Kies eers 'n punt",
-  "tools.draw.atFewestPoints":
-    "Dit is die minste punte: 'n lyn het twee nodig en 'n oppervlakte drie",
+  "tools.draw.atFewestPoints": "'n Lyn hou twee punte, 'n oppervlakte drie",
   "tools.draw.cancelShape": "Kanselleer vorm",
   "tools.draw.deleteShape": "Vee vorm uit",
   "tools.draw.undo": "Ontdoen",

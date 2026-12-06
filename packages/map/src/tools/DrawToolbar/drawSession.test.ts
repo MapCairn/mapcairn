@@ -562,6 +562,41 @@ describe("createDrawSession", () => {
       expect(rig.shapes()).toHaveLength(1);
     });
 
+    describe("selectAt, which works while the tool is closed", () => {
+      const at = (rig: Rig, latlng: LatLng) =>
+        rig.session.selectAt(rig.adapter.project(latlng));
+
+      it("selects the shape whose edge is there, and says so", async () => {
+        const rig = await setup();
+        await drawTriangle(rig);
+        rig.session.deselect();
+        rig.live.active = false;
+        expect(at(rig, p(2.355, 48.85))).toBe(true);
+        expect(rig.snap().state.selection?.shapeId).toBe(rig.shapes()[0]?.id);
+        expect(rig.shapes()).toHaveLength(1);
+      });
+
+      it("says no, and changes nothing, away from every edge or inside an area", async () => {
+        const rig = await setup();
+        await drawTriangle(rig);
+        rig.session.deselect();
+        rig.live.active = false;
+        const before = rig.snap();
+        expect(at(rig, p(2.3535, 48.8535))).toBe(false);
+        expect(at(rig, p(3, 3))).toBe(false);
+        expect(rig.snap()).toBe(before);
+      });
+
+      it("says no for a shape being drawn, and when there is no map", async () => {
+        const rig = await setup();
+        await drawTriangle(rig);
+        click(rig, p(3, 3));
+        expect(at(rig, p(2.355, 48.85))).toBe(false);
+        rig.live.adapter = null;
+        expect(rig.session.selectAt({ x: 0, y: 0 })).toBe(false);
+      });
+    });
+
     it("picks a shape on the globe projection it is shown in", async () => {
       const rig = await setup();
       await drawTriangle(rig);

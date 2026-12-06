@@ -118,6 +118,8 @@ export class MapPage {
   readonly drawShapesButton: Locator;
   readonly drawPrimary: Locator;
   readonly drawIssue: Locator;
+  readonly drawMode: Locator;
+  readonly drawSelectedGroup: Locator;
   readonly drawShapes: Locator;
   readonly drawHandles: Locator;
   readonly shapesSection: Locator;
@@ -291,6 +293,8 @@ export class MapPage {
     });
     this.drawPrimary = this.drawToolbar.getByTestId("draw-done");
     this.drawIssue = page.getByTestId("draw-issue");
+    this.drawMode = this.drawToolbar.getByRole("radio");
+    this.drawSelectedGroup = page.getByTestId("draw-selected-group");
     this.drawShapes = page.getByTestId("draw-shape");
     this.drawHandles = page.getByTestId("draw-handle");
     this.shapesSection = page.getByTestId("sheet-section-shapes");

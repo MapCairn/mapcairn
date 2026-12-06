@@ -53,6 +53,54 @@ describe("a click on the map", () => {
     expect(reader.drawn).toEqual([clickAt(PLACE)]);
   });
 
+  describe("on a finished shape with no tool open", () => {
+    it("selects the shape and opens Draw on it, and looks up no layer feature", () => {
+      const { controller, reader } = testController();
+      reader.shapeHere = true;
+      controller.mapClick(clickAt(PLACE));
+      expect(reader.shapePixels).toEqual([clickAt(PLACE).point]);
+      expect(controller.getState().surface.surface).toBe("draw");
+      expect(reader.pixels).toEqual([]);
+      expect(reader.lookedUp).toEqual([]);
+      expect(reader.drawn).toEqual([]);
+    });
+
+    it("leaves the click to the layers where there is no shape", () => {
+      const { controller, reader } = testController();
+      controller.mapClick(clickAt(PLACE));
+      expect(reader.shapePixels).toEqual([clickAt(PLACE).point]);
+      expect(controller.getState().surface.surface).toBe("none");
+      expect(reader.lookedUp).toEqual([PLACE]);
+    });
+
+    it("is not asked while a tool that takes taps is open, which owns the click", () => {
+      const { controller, reader } = testController();
+      reader.shapeHere = true;
+      controller.toggleDirections();
+      controller.mapClick(clickAt(PLACE));
+      expect(reader.shapePixels).toEqual([]);
+      expect(controller.getState().surface.surface).toBe("directions");
+    });
+
+    it.each([
+      ["Layers", "toggleMapOptions", "sheet"],
+      ["Settings", "toggleSettings", "sheet"],
+      ["search", "searchFocused", "search"],
+      ["a pin's card", "dropPinAtCentre", "pin"],
+    ] as const)(
+      "does not replace %s, an open panel: the click goes to the layers as before",
+      (_name, open, surface) => {
+        const { controller, reader } = testController();
+        reader.shapeHere = true;
+        controller[open]();
+        controller.mapClick(clickAt(PLACE));
+        expect(controller.getState().surface.surface).toBe(surface);
+        expect(reader.shapePixels).toEqual([]);
+        expect(reader.lookedUp).toEqual([PLACE]);
+      },
+    );
+  });
+
   it("gives directions the position alone, so a stop gets no name", () => {
     const { controller, reader } = testController();
     controller.toggleDirections();

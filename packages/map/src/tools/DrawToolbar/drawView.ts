@@ -102,6 +102,11 @@ export interface DrawView {
   readonly scaleRadius: (factor: number) => void;
   /** A click or tap on the map. Starts, extends or selects a shape. */
   readonly onMapClick: (event: Pick<MapClickEvent, "latlng" | "point">) => void;
+  /**
+   * Selects the finished shape whose outline is at a pixel of the map, tool
+   * open or not, and returns whether there was one.
+   */
+  readonly selectAt: (point: MapClickEvent["point"]) => boolean;
   /** A step of a press on an edit handle, from the adapter. */
   readonly onHandleDrag: (drag: MapHandleDrag) => void;
   /** Records the edit handle a mouse is over, or null when it leaves, so it can be drawn larger. */

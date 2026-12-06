@@ -221,6 +221,12 @@ export interface DrawSession {
   readonly scaleRadius: (factor: number) => void;
   /** A click or tap on the map. Starts, extends or selects a shape. */
   readonly onMapClick: (event: Pick<MapClickEvent, "latlng" | "point">) => void;
+  /**
+   * Selects the finished shape whose outline is at a pixel, even while the tool
+   * is closed, and returns whether there was one. A shape being drawn is never
+   * picked.
+   */
+  readonly selectAt: (point: MapClickEvent["point"]) => boolean;
   /** A step of a press on an edit handle, from the adapter. */
   readonly onHandleDrag: (drag: MapHandleDrag) => void;
   /** Records the edit handle a mouse is over, or null when it leaves. */
@@ -575,26 +581,33 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     }
   }
 
+  function selectAt(point: MapClickEvent["point"]): boolean {
+    const adapter = inputs.getAdapter();
+    const current = getSnapshot().state;
+    if (!adapter || draftOf(current)) {
+      return false;
+    }
+    const hit = pickShape(
+      current.shapes,
+      point,
+      overlayPlacement(adapter, adapter.getView(), inputs.projection()),
+      SHAPE_PICK_TOLERANCE_PX,
+      false,
+    );
+    if (hit === null) {
+      return false;
+    }
+    select(hit);
+    return true;
+  }
+
   function onMapClick(event: Pick<MapClickEvent, "latlng" | "point">): void {
     if (!inputs.active()) {
       return;
     }
-    const adapter = inputs.getAdapter();
-    const current = getSnapshot().state;
-    if (adapter && !draftOf(current)) {
-      const hit = pickShape(
-        current.shapes,
-        event.point,
-        overlayPlacement(adapter, adapter.getView(), inputs.projection()),
-        SHAPE_PICK_TOLERANCE_PX,
-        false,
-      );
-      if (hit) {
-        select(hit);
-        return;
-      }
+    if (!selectAt(event.point)) {
+      dispatch({ type: "addVertex", at: event.latlng });
     }
-    dispatch({ type: "addVertex", at: event.latlng });
   }
 
   function onHandleDrag(drag: MapHandleDrag): void {
@@ -849,6 +862,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       }
     },
     onMapClick,
+    selectAt,
     onHandleDrag,
     onHandleHover(id) {
       if (getSnapshot().hoveredHandle !== id) {

@@ -11,10 +11,6 @@ import {
   CARET_RIGHT_ICON,
   CHECK_ICON,
   CROSSHAIR_ICON,
-  MINUS_CIRCLE_ICON,
-  MINUS_ICON,
-  PLUS_CIRCLE_ICON,
-  PLUS_ICON,
   SHAPES_ICON,
   TRASH_ICON,
   WARNING_ICON,
@@ -98,6 +94,7 @@ export class DrawToolbarElement extends PrivateElement {
     canRedo: { attribute: false },
     groupKind: { attribute: false },
     groupLabel: { attribute: false },
+    groupCaption: { attribute: false },
     direction: { attribute: false },
   };
 
@@ -125,8 +122,10 @@ export class DrawToolbarElement extends PrivateElement {
   declare canRedo: boolean;
   /** Which group of controls the selected shape has. */
   declare groupKind: DrawGroupKind;
-  /** The name of that group. */
+  /** The name of that group, which only assistive technology reads. */
   declare groupLabel: string;
+  /** Which point is selected, shown above the path buttons, or an empty string. */
+  declare groupCaption: string;
   /** The page's reading direction, which the switch's arrow keys follow. */
   declare direction: "ltr" | "rtl";
 
@@ -195,9 +194,13 @@ export class DrawToolbarElement extends PrivateElement {
       selectPointFirst: "",
       atFewestPoints: "",
       removePoint: "",
+      removePointLabel: "",
       smallerRadius: "",
+      smallerRadiusLabel: "",
       largerRadius: "",
+      largerRadiusLabel: "",
       radiusToCentre: "",
+      radiusToCentreLabel: "",
       hints: { point: "", line: "", polygon: "", circle: "" },
       selectedHint: "",
     };
@@ -213,6 +216,7 @@ export class DrawToolbarElement extends PrivateElement {
     this.canRedo = false;
     this.groupKind = "none";
     this.groupLabel = "";
+    this.groupCaption = "";
     this.direction = "ltr";
   }
 
@@ -285,16 +289,17 @@ export class DrawToolbarElement extends PrivateElement {
         @keydown=${this.#onKeyDown}
       >
         <div class=${styles.scroller} data-testid=${SCROLLER_TEST_ID}>
-          <div class=${styles.modesRow}>${this.#modes}</div>
-          <p class=${styles.readout}><span class=${styles.status} data-testid="draw-status">${this.status}</span>${this.measure ? html`<span class=${styles.measure} data-testid="draw-measure"><span class=${visuallyHidden}>, </span>${this.measure}</span>` : nothing}</p>
-          ${this.issue ? html`<p class=${styles.issue} data-testid="draw-issue">${drawIcon(WARNING_ICON, iconClass)}<span>${this.issue}</span></p>` : nothing}
-          <div class=${styles.actionsRow}>
-            <div class=${styles.actions}>${this.#actions()}</div>
-            ${this.#primaryButton()}
+          <div class=${styles.header}>
+            <p class=${styles.readout}><span class=${styles.status}><span data-testid="draw-status">${this.status}</span>${this.measure ? html`<span class=${styles.joiner}>, </span>` : nothing}</span>${this.measure ? html`<span class=${styles.measure} data-testid="draw-measure">${this.measure}</span>` : nothing}</p>
+            ${this.#shapesButton()}
           </div>
+          ${this.issue ? html`<p class=${styles.issue} data-testid="draw-issue">${drawIcon(WARNING_ICON, iconClass)}<span>${this.issue}</span></p>` : nothing}
+          <div class=${styles.modesRow}>${this.#modes}</div>
+          <div class=${styles.actions}>${this.#actions()}</div>
           ${this.#selectedGroup()}
-          <p class=${styles.hint}>${this.selected && !this.drawing ? content.selectedHint : content.hints[this.mode]}</p>
+          ${this.groupKind === "none" ? html`<p class=${styles.hint}>${this.selected && !this.drawing ? content.selectedHint : content.hints[this.mode]}</p>` : nothing}
         </div>
+        <div class=${styles.footer} data-testid="draw-toolbar-footer">${this.#primaryButton()}</div>
       </div>
     </section>`;
   }
@@ -333,7 +338,13 @@ export class DrawToolbarElement extends PrivateElement {
       disabled: !drawing && !this.selected,
       testId: "draw-remove",
       onClick: () => (drawing ? this.cancel?.() : this.deleteSelected?.()),
-    })}${buttonTemplate({
+    })}`;
+  }
+
+  /** The button that opens the list of shapes, at the end of the readout's row. */
+  #shapesButton(): unknown {
+    const { content } = this;
+    return buttonTemplate({
       variant: "secondary",
       label: content.shapesLabel,
       ariaLabel: content.shapesAndExport,
@@ -341,7 +352,7 @@ export class DrawToolbarElement extends PrivateElement {
       focusTarget: SHAPES_FOCUS_TARGET,
       testId: "draw-shapes",
       onClick: () => this.openShapes?.(),
-    })}`;
+    });
   }
 
   /**
@@ -377,9 +388,29 @@ export class DrawToolbarElement extends PrivateElement {
       data-testid="draw-selected-group"
       data-draw-group=""
     >
-      <legend class=${styles.groupLabel} data-testid="draw-selected-label">${this.groupLabel}</legend>
-      <div class=${styles.actions}>${this.groupKind === "path" ? this.#pathButtons() : this.#circleButtons()}</div>
+      <legend class=${visuallyHidden} data-testid="draw-selected-label">${this.groupLabel}</legend>
+      ${this.groupKind === "path" ? this.#pathGroup() : html`<div class=${styles.actions}>${this.#circleButtons()}</div>`}
     </fieldset>`;
+  }
+
+  /**
+   * The path's buttons, under one line that says which point is selected or
+   * why Add after and Remove do nothing yet: the two never show together, so
+   * one line is enough.
+   */
+  #pathGroup(): unknown {
+    return html`${this.#pathCaption()}<div class=${styles.actions}>${this.#pathButtons()}</div>`;
+  }
+
+  /** The line above the path's buttons: the reason they do nothing, which they point to, else the selected point. */
+  #pathCaption(): unknown {
+    const reason = this.#pointReason();
+    if (reason !== "") {
+      return html`<p class=${styles.caption} id=${this.#reasonId} data-testid="draw-point-reason">${reason}</p>`;
+    }
+    return this.groupCaption === ""
+      ? nothing
+      : html`<p class=${styles.caption} data-testid="draw-point-caption">${this.groupCaption}</p>`;
   }
 
   #pathButtons(): unknown {
@@ -423,40 +454,41 @@ export class DrawToolbarElement extends PrivateElement {
       variant: "secondary",
       label: content.insertPointLabel,
       ariaLabel: content.insertPoint,
-      icon: PLUS_CIRCLE_ICON,
       disabled: !this.vertexSelected,
       describedBy: this.vertexSelected ? undefined : described,
       testId: "draw-vertex-insert",
       onClick: () => this.insertPoint?.(),
-    })}${iconButtonTemplate({
-      label: content.removePoint,
-      icon: MINUS_CIRCLE_ICON,
-      size: "control",
+    })}${buttonTemplate({
+      variant: "secondary",
+      label: content.removePointLabel,
+      ariaLabel: content.removePoint,
       disabled: !this.vertexSelected || !this.canRemovePoint,
       describedBy: described,
       testId: "draw-vertex-remove",
       onClick: () => this.removePoint?.(),
-    })}${reason === "" ? nothing : html`<p class=${styles.reason} id=${this.#reasonId} data-testid="draw-point-reason">${reason}</p>`}`;
+    })}`;
   }
 
+  /** Words and no icons: a minus beside "Smaller" and a plus beside "Larger" would only repeat them. */
   #circleButtons(): unknown {
     const { content } = this;
-    return html`${iconButtonTemplate({
-      label: content.smallerRadius,
-      icon: MINUS_ICON,
-      size: "control",
+    return html`${buttonTemplate({
+      variant: "secondary",
+      label: content.smallerRadiusLabel,
+      ariaLabel: content.smallerRadius,
       testId: "draw-radius-smaller",
       onClick: () => this.scaleRadius?.(1 / RADIUS_STEP),
-    })}${iconButtonTemplate({
-      label: content.largerRadius,
-      icon: PLUS_ICON,
-      size: "control",
+    })}${buttonTemplate({
+      variant: "secondary",
+      label: content.largerRadiusLabel,
+      ariaLabel: content.largerRadius,
       testId: "draw-radius-larger",
       onClick: () => this.scaleRadius?.(RADIUS_STEP),
-    })}${iconButtonTemplate({
-      label: content.radiusToCentre,
+    })}${buttonTemplate({
+      variant: "secondary",
+      label: content.radiusToCentreLabel,
+      ariaLabel: content.radiusToCentre,
       icon: CROSSHAIR_ICON,
-      size: "control",
       testId: "draw-radius-centre",
       onClick: () => this.radiusToCentre?.(),
     })}`;

@@ -9,7 +9,7 @@ import type { DirectionsView, DrawView } from "../tools";
 export interface MapReaderInputs {
   /** Says a message, naming the map by its label. */
   readonly announce: MapReader["announce"];
-  readonly draw: Pick<DrawView, "onMapClick" | "discardDraft">;
+  readonly draw: Pick<DrawView, "onMapClick" | "selectAt" | "discardDraft">;
   readonly directions: Pick<DirectionsView, "addStop">;
   readonly layers: Pick<DataLayers, "identifyAt" | "choose" | "cancelIdentify">;
   /** The middle of what the sheet or side panel leaves free of the map, read when asked. */
@@ -37,7 +37,11 @@ export function createMapReader({
   return {
     announce,
     freeCentre,
-    drawing: { onMapClick: draw.onMapClick, discardDraft: draw.discardDraft },
+    drawing: {
+      onMapClick: draw.onMapClick,
+      selectAt: draw.selectAt,
+      discardDraft: draw.discardDraft,
+    },
     directions: { addStop: directions.addStop },
     identification: {
       drawnAt: (point) =>

@@ -35,6 +35,7 @@ export const drawToolbarPart: LeafPart<"draw", DrawToolbarPartProps> = {
     toolbar.canRedo = draw.canRedo;
     toolbar.groupKind = group.kind;
     toolbar.groupLabel = group.label;
+    toolbar.groupCaption = group.caption;
     toolbar.direction = direction;
     toolbar.setMode = draw.setMode;
     toolbar.addPoint = draw.placeAtCentre;

@@ -93,6 +93,11 @@ export interface TourView {
 /** The drawing the controller passes clicks to and drops an unfinished shape of. */
 export interface Drawing {
   readonly onMapClick: (event: Pick<MapClickEvent, "latlng" | "point">) => void;
+  /**
+   * Selects the finished shape whose outline is at a pixel of the map, and says
+   * whether there was one. It works whether or not the tool is open.
+   */
+  readonly selectAt: (point: PixelPoint) => boolean;
   readonly discardDraft: () => void;
 }
 
@@ -265,9 +270,12 @@ export interface MapController {
   readonly toggleDirections: () => void;
 
   /**
-   * A click or tap on the map. The open tool takes it; with none open, it asks
-   * the raster layers what is at the place, unless a drawn feature is there,
-   * which opens its own card through {@link MapController.featureTapped}.
+   * A click or tap on the map. The open tool takes it. With no panel open, a
+   * tap on a finished drawn shape selects it and opens Draw on it, before any
+   * layer feature under it is asked about. With a panel open (Layers,
+   * Settings, search, a pin's card), or on no shape, it asks the raster layers
+   * what is at the place, unless a drawn feature is there, which opens its own
+   * card through {@link MapController.featureTapped}.
    */
   readonly mapClick: (event: MapClickEvent) => void;
   /** A press held on the map: ends a lookup in flight and drops the pin. */

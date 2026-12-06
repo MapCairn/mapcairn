@@ -134,6 +134,7 @@ export function createDrawReader(session: DrawSession): DrawReader {
           setRadiusToCentre: session.setRadiusToCentre,
           scaleRadius: session.scaleRadius,
           onMapClick: session.onMapClick,
+          selectAt: session.selectAt,
           onHandleDrag: session.onHandleDrag,
           onHandleHover: session.onHandleHover,
           keyCommand: session.keyCommand,

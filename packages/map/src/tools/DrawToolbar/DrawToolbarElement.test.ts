@@ -12,7 +12,8 @@ import { definePrivateElements } from "../../lit/elements";
 import { TRASH_ICON, X_ICON } from "../../lit/icons.generated";
 import { mirroredInRtl } from "../../ui/Icon/Icon.css";
 import { iconButton } from "../../ui/IconButton/IconButton.css";
-import { primaryLabel } from "./DrawToolbar.css";
+import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
+import { joiner, primaryLabel } from "./DrawToolbar.css";
 import type { DrawToolbarElement } from "./DrawToolbarElement";
 import { type DrawGroupKind, drawToolbarContent } from "./drawToolbarContent";
 
@@ -33,6 +34,7 @@ interface ToolbarProperties {
   readonly canRedo?: boolean;
   readonly groupKind?: DrawGroupKind;
   readonly groupLabel?: string;
+  readonly groupCaption?: string;
   readonly direction?: "ltr" | "rtl";
 }
 
@@ -72,6 +74,7 @@ function create(
   element.canRedo = properties.canRedo ?? false;
   element.groupKind = properties.groupKind ?? "none";
   element.groupLabel = properties.groupLabel ?? "";
+  element.groupCaption = properties.groupCaption ?? "";
   element.direction = properties.direction ?? "ltr";
   Object.assign(element, callbacks);
   return element;
@@ -208,6 +211,40 @@ describe("the private draw toolbar element", () => {
     });
   });
 
+  describe("the layout", () => {
+    it("keeps the primary button alone in a footer outside the scrolling controls, so no fade lies over Done", async () => {
+      await mountToolbar({ issue: "Edges cross", measure: "1 ha" });
+
+      const scroller = screen.getByTestId("draw-toolbar-scroll");
+      const footer = screen.getByTestId("draw-toolbar-footer");
+      const done = screen.getByTestId("draw-done");
+      expect(footer).toContainElement(done);
+      expect(scroller).not.toContainElement(done);
+      expect(footer.querySelectorAll("button")).toHaveLength(1);
+      for (const scrolling of [
+        screen.getByTestId("draw-status"),
+        screen.getByTestId("draw-measure"),
+        screen.getByTestId("draw-issue"),
+        screen.getByTestId("draw-mode"),
+        screen.getByTestId("draw-add-point"),
+        screen.getByTestId("draw-shapes"),
+      ]) {
+        expect(scroller).toContainElement(scrolling);
+        expect(footer).not.toContainElement(scrolling);
+      }
+    });
+
+    it("puts the readout and the Shapes button first, above the shape switch", async () => {
+      await mountToolbar({ measure: "1 ha" });
+
+      const scroller = screen.getByTestId("draw-toolbar-scroll");
+      const header = scroller.firstElementChild;
+      expect(header).toContainElement(screen.getByTestId("draw-status"));
+      expect(header).toContainElement(screen.getByTestId("draw-shapes"));
+      expect(header).not.toContainElement(screen.getByTestId("draw-mode"));
+    });
+  });
+
   describe("the readout", () => {
     it("shows the name of the shape, and no measures until there are some", async () => {
       await mountToolbar({ status: "Polygon 1, 3 points" });
@@ -218,22 +255,28 @@ describe("the private draw toolbar element", () => {
       expect(screen.queryByTestId("draw-measure")).toBeNull();
     });
 
-    it("shows the measures after a hidden comma, so a screen reader hears a pause", async () => {
+    it("puts a zero-size comma in the name's own text flow when there are measures, so a screen reader hears a pause and no space falls before it", async () => {
       const element = await mountToolbar({
         status: "Polygon 1, 3 points",
         measure: "6.9 ha · 1.21 km",
       });
 
-      const measure = screen.getByTestId("draw-measure");
-      expect(measure.textContent).toBe(", 6.9 ha · 1.21 km");
-      expect(measure.querySelector("span")?.textContent).toBe(", ");
-      expect(measure.closest("p")?.textContent).toBe(
+      const status = screen.getByTestId("draw-status");
+      expect(status.textContent).toBe("Polygon 1, 3 points");
+      const hidden = status.nextElementSibling;
+      expect(hidden?.textContent).toBe(", ");
+      expect(hidden?.className).toBe(joiner);
+      expect(status.parentElement?.parentElement).toBe(
+        screen.getByTestId("draw-measure").parentElement,
+      );
+      expect(status.closest("p")?.textContent).toBe(
         "Polygon 1, 3 points, 6.9 ha · 1.21 km",
       );
 
       element.measure = "";
       await settled(element);
       expect(screen.queryByTestId("draw-measure")).toBeNull();
+      expect(status.closest("p")?.textContent).toBe("Polygon 1, 3 points");
     });
 
     it("says nothing aloud of its own", async () => {
@@ -442,11 +485,39 @@ describe("the private draw toolbar element", () => {
         "Delete shape",
         "Previous point",
         "Next point",
-        "Remove point",
       ]) {
         expect(button(name).className).toBe(
           iconButton({ size: "control", pressed: false }),
         );
+      }
+    });
+
+    it("puts words on every button of the selected shape's group that is not a plain arrow, each inside the button's name", async () => {
+      const element = await mountToolbar({
+        groupKind: "path",
+        vertexSelected: true,
+        canRemovePoint: true,
+        groupLabel: "Polygon 1, point 2 of 3",
+      });
+
+      const visible = (name: string) => button(name).textContent?.trim();
+      expect(visible("Add after this point, at the map centre")).toBe(
+        "Add after",
+      );
+      expect(visible("Remove point")).toBe("Remove");
+
+      element.groupKind = "circle";
+      await settled(element);
+      expect(visible("Smaller radius")).toBe("Smaller");
+      expect(visible("Larger radius")).toBe("Larger");
+      expect(visible("Set radius to map centre")).toBe("Centre");
+
+      for (const control of toolbar().querySelectorAll("button")) {
+        const words = control.textContent?.trim().toLowerCase() ?? "";
+        const name = control.getAttribute("aria-label")?.toLowerCase();
+        if (words !== "" && name !== undefined) {
+          expect(name, `the name of "${words}"`).toContain(words);
+        }
       }
     });
 
@@ -620,13 +691,46 @@ describe("the private draw toolbar element", () => {
 
       const remove = button("Remove point");
       expect(remove.getAttribute("aria-disabled")).toBe("true");
-      expect(screen.getByTestId("draw-point-reason").textContent).toContain(
-        "fewest points",
+      expect(screen.getByTestId("draw-point-reason").textContent).toBe(
+        "A line keeps two points, an area three",
       );
       fireEvent.click(remove);
       fireEvent.click(button("Add after this point, at the map centre"));
       expect(removePoint).not.toHaveBeenCalled();
       expect(insertPoint).toHaveBeenCalledTimes(1);
+    });
+
+    it("names the group for assistive technology only, and shows one line above the buttons: the selected point, or the reason they wait", async () => {
+      const element = await mountToolbar({
+        groupKind: "path",
+        groupLabel: "Polygon 1, 3 points",
+      });
+      const label = screen.getByTestId("draw-selected-label");
+      expect(label.className).toBe(visuallyHidden);
+      expect(screen.queryByTestId("draw-point-caption")).toBeNull();
+      expect(screen.getByTestId("draw-point-reason").textContent).toBe(
+        "Select a point first",
+      );
+
+      element.vertexSelected = true;
+      element.canRemovePoint = true;
+      element.groupLabel = "Polygon 1, point 2 of 3";
+      element.groupCaption = "Point 2 of 3";
+      await settled(element);
+      expect(screen.queryByTestId("draw-point-reason")).toBeNull();
+      expect(screen.getByTestId("draw-point-caption").textContent).toBe(
+        "Point 2 of 3",
+      );
+      expect(
+        screen.getByRole("group", { name: "Polygon 1, point 2 of 3" }),
+      ).toBeTruthy();
+    });
+
+    it("shows no line above a circle's buttons", async () => {
+      await mountToolbar({ groupKind: "circle", groupLabel: "Circle 1" });
+
+      expect(screen.queryByTestId("draw-point-caption")).toBeNull();
+      expect(screen.queryByTestId("draw-point-reason")).toBeNull();
     });
 
     it("has the three radius buttons for a circle, and no point buttons", async () => {
@@ -675,11 +779,17 @@ describe("the private draw toolbar element", () => {
   describe("the hint", () => {
     it("is the hint of the chosen kind, and follows it", async () => {
       const element = await mountToolbar({ mode: "polygon" });
-      expect(screen.getByText(/add corners, then Finish/)).toBeTruthy();
+      expect(screen.getByText(/add corners/)).toBeTruthy();
 
       element.mode = "circle";
       await settled(element);
       expect(screen.getByText(/a point on the edge/)).toBeTruthy();
+    });
+
+    it("never names the primary button, so it agrees with it whether it reads Finish or Done", () => {
+      for (const hint of Object.values(content.hints)) {
+        expect(hint).not.toMatch(/Finish|Done/);
+      }
     });
 
     it("is the selected shape's hint while one is selected and none is being drawn", async () => {
@@ -691,6 +801,23 @@ describe("the private draw toolbar element", () => {
       expect(screen.queryByText(/Drag a point, or use arrow keys/)).toBeNull();
       expect(screen.getByText(/add corners/)).toBeTruthy();
     });
+
+    it.each([
+      ["path", "Next point"],
+      ["circle", "Larger radius"],
+    ] as const)(
+      "gives way to the controls of a selected %s, which already say what to do, to keep the toolbar short",
+      async (groupKind, control) => {
+        await mountToolbar({ selected: true, groupKind });
+
+        expect(screen.getByTestId("draw-selected-group")).toBeTruthy();
+        expect(button(control)).toBeTruthy();
+        expect(
+          screen.queryByText(/Drag a point, or use arrow keys/),
+        ).toBeNull();
+        expect(screen.queryByText(/add corners/)).toBeNull();
+      },
+    );
   });
 
   describe("keys", () => {

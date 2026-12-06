@@ -132,6 +132,9 @@ export type SlotName =
   | "bottom-centre"
   | "bottom-end";
 
+/** The most a layout height differs from its pixel-rounded one: its top and bottom each round by up to half a pixel. */
+const ROUNDING_SLACK_PX = 1;
+
 /** The layout box of a slot, as {@link box} reads it. */
 type SlotBox = NonNullable<ReturnType<typeof box>>;
 
@@ -146,6 +149,34 @@ function box(slots: ReadonlyMap<SlotName, HTMLElement>, name: SlotName) {
         width: element.offsetWidth,
       }
     : null;
+}
+
+/**
+ * Layout box of a slot that rests on the bottom edge, with its height as laid
+ * out rather than rounded to a pixel (`offsetHeight` rounds it, and a slot's
+ * top and bottom round on their own). The slot's bottom edge is the rounded
+ * one, so its top is that less the exact height. Measuring the row this way
+ * keeps what rides above it, such as the map key, a constant gap from it
+ * while a toolbar's or a readout's height changes by a fraction of a pixel,
+ * which a text size does. Only a correction for rounding: a height that is
+ * more than a pixel from the rounded one is not the slot's layout height (a
+ * page with no layout, or a transform that scales it), and the rounded box
+ * stands.
+ */
+function bottomBox(slots: ReadonlyMap<SlotName, HTMLElement>, name: SlotName) {
+  const rounded = box(slots, name);
+  const exact = slots.get(name)?.getBoundingClientRect().height ?? 0;
+  if (
+    rounded === null ||
+    Math.abs(exact - rounded.height) > ROUNDING_SLACK_PX
+  ) {
+    return rounded;
+  }
+  return {
+    ...rounded,
+    top: rounded.top + rounded.height - exact,
+    height: exact,
+  };
 }
 
 /**
@@ -277,9 +308,9 @@ export function measure(
   const topStart = box(slots, "top-start");
   const barTaken = barTakes(root, box(slots, "bar"));
   const endStack = box(slots, "end-stack");
-  const bottomStart = box(slots, "bottom-start");
-  const bottomEnd = box(slots, "bottom-end");
-  const bottomCentre = box(slots, "bottom-centre");
+  const bottomStart = bottomBox(slots, "bottom-start");
+  const bottomEnd = bottomBox(slots, "bottom-end");
+  const bottomCentre = bottomBox(slots, "bottom-centre");
   const tour = box(slots, "tour");
   const mapKey = box(slots, "map-key");
   // The room a bar along the bottom edge takes is not the inset the bottom row

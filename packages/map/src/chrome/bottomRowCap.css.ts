@@ -5,14 +5,15 @@ import { BOTTOM_ROW_MAX_SCREEN_SHARE_CSS } from "./bottomRowCap";
 
 /**
  * What the rest of the chrome needs on a screen with the bar or the draw
- * toolbar along the bottom edge, in the same units it is drawn in, so it grows
+ * toolbar along the bottom edge (the draw toolbar builds its own cap from it),
+ * in the same units it is drawn in, so it grows
  * with the text size: the screen inset above and below, the search pill and one
  * end stack button (a control each), the credits button, the three gaps between
  * the rows (search, end stack, credits, bar) and the end stack's own padding.
  * Whatever is left over is the most the bar can have while the end stack keeps
  * room for one button.
  */
-const roomForRestOfChrome = [
+export const roomForRestOfChrome = [
   `2 * ${tokens.space.inset}`,
   `2 * ${tokens.size.control}`,
   tokens.size.minTarget,

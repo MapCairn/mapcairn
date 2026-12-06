@@ -544,6 +544,88 @@ describe("the chrome's layout", () => {
       );
     });
 
+    it("rises the map key by the toolbar's height as laid out, not as rounded to a pixel", () => {
+      mount({ mapKey });
+      resize(1440, 900);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 1384, 44);
+      place("map-key", 600, 100);
+      span("map-key", 12, 154);
+      place("bottom-centre", 900 - 12 - 150, 150, 300);
+      span("bottom-centre", 177, 300);
+      // The toolbar is 150.4 px high, which `offsetHeight` reports as 150.
+      mockRect(slot("bottom-centre"), {
+        left: 177,
+        top: 900 - 12 - 150.4,
+        width: 300,
+        height: 150.4,
+      });
+      triggerObservers();
+      expect(Number.parseFloat(cssVar(chromeVars.mapKeyRaise))).toBeCloseTo(
+        900 - 12 - 150.4 - (900 - 12 - 44),
+        5,
+      );
+    });
+
+    it("gives the end stack whole pixels of height when the toolbar's height is a fraction", () => {
+      mount({ mapKey });
+      resize(390, 844);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 334, 44);
+      place("bottom-centre", 844 - 12 - 150, 150, 366);
+      span("bottom-centre", 12, 366);
+      mockRect(slot("bottom-centre"), {
+        left: 12,
+        top: 844 - 12 - 150.4,
+        width: 366,
+        height: 150.4,
+      });
+      triggerObservers();
+      // The row's tops are the end slot's 788, lifted over the toolbar by its
+      // exact height and the 12 px it rests above the edge: 625.6. The stack
+      // keeps the screen less its own top, the room under the lifted row and
+      // its inset: 541.6, which is rounded down to 541 and not up to 542.
+      const liftedRowTop = 844 - 12 - 44 - (150.4 + 12);
+      const room = 844 - 72 - (844 - liftedRowTop) - 12;
+      expect(room).toBeCloseTo(541.6, 5);
+      expect(cssVar(chromeVars.endStackMaxHeight)).toBe(
+        `${Math.floor(room)}px`,
+      );
+      expect(cssVar(chromeVars.endStackMaxHeight)).toBe("541px");
+    });
+
+    it.each(["bottom-start", "bottom-end"] as const)(
+      "reads the height of %s as laid out, not rounded, for the top of the bottom row",
+      (name) => {
+        const other = name === "bottom-start" ? "bottom-end" : "bottom-start";
+        mount({ mapKey });
+        resize(1440, 900);
+        span("bottom-start", 12, 112);
+        span("bottom-end", 1384, 44);
+        place("map-key", 600, 100);
+        span("map-key", 12, 154);
+        place("bottom-centre", 900 - 12 - 150, 150, 300);
+        span("bottom-centre", 177, 300);
+        // The taller slot is 60.4 px high, which `offsetHeight` reports as 60,
+        // and the other is shorter, so the row's top is the taller one's.
+        place(name, 900 - 12 - 60, 60);
+        place(other, 900 - 12 - 30, 30);
+        mockRect(slot(name), {
+          left: 0,
+          top: 900 - 12 - 60.4,
+          width: 100,
+          height: 60.4,
+        });
+        triggerObservers();
+        // The key stops a gap above the toolbar, from a gap above the row's
+        // top, which is the taller slot's layout top.
+        expect(Number.parseFloat(cssVar(chromeVars.mapKeyRaise))).toBeCloseTo(
+          900 - 12 - 150 - (900 - 12 - 60.4),
+          5,
+        );
+      },
+    );
+
     it("holds the map key still when the toolbar is clear of it", () => {
       mount({ mapKey });
       resize(1440, 900);

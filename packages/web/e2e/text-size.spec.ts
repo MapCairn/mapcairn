@@ -320,10 +320,7 @@ async function expectDrawToolbarReachable(
     BOTTOM_ROW_MAX_SCREEN_SHARE + PIXEL_SLACK / screenHeight,
   );
   expect(
-    await unreachableButtons(
-      mapPage.page.getByTestId("draw-toolbar-scroll"),
-      "draw-toolbar",
-    ),
+    await unreachableButtons(mapPage.drawToolbar, "draw-toolbar"),
     `${context}: draw toolbar`,
   ).toEqual([]);
   await tabThrough(

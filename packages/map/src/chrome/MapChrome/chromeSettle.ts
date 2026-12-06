@@ -106,12 +106,17 @@ export function bottomEndRiseAt(m: Measurements, lifts: BottomLifts): number {
 function verticalRoom(m: Measurements, lifts: BottomLifts) {
   const rowTop = liftedRowTop(m, lifts);
   return {
-    endStackMaxHeight: computeEndStackMaxHeight({
-      viewportHeight: m.height,
-      topOffset: m.endStackTop,
-      bottomReserved: m.height - rowTop + CHROME_GAP_PX - CHROME_INSET_PX,
-      inset: CHROME_INSET_PX,
-    }),
+    // Whole pixels, rounded down: the row's top can be a fraction of a pixel,
+    // and a scroll container of fractional height leaves its last control a
+    // fraction of a pixel short of in view when scrolled to the end.
+    endStackMaxHeight: Math.floor(
+      computeEndStackMaxHeight({
+        viewportHeight: m.height,
+        topOffset: m.endStackTop,
+        bottomReserved: m.height - rowTop + CHROME_GAP_PX - CHROME_INSET_PX,
+        inset: CHROME_INSET_PX,
+      }),
+    ),
     bottomEndRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.endStackBottom),
     bottomEndBesideRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.searchBottom),
   };
