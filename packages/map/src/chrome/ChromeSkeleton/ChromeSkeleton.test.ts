@@ -59,12 +59,7 @@ describe("chromeSkeletonHtml", () => {
     const labels = [
       ...skeleton.querySelectorAll('[data-skeleton="controls"] button'),
     ].map((button) => button.getAttribute("aria-label"));
-    expect(labels).toEqual([
-      "Map options",
-      "Measure distance and area",
-      "Locate me",
-      "Settings",
-    ]);
+    expect(labels).toEqual(["Map options", "Locate me", "Settings"]);
   });
 
   it("draws the Directions and Draw shapes buttons only when the host offers them", () => {
@@ -81,7 +76,7 @@ describe("chromeSkeletonHtml", () => {
     expect(has(draw, "Draw shapes")).toBe(true);
   });
 
-  it("puts Directions and Draw shapes between Measure and Locate me, in the live stack's order", () => {
+  it("puts Directions and Draw shapes between Map options and Locate me, in the live stack's order", () => {
     const skeleton = skeletonOf(
       chromeSkeletonHtml({ copy: COPY, directions: true, draw: true }),
     );
@@ -90,7 +85,6 @@ describe("chromeSkeletonHtml", () => {
     ].map((button) => button.getAttribute("aria-label"));
     expect(labels).toEqual([
       "Map options",
-      "Measure distance and area",
       "Directions",
       "Draw shapes",
       "Locate me",
@@ -215,7 +209,6 @@ describe("chromeSkeletonHtml escaping", () => {
           "tools.search.label": PLANTED,
           "chrome.endStack.controls": PLANTED,
           "chrome.endStack.mapOptions": PLANTED,
-          "chrome.endStack.measure": PLANTED,
           "chrome.endStack.directions": PLANTED,
           "chrome.endStack.draw": PLANTED,
           "chrome.endStack.locate": PLANTED,
@@ -276,7 +269,7 @@ describe("chromeSkeletonHtml escaping", () => {
     const labels = [...skeleton.querySelectorAll("[aria-label]")].map(
       (element) => element.getAttribute("aria-label"),
     );
-    expect(labels).toHaveLength(12);
+    expect(labels).toHaveLength(11);
     expect(new Set(labels)).toEqual(new Set([PLANTED]));
   });
 });

@@ -8,7 +8,6 @@ import type { SheetElement } from "../chrome/Sheet/SheetElement";
 import type { OverlaysElement } from "../host/overlays/OverlaysElement";
 import type { MapKeyElement } from "../layers/MapKeyElement";
 import type { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement";
-import type { MeasureToolbarElement } from "../tools/MeasureToolbar/MeasureToolbarElement";
 import type { SearchPillElement } from "../tools/SearchPill/SearchPillElement";
 import type { TourCardElement } from "../tools/Tour/TourCardElement";
 import type { SegmentedControlElement } from "../ui/SegmentedControl/SegmentedControlElement";
@@ -29,7 +28,6 @@ export interface LeafElements {
   readonly draw: DrawToolbarElement;
   readonly endStack: EndStackElement;
   readonly mapKey: MapKeyElement;
-  readonly measure: MeasureToolbarElement;
   readonly overlays: OverlaysElement;
   readonly readout: ReadoutElement;
   readonly search: SearchPillElement;

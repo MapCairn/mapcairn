@@ -12,9 +12,7 @@ import {
   credits,
   drawUse,
   endStack,
-  identifyUse,
   mapKey,
-  measureUse,
   readout,
   search,
   sheet,
@@ -829,19 +827,6 @@ describe("the chrome's layout", () => {
       expect(chromeState().endStackZoomHeight).toBe(
         chromeState().endStackMaxHeight,
       );
-    });
-
-    it("counts a message below a toolbar as far as the next child or the slot's end", () => {
-      mount({ bottomCentre: [measureUse, identifyUse("message")] });
-      resize(390, 800);
-      place("bottom-centre", 800 - 12 - 148, 148);
-      placeChild(leaf(0), 0, 0);
-      placeChild(drawnBy(leaf(0)), 0, 100);
-      placeChild(leaf(1), 0, 0);
-      placeChild(drawnBy(leaf(1)), 108, 40);
-      triggerObservers();
-      // The space before the message stays with the toolbar: 108 px remain.
-      expect(chromeState().endStackZoomHeight).toBe(744 - (108 + 12) - 12 - 72);
     });
 
     it("is the stack's own height when the slot holds only a message and no row rises for it", () => {

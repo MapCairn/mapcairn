@@ -58,7 +58,7 @@ Then load the stylesheet and the module that registers the element, and write th
     <script type="module" src="/mapcairn/browser-element.js"></script>
   </head>
   <body>
-    <mapcairn-map latitude="-33.92" longitude="18.42" zoom="11" label="Cape Town" tools="measure settings"></mapcairn-map>
+    <mapcairn-map latitude="-33.92" longitude="18.42" zoom="11" label="Cape Town" tools="draw settings"></mapcairn-map>
   </body>
 </html>
 ```
@@ -77,7 +77,7 @@ mapcairn-map {
 }
 ```
 
-This draws the built-in basemaps, zoom and compass controls, the credits, the scale, measuring and settings, and needs no provider. The default basemaps come from `https://tiles.openfreemap.org`, which a visitor's browser contacts as soon as the map draws. [A map on a server-rendered page](https://docs.mapcairn.com/guides/browser-route/) says which files to serve, how to give the element providers and layers, and which Content Security Policy to use, and [`examples/browser`](examples/browser/README.md) is a page that runs under it.
+This draws the built-in basemaps, zoom and compass controls, the credits, the scale, the draw tool (which also measures) and settings, and needs no provider. The default basemaps come from `https://tiles.openfreemap.org`, which a visitor's browser contacts as soon as the map draws. [A map on a server-rendered page](https://docs.mapcairn.com/guides/browser-route/) says which files to serve, how to give the element providers and layers, and which Content Security Policy to use, and [`examples/browser`](examples/browser/README.md) is a page that runs under it.
 
 ## Embed a map
 
@@ -181,12 +181,12 @@ The SDK does not depend on the playground's framework. `<mapcairn-map>` is a sta
 
 ## Try the playground
 
-The playground at [mapcairn.com/map](https://mapcairn.com/map) is a complete map built from the SDK's packages, and it is where the SDK is shown working and where its browser tests run. Search for a place, measure a distance or draw a shape, turn on an open data layer such as earthquakes or rainfall, switch the interface between English and Afrikaans in Settings, and open Help to find the About block that links back here. The recording below searches for a place, turns on the earthquakes layer for the past week, measures a distance and opens the map credits.
+The playground at [mapcairn.com/map](https://mapcairn.com/map) is a complete map built from the SDK's packages, and it is where the SDK is shown working and where its browser tests run. Search for a place, draw a shape or a line and read its length or area, turn on an open data layer such as earthquakes or rainfall, switch the interface between English and Afrikaans in Settings, and open Help to find the About block that links back here. The recording below searches for a place, turns on the earthquakes layer for the past week, measures a line and opens the map credits.
 
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/playground-demo-dark.gif">
-    <img src="docs/images/playground-demo.gif" alt="A recording of the playground: a search box suggests places, the earthquakes layer is turned on for the past week in Map options, a distance is measured across Africa and the map credits are opened" width="100%">
+    <img src="docs/images/playground-demo.gif" alt="A recording of the playground: a search box suggests places, the earthquakes layer is turned on for the past week in Layers, a distance is measured across Africa and the map credits are opened" width="100%">
   </picture>
 </p>
 

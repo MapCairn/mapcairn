@@ -21,7 +21,6 @@ export interface PrivateElementTags {
   readonly layerItem: string;
   readonly layersSection: string;
   readonly mapKey: string;
-  readonly measure: string;
   readonly overlays: string;
   readonly pin: string;
   readonly placeSearch: string;

@@ -45,7 +45,7 @@ async function withPin(standIns: readonly (keyof Services)[] = []) {
   };
   const element = container();
   const handle = remember(
-    mountMapCairn(element, { tools: ["map-options"] }, defaults),
+    mountMapCairn(element, { tools: ["layers"] }, defaults),
   );
   await drawn(handle);
   (await button(element, "Map options")).click();

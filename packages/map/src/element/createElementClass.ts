@@ -8,7 +8,6 @@ import type {
   ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
 import type {
   ElementDrawing,
   MapCairnMapElement,
@@ -17,6 +16,7 @@ import type {
 import { samePlainData, sameServices } from "./equality";
 import type { HostContent } from "./hostText";
 import { MountMapError } from "./MountMapError";
+import type { MeasureMode } from "./measureMode";
 import { type MapLayersState, type MapStore, NO_LAYERS } from "./stores";
 import type { MapTool } from "./tools";
 import type {

@@ -171,6 +171,9 @@ export class DrawToolbarElement extends PrivateElement {
       modes: [],
       addPoint: "",
       movePoint: "",
+      addPointLabel: "",
+      movePointLabel: "",
+      shapesLabel: "",
       undo: "",
       redo: "",
       cancelShape: "",
@@ -287,16 +290,19 @@ export class DrawToolbarElement extends PrivateElement {
 
   #actions(): unknown {
     const { content, drawing } = this;
-    return html`${iconButtonTemplate({
-      label: this.vertexSelected ? content.movePoint : content.addPoint,
+    return html`${buttonTemplate({
+      variant: "secondary",
+      label: this.vertexSelected
+        ? content.movePointLabel
+        : content.addPointLabel,
+      ariaLabel: this.vertexSelected ? content.movePoint : content.addPoint,
       icon: CROSSHAIR_ICON,
-      size: "control",
       testId: "draw-add-point",
       onClick: () => this.addPoint?.(),
-    })}${iconButtonTemplate({
+    })}${buttonTemplate({
+      variant: "secondary",
       label: content.undo,
       icon: ARROW_U_UP_LEFT_ICON,
-      size: "control",
       mirrorInRtl: true,
       disabled: !this.canUndo,
       testId: "draw-undo",
@@ -316,10 +322,11 @@ export class DrawToolbarElement extends PrivateElement {
       disabled: !drawing && !this.selected,
       testId: "draw-remove",
       onClick: () => (drawing ? this.cancel?.() : this.deleteSelected?.()),
-    })}${iconButtonTemplate({
-      label: content.shapesAndExport,
+    })}${buttonTemplate({
+      variant: "secondary",
+      label: content.shapesLabel,
+      ariaLabel: content.shapesAndExport,
       icon: SHAPES_ICON,
-      size: "control",
       focusTarget: SHAPES_FOCUS_TARGET,
       testId: "draw-shapes",
       onClick: () => this.openShapes?.(),
@@ -380,18 +387,22 @@ export class DrawToolbarElement extends PrivateElement {
       mirrorInRtl: true,
       testId: "draw-vertex-next",
       onClick: () => this.stepVertex?.(1),
-    })}${iconButtonTemplate({
+    })}${this.vertexSelected ? this.#pointEditButtons() : nothing}`;
+  }
+
+  /** Add after and remove, which are about the selected point and so show only while one is. */
+  #pointEditButtons(): unknown {
+    const { content } = this;
+    return html`${iconButtonTemplate({
       label: content.insertPoint,
       icon: PLUS_CIRCLE_ICON,
       size: "control",
-      disabled: !this.vertexSelected,
       testId: "draw-vertex-insert",
       onClick: () => this.insertPoint?.(),
     })}${iconButtonTemplate({
       label: content.removePoint,
       icon: MINUS_CIRCLE_ICON,
       size: "control",
-      disabled: !this.vertexSelected,
       testId: "draw-vertex-remove",
       onClick: () => this.removePoint?.(),
     })}`;

@@ -517,6 +517,14 @@
       "linter": {
         "rules": { "style": { "noDescendingSpecificity": "off" } }
       }
+    },
+    {
+      // A test of a deprecated export has to import it. The deprecation
+      // stays visible to every other file, which the rule still checks.
+      "includes": ["**/*.test.ts", "**/*.test.tsx"],
+      "linter": {
+        "rules": { "suspicious": { "noDeprecatedImports": "off" } }
+      }
     }
   ],
   "files": {

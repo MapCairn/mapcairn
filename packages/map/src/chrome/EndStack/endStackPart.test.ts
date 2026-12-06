@@ -53,8 +53,6 @@ function props(overrides: Partial<EndStackPartProps> = {}): EndStackPartProps {
     settingsOpen: false,
     settingsControls: "settings-sheet",
     onSettings: vi.fn(),
-    measuring: false,
-    onMeasure: vi.fn(),
     directions: {
       active: false,
       controls: "directions-sheet",
@@ -74,7 +72,6 @@ function props(overrides: Partial<EndStackPartProps> = {}): EndStackPartProps {
 
 const TARGETS: readonly FocusTarget[] = [
   "map-options",
-  "measure",
   "directions",
   "draw",
   "settings",
@@ -128,7 +125,6 @@ describe("endStackPart", () => {
     ).toEqual([
       "Reset bearing to north",
       "Map options",
-      "Measure distance and area",
       "Directions",
       "Draw shapes",
       "Locate me",
@@ -165,7 +161,6 @@ describe("endStackPart", () => {
   it.each([
     ["Map options", "aria-expanded", { mapOptionsOpen: true }, "true"],
     ["Settings", "aria-expanded", { settingsOpen: true }, "true"],
-    ["Measure distance and area", "aria-pressed", { measuring: true }, "true"],
     ["Draw shapes", "aria-pressed", { drawing: true }, "true"],
     [
       "Directions",
@@ -209,7 +204,6 @@ describe("endStackPart", () => {
 
   it.each([
     ["Map options", "onMapOptions"],
-    ["Measure distance and area", "onMeasure"],
     ["Draw shapes", "onDraw"],
     ["Locate me", "onLocate"],
     ["Settings", "onSettings"],
@@ -239,7 +233,6 @@ describe("endStackPart", () => {
 
   it.each([
     ["Map options", "onMapOptions"],
-    ["Measure distance and area", "onMeasure"],
     ["Directions", "directions"],
     ["Draw shapes", "onDraw"],
     ["Locate me", "onLocate"],
@@ -258,14 +251,12 @@ describe("endStackPart", () => {
   describe("where focus returns", () => {
     const NAMES: Readonly<Record<string, string>> = {
       "map-options": "Map options",
-      measure: "Measure distance and area",
       directions: "Directions",
       draw: "Draw shapes",
       settings: "Settings",
     };
     const NONE: Partial<EndStackPartProps> = {
       onMapOptions: undefined,
-      onMeasure: undefined,
       directions: undefined,
       onDraw: undefined,
       onSettings: undefined,
@@ -295,7 +286,7 @@ describe("endStackPart", () => {
       },
     );
 
-    it("releases the one tool that goes, and still returns to Measure", () => {
+    it("releases the one tool that goes, and still returns to Directions", () => {
       show();
       change({ onMapOptions: undefined });
 
@@ -303,8 +294,8 @@ describe("endStackPart", () => {
       focus.restore("map-options");
       expect(focusMap).toHaveBeenCalledOnce();
 
-      focus.restore("measure");
-      expect(button("Measure distance and area")).toHaveFocus();
+      focus.restore("directions");
+      expect(button("Directions")).toHaveFocus();
     });
   });
 
@@ -396,19 +387,19 @@ describe("endStackPart", () => {
       },
     );
 
-    it.each(["onMapOptions", "onMeasure", "onLocate", "onSettings"] as const)(
+    it.each(["onMapOptions", "onLocate", "onSettings"] as const)(
       "needs one control less room without %s, and no less than that",
       (handler) => {
-        const needed = endStackMinHeightForZoom(false, false, false, 3);
-        const three = {
+        const needed = endStackMinHeightForZoom(false, false, false, 2);
+        const two = {
           directions: undefined,
           onDraw: undefined,
           [handler]: undefined,
         };
-        show({ ...three, availableHeight: needed });
+        show({ ...two, availableHeight: needed });
         expect(zoomGroup()).toBeInTheDocument();
 
-        change({ ...three, availableHeight: needed - 1 });
+        change({ ...two, availableHeight: needed - 1 });
 
         expect(zoomGroup()).toBeNull();
       },

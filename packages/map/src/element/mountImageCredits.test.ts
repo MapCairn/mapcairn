@@ -62,7 +62,7 @@ async function savedCredits(mounted: Mounted): Promise<string | undefined> {
 
 describe("the credits in a saved image of a mounted map", () => {
   it("are the basemap's and the engine's", async () => {
-    const mounted = await drawnMap({ tools: ["map-options"] });
+    const mounted = await drawnMap({ tools: ["layers"] });
     const credits = await savedCredits(mounted);
     expect(credits).toContain("OpenStreetMap contributors");
     expect(credits).toContain("MapLibre");
@@ -70,7 +70,7 @@ describe("the credits in a saved image of a mounted map", () => {
 
   it("add those of the layers that are on, and only those", async () => {
     const mounted = await drawnMap({
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: [SAMPLE_TILE_LAYER],
     });
     const off = await savedCredits(mounted);
@@ -93,7 +93,7 @@ describe("the credits in a saved image of a mounted map", () => {
     const routing = new FakeRoutingProvider();
     Object.assign(routing, { credits: [{ text: "Routes by Example" }] });
     const mounted = await drawnMap({
-      tools: ["directions", "map-options"],
+      tools: ["directions", "layers"],
       services: { routing },
     });
     expect(await savedCredits(mounted)).not.toContain("Routes by Example");

@@ -87,7 +87,6 @@ describe("a tap on the plain map", () => {
   });
 
   it.each([
-    ["measure", "toggleMeasure"],
     ["directions", "toggleDirections"],
     ["draw", "toggleDraw"],
   ] as const)("asks nothing while %s takes the taps", (_name, open) => {
@@ -268,7 +267,6 @@ describe("the I key", () => {
   });
 
   it.each([
-    ["measure", "toggleMeasure"],
     ["directions", "toggleDirections"],
     ["draw", "toggleDraw"],
   ] as const)(
@@ -325,7 +323,6 @@ describe("ending a lookup", () => {
   it.each([
     ["Map options", "toggleMapOptions"],
     ["Settings", "toggleSettings"],
-    ["measure", "toggleMeasure"],
     ["directions", "toggleDirections"],
     ["draw", "toggleDraw"],
     ["search", "searchFocused"],

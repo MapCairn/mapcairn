@@ -41,6 +41,8 @@ export interface Settings {
    * The version of the first-visit tour the person has answered (taken,
    * skipped, or made unnecessary by turning a layer on), or `null` for a new
    * visitor. A host that bumps its tour version offers the tour once more.
+   *
+   * Used only by the deprecated first-visit tour, and removed with it in a later release.
    */
   readonly tourSeen: number | null;
   /**

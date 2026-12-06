@@ -11,8 +11,8 @@ import type {
   ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
 import type { MountMapError } from "./MountMapError";
+import type { MeasureMode } from "./measureMode";
 import type { HostSlots } from "./mount";
 import type { MapLayersState, MapStore } from "./stores";
 import type {
@@ -131,6 +131,8 @@ export interface MapCairnMapElement extends HTMLElement {
    * does what they ask, and an ending, in the page's words. None when unset,
    * and then Help offers no tour. Setting it draws the map again; the object
    * is held, not copied, so keep it the same.
+   *
+   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once when a map is given one. Delete the property; there is no replacement.
    */
   tour: MapCairnOptions["tour"];
   /**

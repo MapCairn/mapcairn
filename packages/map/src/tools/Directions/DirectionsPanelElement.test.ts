@@ -149,7 +149,7 @@ describe("the private directions panel element", () => {
     expect(element.shadowRoot).toBeNull();
     expect(element.hasAttribute("style")).toBe(false);
     const parts = [...panel.children].map((part) => part.localName);
-    expect(parts).toEqual([tags.directionsStops, "section", "section", "div"]);
+    expect(parts).toEqual([tags.directionsStops, "section", "div", "section"]);
     const own = [panel, ...panel.querySelectorAll("*")].filter(
       (node) => !node.closest(`${tags.directionsStops},[role="radiogroup"]`),
     );
@@ -168,7 +168,7 @@ describe("the private directions panel element", () => {
       search: false,
     });
     const words = element.content;
-    const [, route, area, status, clear] = [
+    const [, route, status, area, clear] = [
       ...byId("directions-panel").children,
     ];
 
@@ -213,7 +213,29 @@ describe("the private directions panel element", () => {
 
     expect(
       screen.getAllByRole("heading", { level: 4 }).map((heading) => heading.id),
-    ).toEqual(["p-stops", "p-route", "p-search", "p-area"]);
+    ).toEqual(["p-search", "p-stops", "p-route", "p-area"]);
+  });
+
+  it("puts the controls in the order they show: place search, stops, travel mode, Get route, the result, then the travel time areas and Clear", async () => {
+    await mountPanel({ stops: [STOP, OTHER], state: DONE });
+
+    const inOrder = [
+      "directions-search-input",
+      "directions-stops",
+      "directions-mode",
+      "directions-get-route",
+      "directions-status",
+      "directions-area-actions",
+      "directions-clear",
+    ].map(byId);
+    inOrder.slice(1).forEach((later, index) => {
+      const earlier = inOrder[index] as HTMLElement;
+      expect(
+        earlier.compareDocumentPosition(later) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        later.dataset.testid,
+      ).toBeTruthy();
+    });
   });
 
   it("offers each way of travelling with its own icon, hidden, and reports a choice", async () => {

@@ -10,14 +10,21 @@ import type { Drawing } from "./types";
  * The shapes themselves stay.
  */
 export function createDrawing(surfaces: Surfaces, drawing: Drawing) {
+  const tool = createKeptTool(surfaces, {
+    surface: "draw",
+    start: startDraw,
+    stop: stopDraw,
+    resumes: (state) => state.resumeDraw,
+    discard: drawing.discardDraft,
+  });
   return {
-    ...createKeptTool(surfaces, {
-      surface: "draw",
-      start: startDraw,
-      stop: stopDraw,
-      resumes: (state) => state.resumeDraw,
-      discard: drawing.discardDraft,
-    }),
+    ...tool,
+    /** Opens the tool, or leaves it open: unlike `toggle`, it never ends one. */
+    open: (): void => {
+      if (!tool.isOpen()) {
+        surfaces.dispatch(startDraw());
+      }
+    },
     /** Opens the sheet on the Shapes section, over the drawing. */
     openShapes: (): void => {
       surfaces.dispatch(openSheet("shapes"));

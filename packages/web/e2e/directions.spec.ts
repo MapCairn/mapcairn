@@ -435,14 +435,14 @@ for (const viewport of VIEWPORTS) {
         expect(hash).not.toMatch(/stop|route|direction|locations/i);
       });
 
-      test("Measure and Directions take turns, and the pin keeps the panel open", async ({
+      test("Draw and Directions take turns, and the pin keeps the panel open", async ({
         page,
         mapPage,
       }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
         await addTwoStopsAtCentre(page, mapPage);
-        await mapPage.startMeasuring();
+        await mapPage.startDrawing();
         await expect(mapPage.directionsButton).toHaveAttribute(
           "aria-pressed",
           "false",
@@ -450,7 +450,7 @@ for (const viewport of VIEWPORTS) {
         await expect(panel(page)).toHaveCount(0);
         // The stops stay on the map.
         await expect(page.getByTestId("directions-stop")).toHaveCount(2);
-        await mapPage.measureDone.click();
+        await mapPage.drawPrimary.click();
         await mapPage.directionsButton.click();
         await expect(stopRows(page)).toHaveCount(2);
         await mapPage.focusMap();

@@ -3,13 +3,12 @@
 import type { MapAdapter } from "@mapcairn/core";
 import type { MapReader } from "../controller/types";
 import type { DataLayers } from "../layers";
-import type { DirectionsView, DrawView, MeasureView } from "../tools";
+import type { DirectionsView, DrawView } from "../tools";
 
 /** What {@link createMapReader} lends the controller, and from what. */
 export interface MapReaderInputs {
   /** Says a message, naming the map by its label. */
   readonly announce: MapReader["announce"];
-  readonly measure: Pick<MeasureView, "addPoint" | "clear">;
   readonly draw: Pick<DrawView, "onMapClick" | "discardDraft">;
   readonly directions: Pick<DirectionsView, "addStop">;
   readonly layers: Pick<DataLayers, "identifyAt" | "choose" | "cancelIdentify">;
@@ -28,7 +27,6 @@ export interface MapReaderInputs {
  */
 export function createMapReader({
   announce,
-  measure,
   draw,
   directions,
   layers,
@@ -39,7 +37,6 @@ export function createMapReader({
   return {
     announce,
     freeCentre,
-    measurement: { addPoint: measure.addPoint, clear: measure.clear },
     drawing: { onMapClick: draw.onMapClick, discardDraft: draw.discardDraft },
     directions: { addStop: directions.addStop },
     identification: {

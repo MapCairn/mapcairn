@@ -10,8 +10,6 @@ import {
 import { vi } from "vitest";
 import { drawToolbarContent } from "../../tools/DrawToolbar/drawToolbarContent";
 import type { DrawView } from "../../tools/DrawToolbar/drawView";
-import { measureToolbarContent } from "../../tools/MeasureToolbar/measureToolbarContent";
-import type { MeasureView } from "../../tools/MeasureToolbar/measureView";
 import { searchPillContent } from "../../tools/SearchPill/searchPillContent";
 import { creditsContent } from "../Attribution/creditsContent";
 import { endStackContent } from "../EndStack";
@@ -193,25 +191,6 @@ export const drawUse = {
     draw: drawing,
     onDone: () => {},
     onOpenShapes: () => {},
-  },
-} as const;
-
-/** The measure toolbar as the bottom centre draws it. */
-export const measureUse = {
-  kind: "measure",
-  props: {
-    content: measureToolbarContent(messages, "Measurement"),
-    direction: "ltr",
-    measure: {
-      mode: "distance",
-      readout: "",
-      points: [],
-      setMode: () => {},
-      undo: () => {},
-      clear: () => {},
-    } as unknown as MeasureView,
-    onAddPointAtCentre: () => {},
-    onDone: () => {},
   },
 } as const;
 

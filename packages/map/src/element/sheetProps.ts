@@ -192,8 +192,7 @@ export function mountedSheetProps(
     },
     reads.parts,
   );
-  const shapesOnly =
-    state.sheetGroup === "map-options" && !tools.has("map-options");
+  const shapesOnly = state.sheetGroup === "map-options" && !tools.has("layers");
   return {
     ...sheetFeedOf(session, chromeState),
     id,

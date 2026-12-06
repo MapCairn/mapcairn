@@ -9,7 +9,7 @@ import type {
   PixelPoint,
   ViewState,
 } from "@mapcairn/core";
-import { html, nothing, type PropertyDeclarations, svg } from "lit";
+import { html, nothing, type PropertyDeclarations } from "lit";
 import type { SelectedEntry } from "../../layers/selectionResolve";
 import {
   selectionHighlightsTemplate,
@@ -23,7 +23,6 @@ import * as styles from "./overlays.css";
 import {
   accuracyTemplate,
   crosshairTemplate,
-  measureTemplate,
   pinTemplate,
 } from "./overlayTemplates";
 
@@ -46,13 +45,8 @@ export interface OverlayScene {
     readonly center: LatLng;
     readonly accuracyMetres: number;
   } | null;
-  /** The measuring tool's points, or null when it is not open. */
-  readonly measure: {
-    readonly points: readonly LatLng[];
-    readonly mode: "distance" | "area";
-    /** The point under the pointer. */
-    readonly hover?: LatLng;
-  } | null;
+  /** Whether to mark the centre of the map, which is where Draw adds a point. */
+  readonly centreCrosshair: boolean;
   /** The directions stops, and where the crosshair for the next one goes, or null for none. */
   readonly directions: {
     readonly stops: readonly DirectionStop[];
@@ -71,7 +65,7 @@ export interface OverlayScene {
  * so they follow the view, take the nearest copy of the world on a flat map
  * and leave out the far side of a globe. They stack in this order, the last on
  * top: the ring of the open card's feature, the selected set's marks, the
- * drawn shapes, the accuracy circle, the measurement, the directions, the pin.
+ * drawn shapes, the accuracy circle, the centre crosshair, the directions, the pin.
  *
  * @remarks It names its marks and imports the directions and selection
  *   templates from `tools` and `layers`, so `layers` and `host/overlays` import
@@ -104,7 +98,7 @@ export class OverlaysElement extends PrivateElement {
       highlights,
       drawn,
       accuracy,
-      measure,
+      centreCrosshair,
       directions,
       pin,
     } = this.scene;
@@ -126,8 +120,8 @@ export class OverlaysElement extends PrivateElement {
           )
         : nothing
     }${
-      measure
-        ? svg`${measureTemplate(placement, measure.points, measure.mode, measure.hover, "measure-overlay")}${crosshairTemplate(map.project(view.center), "centre-crosshair")}`
+      centreCrosshair
+        ? crosshairTemplate(map.project(view.center), "centre-crosshair")
         : nothing
     }${directionsOverlayTemplate(placement, directions.stops, directions.crosshairAt, "directions-overlay")}${
       pin ? pinTemplate(placement, pin, "pin-marker") : nothing

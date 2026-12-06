@@ -89,12 +89,6 @@ export interface TourView {
   readonly focusRequest: number;
 }
 
-/** The measurement the controller starts, adds to and ends. */
-export interface Measurement {
-  readonly addPoint: (point: LatLng) => void;
-  readonly clear: () => void;
-}
-
 /** The drawing the controller passes clicks to and drops an unfinished shape of. */
 export interface Drawing {
   readonly onMapClick: (event: Pick<MapClickEvent, "latlng" | "point">) => void;
@@ -138,7 +132,7 @@ export interface Identification {
 
 /**
  * What the interface that draws a controller's state lends it: the map's
- * announcer, and the measurement, drawing, directions and lookups it holds.
+ * announcer, and the drawing, directions and lookups it holds.
  */
 export interface MapReader {
   /** Says a message. `keep` keeps a later message from replacing it. */
@@ -146,7 +140,6 @@ export interface MapReader {
     message: Message,
     options?: { readonly keep?: boolean },
   ) => void;
-  readonly measurement: Measurement;
   readonly drawing: Drawing;
   readonly directions: DirectionsStops;
   readonly identification: Identification;
@@ -194,7 +187,7 @@ export interface MapControllerState extends SurfacesView {
 
 /**
  * One map's behaviour, in no framework: which surface is open, the pin,
- * measuring, drawing, directions, what a click on the map and the I key mean,
+ * drawing, directions, what a click on the map and the I key mean,
  * where focus returns, the basemap choice, the shared link and the saved view.
  * A reader draws {@link MapController.getState}, subscribes to its
  * changes and calls the rest. No method uses `this`, so each can be passed on
@@ -236,13 +229,9 @@ export interface MapController {
   readonly dropPinAtCentre: () => void;
   readonly clearPin: () => void;
 
-  readonly toggleMeasure: () => void;
-  /** Opens the measure tool, or leaves it open when it is. */
-  readonly openMeasure: () => void;
-  readonly finishMeasure: () => void;
-  readonly addPointAtCentre: () => void;
-
   readonly toggleDraw: () => void;
+  /** Opens the draw tool, or leaves it open when it is. */
+  readonly openDraw: () => void;
   /** Closes the draw tool, dropping a shape that was not finished. */
   readonly finishDraw: () => void;
   /** Opens the sheet on the Shapes section, over the drawing. */

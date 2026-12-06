@@ -23,7 +23,7 @@ const POINTS: readonly LatLng[] = [
 ];
 
 function made(
-  canMeasure = true,
+  canDraw = true,
   layers: readonly LayerDefinition[] = [SAMPLE_FEED_LAYER],
 ) {
   const services = createFakeServices({
@@ -41,14 +41,14 @@ function made(
     },
     layers: { initial: undefined },
   });
-  const controller = { layersChanged: vi.fn(), openMeasure: vi.fn() };
+  const controller = { layersChanged: vi.fn(), openDraw: vi.fn() };
   const bridge = createInterfaceBridge();
   const stopLayers = sessions.layers.connect();
   const stop = wireInterface({
     controller,
     bridge,
     sessions,
-    canMeasure,
+    canDraw,
   });
   return {
     controller,
@@ -106,31 +106,46 @@ describe("wiring the interface to the handle and the controller", () => {
     stop();
   });
 
-  it("lends the handle a measurement: it opens the tool, sets the mode and replaces the points", () => {
+  it("lends the handle a measurement: it opens Draw and shows the points as an unfinished area", () => {
     const { bridge, controller, sessions, stop } = made();
-    sessions.measure.addPoint({ lat: 1, lng: 1 });
     bridge.showMeasurement("area", POINTS);
-    expect(controller.openMeasure).toHaveBeenCalledTimes(1);
-    expect(sessions.measure.getSnapshot()).toMatchObject({
-      mode: "area",
-      points: POINTS,
+    expect(controller.openDraw).toHaveBeenCalledTimes(1);
+    const { shapes, mode } = sessions.draw.getSnapshot().state;
+    expect(mode).toBe("polygon");
+    expect(shapes).toHaveLength(1);
+    expect(shapes[0]).toMatchObject({
+      kind: "polygon",
+      done: false,
+      vertices: POINTS,
     });
     stop();
   });
 
-  it("copies the points it is given, so a later change to them is not the measurement's", () => {
+  it("shows a distance as an unfinished line", () => {
     const { bridge, sessions, stop } = made();
-    const mutable = [{ lat: 5, lng: 5, extra: "x" }];
-    bridge.showMeasurement("distance", mutable);
-    expect(sessions.measure.getSnapshot().points).toEqual([{ lat: 5, lng: 5 }]);
+    bridge.showMeasurement("distance", POINTS);
+    expect(sessions.draw.getSnapshot().state.shapes[0]).toMatchObject({
+      kind: "line",
+      done: false,
+    });
     stop();
   });
 
-  it("lends no measurement to a map without the tool", () => {
+  it("copies the points it is given, so a later change to them is not the shape's", () => {
+    const { bridge, sessions, stop } = made();
+    const mutable = [{ lat: 5, lng: 5, extra: "x" }];
+    bridge.showMeasurement("distance", mutable);
+    expect(sessions.draw.getSnapshot().state.shapes[0]?.vertices).toEqual([
+      { lat: 5, lng: 5 },
+    ]);
+    stop();
+  });
+
+  it("lends no measurement to a map without Draw", () => {
     const { bridge, controller, sessions, stop } = made(false);
     bridge.showMeasurement("area", POINTS);
-    expect(controller.openMeasure).not.toHaveBeenCalled();
-    expect(sessions.measure.getSnapshot().points).toEqual([]);
+    expect(controller.openDraw).not.toHaveBeenCalled();
+    expect(sessions.draw.getSnapshot().state.shapes).toEqual([]);
     stop();
   });
 

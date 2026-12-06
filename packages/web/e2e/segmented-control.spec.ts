@@ -66,9 +66,9 @@ test.describe("segmented control keyboard", () => {
     mapPage,
   }) => {
     await mapPage.goto();
-    await mapPage.measureButton.click();
+    await mapPage.drawButton.click();
 
-    await expect(page.getByRole("radio", { name: "Distance" })).toBeFocused();
+    await expect(page.getByRole("radio", { name: "Area" })).toBeFocused();
   });
 
   test.describe("on a right-to-left page", () => {

@@ -4,16 +4,16 @@ import { describe, expect, it } from "vitest";
 import { endStackMinHeightForZoom } from "./endStackHeight";
 
 describe("endStackMinHeightForZoom", () => {
-  it("is room for four main controls, two zoom controls, the gap between the groups and the hairlines", () => {
-    expect(endStackMinHeightForZoom(false)).toBe(6 * 48 + 12 + 8);
+  it("is room for three main controls, two zoom controls, the gap between the groups and the hairlines", () => {
+    expect(endStackMinHeightForZoom(false)).toBe(5 * 48 + 12 + 7);
   });
 
   it("counts the tools shown", () => {
-    const four = endStackMinHeightForZoom(false);
-    expect(endStackMinHeightForZoom(false, false, false, 4)).toBe(four);
+    const three = endStackMinHeightForZoom(false);
+    expect(endStackMinHeightForZoom(false, false, false, 3)).toBe(three);
     // Each tool is one 48 px control and one hairline.
-    expect(four - endStackMinHeightForZoom(false, false, false, 3)).toBe(49);
-    expect(four - endStackMinHeightForZoom(false, false, false, 1)).toBe(147);
+    expect(three - endStackMinHeightForZoom(false, false, false, 2)).toBe(49);
+    expect(three - endStackMinHeightForZoom(false, false, false, 1)).toBe(98);
     // With no tool there is no group, so no gap and no hairlines of its own.
     expect(endStackMinHeightForZoom(false, false, false, 0)).toBe(2 * 48 + 3);
     // Directions or Draw alone make the group exist.

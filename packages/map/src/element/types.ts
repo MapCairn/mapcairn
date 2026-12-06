@@ -14,8 +14,8 @@ import type {
   TourStep,
   ViewState,
 } from "@mapcairn/core";
-import type { MeasureMode } from "../tools";
 import type { MountMapError } from "./MountMapError";
+import type { MeasureMode } from "./measureMode";
 import type { MapLayersState, MapStore } from "./stores";
 import type { MapTool } from "./tools";
 
@@ -111,6 +111,8 @@ export interface MountEngineNotice {
  * applies only when Map options is opened while that step is current, so a step
  * whose action is inside the sheet puts `opens` on the step that opens it. Each
  * value is checked when the map is mounted.
+ *
+ * Part of the deprecated `tour` option, removed with it in a later release.
  */
 export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
   /** The step's heading. */
@@ -119,7 +121,11 @@ export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
   readonly text: string;
 }
 
-/** The words of a card of the tour that is not a step. A message key, or text as written. Neither can be empty. */
+/**
+ * The words of a card of the tour that is not a step. A message key, or text as written. Neither can be empty.
+ *
+ * Part of the deprecated `tour` option, removed with it in a later release.
+ */
 export interface MountTourCard {
   /** The card's heading. */
   readonly heading: string;
@@ -131,6 +137,8 @@ export interface MountTourCard {
  * A first-visit tour a page gives its map: a welcome card, steps that each end
  * when the person does what they ask, and an ending. The map has no tour of its
  * own, because the words and the steps are the page's.
+ *
+ * Part of the deprecated `tour` option, removed with it in a later release.
  */
 export interface MountTour {
   /**
@@ -180,9 +188,9 @@ export interface MapCairnOptions {
   /**
    * The layers a person can turn on, as plain definitions or a function that
    * loads them. The layers are listed in the Map options sheet, so name
-   * `"map-options"` in `tools`; without it they are not shown. Every layer
-   * starts off. A list is checked when the map is mounted, even when
-   * `"map-options"` is not named, and throws if it is not valid or if a layer
+   * `"layers"` in `tools`; without it they are not shown, and the map warns
+   * once. Every layer starts off. A list is checked when the map is mounted,
+   * even when `"layers"` is not named, and throws if it is not valid or if a layer
    * in it needs `services.layerSource` (a feed, a query or a heatmap layer, or
    * a tile layer with an `identify` block) and none was given. A tile or vector
    * layer without an `identify` block never needs one. A function that fails, a
@@ -229,7 +237,11 @@ export interface MapCairnOptions {
   readonly creditsLink?: MountLink;
   /** The notice for a map that cannot run. None when left out. */
   readonly engineNotice?: MountEngineNotice;
-  /** The first-visit tour. None when left out: the map then has no tour, and Help offers none. Setting it draws the map again. */
+  /**
+   * The first-visit tour. None when left out: the map then has no tour, and Help offers none. Setting it draws the map again.
+   *
+   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once when a map is given one. Delete the option; there is no replacement.
+   */
   readonly tour?: MountTour;
   /**
    * Whether the map is wrapped in the page's `main` landmark. False when left

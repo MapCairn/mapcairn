@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * What the chrome of a mounted map hands the measure toolbar, the draw toolbar
+ * What the chrome of a mounted map hands the draw toolbar
  * and the key, which read neither the page nor the services: the page's reading
  * direction, and an id prefix of its own for each key.
  */
@@ -37,15 +37,6 @@ const switchOf = (element: HTMLElement) =>
   });
 
 describe("the reading direction the chrome hands the toolbars", () => {
-  it("reaches the measure toolbar's switch", async () => {
-    document.documentElement.setAttribute("dir", "rtl");
-    const { element } = await mounted({ tools: ["measure"] });
-
-    (await button(element, "Measure distance and area")).click();
-
-    expect(await switchOf(element)).toHaveAttribute("dir", "rtl");
-  });
-
   it("reaches the draw toolbar's switch", async () => {
     document.documentElement.setAttribute("dir", "rtl");
     const { element } = await mounted({ tools: ["draw"] });
@@ -59,7 +50,7 @@ describe("the reading direction the chrome hands the toolbars", () => {
 describe("the id prefix the chrome hands the key", () => {
   it("is different for each map, so two keys on a page never share an id", async () => {
     const options: MapCairnOptions = {
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: [SAMPLE_ALERT_LAYER],
       services: { layerSource: new FakeLayerSource() },
     };

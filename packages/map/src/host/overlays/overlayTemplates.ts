@@ -4,13 +4,11 @@ import {
   type LatLng,
   type MapPlacement,
   type PixelPoint,
-  placePath,
   placePoint,
-  visibleRuns,
 } from "@mapcairn/core";
 import { nothing, svg, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
-import { roundPixel, screenRadiusForMetres, toSvgPoints } from "./geometry";
+import { roundPixel, screenRadiusForMetres } from "./geometry";
 import * as styles from "./overlays.css";
 
 /**
@@ -24,9 +22,6 @@ const CROSSHAIR_ARM_PX = 10;
 
 /** The smallest radius drawn, so a very precise fix still shows a circle. */
 const MIN_ACCURACY_RADIUS_PX = 8;
-
-/** Radius of a measure vertex, in pixels. */
-const MEASURE_VERTEX_RADIUS_PX = 5;
 
 /**
  * A dropped pin, with its tip on `position`. It is left out while the point is
@@ -113,72 +108,4 @@ export function crosshairTemplate(
   const x = roundPixel(at.x);
   const y = roundPixel(at.y);
   return svg`<g data-testid=${ifDefined(testId)}>${crossLines(styles.crosshairHalo, x, y)}${crossLines(styles.crosshairLine, x, y)}</g>`;
-}
-
-/** A line with a halo beneath it, open or closed. */
-function haloLine(
-  points: readonly PixelPoint[],
-  closed: boolean,
-  className: string,
-): TemplateResult<2> {
-  const svgPoints = toSvgPoints(points);
-  return closed
-    ? svg`<polygon class=${styles.measureHalo} points=${svgPoints}></polygon><polygon class=${className} points=${svgPoints}></polygon>`
-    : svg`<polyline class=${styles.measureHalo} points=${svgPoints}></polyline><polyline class=${className} points=${svgPoints}></polyline>`;
-}
-
-/**
- * The measuring tool's drawing: vertices, the line between them and, for an
- * area, the closed polygon and its fill, with the pointer's dashed preview.
- *
- * @remarks Segments go the short way across the antimeridian. On a globe each
- *   segment follows its great circle, the path the measured distance runs
- *   along, and stops at the horizon: a vertex beyond it is not drawn, and the
- *   fill and the closing edge of an area are drawn whole only while all of
- *   the outline is in sight.
- */
-export function measureTemplate(
-  placement: MapPlacement,
-  points: readonly LatLng[],
-  mode: "distance" | "area",
-  hover?: LatLng,
-  testId?: string,
-): OverlayDrawing {
-  const area = mode === "area";
-  const path = placePath(points, area && points.length >= 3, placement);
-  const filled = area && path.whole && points.length >= 2;
-  const hoverFill =
-    filled && hover ? placePath([...points, hover], true, placement) : null;
-  const fill = filled ? (hoverFill ?? path) : null;
-  const last = points.at(-1);
-  const first = points[0];
-  const preview =
-    hover && last && first
-      ? placePath(
-          area && points.length >= 2 ? [last, hover, first] : [last, hover],
-          false,
-          placement,
-        )
-      : null;
-  const lines =
-    path.closed && path.whole
-      ? [{ points: path.pixels, closed: true }]
-      : visibleRuns(path).map((run) => ({ points: run, closed: false }));
-  const vertices = path.vertices.flatMap((pixelIndex) => {
-    const at = path.visible[pixelIndex] ? path.pixels[pixelIndex] : null;
-    return at ? [at] : [];
-  });
-  return svg`<g data-testid=${ifDefined(testId)} data-mode=${mode}>
-    ${
-      fill?.whole && fill.pixels.length >= 3
-        ? svg`<polygon class=${styles.measureFill} points=${toSvgPoints(fill.pixels)}></polygon>`
-        : nothing
-    }
-    ${lines.map((line) => haloLine(line.points, line.closed, styles.measureLine))}
-    ${(preview ? visibleRuns(preview) : []).map((run) => haloLine(run, false, styles.measurePreview))}
-    ${vertices.map(
-      (at) =>
-        svg`<circle class=${styles.measureVertex} cx=${roundPixel(at.x)} cy=${roundPixel(at.y)} r=${MEASURE_VERTEX_RADIUS_PX}></circle>`,
-    )}
-  </g>`;
 }

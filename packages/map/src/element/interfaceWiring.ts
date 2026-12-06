@@ -13,14 +13,14 @@ const READ_LANGUAGE = "en";
 
 /** What {@link wireInterface} joins. */
 export interface InterfaceWiringInputs {
-  /** The map's controller, told what the layers put in the link, and asked to open the measuring tool. */
-  readonly controller: Pick<MapController, "layersChanged" | "openMeasure">;
+  /** The map's controller, told what the layers put in the link, and asked to open Draw. */
+  readonly controller: Pick<MapController, "layersChanged" | "openDraw">;
   /** Where the layers are published and the handle's actions are lent. */
   readonly bridge: Pick<InterfaceBridge, "connect" | "publishLayers">;
-  /** The layers and the measurement the mount holds. */
-  readonly sessions: Pick<MountSessions, "layers" | "measure">;
-  /** Whether the page asked for the measuring tool. A handle's measurement is dropped without it. */
-  readonly canMeasure: boolean;
+  /** The layers and the shapes the mount holds. */
+  readonly sessions: Pick<MountSessions, "layers" | "draw">;
+  /** Whether the page asked for Draw. A handle's measurement is dropped without it. */
+  readonly canDraw: boolean;
 }
 
 /** The layers' state as the handle's store holds it. */
@@ -41,7 +41,7 @@ function layersStateOf(
 /**
  * Joins the map's interface to what is outside it, with no framework: the
  * controller is told what the layers put in the link, each time it changes;
- * the handle is lent the layers' switch and the measurement; and the layers
+ * the handle is lent the layers' switch and the measurement, which it shows in Draw; and the layers
  * are published to the handle's store. Call it once, after the interface is
  * drawn, and call what it returns when the map is removed.
  *
@@ -52,9 +52,9 @@ export function wireInterface({
   controller,
   bridge,
   sessions,
-  canMeasure,
+  canDraw,
 }: InterfaceWiringInputs): () => void {
-  const { layers, measure } = sessions;
+  const { layers, draw } = sessions;
   const reader = createDataLayersReader(layers);
   let linked: LayersUrlState | undefined;
   const follow = () => {
@@ -69,15 +69,14 @@ export function wireInterface({
   const disconnect = bridge.connect({
     setLayerEnabled: layers.setEnabled,
     showMeasurement: (mode, points) => {
-      if (!canMeasure) {
+      if (!canDraw) {
         return;
       }
-      controller.openMeasure();
-      measure.setMode(mode);
-      measure.clear();
-      for (const point of points) {
-        measure.addPoint({ lat: point.lat, lng: point.lng });
-      }
+      controller.openDraw();
+      draw.showPoints(
+        mode === "distance" ? "line" : "polygon",
+        points.map(({ lat, lng }) => ({ lat, lng })),
+      );
     },
   });
   follow();

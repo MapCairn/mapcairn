@@ -8,6 +8,7 @@ import {
   MAP_CREDITS_LINK,
   MAP_ENGINE_NOTICE,
   MAP_NOTES,
+  MAP_TOOLS,
 } from "./mapElementContent";
 
 /** Every text the host gives the map element, each of which is a message key. */
@@ -41,5 +42,18 @@ describe("the texts the host gives the map element", () => {
         EN_GB_CATALOGUE[text as MessageKey],
       );
     }
+  });
+});
+
+describe("the tools the host gives the map element", () => {
+  it("are named as the map now names them, so the host's own map gives no warning", () => {
+    expect(MAP_TOOLS.split(" ")).toEqual([
+      "search",
+      "layers",
+      "directions",
+      "draw",
+      "locate",
+      "settings",
+    ]);
   });
 });

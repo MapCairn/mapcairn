@@ -45,7 +45,7 @@ async function sceneOf(
     highlights: null,
     drawn: null,
     accuracy: null,
-    measure: null,
+    centreCrosshair: false,
     directions: NO_DIRECTIONS,
     pin: null,
     ...parts,
@@ -87,7 +87,16 @@ describe("the private overlays element", () => {
     expect(testIds(element)).toEqual(["directions-overlay"]);
   });
 
-  it("stacks the open card's ring, the selected set, the drawn shapes, the accuracy circle, the measurement, the directions and the pin in that order", async () => {
+  it("draws the centre crosshair only when the scene asks for it", async () => {
+    const without = await mountOverlays(await sceneOf());
+    expect(testIds(without)).not.toContain("centre-crosshair");
+    const withIt = await mountOverlays(
+      await sceneOf({ centreCrosshair: true }),
+    );
+    expect(testIds(withIt)).toContain("centre-crosshair");
+  });
+
+  it("stacks the open card's ring, the selected set, the drawn shapes, the accuracy circle, the centre crosshair, the directions and the pin in that order", async () => {
     const element = await mountOverlays(
       await sceneOf({
         selected: { id: "s", geometry: POINT_GEOMETRY, fields: {} },
@@ -114,7 +123,7 @@ describe("the private overlays element", () => {
           hoveredHandle: null,
         },
         accuracy: { center: A, accuracyMetres: 500 },
-        measure: { points: [A, B], mode: "distance" },
+        centreCrosshair: true,
         directions: {
           stops: [{ id: "a", position: A }],
           crosshairAt: { x: 10, y: 20 },
@@ -130,7 +139,6 @@ describe("the private overlays element", () => {
       "draw-shape",
       "accuracy-circle-halo",
       "accuracy-circle",
-      "measure-overlay",
       "centre-crosshair",
       "directions-overlay",
       "directions-stop",

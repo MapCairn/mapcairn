@@ -148,7 +148,7 @@ test.describe("component states fixture", () => {
     await fixture.goto();
     const buttons = fixture.demo("IconButton");
     await expect(
-      buttons.getByRole("button", { name: "Measure" }),
+      buttons.getByRole("button", { name: "Toggle" }),
     ).toHaveAttribute("aria-pressed", "true");
     await expect(
       buttons.getByRole("button", { name: "Map credits" }),
@@ -201,7 +201,7 @@ test.describe("component states fixture", () => {
   test("the controls that hold state change state", async ({ page }) => {
     const fixture = new FixturePage(page);
     await fixture.goto();
-    const toggle = page.getByRole("button", { name: "Measure" });
+    const toggle = page.getByRole("button", { name: "Toggle" });
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
   });

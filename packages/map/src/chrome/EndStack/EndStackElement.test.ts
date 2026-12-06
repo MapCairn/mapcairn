@@ -23,7 +23,6 @@ const CONTENT = {
   resetBearing: "Reset bearing to north",
   controls: "Map controls",
   mapOptions: "Map options",
-  measure: "Measure distance and area",
   directions: "Directions",
   draw: "Draw shapes",
   locate: "Locate me",
@@ -35,7 +34,6 @@ const CONTENT = {
 
 const EVERY_TOOL = {
   hasMapOptions: true,
-  hasMeasure: true,
   hasDirections: true,
   hasDraw: true,
   hasLocate: true,
@@ -102,7 +100,6 @@ describe("the private end stack element", () => {
 
     expect(namesIn("Map controls")).toEqual([
       "Map options",
-      "Measure distance and area",
       "Directions",
       "Draw shapes",
       "Locate me",
@@ -125,7 +122,7 @@ describe("the private end stack element", () => {
     await mountStack({ bearing: 20 });
 
     const buttons = screen.getAllByRole("button");
-    expect(buttons).toHaveLength(9);
+    expect(buttons).toHaveLength(8);
     // None is pressed, and only the compass adds a class after the recipe's.
     const recipe = iconButton({ size: "control", pressed: false });
     for (const found of buttons) {
@@ -135,7 +132,6 @@ describe("the private end stack element", () => {
 
   it.each([
     ["Map options", "hasMapOptions"],
-    ["Measure distance and area", "hasMeasure"],
     ["Directions", "hasDirections"],
     ["Draw shapes", "hasDraw"],
     ["Locate me", "hasLocate"],
@@ -145,7 +141,7 @@ describe("the private end stack element", () => {
     async (name, offered) => {
       const element = await mountStack({ [offered]: false });
       expect(missing(name)).toBeNull();
-      expect(namesIn("Map controls")).toHaveLength(5);
+      expect(namesIn("Map controls")).toHaveLength(4);
 
       await set(element, { [offered]: true });
       expect(button(name)).toBeInTheDocument();
@@ -158,7 +154,6 @@ describe("the private end stack element", () => {
   it("draws no Map controls group when no tool is offered, and keeps the zoom group", async () => {
     const element = await mountStack({
       hasMapOptions: false,
-      hasMeasure: false,
       hasDirections: false,
       hasDraw: false,
       hasLocate: false,
@@ -173,12 +168,12 @@ describe("the private end stack element", () => {
   });
 
   it("keeps the same buttons, and focus, as a tool comes and goes around them", async () => {
-    const element = await mountStack({ hasMeasure: false });
+    const element = await mountStack({ hasDirections: false });
     const locate = button("Locate me");
     const zoomIn = button("Zoom in");
     locate.focus();
 
-    await set(element, { hasMeasure: true, bearing: 10 });
+    await set(element, { hasDirections: true, bearing: 10 });
     await set(element, { hasMapOptions: false });
 
     expect(button("Locate me")).toBe(locate);
@@ -217,7 +212,6 @@ describe("the private end stack element", () => {
   );
 
   it.each([
-    ["Measure distance and area", "measuring"],
     ["Directions", "directionsActive"],
     ["Draw shapes", "drawing"],
   ] as const)(
@@ -257,7 +251,6 @@ describe("the private end stack element", () => {
 
   it.each([
     ["Map options", "toggleMapOptions"],
-    ["Measure distance and area", "toggleMeasure"],
     ["Directions", "toggleDirections"],
     ["Draw shapes", "toggleDraw"],
     ["Locate me", "locate"],
@@ -353,13 +346,7 @@ describe("the private end stack element", () => {
     });
   });
 
-  it.each([
-    "map-options",
-    "measure",
-    "directions",
-    "draw",
-    "settings",
-  ] as const)(
+  it.each(["map-options", "directions", "draw", "settings"] as const)(
     "gives the button focus returns to for %s, and none once it goes",
     async (target) => {
       const element = await mountStack();
@@ -370,7 +357,6 @@ describe("the private end stack element", () => {
 
       await set(element, {
         hasMapOptions: false,
-        hasMeasure: false,
         hasDirections: false,
         hasDraw: false,
         hasSettings: false,
@@ -451,12 +437,11 @@ describe("the private end stack element", () => {
       expect(stack().children).toHaveLength(3);
 
       const watching = made.length;
-      await set(element, { bearing: 60, measuring: true });
+      await set(element, { bearing: 60, drawing: true });
       expect(made).toHaveLength(watching);
 
       await set(element, {
         hasMapOptions: false,
-        hasMeasure: false,
         hasDirections: false,
         hasDraw: false,
         hasLocate: false,

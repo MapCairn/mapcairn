@@ -174,7 +174,7 @@ const PRIMARY_LABELS = {
 } as const;
 
 /** The position of each shape switch option that these tests draw with. */
-const SHAPE_OPTION = { Line: 1, Polygon: 2 } as const;
+const SHAPE_OPTION = { Line: 0, Polygon: 1 } as const;
 
 for (const language of ["en", "af"] as const) {
   test.describe(`draw primary button (${language})`, () => {
@@ -263,13 +263,12 @@ test.describe("draw", () => {
     await expect(mapPage.drawToolbar.locator(":focus")).toHaveCount(1);
     await expect(mapPage.drawStatus).toHaveText("Nothing drawn yet");
 
-    await mapPage.startMeasuring();
+    await mapPage.directionsButton.click();
     await expect(mapPage.drawToolbar).toHaveCount(0);
     await expect(mapPage.drawButton).toHaveAttribute("aria-pressed", "false");
 
     await mapPage.startDrawing();
-    await expect(mapPage.measureToolbar).toHaveCount(0);
-    await expect(mapPage.measureButton).toHaveAttribute(
+    await expect(mapPage.directionsButton).toHaveAttribute(
       "aria-pressed",
       "false",
     );
@@ -486,7 +485,7 @@ test.describe("draw", () => {
     ];
     await mapPage.tapMap(...twoTaps);
     await expect(mapPage.drawStatus).toHaveText("Polygon 1, 2 points");
-    await mapPage.startMeasuring();
+    await mapPage.directionsButton.click();
     await mapPage.startDrawing();
     await expect(mapPage.drawStatus).toHaveText("Nothing drawn yet");
 

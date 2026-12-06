@@ -22,17 +22,16 @@ function drawing() {
 
 describe("a click on the map", () => {
   it.each([
-    ["no tool", [], { points: 0, drawn: 0, stops: 0 }],
-    ["measure", ["toggleMeasure"], { points: 1, drawn: 0, stops: 0 }],
-    ["draw", ["toggleDraw"], { points: 0, drawn: 1, stops: 0 }],
-    ["directions", ["toggleDirections"], { points: 0, drawn: 0, stops: 1 }],
+    ["no tool", [], { drawn: 0, stops: 0 }],
+    ["draw", ["toggleDraw"], { drawn: 1, stops: 0 }],
+    ["directions", ["toggleDirections"], { drawn: 0, stops: 1 }],
     [
       "settings over draw",
       ["toggleDraw", "toggleSettings"],
-      { points: 0, drawn: 0, stops: 0 },
+      { drawn: 0, stops: 0 },
     ],
-    ["a pin's place", ["dropPinAtCentre"], { points: 0, drawn: 0, stops: 0 }],
-    ["search", ["searchFocused"], { points: 0, drawn: 0, stops: 0 }],
+    ["a pin's place", ["dropPinAtCentre"], { drawn: 0, stops: 0 }],
+    ["search", ["searchFocused"], { drawn: 0, stops: 0 }],
   ] as const)(
     "with %s goes where that surface sends it",
     (_name, steps, given) => {
@@ -42,7 +41,6 @@ describe("a click on the map", () => {
       }
       controller.mapClick(clickAt(PLACE));
       expect({
-        points: reader.points.length,
         drawn: reader.drawn.length,
         stops: reader.stops.length,
       }).toEqual(given);
@@ -65,7 +63,6 @@ describe("a click on the map", () => {
 
 describe("whether a tool takes the map's taps", () => {
   it.each([
-    ["toggleMeasure", true],
     ["toggleDraw", true],
     ["toggleDirections", true],
     ["toggleSettings", false],
@@ -100,9 +97,7 @@ describe("drawing", () => {
     ["Done", "finishDraw" as const],
     ["Escape", "escape" as const],
     ["Draw pressed again", "toggleDraw" as const],
-    ["measuring taking over", "toggleMeasure" as const],
     ["directions taking over", "toggleDirections" as const],
-    ["search taking over", "searchFocused" as const],
   ])("drops an unfinished shape, once, on %s", (_name, end) => {
     const { controller, reader } = drawing();
     expect(reader.discarded).toBe(0);
@@ -112,6 +107,42 @@ describe("drawing", () => {
     controller.toggleSettings();
     controller.closeSheet();
     expect(reader.discarded).toBe(1);
+  });
+
+  it("opens the tool and leaves it open when asked to open it again, unlike the toggle", () => {
+    const { controller, reader } = testController();
+    controller.openDraw();
+    controller.mapClick(clickAt(PLACE));
+    controller.openDraw();
+    expect(controller.getState().drawing).toBe(true);
+    expect(reader.drawn).toEqual([clickAt(PLACE)]);
+    expect(reader.discarded).toBe(0);
+  });
+
+  it("stays open, with its shape, while search is focused and left", () => {
+    const { controller, reader } = drawing();
+    controller.searchFocused();
+    expect(controller.getState()).toMatchObject({
+      drawing: true,
+      takesTaps: true,
+    });
+    controller.mapClick(clickAt(PLACE));
+    controller.searchBlurred();
+    expect(controller.getState().drawing).toBe(true);
+    expect(reader.drawn).toEqual([clickAt(PLACE)]);
+    expect(reader.discarded).toBe(0);
+  });
+
+  it("stays open when a search result drops the pin", () => {
+    const { controller, reader } = drawing();
+    controller.searchFocused();
+    controller.dropPin(PLACE);
+    expect(controller.getState()).toMatchObject({
+      drawing: true,
+      pin: PLACE,
+      sheetOpen: false,
+    });
+    expect(reader.discarded).toBe(0);
   });
 
   it.each(["finishDraw" as const, "escape" as const, "toggleDraw" as const])(
@@ -139,7 +170,7 @@ describe("drawing", () => {
     const { controller, reader } = testController();
     controller.toggleSettings();
     controller.closeSheet();
-    controller.toggleMeasure();
+    controller.toggleDirections();
     controller.finishDraw();
     expect(reader.discarded).toBe(0);
   });
@@ -200,7 +231,7 @@ describe("drawing", () => {
   it("drops the shape when the sheet over it gives way to another tool", () => {
     const { controller, reader } = drawing();
     controller.toggleSettings();
-    controller.toggleMeasure();
+    controller.toggleDirections();
     expect(reader.discarded).toBe(1);
   });
 
@@ -214,16 +245,6 @@ describe("drawing", () => {
       pinFocusRequest: 0,
     });
     expect(reader.discarded).toBe(0);
-  });
-
-  it("does not drop the measurement's points, nor measuring the shape", () => {
-    const { controller, reader } = drawing();
-    controller.finishDraw();
-    expect(reader.cleared).toBe(0);
-    controller.toggleMeasure();
-    controller.finishMeasure();
-    expect(reader.discarded).toBe(1);
-    expect(reader.cleared).toBe(1);
   });
 
   it("tells a reader that has disconnected nothing", () => {

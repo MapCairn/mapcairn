@@ -45,8 +45,8 @@ export interface RegionContentInputs {
   readonly drawn: OverlayScene["drawn"];
   /** The circle round a found location, or null for none. */
   readonly accuracy: OverlayScene["accuracy"];
-  /** The measuring tool's points while it is open, or null. */
-  readonly measure: OverlayScene["measure"];
+  /** Whether to mark the centre of the map, while Draw is open. */
+  readonly centreCrosshair: OverlayScene["centreCrosshair"];
   /** The directions stops, and whether to show the crosshair for the next one. */
   readonly stops: {
     readonly stops: readonly DirectionStop[];
@@ -212,7 +212,7 @@ export function createRegionContent(
       highlights: inputs.highlights,
       drawn: inputs.drawn,
       accuracy: inputs.accuracy,
-      measure: inputs.measure,
+      centreCrosshair: inputs.centreCrosshair,
       directions: {
         stops: inputs.stops.stops,
         crosshairAt: inputs.stops.showCrosshair ? pixel : null,

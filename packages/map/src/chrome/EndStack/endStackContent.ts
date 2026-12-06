@@ -11,7 +11,6 @@ export interface EndStackContent {
   /** The name of the group of controls. */
   readonly controls: string;
   readonly mapOptions: string;
-  readonly measure: string;
   readonly directions: string;
   readonly draw: string;
   readonly locate: string;
@@ -32,7 +31,6 @@ export function endStackContent(
     resetBearing: t("chrome.endStack.resetBearing", {}),
     controls: t("chrome.endStack.controls", {}),
     mapOptions: t("chrome.endStack.mapOptions", {}),
-    measure: t("chrome.endStack.measure", {}),
     directions: t("chrome.endStack.directions", {}),
     draw: t("chrome.endStack.draw", {}),
     locate: t("chrome.endStack.locate", {}),

@@ -28,7 +28,7 @@ const STATES = [
   "attribution open",
   "sheet open",
   "settings open",
-  "measure active",
+  "draw active",
 ] as const;
 
 /** Opens the search results, which the page's provider answers with two places. */

@@ -58,7 +58,7 @@ describe("layers", () => {
     const element = container();
     await drawn(
       mountOn(element, tools, {
-        tools: ["map-options"],
+        tools: ["layers"],
         layers: [SAMPLE_TILE_LAYER],
       }),
     );
@@ -83,7 +83,7 @@ describe("layers", () => {
     const element = container();
     const load = vi.fn(() => Promise.resolve([SAMPLE_TILE_LAYER]));
     await drawn(
-      mountOn(element, harness(), { tools: ["map-options"], layers: load }),
+      mountOn(element, harness(), { tools: ["layers"], layers: load }),
     );
     await openMapOptions(element);
     await layerSwitch(element, SAMPLE_TILE_LAYER.id);
@@ -94,7 +94,7 @@ describe("layers", () => {
     const element = container();
     const broken = { ...SAMPLE_TILE_LAYER, id: "broken", name: 3 };
     const handle = mountOn(element, harness(), {
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: () => Promise.resolve([SAMPLE_TILE_LAYER, broken as never]),
     });
     const errors: unknown[] = [];
@@ -112,7 +112,7 @@ describe("layers", () => {
   it("report a loaded layer that needs a layer source the page did not write", async () => {
     const element = container();
     const handle = mountOn(element, harness(), {
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: () => Promise.resolve([SAMPLE_FEED_LAYER]),
     });
     const errors: MountMapError[] = [];
@@ -127,17 +127,17 @@ describe("layers", () => {
     const element = container();
     const broken = { ...SAMPLE_TILE_LAYER, id: "broken", name: 3 } as never;
     expect(() =>
-      mountOn(element, harness(), { tools: ["map-options"], layers: [broken] }),
+      mountOn(element, harness(), { tools: ["layers"], layers: [broken] }),
     ).toThrow(/broken: /);
     expect(element.hasAttribute("data-mapcairn")).toBe(false);
   });
 
-  it("report a tap on a feature as a featuretap event, and not while measuring", async () => {
+  it("report a tap on a feature as a featuretap event, and not while drawing", async () => {
     const source = sourceWithFeatures();
     const tools = harness();
     const element = container();
     const handle = mountOn(element, tools, {
-      tools: ["map-options", "measure"],
+      tools: ["layers", "draw"],
       layers: [SAMPLE_FEED_LAYER],
       services: { layerSource: source },
     });
@@ -158,10 +158,10 @@ describe("layers", () => {
         featureId: FEATURE.id,
       }),
     ]);
-    (await button(element, "Measure distance and area")).click();
+    (await button(element, "Draw shapes")).click();
     await vi.waitFor(() =>
       expect(
-        element.querySelector('[data-testid="measure-toolbar"]'),
+        element.querySelector('[data-testid="draw-toolbar"]'),
       ).not.toBeNull(),
     );
     tools.adapters[0]?.simulateFeatureTap(SAMPLE_FEED_LAYER.id, FEATURE.id);
@@ -183,7 +183,7 @@ describe("languages", () => {
     const element = container();
     await drawn(
       mountOn(element, harness(), {
-        tools: ["map-options", "settings"],
+        tools: ["layers", "settings"],
         languages: [AFRIKAANS],
         language: "af",
       }),
@@ -198,7 +198,7 @@ describe("languages", () => {
     const element = container();
     await drawn(
       mountOn(element, harness(), {
-        tools: ["map-options", "settings"],
+        tools: ["layers", "settings"],
         languages: [AFRIKAANS],
         language: "en-GB",
       }),
@@ -232,8 +232,7 @@ describe("languages", () => {
 describe("a map with every tool", () => {
   const ALL_TOOLS = [
     "search",
-    "map-options",
-    "measure",
+    "layers",
     "directions",
     "draw",
     "settings",
@@ -260,15 +259,13 @@ describe("a map with every tool", () => {
     const tools = harness();
     const first = container();
     const second = container();
-    const one = mountOn(first, tools, { tools: ["map-options"], label: "One" });
-    const two = mountOn(second, tools, { tools: ["measure"], label: "Two" });
+    const one = mountOn(first, tools, { tools: ["layers"], label: "One" });
+    const two = mountOn(second, tools, { tools: ["draw"], label: "Two" });
     await drawn(one);
     await drawn(two);
     await button(first, "Map options");
-    expect(
-      first.querySelector('button[aria-label="Measure distance and area"]'),
-    ).toBeNull();
-    await button(second, "Measure distance and area");
+    expect(first.querySelector('button[aria-label="Draw shapes"]')).toBeNull();
+    await button(second, "Draw shapes");
     expect(second.querySelector('button[aria-label="Map options"]')).toBeNull();
     (await button(first, "Map options")).click();
     await vi.waitFor(() =>
@@ -327,7 +324,7 @@ describe("two maps with their own languages and layers", () => {
     const second = container();
     await drawn(
       mountOn(first, tools, {
-        tools: ["map-options"],
+        tools: ["layers"],
         languages: [ENGLISH_AND_AFRIKAANS],
         language: "af",
         label: "One",
@@ -335,7 +332,7 @@ describe("two maps with their own languages and layers", () => {
     );
     await drawn(
       mountOn(second, tools, {
-        tools: ["map-options"],
+        tools: ["layers"],
         languages: [ENGLISH_AND_FRENCH],
         language: "fr",
         label: "Two",
@@ -357,14 +354,14 @@ describe("two maps with their own languages and layers", () => {
     const second = container();
     await drawn(
       mountOn(first, tools, {
-        tools: ["map-options"],
+        tools: ["layers"],
         layers: [SAMPLE_TILE_LAYER],
         label: "One",
       }),
     );
     await drawn(
       mountOn(second, tools, {
-        tools: ["map-options"],
+        tools: ["layers"],
         layers: [OTHER_TILES],
         label: "Two",
       }),
@@ -391,7 +388,7 @@ describe("the layers function", () => {
     const handle = remember(
       mount(
         element,
-        { tools: ["map-options"], layers: load },
+        { tools: ["layers"], layers: load },
         {
           ...tools.dependencies,
           decorateServices: (services: Services) => {
@@ -416,7 +413,7 @@ describe("the layers function", () => {
   it("reports a failure to load through the error event, and shows the layers section as failed", async () => {
     const element = container();
     const handle = mountOn(element, harness(), {
-      tools: ["map-options"],
+      tools: ["layers"],
       layers: () => Promise.reject(new Error("offline")),
     });
     const errors: MountMapError[] = [];
@@ -453,7 +450,7 @@ describe("lang and dir on the map's element", () => {
     const element = container();
     await drawn(
       mountOn(element, harness(), {
-        tools: ["map-options"],
+        tools: ["layers"],
         languages: [ARABIC],
         language: "ar",
       }),
@@ -520,7 +517,7 @@ describe("text a layer carries itself", () => {
     const element = container();
     await drawn(
       mountOn(element, harness(), {
-        tools: ["map-options"],
+        tools: ["layers"],
         layers: [hostKeyed as never],
         languages: [
           {

@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
+  type DrawShape,
   editHandlesFor,
   encodeShapes,
   FakeMapAdapter,
@@ -10,7 +11,10 @@ import {
   type FakeServices,
   formatMessage,
   type LatLng,
+  MAX_DRAWING_SHAPES,
   type MapAdapter,
+  measurePolygonArea,
+  measureShape,
   type UnitSystem,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -1445,6 +1449,135 @@ describe("createDrawSession", () => {
         });
       });
     });
+  });
+});
+
+describe("createDrawSession showPoints", () => {
+  const LINE = [p(2.35, 48.85), p(2.36, 48.85), p(2.36, 48.86)];
+  const BOW_TIE = [
+    p(2.35, 48.85),
+    p(2.36, 48.86),
+    p(2.36, 48.85),
+    p(2.35, 48.86),
+  ];
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("opens in the mode with no shape for an empty list", async () => {
+    const { session, snap } = await setup();
+    session.showPoints("line", []);
+    expect(snap().state.mode).toBe("line");
+    expect(snap().state.shapes).toEqual([]);
+    session.showPoints("polygon", []);
+    expect(snap().state.mode).toBe("polygon");
+    expect(snap().state.shapes).toEqual([]);
+  });
+
+  it("shows one point as an unfinished line of one point, with no measure", async () => {
+    const { session, shapes } = await setup();
+    session.showPoints("line", [p(2.35, 48.85)]);
+    expect(shapes()).toHaveLength(1);
+    expect(shapes()[0]).toMatchObject({ kind: "line", done: false });
+    expect(shapes()[0]?.vertices).toHaveLength(1);
+    expect(measureShape(shapes()[0] as DrawShape)).toEqual({
+      areaMetres: null,
+      lengthMetres: null,
+    });
+  });
+
+  it("shows two points of an area as an outline with a length and no area", async () => {
+    const { session, shapes } = await setup();
+    session.showPoints("polygon", LINE.slice(0, 2));
+    expect(shapes()[0]).toMatchObject({ kind: "polygon", done: false });
+    const measure = measureShape(shapes()[0] as DrawShape);
+    expect(measure.areaMetres).toBeNull();
+    expect(measure.lengthMetres).toBeGreaterThan(0);
+  });
+
+  it("shows a crossed outline with its area, which Finish refuses and keeps", async () => {
+    const { session, shapes, snap } = await setup();
+    session.showPoints("polygon", BOW_TIE);
+    const shape = shapes()[0] as DrawShape;
+    expect(shape.vertices).toHaveLength(4);
+    expect(measureShape(shape).areaMetres).toBe(
+      measurePolygonArea(BOW_TIE.map((at) => [at.lng, at.lat])),
+    );
+    session.finish();
+    expect(snap().state.lastEvent).toMatchObject({ type: "rejected" });
+    expect(shapes()[0]).toMatchObject({ done: false });
+    expect(shapes()[0]?.vertices).toHaveLength(4);
+  });
+
+  it("adds no shape when the drawing is full", async () => {
+    const { session, shapes, snap } = await setup();
+    session.setMode("point");
+    for (let index = 0; index < MAX_DRAWING_SHAPES; index += 1) {
+      session.addPoint(p(index / 10_000, 1));
+    }
+    expect(shapes()).toHaveLength(MAX_DRAWING_SHAPES);
+    session.showPoints("line", LINE);
+    expect(shapes()).toHaveLength(MAX_DRAWING_SHAPES);
+    expect(snap().state.lastEvent).toEqual({
+      type: "rejected",
+      issue: "drawing-full",
+    });
+  });
+
+  it("replaces the unfinished shape an earlier call made, so one shape is left", async () => {
+    const { session, shapes } = await setup();
+    session.showPoints("line", LINE);
+    session.showPoints("polygon", BOW_TIE);
+    expect(shapes()).toHaveLength(1);
+    expect(shapes()[0]).toMatchObject({ kind: "polygon", done: false });
+    session.showPoints("line", LINE.slice(0, 2));
+    expect(shapes()).toHaveLength(1);
+    expect(shapes()[0]).toMatchObject({ kind: "line", done: false });
+  });
+
+  it("finishes a valid unfinished shape of the person's own, and keeps it", async () => {
+    const { session, shapes } = await setup();
+    session.setMode("line");
+    session.addPoint(p(3, 3));
+    session.addPoint(p(3.1, 3));
+    session.showPoints("polygon", TRIANGLE);
+    expect(shapes()).toHaveLength(2);
+    expect(shapes()[0]).toMatchObject({ kind: "line", done: true });
+    expect(shapes()[1]).toMatchObject({ kind: "polygon", done: false });
+  });
+
+  it("drops an invalid unfinished shape of the person's own", async () => {
+    const { session, shapes } = await setup();
+    session.setMode("line");
+    session.addPoint(p(3, 3));
+    session.showPoints("polygon", TRIANGLE);
+    expect(shapes()).toHaveLength(1);
+    expect(shapes()[0]).toMatchObject({ kind: "polygon" });
+  });
+
+  it("keeps a shape the person finished", async () => {
+    const { session, shapes } = await setup();
+    session.showPoints("line", LINE);
+    session.finish();
+    session.showPoints("line", LINE.slice(0, 2));
+    expect(shapes()).toHaveLength(2);
+    expect(shapes()[0]).toMatchObject({ done: true });
+    expect(shapes()[1]).toMatchObject({ done: false });
+  });
+
+  it("merges a position in the same place as the one before", async () => {
+    const { session, shapes } = await setup();
+    session.showPoints("line", [
+      LINE[0] as LatLng,
+      LINE[0] as LatLng,
+      LINE[1] as LatLng,
+    ]);
+    expect(shapes()[0]?.vertices).toHaveLength(2);
   });
 });
 

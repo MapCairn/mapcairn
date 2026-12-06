@@ -15,23 +15,37 @@ import type {
  * - `projection-changed`: the map shape differs from when the step began.
  * - `surface`: the named surface is open (for example `search`, which opens
  *   when the search field takes focus).
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
  */
 export type TourAdvance =
   | { readonly kind: "layer-on" }
   | { readonly kind: "projection-changed" }
   | { readonly kind: "surface"; readonly surface: SurfaceKind };
 
-/** Every `kind` of {@link TourAdvance}, for checking data that names one. */
+/**
+ * Every `kind` of {@link TourAdvance}, for checking data that names one.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
+ */
 export const TOUR_ADVANCE_KINDS = [
   "layer-on",
   "projection-changed",
   "surface",
 ] as const satisfies readonly TourAdvance["kind"][];
 
-/** The sides a step's card can sit against, for checking data that names one. */
+/**
+ * The sides a step's card can sit against, for checking data that names one.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
+ */
 export const TOUR_SIDES = ["start", "end"] as const;
 
-/** One step of a tour, as data. The host writes the words. */
+/**
+ * One step of a tour, as data. The host writes the words.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
+ */
 export interface TourStep {
   /** A stable id, for the host's own wiring. Nothing in the SDK reads it. */
   readonly id: string;
@@ -54,7 +68,11 @@ export interface TourStep {
   readonly opens?: SheetSection;
 }
 
-/** The app state a tour step's {@link TourAdvance} reads. */
+/**
+ * The app state a tour step's {@link TourAdvance} reads.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
+ */
 export interface TourSnapshot {
   /** How many data layers are on. */
   readonly layersOn: number;
@@ -67,6 +85,8 @@ export interface TourSnapshot {
 /**
  * Where the tour is: off, showing the welcome card, on a step, or showing
  * the ending card. `step` is the index of the current step while running.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
  */
 export type TourState =
   | { readonly status: "off" | "welcome" | "ended"; readonly step: 0 }
@@ -77,14 +97,22 @@ export type TourState =
       readonly steps: number;
     };
 
-/** An event that may move the tour. */
+/**
+ * An event that may move the tour.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
+ */
 export type TourAction =
   | { readonly type: "offer" }
   | { readonly type: "start"; readonly steps: number }
   | { readonly type: "next" }
   | { readonly type: "close" };
 
-/** No tour on screen. */
+/**
+ * No tour on screen.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
+ */
 export const initialTourState: TourState = { status: "off", step: 0 };
 
 const ENDED: TourState = { status: "ended", step: 0 };
@@ -93,6 +121,8 @@ const ENDED: TourState = { status: "ended", step: 0 };
  * Applies an action to the tour. Pure: an action that changes nothing
  * returns the same state. `start` always begins at the first step, so Help
  * can restart a running tour; `next` past the last step shows the ending.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
  */
 export function tourReducer(state: TourState, action: TourAction): TourState {
   switch (action.type) {
@@ -117,6 +147,8 @@ export function tourReducer(state: TourState, action: TourAction): TourState {
 /**
  * Whether the person has done what a step asks, comparing the app state when
  * the step began with the state now.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
  */
 export function stepDone(
   advance: TourAdvance,
@@ -142,6 +174,8 @@ export function stepDone(
  * were sent). A link with only a basemap still gets the offer.
  * @param input - The fields, by name:
  *   - `link`: The address state read once at start.
+ *
+ * Part of the first-visit tour, which is deprecated and removed in a later release with the `tour` option.
  */
 export function shouldOfferTour(input: {
   readonly seen: number | null;

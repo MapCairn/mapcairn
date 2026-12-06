@@ -57,7 +57,7 @@ describe("the tour card of a mounted map", () => {
             }),
           },
         },
-        { tools: ["map-options"], tour: TOUR },
+        { tools: ["layers"], tour: TOUR },
       ),
     );
     const slot = () =>

@@ -4,7 +4,7 @@ import type { MapReader } from "./types";
 
 /**
  * The reader connected to a controller, as one object that stays the same:
- * what is said, measured, drawn or given as a stop while none is connected
+ * what is said, drawn or given as a stop while none is connected
  * goes nowhere, and a lookup then finds nothing.
  */
 export function createReaderLink() {
@@ -19,10 +19,6 @@ export function createReaderLink() {
       lookUp: (place) =>
         connected?.identification.lookUp(place) ?? Promise.resolve(null),
       cancel: () => connected?.identification.cancel() ?? false,
-    },
-    measurement: {
-      addPoint: (point) => connected?.measurement.addPoint(point),
-      clear: () => connected?.measurement.clear(),
     },
     drawing: {
       onMapClick: (event) => connected?.drawing.onMapClick(event),

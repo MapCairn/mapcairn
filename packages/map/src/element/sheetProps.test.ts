@@ -55,7 +55,7 @@ function inputs(more: Partial<SheetInputs> = {}): SheetInputs {
     title: "Map options",
     controller: CONTROLLER,
     state: controllerState(),
-    tools: new Set(["map-options", "draw"]),
+    tools: new Set(["layers", "draw"]),
     hasLayers: false,
     layers: {} as never,
     draw: { shapes: [] } as never,

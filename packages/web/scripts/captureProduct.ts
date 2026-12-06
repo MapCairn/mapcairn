@@ -138,7 +138,8 @@ async function measureLine(
   subject: CaptureSubject,
 ): Promise<void> {
   const { arrangement } = subject;
-  await mapPage.startMeasuring();
+  await mapPage.startDrawing();
+  await mapPage.drawToolbar.getByRole("radio", { name: "Line" }).click();
   const box = await mapPage.host.boundingBox();
   if (box === null) {
     throw new Error("The map has no box.");
@@ -150,7 +151,9 @@ async function measureLine(
       return [x, y];
     }),
   );
-  checkReadout(subject, (await mapPage.measureReadout.textContent())?.trim());
+  // The readout starts with a comma that only a screen reader says.
+  const measure = (await mapPage.drawMeasure.textContent())?.trim();
+  checkReadout(subject, measure?.replace(/^,\s*/, ""));
 }
 
 /** Opens the playground over the view, measures the line, checks the view and takes the PNG. */

@@ -47,6 +47,8 @@ export interface ButtonTemplateOptions {
   readonly testId?: string;
   /** The id of the element that describes the button, for `aria-describedby`. */
   readonly describedBy?: string;
+  /** The name of the control focus returns to when a surface closes, written as `data-focus-target`. */
+  readonly focusTarget?: string;
 }
 
 /** The classes of the leading icon. */
@@ -76,6 +78,7 @@ export function buttonTemplate({
   mirrorInRtl = false,
   testId,
   describedBy,
+  focusTarget,
   pressed,
 }: ButtonTemplateOptions): TemplateResult {
   const leading = busy ? CIRCLE_NOTCH_ICON : icon;
@@ -95,6 +98,7 @@ export function buttonTemplate({
     aria-pressed=${pressed === undefined ? nothing : String(pressed)}
     aria-describedby=${describedBy ?? nothing}
     data-testid=${testId ?? nothing}
+    data-focus-target=${focusTarget ?? nothing}
     @click=${onPress}
   >${leading ? drawIcon(leading, iconClasses(busy, mirrorInRtl)) : nothing}${label}</button>`;
 }

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 
-export type { MeasureMode } from "../tools";
 export type { MapDefaults, MapServicesInput } from "./defaults";
 export { defineMapCairnElement } from "./defineMapCairnElement";
 export type {
@@ -12,6 +11,7 @@ export type {
   MapCairnMapProps,
 } from "./elementTypes";
 export { MountMapError, type MountMapErrorKind } from "./MountMapError";
+export type { MeasureMode } from "./measureMode";
 export { type HostSlots, mountMapCairn } from "./mount";
 export type {
   MapLayerState,
