@@ -8,8 +8,11 @@ import type { InterfaceBridge } from "./interfaceBridge";
 import type { MountSessions } from "./mountSessions";
 import type { MapLayersState } from "./stores";
 
-/** The language the layers are read in, which no published value depends on. */
-const READ_LANGUAGE = "en";
+/**
+ * The language the layers are read in by a reader whose output no person
+ * reads in that language: it only orders a layer's features.
+ */
+export const READ_LANGUAGE = "en";
 
 /** What {@link wireInterface} joins. */
 export interface InterfaceWiringInputs {

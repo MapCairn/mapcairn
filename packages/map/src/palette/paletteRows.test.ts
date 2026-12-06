@@ -14,6 +14,7 @@ import {
   rowIdsOf,
   stepActiveId,
 } from "./paletteRows";
+import { SEARCH_ROW_ID, searchRowOf } from "./paletteSearch";
 
 const messages = createMessageCatalogue(
   "en-GB",
@@ -138,6 +139,77 @@ describe("paletteGroupsOf", () => {
   });
 });
 
+describe("the Search row in the groups", () => {
+  const searchFor = () => undefined;
+
+  it("follows the command groups, in a group of its own", () => {
+    const groups = paletteGroupsOf(
+      [command("a", "Open Settings")],
+      messages,
+      "open",
+      searchRowOf("open", messages, searchFor),
+    );
+
+    expect(groups.map((group) => [group.title, group.rows[0]?.title])).toEqual([
+      ["Tools", "Open Settings"],
+      ["Places", "Search for open"],
+    ]);
+  });
+
+  it("comes first, and is always listed, for text that reads as coordinates", () => {
+    const groups = paletteGroupsOf(
+      [command("a", "Open Settings")],
+      messages,
+      "-33.9, 18.4",
+      searchRowOf("-33.9, 18.4", messages, searchFor),
+    );
+
+    expect(groups.map((group) => group.rows.map((row) => row.id))).toEqual([
+      [SEARCH_ROW_ID],
+    ]);
+    expect(groups[0]?.rows[0]?.tier).toBe("exact");
+  });
+
+  it("is the only row when nothing else matches", () => {
+    const groups = paletteGroupsOf(
+      [command("a", "Open Settings")],
+      messages,
+      "zzz",
+      searchRowOf("zzz", messages, searchFor),
+    );
+
+    expect(rowIdsOf(groups)).toEqual([SEARCH_ROW_ID]);
+  });
+
+  it("is left out without a search box, and for text shorter than a search", () => {
+    expect(searchRowOf("open", messages, undefined)).toBeUndefined();
+    expect(searchRowOf("o", messages, searchFor)).toBeUndefined();
+    expect(searchRowOf("  o ", messages, searchFor)).toBeUndefined();
+  });
+
+  it("hands the trimmed text to the search box when it runs, and sends nothing before", () => {
+    const handed: string[] = [];
+    const row = searchRowOf("  Paris ", messages, (text) => handed.push(text));
+
+    expect(handed).toEqual([]);
+    void row?.command.run();
+
+    expect(handed).toEqual(["Paris"]);
+  });
+
+  it("is worded in the language in use", () => {
+    const afrikaans = createMessageCatalogue(
+      "af",
+      { ...EN_GB_CATALOGUE, "palette.search": "Soek na {query}" },
+      EN_GB_CATALOGUE,
+    );
+
+    expect(searchRowOf("Parys", afrikaans, searchFor)?.command.title).toBe(
+      "Soek na Parys",
+    );
+  });
+});
+
 describe("the active row", () => {
   const groups = paletteGroupsOf(
     [command("a", "Alpha"), command("b", "Beta"), command("c", "Gamma")],
@@ -151,16 +223,64 @@ describe("the active row", () => {
   });
 
   it("starts at the first row, and nowhere when there are none", () => {
-    expect(activeIdAfter(undefined, ids)).toBe("a");
+    expect(activeIdAfter(undefined, groups)).toBe("a");
     expect(activeIdAfter(undefined, [])).toBeUndefined();
   });
 
   it("stays on its row when the list changes around it, by id and not by place", () => {
-    expect(activeIdAfter("b", ["z", "a", "b"])).toBe("b");
+    const list = paletteGroupsOf(
+      [command("z", "Zulu"), command("a", "Alpha"), command("b", "Beta")],
+      messages,
+      "",
+    );
+    expect(activeIdAfter("b", list)).toBe("b");
   });
 
   it("falls back to the first row when its row has gone", () => {
-    expect(activeIdAfter("b", ["z", "a"])).toBe("z");
+    const list = paletteGroupsOf(
+      [command("z", "Zulu"), command("a", "Alpha")],
+      messages,
+      "",
+    );
+    expect(activeIdAfter("b", list)).toBe("z");
+  });
+
+  it("starts at the best-ranked command when every word is in its title, wherever its group is", () => {
+    const commands = [
+      command("a", "Open Directions"),
+      command("b", "Directions", { group: STYLE }),
+    ];
+    const searchFor = () => undefined;
+    const ranked = paletteGroupsOf(
+      commands,
+      messages,
+      "directions",
+      searchRowOf("directions", messages, searchFor),
+    );
+    expect(activeIdAfter(undefined, ranked)).toBe("b");
+
+    const inside = paletteGroupsOf(
+      [command("a", "Open Directions")],
+      messages,
+      "directions",
+      searchRowOf("directions", messages, searchFor),
+    );
+    expect(activeIdAfter(undefined, inside)).toBe("a");
+  });
+
+  it("starts at the Search row when no command has every word in its title, else at the first row", () => {
+    const searchFor = () => undefined;
+    const commands = [command("a", "Open Settings")];
+    const groupOnly = paletteGroupsOf(
+      commands,
+      messages,
+      "tools",
+      searchRowOf("tools", messages, searchFor),
+    );
+    expect(activeIdAfter(undefined, groupOnly)).toBe(SEARCH_ROW_ID);
+
+    const without = paletteGroupsOf(commands, messages, "tools");
+    expect(activeIdAfter(undefined, without)).toBe("a");
   });
 
   it("steps by one with the arrows, wrapping at the ends", () => {

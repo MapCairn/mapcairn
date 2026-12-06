@@ -18,6 +18,7 @@ import type {
   ViewState,
 } from "@mapcairn/core";
 import type { FocusReturn } from "./focusReturn";
+import type { SearchRequest } from "./searchRequest";
 import type { SurfacesView } from "./surfaces";
 
 /** What a map's controller is built over. */
@@ -175,6 +176,8 @@ export interface MapControllerState extends SurfacesView {
   readonly takesTaps: boolean;
   /** The first-visit tour. Off for a map with none. */
   readonly tour: TourView;
+  /** What the search box is asked to search for, until it takes it, or null. */
+  readonly searchRequest: SearchRequest | null;
   /** The status banners the controller decides. */
   readonly banners: BannersView;
   /**
@@ -219,6 +222,18 @@ export interface MapController {
   readonly setSheetModal: (modal: boolean) => void;
   readonly searchFocused: () => void;
   readonly searchBlurred: () => void;
+  /**
+   * Asks the search box to search for `text`, as if the person had typed it
+   * there and pressed Enter: it opens the search surface in place of a sheet,
+   * as focusing the box does (drawing stays open), and holds the request in
+   * {@link MapControllerState.searchRequest} until the box takes it. The box,
+   * not the controller, takes focus, sets its text and submits, so the search
+   * follows the box's own rules. The text is held in memory only: it is not
+   * written to the link, the settings or the saved view.
+   */
+  readonly searchFor: (text: string) => void;
+  /** The box has taken the request with this id. A newer request is left waiting. */
+  readonly searchTaken: (id: number) => void;
   /**
    * Where to move focus after an explicit close, once the surface has closed,
    * or undefined when focus should stay. It answers once for each close.

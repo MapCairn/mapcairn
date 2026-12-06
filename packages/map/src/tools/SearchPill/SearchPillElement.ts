@@ -8,6 +8,7 @@ import type {
   SuggestionProvider,
 } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
+import type { SearchRequest } from "../../controller/searchRequest";
 import {
   CARET_RIGHT_ICON,
   MAGNIFYING_GLASS_ICON,
@@ -120,11 +121,16 @@ function hasFocus(input: HTMLInputElement): boolean {
  *   focus.
  * - Escape closes the list, then clears the text, then reaches the page.
  * - Keys pressed during IME composition are left alone.
+ *
+ * A request from outside (`request`, which the command palette's Search row
+ * makes through the controller) is acted on once: the box takes focus, sets its
+ * text and submits as Enter would, then reports the request taken.
  */
 export class SearchPillElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
     content: { attribute: false },
     suggestionProvider: { attribute: false },
+    request: { attribute: false },
   };
 
   /** Every word of the pill. */
@@ -140,6 +146,13 @@ export class SearchPillElement extends PrivateElement {
 
   /** Returns the box to favour results inside, read once as each search starts. */
   getBias: (() => Bounds | undefined) | undefined = undefined;
+  /**
+   * A request from outside the box to search for some text, which the box acts
+   * on once: it takes focus, sets its text and submits, as Enter does.
+   */
+  declare request: SearchRequest | null;
+  /** Called with the id of a request the box has taken. */
+  onRequestTaken: ((id: number) => void) | undefined = undefined;
   /** Called with the place a person picked, or that a search found alone. */
   declare onSelect: (result: SearchResult) => void;
   /** Called when the input gains focus. */
@@ -166,6 +179,10 @@ export class SearchPillElement extends PrivateElement {
   #focused = false;
   /** The label a pick filled in, until the text changes. */
   #pickedLabel: string | null = null;
+  /** The id of the last request acted on, so each is acted on once. */
+  #lastRequestId = 0;
+  /** Whether the box has drawn before, so a request found at the first draw is known to be old. */
+  #hasDrawn = false;
   /** The active option belongs to one list of options; a new list resets it. */
   #active: {
     readonly options: readonly SearchResult[];
@@ -187,6 +204,7 @@ export class SearchPillElement extends PrivateElement {
       retry: "",
     };
     this.suggestionProvider = undefined;
+    this.request = null;
   }
 
   /** The text box, once the pill has drawn it, else null. */
@@ -231,6 +249,23 @@ export class SearchPillElement extends PrivateElement {
         this.#focused && state.status === "idle" && query !== this.#pickedLabel,
       provider: this.suggestionProvider,
     });
+  }
+
+  protected override updated(): void {
+    const { request } = this;
+    const waiting = !this.#hasDrawn;
+    this.#hasDrawn = true;
+    if (request === null || request.id === this.#lastRequestId) {
+      return;
+    }
+    this.#lastRequestId = request.id;
+    if (waiting) {
+      // Asked of a box that was not in the page: nobody is waiting for it now.
+      this.onRequestTaken?.(request.id);
+      return;
+    }
+    // After this update: taking focus and submitting draw the pill again.
+    void this.updateComplete.then(() => this.#follow(request));
   }
 
   protected override render(): unknown {
@@ -396,6 +431,28 @@ export class SearchPillElement extends PrivateElement {
     this.#active = null;
     this.#search.submit();
     this.requestUpdate();
+  }
+
+  /**
+   * Does what a request from outside asks, in the order Enter in the box
+   * would: focus first, because a search that finds one place goes straight
+   * to it only while the box has focus, then the text, then the search, and
+   * last tells the holder it was taken. A request that finds the box out of the
+   * page, or arrives with its first draw, is dropped unsearched and reported
+   * taken, so a text typed long ago is never searched when the box returns. The suggestions are not asked for this
+   * text: the search is under way before the box draws again.
+   */
+  #follow({ id, text }: SearchRequest): void {
+    if (!this.isConnected) {
+      this.onRequestTaken?.(id);
+      return;
+    }
+    this.input?.focus();
+    this.#search.setQuery(text);
+    this.#pickedLabel = null;
+    this.#active = null;
+    this.#submit();
+    this.onRequestTaken?.(id);
   }
 
   #submitFromButton(): void {

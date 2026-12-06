@@ -9,6 +9,7 @@ import { createLinkAndSavedView } from "./linkAndSavedView";
 import { createMapTaps } from "./mapTaps";
 import { createPin } from "./pin";
 import { createReaderLink } from "./readerLink";
+import { createSearchRequests } from "./searchRequest";
 import { createStore } from "./store";
 import { createSurfaces } from "./surfaces";
 import { createTouring } from "./touring";
@@ -61,6 +62,7 @@ export function createMapController({
     basemapId: choice.settled(),
     layers: link.layers,
   });
+  const searchRequests = createSearchRequests();
   const banners = createBanners({ preferences, changed: () => sync() });
   const touring = createTouring({
     tour,
@@ -79,6 +81,7 @@ export function createMapController({
       basemapFailure: choice.failureView(),
       takesTaps: taps.takes(surfaces.current().surface),
       tour: touring.view(),
+      searchRequest: searchRequests.current(),
       banners: banners.view(),
       banner: banners.leading(),
     }),
@@ -106,6 +109,12 @@ export function createMapController({
       change(...given);
       sync();
     };
+  const focusSearch = (): void => {
+    // Drawing stays open under the search, so its shape is not lost.
+    if (!drawing.isOpen()) {
+      surfaces.dispatch(openSearch());
+    }
+  };
   const releases = [settings.subscribe(sync), theme.subscribe(sync)];
 
   return {
@@ -131,13 +140,15 @@ export function createMapController({
     },
     setDetent: andSync(surfaces.setDetent),
     setSheetModal: andSync(surfaces.setModal),
-    // Drawing stays open under the search, so its shape is not lost.
-    searchFocused: andSync(() => {
-      if (!drawing.isOpen()) {
-        surfaces.dispatch(openSearch());
-      }
-    }),
+    searchFocused: andSync(focusSearch),
     searchBlurred: andSync(() => surfaces.dispatch(blurSearch())),
+    // The search surface opens at once, so a sheet that made the box inert
+    // gives way before the box is asked to take focus.
+    searchFor: andSync((text: string) => {
+      searchRequests.ask(text);
+      focusSearch();
+    }),
+    searchTaken: andSync(searchRequests.take),
     takeFocusReturn: surfaces.takeFocusReturn,
 
     dropPin: andSync(pin.drop),

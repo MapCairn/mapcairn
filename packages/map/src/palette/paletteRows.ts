@@ -5,8 +5,10 @@ import {
   type MessageCatalogue,
   matchPalette,
   type PaletteCommand,
+  type PaletteMatchTier,
   resolveText,
 } from "@mapcairn/core";
+import { SEARCH_ROW_ID, type SearchRow } from "./paletteSearch";
 
 /** One command as the dialog lists it: every text in the language in use. */
 export interface PaletteRow {
@@ -17,6 +19,8 @@ export interface PaletteRow {
   readonly detail?: string;
   /** Why the command cannot run for now. Present means the row is disabled. */
   readonly reason?: string;
+  /** How well the row matched the query. */
+  readonly tier: PaletteMatchTier;
 }
 
 /** A group of rows under one heading. */
@@ -29,6 +33,7 @@ export interface PaletteGroupView {
 
 function rowOf(
   command: PaletteCommand,
+  tier: PaletteMatchTier,
   text: (value: DefinitionText) => string,
 ): PaletteRow {
   const reason = command.unavailableReason?.();
@@ -37,6 +42,19 @@ function rowOf(
     title: text(command.title),
     ...(command.detail === undefined ? {} : { detail: text(command.detail) }),
     ...(reason === undefined ? {} : { reason: text(reason) }),
+    tier,
+  };
+}
+
+/** The group of the Search row, with its one row. It is never matched: it holds the text itself. */
+function placesGroupOf(
+  { command, first }: SearchRow,
+  text: (value: DefinitionText) => string,
+): PaletteGroupView {
+  return {
+    id: command.group.id,
+    title: text(command.group.title),
+    rows: [rowOf(command, first ? "exact" : "other", text)],
   };
 }
 
@@ -45,12 +63,14 @@ function rowOf(
  * `matchPalette` and grouped by the id of their group, in the order the groups
  * first appear in `commands`. The matcher groups by title, so two groups that
  * share a title are rebuilt here by id, and a group that no command matches
- * is left out.
+ * is left out. The Search row, when there is one, is never matched: its group
+ * follows the others, or comes first when the text reads as coordinates.
  */
 export function paletteGroupsOf(
   commands: readonly PaletteCommand[],
   messages: MessageCatalogue,
   query: string,
+  search?: SearchRow,
 ): readonly PaletteGroupView[] {
   const text = (value: DefinitionText) => resolveText(messages, value);
   const matches = matchPalette(
@@ -76,13 +96,18 @@ export function paletteGroupsOf(
       });
     }
   }
-  for (const { id } of matches) {
+  for (const { id, tier } of matches) {
     const command = byId.get(id);
     if (command !== undefined) {
-      groups.get(command.group.id)?.rows.push(rowOf(command, text));
+      groups.get(command.group.id)?.rows.push(rowOf(command, tier, text));
     }
   }
-  return [...groups.values()].filter((group) => group.rows.length > 0);
+  const listed = [...groups.values()].filter((group) => group.rows.length > 0);
+  if (search === undefined) {
+    return listed;
+  }
+  const places = placesGroupOf(search, text);
+  return search.first ? [places, ...listed] : [...listed, places];
 }
 
 /** The ids of every row, in the order the dialog shows them. */
@@ -90,19 +115,48 @@ export function rowIdsOf(groups: readonly PaletteGroupView[]): string[] {
   return groups.flatMap((group) => group.rows.map((row) => row.id));
 }
 
+/** The match tiers from best to worst. */
+const TIERS: readonly PaletteMatchTier[] = [
+  "exact",
+  "titleStart",
+  "title",
+  "other",
+];
+
+/** The worst tier that still counts as every word found in a title. */
+const TITLE_RANK = TIERS.indexOf("title");
+
 /**
  * The active row once the list is read again: the one that was active when it
- * is still listed, so rows that arrive later never move it, else the first row
- * shown, which is in group order and not in rank order, and is active even with
- * an empty query, so Enter right after opening runs it. The plan's rule for
- * which row starts active (a title that starts with the query or better, else
- * the Search row, else the first row) arrives with the Search row in step 3.
+ * is still listed, so rows that arrive later never move it. Otherwise the
+ * best-ranked row across all groups when its tier is `title` or better (every
+ * word of the query is in its title), the first shown among equals, which
+ * holds for every row of an empty query, so Enter right after opening runs
+ * the first; else the Search row, when there is one; else the first row. The
+ * Search row ranks as `exact` only for text that reads as coordinates, where
+ * it is listed first.
  */
 export function activeIdAfter(
   current: string | undefined,
-  ids: readonly string[],
+  groups: readonly PaletteGroupView[],
 ): string | undefined {
-  return current !== undefined && ids.includes(current) ? current : ids[0];
+  const rows = groups.flatMap((group) => group.rows);
+  if (current !== undefined && rows.some((row) => row.id === current)) {
+    return current;
+  }
+  let best: PaletteRow | undefined;
+  for (const row of rows) {
+    if (
+      best === undefined ||
+      TIERS.indexOf(row.tier) < TIERS.indexOf(best.tier)
+    ) {
+      best = row;
+    }
+  }
+  if (best !== undefined && TIERS.indexOf(best.tier) <= TITLE_RANK) {
+    return best.id;
+  }
+  return rows.find((row) => row.id === SEARCH_ROW_ID)?.id ?? best?.id;
 }
 
 /**

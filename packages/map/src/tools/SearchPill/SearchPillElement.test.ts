@@ -51,6 +51,9 @@ interface MountOptions {
   readonly getBias?: () => Bounds | undefined;
   readonly onFocus?: () => void;
   readonly onBlur?: () => void;
+  /** A request already waiting when the pill is drawn for the first time. */
+  readonly request?: { readonly id: number; readonly text: string };
+  readonly onRequestTaken?: (id: number) => void;
 }
 
 /** A pill made as `searchPillPart` makes it: every property handed over, then drawn. */
@@ -59,6 +62,8 @@ async function mountPill({
   getBias,
   onFocus,
   onBlur,
+  request,
+  onRequestTaken,
 }: MountOptions = {}): Promise<Mounted> {
   const spoken: string[] = [];
   const onSelect = vi.fn<(result: SearchResult) => void>();
@@ -76,6 +81,10 @@ async function mountPill({
   element.onSelect = onSelect;
   element.onFocus = onFocus;
   element.onBlur = onBlur;
+  element.onRequestTaken = onRequestTaken;
+  if (request !== undefined) {
+    element.request = request;
+  }
   await mountElement(element);
   return { element, services, onSelect, spoken };
 }
@@ -1046,6 +1055,70 @@ describe("the private search pill element", () => {
       await act.search("-26.2041, 28.0473");
 
       expect(expanded()).toBe("false");
+    });
+  });
+
+  describe("a request from outside", () => {
+    it("fills the box, searches as Enter would and reports the request taken", async () => {
+      const { element, services, onSelect } = await mountPill();
+      services.fakes.search.setDefaultResults([CAPE_TOWN]);
+      const taken: number[] = [];
+      element.onRequestTaken = (id) => taken.push(id);
+
+      element.request = { id: 4, text: "cape" };
+      await settle(element);
+      await settle(element);
+
+      expect(onSelect).toHaveBeenCalledWith(CAPE_TOWN);
+      expect(input().value).toBe("Cape Town");
+      expect(taken).toEqual([4]);
+    });
+
+    it("acts on each request once, however often the box is drawn", async () => {
+      const { element, services } = await mountPill();
+      services.fakes.search.setDefaultResults([CAPE_TOWN, CAPRICORN]);
+      const taken: number[] = [];
+      element.onRequestTaken = (id) => taken.push(id);
+
+      element.request = { id: 7, text: "cap" };
+      await settle(element);
+      await settle(element);
+      element.request = { id: 7, text: "cap" };
+      element.requestUpdate();
+      await settle(element);
+      await settle(element);
+
+      expect(taken).toEqual([7]);
+      expect(services.fakes.search.searchCalls).toHaveLength(1);
+    });
+
+    it("drops the request unsearched when the box has left the page before it can act", async () => {
+      const { element, services } = await mountPill();
+      const taken: number[] = [];
+      element.onRequestTaken = (id) => taken.push(id);
+
+      element.request = { id: 9, text: "cape" };
+      element.remove();
+      await settle(element);
+
+      expect(taken).toEqual([9]);
+      expect(services.fakes.search.searchCalls).toHaveLength(0);
+    });
+
+    it("drops a request that was already waiting when the box came into the page, without searching it", async () => {
+      const taken: number[] = [];
+      const services = createFakeServices();
+      services.fakes.search.setDefaultResults([CAPE_TOWN]);
+      const { element } = await mountPill({
+        services,
+        request: { id: 3, text: "cape" },
+        onRequestTaken: (id) => taken.push(id),
+      });
+      await settle(element);
+
+      expect(taken).toEqual([3]);
+      expect(services.fakes.search.searchCalls).toHaveLength(0);
+      expect(input().value).toBe("");
     });
   });
 

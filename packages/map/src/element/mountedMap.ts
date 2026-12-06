@@ -604,6 +604,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       before: live.polite,
       readCommands: inputs.readCommands,
       focusMap: () => drawnMap?.focusMap(),
+      searchFor: tools.has("search") ? controller.searchFor : undefined,
       messages,
     });
     refresh();

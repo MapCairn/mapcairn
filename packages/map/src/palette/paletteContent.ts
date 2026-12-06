@@ -20,11 +20,17 @@ export interface PaletteContent {
   readonly runFailed: string;
 }
 
-/** The dialog's words from `messages`. */
-export function paletteContent(messages: MessageCatalogue): PaletteContent {
+/** The dialog's words from `messages`. The field says "place" only when a Search row can follow its text (`withSearch`). */
+export function paletteContent(
+  messages: MessageCatalogue,
+  withSearch: boolean,
+): PaletteContent {
   return {
     title: messages.t("palette.title", {}),
-    inputLabel: messages.t("palette.input.label", {}),
+    inputLabel: messages.t(
+      withSearch ? "palette.input.label" : "palette.input.labelCommands",
+      {},
+    ),
     close: messages.t("chrome.sheet.close", {}),
     noResults: messages.t("announce.noResults", {}),
     runFailed: messages.t("palette.runFailed", {}),

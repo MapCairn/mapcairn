@@ -704,7 +704,21 @@ export type MessageKey =
   | "keyHelp.draw.escape"
   | "palette.title"
   | "palette.input.label"
+  | "palette.input.labelCommands"
   | "palette.runFailed"
+  | "palette.group.tools"
+  | "palette.group.places"
+  | "palette.open.layers"
+  | "palette.open.directions"
+  | "palette.open.draw"
+  | "palette.open.settings"
+  | "palette.layer.on"
+  | "palette.layer.off"
+  | "palette.detail.current"
+  | "palette.unavailable.location"
+  | "palette.unavailable.layer"
+  | "palette.search"
+  | "palette.alreadyOpen"
   | "host.map.keyInstruction"
   | "host.notes.privacy"
   | "host.notes.pinLookup"
@@ -1148,6 +1162,8 @@ interface MessageParamOverrides {
   readonly "layers.usesCost": { readonly cost: string };
   readonly "layers.keyFor": { readonly name: string };
   readonly "layers.details.label": { readonly name: string };
+  readonly "palette.search": { readonly query: string };
+  readonly "palette.alreadyOpen": { readonly section: string };
   readonly "layers.status.updated": {
     readonly time: string;
     readonly count: number;

@@ -472,6 +472,8 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
           suggestionProvider: inputs.suggestionProvider,
           focus: inputs.focus,
           onSelect: showPick,
+          request: inputs.state.searchRequest,
+          onRequestTaken: controller.searchTaken,
           onFocus: controller.searchFocused,
           onBlur: controller.searchBlurred,
         }

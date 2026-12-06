@@ -40,6 +40,7 @@ import {
   rowIdsOf,
   stepActiveId,
 } from "./paletteRows";
+import { SEARCH_ROW_ID, type SearchRow, searchRowOf } from "./paletteSearch";
 
 /** How long the query must stay as it is before the count of rows is announced. */
 export const PALETTE_ANNOUNCE_DELAY_MS = 500;
@@ -133,6 +134,12 @@ export class PaletteElement extends PrivateElement {
   readCommands: () => readonly PaletteCommand[] = () => [];
   /** Puts focus on the map, for when the control the dialog was opened from has gone. */
   focusMap: () => void = () => {};
+  /**
+   * Hands text to the search box, which searches for it. Without it the dialog
+   * has no Search row. The dialog calls it only when the row is chosen, so
+   * typing sends nothing.
+   */
+  searchFor: ((text: string) => void) | undefined = undefined;
 
   readonly #id = `${this.localName}-${++palettes}`;
   #shown = false;
@@ -149,7 +156,10 @@ export class PaletteElement extends PrivateElement {
   #opener: HTMLElement | undefined = undefined;
   #pending: Pending | undefined = undefined;
   #composing = false;
-  #scrollActive = false;
+  /** The row last scrolled into view, so a row is scrolled to when it becomes active and not on every draw. */
+  #scrolledId: string | undefined = undefined;
+  /** The id of the command whose row the last draw made active. */
+  #drawnActiveId: string | undefined = undefined;
   #announceTimer: ReturnType<typeof setTimeout> | undefined = undefined;
 
   /** Whether the dialog is showing. */
@@ -209,6 +219,7 @@ export class PaletteElement extends PrivateElement {
   protected override render(): unknown {
     const { content } = this;
     const { groups, ids, activeId } = this.#view();
+    this.#drawnActiveId = activeId;
     const labelId = `${this.#id}-title`;
     const listboxId = `${this.#id}-listbox`;
     const optionId = (id: string) => `${this.#id}-option-${ids.indexOf(id)}`;
@@ -262,6 +273,7 @@ export class PaletteElement extends PrivateElement {
         <div
           id=${listboxId}
           role="listbox"
+          tabindex="-1"
           aria-label=${content.inputLabel}
           class=${listboxClass}
           data-testid="palette-list"
@@ -281,15 +293,12 @@ export class PaletteElement extends PrivateElement {
 
   protected override updated(): void {
     this.#drawRegions();
-    if (!this.#scrollActive) {
+    const active = this.querySelector('[role="option"][aria-selected="true"]');
+    if (active === null || this.#drawnActiveId === this.#scrolledId) {
       return;
     }
-    this.#scrollActive = false;
-    this.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView(
-      {
-        block: "nearest",
-      },
-    );
+    this.#scrolledId = this.#drawnActiveId;
+    active.scrollIntoView({ block: "nearest" });
   }
 
   #groupTemplate(
@@ -316,7 +325,7 @@ export class PaletteElement extends PrivateElement {
             ? html`<span class=${reasonClass}>${row.reason}</span>`
             : nothing
         }</span>${
-          row.detail === undefined
+          row.detail === undefined || disabled
             ? nothing
             : html`<span class=${detail}><bdi>${row.detail}</bdi></span>`
         }</div>`;
@@ -334,10 +343,30 @@ export class PaletteElement extends PrivateElement {
 
   #view(): View {
     const groups = this.#shown
-      ? paletteGroupsOf(this.readCommands(), this.messages, this.#query)
+      ? paletteGroupsOf(
+          this.readCommands(),
+          this.messages,
+          this.#query,
+          this.#searchRow(),
+        )
       : [];
-    const ids = rowIdsOf(groups);
-    return { groups, ids, activeId: activeIdAfter(this.#activeId, ids) };
+    return {
+      groups,
+      ids: rowIdsOf(groups),
+      activeId: activeIdAfter(this.#activeId, groups),
+    };
+  }
+
+  /** The row that hands the field's text to the search box, if there is one for it. */
+  #searchRow(): SearchRow | undefined {
+    return searchRowOf(this.#query, this.messages, this.searchFor);
+  }
+
+  /** The command a row stands for now: a registered one, or the Search row. */
+  #commandOf(id: string): PaletteCommand | undefined {
+    return id === SEARCH_ROW_ID
+      ? this.#searchRow()?.command
+      : this.readCommands().find((entry) => entry.id === id);
   }
 
   /** Shows the modal with focus in the field, and the list drawn. */
@@ -368,7 +397,10 @@ export class PaletteElement extends PrivateElement {
     this.#announceTimer = setTimeout(() => {
       this.#announceTimer = undefined;
       this.#announcer.announce(
-        paletteCountText(this.messages, this.#view().ids.length),
+        paletteCountText(
+          this.messages,
+          this.#view().ids.filter((id) => id !== SEARCH_ROW_ID).length,
+        ),
       );
     }, PALETTE_ANNOUNCE_DELAY_MS);
   }
@@ -398,7 +430,7 @@ export class PaletteElement extends PrivateElement {
    * command runs after its `close` event.
    */
   #runRow(id: string): void {
-    const command = this.readCommands().find((entry) => entry.id === id);
+    const command = this.#commandOf(id);
     if (command === undefined) {
       this.#say(this.content.noResults);
       this.requestUpdate();
@@ -459,6 +491,7 @@ export class PaletteElement extends PrivateElement {
     this.#shown = false;
     this.#query = "";
     this.#activeId = undefined;
+    this.#scrolledId = undefined;
     this.#failed = false;
     this.#resetAnnouncing();
     this.#restoreFocus();
@@ -539,7 +572,6 @@ export class PaletteElement extends PrivateElement {
   ): void {
     event.preventDefault();
     this.#activeId = next(this.#view());
-    this.#scrollActive = true;
     this.requestUpdate();
   }
 

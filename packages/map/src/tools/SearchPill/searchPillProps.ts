@@ -8,6 +8,7 @@ import type {
   SuggestionProvider,
 } from "@mapcairn/core";
 import type { FocusTargets } from "../../chrome/focusTargets";
+import type { SearchRequest } from "../../controller/searchRequest";
 import type { Announce } from "../../ui/LiveRegion";
 import type { SearchPillContent } from "./searchPillContent";
 
@@ -55,6 +56,14 @@ export interface SearchPillProps {
    * person is, so its privacy text must say so.
    */
   readonly getBias?: () => Bounds | undefined;
+  /**
+   * A request from outside the box to search for some text. The pill takes
+   * focus, sets its text and submits, exactly as Enter in the box does, then
+   * calls `onRequestTaken` with the request's id. It acts on each request once.
+   */
+  readonly request?: SearchRequest | null;
+  /** Called with the id of a request the pill has taken, so its holder lets it go. */
+  readonly onRequestTaken?: (id: number) => void;
   /** Called when the input gains focus, for example to open the search surface. */
   readonly onFocus?: () => void;
   /** Called when the input loses focus, for example to close the search surface. */

@@ -47,7 +47,7 @@ async function made(commands: readonly PaletteCommand[]): Promise<Made> {
     focusMap: vi.fn<() => void>(),
     commands,
   };
-  result.element.content = paletteContent(ENGLISH_MESSAGES);
+  result.element.content = paletteContent(ENGLISH_MESSAGES, true);
   result.element.messages = ENGLISH_MESSAGES;
   result.element.readCommands = () => result.commands;
   result.element.focusMap = result.focusMap;
@@ -129,6 +129,15 @@ describe("opening the dialog", () => {
       screen.getByRole("combobox", { name: "Find a place or a command" }),
     ).toBe(document.activeElement);
     expect(palette.element.isOpen).toBe(true);
+  });
+
+  it("keeps the list out of the tab order, so a list long enough to scroll is not a stop of its own", async () => {
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+
+    expect(screen.getByTestId("palette-list").getAttribute("tabindex")).toBe(
+      "-1",
+    );
   });
 
   it("lists the commands in groups named by their titles, with the first row active", async () => {
