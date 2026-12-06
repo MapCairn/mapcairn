@@ -215,7 +215,7 @@ test("the Language setting switches to Afrikaans and back, and is remembered", a
 });
 
 test.describe("when the Afrikaans messages fail to load", () => {
-  const AFRIKAANS_CHUNK = "**/assets/js/af-*.js";
+  const AFRIKAANS_CHUNK = "**/assets/js/afCatalogue-*.js";
 
   /** Fails the first request for the Afrikaans module and lets later ones through. */
   async function failAfrikaansOnce(page: Page): Promise<void> {
