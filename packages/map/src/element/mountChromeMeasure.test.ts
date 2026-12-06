@@ -12,6 +12,7 @@ import {
   FakeLayerSource,
   type FakeMapAdapter,
   FakeRoutingProvider,
+  formatLatLng,
   SAMPLE_ALERT_LAYER,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -143,6 +144,11 @@ async function sizedMap(
   const observed = stubResizeObserver();
   const tools = harness();
   const element = container();
+  // The fake engine takes its size from the element it is drawn in, and the
+  // page has no layout, so every element not mocked on its own is that size.
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, box.width, box.height),
+  );
   const handle = mountOn(element, tools, options);
   await drawn(handle);
   const root = await vi.waitFor(() => {
@@ -369,5 +375,138 @@ describe("a mounted map whose container is moved in the page", () => {
     mockRect(root, { left: 0, top: 0, ...DESKTOP });
     observed.trigger();
     await vi.waitFor(() => expect(root.dataset.layout).toBe("panel"));
+  });
+});
+
+const mapHost = (element: HTMLElement) => find(element, "[data-map-host]");
+
+/** A long press, as the right button makes at once, at a pixel of the map. */
+async function pressAt(element: HTMLElement, x: number, y: number) {
+  (await mapHost(element)).dispatchEvent(
+    new MouseEvent("contextmenu", {
+      clientX: x,
+      clientY: y,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+}
+
+async function pressDropKey(element: HTMLElement) {
+  (await mapHost(element)).dispatchEvent(
+    new KeyboardEvent("keydown", { key: "p", bubbles: true, cancelable: true }),
+  );
+}
+
+const coordinates = async (element: HTMLElement) =>
+  (await find(element, '[data-testid="pin-coordinates"]')).textContent;
+
+/** A map with the pin tool in `chrome`, whose engine holds the chrome's size. */
+async function pinMap(chrome: ChromeCase) {
+  document.documentElement.dir = chrome.direction;
+  if (chrome.layout === "panel") {
+    stubPanelBox(chrome.direction);
+  }
+  const map = await sizedMap(chrome.box, {
+    tools: ["map-options", "measure"],
+  });
+  await vi.waitFor(() => expect(map.root.dataset.layout).toBe(chrome.layout));
+  // The engine is wired to the interface once Zoom in reaches it.
+  const zoomIn = vi.spyOn(map.adapter, "zoomIn").mockImplementation(() => {});
+  await vi.waitFor(async () => {
+    (await button(map.element, "Zoom in")).click();
+    expect(zoomIn).toHaveBeenCalled();
+  });
+  // Close enough in that no place on screen is also a world's width away.
+  map.adapter.setView({ zoom: 8 });
+  const free = freeCentre(geometryOf(chrome)) as { x: number; y: number };
+  return { ...map, free };
+}
+
+describe.each(CASES)("a pin on a mounted map in $name", (chrome) => {
+  it("is dropped by the sheet's button at the middle of what the chrome leaves free, and the map stays put", async () => {
+    const map = await pinMap(chrome);
+    (await button(map.element, "Map options")).click();
+    const drop = await find(map.element, '[data-testid="drop-pin-button"]');
+    // The panel publishes its edge once it has drawn.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const before = map.adapter.getView().center;
+    const target = map.adapter.unproject(map.free);
+
+    drop.click();
+
+    expect(await coordinates(map.element)).toContain(formatLatLng(target));
+    expect(map.adapter.getView().center).toEqual(before);
+  });
+
+  it("is dropped by P at the centre of a map nothing covers", async () => {
+    const map = await pinMap(chrome);
+    const centre = map.adapter.getView().center;
+
+    await pressDropKey(map.element);
+
+    expect(await coordinates(map.element)).toContain(formatLatLng(centre));
+  });
+});
+
+describe("a pin under the sheet it opens", () => {
+  const [phone, desktop] = CASES as [ChromeCase, ChromeCase];
+
+  it("is brought into the free part of a phone's map after P", async () => {
+    const map = await pinMap(phone);
+    const centre = map.adapter.getView().center;
+
+    await pressDropKey(map.element);
+
+    await vi.waitFor(() => {
+      expect(map.adapter.project(centre).y).toBeCloseTo(map.free.y, 3);
+    });
+  });
+
+  it("is brought into the free part of a phone's map after a long press low down", async () => {
+    const map = await pinMap(phone);
+    const pressed = map.adapter.unproject({ x: 100, y: 700 });
+
+    await pressAt(map.element, 100, 700);
+
+    await vi.waitFor(() => {
+      expect(map.adapter.project(pressed).y).toBeCloseTo(map.free.y, 3);
+    });
+  });
+
+  it("leaves the map where it is after a long press that stays in view", async () => {
+    const map = await pinMap(phone);
+    const before = map.adapter.getView().center;
+
+    await pressAt(map.element, 150, 200);
+    await find(map.element, '[data-testid="pin-card"]');
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    expect(map.adapter.getView().center).toEqual(before);
+  });
+
+  it("waits for the side panel to say where it ends, then brings the pin clear of it", async () => {
+    const map = await pinMap(desktop);
+    const pressed = map.adapter.unproject({ x: 100, y: 300 });
+
+    await pressAt(map.element, 100, 300);
+
+    await vi.waitFor(() => {
+      expect(map.adapter.project(pressed).x).toBeCloseTo(map.free.x, 3);
+    });
+  });
+
+  it("moves the map once for each pin, so a person can pan away from it", async () => {
+    const map = await pinMap(phone);
+    await pressAt(map.element, 100, 700);
+    await find(map.element, '[data-testid="pin-card"]');
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    map.adapter.panBy(0, -300);
+    const panned = map.adapter.getView().center;
+    map.observed.trigger();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    expect(map.adapter.getView().center).toEqual(panned);
   });
 });

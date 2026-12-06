@@ -227,7 +227,7 @@ describe("Try again after the connection comes back", () => {
 });
 
 describe("the tile error on a mounted map", () => {
-  it("is shown as an alert with Retry, which draws the basemap again, and goes when dismissed", async () => {
+  it("is shown as an alert with Try again, which draws the basemap again, and goes when dismissed", async () => {
     const { element, adapter } = await mounted();
     expect(banner(element, "tile-error")).toBeNull();
     adapter.simulateTileError();
@@ -241,7 +241,7 @@ describe("the tile error on a mounted map", () => {
     expect(announcer(element, "polite")).toBe("");
     expect(announcer(element, "assertive")).toBe("");
     const before = vi.mocked(adapter.setBasemap).mock.calls.length;
-    action(error, "Retry").click();
+    action(error, "Try again").click();
     expect(vi.mocked(adapter.setBasemap).mock.calls.length).toBeGreaterThan(
       before,
     );
@@ -335,17 +335,14 @@ describe("the banners in the bottom centre, together", () => {
     watch: () => () => {},
   } as unknown as LocationProvider;
 
-  /** Mounts a map whose Locate me has failed. Its error is the one with Try again; the tile error has Retry, the offline notice neither. */
+  /** Mounts a map whose Locate me has failed. Both its error and the tile error offer Try again, so they are told apart by test id. */
   async function withLocateError() {
     const built = await mounted({
       tools: ["locate"],
       services: { location: failingLocation },
     });
     (await findButton(built.element, "Locate me")).click();
-    const locateError = () =>
-      [...built.element.querySelectorAll("button")].some(
-        ({ textContent }) => textContent === "Try again",
-      );
+    const locateError = () => banner(built.element, "locate-error") !== null;
     await vi.waitFor(() => expect(locateError()).toBe(true));
     const dismissed = () =>
       built.element

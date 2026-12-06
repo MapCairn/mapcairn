@@ -11,6 +11,7 @@ export function createReaderLink() {
   let connected: MapReader | undefined;
   const reader: MapReader = {
     announce: (message, options) => connected?.announce(message, options),
+    freeCentre: () => connected?.freeCentre() ?? null,
     identification: {
       drawnAt: (point) => connected?.identification.drawnAt(point) ?? 0,
       openDrawnAtCentre: () =>

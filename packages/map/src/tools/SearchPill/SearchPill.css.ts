@@ -168,6 +168,9 @@ export const message = style({
   color: tokens.color.text,
 });
 
+/* The words give way, so a button beside them keeps its own on one line. */
+globalStyle(`${message} > button`, { flexShrink: 0 });
+
 globalStyle(`${listbox} + ${message}`, {
   borderBlockStart: `1px solid ${tokens.color.hairline}`,
 });

@@ -17,8 +17,14 @@ describe("searchPillContent", () => {
       results: "Search results",
       searching: "Searching...",
       nothingMatched: "Nothing matched that search.",
-      unavailable: "Search is unavailable right now. Please try again.",
-      retry: "Retry",
+      errors: {
+        offline:
+          "You appear to be offline. Check your connection and try again.",
+        "rate-limited":
+          "Too many searches in a short time. Wait a moment and try again.",
+        failed: "Search did not work. Try again in a moment.",
+      },
+      retry: "Try again",
     });
   });
 
@@ -28,6 +34,7 @@ describe("searchPillContent", () => {
       overrides: {
         "tools.search.places": "Soek plekke",
         "tools.search.retry": "Probeer weer",
+        "error.search.offline": "Jy is aflyn.",
       },
     });
 
@@ -35,6 +42,7 @@ describe("searchPillContent", () => {
 
     expect(content.places).toBe("Soek plekke");
     expect(content.retry).toBe("Probeer weer");
+    expect(content.errors.offline).toBe("Jy is aflyn.");
     expect(messages.calls.map((call) => call.key)).toEqual(
       expect.arrayContaining([
         "tools.search.places",
@@ -44,7 +52,9 @@ describe("searchPillContent", () => {
         "tools.search.results",
         "tools.search.searching",
         "tools.search.nothingMatched",
-        "tools.search.unavailable",
+        "error.search.offline",
+        "error.search.rate-limited",
+        "error.search.failed",
         "tools.search.retry",
       ]),
     );

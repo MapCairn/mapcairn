@@ -95,11 +95,48 @@ test.describe("locate me", () => {
     );
   });
 
-  test("Try again recovers, and the banner can be dismissed", async ({
+  test("offers no Try again for a blocked permission", async ({
     page,
     mapPage,
   }) => {
     await scriptGeolocation(page, { outcome: "denied" });
+    await mapPage.goto();
+    await mapPage.locateButton.click();
+    await expect(mapPage.locateError).toBeVisible();
+    await expect(
+      mapPage.locateError.getByRole("button", { name: "Try again" }),
+    ).toHaveCount(0);
+  });
+
+  test("says that a slow request is waiting, and Dismiss cancels it", async ({
+    page,
+    mapPage,
+  }) => {
+    await scriptGeolocation(page, {
+      outcome: "fix",
+      lat: 1,
+      lng: 1,
+      accuracyMetres: 10,
+      delayMs: 4_000,
+    });
+    await mapPage.goto();
+    await mapPage.locateButton.click();
+
+    const line = page.getByTestId("locate-status");
+    await expect(line.getByRole("status")).toHaveText(
+      "Finding your location...",
+    );
+    await line.getByRole("button", { name: "Dismiss" }).click();
+    await expect(line).toHaveCount(0);
+    await expect(mapPage.locateButton).not.toHaveAttribute("aria-busy", "true");
+    await expect(mapPage.accuracyCircle).toHaveCount(0);
+  });
+
+  test("Try again recovers, and the banner can be dismissed", async ({
+    page,
+    mapPage,
+  }) => {
+    await scriptGeolocation(page, { outcome: "unavailable" });
     await mapPage.goto();
     await mapPage.locateButton.click();
     await expect(mapPage.locateError).toBeVisible();

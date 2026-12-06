@@ -15,8 +15,14 @@ describe("placeSearchContent", () => {
       placeholder: "Search for a place",
       submit: "Search",
       nothingMatched: "Nothing matched that search.",
-      unavailable: "Search is unavailable right now. Please try again.",
-      retry: "Retry",
+      errors: {
+        offline:
+          "You appear to be offline. Check your connection and try again.",
+        "rate-limited":
+          "Too many searches in a short time. Wait a moment and try again.",
+        failed: "Search did not work. Try again in a moment.",
+      },
+      retry: "Try again",
       placesFound: "Places found",
     });
   });
@@ -27,6 +33,7 @@ describe("placeSearchContent", () => {
       overrides: {
         "tools.directions.searchHeading": "Soek 'n plek",
         "tools.search.retry": "Probeer weer",
+        "error.search.offline": "Jy is aflyn.",
       },
     });
 
@@ -34,6 +41,7 @@ describe("placeSearchContent", () => {
 
     expect(content.heading).toBe("Soek 'n plek");
     expect(content.retry).toBe("Probeer weer");
+    expect(content.errors.offline).toBe("Jy is aflyn.");
     expect(messages.calls.map((call) => call.key)).toEqual(
       expect.arrayContaining([
         "tools.directions.searchHeading",
@@ -42,7 +50,9 @@ describe("placeSearchContent", () => {
         "tools.directions.searchPlaceholder",
         "tools.search.label",
         "tools.search.nothingMatched",
-        "tools.search.unavailable",
+        "error.search.offline",
+        "error.search.rate-limited",
+        "error.search.failed",
         "tools.search.retry",
         "tools.directions.placesFound",
       ]),

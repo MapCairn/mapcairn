@@ -99,6 +99,7 @@ function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
     direction: "ltr",
     ids: { sheet: "sheet-1", credits: "credits-1", key: "key-1" },
     lookingUp: false,
+    findingLocation: false,
     tour: NO_TOUR,
     onNoticeAction: vi.fn(),
     zoomBy: vi.fn(),
