@@ -253,7 +253,7 @@ describe("LayersSectionElement", () => {
       const intro = get("sheet-section-layers").querySelector(
         "p",
       ) as HTMLElement;
-      expect(intro).toHaveTextContent("Open data from public providers");
+      expect(intro).toHaveTextContent("Layers load from public providers");
       expect(
         turnOff.compareDocumentPosition(intro) &
           Node.DOCUMENT_POSITION_FOLLOWING,
@@ -450,7 +450,7 @@ describe("LayersSectionElement", () => {
       await update(element, { layers: { ...layers } });
       expect(itemElement("sample-rain").view).not.toBe(first);
       expect(get("sheet-section-layers")).toHaveTextContent(
-        "Newest available: 06:30 UTC",
+        "Newest: 06:30 UTC",
       );
     });
 

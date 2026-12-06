@@ -189,9 +189,7 @@ test.describe("the privacy page in Afrikaans", () => {
   }) => {
     await mapPage.goto();
     await mapPage.openSettings();
-    await page
-      .getByRole("link", { name: "Lees die privaatheidsbeleid" })
-      .click();
+    await page.getByRole("link", { name: "Privaatheidsbeleid" }).click();
     await expect(page).toHaveURL(/\/privacy$/);
     await expect(
       page.getByRole("heading", { level: 1, name: "Privaatheidsbeleid" }),

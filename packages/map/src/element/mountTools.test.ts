@@ -141,7 +141,7 @@ describe("the search tool", () => {
     enter(input);
     await vi.waitFor(() =>
       expect(element.textContent).toContain(
-        "You appear to be offline. Check your connection and try again.",
+        "You seem to be offline. Check your connection.",
       ),
     );
   });
@@ -267,9 +267,7 @@ describe("the locate tool", () => {
         [...element.querySelectorAll('[role="alert"]')].map(
           (node) => node.textContent,
         ),
-      ).toContainEqual(
-        expect.stringContaining("Your location is not available right now"),
-      ),
+      ).toContainEqual(expect.stringContaining("Location unavailable")),
     );
     expect(
       element.querySelector('[data-testid="locate-error"]'),
@@ -296,7 +294,7 @@ describe("the locate tool", () => {
     (await button(element, "Locate me")).click();
     const error = await vi.waitFor(() => {
       const found = element.querySelector('[data-testid="locate-error"]');
-      expect(found?.textContent).toContain("Location access is blocked");
+      expect(found?.textContent).toContain("Location is blocked");
       return found as Element;
     });
     expect(
@@ -574,7 +572,7 @@ describe("the sheet", () => {
       expect(element.textContent).toContain(String(SAMPLE_TILE_LAYER.name)),
     );
     expect(element.textContent).not.toContain(
-      "Open data from public providers",
+      "Layers load from public providers",
     );
   });
 
@@ -739,7 +737,7 @@ describe("Settings and Help on a mounted map", () => {
 
   it("shows no privacy link or reference to a policy the page does not have", async () => {
     const element = await openSettings(["settings"]);
-    expect(element.textContent).not.toContain("Read the privacy policy");
+    expect(element.textContent).not.toContain("Privacy policy");
     expect(element.querySelector('a[href="/privacy"]')).toBeNull();
     expect(element.textContent).not.toContain("privacy policy");
   });
