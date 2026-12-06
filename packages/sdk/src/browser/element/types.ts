@@ -5,6 +5,7 @@ import type {
   LatLng,
   MapEngineError,
   MapFeatureTap,
+  PaletteSource,
   SearchResult,
   ViewState,
 } from "@mapcairn/core";
@@ -181,6 +182,23 @@ export interface MapCairnMapElement extends HTMLElement {
    * as `mapcairn-error`. See `MapHandle.showResult`.
    */
   showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
+  /**
+   * Adds commands to the command palette, which `openPalette()` shows. The
+   * source is a function the palette calls each time it opens and again just
+   * before it runs a command. A command of yours beats one of the SDK's with
+   * the same `id`, and returning `false` from its `enabledWhen` hides that one.
+   * Returns a function that removes the source; calling it again does nothing.
+   * The element holds the registry from its construction, so this works before
+   * the map is drawn, and the source stays across redraws until it is removed.
+   * See `MapHandle.registerCommands`.
+   */
+  registerCommands(source: PaletteSource): () => void;
+  /**
+   * Shows the command palette. Does nothing while the element has no map.
+   * Nothing opens it for the person yet: a page calls this from its own
+   * control. See `MapHandle.openPalette`.
+   */
+  openPalette(): void;
 
   /** Listens for one of the element's events, typed by its name. */
   addEventListener<K extends keyof MapCairnMapEventMap>(

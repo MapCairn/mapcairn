@@ -23,6 +23,7 @@ export interface PrivateElementTags {
   readonly layersSection: string;
   readonly mapKey: string;
   readonly overlays: string;
+  readonly palette: string;
   readonly pin: string;
   readonly pinCard: string;
   readonly placeSearch: string;

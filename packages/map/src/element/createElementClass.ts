@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type {
-  LatLng,
-  MessageStore,
-  SearchResult,
-  Services,
-  ThemeChoice,
-  ViewState,
+import {
+  createPaletteRegistry,
+  type LatLng,
+  type MessageStore,
+  type PaletteSource,
+  type SearchResult,
+  type Services,
+  type ThemeChoice,
+  type ViewState,
 } from "@mapcairn/core";
 import type {
   ElementDrawing,
@@ -172,6 +174,8 @@ export function createElementClass(
     #scheduled = false;
     #remount = false;
     readonly #brand: HTMLElement;
+    /** The command palette's registry, made once so a page can register before the map is drawn and keep its commands across redraws. */
+    readonly #commands = createPaletteRegistry();
     /** The layer store the page holds: it reads whichever map is drawn, so it outlives each one. */
     readonly #layersState: MapStore<MapLayersState> = {
       getState: () => this.#handle?.layersState.getState() ?? NO_LAYERS,
@@ -364,6 +368,14 @@ export function createElementClass(
 
     showResult(result: Pick<SearchResult, "centre" | "bounds">) {
       this.#report(() => this.#handle?.showResult(result));
+    }
+
+    registerCommands(source: PaletteSource) {
+      return this.#commands.register("host", source);
+    }
+
+    openPalette() {
+      this.#handle?.openPalette();
     }
 
     /** Tells the layer store's listeners when what it reads is another state than they last heard of. */
@@ -610,6 +622,7 @@ export function createElementClass(
       this.#report(() => {
         this.#handle = drawing.mount(this, this.#options(), {
           brand: this.#brand,
+          commands: this.#commands,
         });
         this.#pending = {};
         this.#pendingBasemap = undefined;

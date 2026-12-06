@@ -834,6 +834,9 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.draw.undo": "Undo; add Shift to redo",
   "keyHelp.draw.escape":
     "Step back: leave a point, cancel the shape, then close drawing",
+  "palette.title": "Commands",
+  "palette.input.label": "Find a place or a command",
+  "palette.runFailed": "That command could not run.",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":
     "MapCairn has no accounts, sets no cookies and counts page views without tracking you. Map tiles for the area on screen come from the map provider you choose. As you type in search, the text goes to komoot's Photon service for suggestions. Enter or Search sends it to OpenStreetMap's Nominatim service, and Look up address sends a pin's position, to about 11 m, there too, both with this site's address as the referrer. A search that reads as coordinates is sent to neither. Data layers contact their providers only while on. Your settings stay on this device.",

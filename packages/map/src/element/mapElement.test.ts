@@ -1071,8 +1071,10 @@ describe("the page structure and the brand container", () => {
     element.setAttribute("label", "Other");
     await settle();
     expect(test.mountFn).toHaveBeenCalledTimes(2);
-    expect(test.mountFn.mock.calls[0]?.[2]).toEqual({ brand });
-    expect(test.mountFn.mock.calls[1]?.[2]).toEqual({ brand });
+    const [first, second] = test.mountFn.mock.calls.map((call) => call[2]);
+    expect(first).toEqual({ brand, commands: expect.anything() });
+    expect(second).toEqual({ brand, commands: expect.anything() });
+    expect(second?.commands).toBe(first?.commands);
     expect(element.brand).toBe(brand);
     expect(brand.textContent).toBe("Depots");
   });

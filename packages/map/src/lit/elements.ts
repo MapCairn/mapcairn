@@ -22,6 +22,7 @@ import { defineLayersSection } from "../layers/LayersSectionElement";
 import { defineMapKey } from "../layers/MapKeyElement";
 import { defineSaveFeatures } from "../layers/SaveFeaturesElement";
 import { defineTurnOffRow } from "../layers/TurnOffRowElement";
+import { definePalette } from "../palette/PaletteElement";
 import { defineBasemapPicker } from "../panels/BasemapPicker/BasemapPickerElement";
 import { defineExportSection } from "../panels/ExportSection/ExportSectionElement";
 import { defineHelpSection } from "../panels/HelpSection/HelpSectionElement";
@@ -66,6 +67,7 @@ export function definePrivateElements(): PrivateElementTags {
     layersSection: defineLayersSection(),
     mapKey: defineMapKey(),
     overlays: defineOverlays(),
+    palette: definePalette(),
     pin: definePinSection(),
     pinCard: definePinCard(),
     placeSearch: definePlaceSearch(),

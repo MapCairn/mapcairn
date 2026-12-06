@@ -1,0 +1,560 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import {
+  type MessageCatalogue,
+  type PaletteCommand,
+  resolveText,
+} from "@mapcairn/core";
+import { html, nothing, type PropertyDeclarations } from "lit";
+import { X_ICON } from "../lit/icons.generated";
+import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
+import { buttonTemplate } from "../ui/Button/buttonTemplate";
+import { createLiveAnnouncer } from "../ui/LiveRegion/liveAnnouncer";
+import {
+  createLiveRegions,
+  type LiveRegions,
+} from "../ui/LiveRegion/liveRegions";
+import { surface } from "../ui/Surface/Surface.css";
+import {
+  backdrop,
+  closeButton,
+  detail,
+  dialog as dialogClass,
+  field as fieldClass,
+  group as groupClass,
+  groupTitle,
+  listbox as listboxClass,
+  message,
+  option as optionClass,
+  optionText,
+  panel,
+  reason as reasonClass,
+  title as titleClass,
+} from "./Palette.css";
+import { type PaletteContent, paletteCountText } from "./paletteContent";
+import {
+  activeIdAfter,
+  type PaletteGroupView,
+  pageActiveId,
+  paletteGroupsOf,
+  rowIdsOf,
+  stepActiveId,
+} from "./paletteRows";
+
+/** How long the query must stay as it is before the count of rows is announced. */
+export const PALETTE_ANNOUNCE_DELAY_MS = 500;
+
+/** How many rows Page Up and Page Down move the active row by. */
+export const PALETTE_PAGE_ROWS = 6;
+
+/** The key code a browser reports for a key that an input method is handling. */
+const COMPOSITION_KEY_CODE = 229;
+
+let palettes = 0;
+
+/** What the next draw shows, read from the registry and the element's own state. */
+interface View {
+  readonly groups: readonly PaletteGroupView[];
+  /** The ids of every row, in display order. */
+  readonly ids: readonly string[];
+  /** The active row's id, or undefined with no rows. */
+  readonly activeId: string | undefined;
+}
+
+/** A command a person chose, which runs once the dialog has closed. */
+interface Pending {
+  readonly command: PaletteCommand;
+  /** The text in the field when it was chosen, which a failure puts back. */
+  readonly query: string;
+}
+
+/** The control that has focus now, or undefined when nothing but the page does. */
+function focusedControl(doc: Document): HTMLElement | undefined {
+  const active = doc.activeElement;
+  return active instanceof HTMLElement && active !== doc.body
+    ? active
+    : undefined;
+}
+
+/**
+ * Keeps the pointer from moving focus off the field when it presses a row, so
+ * the caret stays and the list stays as it is.
+ */
+function keepFocus(event: MouseEvent): void {
+  if (
+    event.target instanceof Element &&
+    event.target.closest("[role='option']") !== null
+  ) {
+    event.preventDefault();
+  }
+}
+
+/**
+ * The command palette: a native `<dialog>` opened as a modal, a direct child of
+ * the map element and outside every chrome slot. It is a transparent box over
+ * the viewport that holds a scrim and the panel, which has a heading, a text
+ * field, a list of commands in groups and a Close button.
+ *
+ * The field is an ARIA combobox and the list its listbox, with the groups as
+ * `role="group"`. Options never take focus: the field keeps it and
+ * `aria-activedescendant` names the active option, which is kept by command id
+ * so rows that arrive later never move it. The element reads its commands
+ * from `readCommands` each time it opens, again as the map draws, and just
+ * before it runs one. It sends nothing and matches on the device.
+ *
+ * Keyboard: ArrowUp and ArrowDown move the active row, wrapping; PageUp and
+ * PageDown move by {@link PALETTE_PAGE_ROWS}; Home and End move the caret as in
+ * any field; Enter runs the active row; Escape closes the palette and nothing
+ * beneath it (it stops the key and closes the dialog itself). Tab stays in the
+ * dialog, because the page behind a modal dialog is inert. Keys pressed while
+ * an input method is composing are left to it.
+ *
+ * Choosing a command closes the dialog, returns focus to where it was (or to
+ * the map when that control has gone), and then runs the command, so a command
+ * that opens a surface leaves focus on that surface. A command that throws or
+ * rejects opens the dialog again with the query kept and a message. A row that
+ * cannot run is `aria-disabled`, shows its reason, and says it when chosen.
+ *
+ * The count of rows is said once the query has settled, in the dialog's own
+ * live regions (`createLiveRegions`): the rest of the page is inert while the dialog is
+ * open, and an inert live region is not spoken.
+ */
+export class PaletteElement extends PrivateElement {
+  static override properties: PropertyDeclarations = {
+    content: { attribute: false },
+    messages: { attribute: false },
+  };
+
+  /** Every fixed word of the dialog. */
+  declare content: PaletteContent;
+  /** The catalogue the rows and the count are worded with. */
+  declare messages: MessageCatalogue;
+  /** Reads the enabled commands, in display order, as the registry resolves them. */
+  readCommands: () => readonly PaletteCommand[] = () => [];
+  /** Puts focus on the map, for when the control the dialog was opened from has gone. */
+  focusMap: () => void = () => {};
+
+  readonly #id = `${this.localName}-${++palettes}`;
+  #shown = false;
+  #query = "";
+  #activeId: string | undefined = undefined;
+  #failed = false;
+  /**
+   * Speaks for the dialog. The page behind a modal dialog is inert and an
+   * inert live region is not spoken, so the dialog draws its own regions
+   * (`createLiveRegions`) inside itself, from an announcer of its own.
+   */
+  #announcer = createLiveAnnouncer();
+  #regions: LiveRegions | undefined = undefined;
+  #opener: HTMLElement | undefined = undefined;
+  #pending: Pending | undefined = undefined;
+  #composing = false;
+  #scrollActive = false;
+  #announceTimer: ReturnType<typeof setTimeout> | undefined = undefined;
+
+  /** Whether the dialog is showing. */
+  get isOpen(): boolean {
+    return this.#shown;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.ownerDocument.addEventListener("fullscreenchange", this.#onFullscreen);
+  }
+
+  /** Forgets the open state: a dialog that leaves the page is closed by it, with no `close` event. */
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.ownerDocument.removeEventListener(
+      "fullscreenchange",
+      this.#onFullscreen,
+    );
+    this.#stopAnnouncing();
+    this.#regions?.destroy();
+    this.#regions = undefined;
+    this.#shown = false;
+    this.#pending = undefined;
+    this.#opener = undefined;
+    this.#query = "";
+    this.#failed = false;
+  }
+
+  /**
+   * Shows the dialog as a modal with focus in the field. Does nothing while it
+   * is open or has not drawn. The caller (the mount, which is not Lit) draws
+   * the element first with `flush`.
+   */
+  open(): void {
+    const dialog = this.#dialog;
+    if (dialog === null || dialog.open) {
+      return;
+    }
+    this.#opener = focusedControl(this.ownerDocument);
+    this.#show();
+    this.#scheduleCount();
+  }
+
+  /** Closes the dialog and puts focus back. Does nothing while it is closed. */
+  close(): void {
+    this.#dialog?.close();
+  }
+
+  /** Draws again with what the registry says now, as when a layer has loaded. */
+  refresh(): void {
+    if (this.#shown) {
+      this.requestUpdate();
+    }
+  }
+
+  protected override render(): unknown {
+    const { content } = this;
+    const { groups, ids, activeId } = this.#view();
+    const labelId = `${this.#id}-title`;
+    const listboxId = `${this.#id}-listbox`;
+    const optionId = (id: string) => `${this.#id}-option-${ids.indexOf(id)}`;
+    return html`<dialog
+      class=${dialogClass}
+      aria-labelledby=${labelId}
+      data-testid="palette"
+      @close=${this.#onClose}
+      @keydown=${this.#onKeyDown}
+    >
+      <div
+        class=${backdrop}
+        data-testid="palette-backdrop"
+        @click=${() => this.close()}
+      ></div>
+      <div
+        class=${`${surface({ variant: "floating", radius: "control" })} ${panel}`}
+        @mousedown=${keepFocus}
+      >
+        <h2 id=${labelId} class=${titleClass}>${content.title}</h2>
+        <input
+          class=${fieldClass}
+          type="text"
+          role="combobox"
+          aria-label=${content.inputLabel}
+          aria-autocomplete="list"
+          aria-expanded=${String(ids.length > 0)}
+          aria-controls=${listboxId}
+          aria-activedescendant=${activeId === undefined ? nothing : optionId(activeId)}
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          placeholder=${content.inputLabel}
+          .value=${this.#query}
+          data-testid="palette-input"
+          @input=${this.#onInput}
+          @compositionstart=${() => {
+            this.#composing = true;
+          }}
+          @compositionend=${() => {
+            this.#composing = false;
+          }}
+        />
+        <p class=${message} ?hidden=${!this.#failed} data-testid="palette-failed">${content.runFailed}</p>
+        <p
+          class=${message}
+          ?hidden=${this.#failed || !this.#shown || ids.length > 0}
+          data-testid="palette-empty"
+        >${content.noResults}</p>
+        <div
+          id=${listboxId}
+          role="listbox"
+          aria-label=${content.inputLabel}
+          class=${listboxClass}
+          data-testid="palette-list"
+        >${groups.map((view, index) => this.#groupTemplate(view, index, activeId, optionId))}</div>
+        ${buttonTemplate({
+          variant: "quiet",
+          label: content.close,
+          icon: X_ICON,
+          className: closeButton,
+          testId: "palette-close",
+          onClick: () => this.close(),
+        })}
+        <div data-palette-live></div>
+      </div>
+    </dialog>`;
+  }
+
+  protected override updated(): void {
+    this.#drawRegions();
+    if (!this.#scrollActive) {
+      return;
+    }
+    this.#scrollActive = false;
+    this.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView(
+      {
+        block: "nearest",
+      },
+    );
+  }
+
+  #groupTemplate(
+    view: PaletteGroupView,
+    index: number,
+    activeId: string | undefined,
+    optionId: (id: string) => string,
+  ): unknown {
+    const headingId = `${this.#id}-group-${index}`;
+    return html`<div role="group" aria-labelledby=${headingId} class=${groupClass}>
+      <div id=${headingId} class=${groupTitle}><bdi>${view.title}</bdi></div>
+      ${view.rows.map((row) => {
+        const disabled = row.reason !== undefined;
+        return html`<div
+          id=${optionId(row.id)}
+          role="option"
+          aria-selected=${String(row.id === activeId)}
+          aria-disabled=${disabled ? "true" : nothing}
+          class=${optionClass}
+          data-testid="palette-option"
+          @click=${() => this.#runRow(row.id)}
+        ><span class=${optionText}><span><bdi>${row.title}</bdi></span>${
+          disabled
+            ? html`<span class=${reasonClass}>${row.reason}</span>`
+            : nothing
+        }</span>${
+          row.detail === undefined
+            ? nothing
+            : html`<span class=${detail}><bdi>${row.detail}</bdi></span>`
+        }</div>`;
+      })}
+    </div>`;
+  }
+
+  get #dialog(): HTMLDialogElement | null {
+    return this.querySelector("dialog");
+  }
+
+  get #field(): HTMLInputElement | null {
+    return this.querySelector("input");
+  }
+
+  #view(): View {
+    const groups = this.#shown
+      ? paletteGroupsOf(this.readCommands(), this.messages, this.#query)
+      : [];
+    const ids = rowIdsOf(groups);
+    return { groups, ids, activeId: activeIdAfter(this.#activeId, ids) };
+  }
+
+  /** Shows the modal with focus in the field, and the list drawn. */
+  #show(): void {
+    this.#shown = true;
+    this.#dialog?.showModal();
+    this.#field?.focus();
+    this.requestUpdate();
+  }
+
+  /** Draws the dialog's live regions once, in the node the template leaves for them. */
+  #drawRegions(): void {
+    const host = this.querySelector<HTMLElement>("[data-palette-live]");
+    if (host !== null && this.#regions === undefined) {
+      this.#regions = createLiveRegions(this.#announcer, host);
+    }
+  }
+
+  /** Says `text` politely in the dialog, instead of a count that is waiting. */
+  #say(text: string): void {
+    this.#stopAnnouncing();
+    this.#announcer.announce(text);
+  }
+
+  /** Says the count of rows once the query has stayed as it is for the delay. */
+  #scheduleCount(): void {
+    this.#stopAnnouncing();
+    this.#announceTimer = setTimeout(() => {
+      this.#announceTimer = undefined;
+      this.#announcer.announce(
+        paletteCountText(this.messages, this.#view().ids.length),
+      );
+    }, PALETTE_ANNOUNCE_DELAY_MS);
+  }
+
+  /**
+   * Starts the next opening with empty regions and an announcer that has said
+   * nothing, so a count is never dropped as a repeat of the last opening's and
+   * no old text is left in a region.
+   */
+  #resetAnnouncing(): void {
+    this.#announcer.dispose();
+    this.#regions?.destroy();
+    this.#regions = undefined;
+    this.#announcer = createLiveAnnouncer();
+  }
+
+  /** Drops the count that is waiting for the query to settle. */
+  #stopAnnouncing(): void {
+    clearTimeout(this.#announceTimer);
+    this.#announceTimer = undefined;
+  }
+
+  /**
+   * Runs the row, if it is still there and can run. The registry is read
+   * again: a command that has gone says "No results", and one that cannot run
+   * now says why, and neither runs. Otherwise the dialog closes, and the
+   * command runs after its `close` event.
+   */
+  #runRow(id: string): void {
+    const command = this.readCommands().find((entry) => entry.id === id);
+    if (command === undefined) {
+      this.#say(this.content.noResults);
+      this.requestUpdate();
+      return;
+    }
+    const unavailable = command.unavailableReason?.();
+    if (unavailable !== undefined) {
+      this.#say(resolveText(this.messages, unavailable));
+      this.requestUpdate();
+      return;
+    }
+    this.#pending = { command, query: this.#query };
+    this.close();
+  }
+
+  async #execute({ command, query }: Pending): Promise<void> {
+    try {
+      await command.run();
+    } catch (error) {
+      console.error(error);
+      this.#reopen(query);
+    }
+  }
+
+  /** Opens the dialog again after a command failed, with the query it had and a message. */
+  #reopen(query: string): void {
+    if (!this.isConnected || this.#dialog === null) {
+      return;
+    }
+    this.#opener = focusedControl(this.ownerDocument);
+    this.#query = query;
+    this.#failed = true;
+    this.#activeId = undefined;
+    this.#show();
+    // The regions are drawn by this update. Text that is in a region when it
+    // is inserted is not read out, so the message follows as a change to it.
+    void this.updateComplete.then(() => {
+      if (this.#shown) {
+        this.#say(this.content.runFailed);
+      }
+    });
+  }
+
+  /** Puts focus back where the dialog was opened from, else on the map. */
+  #restoreFocus(): void {
+    const opener = this.#opener;
+    this.#opener = undefined;
+    opener?.focus();
+    if (opener === undefined || this.ownerDocument.activeElement !== opener) {
+      this.focusMap();
+    }
+  }
+
+  readonly #onClose = (): void => {
+    const pending = this.#pending;
+    this.#pending = undefined;
+    this.#stopAnnouncing();
+    this.#shown = false;
+    this.#query = "";
+    this.#activeId = undefined;
+    this.#failed = false;
+    this.#resetAnnouncing();
+    this.#restoreFocus();
+    this.requestUpdate();
+    if (pending !== undefined) {
+      void this.#execute(pending);
+    }
+  };
+
+  readonly #onFullscreen = (): void => {
+    if (this.#shown && this.ownerDocument.fullscreenElement) {
+      this.close();
+    }
+  };
+
+  readonly #onInput = (event: Event): void => {
+    this.#query = (event.target as HTMLInputElement).value;
+    this.#activeId = undefined;
+    this.#failed = false;
+    this.#scheduleCount();
+    this.requestUpdate();
+  };
+
+  /** Whether an input method is handling the key. Safari ends a composition with a key whose `isComposing` is already false. */
+  #isComposing(event: KeyboardEvent): boolean {
+    return (
+      this.#composing ||
+      event.isComposing ||
+      event.keyCode === COMPOSITION_KEY_CODE
+    );
+  }
+
+  readonly #onKeyDown = (event: KeyboardEvent): void => {
+    if (this.#isComposing(event)) {
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.close();
+      return;
+    }
+    if (event.target !== this.#field) {
+      return;
+    }
+    switch (event.key) {
+      case "ArrowDown":
+        this.#moveActive(event, (view) =>
+          stepActiveId(view.activeId, view.ids, 1),
+        );
+        return;
+      case "ArrowUp":
+        this.#moveActive(event, (view) =>
+          stepActiveId(view.activeId, view.ids, -1),
+        );
+        return;
+      case "PageDown":
+        this.#moveActive(event, (view) =>
+          pageActiveId(view.activeId, view.ids, PALETTE_PAGE_ROWS),
+        );
+        return;
+      case "PageUp":
+        this.#moveActive(event, (view) =>
+          pageActiveId(view.activeId, view.ids, -PALETTE_PAGE_ROWS),
+        );
+        return;
+      case "Enter":
+        event.preventDefault();
+        this.#runActive();
+        return;
+      default:
+    }
+  };
+
+  #moveActive(
+    event: KeyboardEvent,
+    next: (view: View) => string | undefined,
+  ): void {
+    event.preventDefault();
+    this.#activeId = next(this.#view());
+    this.#scrollActive = true;
+    this.requestUpdate();
+  }
+
+  #runActive(): void {
+    const { activeId } = this.#view();
+    if (activeId !== undefined) {
+      this.#runRow(activeId);
+    }
+  }
+}
+
+let tag: string | undefined;
+
+/** Defines the element once for this copy of the package, and names it. */
+export function definePalette(): string {
+  tag ??= defineUnderFreeName("palette", PaletteElement);
+  return tag;
+}

@@ -75,6 +75,10 @@ export const POSITIONED_COMPONENTS = [
     prefix: "packages/map/src/chrome/Attribution/",
     kind: "Attribution popover",
   },
+  {
+    prefix: "packages/map/src/palette/",
+    kind: "command palette dialog (top layer, fixed over the map element)",
+  },
   { prefix: "packages/map/src/ui/VisuallyHidden/", kind: "VisuallyHidden" },
   {
     prefix: "packages/web/src/parts/VisuallyHidden/",
