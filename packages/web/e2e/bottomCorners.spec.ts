@@ -443,41 +443,6 @@ test("the credits and the readout sit a gap above a toolbar that spans their wid
   }
 });
 
-test.describe("tour card", () => {
-  test.use({ firstVisit: true });
-
-  test("the bottom corners hold still when the tour card closes at desktop size", async ({
-    page,
-    mapPage,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    // The walk before stored that the tour was answered.
-    await page.addInitScript(() => {
-      localStorage.removeItem("mapcairn:tourSeen");
-    });
-    await mapPage.goto();
-    await expect(page.getByTestId("tour-card")).toBeVisible();
-    await collapseCredits(mapPage);
-    await waitForStableLayout(page);
-    const withTour = await controlBoxes(page);
-    await page
-      .getByTestId("tour-card")
-      .getByRole("button", {
-        name: mapPage.messages["tools.tour.skip"],
-        exact: true,
-      })
-      .click();
-    await expect(page.getByTestId("tour-card")).toHaveCount(0);
-    await waitForStableLayout(page);
-    const withoutTour = await controlBoxes(page);
-    for (const name of Object.keys(withTour) as ControlName[]) {
-      const before = withTour[name];
-      const after = withoutTour[name];
-      expect(before && after && sameBox(before, after), name).toBe(true);
-    }
-  });
-});
-
 test("the credits popover clears a message that arrives while it is open at tablet size", async ({
   page,
   context,

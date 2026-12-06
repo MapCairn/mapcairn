@@ -46,7 +46,6 @@ import {
 import { MapPage } from "../e2e/pages/MapPage";
 import { catalogueText } from "../e2e/support/language";
 import { collapseCredits } from "../e2e/support/states";
-import { MAP_TOUR } from "../src/app/mapElementContent";
 import { projectToPixel } from "../src/product/captureProjection";
 import {
   baseUrl,
@@ -73,9 +72,6 @@ const OUTPUT_DIR = fileURLToPath(
   new URL("../src/product/captures", import.meta.url),
 );
 const CACHE_DIR = fileURLToPath(new URL("../.captures", import.meta.url));
-
-/** The storage key the first-visit tour records its answer under (`e2e/fixtures.ts` sets the same). */
-const TOUR_SEEN_KEY = "mapcairn:tourSeen";
 
 /** Where the recording of OpenFreeMap's answers is replayed from: the basemap's whole host. */
 const RECORDED_HOST = /^https:\/\/tiles\.openfreemap\.org\//;
@@ -113,21 +109,6 @@ async function replayBasemap(
   });
 }
 
-/** Storage that has the first-visit tour answered, so its welcome card is not in the picture. */
-function tourAnswered() {
-  return {
-    cookies: [],
-    origins: [
-      {
-        origin: baseUrl(process.env),
-        localStorage: [
-          { name: TOUR_SEEN_KEY, value: JSON.stringify(MAP_TOUR.version) },
-        ],
-      },
-    ],
-  };
-}
-
 /** A browser context shaped like the picture: its size, a mouse rather than a touch screen, motion off and the theme. */
 async function openContext(
   browser: Browser,
@@ -143,7 +124,6 @@ async function openContext(
     reducedMotion: "reduce",
     locale: "en-GB",
     serviceWorkers: "block",
-    storageState: tourAnswered(),
   });
   if (!options.record) {
     await refuseOutsideRequests(context);

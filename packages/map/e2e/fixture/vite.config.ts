@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { join } from "node:path";
 import { vanillaExtractPlugin } from "@vanilla-extract/vite-plugin";
 import { defaultClientConditions, defineConfig } from "vite";
 
@@ -17,16 +18,25 @@ const POLICY =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
 
 /**
- * Builds and serves the component-states fixture: one page that draws the
- * interface's primitives from the package's source, in every state, for the
- * browser tests in `packages/map/e2e`. It is a test tool, built into an
- * ignored folder and never part of the published package.
+ * Builds and serves the component-states fixture from the package's source for
+ * the browser tests in `packages/map/e2e`: one page that draws the
+ * interface's primitives in every state, and one that holds the tour card in a
+ * whole map's layout. It is a test tool, built into an ignored folder and
+ * never part of the published package.
  */
 export default defineConfig({
   root: import.meta.dirname,
   plugins: [vanillaExtractPlugin()],
   resolve: { conditions: ["@mapcairn/source", ...defaultClientConditions] },
-  build: { outDir: "dist", emptyOutDir: true },
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+    rolldownOptions: {
+      input: ["index.html", "tour-card.html"].map((page) =>
+        join(import.meta.dirname, page),
+      ),
+    },
+  },
   preview: {
     port: FIXTURE_PORT,
     strictPort: true,

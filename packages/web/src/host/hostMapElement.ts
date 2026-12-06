@@ -23,7 +23,7 @@ export interface HostMapElementOptions {
   readonly attributes?: Readonly<
     Record<string, string | number | boolean | undefined>
   >;
-  /** Properties that take objects: the host's words, links and tour as plain data. */
+  /** Properties that take objects: the host's words and links as plain data. */
   readonly properties?: Partial<MapCairnMapElement>;
   /** A class for the element, from the page's stylesheet. */
   readonly className?: string;

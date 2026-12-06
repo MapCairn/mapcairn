@@ -15,7 +15,6 @@ import {
   MAP_NOTES,
   MAP_REGION_ID,
   MAP_TOOLS,
-  MAP_TOUR,
   PRIVACY_HREF,
   START_VIEW,
 } from "../app/mapElementContent";
@@ -120,7 +119,7 @@ function showStartFailure(
  * What `/map` runs in the browser, in plain TypeScript: report client errors,
  * make the skip link move focus, follow the visitor's language (`lang`, `dir`,
  * the tab title and the page's own words), make the `<mapcairn-map>` over the
- * services with the host's words, links and tour, put the brand in its sheet,
+ * services with the host's words and links, put the brand in its sheet,
  * hand the placeholder's place to the drawn map, reload when the notice for a
  * map that cannot run asks, and offer the map's WebMCP tools.
  *
@@ -191,7 +190,6 @@ function buildMapPage(
         about: MAP_ABOUT,
         creditsLink: MAP_CREDITS_LINK,
         engineNotice: MAP_ENGINE_NOTICE,
-        tour: MAP_TOUR,
       },
     },
   );
