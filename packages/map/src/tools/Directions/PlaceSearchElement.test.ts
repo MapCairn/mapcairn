@@ -150,7 +150,11 @@ describe("the private place search element", () => {
     expect(box.className).toBe(styles.searchInput);
     expect(box.type).toBe("text");
     expect(box.getAttribute("aria-label")).toBe(
-      "Search for a place to add as a stop",
+      "Search places to add as a stop",
+    );
+    // The name starts with the visible words, so voice control can say them.
+    expect(box.getAttribute("aria-label")?.startsWith(box.placeholder)).toBe(
+      true,
     );
     expect(box.placeholder).toBe("Search places");
     expect(box.getAttribute("autocomplete")).toBe("off");
@@ -233,15 +237,28 @@ describe("the private place search element", () => {
     expect(submitButton().hasAttribute("aria-disabled")).toBe(false);
   });
 
-  it("keeps the Search button disabled, and does nothing, while no more stops fit", async () => {
-    const { element, services } = await mountSearch({ full: true });
+  it("keeps the Search button disabled, and does nothing but say why, while no more stops fit", async () => {
+    const { element, services, spoken } = await mountSearch({ full: true });
 
     await type(element, "Nairobi");
     expect(submitButton().getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(submitButton());
+    expect(spoken).toEqual([
+      "You can add up to 10 stops. Remove one to add another.",
+    ]);
     await submit(element);
 
     expect(services.fakes.search.searchCalls).toHaveLength(0);
+    expect(spoken).toHaveLength(2);
+  });
+
+  it("says nothing when a press on the disabled button is only for text that is too short", async () => {
+    const { element, spoken } = await mountSearch();
+
+    await type(element, "N");
+    fireEvent.click(submitButton());
+
+    expect(spoken).toEqual([]);
   });
 
   it("shows the Search button as busy while a search is under way, and a press asks for nothing more", async () => {

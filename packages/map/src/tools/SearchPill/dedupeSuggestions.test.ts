@@ -104,6 +104,65 @@ describe("dedupeSuggestions", () => {
     expect(dedupeSuggestions([bare, { ...bare, id: "bare2" }])).toEqual([bare]);
   });
 
+  /** A kilometre of latitude, in degrees. */
+  const KM = 1 / 111.19;
+  const at = (result: SearchResult, north: number, east = 0): SearchResult => ({
+    ...result,
+    id: `${result.id}-moved`,
+    centre: {
+      lat: result.centre.lat + north * KM,
+      lng: result.centre.lng + east * KM,
+    },
+  });
+
+  it("keeps a place with no area apart from one with no area that lies further than a short walk", () => {
+    const bare: SearchResult = {
+      id: "bare",
+      label: "Stellenbosch",
+      centre: { lat: -30, lng: 20 },
+    };
+    expect(dedupeSuggestions([bare, at(bare, 1)])).toHaveLength(2);
+  });
+
+  it("keeps the same name in the same area when the places lie far apart", () => {
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, at(STELLENBOSCH_NODE, 50)]),
+    ).toHaveLength(2);
+  });
+
+  it("joins the same name in the same area up to about five kilometres apart, and no further", () => {
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, at(STELLENBOSCH_NODE, 4.9)]),
+    ).toHaveLength(1);
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, at(STELLENBOSCH_NODE, 5.1)]),
+    ).toHaveLength(2);
+  });
+
+  it("joins the same name in a different area only within about a hundred metres, in any direction", () => {
+    const other = { ...STELLENBOSCH_FARM, centre: STELLENBOSCH_NODE.centre };
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, at(other, 0.09)]),
+    ).toHaveLength(1);
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, at(other, 0, 0.09)]),
+    ).toHaveLength(1);
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, at(other, 0.11)]),
+    ).toHaveLength(2);
+    // A degree of longitude is shorter than a degree of latitude here, so 0.14
+    // of one is about 116 metres on the ground.
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, at(other, 0, 0.14)]),
+    ).toHaveLength(2);
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, at(other, 0.22)]),
+    ).toHaveLength(2);
+    expect(
+      dedupeSuggestions([STELLENBOSCH_NODE, at(other, 0, 111)]),
+    ).toHaveLength(2);
+  });
+
   it("returns the same array when nothing repeats, and an empty one for none", () => {
     const list = [CAPE_TOWN, STELLENBOSCH_NODE];
     expect(dedupeSuggestions(list)).toBe(list);

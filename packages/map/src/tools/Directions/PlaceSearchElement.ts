@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type {
-  Bounds,
-  LatLng,
-  MessageCatalogue,
-  SearchErrorKind,
-  SearchProvider,
-  SearchResult,
+import {
+  announceStopLimit,
+  type Bounds,
+  type LatLng,
+  MAX_DIRECTION_STOPS,
+  type MessageCatalogue,
+  type SearchErrorKind,
+  type SearchProvider,
+  type SearchResult,
 } from "@mapcairn/core";
 import {
   html,
@@ -145,7 +147,7 @@ export class PlaceSearchElement extends SectionElement {
         class=${group}
         @submit=${this.#onSubmit}
       >
-        <div class=${searchRow}>
+        <div class=${searchRow} @click=${this.#onRowClick}>
           <input
             class=${searchInput}
             type="text"
@@ -211,13 +213,28 @@ export class PlaceSearchElement extends SectionElement {
     this.#search.clear();
   }
 
-  /** Searches for the text, unless no stop can be added: the person is told by the disabled button. */
+  /** Searches for the text, unless no stop can be added, which is said once, politely. */
   #submit(): void {
     if (this.full) {
+      this.announce(announceStopLimit(MAX_DIRECTION_STOPS), {
+        priority: "polite",
+      });
       return;
     }
     this.#search.submit();
   }
+
+  /**
+   * A press on the Search button that cannot act (it is `aria-disabled`, so it
+   * still gets the click) says why when the reason is that the stops are full.
+   */
+  readonly #onRowClick = (event: Event): void => {
+    const target = event.target as Element;
+    const button = target.closest('[data-testid="directions-search-submit"]');
+    if (button?.getAttribute("aria-disabled") === "true" && this.full) {
+      this.#submit();
+    }
+  };
 
   readonly #onSubmit = (event: Event): void => {
     event.preventDefault();

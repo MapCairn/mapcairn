@@ -19,6 +19,7 @@ import {
   creditsOf,
   sheetTitleOf,
 } from "./chromeSlots";
+import type { MapTool } from "./tools";
 
 const services = createFakeServices();
 const { messages } = services;
@@ -190,13 +191,25 @@ describe("chromeSlots, for what the controller says", () => {
       centre: { lat: -33.92, lng: 18.42 },
     };
 
-    chromeSlots(inputs({ controller })).topStart?.onSelect(result);
-    expect(markPlace).toHaveBeenCalledExactlyOnceWith(result.centre);
+    const withTool = new Set<MapTool>(["search", "layers"]);
+    const withoutTool = new Set<MapTool>(["search"]);
 
-    markPlace.mockClear();
-    chromeSlots(inputs({ controller, hasLayers: false })).topStart?.onSelect(
+    chromeSlots(inputs({ controller, tools: withTool })).topStart?.onSelect(
       result,
     );
+    expect(markPlace).toHaveBeenCalledExactlyOnceWith(result.centre);
+
+    // The tool decides, not whether layer data was given.
+    markPlace.mockClear();
+    chromeSlots(
+      inputs({ controller, tools: withTool, hasLayers: false }),
+    ).topStart?.onSelect(result);
+    expect(markPlace).toHaveBeenCalledOnce();
+
+    markPlace.mockClear();
+    chromeSlots(
+      inputs({ controller, tools: withoutTool, hasLayers: true }),
+    ).topStart?.onSelect(result);
     expect(markPlace).not.toHaveBeenCalled();
   });
 

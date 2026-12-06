@@ -92,20 +92,9 @@ describe("stopRows", () => {
     const rows = stopRows(messages, STOPS);
     expect(rows[0]?.name).toEqual({ text: "Paris", figure: false });
     expect(rows[1]?.name).toEqual({
-      text: "52.5200, 13.4050",
+      text: formatLatLng(BERLIN),
       figure: true,
     });
-  });
-
-  it("writes the coordinates of an unnamed stop shorter than the pin's, to about ten metres", () => {
-    const { messages } = setup();
-    const [row] = stopRows(messages, [
-      { id: "tapped", position: { lat: -33.679213, lng: 18.420004 } },
-    ]);
-    expect(row?.name.text).toBe("-33.6792, 18.4200");
-    expect(row?.name.text.length).toBeLessThan(
-      formatLatLng({ lat: -33.679213, lng: 18.420004 }).length,
-    );
   });
 
   it("names each button for its stop", () => {

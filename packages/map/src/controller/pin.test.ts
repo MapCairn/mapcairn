@@ -45,6 +45,18 @@ describe("the pin", () => {
     expect(controller.getState().pin).toBeNull();
   });
 
+  it("keeps an open pin card, now on the place that was marked, and asks for no more focus", () => {
+    const { controller } = testController();
+    controller.dropPin(PLACE);
+    controller.markPlace(CENTRE);
+    expect(controller.getState()).toMatchObject({
+      pin: CENTRE,
+      sheetOpen: true,
+      sheetSection: "pin",
+      pinFocusRequest: 1,
+    });
+  });
+
   it("asks for focus again when another is dropped over it", () => {
     const { controller } = testController();
     controller.dropPin(PLACE);

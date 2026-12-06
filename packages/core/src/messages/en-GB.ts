@@ -390,7 +390,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.pin.title": "Pin",
   "panels.pin.drop": "Drop pin at map centre",
   "panels.pin.note": "A pin is on the map.",
-  "panels.pin.show": "Show dropped pin",
+  "panels.pin.show": "Show pin",
   "panels.export.title": "Save image",
   "panels.export.description":
     "Saves the map as it looks now, with its layers and credits, as a PNG file. It is made in your browser and sent nowhere.",
@@ -610,7 +610,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.needTwo": "Add at least two stops to get a route.",
   "tools.directions.searchHeading": "Add a stop by search",
   "tools.directions.searchForm": "Search for a stop",
-  "tools.directions.searchInput": "Search for a place to add as a stop",
+  "tools.directions.searchInput": "Search places to add as a stop",
   "tools.directions.searchPlaceholder": "Search places",
   "tools.directions.placesFound": "Places found",
   "tools.directions.addPlace": "Add {place}",
