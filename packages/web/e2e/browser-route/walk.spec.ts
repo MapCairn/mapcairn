@@ -38,6 +38,7 @@ function tabOrder(mapPage: MapPage, viewport: { width: number }): Locator[] {
     mapPage.mapOptionsButton,
     mapPage.drawButton,
     mapPage.settingsButton,
+    mapPage.commandsButton,
   ];
   const stack = [
     mapPage.locateButton,

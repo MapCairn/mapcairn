@@ -99,6 +99,32 @@ describe("helpContent", () => {
     expect(keysOf({ identify: false })).toContain("P");
   });
 
+  it("ends the Keyboard group with the palette's line when the map has the shortcut, worded for its keys", () => {
+    const keyboard = helpContent(english, {
+      ...ALL,
+      shortcuts: {
+        palette: {
+          keys: "keyHelp.keys.paletteMeta",
+          description: "keyHelp.map.palette",
+        },
+      },
+    }).subsections.find((subsection) => subsection.testId === "help-keyboard");
+
+    expect(keyboard?.shortcuts?.at(-1)).toEqual({
+      keys: "Command + K",
+      description: "Open commands",
+    });
+    expect(keyboard?.shortcuts).toHaveLength(MAP_KEY_HELP.length + 1);
+  });
+
+  it("has no palette line without the shortcut", () => {
+    const keyboard = helpContent(english, ALL).subsections.find(
+      (subsection) => subsection.testId === "help-keyboard",
+    );
+
+    expect(keyboard?.shortcuts).toHaveLength(MAP_KEY_HELP.length);
+  });
+
   const HELP_KEYS: readonly MessageKey[] = [
     "panels.help.title",
     "panels.help.tourHeading",

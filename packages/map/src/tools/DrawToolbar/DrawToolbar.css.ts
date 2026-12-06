@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import { tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
+import { bottomRowMaxBlockSize } from "../../chrome/bottomRowCap.css";
 import { scrollFade } from "../../chrome/scrollFade.css";
-import { TOOLBAR_MAX_SCREEN_SHARE_CSS } from "./toolbarCap";
 
 /**
  * The private element's own box, which has no layout of its own: the landmark
@@ -18,39 +18,14 @@ export const root = style({
 });
 
 /**
- * What the rest of the chrome needs on a screen with the toolbar open, in the
- * same units it is drawn in, so it grows with the text size: the screen inset
- * above and below, the search pill and one end stack button (a control each),
- * the credits button, the three gaps between the rows (search, end stack,
- * credits, toolbar) and the end stack's own padding. Whatever is left over is
- * the most the toolbar can have while the end stack keeps room for one button.
- */
-const roomForRestOfChrome = [
-  `2 * ${tokens.space.inset}`,
-  `2 * ${tokens.size.control}`,
-  tokens.size.minTarget,
-  `3 * ${tokens.space.sm}`,
-  `2 * ${tokens.space.xs}`,
-].join(" + ");
-
-/**
- * The toolbar's height cap: half the screen, or less on a screen so short, or
- * text so large, that the end stack would be left without room for a button.
- * Beyond it the toolbar scrolls inside itself, so at large text it never grows
- * over the map and the controls above it. The floor keeps one row of controls
- * showing whatever the screen.
- */
-const maxBlockSize = `max(calc(${tokens.size.control} + ${tokens.space.xs} * 2), min(${TOOLBAR_MAX_SCREEN_SHARE_CSS}, calc(100dvh - (${roomForRestOfChrome}))))`;
-
-/**
- * The toolbar surface. It holds the cap and the shadow; the controls scroll in
- * {@link scroller} inside it, because a fade mask on the surface would cut the
- * shadow away.
+ * The toolbar surface. It holds the cap (`bottomRowMaxBlockSize`) and the
+ * shadow; the controls scroll in {@link scroller} inside it, because a fade
+ * mask on the surface would cut the shadow away.
  */
 export const toolbar = style({
   display: "flex",
   flexDirection: "column",
-  maxBlockSize,
+  maxBlockSize: bottomRowMaxBlockSize,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,

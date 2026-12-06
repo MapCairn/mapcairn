@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Locator, Page } from "@playwright/test";
-import { TOOLBAR_MAX_SCREEN_SHARE } from "../../map/src/tools/DrawToolbar/toolbarCap";
+import { BOTTOM_ROW_MAX_SCREEN_SHARE } from "../../map/src/chrome/bottomRowCap";
 import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
 import { axeViolations, inspectControls } from "./support/a11y";
@@ -316,7 +316,9 @@ async function expectDrawToolbarReachable(
   expect(
     box.height / screenHeight,
     `${context}: share of the screen the toolbar takes`,
-  ).toBeLessThanOrEqual(TOOLBAR_MAX_SCREEN_SHARE + PIXEL_SLACK / screenHeight);
+  ).toBeLessThanOrEqual(
+    BOTTOM_ROW_MAX_SCREEN_SHARE + PIXEL_SLACK / screenHeight,
+  );
   expect(
     await unreachableButtons(
       mapPage.page.getByTestId("draw-toolbar-scroll"),

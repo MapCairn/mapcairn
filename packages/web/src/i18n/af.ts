@@ -822,6 +822,8 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.keys.squareBrackets": "Vierkanthakies",
   "keyHelp.keys.deleteBackspace": "Delete of Backspace",
   "keyHelp.keys.undo": "Control of Command met Z",
+  "keyHelp.keys.paletteCtrl": "Ctrl + K",
+  "keyHelp.keys.paletteMeta": "Command + K",
   "keyHelp.map.pan": "Skuif die kaart",
   "keyHelp.map.panFurther": "Skuif die kaart verder",
   "keyHelp.map.rotate": "Draai die kaart",
@@ -830,6 +832,7 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.map.pin": "Plaas 'n speld in die middel van die kaart",
   "keyHelp.map.identify": "Wys wat in die middel van die kaart is",
   "keyHelp.map.escape": "Maak die oop paneel toe",
+  "keyHelp.map.palette": "Maak opdragte oop",
   "keyHelp.draw.addPoint":
     "Terwyl jy teken: plaas 'n punt in die kaartmiddel, of skuif die gekose punt daarheen",
   "keyHelp.draw.finish": "Terwyl jy teken: voltooi die vorm",
@@ -845,6 +848,9 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "palette.input.label": "Soek 'n plek of opdrag",
   "palette.input.labelCommands": "Soek 'n opdrag",
   "palette.runFailed": "Daardie opdrag kon nie uitgevoer word nie.",
+  "palette.site.about": "Oor MapCairn",
+  "palette.site.source": "Bronkode",
+  "palette.site.sourceDetail": "Maak GitHub oop",
   "palette.group.tools": "Gereedskap",
   "palette.group.places": "Plekke",
   "palette.open.layers": "Maak Lae oop",
@@ -928,4 +934,5 @@ export const AF_CATALOGUE: Record<MessageKey, string> = {
   "chrome.bar.directions": "Aanwysings",
   "chrome.bar.draw": "Teken",
   "chrome.bar.settings": "Instellings",
+  "chrome.bar.commands": "Opdragte",
 };

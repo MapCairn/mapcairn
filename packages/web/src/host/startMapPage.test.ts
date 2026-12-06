@@ -51,6 +51,7 @@ class StandIn extends HTMLElement {
   engineNotice: unknown;
   tour: unknown;
   chooseBasemap = vi.fn();
+  registerCommands = vi.fn(() => () => undefined);
   showResult = vi.fn();
   showMeasurement = vi.fn();
   connectedCallback() {
@@ -73,6 +74,8 @@ function draw(element: HTMLElement) {
 
 const registered: { name: string; execute: (input: unknown) => unknown }[] = [];
 
+const LINKS = { goTo: vi.fn(), openTab: vi.fn() };
+
 function start(services = createFakeServices()) {
   const reload = vi.fn();
   const installErrorReporting = vi.fn(() => () => undefined);
@@ -83,11 +86,13 @@ function start(services = createFakeServices()) {
     defineElement,
     installErrorReporting,
     reload,
+    links: LINKS,
   });
   const element = document.querySelector(
     "mapcairn-map",
   ) as unknown as MapCairnMapElement & {
     chooseBasemap: ReturnType<typeof vi.fn>;
+    registerCommands: ReturnType<typeof vi.fn>;
     showResult: ReturnType<typeof vi.fn>;
   };
   return { services, reload, installErrorReporting, defineElement, element };
@@ -134,6 +139,7 @@ describe("the playground's script", () => {
           return () => undefined;
         },
         reload: vi.fn(),
+        links: LINKS,
       }),
     ).toThrow(failure);
     expect(order).toEqual(["reporting", "services"]);
@@ -150,6 +156,7 @@ describe("the playground's script", () => {
         defineElement: vi.fn(),
         installErrorReporting,
         reload: vi.fn(),
+        links: LINKS,
       }),
     ).toThrow(/nothing that matches/);
     expect(installErrorReporting).toHaveBeenCalledTimes(1);
@@ -225,6 +232,22 @@ describe("the playground's script", () => {
     expect(element.engineNotice).toBe(MAP_ENGINE_NOTICE);
   });
 
+  it("registers the site's own commands with the element, which go where the page's links go", () => {
+    const { element } = start();
+
+    expect(element.registerCommands).toHaveBeenCalledTimes(1);
+    const [source] = element.registerCommands.mock.calls[0] as [
+      () => { id: string; run: () => void }[],
+    ];
+    expect(source().map((command) => command.id)).toEqual([
+      "site.privacy",
+      "site.about",
+      "site.source",
+    ]);
+    source()[0]?.run();
+    expect(LINKS.goTo).toHaveBeenCalledWith(PRIVACY_HREF);
+  });
+
   it.each([
     ["en-GB", EN_GB_CATALOGUE],
     ["af", AF_CATALOGUE],
@@ -297,6 +320,7 @@ describe("a start-up failure after error reporting is installed", () => {
         defineElement: vi.fn(),
         installErrorReporting: () => () => undefined,
         reload,
+        links: LINKS,
       });
     return { run, reload };
   }

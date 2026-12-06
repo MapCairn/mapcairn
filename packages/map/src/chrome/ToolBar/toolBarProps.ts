@@ -14,7 +14,19 @@ export interface ToolBarTool {
 }
 
 /**
- * What the bar is told: its focus targets, its words and, for each of its four
+ * The Commands button, which opens a dialog and so says neither that it is
+ * expanded nor that it is pressed. It is not a focus target: the palette puts
+ * focus back where it was opened from.
+ */
+export interface ToolBarCommands {
+  /** The value of `aria-keyshortcuts`, naming the shortcut that does the same. */
+  readonly keyShortcuts: string;
+  /** Opens the command palette. */
+  readonly onOpen: () => void;
+}
+
+/**
+ * What the bar is told: its focus targets, its words and, for each of its
  * buttons, whether the host offers it. A button left out is not drawn, and the
  * bar is not drawn at all when none is offered. The bar reads neither the
  * services nor the map.
@@ -38,4 +50,6 @@ export interface ToolBarProps {
   readonly draw?: ToolBarTool;
   /** The Settings button. */
   readonly settings?: ToolBarTool;
+  /** The Commands button, last in the bar. */
+  readonly commands?: ToolBarCommands;
 }

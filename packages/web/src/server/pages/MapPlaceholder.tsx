@@ -45,6 +45,7 @@ export function MapPlaceholder({
               copy: chromeSkeletonCopy(messages),
               directions: true,
               draw: true,
+              commands: true,
             }),
           }}
         />

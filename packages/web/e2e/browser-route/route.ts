@@ -49,6 +49,7 @@ export const ROUTE_TOOLS = [
   "draw",
   "locate",
   "settings",
+  "commands",
 ] as const;
 
 /** The viewports the accessibility checks use: a phone, a tablet and a desktop. */

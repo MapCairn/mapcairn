@@ -67,9 +67,9 @@ export const panel = style({
   position: "relative",
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr) auto",
-  gridTemplateRows: "auto auto auto minmax(0, 1fr)",
+  gridTemplateRows: "auto auto auto minmax(0, 1fr) auto",
   gridTemplateAreas:
-    '"title close" "field field" "message message" "list list"',
+    '"title close" "field field" "message message" "list list" "footer footer"',
   alignContent: "start",
   columnGap: tokens.space.sm,
   rowGap: tokens.space.xs,
@@ -130,6 +130,17 @@ export const message = style({
   selectors: {
     "&[hidden]": { display: "none" },
   },
+});
+
+/** The line under the list that names the shortcut, in the quieter step. */
+export const footer = style({
+  gridArea: "footer",
+  margin: 0,
+  paddingBlockStart: tokens.space.xs,
+  color: tokens.color.textMuted,
+  fontSize: tokens.type.small.size,
+  lineHeight: tokens.type.small.lineHeight,
+  letterSpacing: tokens.type.small.tracking,
 });
 
 /** The listbox, which scrolls. It is hidden while it has no rows. */

@@ -6,6 +6,7 @@ import { type ChromeSession, chromePart } from "../chrome";
 import type { FocusTargets } from "../chrome/focusTargets";
 import { IDENTIFY_FEEDBACK_MS } from "../layers/identifyFeedback";
 import type { PrivateElementTags } from "../lit/privateElements";
+import { paletteShortcutOf } from "../palette/paletteShortcut";
 import {
   createMountedChrome,
   createWhenChanged,
@@ -124,6 +125,8 @@ function fixedOf(
     hasLayers: false,
     sheetServices: {},
     onCursorLeave: vi.fn(),
+    shortcut: paletteShortcutOf("other"),
+    onOpenCommands: vi.fn(),
   } as unknown as MountedChromeFixed;
 }
 

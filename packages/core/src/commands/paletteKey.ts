@@ -19,6 +19,26 @@ export type PaletteKeyPlatform = "apple" | "other";
 export interface PaletteKeyEvent extends MapKeyEvent {
   /** Whether an input method is composing text, as `KeyboardEvent.isComposing`. */
   readonly isComposing?: boolean;
+  /** The physical key, as `KeyboardEvent.code`, which names the same position on every layout. */
+  readonly code?: string;
+}
+
+const LATIN_LETTER = /^[a-z]$/i;
+
+/**
+ * Whether the press is the K key: the letter itself, or, when the layout's
+ * key for that position is not a Latin letter (Cyrillic, Arabic), its
+ * position. A layout that puts another Latin letter there has moved K
+ * elsewhere, so it is not taken. An event with no key (a browser's autofill
+ * sends one) is not K.
+ */
+function isK({ key, code }: PaletteKeyEvent): boolean {
+  if (typeof key !== "string") {
+    return false;
+  }
+  return (
+    key.toLowerCase() === "k" || (!LATIN_LETTER.test(key) && code === "KeyK")
+  );
 }
 
 /**
@@ -35,7 +55,7 @@ export function isPaletteKey(
   if (event.isComposing === true || event.shiftKey || event.altKey) {
     return false;
   }
-  if (event.key.toLowerCase() !== "k") {
+  if (!isK(event)) {
     return false;
   }
   return platform === "apple"

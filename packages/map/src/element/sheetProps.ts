@@ -20,6 +20,7 @@ import type { MapContextValue } from "../host";
 import type { DataLayers } from "../layers";
 import { type FoundTakeover, foundTakeover } from "../layers/foundTakeover";
 import { layersPart } from "../layers/layersPart";
+import type { PaletteShortcut } from "../palette/paletteShortcut";
 import { type SheetPartServices, sheetContentParts } from "../panels";
 import { shapesPart } from "../panels/ShapesSection/shapesPart";
 import type { SheetParts } from "../panels/SheetContent/sheetParts";
@@ -86,6 +87,8 @@ export interface SheetInputs {
   readonly brand: HTMLElement | undefined;
   /** Puts focus back where it came from once the sheet has closed. */
   readonly restoreFocus: () => void;
+  /** The palette's shortcut, which Help lists when the map names the commands tool. */
+  readonly shortcut: PaletteShortcut;
   /** What the Directions panel and the sheet's parts take from the services, which the owner reads. */
   readonly reads: {
     readonly directions: DirectionsServiceReads;
@@ -127,6 +130,7 @@ export function mountedSheetProps(
     onStartTour,
     brand,
     restoreFocus,
+    shortcut,
     reads,
   }: SheetInputs,
   session: ChromeSession,
@@ -187,7 +191,7 @@ export function mountedSheetProps(
       about: text.about,
       onStartTour,
       hasSearch: tools.has("search"),
-      shortcuts: mountedShortcuts(tools, hasLayers),
+      shortcuts: mountedShortcuts(tools, hasLayers, shortcut),
     },
     reads.parts,
   );
