@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 export * from "./announce";
 export * from "./basemaps";
+export * from "./commands";
 export * from "./coordinates";
 export * from "./directions";
 export * from "./draw";
