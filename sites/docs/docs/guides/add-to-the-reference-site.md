@@ -35,7 +35,7 @@ A layer is data, not code: one definition file, one recorded fixture (feeds only
 3. Add the provider's origins to `public/_headers` and `src/constants/securityHeaders.ts`: feeds in `connect-src`, tiles in `connect-src` and `img-src`.
 4. Add the provider's credit to `ATTRIBUTIONS.md` and name the provider in the privacy page and `PRIVACY.md`.
 
-The reference host's definitions write their text as message keys, so each key is added to `MessageKey`, `EN_GB_CATALOGUE` (with the exact English) and `EXPECTED_PLACEHOLDERS` in `packages/core/src/lint/messages.test.ts`, and to each of the site's translations (`packages/web/src/i18n/af.ts`), which typecheck holds complete.
+The reference host's definitions write their text as message keys, so each key is added to `MessageKey`, `EN_GB_CATALOGUE` (with the exact English) and `EXPECTED_PLACEHOLDERS` in `packages/core/src/lint/messages.test.ts`, and to each language pack (`packages/core/src/languages/af.ts` for an SDK key, `packages/web/src/i18n/afHost.ts` for a `layer.` or `privacy.` key), which typecheck holds complete.
 
 Run `npx --no-install vitest run packages/web/src/layers`: the definition-loop test checks the schema, the fixture, the Content Security Policy and the credit, and names the line to add for anything missing.
 
