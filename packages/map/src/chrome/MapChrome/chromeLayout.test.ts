@@ -544,6 +544,29 @@ describe("the chrome's layout", () => {
       );
     });
 
+    it("rises the map key by the toolbar's height as laid out, not as rounded to a pixel", () => {
+      mount({ mapKey });
+      resize(1440, 900);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 1384, 44);
+      place("map-key", 600, 100);
+      span("map-key", 12, 154);
+      place("bottom-centre", 900 - 12 - 150, 150, 300);
+      span("bottom-centre", 177, 300);
+      // The toolbar is 150.4 px high, which `offsetHeight` reports as 150.
+      mockRect(slot("bottom-centre"), {
+        left: 177,
+        top: 900 - 12 - 150.4,
+        width: 300,
+        height: 150.4,
+      });
+      triggerObservers();
+      expect(Number.parseFloat(cssVar(chromeVars.mapKeyRaise))).toBeCloseTo(
+        900 - 12 - 150.4 - (900 - 12 - 44),
+        5,
+      );
+    });
+
     it("holds the map key still when the toolbar is clear of it", () => {
       mount({ mapKey });
       resize(1440, 900);

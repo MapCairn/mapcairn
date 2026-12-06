@@ -286,22 +286,20 @@ export class DrawToolbarElement extends PrivateElement {
         aria-label=${content.label}
         class=${`${surface({ variant: "floating", radius: "control" })} ${styles.toolbar}`}
         data-testid="draw-toolbar"
-        ?data-has-issue=${this.issue !== ""}
         @keydown=${this.#onKeyDown}
       >
         <div class=${styles.scroller} data-testid=${SCROLLER_TEST_ID}>
+          <div class=${styles.header}>
+            <p class=${styles.readout}><span class=${styles.status}><span data-testid="draw-status">${this.status}</span>${this.measure ? html`<span class=${styles.joiner}>, </span>` : nothing}</span>${this.measure ? html`<span class=${styles.measure} data-testid="draw-measure">${this.measure}</span>` : nothing}</p>
+            ${this.#shapesButton()}
+          </div>
+          ${this.issue ? html`<p class=${styles.issue} data-testid="draw-issue">${drawIcon(WARNING_ICON, iconClass)}<span>${this.issue}</span></p>` : nothing}
           <div class=${styles.modesRow}>${this.#modes}</div>
           <div class=${styles.actions}>${this.#actions()}</div>
           ${this.#selectedGroup()}
           ${this.groupKind === "none" ? html`<p class=${styles.hint}>${this.selected && !this.drawing ? content.selectedHint : content.hints[this.mode]}</p>` : nothing}
         </div>
-        <div class=${styles.footer} data-testid="draw-toolbar-footer">
-          ${this.issue ? html`<p class=${styles.issue} data-testid="draw-issue">${drawIcon(WARNING_ICON, iconClass)}<span>${this.issue}</span></p>` : nothing}
-          <div class=${styles.summary}>
-            <p class=${styles.readout}><span class=${styles.status}><span data-testid="draw-status">${this.status}</span>${this.measure ? html`<span class=${styles.joiner}>, </span>` : nothing}</span>${this.measure ? html`<span class=${styles.measure} data-testid="draw-measure">${this.measure}</span>` : nothing}</p>
-            ${this.#primaryButton()}
-          </div>
-        </div>
+        <div class=${styles.footer} data-testid="draw-toolbar-footer">${this.#primaryButton()}</div>
       </div>
     </section>`;
   }
@@ -340,7 +338,13 @@ export class DrawToolbarElement extends PrivateElement {
       disabled: !drawing && !this.selected,
       testId: "draw-remove",
       onClick: () => (drawing ? this.cancel?.() : this.deleteSelected?.()),
-    })}${buttonTemplate({
+    })}`;
+  }
+
+  /** The button that opens the list of shapes, at the end of the readout's row. */
+  #shapesButton(): unknown {
+    const { content } = this;
+    return buttonTemplate({
       variant: "secondary",
       label: content.shapesLabel,
       ariaLabel: content.shapesAndExport,
@@ -348,7 +352,7 @@ export class DrawToolbarElement extends PrivateElement {
       focusTarget: SHAPES_FOCUS_TARGET,
       testId: "draw-shapes",
       onClick: () => this.openShapes?.(),
-    })}`;
+    });
   }
 
   /**

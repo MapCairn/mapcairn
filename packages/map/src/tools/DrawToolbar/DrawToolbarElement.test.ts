@@ -212,27 +212,36 @@ describe("the private draw toolbar element", () => {
   });
 
   describe("the layout", () => {
-    it("keeps the readout, the issue and the primary button in a footer outside the scrolling controls, so no fade lies over Done", async () => {
+    it("keeps the primary button alone in a footer outside the scrolling controls, so no fade lies over Done", async () => {
       await mountToolbar({ issue: "Edges cross", measure: "1 ha" });
 
       const scroller = screen.getByTestId("draw-toolbar-scroll");
       const footer = screen.getByTestId("draw-toolbar-footer");
-      for (const pinned of [
-        screen.getByTestId("draw-done"),
+      const done = screen.getByTestId("draw-done");
+      expect(footer).toContainElement(done);
+      expect(scroller).not.toContainElement(done);
+      expect(footer.querySelectorAll("button")).toHaveLength(1);
+      for (const scrolling of [
         screen.getByTestId("draw-status"),
         screen.getByTestId("draw-measure"),
         screen.getByTestId("draw-issue"),
-      ]) {
-        expect(footer).toContainElement(pinned);
-        expect(scroller).not.toContainElement(pinned);
-      }
-      for (const scrolling of [
         screen.getByTestId("draw-mode"),
         screen.getByTestId("draw-add-point"),
         screen.getByTestId("draw-shapes"),
       ]) {
         expect(scroller).toContainElement(scrolling);
+        expect(footer).not.toContainElement(scrolling);
       }
+    });
+
+    it("puts the readout and the Shapes button first, above the shape switch", async () => {
+      await mountToolbar({ measure: "1 ha" });
+
+      const scroller = screen.getByTestId("draw-toolbar-scroll");
+      const header = scroller.firstElementChild;
+      expect(header).toContainElement(screen.getByTestId("draw-status"));
+      expect(header).toContainElement(screen.getByTestId("draw-shapes"));
+      expect(header).not.toContainElement(screen.getByTestId("draw-mode"));
     });
   });
 

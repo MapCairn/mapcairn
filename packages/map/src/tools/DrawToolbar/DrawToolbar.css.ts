@@ -44,27 +44,24 @@ const aboveMapCentre = `calc(${TOOLBAR_MAX_SCREEN_SHARE_CSS} - ${tokens.space.in
 /** The readout's two lines, name and measures, which are reserved from the start. */
 const readoutLines = `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} + ${tokens.type.large.size} * ${tokens.type.large.lineHeight})`;
 
-/** The footer's height: the taller of the readout and the primary button, in its padding and under its hairline. */
-const footerRoom = `calc(max(${readoutLines}, ${tokens.size.control}) + ${tokens.space.xs} * 2 + 1px)`;
+/** The footer's height: the primary button, in its padding and under its hairline. It is one line whatever the text, so the floor below is exact. */
+const footerRoom = `calc(${tokens.size.control} + ${tokens.space.xs} * 2 + 1px)`;
 
-/** The issue line's own cap, three lines of small text, past which it scrolls. */
-const issueRoom = `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} * 3)`;
+/** The surface's border, a pixel above and below, which the height cap includes. */
+const surfaceBorders = "2px";
 
 /** The least the toolbar needs: one row of controls above the footer, whatever the screen. */
-const floorBlockSize = `calc(${tokens.size.control} + ${tokens.space.xs} * 2 + ${footerRoom})`;
+const floorBlockSize = `calc(${tokens.size.control} + ${tokens.space.xs} * 2 + ${footerRoom} + ${surfaceBorders})`;
 
 /**
  * The toolbar's height cap: the room below the map centre, or less on a screen
  * so short, or text so large, that the end stack would be left without room
- * for a button. Beyond it the controls scroll inside the toolbar, and the
- * readout and the primary button, which stay put, are always in view. The
- * floor keeps one row of controls showing above the footer whatever the
- * screen, and grows by the issue line when there is one.
+ * for a button. Beyond it the controls, the readout and what is wrong with the
+ * shape scroll inside the toolbar, and the primary button, which stays put,
+ * is always in view. The floor keeps one row above the footer whatever the
+ * screen.
  */
 const maxBlockSize = `max(${floorBlockSize}, min(${aboveMapCentre}, calc(100dvh - (${roomForRestOfChrome}))))`;
-
-/** The same cap with room for the issue line in its floor. */
-const maxBlockSizeWithIssue = `max(calc(${floorBlockSize} + ${issueRoom}), min(${aboveMapCentre}, calc(100dvh - (${roomForRestOfChrome}))))`;
 
 /** A landscape phone has width to spare and little height, so the footer sits beside the controls. */
 const landscape = "(max-height: 520px) and (min-width: 640px)";
@@ -82,9 +79,6 @@ export const toolbar = style({
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
-  selectors: {
-    "&[data-has-issue]": { maxBlockSize: maxBlockSizeWithIssue },
-  },
   "@media": {
     [landscape]: { flexDirection: "row" },
   },
@@ -140,44 +134,41 @@ globalStyle(`${modes} [role="radio"]`, {
 });
 
 /**
- * What is always in view below the controls: what is drawn and its measures,
- * with the primary button beside them, and what is wrong with it above. A
- * hairline sets it apart from the controls that scroll above it.
+ * What is always in view below the controls: the primary button, across the
+ * toolbar. A hairline sets it apart from the controls that scroll above it.
  */
 export const footer = style({
   display: "flex",
-  flexDirection: "column",
   flex: "none",
-  gap: tokens.space.xs,
   padding: tokens.space.xs,
   borderBlockStart: `1px solid ${tokens.color.hairline}`,
   "@media": {
     [landscape]: {
       flex: "0 1 38%",
       minInlineSize: 0,
-      justifyContent: "center",
+      alignItems: "center",
       borderBlockStart: 0,
       borderInlineStart: `1px solid ${tokens.color.hairline}`,
     },
   },
 });
 
-/** The readout and the primary button on one row. */
-export const summary = style({
+// The primary button takes the footer's whole width, so it is the same target
+// whatever its label.
+globalStyle(`${footer} button`, { flex: "1 1 auto" });
+
+/** The readout, with the button that opens the list of shapes at its end. */
+export const header = style({
   display: "flex",
   alignItems: "center",
   gap: tokens.space.xs,
-  "@media": {
-    [landscape]: { flexDirection: "column", alignItems: "stretch" },
-  },
 });
 
 /**
  * The shape's name, with its measures on the line below. Figures keep their
  * width as they change. The two lines are reserved from the start, so the
  * toolbar, and the bottom slots that ride above it, do not move when the
- * first measure appears, however wide the text is (a measure that cannot
- * wrap beside the name would otherwise drop to a second line of its own).
+ * first measure appears.
  */
 export const readout = style({
   margin: 0,
@@ -188,19 +179,10 @@ export const readout = style({
   display: "flex",
   flexDirection: "column",
   fontVariantNumeric: "tabular-nums",
-  "@media": {
-    [landscape]: { flex: "none" },
-  },
 });
 
-/**
- * The shape's name, on one line that is cut short rather than wrapped, so the
- * footer, which never scrolls, stays two lines tall at any text size.
- */
+/** The shape's name. */
 export const status = style({
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
   color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -214,11 +196,8 @@ export const status = style({
  */
 export const joiner = style({ color: "transparent", userSelect: "none" });
 
-/** The measures of the shape, larger than its name and on one line too. */
+/** The measures of the shape, larger than its name. */
 export const measure = style({
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
   fontSize: tokens.type.large.size,
   lineHeight: tokens.type.large.lineHeight,
   letterSpacing: tokens.type.large.tracking,
@@ -281,8 +260,6 @@ export const issue = style({
   alignItems: "flex-start",
   gap: tokens.space.xs,
   margin: 0,
-  maxBlockSize: issueRoom,
-  overflowY: "auto",
   paddingInline: tokens.space.xs,
   color: tokens.color.danger,
   fontSize: tokens.type.small.size,

@@ -149,6 +149,29 @@ function box(slots: ReadonlyMap<SlotName, HTMLElement>, name: SlotName) {
 }
 
 /**
+ * Layout box of a slot that rests on the bottom edge, with its height as laid
+ * out rather than rounded to a pixel (`offsetHeight` rounds it, and a slot's
+ * top and bottom round on their own). The slot's bottom edge is the rounded
+ * one, so its top is that less the exact height. Measuring the row this way
+ * keeps what rides above it, such as the map key, a constant gap from it
+ * while a toolbar's or a readout's height changes by a fraction of a pixel,
+ * which a text size does. A layout with no size to read (a test's) keeps the
+ * rounded box.
+ */
+function bottomBox(slots: ReadonlyMap<SlotName, HTMLElement>, name: SlotName) {
+  const rounded = box(slots, name);
+  const exact = slots.get(name)?.getBoundingClientRect().height ?? 0;
+  if (rounded === null || exact === 0) {
+    return rounded;
+  }
+  return {
+    ...rounded,
+    top: rounded.top + rounded.height - exact,
+    height: exact,
+  };
+}
+
+/**
  * Where the bottom-start and bottom-centre slots will rest across the page,
  * from their layout boxes and the sideways shift the side panel asks of the
  * bottom-start slot (the bottom-centre slot takes half of it). The shift is a
@@ -277,9 +300,9 @@ export function measure(
   const topStart = box(slots, "top-start");
   const barTaken = barTakes(root, box(slots, "bar"));
   const endStack = box(slots, "end-stack");
-  const bottomStart = box(slots, "bottom-start");
-  const bottomEnd = box(slots, "bottom-end");
-  const bottomCentre = box(slots, "bottom-centre");
+  const bottomStart = bottomBox(slots, "bottom-start");
+  const bottomEnd = bottomBox(slots, "bottom-end");
+  const bottomCentre = bottomBox(slots, "bottom-centre");
   const tour = box(slots, "tour");
   const mapKey = box(slots, "map-key");
   // The room a bar along the bottom edge takes is not the inset the bottom row
