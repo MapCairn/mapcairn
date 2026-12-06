@@ -326,6 +326,11 @@ test.describe("editing a drawn shape", () => {
     await mapPage.goto(START);
     const edge = await drawAreaAndClose(mapPage);
     await mapPage.openLayers();
+    await waitForStableLayout(page);
+    // The tap must land on the map above the sheet, or the test proves nothing.
+    const map = await boxOf(mapPage.host);
+    const sheet = await boxOf(mapPage.sheet);
+    expect(map.y + edge[1]).toBeLessThan(sheet.y);
 
     await mapPage.tapMap(edge);
 
@@ -345,6 +350,45 @@ test.describe("editing a drawn shape", () => {
       mapPage.drawToolbar.getByRole("radio", { name: "Area" }),
     ).toBeFocused();
     await mapPage.drawPrimary.click();
+    await expect(mapPage.drawToolbar).toHaveCount(0);
+    await expect(mapPage.drawButton).toBeFocused();
+  });
+
+  test("says the selection once when a tap opens Draw, as opening Draw from the bar says nothing of its own", async ({
+    mapPage,
+  }) => {
+    await mapPage.goto(START);
+    const edge = await drawAreaAndClose(mapPage);
+    const before = await mapPage.announcements();
+
+    await mapPage.tapMap(edge);
+    await expect(mapPage.drawToolbar).toBeVisible();
+
+    await expect
+      .poll(async () =>
+        (await mapPage.announcements())
+          .slice(before.length)
+          .filter((text) => /^Area 1 selected\./.test(text)),
+      )
+      .toHaveLength(1);
+    const said = (await mapPage.announcements()).slice(before.length);
+    expect(said.filter((text) => /opened/i.test(text))).toEqual([]);
+  });
+
+  test("steps back with Escape, then closes Draw and returns focus to the Draw button", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto(START);
+    const edge = await drawAreaAndClose(mapPage);
+    await mapPage.tapMap(edge);
+    await expect(mapPage.drawSelectedGroup).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(mapPage.drawSelectedGroup).toHaveCount(0);
+    await expect(mapPage.drawToolbar).toBeVisible();
+
+    await page.keyboard.press("Escape");
     await expect(mapPage.drawToolbar).toHaveCount(0);
     await expect(mapPage.drawButton).toBeFocused();
   });
