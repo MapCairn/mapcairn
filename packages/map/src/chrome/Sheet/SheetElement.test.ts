@@ -164,6 +164,8 @@ describe("the private sheet element", () => {
     expect(element.shadowRoot).toBeNull();
     expect(dialog).toHaveAttribute("id", "map-options-sheet");
     expect(dialog).toHaveAttribute("data-chrome", "sheet");
+    // The map key's CSS hides the key by this pair of attributes.
+    expect(dialog).toHaveAttribute("data-state", "open");
     expect(dialog).toHaveAttribute("data-detent", "half");
     expect(dialog).not.toHaveAttribute("aria-modal");
     expect(dialog).not.toHaveAttribute("inert");
@@ -1060,6 +1062,28 @@ describe("the private sheet element", () => {
         expect(origin).toHaveFocus();
         expect(scroller().scrollTop).toBe(40);
         expect(screen.queryByTestId("sheet-takeover")).toBeNull();
+      });
+
+      it("puts back the place of the latest trip out and back, not the first", async () => {
+        const { element } = await mountSheet({ body: contentBody() });
+        const first = dropButton();
+        first.focus();
+        scroller().scrollTop = 40;
+        await set(element, { body: over("card a") });
+        await set(element, { body: contentBody() });
+        expect(scroller().scrollTop).toBe(40);
+
+        const second = [
+          ...scroller().querySelectorAll<HTMLElement>("button, input"),
+        ].find((control) => control !== first);
+        expect(second).toBeDefined();
+        second?.focus();
+        scroller().scrollTop = 7;
+        await set(element, { body: over("card b") });
+        await set(element, { body: contentBody() });
+
+        expect(scroller().scrollTop).toBe(7);
+        expect(second).toHaveFocus();
       });
 
       it("focuses the heading on the way back when what had focus has gone", async () => {
