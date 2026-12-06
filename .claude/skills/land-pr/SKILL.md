@@ -64,7 +64,7 @@ Report each as `path:line - change, class, what disagrees`, with the other findi
 gh pr checks <n>
 ```
 
-`gh pr checks <n>` is a one-shot read: it exits 0 when every check passed, 8 while one is pending and 1 on a failure. To wait, start a loop in the background (the tool's background option), with a long interval, once the first checks are listed (before that it reports none and exits 1):
+`gh pr checks <n>` is a one-shot read: it exits 0 when every check passed, 8 while one is pending and 1 on a failure. To wait, start a loop in the background (the tool's background option), with a long interval, once the first checks are listed, because a loop that starts before any check exists may end at once on the exit code:
 
 ```bash
 until gh pr checks <n> --required; [ $? -ne 8 ]; do sleep 120; done
