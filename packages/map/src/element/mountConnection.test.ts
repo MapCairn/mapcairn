@@ -46,7 +46,7 @@ describe("what a mounted map lends its controller", () => {
     const element = container();
     const handle = mountOn(element, harness(), { tools: ["draw"] });
     await drawn(handle);
-    await button(element, "Draw shapes");
+    await button(element, "Draw");
     expect(connections.made).toBeGreaterThan(0);
     expect(connections.released).toBe(connections.made - 1);
     handle.destroy();

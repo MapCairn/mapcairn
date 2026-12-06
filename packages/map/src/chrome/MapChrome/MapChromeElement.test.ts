@@ -11,12 +11,15 @@ import { endStackPart } from "../EndStack/endStackPart";
 import type { SheetElement } from "../Sheet/SheetElement";
 import {
   banner,
+  bar,
+  drawUse,
   endStack,
   everyPart,
   focus,
   readout,
   recordingSession,
   START,
+  sheet,
   tourProps,
 } from "./chromeElementTestHarness";
 import { type ChromePartProps, chromePart } from "./chromePart";
@@ -127,6 +130,106 @@ describe("the slots", () => {
     ]);
   });
 
+  it("draws the bar's slot before the end stack's, so Tab reaches the tools first", () => {
+    const { element } = mount(props({ bar, endStack }));
+
+    expect(slotNames(element)).toEqual(["bar", "end-stack", "main"]);
+    expect(slot(element, "bar")?.querySelector(tags.toolBar)).not.toBeNull();
+    expect(element.querySelector(`${tags.toolBar} button`)).not.toBeNull();
+  });
+
+  it("registers the bar's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
+    const leaf = mount(props({ bar }));
+    for (const name of [
+      "map-options",
+      "directions",
+      "draw",
+      "settings",
+    ] as const) {
+      expect(focus.element(name)).not.toBeNull();
+    }
+
+    leaf.update(props({ bar: undefined }));
+
+    for (const name of [
+      "map-options",
+      "directions",
+      "draw",
+      "settings",
+    ] as const) {
+      expect(focus.element(name)).toBeNull();
+    }
+  });
+
+  describe("where the bar gives way", () => {
+    const covered = (element: HTMLElement) =>
+      slot(element, "bar")?.getAttribute("data-covered");
+    const open = { ...sheet, open: true };
+
+    it("shows the bar while no sheet is open and no toolbar is up", () => {
+      const { element } = mount(
+        props({ bar, sheet: { ...sheet, open: false } }),
+      );
+
+      expect(covered(element)).toBe("false");
+    });
+
+    it("gives its place to an open sheet in the sheet layout, and not in the panel layout", () => {
+      const sheetLayout = mount(
+        props({ bar, sheet: open, state: { ...START, layout: "sheet" } }),
+      );
+      expect(covered(sheetLayout.element)).toBe("true");
+
+      const panelLayout = mount(
+        props({ bar, sheet: open, state: { ...START, layout: "panel" } }),
+      );
+      expect(covered(panelLayout.element)).toBe("false");
+    });
+
+    it("gives its place to the drawing toolbar in the sheet layout, and not in the panel layout", () => {
+      const sheetLayout = mount(
+        props({
+          bar,
+          bottomCentre: [drawUse],
+          state: { ...START, layout: "sheet" },
+        }),
+      );
+      expect(covered(sheetLayout.element)).toBe("true");
+
+      const panelLayout = mount(
+        props({
+          bar,
+          bottomCentre: [drawUse],
+          state: { ...START, layout: "panel" },
+        }),
+      );
+      expect(covered(panelLayout.element)).toBe("false");
+    });
+
+    it("takes a row of the grid only while it shows along the bottom edge", () => {
+      const rowOf = (given: Partial<ChromePartProps>) =>
+        root(mount(props(given)).element)?.getAttribute("data-bar");
+      const shown = { bar, sheet: { ...sheet, open: false } };
+
+      expect(rowOf({ ...shown, state: { ...START, layout: "sheet" } })).toBe(
+        "true",
+      );
+      expect(rowOf({ ...shown, state: { ...START, layout: "panel" } })).toBe(
+        "false",
+      );
+      expect(
+        rowOf({ bar, sheet: open, state: { ...START, layout: "sheet" } }),
+      ).toBe("false");
+      expect(rowOf({ state: { ...START, layout: "sheet" } })).toBe("false");
+    });
+
+    it("stays for a banner, which rides above it", () => {
+      const { element } = mount(props({ bar, bottomCentre: [banner("tile")] }));
+
+      expect(covered(element)).toBe("false");
+    });
+  });
+
   it("draws each slot's part as its own element, drawn at once", () => {
     const { element } = mount(
       props({ endStack, bottomCentre: [banner("tile", "Tiles failed")] }),
@@ -153,16 +256,13 @@ describe("the slots", () => {
   it("registers the end stack's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
     const register = vi.spyOn(focus, "register");
     const leaf = mount(props({ endStack }));
-    expect(focus.element("map-options")).not.toBeNull();
-    expect(register).toHaveBeenCalledWith(
-      "map-options",
-      expect.any(HTMLElement),
-    );
+    expect(focus.element("measure")).not.toBeNull();
+    expect(register).toHaveBeenCalledWith("measure", expect.any(HTMLElement));
     register.mockClear();
 
     leaf.update(props());
 
-    expect(register).toHaveBeenCalledWith("map-options", null);
+    expect(register).toHaveBeenCalledWith("measure", null);
   });
 
   it("keeps a part's element for as long as its key stays, and starts a different banner afresh", () => {
@@ -457,6 +557,7 @@ describe("every part together", () => {
     expect(slotNames(element)).toEqual([
       "top-start",
       "tour",
+      "bar",
       "end-stack",
       tags.sheet,
       "main",
@@ -471,8 +572,9 @@ describe("every part together", () => {
     const session = recordingSession();
     mount(everything({ session, tour: tourProps(false) }));
 
-    expect(session.calls.slice(0, 8)).toEqual([
+    expect(session.calls.slice(0, 9)).toEqual([
       "slot top-start set",
+      "slot bar set",
       "slot tour set",
       "slot map-key set",
       "slot end-stack set",
@@ -481,7 +583,7 @@ describe("every part together", () => {
       "slot bottom-end set",
       "attach",
     ]);
-    expect([...session.slots.keys()]).toHaveLength(7);
+    expect([...session.slots.keys()]).toHaveLength(8);
   });
 
   it("makes each slot but the sheet inert while the sheet is modal", () => {
@@ -491,6 +593,7 @@ describe("every part together", () => {
 
     for (const name of [
       "top-start",
+      "bar",
       "end-stack",
       "map-key",
       "bottom-start",

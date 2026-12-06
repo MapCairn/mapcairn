@@ -155,7 +155,7 @@ describe("the welcome card", () => {
     expect(slot).not.toBeNull();
     expect(slot).not.toHaveAttribute("inert");
 
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     (await button(element, "Resize panel")).click();
     await vi.waitFor(() => expect(slot).toHaveAttribute("inert"));
 
@@ -270,7 +270,7 @@ describe("taking the tour", () => {
 
   it("leaves Map options open when the tour is taken from the welcome card", async () => {
     const { element } = await mounted({ tour });
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     await find(element, '[data-testid="sheet-section-basemap"]');
     await pressIn(await find(element, CARD), "Take the tour");
     await vi.waitFor(() =>
@@ -309,7 +309,7 @@ describe("taking the tour", () => {
     );
     const scrolled = vi.fn();
     HTMLElement.prototype.scrollIntoView = scrolled;
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     const heading = await find(element, '[data-testid="sheet-section-pin"] h3');
     await vi.waitFor(() => expect(scrolled.mock.contexts).toContain(heading));
   });
@@ -340,7 +340,7 @@ describe("taking the tour", () => {
         "Open Map options",
       ),
     );
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     await vi.waitFor(() =>
       expect(element.querySelector(`${CARD} h2`)?.textContent).toBe(
         "Well done",
@@ -379,7 +379,7 @@ describe("taking the tour", () => {
       },
     );
     await pressIn(await find(element, CARD), "Take the tour");
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
 
     await vi.waitFor(() =>
       expect(document.body.textContent).toContain(
@@ -394,7 +394,7 @@ describe("taking the tour", () => {
     await vi.waitFor(() =>
       expect(
         element
-          .querySelector('button[aria-label="Map options"]')
+          .querySelector('[data-focus-target="map-options"]')
           ?.getAttribute("data-tour-highlight"),
       ).toBe("true"),
     );
@@ -431,7 +431,7 @@ describe("taking the tour", () => {
 
   it("is skipped by Escape, which the card takes and the map does not take again", async () => {
     const { element } = await mounted({ tour });
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     const card = await find(element, CARD);
     const heading = card.querySelector("h2") as HTMLElement;
     const pressed = new KeyboardEvent("keydown", {

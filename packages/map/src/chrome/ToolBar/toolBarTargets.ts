@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import type { FocusName, FocusTargets } from "../focusTargets";
+import type { ToolBarElement } from "./ToolBarElement";
+
+/** The buttons of the bar, which register as focus targets. `map-options` is the Layers button. */
+export const TOOL_BAR_TARGETS: readonly FocusName[] = [
+  "map-options",
+  "directions",
+  "draw",
+  "settings",
+];
+
+/**
+ * Tells the focus targets where the bar's buttons are. The buttons are the
+ * element's own nodes, so they exist once it has been given what it shows and
+ * has drawn (`PrivateElement.flush`): call this after that, each time it is
+ * set. A button that goes with its tool is released, and the registry ignores
+ * one that has left the page, so nothing is undone when the bar goes.
+ *
+ * @param focus Where the buttons register.
+ * @param bar The drawn bar, or null while there is none.
+ */
+export function registerToolBarTargets(
+  focus: FocusTargets,
+  bar: Pick<ToolBarElement, "focusTargetButton"> | null,
+): void {
+  for (const name of TOOL_BAR_TARGETS) {
+    focus.register(name, bar?.focusTargetButton(name) ?? null);
+  }
+}

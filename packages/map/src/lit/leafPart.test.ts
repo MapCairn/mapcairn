@@ -6,6 +6,7 @@ import { EndStackElement } from "../chrome/EndStack/EndStackElement";
 import { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
 import { ReadoutElement } from "../chrome/MapReadout/ReadoutElement";
 import { SheetElement } from "../chrome/Sheet/SheetElement";
+import { ToolBarElement } from "../chrome/ToolBar/ToolBarElement";
 import { OverlaysElement } from "../host/overlays/OverlaysElement";
 import { MapKeyElement } from "../layers/MapKeyElement";
 import { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement";
@@ -39,6 +40,7 @@ const classes: { readonly [Key in LeafKey]: new () => LeafElements[Key] } = {
   slider: SliderElement,
   status: StatusMessageElement,
   switch: SwitchElement,
+  toolBar: ToolBarElement,
   tour: TourCardElement,
 };
 

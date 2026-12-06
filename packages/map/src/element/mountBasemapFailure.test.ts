@@ -87,7 +87,7 @@ function mounted(
 async function opened(options?: MapCairnOptions) {
   const made = mounted(options);
   await drawn(made.handle);
-  (await button(made.element, "Map options")).click();
+  (await button(made.element, "Layers")).click();
   return made;
 }
 
@@ -209,7 +209,7 @@ describe("a map that cannot start on a basemap", () => {
     await handle.ready.catch(() => {});
     await says(element, FAILED);
     // The picker keeps showing the basemap the page asked to start on.
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     expect((await radio(element, "liberty")).checked).toBe(true);
     await vi.waitFor(() => expect(tools.adapters).toHaveLength(2));
     expect(tools.adapters[1]?.mount).toHaveBeenCalledWith(
@@ -284,7 +284,7 @@ describe("a basemap whose tiles all fail", () => {
     };
     const made = mounted({ tools: ["map-options"] }, tools);
     await drawn(made.handle);
-    (await button(made.element, "Map options")).click();
+    (await button(made.element, "Layers")).click();
     const adapter = adapters[0] as ReportingAdapter;
     const liberty = getBasemap("liberty") as BasemapDefinition;
     // Bright, then Liberty, then Streets: Liberty is the one drawn before.

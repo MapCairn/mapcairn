@@ -314,7 +314,7 @@ describe("a tap on the plain map", () => {
   it.each([
     ["measuring", "Measure distance and area"],
     ["directions", "Directions"],
-    ["drawing", "Draw shapes"],
+    ["drawing", "Draw"],
   ])("asks nothing while %s takes the taps", async (_name, opener) => {
     const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
     (await button(mounted.element, opener)).click();
@@ -403,7 +403,7 @@ describe("the I key", () => {
   it.each([
     ["measuring", "Measure distance and area"],
     ["directions", "Directions"],
-    ["drawing", "Draw shapes"],
+    ["drawing", "Draw"],
   ])(
     "asks no raster layer while %s, and says nothing is at the centre",
     async (_name, opener) => {
@@ -510,7 +510,7 @@ describe("ending a lookup", () => {
 
   it("is what Escape does first, leaving the sheet open until the next press", async () => {
     const mounted = await waiting();
-    (await button(mounted.element, "Map options")).click();
+    (await button(mounted.element, "Layers")).click();
     await vi.waitFor(() => expect(sheetState(mounted.element)).toBe("open"));
     // Opening a surface ended that lookup, so start another one over the sheet.
     mounted.source.holdIdentify(FLOOD);
@@ -529,13 +529,13 @@ describe("ending a lookup", () => {
 
   it("is what Escape does from elsewhere in the map's element, and once only", async () => {
     const mounted = await waiting();
-    (await button(mounted.element, "Map options")).click();
+    (await button(mounted.element, "Layers")).click();
     await vi.waitFor(() => expect(sheetState(mounted.element)).toBe("open"));
     mounted.source.holdIdentify(FLOOD);
     mounted.adapter().simulateClick(PLACE);
     await vi.waitFor(() => expect(asked(mounted)).toHaveLength(2));
     const second = asked(mounted)[1];
-    press(await button(mounted.element, "Map options"), "Escape");
+    press(await button(mounted.element, "Layers"), "Escape");
     expect(second?.signal?.aborted).toBe(true);
     expect(sheetState(mounted.element)).toBe("open");
   });
@@ -573,7 +573,7 @@ describe("ending a lookup", () => {
   it.each([
     ["Settings", "Settings"],
     ["measuring", "Measure distance and area"],
-    ["Map options", "Map options"],
+    ["Layers", "Layers"],
   ])("is what opening %s does", async (_name, opener) => {
     const mounted = await waiting();
     (await button(mounted.element, opener)).click();

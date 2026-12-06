@@ -51,7 +51,7 @@ async function withPin(standIns: readonly (keyof Services)[] = []) {
     mountMapCairn(element, { tools: ["map-options"] }, defaults),
   );
   await drawn(handle);
-  (await button(element, "Map options")).click();
+  (await button(element, "Layers")).click();
   (await find(element, '[data-testid="drop-pin-button"]')).click();
   await find(element, '[data-testid="pin-card"]');
   const services = kept.services as Services;

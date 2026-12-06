@@ -40,6 +40,10 @@ import { createReadoutPartProps } from "../MapReadout/readoutPartProps";
 import { defineSheet, type SheetElement } from "../Sheet/SheetElement";
 import { sheetPart } from "../Sheet/sheetPart";
 import { createSheetWords } from "../Sheet/sheetWords";
+import type { ToolBarElement } from "../ToolBar/ToolBarElement";
+import { defineToolBar } from "../ToolBar/ToolBarElement";
+import { toolBarPart } from "../ToolBar/toolBarPart";
+import { registerToolBarTargets } from "../ToolBar/toolBarTargets";
 import type { SlotName } from "./chromeMeasure";
 import type { BottomCentreUse, ChromePartProps } from "./chromePart";
 import type { ChromeSession, ChromeState } from "./chromeSession";
@@ -48,6 +52,7 @@ import * as styles from "./MapChrome.css";
 /** The slots the session measures, in the order the element hands them over. */
 const SLOTS: readonly SlotName[] = [
   "top-start",
+  "bar",
   "tour",
   "map-key",
   "end-stack",
@@ -70,6 +75,7 @@ const LEAF_TAGS = {
   search: defineSearchPill,
   sheet: defineSheet,
   status: defineStatusMessage,
+  toolBar: defineToolBar,
   tour: defineTourCard,
 } as const;
 
@@ -120,6 +126,7 @@ export class MapChromeElement extends PrivateElement {
     tourSide: { attribute: false },
     topStart: { attribute: false },
     tour: { attribute: false },
+    bar: { attribute: false },
     endStack: { attribute: false },
     sheet: { attribute: false },
     mapKey: { attribute: false },
@@ -142,6 +149,7 @@ export class MapChromeElement extends PrivateElement {
   declare tourSide: "start" | "end";
   declare topStart: ChromePartProps["topStart"];
   declare tour: ChromePartProps["tour"];
+  declare bar: ChromePartProps["bar"];
   declare endStack: ChromePartProps["endStack"];
   declare sheet: ChromePartProps["sheet"];
   declare mapKey: ChromePartProps["mapKey"];
@@ -236,9 +244,10 @@ export class MapChromeElement extends PrivateElement {
       data-chrome-root=""
       data-testid="map-chrome"
       data-layout=${state.layout}
+      data-bar=${this.#barTakesRow(state) ? "true" : "false"}
       data-hide-bottom=${state.hideBottom ? "true" : "false"}
       class=${styles.root}
-    >${this.#topStart()}${this.#tour(state)}${this.#endStack()}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
+    >${this.#topStart()}${this.#tour(state)}${this.#bar(state)}${this.#endStack()}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
     this.#composed.end();
     return drawn;
   }
@@ -331,6 +340,41 @@ export class MapChromeElement extends PrivateElement {
       class=${styles.tour}
       ?inert=${state.tourHidden}
     >${card}</div>`;
+  }
+
+  /**
+   * The bar of tool buttons. In the sheet layout it gives its place to an open
+   * sheet and to the drawing toolbar (`data-covered`), which take the bottom
+   * edge; it stays in the panel layout, under the search pill.
+   */
+  #bar(state: ChromeState): unknown {
+    const { bar } = this;
+    if (!bar) {
+      return nothing;
+    }
+    return html`<div
+      data-chrome="bar"
+      data-covered=${this.#barCovered(state) ? "true" : "false"}
+      class=${styles.bar}
+      ?inert=${this.modal}
+    >${this.#leaf("tool-bar", toolBarPart, bar)}</div>`;
+  }
+
+  #barCovered(state: ChromeState): boolean {
+    return (
+      state.layout === "sheet" &&
+      (this.sheet?.open === true ||
+        usedAs(this.bottomCentre ?? [], "draw") !== undefined)
+    );
+  }
+
+  /** Whether the bar has a row of the grid: along the bottom edge in the sheet layout, while it shows. */
+  #barTakesRow(state: ChromeState): boolean {
+    return (
+      this.bar !== undefined &&
+      state.layout === "sheet" &&
+      !this.#barCovered(state)
+    );
   }
 
   #endStack(): unknown {
@@ -441,6 +485,12 @@ export class MapChromeElement extends PrivateElement {
       this.topStart?.focus,
       this.#composed.get<SearchPillElement>("search"),
       (focus, pill) => focus.register("search", pill?.input ?? null),
+    );
+    this.#targetsOf(
+      "tool-bar",
+      this.bar?.focus,
+      this.#composed.get<ToolBarElement>("tool-bar"),
+      registerToolBarTargets,
     );
     this.#targetsOf(
       "end-stack",

@@ -174,7 +174,7 @@ describe("the zoom level in the readout", () => {
 describe("the sheet of a mounted map", () => {
   it("carries the id the host's browser specs find it by", async () => {
     const { element } = await mounted({ tools: ["map-options"] });
-    press(await button(element, "Map options"));
+    press(await button(element, "Layers"));
 
     await vi.waitFor(() =>
       expect(

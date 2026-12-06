@@ -392,7 +392,7 @@ describe("what a mounted map keeps", () => {
       tools: ["map-options"],
       layers: [SAMPLE_TILE_LAYER],
     });
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     (
       await find(
         element,
@@ -407,7 +407,7 @@ describe("what a mounted map keeps", () => {
   it("saves a basemap the person picked, once it has loaded", async () => {
     const state = hostState();
     const { element } = await mountedOver(state, { tools: ["map-options"] });
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     (await find(element, 'input[type="radio"][value="liberty"]')).click();
     await vi.waitFor(() =>
       expect(state.settings.get().basemapId).toBe("liberty"),
@@ -527,7 +527,7 @@ describe("the pin on a mounted map", () => {
     const { element } = await mountedOver(hostState(), {
       tools: ["map-options"],
     });
-    const opener = await button(element, "Map options");
+    const opener = await button(element, "Layers");
     press(await region(element), "p");
     await find(element, '[data-testid="pin-card"]');
     opener.click();

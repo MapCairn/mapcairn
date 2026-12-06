@@ -383,6 +383,7 @@ export function createMountedChrome(
       tourSide: tourParts.side,
       topStart: slots.topStart,
       tour: slots.tour?.(chromeState),
+      bar: slots.bar,
       endStack: slots.endStack(chromeState),
       sheet,
       mapKey: slots.mapKey?.(chromeState),

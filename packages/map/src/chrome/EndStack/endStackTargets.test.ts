@@ -26,7 +26,7 @@ const messages = createMessageCatalogue(
   EN_GB_CATALOGUE,
 );
 
-/** A stack that offers every button that opens a surface. */
+/** A stack that offers every button that opens a surface (Measure). */
 function stackProps(): EndStackPartProps {
   return {
     content: endStackContent(messages, "Map tools"),
@@ -35,11 +35,7 @@ function stackProps(): EndStackPartProps {
     availableHeight: Number.POSITIVE_INFINITY,
     bearing: 0,
     onResetBearing: vi.fn(),
-    onMapOptions: vi.fn(),
-    onSettings: vi.fn(),
     onMeasure: vi.fn(),
-    directions: { active: false, controls: "sheet", onToggle: vi.fn() },
-    onDraw: vi.fn(),
     onLocate: vi.fn(),
     canZoomIn: true,
     canZoomOut: true,
@@ -84,16 +80,15 @@ describe("registerEndStackTargets", () => {
     expect([...registered.values()]).toEqual(END_STACK_TARGETS.map(() => null));
   });
 
-  it("releases a button whose tool has gone", () => {
+  it("releases the button whose tool has gone", () => {
     const { focus, registered } = recordingTargets();
     const leaf = mountLeaf(tags, endStackPart, stackProps());
     registerEndStackTargets(focus, leaf.element);
 
-    leaf.update({ ...stackProps(), onDraw: undefined });
+    leaf.update({ ...stackProps(), onMeasure: undefined });
     registerEndStackTargets(focus, leaf.element);
 
-    expect(registered.get("draw")).toBeNull();
-    expect(registered.get("measure")).toBeInstanceOf(HTMLElement);
+    expect(registered.get("measure")).toBeNull();
   });
 
   it("releases every button when there is no stack", () => {

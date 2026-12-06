@@ -174,14 +174,68 @@ describe("chromeSlots, for what the chrome measured", () => {
 });
 
 describe("chromeSlots, for what the controller says", () => {
-  it("draws no search pill without the search tool, and names the sheet from the end stack's buttons", () => {
+  it("draws no search pill without the search tool, and names the sheet from the bar's buttons", () => {
     const slots = chromeSlots(inputs({ tools: new Set(["settings"]) }));
 
     expect(slots.topStart).toBeUndefined();
-    const stack = slots.endStack(chromeState());
-    expect(stack.onSettings).toBe(CONTROLLER.toggleSettings);
-    expect(stack.onMeasure).toBeUndefined();
-    expect(stack.settingsControls).toBe("sheet-1");
+    expect(slots.bar?.settings).toEqual({
+      open: false,
+      controls: "sheet-1",
+      onToggle: CONTROLLER.toggleSettings,
+    });
+    expect(slots.endStack(chromeState()).onMeasure).toBeUndefined();
+  });
+
+  it("draws a bar of the tools the map names that open a panel or turn a tool on, and none when it names none", () => {
+    const named = chromeSlots(
+      inputs({
+        tools: new Set(["map-options", "directions", "draw", "settings"]),
+      }),
+    );
+    expect(Object.keys(named.bar ?? {}).sort()).toEqual([
+      "content",
+      "directions",
+      "draw",
+      "focus",
+      "layers",
+      "settings",
+    ]);
+    expect(named.bar?.layers?.onToggle).toBe(CONTROLLER.toggleMapOptions);
+    expect(named.bar?.directions?.onToggle).toBe(CONTROLLER.toggleDirections);
+    expect(named.bar?.draw?.onToggle).toBe(CONTROLLER.toggleDraw);
+
+    const only = chromeSlots(inputs({ tools: new Set(["draw"]) })).bar;
+    expect(only?.draw).toBeDefined();
+    expect(only?.layers).toBeUndefined();
+
+    expect(
+      chromeSlots(inputs({ tools: new Set(["search", "locate", "measure"]) }))
+        .bar,
+    ).toBeUndefined();
+  });
+
+  it("says in the bar which panel or tool is open", () => {
+    const slots = chromeSlots(
+      inputs({
+        tools: new Set(["map-options", "directions", "draw", "settings"]),
+        state: {
+          ...CONTROLLER_STATE,
+          mapOptionsOpen: true,
+          directionsOpen: true,
+          drawing: true,
+          settingsOpen: true,
+        } as MapControllerState,
+      }),
+    );
+
+    expect(
+      [
+        slots.bar?.layers,
+        slots.bar?.directions,
+        slots.bar?.draw,
+        slots.bar?.settings,
+      ].map((tool) => tool?.open),
+    ).toEqual([true, true, true, true]);
   });
 
   it("zooms through the owner's function from the buttons", () => {
@@ -292,6 +346,10 @@ describe("the words of the chrome's parts", () => {
     expect(memo.words({ ...base })).toEqual(first);
     expect(memo.words({ ...base }).endStack).toBe(first.endStack);
     expect(memo.words({ ...base }).key).toBe(first.key);
+    expect(memo.words({ ...base }).bar).toBe(first.bar);
+    expect(memo.words({ ...base, label: "Other" }).bar.landmarkName).toContain(
+      "Other",
+    );
     expect(memo.words({ ...base, label: "Other" }).endStack).not.toBe(
       first.endStack,
     );

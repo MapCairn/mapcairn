@@ -140,7 +140,7 @@ describe("the notes", () => {
         notes: { pinLookup: "Lookups go to the depot's geocoder." },
       }),
     );
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     (await find(element, '[data-testid="drop-pin-button"]')).click();
     await textIs(
       element,

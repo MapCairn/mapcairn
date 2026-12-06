@@ -325,7 +325,7 @@ describe("the sheet of a mounted map, with the chrome measured", () => {
     });
     await vi.waitFor(() => expect(root.dataset.layout).toBe("sheet"));
 
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
 
     const { full } = computeDetentHeights({
       viewportHeight: PHONE.height,
@@ -345,7 +345,7 @@ describe("the sheet of a mounted map, with the chrome measured", () => {
       tools: ["map-options"],
     });
     await vi.waitFor(() => expect(root.dataset.layout).toBe("sheet"));
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     expect(root.dataset.hideBottom).toBe("false");
 
     (await button(element, "Resize panel")).click();
@@ -426,7 +426,7 @@ async function pinMap(chrome: ChromeCase) {
 describe.each(CASES)("a pin on a mounted map in $name", (chrome) => {
   it("is dropped by the sheet's button at the middle of what the chrome leaves free, and the map stays put", async () => {
     const map = await pinMap(chrome);
-    (await button(map.element, "Map options")).click();
+    (await button(map.element, "Layers")).click();
     const drop = await find(map.element, '[data-testid="drop-pin-button"]');
     // The panel publishes its edge once it has drawn.
     await new Promise((resolve) => requestAnimationFrame(resolve));

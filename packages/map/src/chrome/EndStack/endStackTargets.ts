@@ -3,14 +3,8 @@
 import type { FocusName, FocusTargets } from "../focusTargets";
 import type { EndStackElement } from "./EndStackElement";
 
-/** The buttons of the stack that open a surface, which register as focus targets. */
-export const END_STACK_TARGETS: readonly FocusName[] = [
-  "map-options",
-  "measure",
-  "directions",
-  "draw",
-  "settings",
-];
+/** The buttons of the stack that open a surface (today only Measure), which register as focus targets. */
+export const END_STACK_TARGETS: readonly FocusName[] = ["measure"];
 
 /**
  * Tells the focus targets where the stack's buttons are. The buttons are the

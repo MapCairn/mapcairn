@@ -11,6 +11,7 @@ import type { AttributionProps } from "../Attribution/attributionProps";
 import type { EndStackProps } from "../EndStack/endStackProps";
 import type { MapReadoutProps } from "../MapReadout/readoutProps";
 import type { SheetProps } from "../Sheet/sheetProps";
+import type { ToolBarProps } from "../ToolBar/toolBarProps";
 import type { ChromeSession, ChromeState } from "./chromeSession";
 import { elementHost } from "./MapChrome.css";
 
@@ -48,6 +49,8 @@ export interface ChromePartProps {
   readonly topStart?: SearchPillProps;
   /** The tour card, hidden or not (`hidden`), or null or absent when there is none. */
   readonly tour?: TourCardProps | null;
+  /** The bar of labelled tool buttons: Layers, Directions, Draw and Settings. */
+  readonly bar?: ToolBarProps;
   /** Compass, main control group and zoom group. */
   readonly endStack?: EndStackProps;
   /** The sheet (bottom sheet or side panel), outside every inert group. */
@@ -74,6 +77,7 @@ export const chromePart: LeafPart<"chrome", ChromePartProps> = {
     chrome.tourSide = props.tourSide;
     chrome.topStart = props.topStart;
     chrome.tour = props.tour ?? null;
+    chrome.bar = props.bar;
     chrome.endStack = props.endStack;
     chrome.sheet = props.sheet;
     chrome.mapKey = props.mapKey;

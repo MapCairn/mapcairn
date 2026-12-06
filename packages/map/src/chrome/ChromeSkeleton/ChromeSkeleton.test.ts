@@ -18,6 +18,12 @@ function parse(html: string): HTMLElement {
   return host;
 }
 
+/** The visible labels of the skeleton's bar buttons. */
+const barLabels = (skeleton: Element) =>
+  [...skeleton.querySelectorAll('[data-skeleton="bar"] button')].map((found) =>
+    found.textContent?.trim(),
+  );
+
 const skeletonOf = (html: string) => {
   const root = parse(html).querySelector('[data-testid="chrome-skeleton"]');
   if (root === null) {
@@ -54,48 +60,49 @@ describe("chromeSkeletonHtml", () => {
     ).not.toBeNull();
   });
 
-  it("always draws the Settings button, last in the main group after Locate me", () => {
+  it("draws the end stack's group with Measure and Locate me, and the bar with Layers and Settings, in the slots the live chrome uses", () => {
     const skeleton = skeletonOf(chromeSkeletonHtml({ copy: COPY }));
     const labels = [
       ...skeleton.querySelectorAll('[data-skeleton="controls"] button'),
     ].map((button) => button.getAttribute("aria-label"));
-    expect(labels).toEqual([
-      "Map options",
-      "Measure distance and area",
-      "Locate me",
+    expect(labels).toEqual(["Measure distance and area", "Locate me"]);
+    expect(barLabels(skeleton)).toEqual(["Layers", "Settings"]);
+    expect(
+      skeleton.querySelector(
+        '[data-skeleton-slot="bar"] [data-skeleton="bar"]',
+      ),
+    ).not.toBeNull();
+    expect(skeleton).toHaveAttribute("data-bar", "true");
+  });
+
+  it("draws the Directions and Draw buttons of the bar only when the host offers them, in the live bar's order", () => {
+    const labelsOf = (options: object) =>
+      barLabels(skeletonOf(chromeSkeletonHtml({ copy: COPY, ...options })));
+    expect(labelsOf({})).toEqual(["Layers", "Settings"]);
+    expect(labelsOf({ directions: true })).toEqual([
+      "Layers",
+      "Directions",
+      "Settings",
+    ]);
+    expect(labelsOf({ draw: true })).toEqual(["Layers", "Draw", "Settings"]);
+    expect(labelsOf({ directions: true, draw: true })).toEqual([
+      "Layers",
+      "Directions",
+      "Draw",
       "Settings",
     ]);
   });
 
-  it("draws the Directions and Draw shapes buttons only when the host offers them", () => {
-    const has = (html: string, label: string) =>
-      skeletonOf(html).querySelector(`[aria-label="${label}"]`) !== null;
-    const plain = chromeSkeletonHtml({ copy: COPY });
-    expect(has(plain, "Directions")).toBe(false);
-    expect(has(plain, "Draw shapes")).toBe(false);
-    const directions = chromeSkeletonHtml({ copy: COPY, directions: true });
-    expect(has(directions, "Directions")).toBe(true);
-    expect(has(directions, "Draw shapes")).toBe(false);
-    const draw = chromeSkeletonHtml({ copy: COPY, draw: true });
-    expect(has(draw, "Directions")).toBe(false);
-    expect(has(draw, "Draw shapes")).toBe(true);
-  });
-
-  it("puts Directions and Draw shapes between Measure and Locate me, in the live stack's order", () => {
+  it("gives each bar button a visible label, which is its name, with no aria-label to differ from it", () => {
     const skeleton = skeletonOf(
       chromeSkeletonHtml({ copy: COPY, directions: true, draw: true }),
     );
-    const labels = [
-      ...skeleton.querySelectorAll('[data-skeleton="controls"] button'),
-    ].map((button) => button.getAttribute("aria-label"));
-    expect(labels).toEqual([
-      "Map options",
-      "Measure distance and area",
-      "Directions",
-      "Draw shapes",
-      "Locate me",
-      "Settings",
-    ]);
+    for (const found of skeleton.querySelectorAll(
+      '[data-skeleton="bar"] button',
+    )) {
+      expect(found.hasAttribute("aria-label")).toBe(false);
+      expect(found.textContent?.trim()).not.toBe("");
+    }
   });
 
   it("draws each icon as a decorative svg holding one path", () => {
@@ -143,7 +150,7 @@ describe("chromeSkeletonHtml", () => {
     { directions: true, draw: false },
     { directions: false, draw: true },
     { directions: true, draw: true },
-  ])("keeps the markup of the former React component for %j", (options) => {
+  ])("keeps the markup the server writes for %j", (options) => {
     expect(chromeSkeletonHtml({ copy: COPY, ...options })).toMatchSnapshot();
   });
 
@@ -161,8 +168,8 @@ describe("chromeSkeletonHtml words", () => {
           "tools.search.places": "Soek plekke",
           "tools.search.label": "Soek",
           "chrome.endStack.controls": "Kaartkontroles",
-          "chrome.endStack.mapOptions": "Kaartopsies",
-          "chrome.endStack.settings": "Instellings",
+          "chrome.bar.layers": "Lae",
+          "chrome.bar.settings": "Instellings",
           "chrome.endStack.zoomIn": "Zoem in",
           "chrome.attribution.label": "Kaartkrediete",
         },
@@ -182,13 +189,16 @@ describe("chromeSkeletonHtml words", () => {
       expect.arrayContaining([
         "Soek",
         "Kaartkontroles",
-        "Kaartopsies",
-        "Instellings",
         "Zoem in",
         "Kaartkrediete",
       ]),
     );
-    expect(labels).not.toContain("Map options");
+    expect(barLabels(skeleton)).toEqual([
+      "Lae",
+      "Directions",
+      "Draw",
+      "Instellings",
+    ]);
   });
 
   it("reads the same keys as the live controls, so the two say the same words", () => {
@@ -197,7 +207,7 @@ describe("chromeSkeletonHtml words", () => {
     expect(catalogue.calls.map((call) => call.key)).toEqual(
       expect.arrayContaining([
         "tools.search.places",
-        "chrome.endStack.mapOptions",
+        "chrome.bar.layers",
         "chrome.attribution.label",
       ]),
     );
@@ -214,12 +224,12 @@ describe("chromeSkeletonHtml escaping", () => {
           "tools.search.places": PLANTED,
           "tools.search.label": PLANTED,
           "chrome.endStack.controls": PLANTED,
-          "chrome.endStack.mapOptions": PLANTED,
+          "chrome.bar.layers": PLANTED,
+          "chrome.bar.directions": PLANTED,
+          "chrome.bar.draw": PLANTED,
+          "chrome.bar.settings": PLANTED,
           "chrome.endStack.measure": PLANTED,
-          "chrome.endStack.directions": PLANTED,
-          "chrome.endStack.draw": PLANTED,
           "chrome.endStack.locate": PLANTED,
-          "chrome.endStack.settings": PLANTED,
           "chrome.endStack.zoomControls": PLANTED,
           "chrome.endStack.zoomIn": PLANTED,
           "chrome.endStack.zoomOut": PLANTED,
@@ -276,8 +286,10 @@ describe("chromeSkeletonHtml escaping", () => {
     const labels = [...skeleton.querySelectorAll("[aria-label]")].map(
       (element) => element.getAttribute("aria-label"),
     );
-    expect(labels).toHaveLength(12);
+    expect(labels).toHaveLength(8);
     expect(new Set(labels)).toEqual(new Set([PLANTED]));
+    expect(new Set(barLabels(skeleton))).toEqual(new Set([PLANTED]));
+    expect(barLabels(skeleton)).toHaveLength(4);
   });
 });
 

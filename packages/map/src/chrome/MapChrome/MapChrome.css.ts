@@ -25,10 +25,17 @@ const slideTransition = [
   `visibility 0s linear 0s`,
 ].join(", ");
 
-/** The grid of the panel layout: search in a first column as wide as the side panel. */
+/** The grid of the panel layout: search in a first column as wide as the side panel. The bar shares the cell under it with the key and the tour card. */
 const panelGrid = {
   gridTemplateColumns: `minmax(0, ${panelWidth}) minmax(0, 1fr) auto`,
+  gridTemplateRows: "auto minmax(0, 1fr) auto",
   gridTemplateAreas: '"top . end" ". . end" "start . end-bottom"',
+} as const;
+
+/** The grid of the sheet layout while the bar takes the bottom edge: a row of its own under the bottom row. */
+const barGrid = {
+  gridTemplateRows: "auto minmax(0, 1fr) auto auto",
+  gridTemplateAreas: '"top top" ". end" "start end-bottom" "bar bar"',
 } as const;
 
 /**
@@ -48,8 +55,10 @@ export const panelLayoutQuery = `(min-width: ${PANEL_MIN_WIDTH}px), (height < ${
  * every gap; each slot takes the pointer back.
  *
  * Sheet layout (narrow): search across the top, the end stack under it on
- * the right, the bottom row at the bottom. Panel layout: search in a first
- * column as wide as the side panel, the end stack top right.
+ * the right, the bottom row at the bottom, and under it the bar while there is
+ * one (`data-bar`: a row only while the bar shows, because an empty row would
+ * still take its gap). Panel layout: search in a first column as wide as the
+ * side panel, the bar under it, the end stack top right.
  */
 export const root = style({
   position: "relative",
@@ -72,6 +81,7 @@ export const root = style({
   gridTemplateRows: "auto minmax(0, 1fr) auto",
   gridTemplateAreas: '"top top" ". end" "start end-bottom"',
   selectors: {
+    '&[data-bar="true"]': barGrid,
     '&[data-layout="panel"]': panelGrid,
     '[dir="rtl"] &': {
       paddingInlineEnd: edge(safeArea.rtl.end),
@@ -87,7 +97,12 @@ export const root = style({
  */
 export const skeletonRoot = style([
   root,
-  { "@media": { [panelLayoutQuery]: panelGrid } },
+  {
+    "@media": { [panelLayoutQuery]: panelGrid },
+    selectors: {
+      '&[data-bar="true"]': { "@media": { [panelLayoutQuery]: panelGrid } },
+    },
+  },
 ]);
 
 /**
@@ -115,6 +130,38 @@ export const topStart = style({
   gridArea: "top",
   alignSelf: "start",
 });
+
+/** The bar's place in the panel layout: the first column's cell under the search pill, at its top. */
+const panelBar = {
+  gridArea: "2 / 1",
+  alignSelf: "start",
+} as const;
+
+/**
+ * The bar of labelled tool buttons. Sheet layout: along the bottom edge, in a
+ * row under the bottom row. Panel layout: under the search pill, above the
+ * panel, which starts below it. It is left out of the layout (`display: none`)
+ * while an open sheet or the drawing toolbar takes the bottom edge.
+ */
+export const bar = style({
+  ...slotBase,
+  gridArea: "bar",
+  alignSelf: "end",
+  selectors: {
+    '&[data-covered="true"]': { display: "none" },
+    [`${root}[data-layout="panel"] &`]: panelBar,
+  },
+});
+
+/**
+ * The server skeleton's bar: the same box, with the panel layout chosen by a
+ * media query as for the skeleton's root. Not used by the live chrome, whose
+ * container may be narrower than the page.
+ */
+export const skeletonBar = style([
+  bar,
+  { "@media": { [panelLayoutQuery]: panelBar } },
+]);
 
 /** The right-hand control column. Its own stylesheet caps and scrolls it. */
 export const endStack = style({

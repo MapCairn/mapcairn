@@ -10,6 +10,7 @@ import { defineEndStack } from "../chrome/EndStack/EndStackElement";
 import { defineChrome } from "../chrome/MapChrome/MapChromeElement";
 import { defineReadout } from "../chrome/MapReadout/ReadoutElement";
 import { defineSheet } from "../chrome/Sheet/SheetElement";
+import { defineToolBar } from "../chrome/ToolBar/ToolBarElement";
 import { defineOverlays } from "../host/overlays/OverlaysElement";
 import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
 import { defineDateTimeControl } from "../layers/DateTimeControlElement";
@@ -82,6 +83,7 @@ export function definePrivateElements(): PrivateElementTags {
     slider: defineSlider(),
     status: defineStatusMessage(),
     switch: defineSwitch(),
+    toolBar: defineToolBar(),
     tour: defineTourCard(),
     turnOffRow: defineTurnOffRow(),
   };

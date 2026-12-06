@@ -7,7 +7,7 @@ import { MountMapError } from "./MountMapError";
 const AFRIKAANS = {
   tag: "af",
   label: "Afrikaans",
-  messages: { "chrome.endStack.mapOptions": "Kaartopsies" },
+  messages: { "chrome.bar.layers": "Kaartopsies" },
 };
 
 afterEach(() => {
@@ -44,7 +44,7 @@ describe("buildLanguages", () => {
     const { catalogue } = buildLanguages([AFRIKAANS], undefined);
     const messages = await catalogue?.load("af");
     expect(messages?.language).toBe("af");
-    expect(messages?.t("chrome.endStack.mapOptions", {})).toBe("Kaartopsies");
+    expect(messages?.t("chrome.bar.layers", {})).toBe("Kaartopsies");
     expect(messages?.t("chrome.sheet.close", {})).toBe("Close");
   });
 

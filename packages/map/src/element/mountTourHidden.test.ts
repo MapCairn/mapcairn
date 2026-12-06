@@ -65,7 +65,7 @@ describe("the tour card of a mounted map", () => {
     await vi.waitFor(() => expect(slot()).not.toBeNull());
     expect(slot()?.hasAttribute("inert")).toBe(false);
 
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     (await button(element, "Resize panel")).click();
     await vi.waitFor(() => expect(slot()?.hasAttribute("inert")).toBe(true));
 

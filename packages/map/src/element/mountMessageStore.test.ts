@@ -20,7 +20,7 @@ afterEach(destroyMounted);
 
 const AFRIKAANS = new FakeMessageCatalogue({
   language: "af",
-  overrides: { "chrome.endStack.mapOptions": "Kaartopsies" },
+  overrides: { "chrome.bar.layers": "Kaartopsies" },
 });
 
 /** A store that holds Afrikaans. */
@@ -53,7 +53,7 @@ describe("a mounted map given the page's message store", () => {
     const element = container();
     await drawn(mountOn(element, harness(), { tools: ["map-options"] }));
 
-    expect(await button(element, "Map options")).toBeDefined();
+    expect(await button(element, "Layers")).toBeDefined();
   });
 
   it.each([

@@ -64,7 +64,7 @@ describe("the landmark names of a mounted map", () => {
   it("carry the map's label on the draw toolbar, words the chrome gives it", async () => {
     const element = await drawnMap({ label: "Pine", tools: ["draw"] });
 
-    (await button(element, "Draw shapes")).click();
+    (await button(element, "Draw")).click();
 
     await labelled(element, "Drawing (Pine)");
   });

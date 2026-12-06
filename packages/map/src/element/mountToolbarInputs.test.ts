@@ -50,7 +50,7 @@ describe("the reading direction the chrome hands the toolbars", () => {
     document.documentElement.setAttribute("dir", "rtl");
     const { element } = await mounted({ tools: ["draw"] });
 
-    (await button(element, "Draw shapes")).click();
+    (await button(element, "Draw")).click();
 
     expect(await switchOf(element)).toHaveAttribute("dir", "rtl");
   });

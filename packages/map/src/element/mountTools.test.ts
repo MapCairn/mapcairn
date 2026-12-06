@@ -94,12 +94,8 @@ describe("no tools", () => {
     expect(
       element.querySelector('[role="dialog"], [data-testid="sheet"]'),
     ).toBeNull();
-    for (const name of [
-      "Map options",
-      "Measure distance and area",
-      "Locate me",
-      "Settings",
-    ]) {
+    expect(element.querySelector('[data-testid="tool-bar"]')).toBeNull();
+    for (const name of ["Measure distance and area", "Locate me"]) {
       expect(element.querySelector(`button[aria-label="${name}"]`)).toBeNull();
     }
   });
@@ -411,7 +407,7 @@ describe("search, pin and measure from the centre", () => {
   it("drops a pin from the sheet", async () => {
     const element = container();
     await drawn(mountOn(element, harness(), { tools: ["map-options"] }));
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     const drop = await vi.waitFor(() => {
       const found = element.querySelector<HTMLElement>(
         '[data-testid="drop-pin-button"]',
@@ -457,7 +453,7 @@ describe("the buttons that open and close", () => {
   it("close the sheet when pressed again", async () => {
     const element = container();
     await drawn(mountOn(element, harness(), { tools: ["map-options"] }));
-    const opener = await button(element, "Map options");
+    const opener = await button(element, "Layers");
     opener.click();
     await vi.waitFor(() =>
       expect(opener.getAttribute("aria-expanded")).toBe("true"),
@@ -493,7 +489,7 @@ describe("the sheet", () => {
     const element = container();
     const handle = mountOn(element, tools, { tools: ["map-options"] });
     await drawn(handle);
-    const opener = await button(element, "Map options");
+    const opener = await button(element, "Layers");
     opener.click();
     const radios = await vi.waitFor(() => {
       const found = element.querySelectorAll<HTMLInputElement>(
@@ -523,7 +519,7 @@ describe("the sheet", () => {
     await drawn(
       mountOn(element, harness(), { tools: ["map-options"], label: "North" }),
     );
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     await vi.waitFor(() =>
       expect(element.textContent).toContain("Layers (North)"),
     );
@@ -543,7 +539,7 @@ describe("the sheet", () => {
   });
 
   it("closes on Escape and returns focus to the button that opened it, for each sheet", async () => {
-    for (const name of ["Map options", "Settings"]) {
+    for (const name of ["Layers", "Settings"]) {
       const element = container();
       const handle = mountOn(element, harness(), {
         tools: ["map-options", "settings"],
@@ -579,7 +575,7 @@ describe("the sheet", () => {
         layers: [SAMPLE_TILE_LAYER],
       }),
     );
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     await vi.waitFor(() =>
       expect(element.textContent).toContain(String(SAMPLE_TILE_LAYER.name)),
     );
@@ -609,7 +605,7 @@ describe("the sheet", () => {
         services: { layerSource },
       }),
     );
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     const turnOn = await vi.waitFor(() => {
       const found = element.querySelector<HTMLElement>(
         `[data-testid="layer-${definition.id}"] [role="switch"]`,
@@ -656,7 +652,7 @@ describe("the sheet", () => {
           ),
         ),
       );
-      (await button(element, "Map options")).click();
+      (await button(element, "Layers")).click();
       const turnOn = await vi.waitFor(() => {
         const found = element.querySelector<HTMLElement>(
           `[data-testid="layer-${FEED}"] [role="switch"]`,
@@ -702,7 +698,7 @@ describe("the sheet", () => {
   it("has no layers section when the page gave no layers", async () => {
     const element = container();
     await drawn(mountOn(element, harness(), { tools: ["map-options"] }));
-    (await button(element, "Map options")).click();
+    (await button(element, "Layers")).click();
     await vi.waitFor(() =>
       expect(
         element.querySelector('[data-testid="sheet-content"]'),

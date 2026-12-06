@@ -4,15 +4,11 @@ import type { FocusTarget } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { heldWhile } from "../../lit/heldWhile";
 import {
-  GEAR_ICON,
   GPS_FIX_ICON,
   MINUS_ICON,
   NAVIGATION_ARROW_ICON,
-  PATH_ICON,
   PLUS_ICON,
-  POLYGON_ICON,
   RULER_ICON,
-  STACK_ICON,
 } from "../../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { controlGroupTemplate } from "../../ui/ControlGroup/controlGroupTemplate";
@@ -32,9 +28,10 @@ function control(options: Omit<IconButtonTemplateOptions, "size">): unknown {
 
 /**
  * The end stack, drawn as a private element: a landmark holding, top to bottom,
- * the compass (only while the map is rotated), the group of map controls (each
- * shown only while it is offered, and the group left out when none is) and the
- * group of zoom buttons.
+ * the compass (only while the map is rotated), the group of map controls (Measure
+ * and Locate me, each shown only while it is offered, and the group left out
+ * when neither is) and the group of zoom buttons. The tools that open a panel are
+ * in the bar (`ToolBarElement`).
  *
  * It holds no copy, reads no map and decides nothing: its parent hands it the
  * words (`endStackContent`), which controls are offered and their states,
@@ -49,21 +46,10 @@ export class EndStackElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
     content: { attribute: false },
     bearing: { attribute: false },
-    hasMapOptions: { attribute: false },
-    mapOptionsOpen: { attribute: false },
-    mapOptionsControls: { attribute: false },
     hasMeasure: { attribute: false },
     measuring: { attribute: false },
-    hasDirections: { attribute: false },
-    directionsActive: { attribute: false },
-    directionsControls: { attribute: false },
-    hasDraw: { attribute: false },
-    drawing: { attribute: false },
     hasLocate: { attribute: false },
     locating: { attribute: false },
-    hasSettings: { attribute: false },
-    settingsOpen: { attribute: false },
-    settingsControls: { attribute: false },
     canZoomIn: { attribute: false },
     canZoomOut: { attribute: false },
     showZoom: { attribute: false },
@@ -74,23 +60,11 @@ export class EndStackElement extends PrivateElement {
   declare content: EndStackContent | null;
   /** The map's bearing in degrees clockwise from north. The compass shows while it is not zero. */
   declare bearing: number;
-  /** Whether the Map options button is offered. */
-  declare hasMapOptions: boolean;
-  declare mapOptionsOpen: boolean;
-  declare mapOptionsControls: string | undefined;
   declare hasMeasure: boolean;
   declare measuring: boolean;
-  declare hasDirections: boolean;
-  declare directionsActive: boolean;
-  declare directionsControls: string | undefined;
-  declare hasDraw: boolean;
-  declare drawing: boolean;
   declare hasLocate: boolean;
   /** A location request is in progress, so presses of Locate me are ignored. */
   declare locating: boolean;
-  declare hasSettings: boolean;
-  declare settingsOpen: boolean;
-  declare settingsControls: string | undefined;
   /** False at the maximum zoom, which disables Zoom in. */
   declare canZoomIn: boolean;
   /** False at the minimum zoom, which disables Zoom out. */
@@ -102,18 +76,10 @@ export class EndStackElement extends PrivateElement {
 
   /** Called by the compass. */
   resetBearing: (() => void) | undefined = undefined;
-  /** Called by Map options. */
-  toggleMapOptions: (() => void) | undefined = undefined;
   /** Called by Measure. */
   toggleMeasure: (() => void) | undefined = undefined;
-  /** Called by Directions. */
-  toggleDirections: (() => void) | undefined = undefined;
-  /** Called by Draw shapes. */
-  toggleDraw: (() => void) | undefined = undefined;
   /** Called by Locate me, unless a request is in progress. */
   locate: (() => void) | undefined = undefined;
-  /** Called by Settings. */
-  toggleSettings: (() => void) | undefined = undefined;
   /** Called by Zoom in, unless the map is at its maximum zoom. */
   zoomIn: (() => void) | undefined = undefined;
   /** Called by Zoom out, unless the map is at its minimum zoom. */
@@ -125,21 +91,10 @@ export class EndStackElement extends PrivateElement {
     super();
     this.content = null;
     this.bearing = 0;
-    this.hasMapOptions = false;
-    this.mapOptionsOpen = false;
-    this.mapOptionsControls = undefined;
     this.hasMeasure = false;
     this.measuring = false;
-    this.hasDirections = false;
-    this.directionsActive = false;
-    this.directionsControls = undefined;
-    this.hasDraw = false;
-    this.drawing = false;
     this.hasLocate = false;
     this.locating = false;
-    this.hasSettings = false;
-    this.settingsOpen = false;
-    this.settingsControls = undefined;
     this.canZoomIn = true;
     this.canZoomOut = true;
     this.showZoom = false;
@@ -214,14 +169,7 @@ export class EndStackElement extends PrivateElement {
   }
 
   #mainControls(content: EndStackContent): unknown {
-    const offered = [
-      this.hasMapOptions,
-      this.hasMeasure,
-      this.hasDirections,
-      this.hasDraw,
-      this.hasLocate,
-      this.hasSettings,
-    ];
+    const offered = [this.hasMeasure, this.hasLocate];
     if (!offered.includes(true)) {
       return nothing;
     }
@@ -229,21 +177,7 @@ export class EndStackElement extends PrivateElement {
       label: content.controls,
       chrome: "end-stack-controls",
       className: styles.group,
-      buttons: html`${this.#mapOptionsButton(content)}${this.#measureButton(content)}${this.#directionsButton(content)}${this.#drawButton(content)}${this.#locateButton(content)}${this.#settingsButton(content)}`,
-    });
-  }
-
-  #mapOptionsButton(content: EndStackContent): unknown {
-    if (!this.hasMapOptions) {
-      return nothing;
-    }
-    return control({
-      label: content.mapOptions,
-      icon: STACK_ICON,
-      expanded: this.mapOptionsOpen,
-      controls: this.mapOptionsControls,
-      focusTarget: "map-options",
-      onClick: () => this.toggleMapOptions?.(),
+      buttons: html`${this.#measureButton(content)}${this.#locateButton(content)}`,
     });
   }
 
@@ -260,33 +194,6 @@ export class EndStackElement extends PrivateElement {
     });
   }
 
-  #directionsButton(content: EndStackContent): unknown {
-    if (!this.hasDirections) {
-      return nothing;
-    }
-    return control({
-      label: content.directions,
-      icon: PATH_ICON,
-      pressed: this.directionsActive,
-      controls: this.directionsControls,
-      focusTarget: "directions",
-      onClick: () => this.toggleDirections?.(),
-    });
-  }
-
-  #drawButton(content: EndStackContent): unknown {
-    if (!this.hasDraw) {
-      return nothing;
-    }
-    return control({
-      label: content.draw,
-      icon: POLYGON_ICON,
-      pressed: this.drawing,
-      focusTarget: "draw",
-      onClick: () => this.toggleDraw?.(),
-    });
-  }
-
   #locateButton(content: EndStackContent): unknown {
     if (!this.hasLocate) {
       return nothing;
@@ -296,20 +203,6 @@ export class EndStackElement extends PrivateElement {
       icon: GPS_FIX_ICON,
       busy: this.locating,
       onClick: () => this.locate?.(),
-    });
-  }
-
-  #settingsButton(content: EndStackContent): unknown {
-    if (!this.hasSettings) {
-      return nothing;
-    }
-    return control({
-      label: content.settings,
-      icon: GEAR_ICON,
-      expanded: this.settingsOpen,
-      controls: this.settingsControls,
-      focusTarget: "settings",
-      onClick: () => this.toggleSettings?.(),
     });
   }
 
