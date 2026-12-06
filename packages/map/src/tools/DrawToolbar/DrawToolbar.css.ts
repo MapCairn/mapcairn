@@ -81,7 +81,7 @@ export const scroller = style([
       // switch and its readout sit beside the buttons.
       "(max-height: 520px) and (min-width: 640px)": {
         display: "grid",
-        gridTemplateColumns: "minmax(0, 1fr) auto",
+        gridTemplateColumns: "minmax(0, 6fr) minmax(0, 5fr)",
         columnGap: tokens.space.sm,
         alignItems: "center",
       },
@@ -111,7 +111,6 @@ export const actionsRow = style({
     "(max-height: 520px) and (min-width: 640px)": {
       gridColumn: 2,
       gridRow: "1 / span 2",
-      flexWrap: "nowrap",
     },
   },
 });
@@ -174,6 +173,14 @@ export const actions = style({
   flexWrap: "wrap",
   alignItems: "center",
   gap: tokens.space.xxs,
+});
+
+// On a landscape phone the buttons and the primary button wrap together in
+// the second column, so the labelled buttons take two short rows and not three.
+globalStyle(`${actionsRow} > ${actions}`, {
+  "@media": {
+    "(max-height: 520px) and (min-width: 640px)": { display: "contents" },
+  },
 });
 
 /**
