@@ -4,15 +4,17 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import {
+  moduleReferences,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/release/packCheck.mjs";
 import { checkMessageCatalogue } from "../messages/checkMessageCatalogue";
 import { EN_GB_CATALOGUE } from "../messages/en-GB";
-import {
-  isHostMessageKey,
-  type LanguagePack,
-  type SdkMessageKey,
-} from "../messages/languagePack";
+import type { LanguagePack, SdkMessageKey } from "../messages/languagePack";
 import { GLOSSARY } from "./glossary";
+import { isHostMessageKey } from "./hostKeys";
 import {
+  LANGUAGE_RULES,
   LONGER_SHARE,
   LONGER_SLACK,
   LONGER_THAN_ENGLISH,
@@ -77,12 +79,24 @@ describe.each(FILES)("the language pack %s", (file) => {
     ).toEqual([]);
   });
 
-  it("has no markup, no line break and no space at either end of a value", async () => {
+  it("has no markup, no line break, no double space and no space at either end of a value", async () => {
     const { messages } = await packOf(file);
     const odd = Object.entries(messages)
-      .filter(([, value]) => /[<>\n\r]/.test(value) || value !== value.trim())
+      .filter(
+        ([, value]) => /[<>\n\r]| {2}/.test(value) || value !== value.trim(),
+      )
       .map(([key]) => key);
     expect(odd).toEqual([]);
+  });
+
+  it("keeps the rules of its own language", async () => {
+    const pack = await packOf(file);
+    const broken = (LANGUAGE_RULES[pack.tag] ?? []).flatMap((rule) =>
+      Object.entries(pack.messages)
+        .filter(([, value]) => rule.breaks(value))
+        .map(([key]) => `${key} does not keep the rule: ${rule.description}`),
+    );
+    expect(broken).toEqual([]);
   });
 
   it("keeps each value short, within its allowance, so the text stays as brief as the English", async () => {
@@ -103,11 +117,7 @@ describe.each(FILES)("the language pack %s", (file) => {
 
   it("imports nothing at run time, so it loads as a module on its own", () => {
     const source = readFileSync(path.join(LANGUAGES, file), "utf8");
-    const imports = source.match(/^(?:import|export)\b.*\bfrom\b.*$/gm) ?? [];
-    expect(imports.filter((line) => !line.startsWith("import type"))).toEqual(
-      [],
-    );
-    expect(source).not.toMatch(/\bimport\s*\(/);
+    expect(moduleReferences(source)).toEqual([]);
   });
 
   it("is an entry point of core and of the umbrella, and of nothing else", () => {
@@ -160,15 +170,21 @@ describe("the glossary", () => {
   });
 });
 
-describe("the umbrella's language files", () => {
-  it("are all built as standalone copies, one for each language", () => {
-    const { mapcairn } = JSON.parse(
-      readFileSync(path.join(REPO, "packages/sdk/package.json"), "utf8"),
-    );
-    expect([...mapcairn.standalone].sort()).toEqual(
-      FILES.map((file) => `languages-${file.replace(/\.ts$/, "")}`).sort(),
-    );
-  });
+describe("the language files", () => {
+  it.each(["core", "sdk"])(
+    "of %s are all built as standalone copies, one for each language",
+    (folder) => {
+      const { mapcairn } = JSON.parse(
+        readFileSync(
+          path.join(REPO, "packages", folder, "package.json"),
+          "utf8",
+        ),
+      );
+      expect([...mapcairn.standalone].sort()).toEqual(
+        FILES.map((file) => `languages-${file.replace(/\.ts$/, "")}`).sort(),
+      );
+    },
+  );
 });
 
 describe("the allowances", () => {
@@ -176,6 +192,7 @@ describe("the allowances", () => {
     const tags = new Set(FILES.map((file) => file.replace(/\.ts$/, "")));
     for (const tag of [
       ...Object.keys(SAME_AS_ENGLISH),
+      ...Object.keys(LANGUAGE_RULES),
       ...Object.keys(LONGER_THAN_ENGLISH),
     ]) {
       expect(tags).toContain(tag.toLowerCase());

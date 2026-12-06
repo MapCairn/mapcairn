@@ -5,7 +5,7 @@ import {
   LANGUAGE_STORAGE_KEY,
   type MessageKey,
 } from "@mapcairn/core";
-import { AF_CATALOGUE } from "../../src/i18n/afCatalogue";
+import { AF_CATALOGUE } from "../../src/testing/afCatalogue";
 import { ARABIC_SAMPLE } from "./arabicSample";
 import {
   type CatalogueText,

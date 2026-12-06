@@ -9,12 +9,11 @@ import {
   formatMessage,
   type HostMessageKey,
   hemispheresFor,
-  isHostMessageKey,
   type MessageKey,
   parseCoordinates,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { AF_CATALOGUE } from "./afCatalogue";
+import { AF_CATALOGUE } from "../testing/afCatalogue";
 import { AF_HOST_MESSAGES } from "./afHost";
 
 const KEYS = Object.keys(EN_GB_CATALOGUE) as MessageKey[];
@@ -28,7 +27,11 @@ const HOST_SAME_AS_ENGLISH: Partial<Record<HostMessageKey, string>> = {
 
 /** English with only the host keys, which `AF_HOST_MESSAGES` is checked against. */
 const HOST_ENGLISH: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(EN_GB_CATALOGUE).filter(([key]) => isHostMessageKey(key)),
+  // The record type already makes `AF_HOST_MESSAGES` hold every host key and no other.
+  Object.keys(AF_HOST_MESSAGES).map((key) => [
+    key,
+    EN_GB_CATALOGUE[key as MessageKey],
+  ]),
 );
 
 describe("the Afrikaans catalogue", () => {

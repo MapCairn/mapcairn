@@ -48,6 +48,11 @@
     "NOTICE"
   ],
   "sideEffects": false,
+  "mapcairn": {
+    "standalone": [
+      "languages-af"
+    ]
+  },
   "scripts": {
     "build": "node ../../scripts/buildPackage.mjs",
     "test": "vitest run",

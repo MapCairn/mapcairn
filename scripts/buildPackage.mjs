@@ -195,8 +195,9 @@ async function buildJavaScript(folder, entries, stylesheet) {
 /**
  * Builds the entries a manifest lists under `mapcairn.standalone` as modules
  * that import nothing: each one's own code and the code of the package it
- * re-exports are written into one file. The umbrella's language packs are such
- * files, so a page with no build step can load one under the umbrella's name.
+ * re-exports are written into one file, with no source map. The language packs
+ * of `core` and of the umbrella are such files, so a page with no build step
+ * can load one under either name.
  * The re-exported package is resolved as an app resolves it, to its built
  * `dist`, so it is built first.
  *
@@ -205,27 +206,27 @@ async function buildJavaScript(folder, entries, stylesheet) {
  */
 async function buildStandalone(folder, entries) {
   const { build } = await import("vite");
-  await build({
-    root: folder,
-    configFile: false,
-    logLevel: "warn",
-    build: {
-      outDir: "dist",
-      emptyOutDir: false,
-      sourcemap: false,
-      minify: false,
-      lib: {
-        formats: ["es"],
-        entry: Object.fromEntries(
-          Object.entries(entries).map(([name, source]) => [
-            name,
-            path.resolve(folder, source),
-          ]),
-        ),
+  // One build for each entry, so no two share a chunk and each stays one file
+  // that imports nothing.
+  for (const [name, source] of Object.entries(entries)) {
+    await build({
+      root: folder,
+      configFile: false,
+      logLevel: "warn",
+      build: {
+        outDir: "dist",
+        emptyOutDir: false,
+        // A pack is data, and a map of it would carry the text a second time.
+        sourcemap: false,
+        minify: false,
+        lib: {
+          formats: ["es"],
+          entry: { [name]: path.resolve(folder, source) },
+        },
+        rolldownOptions: { output: { entryFileNames: "[name].js" } },
       },
-      rolldownOptions: { output: { entryFileNames: "[name].js" } },
-    },
-  });
+    });
+  }
 }
 
 /**

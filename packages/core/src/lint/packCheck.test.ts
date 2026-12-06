@@ -9,6 +9,7 @@ import {
   classifyFile,
   exportTargetsOf,
   gzippedBytes,
+  moduleReferences,
   SIZE_CEILINGS,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/packCheck.mjs";
@@ -148,8 +149,33 @@ describe("the language packs in a tarball", () => {
 
   it.each([
     ["a static import", 'import { x } from "./other.js";\nexport const A = x;'],
+    ["a side-effect import", 'import "./other.js";\nexport const A = {};'],
+    [
+      "an import over several lines",
+      'import {\n  x,\n  y,\n} from "./other.js";\nexport const A = x;',
+    ],
+    ["a default import", 'import x from "./other.js";\nexport const A = x;'],
+    [
+      "a namespace import",
+      'import * as x from "./other.js";\nexport const A = x;',
+    ],
     ["a re-export", 'export * from "@mapcairn/core";'],
+    ["a named re-export", 'export { x } from "./other.js";'],
+    [
+      "a re-export over several lines",
+      'export {\n  x,\n  y as z,\n}\nfrom "./other.js";',
+    ],
+    ["a namespace re-export", 'export * as x from "./other.js";'],
     ["a dynamic import", 'export const A = () => import("./other.js");'],
+    ["a minified import", 'import{x}from"./o.js";export const A=x;'],
+    [
+      "a minified side-effect import",
+      'const a={};import"./o.js";export{a as A};',
+    ],
+    [
+      "a minified re-export",
+      'const a={};export{a as A};export{x}from"./o.js";',
+    ],
   ])(
     "names a pack with %s, which a page loading it alone could not run",
     (_, script) => {
@@ -160,6 +186,19 @@ describe("the language packs in a tarball", () => {
     },
   );
 
+  it("passes a pack whose exports and type imports are not a way to another module", () => {
+    expect(
+      moduleReferences(
+        'import type { SdkMessageKey } from "../messages/languagePack";\nexport const A = {};\nexport { A as B };',
+      ),
+    ).toEqual([]);
+    expect(
+      moduleReferences(
+        'import type {\n  A,\n  B,\n} from "../x";\nexport const C = { "k": "export { x } from y; import z from w" };',
+      ),
+    ).toEqual([]);
+  });
+
   it("names a file that imports a pack, because it would then bring a language every page that loads it", () => {
     const found = packed({
       "dist/languages-af.js": "export const AFRIKAANS = {};",
@@ -168,6 +207,78 @@ describe("the language packs in a tarball", () => {
     expect(found).toHaveLength(1);
     expect(found[0]).toContain("dist/index.js");
     expect(found[0]).toContain("languages-af.js");
+  });
+});
+
+describe("the size and the copies of a language pack", () => {
+  const files = [
+    ...GOOD_FILES,
+    "dist/languages-af.js",
+    "dist/languages-af.d.ts",
+  ];
+  const exportsOf = {
+    ...manifest().exports,
+    "./languages/af": {
+      "@mapcairn/source": "./src/languages/af.ts",
+      types: "./dist/languages-af.d.ts",
+      default: "./dist/languages-af.js",
+    },
+  };
+  /** The checks of a tarball whose pack is `pack`, with `copyOf` naming core's file when it is the umbrella's. */
+  const checked = (
+    pack: string,
+    copyOf?: (file: string) => string | undefined,
+  ) =>
+    checkPackage({
+      manifest: manifest({ exports: exportsOf }),
+      listing: listing(files, 1000),
+      ceiling: 5000,
+      readFile: (file: string) =>
+        ({
+          "dist/index.js.map": sourceMap(),
+          "dist/languages-af.js": pack,
+        })[file],
+      sourceExists: () => true,
+      copyOf,
+    }) as string[];
+
+  it("fails a pack over the size one language may have, so a pack cannot grow into a download of its own", () => {
+    const words = Array.from({ length: 6000 }, (_, i) => `w${i * 7919}`);
+    const found = checked(
+      `export const A = ${JSON.stringify(words.join(" "))};`,
+    );
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("dist/languages-af.js");
+    expect(found[0]).toContain("gzipped");
+  });
+
+  it("passes a pack that is under it", () => {
+    expect(checked("export const A = {};")).toEqual([]);
+  });
+
+  it("passes the umbrella's copy of a pack that is the same as core's, bar the comment naming its source", () => {
+    expect(
+      checked(
+        "// ../core/dist/languages-af.js\nexport const A = {};",
+        () => "// src/languages/af.ts\nexport const A = {};",
+      ),
+    ).toEqual([]);
+  });
+
+  it("fails the umbrella's copy of a pack that differs from core's", () => {
+    const found = checked(
+      "// ../core/dist/languages-af.js\nexport const A = { a: 1 };",
+      () => "// src/languages/af.ts\nexport const A = { a: 2 };",
+    );
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("dist/languages-af.js");
+    expect(found[0]).toContain("core");
+  });
+
+  it("fails a copy of a pack that core does not ship", () => {
+    const found = checked("export const A = {};", () => undefined);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("core");
   });
 });
 

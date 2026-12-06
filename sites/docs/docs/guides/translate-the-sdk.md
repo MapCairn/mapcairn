@@ -98,7 +98,7 @@ A key the catalogue leaves out falls back to the English value, with one `consol
 
 A language other than English is a pack: a file of data with the language's tag, its name in that language and its text for every key the SDK's interface uses. `@mapcairn/sdk/languages/af` (Afrikaans) is the first; each pack is its own subpath, and no root carries one. A page gets English by default, and a language only when it imports that pack, so a page that imports none ships none and a bundler drops a pack nothing imports. Importing one pack brings no other.
 
-A pack has the shape of the `languages` entries of `mountMap` and `<mapcairn-map>`, so it goes there as it is:
+A shipped pack is a `LanguagePack` (`{ tag, label, direction?, messages }`), which is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MountLanguage`), so it goes there as it is. A language you write yourself needs no `LanguagePack`: give those two a `MountLanguage` with your own messages.
 
 ```ts no-check
 import { mountMap } from "@mapcairn/sdk/browser";
@@ -107,7 +107,7 @@ import { AFRIKAANS } from "@mapcairn/sdk/languages/af";
 mountMap(element, { languages: [AFRIKAANS], language: "af" });
 ```
 
-A page with no build step can load the pack as a module by its address, because the umbrella's `dist/languages-af.js` imports nothing: serve it from your own origin, or from a CDN that serves the installed package, and import it with the address of that file. A host that builds its own `LanguageCatalogue` imports the pack the same way, inside the `load` it gives to `createLanguageCatalogue`, so the pack downloads only when that language is chosen:
+A page with no build step can load the pack as a module by its address, because the umbrella's `dist/languages-af.js` imports nothing: serve it from your own origin, or from a CDN that serves the installed package, and import it with the address of that file. Load the pack from the same version as `browser.js` (the example page copies both from the installed package), because a pack is checked against the keys of its own release. A host that builds its own `LanguageCatalogue` imports the pack the same way, inside the `load` it gives to `createLanguageCatalogue`, so the pack downloads only when that language is chosen:
 
 ```ts no-check
 const load = async (tag: string) => {

@@ -610,12 +610,15 @@ export function engineModules(ids) {
  * build that reaches the engine, the adapter package or a language pack, or
  * emits a file named for the engine, a root build that never reached the
  * umbrella (an empty graph proves nothing), a control build that does not hold
- * the engine (the detector is blind), and a build missing from the report.
+ * the engine (the detector is blind), and a build missing from the report. A
+ * umbrella that lists a language pack (`languages`) must also report the
+ * language control, or the pack detector would be switched off unseen.
  *
  * @param {BuildGraph[]} builds
+ * @param {{ languages?: boolean }} [options]
  * @returns {string[]}
  */
-export function engineGraphProblems(builds) {
+export function engineGraphProblems(builds, { languages = false } = {}) {
   const problems = [];
   const byName = new Map(builds.map((build) => [build.name, build]));
   for (const name of [...ENGINE_FREE_BUILDS, ...ENGINE_CONTROL_BUILDS]) {
@@ -655,6 +658,11 @@ export function engineGraphProblems(builds) {
     }
   }
   const language = byName.get(LANGUAGE_CONTROL_BUILD);
+  if (language === undefined && languages) {
+    problems.push(
+      `the ${LANGUAGE_CONTROL_BUILD} build is missing from the module graph report, though the umbrella lists a language`,
+    );
+  }
   if (language !== undefined) {
     const held = language.ids.filter((id) => LANGUAGE_PACK_MODULE.test(id));
     if (held.length !== 1) {
@@ -1313,7 +1321,17 @@ function checkEngineFreeRoot(app, prefix) {
   const builds = JSON.parse(
     runNode("module graphs of the builds", ["bundleGraph.mjs"], app),
   );
-  const problems = engineGraphProblems(builds);
+  const { exports } = JSON.parse(
+    readFileSync(
+      path.join(app, "node_modules/@mapcairn/sdk/package.json"),
+      "utf8",
+    ),
+  );
+  const problems = engineGraphProblems(builds, {
+    languages: Object.keys(exports).some((name) =>
+      name.startsWith("./languages/"),
+    ),
+  });
   if (problems.length > 0) {
     throw new Error(problems.join("\n"));
   }
@@ -1687,10 +1705,10 @@ function checkBrowserBundle(app, prefix) {
   const served = path.join(page, "mapcairn");
   const sizes = bundleLoadSizes(
     Object.fromEntries(
-      readdirSync(served).map((name) => [
-        name,
-        readFileSync(path.join(served, name)),
-      ]),
+      readdirSync(served)
+        // A language pack is loaded on request and weighed on its own by `pack:check`.
+        .filter((name) => !name.startsWith("languages-"))
+        .map((name) => [name, readFileSync(path.join(served, name))]),
     ),
   );
   const sizeProblems = bundleSizeProblems(sizes, BROWSER_BUNDLE_BUILDS);

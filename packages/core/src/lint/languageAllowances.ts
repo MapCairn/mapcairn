@@ -21,6 +21,28 @@ export const LONGER_THAN_ENGLISH: Readonly<
   Record<string, Partial<Record<SdkMessageKey, string>>>
 > = {};
 
+/** A rule that holds for every value of one language and no other, such as a register or a typographic habit. */
+export interface ValueRule {
+  /** What the rule asks, in a phrase a failing test can show. */
+  readonly description: string;
+  /** Whether a value breaks the rule. */
+  readonly breaks: (value: string) => boolean;
+}
+
+/**
+ * The rules of one language, by tag, which `languagePacks.test.ts` holds each
+ * of its values to: Afrikaans speaks as "jy", and a later language adds its
+ * own (French puts a no-break space before `:`, `;`, `?` and `!`).
+ */
+export const LANGUAGE_RULES: Readonly<Record<string, readonly ValueRule[]>> = {
+  af: [
+    {
+      description: 'speaks to the visitor as "jy", never with the formal "u"',
+      breaks: (value) => /(^|[^\p{L}'])u($|[^\p{L}])/iu.test(value),
+    },
+  ],
+};
+
 /**
  * Keys whose value in a language may match English, with the reason, by
  * language tag. `languagePacks.test.ts` passes each list to the catalogue

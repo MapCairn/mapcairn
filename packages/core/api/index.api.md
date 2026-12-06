@@ -1874,10 +1874,7 @@ export function hintFor(kind: DrawKind): Message;
 export function hitTestHandle(handles: readonly ProjectedHandle[], at: PixelPoint, tolerancePx: number): ProjectedHandle | null;
 
 // @public
-export const HOST_MESSAGE_KEY_PREFIXES: readonly ["layer.", "privacy."];
-
-// @public
-export type HostMessageKey = Extract<MessageKey, `${(typeof HOST_MESSAGE_KEY_PREFIXES)[number]}${string}`>;
+export type HostMessageKey = Extract<MessageKey, `layer.${string}` | `privacy.${string}`>;
 
 // @public
 export interface HostText {
@@ -1975,9 +1972,6 @@ export function isFeedLayer(definition: LayerDefinition): definition is FeedLaye
 
 // @public
 export function isHeatmapLayer(definition: LayerDefinition): definition is HeatmapLayerDefinition;
-
-// @public
-export function isHostMessageKey(key: string): key is HostMessageKey;
 
 // @public
 export function isIdentifiable(definition: LayerDefinition): definition is IdentifiableLayerDefinition;

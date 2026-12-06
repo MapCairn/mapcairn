@@ -9,7 +9,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { SITE_URL } from "../constants/siteConfig";
 import { applyPageLanguage } from "../host/pageLanguage";
-import { AF_CATALOGUE } from "../i18n/afCatalogue";
+import { AF_CATALOGUE } from "../testing/afCatalogue";
 import {
   code,
   heading,

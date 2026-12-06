@@ -557,6 +557,13 @@ describe("engineGraphProblems", () => {
     expect(problems[0]).toContain("languages-af.js");
   });
 
+  it("fails a missing language control when the umbrella lists a language, so the pack detector is never silently off", () => {
+    expect(
+      engineGraphProblems(passing, { languages: true }).join("\n"),
+    ).toContain("client via a language build is missing");
+    expect(engineGraphProblems(passing, { languages: false })).toEqual([]);
+  });
+
   it("checks the language control, when the report has one: exactly one pack, so the detector can see packs", () => {
     const control = (ids: string[]) => [
       ...passing,

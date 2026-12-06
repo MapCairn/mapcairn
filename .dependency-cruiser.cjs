@@ -56,9 +56,10 @@ const THREE_PACKAGE_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_
 
 /**
  * The language packs of `core`, one module each (`@mapcairn/core/languages/af`).
- * Only the umbrella's language files import them, and the host through the
- * package name. They are left out of the entry points the umbrella's browser
- * bundle may import, because a language is opt-in and the bundle takes none.
+ * Only the umbrella's language files and the host import them (rule
+ * `language-packs-are-imported-by-their-importers-only`), and they are left
+ * out of the entry points the umbrella's browser bundle may import, because a
+ * language is opt-in and the bundle takes none.
  */
 const LANGUAGE_PACK_MODULES = "core/src/languages/[\\w-]+\\.ts";
 
@@ -156,6 +157,17 @@ module.exports = {
         "The umbrella package (@mapcairn/sdk) is for apps outside the repository. No package, including the host, imports it: they use the three packages it re-exports.",
       from: { path: "^packages/", pathNot: "^packages/sdk/" },
       to: { path: "^packages/sdk/" },
+    },
+    {
+      name: "language-packs-are-imported-by-their-importers-only",
+      severity: "error",
+      comment:
+        "A language is opt-in, so nothing that ships in an app may import a language pack of core: not core's own modules, the map, the theme, the adapter or the umbrella's root and browser folder. Only the umbrella's own language files (one re-export each), the reference host and the tests in core's lint folder import one.",
+      from: {
+        pathNot:
+          "^packages/(core/src/languages/|core/src/lint/|sdk/src/languages/|web/)",
+      },
+      to: { path: "^packages/core/src/languages/" },
     },
     {
       name: "umbrella-reexports-entry-points-only",

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_GB_CATALOGUE, type LanguagePack } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
-import { AF_CATALOGUE } from "./afCatalogue";
+import { AF_CATALOGUE } from "../testing/afCatalogue";
 import {
   DEFAULT_LANGUAGE,
   HOST_LANGUAGE_CATALOGUE,
@@ -50,6 +50,24 @@ describe("the host's languages", () => {
     expect(messages.t("tools.search.places", {})).toBe(
       AF_CATALOGUE["tools.search.places"],
     );
+  });
+
+  it("offers each pack the SDK ships under the tag and label of the pack, and only those", async () => {
+    const packs = import.meta.glob<Record<string, LanguagePack>>(
+      "../../../core/src/languages/*.ts",
+      { eager: true },
+    );
+    const shipped = Object.values(packs).map((module) => {
+      const [pack] = Object.values(module);
+      return { tag: pack?.tag, label: pack?.label };
+    });
+    const offered = OFFERED_LANGUAGES.filter(
+      ({ tag }) => tag !== DEFAULT_LANGUAGE,
+    ).map(({ tag, label }) => ({ tag, label }));
+    expect(offered).toEqual(shipped);
+    for (const { tag } of offered) {
+      expect((await loadLanguage(tag)).language).toBe(tag);
+    }
   });
 
   it("refuses a language it has no messages for", () => {

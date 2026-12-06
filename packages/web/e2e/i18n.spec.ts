@@ -8,7 +8,7 @@ import {
   EN_GB_CATALOGUE,
 } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
-import { AF_CATALOGUE } from "../src/i18n/afCatalogue";
+import { AF_CATALOGUE } from "../src/testing/afCatalogue";
 import { expect, test } from "./fixtures";
 import { MapPage } from "./pages/MapPage";
 import { axeViolations } from "./support/a11y";
@@ -215,7 +215,7 @@ test("the Language setting switches to Afrikaans and back, and is remembered", a
 });
 
 test.describe("when the Afrikaans messages fail to load", () => {
-  const AFRIKAANS_CHUNK = "**/assets/js/afCatalogue-*.js";
+  const AFRIKAANS_CHUNK = "**/assets/js/afHost-*.js";
 
   /** Fails the first request for the Afrikaans module and lets later ones through. */
   async function failAfrikaansOnce(page: Page): Promise<void> {

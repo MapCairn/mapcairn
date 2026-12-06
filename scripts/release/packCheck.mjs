@@ -457,13 +457,43 @@ function buildProblems({ paths, targets, readFile, sourceExists, bundle }) {
 /** A built language pack: `dist/languages-af.js`, one for each language the package ships. */
 const LANGUAGE_PACK = /^dist\/languages-[\w-]+\.js$/;
 
+/** The folders of the package a pack comes from and of the umbrella that copies it. */
+const CORE = "core";
+const UMBRELLA = "sdk";
+
+/** The most one language pack may weigh gzipped, in bytes: about the size of the largest today with room to grow, so a pack stays a small download of its own. */
+export const LANGUAGE_PACK_CEILING = 15_000;
+
+/** A built pack without the comment on its first line, which names the file the bundler read it from and so differs between packages. */
+const withoutSourceComment = (/** @type {string} */ text) =>
+  text.replace(/^\/\/[^\n]*\n/, "");
+
+/** String literals and comments, which the scan for module references reads past. */
+const STRINGS_AND_COMMENTS =
+  /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
+
 /**
- * An import, a re-export or a dynamic import: any way a module reaches
- * another. A static one starts a line, so the word inside a message does not
- * count.
+ * Any way a module reaches another, except a type import (which a build
+ * erases): `import x from`, `import { x } from`, `import "x"`, `import("x")`
+ * and `export * from` or `export { x } from`, each over any number of lines
+ * and with or without spaces. Strings and comments are read past first, so a
+ * message that holds the word does not count.
+ *
+ * @param {string} text A script or module source.
+ * @returns {string[]} The first line of each reference found, so a message can name it.
  */
-const MODULE_REFERENCE =
-  /^\s*import\b|^\s*export\b[^\n]*\bfrom\b|\bimport\s*\(/m;
+export function moduleReferences(text) {
+  const code = text.replace(STRINGS_AND_COMMENTS, (_, string) =>
+    string === undefined ? " " : '""',
+  );
+  const found = [
+    ...code.matchAll(/\bimport\b(?!\s+type\b)\s*(?:[{*"(]|[\w$])/g),
+    ...code.matchAll(
+      /\bexport\b\s*(?:type\s+)?(?:\*(?:\s*as\s+[\w$]+)?|\{[^{}]*\})\s*from\b/g,
+    ),
+  ];
+  return found.map(([match]) => match.split("\n")[0] ?? match);
+}
 
 /**
  * What is wrong with a tarball's language packs. A language is opt-in: a pack
@@ -472,18 +502,55 @@ const MODULE_REFERENCE =
  * along. (`languageOptIn.test.ts` proves the same of the source; this reads
  * what is shipped.)
  *
- * @param {{ paths: string[], readFile: (file: string) => string | undefined }} input
+ * Each pack is also held to {@link LANGUAGE_PACK_CEILING}, and the umbrella's
+ * copy of a pack must be core's own file (`copyOf` reads it), so the two can
+ * never say different things.
+ *
+ * @param {{ paths: string[], readFile: (file: string) => string | undefined, copyOf?: (file: string) => string | undefined }} input
  * @returns {string[]}
  */
-function languagePackProblems({ paths, readFile }) {
+function languagePackProblems({ paths, readFile, copyOf }) {
   const packs = paths.filter((file) => LANGUAGE_PACK.test(file));
   const names = packs.map((file) => path.posix.basename(file));
+  const packsProblems = packs.flatMap((file) => {
+    const text = readFile(file) ?? "";
+    const problems = [];
+    if (gzipSync(text).length > LANGUAGE_PACK_CEILING) {
+      problems.push(
+        `${file}: ${gzipSync(text).length} bytes gzipped, over the ${LANGUAGE_PACK_CEILING} one language may have`,
+      );
+    }
+    if (copyOf !== undefined) {
+      const core = copyOf(file);
+      if (core === undefined) {
+        problems.push(`${file}: core ships no pack of this name to copy`);
+      } else if (withoutSourceComment(core) !== withoutSourceComment(text)) {
+        problems.push(
+          `${file}: differs from the pack in core, whose copy it is`,
+        );
+      }
+    }
+    return problems;
+  });
+  return [
+    ...packsProblems,
+    ...namesProblems({ paths, names, packs, readFile }),
+  ];
+}
+
+/**
+ * What is wrong with the files that import a pack, or a pack that imports.
+ *
+ * @param {{ paths: string[], names: string[], packs: string[], readFile: (file: string) => string | undefined }} input
+ * @returns {string[]}
+ */
+function namesProblems({ paths, names, packs, readFile }) {
   return paths
     .filter((file) => file.startsWith("dist/") && file.endsWith(".js"))
     .flatMap((file) => {
       const text = readFile(file) ?? "";
       if (packs.includes(file)) {
-        return MODULE_REFERENCE.test(text)
+        return moduleReferences(text).length > 0
           ? [
               `${file}: a language pack imports nothing, so a page can load it alone`,
             ]
@@ -625,6 +692,7 @@ function sizeProblems({
  *   bundleCeiling?: number,
  *   readFile: (file: string) => string | undefined,
  *   sourceExists: (source: string) => boolean,
+ *   copyOf?: (file: string) => string | undefined,
  *   warnings?: string[],
  * }} input `listing` is one element of `npm pack --dry-run --json`;
  *   `readFile` reads a packed file by its path in the tarball and
@@ -639,6 +707,7 @@ export function checkPackage({
   bundleCeiling,
   readFile,
   sourceExists,
+  copyOf,
   warnings = [],
 }) {
   /** @type {string[]} */
@@ -691,7 +760,7 @@ export function checkPackage({
   );
   problems.push(...declarationBlockProblems(manifest, readFile));
   problems.push(...reactProblems({ manifest, paths, readFile }));
-  problems.push(...languagePackProblems({ paths, readFile }));
+  problems.push(...languagePackProblems({ paths, readFile, copyOf }));
   const expectedFiles = [...EXPECTED_FILES_FIELD, ...extraRootFiles];
   if (JSON.stringify(manifest.files) !== JSON.stringify(expectedFiles)) {
     problems.push(
@@ -858,6 +927,11 @@ export function packResultsFromTarballs(folder, root = REPO) {
         ceiling: SIZE_CEILINGS[folderName] ?? 0,
         bundleCeiling: BUNDLE_CEILINGS[folderName],
         readFile: (inside) => readTarballFile(file, inside),
+        copyOf:
+          folderName === UMBRELLA
+            ? (inside) =>
+                readTarballFile(path.join(folder, tarballs[CORE]), inside)
+            : undefined,
         sourceExists: (source) =>
           existsSync(path.join(root, "packages", folderName, source)),
       }),
@@ -893,6 +967,10 @@ export function packResults(root = REPO) {
         ceiling: SIZE_CEILINGS[folderName] ?? 0,
         bundleCeiling: BUNDLE_CEILINGS[folderName],
         readFile: (file) => readIfPresent(path.join(folder, file)),
+        copyOf:
+          folderName === UMBRELLA
+            ? (file) => readIfPresent(path.join(root, "packages", CORE, file))
+            : undefined,
         sourceExists: (source) => existsSync(path.join(folder, source)),
       }),
     };

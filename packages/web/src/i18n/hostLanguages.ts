@@ -4,11 +4,12 @@ import {
   createLanguageCatalogue,
   createMessageCatalogue,
   EN_GB_CATALOGUE,
+  type HostMessageKey,
   type LanguageCatalogue,
   type LanguageOption,
+  type LanguagePack,
   languageDirection,
   type MessageCatalogue,
-  type MessageKey,
 } from "@mapcairn/core";
 import {
   DEFAULT_LANGUAGE,
@@ -50,9 +51,10 @@ export const ENGLISH = createMessageCatalogue(
   { direction: directionOf(DEFAULT_LANGUAGE) },
 );
 
-/** What the host adds to a language's messages: its own text and its translations of templates and definition text. */
+/** What the host loads for a language: the SDK's pack and the host's own text for it. */
 interface HostLanguageText {
-  readonly messages: Readonly<Record<MessageKey, string>>;
+  readonly pack: LanguagePack;
+  readonly hostMessages: Readonly<Record<HostMessageKey, string>>;
   readonly layerTemplates: Readonly<Record<string, string>>;
   readonly definitionTexts: Readonly<Record<string, string>>;
 }
@@ -62,35 +64,44 @@ interface HostLanguageText {
  * imported when the language is first chosen, so no visitor downloads a
  * language they do not use. A language is a row here, not a branch below.
  */
-const HOST_LANGUAGES: Readonly<
-  Record<string, () => Promise<HostLanguageText>>
-> = {
-  af: async () => {
-    const [{ AF_CATALOGUE }, { AF_LAYER_TEMPLATES }, { AF_DEFINITION_TEXTS }] =
-      await Promise.all([
-        import("./afCatalogue"),
-        import("./afLayerTemplates"),
-        import("./afDefinitionTexts"),
-      ]);
-    return {
-      messages: AF_CATALOGUE,
-      layerTemplates: AF_LAYER_TEMPLATES,
-      definitionTexts: AF_DEFINITION_TEXTS,
-    };
-  },
-};
+const HOST_LANGUAGES: ReadonlyMap<string, () => Promise<HostLanguageText>> =
+  new Map([
+    [
+      "af",
+      async () => {
+        const [
+          { AFRIKAANS },
+          { AF_HOST_MESSAGES },
+          { AF_LAYER_TEMPLATES },
+          { AF_DEFINITION_TEXTS },
+        ] = await Promise.all([
+          import("@mapcairn/core/languages/af"),
+          import("./afHost"),
+          import("./afLayerTemplates"),
+          import("./afDefinitionTexts"),
+        ]);
+        return {
+          pack: AFRIKAANS,
+          hostMessages: AF_HOST_MESSAGES,
+          layerTemplates: AF_LAYER_TEMPLATES,
+          definitionTexts: AF_DEFINITION_TEXTS,
+        };
+      },
+    ],
+  ]);
 
-/** Builds a language's catalogue from the host's text for it. */
+/** Builds a language's catalogue from its pack and the host's text for it. */
 async function catalogueOf(
   tag: string,
   load: () => Promise<HostLanguageText>,
 ): Promise<MessageCatalogue> {
-  const { messages, layerTemplates, definitionTexts } = await load();
-  return createMessageCatalogue(tag, messages, EN_GB_CATALOGUE, {
-    layerTemplates,
-    definitionTexts,
-    direction: directionOf(tag),
-  });
+  const { pack, hostMessages, layerTemplates, definitionTexts } = await load();
+  return createMessageCatalogue(
+    tag,
+    { ...pack.messages, ...hostMessages },
+    EN_GB_CATALOGUE,
+    { layerTemplates, definitionTexts, direction: directionOf(tag) },
+  );
 }
 
 /**
@@ -103,7 +114,7 @@ export function loadLanguage(
   if (tag === DEFAULT_LANGUAGE) {
     return ENGLISH;
   }
-  const load = HOST_LANGUAGES[tag];
+  const load = HOST_LANGUAGES.get(tag);
   if (load === undefined) {
     throw new Error(`The host has no messages for "${tag}".`);
   }

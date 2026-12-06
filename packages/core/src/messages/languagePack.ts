@@ -2,30 +2,20 @@
 // Copyright MapCairn contributors
 import type { MessageKey } from "../ports/messages";
 
-/** The prefixes of the keys only the reference host shows: the data layers' wording and the privacy page. */
-export const HOST_MESSAGE_KEY_PREFIXES = ["layer.", "privacy."] as const;
-
 /**
- * The keys of text only the reference host shows: those under
- * {@link HOST_MESSAGE_KEY_PREFIXES}. They are in {@link MessageKey} so one
- * catalogue holds everything, and a language pack leaves them out: the host
- * translates them beside the pack.
+ * The keys of text only the reference host shows: those under the prefixes
+ * `layer.` (the data layers' wording) and `privacy.` (the privacy page). They
+ * are in `MessageKey` so one catalogue holds everything, and a language
+ * pack leaves them out: the host translates them beside the pack. The prefixes
+ * are listed once more, as data, in `lint/hostKeys.ts`, which a test keeps in
+ * step with this type.
  */
 export type HostMessageKey = Extract<
   MessageKey,
-  `${(typeof HOST_MESSAGE_KEY_PREFIXES)[number]}${string}`
+  `layer.${string}` | `privacy.${string}`
 >;
 
-/**
- * Whether a message key is a {@link HostMessageKey}.
- *
- * @param key - A message key, or any text.
- */
-export function isHostMessageKey(key: string): key is HostMessageKey {
-  return HOST_MESSAGE_KEY_PREFIXES.some((prefix) => key.startsWith(prefix));
-}
-
-/** The keys the SDK's own interface uses: every {@link MessageKey} that is not a {@link HostMessageKey}. */
+/** The keys the SDK's own interface uses: every `MessageKey` that is not a `HostMessageKey`. */
 export type SdkMessageKey = Exclude<MessageKey, HostMessageKey>;
 
 /**
@@ -41,6 +31,6 @@ export interface LanguagePack {
   readonly label: string;
   /** The reading direction, when it is not the one the tag implies. */
   readonly direction?: "ltr" | "rtl";
-  /** The text for every {@link SdkMessageKey}, so a missing key fails the type check. */
+  /** The text for every `SdkMessageKey`, so a missing key fails the type check. */
   readonly messages: Readonly<Record<SdkMessageKey, string>>;
 }

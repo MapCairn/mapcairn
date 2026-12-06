@@ -32,11 +32,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import {
-  checkMessageCatalogue,
-  EN_GB_CATALOGUE,
-  isHostMessageKey,
-} from "@mapcairn/core";
+import { checkMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
+import { isHostMessageKey } from "../../core/src/lint/hostKeys.ts";
 
 const USAGE =
   "Usage: npm run catalogue:check -- <language> <file> [export] [--english <file>] [--english-export <export>] [--plural <key>]... [--not-plural <key>]...";

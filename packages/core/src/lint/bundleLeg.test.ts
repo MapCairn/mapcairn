@@ -18,6 +18,8 @@ import {
   GLOBE_ANNOUNCEMENT,
   hostilePageProblems,
   hostParityProblems,
+  LANGUAGE_CONTROL_LABEL,
+  languageProblems,
   leakProblems,
   MOVED_ZOOM,
   plantedStyleProblems,
@@ -27,6 +29,7 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/bundleLeg.mjs";
 import { BUILT_IN_BASEMAP_CATALOGUE } from "../basemaps";
+import { AFRIKAANS } from "../languages/af";
 import { EN_GB_CATALOGUE } from "../messages/en-GB";
 
 const PAGE = "http://127.0.0.1:4196";
@@ -649,5 +652,30 @@ describe("workerRefusalProblems", () => {
     expect(other[0]).toContain(
       "only style-src-elem on inline, worker-src on http://x/w.js",
     );
+  });
+});
+
+describe("the language page of the bundle leg", () => {
+  const english = EN_GB_CATALOGUE["chrome.endStack.zoomIn"];
+  const afrikaans = AFRIKAANS.messages["chrome.endStack.zoomIn"];
+
+  it("reads the label the pack gives the zoom button, in the pack's own text", () => {
+    expect(LANGUAGE_CONTROL_LABEL).toBe(afrikaans);
+    expect(LANGUAGE_CONTROL_LABEL).not.toBe(english);
+  });
+
+  it("passes a page whose buttons show the pack's text and none of the English", () => {
+    expect(languageProblems([afrikaans, "Zoem uit"])).toEqual([]);
+  });
+
+  it("fails a page that shows English, so a pack that did not load is seen", () => {
+    const found = languageProblems([english]);
+    expect(found).toHaveLength(2);
+    expect(found.join("\n")).toContain(afrikaans);
+    expect(found.join("\n")).toContain(english);
+  });
+
+  it("fails a page with no labels at all", () => {
+    expect(languageProblems([])).toHaveLength(1);
   });
 });

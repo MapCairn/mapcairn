@@ -709,6 +709,35 @@ export function reachProblems(readings) {
     );
 }
 
+/** The label the zoom button takes from the Afrikaans pack and, in English, without it. */
+export const LANGUAGE_CONTROL_LABEL = "Zoem in";
+const ENGLISH_CONTROL_LABEL = "Zoom in";
+
+/**
+ * The problems with a page that loads a language pack from the packed
+ * umbrella's own file, as a page with no build step does, and starts on it.
+ *
+ * @param {string[]} labels The `aria-label` of every button in the map.
+ * @returns {string[]}
+ */
+export function languageProblems(labels) {
+  if (labels.length === 0) {
+    return ["the language page drew no button, so its text could not be read"];
+  }
+  const problems = [];
+  if (!labels.includes(LANGUAGE_CONTROL_LABEL)) {
+    problems.push(
+      `the language page has no "${LANGUAGE_CONTROL_LABEL}" button, so the pack's text did not show (it has ${labels.join(", ")})`,
+    );
+  }
+  if (labels.includes(ENGLISH_CONTROL_LABEL)) {
+    problems.push(
+      `the language page shows "${ENGLISH_CONTROL_LABEL}", the English text, after it started on the pack`,
+    );
+  }
+  return problems;
+}
+
 /**
  * The problems with the bundle's buttons read against the host's boxes.
  *

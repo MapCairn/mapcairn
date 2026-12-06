@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { EN_GB_CATALOGUE, type MessageKey } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { AF_CATALOGUE } from "../i18n/afCatalogue";
+import { AF_CATALOGUE } from "../testing/afCatalogue";
 import {
   MAP_ABOUT,
   MAP_CREDITS_LINK,
