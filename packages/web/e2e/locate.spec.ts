@@ -8,17 +8,16 @@ const FAILURES = [
   {
     outcome: "denied",
     message:
-      "Location access is blocked. Allow it in your browser settings, or search for a place instead.",
+      "Location is blocked. Allow it in browser settings, or search for a place.",
   },
   {
     outcome: "timeout",
-    message:
-      "Finding your location took too long. Try again, or search for a place instead.",
+    message: "Location took too long. Try again, or search for a place.",
   },
   {
     outcome: "unavailable",
     message:
-      "Your location is not available right now. Check that location services are on, or search for a place instead.",
+      "Location unavailable. Turn on location services, or search for a place.",
   },
 ] as const;
 
@@ -90,9 +89,7 @@ test.describe("locate me", () => {
     await scriptGeolocation(page, { outcome: "absent" });
     await mapPage.goto();
     await mapPage.locateButton.click();
-    await expect(mapPage.locateError).toContainText(
-      "Your location is not available right now.",
-    );
+    await expect(mapPage.locateError).toContainText("Location unavailable.");
   });
 
   test("offers no Try again for a blocked permission", async ({

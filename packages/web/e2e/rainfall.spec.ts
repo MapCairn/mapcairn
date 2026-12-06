@@ -119,7 +119,7 @@ test.describe("rainfall layer", () => {
     await expect(item).toContainText("green");
     await expect(item).toContainText("dark red");
     await expect(item).toContainText("Not a forecast");
-    await expect(item).toContainText("not for warnings");
+    await expect(item).toContainText("or for warnings");
 
     await collapseCredits(mapPage);
     await mapPage.creditsButton.click();

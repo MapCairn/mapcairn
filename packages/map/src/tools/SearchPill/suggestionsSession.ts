@@ -16,6 +16,7 @@ import {
   createSessionStore,
 } from "../../session/sessionPlumbing";
 import type { Announce } from "../../ui/LiveRegion";
+import { dedupeSuggestions } from "./dedupeSuggestions";
 
 /** How long the text must stay unchanged before suggestions are asked for. */
 export const SUGGEST_DEBOUNCE_MS = 275;
@@ -119,6 +120,9 @@ interface Key {
  * snapshot, counts as a failure or announces anything, even from a provider
  * that ignores its signal.
  *
+ * A place the provider lists twice (a town and its boundary) shows once, as
+ * `dedupeSuggestions` decides, and the count announced is of what shows.
+ *
  * When the provider fails the person is not interrupted: no suggestions show.
  * After {@link SUGGEST_FAILURE_LIMIT} failures in a row, or one `rate-limited`
  * answer, it stops asking for {@link SUGGEST_COOLDOWN_MS} and announces once
@@ -179,7 +183,9 @@ export function createSuggestionsSession(
       return;
     }
     try {
-      const results = await provider.suggest(text, { signal: own.signal });
+      const results = dedupeSuggestions(
+        await provider.suggest(text, { signal: own.signal }),
+      );
       if (own.signal.aborted) {
         return;
       }

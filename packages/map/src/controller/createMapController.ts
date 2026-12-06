@@ -161,6 +161,7 @@ export function createMapController({
         pin.drop(at);
       }
     }),
+    markPlace: andSync(pin.place),
     clearPin: andSync(pin.clear),
     showPin: andSync(pin.show),
     leavePin: andSync(surfaces.leavePin),

@@ -436,7 +436,7 @@ describe("LayersSectionElement", () => {
       await update(element, { layers: { ...layers } });
       expect(itemElement("sample-rain").view).not.toBe(first);
       expect(get("sheet-section-layers")).toHaveTextContent(
-        "Newest available: 06:30 UTC",
+        "Newest: 06:30 UTC",
       );
     });
 

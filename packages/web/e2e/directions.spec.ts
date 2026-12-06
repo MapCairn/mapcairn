@@ -110,7 +110,7 @@ for (const viewport of VIEWPORTS) {
         await expect(panel(page)).toContainText("Tap the map to add a stop");
         await expect(getRoute(page)).toHaveAttribute("aria-disabled", "true");
         await expect(page.getByTestId("directions-note")).toContainText(
-          "Nothing is sent until you ask",
+          "Only when you ask",
         );
         await addTwoStopsAtCentre(page, mapPage);
         expect(routing.requests).toEqual([]);
@@ -217,6 +217,81 @@ for (const viewport of VIEWPORTS) {
           "data-testid",
           "directions-panel",
         );
+      });
+
+      test("keeps the Search button beside the field, in one row, and the field wide enough to type in", async ({
+        page,
+        mapPage,
+      }) => {
+        await mapPage.goto(START);
+        await openDirections(mapPage);
+
+        const field = page.getByTestId("directions-search-input");
+        const search = page.getByTestId("directions-search-submit");
+        const fieldBox = await field.boundingBox();
+        const searchBox = await search.boundingBox();
+        expect(fieldBox).not.toBeNull();
+        expect(searchBox).not.toBeNull();
+        if (!fieldBox || !searchBox) {
+          return;
+        }
+        expect(Math.abs(fieldBox.y - searchBox.y)).toBeLessThanOrEqual(4);
+        expect(searchBox.x).toBeGreaterThanOrEqual(
+          fieldBox.x + fieldBox.width - 1,
+        );
+        expect(fieldBox.width).toBeGreaterThan(160);
+      });
+
+      test("fits a route with both whole stops in the part of the map the panel leaves free", async ({
+        page,
+        mapPage,
+      }) => {
+        await mapPage.goto(START);
+        await openDirections(mapPage);
+        await tapTwoStops(mapPage);
+        await expect(stopRows(page)).toHaveCount(2);
+        await getRoute(page).click();
+        await expect(page.getByTestId("directions-figures")).toBeVisible();
+
+        const map = await mapPage.host.boundingBox();
+        const sheet = await mapPage.sheet.boundingBox();
+        expect(map).not.toBeNull();
+        expect(sheet).not.toBeNull();
+        if (!map || !sheet) {
+          return;
+        }
+        const discRadius = 12;
+        const free =
+          viewport.width > 700
+            ? {
+                left: sheet.x + sheet.width,
+                top: map.y,
+                right: map.x + map.width,
+                bottom: map.y + map.height,
+              }
+            : {
+                left: map.x,
+                top: map.y,
+                right: map.x + map.width,
+                bottom: sheet.y,
+              };
+        await expect
+          .poll(async () => {
+            const discs = page.getByTestId("directions-stop");
+            const boxes = [
+              await discs.nth(0).boundingBox(),
+              await discs.nth(1).boundingBox(),
+            ];
+            return boxes.every(
+              (box) =>
+                box !== null &&
+                box.x >= free.left + discRadius &&
+                box.y >= free.top + discRadius &&
+                box.x + box.width <= free.right - discRadius &&
+                box.y + box.height <= free.bottom,
+            );
+          })
+          .toBe(true);
       });
 
       test("brings the result into the visible part of the screen after Get route", async ({
@@ -481,11 +556,11 @@ test.describe("directions failures", () => {
     routing.mode = "busy";
     await getRoute(page).click();
     await expect(page.getByTestId("directions-error")).toContainText(
-      "The routing service is busy",
+      "Routing service busy",
     );
     await expect
       .poll(() => mapPage.announcements())
-      .toContainEqual(expect.stringContaining("The routing service is busy"));
+      .toContainEqual(expect.stringContaining("Routing service busy"));
     routing.mode = "ok";
     await page.getByTestId("directions-retry").click();
     await expect(page.getByTestId("directions-result")).toBeVisible();
@@ -505,17 +580,17 @@ test.describe("directions failures", () => {
     routing.mode = "no-route";
     await getRoute(page).click();
     await expect(page.getByTestId("directions-error")).toContainText(
-      "No route was found",
+      "No route found",
     );
     await expect(page.getByTestId("directions-retry")).toHaveCount(0);
   });
 
-  test("a failed connection says the visitor may be offline", async ({
-    page,
-  }) => {
+  test("a failed connection says to check the connection", async ({ page }) => {
     routing.mode = "offline";
     await getRoute(page).click();
-    await expect(page.getByTestId("directions-error")).toContainText("offline");
+    await expect(page.getByTestId("directions-error")).toContainText(
+      "Check your connection",
+    );
     routing.mode = "ok";
     await page.getByTestId("directions-retry").click();
     await expect(page.getByTestId("directions-result")).toBeVisible();
@@ -525,7 +600,7 @@ test.describe("directions failures", () => {
     routing.mode = "no-route";
     await button(page, "Show the area reachable within 5 minutes").click();
     await expect(page.getByTestId("directions-error")).toContainText(
-      "Nothing is reachable",
+      "Nothing reachable",
     );
   });
 

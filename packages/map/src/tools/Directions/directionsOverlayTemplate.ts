@@ -15,9 +15,7 @@ import {
   type OverlayDrawing,
 } from "../../host/overlays/overlayTemplates";
 import * as styles from "./Directions.css";
-
-/** Radius of a stop's disc, in pixels. */
-const STOP_DISC_RADIUS_PX = 12;
+import { STOP_DISC_RADIUS_PX } from "./directionsMapBinding";
 
 /**
  * The stops of a set of directions, drawn as lettered discs (the letters mean

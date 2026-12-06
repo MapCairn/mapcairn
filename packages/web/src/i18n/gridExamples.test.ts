@@ -20,26 +20,30 @@ const MGRS_SPACED_EXAMPLE = /\b\d{1,2}[A-Z] [A-Z]{2} \d{3,5} \d{3,5}\b/g;
 /** An MGRS example written together, `11SPA7234911844`. */
 const MGRS_COMPACT_EXAMPLE = /\b\d{1,2}[A-Z]{3}\d{4,10}\b/g;
 
+/** A pair of decimal degrees with hemisphere letters, `26.2041° S, 28.0473° E`. */
+const HEMISPHERE_PAIR_EXAMPLE = /\d+\.\d+° [NS], \d+\.\d+° [EW]/g;
+
 function examplesIn(text: string): string[] {
   return [UTM_EXAMPLE, MGRS_SPACED_EXAMPLE, MGRS_COMPACT_EXAMPLE].flatMap(
     (pattern) => text.match(pattern) ?? [],
   );
 }
 
-function expectEveryExampleToRead(source: string, text: string): void {
-  const examples = examplesIn(text);
-  expect(examples.length, `${source} prints an example`).toBeGreaterThan(0);
-  for (const example of examples) {
-    expect(parseCoordinates(example), `${source}: ${example}`).not.toBeNull();
-  }
-}
-
 describe("the grid reference examples that are printed for people", () => {
-  it("in the English help text all read", () => {
-    expectEveryExampleToRead(
-      "en-GB panels.help.searchDescription",
-      EN_GB_CATALOGUE["panels.help.searchDescription"],
+  it("in the English help text reads, and the help names the grid formats the guide explains", () => {
+    const help = EN_GB_CATALOGUE["panels.help.searchDescription"];
+    const printed = [
+      ...(help.match(HEMISPHERE_PAIR_EXAMPLE) ?? []),
+      ...examplesIn(help),
+    ];
+    expect(printed.length, "the help prints an example").toBeGreaterThan(1);
+    expect(examplesIn(help), "the help prints a grid example").not.toHaveLength(
+      0,
     );
+    for (const example of printed) {
+      expect(parseCoordinates(example), example).not.toBeNull();
+    }
+    expect(help).toMatch(/decimals with a point/);
   });
 
   it("in the reference site guide all read", () => {

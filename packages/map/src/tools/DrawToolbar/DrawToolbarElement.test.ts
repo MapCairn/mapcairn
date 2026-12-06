@@ -779,26 +779,26 @@ describe("the private draw toolbar element", () => {
   describe("the hint", () => {
     it("is the hint of the chosen kind, and follows it", async () => {
       const element = await mountToolbar({ mode: "polygon" });
-      expect(screen.getByText("Tap the map to add corners.")).toBeTruthy();
+      expect(screen.getByText(/add corners/)).toBeTruthy();
 
       element.mode = "circle";
       await settled(element);
-      expect(screen.getByText(/a second point/)).toBeTruthy();
+      expect(screen.getByText(/a point on the edge/)).toBeTruthy();
     });
 
-    it("never names a button, so it agrees with the primary button whether it reads Finish or Done", () => {
+    it("never names the primary button, so it agrees with it whether it reads Finish or Done", () => {
       for (const hint of Object.values(content.hints)) {
-        expect(hint).not.toMatch(/Finish|Done|Add point/);
+        expect(hint).not.toMatch(/Finish|Done/);
       }
     });
 
     it("is the selected shape's hint while one is selected and none is being drawn", async () => {
       const element = await mountToolbar({ selected: true });
-      expect(screen.getByText(/Drag a point to move it/)).toBeTruthy();
+      expect(screen.getByText(/Drag a point, or use arrow keys/)).toBeTruthy();
 
       element.drawing = true;
       await settled(element);
-      expect(screen.queryByText(/Drag a point to move it/)).toBeNull();
+      expect(screen.queryByText(/Drag a point, or use arrow keys/)).toBeNull();
       expect(screen.getByText(/add corners/)).toBeTruthy();
     });
 
@@ -806,7 +806,7 @@ describe("the private draw toolbar element", () => {
       await mountToolbar({ selected: true, groupKind: "path" });
 
       expect(screen.getByTestId("draw-selected-group")).toBeTruthy();
-      expect(screen.queryByText(/Drag a point to move it/)).toBeNull();
+      expect(screen.queryByText(/Drag a point, or use arrow keys/)).toBeNull();
     });
   });
 

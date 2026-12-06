@@ -36,7 +36,7 @@ describe("settingsContent words", () => {
     expect(result.units.label).toBe("Units");
     expect(result.zoomButtons).toEqual({
       label: "Show zoom buttons",
-      description: "On by default with a mouse, off on touch screens.",
+      description: "Default: on for mouse, off for touch.",
     });
   });
 
@@ -138,7 +138,7 @@ describe("settingsContent not-saved note", () => {
 
   it("is the catalogue's words when storage is blocked", () => {
     expect(content({ persistent: false }).notSaved).toBe(
-      "Changes will not be remembered on this device.",
+      "Changes are not kept on this device.",
     );
   });
 
@@ -160,7 +160,7 @@ describe("settingsContent privacy", () => {
     expect(content().privacy).toEqual({
       heading: "Privacy",
       statement: DEFAULT_NOTE,
-      link: { href: "/privacy", label: "Read the privacy policy" },
+      link: { href: "/privacy", label: "Privacy policy" },
     });
   });
 

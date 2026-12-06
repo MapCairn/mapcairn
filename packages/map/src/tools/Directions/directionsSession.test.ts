@@ -466,10 +466,10 @@ describe("createDirectionsSession", () => {
     });
 
     it.each([
-      ["network", /could not be reached/],
+      ["network", /not reachable/],
       ["rate-limited", /busy/],
-      ["no-route", /No route was found/],
-      ["invalid", /could not use those stops/],
+      ["no-route", /No route found/],
+      ["invalid", /cannot be used/],
       ["unsupported", /not available/],
     ] as const)(
       "shows a %s failure and announces it assertively",
@@ -617,7 +617,7 @@ describe("createDirectionsSession", () => {
         minutes: 30,
         kind: "no-route",
       });
-      expect(spoken[0]?.text).toMatch(/Nothing is reachable/);
+      expect(spoken[0]?.text).toMatch(/Nothing reachable/);
       services.fakes.routing.clearFailure();
       session.retry();
       await flush();

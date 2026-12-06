@@ -11,16 +11,14 @@ describe("placeSearchContent", () => {
     expect(placeSearchContent(new FakeMessageCatalogue())).toEqual({
       heading: "Add a stop by search",
       form: "Search for a stop",
-      input: "Search for a place to add as a stop",
-      placeholder: "Search for a place",
+      input: "Search places to add as a stop",
+      placeholder: "Search places",
       submit: "Search",
       nothingMatched: "Nothing matched that search.",
       errors: {
-        offline:
-          "You appear to be offline. Check your connection and try again.",
-        "rate-limited":
-          "Too many searches in a short time. Wait a moment and try again.",
-        failed: "Search did not work. Try again in a moment.",
+        offline: "You seem to be offline. Check your connection.",
+        "rate-limited": "Too many searches. Wait a moment.",
+        failed: "Search failed. Try again.",
       },
       retry: "Try again",
       placesFound: "Places found",

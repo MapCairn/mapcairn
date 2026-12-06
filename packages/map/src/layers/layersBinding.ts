@@ -22,10 +22,9 @@ export interface LayersInputs {
    */
   readonly showTurnOffAll: boolean;
   /**
-   * The line above the layers, in place of the catalogue's `layers.intro` ("Open
-   * data from public providers. Nothing is requested until you turn a layer
-   * on."), which is not true of every host (one behind a login serves its own
-   * data). An empty string leaves the line out.
+   * The line above the layers, in place of the catalogue's `layers.intro` ("Layers
+   * load from public providers only when turned on."), which is not true of every host (one
+   * behind a login serves its own data). An empty string leaves the line out.
    */
   readonly intro?: string;
   /** The map "Show on map" and a tap move, or null where there is none. */

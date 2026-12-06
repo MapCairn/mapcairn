@@ -162,7 +162,8 @@ describe("stopsContent", () => {
       hasPin: false,
     });
     expect(content.heading).toBe("Stops");
-    expect(content.hint).toMatch(/Tap the map to add a stop/);
+    expect(content.hint).toBe("Tap the map to add a stop.");
+    expect(content.hint).not.toContain(content.addAtCentre);
     expect(content.addAtCentre).toBe("Add stop at map centre");
     expect(content.rows).toEqual(stopRows(messages, STOPS));
   });
@@ -287,10 +288,10 @@ describe("errorContent", () => {
   it("words the failure for its request", () => {
     const { format } = setup();
     expect(errorContent(format, "no-route", "route").message).toMatch(
-      /No route was found/,
+      /No route found/,
     );
     expect(errorContent(format, "no-route", "area").message).toMatch(
-      /Nothing is reachable/,
+      /Nothing reachable/,
     );
   });
 

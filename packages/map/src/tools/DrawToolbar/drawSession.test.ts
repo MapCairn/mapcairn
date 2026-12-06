@@ -1199,7 +1199,9 @@ describe("createDrawSession", () => {
         await importFile(rig, { name: "a.txt", text: "hello" }),
       ).toBeNull();
       expect(rig.snap().importFeedback?.kind).toBe("error");
-      expect(rig.snap().importFeedback?.text).toContain("This is not GeoJSON");
+      expect(rig.snap().importFeedback?.text).toContain(
+        "This file is not a shape file",
+      );
       expect(rig.spoken.at(-1)?.priority).toBe("assertive");
       await importFile(rig, {
         name: "a.geojson",

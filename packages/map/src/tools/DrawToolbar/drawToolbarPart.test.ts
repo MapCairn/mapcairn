@@ -142,7 +142,7 @@ describe("the draw toolbar as a part", () => {
         "true",
       ),
     );
-    expect(screen.getByText(/a second point/)).toBeInTheDocument();
+    expect(screen.getByText(/a point on the edge/)).toBeInTheDocument();
   });
 
   it("shows the name and measures of the shape being drawn", async () => {

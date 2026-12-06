@@ -74,13 +74,12 @@ describe("drawToolbarContent", () => {
       radiusToCentre: "Set radius to map centre",
       radiusToCentreLabel: "Centre",
       hints: {
-        point: "Tap the map to place a point.",
-        line: "Tap the map to add points.",
-        polygon: "Tap the map to add corners.",
-        circle: "Tap the centre, then a second point.",
+        point: "Tap the map to place a point. Or use Add point.",
+        line: "Tap the map to add points. Or use Add point.",
+        polygon: "Tap the map to add corners. Or use Add point.",
+        circle: "Tap the centre, then a point on the edge. Or use Add point.",
       },
-      selectedHint:
-        "Drag a point to move it, or use the arrow keys. Escape steps back.",
+      selectedHint: "Drag a point, or use arrow keys. Escape steps back.",
     });
   });
 
