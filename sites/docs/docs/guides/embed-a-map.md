@@ -38,7 +38,7 @@ export function logView(map: MapCairnMapElement): void {
 }
 ```
 
-Once the map has drawn, `map.map` is its handle, with `setView`, `update`, `chooseBasemap`, `showMeasurement`, `showResult` and `setLayerEnabled`. It is `undefined` before the map draws and after it is removed.
+Once the map has drawn, `map.map` is its handle, with `setView`, `update`, `chooseBasemap`, `showMeasurement`, `showResult`, `setLayerEnabled`, `registerCommands` and `openPalette`. It is `undefined` before the map draws and after it is removed.
 
 ## Typed use in a framework
 

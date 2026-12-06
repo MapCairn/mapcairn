@@ -706,6 +706,24 @@ describe("what the dialog announces", () => {
     expect(status()).toBe("No results");
   });
 
+  it("empties its region when it closes, and says the count again when it reopens at once", async () => {
+    vi.useFakeTimers();
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+    await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS);
+    await settle(palette.element);
+    expect(status()).toBe("3 results");
+
+    await press(palette.element, "Escape");
+    await settle(palette.element);
+    expect(status()).toBe("");
+
+    await openFrom(palette);
+    await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS);
+    await settle(palette.element);
+    expect(status()).toBe("3 results");
+  });
+
   it("says nothing more once it is closed", async () => {
     vi.useFakeTimers();
     const palette = await made(ALPHABET);

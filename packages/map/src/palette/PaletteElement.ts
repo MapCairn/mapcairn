@@ -144,7 +144,7 @@ export class PaletteElement extends PrivateElement {
    * inert live region is not spoken, so the dialog draws its own regions
    * (`createLiveRegions`) inside itself, from an announcer of its own.
    */
-  readonly #announcer = createLiveAnnouncer();
+  #announcer = createLiveAnnouncer();
   #regions: LiveRegions | undefined = undefined;
   #opener: HTMLElement | undefined = undefined;
   #pending: Pending | undefined = undefined;
@@ -375,6 +375,18 @@ export class PaletteElement extends PrivateElement {
     }, PALETTE_ANNOUNCE_DELAY_MS);
   }
 
+  /**
+   * Starts the next opening with empty regions and an announcer that has said
+   * nothing, so a count is never dropped as a repeat of the last opening's and
+   * no old text is left in a region.
+   */
+  #resetAnnouncing(): void {
+    this.#announcer.dispose();
+    this.#regions?.destroy();
+    this.#regions = undefined;
+    this.#announcer = createLiveAnnouncer();
+  }
+
   /** Drops the count that is waiting for the query to settle. */
   #stopAnnouncing(): void {
     clearTimeout(this.#announceTimer);
@@ -442,7 +454,7 @@ export class PaletteElement extends PrivateElement {
     this.#query = "";
     this.#activeId = undefined;
     this.#failed = false;
-    this.#announcer.dispose();
+    this.#resetAnnouncing();
     this.#restoreFocus();
     this.requestUpdate();
     if (pending !== undefined) {
