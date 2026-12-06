@@ -40,6 +40,7 @@ import type {
   TourCardProps,
 } from "../tools";
 import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
+import { locateStatusProps } from "../tools/locate/locateStatus";
 import { measureToolbarContent } from "../tools/MeasureToolbar/measureToolbarContent";
 import { searchPillContent } from "../tools/SearchPill/searchPillContent";
 import type { Announce } from "../ui";
@@ -179,6 +180,8 @@ export interface ChromeSlotInputs {
   };
   /** A tap's lookup is taking time. */
   readonly lookingUp: boolean;
+  /** A locate request is taking time. */
+  readonly findingLocation: boolean;
   readonly tour: TourParts;
   /** Says the engine notice's button was pressed, for the page to act on. */
   readonly onNoticeAction: () => void;
@@ -234,12 +237,15 @@ export function sheetTitleOf(
   return label ? `${title} (${label})` : title;
 }
 
-/** Whether anything is to be shown in the bottom centre: a banner, a toolbar or the lookup's status. */
-function showsBottomCentre(
-  { banner, measuring, drawing }: MapControllerState,
-  lookingUp: boolean,
-): boolean {
-  return banner !== null || measuring || drawing || lookingUp;
+/** Whether anything is to be shown in the bottom centre: a banner, a toolbar or a line about a wait. */
+function showsBottomCentre({
+  state: { banner, measuring, drawing },
+  lookingUp,
+  findingLocation,
+}: ChromeSlotInputs): boolean {
+  return (
+    banner !== null || measuring || drawing || lookingUp || findingLocation
+  );
 }
 
 /** What the bottom centre draws, from what is in use. */
@@ -257,7 +263,7 @@ function bottomCentreOf(
     words,
     direction,
   } = inputs;
-  if (!showsBottomCentre(state, lookingUp)) {
+  if (!showsBottomCentre(inputs)) {
     return null;
   }
   const { t } = messages;
@@ -305,6 +311,17 @@ function bottomCentreOf(
         dismissLabel: t("ui.dismiss", {}),
         focusFallback: map.focusMap,
         onCancel: layers.cancelIdentify,
+      }),
+    });
+  }
+  if (inputs.findingLocation) {
+    uses.push({
+      kind: "locating",
+      props: locateStatusProps({
+        message: locate.message,
+        dismissLabel: t("ui.dismiss", {}),
+        focusFallback: map.focusMap,
+        onCancel: locate.cancel,
       }),
     });
   }

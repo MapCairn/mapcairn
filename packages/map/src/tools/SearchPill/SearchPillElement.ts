@@ -33,6 +33,7 @@ import {
   root,
 } from "./SearchPill.css";
 import { listedOptions, nextActiveIndex } from "./searchCombobox";
+import { NO_SEARCH_ERROR_WORDS } from "./searchErrorWords";
 import type { SearchPillContent } from "./searchPillContent";
 import {
   createSearchSession,
@@ -182,7 +183,7 @@ export class SearchPillElement extends PrivateElement {
       results: "",
       searching: "",
       nothingMatched: "",
-      unavailable: "",
+      errors: NO_SEARCH_ERROR_WORDS,
       retry: "",
     };
     this.suggestionProvider = undefined;
@@ -304,7 +305,7 @@ export class SearchPillElement extends PrivateElement {
         ${
           state.status === "error"
             ? html`<div class=${message}>
-                <span>${content.unavailable}</span>
+                <span>${content.errors[state.kind]}</span>
                 ${buttonTemplate({
                   variant: "quiet",
                   label: content.retry,

@@ -4,6 +4,7 @@ import {
   type BasemapCatalogue,
   creditsLine,
   type DevicePreferencesValue,
+  type LatLng,
   type MessageCatalogue,
 } from "@mapcairn/core";
 import {
@@ -13,6 +14,7 @@ import {
   createFocusTargets,
 } from "../chrome";
 import { configureView } from "../chrome/MapChrome/chromePart";
+import { chromeGeometryOf } from "../chrome/MapChrome/chromeSelectors";
 import type { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { MapContextValue } from "../host";
@@ -20,8 +22,10 @@ import type { MapRegion } from "../host/mapRegion";
 import type { chromeIdsOf } from "../ids/chromeIds";
 import type { DataLayers } from "../layers";
 import { createIdentifyFeedback } from "../layers/identifyFeedback";
+import { placeAt } from "../layers/reveal";
 import type { PrivateElementTags } from "../lit/privateElements";
 import type { SheetPartServices } from "../panels";
+import { createWaitFeedback } from "../session/waitFeedback";
 import type {
   DirectionsView,
   DrawView,
@@ -30,6 +34,7 @@ import type {
 } from "../tools";
 import type { DirectionsServiceReads } from "../tools/Directions/directionsServices";
 import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
+import { LOCATE_FEEDBACK_MS } from "../tools/locate/locateStatus";
 import type { Announce } from "../ui";
 import {
   type ChromeSlotInputs,
@@ -43,6 +48,7 @@ import type { HostContent, HostText } from "./hostText";
 import { createMapReader } from "./mapReader";
 import { asksLayers } from "./mountedShortcuts";
 import { mountedTour } from "./mountedTour";
+import { createPinReveal } from "./pinReveal";
 import { mountedSheetProps } from "./sheetProps";
 import type { SheetServices } from "./sheetServices";
 import { showFix } from "./showFix";
@@ -195,6 +201,8 @@ export function createMountedChrome(
   const freeCentre = createFreeCentreReader();
   const words = createChromeWords();
   const feedback = createIdentifyFeedback();
+  const locateWait = createWaitFeedback(LOCATE_FEEDBACK_MS);
+  const revealPin = createPinReveal();
   const zoom = createZoomAnnouncement(
     (message) => live?.announce(message),
     () => live?.map.view.zoom ?? 0,
@@ -215,9 +223,24 @@ export function createMountedChrome(
   const surface = createWhenChanged();
   const pinFocus = createWhenChanged();
   const identifying = createWhenChanged();
+  const locating = createWhenChanged();
   const zoomWatch = createWhenChanged();
   let drawn = false;
   let destroyed = false;
+
+  /** The place in the middle of what the open sheet or side panel leaves free, as last measured. */
+  const freeCentreNow = (): LatLng | null => {
+    if (!live?.map.adapter) {
+      return null;
+    }
+    const { chromeState, map, direction } = live;
+    const { pixel } = freeCentre.read(
+      chromeGeometryOf(chromeState),
+      map,
+      direction,
+    );
+    return pixel && placeAt(live.map.adapter, pixel);
+  };
 
   const returnFocus = () => {
     const back = controller.takeFocusReturn();
@@ -299,6 +322,7 @@ export function createMountedChrome(
       direction: live.direction,
       ids: live.ids,
       lookingUp,
+      findingLocation: locate.state === "locating" && locateWait.getSnapshot(),
       tour: tourParts,
       onNoticeAction: fixed.onNoticeAction,
       zoomBy,
@@ -415,11 +439,15 @@ export function createMountedChrome(
             layers,
             adapter: map.adapter,
             identifies,
+            freeCentre: freeCentreNow,
           }),
         ),
     );
     identifying.run([layers.identifying], () =>
       feedback.set(layers.identifying),
+    );
+    locating.run([locate.state === "locating"], () =>
+      locateWait.set(locate.state === "locating"),
     );
     tileReport.run([map.tileError], () =>
       controller.tileErrorChanged(map.tileError),
@@ -439,6 +467,16 @@ export function createMountedChrome(
     zoomWatch.run([map.view.zoom], () => zoom.zoomChanged());
     // Focus goes back to the opener once an explicitly closed surface is gone.
     surface.run([state.surface.surface], returnFocus);
+    // A new pin that its sheet or side panel would hide is brought into view.
+    revealPin({
+      request: state.surface.surface === "pin" ? state.pinFocusRequest : 0,
+      pin: state.pin,
+      map: map.adapter,
+      geometry: {
+        ...chromeGeometryOf(next.chromeState),
+        direction: next.direction,
+      },
+    });
     // A newly dropped pin takes focus on its card's heading. The sheet asks
     // the content for it once the card has drawn, after the title took focus,
     // so it wins over the sheet's title.
@@ -450,6 +488,7 @@ export function createMountedChrome(
   }
 
   const stopFeedback = feedback.subscribe(redraw);
+  const stopLocateWait = locateWait.subscribe(redraw);
 
   return {
     element: chrome,
@@ -502,6 +541,8 @@ export function createMountedChrome(
       live = undefined;
       stopFeedback();
       feedback.dispose();
+      stopLocateWait();
+      locateWait.dispose();
       zoom.dispose();
       for (const step of [
         connection,
@@ -513,6 +554,7 @@ export function createMountedChrome(
         surface,
         pinFocus,
         identifying,
+        locating,
         zoomWatch,
       ]) {
         step.stop();

@@ -31,6 +31,7 @@ function inputs(own: Partial<MapReaderInputs> = {}) {
     layers,
     adapter: adapterOf(HITS),
     identifies: true,
+    freeCentre: () => null,
     ...own,
   };
   return { all, layers, reader: createMapReader(all) };
@@ -46,6 +47,7 @@ describe("createMapReader", () => {
     expect(reader.drawing.onMapClick).toBe(all.draw.onMapClick);
     expect(reader.drawing.discardDraft).toBe(all.draw.discardDraft);
     expect(reader.directions.addStop).toBe(all.directions.addStop);
+    expect(reader.freeCentre).toBe(all.freeCentre);
   });
 
   it("counts the features drawn at a pixel, and none when the map does not identify", () => {

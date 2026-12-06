@@ -62,6 +62,8 @@ export interface RecordingReader extends MapReader {
   cancels: number;
   /** Whether a lookup is in flight for a cancel to end. */
   lookingUp: boolean;
+  /** The middle of what an open sheet leaves free, as the reader answers. */
+  openCentre: LatLng | null;
 }
 
 export function recordingReader(): RecordingReader {
@@ -94,6 +96,8 @@ export function recordingReader(): RecordingReader {
     },
     kept,
     pixels,
+    openCentre: null,
+    freeCentre: () => reader.openCentre,
     drawnHere: 0,
     openedAtCentre: 0,
     lookedUp,

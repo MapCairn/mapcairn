@@ -39,6 +39,28 @@ describe("the pin", () => {
     expect(controller.getState().pin).toEqual(CENTRE);
   });
 
+  it("is dropped in the middle of what an open sheet leaves free", () => {
+    const { controller, reader } = testController();
+    reader.openCentre = PLACE;
+    controller.toggleSettings();
+    controller.dropPinAtCentre();
+    expect(controller.getState().pin).toEqual(PLACE);
+  });
+
+  it("is dropped at the centre of the map while no sheet covers it", () => {
+    const { controller, reader } = testController();
+    reader.openCentre = PLACE;
+    controller.dropPinAtCentre();
+    expect(controller.getState().pin).toEqual(CENTRE);
+  });
+
+  it("is dropped at the centre of the map under a sheet whose free part is not known", () => {
+    const { controller } = testController();
+    controller.toggleSettings();
+    controller.dropPinAtCentre();
+    expect(controller.getState().pin).toEqual(CENTRE);
+  });
+
   it("moves to the Map options group when dropped from the settings sheet", () => {
     const { controller } = testController();
     controller.toggleSettings();

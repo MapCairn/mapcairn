@@ -4,6 +4,7 @@ import type {
   Bounds,
   LatLng,
   MessageCatalogue,
+  SearchErrorKind,
   SearchProvider,
   SearchResult,
 } from "@mapcairn/core";
@@ -21,6 +22,7 @@ import { headingTag } from "../../panels/Section/sectionTemplate";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { iconTemplate } from "../../ui/Icon/iconTemplate";
 import type { Announce } from "../../ui/LiveRegion";
+import { NO_SEARCH_ERROR_WORDS } from "../SearchPill/searchErrorWords";
 import {
   createSearchSession,
   MIN_SEARCH_LENGTH,
@@ -102,7 +104,7 @@ export class PlaceSearchElement extends SectionElement {
       placeholder: "",
       submit: "",
       nothingMatched: "",
-      unavailable: "",
+      errors: NO_SEARCH_ERROR_WORDS,
       retry: "",
       placesFound: "",
     };
@@ -163,15 +165,15 @@ export class PlaceSearchElement extends SectionElement {
           })}
         </div>
         ${state.status === "empty" ? html`<p class=${hint}>${content.nothingMatched}</p>` : nothing}
-        ${state.status === "error" ? this.#unavailable() : nothing}
+        ${state.status === "error" ? this.#failed(state.kind) : nothing}
         ${state.status === "results" && state.results.length > 0 ? this.#places(state.results) : nothing}
       </form>
     </section>`;
   }
 
-  #unavailable(): TemplateResult {
+  #failed(kind: SearchErrorKind): TemplateResult {
     const { content } = this;
-    return html`<p class=${statusLine}>${iconTemplate({ icon: WARNING_ICON, className: errorIcon })}<span>${content.unavailable}</span>${buttonTemplate(
+    return html`<p class=${statusLine}>${iconTemplate({ icon: WARNING_ICON, className: errorIcon })}<span>${content.errors[kind]}</span>${buttonTemplate(
       {
         variant: "quiet",
         label: content.retry,

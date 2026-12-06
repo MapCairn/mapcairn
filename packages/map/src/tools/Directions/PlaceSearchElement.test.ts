@@ -307,25 +307,47 @@ describe("the private place search element", () => {
     expect(results()).toHaveLength(0);
   });
 
-  it("says when the search is unavailable, and Retry asks again at once", async () => {
+  it("says why the search failed, and Try again asks again at once", async () => {
     const { element, services } = await mountSearch();
     services.fakes.search.failWith("failed");
     await search(element, "Nowhere");
 
     expect(
-      screen.getByText("Search is unavailable right now. Please try again."),
+      screen.getByText("Search did not work. Try again in a moment."),
     ).toBeInTheDocument();
     services.fakes.search.clearFailure();
     services.fakes.search.setDefaultResults([NAIROBI]);
-    const retry = screen.getByRole("button", { name: "Retry" });
+    const retry = screen.getByRole("button", { name: "Try again" });
     expect(retry.className).toBe(buttonRecipe({ variant: "quiet" }));
     fireEvent.click(retry);
     await settle(element);
 
     expect(services.fakes.search.searchCalls).toHaveLength(2);
     expect(results()).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
+
+  it.each([
+    [
+      "offline",
+      "You appear to be offline. Check your connection and try again.",
+    ],
+    [
+      "rate-limited",
+      "Too many searches in a short time. Wait a moment and try again.",
+    ],
+  ] as const)(
+    "shows what is announced for a %s failure",
+    async (kind, said) => {
+      const { element, services, spoken } = await mountSearch();
+      services.fakes.search.failWith(kind);
+
+      await search(element, "Nowhere");
+
+      expect(screen.getByText(said)).toBeInTheDocument();
+      expect(spoken).toEqual([said]);
+    },
+  );
 
   it("marks the unavailable line's icon with the error class and hides it from assistive technology", async () => {
     const { element, services } = await mountSearch();
@@ -333,7 +355,7 @@ describe("the private place search element", () => {
     await search(element, "Nowhere");
 
     const line = screen
-      .getByText("Search is unavailable right now. Please try again.")
+      .getByText("Search did not work. Try again in a moment.")
       .closest("p") as HTMLElement;
     expect(line.className).toBe(styles.statusLine);
     const icon = line.querySelector("svg");
@@ -351,7 +373,7 @@ describe("the private place search element", () => {
     expect(spoken[0]).toMatch(/2/);
   });
 
-  it("announces a failure again when Retry fails again, which a second search for the same text does not", async () => {
+  it("announces a failure again when Try again fails again, which a second search for the same text does not", async () => {
     const { element, services, spoken } = await mountSearch();
     services.fakes.search.failWith("failed");
     await search(element, "Nowhere");
@@ -360,7 +382,7 @@ describe("the private place search element", () => {
     await submit(element);
     expect(spoken).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await settle(element);
     expect(spoken).toHaveLength(2);
   });

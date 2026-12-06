@@ -26,6 +26,7 @@ export type BottomCentreUse =
     }
   | { readonly kind: "measure"; readonly props: MeasureToolbarProps }
   | { readonly kind: "identify"; readonly props: StatusMessageProps }
+  | { readonly kind: "locating"; readonly props: StatusMessageProps }
   | { readonly kind: "draw"; readonly props: DrawToolbarProps };
 
 /** What {@link chromePart} sets its element from. */
