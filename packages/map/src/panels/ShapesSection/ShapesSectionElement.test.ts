@@ -7,6 +7,7 @@ import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
 import { button } from "../../ui/Button/Button.css";
 import { listRow } from "../../ui/ListRow/ListRow.css";
+import { nativeSelectProblems } from "../../ui/NativeInput/nativeSelectProblems";
 import type { ShapesSectionElement } from "./ShapesSectionElement";
 import {
   type ShapeRow,
@@ -370,6 +371,7 @@ describe("the private shapes element", () => {
         name: "WKT coordinate order",
       });
       expect(order).toBe(byTestId("shapes-axis-order"));
+      expect(nativeSelectProblems(order as HTMLSelectElement)).toEqual([]);
       expect(order).toHaveValue("lng-lat");
       expect(
         within(order)

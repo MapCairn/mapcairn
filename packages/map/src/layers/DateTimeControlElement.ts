@@ -3,7 +3,8 @@
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { live } from "lit/directives/live.js";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
-import { nativeInput } from "../ui/NativeInput/NativeInput.css";
+import { nativeInput, nativeSelect } from "../ui/NativeInput/NativeInput.css";
+import { nativeSelectTemplate } from "../ui/NativeInput/nativeSelectTemplate";
 import type { DateTimeContent } from "./dateTimeContent";
 import { field, muted, timeField, timeInputs, timeLegend } from "./Layers.css";
 
@@ -119,8 +120,8 @@ export class DateTimeControlElement extends PrivateElement {
         </label>
         <label class=${field}
           >${content.timeLabel}
-          <select
-            class=${nativeInput}
+          ${nativeSelectTemplate(html`<select
+            class=${nativeSelect}
             aria-describedby=${describedBy}
             data-testid=${`${this.testId}-time`}
             @change=${this.chooseTime}
@@ -129,7 +130,7 @@ export class DateTimeControlElement extends PrivateElement {
               (slot) =>
                 html`<option value=${slot.value}>${slot.label}</option>`,
             )}
-          </select>
+          </select>`)}
         </label>
       </div>
       <p id=${statusId} class=${muted}>${content.status}</p>
