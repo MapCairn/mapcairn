@@ -168,6 +168,11 @@ export const header = style({
   gap: tokens.space.xs,
 });
 
+// The Shapes button gives the readout the width a measure such as "6.9 ha ·
+// 1.21 km" needs at 150 percent text on a phone, so it stays on one line and the
+// toolbar keeps its height; the target is as high and wide as ever.
+globalStyle(`${header} > button`, { paddingInline: tokens.space.xs });
+
 /**
  * The shape's name, with its measures on the line below. Figures keep their
  * width as they change. The two lines are reserved from the start, so the
