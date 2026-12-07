@@ -5,6 +5,7 @@ import { globalStyle, style } from "@vanilla-extract/css";
 import { BOTTOM_ROW_MAX_SCREEN_SHARE_CSS } from "../../chrome/bottomRowCap";
 import { roomForRestOfChrome } from "../../chrome/bottomRowCap.css";
 import { scrollFade } from "../../chrome/scrollFade.css";
+import { fixedCompactTarget, fixedTarget } from "../../ui/fixedTarget";
 
 /**
  * The private element's own box, which has no layout of its own: the landmark
@@ -29,14 +30,23 @@ const aboveMapCentre = `calc(${BOTTOM_ROW_MAX_SCREEN_SHARE_CSS} - ${tokens.space
 /** The readout's two lines, name and measures, which are reserved from the start. */
 const readoutLines = `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} + ${tokens.type.large.size} * ${tokens.type.large.lineHeight})`;
 
+/** A button's border, a pixel above and below. */
+const buttonBorders = "2px";
+
+/**
+ * The height of one button: the fixed target size, or its one line of text in
+ * its padding and 1 px border where that is taller, which it is at large text.
+ */
+const buttonBlockSize = `max(${fixedTarget}, calc(${tokens.type.body.size} * ${tokens.type.body.lineHeight} + ${tokens.space.xs} * 2 + ${buttonBorders}))`;
+
 /** The footer's height: the primary button in its padding. Its hairline is an inset shadow and takes no room. It is one line whatever the text, so the floor below is exact. */
-const footerRoom = `calc(${tokens.size.control} + ${tokens.space.xs} * 2)`;
+const footerRoom = `calc(${buttonBlockSize} + ${tokens.space.xs} * 2)`;
 
 /** The surface's border, a pixel above and below, which the height cap includes. */
 const surfaceBorders = "2px";
 
 /** The least the toolbar needs: one row of controls above the footer, whatever the screen. */
-const floorBlockSize = `calc(${tokens.size.control} + ${tokens.space.xs} * 2 + ${footerRoom} + ${surfaceBorders})`;
+const floorBlockSize = `calc(${buttonBlockSize} + ${tokens.space.xs} * 2 + ${footerRoom} + ${surfaceBorders})`;
 
 /**
  * The toolbar's height cap: the room below the map centre, or less on a screen
@@ -93,6 +103,15 @@ export const scroller = style([
   },
 ]);
 
+// The buttons and the shape switch stop growing with the text at the 48 px
+// control size (the switch at the 44 px compact size), and take the height of their own words where that is more, so
+// at 200% on a small phone more of the toolbar is in view.
+globalStyle(`${toolbar} button`, { minHeight: fixedTarget });
+globalStyle(`${toolbar} [role="radio"]`, { minHeight: fixedCompactTarget });
+
+/** The toolbar's icon-only buttons, which are as wide as they are high. */
+export const iconTarget = style({ width: fixedTarget, height: fixedTarget });
+
 /** The shape switch row. */
 export const modesRow = style({
   display: "flex",
@@ -148,6 +167,11 @@ export const header = style({
   alignItems: "center",
   gap: tokens.space.xs,
 });
+
+// The Shapes button gives the readout the width a measure such as "6.9 ha ·
+// 1.21 km" needs at 150 percent text on a phone, so it stays on one line and the
+// toolbar keeps its height; the target is as high and wide as ever.
+globalStyle(`${header} > button`, { paddingInline: tokens.space.xs });
 
 /**
  * The shape's name, with its measures on the line below. Figures keep their

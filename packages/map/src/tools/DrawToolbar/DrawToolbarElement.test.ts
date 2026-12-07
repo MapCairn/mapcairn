@@ -13,7 +13,7 @@ import { TRASH_ICON, X_ICON } from "../../lit/icons.generated";
 import { mirroredInRtl } from "../../ui/Icon/Icon.css";
 import { iconButton } from "../../ui/IconButton/IconButton.css";
 import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
-import { joiner, primaryLabel } from "./DrawToolbar.css";
+import { iconTarget, joiner, primaryLabel } from "./DrawToolbar.css";
 import type { DrawToolbarElement } from "./DrawToolbarElement";
 import { type DrawGroupKind, drawToolbarContent } from "./drawToolbarContent";
 
@@ -487,7 +487,7 @@ describe("the private draw toolbar element", () => {
         "Next point",
       ]) {
         expect(button(name).className).toBe(
-          iconButton({ size: "control", pressed: false }),
+          `${iconButton({ size: "control", pressed: false })} ${iconTarget}`,
         );
       }
     });

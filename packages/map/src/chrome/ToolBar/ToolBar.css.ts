@@ -125,6 +125,16 @@ globalStyle(`${barScroller}:has(> :nth-child(5)) > *`, {
   flexBasis: `calc((100% - 2 * ${tokens.space.xs}) / 3)`,
 });
 
+// The icon above a label. The shared icon is a fixed 24 px, which beside a
+// label that grows with the text size reads as a speck at 200%; here it is half
+// the control height, which is 24 px at the default text size and grows with
+// the label. The element selector outranks the shared icon class, and the
+// server skeleton draws the same markup, so it gets the same size.
+globalStyle(`${barButton} > svg`, {
+  width: `calc(${tokens.size.control} / 2)`,
+  height: `calc(${tokens.size.control} / 2)`,
+});
+
 // Last in the file: a style added earlier renumbers the class names after it,
 // which the server skeleton shares.
 /** The element's own box: none, so its section is laid out as the slot's child. */

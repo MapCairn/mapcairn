@@ -10,3 +10,9 @@ export const CHROME_GAP_PX = 12;
 
 /** The screen inset, in CSS pixels: the 12 px `space.inset` token. */
 export const CHROME_INSET_PX = 12;
+
+/**
+ * 1rem at the default text size, in CSS pixels: the 16 px a browser starts
+ * from, which the chrome compares the page's own `rem` with to tell large text.
+ */
+export const ROOT_FONT_SIZE_PX = 16;

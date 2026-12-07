@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { focusRing, tokens, zLayer } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
+import { fixedCompactTarget } from "../../ui/fixedTarget";
 
 /**
  * The wrapper: the pill and, below it, the results panel in normal flow. The
@@ -35,6 +36,16 @@ export const pill = style({
  * give way to it and fall under the 44px target.
  */
 globalStyle(`${pill} > button`, { flexShrink: 0 });
+
+/**
+ * The pill's buttons stop growing with the text at the 44 px compact size, so
+ * at 200% on a 320 px screen the input keeps room for its whole placeholder.
+ * The pill itself stays as tall as the text needs.
+ */
+globalStyle(`${pill} > button`, {
+  width: fixedCompactTarget,
+  height: fixedCompactTarget,
+});
 
 /**
  * The input, 17px (the `large` step) so iOS does not zoom on focus. The
