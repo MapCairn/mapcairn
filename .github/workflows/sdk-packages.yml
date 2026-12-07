@@ -65,7 +65,7 @@ jobs:
             exit 0
           fi
           changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
-          if grep -Eq '^(packages/(adapter-maplibre|core|map|theme|sdk)/|scripts/(release/|buildPackage\.mjs|buildSdk\.mjs|buildBundle\.mjs|buildInputs\.mjs|bundle[A-Za-z]+\.mjs|entryPoint\.mjs|shareDeclarations\.mjs|sdkPackages\.mjs|sdkLicences\.mjs|sdkLicences\.allowlist\.json)|package(-lock)?\.json|tsconfig\.base\.json|examples/(headless|browser)/|\.npmrc|\.github/workflows/sdk-packages\.yml)' <<<"$changed"; then
+          if grep -Eq '^(packages/(adapter-maplibre|core|map|theme|sdk)/|scripts/(release/|buildPackage\.mjs|buildSdk\.mjs|buildBundle\.mjs|buildInputs\.mjs|bundle[A-Za-z]+\.mjs|entryPoint\.mjs|icons\.mjs|shareDeclarations\.mjs|sourceMapUrl\.mjs|sdkPackages\.mjs|sdkLicences\.mjs|sdkLicences\.allowlist\.json)|package(-lock)?\.json|tsconfig\.base\.json|examples/(headless|browser)/|\.npmrc|\.github/workflows/sdk-packages\.yml)' <<<"$changed"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
