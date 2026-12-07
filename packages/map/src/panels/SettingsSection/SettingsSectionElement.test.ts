@@ -383,7 +383,7 @@ describe("the private settings element", () => {
         within(select)
           .getAllByRole("option")
           .map((item) => item.textContent),
-      ).toEqual(["Automatic (English)", "English", "Afrikaans"]);
+      ).toEqual(["English (automatic)", "English", "Afrikaans"]);
     });
 
     it("names each language in its own language, with its own lang and direction on the option", async () => {
@@ -450,6 +450,29 @@ describe("the private settings element", () => {
         "true",
       );
       expect(languageSelect()).toHaveAccessibleName("Language");
+    });
+
+    it("is described by the failure status while it shows, and by nothing otherwise", async () => {
+      const { element } = await mountSettings({
+        options: { offered: TWO },
+        selectedLanguage: "en-GB",
+      });
+      expect(languageSelect()).not.toHaveAttribute("aria-describedby");
+
+      element.languageFailure = FAILED;
+      await element.updateComplete;
+
+      expect(languageSelect()).toHaveAccessibleDescription(
+        "Afrikaans could not be loaded. Try again",
+      );
+      expect(screen.getByTestId("language-status").id).toBe(
+        languageSelect().getAttribute("aria-describedby"),
+      );
+
+      element.languageFailure = undefined;
+      await element.updateComplete;
+
+      expect(languageSelect()).not.toHaveAttribute("aria-describedby");
     });
 
     it("is not disabled while a language loads", async () => {

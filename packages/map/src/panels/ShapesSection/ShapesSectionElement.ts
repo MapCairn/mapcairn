@@ -10,7 +10,7 @@ import {
 import { live } from "lit/directives/live.js";
 import { createRef, ref } from "lit/directives/ref.js";
 import { repeat } from "lit/directives/repeat.js";
-import { dateInput, field } from "../../layers/Layers.css";
+import { field } from "../../layers/Layers.css";
 import { drawIcon } from "../../lit/drawIcon";
 import {
   CHECK_CIRCLE_ICON,
@@ -26,6 +26,7 @@ import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../../ui/Icon/Icon.css";
 import { listRowTemplate } from "../../ui/ListRow/listRowTemplate";
+import { nativeInput } from "../../ui/NativeInput/NativeInput.css";
 import { type HeadingLevel, nextHeadingLevel } from "../Section/headingLevel";
 import { note, noteIcon, prose, subsection } from "../Section/Section.css";
 import { SectionElement } from "../Section/SectionElement";
@@ -174,7 +175,7 @@ export class ShapesSectionElement extends SectionElement {
       <label class=${field}>
         ${content.axisOrderLabel}
         <select
-          class=${dateInput}
+          class=${nativeInput}
           data-testid="shapes-axis-order"
           .value=${live(this.axisOrder)}
           ${ref(this.#orderSelect)}

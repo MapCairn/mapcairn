@@ -62,7 +62,7 @@ describe("the Settings binding's language announcements", () => {
     expect(announce).not.toHaveBeenCalled();
   });
 
-  it("says nothing when it draws again in the same language", () => {
+  it("says nothing when it is first drawn in a language that is not the default, as when Settings opens after a stored language has loaded, or when it draws again in it", () => {
     const { announce, draw } = bound();
 
     draw("af");
@@ -84,7 +84,7 @@ describe("the Settings binding's language announcements", () => {
     });
   });
 
-  it("says only the language it ends in when it changes more than once", () => {
+  it("says each language it changes to, once for each change", () => {
     const { announce, draw } = bound();
     draw("en-GB");
 
@@ -123,13 +123,17 @@ describe("the Settings binding's language announcements", () => {
     );
   });
 
-  it("hands the section the language Automatic resolves to in its content", () => {
+  it("hands the section the language Automatic resolves to in its content, and follows it when it changes", () => {
     const { section, draw } = bound();
 
-    draw("en-GB", { automatic: "af" });
-
+    draw("en-GB", { automatic: "en-GB" });
     expect(section.content.language?.options[0]?.label).toBe(
-      "Automatic (Afrikaans)",
+      "English (automatic)",
+    );
+
+    draw("en-GB", { automatic: "af" });
+    expect(section.content.language?.options[0]?.label).toBe(
+      "Afrikaans (automatic)",
     );
   });
 });

@@ -24,10 +24,17 @@ describe("languageItems", () => {
 
   it("lists Automatic first, naming the language it resolves to, then each offered language in the host's order", () => {
     expect(items("af")).toEqual([
-      { value: AUTOMATIC, label: "Automatic (Afrikaans)" },
+      { value: AUTOMATIC, label: "Afrikaans (automatic)" },
       { value: "en-GB", label: "English", lang: "en-GB", dir: "ltr" },
       { value: "af", label: "Afrikaans", lang: "af", dir: "ltr" },
     ]);
+  });
+
+  it("shows no raw tag when the language Automatic resolves to is not offered", () => {
+    const labels = items("zz-ZZ").map(({ label }) => label);
+
+    expect(labels[0]).toBe("Language (automatic)");
+    expect(labels.join(" ")).not.toContain("zz");
   });
 
   it("never sorts the languages", () => {
@@ -145,6 +152,13 @@ describe("languageChoice", () => {
 
   it("stores null for Automatic", () => {
     expect(languageChoice(AUTOMATIC, { failed: "af", stored: "af" })).toEqual({
+      action: "store",
+      language: null,
+    });
+  });
+
+  it("does not retry through Automatic when Automatic resolved to the language that failed: Try again is the only route", () => {
+    expect(languageChoice(AUTOMATIC, { failed: "af", stored: null })).toEqual({
       action: "store",
       language: null,
     });

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  FakeDevicePreferences,
   FakeLayerSource,
   FakeRoutingProvider,
   type LayerFeature,
@@ -16,6 +17,7 @@ import {
   container,
   destroyMounted,
   drawn,
+  type Harness,
   harness,
   mount,
   mountOn,
@@ -206,6 +208,33 @@ describe("languages", () => {
     );
     await button(element, "Kaartopsies");
     await button(element, "Settings");
+  });
+
+  it("name the language the browser's languages resolve to on the Automatic choice", async () => {
+    const element = container();
+    const tools: Harness = {
+      adapters: [],
+      dependencies: {
+        ...harness().dependencies,
+        decorateServices: (services) => ({
+          ...services,
+          preferences: new FakeDevicePreferences({ languages: ["af"] }),
+        }),
+      },
+    };
+    await drawn(
+      mountOn(element, tools, { tools: ["settings"], languages: [AFRIKAANS] }),
+    );
+    (await button(element, "Settings")).click();
+
+    const select = await vi.waitFor(() => {
+      const found = element.querySelector<HTMLSelectElement>(
+        '[data-testid="language-select"]',
+      );
+      expect(found).not.toBeNull();
+      return found as HTMLSelectElement;
+    });
+    expect(select.options[0]?.textContent).toBe("Afrikaans (automatic)");
   });
 
   it("switch from the language control in Settings, and back", async () => {

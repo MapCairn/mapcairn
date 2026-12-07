@@ -23,7 +23,9 @@ export interface LanguageItem {
 
 /**
  * Automatic, which names the language it resolves to, then each language the
- * host offers in the host's order, named in its own language.
+ * host offers in the host's order, named in its own language. A tag the host
+ * does not offer is never shown: Automatic then names the Language field's own
+ * label instead.
  * @param automatic - The tag Automatic resolves to.
  */
 export function languageItems(
@@ -36,7 +38,7 @@ export function languageItems(
     {
       value: AUTOMATIC,
       label: t("settings.language.autoNamed", {
-        language: resolved ?? automatic,
+        language: resolved ?? t("settings.language.label", {}),
       }),
     },
     ...offered.map(({ tag, label }) => ({

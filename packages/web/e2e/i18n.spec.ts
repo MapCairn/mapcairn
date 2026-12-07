@@ -186,7 +186,7 @@ test("the Language setting switches to Afrikaans and back, and is remembered", a
   await english.openSettings();
   const languages = page.getByRole("combobox", { name: "Language" });
   await expect(languages.getByRole("option")).toHaveText([
-    "Automatic (English)",
+    "English (automatic)",
     "English",
     "Afrikaans",
   ]);

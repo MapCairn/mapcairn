@@ -9,7 +9,6 @@ import {
 } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { createRef, ref } from "lit/directives/ref.js";
-import { dateInput } from "../../layers/Layers.css";
 import { drawIcon } from "../../lit/drawIcon";
 import { FocusClaim } from "../../lit/focusClaim";
 import {
@@ -22,6 +21,7 @@ import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../../ui/Icon/Icon.css";
 import { isHostLink } from "../../ui/linkAddress";
+import { nativeInput } from "../../ui/NativeInput/NativeInput.css";
 import { group } from "../../ui/SegmentedControl/SegmentedControl.css";
 import {
   defineSegmentedControl,
@@ -69,8 +69,8 @@ export interface LanguageFailure {
 /**
  * Settings, drawn as a private element: a `section` named by its heading, a
  * native select for language (first, when the host offers a choice), a
- * segmented control each for theme and units, the zoom buttons switch, a note when changes will not be
- * remembered, and the Privacy subsection. The controls are private elements of
+ * segmented control each for theme and units, the zoom buttons switch, a note
+ * when changes will not be remembered, and the Privacy subsection. The controls are private elements of
  * this copy of the package, made by their own names and drawn by this element's
  * template, and `updateComplete` waits for them too.
  *
@@ -259,11 +259,15 @@ export class SettingsSectionElement extends SectionElement {
       return nothing;
     }
     const id = `${this.headingId}-language`;
+    const statusId = `${id}-status`;
     return html`<div class=${field}>
       <label class=${`${fieldLabel} ${languageLabel}`} for=${id}>${drawIcon(TRANSLATE_ICON, iconClass)}${language.label}</label>
       <select
         id=${id}
-        class=${dateInput}
+        class=${nativeInput}
+        aria-describedby=${ifDefined(
+          this.languageFailure === undefined ? undefined : statusId,
+        )}
         data-testid="language-select"
         ${ref(this.#languageSelect)}
         @change=${(event: Event) => this.#chooseLanguage(event)}
@@ -274,7 +278,7 @@ export class SettingsSectionElement extends SectionElement {
             lang=${ifDefined(item.lang)}
             dir=${ifDefined(item.dir)}
           >${item.label}</option>`,
-      )}</select>${this.#languageStatus(language.tryAgain)}
+      )}</select>${this.#languageStatus(language.tryAgain, statusId)}
     </div>`;
   }
 
@@ -283,7 +287,7 @@ export class SettingsSectionElement extends SectionElement {
     this.requestUpdate();
   }
 
-  #languageStatus(tryAgain: string): unknown {
+  #languageStatus(tryAgain: string, id: string): unknown {
     const failure = this.languageFailure;
     if (failure === undefined) {
       return nothing;
@@ -291,6 +295,7 @@ export class SettingsSectionElement extends SectionElement {
     // No whitespace between the words and the button: the status reads as one
     // text.
     return html`<div
+      id=${id}
       class=${languageStatus}
       data-testid="language-status"
       @focusin=${() => this.#claim.gained()}

@@ -20,6 +20,7 @@ import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
 import { elementHost } from "../panels/Section/Section.css";
 import { buttonTemplate } from "../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../ui/Icon/Icon.css";
+import { nativeInput } from "../ui/NativeInput/NativeInput.css";
 import { group } from "../ui/SegmentedControl/SegmentedControl.css";
 import {
   defineSegmentedControl,
@@ -353,7 +354,7 @@ export class LayerItemElement extends PrivateElement {
   ): TemplateResult {
     return html`<label class=${styles.field}>${control.label}<input
         type="date"
-        class=${styles.dateInput}
+        class=${nativeInput}
         min=${control.min}
         max=${control.max}
         .value=${live(control.value)}
