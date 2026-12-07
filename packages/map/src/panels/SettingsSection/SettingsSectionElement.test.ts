@@ -5,6 +5,7 @@ import { screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
+import { nativeSelectProblems } from "../../ui/NativeInput/nativeSelectProblems";
 import type { SettingsSectionElement } from "./SettingsSectionElement";
 import {
   type SettingsContentOptions,
@@ -384,6 +385,12 @@ describe("the private settings element", () => {
           .getAllByRole("option")
           .map((item) => item.textContent),
       ).toEqual(["English (automatic)", "English", "Afrikaans"]);
+    });
+
+    it("is drawn like the other native selects, with its own caret", async () => {
+      await mountSettings({ options: { offered: TWO } });
+
+      expect(nativeSelectProblems(languageSelect())).toEqual([]);
     });
 
     it("names each language in its own language, with its own lang and direction on the option", async () => {
