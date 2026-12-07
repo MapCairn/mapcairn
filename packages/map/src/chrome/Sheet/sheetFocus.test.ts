@@ -125,9 +125,29 @@ describe("scrollIntoSight", () => {
     expect(scroller.scrollTop).toBe(0);
   });
 
-  it("leaves everything as it is when nothing is off screen", () => {
-    const { scroller, control } = scrollerWith(330);
+  it("leaves everything as it is when nothing is off screen, even for a control by the foot", () => {
+    const { scroller, control } = scrollerWith(355);
+    // The control's foot at 395 is within the margin of the scroller's at 400.
     scrollIntoSight(scroller, control, 0);
+    expect(scroller.scrollTop).toBe(0);
+  });
+
+  it("keeps clear of a soft keyboard, which shortens what a person can see", () => {
+    const { scroller, control } = scrollerWith(250);
+    // The visible foot is at 300 (the keyboard's top), the control's at 290.
+    scrollIntoSight(scroller, control, 0, 300);
+    expect(scroller.scrollTop).toBe(290 - (300 - FOCUS_MARGIN_PX));
+  });
+
+  it("uses whichever foot is higher, the sheet's or the keyboard's", () => {
+    const { scroller, control } = scrollerWith(330);
+    scrollIntoSight(scroller, control, 150, 380);
+    expect(scroller.scrollTop).toBe(370 - (250 - FOCUS_MARGIN_PX));
+  });
+
+  it("does not scroll a control that begins above the scroller's top", () => {
+    const { scroller, control } = scrollerWith(-50, 500);
+    scrollIntoSight(scroller, control, 150);
     expect(scroller.scrollTop).toBe(0);
   });
 

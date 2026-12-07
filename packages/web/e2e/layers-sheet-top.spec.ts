@@ -51,6 +51,34 @@ function focusIsSeen(page: Page) {
   });
 }
 
+test.describe("a control below the fold of the Layers sheet", () => {
+  test("comes into sight on Tab and on Shift+Tab, at 200% text", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mapPage.goto();
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    await mapPage.openLayers();
+
+    await page.getByTestId("sheet-title").focus();
+    for (let stop = 0; stop < TAB_STOP_COUNT; stop += 1) {
+      await page.keyboard.press("Tab");
+      expect(await focusIsSeen(page), `Tab stop ${stop + 1}`).toBe("seen");
+    }
+    await expect(mapPage.turnOffAllButton).toBeFocused();
+
+    // Back up the same stops.
+    for (let stop = TAB_STOP_COUNT - 1; stop > 0; stop -= 1) {
+      await page.keyboard.press("Shift+Tab");
+      expect(await focusIsSeen(page), `Shift+Tab to stop ${stop}`).toBe("seen");
+    }
+  });
+});
+
 test.describe("the Layers sheet opens at its top", () => {
   for (const viewport of VIEWPORTS) {
     test(

@@ -25,7 +25,7 @@ import {
 } from "./brandSlot.css";
 import * as styles from "./Sheet.css";
 import type { SheetElement } from "./SheetElement";
-import { tabbableIn } from "./sheetFocus";
+import { FOCUS_MARGIN_PX, tabbableIn } from "./sheetFocus";
 
 const tags = definePrivateElements();
 
@@ -511,35 +511,68 @@ describe("the private sheet element", () => {
       expect(half).not.toBe("0px");
     });
 
-    it("scrolls a control that takes focus under the part of the sheet that is off screen up into sight", async () => {
-      await mountSheet({ detent: "half" });
-      const offset = Number.parseFloat(
-        surface().style.getPropertyValue("--sheet-offset"),
-      );
-      const scroller = surface().lastElementChild as HTMLElement;
-      const control = document.createElement("button");
-      scroller.append(control);
-      mockRect(scroller, { left: 0, top: 0, width: 300, height: 600 });
-      mockRect(control, { left: 0, top: 560, width: 100, height: 40 });
+    describe("a control that takes focus below the fold", () => {
+      /** A control laid out at `top`, in a scroller 600 px tall from the top, as the sheet lays it out. */
+      async function withControlAt(top: number, detent: "half" | "full") {
+        const mounted = await mountSheet({ detent });
+        const scroller = surface().lastElementChild as HTMLElement;
+        const control = document.createElement("button");
+        scroller.append(control);
+        mockRect(scroller, { left: 0, top: 0, width: 300, height: 600 });
+        mockRect(control, { left: 0, top, width: 100, height: 40 });
+        const offset = Number.parseFloat(
+          surface().style.getPropertyValue("--sheet-offset"),
+        );
+        return { ...mounted, scroller, control, offset };
+      }
 
-      control.focus();
+      it("is scrolled up into sight at the half detent, to the visible foot less a margin", async () => {
+        const { scroller, control, offset } = await withControlAt(560, "half");
+        expect(offset).toBeGreaterThan(0);
 
-      expect(offset).toBeGreaterThan(0);
-      expect(scroller.scrollTop).toBeGreaterThan(0);
-    });
+        control.focus();
 
-    it("leaves the scroll alone for a focused control in sight and at the full detent", async () => {
-      const { element } = await mountSheet({ detent: "half" });
-      const scroller = surface().lastElementChild as HTMLElement;
-      const control = document.createElement("button");
-      scroller.append(control);
-      mockRect(scroller, { left: 0, top: 0, width: 300, height: 600 });
-      mockRect(control, { left: 0, top: 560, width: 100, height: 40 });
-      await set(element, { detent: "full" });
+        expect(scroller.scrollTop).toBe(offset + FOCUS_MARGIN_PX);
+      });
 
-      control.focus();
+      it("is left where it is when it already shows at the half detent", async () => {
+        const { scroller, control } = await withControlAt(100, "half");
 
-      expect(scroller.scrollTop).toBe(0);
+        control.focus();
+
+        expect(scroller.scrollTop).toBe(0);
+      });
+
+      it("is left where it is at the full detent, where nothing is off screen", async () => {
+        const { scroller, control } = await withControlAt(590, "full");
+
+        control.focus();
+
+        expect(scroller.scrollTop).toBe(0);
+      });
+
+      it("is left where it is in the side panel layout", async () => {
+        const mounted = await mountSheet({ layout: "panel" });
+        const scroller = surface().lastElementChild as HTMLElement;
+        const control = document.createElement("button");
+        scroller.append(control);
+        mockRect(scroller, { left: 0, top: 0, width: 300, height: 600 });
+        mockRect(control, { left: 0, top: 590, width: 100, height: 40 });
+        expect(mounted.element.layout).toBe("panel");
+
+        control.focus();
+
+        expect(scroller.scrollTop).toBe(0);
+      });
+
+      it("is left where it is when a press or a tap focused it, so a press cannot slide it away", async () => {
+        const { scroller, control } = await withControlAt(500, "half");
+        vi.spyOn(control, "matches").mockReturnValue(false);
+
+        control.focus();
+
+        expect(scroller.scrollTop).toBe(0);
+      });
     });
 
     it("hands the current values to a callback it is given later, as a new one asks", async () => {
@@ -1095,6 +1128,21 @@ describe("the private sheet element", () => {
         expect(origin).toHaveFocus();
         expect(scroller().scrollTop).toBe(40);
         expect(screen.queryByTestId("sheet-takeover")).toBeNull();
+      });
+
+      it("keeps the scroll the sheet put back for a control below the fold, as focus returns to it", async () => {
+        const { element } = await mountSheet({ body: contentBody() });
+        const origin = dropButton();
+        origin.focus();
+        scroller().scrollTop = 40;
+        await set(element, { body: over("card a") });
+        mockRect(scroller(), { left: 0, top: 0, width: 300, height: 600 });
+        mockRect(origin, { left: 0, top: 560, width: 100, height: 40 });
+
+        await set(element, { body: contentBody() });
+
+        expect(origin).toHaveFocus();
+        expect(scroller().scrollTop).toBe(40);
       });
 
       it("puts back the place of the latest trip out and back, not the first", async () => {

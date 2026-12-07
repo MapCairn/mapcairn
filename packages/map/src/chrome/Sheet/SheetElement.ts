@@ -215,6 +215,8 @@ export class SheetElement extends PrivateElement {
   #shownKey: string | undefined;
   /** Where focus and scroll were just before this draw. */
   #held: Place = { focus: null, scrollTop: 0 };
+  /** Whether the sheet is putting focus back, which keeps the scroll it put back with it. */
+  #restoringFocus = false;
   /** Where they were in the content when something replaced it. */
   #left: Place | null = null;
 
@@ -670,7 +672,9 @@ export class SheetElement extends PrivateElement {
       origin.isConnected &&
       this.#composed.get<SheetContentElement>("content")?.contains(origin)
     ) {
+      this.#restoringFocus = true;
       origin.focus({ preventScroll: true });
+      this.#restoringFocus = false;
     } else {
       this.focusTitle();
     }
@@ -892,22 +896,35 @@ export class SheetElement extends PrivateElement {
     }
   };
 
-  /** Brings a control that takes focus under the fold of a sheet below its full detent up into sight. */
+  /**
+   * Brings a control that takes focus from the keyboard under the fold of a
+   * sheet below its full detent, or under a soft keyboard, up into sight. A
+   * press or tap focuses a control that is already under the person's finger,
+   * so it is left where it is, and so is a focus the sheet restores itself.
+   */
   readonly #onFocusIn = (event: FocusEvent): void => {
     const scroller = this.#scroller;
     const control = event.target;
     if (
+      this.#restoringFocus ||
       !this.#isSheet ||
       !scroller ||
       !(control instanceof HTMLElement) ||
-      !scroller.contains(control)
+      !scroller.contains(control) ||
+      !control.matches(":focus-visible")
     ) {
       return;
     }
     const hidden = Number.parseFloat(
       this.#surface?.style.getPropertyValue("--sheet-offset") ?? "",
     );
-    scrollIntoSight(scroller, control, Number.isNaN(hidden) ? 0 : hidden);
+    const viewport = this.ownerDocument.defaultView?.visualViewport;
+    scrollIntoSight(
+      scroller,
+      control,
+      Number.isNaN(hidden) ? 0 : hidden,
+      viewport ? viewport.offsetTop + viewport.height : undefined,
+    );
   };
 
   readonly #onKeyDown = (event: KeyboardEvent): void => {

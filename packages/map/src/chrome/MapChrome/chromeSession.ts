@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { ChromeLayout, SheetDetent } from "@mapcairn/core";
+import { CHROME_INSET_PX } from "../chromeSpacing";
 import {
   type Measurements,
   measure,
@@ -44,8 +45,12 @@ export interface ChromeState {
   readonly mapKeyCrowded: boolean;
   /** Whether the bar under the search pill gives way to the bottom row. */
   readonly barCrowded: boolean;
-  /** Where the bottom-centre slot (the Draw toolbar and the status lines) starts, in px from the container's top, once it is lifted clear of the sheet, or null while it is empty. */
+  /** Where the bottom-centre slot (the Draw toolbar and any status lines above it) starts, in px from the container's top, once it is lifted clear of the sheet, or null while it is empty. */
   readonly toolbarTop: number | null;
+  /** The lower edge of what floats at the top start, in px from the container's top: the search pill, and the bar under it in the panel layout while no side panel is open. Null before the first measurement. */
+  readonly topStartBottom: number | null;
+  /** How far the end stack reaches in from the end edge, in px, or null before the first measurement or while it is empty. */
+  readonly endStackEdge: number | null;
   /** The tallest the end stack may be, or null before the first measurement. */
   readonly endStackMaxHeight: number | null;
   /** The height the end stack's zoom group is judged by, or null before the first measurement. */
@@ -319,6 +324,22 @@ class Session implements ChromeSession {
     });
   }
 
+  /** The bar sits under the search pill, and an open side panel starts below it, so only without a panel is the bar in the way of a fit. */
+  #topStartBottom(): number | null {
+    const measured = this.#measurements;
+    if (measured === null) {
+      return null;
+    }
+    return this.#panelEdge === null
+      ? measured.topStartBottom
+      : measured.searchBottom;
+  }
+
+  #endStackEdge(): number | null {
+    const width = this.#measurements?.endStackWidth ?? 0;
+    return width > 0 ? width + CHROME_INSET_PX : null;
+  }
+
   #stateOf(settled: ChromeSettled): ChromeState {
     return {
       measured: this.#measurements !== null,
@@ -332,6 +353,8 @@ class Session implements ChromeSession {
       mapKeyCrowded: settled.mapKeyCrowded,
       barCrowded: settled.barCrowded,
       toolbarTop: settled.centreTop,
+      topStartBottom: this.#topStartBottom(),
+      endStackEdge: this.#endStackEdge(),
       endStackMaxHeight: settled.room?.endStackMaxHeight ?? null,
       endStackZoomHeight: settled.endStackZoomHeight,
     };

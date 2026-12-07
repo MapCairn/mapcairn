@@ -97,9 +97,56 @@ describe("fitPadding", () => {
   });
 
   it("ignores a toolbar that is not there", () => {
-    expect(fitPadding({ ...DESKTOP, toolbarTop: null })).toEqual(
-      fitPadding(DESKTOP),
-    );
+    const none = { top: 88, right: 80, bottom: 32, left: 444 };
+    expect(fitPadding({ ...DESKTOP, toolbarTop: null })).toEqual(none);
+    expect(fitPadding({ ...DESKTOP, toolbarTop: 720 })).toEqual(none);
+  });
+
+  it("keeps clear of the bar under the search pill where no panel is open, at 1440x900", () => {
+    // The pill ends at 60 and the bar at 198: the shape's top-left corner must not run under it.
+    const padding = fitPadding({
+      layout: "panel",
+      viewport: { width: 1440, height: 900 },
+      panelEdge: null,
+      topStartBottom: 198,
+      endStackEdge: 60,
+    });
+    expect(padding).toEqual({ top: 214, right: 80, bottom: 32, left: 32 });
+  });
+
+  it("keeps the fixed room where the measured edges are nearer, and grows with larger text", () => {
+    const base = { ...PHONE, topStartBottom: 60, endStackEdge: 60 };
+    expect(fitPadding(base)).toEqual(fitPadding(PHONE));
+    // Larger text makes the pill and the stack bigger.
+    expect(
+      fitPadding({ ...base, topStartBottom: 120, endStackEdge: 140 }),
+    ).toEqual({ top: 136, right: 156, bottom: 454, left: 32 });
+    expect(
+      fitPadding({
+        ...base,
+        topStartBottom: 120,
+        endStackEdge: 140,
+        direction: "rtl",
+      }),
+    ).toEqual({ top: 136, right: 32, bottom: 454, left: 156 });
+  });
+
+  it("falls back to the fixed room where the measured edges would leave too little of the map", () => {
+    // Desktop at 200% text: the bar reaches down to 434, and the toolbar up to 466.
+    const crowded: RevealGeometry = {
+      layout: "panel",
+      viewport: { width: 1440, height: 900 },
+      panelEdge: null,
+      toolbarTop: 466,
+      topStartBottom: 434,
+      endStackEdge: 100,
+    };
+    expect(fitPadding(crowded)).toEqual({
+      top: 88,
+      right: 80,
+      bottom: 466,
+      left: 32,
+    });
   });
 
   it("keeps the room alone while the map has no size", () => {
