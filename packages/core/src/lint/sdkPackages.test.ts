@@ -160,12 +160,12 @@ describe("the workflows that name the SDK packages", () => {
     }
   });
 
-  it("hash and pack every package in the repeatable build, and remove every dist folder", () => {
+  it("hash every package in the repeatable build, and remove every dist folder", () => {
     const workflow = withoutComments(
       read(".github/workflows/repeatable-build.yml"),
     );
     const loops = loopLists(workflow, "package");
-    expect(loops).toHaveLength(5);
+    expect(loops).toHaveLength(3);
     for (const loop of loops) {
       expect(loop).toEqual(LIST);
     }

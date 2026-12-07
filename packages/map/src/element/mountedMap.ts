@@ -50,7 +50,10 @@ import {
   paletteKeyPlatform,
   paletteShortcutOf,
 } from "../palette/paletteShortcut";
-import { sheetPartServicesOf } from "../panels/SheetContent/sheetPartServices";
+import {
+  automaticLanguageOf,
+  sheetPartServicesOf,
+} from "../panels/SheetContent/sheetPartServices";
 import {
   type ActiveMessagesView,
   createActiveMessageSource,
@@ -421,6 +424,10 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
         update: (patch) => services.settings.set(patch),
         persistent: services.settings.persistent,
         languages: services.languages?.languages,
+        automaticLanguage: automaticLanguageOf(
+          services.languages,
+          preferences.languages,
+        ),
         languageLoad: read.languageLoad,
         direction,
       }),

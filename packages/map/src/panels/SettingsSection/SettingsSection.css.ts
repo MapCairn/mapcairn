@@ -20,6 +20,13 @@ export const fieldLabel = style({
   letterSpacing: tokens.type.small.tracking,
 });
 
+/** The Language label: a language glyph, then the word, so the field is found without reading. */
+export const languageLabel = style({
+  display: "inline-flex",
+  alignItems: "center",
+  gap: tokens.space.xs,
+});
+
 /** The failed language load: the words, then Try again, wrapping as the room needs. */
 export const languageStatus = style({
   display: "flex",

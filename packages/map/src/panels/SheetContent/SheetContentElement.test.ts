@@ -84,6 +84,7 @@ function settingsPart(): NonNullable<SheetParts["settings"]> {
     persistent: true,
     finePointer: true,
     offered: [],
+    automatic: "en-GB",
     direction: "ltr",
     privacyHref: "",
   };

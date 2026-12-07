@@ -12,7 +12,7 @@ import path from "node:path";
 /**
  * The conditions a Worker bundle resolves packages with: `workerd` first,
  * then the generic `worker` and `browser` ones. The SDK packages' own exports
- * have no such condition (only `@mapcairn/source`, `types` and `default`);
+ * have no such condition (only `types` and `default`, once packed);
  * these conditions choose the third-party builds, such as the edge build of
  * `react-dom/server`, that a Worker takes instead of the Node ones.
  */

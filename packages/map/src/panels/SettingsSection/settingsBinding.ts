@@ -7,11 +7,13 @@ import type {
   ThemeChoice,
 } from "@mapcairn/core";
 import { memoLast } from "../../lit/memoLast";
+import type { Announce } from "../../ui/LiveRegion";
 import type { PartBinding } from "../SheetContent/partBinding";
 import {
+  announceLanguageChange,
   announceLanguageFailure,
-  failedLanguageLabel,
   languageChoice,
+  languageLabel,
   selectedLanguage,
 } from "./languageControl";
 import type {
@@ -46,6 +48,8 @@ export interface SettingsInputs {
   readonly finePointer: boolean;
   /** The languages the host offers; the Language control is there for more than one. */
   readonly offered: readonly LanguageOption[];
+  /** The tag Automatic resolves to: the language the page would be in with no choice stored. */
+  readonly automatic: string;
   /** The language load, or undefined for a host that offers no languages. */
   readonly languageLoad?: LanguageLoadState;
   /** The page's reading direction, which the controls' arrow keys follow. */
@@ -73,7 +77,8 @@ export interface SettingsInputs {
  * language have failed to load, the Language control shows the language the
  * interface is in as selected, with a status and Try again, and choosing the
  * failed language again retries it. The failure is announced once, politely,
- * when it first appears.
+ * when it first appears, and so is each change of the language shown, politely
+ * and not kept, so a run of changes speaks only the last.
  */
 export function createSettingsBinding(): PartBinding<
   SettingsSectionElement,
@@ -82,21 +87,38 @@ export function createSettingsBinding(): PartBinding<
   const content = memoLast<SettingsContent>();
   const failure = memoLast<LanguageFailure | undefined>();
   let announced: string | undefined;
+  let shown: string | undefined;
+
+  /** Says the language now shown, but not the one the section was first drawn in. */
+  function announceChange(
+    announce: Announce,
+    offered: readonly LanguageOption[],
+    language: string,
+  ): void {
+    const label = languageLabel(offered, language);
+    const changed = shown !== undefined && shown !== language;
+    shown = language;
+    if (changed && label !== undefined) {
+      announceLanguageChange(announce, label);
+    }
+  }
 
   return {
     draw(section, inputs, { headingId, messages, announce }) {
-      const { offered, persistent, privacyHref, privacyNote } = inputs;
+      const { offered, automatic, persistent, privacyHref, privacyNote } =
+        inputs;
       const { settings, update, languageLoad } = inputs;
       const failed = languageLoad?.failed ?? null;
       const retrying = languageLoad?.retrying ?? false;
-      const failedLabel = failedLanguageLabel(offered, failed);
+      const failedLabel = languageLabel(offered, failed);
 
       section.headingId = headingId;
       section.content = content(
-        [messages, offered, persistent, privacyHref, privacyNote],
+        [messages, offered, automatic, persistent, privacyHref, privacyNote],
         () =>
           settingsContent(messages, {
             offered,
+            automatic,
             persistent,
             privacyHref,
             privacyNote,
@@ -140,6 +162,7 @@ export function createSettingsBinding(): PartBinding<
       };
       section.retryLanguage = () => languageLoad?.retry();
 
+      announceChange(announce, offered, messages.language);
       if (failedLabel !== announced) {
         announced = failedLabel;
         announceLanguageFailure(announce, failedLabel);

@@ -21,14 +21,12 @@ import {
 } from "./declarationBlocks.mjs";
 import { isEntryPoint } from "./entryPoint.mjs";
 import { buildIcons } from "./icons.mjs";
+import { SOURCE_CONDITION } from "./sdkPackages.mjs";
 import {
   MAIN_ENTRY,
   nameMainEntry,
   shareMainDeclarations,
 } from "./shareDeclarations.mjs";
-
-/** The export condition that points a build tool at source. */
-export const SOURCE_CONDITION = "@mapcairn/source";
 
 /** The stamp `buildSdk.mjs` compares with the sources and the build scripts, written last. */
 export const STAMP_FILE = ".built";

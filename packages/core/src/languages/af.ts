@@ -330,7 +330,8 @@ export const AFRIKAANS: LanguagePack = {
       "Geen vorms ingevoer nie. Die eerste posisie lê buite die wêreld as breedtegraad, lengtegraad, maar dit pas as lengtegraad, breedtegraad.",
     "common.itemCount": "{count} item|{count} items",
     "settings.language.label": "Taal",
-    "settings.language.auto": "Outomaties",
+    "settings.language.autoNamed": "{language} (outomaties)",
+    "settings.language.changed": "Taal: {language}",
     "settings.language.loadFailed": "{language} kon nie gelaai word nie.",
     "settings.language.tryAgain": "Probeer weer",
     // Components: chrome, host, ui, panels and the app shell
