@@ -285,3 +285,11 @@ export async function waitForStableLayout(page: Page): Promise<void> {
     )
     .toBe(true);
 }
+
+/** Sets the root font size, as a browser's text size setting does, and waits for the layout to settle. */
+export async function setTextSize(page: Page, percent: number): Promise<void> {
+  await page.evaluate((value) => {
+    document.documentElement.style.fontSize = `${value}%`;
+  }, percent);
+  await waitForStableLayout(page);
+}
