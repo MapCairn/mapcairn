@@ -164,7 +164,7 @@ test.describe("with Afrikaans chosen", () => {
   }) => {
     await mapPage.goto();
     await expect(mapPage.region).toHaveAccessibleDescription(
-      /Pyltjies: Skuif die kaart\..*P: Plaas 'n speld in die middel van die kaart\./,
+      /Pyltjies: Skuif\..*P: Plaas 'n speld in die middel\./,
     );
   });
 

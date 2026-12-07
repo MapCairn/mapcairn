@@ -352,7 +352,7 @@ test.describe("draw", () => {
     );
     await expect
       .poll(() => mapPage.announcements())
-      .toContainEqual(expect.stringMatching(/^The edges cross each other/));
+      .toContainEqual(expect.stringMatching(/^The edges cross\./));
   });
 
   test("moves a vertex by dragging its handle, without panning the map", async ({
@@ -730,7 +730,7 @@ test.describe("draw", () => {
       await mapPage.drawShapesButton.click();
       await page.getByRole("button", { name: "Copy link with shapes" }).click();
       await expect(page.getByTestId("shapes-feedback")).toHaveText(
-        "Link with shapes copied.",
+        "Link copied.",
       );
       const [link] = await copiedText(page);
       expect(link).toContain("#map=");

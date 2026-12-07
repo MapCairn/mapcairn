@@ -422,7 +422,7 @@ describe("layer announcements", () => {
       "Places: showing the first 1,500. Zoom in to see more.",
     );
     expect(english(announceLayerZoomIn("Places", 9))).toBe(
-      "Places: zoom in to level 9 or closer to load this layer.",
+      "Places: zoom in to level 9 to load this layer.",
     );
     expect(english(announceLayerZoomOut("Places", 12))).toBe(
       "Places: zoom out below level 12 to see this layer.",
@@ -431,19 +431,19 @@ describe("layer announcements", () => {
 
   it("says the zoom level a layer needs, in the status line and the announcement", () => {
     expect(english(describeZoomIn(9))).toBe(
-      "Zoom in to level 9 or closer to load this layer.",
+      "Zoom in to level 9 to load this layer.",
     );
     expect(english(describeZoomOut(12))).toBe(
       "Zoom out below level 12 to see this layer.",
     );
     expect(english(describeZoomIn(9.04))).toBe(
-      "Zoom in to level 9.1 or closer to load this layer.",
+      "Zoom in to level 9.1 to load this layer.",
     );
     expect(english(describeZoomOut(12.26))).toBe(
       "Zoom out below level 12.2 to see this layer.",
     );
     expect(english(describeZoomIn(9.5))).toBe(
-      "Zoom in to level 9.5 or closer to load this layer.",
+      "Zoom in to level 9.5 to load this layer.",
     );
   });
 
@@ -479,10 +479,10 @@ describe("layer announcements", () => {
 
   it("says a tile layer is still waiting for imagery, in the status line and aloud", () => {
     expect(english(describeTilesSlow())).toBe(
-      "Still waiting for imagery. The provider may be slow or not answering.",
+      "Still waiting for imagery. The provider may be slow.",
     );
     expect(english(announceTilesSlow("Rainfall"))).toBe(
-      "Rainfall: Still waiting for imagery. The provider may be slow or not answering.",
+      "Rainfall: Still waiting for imagery. The provider may be slow.",
     );
   });
 

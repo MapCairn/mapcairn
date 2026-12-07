@@ -115,8 +115,7 @@ export const AFRIKAANS: LanguagePack = {
     "directions.participle.walk": "te voet",
     "directions.participle.cycle": "per fiets",
     // Layer status lines
-    "describe.zoomIn":
-      "Zoem in tot vlak {level} of nader om hierdie laag te laai.",
+    "describe.zoomIn": "Zoem in tot vlak {level} om hierdie laag te laai.",
     "describe.zoomOut":
       "Zoem uit tot onder vlak {level} om hierdie laag te sien.",
     "describe.layersLoading": "Lae word gelaai",
@@ -129,8 +128,7 @@ export const AFRIKAANS: LanguagePack = {
     "describe.tilesNoImagery":
       "Geen beelde vir {when} gevind nie. Probeer 'n ander een.",
     "describe.tilesUnavailable": "Kon nie laai nie. Kyk na jou verbinding.",
-    "describe.tilesSlow":
-      "Wag nog op beelde. Die verskaffer is dalk stadig of antwoord nie.",
+    "describe.tilesSlow": "Wag nog op beelde. Die verskaffer is dalk stadig.",
     "describe.tilesWrongFormat":
       "Hierdie laag se teëls is in 'n ander formaat.",
     // Announcements
@@ -139,7 +137,7 @@ export const AFRIKAANS: LanguagePack = {
     "announce.layerCapped":
       "{name}: die eerste {shown} word gewys. Zoem in om meer te sien.",
     "announce.layerZoomIn":
-      "{name}: zoem in tot vlak {level} of nader om hierdie laag te laai.",
+      "{name}: zoem in tot vlak {level} om hierdie laag te laai.",
     "announce.layerZoomOut":
       "{name}: zoem uit tot onder vlak {level} om hierdie laag te sien.",
     "announce.layerOn": "{name} is aan.",
@@ -234,23 +232,23 @@ export const AFRIKAANS: LanguagePack = {
     "announce.timeMoved": "Tyd geskuif na {time}, die naaste beskikbare.",
     // Drawing
     "draw.hint.point":
-      "Tik op die kaart om 'n punt te plaas. Of gebruik Plaas punt.",
+      "Tik op die kaart om 'n punt te plaas, of gebruik Plaas punt.",
     "draw.hint.line":
-      "Tik op die kaart om punte by te voeg. Of gebruik Plaas punt.",
+      "Tik op die kaart om punte by te voeg, of gebruik Plaas punt.",
     "draw.hint.polygon":
-      "Tik op die kaart om hoeke by te voeg. Of gebruik Plaas punt.",
+      "Tik op die kaart om hoeke by te voeg, of gebruik Plaas punt.",
     "draw.hint.circle":
-      "Tik op die middelpunt, dan op 'n punt op die rand. Of gebruik Plaas punt.",
+      "Tik op die middelpunt, dan op 'n punt op die rand, of gebruik Plaas punt.",
     "draw.issue.too-few-vertices":
-      "Nog nie genoeg punte nie. 'n Lyn het twee punte nodig en 'n oppervlakte drie.",
+      "Nog nie genoeg punte nie: 'n lyn het twee nodig, 'n oppervlakte drie.",
     "draw.issue.self-intersecting":
-      "Die kante kruis mekaar. Skuif 'n punt sodat hulle nie kruis nie.",
+      "Die kante kruis. Skuif 'n punt om dit reg te maak.",
     "draw.issue.degenerate":
       "Dit sal geen grootte hê nie. Kies 'n plek verder van die ander af.",
     "draw.issue.radius-missing":
       "Tik op 'n tweede punt om die sirkel se radius te stel.",
     "draw.issue.radius-too-large":
-      "Daardie radius is te groot. Dit kan hoogstens 10 000 km wees.",
+      "Die radius is te groot. Dit kan hoogstens 10 000 km wees.",
     "draw.measure.circle": "radius {radius}, oppervlakte {area}",
     "draw.measure.line": "lengte {length}",
     "draw.measure.polygonArea": "oppervlakte {area}",
@@ -393,7 +391,7 @@ export const AFRIKAANS: LanguagePack = {
     "panels.help.title": "Hulp",
     "panels.help.tourHeading": "Toer",
     "panels.help.tourDescription":
-      "'n Paar kort stappe wat die vernaamste beheerknoppies wys deur hulle te gebruik.",
+      "'n Kort deurloop van die vernaamste beheerknoppies.",
     "panels.help.tourStart": "Begin die toer",
     "panels.help.searchHeading": "Soek",
     "panels.help.searchDescription":
@@ -407,9 +405,9 @@ export const AFRIKAANS: LanguagePack = {
     "panels.pin.drop": "Plaas speld in die kaartmiddel",
     "panels.pin.note": "Daar is 'n speld op die kaart.",
     "panels.pin.show": "Wys speld",
-    "panels.export.title": "Stoor prent",
+    "panels.export.title": "Kaartprent",
     "panels.export.description":
-      "Stoor die kaart as PNG, met lae en erkennings. In jou blaaier gemaak; niks word gestuur nie.",
+      "'n PNG met lae en erkennings, in jou blaaier gemaak. Niks word gestuur nie.",
     "panels.export.save": "Stoor prent",
     "panels.export.error":
       "Die kaartprent kon nie gestoor word nie. Probeer weer.",
@@ -442,12 +440,12 @@ export const AFRIKAANS: LanguagePack = {
     "app.tour.layers.text": "Druk Lae en skakel enige laag aan.",
     "app.tour.mapShape.heading": "Probeer die aardbol",
     "app.tour.mapShape.text":
-      "Probeer die aardbol: maak Lae oop en skakel onder Kaartstyl Kaartvorm tussen Plat en Aardbol.",
+      "Maak Lae oop en skakel Kaartvorm onder Kaartstyl na Aardbol.",
     "app.tour.search.heading": "Vind 'n plek",
     "app.tour.search.text": "Tik 'n pleknaam in Soek en druk Enter.",
     "app.tour.welcome.heading": "Nuut by MapCairn?",
     "app.tour.welcome.text":
-      "Data soos aardbewings en brande word eers geteken wanneer jy die laag aanskakel. Hierdie toer van drie stappe wys hoe.",
+      "Data soos aardbewings en brande wys eers wanneer jy die laag aanskakel. Hierdie toer van drie stappe wys hoe.",
     "app.tour.welcome.announcement":
       "Nuut by MapCairn? 'n Toer van drie stappe volg ná die soekbalk, met Begin die toer en Slaan oor.",
     "app.tour.ending.heading": "Toer klaar",
@@ -548,7 +546,7 @@ export const AFRIKAANS: LanguagePack = {
     "tools.draw.shapesAndExport": "Vorms en uitvoer",
     "tools.draw.finish": "Voltooi",
     "tools.draw.selectedHint":
-      "Sleep 'n punt, of gebruik pyltjies. Escape gaan een stap terug.",
+      "Sleep 'n punt, of gebruik die pyltjiesleutels. Esc gaan een stap terug.",
     "tools.draw.status.empty": "Nog niks geteken nie",
     "tools.draw.status.drawing": "{label}, {count} punt|{label}, {count} punte",
     "tools.draw.status.shapes": "{count} vorm|{count} vorms",
@@ -570,9 +568,9 @@ export const AFRIKAANS: LanguagePack = {
       "Nog niks om te deel nie. Voltooi eers 'n vorm.",
     "tools.draw.nothingToCopy":
       "Niks om te kopieer nie: {count} vorm is te klein vir 'n skakel. Voer eerder 'n lêer uit.|Niks om te kopieer nie: {count} vorms is te klein vir 'n skakel. Voer eerder 'n lêer uit.",
-    "tools.draw.linkCopied": "Skakel met vorms gekopieer.",
+    "tools.draw.linkCopied": "Skakel gekopieer.",
     "tools.draw.linkCopiedLeftOut":
-      "Skakel met vorms gekopieer. {count} vorm is te klein vir 'n skakel en is uitgelaat. Voer 'n lêer uit om dit te hou.|Skakel met vorms gekopieer. {count} vorms is te klein vir 'n skakel en is uitgelaat. Voer 'n lêer uit om hulle te hou.",
+      "Skakel gekopieer. {count} vorm is te klein vir 'n skakel en is uitgelaat. Voer 'n lêer uit om dit te hou.|Skakel gekopieer. {count} vorms is te klein vir 'n skakel en is uitgelaat. Voer 'n lêer uit om hulle te hou.",
     "tools.draw.linkCopyFailed":
       "Die skakel kon nie gekopieer word nie. Voer eerder 'n lêer uit.",
     // Tools: pin card
@@ -631,7 +629,7 @@ export const AFRIKAANS: LanguagePack = {
     "tools.directions.cancel": "Kanselleer",
     "tools.directions.needTwo":
       "Voeg ten minste twee stoppe by om 'n roete te kry.",
-    "tools.directions.searchHeading": "Soek 'n stop om by te voeg",
+    "tools.directions.searchHeading": "Vind 'n stop",
     "tools.directions.searchForm": "Soek 'n stop",
     "tools.directions.searchInput": "Soek plekke om as stop by te voeg",
     "tools.directions.searchPlaceholder": "Soek plekke",
@@ -639,7 +637,7 @@ export const AFRIKAANS: LanguagePack = {
     "tools.directions.addPlace": "Voeg {place} by",
     "tools.directions.areaHeading": "Reistydgebied",
     "tools.directions.areaHint":
-      "Wys hoe ver jy van stop A af kan kom in die tyd wat jy kies.",
+      "Hoe ver jy van stop A af kan kom in die tyd wat jy kies.",
     "tools.directions.showArea":
       "Wys die gebied wat binne {count} minuut bereikbaar is|Wys die gebied wat binne {count} minute bereikbaar is",
     "tools.directions.findingRoute": "Soek 'n roete...",
@@ -739,23 +737,22 @@ export const AFRIKAANS: LanguagePack = {
     "keyHelp.keys.undo": "Control of Command met Z",
     "keyHelp.keys.paletteCtrl": "Ctrl + K",
     "keyHelp.keys.paletteMeta": "Command + K",
-    "keyHelp.map.pan": "Skuif die kaart",
-    "keyHelp.map.panFurther": "Skuif die kaart verder",
-    "keyHelp.map.rotate": "Draai die kaart",
+    "keyHelp.map.pan": "Skuif",
+    "keyHelp.map.panFurther": "Skuif verder",
+    "keyHelp.map.rotate": "Draai",
     "keyHelp.map.zoom": "Zoem in of uit",
-    "keyHelp.map.north": "Draai die kaart weer na noord",
-    "keyHelp.map.pin": "Plaas 'n speld in die middel van die kaart",
-    "keyHelp.map.identify": "Wys wat in die middel van die kaart is",
-    "keyHelp.map.escape": "Maak die oop paneel toe",
+    "keyHelp.map.north": "Terug na noord",
+    "keyHelp.map.pin": "Plaas 'n speld in die middel",
+    "keyHelp.map.identify": "Wys wat in die middel is",
+    "keyHelp.map.escape": "Maak die paneel toe",
     "keyHelp.map.palette": "Maak opdragte oop",
     "keyHelp.draw.addPoint":
-      "Terwyl jy teken: plaas 'n punt in die kaartmiddel, of skuif die gekose punt daarheen",
-    "keyHelp.draw.finish": "Terwyl jy teken: voltooi die vorm",
-    "keyHelp.draw.nudge":
-      "As 'n punt gekies is: skuif dit 'n bietjie; hou Shift in vir meer",
+      "Plaas 'n punt in die kaartmiddel, of skuif die gekose punt daarheen",
+    "keyHelp.draw.finish": "Voltooi die vorm",
+    "keyHelp.draw.nudge": "Skuif die gekose punt; hou Shift in vir meer",
     "keyHelp.draw.selectPoint": "Kies die vorige of volgende punt",
     "keyHelp.draw.remove":
-      "Verwyder die gekose punt of vorm, of die laaste punt terwyl jy teken",
+      "Verwyder die gekose punt of vorm, of die laaste punt",
     "keyHelp.draw.undo": "Ontdoen; met Shift daarby herdoen jy",
     "keyHelp.draw.escape":
       "Gaan terug: los 'n punt, kanselleer die vorm en maak dan die tekening toe",
@@ -797,7 +794,7 @@ export const AFRIKAANS: LanguagePack = {
     "host.about.product": "Oor MapCairn, die SDK agter hierdie kaart",
     "host.map.noScript": "Die kaart het JavaScript nodig.",
     "host.map.summary":
-      "Die MapCairn-speelgrond is 'n interaktiewe kaart wat met die MapCairn-SDK gebou is. Soek plekke of koördinate, meet afstande en oppervlaktes, teken en voer vorms uit, vergelyk basiskaarte en skakel oop datalae aan.",
+      "Die MapCairn-speelgrond is 'n interaktiewe kaart wat met die MapCairn-SDK gebou is. Soek plekke of koördinate, teken, meet en voer vorms uit, vergelyk basiskaarte en skakel oop datalae aan.",
     // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
     "app.sheetTitle.layers": "Lae",
     "panels.mapStyle.title": "Kaartstyl",

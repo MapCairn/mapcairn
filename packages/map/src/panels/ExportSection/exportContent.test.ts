@@ -37,6 +37,6 @@ describe("exportContent", () => {
   });
 
   it("speaks English by default", () => {
-    expect(exportContent(new FakeMessageCatalogue()).title).toBe("Save image");
+    expect(exportContent(new FakeMessageCatalogue()).title).toBe("Map image");
   });
 });

@@ -135,7 +135,7 @@ describe("hintFor", () => {
   it("says how to add the next point for each mode", () => {
     expect(english(hintFor("polygon"))).toContain("Tap the map");
     expect(english(hintFor("circle"))).toBe(
-      "Tap the centre, then a point on the edge. Or use Add point.",
+      "Tap the centre, then a point on the edge, or use Add point.",
     );
     expect(english(hintFor("point"))).toContain("Tap the map");
   });

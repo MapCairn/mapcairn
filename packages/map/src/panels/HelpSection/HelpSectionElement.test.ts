@@ -174,7 +174,7 @@ describe("the private help element", () => {
     expect(
       within(screen.getByTestId("help-keyboard")).getByText("Arrow keys"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Rotate the map")).toBeInTheDocument();
+    expect(screen.getByText("Rotate")).toBeInTheDocument();
     expect(screen.getByText("Home or 0")).toBeInTheDocument();
   });
 

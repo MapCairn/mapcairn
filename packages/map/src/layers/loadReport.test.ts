@@ -75,7 +75,7 @@ describe("reportZoomLimits", () => {
     reportZoomLimits([zoomIn, zoomOut], announced, announce);
     expect(inEnglish(announce.mock.calls)).toEqual([
       [
-        "Sample query: zoom in to level 4 or closer to load this layer.",
+        "Sample query: zoom in to level 4 to load this layer.",
         { priority: "polite" },
       ],
       [
@@ -103,7 +103,7 @@ describe("reportZoomLimits", () => {
       announce,
     );
     expect(inEnglish(announce.mock.calls.map(([spoken]) => spoken))).toEqual([
-      "Sample districts: zoom in to level 2 or closer to load this layer.",
+      "Sample districts: zoom in to level 2 to load this layer.",
       "Sample districts: zoom out below level 18 to see this layer.",
     ]);
   });
