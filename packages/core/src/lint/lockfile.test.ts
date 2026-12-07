@@ -26,6 +26,8 @@ const LOCK = `{
     "@scope/dep": ["@scope/dep@2.0.1", "", { "optionalDependencies": { "x": "1" }, "peerDependencies": { "y": "^1", "z": "^1" }, "optionalPeers": ["z"] }, "sha512-c"],
     "@scope/dep/@scope/nested": ["@scope/nested@3.0.0", "", {}, "sha512-d"],
     "aliased": ["aliased@npm:real-name@4.5.6", "", {}, "sha512-e"],
+    "from-git": ["from-git@github:owner/repo#abc123", { "dependencies": { "deep": "^1.0.0" } }, "abc123"],
+    "@mapcairn/core/nested": ["nested@2.0.0", "", {}, "sha512-f"],
   },
 }
 `;
@@ -46,14 +48,32 @@ describe("parseBunLock", () => {
 });
 
 describe("packagesFromBunLock", () => {
-  const licences: Record<string, unknown> = {
-    "node_modules/left-pad": "MIT",
-    "node_modules/left-pad/node_modules/kept": { type: "ISC" },
-    "node_modules/@scope/dep": "Apache-2.0",
+  const installed: Record<string, Record<string, unknown>> = {
+    "node_modules/left-pad": {
+      name: "left-pad",
+      version: "1.3.0",
+      license: "MIT",
+    },
+    "node_modules/left-pad/node_modules/kept": {
+      name: "kept",
+      version: "0.9.0",
+      license: { type: "ISC" },
+    },
+    "node_modules/@scope/dep": {
+      name: "@scope/dep",
+      version: "2.0.1",
+      license: "Apache-2.0",
+    },
+    "node_modules/aliased": {
+      name: "real-name",
+      version: "9.9.9",
+      license: "GPL-3.0",
+    },
   };
-  const packages = packagesFromBunLock(parseBunLock(LOCK), (key: string) => ({
-    license: licences[key],
-  }));
+  const packages = packagesFromBunLock(
+    parseBunLock(LOCK),
+    (key: string) => installed[key] ?? null,
+  );
 
   it("describes a workspace as npm does: a folder entry and a link to it", () => {
     expect(packages["node_modules/@mapcairn/core"]).toEqual({
@@ -100,6 +120,22 @@ describe("packagesFromBunLock", () => {
       name: "real-name",
       version: "4.5.6",
     });
+  });
+
+  it("leaves the licence out when the installed manifest is another version of the package", () => {
+    expect(packages["node_modules/aliased"].license).toBeUndefined();
+  });
+
+  it("flags a package from a git source and still reads its dependencies", () => {
+    expect(packages["node_modules/from-git"]).toMatchObject({
+      nonRegistry: true,
+      dependencies: { deep: "^1.0.0" },
+    });
+    expect(packages["node_modules/left-pad"].nonRegistry).toBeUndefined();
+  });
+
+  it("puts a key under a workspace package in that workspace's node_modules", () => {
+    expect(packages["packages/core/node_modules/nested"].version).toBe("2.0.0");
   });
 
   it("leaves the licence out when the package is not installed", () => {

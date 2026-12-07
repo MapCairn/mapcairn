@@ -30,7 +30,7 @@ jobs:
       - name: Read the Playwright version from the lockfile
         id: read
         run: |
-          version=$(node -p "require('./bun.lock').packages['node_modules/@playwright/test'].version")
+          version=$(node --input-type=module -e "import { readLockfile } from './scripts/lockfile.mjs'; console.log(readLockfile('.').packages['node_modules/@playwright/test'].version)")
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
   # The suite runs on one worker per job: the `vite preview` server behind the

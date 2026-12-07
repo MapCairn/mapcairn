@@ -74,12 +74,19 @@ function namesOfKey(key) {
 }
 
 /**
- * The `node_modules` path of a lockfile key.
+ * The `node_modules` path of a lockfile key. A key that starts with the name
+ * of a workspace package sits under that workspace's folder.
  *
  * @param {string} key
+ * @param {Map<string, string>} [workspaceFolders] Workspace folders by package name.
  * @returns {string}
  */
-function installPath(key) {
+function installPath(key, workspaceFolders = new Map()) {
+  const [first, ...rest] = namesOfKey(key);
+  const folder = workspaceFolders.get(first);
+  if (folder !== undefined && rest.length > 0) {
+    return `${folder}/${rest.map((name) => `node_modules/${name}`).join("/")}`;
+  }
   return namesOfKey(key)
     .map((name) => `node_modules/${name}`)
     .join("/");
@@ -99,6 +106,28 @@ function splitIdentifier(identifier) {
   const alias = left.indexOf("@npm:");
   const name = alias === -1 ? left : left.slice(alias + "@npm:".length);
   return { name, version };
+}
+
+/**
+ * @param {unknown} value
+ * @returns {boolean} Whether it is a plain object.
+ */
+function isObject(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Whether an identifier names a version from the npm registry: `a@1.0.0`, or an
+ * alias `a@npm:real@1.0.0`. A git, GitHub, tarball, file or link source is not.
+ *
+ * @param {string} identifier
+ * @returns {boolean}
+ */
+function isRegistryIdentifier(identifier) {
+  const source = identifier.slice(identifier.indexOf("@", 1) + 1);
+  return !/^(?:github:|git\+|git:|https?:|file:|link:|[\w.-]+\/[\w.-]+#)/.test(
+    source,
+  );
 }
 
 /**
@@ -136,7 +165,7 @@ function dependencyFields(source) {
  * Turns a parsed `bun.lock` into the `packages` table of an npm lockfile.
  *
  * @param {Record<string, any>} lock The parsed lockfile.
- * @param {(installPath: string) => { license?: unknown } | null} readManifest
+ * @param {(installPath: string) => { name?: unknown, version?: unknown, license?: unknown } | null} readManifest
  *   Reads an installed package's `package.json` by its `node_modules` path, or
  *   null when it is not installed.
  * @returns {Record<string, any>}
@@ -144,8 +173,11 @@ function dependencyFields(source) {
 export function packagesFromBunLock(lock, readManifest) {
   /** @type {Record<string, any>} */
   const packages = {};
+  /** @type {Map<string, string>} */
+  const workspaceFolders = new Map();
   for (const [folder, workspace] of Object.entries(lock.workspaces ?? {})) {
     if (folder !== "") {
+      workspaceFolders.set(workspace.name, folder);
       packages[folder] = {
         name: workspace.name,
         version: workspace.version,
@@ -154,20 +186,26 @@ export function packagesFromBunLock(lock, readManifest) {
     }
   }
   for (const [key, entry] of Object.entries(lock.packages ?? {})) {
-    const [identifier, , meta = {}] = entry;
-    const target = installPath(key);
+    const identifier = entry[0];
+    const target = installPath(key, workspaceFolders);
     const workspace = identifier.split("@workspace:")[1];
     if (workspace !== undefined) {
       packages[target] = { link: true, resolved: workspace };
       continue;
     }
     const { name, version } = splitIdentifier(identifier);
-    const license = readManifest(target)?.license;
+    const meta = entry.slice(1, 3).find((part) => isObject(part)) ?? {};
+    const manifest = readManifest(target);
+    const installed =
+      manifest?.name === name && manifest?.version === version
+        ? manifest.license
+        : undefined;
     packages[target] = {
       ...(name === namesOfKey(key).at(-1) ? {} : { name }),
       version,
+      ...(isRegistryIdentifier(identifier) ? {} : { nonRegistry: true }),
       ...dependencyFields(meta),
-      ...(typeof license === "string" ? { license } : {}),
+      ...(typeof installed === "string" ? { license: installed } : {}),
     };
   }
   return packages;

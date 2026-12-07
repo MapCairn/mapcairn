@@ -128,7 +128,7 @@ const ALLOWED_COMMANDS = [
   "npx --yes npm@latest view @mapcairn/core version",
   "bunx vitest run",
   "pnpm -r build",
-  "pbun run build",
+  "pnpm run build",
   "yarn --cwd pkg build",
   "yarn install",
   "corepack enable",

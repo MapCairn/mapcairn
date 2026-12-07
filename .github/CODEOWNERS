@@ -15,7 +15,9 @@
 /.vscode/ @MapCairn/maintainers
 /scripts/ @MapCairn/maintainers
 /lefthook.yml @MapCairn/maintainers
-/.npmrc @MapCairn/maintainers
+/bunfig.toml @MapCairn/maintainers
+/.bun-version @MapCairn/maintainers
+/.cursor/ @MapCairn/maintainers
 /package.json @MapCairn/maintainers
 /bun.lock @MapCairn/maintainers
 /packages/*/package.json @MapCairn/maintainers

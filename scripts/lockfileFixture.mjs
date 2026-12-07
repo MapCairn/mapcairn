@@ -104,7 +104,11 @@ export function writeBunLock(root, packages) {
       mkdirSync(folder, { recursive: true });
       writeFileSync(
         path.join(folder, "package.json"),
-        JSON.stringify({ name, license: entry.license }),
+        JSON.stringify({
+          name: entry.name ?? name,
+          version: entry.version ?? "0.0.0",
+          license: entry.license,
+        }),
       );
     }
   }

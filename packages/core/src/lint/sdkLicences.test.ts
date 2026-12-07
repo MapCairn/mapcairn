@@ -259,6 +259,27 @@ describe("checkSdkLicences", () => {
     ]);
   });
 
+  it("fails a package from a git or tarball source, whatever its licence, until the allowlist names it", () => {
+    const entries = {
+      "node_modules/a": pkg("MIT", { nonRegistry: true }),
+    };
+    const report: Report = checkSdkLicences(fixture({ a: "1.0.0" }, entries));
+    expect(report.failures.map((f) => [f.name, f.licence])).toEqual([
+      ["a", "(not from the npm registry)"],
+    ]);
+    const allowed = {
+      packages: {
+        a: {
+          licence: "(not from the npm registry)",
+          reason: "pinned to a commit",
+        },
+      },
+    };
+    expect(
+      checkSdkLicences(fixture({ a: "1.0.0" }, entries, allowed)).failures,
+    ).toEqual([]);
+  });
+
   it("fails a licence in an object form it cannot read", () => {
     const report: Report = checkSdkLicences(
       fixture(

@@ -202,6 +202,13 @@ function resolveKey(packages, from, name) {
 }
 
 /**
+ * What a package from a git, tarball or file source gets as its licence: its
+ * dependencies are not read the way a registry package's are, so it passes only
+ * when the allowlist names it with this value.
+ */
+export const NON_REGISTRY = "(not from the npm registry)";
+
+/**
  * The licence text of a lockfile entry, or `NO_LICENCE` when it has none in a
  * form this check can read (an absent field, or the old object or array forms).
  *
@@ -278,7 +285,7 @@ export function checkSdkLicences({ lockfile, manifests, allowlist }) {
       entry.name ??
       key.slice(key.lastIndexOf("node_modules/") + "node_modules/".length);
     reached.add(name);
-    const licence = licenceOf(entry);
+    const licence = entry.nonRegistry ? NON_REGISTRY : licenceOf(entry);
     if (!isPackageLicenceAllowed(name, licence, allowlist)) {
       failures.push({
         name,
