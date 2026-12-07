@@ -67,6 +67,7 @@ import type { DrawView } from "../tools/DrawToolbar/drawView";
 import { type LocateView, readLocate } from "../tools/locate/locateReader";
 import type { Announce } from "../ui/LiveRegion";
 import { createLiveRegions } from "../ui/LiveRegion/liveRegions";
+import { afterFrames } from "./afterFrames";
 import {
   createMountedChrome,
   type MountedChromeHandle,
@@ -146,6 +147,9 @@ export interface MountedMap {
 
 /** How many passes one change may start before the map leaves the rest to the next change, so parts that keep changing each other cannot lock the page. */
 const MAX_PASSES_PER_REFRESH = 8;
+
+/** The frames a fit waits: one draws what was just asked of the interface, the next measures it. */
+const FIT_SETTLE_FRAMES = 2;
 
 /** The elements a person types into, so a key typed there is theirs and not the shortcut's. */
 const EDITABLE =
@@ -227,6 +231,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   let stopSessions: readonly (() => void)[] = [];
   let unwire: (() => void) | undefined;
   let chromeFrame: number | undefined;
+  let cancelFit: (() => void) | undefined;
   let refreshing = false;
   let pending = false;
   let lastEngine: ReturnType<MapRegion["session"]["getSnapshot"]> | undefined;
@@ -745,6 +750,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     stopEngine?.();
     stopEngine = undefined;
     cancelChromeFrame();
+    cancelFit?.();
     chrome?.destroy();
     chrome = undefined;
     regionContent?.destroy();
@@ -791,13 +797,19 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
 
   return {
     fitTo: (bounds) => {
-      const adapter = lastMap?.adapter;
-      if (!destroyed && adapter) {
-        fitClearOfChrome(adapter, bounds, {
-          ...chromeGeometryOf(chromeSession.getState()),
-          direction: pageReadingDirection.getSnapshot(),
-        });
-      }
+      cancelFit?.();
+      // The caller has just asked the interface to change (the palette opens
+      // Draw as it shows a shape), so the fit waits for the frames that draw
+      // and measure it, and keeps clear of what is there then.
+      cancelFit = afterFrames(FIT_SETTLE_FRAMES, () => {
+        const adapter = lastMap?.adapter;
+        if (!destroyed && adapter) {
+          fitClearOfChrome(adapter, bounds, {
+            ...chromeGeometryOf(chromeSession.getState()),
+            direction: pageReadingDirection.getSnapshot(),
+          });
+        }
+      });
     },
     openPalette: () => {
       if (!destroyed) {

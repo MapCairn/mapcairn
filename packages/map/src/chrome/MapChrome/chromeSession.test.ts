@@ -408,6 +408,25 @@ describe("a chrome session with the bar", () => {
   });
 });
 
+describe("a chrome session with a toolbar in the bottom-centre slot", () => {
+  it("reports where the toolbar floats, so a fit can keep clear of it", () => {
+    resize(1280, 720);
+    expect(session.getState().toolbarTop).toBeNull();
+    place("bottom-centre", 720 - 12 - 48, 48, 300, 490);
+    observers.trigger();
+    expect(session.getState().toolbarTop).toBe(660);
+  });
+
+  it("reports it from where the sheet lifts it, over the sheet", () => {
+    resize(390, 844);
+    session.publishSheetTop(422);
+    session.publishSheetDetent("half");
+    place("bottom-centre", 844 - 12 - 48, 48, 300, 45);
+    observers.trigger();
+    expect(session.getState().toolbarTop).toBeLessThan(422);
+  });
+});
+
 describe("a chrome session when the bar and the bottom row meet", () => {
   function barAt(top: number, height: number): void {
     root.dataset.layout = "panel";

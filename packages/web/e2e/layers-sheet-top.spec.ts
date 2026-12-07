@@ -17,13 +17,13 @@ test.use({ reducedMotion: "reduce", fastCredits: true });
  * The sizes read, and whether Turn off all layers is on screen as the sheet
  * opens. On a 320x568 phone the sheet opens at its half height, and the Map
  * style row and the Map shape control take most of the room it shows, so Turn
- * off all layers, the fourth Tab stop, is below the fold there: only the first
- * three stops are read at that size.
+ * off all layers, the fourth Tab stop, is below the fold there until Tab
+ * brings it into sight.
  */
 const VIEWPORTS = [
-  { width: 390, height: 844, turnOffShownOnOpen: true, tabStops: 4 },
-  { width: 320, height: 568, turnOffShownOnOpen: false, tabStops: 3 },
-  { width: 1440, height: 900, turnOffShownOnOpen: true, tabStops: 4 },
+  { width: 390, height: 844, turnOffShownOnOpen: true },
+  { width: 320, height: 568, turnOffShownOnOpen: false },
+  { width: 1440, height: 900, turnOffShownOnOpen: true },
 ] as const;
 
 /** The Tab stops in order from the title: Close, Map style, Map shape, Turn off all layers. */
@@ -87,13 +87,11 @@ test.describe("the Layers sheet opens at its top", () => {
           );
         }
 
-        for (let stop = 0; stop < viewport.tabStops; stop += 1) {
+        for (let stop = 0; stop < TAB_STOP_COUNT; stop += 1) {
           await page.keyboard.press("Tab");
           expect(await focusIsSeen(page), `Tab stop ${stop + 1}`).toBe("seen");
         }
-        if (viewport.tabStops === TAB_STOP_COUNT) {
-          await expect(mapPage.turnOffAllButton).toBeFocused();
-        }
+        await expect(mapPage.turnOffAllButton).toBeFocused();
       },
     );
   }

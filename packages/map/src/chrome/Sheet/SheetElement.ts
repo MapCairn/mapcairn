@@ -44,7 +44,7 @@ import {
 } from "./brandSlot.css";
 import * as styles from "./Sheet.css";
 import type { SheetBody } from "./sheetBody";
-import { focusEnd, loopFocus } from "./sheetFocus";
+import { focusEnd, loopFocus, scrollIntoSight } from "./sheetFocus";
 import {
   DRAG_SLOP_PX,
   handleDirection,
@@ -323,6 +323,7 @@ export class SheetElement extends PrivateElement {
       data-detent=${isSheet ? this.detent : nothing}
       class=${styles.surface}
       @keydown=${this.#onKeyDown}
+      @focusin=${this.#onFocusIn}
     >${modal ? this.#sentinel("start") : nothing}<div
       class=${styles.header}
       @pointerdown=${this.#onPointerDown}
@@ -889,6 +890,24 @@ export class SheetElement extends PrivateElement {
     if (next !== this.detent) {
       this.onDetentChange?.(next);
     }
+  };
+
+  /** Brings a control that takes focus under the fold of a sheet below its full detent up into sight. */
+  readonly #onFocusIn = (event: FocusEvent): void => {
+    const scroller = this.#scroller;
+    const control = event.target;
+    if (
+      !this.#isSheet ||
+      !scroller ||
+      !(control instanceof HTMLElement) ||
+      !scroller.contains(control)
+    ) {
+      return;
+    }
+    const hidden = Number.parseFloat(
+      this.#surface?.style.getPropertyValue("--sheet-offset") ?? "",
+    );
+    scrollIntoSight(scroller, control, Number.isNaN(hidden) ? 0 : hidden);
   };
 
   readonly #onKeyDown = (event: KeyboardEvent): void => {

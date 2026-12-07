@@ -16,6 +16,8 @@ export interface ChromeGeometry {
   readonly viewport: { readonly width: number; readonly height: number };
   /** The distance from inline-start to the open panel's far edge, in px. Null in the sheet layout or before measurement. */
   readonly panelEdge: number | null;
+  /** Where the Draw toolbar starts, in px from the container's top, or null while nothing floats at the bottom centre. A fit keeps clear of it. */
+  readonly toolbarTop?: number | null;
 }
 
 /*
@@ -34,8 +36,9 @@ export function chromeGeometryOf({
   width,
   height,
   panelEdge,
+  toolbarTop,
 }: ChromeState): ChromeGeometry {
-  return { layout, viewport: { width, height }, panelEdge };
+  return { layout, viewport: { width, height }, panelEdge, toolbarTop };
 }
 
 /**

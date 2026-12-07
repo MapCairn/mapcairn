@@ -18,7 +18,7 @@ import {
 import { definePrivateElements } from "../../lit/elements";
 import type { SheetParts } from "../../panels/SheetContent/sheetParts";
 import type { DirectionsPanelInputs } from "../../tools/Directions/directionsPanelBinding";
-import { stubResizeObserver } from "../MapChrome/chromeTestHarness";
+import { mockRect, stubResizeObserver } from "../MapChrome/chromeTestHarness";
 import {
   container as brandContainer,
   slot as brandSlot,
@@ -509,6 +509,37 @@ describe("the private sheet element", () => {
       await set(element, { detent: "full" });
       expect(surface().style.getPropertyValue("--sheet-offset")).toBe("0px");
       expect(half).not.toBe("0px");
+    });
+
+    it("scrolls a control that takes focus under the part of the sheet that is off screen up into sight", async () => {
+      await mountSheet({ detent: "half" });
+      const offset = Number.parseFloat(
+        surface().style.getPropertyValue("--sheet-offset"),
+      );
+      const scroller = surface().lastElementChild as HTMLElement;
+      const control = document.createElement("button");
+      scroller.append(control);
+      mockRect(scroller, { left: 0, top: 0, width: 300, height: 600 });
+      mockRect(control, { left: 0, top: 560, width: 100, height: 40 });
+
+      control.focus();
+
+      expect(offset).toBeGreaterThan(0);
+      expect(scroller.scrollTop).toBeGreaterThan(0);
+    });
+
+    it("leaves the scroll alone for a focused control in sight and at the full detent", async () => {
+      const { element } = await mountSheet({ detent: "half" });
+      const scroller = surface().lastElementChild as HTMLElement;
+      const control = document.createElement("button");
+      scroller.append(control);
+      mockRect(scroller, { left: 0, top: 0, width: 300, height: 600 });
+      mockRect(control, { left: 0, top: 560, width: 100, height: 40 });
+      await set(element, { detent: "full" });
+
+      control.focus();
+
+      expect(scroller.scrollTop).toBe(0);
     });
 
     it("hands the current values to a callback it is given later, as a new one asks", async () => {

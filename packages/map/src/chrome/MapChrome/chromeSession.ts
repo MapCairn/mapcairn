@@ -44,6 +44,8 @@ export interface ChromeState {
   readonly mapKeyCrowded: boolean;
   /** Whether the bar under the search pill gives way to the bottom row. */
   readonly barCrowded: boolean;
+  /** Where the bottom-centre slot (the Draw toolbar and the status lines) starts, in px from the container's top, once it is lifted clear of the sheet, or null while it is empty. */
+  readonly toolbarTop: number | null;
   /** The tallest the end stack may be, or null before the first measurement. */
   readonly endStackMaxHeight: number | null;
   /** The height the end stack's zoom group is judged by, or null before the first measurement. */
@@ -329,6 +331,7 @@ class Session implements ChromeSession {
       tourHidden: settled.tourHidden,
       mapKeyCrowded: settled.mapKeyCrowded,
       barCrowded: settled.barCrowded,
+      toolbarTop: settled.centreTop,
       endStackMaxHeight: settled.room?.endStackMaxHeight ?? null,
       endStackZoomHeight: settled.endStackZoomHeight,
     };

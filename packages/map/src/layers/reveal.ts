@@ -35,6 +35,8 @@ export interface RevealGeometry {
   readonly viewport: { readonly width: number; readonly height: number };
   /** The distance from inline-start to the open panel's far edge, once measured. */
   readonly panelEdge: number | null;
+  /** Where the Draw toolbar starts, in pixels from the map's top, or null while it is not there. A fit keeps clear of it. */
+  readonly toolbarTop?: number | null;
   /** The reading direction. Defaults to left to right. */
   readonly direction?: ReadingDirection;
 }
@@ -173,9 +175,24 @@ function offsetIntoFree(
 }
 
 /**
+ * How much of the map's bottom the sheet (at {@link REVEAL_DETENT}) or the
+ * Draw toolbar covers, whichever is more: the toolbar floats over the map in
+ * the side panel layout, and rides above the sheet in the sheet layout.
+ */
+function coveredBottom(
+  geometry: RevealGeometry,
+  covered: Padding | null,
+): number {
+  const { toolbarTop, viewport } = geometry;
+  const underToolbar =
+    toolbarTop == null ? 0 : Math.max(0, viewport.height - toolbarTop);
+  return Math.max(covered?.bottom ?? 0, underToolbar);
+}
+
+/**
  * Fit padding that keeps a result clear of the sheet (at {@link REVEAL_DETENT})
- * or the side panel, and of the search pill and the end stack, so a route or
- * imported shapes are drawn where they can be seen.
+ * or the side panel, of the Draw toolbar, and of the search pill and the end
+ * stack, so a route or imported shapes are drawn where they can be seen.
  */
 export function fitPadding(geometry: RevealGeometry): Padding {
   const covered = coveredPadding(geometry);
@@ -184,7 +201,7 @@ export function fitPadding(geometry: RevealGeometry): Padding {
     top: (covered?.top ?? 0) + FIT_CLEARANCE_TOP_PX,
     right:
       (covered?.right ?? 0) + (rtl ? FIT_CLEARANCE_PX : FIT_CLEARANCE_END_PX),
-    bottom: (covered?.bottom ?? 0) + FIT_CLEARANCE_PX,
+    bottom: coveredBottom(geometry, covered) + FIT_CLEARANCE_PX,
     left:
       (covered?.left ?? 0) + (rtl ? FIT_CLEARANCE_END_PX : FIT_CLEARANCE_PX),
   };

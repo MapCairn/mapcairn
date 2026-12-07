@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { afterEach, describe, expect, it } from "vitest";
-import { focusEnd, loopFocus, tabbableIn } from "./sheetFocus";
+import { mockRect } from "../MapChrome/chromeTestHarness";
+import {
+  FOCUS_MARGIN_PX,
+  focusEnd,
+  loopFocus,
+  scrollIntoSight,
+  tabbableIn,
+} from "./sheetFocus";
 
 function sheet(markup: string): HTMLElement {
   const container = document.createElement("div");
@@ -90,5 +97,43 @@ describe("focusEnd", () => {
     const container = sheet("<p>none</p>");
     focusEnd(container, "last");
     expect(document.activeElement).toBe(document.body);
+  });
+});
+
+describe("scrollIntoSight", () => {
+  /** A scroller 400 px tall from the top, 150 px of its foot off screen, with a control at `top`. */
+  function scrollerWith(top: number, height = 40) {
+    const scroller = document.createElement("div");
+    const control = document.createElement("button");
+    scroller.append(control);
+    document.body.append(scroller);
+    mockRect(scroller, { left: 0, top: 0, width: 300, height: 400 });
+    mockRect(control, { left: 0, top, width: 100, height });
+    return { scroller, control };
+  }
+
+  it("scrolls a control that lies under the part off screen up into the visible part", () => {
+    const { scroller, control } = scrollerWith(330);
+    scrollIntoSight(scroller, control, 150);
+    // The visible part ends at 250; the control's foot at 370 comes up to it, less the margin.
+    expect(scroller.scrollTop).toBe(370 - (250 - FOCUS_MARGIN_PX));
+  });
+
+  it("leaves a control that is in the visible part where it is", () => {
+    const { scroller, control } = scrollerWith(100);
+    scrollIntoSight(scroller, control, 150);
+    expect(scroller.scrollTop).toBe(0);
+  });
+
+  it("leaves everything as it is when nothing is off screen", () => {
+    const { scroller, control } = scrollerWith(330);
+    scrollIntoSight(scroller, control, 0);
+    expect(scroller.scrollTop).toBe(0);
+  });
+
+  it("never scrolls a control that is taller than the visible part past the top of the scroller", () => {
+    const { scroller, control } = scrollerWith(20, 380);
+    scrollIntoSight(scroller, control, 150);
+    expect(scroller.scrollTop).toBe(20);
   });
 });

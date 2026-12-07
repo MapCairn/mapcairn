@@ -60,3 +60,33 @@ export function focusEnd(
   const tabbable = tabbableIn(container);
   (end === "first" ? tabbable[0] : tabbable[tabbable.length - 1])?.focus();
 }
+
+/** The room kept between a control that took focus and the edge of the part of the sheet that shows, in pixels. */
+export const FOCUS_MARGIN_PX = 16;
+
+/**
+ * Scrolls a control that took focus up into the part of the sheet that shows.
+ * Below its detent a sheet is full height moved down, so a browser, which
+ * scrolls a focused control into view only within the page, sees one under
+ * the fold as in view.
+ *
+ * @param scroller - The sheet's scrolling content.
+ * @param control - The control that took focus.
+ * @param hiddenBelow - How much of the foot of the sheet is off screen, in pixels.
+ */
+export function scrollIntoSight(
+  scroller: HTMLElement,
+  control: HTMLElement,
+  hiddenBelow: number,
+): void {
+  if (hiddenBelow <= 0) {
+    return;
+  }
+  const area = scroller.getBoundingClientRect();
+  const box = control.getBoundingClientRect();
+  const overshoot = box.bottom - (area.bottom - hiddenBelow - FOCUS_MARGIN_PX);
+  const room = box.top - area.top;
+  if (overshoot > 0) {
+    scroller.scrollTop += Math.min(overshoot, Math.max(room, 0));
+  }
+}

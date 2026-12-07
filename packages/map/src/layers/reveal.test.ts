@@ -69,6 +69,39 @@ describe("fitPadding", () => {
     ).toEqual({ top: 88, right: 80, bottom: 32, left: 404 });
   });
 
+  it("keeps clear of the Draw toolbar where it floats over the map", () => {
+    // The toolbar's top is 640 of 720, so 80 px of the map is under it.
+    expect(fitPadding({ ...DESKTOP, toolbarTop: 640 })).toEqual({
+      top: 88,
+      right: 80,
+      bottom: 112,
+      left: 444,
+    });
+  });
+
+  it("keeps clear of whichever of the sheet and the toolbar covers more", () => {
+    // The toolbar rides above the sheet, 40 px over it: the sheet's 422 plus
+    // the toolbar's height is what is covered.
+    expect(fitPadding({ ...PHONE, toolbarTop: 844 - 422 - 40 })).toEqual({
+      top: 88,
+      right: 80,
+      bottom: 494,
+      left: 32,
+    });
+    expect(fitPadding({ ...PHONE, toolbarTop: 800 })).toEqual({
+      top: 88,
+      right: 80,
+      bottom: 454,
+      left: 32,
+    });
+  });
+
+  it("ignores a toolbar that is not there", () => {
+    expect(fitPadding({ ...DESKTOP, toolbarTop: null })).toEqual(
+      fitPadding(DESKTOP),
+    );
+  });
+
   it("keeps the room alone while the map has no size", () => {
     expect(
       fitPadding({
