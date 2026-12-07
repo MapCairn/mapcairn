@@ -7,7 +7,7 @@
  * `pnpm install --no-frozen-lockfile --ignore-scripts` so the lockfile matches. It commits, tags and
  * publishes nothing.
  *
- *   pnpm run release:apply -- <version> <notes-file> [--dry-run] [--date YYYY-MM-DD]
+ *   pnpm run release:apply <version> <notes-file> [--dry-run] [--date YYYY-MM-DD]
  *
  * The notes file holds the notes only: the script adds the version heading.
  * It refuses to run on a tree with uncommitted changes, on a version that is

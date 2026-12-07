@@ -98,7 +98,7 @@ The maintainer has adopted this tag policy. The exports are not audited one by o
 
 ### TSDoc warnings
 
-The report run also prints warnings and never fails on them: `ae-undocumented` (an export with no TSDoc comment), `ae-unresolved-link` (a `{@link}` to something not exported) and `tsdoc-*` (syntax API Extractor cannot read). CI prints a count for each package, and nothing compares the counts with a limit. `pnpm run api:check -- --verbose` lists every warning.
+The report run also prints warnings and never fails on them: `ae-undocumented` (an export with no TSDoc comment), `ae-unresolved-link` (a `{@link}` to something not exported) and `tsdoc-*` (syntax API Extractor cannot read). CI prints a count for each package, and nothing compares the counts with a limit. `pnpm run api:check --verbose` lists every warning.
 
 ## Deprecating and removing an export
 

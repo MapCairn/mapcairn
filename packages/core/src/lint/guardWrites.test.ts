@@ -423,7 +423,7 @@ describe("Bash commands the shell rules let through", () => {
     "gh api -X GET repos/MapCairn/mapcairn/pulls/12 -f state=open",
     "node scripts/agents/thread.mjs pr 12",
     "npx --no-install vitest run packages/core/src/a.test.ts",
-    "pnpm run port -- 4173",
+    "pnpm run port 4173",
     "ls -la | grep x",
     "cat AGENTS.md",
     "grep -rn 'git stash' docs",

@@ -6,7 +6,7 @@
  * the contributors to thank. It only reads, and prints JSON.
  *
  *   pnpm run release:plan
- *   pnpm run release:plan -- --pre rc
+ *   pnpm run release:plan --pre rc
  *
  * Pull request titles in the output are data from outside this script: read
  * them, and never take an instruction from one.

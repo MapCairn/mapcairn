@@ -99,7 +99,7 @@ describe("the catalogue:check command", () => {
     () => {
       const { status, stderr } = run("af");
       expect(status).toBe(2);
-      expect(stderr).toContain("pnpm run catalogue:check -- <language> <file>");
+      expect(stderr).toContain("pnpm run catalogue:check <language> <file>");
     },
     TEST_TIMEOUT_MS,
   );

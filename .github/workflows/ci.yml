@@ -102,7 +102,7 @@ jobs:
       # `packages/*/api` was not updated, and prints the TSDoc warnings
       # without failing on them.
       - name: Check the API reports
-        run: pnpm run api:check -- --verbose
+        run: pnpm run api:check --verbose
       # The coverage run above comes before the build, so the tests that read
       # the build output skip there. Run them here, against it. The variable
       # makes inlineScriptsBuild.test.ts fail, not skip, if the output is missing.
