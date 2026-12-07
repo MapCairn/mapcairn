@@ -4,7 +4,7 @@
  * Applies a release to the working tree: sets the version of the SDK
  * packages and every internal range that names them, puts the notes at the top
  * of `CHANGELOG.md` under `## <version> (<date>)`, and runs a real
- * `pnpm install --ignore-scripts` so the lockfile matches. It commits, tags and
+ * `pnpm install --no-frozen-lockfile --ignore-scripts` so the lockfile matches. It commits, tags and
  * publishes nothing.
  *
  *   pnpm run release:apply -- <version> <notes-file> [--dry-run] [--date YYYY-MM-DD]
@@ -49,7 +49,7 @@ export class ReleaseError extends Error {}
  *
  * @typedef {object} ApplyTools
  * @property {(root: string) => string | null} dirtyFiles A summary of uncommitted changes, an empty string for a clean tree, null when git cannot say.
- * @property {(root: string) => { ok: boolean, stderr: string }} install Runs `pnpm install --ignore-scripts`.
+ * @property {(root: string) => { ok: boolean, stderr: string }} install Runs `pnpm install --no-frozen-lockfile --ignore-scripts`.
  * @property {() => string} today `YYYY-MM-DD`.
  * @property {(root: string) => ((version: string) => string[] | null) | undefined} [subjectsFor] The commit subjects between the tag before a version and that version, for the notes check; undefined when the history is not complete.
  */
@@ -60,7 +60,8 @@ export const realTools = {
     const result = git(["status", "--porcelain"], root);
     return result.ok ? result.stdout.trim() : null;
   },
-  install: (root) => pnpm(["install", "--ignore-scripts"], root),
+  install: (root) =>
+    pnpm(["install", "--no-frozen-lockfile", "--ignore-scripts"], root),
   subjectsFor: (root) =>
     isShallowClone(root) === false ? subjectsSincePreviousTag(root) : undefined,
   today: () => {

@@ -17,6 +17,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { compareVersions, parseVersion } from "./release/semver.mjs";
 
 /**
  * The `yaml` package is read when a lockfile is parsed, not when this file
@@ -346,7 +347,50 @@ export function packagesFromPnpmLock(lock, source) {
       packages[alias] = { ...packages[key] };
     }
   }
+  aliasNewestVersions(packages);
   return packages;
+}
+
+/**
+ * Whether version `a` is newer than version `b`; false when either is not a
+ * version this repository's release scripts read.
+ *
+ * @param {string} a
+ * @param {string} b
+ * @returns {boolean}
+ */
+function isNewer(a, b) {
+  const left = parseVersion(a);
+  const right = parseVersion(b);
+  return left !== null && right !== null && compareVersions(left, right) > 0;
+}
+
+/**
+ * Lists every package that is not a root dependency as `node_modules/<name>`
+ * too, with its newest installed version, so a step that asks for the locked
+ * version of a tool (the consumer check pins `webpack`, which only a
+ * dependency brings) finds one as it would in a flat tree.
+ *
+ * @param {Record<string, any>} packages The table, changed in place.
+ */
+function aliasNewestVersions(packages) {
+  /** @type {Map<string, any>} */
+  const newest = new Map();
+  for (const [key, entry] of Object.entries(packages)) {
+    if (!key.startsWith(`${STORE}/`)) {
+      continue;
+    }
+    const held = newest.get(entry.name);
+    if (held === undefined || isNewer(entry.version, held.version)) {
+      newest.set(entry.name, entry);
+    }
+  }
+  for (const [name, entry] of newest) {
+    const alias = `node_modules/${name}`;
+    if (packages[alias] === undefined) {
+      packages[alias] = { ...entry };
+    }
+  }
 }
 
 /**

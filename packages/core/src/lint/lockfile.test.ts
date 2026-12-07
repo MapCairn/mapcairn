@@ -22,6 +22,10 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/lockfileFixture.mjs";
 import {
+  LOCKED_TOOLS,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/release/consumerCheck.mjs";
+import {
   ALLOWLIST_FILE,
   checkSdkLicences,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -396,6 +400,13 @@ describe("the lockfile of this repository", () => {
   it("lists the root's dependencies as node_modules/<name>, as the version steps read them", () => {
     expect(typeof packages["node_modules/yaml"].version).toBe("string");
   });
+
+  it.each(LOCKED_TOOLS)(
+    "has a locked version of %s, which the consumer check pins in its apps",
+    (name: string) => {
+      expect(typeof packages[`node_modules/${name}`]?.version).toBe("string");
+    },
+  );
 
   it("walks to a tree the licence allowlist accepts", () => {
     const manifests = Object.fromEntries(
