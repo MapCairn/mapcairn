@@ -894,32 +894,42 @@ describe("an input method that is composing", () => {
 });
 
 describe("what the dialog announces", () => {
+  it("says nothing for an opening, however long it waits, as nothing is typed", async () => {
+    vi.useFakeTimers();
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+
+    await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS * 2);
+    await settle(palette.element);
+
+    expect(status()).toBe("");
+    expect(screen.queryByTestId("palette-empty")).toBeNull();
+  });
+
   it("says the count once the query has settled, and not before", async () => {
     vi.useFakeTimers();
     const palette = await made(ALPHABET);
     await openFrom(palette);
-    expect(status()).toBe("");
 
+    await type(palette.element, "b");
     await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS - 1);
     expect(status()).toBe("");
     await vi.advanceTimersByTimeAsync(1);
     await settle(palette.element);
 
-    expect(status()).toBe("3 results");
+    expect(status()).toBe("1 result");
   });
 
   it("waits for the typing to stop, and says one count for the settled query", async () => {
     vi.useFakeTimers();
     const palette = await made(ALPHABET);
     await openFrom(palette);
-    await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS);
-    await settle(palette.element);
 
     await type(palette.element, "b");
     await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS - 1);
     await type(palette.element, "be");
     await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS - 1);
-    expect(status()).toBe("3 results");
+    expect(status()).toBe("");
     await vi.advanceTimersByTimeAsync(1);
     await settle(palette.element);
 
@@ -942,18 +952,20 @@ describe("what the dialog announces", () => {
     vi.useFakeTimers();
     const palette = await made(ALPHABET);
     await openFrom(palette);
+    await type(palette.element, "b");
     await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS);
     await settle(palette.element);
-    expect(status()).toBe("3 results");
+    expect(status()).toBe("1 result");
 
     await press(palette.element, "Escape");
     await settle(palette.element);
     expect(status()).toBe("");
 
     await openFrom(palette);
+    await type(palette.element, "b");
     await vi.advanceTimersByTimeAsync(PALETTE_ANNOUNCE_DELAY_MS);
     await settle(palette.element);
-    expect(status()).toBe("3 results");
+    expect(status()).toBe("1 result");
   });
 
   it("stops waiting to say the count when it leaves the page", async () => {

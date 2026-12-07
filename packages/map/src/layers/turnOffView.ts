@@ -14,6 +14,8 @@ export interface TurnOffButton {
   readonly className: string | null;
   /** Whether the action does nothing, with `aria-disabled`; the button stays. */
   readonly disabled: boolean;
+  /** Why the action does nothing, read with the button through `aria-describedby`, when it is disabled. */
+  readonly reason?: string;
 }
 
 /** What a Turn off action says once it has run, and how Undo is named. */
@@ -83,6 +85,7 @@ export function turnOffAllView({
       detail: messages.plural("layers.turnOff.count", { count }),
       className: null,
       disabled: count === 0,
+      ...(count === 0 ? { reason: messages.t("layers.turnOff.none", {}) } : {}),
     },
     undo,
   };

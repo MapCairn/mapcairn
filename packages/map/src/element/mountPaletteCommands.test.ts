@@ -238,7 +238,7 @@ describe("the tools' commands", () => {
 
     await vi.waitFor(() =>
       expect(rows(mounted.element)).toEqual(
-        expect.arrayContaining(["Open Directions", "Start drawing"]),
+        expect.arrayContaining(["Open Directions", "Open Draw"]),
       ),
     );
   });
@@ -258,7 +258,7 @@ describe("the tools' commands", () => {
       expect(directions.getAttribute("aria-expanded")).toBe("true"),
     );
 
-    await openAndType(mounted, "start drawing");
+    await openAndType(mounted, "open draw");
     enter(element);
     await vi.waitFor(() =>
       expect(draw.getAttribute("aria-pressed")).toBe("true"),
@@ -351,11 +351,10 @@ describe("the settings' commands", () => {
   it("leave out the theme and units without the Settings tool, and the map shape and basemaps without Layers", async () => {
     const mounted = await mapWith({ tools: ["directions"] });
     await openAndType(mounted, "");
-    await vi.waitFor(() =>
-      expect(
-        mounted.element.querySelector('[data-testid="palette-empty"]'),
-      ).not.toBeNull(),
-    );
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(
+      mounted.element.querySelector('[data-testid="palette-empty"]'),
+    ).toBeNull();
     expect(rows(mounted.element)).toEqual([]);
   });
 });
@@ -512,7 +511,7 @@ describe("a tool's command that finds its surface open", () => {
     },
     {
       tool: "draw",
-      query: "start drawing",
+      query: "open draw",
       button: "Draw",
       attribute: "aria-pressed",
     },
