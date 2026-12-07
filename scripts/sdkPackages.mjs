@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 
+/** The export condition that points this repository's build tools at source. */
+export const SOURCE_CONDITION = "@mapcairn/source";
+
 /**
  * The public SDK packages, by folder name under `packages/`, in release and
  * build order: a package comes after every SDK package it depends on. This is
