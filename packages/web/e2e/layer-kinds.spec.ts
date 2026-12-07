@@ -114,7 +114,7 @@ test.describe("layer kinds", () => {
         "Park",
       );
       await expect(page.getByTestId("layer-status-kind-vector")).toContainText(
-        "Zoom in to level 5 or closer to load this layer.",
+        "Zoom in to level 5 to load this layer.",
       );
       // Nothing should be asked for, so there is no event to wait for; give a
       // tile request time to be made if one were going to.
@@ -148,7 +148,7 @@ test.describe("layer kinds", () => {
       await mapPage.goto("#layers=kind-query&map=3.00/30.00000/31.00000");
       await mapPage.openMapOptions();
       await expect(page.getByTestId("layer-status-kind-query")).toContainText(
-        "Zoom in to level 6 or closer to load this layer.",
+        "Zoom in to level 6 to load this layer.",
       );
       // Nothing should be asked for, so there is no event to wait for; give a
       // query time to be made if one were going to.

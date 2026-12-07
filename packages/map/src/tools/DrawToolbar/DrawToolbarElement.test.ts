@@ -794,11 +794,15 @@ describe("the private draw toolbar element", () => {
 
     it("is the selected shape's hint while one is selected and none is being drawn", async () => {
       const element = await mountToolbar({ selected: true });
-      expect(screen.getByText(/Drag a point, or use arrow keys/)).toBeTruthy();
+      expect(
+        screen.getByText(/Drag a point, or use the arrow keys/),
+      ).toBeTruthy();
 
       element.drawing = true;
       await settled(element);
-      expect(screen.queryByText(/Drag a point, or use arrow keys/)).toBeNull();
+      expect(
+        screen.queryByText(/Drag a point, or use the arrow keys/),
+      ).toBeNull();
       expect(screen.getByText(/add corners/)).toBeTruthy();
     });
 
@@ -813,7 +817,7 @@ describe("the private draw toolbar element", () => {
         expect(screen.getByTestId("draw-selected-group")).toBeTruthy();
         expect(button(control)).toBeTruthy();
         expect(
-          screen.queryByText(/Drag a point, or use arrow keys/),
+          screen.queryByText(/Drag a point, or use the arrow keys/),
         ).toBeNull();
         expect(screen.queryByText(/add corners/)).toBeNull();
       },

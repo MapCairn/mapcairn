@@ -421,7 +421,7 @@ describe("panelContent", () => {
       modes: modeOptions(format),
       getRoute: "Get route",
       cancel: "Cancel",
-      needTwo: "Add at least two stops to get a route.",
+      needTwo: "Add two stops to get a route.",
       areaHeading: messages.t("tools.directions.areaHeading", {}),
       areaHint: messages.t("tools.directions.areaHint", {}),
       areas: areaOptions(messages),

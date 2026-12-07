@@ -3,6 +3,7 @@
 import { nothing, render } from "lit";
 import { html as staticHtml } from "lit/static-html.js";
 import { describe, expect, it } from "vitest";
+import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
 import type { HeadingLevel } from "./headingLevel";
 import {
   headingTag,
@@ -70,6 +71,33 @@ describe("sectionTemplate", () => {
 
   it("makes the heading focusable from script but not from the keyboard", () => {
     expect(pin().querySelector("h3")?.getAttribute("tabindex")).toBe("-1");
+  });
+});
+
+describe("sectionTemplate with the heading hidden", () => {
+  const heading = (hideHeading?: boolean) =>
+    draw(
+      sectionTemplate({
+        headingId: "h",
+        level: 2,
+        title: "Settings",
+        testId: "t",
+        content: nothing,
+        hideHeading,
+      }),
+    ).querySelector("h2") as HTMLElement;
+
+  it("keeps the heading for a screen reader and the section's name, but draws it hidden", () => {
+    const hidden = heading(true);
+    const shown = heading();
+
+    expect(hidden.textContent).toBe("Settings");
+    expect(hidden.className).toContain(visuallyHidden);
+    expect(shown.className).not.toContain(visuallyHidden);
+  });
+
+  it("stays focusable from script", () => {
+    expect(heading(true).getAttribute("tabindex")).toBe("-1");
   });
 });
 

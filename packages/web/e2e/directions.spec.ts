@@ -205,7 +205,7 @@ for (const viewport of VIEWPORTS) {
         await openDirections(mapPage);
 
         const group = page.getByRole("region", {
-          name: "Add a stop by search",
+          name: "Find a stop",
         });
         await expect(group).toBeVisible();
         const host = group.locator("xpath=..");

@@ -104,7 +104,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "directions.participle.walk": "walking",
   "directions.participle.cycle": "cycling",
   // Layer status lines
-  "describe.zoomIn": "Zoom in to level {level} or closer to load this layer.",
+  "describe.zoomIn": "Zoom in to level {level} to load this layer.",
   "describe.zoomOut": "Zoom out below level {level} to see this layer.",
   "describe.layersLoading": "Loading layers",
   "describe.layersLoadFailed": "Layers could not be loaded.",
@@ -115,8 +115,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "{count} layer could not be shown|{count} layers could not be shown",
   "describe.tilesNoImagery": "No imagery was found for {when}. Try another.",
   "describe.tilesUnavailable": "Could not load. Check your connection.",
-  "describe.tilesSlow":
-    "Still waiting for imagery. The provider may be slow or not answering.",
+  "describe.tilesSlow": "Still waiting for imagery. The provider may be slow.",
   "describe.tilesWrongFormat": "This layer's tiles are in another format.",
   // Announcements
   "announce.layerLoaded": "{name}: {count} shown on the map.",
@@ -124,7 +123,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "announce.layerCapped":
     "{name}: showing the first {shown}. Zoom in to see more.",
   "announce.layerZoomIn":
-    "{name}: zoom in to level {level} or closer to load this layer.",
+    "{name}: zoom in to level {level} to load this layer.",
   "announce.layerZoomOut":
     "{name}: zoom out below level {level} to see this layer.",
   "announce.layerOn": "{name} is on.",
@@ -215,20 +214,18 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Tour skipped. Help, in Settings, can start it again.",
   "announce.timeMoved": "Time moved to {time}, the nearest available.",
   // Drawing
-  "draw.hint.point": "Tap the map to place a point. Or use Add point.",
-  "draw.hint.line": "Tap the map to add points. Or use Add point.",
-  "draw.hint.polygon": "Tap the map to add corners. Or use Add point.",
-  "draw.hint.circle":
-    "Tap the centre, then a point on the edge. Or use Add point.",
+  "draw.hint.point": "Tap the map to place a point.",
+  "draw.hint.line": "Tap the map to add points.",
+  "draw.hint.polygon": "Tap the map to add corners.",
+  "draw.hint.circle": "Tap the centre, then a point on the edge.",
   "draw.issue.too-few-vertices":
-    "Not enough points yet. A line needs two points and an area needs three.",
-  "draw.issue.self-intersecting":
-    "The edges cross each other. Move a point so they do not.",
+    "Not enough points: a line needs two, an area three.",
+  "draw.issue.self-intersecting": "The edges cross. Move a point to fix it.",
   "draw.issue.degenerate":
-    "That would have no size. Choose a place further from the others.",
+    "That has no size. Choose a place further from the others.",
   "draw.issue.radius-missing": "Tap a second point to set the circle's radius.",
   "draw.issue.radius-too-large":
-    "That radius is too large. The most is 10,000 km.",
+    "The radius is too large. The most is 10,000 km.",
   "draw.measure.circle": "radius {radius}, area {area}",
   "draw.measure.line": "length {length}",
   "draw.measure.polygonArea": "area {area}",
@@ -360,13 +357,12 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.shapes.downloadWkt": "Download WKT",
   "panels.shapes.copyLink": "Copy link with shapes",
   "panels.shapes.storageNote":
-    "Shapes stay in this browser and are not saved. Nothing is uploaded. A shared link holds the shapes in its address, so anyone with it can see them.",
+    "Shapes stay in this browser and are not saved. Nothing is uploaded. A shared link holds the shapes, so anyone with it can see them.",
   "panels.shapes.storageNoteWithoutLink":
     "Shapes stay in this browser and are not saved. Nothing is uploaded.",
   "panels.help.title": "Help",
   "panels.help.tourHeading": "Tour",
-  "panels.help.tourDescription":
-    "A few short steps that show the main controls by using them.",
+  "panels.help.tourDescription": "A short walk through the main controls.",
   "panels.help.tourStart": "Take the tour",
   "panels.help.searchHeading": "Search",
   "panels.help.searchDescription":
@@ -380,15 +376,15 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.pin.drop": "Drop pin at map centre",
   "panels.pin.note": "A pin is on the map.",
   "panels.pin.show": "Show pin",
-  "panels.export.title": "Save image",
+  "panels.export.title": "Map image",
   "panels.export.description":
-    "Saves the map as a PNG, with layers and credits. Made in your browser; nothing is sent.",
+    "A PNG with layers and credits, made in your browser. Nothing is sent.",
   "panels.export.save": "Save image",
   "panels.export.error": "The map image could not be saved. Try again.",
   "app.reload": "Reload",
   "app.loadingMap": "Loading the map",
   "app.sheetTitle.directions": "Directions",
-  "app.sheetTitle.settings": "Settings and help",
+  "app.sheetTitle.settings": "Settings",
   "app.sheetTitle.mapOptions": "Map options",
   "app.error.notFound.title": "Page not found",
   "app.error.notFound.message":
@@ -414,12 +410,12 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.tour.layers.text": "Press Layers and turn on any layer.",
   "app.tour.mapShape.heading": "Try the globe",
   "app.tour.mapShape.text":
-    "Try the globe: open Layers and, under Map style, switch Map shape between Flat and Globe.",
+    "Open Layers, then switch Map shape to Globe under Map style.",
   "app.tour.search.heading": "Find a place",
   "app.tour.search.text": "Type a place name in Search and press Enter.",
   "app.tour.welcome.heading": "New to MapCairn?",
   "app.tour.welcome.text":
-    "Data such as earthquakes and fires is drawn only once you turn its layer on. This three-step tour shows how.",
+    "Data such as earthquakes and fires shows only when you turn its layer on. This three-step tour shows how.",
   "app.tour.welcome.announcement":
     "New to MapCairn? A three-step tour is after the search box, with Take the tour and Skip.",
   "app.tour.ending.heading": "Tour finished",
@@ -517,8 +513,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.redo": "Redo",
   "tools.draw.shapesAndExport": "Shapes and export",
   "tools.draw.finish": "Finish",
-  "tools.draw.selectedHint":
-    "Drag a point, or use arrow keys. Escape steps back.",
+  "tools.draw.selectedHint": "Drag a point, or use the arrow keys.",
   "tools.draw.status.empty": "Nothing drawn yet",
   "tools.draw.status.drawing": "{label}, {count} point|{label}, {count} points",
   "tools.draw.status.shapes": "{count} shape|{count} shapes",
@@ -536,10 +531,10 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Too many shapes to share in a link. Export a file instead.",
   "tools.draw.nothingToShare": "Nothing to share yet. Finish a shape first.",
   "tools.draw.nothingToCopy":
-    "Nothing to copy: {count} shape is too small to carry in a link. Export a file instead.|Nothing to copy: {count} shapes are too small to carry in a link. Export a file instead.",
-  "tools.draw.linkCopied": "Link with shapes copied.",
+    "Nothing to copy: {count} shape is too small for a link. Export a file instead.|Nothing to copy: {count} shapes are too small for a link. Export a file instead.",
+  "tools.draw.linkCopied": "Link copied.",
   "tools.draw.linkCopiedLeftOut":
-    "Link with shapes copied. {count} shape is too small to carry in a link and was left out. Export a file to keep it.|Link with shapes copied. {count} shapes are too small to carry in a link and were left out. Export a file to keep them.",
+    "Link copied. {count} shape is too small for a link and was left out. Export a file to keep it.|Link copied. {count} shapes are too small for a link and were left out. Export a file to keep them.",
   "tools.draw.linkCopyFailed":
     "The link could not be copied. Export a file instead.",
   // Tools: pin card
@@ -599,8 +594,8 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.travelMode": "Travel mode",
   "tools.directions.getRoute": "Get route",
   "tools.directions.cancel": "Cancel",
-  "tools.directions.needTwo": "Add at least two stops to get a route.",
-  "tools.directions.searchHeading": "Add a stop by search",
+  "tools.directions.needTwo": "Add two stops to get a route.",
+  "tools.directions.searchHeading": "Find a stop",
   "tools.directions.searchForm": "Search for a stop",
   "tools.directions.searchInput": "Search places to add as a stop",
   "tools.directions.searchPlaceholder": "Search places",
@@ -608,7 +603,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.addPlace": "Add {place}",
   "tools.directions.areaHeading": "Travel time area",
   "tools.directions.areaHint":
-    "Shows how far you can get from stop A in the time you choose.",
+    "How far you can get from stop A in the time you choose.",
   "tools.directions.showArea":
     "Show the area reachable within {count} minute|Show the area reachable within {count} minutes",
   "tools.directions.findingRoute": "Finding a route...",
@@ -806,26 +801,25 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.keys.undo": "Control or Command with Z",
   "keyHelp.keys.paletteCtrl": "Ctrl + K",
   "keyHelp.keys.paletteMeta": "Command + K",
-  "keyHelp.map.pan": "Pan the map",
-  "keyHelp.map.panFurther": "Pan the map further",
-  "keyHelp.map.rotate": "Rotate the map",
+  "keyHelp.map.pan": "Pan",
+  "keyHelp.map.panFurther": "Pan further",
+  "keyHelp.map.rotate": "Rotate",
   "keyHelp.map.zoom": "Zoom in or out",
-  "keyHelp.map.north": "Point the map north again",
-  "keyHelp.map.pin": "Drop a pin at the centre of the map",
-  "keyHelp.map.identify": "Show what is at the centre of the map",
-  "keyHelp.map.escape": "Close the open panel",
+  "keyHelp.map.north": "Face north",
+  "keyHelp.map.pin": "Drop a pin at the centre",
+  "keyHelp.map.identify": "Show what is at the centre",
+  "keyHelp.map.escape": "Close the panel",
   "keyHelp.map.palette": "Open commands",
   "keyHelp.draw.addPoint":
-    "While drawing, add a point at the map centre, or move the selected point there",
-  "keyHelp.draw.finish": "While drawing, finish the shape",
-  "keyHelp.draw.nudge":
-    "With a point selected, move it a little; hold Shift for more",
+    "Add a point at the map centre, or move the selected point there",
+  "keyHelp.draw.finish": "Finish the shape",
+  "keyHelp.draw.nudge": "Move the selected point; hold Shift for more",
   "keyHelp.draw.selectPoint": "Select the previous or next point",
   "keyHelp.draw.remove":
-    "Remove the selected point or shape, or the last point while drawing",
+    "Remove the selected point or shape, or the last point",
   "keyHelp.draw.undo": "Undo; add Shift to redo",
   "keyHelp.draw.escape":
-    "Step back: leave a point, cancel the shape, then close drawing",
+    "Step back: leave a point, cancel the shape, close drawing",
   "palette.title": "Commands",
   "palette.input.label": "Find a place or a command",
   "palette.input.labelCommands": "Find a command",
@@ -905,7 +899,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "host.about.product": "About MapCairn, the SDK behind this map",
   "host.map.noScript": "The map needs JavaScript.",
   "host.map.summary":
-    "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, measure distances and areas, draw and export shapes, compare basemaps and turn on open data layers.",
+    "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, draw, measure and export shapes, compare basemaps and turn on open data layers.",
   // The Layers panel and the labelled bar (plan 0021, steps 3 and 4)
   "app.sheetTitle.layers": "Layers",
   "panels.mapStyle.title": "Map style",

@@ -32,7 +32,7 @@ A `tiles` source names a URL template with `{z}`, `{x}`, `{y}` and, for a WMS, `
 
 ### Say when there is no tile
 
-When the map has settled and every tile a raster layer asked for has failed, with none loaded, the layer's entry in the list shows "No imagery was found for" the chosen date or time if the layer has such a control, and otherwise "Could not load". A layer whose tiles partly load says nothing. Before the map settles, a layer with no tile loaded after 10 seconds shows "Still waiting for imagery. The provider may be slow or not answering." until a tile loads or the layer's tiles change.
+When the map has settled and every tile a raster layer asked for has failed, with none loaded, the layer's entry in the list shows "No imagery was found for" the chosen date or time if the layer has such a control, and otherwise "Could not load". A layer whose tiles partly load says nothing. Before the map settles, a layer with no tile loaded after 10 seconds shows "Still waiting for imagery. The provider may be slow." until a tile loads or the layer's tiles change.
 
 A server that publishes time-stamped imagery should answer `404` for a date or time it has no imagery for. A `404` counts as "no tile" only when it carries `Access-Control-Allow-Origin`; without it the browser blocks the response and the engine reports a request error instead. The CORS requirement covers error responses as well as tiles.
 

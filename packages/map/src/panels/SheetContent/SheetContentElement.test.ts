@@ -140,7 +140,7 @@ describe("the sheet content element", () => {
       basemap: basemapPart(),
     });
 
-    expect(headings(element)).toEqual(["Pin", "Save image"]);
+    expect(headings(element)).toEqual(["Pin", "Map image"]);
     const content = element.querySelector('[data-testid="sheet-content"]');
     const basemap = element.querySelector(
       '[data-testid="sheet-section-basemap"]',
@@ -213,15 +213,15 @@ describe("the sheet content element", () => {
   it("keeps each section's node when a part joins or leaves beside it", async () => {
     const parts = { basemap: basemapPart(), export: exportPart() };
     const element = await draw(parts);
-    const before = heading(element, "Save image");
+    const before = heading(element, "Map image");
 
     element.parts = { ...parts, pin: pinPart() };
     await element.updateComplete;
     element.parts = parts;
     await element.updateComplete;
 
-    expect(heading(element, "Save image")).toBe(before);
-    expect(headings(element)).toEqual(["Save image"]);
+    expect(heading(element, "Map image")).toBe(before);
+    expect(headings(element)).toEqual(["Map image"]);
   });
 
   it("says it has drawn only once the controls its sections compose have", async () => {
