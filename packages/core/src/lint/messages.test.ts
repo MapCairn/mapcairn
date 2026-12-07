@@ -258,7 +258,8 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "draw.import.axisHint.lng-lat": [],
   "common.itemCount": ["count"],
   "settings.language.label": [],
-  "settings.language.auto": [],
+  "settings.language.autoNamed": ["language"],
+  "settings.language.changed": ["language"],
   "settings.language.loadFailed": ["language"],
   "settings.language.tryAgain": [],
   // Components: chrome, host, ui, panels and the app shell

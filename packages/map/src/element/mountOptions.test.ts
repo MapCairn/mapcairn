@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  FakeDevicePreferences,
   FakeLayerSource,
   FakeRoutingProvider,
   type LayerFeature,
@@ -16,6 +17,7 @@ import {
   container,
   destroyMounted,
   drawn,
+  type Harness,
   harness,
   mount,
   mountOn,
@@ -50,6 +52,22 @@ function layerSwitch(element: HTMLElement, id: string): Promise<HTMLElement> {
     expect(found).not.toBeNull();
     return found as HTMLElement;
   });
+}
+
+/** Picks a language in Settings' Language select, as a person does. */
+async function chooseInSettings(
+  element: HTMLElement,
+  tag: string,
+): Promise<void> {
+  const select = await vi.waitFor(() => {
+    const found = element.querySelector<HTMLSelectElement>(
+      '[data-testid="language-select"]',
+    );
+    expect(found).not.toBeNull();
+    return found as HTMLSelectElement;
+  });
+  select.value = tag;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
 describe("layers", () => {
@@ -192,6 +210,33 @@ describe("languages", () => {
     await button(element, "Settings");
   });
 
+  it("name the language the browser's languages resolve to on the Automatic choice", async () => {
+    const element = container();
+    const tools: Harness = {
+      adapters: [],
+      dependencies: {
+        ...harness().dependencies,
+        decorateServices: (services) => ({
+          ...services,
+          preferences: new FakeDevicePreferences({ languages: ["af"] }),
+        }),
+      },
+    };
+    await drawn(
+      mountOn(element, tools, { tools: ["settings"], languages: [AFRIKAANS] }),
+    );
+    (await button(element, "Settings")).click();
+
+    const select = await vi.waitFor(() => {
+      const found = element.querySelector<HTMLSelectElement>(
+        '[data-testid="language-select"]',
+      );
+      expect(found).not.toBeNull();
+      return found as HTMLSelectElement;
+    });
+    expect(select.options[0]?.textContent).toBe("Afrikaans (automatic)");
+  });
+
   it("switch from the language control in Settings, and back", async () => {
     const element = container();
     await drawn(
@@ -202,16 +247,7 @@ describe("languages", () => {
       }),
     );
     (await button(element, "Settings")).click();
-    const afrikaans = await vi.waitFor(() => {
-      const found = [
-        ...element.querySelectorAll<HTMLElement>(
-          '[role="radio"], button, label',
-        ),
-      ].find((node) => node.textContent?.trim() === "Afrikaans");
-      expect(found).toBeDefined();
-      return found as HTMLElement;
-    });
-    afrikaans.click();
+    await chooseInSettings(element, "af");
     await button(element, "Kaartopsies");
   });
 
@@ -471,14 +507,7 @@ describe("lang and dir on the map's element", () => {
     await vi.waitFor(() => expect(element.getAttribute("lang")).toBe("af"));
     expect(element.getAttribute("dir")).toBe("ltr");
     (await button(element, "Settings")).click();
-    const arabic = await vi.waitFor(() => {
-      const found = [
-        ...element.querySelectorAll<HTMLElement>("button, label"),
-      ].find((node) => node.textContent?.trim() === ARABIC.label);
-      expect(found).toBeDefined();
-      return found as HTMLElement;
-    });
-    arabic.click();
+    await chooseInSettings(element, "ar");
     await vi.waitFor(() => expect(element.getAttribute("lang")).toBe("ar"));
     expect(element.getAttribute("dir")).toBe("rtl");
   });

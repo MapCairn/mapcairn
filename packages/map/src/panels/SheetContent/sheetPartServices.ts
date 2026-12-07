@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { LanguageOption } from "@mapcairn/core";
+import {
+  type LanguageCatalogue,
+  type LanguageOption,
+  resolveLanguage,
+} from "@mapcairn/core";
 import type { BasemapPartServices } from "../BasemapPicker/basemapPart";
 import type { ExportPartServices } from "../ExportSection/exportPart";
 import type { HelpPartServices } from "../HelpSection/helpPart";
@@ -9,6 +13,26 @@ import type { SettingsPartServices } from "../SettingsSection/settingsPart";
 
 /** The languages of a host that offers none, one object so a render does not make a new one. */
 const NO_LANGUAGES: readonly LanguageOption[] = [];
+
+/**
+ * The tag a person with no stored choice gets: the first of the browser's
+ * languages the host offers, else the host's default. Empty for a host with no
+ * languages, which shows no Language field.
+ */
+export function automaticLanguageOf(
+  catalogue: LanguageCatalogue | undefined,
+  browserLanguages: readonly string[],
+): string {
+  if (catalogue === undefined) {
+    return "";
+  }
+  return resolveLanguage(
+    null,
+    catalogue.languages.map(({ tag }) => tag),
+    browserLanguages,
+    catalogue.defaultLanguage,
+  );
+}
 
 /** What the sheet's parts take from the services, the device and the map, for each part. */
 export interface SheetPartServices {
@@ -37,6 +61,8 @@ export interface SheetPartInputs {
   readonly persistent: boolean;
   /** The languages the host offers, or undefined for none. */
   readonly languages: readonly LanguageOption[] | undefined;
+  /** The tag Automatic resolves to, for the Language field. */
+  readonly automaticLanguage: string;
   readonly languageLoad: SettingsPartServices["languageLoad"];
   readonly direction: SettingsPartServices["direction"];
 }
@@ -73,6 +99,7 @@ export function sheetPartServicesOf(
       persistent: inputs.persistent,
       finePointer,
       offered: inputs.languages ?? NO_LANGUAGES,
+      automatic: inputs.automaticLanguage,
       languageLoad: inputs.languageLoad,
       direction: inputs.direction,
     },

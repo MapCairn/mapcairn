@@ -107,7 +107,7 @@ export function createMap(): MapCairnMapElement {
 }
 ```
 
-The person's choice is saved as the language setting, a tag or "Automatic", which follows the browser. With Automatic the map picks the first of the browser's languages that you offer, by exact tag and then by language subtag, so `fr-CA` gets `fr`, and otherwise English. The Settings panel shows a language control, with each language under its own name, when more than one is offered. A `language` attribute is written to the settings every time the map is drawn or drawn again, and when it changes, so it replaces what a person chose; leave it out to let the settings decide. Give the list once: with `languages` and a catalogue in `services.languages` the element draws no map and sends a `mapcairn-error` that says which to remove.
+The person's choice is saved as the language setting, a tag or "Automatic", which follows the browser. With Automatic the map picks the first of the browser's languages that you offer, by exact tag and then by language subtag, so `fr-CA` gets `fr`, and otherwise English. The Settings panel shows a Language field, with each language under its own name, when more than one is offered. A `language` attribute is written to the settings every time the map is drawn or drawn again, and when it changes, so it replaces what a person chose; leave it out to let the settings decide. Give the list once: with `languages` and a catalogue in `services.languages` the element draws no map and sends a `mapcairn-error` that says which to remove.
 
 ## One language for the page and the map
 

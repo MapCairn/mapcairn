@@ -48,6 +48,7 @@ export const ICON_MIRRORING: Readonly<Record<string, IconMirroring>> = {
   Hourglass: fixed("A symmetric shape."),
   Info: fixed("A letter in a circle."),
   Stack: fixed("A stack of sheets, not a direction."),
+  Translate: fixed("A pictogram of languages, not a direction."),
   CircleNotch: fixed("A spinner turns the same way in every direction."),
   GpsFix: fixed("A symmetric target."),
   MapPin: fixed("A pin, not a direction."),

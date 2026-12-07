@@ -41,6 +41,20 @@ describe("the SDK packages job in sdk-packages.yml", () => {
     expect(job).toContain("run: npm run consumer:check");
   });
 
+  it("packs the tarballs as a release does and checks them, so a tarball that keeps the source condition fails before a release", () => {
+    const step = stepNamed("Check the tarballs as a release packs them");
+    expect(step).toContain("if: steps.changed.outputs.run == 'true'");
+    expect(step).toContain(
+      'node scripts/release/tarballs.mjs pack "$RUNNER_TEMP/tarballs"',
+    );
+    expect(step).toContain(
+      'node scripts/release/packCheck.mjs --tarballs "$RUNNER_TEMP/tarballs"',
+    );
+    expect(job.indexOf("run: npm run pack:check")).toBeLessThan(
+      job.indexOf("Check the tarballs as a release packs them"),
+    );
+  });
+
   /** The text of one step, from its name to the next step's `- name:` or `- if:`. */
   function stepNamed(name: string): string {
     const start = job.indexOf(`- name: ${name}`);
@@ -241,13 +255,14 @@ describe("the repeatable build comparison", () => {
   });
 
   it.each(["first", "second"])(
-    "hashes the dist folders and the packed tarballs of the %s build",
+    "hashes the dist folders and the tarballs, packed as a release packs them, of the %s build",
     (which) => {
       const start = workflow.indexOf(`Hash the ${which} build`);
       const step = workflow.slice(start, start + 1200);
       expect(step).toContain("packages/${package}/dist");
-      expect(step).toContain("npm pack --ignore-scripts");
-      expect(step).toContain(`${which}-tarballs`);
+      expect(step).toContain(
+        `node scripts/release/tarballs.mjs pack "\${RUNNER_TEMP}/${which}-tarballs"`,
+      );
     },
   );
 });

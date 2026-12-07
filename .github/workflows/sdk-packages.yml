@@ -90,6 +90,14 @@ jobs:
       - name: Check what each tarball holds
         if: steps.changed.outputs.run == 'true'
         run: npm run pack:check
+      # The dry run above reads the manifests in the repository, which name the
+      # source condition on purpose. A release packs the tarballs once, and
+      # this checks the same files, so a tarball that keeps the condition fails here.
+      - name: Check the tarballs as a release packs them
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          node scripts/release/tarballs.mjs pack "$RUNNER_TEMP/tarballs"
+          node scripts/release/packCheck.mjs --tarballs "$RUNNER_TEMP/tarballs"
       # The repository's own Playwright, as the lockfile pins it. The leg that
       # draws a real map fails, rather than skips, when Chromium or WebKit is missing.
       #

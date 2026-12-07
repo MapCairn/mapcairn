@@ -29,8 +29,8 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "../entryPoint.mjs";
-import { runNpm } from "./npm.mjs";
 import { findTarballs, PACKAGES } from "./packCheck.mjs";
+import { packPackage } from "./packPackage.mjs";
 
 const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -178,20 +178,14 @@ export function checkFolder(
 }
 
 /**
- * Packs the SDK packages into a folder, once, without running scripts.
+ * Packs the SDK packages into a folder, once, without running scripts, each with the manifest `packPackage` makes.
  *
  * @param {string} folder
  */
 function packAll(folder) {
   mkdirSync(folder, { recursive: true });
   for (const name of PACKAGES) {
-    const result = runNpm(
-      ["pack", "--ignore-scripts", "--pack-destination", folder],
-      { cwd: path.join(REPO, "packages", name) },
-    );
-    if (result.status !== 0) {
-      throw new Error(`npm pack failed for ${name}:\n${result.stderr}`);
-    }
+    packPackage(path.join(REPO, "packages", name), folder);
   }
 }
 

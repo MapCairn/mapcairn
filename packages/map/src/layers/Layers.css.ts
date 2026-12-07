@@ -216,26 +216,6 @@ export const field = style({
   ...small,
 });
 
-/** The native date input, as tall as every other control. */
-export const dateInput = style({
-  boxSizing: "border-box",
-  minHeight: tokens.size.minTarget,
-  paddingInline: tokens.space.sm,
-  border: `1px solid ${tokens.color.controlBoundary}`,
-  borderRadius: tokens.radius.inner,
-  backgroundColor: tokens.color.surfaceRaised,
-  color: tokens.color.text,
-  fontFamily: tokens.type.family,
-  fontWeight: tokens.type.weight.regular,
-  fontSize: tokens.type.large.size,
-  lineHeight: tokens.type.large.lineHeight,
-  fontVariantNumeric: "tabular-nums",
-  selectors: {
-    "&:focus-visible": focusRing,
-    "&:disabled": { opacity: 0.5 },
-  },
-});
-
 /** A date and time control: a fieldset with no frame of its own. */
 export const timeField = style({
   display: "flex",
