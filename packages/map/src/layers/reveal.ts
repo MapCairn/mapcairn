@@ -35,6 +35,12 @@ export interface RevealGeometry {
   readonly viewport: { readonly width: number; readonly height: number };
   /** The distance from inline-start to the open panel's far edge, once measured. */
   readonly panelEdge: number | null;
+  /** Where the bottom-centre slot (the Draw toolbar and any status lines above it) starts, in pixels from the map's top, or null while it is empty. A fit keeps clear of it. */
+  readonly toolbarTop?: number | null;
+  /** The lower edge of what floats at the top start (the search pill, and the bar under it where no panel is open), in pixels from the map's top, or null while it is not measured. */
+  readonly topStartBottom?: number | null;
+  /** How far the end stack reaches in from the end edge, in pixels, or null while it is not measured. */
+  readonly endStackEdge?: number | null;
   /** The reading direction. Defaults to left to right. */
   readonly direction?: ReadingDirection;
 }
@@ -52,6 +58,9 @@ export const FIT_MAX_ZOOM = 16;
 const FIT_CLEARANCE_PX = 32;
 const FIT_CLEARANCE_TOP_PX = 88;
 const FIT_CLEARANCE_END_PX = 80;
+
+/** Room kept beyond a measured edge of the chrome, in pixels. The measured edge counts only where it is further than the room above. */
+const FIT_MEASURED_GAP_PX = 16;
 
 /**
  * The part of the map the sheet (at {@link REVEAL_DETENT}) or the side panel
@@ -173,20 +182,95 @@ function offsetIntoFree(
 }
 
 /**
- * Fit padding that keeps a result clear of the sheet (at {@link REVEAL_DETENT})
- * or the side panel, and of the search pill and the end stack, so a route or
- * imported shapes are drawn where they can be seen.
+ * How much of the map's bottom the sheet (at {@link REVEAL_DETENT}) or the
+ * bottom-centre slot (the Draw toolbar and any status lines above it) covers,
+ * whichever is more: the slot floats over the map in the side panel layout,
+ * and rides above the sheet in the sheet layout.
  */
-export function fitPadding(geometry: RevealGeometry): Padding {
+function coveredBottom(
+  geometry: RevealGeometry,
+  covered: Padding | null,
+): number {
+  const { toolbarTop, viewport } = geometry;
+  const underToolbar =
+    toolbarTop == null ? 0 : Math.max(0, viewport.height - toolbarTop);
+  return Math.max(covered?.bottom ?? 0, underToolbar);
+}
+
+/** The room a fit keeps beyond a measured edge: the larger of the fixed room and the measured edge with its gap. */
+function clearOf(
+  fixed: number,
+  measuredEdge: number | null | undefined,
+): number {
+  return measuredEdge == null
+    ? fixed
+    : Math.max(fixed, measuredEdge + FIT_MEASURED_GAP_PX);
+}
+
+/** The padding of a fit, from the geometry as it stands. */
+function paddingFor(geometry: RevealGeometry): Padding {
   const covered = coveredPadding(geometry);
   const rtl = geometry.direction === "rtl";
+  const endRoom = clearOf(FIT_CLEARANCE_END_PX, geometry.endStackEdge);
   return {
-    top: (covered?.top ?? 0) + FIT_CLEARANCE_TOP_PX,
-    right:
-      (covered?.right ?? 0) + (rtl ? FIT_CLEARANCE_PX : FIT_CLEARANCE_END_PX),
-    bottom: (covered?.bottom ?? 0) + FIT_CLEARANCE_PX,
-    left:
-      (covered?.left ?? 0) + (rtl ? FIT_CLEARANCE_END_PX : FIT_CLEARANCE_PX),
+    top:
+      (covered?.top ?? 0) +
+      clearOf(FIT_CLEARANCE_TOP_PX, geometry.topStartBottom),
+    right: (covered?.right ?? 0) + (rtl ? FIT_CLEARANCE_PX : endRoom),
+    bottom: coveredBottom(geometry, covered) + FIT_CLEARANCE_PX,
+    left: (covered?.left ?? 0) + (rtl ? endRoom : FIT_CLEARANCE_PX),
+  };
+}
+
+/**
+ * A side's padding when the measured one would leave too little of the map:
+ * the most that still leaves `least` of it, but never less than the fixed
+ * room.
+ */
+function shrunk(
+  measured: number,
+  fixed: number,
+  size: number,
+  other: number,
+): number {
+  const least = 2 * REVEAL_CLEARANCE;
+  return Math.max(fixed, Math.min(measured, size - least - other));
+}
+
+/**
+ * Fit padding that keeps a result clear of the sheet (at {@link REVEAL_DETENT})
+ * or the side panel, of the bottom-centre slot (the Draw toolbar), and of the
+ * search pill, the bar under it and the end stack, so a route or imported
+ * shapes are drawn where they can be seen. Where the chrome has measured the
+ * pill, bar and stack (a larger text size makes them bigger), the larger of
+ * the measured edge and the fixed room is kept on each axis. Where the two
+ * sides of an axis would leave less than 128 px of the map, the pill, bar or
+ * stack side gives up room, down to the fixed room, and the sheet, panel and
+ * toolbar side keeps its own. So at the smallest screens with the largest text
+ * a result can still run under the bar, which is a limit of the room.
+ */
+export function fitPadding(geometry: RevealGeometry): Padding {
+  const measured = paddingFor(geometry);
+  const fixed = paddingFor({
+    ...geometry,
+    topStartBottom: null,
+    endStackEdge: null,
+  });
+  const { width, height } = geometry.viewport;
+  const rtl = geometry.direction === "rtl";
+  const top = shrunk(measured.top, fixed.top, height, measured.bottom);
+  const endSide = rtl ? "left" : "right";
+  const startSide = rtl ? "right" : "left";
+  const end = shrunk(
+    measured[endSide],
+    fixed[endSide],
+    width,
+    measured[startSide],
+  );
+  return {
+    ...measured,
+    top,
+    [endSide]: end,
   };
 }
 

@@ -169,6 +169,71 @@ test.describe("a drawn shape in the palette", () => {
   });
 });
 
+/** The edge of Web Mercator's world at a zoom, in pixels, for the 512 px tiles the map draws. */
+const WORLD_TILE_PX = 512;
+
+/** Pixels down the map, from its centre, of a latitude at a zoom. */
+function mercatorY(lat: number, zoom: number): number {
+  const radians = (lat * Math.PI) / 180;
+  const y = Math.log(Math.tan(Math.PI / 4 + radians / 2));
+  return (-y / (2 * Math.PI)) * WORLD_TILE_PX * 2 ** zoom;
+}
+
+test.describe("a drawn shape chosen from the palette, fitted to the map", () => {
+  test.use({ fastCredits: true, reducedMotion: "reduce" });
+
+  const SOUTH = 48.84;
+  const NORTH = 48.88;
+  const viewports = [
+    { width: 820, height: 1180 },
+    { width: 1440, height: 900 },
+  ];
+
+  for (const viewport of viewports) {
+    test(`ends above the Draw toolbar at ${viewport.width}x${viewport.height}`, async ({
+      page,
+      mapPage,
+    }) => {
+      await page.setViewportSize(viewport);
+      const shapes = encodeShapes([
+        {
+          id: "shape-1",
+          kind: "polygon",
+          label: "Area 1",
+          done: true,
+          vertices: [
+            { lat: SOUTH, lng: 2.3 },
+            { lat: SOUTH, lng: 2.4 },
+            { lat: NORTH, lng: 2.4 },
+            { lat: NORTH, lng: 2.3 },
+          ],
+        },
+      ]);
+      await mapPage.goto(`#map=9.00/48.86000/2.35000&shapes=${shapes}`);
+
+      await mapPage.commandsButton.click();
+      await page.getByTestId("palette-input").fill("area 1");
+      await page.keyboard.press("Enter");
+      await expect(mapPage.drawToolbar).toBeVisible();
+
+      /** How far the shape's lower edge is above the toolbar's top, from the view the address names. */
+      const clearance = async (): Promise<number> => {
+        const [zoom, lat] = (page.url().match(/map=([\d.]+)\/(-?[\d.]+)/) ?? [])
+          .slice(1)
+          .map(Number);
+        const toolbar = await mapPage.drawToolbar.boundingBox();
+        if (zoom === undefined || lat === undefined || toolbar === null) {
+          return Number.NEGATIVE_INFINITY;
+        }
+        const southEdge =
+          viewport.height / 2 + mercatorY(SOUTH, zoom) - mercatorY(lat, zoom);
+        return toolbar.y - southEdge;
+      };
+      await expect.poll(clearance).toBeGreaterThan(0);
+    });
+  }
+});
+
 test.describe("the shortcut", () => {
   test.use({ fastCredits: true });
 

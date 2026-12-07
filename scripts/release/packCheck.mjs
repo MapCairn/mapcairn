@@ -39,7 +39,7 @@ export const PACKAGES = SDK_PACKAGES;
  * The most a tarball may weigh, in bytes of the packed `.tgz`. Set at about
  * one and a half times the size each package has, so a bundled dependency or a stray data
  * file fails and ordinary growth does not. The exception is `map`, which is
- * set at the size it has (839,849 bytes) plus 1%, rounded up to the next
+ * set at the size it has (854,621 bytes) plus 1%, rounded up to the next
  * 1,000. Raising one is a deliberate edit in a pull request.
  *
  * @type {Record<string, number>}
@@ -47,7 +47,7 @@ export const PACKAGES = SDK_PACKAGES;
 export const SIZE_CEILINGS = {
   core: 1_000_000,
   theme: 96_000,
-  map: 849_000,
+  map: 864_000,
   "adapter-maplibre": 170_000,
   sdk: 25_000,
 };

@@ -44,7 +44,7 @@ import {
 } from "./brandSlot.css";
 import * as styles from "./Sheet.css";
 import type { SheetBody } from "./sheetBody";
-import { focusEnd, loopFocus } from "./sheetFocus";
+import { focusEnd, loopFocus, scrollIntoSight } from "./sheetFocus";
 import {
   DRAG_SLOP_PX,
   handleDirection,
@@ -215,6 +215,8 @@ export class SheetElement extends PrivateElement {
   #shownKey: string | undefined;
   /** Where focus and scroll were just before this draw. */
   #held: Place = { focus: null, scrollTop: 0 };
+  /** Whether the sheet is putting focus back, which keeps the scroll it put back with it. */
+  #restoringFocus = false;
   /** Where they were in the content when something replaced it. */
   #left: Place | null = null;
 
@@ -323,6 +325,7 @@ export class SheetElement extends PrivateElement {
       data-detent=${isSheet ? this.detent : nothing}
       class=${styles.surface}
       @keydown=${this.#onKeyDown}
+      @focusin=${this.#onFocusIn}
     >${modal ? this.#sentinel("start") : nothing}<div
       class=${styles.header}
       @pointerdown=${this.#onPointerDown}
@@ -669,7 +672,9 @@ export class SheetElement extends PrivateElement {
       origin.isConnected &&
       this.#composed.get<SheetContentElement>("content")?.contains(origin)
     ) {
+      this.#restoringFocus = true;
       origin.focus({ preventScroll: true });
+      this.#restoringFocus = false;
     } else {
       this.focusTitle();
     }
@@ -889,6 +894,37 @@ export class SheetElement extends PrivateElement {
     if (next !== this.detent) {
       this.onDetentChange?.(next);
     }
+  };
+
+  /**
+   * Brings a control that takes focus from the keyboard under the fold of a
+   * sheet below its full detent, or under a soft keyboard, up into sight. A
+   * press or tap focuses a control that is already under the person's finger,
+   * so it is left where it is, and so is a focus the sheet restores itself.
+   */
+  readonly #onFocusIn = (event: FocusEvent): void => {
+    const scroller = this.#scroller;
+    const control = event.target;
+    if (
+      this.#restoringFocus ||
+      !this.#isSheet ||
+      !scroller ||
+      !(control instanceof HTMLElement) ||
+      !scroller.contains(control) ||
+      !control.matches(":focus-visible")
+    ) {
+      return;
+    }
+    const hidden = Number.parseFloat(
+      this.#surface?.style.getPropertyValue("--sheet-offset") ?? "",
+    );
+    const viewport = this.ownerDocument.defaultView?.visualViewport;
+    scrollIntoSight(
+      scroller,
+      control,
+      Number.isNaN(hidden) ? 0 : hidden,
+      viewport ? viewport.offsetTop + viewport.height : undefined,
+    );
   };
 
   readonly #onKeyDown = (event: KeyboardEvent): void => {

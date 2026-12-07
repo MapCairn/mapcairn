@@ -84,6 +84,7 @@ import {
   type RegionContent,
   type RegionContentInputs,
 } from "./regionContent";
+import { createSettledFit } from "./settledFit";
 import type { SheetServices } from "./sheetServices";
 import type { MapTool } from "./tools";
 import { onlyTheViewDiffers } from "./viewChange";
@@ -149,6 +150,9 @@ export interface MountedMap {
 
 /** How many passes one change may start before the map leaves the rest to the next change, so parts that keep changing each other cannot lock the page. */
 const MAX_PASSES_PER_REFRESH = 8;
+
+/** The frames after a fit in which it follows a toolbar that is still arriving: one draws what was just asked of the interface, the next measures it. */
+const FIT_SETTLE_FRAMES = 2;
 
 /** The elements a person types into, so a key typed there is theirs and not the shortcut's. */
 const EDITABLE =
@@ -234,6 +238,20 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   let pending = false;
   let lastEngine: ReturnType<MapRegion["session"]["getSnapshot"]> | undefined;
   let lastMap: MapContextValue | undefined;
+  const settledFit = createSettledFit(
+    chromeSession,
+    (bounds) => {
+      const adapter = lastMap?.adapter;
+      if (!destroyed && adapter) {
+        fitClearOfChrome(adapter, bounds, {
+          ...chromeGeometryOf(chromeSession.getState()),
+          direction: pageReadingDirection.getSnapshot(),
+        });
+      }
+    },
+    FIT_SETTLE_FRAMES,
+    () => !destroyed,
+  );
 
   const messagesView = (): ActiveMessagesView =>
     messageSource.read(services, messageStore.getState());
@@ -752,6 +770,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     stopEngine?.();
     stopEngine = undefined;
     cancelChromeFrame();
+    settledFit.cancel();
     chrome?.destroy();
     chrome = undefined;
     regionContent?.destroy();
@@ -797,15 +816,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   }
 
   return {
-    fitTo: (bounds) => {
-      const adapter = lastMap?.adapter;
-      if (!destroyed && adapter) {
-        fitClearOfChrome(adapter, bounds, {
-          ...chromeGeometryOf(chromeSession.getState()),
-          direction: pageReadingDirection.getSnapshot(),
-        });
-      }
-    },
+    fitTo: settledFit.fit,
     openPalette: () => {
       if (!destroyed) {
         palette?.open();
