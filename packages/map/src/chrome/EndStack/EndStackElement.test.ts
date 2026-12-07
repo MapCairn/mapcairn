@@ -79,6 +79,15 @@ describe("the private end stack element", () => {
     expect(element.querySelector("[style]:not(section)")).toBeNull();
   });
 
+  it("ends its column with a hidden cue, for the stylesheet to show while there is more below", async () => {
+    await mountStack();
+
+    const cue = screen.getByTestId("end-stack-more");
+    expect(screen.getByTestId("end-stack").lastElementChild).toBe(cue);
+    expect(cue.getAttribute("aria-hidden")).toBe("true");
+    expect(cue.textContent).toBe("");
+  });
+
   it("draws nothing before it is handed its words", async () => {
     const element = await mountElement(
       document.createElement(tags.endStack) as EndStackElement,
@@ -318,12 +327,13 @@ describe("the private end stack element", () => {
       await set(element, { showZoom: true });
       expect(held(made)).toHaveLength(1);
       expect(held(made)[0]?.watched).toEqual([stack(), ...stack().children]);
-      expect(stack().children).toHaveLength(2);
+      // The groups and the cue that ends the column.
+      expect(stack().children).toHaveLength(3);
 
       await set(element, { bearing: 30 });
       expect(held(made)).toHaveLength(1);
       expect(held(made)[0]?.watched).toEqual([stack(), ...stack().children]);
-      expect(stack().children).toHaveLength(3);
+      expect(stack().children).toHaveLength(4);
 
       const watching = made.length;
       await set(element, { bearing: 60, locating: true });
@@ -331,7 +341,7 @@ describe("the private end stack element", () => {
 
       await set(element, { hasLocate: false });
       expect(held(made)[0]?.watched).toEqual([stack(), ...stack().children]);
-      expect(stack().children).toHaveLength(2);
+      expect(stack().children).toHaveLength(3);
     });
 
     it("lets the watch go as it leaves the page, and takes it up on its return", async () => {

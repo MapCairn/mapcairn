@@ -3,6 +3,7 @@
 import { tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
+import { cueClearanceSelectors } from "../moreCue.css";
 
 /**
  * The end stack: compass, main group and zoom group in a column with the
@@ -33,6 +34,7 @@ export const stack = style({
   margin: `calc(-1 * ${tokens.space.xs})`,
   selectors: {
     "&::-webkit-scrollbar": { display: "none" },
+    ...cueClearanceSelectors,
     // With everything in view there is nothing to scroll, and a scroll
     // container would clip the groups' shadows at its box: on a dark theme
     // that shows as a faint band that dims the map beside the controls.

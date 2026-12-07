@@ -8,20 +8,34 @@ import { collapseCredits, setTextSize } from "./support/states";
 
 /*
  * A small phone (320 by 568) at 200 percent text, in English and Afrikaans,
- * where the chrome has the least room: the bar says that it scrolls and its
- * last button, Commands, is reached; the command palette's header, list and
- * footer share the width and height they have; the Map style row breaks no
- * word; the end stack's controls are drawn solid. In Afrikaans at the default
- * text size the Draw toolbar scrolls too, and says so.
+ * where the chrome has the least room: the bar, the end stack and the Draw
+ * toolbar say that they scroll, with a cue that covers no control; the
+ * command palette's header, list and footer share the width and height they
+ * have; the Map style row breaks no word; the end stack's controls are drawn
+ * solid. In Afrikaans at the default text size the Draw toolbar scrolls too,
+ * and says so.
  */
 
 test.use({ reducedMotion: "reduce", fastCredits: true });
 
 const SMALL_PHONE = { width: 320, height: 568 } as const;
+const TALL_PHONE = { width: 390, height: 844 } as const;
+const LANDSCAPE_PHONE = { width: 844, height: 390 } as const;
+const SOFT_KEYBOARD_PHONE = { width: 320, height: 290 } as const;
+const SHORT_DESKTOP = { width: 1280, height: 500 } as const;
 const DESKTOP = { width: 1440, height: 900 } as const;
 
 /** The side of the "more below" cue, in px: the `lg` spacing step. */
 const CUE_PX = 24;
+
+/** How far the cue sits above its scroller's bottom edge, in px: the `xxs` step. */
+const CUE_INSET_PX = 4;
+
+/** The stack's padding, which its box includes and a negative margin cancels, in px: the `xs` step. */
+const STACK_PADDING_PX = 8;
+
+/** What a focus ring takes beyond its control, in px: a 2 px outline 2 px away. */
+const RING_PX = 4;
 
 /** The size of a compact control that stays put as the text grows, in px. */
 const COMPACT_TARGET_PX = 44;
@@ -29,8 +43,8 @@ const COMPACT_TARGET_PX = 44;
 /** A row of the palette's list is at least a control high, which is 96 px at 200%. */
 const ROWS_IN_VIEW_AT_LEAST = 2.5;
 
-/** The line of body text at 200% (15 px twice, at a line height of 1.45), in px. */
-const BODY_LINE_PX = 43.5;
+/** The least opacity of a surface drawn over the map: the surface token is 0.92. */
+const SURFACE_ALPHA_AT_LEAST = 0.9;
 
 /** Opens the map on the small phone at a text size, ready to read. */
 async function openSmall(
@@ -42,6 +56,7 @@ async function openSmall(
   await scriptSearch(page);
   await mapPage.goto();
   await collapseCredits(mapPage);
+  await page.evaluate(() => document.fonts.ready);
   await setTextSize(page, percent);
 }
 
@@ -53,23 +68,116 @@ async function box(locator: Locator) {
   return found;
 }
 
-/** The more-below cue of a scroller sits on the scroller's bottom edge, centred in the surface that holds it. */
-async function expectCueInside(cue: Locator, surface: Locator): Promise<void> {
+/** What a scroller holds and shows, in px. */
+function sizeOf(scroller: Locator) {
+  return scroller.evaluate((element) => ({
+    scrollHeight: element.scrollHeight,
+    clientHeight: element.clientHeight,
+  }));
+}
+
+/**
+ * The cue of a scroller sits on its bottom edge, centred across it, takes no
+ * room, and lets a tap through to what is under it.
+ */
+async function expectCueOn(
+  cue: Locator,
+  scroller: Locator,
+  centredIn: Locator,
+): Promise<void> {
   const cueBox = await box(cue);
-  const surfaceBox = await box(surface);
+  const scrollerBox = await box(scroller);
+  const centreBox = await box(centredIn);
   expect(cueBox.width, "the cue's width").toBeCloseTo(CUE_PX, 0);
   expect(cueBox.height, "the cue's height").toBeCloseTo(CUE_PX, 0);
   expect(
     cueBox.x + cueBox.width / 2,
     "the cue is centred across its surface",
-  ).toBeCloseTo(surfaceBox.x + surfaceBox.width / 2, 0);
-  expect(cueBox.y, "the cue is inside the surface").toBeGreaterThanOrEqual(
-    surfaceBox.y,
-  );
+  ).toBeCloseTo(centreBox.x + centreBox.width / 2, 0);
   expect(
-    cueBox.y + cueBox.height,
-    "the cue is inside the surface",
-  ).toBeLessThanOrEqual(surfaceBox.y + surfaceBox.height);
+    scrollerBox.y + scrollerBox.height - (cueBox.y + cueBox.height),
+    "the cue sits just above the scroller's bottom edge",
+  ).toBeCloseTo(CUE_INSET_PX, 0);
+
+  const shown = await sizeOf(scroller);
+  await cue.evaluate((element) => {
+    element.style.display = "none";
+  });
+  const hidden = await sizeOf(scroller);
+  await cue.evaluate((element) => {
+    element.style.display = "";
+  });
+  expect(shown, "the cue takes no room from the scroller").toEqual(hidden);
+
+  const through = await cue.evaluate(
+    (element, scrollerId) => {
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        rect.x + rect.width / 2,
+        rect.y + rect.height / 2,
+      );
+      const scrolling = document.querySelector(`[data-testid="${scrollerId}"]`);
+      return {
+        isCue: hit === element,
+        inScroller: hit !== null && scrolling?.contains(hit) === true,
+      };
+    },
+    await scroller.getAttribute("data-testid"),
+  );
+  expect(through, "a tap on the cue reaches what is under it").toEqual({
+    isCue: false,
+    inScroller: true,
+  });
+}
+
+/**
+ * Presses Tab from `from` until `target` has focus, then says whether the cue
+ * (when it shows) is clear of the control and its focus ring.
+ */
+async function expectTabbedControlClearOfCue(
+  page: Page,
+  from: Locator,
+  target: Locator,
+  cue: Locator,
+): Promise<void> {
+  await from.focus();
+  for (let press = 0; press < 12; press += 1) {
+    if (
+      await target.evaluate((element) => element === document.activeElement)
+    ) {
+      break;
+    }
+    await page.keyboard.press("Tab");
+  }
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport({ ratio: 1 });
+  if (!(await cue.isVisible())) {
+    return;
+  }
+  const control = await box(target);
+  const cueBox = await box(cue);
+  const ringed = {
+    left: control.x - RING_PX,
+    right: control.x + control.width + RING_PX,
+    top: control.y - RING_PX,
+    bottom: control.y + control.height + RING_PX,
+  };
+  const overlaps =
+    cueBox.x < ringed.right &&
+    cueBox.x + cueBox.width > ringed.left &&
+    cueBox.y < ringed.bottom &&
+    cueBox.y + cueBox.height > ringed.top;
+  expect(overlaps, "the cue covers neither the control nor its ring").toBe(
+    false,
+  );
+}
+
+async function openPalette(page: Page, mapPage: MapPage): Promise<void> {
+  await mapPage.commandsButton.evaluate((button) => {
+    button.scrollIntoView();
+  });
+  await mapPage.commandsButton.click();
+  await expect(page.getByTestId("palette")).toBeVisible();
 }
 
 for (const language of [null, "af"] as const) {
@@ -83,16 +191,13 @@ for (const language of [null, "af"] as const) {
       await openSmall(page, mapPage, 200);
       const scroller = page.getByTestId("tool-bar-scroll");
       const cue = page.getByTestId("tool-bar-more");
-      const holds = await scroller.evaluate((element) => ({
-        scrollHeight: element.scrollHeight,
-        clientHeight: element.clientHeight,
-      }));
+      const holds = await sizeOf(scroller);
       expect(holds.scrollHeight, "all five buttons do not fit").toBeGreaterThan(
         holds.clientHeight,
       );
       await expect(mapPage.commandsButton).not.toBeInViewport({ ratio: 0.5 });
       await expect(cue, "a cue says there is more below").toBeVisible();
-      await expectCueInside(cue, mapPage.toolBar);
+      await expectCueOn(cue, scroller, mapPage.toolBar);
 
       await scroller.evaluate((element) => {
         element.scrollTo({ top: element.scrollHeight });
@@ -101,6 +206,22 @@ for (const language of [null, "af"] as const) {
       await expect(cue, "no cue at the end").toBeHidden();
       await mapPage.commandsButton.click();
       await expect(page.getByTestId("palette")).toBeVisible();
+    });
+
+    test("a control reached by Tab on the bar is clear of the cue and its ring", async ({
+      page,
+      mapPage,
+    }) => {
+      await openSmall(page, mapPage, 200);
+      const cue = page.getByTestId("tool-bar-more");
+      for (const target of [mapPage.settingsButton, mapPage.commandsButton]) {
+        await expectTabbedControlClearOfCue(
+          page,
+          mapPage.mapOptionsButton,
+          target,
+          cue,
+        );
+      }
     });
 
     test("the bar has no cue where all of it shows, at the default text size", async ({
@@ -112,67 +233,62 @@ for (const language of [null, "af"] as const) {
       await expect(page.getByTestId("tool-bar-more")).toBeHidden();
     });
 
-    test("the palette's title and Close share the header at 200% text", async ({
-      page,
-      mapPage,
-    }) => {
-      await openSmall(page, mapPage, 200);
-      await mapPage.commandsButton.evaluate((button) => {
-        button.scrollIntoView();
+    for (const percent of [100, 200]) {
+      test(`the palette's title and Close share the header at ${percent}% text`, async ({
+        page,
+        mapPage,
+      }) => {
+        await openSmall(page, mapPage, percent);
+        await openPalette(page, mapPage);
+        const edges = await page.getByTestId("palette").evaluate((element) => {
+          const heading = element.querySelector("h2");
+          const close = element.querySelector('[data-testid="palette-close"]');
+          const panel = heading?.parentElement;
+          if (!(heading && close && panel)) {
+            throw new Error("The palette's header is not drawn.");
+          }
+          const words = document.createRange();
+          words.selectNodeContents(heading);
+          const wordsBox = words.getBoundingClientRect();
+          return {
+            titleLines: new Set(
+              [...words.getClientRects()].map((rect) => Math.round(rect.top)),
+            ).size,
+            closeWidth: close.getBoundingClientRect().width,
+            titleLeft: wordsBox.left,
+            titleRight: wordsBox.right,
+            panelLeft: panel.getBoundingClientRect().left,
+            closeLeft: close.getBoundingClientRect().left,
+            closeRight: close.getBoundingClientRect().right,
+            panelRight: panel.getBoundingClientRect().right,
+          };
+        });
+        expect(edges.titleLines, "the title is one line").toBe(1);
+        expect(edges.closeWidth, "Close stays the compact size").toBeCloseTo(
+          COMPACT_TARGET_PX,
+          0,
+        );
+        expect(
+          edges.titleLeft,
+          "the title does not run out of the panel",
+        ).toBeGreaterThanOrEqual(edges.panelLeft);
+        expect(
+          edges.titleRight,
+          "the title ends before Close",
+        ).toBeLessThanOrEqual(edges.closeLeft);
+        expect(
+          edges.closeRight,
+          "Close is inside the panel",
+        ).toBeLessThanOrEqual(edges.panelRight);
       });
-      await mapPage.commandsButton.click();
-      const dialog = page.getByTestId("palette");
-      await expect(dialog).toBeVisible();
-      const edges = await dialog.evaluate((element) => {
-        const heading = element.querySelector("h2");
-        const close = element.querySelector('[data-testid="palette-close"]');
-        const panel = heading?.parentElement;
-        if (!(heading && close && panel)) {
-          throw new Error("The palette's header is not drawn.");
-        }
-        const words = document.createRange();
-        words.selectNodeContents(heading);
-        return {
-          titleLines: new Set(
-            [...words.getClientRects()].map((rect) => Math.round(rect.top)),
-          ).size,
-          closeWidth: close.getBoundingClientRect().width,
-          titleRight: words.getBoundingClientRect().right,
-          titleLeft: words.getBoundingClientRect().left,
-          panelLeft: panel.getBoundingClientRect().left,
-          closeLeft: close.getBoundingClientRect().left,
-          closeRight: close.getBoundingClientRect().right,
-          panelRight: panel.getBoundingClientRect().right,
-        };
-      });
-      expect(edges.titleLines, "the title is one line").toBe(1);
-      expect(edges.closeWidth, "Close stays the compact size").toBeCloseTo(
-        COMPACT_TARGET_PX,
-        0,
-      );
-      expect(
-        edges.titleLeft,
-        "the title starts inside the panel",
-      ).toBeGreaterThanOrEqual(edges.panelLeft);
-      expect(
-        edges.titleRight,
-        "the title ends before Close",
-      ).toBeLessThanOrEqual(edges.closeLeft);
-      expect(edges.closeRight, "Close is inside the panel").toBeLessThanOrEqual(
-        edges.panelRight,
-      );
-    });
+    }
 
     test("the palette gives its list the room, with no shortcut footer, at 200% text", async ({
       page,
       mapPage,
     }) => {
       await openSmall(page, mapPage, 200);
-      await mapPage.commandsButton.evaluate((button) => {
-        button.scrollIntoView();
-      });
-      await mapPage.commandsButton.click();
-      await expect(page.getByTestId("palette")).toBeVisible();
+      await openPalette(page, mapPage);
       await expect(page.getByTestId("palette-footer")).toBeHidden();
       const list = await box(page.getByTestId("palette-list"));
       const row = await box(page.getByTestId("palette-option").first());
@@ -181,47 +297,81 @@ for (const language of [null, "af"] as const) {
       );
     });
 
-    test("the Map style row keeps its label on one line and breaks no word at 200% text", async ({
+    test("the palette's list still shows a row when the soft keyboard leaves 290 px", async ({
+      page,
+      mapPage,
+    }) => {
+      await openSmall(page, mapPage, 100);
+      await openPalette(page, mapPage);
+      await page.setViewportSize(SOFT_KEYBOARD_PHONE);
+      const list = await box(page.getByTestId("palette-list"));
+      const row = await box(page.getByTestId("palette-option").first());
+      expect(list.height, "a whole row of the list is in view").toBeGreaterThan(
+        row.height,
+      );
+      const panel = await box(page.getByTestId("palette-input"));
+      expect(
+        panel.y + panel.height,
+        "the field is on the screen",
+      ).toBeLessThanOrEqual(SOFT_KEYBOARD_PHONE.height);
+    });
+
+    test("the Map style row puts the basemap under its name and breaks no word at 200% text", async ({
       page,
       mapPage,
     }) => {
       await openSmall(page, mapPage, 200);
       await mapPage.openMapOptions();
       await mapPage.chooseBasemap("Liberty");
-      const lines = await mapPage.mapStyleToggle.evaluate((summary) => {
-        const spans = summary.querySelectorAll("span > span");
-        const linesOf = (element: Element) => {
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          const tops = new Set(
-            [...range.getClientRects()].map((rect) => Math.round(rect.top)),
+      const measured = await page
+        .getByTestId("map-style-toggle")
+        .evaluate((summary) => {
+          const part = (id: string) => {
+            const element = summary.querySelector(`[data-testid="${id}"]`);
+            if (element === null) {
+              throw new Error(`No ${id} in the Map style row.`);
+            }
+            return element;
+          };
+          const linesOf = (element: Element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return new Set(
+              [...range.getClientRects()].map((rect) => Math.round(rect.top)),
+            ).size;
+          };
+          const label = part("map-style-label");
+          const value = part("map-style-value");
+          const caret = summary.querySelector("svg");
+          const row = summary.getBoundingClientRect();
+          const rects = [label, value, caret].map((element) =>
+            element?.getBoundingClientRect(),
           );
-          return tops.size;
-        };
-        const [label, value] = spans;
-        if (!(label && value)) {
-          throw new Error("The Map style row is not drawn.");
-        }
-        return {
-          label: linesOf(label),
-          value: linesOf(value),
-          valueHeight: value.getBoundingClientRect().height,
-          summaryRight: summary.getBoundingClientRect().right,
-          caretRight: summary.querySelector("svg")?.getBoundingClientRect()
-            .right,
-        };
-      });
-      expect(lines.label, "the label's lines").toBe(1);
-      expect(lines.value, "the value's lines").toBe(1);
-      expect(lines.valueHeight, "the value is one line high").toBeLessThan(
-        BODY_LINE_PX * 1.5,
-      );
-      expect(lines.caretRight).toBeLessThanOrEqual(lines.summaryRight);
+          return {
+            labelLines: linesOf(label),
+            valueLines: linesOf(value),
+            valueTop: value.getBoundingClientRect().top,
+            labelBottom: label.getBoundingClientRect().bottom,
+            overflowing: rects.filter(
+              (rect) =>
+                rect === undefined ||
+                rect.left < row.left ||
+                rect.right > row.right,
+            ).length,
+          };
+        });
+      expect(measured.labelLines, "the label's lines").toBe(1);
+      expect(measured.valueLines, "the basemap's lines").toBe(1);
+      expect(
+        measured.valueTop,
+        "the basemap is under the name, not beside it",
+      ).toBeGreaterThanOrEqual(measured.labelBottom);
+      expect(measured.overflowing, "boxes outside the row").toBe(0);
     });
   });
 }
 
-test("the palette keeps its shortcut footer on a desktop screen", async ({
+test("the palette keeps its shortcut footer on a desktop screen and drops it on a short one", async ({
   page,
   mapPage,
   isMobile,
@@ -231,70 +381,163 @@ test("the palette keeps its shortcut footer on a desktop screen", async ({
   await mapPage.goto();
   await mapPage.commandsButton.click();
   await expect(page.getByTestId("palette-footer")).toBeVisible();
+  await page.setViewportSize(SHORT_DESKTOP);
+  await expect(page.getByTestId("palette-footer")).toBeHidden();
 });
 
-test("the end stack's controls are solid while it scrolls, with a sheet open at 200% text", async ({
+test("the end stack says it scrolls, and draws its controls solid, with a sheet open at 200% text", async ({
   page,
   mapPage,
 }) => {
   await openSmall(page, mapPage, 200);
-  await mapPage.openLayers();
   const stack = page.getByTestId("end-stack");
+  const surfaceOf = () =>
+    mapPage.locateButton.evaluate((button) => {
+      const alphaOf = (colour: string) => {
+        const match =
+          colour.match(/\/\s*([\d.]+)\s*\)$/) ??
+          colour.match(/,\s*([\d.]+)\)$/);
+        return match === null ? 1 : Number(match[1]);
+      };
+      const rows: {
+        opacity: string;
+        backdrop: string;
+        mask: string;
+        alpha: number;
+      }[] = [];
+      for (
+        let node: Element | null = button;
+        node !== null;
+        node = node.parentElement
+      ) {
+        const style = getComputedStyle(node);
+        rows.push({
+          opacity: style.opacity,
+          backdrop: style.backdropFilter,
+          mask: style.maskImage,
+          alpha: alphaOf(style.backgroundColor),
+        });
+      }
+      return rows;
+    });
+  const atRest = await surfaceOf();
+  await mapPage.openLayers();
   await expect(stack, "the stack is cut short").not.toHaveAttribute(
     "data-scroll-more",
     "none",
   );
-  const masks = await mapPage.locateButton.evaluate((button) => {
-    const found: string[] = [];
-    for (
-      let node: Element | null = button;
-      node !== null;
-      node = node.parentElement
-    ) {
-      const style = getComputedStyle(node);
-      if (style.maskImage !== "none" || style.webkitMaskImage !== "none") {
-        found.push(node.tagName);
-      }
-    }
-    return found;
-  });
-  expect(masks, "no ancestor of Locate me fades it out").toEqual([]);
+  const withSheet = await surfaceOf();
+  expect(withSheet, "Locate me is drawn as it is at rest").toEqual(atRest);
+  expect(
+    withSheet.every((row) => row.opacity === "1" && row.mask === "none"),
+    "no ancestor fades it",
+  ).toBe(true);
+  expect(
+    Math.max(...withSheet.map((row) => row.alpha)),
+    "its surface is the opaque token",
+  ).toBeGreaterThanOrEqual(SURFACE_ALPHA_AT_LEAST);
+
+  const cue = page.getByTestId("end-stack-more");
+  await expect(cue, "a cue says there is more below").toBeVisible();
+  const cueBox = await box(cue);
+  const stackBox = await box(stack);
+  expect(cueBox.x, "the cue is inside the stack").toBeGreaterThanOrEqual(
+    stackBox.x,
+  );
+  expect(cueBox.x + cueBox.width).toBeLessThanOrEqual(
+    stackBox.x + stackBox.width,
+  );
+  expect(
+    stackBox.y + stackBox.height - (cueBox.y + cueBox.height),
+    "the cue sits just above the stack's bottom edge, inside its padding",
+  ).toBeCloseTo(CUE_INSET_PX + STACK_PADDING_PX, 0);
 });
 
-test.describe("Afrikaans at the default text size", () => {
-  test.use({ language: "af" });
+test("the cue's chevron is drawn in a system colour in forced colours", async ({
+  page,
+  mapPage,
+}) => {
+  await openSmall(page, mapPage, 200);
+  await page.emulateMedia({ forcedColors: "active" });
+  const chevron = await page.getByTestId("tool-bar-more").evaluate((cue) => {
+    const style = getComputedStyle(cue, "::after");
+    return {
+      width: style.borderBottomWidth,
+      colour: style.borderBottomColor,
+      background: getComputedStyle(cue).backgroundColor,
+    };
+  });
+  expect(chevron.width, "the stroke is drawn").toBe("2px");
+  expect(chevron.colour, "the stroke is not transparent").not.toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(
+    chevron.colour,
+    "the stroke differs from the cue's background",
+  ).not.toBe(chevron.background);
+});
 
-  test("the Draw toolbar says it scrolls, and Add point is reached and not covered", async ({
+test.describe("the Draw toolbar", () => {
+  test.describe("in Afrikaans at the default text size", () => {
+    test.use({ language: "af" });
+
+    test("says it scrolls, and Add point and the last control are reached and not covered", async ({
+      page,
+      mapPage,
+    }) => {
+      await openSmall(page, mapPage, 100);
+      await mapPage.startDrawing();
+      const scroller = page.getByTestId("draw-toolbar-scroll");
+      const cue = page.getByTestId("draw-toolbar-more");
+      const holds = await sizeOf(scroller);
+      expect(holds.scrollHeight, "the controls do not all fit").toBeGreaterThan(
+        holds.clientHeight,
+      );
+      await expect(cue, "a cue says there is more below").toBeVisible();
+      await expectCueOn(cue, scroller, mapPage.drawToolbar);
+
+      await expectTabbedControlClearOfCue(
+        page,
+        mapPage.drawAddPoint,
+        mapPage.drawRemove,
+        cue,
+      );
+      await scroller.evaluate((element) => {
+        element.scrollTo({ top: element.scrollHeight });
+      });
+      await expect(cue, "no cue at the end").toBeHidden();
+      await expect(mapPage.drawAddPoint).toBeInViewport({ ratio: 1 });
+    });
+  });
+
+  test("has no cue where its controls all fit, on a tall phone at the default text size", async ({
     page,
     mapPage,
   }) => {
-    await openSmall(page, mapPage, 100);
+    await page.setViewportSize(TALL_PHONE);
+    await mapPage.goto();
+    await collapseCredits(mapPage);
     await mapPage.startDrawing();
-    const scroller = page.getByTestId("draw-toolbar-scroll");
-    const cue = page.getByTestId("draw-toolbar-more");
-    const holds = await scroller.evaluate((element) => ({
-      scrollHeight: element.scrollHeight,
-      clientHeight: element.clientHeight,
-    }));
+    const holds = await sizeOf(page.getByTestId("draw-toolbar-scroll"));
+    expect(holds.scrollHeight, "the controls fit").toBeLessThanOrEqual(
+      holds.clientHeight,
+    );
+    await expect(page.getByTestId("draw-toolbar-more")).toBeHidden();
+  });
+
+  test("has no cue beside its footer on a landscape phone at 200% text", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.setViewportSize(LANDSCAPE_PHONE);
+    await mapPage.goto();
+    await collapseCredits(mapPage);
+    await setTextSize(page, 200);
+    await mapPage.startDrawing();
+    const holds = await sizeOf(page.getByTestId("draw-toolbar-scroll"));
     expect(holds.scrollHeight, "the controls do not all fit").toBeGreaterThan(
       holds.clientHeight,
     );
-    await expect(cue, "a cue says there is more below").toBeVisible();
-    await expectCueInside(cue, mapPage.drawToolbar);
-
-    await scroller.evaluate((element) => {
-      element.scrollTo({ top: element.scrollHeight });
-    });
-    await expect(cue, "no cue at the end").toBeHidden();
-    await expect(mapPage.drawAddPoint).toBeInViewport({ ratio: 1 });
-    const covered = await mapPage.drawAddPoint.evaluate((button) => {
-      const rect = button.getBoundingClientRect();
-      const hit = document.elementFromPoint(
-        (rect.left + rect.right) / 2,
-        (rect.top + rect.bottom) / 2,
-      );
-      return !(hit && button.contains(hit));
-    });
-    expect(covered, "Add point is under nothing").toBe(false);
+    await expect(page.getByTestId("draw-toolbar-more")).toBeHidden();
   });
 });

@@ -4,7 +4,7 @@ import { tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { BOTTOM_ROW_MAX_SCREEN_SHARE_CSS } from "../../chrome/bottomRowCap";
 import { roomForRestOfChrome } from "../../chrome/bottomRowCap.css";
-import { moreCue } from "../../chrome/moreCue.css";
+import { cueClearanceSelectors, moreCue } from "../../chrome/moreCue.css";
 import { scrollFade } from "../../chrome/scrollFade.css";
 import { fixedCompactTarget, fixedTarget } from "../../ui/fixedTarget";
 
@@ -100,6 +100,17 @@ export const scroller = style([
     scrollbarWidth: "none",
     selectors: {
       "&::-webkit-scrollbar": { display: "none" },
+      ...cueClearanceSelectors,
+    },
+    "@media": {
+      // Beside the footer there is no cue, so nothing needs clearing.
+      [landscape]: {
+        selectors: {
+          '&[data-scroll-more="below"], &[data-scroll-more="both"]': {
+            scrollPaddingBlockEnd: tokens.space.md,
+          },
+        },
+      },
     },
   },
 ]);

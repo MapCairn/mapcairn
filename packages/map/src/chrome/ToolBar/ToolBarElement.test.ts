@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
 import { surface } from "../../ui/Surface/Surface.css";
-import { moreCue } from "../moreCue.css";
 import * as styles from "./ToolBar.css";
 import type { ToolBarElement } from "./ToolBarElement";
 import type { toolBarContent } from "./toolBarContent";
@@ -88,7 +87,6 @@ describe("the private tool bar element", () => {
     expect(scroller.nextElementSibling).toBe(cue);
     expect(cue.getAttribute("aria-hidden")).toBe("true");
     expect(cue.textContent).toBe("");
-    expect(cue.className).toBe(moreCue);
   });
 
   it("draws nothing before it is handed its words, and nothing while no tool is offered", async () => {

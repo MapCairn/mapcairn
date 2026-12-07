@@ -13,12 +13,7 @@ import { TRASH_ICON, X_ICON } from "../../lit/icons.generated";
 import { mirroredInRtl } from "../../ui/Icon/Icon.css";
 import { iconButton } from "../../ui/IconButton/IconButton.css";
 import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
-import {
-  iconTarget,
-  joiner,
-  moreCueBelow,
-  primaryLabel,
-} from "./DrawToolbar.css";
+import { iconTarget, joiner, primaryLabel } from "./DrawToolbar.css";
 import type { DrawToolbarElement } from "./DrawToolbarElement";
 import { type DrawGroupKind, drawToolbarContent } from "./drawToolbarContent";
 
@@ -251,7 +246,6 @@ describe("the private draw toolbar element", () => {
       );
       expect(cue.getAttribute("aria-hidden")).toBe("true");
       expect(cue.textContent).toBe("");
-      expect(cue.className).toBe(moreCueBelow);
     });
 
     it("puts the readout and the Shapes button first, above the shape switch", async () => {
