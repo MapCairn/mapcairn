@@ -182,7 +182,6 @@ const drawing = {
   draft: null,
   selected: null,
   selection: null,
-  shapes: [],
   status: "Nothing drawn yet",
   measure: "",
   issueMessage: "",

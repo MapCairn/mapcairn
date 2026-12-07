@@ -44,7 +44,7 @@ export const nativeSelect = style([
 /** The box a select and its caret share, as one grid cell, so the caret lies over the select's end. */
 export const nativeSelectField = style({ display: "grid" });
 
-/** The caret over the end of a select. It takes no press, so a tap lands on the select. */
+/** The caret over the end of a select. It takes no press, so a tap lands on the select, and it dims with a disabled select. */
 export const nativeSelectCaret = style({
   gridArea: "1 / 1",
   justifySelf: "end",
@@ -52,4 +52,7 @@ export const nativeSelectCaret = style({
   marginInlineEnd: tokens.space.sm,
   pointerEvents: "none",
   color: tokens.color.text,
+  selectors: {
+    [`${nativeSelectField}:has(select:disabled) &`]: { opacity: 0.5 },
+  },
 });

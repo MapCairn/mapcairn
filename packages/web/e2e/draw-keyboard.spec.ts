@@ -61,8 +61,12 @@ test.describe("drawing with the keyboard alone", () => {
     await expect(mapPage.drawPrimary).toHaveText("Finish");
     await page.keyboard.press("Enter");
     await expect(mapPage.drawStatus).toHaveText("Line 1");
-    await expect(mapPage.drawMeasure).toContainText(/m$/);
+    // A line whose points stacked would measure "0 m".
+    await expect(mapPage.drawMeasure).toContainText(/[1-9].* m$/);
     await expect(mapPage.drawPrimary).toHaveText("Done");
+    await expect
+      .poll(() => mapPage.announcements())
+      .toContainEqual(expect.stringMatching(/^Line 1 finished\. Length /));
   });
 
   test("places the corners of an area with Space on the map and finishes it with Enter", async ({
@@ -88,11 +92,11 @@ test.describe("drawing with the keyboard alone", () => {
     await expect(mapPage.drawStatus).toHaveText("Area 1, 3 points");
     await page.keyboard.press("Enter");
     await expect(mapPage.drawStatus).toHaveText("Area 1");
-    await expect(mapPage.drawMeasure).toContainText(/ha|m²/);
+    await expect(mapPage.drawMeasure).toContainText(/[1-9].*(ha|m²)/);
     await expect(mapPage.drawPrimary).toHaveText("Done");
   });
 
-  test("shows the instruction to add points only while it applies", async ({
+  test("shows the instruction that applies: add points, none beside a finished shape's controls, then how to start the next", async ({
     page,
     mapPage,
   }) => {
@@ -111,11 +115,36 @@ test.describe("drawing with the keyboard alone", () => {
 
     await page.keyboard.press("Enter");
     await expect(mapPage.drawStatus).toHaveText("Line 1");
+    await expect(mapPage.drawSelectedGroup).toBeVisible();
     await expect(hint).toHaveCount(0);
 
+    // Nothing is selected now, and the next tap or Space starts another line.
     await page.keyboard.press("Escape");
     await expect(mapPage.drawSelectedGroup).toHaveCount(0);
-    await expect(mapPage.drawToolbar).toBeVisible();
-    await expect(hint).toHaveCount(0);
+    await expect(hint).toBeVisible();
+  });
+
+  test("says how to move a point once one is placed", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto(START);
+    await openDrawWithKeyboard(page, mapPage);
+    for (const kind of ["Area", "Circle", "Point"]) {
+      await page.keyboard.press("ArrowRight");
+      await expect(
+        mapPage.drawToolbar.getByRole("radio", { name: kind }),
+      ).toBeFocused();
+    }
+    await page.keyboard.press("Space");
+    await mapPage.focusMap();
+    await page.keyboard.press("Space");
+    await expect(mapPage.drawStatus).toHaveText("Point 1");
+    await expect(
+      mapPage.drawToolbar.getByText(/Drag a point, or use the arrow keys/),
+    ).toBeVisible();
+    await expect(
+      mapPage.drawToolbar.getByText(/Tap the map to place a point/),
+    ).toHaveCount(0);
   });
 });
