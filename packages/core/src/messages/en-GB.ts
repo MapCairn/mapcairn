@@ -305,7 +305,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "No shapes imported. The first position is outside the world as latitude, longitude, but it fits as longitude, latitude.",
   "common.itemCount": "{count} item|{count} items",
   "settings.language.label": "Language",
-  "settings.language.autoNamed": "{language} (automatic)",
+  "settings.language.autoNamed": "{language} (auto)",
   "settings.language.changed": "Language: {language}",
   "settings.language.loadFailed": "{language} could not be loaded.",
   "settings.language.tryAgain": "Try again",

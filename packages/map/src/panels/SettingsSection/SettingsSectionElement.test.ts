@@ -384,7 +384,7 @@ describe("the private settings element", () => {
         within(select)
           .getAllByRole("option")
           .map((item) => item.textContent),
-      ).toEqual(["English (automatic)", "English", "Afrikaans"]);
+      ).toEqual(["English (auto)", "English", "Afrikaans"]);
     });
 
     it("is drawn like the other native selects, with its own caret", async () => {

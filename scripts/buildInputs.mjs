@@ -26,6 +26,7 @@ export const BUILD_SCRIPTS = [
   "scripts/icons.mjs",
   "scripts/sdkPackages.mjs",
   "scripts/shareDeclarations.mjs",
+  "scripts/sourceMapUrl.mjs",
 ];
 
 /**

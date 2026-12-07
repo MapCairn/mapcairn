@@ -5,6 +5,7 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   utimesSync,
@@ -27,6 +28,11 @@ import {
   nameMainEntry,
   shareMainDeclarations,
 } from "./shareDeclarations.mjs";
+import {
+  sourcePathOf,
+  sourcePrefixOf,
+  withSourceRoot,
+} from "./sourceMapUrl.mjs";
 
 /** The stamp `buildSdk.mjs` compares with the sources and the build scripts, written last. */
 export const STAMP_FILE = ".built";
@@ -177,6 +183,12 @@ async function buildJavaScript(folder, entries, stylesheet) {
       rolldownOptions: {
         external: isExternal,
         output: {
+          // The tarball holds no source text: a map names each source by its
+          // path in the package, and the `sourceRoot` set below points at the
+          // repository at the version's tag (`sourceMapUrl.mjs`).
+          sourcemapExcludeSources: true,
+          sourcemapPathTransform: (source, mapPath) =>
+            sourcePathOf(folder, mapPath, source),
           preserveModules: true,
           preserveModulesRoot: "src",
           // vanilla-extract's plugin compiles every `*.css.js` file it meets, so
@@ -188,6 +200,23 @@ async function buildJavaScript(folder, entries, stylesheet) {
       },
     },
   });
+}
+
+/**
+ * Sets the `sourceRoot` of every source map under a folder.
+ *
+ * @param {string} folder The folder to read, recursively.
+ * @param {string} root What `sourcePrefixOf` returns.
+ */
+function setSourceRoots(folder, root) {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    const file = path.join(folder, entry.name);
+    if (entry.isDirectory()) {
+      setSourceRoots(file, root);
+    } else if (entry.name.endsWith(".js.map")) {
+      writeFileSync(file, withSourceRoot(readFileSync(file, "utf8"), root));
+    }
+  }
 }
 
 /**
@@ -386,6 +415,7 @@ export async function buildPackage(folder) {
   buildIcons(folder, NOTICES_FILE);
 
   await buildJavaScript(folder, entries, handWritten ? undefined : stylesheet);
+  setSourceRoots(dist, sourcePrefixOf(manifest));
   if (stylesheet !== undefined) {
     // A stylesheet has no types, and a project that checks side-effect imports
     // (`noUncheckedSideEffectImports`) fails on an import it cannot resolve.

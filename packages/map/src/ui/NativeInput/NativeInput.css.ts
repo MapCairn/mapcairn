@@ -38,6 +38,7 @@ export const nativeSelect = style([
     gridArea: "1 / 1",
     width: "100%",
     paddingInlineEnd: CARET_ROOM,
+    textOverflow: "ellipsis",
   },
 ]);
 

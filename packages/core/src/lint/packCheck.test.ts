@@ -74,14 +74,19 @@ function listing(files: readonly string[], size = 1000) {
   };
 }
 
+/** The address the example manifest's source maps point at. */
+const SOURCE_PREFIX =
+  "https://raw.githubusercontent.com/MapCairn/mapcairn/v0.0.0/packages/example/";
+
 /** A source map the build could have written for `dist/index.js`. */
 function sourceMap(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({
     version: 3,
     file: "index.js",
-    sources: ["../src/index.ts"],
-    sourcesContent: ["export {};"],
-    mappings: "",
+    names: [],
+    sourceRoot: SOURCE_PREFIX,
+    sources: ["src/index.ts"],
+    mappings: "AAAA",
     ...overrides,
   });
 }
@@ -552,27 +557,60 @@ describe("source maps", () => {
     "dist/index.js.map": sourceMap(overrides),
   });
 
-  it("accepts relative sources that resolve into the package's src", () => {
+  it("accepts paths inside the package's src under the repository's address at its version's tag", () => {
     expect(problems(GOOD_FILES, {}, 1000, map({}))).toEqual([]);
-    expect(
-      problems(
-        GOOD_FILES,
-        {},
-        1000,
-        map({ sourceRoot: "../", sources: ["src/index.ts"] }),
-      ),
-    ).toEqual([]);
   });
 
   it.each([
-    ["an absolute sourceRoot", { sourceRoot: "/home/ci/work/" }],
-    ["a Windows sourceRoot", { sourceRoot: "C:\\work\\" }],
+    ["a non-empty sourcesContent", { sourcesContent: ["export {};"] }],
+    ["a sourcesContent of text", { sourcesContent: ["a", "b"] }],
+  ])(
+    "fails on %s, since the tarball carries no source text",
+    (_name, overrides) => {
+      const found = problems(GOOD_FILES, {}, 1000, map(overrides));
+      expect(found.join("\n")).toContain("sourcesContent");
+    },
+  );
+
+  it("accepts an empty or null sourcesContent", () => {
+    expect(
+      problems(GOOD_FILES, {}, 1000, map({ sourcesContent: [null] })),
+    ).toEqual([]);
+    expect(problems(GOOD_FILES, {}, 1000, map({ sourcesContent: [] }))).toEqual(
+      [],
+    );
+  });
+
+  it.each([
+    ["no mappings", { mappings: undefined }],
+    ["empty mappings", { mappings: "" }],
+  ])("fails on %s", (_name, overrides) => {
+    expect(problems(GOOD_FILES, {}, 1000, map(overrides)).join("\n")).toContain(
+      "no mappings",
+    );
+  });
+
+  it.each([
+    ["another version's tag", SOURCE_PREFIX.replace("v0.0.0", "v0.0.1")],
+    ["no sourceRoot", undefined],
+    ["a path on one machine", "/home/ci/work/"],
+  ])(
+    "fails on %s as the sourceRoot, naming the one it needs",
+    (_name, root) => {
+      expect(
+        problems(GOOD_FILES, {}, 1000, map({ sourceRoot: root })).join("\n"),
+      ).toContain(SOURCE_PREFIX);
+    },
+  );
+
+  it.each([
     ["an absolute source", { sources: ["/home/ci/work/src/index.ts"] }],
     ["a Windows source", { sources: ["C:\\work\\src\\index.ts"] }],
-    ["a file URL", { sources: ["file:///work/src/index.ts"] }],
-    ["a source outside src", { sources: ["../package.json"] }],
-    ["a source above the package", { sources: ["../../../../etc/passwd"] }],
-    ["a source in node_modules", { sources: ["../node_modules/x/index.js"] }],
+    ["a URL source", { sources: ["https://example.com/src/index.ts"] }],
+    ["a source outside src", { sources: ["package.json"] }],
+    ["a source above the package", { sources: ["../../etc/passwd"] }],
+    ["a source in node_modules", { sources: ["src/../node_modules/x/a.js"] }],
+    ["a source that is not text", { sources: [7] }],
   ])("fails on %s", (_name, overrides) => {
     const found = problems(GOOD_FILES, {}, 1000, map(overrides));
     expect(found.length).toBeGreaterThan(0);
@@ -671,7 +709,9 @@ describe("files the build did not make", () => {
       1000,
       {
         "dist/index.js.map": sourceMap(),
-        "dist/secret.js.map": sourceMap({ sources: ["../src/secret.ts"] }),
+        "dist/secret.js.map": sourceMap({
+          sources: [`${SOURCE_PREFIX}src/secret.ts`],
+        }),
       },
       (source) => source !== "src/secret.ts",
     );
@@ -758,6 +798,11 @@ const BUNDLE_FILES = [
   "dist/browser-rolldown-runtime-AbC123.js",
 ];
 
+/** The source map of `dist/index.js` for the bundle manifest, whose package is the umbrella. */
+function umbrellaSourceMap(): string {
+  return sourceMap({ sourceRoot: SOURCE_PREFIX.replace("example", "sdk") });
+}
+
 function bundleProblems(
   files: readonly string[] = BUNDLE_FILES,
   options: {
@@ -778,7 +823,7 @@ function bundleProblems(
         return undefined;
       }
       return file === "dist/index.js.map"
-        ? sourceMap()
+        ? umbrellaSourceMap()
         : (contents[file] ?? "x");
     },
     sourceExists: () => true,
@@ -931,7 +976,7 @@ describe("bundleHeadroomWarning", () => {
       ceiling: 5000,
       bundleCeiling: measured + 1,
       readFile: (file: string) =>
-        file === "dist/index.js.map" ? sourceMap() : "x",
+        file === "dist/index.js.map" ? umbrellaSourceMap() : "x",
       sourceExists: () => true,
       warnings,
     });

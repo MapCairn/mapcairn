@@ -24,6 +24,7 @@ import {
   UNREADABLE_SCRIPT,
 } from "../noReact.mjs";
 import { SDK_PACKAGES, SOURCE_CONDITION } from "../sdkPackages.mjs";
+import { sourcePrefixOf } from "../sourceMapUrl.mjs";
 import { parsePackListing, runNpm } from "./npm.mjs";
 import { packPackage } from "./packPackage.mjs";
 
@@ -306,18 +307,22 @@ const EMPTY_STYLES_MODULE = /^\s*\/\* empty css\s*\*\/\s*$/;
  */
 const UNMAPPED_SCRIPT_FOLDER = "dist/_virtual/";
 
-/** A path that names a place on one machine: a rooted path, a drive or a URL. */
-const MACHINE_PATH = /^(?:[/\\]|[A-Za-z]:|[A-Za-z][A-Za-z0-9+.-]*:\/\/)/;
-
 /**
- * What is wrong with a source map, and the files it names.
+ * What is wrong with a source map, and the files it names. A map holds the
+ * `mappings`, `sources` that are paths inside the package's `src`, a
+ * `sourceRoot` that is the package's folder in the repository at the tag of its
+ * version (`sourcePrefixOf`), and no source text: the text is left out so the
+ * tarball stays small, and a root that is an address, unlike a relative path to
+ * a file the tarball lacks, is not read from disk by a bundler's source map
+ * loader.
  *
  * @param {string} file The map's path in the tarball, such as `dist/a/b.js.map`.
  * @param {string | undefined} text The map's text, `undefined` when unreadable.
+ * @param {string} prefix What `sourcePrefixOf` gives for the package.
  * @returns {{ problems: string[], sources: string[] }} The sources are paths
  *   relative to the package that resolve into its `src`.
  */
-export function checkSourceMap(file, text) {
+export function checkSourceMap(file, text, prefix) {
   /** @type {string[]} */
   const problems = [];
   /** @type {string[]} */
@@ -328,33 +333,39 @@ export function checkSourceMap(file, text) {
   } catch {
     return { problems: [`${file}: not a readable source map`], sources };
   }
-  const root = typeof map.sourceRoot === "string" ? map.sourceRoot : "";
+  if (map.sourceRoot !== prefix) {
+    problems.push(
+      `${file}: sourceRoot must be ${prefix}, found ${JSON.stringify(map.sourceRoot)}`,
+    );
+  }
   const isArray = Array.isArray(map.sources);
   if (!isArray || (map.sources.length === 0 && !STYLES_MAP.test(file))) {
     problems.push(`${file}: has no sources`);
   }
-  if (MACHINE_PATH.test(root)) {
-    problems.push(`${file}: sourceRoot "${root}" names a place on one machine`);
+  if (
+    !(
+      STYLES_MAP.test(file) ||
+      (typeof map.mappings === "string" && map.mappings !== "")
+    )
+  ) {
+    problems.push(`${file}: has no mappings`);
   }
-  for (const source of Array.isArray(map.sources) ? map.sources : []) {
-    if (typeof source !== "string" || MACHINE_PATH.test(source)) {
-      problems.push(
-        `${file}: source ${JSON.stringify(source)} names a place on one machine`,
-      );
-      continue;
-    }
-    const resolved = path.posix.normalize(
-      path.posix.join(
-        path.posix.dirname(file),
-        root.replaceAll("\\", "/"),
-        source.replaceAll("\\", "/"),
-      ),
+  if (
+    Array.isArray(map.sourcesContent) &&
+    map.sourcesContent.some((content) => content)
+  ) {
+    problems.push(
+      `${file}: carries its source text in sourcesContent, which the tarball leaves out (sourcemapExcludeSources)`,
     );
-    if (resolved.startsWith("src/") && !resolved.split("/").includes("..")) {
-      sources.push(resolved);
+  }
+  for (const source of isArray ? map.sources : []) {
+    const inside =
+      typeof source === "string" ? path.posix.normalize(source) : "";
+    if (inside.startsWith("src/") && !inside.split("/").includes("..")) {
+      sources.push(inside);
     } else {
       problems.push(
-        `${file}: source "${source}" resolves to ${resolved}, outside the package's src`,
+        `${file}: source ${JSON.stringify(source)} is not a path inside the package's src`,
       );
     }
   }
@@ -420,10 +431,18 @@ function isBundleFile(file, bundle) {
  *   readFile: (file: string) => string | undefined,
  *   sourceExists: (source: string) => boolean,
  *   bundle?: { entries: string[] },
+ *   prefix: string,
  * }} input
  * @returns {string[]}
  */
-function sourceMapProblems({ file, present, readFile, sourceExists, bundle }) {
+function sourceMapProblems({
+  file,
+  present,
+  readFile,
+  sourceExists,
+  bundle,
+  prefix,
+}) {
   const script = file.slice(0, -".map".length);
   if (isBundleFile(script, bundle)) {
     return [
@@ -433,7 +452,7 @@ function sourceMapProblems({ file, present, readFile, sourceExists, bundle }) {
   if (!present.has(script)) {
     return [`${file}: a source map with no script`];
   }
-  const checked = checkSourceMap(file, readFile(file));
+  const checked = checkSourceMap(file, readFile(file), prefix);
   return [
     ...checked.problems,
     ...checked.sources
@@ -455,10 +474,18 @@ function sourceMapProblems({ file, present, readFile, sourceExists, bundle }) {
  *   readFile: (file: string) => string | undefined,
  *   sourceExists: (source: string) => boolean,
  *   bundle?: { entries: string[] },
+ *   prefix: string,
  * }} input
  * @returns {string[]}
  */
-function buildProblems({ paths, targets, readFile, sourceExists, bundle }) {
+function buildProblems({
+  paths,
+  targets,
+  readFile,
+  sourceExists,
+  bundle,
+  prefix,
+}) {
   /** @type {string[]} */
   const problems = [];
   const present = new Set(paths);
@@ -483,7 +510,14 @@ function buildProblems({ paths, targets, readFile, sourceExists, bundle }) {
       );
     } else if (file.endsWith(".js.map")) {
       problems.push(
-        ...sourceMapProblems({ file, present, readFile, sourceExists, bundle }),
+        ...sourceMapProblems({
+          file,
+          present,
+          readFile,
+          sourceExists,
+          bundle,
+          prefix,
+        }),
       );
     } else if (/\.(?:d\.ts|css)$/.test(file) && !named.has(file)) {
       problems.push(
@@ -783,8 +817,21 @@ export function checkPackage({
       );
     }
   }
+  let prefix = "";
+  try {
+    prefix = sourcePrefixOf(manifest);
+  } catch (error) {
+    problems.push(error instanceof Error ? error.message : String(error));
+  }
   problems.push(
-    ...buildProblems({ paths, targets, readFile, sourceExists, bundle }),
+    ...buildProblems({
+      paths,
+      targets,
+      readFile,
+      sourceExists,
+      bundle,
+      prefix,
+    }),
   );
   problems.push(
     ...sizeProblems({

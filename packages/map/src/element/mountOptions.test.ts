@@ -234,7 +234,7 @@ describe("languages", () => {
       expect(found).not.toBeNull();
       return found as HTMLSelectElement;
     });
-    expect(select.options[0]?.textContent).toBe("Afrikaans (automatic)");
+    expect(select.options[0]?.textContent).toBe("Afrikaans (auto)");
   });
 
   it("switch from the language control in Settings, and back", async () => {

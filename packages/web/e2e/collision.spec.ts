@@ -554,7 +554,15 @@ test("the cursor coordinates can be selected with the pointer that showed them",
  * row, whose credits popover rises over the pointer when the coordinates make
  * the readout taller; a pointer under it would leave the map and clear the
  * coordinates. Returns null when no point is both free and outside the
- * readout's grown footprint.
+ * readout's grown footprint or the open credits popover's.
+ *
+ * The popover rises by the height the readout gains when the coordinates appear
+ * (below 768 px they stack under the scale bar), so a point just above it is
+ * under it once they show: the pointer then leaves the map, the coordinates
+ * clear and the popover drops again. The popover's footprint therefore grows
+ * upward by the readout's height, the way the readout's own does. At 320 px in
+ * Afrikaans the popover rises to 80 px from the top, and a point at 80 px
+ * (free before the coordinates showed) was under it on the CI runner.
  *
  * "Map on every side" first means one resting-point neighbourhood
  * ({@link REST_MARGIN_PX}) of map around the point. Only when no point has that
@@ -625,12 +633,39 @@ async function findFreeMapPoint(
           bottom: box.bottom,
         };
       })();
+      const popoverBox = (() => {
+        const popover = document.querySelector(
+          '[data-chrome="attribution-popover"]:not([hidden])',
+        );
+        const readout = document.querySelector('[data-testid="map-readout"]');
+        if (!(popover && readout)) {
+          return null;
+        }
+        const box = popover.getBoundingClientRect();
+        return {
+          left: box.left,
+          right: box.right,
+          top: box.top - readout.getBoundingClientRect().height,
+          bottom: box.bottom,
+        };
+      })();
+      const inside = (
+        box: {
+          left: number;
+          right: number;
+          top: number;
+          bottom: number;
+        } | null,
+        x: number,
+        y: number,
+      ) =>
+        box !== null &&
+        x >= box.left - channelMargin &&
+        x <= box.right + channelMargin &&
+        y >= box.top - channelMargin &&
+        y <= box.bottom + channelMargin;
       const underReadout = (x: number, y: number) =>
-        readoutBox !== null &&
-        x >= readoutBox.left - channelMargin &&
-        x <= readoutBox.right + channelMargin &&
-        y >= readoutBox.top - channelMargin &&
-        y <= readoutBox.bottom + channelMargin;
+        inside(readoutBox, x, y) || inside(popoverBox, x, y);
       const centreX = document.documentElement.clientWidth / 2;
       const centreY =
         document.documentElement.clientHeight * ANCHOR_HEIGHT_RATIO;
