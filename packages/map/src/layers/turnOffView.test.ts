@@ -10,6 +10,7 @@ const messages = new FakeMessageCatalogue({
   overrides: {
     "layers.turnOff.all": "K-all",
     "layers.turnOff.count": "K-count {count}",
+    "layers.turnOff.none": "K-none",
     "layers.turnOff.group": "K-group {count} {group}",
     "layers.turnOff.doneAll": "K-done-all {count}",
     "layers.turnOff.doneGroup": "K-done-group {count} {group}",
@@ -40,7 +41,11 @@ describe("turnOffAllView", () => {
   it("is disabled, and still there, when no layer is on", () => {
     const { button } = turnOffAllView({ messages, turnedOff: null, count: 0 });
 
-    expect(button).toMatchObject({ disabled: true, detail: "K-count 0" });
+    expect(button).toMatchObject({
+      disabled: true,
+      detail: "K-count 0",
+      reason: "K-none",
+    });
   });
 
   it("offers Undo for a batch that covered every layer, in the counts of the batch", () => {

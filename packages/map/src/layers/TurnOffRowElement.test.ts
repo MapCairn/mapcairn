@@ -149,6 +149,32 @@ describe("the private turn-off row element", () => {
     expect(mainButton()).toHaveAttribute("aria-disabled", "true");
   });
 
+  it("keeps a disabled button focusable and reads its reason with it", async () => {
+    await mountRow({
+      ...ALL,
+      button: {
+        ...(ALL.button as NonNullable<TurnOffRowView["button"]>),
+        disabled: true,
+        reason: "None on.",
+      },
+    });
+
+    mainButton().focus();
+
+    expect(document.activeElement).toBe(mainButton());
+    const reasonId = mainButton().getAttribute("aria-describedby");
+    expect(reasonId).not.toBeNull();
+    expect(document.getElementById(reasonId as string)?.textContent).toBe(
+      "None on.",
+    );
+  });
+
+  it("draws no reason for a button that can run", async () => {
+    await mountRow(ALL);
+
+    expect(mainButton().hasAttribute("aria-describedby")).toBe(false);
+  });
+
   it("draws no button when the view has none", async () => {
     await mountRow(GROUP_ONLY_UNDO);
 

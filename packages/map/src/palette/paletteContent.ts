@@ -49,8 +49,8 @@ export function paletteContent(
 }
 
 /**
- * What is announced for a list of `count` rows: "3 results", "1 result" or, for
- * an empty list, "No results".
+ * What is announced for a list of `count` matching commands: "3 results", "1
+ * result" or, for none, "No results".
  */
 export function paletteCountText(
   messages: MessageCatalogue,

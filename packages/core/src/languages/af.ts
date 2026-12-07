@@ -698,6 +698,7 @@ export const AFRIKAANS: LanguagePack = {
     "layers.choices.openDetails": "maak besonderhede oop",
     "layers.turnOff.all": "Skakel alle lae af",
     "layers.turnOff.count": "{count} aan",
+    "layers.turnOff.none": "Geen lae is aan nie.",
     "layers.turnOff.group": "Skakel {count} in {group} af",
     "layers.turnOff.doneAll":
       "{count} laag afgeskakel.|{count} lae afgeskakel.",
@@ -765,10 +766,10 @@ export const AFRIKAANS: LanguagePack = {
     "palette.site.sourceDetail": "Maak GitHub oop",
     "palette.group.tools": "Gereedskap",
     "palette.group.places": "Plekke",
-    "palette.open.layers": "Maak Lae oop",
-    "palette.open.directions": "Maak Aanwysings oop",
+    "palette.open.layers": "Maak lae oop",
+    "palette.open.directions": "Maak aanwysings oop",
     "palette.open.draw": "Begin teken",
-    "palette.open.settings": "Maak Instellings oop",
+    "palette.open.settings": "Maak instellings oop",
     "palette.layer.on": "Aan",
     "palette.layer.off": "Af",
     "palette.detail.current": "Huidig",
@@ -777,6 +778,7 @@ export const AFRIKAANS: LanguagePack = {
     "palette.unavailable.layer":
       "Hierdie laag kon nie gelaai word nie. Probeer weer by Lae.",
     "palette.search": "Soek na {query}",
+    "palette.onlySearch": "Geen opdragte pas nie. Jy kan na plekke soek.",
     "palette.alreadyOpen": "{section} is oop.",
     "host.map.keyInstruction": "{keys}: {description}.",
     "host.notes.privacy":

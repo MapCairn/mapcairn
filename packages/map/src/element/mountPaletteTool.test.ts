@@ -325,7 +325,7 @@ describe("the dialog's footer", () => {
   const footer = (element: HTMLElement) =>
     element.querySelector('[data-testid="palette-footer"]');
 
-  it("names just the keys where there is a fine pointer, and so a keyboard", async () => {
+  it("names the shortcut where there is a fine pointer, and so a keyboard", async () => {
     runOn("Win32");
     const { element } = await mapWith({ tools: ["commands"] });
 
