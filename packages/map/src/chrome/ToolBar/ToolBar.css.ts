@@ -122,8 +122,14 @@ export const barScroller = style([
 
 // Five buttons go three to a row, then two, at every width. Whether five fit
 // on one row of a phone depends on the font and the text size, so the row they
-// landed on would change with the page's own styles.
+// landed on would change with the page's own styles. The buttons do not grow
+// past their third, and the rows are centred, so the second row's two sit under
+// the gaps of the first row's three.
+globalStyle(`${barScroller}:has(> :nth-child(5))`, {
+  justifyContent: "center",
+});
 globalStyle(`${barScroller}:has(> :nth-child(5)) > *`, {
+  flexGrow: 0,
   flexBasis: `calc((100% - 2 * ${tokens.space.xs}) / 3)`,
 });
 
