@@ -192,7 +192,6 @@ export class SettingsSectionElement extends SectionElement {
       level: this.headingLevel,
       title: content.title,
       testId: "sheet-section-settings",
-      hideHeading: true,
       content: html`${this.#field(content.theme.label, this.#theme)}${this.#field(content.units.label, this.#units)}${this.#languageField()}${this.#zoom}${this.#notSaved(content.notSaved)}${this.#privacy(content.privacy)}`,
     });
   }

@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 import { html, nothing, type TemplateResult } from "lit";
 import { literal, html as staticHtml } from "lit/static-html.js";
-import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
 import type { HeadingLevel } from "./headingLevel";
 import * as styles from "./Section.css";
 
@@ -42,11 +41,6 @@ export interface SectionTemplateOptions {
   readonly content: TemplateResult | typeof nothing | readonly TemplateResult[];
   /** Marks the section `aria-busy` while true; otherwise it carries no such attribute. */
   readonly busy?: boolean;
-  /**
-   * Draws the heading hidden, for a screen reader and as the section's name,
-   * when the sheet's title above it already says the same.
-   */
-  readonly hideHeading?: boolean;
 }
 
 /**
@@ -61,7 +55,6 @@ export function sectionTemplate({
   testId,
   content,
   busy = false,
-  hideHeading = false,
 }: SectionTemplateOptions): TemplateResult {
   const tag = headingTag(level);
   return html`<section
@@ -70,7 +63,7 @@ export function sectionTemplate({
     aria-labelledby=${headingId}
     data-testid=${testId}
   >
-    ${staticHtml`<${tag} id=${headingId} tabindex="-1" class=${hideHeading ? visuallyHidden : styles.heading}>${title}</${tag}>`}
+    ${staticHtml`<${tag} id=${headingId} tabindex="-1" class=${styles.heading}>${title}</${tag}>`}
     ${content}
   </section>`;
 }

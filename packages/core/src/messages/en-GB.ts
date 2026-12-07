@@ -384,7 +384,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.reload": "Reload",
   "app.loadingMap": "Loading the map",
   "app.sheetTitle.directions": "Directions",
-  "app.sheetTitle.settings": "Settings",
+  "app.sheetTitle.settings": "Settings and help",
   "app.sheetTitle.mapOptions": "Map options",
   "app.error.notFound.title": "Page not found",
   "app.error.notFound.message":

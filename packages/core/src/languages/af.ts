@@ -409,7 +409,7 @@ export const AFRIKAANS: LanguagePack = {
     "app.reload": "Herlaai",
     "app.loadingMap": "Die kaart word gelaai",
     "app.sheetTitle.directions": "Aanwysings",
-    "app.sheetTitle.settings": "Instellings",
+    "app.sheetTitle.settings": "Instellings en hulp",
     "app.sheetTitle.mapOptions": "Kaartopsies",
     "app.error.notFound.title": "Bladsy nie gevind nie",
     "app.error.notFound.message":

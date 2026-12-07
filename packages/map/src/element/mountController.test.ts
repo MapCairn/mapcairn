@@ -716,7 +716,7 @@ describe("one surface at a time on a mounted map", () => {
       expect(opener.getAttribute("aria-expanded")).toBe("false"),
     );
     expect((await sheet(element)).querySelector("h2")?.textContent).toBe(
-      "Settings",
+      "Settings and help",
     );
   });
 });
