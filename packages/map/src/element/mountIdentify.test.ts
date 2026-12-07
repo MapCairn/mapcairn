@@ -423,7 +423,7 @@ describe("the I key", () => {
   it("is listed in the keyboard instructions only when there are layers to ask", async () => {
     const withLayers = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
     const without = await identifyMap([], () => {}, {}, { layers: undefined });
-    const line = "Show what is at the centre of the map";
+    const line = "Show what is at the centre";
     await vi.waitFor(() =>
       expect(withLayers.element.textContent).toContain(line),
     );
@@ -433,7 +433,7 @@ describe("the I key", () => {
 
 describe("layers without the Map options tool", () => {
   const options: MapCairnOptions = { tools: ["draw", "settings"] };
-  const line = "Show what is at the centre of the map";
+  const line = "Show what is at the centre";
 
   /**
    * How long the first message a map says takes at most. The control below

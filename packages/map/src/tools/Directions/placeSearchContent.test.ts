@@ -9,7 +9,7 @@ const PARIS = { lat: 48.8566, lng: 2.3522 };
 describe("placeSearchContent", () => {
   it("says every word of the place search", () => {
     expect(placeSearchContent(new FakeMessageCatalogue())).toEqual({
-      heading: "Add a stop by search",
+      heading: "Find a stop",
       form: "Search for a stop",
       input: "Search places to add as a stop",
       placeholder: "Search places",

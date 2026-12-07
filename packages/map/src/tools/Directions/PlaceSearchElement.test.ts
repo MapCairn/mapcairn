@@ -119,7 +119,7 @@ describe("the private place search element", () => {
   it("is a group named by its heading, with a named form, drawn in the light DOM", async () => {
     const { element } = await mountSearch();
 
-    const group = screen.getByRole("region", { name: "Add a stop by search" });
+    const group = screen.getByRole("region", { name: "Find a stop" });
     expect(group.localName).toBe("section");
     expect(group.className).toBe(styles.group);
     expect(group.parentElement).toBe(element);
@@ -169,7 +169,7 @@ describe("the private place search element", () => {
     await mountSearch();
 
     const heading = screen.getByRole("heading", {
-      name: "Add a stop by search",
+      name: "Find a stop",
     });
     expect(heading.className).toBe(visuallyHidden);
   });

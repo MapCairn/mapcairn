@@ -44,10 +44,10 @@ const saveButton = () => screen.getByRole("button", { name: "Save image" });
 describe("the private export element", () => {
   afterEach(unmountElements);
 
-  it("is a region named Save image, drawn in the light DOM, with its test id on the section", async () => {
+  it("is a region named Map image, drawn in the light DOM, with its test id on the section", async () => {
     const element = await mountExport();
 
-    const region = screen.getByRole("region", { name: "Save image" });
+    const region = screen.getByRole("region", { name: "Map image" });
     expect(region).toBe(screen.getByTestId("sheet-section-export"));
     expect(region.parentElement).toBe(element);
     expect(element.shadowRoot).toBeNull();
@@ -58,7 +58,7 @@ describe("the private export element", () => {
     const element = await mountExport();
 
     const heading = screen.getByRole("heading", {
-      name: "Save image",
+      name: "Map image",
       level: 3,
     });
     expect(heading.getAttribute("tabindex")).toBe("-1");
@@ -79,11 +79,11 @@ describe("the private export element", () => {
     element.headingLevel = 5;
     await element.updateComplete;
 
-    expect(screen.getByRole("heading", { name: "Save image", level: 5 })).toBe(
+    expect(screen.getByRole("heading", { name: "Map image", level: 5 })).toBe(
       element.heading,
     );
     expect(
-      screen.queryByRole("heading", { name: "Save image", level: 3 }),
+      screen.queryByRole("heading", { name: "Map image", level: 3 }),
     ).toBeNull();
   });
 

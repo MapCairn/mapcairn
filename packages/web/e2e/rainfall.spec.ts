@@ -86,8 +86,7 @@ test.describe("rainfall layer", () => {
     await expect(status).toHaveCount(0);
 
     await page.clock.runFor(TILE_LAYER_SLOW_MS + TIMER_SLACK_MS);
-    const waiting =
-      "Still waiting for imagery. The provider may be slow or not answering.";
+    const waiting = "Still waiting for imagery. The provider may be slow.";
     await expect(status).toHaveText(waiting);
     await expect(page.getByTestId("tile-error")).toHaveCount(0);
     await expect

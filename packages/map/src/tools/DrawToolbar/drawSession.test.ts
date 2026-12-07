@@ -1438,7 +1438,7 @@ describe("createDrawSession", () => {
       expect(link).toContain("#basemap=positron&shapes=");
       expect(rig.snap().feedback).toEqual({
         kind: "success",
-        text: "Link with shapes copied.",
+        text: "Link copied.",
       });
       expect(rig.services.fakes.url.read().shapes).toBeUndefined();
     });
@@ -1481,7 +1481,7 @@ describe("createDrawSession", () => {
         await rig.session.copyLink();
         expect(rig.snap().feedback).toEqual({
           kind: "success",
-          text: "Link with shapes copied. 1 shape is too small to carry in a link and was left out. Export a file to keep it.",
+          text: "Link copied. 1 shape is too small for a link and was left out. Export a file to keep it.",
         });
       });
 
@@ -1492,7 +1492,7 @@ describe("createDrawSession", () => {
         expect(rig.services.fakes.clipboard.written).toEqual([]);
         expect(rig.snap().feedback).toEqual({
           kind: "error",
-          text: "Nothing to copy: 1 shape is too small to carry in a link. Export a file instead.",
+          text: "Nothing to copy: 1 shape is too small for a link. Export a file instead.",
         });
       });
     });
