@@ -222,13 +222,19 @@ function paddingFor(geometry: RevealGeometry): Padding {
   };
 }
 
-/** Whether a padding leaves enough of the map to fit a result into. */
-function leavesRoom(padding: Padding, { viewport }: RevealGeometry): boolean {
+/**
+ * A side's padding when the measured one would leave too little of the map:
+ * the most that still leaves `least` of it, but never less than the fixed
+ * room.
+ */
+function shrunk(
+  measured: number,
+  fixed: number,
+  size: number,
+  other: number,
+): number {
   const least = 2 * REVEAL_CLEARANCE;
-  return (
-    viewport.width - padding.left - padding.right > least &&
-    viewport.height - padding.top - padding.bottom > least
-  );
+  return Math.max(fixed, Math.min(measured, size - least - other));
 }
 
 /**
@@ -237,19 +243,35 @@ function leavesRoom(padding: Padding, { viewport }: RevealGeometry): boolean {
  * search pill, the bar under it and the end stack, so a route or imported
  * shapes are drawn where they can be seen. Where the chrome has measured the
  * pill, bar and stack (a larger text size makes them bigger), the larger of
- * the measured edge and the fixed room is kept, unless that leaves too little
- * of the map to fit into, when the fixed room alone is.
+ * the measured edge and the fixed room is kept on each axis. Where the two
+ * sides of an axis would leave less than 128 px of the map, the pill, bar or
+ * stack side gives up room, down to the fixed room, and the sheet, panel and
+ * toolbar side keeps its own. So at the smallest screens with the largest text
+ * a result can still run under the bar, which is a limit of the room.
  */
 export function fitPadding(geometry: RevealGeometry): Padding {
   const measured = paddingFor(geometry);
-  if (leavesRoom(measured, geometry)) {
-    return measured;
-  }
-  return paddingFor({
+  const fixed = paddingFor({
     ...geometry,
     topStartBottom: null,
     endStackEdge: null,
   });
+  const { width, height } = geometry.viewport;
+  const rtl = geometry.direction === "rtl";
+  const top = shrunk(measured.top, fixed.top, height, measured.bottom);
+  const endSide = rtl ? "left" : "right";
+  const startSide = rtl ? "right" : "left";
+  const end = shrunk(
+    measured[endSide],
+    fixed[endSide],
+    width,
+    measured[startSide],
+  );
+  return {
+    ...measured,
+    top,
+    [endSide]: end,
+  };
 }
 
 /**

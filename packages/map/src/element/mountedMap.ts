@@ -247,6 +247,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       }
     },
     FIT_SETTLE_FRAMES,
+    () => !destroyed,
   );
 
   const messagesView = (): ActiveMessagesView =>

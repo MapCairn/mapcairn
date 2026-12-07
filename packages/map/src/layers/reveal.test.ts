@@ -131,7 +131,7 @@ describe("fitPadding", () => {
     ).toEqual({ top: 136, right: 32, bottom: 454, left: 156 });
   });
 
-  it("falls back to the fixed room where the measured edges would leave too little of the map", () => {
+  it("gives up the measured room axis by axis, as far as the map needs, and no further than the fixed room", () => {
     // Desktop at 200% text: the bar reaches down to 434, and the toolbar up to 466.
     const crowded: RevealGeometry = {
       layout: "panel",
@@ -141,11 +141,38 @@ describe("fitPadding", () => {
       topStartBottom: 434,
       endStackEdge: 100,
     };
+    // The toolbar keeps its 466; the bar's side gives up room to leave 128 px
+    // of the map (900 - 466 - 128), which is less than the bar's 450. The end
+    // stack's side is measured and the width is not short, so it is kept.
     expect(fitPadding(crowded)).toEqual({
-      top: 88,
-      right: 80,
+      top: 306,
+      right: 116,
       bottom: 466,
       left: 32,
+    });
+  });
+
+  it("shrinks only the axis that is short, here the width beside a wide end stack", () => {
+    const narrow: RevealGeometry = {
+      layout: "panel",
+      viewport: { width: 320, height: 900 },
+      panelEdge: null,
+      topStartBottom: 120,
+      endStackEdge: 200,
+    };
+    // Vertically 900 - 136 - 32 is plenty, so the measured top stands; the
+    // width keeps 128 px: 320 - 32 - 128 is what the end stack side may take.
+    expect(fitPadding(narrow)).toEqual({
+      top: 136,
+      right: 160,
+      bottom: 32,
+      left: 32,
+    });
+    expect(fitPadding({ ...narrow, direction: "rtl" })).toEqual({
+      top: 136,
+      right: 32,
+      bottom: 32,
+      left: 160,
     });
   });
 

@@ -46,7 +46,27 @@ const SHAPE: DrawShape = {
 const DESKTOP = { left: 0, top: 0, width: 1280, height: 720 };
 const TOOLBAR_HEIGHT = 120;
 
-async function mountedWithShape(fakeFrames = false) {
+/** Lays a slot out as the grid would, as the measurement reads it. */
+function laySlot(
+  root: HTMLElement,
+  name: string,
+  box: { top: number; height: number; width: number; left: number },
+): void {
+  const slot = root.querySelector<HTMLElement>(`[data-chrome="${name}"]`);
+  for (const [key, value] of Object.entries({
+    offsetTop: box.top,
+    offsetHeight: box.height,
+    offsetWidth: box.width,
+    offsetLeft: box.left,
+  })) {
+    Object.defineProperty(slot, key, { value, configurable: true });
+  }
+}
+
+async function mountedWithShape(
+  fakeFrames = false,
+  layout?: (root: HTMLElement) => void,
+) {
   const observed = stubResizeObserver();
   const element = container();
   const tools = harness();
@@ -70,6 +90,9 @@ async function mountedWithShape(fakeFrames = false) {
     return found as HTMLElement;
   });
   mockRect(root, DESKTOP);
+  layout?.(root);
+  observed.trigger();
+  // The first measurement chooses the layout; the bar's reach counts in the next.
   observed.trigger();
   const fitBounds = vi.spyOn(tools.adapters[0] as FakeMapAdapter, "fitBounds");
   handle.openPalette();
@@ -165,5 +188,20 @@ describe("a drawn shape's fit on a mounted map", () => {
     vi.advanceTimersToNextFrame();
     late.toolbarArrives(TOOLBAR_HEIGHT);
     expect(late.fitBounds).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the shape clear of the end stack as the chrome measured it", async () => {
+    const { fitBounds } = await mountedWithShape(false, (root) => {
+      laySlot(root, "end-stack", {
+        top: 12,
+        height: 100,
+        width: 140,
+        left: 1128,
+      });
+    });
+
+    const padding = fitBounds.mock.calls[0]?.[1]?.padding;
+    // The stack's reach of 140 and its 12 px inset, with 16 px.
+    expect(padding?.right).toBe(168);
   });
 });

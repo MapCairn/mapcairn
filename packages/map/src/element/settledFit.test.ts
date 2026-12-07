@@ -19,29 +19,45 @@ afterEach(() => {
 });
 
 /** A session whose toolbar top a test moves, as the chrome does when the toolbar arrives or grows. */
-function session(): FitSession & { moveToolbar: (top: number | null) => void } {
+function session(): FitSession & {
+  moveToolbar: (top: number | null) => void;
+  measure: (edges: { topStartBottom: number; endStackEdge: number }) => void;
+} {
   const real = createChromeSession();
   const listeners = new Set<() => void>();
   let toolbarTop: number | null = null;
+  let measured: { topStartBottom: number; endStackEdge: number } | null = null;
+  const tell = () => {
+    for (const listener of [...listeners]) {
+      listener();
+    }
+  };
   return {
-    getState: () => ({ ...real.getState(), toolbarTop }),
+    getState: () => ({
+      ...real.getState(),
+      toolbarTop,
+      topStartBottom: measured?.topStartBottom ?? null,
+      endStackEdge: measured?.endStackEdge ?? null,
+    }),
+    measure: (edges) => {
+      measured = edges;
+      tell();
+    },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
     moveToolbar: (top) => {
       toolbarTop = top;
-      for (const listener of [...listeners]) {
-        listener();
-      }
+      tell();
     },
   };
 }
 
-function setup(frames = 2) {
+function setup(frames = 2, alive = () => true) {
   const chrome = session();
   const apply = vi.fn();
-  const settled = createSettledFit(chrome, apply, frames);
+  const settled = createSettledFit(chrome, apply, frames, alive);
   return { chrome, apply, settled };
 }
 
@@ -134,5 +150,28 @@ describe("a fit that settles with the chrome", () => {
   it("can be cancelled with nothing to follow", () => {
     const { settled } = setup();
     expect(() => settled.cancel()).not.toThrow();
+  });
+
+  it("fits again, once, when the pill, bar and end stack are first measured after the fit", () => {
+    const { chrome, apply, settled } = setup();
+    settled.fit(BOX);
+
+    chrome.measure({ topStartBottom: 198, endStackEdge: 60 });
+    expect(apply).toHaveBeenCalledTimes(2);
+
+    chrome.measure({ topStartBottom: 240, endStackEdge: 60 });
+    expect(apply).toHaveBeenCalledTimes(2);
+  });
+
+  it("fits and watches nothing once the map is gone", () => {
+    let alive = true;
+    const { chrome, apply, settled } = setup(2, () => alive);
+    settled.fit(BOX);
+    alive = false;
+    settled.fit(OTHER);
+    chrome.moveToolbar(553);
+
+    expect(apply).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
