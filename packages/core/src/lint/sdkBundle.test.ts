@@ -24,8 +24,11 @@ const REPO = path.resolve(
 const SDK = path.join(REPO, "packages", "sdk");
 const DIST = path.join(SDK, "dist");
 const LOAD_TIMEOUT_MS = 30_000;
-/** The most indented lines, all inside strings, a minified chunk of code may have (it has 9 or fewer; written out it has thousands). */
-const MAX_INDENTED_TEXT_LINES = 50;
+/** The most indented lines, all inside strings, a minified chunk of code may have (the engine has 9, the shared chunk none; written out they have thousands). */
+const MAX_INDENTED_TEXT_LINES = 12;
+
+/** The fewest `__PURE__` annotations the shared chunk keeps (it has about 105). */
+const MIN_PURE_ANNOTATIONS = 50;
 
 function bundleFiles(): string[] {
   if (!existsSync(DIST)) {
@@ -158,7 +161,9 @@ describe("the files of @mapcairn/sdk/browser", () => {
       ).toBeLessThan(MAX_INDENTED_TEXT_LINES);
     }
     const annotated = sharedChunk().map(read).join("");
-    expect(annotated).toMatch(/\/\*[#@]__PURE__\*\/|\/\* @__PURE__ \*\//);
+    expect(
+      annotated.match(/\/\*\s*[#@]__PURE__\s*\*\//g)?.length ?? 0,
+    ).toBeGreaterThan(MIN_PURE_ANNOTATIONS);
   });
 
   it("have process.env.NODE_ENV replaced", () => {

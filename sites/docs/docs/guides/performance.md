@@ -77,7 +77,7 @@ Where the gzipped bytes of the bundle are (each file alone, as the pack check co
 | `browser.js`, `browser-element.js`, their declarations | 516         | 440             |
 | Total                                                  |             | 728,451         |
 
-The engine and its worker are 463,892 of that (64%) and cannot be made smaller by MapCairn. The rest is the interface: in `browser-shared`, about 274 KB of `core`'s code, 271 KB of `map`'s, 71 KB of the adapter and 15 KB of `theme`'s, and in `browser-elements`, the private elements (about 285 KB of `map`), Lit (27 KB) and `core` (24 KB; these are the bundler's per-module figures before the last minification, so read them as shares). The first load is 222,291 gzipped bytes: `browser-shared`, `browser-elements`, the stylesheet and the two small entry files.
+The engine and its worker are 463,892 of that (64%) and cannot be made smaller by MapCairn. The rest is the interface: in `browser-shared`, about 274 KB of `core`'s code, 271 KB of `map`'s, 71 KB of the adapter and 15 KB of `theme`'s, and in `browser-elements`, the private elements (about 285 KB of `map`), Lit (27 KB) and `core` (24 KB; these are approximate shares from the bundler's per-module figures, taken before the whitespace was removed from the chunks and not measured again, so they add up to more than the files' raw sizes above). The first load is 222,291 gzipped bytes: `browser-shared`, `browser-elements`, the stylesheet and the two small entry files.
 
 What shapes the figure:
 
