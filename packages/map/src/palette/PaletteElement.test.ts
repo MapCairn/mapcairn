@@ -128,7 +128,7 @@ describe("the footer", () => {
     await openFrom(palette);
 
     expect(screen.getByTestId("palette-footer").textContent).toBe(
-      "Command + K",
+      "Shortcut: Command + K",
     );
   });
 

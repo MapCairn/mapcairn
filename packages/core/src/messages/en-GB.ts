@@ -834,7 +834,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.group.places": "Places",
   "palette.open.layers": "Open Layers",
   "palette.open.directions": "Open Directions",
-  "palette.open.draw": "Start drawing",
+  "palette.open.draw": "Open Drawing",
   "palette.open.settings": "Open Settings",
   "palette.layer.on": "On",
   "palette.layer.off": "Off",
@@ -844,6 +844,8 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.unavailable.layer":
     "This layer could not be loaded. Try again in Layers.",
   "palette.search": "Search for {query}",
+  "palette.footer": "Shortcut: {keys}",
+  "palette.locate": "Show my location",
   "palette.alreadyOpen": "{section} is open.",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":

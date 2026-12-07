@@ -76,14 +76,14 @@ Pages bind Ctrl+K widely and it is not among the keys a page cannot override, bu
 
 **The SDK's own commands.** Each exists only when the control it mirrors is reachable, and uses the tools the page named and the services it gave.
 
-| Group        | Commands                                                                            | Text                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Tools        | Open Layers, Open Directions, Start drawing, Open Settings; Locate me               | `palette.open.*` verbs; `chrome.endStack.locate`. Locate me is disabled with a reason without geolocation or after a refusal |
-| Layers       | One per layer: turns it on or off. `detail` says "On" or "Off" as the current state | the layer's own name, from the layer definitions in the data-layers session (`layersState` carries no names)                 |
-| Map style    | One per basemap: chooses it. The current one has `detail` "Current"                 | the basemap's own name                                                                                                       |
-| Theme, Units | Light, Dark, System; Metric, Imperial. The current choice has `detail` "Current"    | `settings.theme.*`, `settings.units.*`, with the group titles `settings.theme.label` and `settings.units.label`              |
-| Map shape    | Flat, Globe, with the current one marked                                            | `settings.mapShape.*`. It follows the `"layers"` tool, where plan 0021 moves Map shape, not `"settings"`                     |
-| Shapes       | One per finished drawn shape: selects it, opens Draw on it and shows it on the map  | the shape's own label; the group title is `tools.draw.shapesLabel`. It follows the `"draw"` tool                             |
+| Group        | Commands                                                                            | Text                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Tools        | Open Layers, Open Directions, Open Drawing, Open Settings; Show my location         | `palette.open.*` verbs; `palette.locate`. Show my location is disabled with a reason without geolocation or after a refusal |
+| Layers       | One per layer: turns it on or off. `detail` says "On" or "Off" as the current state | the layer's own name, from the layer definitions in the data-layers session (`layersState` carries no names)                |
+| Map style    | One per basemap: chooses it. The current one has `detail` "Current"                 | the basemap's own name                                                                                                      |
+| Theme, Units | Light, Dark, System; Metric, Imperial. The current choice has `detail` "Current"    | `settings.theme.*`, `settings.units.*`, with the group titles `settings.theme.label` and `settings.units.label`             |
+| Map shape    | Flat, Globe, with the current one marked                                            | `settings.mapShape.*`. It follows the `"layers"` tool, where plan 0021 moves Map shape, not `"settings"`                    |
+| Shapes       | One per finished drawn shape: selects it, opens Draw on it and shows it on the map  | the shape's own label; the group title is `tools.draw.shapesLabel`. It follows the `"draw"` tool                            |
 
 The group title is matched too, so "theme" finds all three theme commands. A layer that failed to load is disabled with `palette.unavailable.layer`. Keywords are written in the language in use by the registrant. Save image is not in the first version: its action is private to the panel binding, and the Layers panel keeps it. If Locate me's action is private to the end stack too, it joins Save image as a later addition; step 3 names the handle it needs.
 
@@ -98,9 +98,9 @@ The group title is matched too, so "theme" finds all three theme commands. A lay
 - A command whose effect is delayed or cannot be seen: the palette announces no outcome. A layer turned on or off says what the layer's own path says; a map shape or basemap change says what its control says (a basemap already shown says nothing); a command that finds its surface already open says "{section} is open"; a theme or units change is silent and shows as "Current" the next time the palette opens.
 - Offline or slow: nothing in the palette depends on the network. The Search row's outcome is the box's, with its own words. There is no loading state in the palette because it shows no place results.
 
-**Announcements.** One polite message per settled query, where settled means the query has been unchanged for the announcement delay (a named constant). It counts the commands only, the Search row excluded, so a query that only the Search row answers says "No results", with the existing `announce.searchResults` plural, or `announce.noResults` when the list is empty. It is plain (it does not keep), never per keystroke, and the active option is exposed by `aria-activedescendant`, not by moving focus.
+**Announcements.** One polite message per settled query, where settled means the query has been unchanged for the announcement delay (a named constant). It counts every row, the Search row included, so a query that only the Search row answers says "1 result", with the existing `announce.searchResults` plural, or `announce.noResults` when the list is empty. It is plain (it does not keep), never per keystroke, and the active option is exposed by `aria-activedescendant`, not by moving focus.
 
-**Message keys** (English, then Afrikaans; the catalogue writes no curly quotes). Reused as they are: `chrome.sheet.close`, `chrome.endStack.locate`, `layers.title` for the Layers group, `settings.theme.*`, `settings.units.*`, `settings.mapShape.*` and their labels, `announce.searchResults` and `announce.noResults`.
+**Message keys** (English, then Afrikaans; the catalogue writes no curly quotes). Reused as they are: `chrome.sheet.close`, `layers.title` for the Layers group, `settings.theme.*`, `settings.units.*`, `settings.mapShape.*` and their labels, `announce.searchResults` and `announce.noResults`.
 
 | Key                            | English                         | Afrikaans                                  |
 | ------------------------------ | ------------------------------- | ------------------------------------------ |
@@ -111,7 +111,7 @@ The group title is matched too, so "theme" finds all three theme commands. A lay
 | `palette.group.places`         | Places                          | Plekke                                     |
 | `palette.open.layers`          | Open Layers                     | Maak Lae oop                               |
 | `palette.open.directions`      | Open Directions                 | Maak Aanwysings oop                        |
-| `palette.open.draw`            | Start drawing                   | Begin teken                                |
+| `palette.open.draw`            | Open Drawing                    | Maak Teken oop                             |
 | `palette.open.settings`        | Open Settings                   | Maak Instellings oop                       |
 | `palette.layer.on`             | On                              | Aan                                        |
 | `palette.layer.off`            | Off                             | Af                                         |
@@ -119,6 +119,8 @@ The group title is matched too, so "theme" finds all three theme commands. A lay
 | `palette.unavailable.location` | Location is not available here. | Ligging is nie hier beskikbaar nie.        |
 | `palette.unavailable.layer`    | This layer could not be loaded. | Hierdie laag kon nie gelaai word nie.      |
 | `palette.search`               | Search for {query}              | Soek na {query}                            |
+| `palette.locate`               | Show my location                | Wys my ligging                             |
+| `palette.footer`               | Shortcut: {keys}                | Kortpad: {keys}                            |
 | `palette.runFailed`            | That command could not run.     | Daardie opdrag kon nie uitgevoer word nie. |
 | `keyHelp.keys.paletteCtrl`     | Ctrl + K                        | Ctrl + K                                   |
 | `keyHelp.keys.paletteMeta`     | Command + K                     | Command + K                                |

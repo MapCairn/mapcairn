@@ -17,8 +17,8 @@ test.use({ reducedMotion: "reduce", fastCredits: true });
  * The sizes read, and whether Turn off all layers is on screen as the sheet
  * opens. On a 320x568 phone the sheet opens at its half height, and the Map
  * style row and the Map shape control take most of the room it shows, so Turn
- * off all layers, the fourth Tab stop, is below the fold there until Tab
- * brings it into sight.
+ * off all layers is below the fold there, and the fourth Tab stop is
+ * brought into sight by Tab.
  */
 const VIEWPORTS = [
   { width: 390, height: 844, turnOffShownOnOpen: true },
@@ -26,7 +26,10 @@ const VIEWPORTS = [
   { width: 1440, height: 900, turnOffShownOnOpen: true },
 ] as const;
 
-/** The Tab stops in order from the title: Close, Map style, Map shape, Turn off all layers. */
+/**
+ * The Tab stops in order from the title: Close, Map style, Map shape, then the
+ * first layer's control. Turn off all layers is no stop while no layer is on.
+ */
 const TAB_STOP_COUNT = 4;
 
 /** Whether the element with focus is wholly on screen and is what a click at its centre would reach. */
@@ -69,13 +72,31 @@ test.describe("a control below the fold of the Layers sheet", () => {
       await page.keyboard.press("Tab");
       expect(await focusIsSeen(page), `Tab stop ${stop + 1}`).toBe("seen");
     }
-    await expect(mapPage.turnOffAllButton).toBeFocused();
+    await expect(mapPage.turnOffAllButton).not.toBeFocused();
 
     // Back up the same stops.
     for (let stop = TAB_STOP_COUNT - 1; stop > 0; stop -= 1) {
       await page.keyboard.press("Shift+Tab");
       expect(await focusIsSeen(page), `Shift+Tab to stop ${stop}`).toBe("seen");
     }
+  });
+});
+
+test.describe("Turn off all layers with no layer on", () => {
+  test("is dimmed and out of the tab order, and says so", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await mapPage.goto();
+    await mapPage.openLayers();
+
+    await expect(mapPage.turnOffAllButton).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await expect(mapPage.turnOffAllButton).toHaveAttribute("tabindex", "-1");
+    await expect(mapPage.turnOffAllButton).toContainText("0 on");
   });
 });
 
@@ -119,7 +140,7 @@ test.describe("the Layers sheet opens at its top", () => {
           await page.keyboard.press("Tab");
           expect(await focusIsSeen(page), `Tab stop ${stop + 1}`).toBe("seen");
         }
-        await expect(mapPage.turnOffAllButton).toBeFocused();
+        await expect(mapPage.turnOffAllButton).not.toBeFocused();
       },
     );
   }

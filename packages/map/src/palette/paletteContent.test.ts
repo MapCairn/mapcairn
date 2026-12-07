@@ -26,10 +26,10 @@ describe("paletteContent", () => {
   it("words the footer as the shortcut's keys for the platform, and has none without a shortcut", () => {
     expect(
       paletteContent(messages, true, paletteShortcutOf("other")).footer,
-    ).toBe("Ctrl + K");
+    ).toBe("Shortcut: Ctrl + K");
     expect(
       paletteContent(messages, true, paletteShortcutOf("apple")).footer,
-    ).toBe("Command + K");
+    ).toBe("Shortcut: Command + K");
   });
 
   it("names the field for commands alone when no search can follow", () => {

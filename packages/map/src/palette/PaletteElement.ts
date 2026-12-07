@@ -286,11 +286,11 @@ export class PaletteElement extends PrivateElement {
           }}
         />
         <p class=${message} ?hidden=${!this.#failed} data-testid="palette-failed">${content.runFailed}</p>
-        <p
-          class=${message}
-          ?hidden=${this.#failed || !this.#shown || ids.length > 0}
-          data-testid="palette-empty"
-        >${content.noResults}</p>
+        ${
+          this.#failed || !this.#shown || ids.length > 0
+            ? nothing
+            : html`<p class=${message} data-testid="palette-empty">${content.noResults}</p>`
+        }
         <div
           id=${listboxId}
           role="listbox"
@@ -424,10 +424,7 @@ export class PaletteElement extends PrivateElement {
     this.#announceTimer = setTimeout(() => {
       this.#announceTimer = undefined;
       this.#announcer.announce(
-        paletteCountText(
-          this.messages,
-          this.#view().ids.filter((id) => id !== SEARCH_ROW_ID).length,
-        ),
+        paletteCountText(this.messages, this.#view().ids.length),
       );
     }, PALETTE_ANNOUNCE_DELAY_MS);
   }

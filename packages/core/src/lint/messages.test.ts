@@ -729,6 +729,8 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "palette.unavailable.location": [],
   "palette.unavailable.layer": [],
   "palette.search": ["query"],
+  "palette.footer": ["keys"],
+  "palette.locate": [],
   "palette.alreadyOpen": ["section"],
   "host.map.keyInstruction": ["keys", "description"],
   "host.map.named": ["name", "label"],

@@ -285,7 +285,7 @@ describe("the Search row", () => {
     );
   });
 
-  it("counts in what the palette says it found", async () => {
+  it("counts the Search row in what the palette says it found", async () => {
     const mounted = await mapWith();
     await openAndType(mounted, "open");
     await vi.waitFor(() => expect(listing(mounted.element)).toHaveLength(4));
@@ -296,17 +296,20 @@ describe("the Search row", () => {
           mounted.element.querySelector(
             'dialog [data-testid="live-region-polite"]',
           )?.textContent,
-        ).toBe("1 result"),
+        ).toBe("2 results"),
       { timeout: 3000 },
     );
   });
 
-  it("says no results for a query only the Search row answers", async () => {
+  it("counts the Search row, so a query only it answers is one result and never No results", async () => {
     const mounted = await mapWith();
     await openAndType(mounted, "zzzz");
     await vi.waitFor(() =>
       expect(listing(mounted.element)).toContain("Search for zzzz"),
     );
+    expect(
+      mounted.element.querySelector('[data-testid="palette-empty"]'),
+    ).toBeNull();
 
     await vi.waitFor(
       () =>
@@ -314,7 +317,7 @@ describe("the Search row", () => {
           mounted.element.querySelector(
             'dialog [data-testid="live-region-polite"]',
           )?.textContent,
-        ).toBe("No results"),
+        ).toBe("1 result"),
       { timeout: 3000 },
     );
   });

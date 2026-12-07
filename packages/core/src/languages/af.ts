@@ -767,7 +767,7 @@ export const AFRIKAANS: LanguagePack = {
     "palette.group.places": "Plekke",
     "palette.open.layers": "Maak Lae oop",
     "palette.open.directions": "Maak Aanwysings oop",
-    "palette.open.draw": "Begin teken",
+    "palette.open.draw": "Maak Teken oop",
     "palette.open.settings": "Maak Instellings oop",
     "palette.layer.on": "Aan",
     "palette.layer.off": "Af",
@@ -777,6 +777,8 @@ export const AFRIKAANS: LanguagePack = {
     "palette.unavailable.layer":
       "Hierdie laag kon nie gelaai word nie. Probeer weer by Lae.",
     "palette.search": "Soek na {query}",
+    "palette.footer": "Kortpad: {keys}",
+    "palette.locate": "Wys my ligging",
     "palette.alreadyOpen": "{section} is oop.",
     "host.map.keyInstruction": "{keys}: {description}.",
     "host.notes.privacy":

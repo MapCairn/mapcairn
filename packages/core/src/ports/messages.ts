@@ -730,6 +730,8 @@ export type MessageKey =
   | "palette.unavailable.location"
   | "palette.unavailable.layer"
   | "palette.search"
+  | "palette.footer"
+  | "palette.locate"
   | "palette.alreadyOpen"
   | "host.map.keyInstruction"
   | "host.notes.privacy"
@@ -1182,6 +1184,7 @@ interface MessageParamOverrides {
   readonly "layers.keyFor": { readonly name: string };
   readonly "layers.details.label": { readonly name: string };
   readonly "palette.search": { readonly query: string };
+  readonly "palette.footer": { readonly keys: string };
   readonly "palette.alreadyOpen": { readonly section: string };
   readonly "layers.status.updated": {
     readonly time: string;

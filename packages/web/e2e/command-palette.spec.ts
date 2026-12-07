@@ -344,7 +344,7 @@ test.describe("the shortcut", () => {
           await expect(footer).toHaveCount(0);
           return;
         }
-        await expect(footer).toHaveText(keys);
+        await expect(footer).toHaveText(`Shortcut: ${keys}`);
       });
 
       test(`Help lists ${keys}`, async ({ page, mapPage, isMobile }) => {

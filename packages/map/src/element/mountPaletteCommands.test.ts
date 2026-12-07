@@ -238,7 +238,7 @@ describe("the tools' commands", () => {
 
     await vi.waitFor(() =>
       expect(rows(mounted.element)).toEqual(
-        expect.arrayContaining(["Open Directions", "Start drawing"]),
+        expect.arrayContaining(["Open Directions", "Open Drawing"]),
       ),
     );
   });
@@ -258,7 +258,7 @@ describe("the tools' commands", () => {
       expect(directions.getAttribute("aria-expanded")).toBe("true"),
     );
 
-    await openAndType(mounted, "start drawing");
+    await openAndType(mounted, "open drawing");
     enter(element);
     await vi.waitFor(() =>
       expect(draw.getAttribute("aria-pressed")).toBe("true"),
@@ -283,25 +283,25 @@ describe("the tools' commands", () => {
     expect(settings.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("list Locate me only with the tool, and disable it with a reason after a refusal", async () => {
+  it("list Show my location only with the tool, and disable it with a reason after a refusal", async () => {
     const location = new FakeLocationProvider();
     const mounted = await mapWith({
       tools: ["locate"],
       services: { location },
     });
-    await openAndType(mounted, "locate");
-    await expectRows(mounted.element, ["Locate me"]);
+    await openAndType(mounted, "location");
+    await expectRows(mounted.element, ["Show my location"]);
 
     location.failWith("denied");
     enter(mounted.element);
     await vi.waitFor(() => expect(dialogOf(mounted.element).open).toBe(false));
-    await openAndType(mounted, "locate");
+    await openAndType(mounted, "location");
 
     await expectRows(mounted.element, [
-      "Locate me — Location is not available. Check the site's location permission.",
+      "Show my location — Location is not available. Check the site's location permission.",
     ]);
     const without = await mapWith({ tools: ["settings"] });
-    await openAndType(without, "locate");
+    await openAndType(without, "location");
     expect(rows(without.element)).toEqual([]);
   });
 });
@@ -512,7 +512,7 @@ describe("a tool's command that finds its surface open", () => {
     },
     {
       tool: "draw",
-      query: "start drawing",
+      query: "open drawing",
       button: "Draw",
       attribute: "aria-pressed",
     },
@@ -552,23 +552,23 @@ describe("Locate me's reason", () => {
         tools: ["locate"],
         services: { location },
       });
-      await openAndType(mounted, "locate");
-      await expectRows(mounted.element, ["Locate me"]);
+      await openAndType(mounted, "location");
+      await expectRows(mounted.element, ["Show my location"]);
       location.failWith(failure);
       enter(mounted.element);
       await vi.waitFor(() =>
         expect(dialogOf(mounted.element).open).toBe(false),
       );
 
-      await openAndType(mounted, "locate");
+      await openAndType(mounted, "location");
 
       await expectRows(
         mounted.element,
         shown
           ? [
-              "Locate me — Location is not available. Check the site's location permission.",
+              "Show my location — Location is not available. Check the site's location permission.",
             ]
-          : ["Locate me"],
+          : ["Show my location"],
       );
       expect(
         mounted.element
