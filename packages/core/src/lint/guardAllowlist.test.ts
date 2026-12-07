@@ -151,18 +151,18 @@ const FOR_TEST_REVIEWER: [string, string][] = [
   [`git worktree add --detach .claude/worktrees/review-12 ${SHA}`, ROOT],
   [`git worktree add --detach ${WORKTREE} ${SHA}`, ROOT],
   ["git worktree remove .claude/worktrees/review-12", ROOT],
-  [`cd ${WORKTREE} && bun install --frozen-lockfile --ignore-scripts`, ROOT],
+  [`cd ${WORKTREE} && pnpm install --frozen-lockfile --ignore-scripts`, ROOT],
   [
-    "cd .claude/worktrees/review-12 && bun install --frozen-lockfile --ignore-scripts",
+    "cd .claude/worktrees/review-12 && pnpm install --frozen-lockfile --ignore-scripts",
     ROOT,
   ],
-  ["bun install --frozen-lockfile --ignore-scripts", WORKTREE],
-  [`cd ${WORKTREE}/packages/core && bun run vitest run src/a.test.ts`, ROOT],
+  ["pnpm install --frozen-lockfile --ignore-scripts", WORKTREE],
+  [`cd ${WORKTREE}/packages/core && pnpm exec vitest run src/a.test.ts`, ROOT],
   [
-    `cd ${WORKTREE}/packages/core && bun run vitest run --coverage --coverage.include=src/a.ts --coverage.reporter=text`,
+    `cd ${WORKTREE}/packages/core && pnpm exec vitest run --coverage --coverage.include=src/a.ts --coverage.reporter=text`,
     ROOT,
   ],
-  ["bun run vitest run src/a.test.ts", `${WORKTREE}/packages/core`],
+  ["pnpm exec vitest run src/a.test.ts", `${WORKTREE}/packages/core`],
   [
     `cd ${WORKTREE} && git restore --source=${SHA} -- packages/core/src/a.ts`,
     ROOT,
@@ -352,9 +352,9 @@ const REFUSED: [string, string[]][] = [
       "npx vitest run",
       "bunx vitest run",
       "bun x vitest run",
-      "bun run lint",
+      "pnpm run lint",
       "bun test",
-      "bun run lint",
+      "pnpm run lint",
       "npm exec vitest",
       "curl https://example.com",
     ],
@@ -611,7 +611,7 @@ describe("what the allowlist refuses", () => {
 
   it.each([
     ["the cd form for another reviewer", `cd ${WORKTREE} && git status`],
-    ["vitest for another reviewer", "bun run vitest run x"],
+    ["vitest for another reviewer", "pnpm exec vitest run x"],
   ])("refuses %s", (_name, command) => {
     for (const agent of OTHER_REVIEWERS) {
       expect(bash(command, agent, WORKTREE).allow, agent).toBe(false);
@@ -619,22 +619,22 @@ describe("what the allowlist refuses", () => {
   });
 
   it.each([
-    ["vitest outside a worktree", "bun run vitest run x", ROOT],
+    ["vitest outside a worktree", "pnpm exec vitest run x", ROOT],
     ["vitest through bunx", "bunx vitest run x", WORKTREE],
-    ["another bun script", "bun run lint", WORKTREE],
-    ["vitest with a config", "bun run vitest run --config x", WORKTREE],
-    ["vitest with a root", "bun run vitest run --root /x", WORKTREE],
-    ["vitest without run", "bun run vitest", WORKTREE],
+    ["another bun script", "pnpm run lint", WORKTREE],
+    ["vitest with a config", "pnpm exec vitest run --config x", WORKTREE],
+    ["vitest with a root", "pnpm exec vitest run --root /x", WORKTREE],
+    ["vitest without run", "pnpm exec vitest", WORKTREE],
     [
       "npm ci outside a worktree",
-      "bun install --frozen-lockfile --ignore-scripts",
+      "pnpm install --frozen-lockfile --ignore-scripts",
       ROOT,
     ],
-    ["bun install with scripts", "bun install --frozen-lockfile", WORKTREE],
-    ["bun install with a name", "bun add x --ignore-scripts", WORKTREE],
+    ["pnpm install with scripts", "pnpm install --frozen-lockfile", WORKTREE],
+    ["pnpm install with a name", "pnpm add x --ignore-scripts", WORKTREE],
     [
-      "bun install --cwd",
-      "bun install --frozen-lockfile --ignore-scripts --cwd /x",
+      "pnpm install --cwd",
+      "pnpm install --frozen-lockfile --ignore-scripts --cwd /x",
       WORKTREE,
     ],
     ["npm ci", "npm ci --ignore-scripts", WORKTREE],
@@ -711,8 +711,8 @@ describe("what the allowlist refuses", () => {
       for (const command of [
         `cd ${tree} && git status`,
         `cd ${tree} && git restore -- a.ts`,
-        `cd ${tree} && bun install --frozen-lockfile --ignore-scripts`,
-        `cd ${tree}/packages/core && bun run vitest run src/a.test.ts`,
+        `cd ${tree} && pnpm install --frozen-lockfile --ignore-scripts`,
+        `cd ${tree}/packages/core && pnpm exec vitest run src/a.test.ts`,
       ]) {
         expect(bash(command, "test-reviewer").allow, command).toBe(false);
       }
@@ -724,8 +724,8 @@ describe("what the allowlist refuses", () => {
         const tree = `${ROOT}/.claude/worktrees/${folder}`;
         for (const command of [
           "git restore -- a.ts",
-          "bun install --frozen-lockfile --ignore-scripts",
-          "bun run vitest run src/a.test.ts",
+          "pnpm install --frozen-lockfile --ignore-scripts",
+          "pnpm exec vitest run src/a.test.ts",
         ]) {
           expect(bash(command, "test-reviewer", tree).allow, command).toBe(
             false,
@@ -751,7 +751,7 @@ describe("what the allowlist refuses", () => {
             {
               tool_name: "Bash",
               tool_input: {
-                command: "bun install --frozen-lockfile --ignore-scripts",
+                command: "pnpm install --frozen-lockfile --ignore-scripts",
               },
               cwd: path.join(zone, folder),
               agent_type: "test-reviewer",
@@ -907,14 +907,14 @@ describe("the allowlist on Windows and macOS", () => {
       on(
         "win32",
         windows,
-        `cd '${tree}' && bun install --frozen-lockfile --ignore-scripts`,
+        `cd '${tree}' && pnpm install --frozen-lockfile --ignore-scripts`,
       ),
     ).toBe(true);
     expect(
       on(
         "win32",
         windows,
-        `cd ${tree} && bun install --frozen-lockfile --ignore-scripts`,
+        `cd ${tree} && pnpm install --frozen-lockfile --ignore-scripts`,
       ),
     ).toBe(false);
     expect(on("win32", windows, "node scripts/agents/port.mjs 4173")).toBe(
@@ -957,16 +957,16 @@ const COMPLETED: Record<string, { command: string; cwd: string }> = {
     command: "node scripts/agents/thread.mjs issue 12",
     cwd: ROOT,
   },
-  "bun install --frozen-lockfile --ignore-scripts": {
-    command: `cd ${WORKTREE} && bun install --frozen-lockfile --ignore-scripts`,
+  "pnpm install --frozen-lockfile --ignore-scripts": {
+    command: `cd ${WORKTREE} && pnpm install --frozen-lockfile --ignore-scripts`,
     cwd: ROOT,
   },
   "git restore": {
     command: `cd ${WORKTREE} && git restore -- src/a.ts`,
     cwd: ROOT,
   },
-  "bun run vitest run": {
-    command: `cd ${WORKTREE} && bun run vitest run src/a.test.ts`,
+  "pnpm exec vitest run": {
+    command: `cd ${WORKTREE} && pnpm exec vitest run src/a.test.ts`,
     cwd: ROOT,
   },
   "git worktree remove": {

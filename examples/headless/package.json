@@ -6,11 +6,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun run --cwd=../.. build:sdk && vite",
-    "build": "bun run --cwd=../.. build:sdk && vite build",
-    "preview": "bun run --cwd=../.. build:sdk && vite preview",
-    "test": "bun run --cwd=../.. build:sdk && vitest run",
-    "typecheck": "bun run --cwd=../.. build:sdk && tsc --noEmit"
+    "dev": "pnpm --dir ../.. run build:sdk && vite",
+    "build": "pnpm --dir ../.. run build:sdk && vite build",
+    "preview": "pnpm --dir ../.. run build:sdk && vite preview",
+    "test": "pnpm --dir ../.. run build:sdk && vitest run",
+    "typecheck": "pnpm --dir ../.. run build:sdk && tsc --noEmit"
   },
   "dependencies": {
     "@mapcairn/adapter-maplibre": "0.4.0",

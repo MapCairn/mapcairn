@@ -14,10 +14,10 @@ Each picture is taken at the size it is shown at and at twice the device pixels,
 
 Retake the pictures when the interface they show changes visibly, or when you change a subject.
 
-1. Once on a machine: `bun run --filter @mapcairn/web playwright:install`, which installs the browsers the script drives.
-2. Build and serve the e2e bundle on a port of your own: `MAPCAIRN_E2E_PORT=4191 bun run --filter @mapcairn/web start`.
-3. In another terminal, with the same variable set, run `bun run --filter @mapcairn/web capture:product`. Add `-- --only hero` (or `heroWide`) to take one subject; `--only` on its own is an error.
-4. Run `bun run --filter @mapcairn/web test` (the capture test checks each file's type, its size, its byte budget and the total), read the pictures, and commit them.
+1. Once on a machine: `pnpm --filter @mapcairn/web run playwright:install`, which installs the browsers the script drives.
+2. Build and serve the e2e bundle on a port of your own: `MAPCAIRN_E2E_PORT=4191 pnpm --filter @mapcairn/web run start`.
+3. In another terminal, with the same variable set, run `pnpm --filter @mapcairn/web run capture:product`. Add `-- --only hero` (or `heroWide`) to take one subject; `--only` on its own is an error.
+4. Run `pnpm --filter @mapcairn/web run test` (the capture test checks each file's type, its size, its byte budget and the total), read the pictures, and commit them.
 5. Stop the server and check that its port is free.
 
 A normal run contacts nobody. Every request that does not go to the local server is refused, and the basemap's style, tiles, glyphs and sprites are answered from a recording in `packages/web/.captures`, which git ignores, so that megabytes of map data stay out of the repository. The first run on a machine, or one after a view changes, has no recording to replay: run it with `-- --record`, once. That run asks OpenFreeMap for the tiles of each picture, as any visitor's browser would, with Chromium's own user agent, and a person runs it: it refuses when `CI` is set. Commit only the finished images.

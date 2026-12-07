@@ -105,7 +105,7 @@ export async function generateReports(folder) {
       const declaration = path.join(folder, "dist", `${name}.d.ts`);
       if (!existsSync(declaration)) {
         throw new Error(
-          `${declaration} does not exist: run "bun run build:sdk" first.`,
+          `${declaration} does not exist: run "pnpm run build:sdk" first.`,
         );
       }
       // The declaration is read from the scratch folder, outside the package,
@@ -398,7 +398,7 @@ export async function run(
   }
   if (!clean) {
     error(
-      'The public API changed. Run "bun run api:update", read the diff of packages/*/api, and commit it.',
+      'The public API changed. Run "pnpm run api:update", read the diff of packages/*/api, and commit it.',
     );
   }
   return clean;

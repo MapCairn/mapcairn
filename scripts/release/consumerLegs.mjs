@@ -56,9 +56,8 @@ export const BROWSER_TIMEOUT = 3 * 60 * 1000;
 export const REMOTE_SESSION_CHROMIUM = "/opt/pw-browsers/chromium";
 
 /**
- * The minimum release age the throwaway apps hold, in days: the repository's
- * `minimumReleaseAge` in `bunfig.toml` (in seconds there), which every package
- * manager leg simulates.
+ * The minimum release age the throwaway apps hold, in days: the setting an
+ * adopter may use, which every package manager leg simulates.
  */
 export const MINIMUM_RELEASE_AGE_DAYS = 3;
 
@@ -83,7 +82,7 @@ export const BUN_MINIMUM_RELEASE_AGE = MINIMUM_RELEASE_AGE_DAYS * 24 * 60 * 60;
  * projects use), no lifecycle scripts, no telemetry, a lockfile that may be
  * created (the app has none, and Yarn's hardened mode on a pull request
  * forbids that), and the same minimum
- * release age (three days) as the repository's `bunfig.toml`.
+ * release age (three days) an adopter may set.
  *
  * @returns {string} The text of `.yarnrc.yml`.
  */
@@ -123,7 +122,7 @@ export function yarnManifest(manifest) {
 
 /**
  * Bun's settings for the throwaway app: the same three-day minimum release
- * age as the repository's `bunfig.toml`, in Bun's own unit.
+ * age an adopter may set, in Bun's own unit.
  *
  * @returns {string} The text of `bunfig.toml`.
  */

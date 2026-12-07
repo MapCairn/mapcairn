@@ -234,7 +234,7 @@
       // React icon package, serve the documentation site and the example app,
       // which are React. The host is not React, but it keeps them for the
       // rules that also read `hono/jsx` (`noDangerouslySetInnerHtml`). No SDK
-      // package imports React (`npm run noreact:check` and
+      // package imports React (`pnpm run noreact:check` and
       // `packages/core/src/lint/noReact.test.ts`).
       "includes": [
         "packages/web/**",

@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import {
   BUILD_SCRIPTS,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -41,8 +42,8 @@ describe("the SDK packages job in sdk-packages.yml", () => {
 
   it("is called SDK packages and runs the pack check and the consumer check", () => {
     expect(job).toContain("name: SDK packages");
-    expect(job).toContain("run: bun run pack:check");
-    expect(job).toContain("run: bun run consumer:check");
+    expect(job).toContain("run: pnpm run pack:check");
+    expect(job).toContain("run: pnpm run consumer:check");
   });
 
   it("packs the tarballs as a release does and checks them, so a tarball that keeps the source condition fails before a release", () => {
@@ -54,7 +55,7 @@ describe("the SDK packages job in sdk-packages.yml", () => {
     expect(step).toContain(
       'node scripts/release/packCheck.mjs --tarballs "$RUNNER_TEMP/tarballs"',
     );
-    expect(job.indexOf("run: bun run pack:check")).toBeLessThan(
+    expect(job.indexOf("run: pnpm run pack:check")).toBeLessThan(
       job.indexOf("Check the tarballs as a release packs them"),
     );
   });
@@ -89,15 +90,17 @@ describe("the SDK packages job in sdk-packages.yml", () => {
       const depsAt = job.indexOf(`- name: ${depsName}`);
       const downloadAt = job.indexOf(`- name: ${downloadName}`);
       expect(deps).toContain(
-        "run: bun run playwright install-deps chromium webkit",
+        "run: pnpm exec playwright install-deps chromium webkit",
       );
-      expect(download).toContain("bun run playwright install chromium webkit");
+      expect(download).toContain(
+        "pnpm exec playwright install chromium webkit",
+      );
       expect(
-        job.indexOf("run: bun install --frozen-lockfile --ignore-scripts"),
+        job.indexOf("run: pnpm install --frozen-lockfile --ignore-scripts"),
       ).toBeLessThan(depsAt);
       expect(depsAt).toBeLessThan(downloadAt);
       expect(downloadAt).toBeLessThan(
-        job.indexOf("run: bun run consumer:check"),
+        job.indexOf("run: pnpm run consumer:check"),
       );
     });
 
@@ -112,7 +115,7 @@ describe("the SDK packages job in sdk-packages.yml", () => {
 
     it("cuts each download attempt short with a limit, and kills what ignores it", () => {
       expect(download).toMatch(
-        /timeout --kill-after=\d+ "\$ATTEMPT_SECONDS" bun run playwright install chromium webkit/,
+        /timeout --kill-after=\d+ "\$ATTEMPT_SECONDS" pnpm exec playwright install chromium webkit/,
       );
     });
 
@@ -220,10 +223,9 @@ describe("the SDK packages job in sdk-packages.yml", () => {
       "scripts/buildSdk.mjs",
       "scripts/entryPoint.mjs",
       "package.json",
-      "bun.lock",
+      "pnpm-lock.yaml",
       "tsconfig.base.json",
-      "bunfig.toml",
-      ".bun-version",
+      "pnpm-workspace.yaml",
       ".github/workflows/sdk-packages.yml",
     ])("runs for a change to %s", (file) => {
       expect(filter.test(file)).toBe(true);
@@ -297,10 +299,10 @@ describe("the throwaway consumer", () => {
   });
 
   it("is not a workspace, so a root install never links it", () => {
-    const root = JSON.parse(read("package.json")) as {
-      workspaces: string[];
+    const root = parse(read("pnpm-workspace.yaml")) as {
+      packages: string[];
     };
-    expect(root.workspaces.some((pattern) => pattern.includes("scripts"))).toBe(
+    expect(root.packages.some((pattern) => pattern.includes("scripts"))).toBe(
       false,
     );
   });

@@ -29,7 +29,7 @@ export const MEMBER_DESCRIPTION_PACKAGES: readonly string[] = [
   "@mapcairn/theme",
 ];
 
-/** Where the generated pages go. It is git-ignored and rebuilt by `bun run generate`. */
+/** Where the generated pages go. It is git-ignored and rebuilt by `pnpm run generate`. */
 export const API_OUTPUT = fileURLToPath(
   new URL("../docs/api/", import.meta.url),
 );

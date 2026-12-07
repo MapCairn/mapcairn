@@ -6,7 +6,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "bun run --cwd=../.. build:sdk && tsc -p react && tsc -p preact && tsc -p solid && tsc -p vue && tsc -p svelte && tsc -p astro && tsc -p qwik"
+    "typecheck": "pnpm --dir ../.. run build:sdk && tsc -p react && tsc -p preact && tsc -p solid && tsc -p vue && tsc -p svelte && tsc -p astro && tsc -p qwik"
   },
   "dependencies": {
     "@mapcairn/sdk": "0.4.0"

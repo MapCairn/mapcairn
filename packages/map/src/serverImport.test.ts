@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
  * `HTMLElement` when it is loaded, and a bundler that takes the `browser`
  * condition for a server picks that build, so nothing a server evaluates may
  * load Lit. These import the built `dist` as an outside app would, so they need
- * `bun run build:sdk` first.
+ * `pnpm run build:sdk` first.
  */
 const packageFolder = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

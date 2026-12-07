@@ -25,10 +25,10 @@ if (!/^\d+$/.test(port)) {
   process.exit(1);
 }
 
-const build = ["bun", "run", "build:e2e"];
+const build = ["pnpm", "run", "build:e2e"];
 const serve = [
-  "bun",
-  "run",
+  "pnpm",
+  "exec",
   "vite",
   "preview",
   "--mode",

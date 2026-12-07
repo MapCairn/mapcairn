@@ -42,14 +42,14 @@ export function git(args, cwd) {
 }
 
 /**
- * Runs `bun` in a folder, with no shell.
+ * Runs `pnpm` in a folder, with no shell.
  *
  * @param {string[]} args
  * @param {string} cwd
  * @returns {{ ok: boolean, stdout: string, stderr: string }}
  */
-export function bun(args, cwd) {
-  return run("bun", args, cwd);
+export function pnpm(args, cwd) {
+  return run("pnpm", args, cwd);
 }
 
 /**

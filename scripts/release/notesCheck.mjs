@@ -4,7 +4,7 @@
  * Checks `CHANGELOG.md` against the release notes style guide
  * (`docs/guides/releasing.md`): notes written for people, not a commit log.
  *
- *   bun run release:notes-check
+ *   pnpm run release:notes-check
  *   node scripts/release/notesCheck.mjs [path]
  *
  * It fails on a commit prefix in the notes, an `@handle` outside a code span

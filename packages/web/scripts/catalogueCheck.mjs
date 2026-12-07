@@ -3,7 +3,7 @@
 // Lists the keys a message catalogue is missing and the keys whose value is
 // the same as the English one, so a translator knows what is left to do.
 //
-// Usage: bun run catalogue:check -- <language> <file> [export]
+// Usage: pnpm run catalogue:check -- <language> <file> [export]
 //          [--english <file>] [--english-export <export>]
 //          [--plural <key>]... [--not-plural <key>]...
 //
@@ -36,7 +36,7 @@ import { checkMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
 import { isHostMessageKey } from "../../core/src/lint/hostKeys.ts";
 
 const USAGE =
-  "Usage: bun run catalogue:check -- <language> <file> [export] [--english <file>] [--english-export <export>] [--plural <key>]... [--not-plural <key>]...";
+  "Usage: pnpm run catalogue:check -- <language> <file> [export] [--english <file>] [--english-export <export>] [--plural <key>]... [--not-plural <key>]...";
 
 /** Stops with `message` on standard error and exit code `code`. */
 function fail(message, code = 1) {

@@ -21,8 +21,8 @@ import {
  * `support/language.ts`): expanded English (`en-XA`), mirrored English
  * (`en-XB`) and a small Arabic sample (`ar`). Their projects in
  * `playwright.config.ts` run only this spec. In every chrome state it checks
- * that no control collides and no text is cut off (run by `bun run e2e`), and
- * the axe and control audits (tagged @a11y, run by `bun run a11y`), so a
+ * that no control collides and no text is cut off (run by `pnpm run e2e`), and
+ * the axe and control audits (tagged @a11y, run by `pnpm run a11y`), so a
  * longer or right-to-left translation cannot hide a collision or a clipped
  * label. It also checks that the page took the sample's language and
  * direction. Each check is soft, so one run lists every finding. The default

@@ -364,7 +364,7 @@ function reactInTreeOf(repo) {
 }
 
 /**
- * Reports what {@link findReactOffenders} finds, for `bun run noreact:check`.
+ * Reports what {@link findReactOffenders} finds, for `pnpm run noreact:check`.
  *
  * @param {string} [repo] The root of the repository; the one this file is in by default.
  * @param {(message: string) => void} [log] Receives the success line.

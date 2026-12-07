@@ -18,9 +18,9 @@ Example: on #463 the contrast check flattened a translucent text colour over its
 
 1. Read the pull request with `node scripts/agents/thread.mjs pr <n>`. If it is from outside the project (`land-pr` section 2), do not run its code: review from `gh pr diff <n>` and `git show <sha>:<path>`, do sections 2 and 5 by reading, and say that sections 3 and 4 were not run.
 2. `git fetch <origin-or-upstream> pull/<n>/head`, note the head SHA, and find the base with `git merge-base <origin-or-upstream>/main <head-sha>`.
-3. `git worktree add --detach .claude/worktrees/review-<n> <head-sha>`, then `bun install --frozen-lockfile --ignore-scripts` inside it. Never edit the branch, the main checkout or another worktree.
+3. `git worktree add --detach .claude/worktrees/review-<n> <head-sha>`, then `pnpm install --frozen-lockfile --ignore-scripts` inside it. Never edit the branch, the main checkout or another worktree.
 4. List the diff with `git diff --stat <base> <head-sha>` and read large files (a long table row in `DESIGN.md`) by their added lines only (`git diff -U0 <base> <head-sha> -- <file>` shows the changed lines with no context; read the ones that start with `+` by eye), not whole. Sort the files into code (what ships), tests (`*.test.ts`, `*.test.tsx`, `packages/web/e2e/**`, fixtures and support) and documents.
-5. Run the changed and new tests once at the head and confirm they pass. Run Vitest from the package folder, as one command: `cd .claude/worktrees/review-<n>/packages/<name> && bun run vitest run src/<file>`. From the repository root the config also loads `packages/web`, which needs the built SDK. That joined `cd` form is the only one the reviewer write guard accepts, and a subagent's working folder is reset between calls. A failure here is a finding of its own; stop the experiments until you know why.
+5. Run the changed and new tests once at the head and confirm they pass. Run Vitest from the package folder, as one command: `cd .claude/worktrees/review-<n>/packages/<name> && pnpm exec vitest run src/<file>`. From the repository root the config also loads `packages/web`, which needs the built SDK. That joined `cd` form is the only one the reviewer write guard accepts, and a subagent's working folder is reset between calls. A failure here is a finding of its own; stop the experiments until you know why.
 
 ## 2. Read the claims and the assertions
 
@@ -62,7 +62,7 @@ Choose two to four mutations from the code diff, preferring the places a wrong v
 
 For each, one at a time: edit only code in the scratch worktree, with your edit tool, and check with `git diff --stat` that exactly one line changed; run the narrowest set that should catch it, then the package's tests; record killed or survived and the test that killed it; restore with `git restore -- <file>` and check `git status` is clean. A survivor is a finding. Write the smallest case that would kill it, run that case against the mutant in one clearly named temporary test file (`tmpKill.test.ts`), and give its path in your report: a reviewer does not delete files. If your case does not kill the mutant either, say "fix unproven" rather than offer it.
 
-A survivor counts only if the mutated line runs. Coverage shows that for a line (`bun run vitest run --coverage --coverage.include=<file> --coverage.reporter=text` in the package folder), but a covered line that no mutation can break proves nothing: the survivors are the measure, not the percentage. For a handler that runs only on an event, check a test fires that event.
+A survivor counts only if the mutated line runs. Coverage shows that for a line (`pnpm exec vitest run --coverage --coverage.include=<file> --coverage.reporter=text` in the package folder), but a covered line that no mutation can break proves nothing: the survivors are the measure, not the percentage. For a handler that runs only on an event, check a test fires that event.
 
 Browser specs are slow and share a machine. First reason from the spec whether the case can tell the right path from the wrong one (section 2); run one spec only when that reasoning is not enough, on your own port (`MAPCAIRN_E2E_PORT`, see `playwright-tests`), with `--project=chromium`.
 
@@ -79,7 +79,7 @@ Look for each of these in the new and changed tests:
 
 When a test fails sometimes:
 
-1. Reproduce: run it alone, repeated (in Vitest, the same `cd <worktree>/packages/<name> && bun run vitest run <file>` call several times, one run per call, because the reviewer write guard refuses a shell loop; in Playwright `--repeat-each=20 --retries=0`, which is not on the guard's list, so the `test-reviewer` agent asks its caller to run it), then with others and under load (`--workers` raised). Note the rate and the first failing message.
+1. Reproduce: run it alone, repeated (in Vitest, the same `cd <worktree>/packages/<name> && pnpm exec vitest run <file>` call several times, one run per call, because the reviewer write guard refuses a shell loop; in Playwright `--repeat-each=20 --retries=0`, which is not on the guard's list, so the `test-reviewer` agent asks its caller to run it), then with others and under load (`--workers` raised). Note the rate and the first failing message.
 2. Classify: timing (a wait or a timer), order (shared or leaked state), environment (load, port, browser or system difference), or a real bug in the app that only shows sometimes.
 3. Fix the cause: pin the time, wait for the page's own state, isolate the state, give the run its own port, or fix the app. Never loosen the assertion, lengthen a timeout, add a retry or skip the test. A timeout that passes when the spec runs alone is a load flake (`pick-up-issue` section 5): say so, and leave the timeout alone.
 4. Show the fix with the same repeated run, and file what you cannot fix with `create-issue`.

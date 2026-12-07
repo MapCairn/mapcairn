@@ -5,7 +5,7 @@
  * SDK package, the files that would be published, and fails when either tool
  * reports a problem.
  *
- *   bun run pack:check
+ *   pnpm run pack:check
  *
  * publint finds `package.json` and file problems (an `exports` target that is
  * missing, a wrong `types` condition order). attw finds entry points whose types

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * Configuration for the harmony scanner (`bun run lint:harmony`).
+ * Configuration for the harmony scanner (`pnpm run lint:harmony`).
  *
  * Two lists decide what the scanner skips, and each has one home:
  *

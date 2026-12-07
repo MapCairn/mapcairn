@@ -18,7 +18,7 @@ const origin = `http://127.0.0.1:${port}`;
 /**
  * Browser checks for the documentation site: an axe audit, the search
  * keyboard path and the header layout, run against the built site in
- * `build/` (`bun run --filter @mapcairn/docs build`) served from the root by
+ * `build/` (`pnpm --filter @mapcairn/docs run build`) served from the root by
  * `scripts/serve.ts`, which answers the way the Worker does.
  */
 export default defineConfig({

@@ -9,8 +9,8 @@ import { axeViolations, inspectControls } from "./support/a11y";
 /*
  * Importing shapes from a file, through the browser's own file picker and
  * the real `BrowserFileOpener`: Playwright answers the picker with a file
- * from `e2e/files`. The accessibility test carries @a11y, so `bun run a11y`
- * runs it and `bun run e2e` does not.
+ * from `e2e/files`. The accessibility test carries @a11y, so `pnpm run a11y`
+ * runs it and `pnpm run e2e` does not.
  */
 
 const FILES = resolve(dirname(fileURLToPath(import.meta.url)), "files");

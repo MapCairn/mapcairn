@@ -23,7 +23,7 @@ The SDK packages declare no Node range (`engines`). The consumer check runs on t
 
 ## What the repository needs
 
-Working on MapCairn itself needs Node `>=24` and Bun `>=1.4.5`, the `engines` in the root `package.json`. An app that only installs the SDK needs neither.
+Working on MapCairn itself needs Node `>=24` and pnpm `>=12.25.1`, the `engines` in the root `package.json`. An app that only installs the SDK needs neither.
 
 ## Browsers
 

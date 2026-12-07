@@ -9,7 +9,7 @@
  * thinned. Nothing is random, so the output is the same on every run and the
  * committed file only changes when this script does. It depicts no real place.
  *
- * Run with `node scripts/generateContours.mjs`, then `bun run format`.
+ * Run with `node scripts/generateContours.mjs`, then `pnpm run format`.
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

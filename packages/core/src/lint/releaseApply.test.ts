@@ -12,10 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  parseBunLock,
-  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
-} from "../../../../scripts/lockfile.mjs";
+import { parse } from "yaml";
 import {
   applyRelease,
   lockfileDrift,
@@ -25,14 +22,15 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/apply.mjs";
 import {
-  bun,
   npm,
+  pnpm,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/tools.mjs";
 import {
   readSdkState,
   readWorkspaceManifests,
   setReleaseInManifest,
+  workspacePatterns,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/workspaces.mjs";
 import {
@@ -105,13 +103,11 @@ function repository(
 ): string {
   const root = mkdtempSync(path.join(tmpdir(), "mapcairn-apply-"));
   folders.push(root);
+  write(root, "package.json", manifest("mapcairn", "1.0.0", { private: true }));
   write(
     root,
-    "package.json",
-    manifest("mapcairn", "1.0.0", {
-      private: true,
-      workspaces: ["packages/*", "examples/*"],
-    }),
+    "pnpm-workspace.yaml",
+    "packages:\n  - packages/*\n  - examples/*\n",
   );
   for (const name of SDK) {
     write(
@@ -142,7 +138,7 @@ function repository(
       devDependencies: { "@mapcairn/core": "0.0.0" },
     }),
   );
-  write(root, "bun.lock", '{ "lock": 1 }\n');
+  write(root, "pnpm-lock.yaml", '{ "lock": 1 }\n');
   write(root, "CHANGELOG.md", options.changelog ?? CHANGELOG);
   git(root, "init", "-q", "-b", "main");
   git(root, "add", "-A");
@@ -176,10 +172,10 @@ function fakeTools(
           throw new Error(overrides.throws);
         }
         if (overrides.lockAfter !== undefined) {
-          writeFileSync(path.join(root, "bun.lock"), overrides.lockAfter);
+          writeFileSync(path.join(root, "pnpm-lock.yaml"), overrides.lockAfter);
         }
         if (overrides.touchLock) {
-          writeFileSync(path.join(root, "bun.lock"), '{ "lock": 2 }\n');
+          writeFileSync(path.join(root, "pnpm-lock.yaml"), '{ "lock": 2 }\n');
         }
         return { ok: overrides.ok ?? true, stderr: overrides.stderr ?? "" };
       },
@@ -287,12 +283,25 @@ describe("workspaces", () => {
     ]);
   });
 
+  it("reads the patterns under packages, quoted or not, and stops at the next key", () => {
+    expect(
+      workspacePatterns(
+        "# settings\npackages:\n  - \"packages/*\"\n  # a comment\n  - examples/*\n  - 'sites/*' # last\n\nshamefullyHoist: true\n  - not/this\n",
+      ),
+    ).toEqual(["packages/*", "examples/*", "sites/*"]);
+    expect(workspacePatterns("shamefullyHoist: true\n")).toEqual([]);
+  });
+
   it("reads a root with no workspaces and a missing folder", () => {
     const root = mkdtempSync(path.join(tmpdir(), "mapcairn-empty-"));
     folders.push(root);
-    write(root, "package.json", '{ "workspaces": ["packages/*", "tools"] }');
+    write(
+      root,
+      "pnpm-workspace.yaml",
+      "packages:\n  - packages/*\n  - tools\n",
+    );
     expect(readWorkspaceManifests(root)).toEqual([]);
-    write(root, "package.json", "{}");
+    write(root, "pnpm-workspace.yaml", "{}\n");
     expect(readWorkspaceManifests(root)).toEqual([]);
   });
 });
@@ -321,7 +330,7 @@ describe("applyRelease", () => {
       "packages/web/package.json",
       "examples/embed/package.json",
       "CHANGELOG.md",
-      "bun.lock",
+      "pnpm-lock.yaml",
     ]);
     for (const name of SDK) {
       expect(
@@ -543,7 +552,7 @@ describe("applyRelease", () => {
     ).toThrow("CHANGELOG.md does not exist");
   });
 
-  it("puts every file back when bun install fails", () => {
+  it("puts every file back when pnpm install fails", () => {
     const root = repository();
     const { tools } = fakeTools({
       ok: false,
@@ -553,18 +562,18 @@ describe("applyRelease", () => {
     expect(() =>
       applyRelease({ root, version: "0.1.0", notes: NOTES, tools }),
     ).toThrow(
-      /bun install failed:\nnetwork down\nEvery file was put back as it was\. Run `bun install --frozen-lockfile --ignore-scripts`/,
+      /pnpm install failed:\nnetwork down\nEvery file was put back as it was\. Run `pnpm install --frozen-lockfile --ignore-scripts`/,
     );
     expect(git(root, "status", "--porcelain")).toBe("");
   });
 
-  it("puts every file back, and says to run bun install, when the install throws", () => {
+  it("puts every file back, and says to run pnpm install, when the install throws", () => {
     const root = repository();
     const { tools } = fakeTools({ throws: "spawn failed", touchLock: true });
     expect(() =>
       applyRelease({ root, version: "0.1.0", notes: NOTES, tools }),
     ).toThrow(
-      /spawn failed\nEvery file was put back as it was\. Run `bun install --frozen-lockfile --ignore-scripts`/,
+      /spawn failed\nEvery file was put back as it was\. Run `pnpm install --frozen-lockfile --ignore-scripts`/,
     );
     expect(git(root, "status", "--porcelain")).toBe("");
   });
@@ -572,8 +581,8 @@ describe("applyRelease", () => {
   it("lists lockfile paths that changed beyond the workspaces", () => {
     const root = repository();
     const lock = (core: string, leftPad: string) =>
-      `${JSON.stringify({ lockfileVersion: 1, workspaces: { "": {}, "packages/core": { name: "@mapcairn/core", version: core } }, packages: { "@mapcairn/core": ["@mapcairn/core@workspace:packages/core"], "left-pad": [`left-pad@${leftPad}`, "", {}, "sha512-a"] } }, null, 2).replace(/\n(\s*)([}\]])/g, ",\n$1$2")}\n`;
-    write(root, "bun.lock", lock("0.0.0", "1.0.0"));
+      `lockfileVersion: "9.0"\nimporters:\n  packages/core:\n    dependencies:\n      left-pad:\n        specifier: ^1.0.0\n        version: ${core}\npackages:\n  left-pad@${leftPad}:\n    resolution: { integrity: sha512-a }\nsnapshots:\n  left-pad@${leftPad}: {}\n`;
+    write(root, "pnpm-lock.yaml", lock("0.0.0", "1.0.0"));
     git(root, "add", "-A");
     git(root, "commit", "-q", "-m", "chore: lock");
     const { tools } = fakeTools({ lockAfter: lock("0.1.0", "1.0.1") });
@@ -583,14 +592,19 @@ describe("applyRelease", () => {
       notes: NOTES,
       tools,
     });
-    expect(result.lockfileDrift).toEqual(["packages/left-pad"]);
+    expect(result.lockfileDrift).toEqual([
+      "packages/left-pad@1.0.0",
+      "packages/left-pad@1.0.1",
+      "snapshots/left-pad@1.0.0",
+      "snapshots/left-pad@1.0.1",
+    ]);
   });
 
   it("reports no drift when only the workspaces changed", () => {
     const root = repository();
     const lock = (core: string) =>
-      `${JSON.stringify({ lockfileVersion: 1, workspaces: { "packages/core": { name: "@mapcairn/core", version: core } } })}\n`;
-    write(root, "bun.lock", lock("0.0.0"));
+      `lockfileVersion: "9.0"\nimporters:\n  packages/core:\n    dependencies:\n      "@mapcairn/core":\n        specifier: ${core}\n        version: link:../core\n`;
+    write(root, "pnpm-lock.yaml", lock("0.0.0"));
     git(root, "add", "-A");
     git(root, "commit", "-q", "-m", "chore: lock");
     const result = applyRelease({
@@ -606,11 +620,8 @@ describe("applyRelease", () => {
     expect(
       lockfileDrift('{"lockfileVersion": 0}', '{"lockfileVersion": 1}', []),
     ).toEqual(["lockfileVersion"]);
-    expect(
-      lockfileDrift('{"configVersion": 0}', '{"configVersion": 1}', []),
-    ).toEqual(["configVersion"]);
     expect(lockfileDrift("{", "{}", [])).toEqual([]);
-    expect(lockfileDrift("not json", "{}", [])).toEqual([]);
+    expect(lockfileDrift("a: [", "{}", [])).toEqual([]);
   });
 
   it("fails notes that repeat a commit subject, as lint would later", () => {
@@ -634,7 +645,7 @@ describe("applyRelease", () => {
 
   it("restores a missing lockfile situation without writing one", () => {
     const root = repository();
-    git(root, "rm", "-q", "bun.lock");
+    git(root, "rm", "-q", "pnpm-lock.yaml");
     git(root, "commit", "-q", "-m", "chore: drop lock");
     const { tools } = fakeTools({ ok: false });
     expect(() =>
@@ -696,9 +707,9 @@ describe("realTools", () => {
   });
 });
 
-describe("bun", () => {
-  it("runs bun without a shell", () => {
-    const result = bun(["--version"], tmpdir());
+describe("pnpm", () => {
+  it("runs pnpm without a shell", () => {
+    const result = pnpm(["--version"], tmpdir());
     expect(result.ok).toBe(true);
     expect(result.stdout.trim()).toMatch(/^\d+\.\d+\.\d+/);
   });
@@ -736,17 +747,19 @@ describe("the apply script", () => {
   });
 });
 
-describe("applyRelease with the real bun", () => {
+describe("applyRelease with the real pnpm", () => {
   it("leaves a lockfile that matches the new versions and ranges", () => {
     const root = mkdtempSync(path.join(tmpdir(), "mapcairn-real-apply-"));
     folders.push(root);
     write(
       root,
       "package.json",
-      manifest("fixture", "1.0.0", {
-        private: true,
-        workspaces: ["packages/*"],
-      }),
+      manifest("fixture", "1.0.0", { private: true }),
+    );
+    write(
+      root,
+      "pnpm-workspace.yaml",
+      "packages:\n  - packages/*\nlinkWorkspacePackages: true\n",
     );
     write(
       root,
@@ -786,24 +799,22 @@ describe("applyRelease with the real bun", () => {
     );
     write(root, "CHANGELOG.md", CHANGELOG);
     write(root, ".gitignore", "node_modules\n");
-    expect(bun(["install", "--ignore-scripts"], root).ok).toBe(true);
+    expect(pnpm(["install", "--ignore-scripts"], root).ok).toBe(true);
     git(root, "init", "-q", "-b", "main");
     git(root, "add", "-A");
     git(root, "commit", "-q", "-m", "chore: fixture");
 
     applyRelease({ root, version: "0.1.0", notes: NOTES, date: "2026-12-01" });
 
-    const lock = parseBunLock(read(root, "bun.lock"));
-    expect(lock.workspaces["packages/core"].version).toBe("0.1.0");
-    expect(lock.workspaces["packages/map"].dependencies["@mapcairn/core"]).toBe(
-      "0.1.0",
-    );
-    expect(lock.workspaces["packages/sdk"].version).toBe("0.1.0");
+    const lock = parse(read(root, "pnpm-lock.yaml"));
     expect(
-      lock.workspaces["packages/sdk"].dependencies["@mapcairn/theme"],
+      lock.importers["packages/map"].dependencies["@mapcairn/core"].specifier,
     ).toBe("0.1.0");
     expect(
-      bun(["install", "--frozen-lockfile", "--ignore-scripts"], root).ok,
+      lock.importers["packages/sdk"].dependencies["@mapcairn/theme"].specifier,
+    ).toBe("0.1.0");
+    expect(
+      pnpm(["install", "--frozen-lockfile", "--ignore-scripts"], root).ok,
     ).toBe(true);
   }, 120_000);
 });

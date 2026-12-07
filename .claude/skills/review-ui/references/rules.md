@@ -2,7 +2,7 @@
 
 Adapted from the Web Interface Guidelines by Vercel Labs (https://github.com/vercel-labs/web-interface-guidelines, commit `434b7f91364665f2f733b310ec54809bf8f37937`, MIT licence, Copyright (c) 2025 Vercel Labs; the licence text is at the end of this file). Rules were kept, reworded for React and vanilla-extract, changed to match `DESIGN.md`, or left out (see the end). Where this file and `DESIGN.md` differ, `DESIGN.md` wins.
 
-A rule marked "(lint)" is enforced by the harmony scanner (`bun run lint:harmony`) or Biome, so a clean lint run means it holds. The others need a person or a model reading the code. Cite the id in a finding.
+A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmony`) or Biome, so a clean lint run means it holds. The others need a person or a model reading the code. Cite the id in a finding.
 
 ## Accessibility
 

@@ -13,7 +13,7 @@ import {
 
 /**
  * Reads the built bundle of `@mapcairn/sdk/browser` in `packages/sdk/dist`
- * (run `bun run build:sdk` first): what is in it and what is not, and that its
+ * (run `pnpm run build:sdk` first): what is in it and what is not, and that its
  * lazy chunk loads by its relative address.
  */
 
@@ -33,7 +33,7 @@ const MIN_PURE_ANNOTATIONS = 50;
 function bundleFiles(): string[] {
   if (!existsSync(DIST)) {
     throw new Error(
-      'packages/sdk/dist does not exist: run "bun run build:sdk" first.',
+      'packages/sdk/dist does not exist: run "pnpm run build:sdk" first.',
     );
   }
   return readdirSync(DIST).filter((file) => /^browser[-.]/.test(file));

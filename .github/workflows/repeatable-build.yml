@@ -27,18 +27,18 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: .bun-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: First build
-        run: bun run --filter @mapcairn/web build
+        run: pnpm --filter @mapcairn/web run build
 
       - name: Hash the first build
         run: |
@@ -57,7 +57,7 @@ jobs:
           for package in core theme map adapter-maplibre sdk; do
             rm -rf "packages/${package}/dist"
           done
-          bun run --filter @mapcairn/web build
+          pnpm --filter @mapcairn/web run build
 
       - name: Hash the second build
         run: |

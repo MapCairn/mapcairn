@@ -151,8 +151,8 @@ describe("cache scope in the workflows", () => {
   });
 });
 
-describe("the other workflows install from the lockfile and keep no cache", () => {
-  it("restore no cache in the build and browser jobs, which install what the lockfile pins", () => {
+describe("the other workflows keep their lockfile caches", () => {
+  it("still restores a cache in the build and browser jobs, which install only what the lockfile pins", () => {
     for (const [file, name] of [
       ["ci.yml", "build"],
       ["playwright.yml", "shard"],
@@ -161,9 +161,7 @@ describe("the other workflows install from the lockfile and keep no cache", () =
     ]) {
       const job = find(file, name);
       expect(runsThirdPartyCode(job), `${file}:${name}`).toBe(false);
-      expect(job.lines.join("\n"), `${file}:${name}`).not.toMatch(
-        /actions\/cache|^\s+cache:/m,
-      );
+      expect(job.lines.join("\n"), `${file}:${name}`).toContain("cache: pnpm");
     }
   });
 });

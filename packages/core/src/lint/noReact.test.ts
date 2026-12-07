@@ -16,7 +16,8 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/lockfile.mjs";
 import {
-  writeBunLock,
+  withResolvedDependencies,
+  writePnpmLock,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/lockfileFixture.mjs";
 import {
@@ -181,7 +182,7 @@ describe("findReactInProductionTree", () => {
   const tree = (peerMeta: object) =>
     ({
       lockfile: {
-        packages: {
+        packages: withResolvedDependencies({
           "": {},
           "packages/map": {},
           "node_modules/lit": {
@@ -190,7 +191,7 @@ describe("findReactInProductionTree", () => {
             peerDependenciesMeta: peerMeta,
           },
           "node_modules/react": { version: "19.0.0" },
-        },
+        }),
       },
       manifests: Object.fromEntries(
         SDK_PACKAGES.map((name: string) => [
@@ -243,7 +244,7 @@ describe("findReactOffenders", () => {
         JSON.stringify(manifests[name] ?? {}),
       );
     }
-    writeBunLock(repo, {
+    writePnpmLock(repo, {
       "": {},
       ...Object.fromEntries(
         Object.keys(manifests).map((name) => [
@@ -378,7 +379,7 @@ describe("main and the lockfile", () => {
           ),
         );
       }
-      writeBunLock(repo, {
+      writePnpmLock(repo, {
         "": {},
         "packages/map": { dependencies: { lit: "^3.0.0" } },
         "node_modules/lit": {

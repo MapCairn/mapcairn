@@ -56,7 +56,7 @@ First decide whether the work starts straight away. It does not when the maintai
 **The work does not start straight away:**
 
 1. Add the plan to the list at the end of `docs/plans/README.md`, replacing "No plan is open." when it is the first.
-2. Branch `docs/plan-<short-name>` from the project's `main`, run `bun run lint`, commit as `docs(plans): <title>`, push.
+2. Branch `docs/plan-<short-name>` from the project's `main`, run `pnpm run lint`, commit as `docs(plans): <title>`, push.
 3. Continue with `land-pr`. The description says `Part of #<n>` and asks reviewers for the open questions. A plan is reviewed, not merged on your own authority unless a human authorised it.
 4. Before it merges, a reviewer other than the author verifies the plan against `main` (the `land-pr` review with this checklist, or the `architecture-reviewer` agent, whose review in `design-solution` section 5 includes it): every file, symbol and call the plan names exists and works as it says, the steps build in the order given, and nothing a step needs is left without a supplier. Fix what the review finds first.
 5. After it merges, link the plan from the tracking issue and tick its "Plan" task, editing from the current body (`node scripts/agents/issue-body.mjs <n> <file>` (the exact body, saved outside the repository as `pick-up-issue` section 4 says)) so nothing is overwritten. Without triage rights, post that status as a comment or in the pull request description and leave ticking, closing and labels to the maintainer.

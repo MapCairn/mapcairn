@@ -6,7 +6,7 @@
         "http://127.0.0.1:4442/api/core/addStop/"
       ],
       "numberOfRuns": 3,
-      "startServerCommand": "bun run --filter @mapcairn/docs serve 4442",
+      "startServerCommand": "pnpm --filter @mapcairn/docs run serve 4442",
       "startServerReadyPattern": "Serving",
       "startServerReadyTimeout": 60000
     },

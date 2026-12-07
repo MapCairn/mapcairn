@@ -8,7 +8,7 @@
  * to the element in `@mapcairn/map` and the bundle, which builds its own
  * services, does not offer: the bundle's element is made by the same class, so
  * a page that sets it still works at run time, but it is untyped there. The assertions are of types, so
- * `bun run typecheck` is what fails when they drift.
+ * `pnpm run typecheck` is what fails when they drift.
  */
 import type { Services } from "@mapcairn/core";
 import type * as map from "@mapcairn/map";

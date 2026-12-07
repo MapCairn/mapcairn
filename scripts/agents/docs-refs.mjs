@@ -3,7 +3,7 @@
 /**
  * Lists the references in Markdown files that point at nothing: a file or
  * folder named in backticks or in a code block, a relative link, or an
- * `bun run` (or `npm run`) script that does not exist. The `review-docs` skill runs it first,
+ * `pnpm run` (or `npm run`) script that does not exist. The `review-docs` skill runs it first,
  * so the reviewer spends its reading on claims a script cannot check.
  *
  *   node scripts/agents/docs-refs.mjs [--ref <commit>] <file.md>...
@@ -36,21 +36,9 @@ const PLACEHOLDER_SEGMENTS = new Set(["path", "your", "example", "foo"]);
 const CODE_SPAN = /`([^`\n]+)`/g;
 const FENCE = /^\s*(?:```|~~~)/;
 const LINK = /\]\(([^)\s]+)\)/g;
-const SCRIPT_RUN = /\b(?:npm|bun) run (?:--filter[= ]\S+ )?([\w:.-]+)/;
+const SCRIPT_RUN =
+  /\b(?:npm|pnpm)(?: (?:--filter|--dir)[= ]\S+)* run ([\w:.-]+)/;
 const WORKSPACE_FLAG = /(?:-w|--workspace[= ]|--filter[= ])\s*(\S+)/;
-/**
- * Installed tools a document runs as `bun run <tool>`, which are binaries and
- * not scripts of a manifest.
- */
-const TOOL_BINARIES = new Set([
-  "biome",
-  "cf",
-  "playwright",
-  "stryker",
-  "tsc",
-  "vite",
-  "vitest",
-]);
 const WORKSPACE_MANIFEST =
   /^(?:packages|examples|sites)\/[^/]+\/package\.json$/;
 /** The most references printed; the rest are counted. */
@@ -118,7 +106,7 @@ function deadLinks(content, folder, context) {
   return dead;
 }
 
-/** The paths and the `bun run` script in one code span that resolve to nothing. */
+/** The paths and the `pnpm run` script in one code span that resolve to nothing. */
 function deadInSpan(span, folder, context) {
   const dead = pathsIn(span, context).filter((token) => {
     const here = path.posix.normalize(path.posix.join(folder, token));
@@ -129,7 +117,7 @@ function deadInSpan(span, folder, context) {
     );
   });
   const run = SCRIPT_RUN.exec(span);
-  if (run === null || TOOL_BINARIES.has(run[1])) {
+  if (run === null) {
     return dead;
   }
   const workspace = WORKSPACE_FLAG.exec(span)?.[1];
@@ -138,7 +126,7 @@ function deadInSpan(span, folder, context) {
       ? context.scripts.root
       : context.scripts.workspaces.get(workspace);
   if (known === undefined || !known.has(run[1])) {
-    dead.push(span.slice(span.search(/\b(?:npm|bun) run/)));
+    dead.push(span.slice(span.search(/\b(?:npm|pnpm)(?: \S+)* run/)));
   }
   return dead;
 }

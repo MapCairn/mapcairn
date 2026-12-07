@@ -19,7 +19,7 @@ import {
 /**
  * The lists that validate data naming a surface, a section, a control, a way a
  * step ends or a side hold every member of the union they stand for, and no
- * other. The assertions are of types, so `bun run typecheck` is what fails when
+ * other. The assertions are of types, so `pnpm run typecheck` is what fails when
  * a union gains a member the list lacks.
  */
 describe("the lists that stand for the tour's unions", () => {

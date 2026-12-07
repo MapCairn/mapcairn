@@ -6,8 +6,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "files": "bun run --cwd=../.. build:sdk && node copyFiles.mjs",
-    "dev": "bun run files && vite"
+    "files": "pnpm --dir ../.. run build:sdk && node copyFiles.mjs",
+    "dev": "pnpm run files && vite"
   },
   "dependencies": {
     "@mapcairn/sdk": "0.4.0"

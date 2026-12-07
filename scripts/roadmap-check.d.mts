@@ -13,7 +13,7 @@ export interface RoadmapItem {
 
 /**
  * Reads the ranked list of `ROADMAP.md`, and throws on what
- * `bun run roadmap:check` fails without the network.
+ * `pnpm run roadmap:check` fails without the network.
  */
 export function parseRoadmap(markdown: string): {
   readonly lanes: readonly {

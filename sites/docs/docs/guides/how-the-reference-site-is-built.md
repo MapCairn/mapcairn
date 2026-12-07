@@ -32,7 +32,7 @@ Styles are vanilla-extract modules over the design tokens. The inline theme scri
 
 ## Icons
 
-The host draws icons from path data copied out of `@phosphor-icons/core`, a development dependency. `bun run icons:write` writes `src/icons.generated.ts` from the file names listed in `mapcairn.icons` in the host's `package.json`, and a test fails when the committed file differs from what the package draws. No icon runtime is a dependency.
+The host draws icons from path data copied out of `@phosphor-icons/core`, a development dependency. `pnpm run icons:write` writes `src/icons.generated.ts` from the file names listed in `mapcairn.icons` in the host's `package.json`, and a test fails when the committed file differs from what the package draws. No icon runtime is a dependency.
 
 ## Where a page's words come from
 

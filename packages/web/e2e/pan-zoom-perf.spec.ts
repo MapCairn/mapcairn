@@ -15,7 +15,7 @@ import { expect, test } from "./fixtures";
  * smooth each gesture was: the gaps between animation frames, the long
  * animation frames, and the layouts, style recalculations and script time the
  * browser spent during it. The numbers are in "Panning and zooming" in the
- * performance guide. Run it with `bun run --filter @mapcairn/web perf:pan-zoom`,
+ * performance guide. Run it with `pnpm --filter @mapcairn/web run perf:pan-zoom`,
  * which sets the run count (`MAPCAIRN_PERF_RUNS`) and shows the table.
  */
 const RUNS = Number(process.env.MAPCAIRN_PERF_RUNS || 3);

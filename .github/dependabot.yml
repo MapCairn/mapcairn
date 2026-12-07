@@ -1,7 +1,7 @@
 version: 2
 updates:
   # One entry per ecosystem and directory: GitHub rejects the whole file otherwise, and Dependabot keeps using the last valid copy.
-  - package-ecosystem: "bun"
+  - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -9,9 +9,13 @@ updates:
       time: "06:00"
       timezone: "Africa/Johannesburg"
     open-pull-requests-limit: 2
-    # The bun ecosystem has no `versioning-strategy`, so a pull request moves the
-    # lockfile and leaves a manifest's lower bound where it was. A peer range is the
-    # oldest version a package supports, so it stays as it is (AGENTS.md).
+    # Dependabot reads the pnpm lockfile through its npm ecosystem. The strategy raises
+    # the lower bound of a caret range to the version CI tested. It does so for
+    # peerDependencies too, and no option separates them (the strategy is not per
+    # dependency type, and `increase-if-necessary` or `widen` would also stop raising
+    # the development and host ranges). A peer range is the oldest version a package
+    # supports, so restore it by hand in a pull request that raises one (AGENTS.md).
+    versioning-strategy: "increase"
     groups:
       # A pattern without `*` matches that exact name, so each package that must
       # move with one of these is named, or matched with `*`, here. A dependency
@@ -30,7 +34,7 @@ updates:
         patterns:
           - "@docusaurus/*"
       # The API reports change with either of these, so the update that
-      # follows them also needs `bun run api:update` (sites/docs/docs/guides/public-api.md).
+      # follows them also needs `pnpm run api:update` (sites/docs/docs/guides/public-api.md).
       npm-api-reports:
         patterns:
           - "@microsoft/api-extractor"

@@ -4,10 +4,10 @@
  * Applies a release to the working tree: sets the version of the SDK
  * packages and every internal range that names them, puts the notes at the top
  * of `CHANGELOG.md` under `## <version> (<date>)`, and runs a real
- * `bun install --ignore-scripts` so the lockfile matches. It commits, tags and
+ * `pnpm install --ignore-scripts` so the lockfile matches. It commits, tags and
  * publishes nothing.
  *
- *   bun run release:apply -- <version> <notes-file> [--dry-run] [--date YYYY-MM-DD]
+ *   pnpm run release:apply -- <version> <notes-file> [--dry-run] [--date YYYY-MM-DD]
  *
  * The notes file holds the notes only: the script adds the version heading.
  * It refuses to run on a tree with uncommitted changes, on a version that is
@@ -17,8 +17,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 import { isEntryPoint } from "../entryPoint.mjs";
-import { parseBunLock } from "../lockfile.mjs";
 import { extractNotes, insertSection, scanLines } from "./changelog.mjs";
 import {
   checkChangelog,
@@ -26,7 +26,7 @@ import {
   subjectsSincePreviousTag,
 } from "./notesCheck.mjs";
 import { compareVersions, parseVersion } from "./semver.mjs";
-import { bun, git } from "./tools.mjs";
+import { git, pnpm } from "./tools.mjs";
 import {
   readSdkState,
   readWorkspaceManifests,
@@ -38,18 +38,18 @@ const ROOT = path.resolve(
   "..",
   "..",
 );
-const LOCKFILE = "bun.lock";
+const LOCKFILE = "pnpm-lock.yaml";
 const CHANGELOG = "CHANGELOG.md";
 
 /** A refusal, with a message for the person who ran the script. */
 export class ReleaseError extends Error {}
 
 /**
- * What the script does outside the files it reads: git, bun and the clock.
+ * What the script does outside the files it reads: git, pnpm and the clock.
  *
  * @typedef {object} ApplyTools
  * @property {(root: string) => string | null} dirtyFiles A summary of uncommitted changes, an empty string for a clean tree, null when git cannot say.
- * @property {(root: string) => { ok: boolean, stderr: string }} install Runs `bun install --ignore-scripts`.
+ * @property {(root: string) => { ok: boolean, stderr: string }} install Runs `pnpm install --ignore-scripts`.
  * @property {() => string} today `YYYY-MM-DD`.
  * @property {(root: string) => ((version: string) => string[] | null) | undefined} [subjectsFor] The commit subjects between the tag before a version and that version, for the notes check; undefined when the history is not complete.
  */
@@ -60,7 +60,7 @@ export const realTools = {
     const result = git(["status", "--porcelain"], root);
     return result.ok ? result.stdout.trim() : null;
   },
-  install: (root) => bun(["install", "--ignore-scripts"], root),
+  install: (root) => pnpm(["install", "--ignore-scripts"], root),
   subjectsFor: (root) =>
     isShallowClone(root) === false ? subjectsSincePreviousTag(root) : undefined,
   today: () => {
@@ -198,7 +198,7 @@ export function applyRelease({
   if (!installed.ok) {
     restore();
     throw new ReleaseError(
-      `bun install failed:\n${installed.stderr.trim()}\n${PUT_BACK}`,
+      `pnpm install failed:\n${installed.stderr.trim()}\n${PUT_BACK}`,
     );
   }
   const drift =
@@ -214,7 +214,7 @@ export function applyRelease({
 
 /** What to tell a person after every file has been put back. */
 const PUT_BACK =
-  "Every file was put back as it was. Run `bun install --frozen-lockfile --ignore-scripts` so node_modules matches the lockfile again.";
+  "Every file was put back as it was. Run `pnpm install --frozen-lockfile --ignore-scripts` so node_modules matches the lockfile again.";
 
 /**
  * The lockfile paths that changed beyond the workspaces' own entries and the
@@ -231,15 +231,15 @@ export function lockfileDrift(before, after, workspaceFolders) {
   let old;
   let current;
   try {
-    old = parseBunLock(before);
-    current = parseBunLock(after);
+    old = parse(before);
+    current = parse(after);
   } catch {
     return [];
   }
   const changed = [];
-  for (const table of ["workspaces", "packages"]) {
-    const oldEntries = old[table] ?? {};
-    const newEntries = current[table] ?? {};
+  for (const table of ["importers", "packages", "snapshots"]) {
+    const oldEntries = old?.[table] ?? {};
+    const newEntries = current?.[table] ?? {};
     changed.push(
       ...[...new Set([...Object.keys(oldEntries), ...Object.keys(newEntries)])]
         .filter(
@@ -247,16 +247,13 @@ export function lockfileDrift(before, after, workspaceFolders) {
             JSON.stringify(oldEntries[key]) !==
               JSON.stringify(newEntries[key]) &&
             !workspaceFolders.includes(key) &&
-            !key.startsWith("@mapcairn/") &&
-            key !== "",
+            !key.startsWith("@mapcairn/"),
         )
-        .map((key) => (table === "workspaces" ? key : `packages/${key}`)),
+        .map((key) => (table === "importers" ? key : `${table}/${key}`)),
     );
   }
-  for (const field of ["lockfileVersion", "configVersion"]) {
-    if (old[field] !== current[field]) {
-      changed.push(field);
-    }
+  if (old?.lockfileVersion !== current?.lockfileVersion) {
+    changed.push("lockfileVersion");
   }
   return changed.sort();
 }
@@ -300,8 +297,8 @@ if (isEntryPoint(import.meta.url)) {
     console.error(parsed.error);
     process.exit(2);
   }
-  // An interrupt reaches bun as well as this script. Keeping this script alive
-  // lets it see bun stop and put the files back.
+  // An interrupt reaches pnpm as well as this script. Keeping this script alive
+  // lets it see pnpm stop and put the files back.
   process.on("SIGINT", () => {});
   try {
     const notes = readFileSync(path.resolve(parsed.notesFile), "utf8");

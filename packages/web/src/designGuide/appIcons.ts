@@ -15,7 +15,7 @@ const SOLID_CONSTANT = /_FILL_ICON$/;
  * Every Phosphor icon the app draws, keyed by its Phosphor name, as the path of
  * its regular weight on a 256 by 256 grid (Phosphor Icons, MIT: see
  * ATTRIBUTIONS.md). They are the regular-weight icons of `icons.generated.ts`,
- * which `bun run icons:write` copies from the Phosphor package. A unit test
+ * which `pnpm run icons:write` copies from the Phosphor package. A unit test
  * keeps the list equal to the icons the code uses.
  */
 export const APP_ICONS: Readonly<Record<string, string>> = Object.fromEntries(

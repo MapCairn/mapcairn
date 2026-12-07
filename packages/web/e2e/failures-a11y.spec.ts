@@ -17,7 +17,7 @@ import { waitForStableLayout } from "./support/states";
  * Accessibility of the states a failure leaves on screen: a basemap whose
  * provider is down (the banner, its tile's disabled radio and Try again), a
  * basemap whose style cannot load, and a map image that could not be saved.
- * Each runs axe in light and dark. Tagged @a11y, so `bun run a11y` runs them.
+ * Each runs axe in light and dark. Tagged @a11y, so `pnpm run a11y` runs them.
  */
 
 test.use({ reducedMotion: "reduce" });

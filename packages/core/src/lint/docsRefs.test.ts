@@ -48,8 +48,8 @@ describe("findDeadReferences", () => {
   it("accepts a path, a directory, a link and a script that exist", () => {
     const text = [
       "See `packages/web/src/app/root.tsx` and `scripts/agents/`.",
-      "Run `bun run lint`, then [the guide](docs/guides/releasing.md#top).",
-      "Run `node scripts/agents/port.mjs 5173` and `bun run --filter @mapcairn/web dev`.",
+      "Run `pnpm run lint`, then [the guide](docs/guides/releasing.md#top).",
+      "Run `node scripts/agents/port.mjs 5173` and `pnpm --filter @mapcairn/web run dev`.",
     ].join("\n");
     expect(dead(text)).toEqual([]);
   });
@@ -100,36 +100,36 @@ describe("findDeadReferences", () => {
 
   it("reports an npm script that the root or the named workspace lacks", () => {
     const text = [
-      "`bun run lint`",
-      "`bun run nothing`",
-      "`bun run --filter @mapcairn/web e2e`",
-      "`bun run --filter @mapcairn/web lint`",
+      "`pnpm run lint`",
+      "`pnpm run nothing`",
+      "`pnpm --filter @mapcairn/web run e2e`",
+      "`pnpm --filter @mapcairn/web run lint`",
     ].join("\n");
     expect(dead(text)).toEqual([
-      "2 bun run nothing",
-      "4 bun run --filter @mapcairn/web lint",
+      "2 pnpm run nothing",
+      "4 pnpm --filter @mapcairn/web run lint",
     ]);
   });
 
   it("checks an npm script named for a site workspace", () => {
     const text = [
-      "`bun run --filter @mapcairn/docs build`",
-      "`bun run --filter @mapcairn/docs nothing`",
+      "`pnpm --filter @mapcairn/docs run build`",
+      "`pnpm --filter @mapcairn/docs run nothing`",
     ].join("\n");
-    expect(dead(text)).toEqual(["2 bun run --filter @mapcairn/docs nothing"]);
+    expect(dead(text)).toEqual(["2 pnpm --filter @mapcairn/docs run nothing"]);
   });
 
   it("checks fenced code blocks line by line", () => {
     const text = [
       "```bash",
-      "bun run lint",
-      "bun run nonexist",
+      "pnpm run lint",
+      "pnpm run nonexist",
       "node scripts/agents/gone.mjs",
       "```",
-      "`bun run lint`",
+      "`pnpm run lint`",
     ].join("\n");
     expect(dead(text)).toEqual([
-      "3 bun run nonexist",
+      "3 pnpm run nonexist",
       "4 scripts/agents/gone.mjs",
     ]);
   });
@@ -177,7 +177,10 @@ describe("main", () => {
     };
   }
 
-  function runMain(args: string[], source = () => sourceFor("`bun run lint`")) {
+  function runMain(
+    args: string[],
+    source = () => sourceFor("`pnpm run lint`"),
+  ) {
     const output: string[] = [];
     const errors: string[] = [];
     const code = main(
@@ -199,7 +202,7 @@ describe("main", () => {
 
   it("returns 1, prints fifty dead references and counts the rest", () => {
     const result = runMain(["doc.md"], () =>
-      sourceFor("`bun run nothing`\n".repeat(53)),
+      sourceFor("`pnpm run nothing`\n".repeat(53)),
     );
 
     expect(result.code).toBe(1);
@@ -210,7 +213,7 @@ describe("main", () => {
 
   it("prints exactly fifty dead references with no count of the rest", () => {
     const result = runMain(["doc.md"], () =>
-      sourceFor("`bun run nothing`\n".repeat(50)),
+      sourceFor("`pnpm run nothing`\n".repeat(50)),
     );
 
     expect(result.code).toBe(1);
@@ -285,7 +288,7 @@ describe("the command", () => {
     );
     put(
       "doc.md",
-      "`bun run lint` `bun run build -w @x/a` `bun run build` `GONE.md`\n",
+      "`pnpm run lint` `pnpm run build -w @x/a` `pnpm run build` `GONE.md`\n",
     );
     git("add", "-A");
     git("commit", "-q", "-m", "first");
@@ -295,8 +298,8 @@ describe("the command", () => {
     repo();
     const result = run("doc.md");
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain("doc.md:1 - bun run build");
-    expect(result.stdout).not.toContain("bun run build -w");
+    expect(result.stdout).toContain("doc.md:1 - pnpm run build");
+    expect(result.stdout).not.toContain("pnpm run build -w");
     put("GONE.md", "");
     expect(run("doc.md").stdout).not.toContain("GONE");
   });
@@ -310,7 +313,7 @@ describe("the command", () => {
       encoding: "utf8",
     }).stdout.trim();
     expect(run("--ref", first, "doc.md").stdout).toContain(
-      "doc.md:1 - bun run build",
+      "doc.md:1 - pnpm run build",
     );
     expect(run("--ref", "HEAD", "doc.md").stdout).toContain("LATER.md");
   });
@@ -326,7 +329,7 @@ describe("the command", () => {
 
   it("prints at most fifty references and counts the rest", () => {
     repo();
-    put("many.md", `${"`bun run nothing`\n".repeat(53)}`);
+    put("many.md", `${"`pnpm run nothing`\n".repeat(53)}`);
     const result = run("many.md");
     expect(result.stdout.trim().split("\n")).toHaveLength(51);
     expect(result.stdout).toContain("3 more");

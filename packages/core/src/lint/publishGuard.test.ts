@@ -99,7 +99,7 @@ describe("forbiddenInShellText", () => {
     ["by a Windows folder", "C:\\nodejs\\NPM.CMD publish", "publish"],
     ["pinned to a version", "pnpm@10.0.0 publish", "publish"],
     ["with a quoted program and command", '"npm" "publish"', "publish"],
-    ["after && in a chain", "bun run build && npm publish", "publish"],
+    ["after && in a chain", "pnpm run build && npm publish", "publish"],
     ["after a semicolon", "echo done; npm publish", "publish"],
     ["after a pipe", "echo y | npm publish", "publish"],
     ["after a line continuation", "npm \\\n  publish", "publish"],
@@ -157,9 +157,9 @@ describe("forbiddenInShellText", () => {
   it.each([
     "npm install",
     "npm ci --ignore-scripts",
-    "bun run build",
-    "bun run publish:docs",
-    "bun run publish",
+    "pnpm run build",
+    "pnpm run publish:docs",
+    "pnpm exec publish",
     "npm test -- publish",
     "npm pack --dry-run --json",
     "npm view @mapcairn/core version",
@@ -246,7 +246,7 @@ describe("forbiddenInScript", () => {
     ["npm install", 'run("npm", ["ci", "--ignore-scripts"]);'],
     ["npm pack", 'npm(["pack", "--dry-run", "--json"]);'],
     ["npm view of a package named team", 'npm(["view", "team", "version"]);'],
-    ["bun run publish:docs", 'run("npm", ["run", "publish:docs"]);'],
+    ["pnpm run publish:docs", 'run("npm", ["run", "publish:docs"]);'],
     [
       "a message about the release",
       'console.log("Published the notes to the pull request");',
@@ -315,7 +315,7 @@ describe("scanSources", () => {
     const manifest = JSON.stringify(
       {
         name: "x",
-        scripts: { build: "tsc", release: "bun run build && npm publish" },
+        scripts: { build: "tsc", release: "pnpm run build && npm publish" },
       },
       null,
       2,
@@ -849,7 +849,7 @@ describe("spellings that get past a plain word match", () => {
   });
 
   it.each([
-    "bun run publish:docs",
+    "pnpm run publish:docs",
     "npm --prefix web run publish:docs",
     'echo "{run: ls}"',
     "echo [a, b]",
@@ -1159,7 +1159,7 @@ describe("the repository", () => {
     });
   });
 
-  it("is run by bun run lint and by the pre-commit hook", () => {
+  it("is run by pnpm run lint and by the pre-commit hook", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(REPO, "package.json"), "utf8"),
     );
@@ -1168,7 +1168,7 @@ describe("the repository", () => {
       "node scripts/release/publishGuard.mjs",
     );
     expect(readFileSync(path.join(REPO, "lefthook.yml"), "utf8")).toContain(
-      "bun run publish:guard",
+      "pnpm run publish:guard",
     );
   });
 });

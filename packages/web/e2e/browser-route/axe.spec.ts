@@ -16,7 +16,7 @@ import {
  * page, in the light DOM, so it gets its own axe run: both themes, both pages
  * (`mountMap` and `<mapcairn-map>`), one language read left to right and one
  * right to left, and a phone, a tablet and a desktop. Every title carries
- * @a11y, so `bun run a11y` runs these and `bun run e2e` leaves them out.
+ * @a11y, so `pnpm run a11y` runs these and `pnpm run e2e` leaves them out.
  */
 
 /** Two themes, each with a fresh page, and the states of the chrome the route has. */

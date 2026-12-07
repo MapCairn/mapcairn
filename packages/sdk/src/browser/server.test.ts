@@ -14,7 +14,7 @@ async function loadEntry() {
     return await import("./index");
   } catch (error) {
     throw new Error(
-      `The entry could not be imported. If the SDK packages are not built, run \`bun run build:sdk\` once before this test file. ${String(error)}`,
+      `The entry could not be imported. If the SDK packages are not built, run \`pnpm run build:sdk\` once before this test file. ${String(error)}`,
     );
   }
 }

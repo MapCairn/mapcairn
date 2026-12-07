@@ -1,0 +1,42 @@
+# pnpm settings and the workspace list for this repository.
+packages:
+  - "packages/*"
+  - "examples/*"
+  - "sites/*"
+
+# Use the folder of a workspace package when its version satisfies a range, as
+# the packages' exact-version ranges on each other expect.
+linkWorkspacePackages: true
+
+# The repository's scripts and tool configs import tools that no manifest names,
+# as npm's flat `node_modules` allowed, so every package is also linked at the
+# top of `node_modules`.
+shamefullyHoist: true
+
+# No minimum release age: pnpm's default delay of one day is switched off.
+minimumReleaseAge: 0
+
+# Pinned versions of transitive dependencies, for fixes that the parents have
+# not picked up yet. The first is a plain override, the rest are per parent.
+overrides:
+  minimatch: 11.0.10
+  "typed-rest-client>qs": ^6.16.2
+  "miniflare>ws": ^8.23.1
+  "@cloudflare/vite-plugin>ws": ^8.23.1
+  "@docusaurus/core>tinypool": ^2.1.2
+  "copy-webpack-plugin>serialize-javascript": ^7.1.3
+  "css-minimizer-webpack-plugin>serialize-javascript": ^7.1.3
+  "sockjs>uuid": ^11.1.1
+  "sockjs>websocket-driver": ^0.8.2
+
+# Dependency install scripts: the git hooks, the bundler's and the worker
+# runtime's binaries run one; the rest are refused.
+allowBuilds:
+  esbuild: true
+  lefthook: true
+  workerd: true
+  "@swc/core": false
+  "@solidjs/web": false
+  modern-web-guidance: false
+  solid-js: false
+  core-js: false

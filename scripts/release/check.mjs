@@ -5,7 +5,7 @@
  * English, and the next step for a person. It reads only public data (`git`,
  * `npm pack --dry-run`, `npm view`, `npm whoami`) and changes nothing.
  *
- *   bun run release:check
+ *   pnpm run release:check
  *
  * The report goes in the Release pull request's description. It names no
  * command the maintainer runs for npm: `docs/guides/releasing.md` has them,
@@ -177,7 +177,7 @@ function versionLines({ sdk, line, blocker }) {
       .join(", ");
     blocker(
       "Versions",
-      `the SDK packages do not share one version (${found}). \`bun run release:apply\` sets them together.`,
+      `the SDK packages do not share one version (${found}). \`pnpm run release:apply\` sets them together.`,
     );
     return;
   }

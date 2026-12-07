@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 /**
  * Command line entry for the harmony scanner. Run through
- * `bun run lint:harmony`.
+ * `pnpm run lint:harmony`.
  *
  * Usage: `node scripts/harmony/cli.mjs [--json]`
  *

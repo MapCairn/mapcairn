@@ -7,7 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  writeBunLock,
+  withResolvedDependencies,
+  writePnpmLock,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/lockfileFixture.mjs";
 import {
@@ -92,7 +93,7 @@ function fixture(
     },
   };
   const lockfile = {
-    packages: {
+    packages: withResolvedDependencies({
       "": { name: "root" },
       "packages/core": manifests["packages/core"],
       "packages/map": manifests["packages/map"],
@@ -110,7 +111,7 @@ function fixture(
         ]),
       ),
       ...entries,
-    },
+    }),
   };
   return {
     lockfile,
@@ -574,7 +575,7 @@ describe("scripts/sdkLicences.mjs, run as a command", {
     allowlist = {},
   ): void {
     const input = fixture(coreDeps, entries, allowlist);
-    writeBunLock(root, input.lockfile.packages);
+    writePnpmLock(root, input.lockfile.packages);
     for (const [dir, manifest] of Object.entries(input.manifests)) {
       put(`${dir}/package.json`, manifest);
     }

@@ -599,7 +599,7 @@ function checkNode(args, context) {
 }
 
 /**
- * `bun run vitest run`, with the options the `review-tests` skill
+ * `pnpm exec vitest run`, with the options the `review-tests` skill
  * names. Vitest runs the worktree's tests and config, which the reviewer may
  * have changed, so this is for `test-reviewer` inside its worktree only.
  *
@@ -860,16 +860,16 @@ const ENTRIES = [
     ),
   },
   {
-    words: ["bun", "install", "--frozen-lockfile", "--ignore-scripts"],
+    words: ["pnpm", "install", "--frozen-lockfile", "--ignore-scripts"],
     where: "worktree",
     testReviewer: true,
     check: (args) =>
       args.length === 0
         ? undefined
-        : "bun is allowed only as bun install --frozen-lockfile --ignore-scripts",
+        : "pnpm is allowed only as pnpm install --frozen-lockfile --ignore-scripts",
   },
   {
-    words: ["bun", "run", "vitest", "run"],
+    words: ["pnpm", "exec", "vitest", "run"],
     where: "worktree",
     testReviewer: true,
     check: checkVitest,

@@ -20,7 +20,7 @@ What a MapCairn page costs to load, measured on the reference site's product pag
 
 ## How it was measured
 
-Lighthouse 13.4.1 against the production build served as CI serves it (`bun run --filter @mapcairn/web preview`), mobile (the CI preset) and desktop, three runs each, medians. The local machine is slower than Lighthouse's reference device, so compare states, not machines. The figures below are the production build with the browser bundle as `@mapcairn/sdk` ships it, with accessibility, best practices and SEO at 100 on every page (the three mobile runs of `/map` scored 54, 61 and 62):
+Lighthouse 13.4.1 against the production build served as CI serves it (`pnpm --filter @mapcairn/web run preview`), mobile (the CI preset) and desktop, three runs each, medians. The local machine is slower than Lighthouse's reference device, so compare states, not machines. The figures below are the production build with the browser bundle as `@mapcairn/sdk` ships it, with accessibility, best practices and SEO at 100 on every page (the three mobile runs of `/map` scored 54, 61 and 62):
 
 | Page and form factor | Performance | LCP    | TBT    | CLS |
 | -------------------- | ----------- | ------ | ------ | --- |
@@ -46,8 +46,8 @@ Improve the Lighthouse scores where the cause is real, and stop where the remain
 `packages/web/scripts/speed/measureSpeed.ts` times two builds of the playground by those rules, in Chromium with the processor four times slower than the machine's and a Pixel 7 viewport: first contentful paint, when the interface is drawn, when the map settles, and from a click until the sheet is open, a layer is on and Settings is open, each until a frame has followed. It runs the two builds in turn on one machine, swapping which goes first each round, and prints each measure's median and range. Basemap styles and tiles come from the browser tests' mocks, so the map's figure leaves the network and most of the engine's drawing out. Serve each build from its own checkout, on a port of its own, then compare them:
 
 ```bash
-MAPCAIRN_E2E_PORT=<port> bun run --filter @mapcairn/web start
-bun run --filter @mapcairn/web measure:speed --base <address> --change <address> --rounds 11
+MAPCAIRN_E2E_PORT=<port> pnpm --filter @mapcairn/web run start
+pnpm --filter @mapcairn/web run measure:speed --base <address> --change <address> --rounds 11
 ```
 
 The processor alone is throttled unless the network is asked for too: `--kbps 1600 --latency 150` holds each page's requests to the build's server to the 1.6 Mbit/s link this page cites, with 150 ms added to each (a delay chosen for these comparisons). `vite preview` sends scripts and style sheets uncompressed, so a page takes longer over that link than from a server that compresses them, and the difference between two builds is what to read.
@@ -56,7 +56,7 @@ It finds the page by role, accessible name and `data-testid`, so the same comman
 
 ## The size of the browser bundle
 
-`@mapcairn/sdk/browser` is one self-contained bundle: the interface, the MapLibre adapter, Lit and the engine. Three ceilings hold it, a fourth holds the packed `@mapcairn/map`, and the checks that read them are `bun run pack:check` and `bun run consumer:check` (`docs/guides/releasing.md` has the rules):
+`@mapcairn/sdk/browser` is one self-contained bundle: the interface, the MapLibre adapter, Lit and the engine. Three ceilings hold it, a fourth holds the packed `@mapcairn/map`, and the checks that read them are `pnpm run pack:check` and `pnpm run consumer:check` (`docs/guides/releasing.md` has the rules):
 
 - `BUNDLE_CEILINGS.sdk` in `scripts/release/packCheck.mjs`: every `browser*` file of the tarball and the notices file, each gzipped alone and added up.
 - `browser first load` in `scripts/release/consumerCheck.mjs`: what a page downloads before the engine.
@@ -91,8 +91,8 @@ The first load, the bundle in the tarball and `map` have ceilings at the measure
 How smooth a drag pan and a wheel zoom are on the map, measured the same way before and after each change that touches them ([#1328](https://github.com/MapCairn/mapcairn/issues/1328), measuring spec [#1326](https://github.com/MapCairn/mapcairn/issues/1326)). The Lighthouse sections above measure how a page loads; they say nothing about a gesture.
 
 ```bash
-bun run --filter @mapcairn/web perf:pan-zoom
-MAPCAIRN_PERF_RUNS=5 MAPCAIRN_E2E_PORT=<port> bun run --filter @mapcairn/web perf:pan-zoom
+pnpm --filter @mapcairn/web run perf:pan-zoom
+MAPCAIRN_PERF_RUNS=5 MAPCAIRN_E2E_PORT=<port> pnpm --filter @mapcairn/web run perf:pan-zoom
 ```
 
 The spec is `packages/web/e2e/pan-zoom-perf.spec.ts`, tagged `@perf`. The default `e2e` and `test:e2e` runs leave `@perf` out, so CI does not run it; the command above builds the end-to-end bundle, serves it as the browser tests do (or reuses a server on `MAPCAIRN_E2E_PORT`) and runs only that spec in desktop Chromium. Each run loads `/map` on the mocked basemap, sets the processor four times slower than the machine's, drags the map by 80 pointer moves, waits for it to settle, then turns the wheel 24 notches. `MAPCAIRN_PERF_RUNS` is the number of runs (3 unless set). It prints one table, pooled over the runs:
