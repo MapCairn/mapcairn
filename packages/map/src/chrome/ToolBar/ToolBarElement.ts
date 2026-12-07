@@ -13,6 +13,7 @@ import {
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { icon as iconClass } from "../../ui/Icon/Icon.css";
 import { surface } from "../../ui/Surface/Surface.css";
+import { moreCue } from "../moreCue.css";
 import { refreshScrollEdges, watchScrollEdges } from "../scrollEdges";
 import * as styles from "./ToolBar.css";
 import type { ToolBarContent } from "./toolBarContent";
@@ -113,7 +114,7 @@ export class ToolBarElement extends PrivateElement {
       aria-label=${content.landmarkName}
       data-testid="tool-bar"
       class=${`${surface({ variant: "floating", radius: "control" })} ${styles.bar}`}
-    ><div class=${styles.barScroller} data-testid=${SCROLLER_TEST_ID}>${offered.map((tool) => this.#button(tool, content))}${commands === undefined ? nothing : this.#commandsButton(commands, content)}</div></section>`;
+    ><div class=${styles.barScroller} data-testid=${SCROLLER_TEST_ID}>${offered.map((tool) => this.#button(tool, content))}${commands === undefined ? nothing : this.#commandsButton(commands, content)}</div><span class=${moreCue} data-testid="tool-bar-more" aria-hidden="true"></span></section>`;
   }
 
   override connectedCallback(): void {

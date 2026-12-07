@@ -299,6 +299,7 @@ export class DrawToolbarElement extends PrivateElement {
           ${this.#selectedGroup()}
           ${this.groupKind === "none" ? html`<p class=${styles.hint}>${this.selected && !this.drawing ? content.selectedHint : content.hints[this.mode]}</p>` : nothing}
         </div>
+        <span class=${styles.moreCueBelow} data-testid="draw-toolbar-more" aria-hidden="true"></span>
         <div class=${styles.footer} data-testid="draw-toolbar-footer">${this.#primaryButton()}</div>
       </div>
     </section>`;
