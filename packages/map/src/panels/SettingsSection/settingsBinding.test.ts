@@ -127,13 +127,11 @@ describe("the Settings binding's language announcements", () => {
     const { section, draw } = bound();
 
     draw("en-GB", { automatic: "en-GB" });
-    expect(section.content.language?.options[0]?.label).toBe(
-      "English (automatic)",
-    );
+    expect(section.content.language?.options[0]?.label).toBe("English (auto)");
 
     draw("en-GB", { automatic: "af" });
     expect(section.content.language?.options[0]?.label).toBe(
-      "Afrikaans (automatic)",
+      "Afrikaans (auto)",
     );
   });
 });

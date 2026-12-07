@@ -24,7 +24,7 @@ describe("languageItems", () => {
 
   it("lists Automatic first, naming the language it resolves to, then each offered language in the host's order", () => {
     expect(items("af")).toEqual([
-      { value: AUTOMATIC, label: "Afrikaans (automatic)" },
+      { value: AUTOMATIC, label: "Afrikaans (auto)" },
       { value: "en-GB", label: "English", lang: "en-GB", dir: "ltr" },
       { value: "af", label: "Afrikaans", lang: "af", dir: "ltr" },
     ]);
@@ -33,7 +33,7 @@ describe("languageItems", () => {
   it("shows no raw tag when the language Automatic resolves to is not offered", () => {
     const labels = items("zz-ZZ").map(({ label }) => label);
 
-    expect(labels[0]).toBe("Language (automatic)");
+    expect(labels[0]).toBe("Language (auto)");
     expect(labels.join(" ")).not.toContain("zz");
   });
 
