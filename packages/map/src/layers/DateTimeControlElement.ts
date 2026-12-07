@@ -3,15 +3,9 @@
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { live } from "lit/directives/live.js";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
+import { nativeInput } from "../ui/NativeInput/NativeInput.css";
 import type { DateTimeContent } from "./dateTimeContent";
-import {
-  dateInput,
-  field,
-  muted,
-  timeField,
-  timeInputs,
-  timeLegend,
-} from "./Layers.css";
+import { field, muted, timeField, timeInputs, timeLegend } from "./Layers.css";
 
 /**
  * A UTC date and a time of day, drawn as a private element: a native date
@@ -111,7 +105,7 @@ export class DateTimeControlElement extends PrivateElement {
           >${content.dateLabel}
           <input
             type="date"
-            class=${dateInput}
+            class=${nativeInput}
             min=${content.min}
             max=${content.max}
             .value=${live(this.draft ?? content.day)}
@@ -126,7 +120,7 @@ export class DateTimeControlElement extends PrivateElement {
         <label class=${field}
           >${content.timeLabel}
           <select
-            class=${dateInput}
+            class=${nativeInput}
             aria-describedby=${describedBy}
             data-testid=${`${this.testId}-time`}
             @change=${this.chooseTime}

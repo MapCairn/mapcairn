@@ -19,6 +19,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../elementTestUtils";
 import { definePrivateElements } from "../lit/elements";
 import { elementHost } from "../panels/Section/Section.css";
+import { nativeInput } from "../ui/NativeInput/NativeInput.css";
 import { visuallyHidden } from "../ui/VisuallyHidden/VisuallyHidden.css";
 import type { LayerItemElement } from "./LayerItemElement";
 import * as styles from "./Layers.css";
@@ -414,7 +415,7 @@ describe("the private layer item element", () => {
         expect(input.min).toBe("2024-02-29");
         expect(input.max).toBe("2026-11-08");
         expect(input.value).toBe("2026-11-05");
-        expect(input.className).toBe(styles.dateInput);
+        expect(input.className).toBe(nativeInput);
         expect(within(element).getByLabelText("Date")).toBe(input);
         expect(input.closest("label")?.className).toBe(styles.field);
       });

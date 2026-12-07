@@ -114,6 +114,7 @@ describe("the parts of the sheet", () => {
       persistent: true,
       finePointer: true,
       offered: [],
+      automatic: "en-GB",
       direction: "ltr",
     };
 
