@@ -30,7 +30,9 @@ export const bar = style({
 /**
  * One button of the bar: the icon above its label, at least the 48 px control
  * height and never narrower than its longest word, so a word is not split; the
- * label wraps on its spaces when it must. The open tool
+ * label wraps on its spaces when it must. The side padding is small so that the
+ * longest Afrikaans label (Aanwysings) fits a third of a 320 px bar with room to
+ * spare, whatever the font's metrics. The open tool
  * is tinted and its label underlined (see `barLabel`) so that it reads without colour.
  */
 export const barButton = style({
@@ -44,7 +46,7 @@ export const barButton = style({
   minHeight: tokens.size.control,
   margin: 0,
   paddingBlock: tokens.space.xxs,
-  paddingInline: tokens.space.xs,
+  paddingInline: tokens.space.xxs,
   border: "none",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
