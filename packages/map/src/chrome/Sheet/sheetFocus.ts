@@ -60,3 +60,39 @@ export function focusEnd(
   const tabbable = tabbableIn(container);
   (end === "first" ? tabbable[0] : tabbable[tabbable.length - 1])?.focus();
 }
+
+/** The room kept between a control that took focus and the edge of the part of the sheet that shows, in pixels. */
+export const FOCUS_MARGIN_PX = 16;
+
+/**
+ * Scrolls a control that took focus up into the part of the sheet that shows.
+ * Below its detent a sheet is full height moved down, so a browser, which
+ * scrolls a focused control into view only within the page, sees one under
+ * the fold as in view. A soft keyboard hides the foot of the page in the same
+ * way.
+ *
+ * @param scroller - The sheet's scrolling content.
+ * @param control - The control that took focus.
+ * @param hiddenBelow - How much of the foot of the sheet is off screen, in pixels.
+ * @param viewportBottom - The lowest edge a person can see, in the same
+ *   coordinates as `getBoundingClientRect`: the visual viewport's, which a soft
+ *   keyboard shortens. No limit by default.
+ */
+export function scrollIntoSight(
+  scroller: HTMLElement,
+  control: HTMLElement,
+  hiddenBelow: number,
+  viewportBottom = Number.POSITIVE_INFINITY,
+): void {
+  const area = scroller.getBoundingClientRect();
+  const visibleBottom = Math.min(area.bottom - hiddenBelow, viewportBottom);
+  if (visibleBottom >= area.bottom) {
+    return;
+  }
+  const box = control.getBoundingClientRect();
+  const overshoot = box.bottom - (visibleBottom - FOCUS_MARGIN_PX);
+  const room = Math.max(box.top - area.top, 0);
+  if (overshoot > 0) {
+    scroller.scrollTop += Math.min(overshoot, room);
+  }
+}

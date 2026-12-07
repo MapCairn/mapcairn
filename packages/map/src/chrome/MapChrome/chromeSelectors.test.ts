@@ -35,7 +35,22 @@ describe("chromeGeometryOf", () => {
       layout: "panel",
       viewport: { width: 1280, height: 720 },
       panelEdge: 412,
+      toolbarTop: null,
+      topStartBottom: null,
+      endStackEdge: null,
     });
+  });
+
+  it("carries the top of the Draw toolbar, so a fit keeps clear of it", () => {
+    expect(chromeGeometryOf(stateWith({ toolbarTop: 640 }))).toMatchObject({
+      toolbarTop: 640,
+    });
+  });
+
+  it("carries the measured edges of the top-start and end-stack chrome, so a fit keeps clear of them", () => {
+    expect(
+      chromeGeometryOf(stateWith({ topStartBottom: 198, endStackEdge: 60 })),
+    ).toMatchObject({ topStartBottom: 198, endStackEdge: 60 });
   });
 
   it("is the narrow-screen sheet, with no edge, before the first measurement", () => {

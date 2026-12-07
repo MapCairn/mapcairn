@@ -194,6 +194,8 @@ export interface ChromeSettled {
   readonly startShiftX: number;
   /** How far each bottom slot is lifted, sheet and toolbar together. */
   readonly lifts: BottomLifts;
+  /** The top of the bottom-centre slot where it rests, with its lift, or null while it is empty. */
+  readonly centreTop: number | null;
   /** The vertical rooms, or null before the first measurement. */
   readonly room: ReturnType<typeof verticalRoom> | null;
   /** The room the end stack judges its zoom group by, or null before the first measurement. */
@@ -302,6 +304,7 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
     bottomLift: sheetOnly.bottomStartTranslateY,
     startShiftX: startLayout.bottomStartTranslateX,
     lifts,
+    centreTop,
     room,
     endStackZoomHeight,
     tourCrowded,

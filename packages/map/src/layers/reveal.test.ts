@@ -69,6 +69,113 @@ describe("fitPadding", () => {
     ).toEqual({ top: 88, right: 80, bottom: 32, left: 404 });
   });
 
+  it("keeps clear of the Draw toolbar where it floats over the map", () => {
+    // The toolbar's top is 640 of 720, so 80 px of the map is under it.
+    expect(fitPadding({ ...DESKTOP, toolbarTop: 640 })).toEqual({
+      top: 88,
+      right: 80,
+      bottom: 112,
+      left: 444,
+    });
+  });
+
+  it("keeps clear of whichever of the sheet and the toolbar covers more", () => {
+    // The toolbar rides above the sheet, 40 px over it: the sheet's 422 plus
+    // the toolbar's height is what is covered.
+    expect(fitPadding({ ...PHONE, toolbarTop: 844 - 422 - 40 })).toEqual({
+      top: 88,
+      right: 80,
+      bottom: 494,
+      left: 32,
+    });
+    expect(fitPadding({ ...PHONE, toolbarTop: 800 })).toEqual({
+      top: 88,
+      right: 80,
+      bottom: 454,
+      left: 32,
+    });
+  });
+
+  it("ignores a toolbar that is not there", () => {
+    const none = { top: 88, right: 80, bottom: 32, left: 444 };
+    expect(fitPadding({ ...DESKTOP, toolbarTop: null })).toEqual(none);
+    expect(fitPadding({ ...DESKTOP, toolbarTop: 720 })).toEqual(none);
+  });
+
+  it("keeps clear of the bar under the search pill where no panel is open, at 1440x900", () => {
+    // The pill ends at 60 and the bar at 198: the shape's top-left corner must not run under it.
+    const padding = fitPadding({
+      layout: "panel",
+      viewport: { width: 1440, height: 900 },
+      panelEdge: null,
+      topStartBottom: 198,
+      endStackEdge: 60,
+    });
+    expect(padding).toEqual({ top: 214, right: 80, bottom: 32, left: 32 });
+  });
+
+  it("keeps the fixed room where the measured edges are nearer, and grows with larger text", () => {
+    const base = { ...PHONE, topStartBottom: 60, endStackEdge: 60 };
+    expect(fitPadding(base)).toEqual(fitPadding(PHONE));
+    // Larger text makes the pill and the stack bigger.
+    expect(
+      fitPadding({ ...base, topStartBottom: 120, endStackEdge: 140 }),
+    ).toEqual({ top: 136, right: 156, bottom: 454, left: 32 });
+    expect(
+      fitPadding({
+        ...base,
+        topStartBottom: 120,
+        endStackEdge: 140,
+        direction: "rtl",
+      }),
+    ).toEqual({ top: 136, right: 32, bottom: 454, left: 156 });
+  });
+
+  it("gives up the measured room axis by axis, as far as the map needs, and no further than the fixed room", () => {
+    // Desktop at 200% text: the bar reaches down to 434, and the toolbar up to 466.
+    const crowded: RevealGeometry = {
+      layout: "panel",
+      viewport: { width: 1440, height: 900 },
+      panelEdge: null,
+      toolbarTop: 466,
+      topStartBottom: 434,
+      endStackEdge: 100,
+    };
+    // The toolbar keeps its 466; the bar's side gives up room to leave 128 px
+    // of the map (900 - 466 - 128), which is less than the bar's 450. The end
+    // stack's side is measured and the width is not short, so it is kept.
+    expect(fitPadding(crowded)).toEqual({
+      top: 306,
+      right: 116,
+      bottom: 466,
+      left: 32,
+    });
+  });
+
+  it("shrinks only the axis that is short, here the width beside a wide end stack", () => {
+    const narrow: RevealGeometry = {
+      layout: "panel",
+      viewport: { width: 320, height: 900 },
+      panelEdge: null,
+      topStartBottom: 120,
+      endStackEdge: 200,
+    };
+    // Vertically 900 - 136 - 32 is plenty, so the measured top stands; the
+    // width keeps 128 px: 320 - 32 - 128 is what the end stack side may take.
+    expect(fitPadding(narrow)).toEqual({
+      top: 136,
+      right: 160,
+      bottom: 32,
+      left: 32,
+    });
+    expect(fitPadding({ ...narrow, direction: "rtl" })).toEqual({
+      top: 136,
+      right: 32,
+      bottom: 32,
+      left: 160,
+    });
+  });
+
   it("keeps the room alone while the map has no size", () => {
     expect(
       fitPadding({

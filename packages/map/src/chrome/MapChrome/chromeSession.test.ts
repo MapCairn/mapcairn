@@ -185,7 +185,7 @@ describe("a chrome session that has measured", () => {
     expect(cssVar(chromeVars.width)).toBe("1024px");
   });
 
-  it("writes at once what changes while the drawn state stays, such as the search pill's edge", () => {
+  it("draws a new state when the search pill's edge moves, as a fit reads it from the state", () => {
     resize(390, 800);
     session.subscribe(() => {});
     session.drawn(session.getState());
@@ -193,7 +193,10 @@ describe("a chrome session that has measured", () => {
 
     place("top-start", 12, 88);
     observers.trigger();
-    expect(session.getState()).toBe(state);
+    const next = session.getState();
+    expect(next).not.toBe(state);
+    expect(next.topStartBottom).toBe(100);
+    session.drawn(next);
     expect(cssVar(chromeVars.topStartBottom)).toBe("100px");
   });
 
@@ -405,6 +408,63 @@ describe("a chrome session with the bar", () => {
     observers.trigger();
     // The centre's height plus the 12 px inset, the same as with no bar.
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("-52px");
+  });
+});
+
+describe("a chrome session with a toolbar in the bottom-centre slot", () => {
+  it("reports where the toolbar floats, so a fit can keep clear of it", () => {
+    resize(1280, 720);
+    expect(session.getState().toolbarTop).toBeNull();
+    place("bottom-centre", 720 - 12 - 48, 48, 300, 490);
+    observers.trigger();
+    expect(session.getState().toolbarTop).toBe(660);
+  });
+
+  it("reports it from where the sheet lifts it, over the sheet", () => {
+    resize(390, 844);
+    session.publishSheetTop(422);
+    session.publishSheetDetent("half");
+    place("bottom-centre", 844 - 12 - 48, 48, 300, 45);
+    observers.trigger();
+    // The slot's box ends 12 px above the bottom edge, then the sheet's half
+    // detent lifts it clear of the sheet (the same lift the slot is written with).
+    const lift = Number.parseFloat(cssVar(chromeVars.bottomLift));
+    expect(session.getState().toolbarTop).toBe(844 - 12 - 48 + lift);
+    expect(session.getState().toolbarTop).toBeLessThan(422);
+  });
+});
+
+describe("a chrome session's edges for a fit", () => {
+  function desktopWithBar(): void {
+    root.dataset.layout = "panel";
+    addSlot("bar");
+    resize(1440, 900);
+    place("top-start", 12, 48);
+    place("bar", 72, 126, 360, 12);
+    place("end-stack", 72, 300, 48);
+    observers.trigger();
+  }
+
+  it("reaches under the bar while no panel is open, and only the search pill once one is", () => {
+    desktopWithBar();
+    expect(session.getState().topStartBottom).toBe(198);
+    session.publishPanelEdge(412);
+    expect(session.getState().topStartBottom).toBe(60);
+  });
+
+  it("is the search pill's edge in the sheet layout, and unmeasured before the first measurement", () => {
+    expect(session.getState().topStartBottom).toBeNull();
+    resize(390, 844);
+    expect(session.getState().topStartBottom).toBe(60);
+  });
+
+  it("is how far the end stack reaches in from the end edge, with its inset", () => {
+    expect(session.getState().endStackEdge).toBeNull();
+    resize(390, 844);
+    expect(session.getState().endStackEdge).toBe(48 + 12);
+    place("end-stack", 72, 300, 0);
+    observers.trigger();
+    expect(session.getState().endStackEdge).toBeNull();
   });
 });
 
