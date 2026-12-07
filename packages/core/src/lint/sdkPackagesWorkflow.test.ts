@@ -41,8 +41,8 @@ describe("the SDK packages job in sdk-packages.yml", () => {
 
   it("is called SDK packages and runs the pack check and the consumer check", () => {
     expect(job).toContain("name: SDK packages");
-    expect(job).toContain("run: npm run pack:check");
-    expect(job).toContain("run: npm run consumer:check");
+    expect(job).toContain("run: bun run pack:check");
+    expect(job).toContain("run: bun run consumer:check");
   });
 
   it("packs the tarballs as a release does and checks them, so a tarball that keeps the source condition fails before a release", () => {
@@ -54,7 +54,7 @@ describe("the SDK packages job in sdk-packages.yml", () => {
     expect(step).toContain(
       'node scripts/release/packCheck.mjs --tarballs "$RUNNER_TEMP/tarballs"',
     );
-    expect(job.indexOf("run: npm run pack:check")).toBeLessThan(
+    expect(job.indexOf("run: bun run pack:check")).toBeLessThan(
       job.indexOf("Check the tarballs as a release packs them"),
     );
   });
@@ -89,15 +89,15 @@ describe("the SDK packages job in sdk-packages.yml", () => {
       const depsAt = job.indexOf(`- name: ${depsName}`);
       const downloadAt = job.indexOf(`- name: ${downloadName}`);
       expect(deps).toContain(
-        "run: npx --no-install playwright install-deps chromium webkit",
+        "run: bun run playwright install-deps chromium webkit",
       );
-      expect(download).toContain(
-        "npx --no-install playwright install chromium webkit",
-      );
-      expect(job.indexOf("run: npm ci --ignore-scripts")).toBeLessThan(depsAt);
+      expect(download).toContain("bun run playwright install chromium webkit");
+      expect(
+        job.indexOf("run: bun install --frozen-lockfile --ignore-scripts"),
+      ).toBeLessThan(depsAt);
       expect(depsAt).toBeLessThan(downloadAt);
       expect(downloadAt).toBeLessThan(
-        job.indexOf("run: npm run consumer:check"),
+        job.indexOf("run: bun run consumer:check"),
       );
     });
 
@@ -112,7 +112,7 @@ describe("the SDK packages job in sdk-packages.yml", () => {
 
     it("cuts each download attempt short with a limit, and kills what ignores it", () => {
       expect(download).toMatch(
-        /timeout --kill-after=\d+ "\$ATTEMPT_SECONDS" npx --no-install playwright install chromium webkit/,
+        /timeout --kill-after=\d+ "\$ATTEMPT_SECONDS" bun run playwright install chromium webkit/,
       );
     });
 
@@ -220,9 +220,10 @@ describe("the SDK packages job in sdk-packages.yml", () => {
       "scripts/buildSdk.mjs",
       "scripts/entryPoint.mjs",
       "package.json",
-      "package-lock.json",
+      "bun.lock",
       "tsconfig.base.json",
-      ".npmrc",
+      "bunfig.toml",
+      ".bun-version",
       ".github/workflows/sdk-packages.yml",
     ])("runs for a change to %s", (file) => {
       expect(filter.test(file)).toBe(true);

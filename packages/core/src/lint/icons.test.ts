@@ -87,7 +87,7 @@ describe("the notices file the generated header points at", () => {
 
 describe("the map package's icons", () => {
   it("are the ones the development dependency draws", () => {
-    // `npm run icons:write` writes the module again.
+    // `bun run icons:write` writes the module again.
     expect(readFileSync(path.join(MAP, ICON_MODULE), "utf8")).toBe(
       iconStep(MAP, allowlist).module,
     );
@@ -224,7 +224,7 @@ describe("the icon step in a package build", () => {
     }
 
     expect(() => buildIcons(folder, "NOTICES.md")).toThrow(
-      "Run npm run icons:write",
+      "Run bun run icons:write",
     );
     expect(existsSync(notices())).toBe(false);
   });

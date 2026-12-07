@@ -887,7 +887,7 @@ describe("a package that copies icons", () => {
 
   it("fails without the notices, saying which build writes them", () => {
     expect(problems(GOOD_FILES, copying)).toEqual([
-      "THIRD-PARTY-NOTICES.md: missing from the tarball (the build writes it: run npm run build:sdk)",
+      "THIRD-PARTY-NOTICES.md: missing from the tarball (the build writes it: run bun run build:sdk)",
     ]);
   });
 });
@@ -903,7 +903,7 @@ describe("a package that builds a bundle", () => {
         BUNDLE_FILES.filter((f) => f !== "THIRD-PARTY-NOTICES.md"),
       ),
     ).toEqual([
-      "THIRD-PARTY-NOTICES.md: missing from the tarball (the bundle build writes it: run npm run build:sdk)",
+      "THIRD-PARTY-NOTICES.md: missing from the tarball (the bundle build writes it: run bun run build:sdk)",
     ]);
     expect(
       bundleProblems(BUNDLE_FILES, {

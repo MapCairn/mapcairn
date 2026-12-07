@@ -6,10 +6,10 @@
  * It follows the "Ground rules" of the performance guide: one machine, the two
  * builds interleaved, medians with the range.
  *
- *   npm run measure:speed -w @mapcairn/web -- --base <address> --change <address>
+ *   bun run --filter @mapcairn/web measure:speed --base <address> --change <address>
  *
  * @remarks Serve each build first, from its own checkout, on a port of its own:
- * `MAPCAIRN_E2E_PORT=<port> npm run start -w @mapcairn/web`. The script knows
+ * `MAPCAIRN_E2E_PORT=<port> bun run --filter @mapcairn/web start`. The script knows
  * nothing about how either was built, so the same command compares any two
  * commits. Basemap styles and tiles are answered by the browser tests' mocks
  * and every other request to another host is refused, so no figure depends on

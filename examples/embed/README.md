@@ -2,11 +2,11 @@
 
 A one-page Vite and React app that uses the SDK the way an outside app does: it imports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` by package name and nothing else from this repository. It draws each map with the `<mapcairn-map>` element and gives it the services (`@mapcairn/core`'s fakes) as a property; the app's own code holds the page, the services and a WebMCP tool. It runs on the SDK's fakes, so it requests nothing and loads no map engine. Its search runs over a few invented places held in memory. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) says what an app of your own provides.
 
-It builds against the packages' `dist` (each script builds them first with `npm run build:sdk`) and needs no vanilla-extract plugin: `src/main.tsx` imports `@mapcairn/theme/tokens.css` and `@mapcairn/map/styles.css`, and `src/page.css` is a plain stylesheet whose rules (a box model, the page height, the grid that holds the two maps) change no primitive, so it needs no cascade layer (see the extending guide for an app whose base styles do).
+It builds against the packages' `dist` (each script builds them first with `bun run build:sdk`) and needs no vanilla-extract plugin: `src/main.tsx` imports `@mapcairn/theme/tokens.css` and `@mapcairn/map/styles.css`, and `src/page.css` is a plain stylesheet whose rules (a box model, the page height, the grid that holds the two maps) change no primitive, so it needs no cascade layer (see the extending guide for an app whose base styles do).
 
 ```bash
-npm run dev -w @mapcairn/example-embed
-npm test -w @mapcairn/example-embed
+bun run --filter @mapcairn/example-embed dev
+bun run --filter @mapcairn/example-embed test
 ```
 
 ## Two themed maps

@@ -17,7 +17,7 @@
 /lefthook.yml @MapCairn/maintainers
 /.npmrc @MapCairn/maintainers
 /package.json @MapCairn/maintainers
-/package-lock.json @MapCairn/maintainers
+/bun.lock @MapCairn/maintainers
 /packages/*/package.json @MapCairn/maintainers
 /examples/*/package.json @MapCairn/maintainers
 /vitest.config.ts @MapCairn/maintainers

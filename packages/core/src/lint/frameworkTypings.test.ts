@@ -25,7 +25,7 @@ import {
  * misspelt event name is refused only where the framework types events as call
  * arguments (Vue) or as object keys (Svelte). The framework's own type
  * packages are development dependencies of that example only. `npm test` and
- * `npm run test:coverage` build the SDK first, and `assertBuilt` stops this
+ * `bun run test:coverage` build the SDK first, and `assertBuilt` stops this
  * file when the build is missing.
  */
 

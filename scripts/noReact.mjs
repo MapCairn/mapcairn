@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "./entryPoint.mjs";
+import { readLockfile } from "./lockfile.mjs";
 import { checkSdkLicences } from "./sdkLicences.mjs";
 import { SDK_PACKAGES } from "./sdkPackages.mjs";
 
@@ -334,7 +335,7 @@ export function findReactOffenders(
  * licence check walks them. A peer an SDK package declares for its host is
  * not walked (the manifest check reads it).
  *
- * @param {{ lockfile: { packages: Record<string, any> }, manifests: Record<string, any> }} input The parsed `package-lock.json`, and the parsed manifest of each SDK package by workspace path (`packages/map`).
+ * @param {{ lockfile: { packages: Record<string, any> }, manifests: Record<string, any> }} input The lockfile as `readLockfile` returns it, and the parsed manifest of each SDK package by workspace path (`packages/map`).
  * @returns {string[]} The names, once each.
  */
 export function findReactInProductionTree({ lockfile, manifests }) {
@@ -359,14 +360,11 @@ function reactInTreeOf(repo) {
       ),
     ]),
   );
-  const lockfile = JSON.parse(
-    readFileSync(path.join(repo, "package-lock.json"), "utf8"),
-  );
-  return findReactInProductionTree({ lockfile, manifests });
+  return findReactInProductionTree({ lockfile: readLockfile(repo), manifests });
 }
 
 /**
- * Reports what {@link findReactOffenders} finds, for `npm run noreact:check`.
+ * Reports what {@link findReactOffenders} finds, for `bun run noreact:check`.
  *
  * @param {string} [repo] The root of the repository; the one this file is in by default.
  * @param {(message: string) => void} [log] Receives the success line.

@@ -31,7 +31,7 @@ import { isPublicExport, type ReadReport } from "./publicApiReports";
 /**
  * Keeps `README.md` true to the repository: its embedding example must import
  * only names the public entry points export (read from their API reports, which
- * `npm run api:check` keeps current), pass components only props their props
+ * `bun run api:check` keeps current), pass components only props their props
  * interface declares, and compile as an outside app would write it, and every
  * relative link must name a file or directory that exists. The README also
  * names no issue or pull request, so it stays true as they close.

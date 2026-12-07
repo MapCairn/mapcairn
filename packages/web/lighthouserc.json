@@ -7,7 +7,7 @@
         "http://localhost:4173/privacy"
       ],
       "numberOfRuns": 3,
-      "startServerCommand": "npm run preview -w @mapcairn/web -- --port 4173 --strictPort",
+      "startServerCommand": "bun run --filter @mapcairn/web preview --port 4173 --strictPort",
       "startServerReadyPattern": "Local:",
       "startServerReadyTimeout": 60000
     },

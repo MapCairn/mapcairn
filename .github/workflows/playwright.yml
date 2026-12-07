@@ -30,7 +30,7 @@ jobs:
       - name: Read the Playwright version from the lockfile
         id: read
         run: |
-          version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")
+          version=$(node -p "require('./bun.lock').packages['node_modules/@playwright/test'].version")
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
   # The suite runs on one worker per job: the `vite preview` server behind the
@@ -65,8 +65,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: package-lock.json
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
 
       # The checkout belongs to another user inside the container, and git refuses
       # it until it is trusted; the `prepare` script (lefthook install) needs git.
@@ -75,12 +76,12 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm ci
+          bun install --frozen-lockfile
 
       - name: Run Playwright tests (shard ${{ matrix.shard }} of 4)
         env:
           SHARD: ${{ matrix.shard }}
-        run: npm run test:e2e -w @mapcairn/web -- --shard="${SHARD}/4"
+        run: bun run --filter @mapcairn/web test:e2e --shard="${SHARD}/4"
 
       - name: Upload Playwright test results
         if: failure()
@@ -114,21 +115,22 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: package-lock.json
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
 
       - name: Trust the workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Install dependencies
         run: |
-          npm ci
+          bun install --frozen-lockfile
 
       - name: Build the documentation site
-        run: npm run build -w @mapcairn/docs
+        run: bun run --filter @mapcairn/docs build
 
       - name: Run the documentation browser checks
-        run: npm run test:e2e -w @mapcairn/docs
+        run: bun run --filter @mapcairn/docs test:e2e
 
       - name: Upload Playwright test results
         if: failure()

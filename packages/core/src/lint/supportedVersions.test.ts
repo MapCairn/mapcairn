@@ -50,9 +50,9 @@ describe("the supported versions guide", () => {
     expect(GUIDE).toContain(`\`maplibre-gl\` \`${ranges[0]}\``);
   });
 
-  it("states the Node and npm the repository requires", () => {
+  it("states the Node and Bun the repository requires", () => {
     const { engines } = manifest("package.json");
     expect(GUIDE).toContain(`Node \`${engines?.node}\``);
-    expect(GUIDE).toContain(`npm \`${engines?.npm}\``);
+    expect(GUIDE).toContain(`Bun \`${engines?.bun}\``);
   });
 });

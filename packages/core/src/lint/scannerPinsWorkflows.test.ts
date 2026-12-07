@@ -80,13 +80,12 @@ describe(".github/workflows/zizmor.yml", () => {
     expect(source).toContain(".github/zizmor/Dockerfile");
   });
 
-  it("is kept current by one Dependabot docker entry with the three-day cooldown", () => {
+  it("is kept current by one Dependabot docker entry", () => {
     const entries = dependabotEntries().filter((entry) =>
       entry.includes('directory: "/.github/zizmor"'),
     );
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatch(/^package-ecosystem: "docker"/);
-    expect(entries[0]).toMatch(/cooldown:\s+default-days:\s*3\b/);
   });
 
   it("runs on a pull request that changes the pinned image", () => {

@@ -49,7 +49,7 @@ Go through every line. Write "n/a" with a reason rather than skip one.
 - Privacy: what leaves the device, to which origin, what is stored, what goes into a link. A new origin needs the reference host's CSP (`packages/web/public/_headers` and `packages/web/src/constants/securityHeaders.ts`), a line in `sites/docs/docs/guides/content-security-policy.md` for other hosts, and `PRIVACY.md` for the reference site (the maintainer's).
 - Security: untrusted input (provider responses, files, links, host data) validated at the boundary and read in bounded, linear time; requests only to `https` origins the definition declares; no inline script or style, no `eval`.
 - Performance: what the first view loads and what can load later, requests per action, work per frame, the largest count of features or shapes. Measure, do not guess (`sites/docs/docs/guides/performance.md`, "Ground rules").
-- Licensing: a new runtime dependency in an SDK package is the maintainer's call and must pass `npm run licence:sdk`; a provider's terms and attribution.
+- Licensing: a new runtime dependency in an SDK package is the maintainer's call and must pass `bun run licence:sdk`; a provider's terms and attribution.
 - Failure: each async call's error kinds, cancellation, and a retry only when the person asks.
 - Language: copy as catalogue keys, logical properties, foreign text isolated.
 - Tests: what the fake and the contract suite prove, and what only a browser test can.

@@ -21,7 +21,7 @@ import {
  * closes a sheet from the sheet or from the map and hands focus back to the
  * control that opened it, and a direction-aware control follows `<html dir>`.
  * It runs once for each page and each sample language, with `<html dir>` and
- * `<html lang>` set to match. Every title carries @a11y, so `npm run a11y`
+ * `<html lang>` set to match. Every title carries @a11y, so `bun run a11y`
  * runs it.
  */
 

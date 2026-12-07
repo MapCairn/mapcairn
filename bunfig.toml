@@ -1,0 +1,6 @@
+# Bun settings for this repository.
+
+[install]
+# One flat node_modules, as npm made, so a package resolves one copy of
+# `@mapcairn/core` and `@mapcairn/theme`.
+linker = "hoisted"

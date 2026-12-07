@@ -60,7 +60,7 @@ describe("findProblems", () => {
   it("accepts portable text", () => {
     expect(
       findProblems(
-        "Run `npm run dev` and `node scripts/agents/port.mjs 5190`.\nUse a path like `packages/web/src`, or `~/.claude/CLAUDE.md`.\n",
+        "Run `bun run dev` and `node scripts/agents/port.mjs 5190`.\nUse a path like `packages/web/src`, or `~/.claude/CLAUDE.md`.\n",
       ),
     ).toEqual([]);
   });

@@ -100,7 +100,7 @@
     "build": "node ../../scripts/buildPackage.mjs",
     "test": "vitest run",
     "fixture:start": "vite build --config e2e/fixture/vite.config.ts && vite preview --config e2e/fixture/vite.config.ts",
-    "typecheck": "npm --prefix ../.. run build:sdk && tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit"
+    "typecheck": "bun run --cwd=../.. build:sdk && tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit"
   },
   "dependencies": {
     "@vanilla-extract/css": "^1.21.3",

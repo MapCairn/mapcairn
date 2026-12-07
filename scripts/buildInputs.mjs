@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /**
- * The scripts a package build runs, from the one `npm run build:sdk` starts to
+ * The scripts a package build runs, from the one `bun run build:sdk` starts to
  * every module they import. A change to one of them can change what a package
  * builds, so a build stamp records their content (`hashBuildScripts`).
  */

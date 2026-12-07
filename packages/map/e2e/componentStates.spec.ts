@@ -24,7 +24,7 @@ const FOCUSABLE_CONTROLS = 19;
  * for the primitives: keyboard reach, focus rings, forced colours and every
  * state.
  *
- * Titles tagged @a11y run under `npm run a11y`; the rest under `npm run e2e`.
+ * Titles tagged @a11y run under `bun run a11y`; the rest under `bun run e2e`.
  */
 
 /** Records Content-Security-Policy violations on `window.__cspViolations`. */

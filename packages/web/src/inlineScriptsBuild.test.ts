@@ -413,7 +413,7 @@ const buildMissing = !existsSync(workerEntry);
 
 describe.skipIf(
   skipsWithoutBuild(buildMissing, process.env[REQUIRE_BUILD_OUTPUT]),
-)("the pages the built Worker renders (needs `npm run build`)", () => {
+)("the pages the built Worker renders (needs `bun run build`)", () => {
   const headersFile = readFileSync(join(webRoot, "public/_headers"), "utf8");
   const headersPolicy =
     /^\s*Content-Security-Policy:\s*(.+)$/m.exec(headersFile)?.[1] ?? "";

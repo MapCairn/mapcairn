@@ -258,16 +258,16 @@ A map renderer on its own leaves every interface decision to you, which is the b
 
 ## Run the playground from source
 
-This is for working on MapCairn itself, not for using it in an app. You need Node 24 or newer and npm 11 or newer, which the repository's `engines` require.
+This is for working on MapCairn itself, not for using it in an app. You need Node 24 or newer and Bun 1.4.5 or newer, which the repository's `engines` require.
 
 ```bash
 git clone https://github.com/MapCairn/mapcairn.git
 cd mapcairn
 npm install
-npm run dev
+bun run dev
 ```
 
-`npm run dev` serves the playground on port 5173. `npm run dev -w @mapcairn/example-embed` runs the example app instead, and `npm run dev -w @mapcairn/docs` serves the documentation site on port 4410. [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) lists the checks.
+`bun run dev` serves the playground on port 5173. `bun run --filter @mapcairn/example-embed dev` runs the example app instead, and `bun run --filter @mapcairn/docs dev` serves the documentation site on port 4410. [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) lists the checks.
 
 ## How it is checked
 
@@ -275,7 +275,7 @@ npm run dev
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The playground        | It is built from the SDK packages and is what the browser tests run against, on desktop and mobile Chromium, with the basemap, keyboard, sheet and app-shell tests also on iPhone WebKit and in a right-to-left layout. |
 | The example app       | It imports the SDK by package name only, and is type-checked, built and tested on every pull request, so a missing export or build step fails CI.                                                                       |
-| Coverage              | `npm run test:coverage` fails below 95% of statements, branches, functions and lines across the SDK packages, and below 80% across the scripts.                                                                         |
+| Coverage              | `bun run test:coverage` fails below 95% of statements, branches, functions and lines across the SDK packages, and below 80% across the scripts.                                                                         |
 | Ports                 | Each port has one contract suite, run against its fake and, where the playground has one, its real adapter.                                                                                                             |
 | Accessibility         | Automated axe checks for WCAG 2.0 A and AA and WCAG 2.1 and 2.2 AA run in the required `e2e` check on every pull request.                                                                                               |
 | Security and licences | CodeQL, a secret scan, OpenSSF Scorecard, and a lint check that every production dependency of an SDK package has a permissive licence.                                                                                 |
@@ -340,6 +340,6 @@ MapCairn is free and stays free. If it is useful to you or your organisation, yo
 
 MapCairn is licensed under [Apache-2.0](LICENSE), an open-source licence that allows commercial use, and each SDK package (`packages/core`, `packages/map`, `packages/theme`, `packages/adapter-maplibre` and `packages/sdk`) carries its own copy and a `NOTICE` file. If you redistribute the SDK, with or without changes, include a copy of the licence and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the licence means for your project](https://docs.mapcairn.com/guides/licence/) says it in plain words and is not legal advice.
 
-The SDK packages depend only on permissively licensed packages (MIT, BSD, Apache-2.0, ISC and similar), and `npm run lint` fails when a new production dependency of one has any other licence.
+The SDK packages depend only on permissively licensed packages (MIT, BSD, Apache-2.0, ISC and similar), and `bun run lint` fails when a new production dependency of one has any other licence.
 
 See [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md) for software and basemap credits and [`PRIVACY.md`](PRIVACY.md) for the privacy policy.

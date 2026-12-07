@@ -42,6 +42,17 @@ export function git(args, cwd) {
 }
 
 /**
+ * Runs `bun` in a folder, with no shell.
+ *
+ * @param {string[]} args
+ * @param {string} cwd
+ * @returns {{ ok: boolean, stdout: string, stderr: string }}
+ */
+export function bun(args, cwd) {
+  return run("bun", args, cwd);
+}
+
+/**
  * Runs `npm` in a folder, through `runNpm`, which needs no shell and drops the
  * `npm_*` variables of a parent `npm run`.
  *

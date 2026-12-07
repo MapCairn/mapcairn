@@ -111,6 +111,12 @@ jobs:
           node-version-file: .node-version
           # No cache in a release build.
           package-manager-cache: false
+      # Bun installs the repository's dependencies in this job. No cache in a
+      # release build.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+          no-cache: true
 
       - name: Decide whether there is something to release
         id: decide
@@ -144,16 +150,16 @@ jobs:
 
       - name: Install the dependencies
         if: steps.decide.outputs.release == 'true' && inputs.mode != 'publish-existing'
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Build the packages
         if: steps.decide.outputs.release == 'true' && inputs.mode != 'publish-existing'
-        run: npm run build:sdk
+        run: bun run build:sdk
       - name: Pack the tarballs once
         if: steps.decide.outputs.release == 'true' && inputs.mode != 'publish-existing'
         run: node scripts/release/tarballs.mjs pack release
       - name: Check the release notes
         if: steps.decide.outputs.release == 'true' && inputs.mode != 'publish-existing'
-        run: npm run release:notes-check
+        run: bun run release:notes-check
       - name: Write the release notes
         if: github.event_name == 'push' && steps.decide.outputs.release == 'true'
         env:
@@ -195,6 +201,12 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      # Bun installs the repository's dependencies in this job. No cache in a
+      # release build.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+          no-cache: true
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-files
@@ -216,7 +228,7 @@ jobs:
         run: |
           cp -R . "$RUNNER_TEMP/pack-check"
           cd "$RUNNER_TEMP/pack-check"
-          npm ci --ignore-scripts
+          bun install --frozen-lockfile --ignore-scripts
           node scripts/release/packCheck.mjs --tarballs "$GITHUB_WORKSPACE/release"
       - name: Install the tarballs in an app outside the repository and render the chrome
         if: inputs.mode != 'publish-existing'

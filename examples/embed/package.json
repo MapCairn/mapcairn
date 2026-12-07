@@ -6,11 +6,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm --prefix ../.. run build:sdk && vite",
-    "build": "npm --prefix ../.. run build:sdk && vite build",
-    "preview": "npm --prefix ../.. run build:sdk && vite preview",
-    "test": "npm --prefix ../.. run build:sdk && vitest run",
-    "typecheck": "npm --prefix ../.. run build:sdk && tsc --noEmit"
+    "dev": "bun run --cwd=../.. build:sdk && vite",
+    "build": "bun run --cwd=../.. build:sdk && vite build",
+    "preview": "bun run --cwd=../.. build:sdk && vite preview",
+    "test": "bun run --cwd=../.. build:sdk && vitest run",
+    "typecheck": "bun run --cwd=../.. build:sdk && tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.0",

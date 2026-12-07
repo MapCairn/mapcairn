@@ -412,7 +412,7 @@ describe("pnpm", () => {
 });
 
 describe("isolatedEnvironment", () => {
-  it("drops what npm run sets, whatever the case, and keeps the rest", () => {
+  it("drops what bun run sets, whatever the case, and keeps the rest", () => {
     expect(
       isolatedEnvironment({
         PATH: "/bin",

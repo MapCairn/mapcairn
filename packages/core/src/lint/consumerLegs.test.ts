@@ -21,6 +21,7 @@ import {
   chromiumExecutable,
   corepackCliPath,
   miniflareAvailable,
+  npmSettings,
   playwrightAvailable,
   publishedLegSkip,
   publishedSkipped,
@@ -116,6 +117,12 @@ describe("yarn", () => {
 
   it("says the skip covers a corepack that is missing or cannot download Yarn", () => {
     expect(yarnSkipped({})).toMatch(/missing or cannot download/);
+  });
+});
+
+describe("npm", () => {
+  it("holds the three day release age, in the days npm counts it in", () => {
+    expect(npmSettings()).toBe("min-release-age=3\n");
   });
 });
 

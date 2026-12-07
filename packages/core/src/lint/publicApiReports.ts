@@ -4,7 +4,7 @@
  * Readers of the public API reports (`packages/*\/api`), for the tests that keep
  * a README true to what a package exports: a name a README imports must be one
  * its entry point exports, and a prop it passes one the component's props
- * interface declares. The reports are committed and `npm run api:check` keeps
+ * interface declares. The reports are committed and `bun run api:check` keeps
  * them current, so they say what an outside app can import. `core` touches no
  * file, so the test that calls these gives each the function that reads a
  * report.

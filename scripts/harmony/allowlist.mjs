@@ -6,7 +6,7 @@
  * Every entry names a rule, a file and a snippet of the offending line, and
  * gives a reason. The snippet (not a line number) keeps the entry valid when
  * code above it moves. An entry that no longer matches anything fails
- * `npm run lint:harmony`, so the list cannot rot.
+ * `bun run lint:harmony`, so the list cannot rot.
  *
  * Keep it short. If a pattern appears twice, the rule or the component needs
  * to change instead.

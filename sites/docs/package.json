@@ -9,12 +9,12 @@
     "roadmap:counts": "node --import tsx scripts/refreshRoadmapCounts.ts",
     "deploy": "cf deploy ./build",
     "deploy:preview": "cf previews deploy ./build",
-    "dev": "npm run generate && docusaurus start --port 4410",
-    "build": "npm --prefix ../.. run build:sdk && npm run generate && docusaurus build && node --import tsx scripts/verifyBuild.ts",
-    "typecheck": "npm --prefix ../.. run build:sdk && npm run generate && tsc --noEmit",
+    "dev": "bun run generate && docusaurus start --port 4410",
+    "build": "bun run --cwd=../.. build:sdk && bun run generate && docusaurus build && node --import tsx scripts/verifyBuild.ts",
+    "typecheck": "bun run --cwd=../.. build:sdk && bun run generate && tsc --noEmit",
     "serve": "node --import tsx scripts/serve.ts",
     "test:e2e": "playwright test",
-    "test": "npm --prefix ../.. run build:sdk && npm run generate && vitest run"
+    "test": "bun run --cwd=../.. build:sdk && bun run generate && vitest run"
   },
   "dependencies": {
     "@docusaurus/core": "^3.10.2",

@@ -7,6 +7,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  writeBunLock,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/lockfileFixture.mjs";
+import {
   ALLOWLIST_FILE,
   checkSdkLicences,
   isLicenceAllowed,
@@ -549,7 +553,7 @@ describe("scripts/sdkLicences.mjs, run as a command", {
     allowlist = {},
   ): void {
     const input = fixture(coreDeps, entries, allowlist);
-    put("package-lock.json", input.lockfile);
+    writeBunLock(root, input.lockfile.packages);
     for (const [dir, manifest] of Object.entries(input.manifests)) {
       put(`${dir}/package.json`, manifest);
     }

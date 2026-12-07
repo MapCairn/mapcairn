@@ -66,4 +66,4 @@ With nothing wrong, write "No findings" and list what you checked. Use the repor
 ## Do not
 
 - Add or build a dataset, edit a file, post on GitHub, send a request to a provider or settle an "Ask the maintainer first" item.
-- Use a command that works on one system only: use `npm run`, `npx --no-install`, `node scripts/...` and read-only `git` and `gh` commands.
+- Use a command that works on one system only: use `bun run`, `node scripts//...` and read-only `git` and `gh` commands.

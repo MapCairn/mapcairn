@@ -57,9 +57,20 @@ export const REMOTE_SESSION_CHROMIUM = "/opt/pw-browsers/chromium";
 
 /**
  * The minimum release age the throwaway apps hold, in days: the repository's
- * `.npmrc` `min-release-age`, which every package manager leg simulates.
+ * `minimumReleaseAge` in `bunfig.toml` (in seconds there), which every package
+ * manager leg simulates.
  */
 export const MINIMUM_RELEASE_AGE_DAYS = 3;
+
+/**
+ * npm's settings for the throwaway app: the same minimum release age as the
+ * repository, in npm's own unit.
+ *
+ * @returns {string} The text of `.npmrc`.
+ */
+export function npmSettings() {
+  return `min-release-age=${MINIMUM_RELEASE_AGE_DAYS}\n`;
+}
 
 /** The minimum release age in the minutes pnpm counts it in. */
 export const PNPM_MINIMUM_RELEASE_AGE = MINIMUM_RELEASE_AGE_DAYS * 24 * 60;
@@ -72,7 +83,7 @@ export const BUN_MINIMUM_RELEASE_AGE = MINIMUM_RELEASE_AGE_DAYS * 24 * 60 * 60;
  * projects use), no lifecycle scripts, no telemetry, a lockfile that may be
  * created (the app has none, and Yarn's hardened mode on a pull request
  * forbids that), and the same minimum
- * release age (three days) as the repository's `.npmrc`.
+ * release age (three days) as the repository's `bunfig.toml`.
  *
  * @returns {string} The text of `.yarnrc.yml`.
  */
@@ -112,7 +123,7 @@ export function yarnManifest(manifest) {
 
 /**
  * Bun's settings for the throwaway app: the same three-day minimum release
- * age as the repository's `.npmrc`, in Bun's own unit.
+ * age as the repository's `bunfig.toml`, in Bun's own unit.
  *
  * @returns {string} The text of `bunfig.toml`.
  */

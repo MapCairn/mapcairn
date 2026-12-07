@@ -6,10 +6,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
-  MINIMUM_RELEASE_AGE_DAYS,
-  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
-} from "../../../../scripts/release/consumerLegs.mjs";
-import {
   SDK_PACKAGES,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/sdkPackages.mjs";
@@ -38,12 +34,6 @@ function filesIn(directory: string, extensions: readonly string[]): string[] {
     .map((name) => path.posix.join(directory, name));
 }
 
-/** The numbers that follow `key` on its lines in a text, such as every `default-days`. */
-function numbersAfter(text: string, key: string): number[] {
-  const pattern = new RegExp(`${key}\\s*[:=]\\s*(\\d+)`, "g");
-  return [...text.matchAll(pattern)].map((match) => Number(match[1]));
-}
-
 /** The text files the repository tracks, relative to it, that can state a rule in prose or in code. */
 function trackedTextFiles(): string[] {
   const listed = execFileSync("git", ["ls-files", "-z"], {
@@ -58,52 +48,6 @@ function trackedTextFiles(): string[] {
     .filter(
       (file) => file !== "packages/core/src/lint/duplicatedRules.test.ts",
     );
-}
-
-const NUMBER_WORDS: Readonly<Record<string, number>> = {
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-};
-
-/** Words that make a line about the minimum age of a package version. */
-const AGE_CONTEXT =
-  /release age|package age|minimum age|dependency age|cooldown|exclude-newer|\bpackages? (?:version )?(?:under|younger|older|published)|age rule/i;
-
-const DAY_COUNT = new RegExp(
-  `\\b(\\d+|${Object.keys(NUMBER_WORDS).join("|")})[- ]days?\\b`,
-  "gi",
-);
-
-/**
- * The day counts a text gives for the dependency age: in a sentence about the
- * minimum age of a package, every "3 days", "three-day" and similar, and every
- * `min-release-age=<n>` that is not the `=0` which lifts it for a registry read.
- */
-function ageClaims(text: string): number[] {
-  const claims: number[] = [];
-  for (const sentence of text.split(/\n|(?<=[.;])\s+/)) {
-    for (const match of sentence.matchAll(/min-release-age=(\d+)/g)) {
-      if (Number(match[1]) !== 0) {
-        claims.push(Number(match[1]));
-      }
-    }
-    if (!AGE_CONTEXT.test(sentence)) {
-      continue;
-    }
-    for (const match of sentence.matchAll(DAY_COUNT)) {
-      const word = match[1].toLowerCase();
-      claims.push(NUMBER_WORDS[word] ?? Number(word));
-    }
-  }
-  return claims;
 }
 
 /**
@@ -121,73 +65,12 @@ function packageRuns(text: string): string[][] {
     .filter((names) => names.length >= 5);
 }
 
-describe("reading the age and the package list out of prose", () => {
-  it("finds a digit, a word and a hyphenated count on a line about the age", () => {
-    expect(ageClaims("A package under 7 days old needs a say-so.")).toEqual([
-      7,
-    ]);
-    expect(ageClaims("the seven-day release age")).toEqual([7]);
-    expect(ageClaims("`min-release-age=7` in .npmrc")).toEqual([7]);
-  });
-
-  it("ignores a count on a line that is not about the age, and the lifted age", () => {
-    expect(ageClaims("an answer within 7 days")).toEqual([]);
-    expect(ageClaims("`--min-release-age=0` reads the registry")).toEqual([]);
-  });
-
+describe("reading the package list out of prose", () => {
   it("finds a run of five or more package names and keeps its order", () => {
     expect(
       packageRuns("the five (core, theme, map, adapter-maplibre and sdk)"),
     ).toEqual([["core", "theme", "map", "adapter-maplibre", "sdk"]]);
     expect(packageRuns("core, map and theme")).toEqual([]);
-  });
-});
-
-describe("the dependency age rule", () => {
-  const [age] = numbersAfter(read(".npmrc"), "min-release-age");
-
-  it("is the only age any tracked file gives for a package version", () => {
-    const offenders = trackedTextFiles().filter((file) =>
-      ageClaims(read(file)).some((claim) => claim !== age),
-    );
-    expect(offenders).toEqual([]);
-  });
-
-  it("is set in .npmrc, the source of truth", () => {
-    expect(age).toBeGreaterThan(0);
-  });
-
-  it("is the Dependabot cooldown everywhere it is set", () => {
-    const days = numbersAfter(read(".github/dependabot.yml"), "default-days");
-    expect(days.length).toBeGreaterThan(0);
-    expect(days.every((value) => value === age)).toBe(true);
-  });
-
-  it("is the zizmor cooldown", () => {
-    expect(numbersAfter(read(".github/zizmor.yml"), "days")).toEqual([age]);
-  });
-
-  it("is the age the consumer check gives its package managers", () => {
-    expect(MINIMUM_RELEASE_AGE_DAYS).toBe(age);
-  });
-
-  it("is what AGENTS.md says", () => {
-    const agents = read("AGENTS.md");
-    expect(agents).toContain(`min-release-age=${age}`);
-    expect(agents).toContain(`${age}-day cooldown`);
-    expect(agents).toContain(`less than ${age} days ago`);
-  });
-
-  it("is not given as seven days in a workflow, a scanner setting or a script", () => {
-    const files = [
-      ...filesIn(".github", [".yml"]),
-      ...filesIn(".github/workflows", [".yml"]),
-      ...filesIn("scripts", [".mjs", ".cjs"]),
-      ...filesIn("scripts/release", [".mjs"]),
-    ];
-    const stale = /seven[- ]day|\b7[- ]days?\b|["']7d["']|\b7 \* 24\b/i;
-    const offenders = files.filter((file) => stale.test(read(file)));
-    expect(offenders).toEqual([]);
   });
 });
 

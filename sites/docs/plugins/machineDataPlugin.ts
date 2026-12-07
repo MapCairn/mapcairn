@@ -24,7 +24,7 @@ import { readDocPages } from "./markdownCopiesPlugin";
 export function readCatalogueData(file: string): CatalogueData {
   if (!existsSync(file)) {
     throw new Error(
-      `${file} is missing. Run "npm run generate -w @mapcairn/docs" to write the API reference.`,
+      `${file} is missing. Run "bun run --filter @mapcairn/docs generate" to write the API reference.`,
     );
   }
   const data = JSON.parse(readFileSync(file, "utf8")) as Partial<CatalogueData>;

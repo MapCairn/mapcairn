@@ -56,6 +56,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "./entryPoint.mjs";
+import { readLockfile } from "./lockfile.mjs";
 import { SDK_PACKAGES } from "./sdkPackages.mjs";
 
 /** The workspace folders held to the rule, relative to the repository root. */
@@ -236,7 +237,7 @@ function licenceOf(entry) {
  * package's licence.
  *
  * @param {object} input
- * @param {{ packages: Record<string, any> }} input.lockfile Parsed `package-lock.json`.
+ * @param {{ packages: Record<string, any> }} input.lockfile The lockfile as `readLockfile` returns it: the `packages` table of an npm lockfile, from `bun.lock`.
  * @param {Record<string, any>} input.manifests Parsed `package.json` of each SDK package, by workspace path.
  * @param {{ licences: Record<string, string>, packages: Record<string, { licence: string, reason: string }> }} input.allowlist
  * @returns {LicenceReport}
@@ -333,7 +334,7 @@ export function checkSdkLicences({ lockfile, manifests, allowlist }) {
         failures.push({
           name,
           version: "?",
-          licence: "(not in package-lock.json)",
+          licence: "(not in bun.lock)",
           requiredBy,
         });
       }
@@ -424,7 +425,7 @@ export function checkCheckout(root) {
     SDK_PACKAGE_PATHS.map((path) => [path, read(`${path}/package.json`)]),
   );
   return checkSdkLicences({
-    lockfile: read("package-lock.json"),
+    lockfile: readLockfile(root),
     manifests,
     allowlist: read(ALLOWLIST_FILE),
   });

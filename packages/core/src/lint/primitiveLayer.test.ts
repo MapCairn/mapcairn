@@ -84,7 +84,7 @@ describe("the primitives' cascade layer", () => {
 
   it("holds each primitive recipe's base class in the layer, and only there, in the built styles.css", () => {
     const dist = path.join(MAP, "dist");
-    expect(existsSync(dist), "run npm run build:sdk first").toBe(true);
+    expect(existsSync(dist), "run bun run build:sdk first").toBe(true);
     const css = readFileSync(path.join(dist, "styles.css"), "utf8");
     const layer = /@layer\s+([\w-]+)\s*\{/.exec(css)?.[1] ?? "";
     expect(layer).not.toBe("");

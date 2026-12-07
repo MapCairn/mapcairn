@@ -136,7 +136,7 @@ describe("cloudflare.config.ts", () => {
  * resolves the SDK packages outside Vite. `npm --prefix` works in every shell,
  * where an environment variable or a `cd` would not.
  */
-const BUILD_SDK_FIRST = "npm --prefix ../.. run build:sdk && ";
+const BUILD_SDK_FIRST = "bun run --cwd=../.. build:sdk && ";
 
 describe("the web package's scripts", () => {
   const scripts = (
@@ -164,11 +164,11 @@ describe("the web package's scripts", () => {
     "perf:pan-zoom",
     "catalogue:check",
   ])("run %s only after the SDK packages are built", (name) => {
-    expect(scripts[name]).toMatch(/^npm --prefix \.\.\/\.\. run build:sdk && /);
+    expect(scripts[name]).toMatch(/^bun run --cwd=\.\.\/\.\. build:sdk && /);
   });
 
   it("deploy through cf, only after the output is built or checked to hold no test seam", () => {
-    const guards = ["node scripts/verifyNoTestSeam.mjs", "npm run build"];
+    const guards = ["node scripts/verifyNoTestSeam.mjs", "bun run build"];
     const deployScripts = Object.entries(scripts).filter(([name]) =>
       name.startsWith("deploy"),
     );
@@ -188,7 +188,7 @@ describe("the web package's scripts", () => {
       "node scripts/verifyNoTestSeam.mjs && cf deploy --prebuilt --mode production",
     );
     expect(scripts["deploy:preview"]).toBe(
-      "npm run build && cf previews deploy",
+      "bun run build && cf previews deploy",
     );
   });
 
@@ -204,7 +204,7 @@ describe("the web package's scripts", () => {
  * They come from `cloudflare.config.ts` through the Cloudflare Vite plugin, so
  * this catches a plugin that drops or changes one. It reads a production
  * build, and is skipped where there is none (a plain `npm test` on a fresh
- * checkout, or after `npm run build:e2e`).
+ * checkout, or after `bun run build:e2e`).
  */
 const outputRoot = join(repositoryRoot, "packages/web/.cloudflare/output");
 
@@ -232,7 +232,7 @@ function recordedBuild(): { worker: WorkerSettings } | undefined {
 const recorded = recordedBuild();
 
 describe.skipIf(!recorded)(
-  "the Worker settings in the production build output (needs `npm run build`)",
+  "the Worker settings in the production build output (needs `bun run build`)",
   () => {
     it("are the ones cloudflare.config.ts declares", async () => {
       const { worker: declared } = await cloudflareConfig(production);

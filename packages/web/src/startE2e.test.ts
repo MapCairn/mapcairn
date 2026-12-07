@@ -41,7 +41,8 @@ describe("startE2e", { timeout: TIMEOUT_MS * 2 }, () => {
     const result = run(undefined);
     expect(result.status).toBe(0);
     const plan = JSON.parse(result.stdout) as Plan;
-    expect(plan.build).toEqual(["npm", "run", "build:e2e"]);
+    expect(plan.build).toEqual(["bun", "run", "build:e2e"]);
+    expect(plan.serve.slice(0, 3)).toEqual(["bun", "run", "vite"]);
     expect(plan.serve.join(" ")).toContain("--port 4173");
   });
 

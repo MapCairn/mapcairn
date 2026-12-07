@@ -8,7 +8,7 @@
  *   node scripts/serveBrowserRoute.mjs [port]
  *
  * The port is the argument, then `MAPCAIRN_BROWSER_E2E_PORT`, then 4892.
- * `playwright.config.ts` reads the same variable. Run `npm run build:sdk`
+ * `playwright.config.ts` reads the same variable. Run `bun run build:sdk`
  * first, as `test:e2e` and `a11y` do. The server listens on 127.0.0.1 only and
  * sends no Content-Security-Policy: the consumer check serves the same files
  * under the strict policy, and these checks are about the interface.

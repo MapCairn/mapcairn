@@ -73,7 +73,7 @@ function distFiles(name: string): string[] {
   const dist = path.join(folderOf(name), "dist");
   if (!existsSync(dist)) {
     throw new Error(
-      `packages/${name}/dist does not exist: run "npm run build:sdk" first.`,
+      `packages/${name}/dist does not exist: run "bun run build:sdk" first.`,
     );
   }
   return readdirSync(dist, { recursive: true })
