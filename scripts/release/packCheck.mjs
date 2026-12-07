@@ -4,7 +4,7 @@
  * Fails when a tarball of an SDK package would hold something it should not,
  * or lacks something its manifest points at.
  *
- *   npm run pack:check
+ *   pnpm run pack:check
  *
  * It lists each package with `npm pack --dry-run --json`, so it writes no
  * tarball, and works on a private package (npm packs one; only `publish`
@@ -396,7 +396,7 @@ function declarationBlockProblems(manifest, readFile) {
         return [];
       }
       return [
-        `${file}: the manifest names a declaration block for it, but the packed file has no declare global or declare module (API Extractor drops them and the build adds them back: run npm run build:sdk)`,
+        `${file}: the manifest names a declaration block for it, but the packed file has no declare global or declare module (API Extractor drops them and the build adds them back: run pnpm run build:sdk)`,
       ];
     },
   );
@@ -642,7 +642,7 @@ function namesProblems({ paths, names, packs, readFile }) {
 /**
  * What a tarball holds of React: an entry of the packed manifest that names a
  * React-only package, and each packed script and declaration that imports React or bundles a
- * copy of it. No SDK package may have either (`npm run noreact:check` reads
+ * copy of it. No SDK package may have either (`pnpm run noreact:check` reads
  * the source and the install tree; this reads what is shipped).
  *
  * @param {{ manifest: Record<string, unknown>, paths: string[], readFile: (file: string) => string | undefined }} input
@@ -693,7 +693,7 @@ export function gzippedBytes(files, readFile) {
  */
 function missingRootFile(file, extraRootFiles, writer) {
   const hint = extraRootFiles.includes(file)
-    ? ` (the ${writer} writes it: run npm run build:sdk)`
+    ? ` (the ${writer} writes it: run pnpm run build:sdk)`
     : "";
   return `${file}: missing from the tarball${hint}`;
 }

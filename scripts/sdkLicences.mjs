@@ -10,7 +10,7 @@
  * The SDK packages (every name in `scripts/sdkPackages.mjs`) must not carry anything
  * that needs a licence agreement of its own. This walks the production
  * dependencies of those packages, direct and transitive, through
- * `package-lock.json`, and fails when a package's licence is not on the
+ * `pnpm-lock.yaml`, and fails when a package's licence is not on the
  * reviewed list in `scripts/sdkLicences.allowlist.json`. It reads two kinds of
  * file in the checkout and makes no network request: each SDK package's
  * `package.json` (its own dependency lists) and the lockfile (the resolved tree
@@ -19,7 +19,7 @@
  * What is checked, and what is not:
  * - `dependencies`, `optionalDependencies` and, for every package that is not
  *   an SDK package, its required `peerDependencies` that the lockfile holds
- *   (npm installs them, so they ship), followed down the whole tree, fail when
+ *   (pnpm installs them, so they ship), followed down the whole tree, fail when
  *   the licence is not allowed. An optional dependency that the
  *   lockfile does not hold (it is for another platform) is skipped.
  * - `peerDependencies` and `devDependencies` of an SDK package are listed and
@@ -27,7 +27,7 @@
  *   shipped. The exception is an SDK package that another SDK package depends
  *   on (today the MapLibre adapter, whose peer is `maplibre-gl`; the
  *   own-package peers of `map` and the adapter are workspace links, followed
- *   and not judged): npm installs its
+ *   and not judged): pnpm installs its
  *   required peers for every app that installs the package that needs it, so
  *   its required peers, and their trees, are judged like dependencies. Its
  *   optional peers are still only listed.
@@ -56,6 +56,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "./entryPoint.mjs";
+import { readLockfile } from "./lockfile.mjs";
 import { SDK_PACKAGES } from "./sdkPackages.mjs";
 
 /** The workspace folders held to the rule, relative to the repository root. */
@@ -176,29 +177,25 @@ export function isPackageLicenceAllowed(name, licence, allowlist) {
 }
 
 /**
- * The lockfile entry a dependency resolves to when required from a location,
- * found the way Node does: the location's own `node_modules`, then each parent's.
+ * The lockfile entry a dependency resolves to when required from a location:
+ * the key the lockfile reader recorded for that edge. pnpm hoists nothing, so
+ * the edge is read from the lockfile, not found by walking folders.
  *
  * @param {Record<string, any>} packages The lockfile's `packages` table.
- * @param {string} from Lockfile key of the requiring package (`""` is the root).
+ * @param {string} from Lockfile key of the requiring package.
  * @param {string} name
  * @returns {string | undefined} The lockfile key, if any.
  */
 function resolveKey(packages, from, name) {
-  let base = from;
-  for (;;) {
-    const key =
-      base === "" ? `node_modules/${name}` : `${base}/node_modules/${name}`;
-    if (packages[key] !== undefined) {
-      return key;
-    }
-    if (base === "") {
-      return undefined;
-    }
-    const nested = base.lastIndexOf("/node_modules/");
-    base = nested === -1 ? "" : base.slice(0, nested);
-  }
+  return packages[from]?.resolvedDependencies?.[name];
 }
+
+/**
+ * What a package from a git, tarball or file source gets as its licence: its
+ * dependencies are not read the way a registry package's are, so it passes only
+ * when the allowlist names it with this value.
+ */
+export const NON_REGISTRY = "(not from the npm registry)";
 
 /**
  * The licence text of a lockfile entry, or `NO_LICENCE` when it has none in a
@@ -236,7 +233,7 @@ function licenceOf(entry) {
  * package's licence.
  *
  * @param {object} input
- * @param {{ packages: Record<string, any> }} input.lockfile Parsed `package-lock.json`.
+ * @param {{ packages: Record<string, any> }} input.lockfile The lockfile as `readLockfile` returns it: the `packages` table of an npm lockfile, from `pnpm-lock.yaml`.
  * @param {Record<string, any>} input.manifests Parsed `package.json` of each SDK package, by workspace path.
  * @param {{ licences: Record<string, string>, packages: Record<string, { licence: string, reason: string }> }} input.allowlist
  * @returns {LicenceReport}
@@ -277,7 +274,7 @@ export function checkSdkLicences({ lockfile, manifests, allowlist }) {
       entry.name ??
       key.slice(key.lastIndexOf("node_modules/") + "node_modules/".length);
     reached.add(name);
-    const licence = licenceOf(entry);
+    const licence = entry.nonRegistry ? NON_REGISTRY : licenceOf(entry);
     if (!isPackageLicenceAllowed(name, licence, allowlist)) {
       failures.push({
         name,
@@ -290,7 +287,7 @@ export function checkSdkLicences({ lockfile, manifests, allowlist }) {
   };
 
   /**
-   * The peers npm installs for `source`: every peer that is not optional.
+   * The peers pnpm installs for `source`: every peer that is not optional.
    *
    * @param {Record<string, any>} source
    * @returns {string[]}
@@ -307,7 +304,7 @@ export function checkSdkLicences({ lockfile, manifests, allowlist }) {
   /**
    * Visits what `source` needs. `followPeers` is false only for an SDK
    * package's own manifest, whose peers are the host's choice; for any other
-   * package npm installs its required peers, so they ship and are judged.
+   * package pnpm installs its required peers, so they ship and are judged.
    *
    * @param {string} from @param {Record<string, any>} source
    * @param {string} requiredBy @param {boolean} followPeers
@@ -333,7 +330,7 @@ export function checkSdkLicences({ lockfile, manifests, allowlist }) {
         failures.push({
           name,
           version: "?",
-          licence: "(not in package-lock.json)",
+          licence: "(not in pnpm-lock.yaml)",
           requiredBy,
         });
       }
@@ -424,7 +421,7 @@ export function checkCheckout(root) {
     SDK_PACKAGE_PATHS.map((path) => [path, read(`${path}/package.json`)]),
   );
   return checkSdkLicences({
-    lockfile: read("package-lock.json"),
+    lockfile: readLockfile(root),
     manifests,
     allowlist: read(ALLOWLIST_FILE),
   });

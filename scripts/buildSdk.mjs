@@ -26,7 +26,7 @@ const NOT_BUILD_INPUT = /\.(test\.[cm]?[jt]sx?|snap\.html)$/;
  * Files at the repository root that every package build reads, compared by
  * time. The build scripts are compared by content instead (`hashBuildScripts`).
  */
-const SHARED_INPUTS = ["tsconfig.base.json", "package-lock.json"];
+const SHARED_INPUTS = ["tsconfig.base.json", "pnpm-lock.yaml"];
 
 /**
  * The time of the newest file a package build reads: its sources without
@@ -149,7 +149,7 @@ export function assertBuilt(name, { root = REPO, stale = isStale } = {}) {
   );
   if (stale(folder, dependencyFolders)) {
     throw new Error(
-      `packages/${name}/dist is missing or older than its sources or the build scripts: run "npm run build:sdk" first.`,
+      `packages/${name}/dist is missing or older than its sources or the build scripts: run "pnpm run build:sdk" first.`,
     );
   }
 }

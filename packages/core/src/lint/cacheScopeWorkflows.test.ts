@@ -161,7 +161,7 @@ describe("the other workflows keep their lockfile caches", () => {
     ]) {
       const job = find(file, name);
       expect(runsThirdPartyCode(job), `${file}:${name}`).toBe(false);
-      expect(job.lines.join("\n"), `${file}:${name}`).toContain("cache: npm");
+      expect(job.lines.join("\n"), `${file}:${name}`).toContain("cache: pnpm");
     }
   });
 });

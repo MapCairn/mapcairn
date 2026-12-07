@@ -50,7 +50,7 @@
   "scripts": {
     "build": "node ../../scripts/buildPackage.mjs",
     "test": "vitest run",
-    "typecheck": "npm --prefix ../.. run build:sdk && tsc --noEmit"
+    "typecheck": "pnpm --dir ../.. run build:sdk && tsc --noEmit"
   },
   "peerDependencies": {
     "@mapcairn/core": "0.4.0",

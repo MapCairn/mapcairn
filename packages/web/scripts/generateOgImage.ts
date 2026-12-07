@@ -6,7 +6,7 @@
  * sheet look as the product page's card, with the playground's own words.
  *
  * @remarks
- * Run with `npm run generate:og-image -w @mapcairn/web` after the brand copy
+ * Run with `pnpm --filter @mapcairn/web run generate:og-image` after the brand copy
  * or colours change. The layout is shared with the product page's card
  * (`generateSdkOgImage.ts`) and lives in `src/product/shareCard.ts`.
  */

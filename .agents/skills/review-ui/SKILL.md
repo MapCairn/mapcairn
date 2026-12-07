@@ -21,7 +21,7 @@ Read the parts of `DESIGN.md` that match the change: "Principles" and "Tokens" a
 
 ## 3. Run the linters, and do not repeat them
 
-Run `npm run lint:harmony` and `npx --no-install biome check <files>`. Report their failures once, as `lint: <message>`, and fix none of them yourself unless asked. Rules marked "(lint)" in `references/rules.md` are enforced there, so a clean run means they hold and you do not check them by eye.
+Run `pnpm run lint:harmony` and `pnpm exec biome check <files>`. Report their failures once, as `lint: <message>`, and fix none of them yourself unless asked. Rules marked "(lint)" in `references/rules.md` are enforced there, so a clean run means they hold and you do not check them by eye.
 
 ## 4. Read the code against the rules
 

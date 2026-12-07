@@ -134,7 +134,7 @@ export function main(
   }
   if (missing.length > 0) {
     error(
-      `licence headers: ${missing.length} files have no Apache-2.0 header. Run "npm run licence:write" to add a missing one.\n${missing.join("\n")}`,
+      `licence headers: ${missing.length} files have no Apache-2.0 header. Run "pnpm run licence:write" to add a missing one.\n${missing.join("\n")}`,
     );
     return 1;
   }

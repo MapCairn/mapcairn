@@ -20,19 +20,46 @@ const DEPENDENCY_BLOCKS = [
 export const SDK_NAMES = SDK_PACKAGES.map((name) => `${SCOPE}${name}`);
 
 /**
- * The manifest of every workspace, read from the `workspaces` patterns of the
- * root manifest (`folder/*` and plain folders).
+ * The patterns under `packages:` in `pnpm-workspace.yaml`: the dash lines that
+ * follow it, with their quotes removed. The release jobs read this with nothing
+ * installed, so it is not parsed with a YAML package.
+ *
+ * @param {string} text The file's text.
+ * @returns {string[]}
+ */
+export function workspacePatterns(text) {
+  const patterns = [];
+  let inPackages = false;
+  for (const line of text.split("\n")) {
+    if (/^packages:\s*$/.test(line)) {
+      inPackages = true;
+    } else if (inPackages) {
+      const item = /^\s+-\s+["']?([^"'#]+?)["']?\s*(?:#.*)?$/.exec(line);
+      if (item === null) {
+        inPackages = /^\s*(?:#.*)?$/.test(line);
+      } else {
+        patterns.push(item[1]);
+      }
+    }
+  }
+  return patterns;
+}
+
+/**
+ * The manifest of every workspace, read from the `packages` patterns of
+ * `pnpm-workspace.yaml` (`folder/*` and plain folders).
  *
  * @param {string} root
  * @returns {Array<{ file: string, text: string, manifest: any }>} `file` is relative to the root, with forward slashes.
  */
 export function readWorkspaceManifests(root) {
-  const rootManifest = JSON.parse(
-    readFileSync(path.join(root, "package.json"), "utf8"),
-  );
+  const settingsFile = path.join(root, "pnpm-workspace.yaml");
+  const patterns = existsSync(settingsFile)
+    ? workspacePatterns(readFileSync(settingsFile, "utf8"))
+    : [];
   /** @type {string[]} */
   const folders = [];
-  for (const pattern of rootManifest.workspaces ?? []) {
+  for (const pattern of patterns) {
     if (pattern.endsWith("/*")) {
       const parent = pattern.slice(0, -2);
       const base = path.join(root, parent);

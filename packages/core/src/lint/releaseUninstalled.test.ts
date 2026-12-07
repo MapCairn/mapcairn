@@ -73,14 +73,14 @@ describe("the pack check in the release workflow's check job", () => {
     const order = [
       'cp -R . "$RUNNER_TEMP/pack-check"',
       'cd "$RUNNER_TEMP/pack-check"',
-      "npm ci --ignore-scripts",
+      "pnpm install --frozen-lockfile --ignore-scripts",
       'packCheck.mjs --tarballs "$GITHUB_WORKSPACE/release"',
     ].map((text) => step?.indexOf(text) ?? -1);
 
     expect(order.every((index) => index > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(job.indexOf("tarballs.mjs check release")).toBeLessThan(
-      job.indexOf("npm ci"),
+      job.indexOf("pnpm install --frozen-lockfile"),
     );
     expect(job.indexOf("packCheck.mjs")).toBeLessThan(
       job.indexOf("consumerCheck.mjs --tarballs release"),

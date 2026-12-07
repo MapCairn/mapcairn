@@ -33,7 +33,7 @@ const MATRIX_AUDIT_TIMEOUT_MS = 90_000;
  * Accessibility: axe with the WCAG 2.0, 2.1 and 2.2 A and AA tags plus best
  * practice, no rule disabled, over the same matrix as the collision test;
  * then the checks axe cannot make by itself. Every title carries @a11y, so
- * `npm run a11y` runs these and `npm run e2e` leaves them out.
+ * `pnpm run a11y` runs these and `pnpm run e2e` leaves them out.
  */
 
 test.use({ reducedMotion: "reduce", fastCredits: true });

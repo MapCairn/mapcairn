@@ -28,7 +28,7 @@
  *
  * Everything happens in a temporary folder outside the repository, which is
  * removed at the end. It installs from the registry, so it needs a network;
- * the repository's `.npmrc` (the three-day minimum age) is copied there, and
+ * a three-day minimum age, as an adopter may set, is written there, and
  * the versions of third-party tools come from the root lockfile, which this
  * repository has already installed and tested.
  *
@@ -64,6 +64,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "../entryPoint.mjs";
+import { readLockfile } from "../lockfile.mjs";
 import {
   SDK_PACKAGES,
   SUBPATH_ONLY_PACKAGES,
@@ -88,6 +89,7 @@ import {
   engineAvailable,
   INSTALL_TIMEOUT,
   miniflareAvailable,
+  npmSettings,
   PNPM_MINIMUM_RELEASE_AGE,
   playwrightAvailable,
   publishedLegSkip,
@@ -205,9 +207,9 @@ const MILLISECONDS = 1000;
 const EXCERPT = 1500;
 
 /**
- * The locked version of a package in a root `package-lock.json`.
+ * The locked version of a package in the root lockfile.
  *
- * @param {Record<string, any>} lock The parsed lockfile.
+ * @param {Record<string, any>} lock The table `readLockfile` returns.
  * @param {string} name The package name.
  * @returns {string}
  */
@@ -782,7 +784,7 @@ function runNode(label, args, cwd, timeout) {
 
 /**
  * Copies the fixture to `app`, with the manifest and the repository's
- * `.npmrc` (so the same minimum release age applies there). With `umbrella`
+ * `.npmrc` (a three-day minimum release age, as an adopter may set). With `umbrella`
  * the app's source imports the umbrella alone (`umbrellaSource`).
  */
 function prepareApp(app, manifest, { umbrella = false } = {}) {
@@ -809,7 +811,7 @@ function prepareApp(app, manifest, { umbrella = false } = {}) {
     path.join(app, "package.json"),
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
-  copyFileSync(path.join(REPO, ".npmrc"), path.join(app, ".npmrc"));
+  writeFileSync(path.join(app, ".npmrc"), npmSettings());
 }
 
 /**
@@ -1864,7 +1866,7 @@ function buildBrowserPage(app) {
 /**
  * Writes the app the upgrade starts from and installs the latest published
  * release into it: the browser page as the release's tag left it, a manifest
- * that lists the umbrella at that version, and the repository's `.npmrc`.
+ * that lists the umbrella at that version, and a three-day minimum release age in `.npmrc`.
  *
  * @param {{ app: string, versions: Record<string, string>, from: string }} input
  * @returns {void}
@@ -1887,7 +1889,7 @@ function installLatestRelease({ app, versions, from }) {
     app,
     publishedManifest({ version: from, versions, direct: [UMBRELLA_PACKAGE] }),
   );
-  copyFileSync(path.join(REPO, ".npmrc"), path.join(app, ".npmrc"));
+  writeFileSync(path.join(app, ".npmrc"), npmSettings());
   install(app, installFlags({ published: from }));
 }
 
@@ -2075,7 +2077,7 @@ function checkHeadless({ root, packed, published, versions }) {
     path.join(app, "package.json"),
     `${JSON.stringify(headlessManifest({ tarballs: packed, versions, published }), null, 2)}\n`,
   );
-  copyFileSync(path.join(REPO, ".npmrc"), path.join(app, ".npmrc"));
+  writeFileSync(path.join(app, ".npmrc"), npmSettings());
   install(app, installFlags({ published }));
   const installed = JSON.parse(
     readFileSync(path.join(app, "node_modules", ".package-lock.json"), "utf8"),
@@ -2134,7 +2136,7 @@ function checkPeers({ root, packed, published, versions }) {
     path.join(app, "package.json"),
     `${JSON.stringify(mismatchManifest({ tarballs: packed, versions, otherCore: "file:../other-core" }), null, 2)}\n`,
   );
-  copyFileSync(path.join(REPO, ".npmrc"), path.join(app, ".npmrc"));
+  writeFileSync(path.join(app, ".npmrc"), npmSettings());
   const result = runNpm(
     ["install", "--no-audit", "--no-fund", "--ignore-scripts"],
     { cwd: app },
@@ -2184,7 +2186,7 @@ function checkMixed({ root, packed, published, versions }) {
     path.join(app, "package.json"),
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
-  copyFileSync(path.join(REPO, ".npmrc"), path.join(app, ".npmrc"));
+  writeFileSync(path.join(app, ".npmrc"), npmSettings());
   install(app, installFlags({ published }));
   const scope = path.join(app, "node_modules", "@mapcairn");
   for (const installed of readdirSync(scope)) {
@@ -2292,9 +2294,7 @@ export function runConsumerCheck({
     throw new Error("The temporary folder is inside the repository.");
   }
   try {
-    const lock = JSON.parse(
-      readFileSync(path.join(REPO, "package-lock.json"), "utf8"),
-    );
+    const lock = readLockfile(REPO);
     const versions = Object.fromEntries(
       LOCKED_TOOLS.map((name) => [name, lockedVersion(lock, name)]),
     );

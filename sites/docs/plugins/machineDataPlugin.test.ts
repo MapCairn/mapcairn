@@ -95,7 +95,7 @@ describe("writeMachineData", () => {
 describe("readCatalogueData", () => {
   it("stops, naming the command that writes the file, when it is missing", () => {
     expect(() => readCatalogueData("/nowhere/_catalogue.json")).toThrow(
-      "npm run generate",
+      "pnpm --filter @mapcairn/docs run generate",
     );
   });
 

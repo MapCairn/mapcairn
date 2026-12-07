@@ -31,13 +31,14 @@ jobs:
           # needs the base branch's history.
           fetch-depth: 0
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - run: npm run lint
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
         env:
           # The roadmap check reads issue states and milestones with `gh`, which
           # needs a token even for a public repository. Without one it skips
@@ -80,8 +81,8 @@ jobs:
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/qualityBarCheck.mjs
-      - run: npm run typecheck
-      - run: npm run test:coverage
+      - run: pnpm run typecheck
+      - run: pnpm run test:coverage
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -89,44 +90,22 @@ jobs:
           name: coverage-report
           path: coverage/
           retention-days: 14
-      - run: npm run build
+      - run: pnpm run build
       # The documentation site has its own build step, outside the root `build`
       # script, so a fault in it cannot stop the host's production deploy, which
       # runs that script. It fails on a broken link, a page in no sidebar, a
       # policy break or a script over budget (`sites/docs/scripts/verifyBuild.ts`).
       - name: Build the documentation site
-        run: npm run build -w @mapcairn/docs
+        run: pnpm --filter @mapcairn/docs run build
       # The build is up to date here, so this only reads its declarations. It
       # fails when a package's public API changed and its report under
       # `packages/*/api` was not updated, and prints the TSDoc warnings
       # without failing on them.
       - name: Check the API reports
-        run: npm run api:check -- --verbose
+        run: pnpm run api:check --verbose
       # The coverage run above comes before the build, so the tests that read
       # the build output skip there. Run them here, against it. The variable
       # makes inlineScriptsBuild.test.ts fail, not skip, if the output is missing.
-      - run: npx --no-install vitest run packages/web/src/workerBundle.test.ts packages/web/src/deployConfig.test.ts packages/web/src/inlineScriptsBuild.test.ts
+      - run: pnpm exec vitest run packages/web/src/workerBundle.test.ts packages/web/src/deployConfig.test.ts packages/web/src/inlineScriptsBuild.test.ts
         env:
           MAPCAIRN_REQUIRE_BUILD_OUTPUT: "1"
-
-  # Its own job, so a registry outage or a package that publishes without a
-  # signature cannot fail the required `build` check. Nothing depends on it.
-  signatures:
-    name: Registry signatures
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci --ignore-scripts
-      # Checks the registry signature of every installed package and the
-      # provenance attestation of those that have one.
-      - run: npm audit signatures

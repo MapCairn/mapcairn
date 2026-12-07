@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 /**
  * Enforces MapCairn's package boundaries and the layers described in
- * ARCHITECTURE.md. Run through `npm run depcruise`, part of `npm run lint`.
+ * ARCHITECTURE.md. Run through `pnpm run depcruise`, part of `pnpm run lint`.
  */
 /**
  * npm packages that render a map or ship a map engine, plugin or type

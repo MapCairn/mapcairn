@@ -116,7 +116,7 @@ export function bundledPackagesOf(moduleIds) {
 /**
  * What is wrong with the licences of the bundled packages: one message for
  * each package whose licence is not on the allowlist, judged as
- * `npm run licence:sdk` judges the packages' dependencies.
+ * `pnpm run licence:sdk` judges the packages' dependencies.
  *
  * @param {readonly BundledPackage[]} packages
  * @param {{ licences: Record<string, string>, packages: Record<string, { licence: string, reason: string }> }} allowlist

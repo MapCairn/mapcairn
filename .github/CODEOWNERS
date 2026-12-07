@@ -15,9 +15,10 @@
 /.vscode/ @MapCairn/maintainers
 /scripts/ @MapCairn/maintainers
 /lefthook.yml @MapCairn/maintainers
-/.npmrc @MapCairn/maintainers
+/pnpm-workspace.yaml @MapCairn/maintainers
+/.cursor/ @MapCairn/maintainers
 /package.json @MapCairn/maintainers
-/package-lock.json @MapCairn/maintainers
+/pnpm-lock.yaml @MapCairn/maintainers
 /packages/*/package.json @MapCairn/maintainers
 /examples/*/package.json @MapCairn/maintainers
 /vitest.config.ts @MapCairn/maintainers

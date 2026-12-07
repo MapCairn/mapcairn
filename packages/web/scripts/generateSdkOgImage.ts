@@ -5,7 +5,7 @@
  * image: the survey sheet look of the page, with the page's own headline.
  *
  * @remarks
- * Run with `npm run generate:og-sdk -w @mapcairn/web` after the art, the
+ * Run with `pnpm --filter @mapcairn/web run generate:og-sdk` after the art, the
  * product page's headline or the brand colours change. The layout is shared
  * with the playground's card (`generateOgImage.ts`) and lives in
  * `src/product/shareCard.ts`.

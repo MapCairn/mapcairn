@@ -23,7 +23,7 @@ The SDK packages declare no Node range (`engines`). The consumer check runs on t
 
 ## What the repository needs
 
-Working on MapCairn itself needs Node `>=24` and npm `>=11.0.0`, the `engines` in the root `package.json`. An app that only installs the SDK needs neither.
+Working on MapCairn itself needs Node `>=24` and pnpm `>=12.25.1`, the `engines` in the root `package.json`. An app that only installs the SDK needs neither.
 
 ## Browsers
 
@@ -38,7 +38,7 @@ Firefox is not tested and not a supported target. The consumer check draws the R
 ## What is tested at the edges
 
 - **No React.** The release's consumer check installs the umbrella alone, builds the README's quickstart with plain Vite and draws it in Chromium, and a test fails when an SDK package lists React in its manifest or imports it in its source.
-- **The stated range and the manifests.** A test fails when the MapLibre range on this page differs from the peer ranges of the SDK packages, or when the Node and npm ranges differ from the root `engines`.
+- **The stated range and the manifests.** A test fails when the MapLibre range on this page differs from the peer ranges of the SDK packages, or when the Node and Bun ranges differ from the root `engines`.
 - **Package managers.** The consumer check installs and renders with npm (also with `--legacy-peer-deps`), strict pnpm, Yarn and Bun.
 
 See the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md) for the install line and [Embed a map](./embed-a-map.md) for a whole app.

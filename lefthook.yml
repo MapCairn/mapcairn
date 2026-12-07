@@ -1,34 +1,34 @@
 pre-commit:
   commands:
     biome:
-      run: npx biome check --write --error-on-warnings --no-errors-on-unmatched {staged_files}
+      run: pnpm exec biome check --write --error-on-warnings --no-errors-on-unmatched {staged_files}
       stage_fixed: true
     depcruise:
-      run: npm run depcruise
+      run: pnpm run depcruise
     harmony:
-      run: npm run lint:harmony
+      run: pnpm run lint:harmony
     licence:
-      run: npm run licence
+      run: pnpm run licence
     licence-sdk:
-      run: npm run licence:sdk
+      run: pnpm run licence:sdk
     agents:
-      run: npm run agents:check
+      run: pnpm run agents:check
     names:
-      run: npm run names:check
+      run: pnpm run names:check
     portability:
-      run: npm run portability:check
+      run: pnpm run portability:check
     noreact:
-      run: npm run noreact:check
+      run: pnpm run noreact:check
     release-notes:
-      run: npm run release:notes-check
+      run: pnpm run release:notes-check
     publish-guard:
-      run: npm run publish:guard
+      run: pnpm run publish:guard
 
 pre-push:
   commands:
     typecheck:
       glob: "**/*.{ts,tsx,mjs,cjs,json}"
-      run: npm run typecheck
+      run: pnpm run typecheck
 
 commit-msg:
   commands:

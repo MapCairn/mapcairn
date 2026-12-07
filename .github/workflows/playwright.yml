@@ -30,7 +30,8 @@ jobs:
       - name: Read the Playwright version from the lockfile
         id: read
         run: |
-          version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")
+          version=$(grep -oE "^  '?@playwright/test@[0-9]+\.[0-9]+\.[0-9]+" pnpm-lock.yaml | head -n 1 | grep -oE "[0-9]+\.[0-9]+\.[0-9]+$")
+          test -n "$version"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
   # The suite runs on one worker per job: the `vite preview` server behind the
@@ -62,11 +63,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: package-lock.json
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
 
       # The checkout belongs to another user inside the container, and git refuses
       # it until it is trusted; the `prepare` script (lefthook install) needs git.
@@ -75,12 +77,12 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm ci
+          pnpm install --frozen-lockfile
 
       - name: Run Playwright tests (shard ${{ matrix.shard }} of 4)
         env:
           SHARD: ${{ matrix.shard }}
-        run: npm run test:e2e -w @mapcairn/web -- --shard="${SHARD}/4"
+        run: pnpm --filter @mapcairn/web run test:e2e --shard="${SHARD}/4"
 
       - name: Upload Playwright test results
         if: failure()
@@ -111,24 +113,25 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: package-lock.json
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Trust the workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Install dependencies
         run: |
-          npm ci
+          pnpm install --frozen-lockfile
 
       - name: Build the documentation site
-        run: npm run build -w @mapcairn/docs
+        run: pnpm --filter @mapcairn/docs run build
 
       - name: Run the documentation browser checks
-        run: npm run test:e2e -w @mapcairn/docs
+        run: pnpm --filter @mapcairn/docs run test:e2e
 
       - name: Upload Playwright test results
         if: failure()

@@ -1,5 +1,5 @@
 {
-  // Type-checks the scripts from their JSDoc (`npm run typecheck`). The checks
+  // Type-checks the scripts from their JSDoc (`pnpm run typecheck`). The checks
   // stay lenient until a folder is written for `strictNullChecks` (#939): a
   // folder that is ready has its own `tsconfig.json` with `strict` on and is
   // left out here, so it is checked once, strictly.

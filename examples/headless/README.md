@@ -4,11 +4,11 @@ A plain TypeScript page, built with Vite, that draws a map with `@mapcairn/core`
 
 The basemap picker lists every basemap in `BASEMAPS`, so choosing one makes the visitor's browser contact its provider: OpenFreeMap (`tiles.openfreemap.org`), VersaTiles (`tiles.versatiles.org`) or the OpenStreetMap Foundation (`tile.openstreetmap.org`). An app of your own lists only the basemaps whose terms and privacy it accepts. Enter names the places at the centre of the map, and the page follows the system's reduced motion setting while it is open.
 
-It builds against the packages' `dist` (each script builds them first with `npm run build:sdk`).
+It builds against the packages' `dist` (each script builds them first with `pnpm run build:sdk`).
 
 ```bash
-npm run dev -w @mapcairn/example-headless
-npm test -w @mapcairn/example-headless
+pnpm --filter @mapcairn/example-headless run dev
+pnpm --filter @mapcairn/example-headless run test
 ```
 
 `src/headlessMap.ts` holds the work with the map and takes the adapter and a small `Page` interface, so `src/headlessMap.test.ts` runs it against `FakeMapAdapter` with no browser. `src/main.ts` is the wiring to the document and to the real adapter.

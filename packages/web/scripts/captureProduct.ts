@@ -5,9 +5,9 @@
  * from the running playground.
  *
  * @remarks
- * Install the browsers once (`npm run playwright:install -w @mapcairn/web`),
- * then run with `npm run capture:product -w @mapcairn/web` while the e2e build
- * is being served (`MAPCAIRN_E2E_PORT=4191 npm run start -w @mapcairn/web`; set
+ * Install the browsers once (`pnpm --filter @mapcairn/web run playwright:install`),
+ * then run with `pnpm --filter @mapcairn/web run capture:product` while the e2e build
+ * is being served (`MAPCAIRN_E2E_PORT=4191 pnpm --filter @mapcairn/web run start`; set
  * the same variable for this script). Pass `--only <subject>` to take one
  * subject. What each picture shows, its size, its basemaps, what the page is
  * made to show and its byte budget are one row each in

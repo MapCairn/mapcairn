@@ -7,6 +7,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  withResolvedDependencies,
+  writePnpmLock,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/lockfileFixture.mjs";
+import {
   ALLOWLIST_FILE,
   checkSdkLicences,
   isLicenceAllowed,
@@ -88,7 +93,7 @@ function fixture(
     },
   };
   const lockfile = {
-    packages: {
+    packages: withResolvedDependencies({
       "": { name: "root" },
       "packages/core": manifests["packages/core"],
       "packages/map": manifests["packages/map"],
@@ -106,7 +111,7 @@ function fixture(
         ]),
       ),
       ...entries,
-    },
+    }),
   };
   return {
     lockfile,
@@ -253,6 +258,27 @@ describe("checkSdkLicences", () => {
     expect(report.failures.map((f) => [f.name, f.licence])).toEqual([
       ["a", "(none)"],
     ]);
+  });
+
+  it("fails a package from a git or tarball source, whatever its licence, until the allowlist names it", () => {
+    const entries = {
+      "node_modules/a": pkg("MIT", { nonRegistry: true }),
+    };
+    const report: Report = checkSdkLicences(fixture({ a: "1.0.0" }, entries));
+    expect(report.failures.map((f) => [f.name, f.licence])).toEqual([
+      ["a", "(not from the npm registry)"],
+    ]);
+    const allowed = {
+      packages: {
+        a: {
+          licence: "(not from the npm registry)",
+          reason: "pinned to a commit",
+        },
+      },
+    };
+    expect(
+      checkSdkLicences(fixture({ a: "1.0.0" }, entries, allowed)).failures,
+    ).toEqual([]);
   });
 
   it("fails a licence in an object form it cannot read", () => {
@@ -549,7 +575,7 @@ describe("scripts/sdkLicences.mjs, run as a command", {
     allowlist = {},
   ): void {
     const input = fixture(coreDeps, entries, allowlist);
-    put("package-lock.json", input.lockfile);
+    writePnpmLock(root, input.lockfile.packages);
     for (const [dir, manifest] of Object.entries(input.manifests)) {
       put(`${dir}/package.json`, manifest);
     }

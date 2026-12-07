@@ -9,14 +9,13 @@ updates:
       time: "06:00"
       timezone: "Africa/Johannesburg"
     open-pull-requests-limit: 2
-    # Raises the lower bound of a caret range to the version CI tested. It does so for
+    # Dependabot reads the pnpm lockfile through its npm ecosystem. The strategy raises
+    # the lower bound of a caret range to the version CI tested. It does so for
     # peerDependencies too, and no option separates them (the strategy is not per
     # dependency type, and `increase-if-necessary` or `widen` would also stop raising
     # the development and host ranges). A peer range is the oldest version a package
     # supports, so restore it by hand in a pull request that raises one (AGENTS.md).
     versioning-strategy: "increase"
-    cooldown:
-      default-days: 3
     groups:
       # A pattern without `*` matches that exact name, so each package that must
       # move with one of these is named, or matched with `*`, here. A dependency
@@ -35,7 +34,7 @@ updates:
         patterns:
           - "@docusaurus/*"
       # The API reports change with either of these, so the update that
-      # follows them also needs `npm run api:update` (sites/docs/docs/guides/public-api.md).
+      # follows them also needs `pnpm run api:update` (sites/docs/docs/guides/public-api.md).
       npm-api-reports:
         patterns:
           - "@microsoft/api-extractor"
@@ -50,8 +49,6 @@ updates:
       day: "thursday"
       time: "12:00"
       timezone: "Africa/Johannesburg"
-    cooldown:
-      default-days: 3
     groups:
       github-actions:
         patterns:
@@ -64,8 +61,6 @@ updates:
       day: "thursday"
       time: "12:00"
       timezone: "Africa/Johannesburg"
-    cooldown:
-      default-days: 3
   # The zizmor image pinned in `.github/zizmor/Dockerfile`.
   - package-ecosystem: "docker"
     directory: "/.github/zizmor"
@@ -74,5 +69,3 @@ updates:
       day: "thursday"
       time: "12:00"
       timezone: "Africa/Johannesburg"
-    cooldown:
-      default-days: 3

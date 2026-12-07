@@ -30,7 +30,7 @@ export interface Roadmap {
 }
 
 /**
- * Reads the ranked list with the parser behind `npm run roadmap:check`, which
+ * Reads the ranked list with the parser behind `pnpm run roadmap:check`, which
  * throws on a list that check would fail on without the network.
  * @param markdown - The text of `ROADMAP.md`.
  */

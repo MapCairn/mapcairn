@@ -12,6 +12,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  readLockfile,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/lockfile.mjs";
+import {
+  withResolvedDependencies,
+  writePnpmLock,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/lockfileFixture.mjs";
+import {
   findReactInProductionTree,
   findReactOffenders,
   main,
@@ -173,7 +182,7 @@ describe("findReactInProductionTree", () => {
   const tree = (peerMeta: object) =>
     ({
       lockfile: {
-        packages: {
+        packages: withResolvedDependencies({
           "": {},
           "packages/map": {},
           "node_modules/lit": {
@@ -182,7 +191,7 @@ describe("findReactInProductionTree", () => {
             peerDependenciesMeta: peerMeta,
           },
           "node_modules/react": { version: "19.0.0" },
-        },
+        }),
       },
       manifests: Object.fromEntries(
         SDK_PACKAGES.map((name: string) => [
@@ -235,21 +244,16 @@ describe("findReactOffenders", () => {
         JSON.stringify(manifests[name] ?? {}),
       );
     }
-    writeFileSync(
-      path.join(repo, "package-lock.json"),
-      JSON.stringify({
-        packages: {
-          "": {},
-          ...Object.fromEntries(
-            Object.keys(manifests).map((name) => [
-              `packages/${name}`,
-              manifests[name],
-            ]),
-          ),
-          ...lockEntries,
-        },
-      }),
-    );
+    writePnpmLock(repo, {
+      "": {},
+      ...Object.fromEntries(
+        Object.keys(manifests).map((name) => [
+          `packages/${name}`,
+          manifests[name],
+        ]),
+      ),
+      ...lockEntries,
+    });
     for (const [file, text] of Object.entries(sources)) {
       const full = path.join(repo, "packages", file);
       mkdirSync(path.dirname(full), { recursive: true });
@@ -375,20 +379,15 @@ describe("main and the lockfile", () => {
           ),
         );
       }
-      writeFileSync(
-        path.join(repo, "package-lock.json"),
-        JSON.stringify({
-          packages: {
-            "": {},
-            "packages/map": { dependencies: { lit: "^3.0.0" } },
-            "node_modules/lit": {
-              version: "3.0.0",
-              peerDependencies: { react: "^19.0.0" },
-            },
-            "node_modules/react": { version: "19.0.0" },
-          },
-        }),
-      );
+      writePnpmLock(repo, {
+        "": {},
+        "packages/map": { dependencies: { lit: "^3.0.0" } },
+        "node_modules/lit": {
+          version: "3.0.0",
+          peerDependencies: { react: "^19.0.0" },
+        },
+        "node_modules/react": { version: "19.0.0" },
+      });
       expect(
         main(
           repo,
@@ -418,10 +417,9 @@ describe("the SDK packages and the reference host of this repository", () => {
         ),
       ]),
     );
-    const lockfile = JSON.parse(
-      readFileSync(path.join(REPO, "package-lock.json"), "utf8"),
-    );
-    expect(findReactInProductionTree({ lockfile, manifests })).toEqual([]);
+    expect(
+      findReactInProductionTree({ lockfile: readLockfile(REPO), manifests }),
+    ).toEqual([]);
   });
 
   it("have no non-test source file in map (or its browser fixture), sdk, adapter-maplibre or web that imports React or React Router", () => {

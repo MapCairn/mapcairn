@@ -7,7 +7,7 @@
  * provenance attestations of what was installed with `npm audit signatures`,
  * and says for each package whether it was published with provenance.
  *
- *   npm run release:verify-published -- <version> [<tarball-folder>] [--no-provenance]
+ *   pnpm run release:verify-published <version> [<tarball-folder>] [--no-provenance]
  *
  * A package without provenance fails the check, because the workflow publishes
  * through trusted publishing and npm then records provenance. `--no-provenance`
@@ -22,7 +22,7 @@
  * compared.
  *
  * It also downloads the published tarballs and runs `publint` and `attw` on
- * what the registry serves, with the same arguments as `npm run pack:check`.
+ * what the registry serves, with the same arguments as `pnpm run pack:check`.
  *
  * Run it after the workflow's `npm` job has published. It only
  * reads the registry. The five SDK packages are exempted from the repository's
@@ -64,7 +64,7 @@ const ROOT = path.resolve(
 );
 
 const USAGE =
-  "Usage: npm run release:verify-published -- <version> [<tarball-folder>] [--no-provenance], such as 0.1.0 or 0.1.0-rc.2 (no leading v). The folder holds the release's downloaded tarballs, so the registry's digests can be compared with them. --no-provenance is for a version that was published by hand.";
+  "Usage: pnpm run release:verify-published <version> [<tarball-folder>] [--no-provenance], such as 0.1.0 or 0.1.0-rc.2 (no leading v). The folder holds the release's downloaded tarballs, so the registry's digests can be compared with them. --no-provenance is for a version that was published by hand.";
 
 /**
  * @param {string[]} argv The arguments after the script name.

@@ -22,7 +22,7 @@ The order the work is done in, as GitHub milestones. A milestone is an outcome a
 
 Each item gives its track, milestone, outcome and, where one exists, the tracker issue. **SDK** is what a team needs to build an application on MapCairn; **Site** is what visitors to the reference site see. Now holds at most three milestones and Next at most six; Later has no cap. Now and Next hold what 1.0.0 needs, in the order that lets the public API settle first, and Later holds what waits until after it. [What the SDK has and lacks](https://docs.mapcairn.com/guides/capability-matrix/) is in the capability matrix.
 
-A milestone leaves this list in the pull request that closes its last issue. A new issue takes a milestone when one fits; a new milestone is proposed ranked last in its section until the maintainer moves it. `npm run roadmap:check`, part of `npm run lint`, fails on a missing or duplicate milestone or issue, on a missing section and on too many items in Now or Next, and warns about a closed one: remove it, and update "Last reviewed".
+A milestone leaves this list in the pull request that closes its last issue. A new issue takes a milestone when one fits; a new milestone is proposed ranked last in its section until the maintainer moves it. `pnpm run roadmap:check`, part of `pnpm run lint`, fails on a missing or duplicate milestone or issue, on a missing section and on too many items in Now or Next, and warns about a closed one: remove it, and update "Last reviewed".
 
 ### Now
 

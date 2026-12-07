@@ -27,13 +27,13 @@ async function settleMap(mapPage: MapPage): Promise<void> {
 /*
  * The living style guide at /design. It exists only in development and e2e
  * builds; that a production build has no such route is proven by the build
- * itself (`npm run build` runs scripts/verifyNoTestSeam.mjs, which fails if
+ * itself (`pnpm run build` runs scripts/verifyNoTestSeam.mjs, which fails if
  * the page's marker is in the bundle) and by `src/server/designGuide.test.tsx`,
  * which asks a production app for the guide's pages. Serving a second,
  * production build on another port just to request /design would double the
  * suite's build time for the same proof.
  *
- * Titles tagged @a11y run under `npm run a11y`; the rest under `npm run e2e`.
+ * Titles tagged @a11y run under `pnpm run a11y`; the rest under `pnpm run e2e`.
  */
 
 /** Records Content-Security-Policy violations on `window.__cspViolations`. */

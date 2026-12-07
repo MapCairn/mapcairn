@@ -136,7 +136,7 @@ const ALLOWED_COMMANDS = [
   "npm pack --dry-run --json",
   "npm install",
   "npm ci --ignore-scripts",
-  "npm run build",
+  "pnpm run build",
   "npm whoami",
   "npm logout",
   "npm view @mapcairn/core version",
@@ -755,7 +755,7 @@ describe("the release documents agree on approvals and the reviewer", () => {
   it("lists the environment edit and --admin as rule-only in the plan, not as residual", () => {
     expect(plan).toContain("are rule-only");
     expect(plan).not.toContain("an environment edit by an administrator token");
-    expect(plan).not.toContain("a notice from `npm run release:check`");
+    expect(plan).not.toContain("a notice from `pnpm run release:check`");
   });
 });
 

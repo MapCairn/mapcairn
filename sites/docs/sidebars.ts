@@ -16,7 +16,7 @@ const API_SIDEBAR_FILE = fileURLToPath(
 function apiSidebar(): SidebarEntry {
   if (!existsSync(API_SIDEBAR_FILE)) {
     throw new Error(
-      'docs/api/_sidebar.json is missing. Run "npm run generate -w @mapcairn/docs" to write the API reference.',
+      'docs/api/_sidebar.json is missing. Run "pnpm --filter @mapcairn/docs run generate" to write the API reference.',
     );
   }
   return JSON.parse(readFileSync(API_SIDEBAR_FILE, "utf8")) as SidebarEntry;
@@ -31,7 +31,7 @@ const CHANGELOG_SIDEBAR_FILE = fileURLToPath(
 function changelogSidebar(): SidebarEntry {
   if (!existsSync(CHANGELOG_SIDEBAR_FILE)) {
     throw new Error(
-      'docs/changelog/_sidebar.json is missing. Run "npm run generate -w @mapcairn/docs" to write the changelog.',
+      'docs/changelog/_sidebar.json is missing. Run "pnpm --filter @mapcairn/docs run generate" to write the changelog.',
     );
   }
   return JSON.parse(
@@ -48,7 +48,7 @@ const GENERATED_SIDEBAR_FILE = fileURLToPath(
 function generatedSidebar(): SidebarEntry[] {
   if (!existsSync(GENERATED_SIDEBAR_FILE)) {
     throw new Error(
-      'docs/generated/_sidebar.json is missing. Run "npm run generate -w @mapcairn/docs" to write the Architecture and Design system pages.',
+      'docs/generated/_sidebar.json is missing. Run "pnpm --filter @mapcairn/docs run generate" to write the Architecture and Design system pages.',
     );
   }
   return JSON.parse(

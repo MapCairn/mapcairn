@@ -5,24 +5,19 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "packageManager": "npm@11.19.1",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": ">=24",
-    "npm": ">=11.0.0"
+    "pnpm": ">=12.25.1"
   },
-  "workspaces": [
-    "packages/*",
-    "examples/*",
-    "sites/*"
-  ],
   "scripts": {
-    "dev": "npm run dev -w @mapcairn/web",
-    "start": "npm run start -w @mapcairn/web",
-    "deploy": "npm run deploy -w @mapcairn/web",
-    "deploy:preview": "npm run deploy:preview -w @mapcairn/web",
+    "dev": "pnpm --filter @mapcairn/web run dev",
+    "start": "pnpm --filter @mapcairn/web run start",
+    "deploy": "pnpm --filter @mapcairn/web run deploy",
+    "deploy:preview": "pnpm --filter @mapcairn/web run deploy:preview",
     "build:sdk": "node scripts/buildSdk.mjs",
-    "build": "npm run build:sdk && npm run build -w @mapcairn/web && npm run build -w @mapcairn/example-embed && npm run build -w @mapcairn/example-headless",
-    "lint": "biome check --error-on-warnings . && npm run depcruise && npm run lint:harmony && npm run licence && npm run licence:sdk && npm run agents:check && npm run roadmap:check && npm run plans:check && npm run names:check && npm run portability:check && npm run noreact:check && npm run guides:check && npm run prose:check && npm run release:notes-check && npm run publish:guard",
+    "build": "pnpm run build:sdk && pnpm --filter @mapcairn/web run build && pnpm --filter @mapcairn/example-embed run build && pnpm --filter @mapcairn/example-headless run build",
+    "lint": "biome check --error-on-warnings . && pnpm run depcruise && pnpm run lint:harmony && pnpm run licence && pnpm run licence:sdk && pnpm run agents:check && pnpm run roadmap:check && pnpm run plans:check && pnpm run names:check && pnpm run portability:check && pnpm run noreact:check && pnpm run guides:check && pnpm run prose:check && pnpm run release:notes-check && pnpm run publish:guard",
     "depcruise": "node scripts/depcruise.mjs",
     "lint:harmony": "node scripts/harmony/cli.mjs",
     "licence": "node scripts/licenceHeaders.mjs",
@@ -45,22 +40,22 @@
     "release:notes-check": "node scripts/release/notesCheck.mjs",
     "release:check": "node scripts/release/check.mjs",
     "release:verify-published": "node scripts/release/verifyPublished.mjs",
-    "catalogue:check": "npm run catalogue:check -w @mapcairn/web --",
+    "catalogue:check": "pnpm --filter @mapcairn/web run catalogue:check",
     "format": "biome format --write .",
     "prepare": "lefthook install --force",
-    "api:check": "npm run build:sdk && node scripts/apiReports.mjs check",
-    "api:update": "npm run build:sdk && node scripts/apiReports.mjs update",
-    "pack:check": "npm run build:sdk && node scripts/release/packCheck.mjs && node scripts/release/packTypes.mjs",
-    "consumer:check": "npm run build:sdk && node scripts/release/consumerCheck.mjs",
-    "typecheck": "npm run build:sdk && npm run typecheck --workspaces --if-present && npm run typecheck:scripts",
+    "api:check": "pnpm run build:sdk && node scripts/apiReports.mjs check",
+    "api:update": "pnpm run build:sdk && node scripts/apiReports.mjs update",
+    "pack:check": "pnpm run build:sdk && node scripts/release/packCheck.mjs && node scripts/release/packTypes.mjs",
+    "consumer:check": "pnpm run build:sdk && node scripts/release/consumerCheck.mjs",
+    "typecheck": "pnpm run build:sdk && pnpm --recursive --workspace-concurrency=1 --if-present run typecheck && pnpm run typecheck:scripts",
     "typecheck:scripts": "tsc -p scripts && tsc -p scripts/harmony",
-    "test": "npm run build:sdk && vitest run",
-    "test:coverage": "npm run build:sdk && vitest run --coverage",
-    "test:mutation": "npm run build:sdk && stryker run",
-    "e2e": "npm run e2e -w @mapcairn/web",
-    "test:e2e": "npm run test:e2e -w @mapcairn/web",
-    "a11y": "npm run a11y -w @mapcairn/web",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run e2e && npm run a11y"
+    "test": "pnpm run build:sdk && vitest run",
+    "test:coverage": "pnpm run build:sdk && vitest run --coverage",
+    "test:mutation": "pnpm run build:sdk && stryker run",
+    "e2e": "pnpm --filter @mapcairn/web run e2e",
+    "test:e2e": "pnpm --filter @mapcairn/web run test:e2e",
+    "a11y": "pnpm --filter @mapcairn/web run a11y",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run e2e && pnpm run a11y"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
@@ -78,37 +73,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
-  },
-  "overrides": {
-    "minimatch": "11.0.10",
-    "typed-rest-client": {
-      "qs": "^6.16.2"
-    },
-    "miniflare": {
-      "ws": "^8.23.1"
-    },
-    "@cloudflare/vite-plugin": {
-      "ws": "^8.23.1"
-    },
-    "@docusaurus/core": {
-      "tinypool": "^2.1.2"
-    },
-    "copy-webpack-plugin": {
-      "serialize-javascript": "^7.1.3"
-    },
-    "css-minimizer-webpack-plugin": {
-      "serialize-javascript": "^7.1.3"
-    },
-    "sockjs": {
-      "uuid": "^11.1.1",
-      "websocket-driver": "^0.8.2"
-    }
-  },
-  "allowScripts": {
-    "esbuild": true,
-    "lefthook": true,
-    "workerd": true,
-    "@swc/core": false
+    "vitest": "^5.1.0",
+    "yaml": "^2.9.1"
   }
 }

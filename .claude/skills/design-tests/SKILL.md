@@ -71,7 +71,7 @@ For each test, write the wrong implementation it rejects. If you cannot name one
 
 ## 7. The failing-first test
 
-Pick the one test that shows the issue is real. Say the command that runs it (`npx --no-install vitest run src/<file>` in the package folder, or `npm run test:e2e -w @mapcairn/web -- <spec>`) and the failure you expect: an assertion naming the wrong value. A test of a new export fails first on the missing export; add a stub that returns a wrong value and see the assertion fail too, so the test is known to check something. For a refactor with no change in behaviour, the failing-first test is replaced by the existing tests passing before and after; say which.
+Pick the one test that shows the issue is real. Say the command that runs it (`pnpm exec vitest run src/<file>` in the package folder, or `pnpm --filter @mapcairn/web run test:e2e <spec>`) and the failure you expect: an assertion naming the wrong value. A test of a new export fails first on the missing export; add a stub that returns a wrong value and see the assertion fail too, so the test is known to check something. For a refactor with no change in behaviour, the failing-first test is replaced by the existing tests passing before and after; say which.
 
 ## 8. Output
 
@@ -85,7 +85,7 @@ Fails first: `<file>` - "<test name>": <the assertion that fails today, and why>
 | Behaviour | Level | File | Substitutes and timing | Rejects |
 | --------- | ----- | ---- | ---------------------- | ------- |
 
-Runs in: <the job and step of `.github/workflows/` for each row; Vitest unit tests run in the `CI` workflow's coverage step, build-output tests (they skip there, so a later step runs them after `npm run build`) in that later step, browser specs in `Playwright E2E`>.
+Runs in: <the job and step of `.github/workflows/` for each row; Vitest unit tests run in the `CI` workflow's coverage step, build-output tests (they skip there, so a later step runs them after `pnpm run build`) in that later step, browser specs in `Playwright E2E`>.
 Not tested, and why: <each behaviour left out, or "none">.
 ```
 

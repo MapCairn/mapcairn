@@ -423,7 +423,7 @@ describe("Bash commands the shell rules let through", () => {
     "gh api -X GET repos/MapCairn/mapcairn/pulls/12 -f state=open",
     "node scripts/agents/thread.mjs pr 12",
     "npx --no-install vitest run packages/core/src/a.test.ts",
-    "npm run port -- 4173",
+    "pnpm run port 4173",
     "ls -la | grep x",
     "cat AGENTS.md",
     "grep -rn 'git stash' docs",
@@ -1611,7 +1611,7 @@ describe("hardening from the second review", () => {
     const wt = ".claude/worktrees/review-12";
     expect(shell(`cd ${wt} && npm ci --ignore-scripts`).allow).toBe(true);
     expect(shell(`cd ${wt} && npm install --ignore-scripts`).allow).toBe(true);
-    expect(shell(`cd ${wt} && npm run build`).allow).toBe(true);
+    expect(shell(`cd ${wt} && pnpm run build`).allow).toBe(true);
   });
 
   it.each([

@@ -18,11 +18,9 @@ name: Workflow security lint
 # `FROM` line of `.github/zizmor/Dockerfile`, which Dependabot's docker ecosystem
 # bumps, so a new release needs no hand edit. A test (`scannerPinsWorkflows.test.ts`)
 # fails when that line is not an exact tag and digest, or when the workflow names a
-# second version by hand. To run the same zizmor locally (the three-day date is
-# today minus three days):
-#   uvx --exclude-newer <YYYY-MM-DD> zizmor@1.32.0 .github
-# Both read the settings in `.github/zizmor.yml` (the dependabot-cooldown audit is held
-# to the three-day package age instead of its default of seven).
+# second version by hand. To run the same zizmor locally:
+#   uvx zizmor@1.32.0 .github
+# Both read the settings in `.github/zizmor.yml` (the dependabot-cooldown audit is off).
 on:
   pull_request:
     paths:

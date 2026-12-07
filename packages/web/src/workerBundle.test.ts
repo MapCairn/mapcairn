@@ -34,7 +34,7 @@ const MAX_BUNDLE_BYTES = 710_000;
  */
 describe.skipIf(
   !existsSync(bundleRoot) && process.env.MAPCAIRN_REQUIRE_BUILD_OUTPUT !== "1",
-)("the Worker bundle in the build output (needs `npm run build`)", () => {
+)("the Worker bundle in the build output (needs `pnpm run build`)", () => {
   it("holds no map engine, engine worker or engine stylesheet", () => {
     const files = readdirSync(bundleRoot, { recursive: true }).map(String);
     expect(files).toContain(relative(bundleRoot, workerEntryFile(bundleRoot)));

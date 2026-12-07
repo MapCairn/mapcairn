@@ -30,9 +30,9 @@ const BROWSER_ROUTE_WALK = /browser-route\/walk\.spec\.ts$/;
 
 // The component-states fixture (packages/map/e2e) is a plain page that shows
 // every primitive of the map interface in every state, served by
-// `npm run fixture:start -w @mapcairn/map` on a port of its own, which that
+// `pnpm --filter @mapcairn/map run fixture:start` on a port of its own, which that
 // package's Vite config reads from the same variable. Its specs run in their
-// own projects, so they are part of `npm run e2e` and `npm run a11y` and of the
+// own projects, so they are part of `pnpm run e2e` and `pnpm run a11y` and of the
 // CI shards, and the host's projects leave them out by their test directory.
 const fixturePort = process.env.MAPCAIRN_FIXTURE_PORT || "4894";
 const fixtureBaseURL = `http://127.0.0.1:${fixturePort}`;
@@ -103,12 +103,12 @@ const mirrored = sampleLanguageProjects("mirrored", "en-XB");
  * End-to-end and accessibility suites for the web host.
  *
  * - Tests run against a production build made with `--mode e2e`
- *   (`npm run build:e2e`), the only build that keeps the browser test seam
+ *   (`pnpm run build:e2e`), the only build that keeps the browser test seam
  *   (`window.__MAPCAIRN_TEST_SERVICES__`, see `src/composition/testSeam.ts`).
- *   The build script proves the seam is there; `npm run build` proves a
+ *   The build script proves the seam is there; `pnpm run build` proves a
  *   plain build has none.
- * - `npm run e2e` runs everything except titles tagged `@a11y`;
- *   `npm run a11y` runs only those.
+ * - `pnpm run e2e` runs everything except titles tagged `@a11y`;
+ *   `pnpm run a11y` runs only those.
  * - Basemap tiles, styles and Nominatim are mocked in `e2e/fixtures.ts`, so
  *   no test depends on a third-party service.
  * - Locators use `data-testid` (every interactive component renders one),
@@ -242,7 +242,7 @@ export default defineConfig<MapCairnOptions>({
   ],
   webServer: [
     {
-      command: "npm run start",
+      command: "pnpm run start",
       url: baseURL,
       reuseExistingServer: !process.env.CI,
       // The e2e build runs before the server starts.
@@ -255,7 +255,7 @@ export default defineConfig<MapCairnOptions>({
       timeout: 60_000,
     },
     {
-      command: "npm run fixture:start -w @mapcairn/map",
+      command: "pnpm --filter @mapcairn/map run fixture:start",
       url: fixtureBaseURL,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

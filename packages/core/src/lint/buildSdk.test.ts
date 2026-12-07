@@ -129,12 +129,12 @@ describe("newestInput", () => {
 describe("newestSharedInput", () => {
   it("is the newest of the files every package build reads", () => {
     write("tsconfig.base.json", 10);
-    write("package-lock.json", 80);
+    write("pnpm-lock.yaml", 80);
     expect(newestSharedInput(scratch)).toBe(80 * SECOND);
   });
 
   it("counts each of the two files", () => {
-    const files = ["tsconfig.base.json", "package-lock.json"];
+    const files = ["tsconfig.base.json", "pnpm-lock.yaml"];
     for (const newest of files) {
       for (const file of files) {
         write(file, file === newest ? 99 : 5);
@@ -145,7 +145,7 @@ describe("newestSharedInput", () => {
 
   it("leaves the build scripts to their content hash, so a checkout that touches them rebuilds nothing", () => {
     write("tsconfig.base.json", 10);
-    write("package-lock.json", 10);
+    write("pnpm-lock.yaml", 10);
     for (const script of BUILD_SCRIPTS) {
       write(script, 99);
     }
@@ -375,13 +375,13 @@ describe("the root scripts", () => {
   it.each(["typecheck", "test", "test:coverage"])(
     "run %s after building the SDK packages",
     (name) => {
-      expect(scripts[name]).toMatch(/^npm run build:sdk && /);
+      expect(scripts[name]).toMatch(/^pnpm run build:sdk && /);
     },
   );
 
   it("builds the SDK packages once, then only the host and the examples", () => {
     expect(scripts.build).toBe(
-      "npm run build:sdk && npm run build -w @mapcairn/web && npm run build -w @mapcairn/example-embed && npm run build -w @mapcairn/example-headless",
+      "pnpm run build:sdk && pnpm --filter @mapcairn/web run build && pnpm --filter @mapcairn/example-embed run build && pnpm --filter @mapcairn/example-headless run build",
     );
     expect(scripts["build:sdk"]).toBe("node scripts/buildSdk.mjs");
   });
@@ -438,11 +438,11 @@ describe("assertBuilt", () => {
     expect(() =>
       assertBuilt("theme", { root: scratch, stale: () => true }),
     ).toThrow(
-      'packages/theme/dist is missing or older than its sources or the build scripts: run "npm run build:sdk" first.',
+      'packages/theme/dist is missing or older than its sources or the build scripts: run "pnpm run build:sdk" first.',
     );
     // With no stamp the real check says stale.
     expect(() => assertBuilt("theme", { root: scratch })).toThrow(
-      /npm run build:sdk/,
+      /pnpm run build:sdk/,
     );
   });
 

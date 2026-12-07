@@ -102,7 +102,7 @@ The documentation site is built with [Docusaurus](https://docusaurus.io), which 
 
 ### Notices for code bundled into the documentation site
 
-The documentation site is built with rspack, which writes no `*.LICENSE.txt` files and leaves no `@license` comments in the scripts. The notices for the MIT-licensed code those scripts bundle are published here instead, so the site's scripts no longer carry them. `npm run build -w @mapcairn/docs` fails if the build writes notice files again (the list may then be out of date) or if this section loses a copyright line below.
+The documentation site is built with rspack, which writes no `*.LICENSE.txt` files and leaves no `@license` comments in the scripts. The notices for the MIT-licensed code those scripts bundle are published here instead, so the site's scripts no longer carry them. `pnpm --filter @mapcairn/docs run build` fails if the build writes notice files again (the list may then be out of date) or if this section loses a copyright line below.
 
 | Code                                                                   | Copyright                                          |
 | ---------------------------------------------------------------------- | -------------------------------------------------- |

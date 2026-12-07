@@ -55,7 +55,7 @@ function parseSaved(text: string | null): RoadmapSnapshot | null {
 
 /**
  * Builds the roadmap page from `ROADMAP.md` and the issue counts. It throws
- * when the roadmap is not well formed (as `npm run roadmap:check` would), and
+ * when the roadmap is not well formed (as `pnpm run roadmap:check` would), and
  * never because of GitHub: a failed read uses the saved counts, or shows none.
  * @param input - The roadmap, the saved counts, the fetch function and the time.
  */
@@ -97,7 +97,7 @@ function readIfExists(path: string): string | null {
 /**
  * Reads the roadmap and the counts and builds the page. The build never writes
  * the counts file, so a check leaves the working tree unchanged;
- * `npm run roadmap:counts -w @mapcairn/docs` refreshes it on purpose.
+ * `pnpm --filter @mapcairn/docs run roadmap:counts` refreshes it on purpose.
  */
 export async function generateFromFiles(): Promise<GeneratedRoadmap> {
   return generateRoadmap({
