@@ -30,7 +30,9 @@ export const bar = style({
 /**
  * One button of the bar: the icon above its label, at least the 48 px control
  * height and never narrower than its longest word, so a word is not split; the
- * label wraps on its spaces when it must. The open tool
+ * label wraps on its spaces when it must. The side padding is small so that the
+ * longest Afrikaans label (Aanwysings) fits a third of a 320 px bar with room to
+ * spare, whatever the font's metrics. The open tool
  * is tinted and its label underlined (see `barLabel`) so that it reads without colour.
  */
 export const barButton = style({
@@ -44,7 +46,7 @@ export const barButton = style({
   minHeight: tokens.size.control,
   margin: 0,
   paddingBlock: tokens.space.xxs,
-  paddingInline: tokens.space.xs,
+  paddingInline: tokens.space.xxs,
   border: "none",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
@@ -122,8 +124,14 @@ export const barScroller = style([
 
 // Five buttons go three to a row, then two, at every width. Whether five fit
 // on one row of a phone depends on the font and the text size, so the row they
-// landed on would change with the page's own styles.
+// landed on would change with the page's own styles. The buttons do not grow
+// past their third, and the rows are centred, so the second row's two sit under
+// the gaps of the first row's three.
+globalStyle(`${barScroller}:has(> :nth-child(5))`, {
+  justifyContent: "center",
+});
 globalStyle(`${barScroller}:has(> :nth-child(5)) > *`, {
+  flexGrow: 0,
   flexBasis: `calc((100% - 2 * ${tokens.space.xs}) / 3)`,
 });
 
