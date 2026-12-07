@@ -22,6 +22,11 @@ test.describe("turning layers off at once", () => {
       "true",
     );
     await expect(mapPage.turnOffAllButton).toContainText("0 on");
+    await expect(mapPage.turnOffAllButton).toHaveAccessibleDescription(
+      mapPage.messages["layers.turnOff.none"],
+    );
+    await mapPage.turnOffAllButton.focus();
+    await expect(mapPage.turnOffAllButton).toBeFocused();
   });
 
   test("turns every layer off in one step, says so once, and Undo brings them back with their controls", async ({
@@ -34,6 +39,9 @@ test.describe("turning layers off at once", () => {
     const quakes = page.getByTestId("layer-earthquakes").getByRole("switch");
     await expect(quakes.first()).toBeChecked();
     await expect(mapPage.turnOffAllButton).toContainText("2 on");
+    await expect(mapPage.turnOffAllButton).not.toHaveAttribute(
+      "aria-describedby",
+    );
 
     await mapPage.turnOffAllButton.click();
 

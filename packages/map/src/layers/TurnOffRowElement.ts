@@ -9,10 +9,19 @@ import {
 import { FocusClaim } from "../lit/focusClaim";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
 import { buttonTemplate } from "../ui/Button/buttonTemplate";
+import { visuallyHidden } from "../ui/VisuallyHidden";
 import type { UndoHolder } from "./dataLayers";
 import * as styles from "./Layers.css";
 import type { TurnOffButton, TurnOffRowView, UndoOffer } from "./turnOffView";
 import { UndoHold } from "./undoHold";
+
+let reasonCount = 0;
+
+/** An id for a row's reason that no other row has. */
+function newReasonId(): string {
+  reasonCount += 1;
+  return `mapcairn-turn-off-${reasonCount}`;
+}
 
 /**
  * One Turn off action, drawn as a private element: its button and, once it has
@@ -47,6 +56,7 @@ export class TurnOffRowElement extends PrivateElement {
     (by) => this.release?.(by),
   );
   #showedUndo = false;
+  readonly #reasonId = newReasonId();
 
   constructor() {
     super();
@@ -95,8 +105,16 @@ export class TurnOffRowElement extends PrivateElement {
     >${view.button ? this.#button(view.button) : nothing}${view.undo ? this.#status(view.undo) : nothing}</div>`;
   }
 
-  #button({ variant, label, detail, className, disabled }: TurnOffButton) {
-    return buttonTemplate({
+  #button({
+    variant,
+    label,
+    detail,
+    className,
+    disabled,
+    reason,
+  }: TurnOffButton) {
+    const reasonId = this.#reasonId;
+    const button = buttonTemplate({
       variant,
       label:
         detail === null
@@ -104,8 +122,12 @@ export class TurnOffRowElement extends PrivateElement {
           : html`${label}<span class=${styles.turnOffCount}>${detail}</span>`,
       className: className ?? undefined,
       disabled,
+      describedBy: reason === undefined ? undefined : reasonId,
       onClick: () => this.press?.(),
     });
+    return reason === undefined
+      ? button
+      : html`${button}<span id=${reasonId} class=${visuallyHidden}>${reason}</span>`;
   }
 
   #status({ text, label, word }: UndoOffer) {

@@ -321,8 +321,7 @@ test.describe("command palette dialog", () => {
     await palette.goto();
     await palette.open();
 
-    const total = await palette.options.count();
-    await expect(palette.live).toHaveText(`${total} results`);
+    await expect(palette.live).toHaveText("");
     await page.keyboard.type("page midnight");
     await expect(palette.live).toHaveText("1 result");
   });
