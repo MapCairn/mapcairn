@@ -25,6 +25,7 @@ import {
 } from "../noReact.mjs";
 import { SDK_PACKAGES } from "../sdkPackages.mjs";
 import { parsePackListing, runNpm } from "./npm.mjs";
+import { packPackage, SOURCE_CONDITION } from "./packPackage.mjs";
 
 const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -150,7 +151,8 @@ export function classifyFile(file, extraRootFiles = []) {
  * The files a manifest's `exports` and `types` point at, relative to the
  * package and without `./`, in the order they are declared. The
  * `@mapcairn/source` condition is left out: it points at a file in this
- * repository that a tarball does not hold, and a consumer never turns it on.
+ * repository that a tarball does not hold. The packed manifest drops it
+ * (`packPackage.mjs`), and `sourceConditionProblems` fails one that keeps it.
  *
  * @param {Record<string, any>} manifest The package manifest.
  * @returns {string[]}
@@ -166,7 +168,7 @@ export function exportTargetsOf(manifest) {
     }
     if (typeof value === "object" && value !== null) {
       for (const [condition, nested] of Object.entries(value)) {
-        if (condition !== "@mapcairn/source") {
+        if (condition !== SOURCE_CONDITION) {
           collect(nested);
         }
       }
@@ -175,6 +177,40 @@ export function exportTargetsOf(manifest) {
   collect(manifest.types);
   collect(manifest.exports);
   return [...new Set(targets.map((target) => target.replace(/^\.\//, "")))];
+}
+
+/**
+ * Whether a value holds the source condition at any depth.
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function namesSourceCondition(value) {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  return Object.entries(value).some(
+    ([condition, nested]) =>
+      condition === SOURCE_CONDITION || namesSourceCondition(nested),
+  );
+}
+
+/**
+ * The exports of a packed manifest that still name the source condition,
+ * whose files a tarball does not hold. The manifests in the repository name
+ * it on purpose, so this reads the manifest from a tarball, never from a
+ * folder.
+ *
+ * @param {Record<string, any>} manifest The manifest inside a tarball.
+ * @returns {string[]}
+ */
+export function sourceConditionProblems(manifest) {
+  return Object.entries(manifest.exports ?? {})
+    .filter(([, target]) => namesSourceCondition(target))
+    .map(
+      ([entry]) =>
+        `exports[${JSON.stringify(entry)}]: names the ${SOURCE_CONDITION} condition, whose files a tarball does not hold`,
+    );
 }
 
 /** The licence every SDK package declares. */
@@ -860,14 +896,10 @@ export function packTarballs(destination, root = REPO) {
   /** @type {Record<string, string>} */
   const tarballs = {};
   for (const name of PACKAGES) {
-    const result = runNpm(
-      ["pack", "--ignore-scripts", "--json", "--pack-destination", destination],
-      { cwd: path.join(root, "packages", name) },
+    tarballs[name] = packPackage(
+      path.join(root, "packages", name),
+      destination,
     );
-    if (result.status !== 0) {
-      throw new Error(`npm pack failed for ${name}:\n${result.stderr}`);
-    }
-    tarballs[name] = parsePackListing(result.stdout).filename;
   }
   return tarballs;
 }
@@ -916,25 +948,28 @@ export function packResultsFromTarballs(folder, root = REPO) {
       files: files.length,
       size,
       unpackedSize: 0,
-      problems: checkPackage({
-        warnings,
-        manifest,
-        listing: {
-          size,
-          unpackedSize: 0,
-          files: files.map((p) => ({ path: p })),
-        },
-        ceiling: SIZE_CEILINGS[folderName] ?? 0,
-        bundleCeiling: BUNDLE_CEILINGS[folderName],
-        readFile: (inside) => readTarballFile(file, inside),
-        copyOf:
-          folderName === UMBRELLA
-            ? (inside) =>
-                readTarballFile(path.join(folder, tarballs[CORE]), inside)
-            : undefined,
-        sourceExists: (source) =>
-          existsSync(path.join(root, "packages", folderName, source)),
-      }),
+      problems: [
+        ...sourceConditionProblems(manifest),
+        ...checkPackage({
+          warnings,
+          manifest,
+          listing: {
+            size,
+            unpackedSize: 0,
+            files: files.map((p) => ({ path: p })),
+          },
+          ceiling: SIZE_CEILINGS[folderName] ?? 0,
+          bundleCeiling: BUNDLE_CEILINGS[folderName],
+          readFile: (inside) => readTarballFile(file, inside),
+          copyOf:
+            folderName === UMBRELLA
+              ? (inside) =>
+                  readTarballFile(path.join(folder, tarballs[CORE]), inside)
+              : undefined,
+          sourceExists: (source) =>
+            existsSync(path.join(root, "packages", folderName, source)),
+        }),
+      ],
     };
   });
 }

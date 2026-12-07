@@ -45,10 +45,7 @@ jobs:
           for package in core theme map adapter-maplibre sdk; do
             find "packages/${package}/dist" -type f -print0 | sort -z | xargs -0 sha256sum >> "${RUNNER_TEMP}/first.sha256"
           done
-          mkdir "${RUNNER_TEMP}/first-tarballs"
-          for package in core theme map adapter-maplibre sdk; do
-            npm pack --ignore-scripts --workspace "packages/${package}" --pack-destination "${RUNNER_TEMP}/first-tarballs"
-          done
+          node scripts/release/tarballs.mjs pack "${RUNNER_TEMP}/first-tarballs"
           (cd "${RUNNER_TEMP}/first-tarballs" && sha256sum -- *.tgz) >> "${RUNNER_TEMP}/first.sha256"
 
       - name: Second build from clean
@@ -67,10 +64,7 @@ jobs:
           for package in core theme map adapter-maplibre sdk; do
             find "packages/${package}/dist" -type f -print0 | sort -z | xargs -0 sha256sum >> "${RUNNER_TEMP}/second.sha256"
           done
-          mkdir "${RUNNER_TEMP}/second-tarballs"
-          for package in core theme map adapter-maplibre sdk; do
-            npm pack --ignore-scripts --workspace "packages/${package}" --pack-destination "${RUNNER_TEMP}/second-tarballs"
-          done
+          node scripts/release/tarballs.mjs pack "${RUNNER_TEMP}/second-tarballs"
           (cd "${RUNNER_TEMP}/second-tarballs" && sha256sum -- *.tgz) >> "${RUNNER_TEMP}/second.sha256"
 
       - name: Compare the two builds, the SDK dist folders and the tarballs

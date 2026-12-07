@@ -241,13 +241,14 @@ describe("the repeatable build comparison", () => {
   });
 
   it.each(["first", "second"])(
-    "hashes the dist folders and the packed tarballs of the %s build",
+    "hashes the dist folders and the tarballs, packed as a release packs them, of the %s build",
     (which) => {
       const start = workflow.indexOf(`Hash the ${which} build`);
       const step = workflow.slice(start, start + 1200);
       expect(step).toContain("packages/${package}/dist");
-      expect(step).toContain("npm pack --ignore-scripts");
-      expect(step).toContain(`${which}-tarballs`);
+      expect(step).toContain(
+        `node scripts/release/tarballs.mjs pack "\${RUNNER_TEMP}/${which}-tarballs"`,
+      );
     },
   );
 });
