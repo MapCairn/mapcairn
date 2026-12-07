@@ -285,7 +285,7 @@ describe("the Search row", () => {
     );
   });
 
-  it("counts the Search row in what the palette says it found", async () => {
+  it("counts only the commands in what the palette says it found", async () => {
     const mounted = await mapWith();
     await openAndType(mounted, "open");
     await vi.waitFor(() => expect(listing(mounted.element)).toHaveLength(4));
@@ -296,17 +296,18 @@ describe("the Search row", () => {
           mounted.element.querySelector(
             'dialog [data-testid="live-region-polite"]',
           )?.textContent,
-        ).toBe("2 results"),
+        ).toBe("1 result"),
       { timeout: 3000 },
     );
   });
 
-  it("counts the Search row, so a query only it answers is one result and never No results", async () => {
+  it("says no command matches, and that places can be searched, for a query only the Search row answers", async () => {
     const mounted = await mapWith();
     await openAndType(mounted, "zzzz");
     await vi.waitFor(() =>
       expect(listing(mounted.element)).toContain("Search for zzzz"),
     );
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(
       mounted.element.querySelector('[data-testid="palette-empty"]'),
     ).toBeNull();
@@ -317,7 +318,7 @@ describe("the Search row", () => {
           mounted.element.querySelector(
             'dialog [data-testid="live-region-polite"]',
           )?.textContent,
-        ).toBe("1 result"),
+        ).toBe("No commands match. You can search for places."),
       { timeout: 3000 },
     );
   });

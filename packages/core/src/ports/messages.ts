@@ -576,6 +576,7 @@ export type MessageKey =
   | "layers.choices.openDetails"
   | "layers.turnOff.all"
   | "layers.turnOff.count"
+  | "layers.turnOff.none"
   | "layers.turnOff.group"
   | "layers.turnOff.doneAll"
   | "layers.turnOff.undo"
@@ -730,8 +731,7 @@ export type MessageKey =
   | "palette.unavailable.location"
   | "palette.unavailable.layer"
   | "palette.search"
-  | "palette.footer"
-  | "palette.locate"
+  | "palette.onlySearch"
   | "palette.alreadyOpen"
   | "host.map.keyInstruction"
   | "host.notes.privacy"
@@ -1184,7 +1184,6 @@ interface MessageParamOverrides {
   readonly "layers.keyFor": { readonly name: string };
   readonly "layers.details.label": { readonly name: string };
   readonly "palette.search": { readonly query: string };
-  readonly "palette.footer": { readonly keys: string };
   readonly "palette.alreadyOpen": { readonly section: string };
   readonly "layers.status.updated": {
     readonly time: string;

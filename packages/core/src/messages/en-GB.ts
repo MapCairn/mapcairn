@@ -662,6 +662,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layers.choices.openDetails": "open details",
   "layers.turnOff.all": "Turn off all layers",
   "layers.turnOff.count": "{count} on",
+  "layers.turnOff.none": "No layers are on.",
   "layers.turnOff.group": "Turn off {count} in {group}",
   "layers.turnOff.doneAll":
     "Turned off {count} layer.|Turned off {count} layers.",
@@ -834,7 +835,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.group.places": "Places",
   "palette.open.layers": "Open Layers",
   "palette.open.directions": "Open Directions",
-  "palette.open.draw": "Open Drawing",
+  "palette.open.draw": "Open Draw",
   "palette.open.settings": "Open Settings",
   "palette.layer.on": "On",
   "palette.layer.off": "Off",
@@ -844,8 +845,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.unavailable.layer":
     "This layer could not be loaded. Try again in Layers.",
   "palette.search": "Search for {query}",
-  "palette.footer": "Shortcut: {keys}",
-  "palette.locate": "Show my location",
+  "palette.onlySearch": "No commands match. You can search for places.",
   "palette.alreadyOpen": "{section} is open.",
   "host.map.keyInstruction": "{keys}: {description}.",
   "host.notes.privacy":

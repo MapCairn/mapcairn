@@ -212,7 +212,6 @@ export class PaletteElement extends PrivateElement {
     this.#opener = focusedControl(this.ownerDocument);
     this.#focusDue = true;
     this.#show();
-    this.#scheduleCount();
   }
 
   /** Closes the dialog and puts focus back. Does nothing while it is closed. */
@@ -287,7 +286,10 @@ export class PaletteElement extends PrivateElement {
         />
         <p class=${message} ?hidden=${!this.#failed} data-testid="palette-failed">${content.runFailed}</p>
         ${
-          this.#failed || !this.#shown || ids.length > 0
+          this.#failed ||
+          !this.#shown ||
+          ids.length > 0 ||
+          this.#query.trim() === ""
             ? nothing
             : html`<p class=${message} data-testid="palette-empty">${content.noResults}</p>`
         }
@@ -418,13 +420,17 @@ export class PaletteElement extends PrivateElement {
     this.#announcer.announce(text);
   }
 
-  /** Says the count of rows once the query has stayed as it is for the delay. */
+  /** Says what the query found once it has stayed as it is for the delay; it says nothing for an opening, before anything is typed. */
   #scheduleCount(): void {
     this.#stopAnnouncing();
     this.#announceTimer = setTimeout(() => {
       this.#announceTimer = undefined;
+      const { ids } = this.#view();
+      const commands = ids.filter((id) => id !== SEARCH_ROW_ID).length;
       this.#announcer.announce(
-        paletteCountText(this.messages, this.#view().ids.length),
+        commands === 0 && ids.length > 0
+          ? this.messages.t("palette.onlySearch", {})
+          : paletteCountText(this.messages, commands),
       );
     }, PALETTE_ANNOUNCE_DELAY_MS);
   }

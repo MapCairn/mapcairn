@@ -134,7 +134,7 @@ export function toolCommands({
     ...openers,
     {
       id: LOCATE_COMMAND_ID,
-      title: "palette.locate",
+      title: "chrome.endStack.locate",
       group: TOOLS_GROUP,
       run: locate.locate,
       unavailableReason: () => locateUnavailable(locate),

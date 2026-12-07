@@ -44,17 +44,13 @@ export function paletteContent(
     noResults: messages.t("announce.noResults", {}),
     runFailed: messages.t("palette.runFailed", {}),
     footer:
-      shortcut === undefined
-        ? undefined
-        : messages.t("palette.footer", {
-            keys: resolveText(messages, shortcut.keys),
-          }),
+      shortcut === undefined ? undefined : resolveText(messages, shortcut.keys),
   };
 }
 
 /**
- * What is announced for a list of `count` rows: "3 results", "1 result" or, for
- * an empty list, "No results".
+ * What is announced for a list of `count` matching commands: "3 results", "1
+ * result" or, for none, "No results".
  */
 export function paletteCountText(
   messages: MessageCatalogue,

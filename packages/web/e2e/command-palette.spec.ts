@@ -10,6 +10,7 @@ import {
   GEOCODER_SEARCH_PATTERN,
   SUGGESTION_PATTERN,
 } from "./support/network";
+import { scriptSearch } from "./support/services";
 import { collapseCredits, waitForStableLayout } from "./support/states";
 
 /*
@@ -344,7 +345,7 @@ test.describe("the shortcut", () => {
           await expect(footer).toHaveCount(0);
           return;
         }
-        await expect(footer).toHaveText(`Shortcut: ${keys}`);
+        await expect(footer).toHaveText(keys);
       });
 
       test(`Help lists ${keys}`, async ({ page, mapPage, isMobile }) => {
@@ -595,6 +596,35 @@ test.describe("what a page puts in the palette, and what typing sends", () => {
     );
     await page.keyboard.press("Enter");
     await searched;
+  });
+});
+
+test.describe("choosing the Search row", () => {
+  test("hands the text to the search box, which takes focus and says what it found once", async ({
+    page,
+    mapPage,
+  }) => {
+    await scriptSearch(page, { noMatch: ["zzzz"] });
+    await mapPage.goto();
+    await mapPage.commandsButton.click();
+    await expect(page.getByTestId("palette")).toBeVisible();
+
+    await page.getByTestId("palette-input").pressSequentially("zzzz");
+    await expect(page.getByTestId("palette-option")).toHaveCount(1);
+    await expect(page.getByTestId("palette-empty")).toHaveCount(0);
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByTestId("palette")).toBeHidden();
+    await expect(mapPage.searchInput).toBeFocused();
+    await expect(mapPage.searchInput).toHaveValue("zzzz");
+    await expect(mapPage.searchPanel).toContainText(
+      "Nothing matched that search.",
+    );
+    await expect
+      .poll(async () =>
+        (await mapPage.announcements()).filter((text) => text === "No results"),
+      )
+      .toHaveLength(1);
   });
 });
 

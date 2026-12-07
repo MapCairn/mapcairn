@@ -332,7 +332,7 @@ describe("the dialog's footer", () => {
     press(region(element), { key: "k", ctrlKey: true });
     await vi.waitFor(() => expect(isOpen(element)).toBe(true));
 
-    expect(footer(element)?.textContent).toBe("Shortcut: Ctrl + K");
+    expect(footer(element)?.textContent).toBe("Ctrl + K");
   });
 
   it("is left out on a touch screen, where there is no keyboard to press it on", async () => {
@@ -361,7 +361,7 @@ describe("the dialog's footer", () => {
     press(region(element), { key: "k", ctrlKey: true });
 
     await vi.waitFor(() =>
-      expect(footer(element)?.textContent).toBe("Shortcut: Ctrl + K"),
+      expect(footer(element)?.textContent).toBe("Ctrl + K"),
     );
   });
 });
