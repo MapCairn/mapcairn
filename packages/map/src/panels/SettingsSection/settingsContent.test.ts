@@ -129,7 +129,7 @@ describe("settingsContent language", () => {
     expect(result?.label).toBe("Language");
     expect(result?.tryAgain).toBe("Try again");
     expect(result?.options).toEqual([
-      { value: "auto", label: "English (automatic)" },
+      { value: "auto", label: "English (auto)" },
       { value: "en-GB", label: "English", lang: "en-GB", dir: "ltr" },
       { value: "af", label: "Afrikaans", lang: "af", dir: "ltr" },
     ]);
@@ -138,7 +138,7 @@ describe("settingsContent language", () => {
   it("names the language Automatic resolves to", () => {
     const result = content({ offered: TWO, automatic: "af" }).language;
 
-    expect(result?.options[0]?.label).toBe("Afrikaans (automatic)");
+    expect(result?.options[0]?.label).toBe("Afrikaans (auto)");
   });
 });
 
