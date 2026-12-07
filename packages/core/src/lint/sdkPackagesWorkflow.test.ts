@@ -41,6 +41,20 @@ describe("the SDK packages job in sdk-packages.yml", () => {
     expect(job).toContain("run: npm run consumer:check");
   });
 
+  it("packs the tarballs as a release does and checks them, so a tarball that keeps the source condition fails before a release", () => {
+    const step = stepNamed("Check the tarballs as a release packs them");
+    expect(step).toContain("if: steps.changed.outputs.run == 'true'");
+    expect(step).toContain(
+      'node scripts/release/tarballs.mjs pack "$RUNNER_TEMP/tarballs"',
+    );
+    expect(step).toContain(
+      'node scripts/release/packCheck.mjs --tarballs "$RUNNER_TEMP/tarballs"',
+    );
+    expect(job.indexOf("run: npm run pack:check")).toBeLessThan(
+      job.indexOf("Check the tarballs as a release packs them"),
+    );
+  });
+
   /** The text of one step, from its name to the next step's `- name:` or `- if:`. */
   function stepNamed(name: string): string {
     const start = job.indexOf(`- name: ${name}`);

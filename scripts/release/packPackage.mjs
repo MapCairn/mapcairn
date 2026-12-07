@@ -20,10 +20,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { SOURCE_CONDITION } from "../sdkPackages.mjs";
 import { parsePackListing, runNpm } from "./npm.mjs";
-
-/** The export condition that points this repository's tools at source. */
-export const SOURCE_CONDITION = "@mapcairn/source";
 
 /**
  * A copy of a value with the source condition removed from every object in it.
@@ -52,7 +50,7 @@ function withoutSourceCondition(value) {
  * @param {Record<string, any>} manifest The package manifest.
  * @returns {Record<string, any>} A new object; the argument is not changed.
  */
-export function publishedManifest(manifest) {
+export function packedManifest(manifest) {
   if (manifest.exports === undefined) {
     return { ...manifest };
   }
@@ -78,7 +76,7 @@ function pack(args, folder) {
 
 /**
  * Packs a package into `destination`. The files are the ones npm would pack
- * from the folder (its `files` list), and the manifest is `publishedManifest`.
+ * from the folder (its `files` list), and the manifest is `packedManifest`.
  * The folder itself is not changed.
  *
  * @param {string} folder The package folder.
@@ -90,16 +88,17 @@ export function packPackage(folder, destination) {
   const scratch = mkdtempSync(path.join(tmpdir(), "mapcairn-pack-"));
   try {
     for (const { path: file } of files) {
+      const source = path.join(folder, file);
       const target = path.join(scratch, file);
       mkdirSync(path.dirname(target), { recursive: true });
-      copyFileSync(path.join(folder, file), target);
+      copyFileSync(source, target);
     }
     const manifest = JSON.parse(
       readFileSync(path.join(folder, "package.json"), "utf8"),
     );
     writeFileSync(
       path.join(scratch, "package.json"),
-      `${JSON.stringify(publishedManifest(manifest), null, 2)}\n`,
+      `${JSON.stringify(packedManifest(manifest), null, 2)}\n`,
     );
     return parsePackListing(pack(["--pack-destination", destination], scratch))
       .filename;

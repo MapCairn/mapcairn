@@ -23,9 +23,9 @@ import {
   reactManifestEntries,
   UNREADABLE_SCRIPT,
 } from "../noReact.mjs";
-import { SDK_PACKAGES } from "../sdkPackages.mjs";
+import { SDK_PACKAGES, SOURCE_CONDITION } from "../sdkPackages.mjs";
 import { parsePackListing, runNpm } from "./npm.mjs";
-import { packPackage, SOURCE_CONDITION } from "./packPackage.mjs";
+import { packPackage } from "./packPackage.mjs";
 
 const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -196,21 +196,25 @@ function namesSourceCondition(value) {
 }
 
 /**
- * The exports of a packed manifest that still name the source condition,
- * whose files a tarball does not hold. The manifests in the repository name
- * it on purpose, so this reads the manifest from a tarball, never from a
- * folder.
+ * Where a packed manifest still names the source condition, whose files a
+ * tarball does not hold: each entry of `exports`, and any other field (such as
+ * `imports` or `typesVersions`), which the pack does not rewrite. The
+ * manifests in the repository name it on purpose, so this reads the manifest
+ * from a tarball, never from a folder.
  *
  * @param {Record<string, any>} manifest The manifest inside a tarball.
  * @returns {string[]}
  */
 export function sourceConditionProblems(manifest) {
-  return Object.entries(manifest.exports ?? {})
+  const { exports: exportsField, ...rest } = manifest;
+  const message = `names the ${SOURCE_CONDITION} condition, whose files a tarball does not hold`;
+  const problems = Object.entries(exportsField ?? {})
     .filter(([, target]) => namesSourceCondition(target))
-    .map(
-      ([entry]) =>
-        `exports[${JSON.stringify(entry)}]: names the ${SOURCE_CONDITION} condition, whose files a tarball does not hold`,
-    );
+    .map(([entry]) => `exports[${JSON.stringify(entry)}]: ${message}`);
+  if (JSON.stringify(rest).includes(SOURCE_CONDITION)) {
+    problems.push(`package.json outside exports: ${message}`);
+  }
+  return problems;
 }
 
 /** The licence every SDK package declares. */
