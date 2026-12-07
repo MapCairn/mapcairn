@@ -93,15 +93,6 @@ describe("buttonTemplate", () => {
     expect(document.activeElement).toBe(target);
   });
 
-  it("leaves the tab order while disabled, and keeps focus it already had", () => {
-    const target = draw({ disabled: true });
-
-    expect(target.tabIndex).toBe(-1);
-    expect(draw({ disabled: false }).hasAttribute("tabindex")).toBe(false);
-    target.focus();
-    expect(document.activeElement).toBe(target);
-  });
-
   it("does not call the action while busy, and says so with aria-busy", () => {
     const onClick = vi.fn();
     const target = draw({ onClick, busy: true });

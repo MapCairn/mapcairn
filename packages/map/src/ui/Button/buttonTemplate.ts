@@ -34,9 +34,8 @@ export interface ButtonTemplateOptions {
    */
   readonly busy?: boolean;
   /**
-   * Disables the action with `aria-disabled`. Clicks do nothing and the button
-   * leaves the tab order (`tabindex="-1"`), but keeps focus it already has, so
-   * a press that disables it does not lose the person's place.
+   * Disables the action with `aria-disabled`. The button stays focusable and
+   * clicks do nothing.
    */
   readonly disabled?: boolean;
   /**
@@ -62,7 +61,7 @@ function iconClasses(busy: boolean, mirrorInRtl: boolean): string {
 /**
  * A text button: the recipe, `type="button"` so it never submits a form, and
  * the busy and disabled behaviour (`aria-busy` and `aria-disabled` only when
- * set, and a click that does nothing; a disabled button is out of the tab order but can hold focus). It
+ * set, and a click that does nothing, with the button still focusable). It
  * does not `preventDefault` on a click it ignores, because it is always
  * `type="button"` and has no default action to stop. An icon that points along
  * the reading direction is flipped in right-to-left text with `mirrorInRtl`.
@@ -96,7 +95,6 @@ export function buttonTemplate({
     aria-label=${ariaLabel ?? nothing}
     aria-busy=${busy ? "true" : nothing}
     aria-disabled=${disabled ? "true" : nothing}
-    tabindex=${disabled ? "-1" : nothing}
     aria-pressed=${pressed === undefined ? nothing : String(pressed)}
     aria-describedby=${describedBy ?? nothing}
     data-testid=${testId ?? nothing}
