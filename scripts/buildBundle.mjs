@@ -117,6 +117,10 @@ async function bundleModules({ folder, entries, stylesheet, embedded }) {
       },
       rolldownOptions: {
         output: {
+          // Library mode with an ES output leaves the code generator's whitespace
+          // on (`codegen: false`); this is merged over that default, which keeps
+          // compress and mangle, and the pure-call annotations stay.
+          minify: { codegen: true },
           codeSplitting: {
             groups: [
               {
