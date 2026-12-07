@@ -9,7 +9,7 @@ import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../elementTestUtils";
 import { definePrivateElements } from "../lit/elements";
-import { nativeInput } from "../ui/NativeInput/NativeInput.css";
+import { nativeInput, nativeSelect } from "../ui/NativeInput/NativeInput.css";
 import type { DateTimeControlElement } from "./DateTimeControlElement";
 import { type DateTimeContent, dateTimeContent } from "./dateTimeContent";
 import { field, muted, timeField, timeInputs, timeLegend } from "./Layers.css";
@@ -74,7 +74,7 @@ describe("the private date and time element", () => {
     expect(date().closest("label")?.className).toBe(field);
     expect(time().closest("label")?.className).toBe(field);
     expect(date().className).toBe(nativeInput);
-    expect(time().className).toBe(nativeInput);
+    expect(time().className).toBe(nativeSelect);
     expect(element.shadowRoot).toBeNull();
     expect(element.hasAttribute("style")).toBe(false);
   });

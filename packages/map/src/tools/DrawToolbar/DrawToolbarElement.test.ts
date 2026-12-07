@@ -29,6 +29,7 @@ interface ToolbarProperties {
   readonly drawing?: boolean;
   readonly selected?: boolean;
   readonly vertexSelected?: boolean;
+  readonly hasShapes?: boolean;
   readonly canRemovePoint?: boolean;
   readonly canUndo?: boolean;
   readonly canRedo?: boolean;
@@ -69,6 +70,7 @@ function create(
   element.drawing = properties.drawing ?? false;
   element.selected = properties.selected ?? false;
   element.vertexSelected = properties.vertexSelected ?? false;
+  element.hasShapes = properties.hasShapes ?? false;
   element.canRemovePoint = properties.canRemovePoint ?? true;
   element.canUndo = properties.canUndo ?? false;
   element.canRedo = properties.canRedo ?? false;
@@ -784,6 +786,15 @@ describe("the private draw toolbar element", () => {
       element.mode = "circle";
       await settled(element);
       expect(screen.getByText(/a point on the edge/)).toBeTruthy();
+    });
+
+    it("goes once a shape is finished and nothing is selected or being drawn, because tapping the map no longer adds to it", async () => {
+      const element = await mountToolbar({ mode: "polygon", hasShapes: true });
+      expect(screen.queryByText(/add corners/)).toBeNull();
+
+      element.drawing = true;
+      await settled(element);
+      expect(screen.getByText(/add corners/)).toBeTruthy();
     });
 
     it("never names the primary button, so it agrees with it whether it reads Finish or Done", () => {

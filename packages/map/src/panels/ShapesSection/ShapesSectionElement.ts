@@ -26,7 +26,8 @@ import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../../ui/Icon/Icon.css";
 import { listRowTemplate } from "../../ui/ListRow/listRowTemplate";
-import { nativeInput } from "../../ui/NativeInput/NativeInput.css";
+import { nativeSelect } from "../../ui/NativeInput/NativeInput.css";
+import { nativeSelectTemplate } from "../../ui/NativeInput/nativeSelectTemplate";
 import { type HeadingLevel, nextHeadingLevel } from "../Section/headingLevel";
 import { note, noteIcon, prose, subsection } from "../Section/Section.css";
 import { SectionElement } from "../Section/SectionElement";
@@ -174,8 +175,8 @@ export class ShapesSectionElement extends SectionElement {
       ${subheadingTemplate(level, content.importHeading)}
       <label class=${field}>
         ${content.axisOrderLabel}
-        <select
-          class=${nativeInput}
+        ${nativeSelectTemplate(html`<select
+          class=${nativeSelect}
           data-testid="shapes-axis-order"
           .value=${live(this.axisOrder)}
           ${ref(this.#orderSelect)}
@@ -183,7 +184,7 @@ export class ShapesSectionElement extends SectionElement {
         >
           <option value="lng-lat">${content.axisOrders["lng-lat"]}</option>
           <option value="lat-lng">${content.axisOrders["lat-lng"]}</option>
-        </select>
+        </select>`)}
       </label>
       <div class=${actions}>
         ${buttonTemplate({

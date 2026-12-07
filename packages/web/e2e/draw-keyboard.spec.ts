@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { MapPage } from "./pages/MapPage";
+
+/** Paris, at a zoom where a few hundred pixels is a few hundred metres. */
+const START = "#map=15.00/48.85660/2.35220";
+
+test.use({ reducedMotion: "reduce", fastCredits: true });
+
+/** The most Tab presses it takes to get from one control to another in the toolbar. */
+const MOST_TABS = 12;
+
+/** Presses Tab (or Shift+Tab) until `target` has focus, so the route is one a keyboard can take. */
+async function tabTo(
+  page: Page,
+  target: ReturnType<MapPage["page"]["locator"]>,
+  key = "Tab",
+): Promise<void> {
+  for (let presses = 0; presses < MOST_TABS; presses += 1) {
+    if (await target.evaluate((node) => node === document.activeElement)) {
+      return;
+    }
+    await page.keyboard.press(key);
+  }
+  await expect(target).toBeFocused();
+}
+
+/** Opens Draw with the Draw button from the keyboard, and checks focus lands on the chosen shape type. */
+async function openDrawWithKeyboard(
+  page: Page,
+  mapPage: MapPage,
+): Promise<void> {
+  await mapPage.drawButton.focus();
+  await page.keyboard.press("Enter");
+  await expect(mapPage.drawToolbar).toBeVisible();
+  await expect(
+    mapPage.drawToolbar.getByRole("radio", { name: "Line" }),
+  ).toBeFocused();
+}
+
+test.describe("drawing with the keyboard alone", () => {
+  test("places the points of a line with the Add point button and finishes it with Finish", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto(START);
+    await openDrawWithKeyboard(page, mapPage);
+
+    await tabTo(page, mapPage.drawAddPoint);
+    await page.keyboard.press("Space");
+    await expect(mapPage.drawStatus).toHaveText("Line 1, 1 point");
+    await tabTo(page, mapPage.region, "Shift+Tab");
+    await page.keyboard.press("ArrowRight");
+    await tabTo(page, mapPage.drawAddPoint);
+    await page.keyboard.press("Space");
+    await expect(mapPage.drawStatus).toHaveText("Line 1, 2 points");
+
+    await tabTo(page, mapPage.drawPrimary);
+    await expect(mapPage.drawPrimary).toHaveText("Finish");
+    await page.keyboard.press("Enter");
+    await expect(mapPage.drawStatus).toHaveText("Line 1");
+    await expect(mapPage.drawMeasure).toContainText(/m$/);
+    await expect(mapPage.drawPrimary).toHaveText("Done");
+  });
+
+  test("places the corners of an area with Space on the map and finishes it with Enter", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto(START);
+    await openDrawWithKeyboard(page, mapPage);
+
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+    await expect(
+      mapPage.drawToolbar.getByRole("radio", { name: "Area" }),
+    ).toBeChecked();
+
+    await mapPage.focusMap();
+    await page.keyboard.press("Space");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 1 point");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Space");
+    await expect(mapPage.drawStatus).toHaveText("Area 1, 3 points");
+    await page.keyboard.press("Enter");
+    await expect(mapPage.drawStatus).toHaveText("Area 1");
+    await expect(mapPage.drawMeasure).toContainText(/ha|m²/);
+    await expect(mapPage.drawPrimary).toHaveText("Done");
+  });
+
+  test("shows the instruction to add points only while it applies", async ({
+    page,
+    mapPage,
+  }) => {
+    const hint = mapPage.drawToolbar.getByText(/Tap the map to add points/);
+    await mapPage.goto(START);
+    await openDrawWithKeyboard(page, mapPage);
+    await expect(hint).toBeVisible();
+
+    await mapPage.focusMap();
+    await page.keyboard.press("Space");
+    await expect(mapPage.drawStatus).toHaveText("Line 1, 1 point");
+    await expect(hint).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+    await expect(mapPage.drawStatus).toHaveText("Line 1, 2 points");
+
+    await page.keyboard.press("Enter");
+    await expect(mapPage.drawStatus).toHaveText("Line 1");
+    await expect(hint).toHaveCount(0);
+
+    await page.keyboard.press("Escape");
+    await expect(mapPage.drawSelectedGroup).toHaveCount(0);
+    await expect(mapPage.drawToolbar).toBeVisible();
+    await expect(hint).toHaveCount(0);
+  });
+});

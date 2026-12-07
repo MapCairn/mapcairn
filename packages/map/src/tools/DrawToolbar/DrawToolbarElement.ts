@@ -89,6 +89,7 @@ export class DrawToolbarElement extends PrivateElement {
     drawing: { attribute: false },
     selected: { attribute: false },
     vertexSelected: { attribute: false },
+    hasShapes: { attribute: false },
     canRemovePoint: { attribute: false },
     canUndo: { attribute: false },
     canRedo: { attribute: false },
@@ -114,6 +115,8 @@ export class DrawToolbarElement extends PrivateElement {
   declare selected: boolean;
   /** Whether a point of the selected shape is selected. */
   declare vertexSelected: boolean;
+  /** Whether any shape exists, finished or not, which ends the hint to start one once none is being drawn or selected. */
+  declare hasShapes: boolean;
   /** Whether the selected shape can lose a point and keep to its minimum. */
   declare canRemovePoint: boolean;
   /** Whether there is a change to revert. */
@@ -211,6 +214,7 @@ export class DrawToolbarElement extends PrivateElement {
     this.drawing = false;
     this.selected = false;
     this.vertexSelected = false;
+    this.hasShapes = false;
     this.canRemovePoint = false;
     this.canUndo = false;
     this.canRedo = false;
@@ -297,11 +301,35 @@ export class DrawToolbarElement extends PrivateElement {
           <div class=${styles.modesRow}>${this.#modes}</div>
           <div class=${styles.actions}>${this.#actions()}</div>
           ${this.#selectedGroup()}
-          ${this.groupKind === "none" ? html`<p class=${styles.hint}>${this.selected && !this.drawing ? content.selectedHint : content.hints[this.mode]}</p>` : nothing}
+          ${this.#hint()}
         </div>
         <div class=${styles.footer} data-testid="draw-toolbar-footer">${this.#primaryButton()}</div>
       </div>
     </section>`;
+  }
+
+  /**
+   * The one instruction that applies now: how to add to the shape under way, or
+   * to start the first one, or how to move the selected point. Nothing once
+   * shapes exist and none is under way or selected, and nothing beside the
+   * controls of a selected path or circle, which say what to do themselves.
+   */
+  #hint(): unknown {
+    const text = this.#hintText();
+    return text === "" || this.groupKind !== "none"
+      ? nothing
+      : html`<p class=${styles.hint}>${text}</p>`;
+  }
+
+  #hintText(): string {
+    const { content } = this;
+    if (this.drawing) {
+      return content.hints[this.mode];
+    }
+    if (this.selected) {
+      return content.selectedHint;
+    }
+    return this.hasShapes ? "" : content.hints[this.mode];
   }
 
   #actions(): unknown {

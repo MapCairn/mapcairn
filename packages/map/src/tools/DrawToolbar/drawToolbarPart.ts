@@ -30,6 +30,7 @@ export const drawToolbarPart: LeafPart<"draw", DrawToolbarPartProps> = {
     toolbar.drawing = drawing;
     toolbar.selected = selected !== null;
     toolbar.vertexSelected = vertex !== null;
+    toolbar.hasShapes = draw.shapes.length > 0;
     toolbar.canRemovePoint = open !== null && canRemoveVertex(open);
     toolbar.canUndo = draw.canUndo;
     toolbar.canRedo = draw.canRedo;

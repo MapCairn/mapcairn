@@ -5,6 +5,10 @@ import { screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
+import {
+  nativeSelect,
+  nativeSelectField,
+} from "../../ui/NativeInput/NativeInput.css";
 import type { SettingsSectionElement } from "./SettingsSectionElement";
 import {
   type SettingsContentOptions,
@@ -384,6 +388,16 @@ describe("the private settings element", () => {
           .getAllByRole("option")
           .map((item) => item.textContent),
       ).toEqual(["English (automatic)", "English", "Afrikaans"]);
+    });
+
+    it("is drawn like the other inputs: the shared select style, with its own caret inset from the edge", async () => {
+      await mountSettings({ options: { offered: TWO } });
+
+      const select = languageSelect();
+      expect(select.className).toBe(nativeSelect);
+      const wrap = select.parentElement;
+      expect(wrap?.className).toBe(nativeSelectField);
+      expect(wrap?.querySelector("svg[aria-hidden='true']")).not.toBeNull();
     });
 
     it("names each language in its own language, with its own lang and direction on the option", async () => {

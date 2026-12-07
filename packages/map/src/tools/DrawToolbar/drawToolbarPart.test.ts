@@ -289,6 +289,7 @@ function drawing(state: Partial<DrawView>): DrawView {
     draft: null,
     selected: null,
     selection: null,
+    shapes: [],
     ...state,
   } as DrawView;
 }
@@ -326,6 +327,11 @@ describe("drawToolbarPart.configure", () => {
 
     expect(element.groupLabel).toBe("Shape 1, point 2 of 3");
     expect(element.vertexSelected).toBe(true);
+  });
+
+  it("says whether any shape exists, which decides whether the hint still applies", () => {
+    expect(configured({}).hasShapes).toBe(false);
+    expect(configured({ shapes: [polygon] }).hasShapes).toBe(true);
   });
 
   it("has no group while a shape is being drawn", () => {

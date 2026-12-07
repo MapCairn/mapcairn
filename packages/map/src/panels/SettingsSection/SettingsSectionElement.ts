@@ -21,7 +21,8 @@ import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { icon as iconClass } from "../../ui/Icon/Icon.css";
 import { isHostLink } from "../../ui/linkAddress";
-import { nativeInput } from "../../ui/NativeInput/NativeInput.css";
+import { nativeSelect } from "../../ui/NativeInput/NativeInput.css";
+import { nativeSelectTemplate } from "../../ui/NativeInput/nativeSelectTemplate";
 import { group } from "../../ui/SegmentedControl/SegmentedControl.css";
 import {
   defineSegmentedControl,
@@ -262,9 +263,9 @@ export class SettingsSectionElement extends SectionElement {
     const statusId = `${id}-status`;
     return html`<div class=${field}>
       <label class=${`${fieldLabel} ${languageLabel}`} for=${id}>${drawIcon(TRANSLATE_ICON, iconClass)}${language.label}</label>
-      <select
+      ${nativeSelectTemplate(html`<select
         id=${id}
-        class=${nativeInput}
+        class=${nativeSelect}
         aria-describedby=${ifDefined(
           this.languageFailure === undefined ? undefined : statusId,
         )}
@@ -278,7 +279,7 @@ export class SettingsSectionElement extends SectionElement {
             lang=${ifDefined(item.lang)}
             dir=${ifDefined(item.dir)}
           >${item.label}</option>`,
-      )}</select>${this.#languageStatus(language.tryAgain, statusId)}
+      )}</select>`)}${this.#languageStatus(language.tryAgain, statusId)}
     </div>`;
   }
 
