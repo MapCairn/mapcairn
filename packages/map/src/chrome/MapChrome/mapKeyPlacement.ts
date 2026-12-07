@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { CHROME_GAP_PX } from "../chromeSpacing";
+import { CHROME_GAP_PX, ROOT_FONT_SIZE_PX } from "../chromeSpacing";
 import { chromeVars } from "./chromeVars";
 
 /**
@@ -11,12 +11,11 @@ import { chromeVars } from "./chromeVars";
 const MAP_KEY_MIN_ROOM_PX = 48;
 
 /**
- * The least room the open key needs to be worth showing, in rem: its header (a
- * 2.75rem target) and one single-line row (2.5rem), so it grows with the text
- * size as its contents do. With less, the key gives way, and the Layers
- * section's "Key for ..." list still holds the same entries.
+ * What one single-line row of the open key adds to its header, in rem so it
+ * grows with the text: a glyph beside a line of `type.small` text and the gap
+ * under it, which measures 2.28rem, rounded up.
  */
-const MAP_KEY_LEAST_ROOM_REM = 5.25;
+const MAP_KEY_ROW_REM = 2.5;
 
 /** The edges the map key is placed from, in px from the chrome container's top. */
 export interface MapKeyMeasurements {
@@ -28,16 +27,32 @@ export interface MapKeyMeasurements {
   readonly topStartBottom: number;
   /** The size of 1rem in CSS pixels, which is the text size the person chose. */
   readonly remPx: number;
+  /** Whether the key is minimised to its chip, which needs no row. */
+  readonly mapKeyMinimised: boolean;
 }
 
 /** What {@link placeMapKey} works out. */
 export interface MapKeyPlacement {
   /** The most the key may be tall: the room between its top and bottom edges. */
   readonly room: number;
-  /** The room, in px, under which the key gives way: its header and a row at this text size. */
+  /** The room, in px, under which the key gives way. */
   readonly leastRoom: number;
   /** How far its resting place must move, negative is up, to put its bottom edge there. */
   readonly shift: number;
+}
+
+/**
+ * The room the key needs. Its chip, and its header, are a fixed 44 px target in
+ * a 1 px border (the 48 px floor). Once the text is larger than the default,
+ * the open key also needs one row, in rem, to be worth showing: with less it
+ * gives way, and its entries stay in the Layers section's "Key for ..." lists.
+ * At the default size or smaller, and while minimised, the floor alone applies.
+ */
+function leastRoomFor(m: MapKeyMeasurements): number {
+  if (m.mapKeyMinimised || m.remPx <= ROOT_FONT_SIZE_PX) {
+    return MAP_KEY_MIN_ROOM_PX;
+  }
+  return MAP_KEY_MIN_ROOM_PX + MAP_KEY_ROW_REM * m.remPx;
 }
 
 /**
@@ -62,7 +77,7 @@ export function placeMapKey(
   const topEdge = Math.max(m.topStartBottom, tourBottom ?? 0) + CHROME_GAP_PX;
   return {
     room: Math.max(0, bottomEdge - topEdge),
-    leastRoom: Math.max(MAP_KEY_MIN_ROOM_PX, MAP_KEY_LEAST_ROOM_REM * m.remPx),
+    leastRoom: leastRoomFor(m),
     shift: bottomEdge - m.mapKeyBottom,
   };
 }

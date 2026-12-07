@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { Locator, Page } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { mockLayerProviders } from "./support/layers";
-import { collapseCredits, waitForStableLayout } from "./support/states";
+import {
+  collapseCredits,
+  setTextSize,
+  waitForStableLayout,
+} from "./support/states";
 
 /*
  * The open map key on a small phone: clear of the search pill and the bar.
@@ -21,13 +25,6 @@ const SMALL_PHONE = { width: 320, height: 568 } as const;
 
 /** Sub-pixel slack for boxes on a fraction of a pixel. */
 const PIXEL_SLACK = 1;
-
-async function setTextSize(page: Page, percent: number): Promise<void> {
-  await page.evaluate((value) => {
-    document.documentElement.style.fontSize = `${value}%`;
-  }, percent);
-  await waitForStableLayout(page);
-}
 
 const PHONE = { width: 390, height: 844 } as const;
 
@@ -140,7 +137,13 @@ for (const { viewport, percent, scrolling } of CASES) {
   });
 }
 
-test("the key gives way at 320x568 and 200% text and returns at 100%", async ({
+/** The chrome's map-key slot, which is `inert` and `data-crowded` while the key gives way. */
+const KEY_SLOT = '[data-chrome="map-key"]';
+
+/** The 44 px compact target the key's toggle stops at as the text grows. */
+const COMPACT_TARGET_PX = 44;
+
+test("at 320x568 and 200% text the chip stays 44 px on the map and the open key gives way, then returns at 100%", async ({
   page,
   mapPage,
 }) => {
@@ -149,19 +152,52 @@ test("the key gives way at 320x568 and 200% text and returns at 100%", async ({
   await mapPage.goto(KEYED);
   await collapseCredits(mapPage);
   await setTextSize(page, 200);
+  const slot = page.locator(KEY_SLOT);
+  await expect(mapPage.mapKeyToggle, "the chip is on the map").toBeVisible();
+  await expect(slot).toHaveAttribute("data-crowded", "false");
+  const chip = await mapPage.mapKeyToggle.boundingBox();
+  expect(chip?.height, "the chip stops growing at 44 px").toBeCloseTo(
+    COMPACT_TARGET_PX,
+    0,
+  );
+
+  await mapPage.mapKeyToggle.click();
   await waitForStableLayout(page);
-  await expect(
-    page.getByTestId("map-key").first(),
-    "no sliver of the key is left on the map",
-  ).toBeHidden();
+  await expect(slot, "the open key has too little room").toHaveAttribute(
+    "data-crowded",
+    "true",
+  );
+  await expect(slot, "and cannot be reached").toHaveAttribute("inert", "");
   await expect(mapPage.mapKeyToggle).toBeHidden();
 
   await setTextSize(page, 100);
+  await expect(slot).toHaveAttribute("data-crowded", "false");
   await expect(
     mapPage.mapKeyToggle,
     "the key returns when the text is smaller",
   ).toBeVisible();
 });
+
+// 568x320 has under 48 px of room at 100% and the key gave way there before this
+// change too: the unit tests pin that the rule at the default size is unchanged.
+for (const viewport of [{ width: 640, height: 360 }] as const) {
+  test(`at ${viewport.width}x${viewport.height} and 100% text the key keeps its old rule: the chip shows and opens`, async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await page.setViewportSize(viewport);
+    await mapPage.goto(KEYED);
+    await collapseCredits(mapPage);
+    const slot = page.locator(KEY_SLOT);
+    await expect(slot).toHaveAttribute("data-crowded", "false");
+    await expect(mapPage.mapKeyToggle).toBeVisible();
+    await mapPage.mapKeyToggle.click();
+    await waitForStableLayout(page);
+    await expect(slot).toHaveAttribute("data-crowded", "false");
+    await expect(mapPage.mapKeyToggle).toHaveAttribute("aria-expanded", "true");
+  });
+}
 
 test("the key's focus ring stays drawn, inside its edge, in forced colours, with the key scrolled", async ({
   page,

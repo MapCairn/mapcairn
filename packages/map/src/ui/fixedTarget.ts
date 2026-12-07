@@ -6,7 +6,9 @@ import { tokens } from "@mapcairn/theme";
  * The size of a control that stays put as the text grows, in CSS pixels: the
  * 48 px control size, which is twice the 24 px that WCAG 2.5.8 asks for. The
  * `size.control` token is 3rem, which is the same 48 px at the default text
- * size and 96 px at 200%.
+ * size and 96 px at 200%. A pixel size is written here because the limit is one
+ * of pixels; the 3rem side of the `min()` is 48 px only where the root font size
+ * is the browser's 16 px, which is what "default text size" means in this file.
  */
 export const FIXED_TARGET_SIZE = "48px";
 

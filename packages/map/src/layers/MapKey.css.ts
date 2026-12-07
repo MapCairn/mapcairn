@@ -3,6 +3,7 @@
 import { focusRing, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../chrome/MapChrome/chromeVars";
+import { fixedCompactTarget } from "../ui/fixedTarget";
 
 const small = {
   fontSize: tokens.type.small.size,
@@ -47,7 +48,8 @@ export const heading = style({
 /**
  * The one button that minimises and restores the key. Open, it is a square
  * icon; minimised, it grows into the chip with the strip of glyphs and the
- * count. Either way it is at least the minimum target size.
+ * count. Either way it is at least the compact target size, which stops
+ * growing with the text at 44 px so the key stays on the map at large text.
  */
 export const toggle = style({
   display: "inline-flex",
@@ -55,8 +57,8 @@ export const toggle = style({
   justifyContent: "center",
   gap: tokens.space.sm,
   boxSizing: "border-box",
-  minWidth: tokens.size.minTarget,
-  minHeight: tokens.size.minTarget,
+  minWidth: fixedCompactTarget,
+  minHeight: fixedCompactTarget,
   margin: 0,
   padding: 0,
   border: "none",

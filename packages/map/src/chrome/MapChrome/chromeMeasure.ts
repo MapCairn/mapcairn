@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { CHROME_GAP_PX, CHROME_INSET_PX } from "../chromeSpacing";
+import {
+  CHROME_GAP_PX,
+  CHROME_INSET_PX,
+  ROOT_FONT_SIZE_PX,
+} from "../chromeSpacing";
 import { type Span, sharesWidth } from "./sharesWidth";
-
-/** The browser's default 1rem, in CSS pixels. */
-const DEFAULT_REM_PX = 16;
 
 /** Layout boxes read from the slots, in px from the container's top edge. */
 export interface Measurements {
@@ -72,6 +73,8 @@ export interface Measurements {
   readonly mapKeyBottom: number | null;
   /** The size of 1rem in CSS pixels. */
   readonly remPx: number;
+  /** Whether the map key in its slot is minimised to its chip. */
+  readonly mapKeyMinimised: boolean;
   /**
    * How much of the bottom-centre slot's height its status messages take, each
    * counted from its top to the next child's top (or the slot's end), so the
@@ -392,16 +395,22 @@ export function measure(
     mapKeyBottom:
       mapKey && mapKey.height > 0 ? mapKey.top + mapKey.height : null,
     remPx: remPxOf(root),
+    mapKeyMinimised: isMapKeyMinimised(slots.get("map-key")),
     ...statusOf(slots.get("bottom-centre")),
   };
 }
 
-/** 1rem in CSS pixels, the browser's 16 where the root has no computed size. */
+/** Whether the key drawn in its slot says it is minimised to its chip. */
+function isMapKeyMinimised(slot: HTMLElement | undefined): boolean {
+  return slot?.querySelector('[data-minimised="true"]') != null;
+}
+
+/** 1rem in CSS pixels, the default 16 where the root has no computed size. */
 function remPxOf(root: HTMLElement): number {
   const size = Number.parseFloat(
     getComputedStyle(root.ownerDocument.documentElement).fontSize,
   );
-  return Number.isFinite(size) && size > 0 ? size : DEFAULT_REM_PX;
+  return Number.isFinite(size) && size > 0 ? size : ROOT_FONT_SIZE_PX;
 }
 
 /** Whether two measurements are the same, so a repeat reports no change. */

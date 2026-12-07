@@ -30,11 +30,14 @@ const aboveMapCentre = `calc(${BOTTOM_ROW_MAX_SCREEN_SHARE_CSS} - ${tokens.space
 /** The readout's two lines, name and measures, which are reserved from the start. */
 const readoutLines = `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} + ${tokens.type.large.size} * ${tokens.type.large.lineHeight})`;
 
+/** A button's border, a pixel above and below. */
+const buttonBorders = "2px";
+
 /**
  * The height of one button: the fixed target size, or its one line of text in
  * its padding and 1 px border where that is taller, which it is at large text.
  */
-const buttonBlockSize = `max(${fixedTarget}, calc(${tokens.type.body.size} * ${tokens.type.body.lineHeight} + ${tokens.space.xs} * 2 + 2px))`;
+const buttonBlockSize = `max(${fixedTarget}, calc(${tokens.type.body.size} * ${tokens.type.body.lineHeight} + ${tokens.space.xs} * 2 + ${buttonBorders}))`;
 
 /** The footer's height: the primary button in its padding. Its hairline is an inset shadow and takes no room. It is one line whatever the text, so the floor below is exact. */
 const footerRoom = `calc(${buttonBlockSize} + ${tokens.space.xs} * 2)`;
