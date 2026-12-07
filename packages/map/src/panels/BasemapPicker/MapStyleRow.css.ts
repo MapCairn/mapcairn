@@ -11,9 +11,9 @@ export const row = style({
 });
 
 /**
- * The summary: one row the height of a target, with the name of the section on
- * the start side, the current basemap beside it and a caret at the
- * end. Its name is its visible text, so what a person reads is what is announced.
+ * The summary: one row at least the height of a target, with the words
+ * ({@link words}) on the start side and a caret at the end. Its name is its
+ * visible text, so what a person reads is what is announced.
  */
 export const summary = style({
   display: "flex",
@@ -37,17 +37,26 @@ export const summary = style({
   },
 });
 
+/**
+ * The name of the section and the basemap now shown, as one run of text. They
+ * share a line while they fit; where they do not (large text, a narrow
+ * sheet), the basemap moves to the next line before it breaks a word, and a
+ * word wider than the whole row is the only one that is broken.
+ */
+export const words = style({
+  flex: "1 1 auto",
+  minWidth: 0,
+  overflowWrap: "break-word",
+});
+
 /** The section's name. */
 export const label = style({
   fontWeight: tokens.type.weight.semibold,
 });
 
-/** The basemap now shown. It gives way before the name, and wraps rather than clips. */
+/** The basemap now shown. */
 export const value = style({
-  flex: "1 1 auto",
-  minWidth: 0,
   color: tokens.color.textMuted,
-  overflowWrap: "anywhere",
 });
 
 /** The caret, which turns over while the row is open. */

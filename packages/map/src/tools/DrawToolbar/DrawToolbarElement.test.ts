@@ -234,6 +234,20 @@ describe("the private draw toolbar element", () => {
       }
     });
 
+    it("draws a hidden cue between the scroller and the footer, for the stylesheet to show while there is more below", async () => {
+      await mountToolbar();
+
+      const cue = screen.getByTestId("draw-toolbar-more");
+      expect(cue.previousElementSibling).toBe(
+        screen.getByTestId("draw-toolbar-scroll"),
+      );
+      expect(cue.nextElementSibling).toBe(
+        screen.getByTestId("draw-toolbar-footer"),
+      );
+      expect(cue.getAttribute("aria-hidden")).toBe("true");
+      expect(cue.textContent).toBe("");
+    });
+
     it("puts the readout and the Shapes button first, above the shape switch", async () => {
       await mountToolbar({ measure: "1 ha" });
 

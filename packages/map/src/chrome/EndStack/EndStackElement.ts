@@ -15,6 +15,7 @@ import {
   iconButtonTemplate,
 } from "../../ui/IconButton/iconButtonTemplate";
 import { surface } from "../../ui/Surface/Surface.css";
+import { moreCueInside } from "../moreCue.css";
 import { refreshScrollEdges, watchScrollEdges } from "../scrollEdges";
 import * as styles from "./EndStack.css";
 import type { EndStackContent } from "./endStackContent";
@@ -35,8 +36,9 @@ function control(options: Omit<IconButtonTemplateOptions, "size">): unknown {
  * whether the zoom group shows, and a callback for each press. The map's
  * bearing, which turns the compass, is written to the landmark as a CSS custom
  * property (with CSSOM, so no `style` attribute is rendered), and so is
- * `data-scroll-more`, which fades the end of the column that has more behind
- * it. The column and its groups are watched for that only while the element is
+ * `data-scroll-more`, which shows a cue (`moreCue`) at the end of the column
+ * that has more behind it; the column has no fade, because a mask would make
+ * the controls inside it see-through. The column and its groups are watched for that only while the element is
  * on the page.
  */
 export class EndStackElement extends PrivateElement {
@@ -112,7 +114,7 @@ export class EndStackElement extends PrivateElement {
       data-testid="end-stack"
       data-zoom-yielded=${String(this.zoomYielded)}
       class=${styles.stack}
-    >${this.#compass(content)}${this.#mainControls(content)}${this.#zoomControls(content)}</section>`;
+    >${this.#compass(content)}${this.#mainControls(content)}${this.#zoomControls(content)}<span class=${moreCueInside} data-testid="end-stack-more" aria-hidden="true"></span></section>`;
   }
 
   /** Lit draws an element that has left the page too, which must start nothing. */

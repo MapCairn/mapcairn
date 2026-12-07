@@ -4,6 +4,7 @@ import { tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { BOTTOM_ROW_MAX_SCREEN_SHARE_CSS } from "../../chrome/bottomRowCap";
 import { roomForRestOfChrome } from "../../chrome/bottomRowCap.css";
+import { cueClearanceSelectors, moreCue } from "../../chrome/moreCue.css";
 import { scrollFade } from "../../chrome/scrollFade.css";
 import { fixedCompactTarget, fixedTarget } from "../../ui/fixedTarget";
 
@@ -99,6 +100,35 @@ export const scroller = style([
     scrollbarWidth: "none",
     selectors: {
       "&::-webkit-scrollbar": { display: "none" },
+      ...cueClearanceSelectors,
+    },
+    "@media": {
+      // Beside the footer there is no cue, so nothing needs clearing.
+      [landscape]: {
+        selectors: {
+          '&[data-scroll-more="below"], &[data-scroll-more="both"]': {
+            scrollPaddingBlockEnd: tokens.space.md,
+          },
+        },
+      },
+    },
+  },
+]);
+
+/**
+ * The cue that more of the controls is below, between the scroller and the
+ * footer. Beside the footer, on a landscape screen, there is no edge for it to
+ * sit on, so the fade alone says it.
+ */
+export const moreCueBelow = style([
+  moreCue,
+  {
+    "@media": {
+      [landscape]: {
+        selectors: {
+          "[data-scroll-more] + &": { display: "none" },
+        },
+      },
     },
   },
 ]);

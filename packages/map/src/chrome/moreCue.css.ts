@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import { tokens } from "@mapcairn/theme";
+import { style } from "@vanilla-extract/css";
+
+/** The side of the cue: the `lg` spacing step, 24 px. */
+const CUE_SIZE = tokens.space.lg;
+
+/** How far the cue sits above the edge of the scroller it belongs to: the `xxs` step, 4 px. */
+const CUE_INSET = tokens.space.xxs;
+
+/** The sides of the chevron's square: the `xs` step, 8 px, so its point is a little under half the cue. */
+const CHEVRON_ARM = tokens.space.xs;
+
+/** The turn that makes two borders of a square a chevron that points down. */
+const CHEVRON_TURN = "45deg";
+
+/** The lift that puts the chevron's middle, not its square's, at the centre of the cue: a quarter of the square's side. */
+const CHEVRON_LIFT = "-25%";
+
+/** The chevron's stroke, the focus ring's own width, so both read at one weight. */
+const CHEVRON_STROKE = tokens.focus.outerWidth;
+
+/**
+ * What a focus ring takes beyond its element: the outline, which sits one
+ * inner-ring width away from it, and the inner ring itself.
+ */
+const RING_ALLOWANCE = `calc(${tokens.focus.outerWidth} + 2 * ${tokens.focus.innerWidth})`;
+
+/**
+ * The most of the scrollport's height the clearance may take. A scroller one
+ * row high (a short landscape bar) could not bring a control clear of both
+ * edges otherwise.
+ */
+const CLEARANCE_SHARE_MAX = "20%";
+
+/**
+ * The room the cue takes at the foot of its scroller, plus a focus ring, so a
+ * control brought into view by Tab stops clear of it, within
+ * {@link CLEARANCE_SHARE_MAX}.
+ */
+const CUE_CLEARANCE = `min(calc(${CUE_SIZE} + 2 * ${CUE_INSET} + ${RING_ALLOWANCE}), ${CLEARANCE_SHARE_MAX})`;
+
+/** A scroller's own state in which its cue shows: there is more below. */
+const MORE_BELOW = '&[data-scroll-more="below"], &[data-scroll-more="both"]';
+
+/**
+ * For a scroller that has a cue: while the cue shows, a control scrolled into
+ * view stops above it. Spread it into the scroller's `selectors`.
+ */
+export const cueClearanceSelectors = {
+  [MORE_BELOW]: { scrollPaddingBlockEnd: CUE_CLEARANCE },
+} as const;
+
+/**
+ * A small round chevron that points down, for the end of a scroller that has
+ * more below: a fade alone does not say that, when the cut falls between two
+ * rows (see `scrollFade`). It is decoration, not a control: it has no border
+ * or shadow, it is `aria-hidden`, and it lets every pointer event through to
+ * what is under it. It is placed straight after the scroller in a column and
+ * takes no room: it is drawn over the scroller's last edge, centred. It shows
+ * only while the scroller before it says `data-scroll-more` is `below` or
+ * `both`, so it is gone once the end is in view. The chevron is the borders of
+ * a rotated square drawn in `currentColor`, which forced colours recolour to
+ * their own text colour.
+ */
+export const moreCue = style({
+  display: "none",
+  flex: "none",
+  // Positioned, so it paints over the scroller before it: a mask makes the
+  // scroller a stacking context, which otherwise paints above its siblings.
+  position: "relative",
+  alignSelf: "center",
+  placeItems: "center",
+  boxSizing: "border-box",
+  inlineSize: CUE_SIZE,
+  blockSize: CUE_SIZE,
+  marginBlockStart: `calc(-1 * (${CUE_SIZE} + ${CUE_INSET}))`,
+  marginBlockEnd: CUE_INSET,
+  borderRadius: tokens.radius.pill,
+  backgroundColor: tokens.color.surfaceRaised,
+  color: tokens.color.text,
+  pointerEvents: "none",
+  selectors: {
+    '[data-scroll-more="below"] + &, [data-scroll-more="both"] + &': {
+      display: "grid",
+    },
+    "&::after": {
+      content: '""',
+      inlineSize: CHEVRON_ARM,
+      blockSize: CHEVRON_ARM,
+      borderInlineEnd: `${CHEVRON_STROKE} solid currentColor`,
+      borderBlockEnd: `${CHEVRON_STROKE} solid currentColor`,
+      transform: `translateY(${CHEVRON_LIFT}) rotate(${CHEVRON_TURN})`,
+    },
+    // The inline end is the left in right-to-left text, so the square turns the other way.
+    '[dir="rtl"] &::after': {
+      transform: `translateY(${CHEVRON_LIFT}) rotate(-${CHEVRON_TURN})`,
+    },
+  },
+});
+
+/**
+ * The cue for a scroller that holds it as its last child, for a column whose
+ * parent has no room for a sibling: it sticks to the scroller's visible edge
+ * instead, and a negative margin takes back the room its gap would add.
+ */
+export const moreCueInside = style([
+  moreCue,
+  {
+    position: "sticky",
+    insetBlockEnd: CUE_INSET,
+    marginBlockStart: `calc(-1 * (${CUE_SIZE} + ${CUE_INSET} + ${tokens.space.sm}))`,
+    selectors: {
+      '[data-scroll-more="below"] > &, [data-scroll-more="both"] > &': {
+        display: "grid",
+      },
+    },
+  },
+]);

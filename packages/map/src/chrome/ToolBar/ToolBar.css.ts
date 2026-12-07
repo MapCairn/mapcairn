@@ -3,6 +3,7 @@
 import { focusRing, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { bottomRowMaxBlockSize } from "../bottomRowCap.css";
+import { cueClearanceSelectors } from "../moreCue.css";
 import { scrollFade } from "../scrollFade.css";
 
 const notDisabled = ':not([aria-disabled="true"])';
@@ -114,6 +115,7 @@ export const barScroller = style([
     scrollbarWidth: "none",
     selectors: {
       "&::-webkit-scrollbar": { display: "none" },
+      ...cueClearanceSelectors,
     },
   },
 ]);

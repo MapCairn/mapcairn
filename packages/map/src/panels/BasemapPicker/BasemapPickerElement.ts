@@ -256,8 +256,7 @@ export class BasemapPickerElement extends PrivateElement {
         @toggle=${(event: Event) => this.toggled(event)}
       >
         <summary id=${this.headingId} class=${mapStyle.summary} data-testid="map-style-toggle"
-          ><span class=${mapStyle.label}>${this.content.title}</span
-          ><span class=${mapStyle.value}>${this.content.summary}</span>${drawIcon(CARET_DOWN_ICON, `${icon} ${mapStyle.caret}`)}</summary
+          ><span class=${mapStyle.words}><span class=${mapStyle.label} data-testid="map-style-label">${this.content.title}</span> <span class=${mapStyle.value} data-testid="map-style-value">${this.content.summary}</span></span>${drawIcon(CARET_DOWN_ICON, `${icon} ${mapStyle.caret}`)}</summary
         >
         <div
           role="radiogroup"

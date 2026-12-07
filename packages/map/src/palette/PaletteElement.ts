@@ -8,7 +8,7 @@ import {
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { X_ICON } from "../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
-import { buttonTemplate } from "../ui/Button/buttonTemplate";
+import { iconButtonTemplate } from "../ui/IconButton/iconButtonTemplate";
 import { createLiveAnnouncer } from "../ui/LiveRegion/liveAnnouncer";
 import {
   createLiveRegions,
@@ -301,10 +301,10 @@ export class PaletteElement extends PrivateElement {
           class=${listboxClass}
           data-testid="palette-list"
         >${groups.map((view, index) => this.#groupTemplate(view, index, activeId, optionId))}</div>
-        ${buttonTemplate({
-          variant: "quiet",
+        ${iconButtonTemplate({
           label: content.close,
           icon: X_ICON,
+          size: "compact",
           className: closeButton,
           testId: "palette-close",
           onClick: () => this.close(),

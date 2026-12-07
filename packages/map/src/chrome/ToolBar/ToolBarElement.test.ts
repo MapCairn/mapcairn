@@ -79,6 +79,16 @@ describe("the private tool bar element", () => {
     element.remove();
   });
 
+  it("draws a hidden cue straight after the scroller, so the stylesheet can show it while there is more below", async () => {
+    await mountBar();
+
+    const scroller = screen.getByTestId("tool-bar-scroll");
+    const cue = screen.getByTestId("tool-bar-more");
+    expect(scroller.nextElementSibling).toBe(cue);
+    expect(cue.getAttribute("aria-hidden")).toBe("true");
+    expect(cue.textContent).toBe("");
+  });
+
   it("draws nothing before it is handed its words, and nothing while no tool is offered", async () => {
     const element = await mountElement(
       document.createElement(tags.toolBar) as ToolBarElement,
