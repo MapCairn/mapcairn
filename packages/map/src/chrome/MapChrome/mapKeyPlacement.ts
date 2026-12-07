@@ -10,6 +10,14 @@ import { chromeVars } from "./chromeVars";
  */
 const MAP_KEY_MIN_ROOM_PX = 48;
 
+/**
+ * The least room the open key needs to be worth showing, in rem: its header (a
+ * 2.75rem target) and one single-line row (2.5rem), so it grows with the text
+ * size as its contents do. With less, the key gives way, and the Layers
+ * section's "Key for ..." list still holds the same entries.
+ */
+const MAP_KEY_LEAST_ROOM_REM = 5.25;
+
 /** The edges the map key is placed from, in px from the chrome container's top. */
 export interface MapKeyMeasurements {
   /** Bottom edge of the key's slot before any shift, or null while it has no size. */
@@ -18,12 +26,16 @@ export interface MapKeyMeasurements {
   readonly bottomRowTop: number;
   /** Bottom edge of the search pill's slot. */
   readonly topStartBottom: number;
+  /** The size of 1rem in CSS pixels, which is the text size the person chose. */
+  readonly remPx: number;
 }
 
 /** What {@link placeMapKey} works out. */
 export interface MapKeyPlacement {
   /** The most the key may be tall: the room between its top and bottom edges. */
   readonly room: number;
+  /** The room, in px, under which the key gives way: its header and a row at this text size. */
+  readonly leastRoom: number;
   /** How far its resting place must move, negative is up, to put its bottom edge there. */
   readonly shift: number;
 }
@@ -50,6 +62,7 @@ export function placeMapKey(
   const topEdge = Math.max(m.topStartBottom, tourBottom ?? 0) + CHROME_GAP_PX;
   return {
     room: Math.max(0, bottomEdge - topEdge),
+    leastRoom: Math.max(MAP_KEY_MIN_ROOM_PX, MAP_KEY_LEAST_ROOM_REM * m.remPx),
     shift: bottomEdge - m.mapKeyBottom,
   };
 }
@@ -69,7 +82,7 @@ export function applyMapKeyPlacement(
   root.style.setProperty(chromeVars.mapKeyLift, `${placement.shift}px`);
 }
 
-/** Whether a placement leaves too little room for the key's chip. */
+/** Whether a placement leaves too little room for the key's header and a row. */
 export function isMapKeyCrowded(placement: MapKeyPlacement | null): boolean {
-  return placement !== null && placement.room < MAP_KEY_MIN_ROOM_PX;
+  return placement !== null && placement.room < placement.leastRoom;
 }
