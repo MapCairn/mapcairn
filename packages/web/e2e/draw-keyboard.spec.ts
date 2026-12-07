@@ -27,6 +27,11 @@ async function tabTo(
   await expect(target).toBeFocused();
 }
 
+/** The arrow key that moves to the next shape type: the type row follows the reading direction, so it is Left when the page is mirrored. */
+function towardsNextType(direction: "ltr" | "rtl"): "ArrowLeft" | "ArrowRight" {
+  return direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+}
+
 /** Opens Draw with the Draw button from the keyboard, and checks focus lands on the chosen shape type. */
 async function openDrawWithKeyboard(
   page: Page,
@@ -72,11 +77,12 @@ test.describe("drawing with the keyboard alone", () => {
   test("places the corners of an area with Space on the map and finishes it with Enter", async ({
     page,
     mapPage,
+    direction,
   }) => {
     await mapPage.goto(START);
     await openDrawWithKeyboard(page, mapPage);
 
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press(towardsNextType(direction));
     await page.keyboard.press("Space");
     await expect(
       mapPage.drawToolbar.getByRole("radio", { name: "Area" }),
@@ -127,11 +133,12 @@ test.describe("drawing with the keyboard alone", () => {
   test("says how to move a point once one is placed", async ({
     page,
     mapPage,
+    direction,
   }) => {
     await mapPage.goto(START);
     await openDrawWithKeyboard(page, mapPage);
     for (const kind of ["Area", "Circle", "Point"]) {
-      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press(towardsNextType(direction));
       await expect(
         mapPage.drawToolbar.getByRole("radio", { name: kind }),
       ).toBeFocused();
