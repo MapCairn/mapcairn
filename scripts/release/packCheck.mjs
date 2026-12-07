@@ -56,8 +56,8 @@ export const SIZE_CEILINGS = {
  * The most the files of a package's bundle may weigh, in gzipped bytes: each
  * of its `dist` files that starts with the name of a bundle entry (`browser`),
  * and the notices file, each gzipped alone and added up. Just above what the
- * bundle weighs now plus 1%, rounded up to the next 1,000 (781,000 against
- * about 773,016), so a second copy of the
+ * bundle weighs now plus 1%, rounded up to the next 1,000 (736,000 against
+ * about 728,198), so a second copy of the
  * engine (about 330 kilobytes gzipped) does not fit. The
  * rest of such a package is measured the same way and stays under
  * `SIZE_CEILINGS`. Raising one is a deliberate edit in a pull request.
@@ -65,12 +65,12 @@ export const SIZE_CEILINGS = {
  * @type {Record<string, number>}
  */
 export const BUNDLE_CEILINGS = {
-  sdk: 781_000,
+  sdk: 736_000,
 };
 
 /**
  * The share of a bundle ceiling that is used before the check warns that the
- * headroom is thin: under 3% of the ceiling left (757,570 bytes of 781,000).
+ * headroom is thin: under 3% of the ceiling left (713,920 bytes of 736,000).
  * `docs/guides/releasing.md` says what a change that crosses it does.
  */
 export const HEADROOM_WARNING_SHARE = 0.97;

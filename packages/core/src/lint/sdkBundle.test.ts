@@ -24,6 +24,8 @@ const REPO = path.resolve(
 const SDK = path.join(REPO, "packages", "sdk");
 const DIST = path.join(SDK, "dist");
 const LOAD_TIMEOUT_MS = 30_000;
+/** The most indented lines, all inside strings, a minified chunk of code may have (it has 9 or fewer; written out it has thousands). */
+const MAX_INDENTED_TEXT_LINES = 50;
 
 function bundleFiles(): string[] {
   if (!existsSync(DIST)) {
@@ -47,12 +49,19 @@ const sharedChunk = () =>
 const workerChunk = () =>
   bundleFiles().filter((file) => /^browser-worker-[\w-]+\.js$/.test(file));
 
+/** A dynamic import of `chunk` by its relative address, in whichever quotes the minifier wrote. */
+function importsLazily(source: string, chunk = ""): boolean {
+  return new RegExp(`import\\(\\s*["'\`]\\./${chunk}["'\`]\\s*\\)`).test(
+    source,
+  );
+}
+
 /** The module specifiers a script imports, re-exports or loads. */
 function specifiersOf(source: string): string[] {
   const patterns = [
     /(?:^|[;}\s])(?:import|export)\b[^;"'`]*?\bfrom\s*["']([^"']+)["']/g,
     /(?:^|[;}\s])import\s*["']([^"']+)["']/g,
-    /(?<![\w.$])import\(\s*["']([^"']+)["']\s*\)/g,
+    /(?<![\w.$])import\(\s*["'`]([^"'`]+)["'`]\s*\)/g,
   ];
   return patterns.flatMap((pattern) =>
     [...source.matchAll(pattern)].map((match) => match[1] ?? ""),
@@ -110,19 +119,46 @@ describe("the files of @mapcairn/sdk/browser", () => {
   it("load the worker's text from a chunk of its own beside the module, never from the first load", () => {
     const [chunk] = workerChunk();
     const [shared = ""] = sharedChunk();
-    expect(read(shared)).toContain(`import("./${chunk}")`);
+    expect(importsLazily(read(shared), chunk)).toBe(true);
     expect(read(shared)).not.toContain("maplibre-gl-worker");
     expect(read("browser.js")).not.toContain("import(");
   });
 
   it("make the element's file a call of the module's own function, so a page that loads the tag loads the module once", () => {
     const [shared = ""] = sharedChunk();
-    expect(read("browser-element.js")).toContain(`from "./${shared}"`);
+    expect(read("browser-element.js")).toMatch(
+      new RegExp(`from\\s*"\\./${shared}"`),
+    );
     expect(read("browser-element.js").length).toBeLessThan(200);
-    expect(read("browser.js")).toContain(`from "./${shared}"`);
+    expect(read("browser.js")).toMatch(new RegExp(`from\\s*"\\./${shared}"`));
     expect(read("browser.js")).toMatch(
       /\bdefineMapElement\b|\bt as defineMapElement\b/,
     );
+  });
+
+  // Vite's library mode keeps the whitespace of an ES output unless the
+  // bundler is told to write it minified.
+  it("are minified: no line of code is indented, and the pure-call annotations that let a bundler drop unused code stay", () => {
+    const indentedLines = (file: string) =>
+      read(file)
+        .split("\n")
+        .filter((line) => /^[ \t]/.test(line));
+    for (const file of scripts()) {
+      expect(
+        indentedLines(file).filter((line) => line.startsWith("\t")),
+        `${file} has tab-indented lines`,
+      ).toEqual([]);
+    }
+    // What is left indented is the text of template literals (the markup of the
+    // interface's templates, a few engine messages), not code.
+    for (const file of [...sharedChunk(), ...engineChunk()]) {
+      expect(
+        indentedLines(file).length,
+        `${file} has indented lines`,
+      ).toBeLessThan(MAX_INDENTED_TEXT_LINES);
+    }
+    const annotated = sharedChunk().map(read).join("");
+    expect(annotated).toMatch(/\/\*[#@]__PURE__\*\/|\/\* @__PURE__ \*\//);
   });
 
   it("have process.env.NODE_ENV replaced", () => {
@@ -135,7 +171,7 @@ describe("the files of @mapcairn/sdk/browser", () => {
     const [chunk] = engineChunk();
     const [shared = ""] = sharedChunk();
     const source = read(shared);
-    expect(source).toContain(`import("./${chunk}")`);
+    expect(importsLazily(source, chunk)).toBe(true);
     expect(source).not.toMatch(/__vitePreload|vite\/preload-helper/);
     expect(source).not.toMatch(new RegExp(`from\\s*"\\./${chunk}"`));
   });
