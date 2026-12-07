@@ -231,16 +231,20 @@ export const AFRIKAANS: LanguagePack = {
       "Toer oorgeslaan. Hulp, in Instellings, kan dit weer begin.",
     "announce.timeMoved": "Tyd geskuif na {time}, die naaste beskikbare.",
     // Drawing
-    "draw.hint.point": "Tik op die kaart om 'n punt te plaas.",
-    "draw.hint.line": "Tik op die kaart om punte by te voeg.",
-    "draw.hint.polygon": "Tik op die kaart om hoeke by te voeg.",
-    "draw.hint.circle": "Tik op die middelpunt, dan op 'n punt op die rand.",
+    "draw.hint.point":
+      "Tik op die kaart om 'n punt te plaas, of gebruik Plaas punt.",
+    "draw.hint.line":
+      "Tik op die kaart om punte by te voeg, of gebruik Plaas punt.",
+    "draw.hint.polygon":
+      "Tik op die kaart om hoeke by te voeg, of gebruik Plaas punt.",
+    "draw.hint.circle":
+      "Tik op die middelpunt, dan op 'n punt op die rand, of gebruik Plaas punt.",
     "draw.issue.too-few-vertices":
       "Nog nie genoeg punte nie: 'n lyn het twee nodig, 'n oppervlakte drie.",
     "draw.issue.self-intersecting":
       "Die kante kruis. Skuif 'n punt om dit reg te maak.",
     "draw.issue.degenerate":
-      "Dit het geen grootte nie. Kies 'n plek verder van die ander af.",
+      "Dit sal geen grootte hê nie. Kies 'n plek verder van die ander af.",
     "draw.issue.radius-missing":
       "Tik op 'n tweede punt om die sirkel se radius te stel.",
     "draw.issue.radius-too-large":
@@ -380,7 +384,7 @@ export const AFRIKAANS: LanguagePack = {
     "panels.shapes.downloadWkt": "Laai WKT af",
     "panels.shapes.copyLink": "Kopieer skakel met vorms",
     "panels.shapes.storageNote":
-      "Vorms bly in hierdie blaaier en word nie gestoor nie. Niks word opgelaai nie. 'n Gedeelde skakel hou die vorms, so enigiemand met die skakel kan hulle sien.",
+      "Vorms bly in hierdie blaaier en word nie gestoor nie. Niks word opgelaai nie. 'n Gedeelde skakel hou die vorms in sy adres, so enigiemand met die skakel kan hulle sien.",
     "panels.shapes.storageNoteWithoutLink":
       "Vorms bly in hierdie blaaier en word nie gestoor nie. Niks word opgelaai nie.",
     "panels.help.title": "Hulp",
@@ -540,7 +544,8 @@ export const AFRIKAANS: LanguagePack = {
     "tools.draw.redo": "Herdoen",
     "tools.draw.shapesAndExport": "Vorms en uitvoer",
     "tools.draw.finish": "Voltooi",
-    "tools.draw.selectedHint": "Sleep 'n punt, of gebruik die pyltjiesleutels.",
+    "tools.draw.selectedHint":
+      "Sleep 'n punt, of gebruik die pyltjiesleutels. Esc gaan een stap terug.",
     "tools.draw.status.empty": "Nog niks geteken nie",
     "tools.draw.status.drawing": "{label}, {count} punt|{label}, {count} punte",
     "tools.draw.status.shapes": "{count} vorm|{count} vorms",
@@ -621,7 +626,8 @@ export const AFRIKAANS: LanguagePack = {
     "tools.directions.travelMode": "Reiswyse",
     "tools.directions.getRoute": "Kry roete",
     "tools.directions.cancel": "Kanselleer",
-    "tools.directions.needTwo": "Voeg twee stoppe by om 'n roete te kry.",
+    "tools.directions.needTwo":
+      "Voeg ten minste twee stoppe by om 'n roete te kry.",
     "tools.directions.searchHeading": "Vind 'n stop",
     "tools.directions.searchForm": "Soek 'n stop",
     "tools.directions.searchInput": "Soek plekke om as stop by te voeg",

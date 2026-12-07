@@ -214,15 +214,16 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Tour skipped. Help, in Settings, can start it again.",
   "announce.timeMoved": "Time moved to {time}, the nearest available.",
   // Drawing
-  "draw.hint.point": "Tap the map to place a point.",
-  "draw.hint.line": "Tap the map to add points.",
-  "draw.hint.polygon": "Tap the map to add corners.",
-  "draw.hint.circle": "Tap the centre, then a point on the edge.",
+  "draw.hint.point": "Tap the map to place a point, or use Add point.",
+  "draw.hint.line": "Tap the map to add points, or use Add point.",
+  "draw.hint.polygon": "Tap the map to add corners, or use Add point.",
+  "draw.hint.circle":
+    "Tap the centre, then a point on the edge, or use Add point.",
   "draw.issue.too-few-vertices":
     "Not enough points: a line needs two, an area three.",
   "draw.issue.self-intersecting": "The edges cross. Move a point to fix it.",
   "draw.issue.degenerate":
-    "That has no size. Choose a place further from the others.",
+    "That would have no size. Choose a place further from the others.",
   "draw.issue.radius-missing": "Tap a second point to set the circle's radius.",
   "draw.issue.radius-too-large":
     "The radius is too large. The most is 10,000 km.",
@@ -357,7 +358,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.shapes.downloadWkt": "Download WKT",
   "panels.shapes.copyLink": "Copy link with shapes",
   "panels.shapes.storageNote":
-    "Shapes stay in this browser and are not saved. Nothing is uploaded. A shared link holds the shapes, so anyone with it can see them.",
+    "Shapes stay in this browser and are not saved. Nothing is uploaded. A shared link holds the shapes in its address, so anyone with it can see them.",
   "panels.shapes.storageNoteWithoutLink":
     "Shapes stay in this browser and are not saved. Nothing is uploaded.",
   "panels.help.title": "Help",
@@ -513,7 +514,8 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.redo": "Redo",
   "tools.draw.shapesAndExport": "Shapes and export",
   "tools.draw.finish": "Finish",
-  "tools.draw.selectedHint": "Drag a point, or use the arrow keys.",
+  "tools.draw.selectedHint":
+    "Drag a point, or use the arrow keys. Esc steps back.",
   "tools.draw.status.empty": "Nothing drawn yet",
   "tools.draw.status.drawing": "{label}, {count} point|{label}, {count} points",
   "tools.draw.status.shapes": "{count} shape|{count} shapes",
@@ -594,7 +596,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.travelMode": "Travel mode",
   "tools.directions.getRoute": "Get route",
   "tools.directions.cancel": "Cancel",
-  "tools.directions.needTwo": "Add two stops to get a route.",
+  "tools.directions.needTwo": "Add at least two stops to get a route.",
   "tools.directions.searchHeading": "Find a stop",
   "tools.directions.searchForm": "Search for a stop",
   "tools.directions.searchInput": "Search places to add as a stop",
@@ -805,7 +807,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "keyHelp.map.panFurther": "Pan further",
   "keyHelp.map.rotate": "Rotate",
   "keyHelp.map.zoom": "Zoom in or out",
-  "keyHelp.map.north": "Face north",
+  "keyHelp.map.north": "Reset north",
   "keyHelp.map.pin": "Drop a pin at the centre",
   "keyHelp.map.identify": "Show what is at the centre",
   "keyHelp.map.escape": "Close the panel",
