@@ -4,6 +4,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import {
+  BUILD_SCRIPTS,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/buildInputs.mjs";
 
 const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -222,6 +226,12 @@ describe("the SDK packages job in sdk-packages.yml", () => {
       ".github/workflows/sdk-packages.yml",
     ])("runs for a change to %s", (file) => {
       expect(filter.test(file)).toBe(true);
+    });
+
+    it("runs for a change to any script a package build runs", () => {
+      for (const buildScript of BUILD_SCRIPTS as string[]) {
+        expect(filter.test(buildScript), buildScript).toBe(true);
+      }
     });
 
     it.each([
