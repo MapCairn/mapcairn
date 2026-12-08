@@ -44,7 +44,7 @@ A Vite app takes the URL from the bundler's own worker import, and another bundl
 - `@mapcairn/adapter-maplibre/styles.css` hides the engine's own controls, sets its type and background from the design tokens and lets the engine's cursors inherit the map's. Every rule starts from the `data-map-host` attribute that the `<mapcairn-map>` element puts on its map region, so it only styles a map that the element hosts. Import it once, beside the tokens and the styles of `@mapcairn/map`.
 - `TILE_LAYER_SLOW_MS` is how long a tile layer may load before the adapter reports it slow. A browser test that steps a clock past it imports it from here.
 
-The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported.
+The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. That holds for every 1.x release ([supported versions](https://docs.mapcairn.com/guides/supported-versions/)).
 
 The five MapCairn packages share one version, and this package takes `@mapcairn/core` and `@mapcairn/theme` as exact peers, so you list them yourself and keep every `@mapcairn/*` package you list at one version. If you list `@mapcairn/core` at another version, the npm install fails with `ERESOLVE`, and pnpm shares one copy and warns. With two copies, which a package manager that ignores peers can leave you with, errors from one copy fail an `instanceof` check against the other (`MapEngineError`, `LayerError`, `SearchError`), and the `Fake*` classes of the two copies do not mix. `npm ls @mapcairn/core` shows one version when all is well.
 

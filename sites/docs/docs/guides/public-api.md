@@ -34,6 +34,8 @@ The public API is more than the TypeScript exports. A change that makes any item
 
 The custom property names in `tokens.css` (such as `--rogqo0r`) are hashed at build time and may change in any release, so do not write a stylesheet against them. Theming goes through a generated stylesheet instead. For the same reason, do not write a stylesheet or a test against the `data-*` attributes until they are decided.
 
+What an app can rely on for Node, browsers, the module format and the `maplibre-gl` peer range across 1.x is in [Supported versions](supported-versions.md#the-promise-for-1x).
+
 ## The umbrella package
 
 `@mapcairn/sdk` re-exports the other four packages, so an app installs one name and imports from one place. Its entry points are:

@@ -15,7 +15,7 @@ pnpm add @mapcairn/sdk maplibre-gl
 yarn add @mapcairn/sdk maplibre-gl
 ```
 
-The package has no React dependency. `maplibre-gl` (`^6.18.0`) is a required peer, because the adapter at the subpath needs it: npm and recent pnpm install it for you, and strict pnpm and Yarn ask you to list it, so the install line does. The root of the package never imports the engine, so an app that does not import the subpath has none in its page or its server bundle. The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. `vitest` is an optional peer, needed only for `@mapcairn/sdk/core/contracts`. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists the MapLibre, browser and package manager versions that are tested.
+The package has no React dependency. `maplibre-gl` (`^6.18.0`) is a required peer, because the adapter at the subpath needs it: npm and recent pnpm install it for you, and strict pnpm and Yarn ask you to list it, so the install line does. The root of the package never imports the engine, so an app that does not import the subpath has none in its page or its server bundle. The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. `vitest` is an optional peer, needed only for `@mapcairn/sdk/core/contracts`. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists the MapLibre, browser, Node and package manager versions that are tested, and what is promised for every 1.x release.
 
 ## Usage
 

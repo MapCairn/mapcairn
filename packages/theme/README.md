@@ -17,7 +17,7 @@ pnpm add @mapcairn/theme
 yarn add @mapcairn/theme
 ```
 
-The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported.
+The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. That holds for every 1.x release ([supported versions](https://docs.mapcairn.com/guides/supported-versions/)).
 
 ## Usage
 
