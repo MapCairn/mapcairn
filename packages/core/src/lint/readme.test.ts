@@ -425,7 +425,7 @@ describe("README.md", () => {
     expect(install).toBeLessThan(screenshot);
     const beside = README.slice(install, screenshot);
     for (const requirement of [
-      "`maplibre-gl` 6.18 or later",
+      "`maplibre-gl` 6.21 or later",
       "Vite",
       "`bundler`, `node16` or `nodenext`",
       "(#embed-a-map)",
@@ -439,7 +439,7 @@ describe("README.md", () => {
       readFileSync(path.join(REPO, "packages/sdk/package.json"), "utf8"),
     ) as { readonly peerDependencies: Record<string, string> };
     expect(manifest.peerDependencies).not.toHaveProperty("react");
-    expect(manifest.peerDependencies["maplibre-gl"]).toBe("^6.18.0");
+    expect(manifest.peerDependencies["maplibre-gl"]).toBe("^6.21.0");
   });
 
   it("calls the repository checkout steps what they are, not a quick start", () => {

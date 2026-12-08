@@ -111,7 +111,7 @@
               "It adds the SDK and its one peer. Needs "
               <code class="ProductPage_code">
                 "maplibre-gl"
-              " 6.18 or later and a bundler that handles CSS imports (tried with Vite)."
+              " 6.21 or later and a bundler that handles CSS imports (tried with Vite)."
           <div class="ProductPage_quietLinks">
             <a class="ProductPage_link ProductPage_tertiaryLink" data-testid="action-github" href="https://github.com/MapCairn/mapcairn">
               "View on GitHub"

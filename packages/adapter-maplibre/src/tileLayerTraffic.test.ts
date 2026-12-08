@@ -21,23 +21,14 @@ describe("TileLayerTraffic", () => {
   });
 
   it("counts only the sources it was told about", () => {
-    const { traffic } = setUp();
+    const { reports, traffic } = setUp();
     expect(traffic.has("src")).toBe(true);
     expect(traffic.has("other")).toBe(false);
     expect(traffic.has(undefined)).toBe(false);
-    expect(traffic.recordRequested("other")).toBe(false);
-    expect(traffic.recordRequested(undefined)).toBe(false);
-    expect(traffic.hasOutstandingTile()).toBe(false);
-  });
-
-  it("holds a tile outstanding until it loads or is given up on", () => {
-    const { traffic } = setUp();
-    traffic.recordRequested("src");
-    traffic.recordRequested("src");
-    expect(traffic.hasOutstandingTile()).toBe(true);
-    traffic.recordAborted("src");
-    traffic.recordLoaded("src");
-    expect(traffic.hasOutstandingTile()).toBe(false);
+    traffic.recordRequested("other");
+    traffic.recordRequested(undefined);
+    vi.advanceTimersByTime(SLOW_MS);
+    expect(reports.slow).not.toHaveBeenCalled();
   });
 
   it("reports slow once, when a tile is still outstanding after the wait", () => {

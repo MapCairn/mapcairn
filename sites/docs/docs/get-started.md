@@ -18,7 +18,7 @@ The code on this page is compiled in CI against the built packages. It uses [`de
 
 ## Before you start
 
-You need Node 24 or newer, npm 11 or newer and a browser. The SDK needs `maplibre-gl` 6.18 or later, an ESM bundler that handles CSS imports (tested with Vite) and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`. It has no React dependency.
+You need Node 24 or newer, npm 11 or newer and a browser. The SDK needs `maplibre-gl` 6.21 or later, an ESM bundler that handles CSS imports (tested with Vite) and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`. It has no React dependency.
 
 ## Install
 

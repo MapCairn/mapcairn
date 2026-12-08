@@ -43,14 +43,6 @@ function rotate(point: PixelPoint, degrees: number): PixelPoint {
   };
 }
 
-/** A test-only stand-in for `maplibre-gl`'s `LngLat`. */
-export class FakeLngLat {
-  constructor(
-    readonly lng: number,
-    readonly lat: number,
-  ) {}
-}
-
 /**
  * A test-only stand-in for `maplibre-gl`'s `GPUInitializationError`, which
  * the `Map` constructor throws when it cannot create a WebGL2 context.
@@ -77,12 +69,6 @@ export class FakeMapLibreMap {
   static autoLoad = false;
   /** With `autoLoad`, the next map built loads but never reports `idle`, as when its tiles never arrive. Then cleared. */
   static holdIdle = false;
-  /**
-   * With `autoLoad`, the next map built reports `idle` only after it is asked
-   * to repaint, as a map over tiles that all 404 does: no event asks for a
-   * frame, so nothing else wakes it. Then cleared.
-   */
-  static settleOnRepaint = false;
   /** When true, a box cannot be fitted: `cameraForBounds` answers undefined and `fitBounds` does nothing. */
   static unfittableBounds = false;
   /** The ids of the loaded style's own sources, which each new map starts with in `styleSources`. */
@@ -100,7 +86,6 @@ export class FakeMapLibreMap {
     FakeMapLibreMap.nextConstructError = undefined;
     FakeMapLibreMap.autoLoad = false;
     FakeMapLibreMap.holdIdle = false;
-    FakeMapLibreMap.settleOnRepaint = false;
     FakeMapLibreMap.unfittableBounds = false;
     FakeMapLibreMap.styleSourceIds = [];
     FakeMapLibreMap.nextStyleError = undefined;
@@ -147,8 +132,6 @@ export class FakeMapLibreMap {
   basemapLayers: Record<string, unknown>[] = [];
   /** When true, `triggerRepaint` is followed by a `render` event, as a visible map does. */
   rendersOnRepaint = true;
-  /** True while the map waits for a repaint before it reports `idle`. */
-  idleOnRepaint = false;
 
   constructor(options: Record<string, unknown>) {
     const error = FakeMapLibreMap.nextConstructError;
@@ -202,11 +185,8 @@ export class FakeMapLibreMap {
       );
     }
     if (FakeMapLibreMap.autoLoad) {
-      const idles =
-        !FakeMapLibreMap.holdIdle && !FakeMapLibreMap.settleOnRepaint;
-      this.idleOnRepaint = FakeMapLibreMap.settleOnRepaint;
+      const idles = !FakeMapLibreMap.holdIdle;
       FakeMapLibreMap.holdIdle = false;
-      FakeMapLibreMap.settleOnRepaint = false;
       queueMicrotask(() => {
         this.fire("style.load");
         this.fire("load");
@@ -557,7 +537,7 @@ export class FakeMapLibreMap {
   /** What the style (or `setProjection`) last asked for. A test sets it to stand in for a style's own `projection`. */
   projection: { type: string } = { type: "mercator" };
   /**
-   * The camera as MapLibre 6.19 keeps it for the horizon test: on a globe, the
+   * The camera as MapLibre keeps it for the horizon test: on a globe, the
    * plane that clips the far side, which is every place over a quarter of the
    * way round from the centre. A flat map has no plane.
    */
@@ -644,14 +624,21 @@ export class FakeMapLibreMap {
       getNorth: () => Math.max(...lats),
     };
   }
+  /**
+   * A tile of `sourceId` that the provider has none of, as maplibre-gl 6.21
+   * reports a 404: the source counts the tile as in, a `sourcedata` event
+   * carries the errored tile (no `error` event), and the map goes idle once
+   * no source has tiles left to load.
+   */
+  notFound(sourceId: string): void {
+    this.unloadedSources.delete(sourceId);
+    this.fire("sourcedata", { sourceId, tile: { state: "errored" } });
+    if (this.unloadedSources.size === 0) {
+      this.fire("idle");
+    }
+  }
   triggerRepaint(): void {
     this.record("triggerRepaint", []);
-    if (this.idleOnRepaint) {
-      this.idleOnRepaint = false;
-      queueMicrotask(() => {
-        this.fire("idle");
-      });
-    }
     if (this.rendersOnRepaint) {
       queueMicrotask(() => {
         this.fire("render");

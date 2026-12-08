@@ -10,7 +10,6 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   canvasStub,
-  FakeLngLat,
   FakeMapLibreMap,
   TEST_ADAPTER_OPTIONS,
 } from "./maplibreTestEngine";
@@ -22,7 +21,6 @@ vi.mock("maplibre-gl", async () => ({
   Map: (await import("./maplibreTestEngine")).FakeMapLibreMap,
   GPUInitializationError: (await import("./maplibreTestEngine"))
     .FakeGPUInitializationError,
-  LngLat: FakeLngLat,
   setWorkerUrl: vi.fn(),
 }));
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));

@@ -18,13 +18,6 @@ function planeFacing(
   ];
 }
 
-const NEVER_USED = class {
-  constructor(
-    readonly lng: number,
-    readonly lat: number,
-  ) {}
-};
-
 describe("isBeyondHorizon", () => {
   describe("on an engine that keeps the camera's projection (6.19 and later)", () => {
     const perspective = (lng: number, lat: number) => ({
@@ -34,18 +27,10 @@ describe("isBeyondHorizon", () => {
 
     it("hides a place on the far side of the planet and shows the near side", () => {
       const camera: HorizonCamera = { projectedCamera: perspective(10, 20) };
-      expect(isBeyondHorizon(camera, { lng: 10, lat: 20 }, NEVER_USED)).toBe(
-        false,
-      );
-      expect(isBeyondHorizon(camera, { lng: 190, lat: -20 }, NEVER_USED)).toBe(
-        true,
-      );
-      expect(isBeyondHorizon(camera, { lng: 40, lat: 20 }, NEVER_USED)).toBe(
-        false,
-      );
-      expect(isBeyondHorizon(camera, { lng: 120, lat: 20 }, NEVER_USED)).toBe(
-        true,
-      );
+      expect(isBeyondHorizon(camera, { lng: 10, lat: 20 })).toBe(false);
+      expect(isBeyondHorizon(camera, { lng: 190, lat: -20 })).toBe(true);
+      expect(isBeyondHorizon(camera, { lng: 40, lat: 20 })).toBe(false);
+      expect(isBeyondHorizon(camera, { lng: 120, lat: 20 })).toBe(true);
     });
 
     it("uses the vertical perspective of a globe that is still drawing as one", () => {
@@ -56,12 +41,8 @@ describe("isBeyondHorizon", () => {
           verticalPerspective: perspective(0, 0),
         },
       };
-      expect(isBeyondHorizon(camera, { lng: 180, lat: 0 }, NEVER_USED)).toBe(
-        true,
-      );
-      expect(isBeyondHorizon(camera, { lng: 0, lat: 0 }, NEVER_USED)).toBe(
-        false,
-      );
+      expect(isBeyondHorizon(camera, { lng: 180, lat: 0 })).toBe(true);
+      expect(isBeyondHorizon(camera, { lng: 0, lat: 0 })).toBe(false);
     });
 
     it("hides nothing once the globe has turned into mercator, or on a flat map", () => {
@@ -75,34 +56,12 @@ describe("isBeyondHorizon", () => {
       const flat: HorizonCamera = {
         projectedCamera: { projection: "mercator" },
       };
-      expect(isBeyondHorizon(turned, { lng: 180, lat: 0 }, NEVER_USED)).toBe(
-        false,
-      );
-      expect(isBeyondHorizon(flat, { lng: 180, lat: 0 }, NEVER_USED)).toBe(
-        false,
-      );
+      expect(isBeyondHorizon(turned, { lng: 180, lat: 0 })).toBe(false);
+      expect(isBeyondHorizon(flat, { lng: 180, lat: 0 })).toBe(false);
     });
   });
 
-  describe("on an engine that keeps a transform (6.18)", () => {
-    it("asks the transform with the engine's own LngLat", () => {
-      const asked: unknown[] = [];
-      const camera: HorizonCamera = {
-        transform: {
-          isLocationOccluded: (lngLat) => {
-            asked.push(lngLat);
-            return true;
-          },
-        },
-      };
-      expect(isBeyondHorizon(camera, { lng: 5, lat: 6 }, NEVER_USED)).toBe(
-        true,
-      );
-      expect(asked).toEqual([new NEVER_USED(5, 6)]);
-    });
-  });
-
-  it("hides nothing when the engine offers neither, so a marker is never lost to an engine change", () => {
-    expect(isBeyondHorizon({}, { lng: 180, lat: 0 }, NEVER_USED)).toBe(false);
+  it("hides nothing when the engine offers no projected camera, so a marker is never lost to an engine change", () => {
+    expect(isBeyondHorizon({}, { lng: 180, lat: 0 })).toBe(false);
   });
 });

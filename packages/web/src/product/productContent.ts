@@ -281,7 +281,7 @@ export const INSTALL_OPTIONS: readonly InstallOption[] = [
 export const INSTALL_REQUIREMENTS: Line = [
   "It adds the SDK and its one peer. Needs ",
   { code: "maplibre-gl" },
-  " 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
+  " 6.21 or later and a bundler that handles CSS imports (tried with Vite).",
 ];
 
 /** The accessible name of the region that holds one manager's command. */

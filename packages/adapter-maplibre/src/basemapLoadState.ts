@@ -9,8 +9,8 @@ import { ownSourceIds } from "./basemapTiles";
  * @remarks Data layer sources are never counted: a tile of one that never
  *   answers keeps the engine from going idle, and must not hold the map's busy
  *   state. Whether each source is in is asked of the engine
- *   (`isSourceLoaded`), not inferred from events, because a tile the provider
- *   answers with a 404 fires none.
+ *   (`isSourceLoaded`), not inferred from events, so a tile that failed counts as
+ *   in as the engine counts it.
  */
 export class BasemapLoadState {
   /** Whether the style, or the style of a requested basemap still arriving, is loading. */
@@ -49,7 +49,7 @@ export class BasemapLoadState {
     this.sourceIds ??= ownSourceIds(map);
   }
 
-  /** Asked of the engine each time, so an event that never comes (a 404) cannot leave it waiting. */
+  /** Asked of the engine each time, not inferred from the events seen. */
   isIn(map: MapLibreMap | undefined): boolean {
     const ids = this.sourceIds;
     if (this.styleLoading || !map || !ids) {

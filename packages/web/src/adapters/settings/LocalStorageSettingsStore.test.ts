@@ -3,6 +3,7 @@
 import {
   LANGUAGE_STORAGE_KEY,
   PROJECTION_STORAGE_KEY,
+  type Settings,
   THEME_STORAGE_KEY,
 } from "@mapcairn/core";
 import { runSettingsStoreContract } from "@mapcairn/core/contracts";
@@ -257,6 +258,27 @@ describe("LocalStorageSettingsStore", () => {
     expect(values.get("mapcairn:tourSeen")).toBe("1");
   });
 
+  it("starts, and keeps the stored settings, when a tour answer cannot be deleted", () => {
+    const storage = new FakeStorage();
+    storage.put("mapcairn:tourSeen", "1");
+    storage.put("mapcairn:units", '"imperial"');
+    const { removeItem } = storage;
+    storage.removeItem = (key: string) => {
+      if (key === "mapcairn:tourSeen") {
+        throw new DOMException("blocked", "SecurityError");
+      }
+      removeItem.call(storage, key);
+    };
+    let store: LocalStorageSettingsStore | undefined;
+    expect(() => {
+      store = new LocalStorageSettingsStore({
+        getStorage: () => storage,
+        events: undefined,
+      });
+    }).not.toThrow();
+    expect(store?.get().units).toBe("imperial");
+  });
+
   it("replaces unparseable and wrongly shaped JSON with the defaults", () => {
     for (const lastView of [
       "{not json",
@@ -357,6 +379,143 @@ describe("LocalStorageSettingsStore", () => {
     store.set({ theme: "light" });
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
     localStorage.clear();
+  });
+
+  /**
+   * The stored values are public API (`public-api.md`, "Stored settings"): these
+   * literals are the formats an earlier 1.x release wrote, and must keep
+   * reading as the same choice.
+   */
+  describe("stored values", () => {
+    // Do not edit an existing row: each is a format a released version wrote.
+    // A format change adds a reader for the old value and keeps its row.
+    const WRITTEN_BY_AN_EARLIER_RELEASE: ReadonlyArray<
+      readonly [keyof Settings, string, string, unknown]
+    > = [
+      ["lastView", "mapcairn:lastView", JSON.stringify(VIEW), VIEW],
+      ["language", "mapcairn:language", '"af"', "af"],
+      ["theme", THEME_STORAGE_KEY, "system", "system"],
+      ["theme", THEME_STORAGE_KEY, "light", "light"],
+      ["theme", THEME_STORAGE_KEY, "dark", "dark"],
+      ["units", "mapcairn:units", '"metric"', "metric"],
+      ["units", "mapcairn:units", '"imperial"', "imperial"],
+      ["zoomButtons", "mapcairn:zoomButtons", "true", true],
+      ["zoomButtons", "mapcairn:zoomButtons", "false", false],
+      ["zoomButtons", "mapcairn:zoomButtons", "null", null],
+      ["projection", "mapcairn:projection", '"flat"', "flat"],
+      ["projection", "mapcairn:projection", '"globe"', "globe"],
+      ["basemapId", "mapcairn:basemapId", '"positron"', "positron"],
+      ["basemapId", "mapcairn:basemapId", "null", null],
+      ["language", "mapcairn:language", '"en-GB"', "en-GB"],
+      ["language", "mapcairn:language", "null", null],
+    ];
+
+    it.each(WRITTEN_BY_AN_EARLIER_RELEASE)(
+      "reads %s from %s = %s as %j",
+      (name, key, raw, expected) => {
+        const { store } = setup({ [key]: raw });
+        expect(store.get()[name]).toEqual(expected);
+      },
+    );
+
+    it("reads a saved view with any bearing, the zoom and coordinate limits, and extra fields", () => {
+      const raw = JSON.stringify({
+        center: { lat: -90, lng: 180 },
+        zoom: 24,
+        bearing: -270.5,
+        pitch: 45,
+      });
+      expect(setup({ "mapcairn:lastView": raw }).store.get().lastView).toEqual({
+        center: { lat: -90, lng: 180 },
+        zoom: 24,
+        bearing: -270.5,
+      });
+    });
+
+    it("reads back what it wrote, through a new store over the same storage", () => {
+      const { store, storage } = setup();
+      const written = {
+        theme: "dark",
+        units: "imperial",
+        zoomButtons: false,
+        projection: "globe",
+        basemapId: "osm",
+        lastView: VIEW,
+        language: "af",
+      } as const;
+      store.set(written);
+      const later = new LocalStorageSettingsStore({
+        getStorage: () => storage,
+        events: undefined,
+      });
+      expect(later.get()).toEqual(written);
+    });
+
+    it("falls back to the default for each value that is no longer valid, and never throws", () => {
+      const unknown: ReadonlyArray<readonly [string, string[]]> = [
+        [THEME_STORAGE_KEY, ["purple", "Dark", '"dark"', "", "null", "{}"]],
+        [
+          "mapcairn:lastView",
+          [
+            "[]",
+            '{"center":"here","zoom":3,"bearing":0}',
+            '{"center":[1,2],"zoom":3,"bearing":0}',
+            '{"center":{"lat":"1","lng":0},"zoom":3,"bearing":0}',
+            '{"center":{"lat":0,"lng":"1"},"zoom":3,"bearing":0}',
+            '{"center":{"lat":0,"lng":181},"zoom":3,"bearing":0}',
+            '{"center":{"lat":0,"lng":0},"zoom":-1,"bearing":0}',
+            '{"center":{"lat":0,"lng":0},"bearing":0}',
+            '{"center":{"lat":0,"lng":0},"zoom":3}',
+          ],
+        ],
+        ["mapcairn:units", ['"nautical"', '"Imperial"', "1", "null", "{"]],
+        ["mapcairn:zoomButtons", ['"true"', "1", "0", "[]", "{"]],
+        ["mapcairn:projection", ['"cube"', '"Globe"', "true", "null", "{"]],
+        ["mapcairn:basemapId", ["42", "true", '""', '"a/b"', "{", "[]"]],
+        ["mapcairn:language", ["42", '"en_GB"', "[]", "{"]],
+      ];
+      for (const [key, values] of unknown) {
+        for (const raw of values) {
+          expect(() => setup({ [key]: raw })).not.toThrow();
+          const defaults = setup().store.get();
+          expect(setup({ [key]: raw }).store.get()).toEqual(defaults);
+        }
+      }
+    });
+
+    it("keeps the other six settings when any one stored value is invalid", () => {
+      const valid: Settings = {
+        theme: "dark",
+        units: "imperial",
+        zoomButtons: false,
+        projection: "globe",
+        basemapId: "osm",
+        lastView: VIEW,
+        language: "af",
+      };
+      const seed: Record<keyof Settings, [string, string]> = {
+        theme: [THEME_STORAGE_KEY, "dark"],
+        units: ["mapcairn:units", '"imperial"'],
+        zoomButtons: ["mapcairn:zoomButtons", "false"],
+        projection: ["mapcairn:projection", '"globe"'],
+        basemapId: ["mapcairn:basemapId", '"osm"'],
+        lastView: ["mapcairn:lastView", JSON.stringify(VIEW)],
+        language: ["mapcairn:language", '"af"'],
+      };
+      const names = Object.keys(seed) as Array<keyof Settings>;
+      expect(
+        setup(Object.fromEntries(Object.values(seed))).store.get(),
+      ).toEqual(valid);
+      for (const corrupted of names) {
+        const stored = Object.fromEntries(
+          names.map((name) => [
+            ...(name === corrupted ? [seed[name][0], "{not json"] : seed[name]),
+          ]),
+        );
+        const { [corrupted]: _ignored, ...others } = valid;
+        expect(setup(stored).store.get()).toMatchObject(others);
+      }
+    });
   });
 
   describe("other tabs", () => {

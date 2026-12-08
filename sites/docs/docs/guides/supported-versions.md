@@ -2,24 +2,24 @@
 
 title: Supported versions
 sidebar_label: Supported versions
-description: The browsers, Node, MapLibre and package managers the SDK supports, and which of them a test covers.
+description: The browsers, Node, MapLibre and package managers the SDK supports, what is promised for every 1.x release, and which of them a test covers.
 ---
 
 # Supported versions
 
-One page for what the SDK is built and tested against. A version outside the table may work, but nothing here proves it.
+One page for what the SDK is built and tested against, and for what stays true across 1.x releases. A version outside the tables may work, but nothing here proves it.
 
 ## What an app needs
 
 | Part             | Supported                                                                                                                  |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| MapLibre GL JS   | `maplibre-gl` `^6.18.0`, a required peer of `@mapcairn/sdk` and `@mapcairn/adapter-maplibre`                               |
+| MapLibre GL JS   | `maplibre-gl` `^6.21.0`, a required peer of `@mapcairn/sdk` and `@mapcairn/adapter-maplibre`                               |
 | Module format    | ESM only, with no CommonJS build                                                                                           |
 | TypeScript       | A `moduleResolution` of `bundler`, `node16` or `nodenext`; `node10` is not supported                                       |
 | Bundler          | Vite, with plain Vite and no vanilla-extract plugin; any bundler that handles a CSS import should work, none else is tried |
 | Package managers | npm, pnpm (strict peers), Yarn and Bun; the consumer check installs the packed packages with each of them                  |
 
-The SDK packages declare no Node range (`engines`). The consumer check runs on the Node the repository uses, and a server-rendered host renders on whichever Node it runs.
+The SDK packages declare no Node range (`engines`), so an install never fails on the Node version. The consumer check runs on the Node the repository uses, and a server-rendered host renders on whichever Node it runs. [The promise for 1.x](#the-promise-for-1x) says which Node lines are supported.
 
 ## What the repository needs
 
@@ -33,12 +33,38 @@ The browser tests of the reference site run in these projects:
 - WebKit on an iPhone 15 profile, for the specs that cover the map's start-up, the basemap, the keyboard, the sheet and the app shell.
 - A right-to-left layout and an Afrikaans one, in Chromium.
 
-Firefox is not tested and not a supported target. The consumer check draws the README's quickstart in Chromium only.
+Firefox is not tested by a required check and not a supported target. The consumer check draws the README's quickstart in Chromium only, and draws the browser route's example page in Firefox only where Firefox is installed.
+
+## The promise for 1.x
+
+This is what an app can rely on across every 1.x release. It promises only what a required check runs; the rest is best effort, which is expected to work and carries no promise, so nothing in it can be a breaking change. Before 1.0.0 none of it is promised: a minor release may change any of it, as [the public API](public-api.md) says.
+
+**Node.** An app needs Node only to build with a bundler or to render the element on a server; in the browser the SDK needs none.
+
+- Promised: Node 24, the line in `.node-version` and the root `engines` (`>=24`), which is the only one the checks run.
+- Best effort: later even-numbered LTS lines are expected to work. A line becomes promised once CI runs it.
+- A promised Node line is dropped only after Node itself has ended its life, in a minor release, and the release notes of the minor before it say so. An app on a line Node no longer maintains already gets no security fixes from Node, so this is not a breaking change.
+- The SDK packages declare no `engines`: the packages run in the browser, so a field would make a strict installer refuse an install for a Node the SDK never runs on. `engines` is a rule for working on the repository.
+
+**Browsers.** The promise is the latest major version of what the browser tests run.
+
+- Promised: Chromium-based browsers (Chrome, and Edge through Chromium) and Safari or WebKit (macOS, and every browser on iOS), at the latest major version, as Playwright ships them in the browser tests.
+- Best effort: an earlier major version of those browsers, and Firefox. Firefox is expected to work but no required check runs it; it becomes promised only when a Firefox project runs in the browser tests ([#1407](https://github.com/MapCairn/mapcairn/issues/1407)).
+- A browser needs WebGL, which the map engine requires; one without it is not supported.
+- What the browser route's `blob:` worker needs from an older Safari is in [Content Security Policy](content-security-policy.md), and is best effort.
+
+**Module format.** Every 1.x release is ESM only, with no CommonJS build and no `main` field. Adding a CommonJS build would not break an app, but removing the ES modules would, so the format does not change before 2.0.0.
+
+**The MapLibre peer range.** The adapter works with the MapLibre versions its range names, so the rule is about what an app must run, not about the SDK's exports.
+
+- Dropping support for a MapLibre major version is a major release.
+- Widening the range to accept a newer MapLibre major version is a minor release, once the adapter's tests pass against it.
+- Raising the lower bound within the same MapLibre major version is a minor release, when a later engine release fixes something the adapter works around or adds something the SDK needs. It changes no exported name. The release notes of the minor before announce it, and the new bound is never a version the MapLibre project no longer supports. Without this, a workaround for an old engine's behaviour could only be removed with a major release.
 
 ## What is tested at the edges
 
 - **No React.** The release's consumer check installs the umbrella alone, builds the README's quickstart with plain Vite and draws it in Chromium, and a test fails when an SDK package lists React in its manifest or imports it in its source.
-- **The stated range and the manifests.** A test fails when the MapLibre range on this page differs from the peer ranges of the SDK packages, or when the Node and Bun ranges differ from the root `engines`.
+- **The stated range and the manifests.** A test fails when the MapLibre range on this page differs from the peer ranges of the SDK packages, or when the Node and pnpm ranges differ from the root `engines`.
 - **Package managers.** The consumer check installs and renders with npm (also with `--legacy-peer-deps`), strict pnpm, Yarn and Bun.
 
 See the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md) for the install line and [Embed a map](./embed-a-map.md) for a whole app.

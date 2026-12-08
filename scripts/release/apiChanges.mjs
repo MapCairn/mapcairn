@@ -327,9 +327,20 @@ function withoutLayout(lines) {
 
 /**
  * Unions whose added members the public API guide says are not breaking: a
- * catalogue without a new message key falls back to English.
+ * catalogue without a new message key falls back to English, and a new layer
+ * definition kind (a layer, a control, a colour, a vector source layer) is a
+ * new way to write a definition that the validator accepts. A host that builds
+ * one of these and switches over it exhaustively is the accepted cost;
+ * removing a member is still flagged. A union written inline in a member line
+ * is not a named union, so a new member there is still flagged.
  */
-const UNIONS_THAT_MAY_GROW = new Set(["MessageKey"]);
+const UNIONS_THAT_MAY_GROW = new Set([
+  "MessageKey",
+  "LayerDefinition",
+  "LayerControlDefinition",
+  "ShapeColour",
+  "VectorSourceLayer",
+]);
 
 /** The header of a type whose implementers a host may write: an interface or an abstract class. */
 const IMPLEMENTED_TYPE =
