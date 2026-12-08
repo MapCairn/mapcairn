@@ -385,7 +385,6 @@ export type MessageKey =
   | "tools.done"
   | "tools.addPointAtCentre"
   | "tools.tryAgain"
-  // Tools: measure
   // Tools: draw
   | "tools.draw.region"
   | "tools.draw.toolbar"
