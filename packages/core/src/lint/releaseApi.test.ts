@@ -210,6 +210,87 @@ describe("diffReports", () => {
     expect(change.detail).toContain('"auto"');
   });
 
+  describe("kinds that may grow", () => {
+    const growable = [
+      ["LayerDefinition", "FeedLayerDefinition | TileLayerDefinition"],
+      [
+        "LayerControlDefinition",
+        "SwitchControlDefinition | DateControlDefinition",
+      ],
+      ["ShapeColour", "ShapeFixedColour | ShapeCategoryColour"],
+      ["VectorSourceLayer", "VectorShapeLayer | VectorHeatmapLayer"],
+    ] as const;
+    const declare = (name: string, members: string) =>
+      `// @public\nexport type ${name} = ${members};`;
+
+    it.each(growable)(
+      "does not call a new %s member breaking",
+      (name, members) => {
+        const [change] = changes(
+          [declare(name, members)],
+          [declare(name, `${members} | NewKindDefinition`)],
+        );
+        expect(change).toMatchObject({
+          kind: "union-member-added",
+          name,
+          likelyBreaking: false,
+        });
+        expect(change.detail).toContain("NewKindDefinition");
+      },
+    );
+
+    it.each(growable)(
+      "still calls a removed %s member breaking",
+      (name, members) => {
+        const [change] = changes(
+          [declare(name, `${members} | OldKindDefinition`)],
+          [declare(name, members)],
+        );
+        expect(change).toMatchObject({
+          kind: "union-member-removed",
+          name,
+          likelyBreaking: true,
+        });
+      },
+    );
+
+    it.each(growable)(
+      "still calls a replaced %s member breaking",
+      (name, members) => {
+        const [change] = changes(
+          [declare(name, `${members} | OldKindDefinition`)],
+          [declare(name, `${members} | NewKindDefinition`)],
+        );
+        expect(change).toMatchObject({
+          kind: "union-member-removed",
+          likelyBreaking: true,
+        });
+      },
+    );
+
+    it("does not call a new drawn layer kind breaking", () => {
+      const drawn = (extra: string) =>
+        `// @public\nexport type DrawnLayer = {\n    readonly id: string;\n    readonly kind: "tiles";\n} | {\n    readonly id: string;\n    readonly kind: "vector";\n}${extra};`;
+      const [change] = changes(
+        [drawn("")],
+        [drawn(' | {\n    readonly id: string;\n    readonly kind: "wms";\n}')],
+      );
+      expect(change).toMatchObject({
+        kind: "union-member-added",
+        name: "DrawnLayer",
+        likelyBreaking: false,
+      });
+    });
+
+    it("still calls a new member of another union breaking", () => {
+      const [change] = changes(
+        [declare("LayerDefinitionKind", "A | B")],
+        [declare("LayerDefinitionKind", "A | B | C")],
+      );
+      expect(change).toMatchObject({ likelyBreaking: true });
+    });
+  });
+
   describe("message keys", () => {
     // Shapes from the reports at 07284835 (keys added), 537b63c4 (a key
     // added) and db97b93e (a key removed); the guide says adding a key is not
