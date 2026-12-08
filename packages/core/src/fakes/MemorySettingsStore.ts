@@ -10,7 +10,6 @@ export const DEFAULT_FAKE_SETTINGS: Settings = Object.freeze({
   projection: "flat",
   basemapId: null,
   lastView: null,
-  tourSeen: null,
   language: null,
 });
 

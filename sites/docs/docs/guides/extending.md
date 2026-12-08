@@ -33,7 +33,6 @@ A host with more on the first screen has three more optional pieces, each a prop
 
 - `creditsLink` (`{ href, label }`, a site path or an http or https address) adds a link to the host's About page after the credits.
 - `about` (`{ heading, text, link: { href, label }, homeLink?: { href, label } }`) is an About block in Help, for a host that wants to point to its source or licence; without it Help shows none. `link` opens in a new tab and must be an http or https address. `homeLink`, a host's own page about the site, opens in the same tab and may also be a path on the site (`/`).
-- `tour` is a deprecated first-visit tour in the host's words, removed in a later release, which also holds the credits' first showing back while a card is up. The map package's README describes it.
 
 ## Show a real map
 
@@ -62,7 +61,7 @@ What a server-rendered host may import:
 
 Each map is its own `<mapcairn-map>`, with its own interface and its own live region. The example in `examples/embed` shows two. What a page with two maps needs:
 
-- Give each element a `label`, in the language of the page, such as `label="Pine"`. It is added to the name of every landmark the interface draws: "Map (Pine)", "Search (Pine)", "Map tools (Pine)", "Map scale (Pine)", "Measurement (Pine)", "Drawing (Pine)" and "Map credits (Pine)". Without it two maps repeat those names, and a screen reader lists several landmarks with the same name. A page with one map leaves it out, and the names stay as they are. The pattern that joins the name and the label is the message `host.map.named`, which a language file translates. The same label starts every announcement the map makes ("Pine: 3 results"), so a screen reader user hears which map a message concerns; the pattern is the message `host.map.announcement`. An announcement from a map with no label is read as it is.
+- Give each element a `label`, in the language of the page, such as `label="Pine"`. It is added to the name of every landmark the interface draws: "Map (Pine)", "Search (Pine)", "Map tools (Pine)", "Map scale (Pine)", "Drawing (Pine)" and "Map credits (Pine)". Without it two maps repeat those names, and a screen reader lists several landmarks with the same name. A page with one map leaves it out, and the names stay as they are. The pattern that joins the name and the label is the message `host.map.named`, which a language file translates. The same label starts every announcement the map makes ("Pine: 3 results"), so a screen reader user hears which map a message concerns; the pattern is the message `host.map.announcement`. An announcement from a map with no label is read as it is.
 - Leave `main-landmark` off, which is the default, and put your own `main` around the maps. A page has one `main` landmark, and the element wraps its map in one only when the attribute is present.
 - Give each element its own `region-id` if you set one, and each WebMCP tool its own name. An id is unique in a page, and the ids the SDK generates itself are unique across maps.
 - Give each map its own `services.url` and `services.settings`: two maps given the same ones write to the same link and settings.

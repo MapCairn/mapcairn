@@ -13,11 +13,6 @@ import { MountMapError } from "./MountMapError";
  * `"settings"`. `"commands"` adds the Commands button and its keyboard
  * shortcut, which open the command palette, and needs no provider. Zoom, the
  * compass, the credits and the scale are always there.
- *
- * `"map-options"` and `"measure"` are the names the tools had before. Each
- * still works for now and warns: `"map-options"` is read as `"layers"` and
- * `"measure"` as `"draw"`, which measures. Both are removed in the release
- * after the one that deprecates them.
  */
 export type MapTool =
   | "search"
@@ -26,11 +21,9 @@ export type MapTool =
   | "draw"
   | "locate"
   | "settings"
-  | "commands"
-  | "map-options"
-  | "measure";
+  | "commands";
 
-/** Every {@link MapTool} that is not deprecated, in the order the interface lists them. */
+/** Every {@link MapTool}, in the order the interface lists them. */
 export const MAP_TOOLS: readonly MapTool[] = [
   "search",
   "layers",
@@ -40,18 +33,6 @@ export const MAP_TOOLS: readonly MapTool[] = [
   "settings",
   "commands",
 ];
-
-/** What each deprecated tool name is read as. */
-const READ_AS: Readonly<Partial<Record<MapTool, MapTool>>> = {
-  "map-options": "layers",
-  measure: "draw",
-};
-
-/** How the warning says what a deprecated tool now is. */
-const NOW: Readonly<Partial<Record<MapTool, string>>> = {
-  "map-options": 'is now called "layers"',
-  measure: "now shows Draw, which also measures",
-};
 
 /** The provider a tool cannot work without, as the page names it and as a person reads it. */
 interface ProviderNeed {
@@ -70,10 +51,7 @@ function invalid(message: string): never {
 }
 
 function isTool(name: unknown): name is MapTool {
-  return (
-    MAP_TOOLS.includes(name as MapTool) ||
-    (typeof name === "string" && Object.hasOwn(READ_AS, name))
-  );
+  return MAP_TOOLS.includes(name as MapTool);
 }
 
 function assertToolsNamed(tools: unknown): asserts tools is readonly unknown[] {
@@ -88,30 +66,6 @@ function assertToolsNamed(tools: unknown): asserts tools is readonly unknown[] {
       invalid(`tools: "${String(name)}" is not a tool. Use any of: ${known}.`);
     }
   }
-}
-
-/**
- * The tools as the rest of the map reads them: a deprecated name is replaced by
- * the tool it is now, so nothing else sees an old name, and a tool named by both
- * spellings is one. A name given twice must be dropped by the caller first, so
- * each deprecated name warns once each time the map is drawn.
- */
-function withoutDeprecatedNames(
-  tools: ReadonlySet<MapTool>,
-): ReadonlySet<MapTool> {
-  const current = new Set<MapTool>();
-  for (const tool of tools) {
-    const now = READ_AS[tool];
-    if (now === undefined) {
-      current.add(tool);
-    } else {
-      console.warn(
-        `tools: "${tool}" ${NOW[tool]}. Use "${now}" in tools; the old name will be removed in a later release.`,
-      );
-      current.add(now);
-    }
-  }
-  return current;
 }
 
 /**
@@ -153,8 +107,5 @@ export function validateTools(
     return new Set();
   }
   assertToolsNamed(tools);
-  return withProviders(
-    withoutDeprecatedNames(new Set(tools as readonly MapTool[])),
-    provided,
-  );
+  return withProviders(new Set(tools as readonly MapTool[]), provided);
 }

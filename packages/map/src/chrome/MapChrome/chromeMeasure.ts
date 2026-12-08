@@ -37,8 +37,6 @@ export interface Measurements {
   readonly centreSharesStart: boolean;
   /** Whether the bottom-centre slot shares width with the bottom-end slot. */
   readonly centreSharesEnd: boolean;
-  /** Whether the bottom-centre slot shares width with the tour card's slot. */
-  readonly centreSharesTour: boolean;
   /** Whether the bottom-centre slot shares width with the map key's slot. */
   readonly centreSharesKey: boolean;
   /**
@@ -63,8 +61,6 @@ export interface Measurements {
    * button does not). Zero or positive, and zero while the popover is closed.
    */
   readonly popoverCentreRise: number;
-  /** Bottom edge of the tour card's slot, or null while it is empty. */
-  readonly tourBottom: number | null;
   /** Bottom edge of the search pill's slot alone, without the bar under it. */
   readonly searchBottom: number;
   /** Bottom edge of the bar under the search pill in the panel layout, or null where it is not there. */
@@ -133,7 +129,6 @@ function statusOf(slot: HTMLElement | undefined): {
 export type SlotName =
   | "top-start"
   | "bar"
-  | "tour"
   | "map-key"
   | "end-stack"
   | "bottom-start"
@@ -319,7 +314,6 @@ export function measure(
   const bottomStart = bottomBox(slots, "bottom-start");
   const bottomEnd = bottomBox(slots, "bottom-end");
   const bottomCentre = bottomBox(slots, "bottom-centre");
-  const tour = box(slots, "tour");
   const mapKey = box(slots, "map-key");
   // The room a bar along the bottom edge takes is not the inset the bottom row
   // rests a gap above its toolbars by.
@@ -349,7 +343,6 @@ export function measure(
   const centreSharesStart = sharesWithCentre(bottomStart, startShiftX);
   const centreSharesEnd = sharesWithCentre(bottomEnd, 0);
   const centreSharesKey = sharesWithCentre(mapKey, startShiftX);
-  const centreSharesTour = sharesWithCentre(tour, 0);
   const raise = bottomCentre ? -(bottomCentre.height + bottomInset) : 0;
   return {
     width,
@@ -372,7 +365,6 @@ export function measure(
     centreSharesStart,
     centreSharesEnd,
     centreSharesKey,
-    centreSharesTour,
     mapKeyRaise: mapKeyRaiseAbove(
       bottomCentre,
       centreSharesKey,
@@ -390,7 +382,6 @@ export function measure(
         end: centreSharesEnd ? raise : 0,
       },
     ),
-    tourBottom: tour && tour.height > 0 ? tour.top + tour.height : null,
     barBottom: barTaken.panelBottom,
     mapKeyBottom:
       mapKey && mapKey.height > 0 ? mapKey.top + mapKey.height : null,

@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { defineUnderFreeName } from "../../lit/PrivateElement";
-import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { isHostLink, isWebAddress } from "../../ui/linkAddress";
 import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
 import { type HeadingLevel, nextHeadingLevel } from "../Section/headingLevel";
@@ -34,8 +33,6 @@ export class HelpSectionElement extends SectionElement {
   declare content: HelpContent;
   /** The host's About block, if it has one. */
   declare about: HelpAbout | undefined;
-  /** Called when a person asks for the tour. Whether the button is drawn follows `content`; a click with none set does nothing. */
-  startTour: (() => void) | undefined = undefined;
 
   constructor() {
     super();
@@ -64,15 +61,6 @@ export class HelpSectionElement extends SectionElement {
               (line) =>
                 html`<div class=${shortcut}><dt class=${keys}>${line.keys}</dt><dd class=${action}>${line.description}</dd></div>`,
             )}</dl>`
-          : nothing
-      }
-      ${
-        topic.tourAction
-          ? html`<div>${buttonTemplate({
-              variant: "secondary",
-              label: topic.tourAction,
-              onClick: () => this.startTour?.(),
-            })}</div>`
           : nothing
       }
     </div>`;

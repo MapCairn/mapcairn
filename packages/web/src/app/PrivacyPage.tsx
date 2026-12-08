@@ -22,13 +22,10 @@ import * as styles from "./PrivacyPage.css";
  * ISO date this policy's content was last reviewed for accuracy. The root
  * `PRIVACY.md` states the same date, and a test keeps the two equal.
  */
-export const LAST_UPDATED = "2026-11-25";
+export const LAST_UPDATED = "2026-12-08";
 
 /** The browser storage the policy names, which no translation changes. */
 const LOCAL_STORAGE = "localStorage";
-
-/** The key the first-visit tour's answer is kept under. */
-const TOUR_KEY = "mapcairn:tourSeen";
 
 /** What every other setting's key starts with. */
 const KEY_PREFIX = "mapcairn:";
@@ -105,7 +102,6 @@ function PolicyContent({ messages }: { readonly messages: MessageCatalogue }) {
         parts={{
           localStorage: code(LOCAL_STORAGE),
           themeKey: code(THEME_STORAGE_KEY),
-          tourKey: code(TOUR_KEY),
           keyPrefix: code(KEY_PREFIX),
           docsPath: code(DOCS_HOST),
           docsThemeKey: code(DOCS_THEME_KEY),

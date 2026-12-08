@@ -7,7 +7,7 @@ import type { MapCairnOptions, MountLink } from "./types";
 /** The words and links a page gave, as the options hold them. */
 export type HostContent = Pick<
   MapCairnOptions,
-  "notes" | "privacyHref" | "about" | "creditsLink" | "engineNotice" | "tour"
+  "notes" | "privacyHref" | "about" | "creditsLink" | "engineNotice"
 >;
 
 /** What the notice for a map that cannot run says, in the active language. */

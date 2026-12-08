@@ -20,8 +20,8 @@ const POLICY =
 /**
  * Builds and serves the component-states fixture from the package's source for
  * the browser tests in `packages/map/e2e`: one page that draws the
- * interface's primitives in every state, and one that holds the tour card in a
- * whole map's layout. It is a test tool, built into an ignored folder and
+ * interface's primitives in every state, and one that holds the command
+ * palette. It is a test tool, built into an ignored folder and
  * never part of the published package.
  */
 export default defineConfig({
@@ -32,7 +32,7 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     rolldownOptions: {
-      input: ["index.html", "tour-card.html", "palette.html"].map((page) =>
+      input: ["index.html", "palette.html"].map((page) =>
         join(import.meta.dirname, page),
       ),
     },

@@ -7,10 +7,9 @@ import {
   resolveText,
 } from "@mapcairn/core";
 import { screen, within } from "@testing-library/dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
-import { button } from "../../ui/Button/Button.css";
 import type { HelpSectionElement } from "./HelpSectionElement";
 import type { HelpAbout } from "./helpAbout";
 import { type HelpContentOptions, helpContent } from "./helpContent";
@@ -21,7 +20,6 @@ const words = (text: string) => resolveText(english, text);
 
 const ALL: HelpContentOptions = {
   finePointer: true,
-  hasTour: false,
   hasSearch: true,
   shortcuts: {},
 };
@@ -30,7 +28,6 @@ interface HelpProperties {
   readonly options?: Partial<HelpContentOptions>;
   readonly headingLevel?: 2 | 3 | 4 | 5 | 6;
   readonly about?: HelpAbout;
-  readonly startTour?: () => void;
 }
 
 let made = 0;
@@ -44,9 +41,6 @@ async function mountHelp(
   element.headingLevel = properties.headingLevel ?? 3;
   element.content = helpContent(english, { ...ALL, ...properties.options });
   element.about = properties.about;
-  if (properties.startTour) {
-    element.startTour = properties.startTour;
-  }
   return mountElement(element);
 }
 
@@ -180,7 +174,7 @@ describe("the private help element", () => {
 
   it("draws only the topics its content has, and says nothing of a keyboard on a touch screen", async () => {
     await mountHelp({
-      options: { finePointer: false, hasSearch: false, hasTour: false },
+      options: { finePointer: false, hasSearch: false },
     });
 
     expect(screen.queryByTestId("help-keyboard")).toBeNull();
@@ -209,48 +203,10 @@ describe("the private help element", () => {
     expect(search).toHaveTextContent("read on your device, not sent");
   });
 
-  describe("the tour", () => {
-    it("has no button when the content has no tour", async () => {
-      await mountHelp();
+  it("has no button: Help only says things", async () => {
+    await mountHelp();
 
-      expect(screen.queryByRole("button")).toBeNull();
-    });
-
-    it("starts the tour from a secondary button, once for each click", async () => {
-      const startTour = vi.fn();
-      await mountHelp({ options: { hasTour: true }, startTour });
-
-      const start = screen.getByRole("button", { name: "Take the tour" });
-      expect(start.getAttribute("type")).toBe("button");
-      expect(start.className).toBe(button({ variant: "secondary" }));
-      start.click();
-      expect(startTour).toHaveBeenCalledOnce();
-      start.click();
-      expect(startTour).toHaveBeenCalledTimes(2);
-    });
-
-    it("does nothing on a click until the parent has set a callback", async () => {
-      await mountHelp({ options: { hasTour: true } });
-
-      expect(() =>
-        screen.getByRole("button", { name: "Take the tour" }).click(),
-      ).not.toThrow();
-    });
-
-    it("calls the callback the parent has set last", async () => {
-      const first = vi.fn();
-      const second = vi.fn();
-      const element = await mountHelp({
-        options: { hasTour: true },
-        startTour: first,
-      });
-
-      element.startTour = second;
-      screen.getByRole("button", { name: "Take the tour" }).click();
-
-      expect(first).not.toHaveBeenCalled();
-      expect(second).toHaveBeenCalledOnce();
-    });
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   describe("the host's About block", () => {

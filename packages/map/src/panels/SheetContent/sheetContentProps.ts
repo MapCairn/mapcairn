@@ -53,8 +53,6 @@ export interface SheetContentProps {
   readonly privacyHref?: string;
   /** The host's privacy statement for Settings, plain text, shown in place of the default. */
   readonly privacyNote?: string | null;
-  /** Starts the first-visit tour from Help. Without it Help offers no tour. */
-  readonly onStartTour?: () => void;
   /**
    * The host's About block for Help. Without it Help has none. Its link
    * address must be a trusted http or https one that the host supplies.

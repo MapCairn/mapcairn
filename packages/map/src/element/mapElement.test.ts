@@ -1199,34 +1199,15 @@ describe("the words and links a page gives as properties", () => {
   });
 });
 
-describe("the tour a page gives as a property", () => {
-  const tour = {
-    version: 1,
-    welcome: { heading: "Hello", text: "A tour.", announcement: "A tour." },
-    ending: { heading: "Done", text: "Bye." },
-    steps: [
-      {
-        id: "one",
-        heading: "One",
-        text: "Do it.",
-        advance: { kind: "layer-on" as const },
-      },
-    ],
-  };
-
-  it("is passed to the map, draws it again when it changes and not for the same data", async () => {
+describe("a tour a page still sets as a property", () => {
+  it("is not an option of the map: it is not passed on and does not draw the map again", async () => {
     const test = setup();
     const element = make(test);
-    element.tour = tour;
     document.body.append(element);
     await settle();
-    expect(test.options[0]).toEqual({ tour });
-    element.tour = structuredClone(tour);
+    (element as unknown as { tour: unknown }).tour = { version: 1 };
     await settle();
     expect(test.mountFn).toHaveBeenCalledTimes(1);
-    element.tour = { ...tour, version: 2 };
-    await settle();
-    expect(test.mountFn).toHaveBeenCalledTimes(2);
-    expect(test.options[1]?.tour?.version).toBe(2);
+    expect(test.options[0]).toEqual({});
   });
 });

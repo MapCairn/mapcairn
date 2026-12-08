@@ -60,7 +60,7 @@ describe("chromeSkeletonHtml", () => {
     ).not.toBeNull();
   });
 
-  it("ignores the name of the Measure button an older host still gives", () => {
+  it("ignores a field it does not draw, such as the name of the Measure button an older host still gives", () => {
     const withMeasure = {
       ...COPY,
       endStack: { ...COPY.endStack, measure: "Measure" },

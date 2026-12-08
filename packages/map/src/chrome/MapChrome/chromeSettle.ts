@@ -32,28 +32,6 @@ function liftedRowTop(m: Measurements, lifts: BottomLifts): number {
 }
 
 /**
- * Whether the tour card has to give way: the bottom row (lifted above the
- * sheet or a toolbar) comes up to it, or a bottom-centre slot it shares width
- * with does.
- */
-function isTourCrowded(
-  m: Measurements | null,
-  lifts: BottomLifts,
-  centreTop: number | null,
-): boolean {
-  if (m === null || m.tourBottom === null) {
-    return false;
-  }
-  const centreEdge =
-    m.centreSharesTour && centreTop !== null
-      ? centreTop
-      : Number.POSITIVE_INFINITY;
-  return (
-    m.tourBottom + CHROME_GAP_PX > Math.min(liftedRowTop(m, lifts), centreEdge)
-  );
-}
-
-/**
  * Whether the bar under the search pill has to give way: the bottom row (lifted
  * above the sheet or a toolbar) comes up to it, as when the search results are
  * open on a short screen. The bar keeps its box while it is out of the way, so
@@ -154,17 +132,8 @@ function centreTopWithoutStatus(
 function mapKeyPlacementAt(
   measurements: Measurements | null,
   lift: number,
-  tourBottom: number | null,
 ): ReturnType<typeof placeMapKey> {
-  return measurements ? placeMapKey(measurements, lift, tourBottom) : null;
-}
-
-/** The tour edge that competes with the key, when the tour is shown. */
-function keyTourBottom(
-  hidden: boolean,
-  measurements: Measurements | null,
-): number | null {
-  return hidden ? null : (measurements?.tourBottom ?? null);
+  return measurements ? placeMapKey(measurements, lift) : null;
 }
 
 /** What {@link settleChrome} works from. */
@@ -177,8 +146,6 @@ export interface SettleInputs {
   readonly sheetDetent: SheetDetent | null;
   /** The side panel's far edge while it is open in the panel layout. */
   readonly panelEdge: number | null;
-  /** Whether the sheet is modal, which hides the tour card. */
-  readonly modal: boolean;
 }
 
 /** What the chrome has settled on from its measurement and what the surfaces published. */
@@ -200,10 +167,6 @@ export interface ChromeSettled {
   readonly room: ReturnType<typeof verticalRoom> | null;
   /** The room the end stack judges its zoom group by, or null before the first measurement. */
   readonly endStackZoomHeight: number | null;
-  readonly tourCrowded: boolean;
-  readonly tourHidden: boolean;
-  /** The tour edge the map key is placed against, or null while the tour is hidden. */
-  readonly keyTourEdge: number | null;
   readonly mapKeyCrowded: boolean;
   /** Whether the bar under the search pill gives way to the bottom row. */
   readonly barCrowded: boolean;
@@ -211,11 +174,11 @@ export interface ChromeSettled {
 
 /**
  * Works out everything the chrome decides from a measurement: the layout, the
- * lifts of the bottom slots, the rooms and whether the tour card or the map key
+ * lifts of the bottom slots, the rooms and whether the bar or the map key
  * gives way. A pure function, so the session that calls it holds no rule.
  */
 export function settleChrome(inputs: SettleInputs): ChromeSettled {
-  const { measurements, sheetTop, sheetDetent, panelEdge, modal } = inputs;
+  const { measurements, sheetTop, sheetDetent, panelEdge } = inputs;
   const width = measurements?.width ?? 0;
   const height = measurements?.height ?? 0;
   const layout: ChromeLayout = measurements
@@ -270,18 +233,9 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
         end: bottomAbove(measurements.centreSharesEnd, top).bottomEndTranslateY,
       }))
     : null;
-  // The tour card does not shrink or scroll, so when the bottom row (lifted
-  // above the sheet or a toolbar) comes up to it, it gives way, as it does at
-  // the full detent, and returns when there is room. Only vertical edges are
-  // compared: in the panel layout the row can sit beside the card, so the card
-  // may hide where it would have fitted, which is accepted for the simpler rule.
-  const tourCrowded = isTourCrowded(measurements, lifts, centreTop);
-  const tourHidden = modal || tourCrowded;
-  const keyTourEdge = keyTourBottom(tourHidden, measurements);
-  // The map key gives way to the tour card, which is there for a first visit
-  // and is shown first, and hides when the room under the search pill is too
-  // small for its chip.
-  const withBar = mapKeyPlacementAt(measurements, keyLift, keyTourEdge);
+  // The map key hides when the room under the search pill is too small for
+  // its chip.
+  const withBar = mapKeyPlacementAt(measurements, keyLift);
   // The bar never gives way to the map key: the key gives way to the bar. The
   // bar yields only while the bottom row comes up to it, and the key then takes
   // the room it was using.
@@ -291,7 +245,6 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
       topStartBottom: measurements.searchBottom,
     },
     keyLift,
-    keyTourEdge,
   );
   const barCrowded = isBarCrowded(measurements, lifts);
   const placement = barCrowded ? withoutBar : withBar;
@@ -307,9 +260,6 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
     centreTop,
     room,
     endStackZoomHeight,
-    tourCrowded,
-    tourHidden,
-    keyTourEdge,
     mapKeyCrowded,
     barCrowded,
   };

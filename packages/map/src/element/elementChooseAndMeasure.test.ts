@@ -35,7 +35,7 @@ const FIRST_LOAD_TIMEOUT_MS = 30_000;
 // Only the first map here waits for the code that is fetched apart, so one is
 // drawn outside any test's own limit.
 beforeAll(async () => {
-  const { element } = drawnElement("map-options");
+  const { element } = drawnElement("layers");
   document.body.append(element);
   await vi.waitFor(() => expect(element.map).toBeDefined(), {
     timeout: FIRST_LOAD_TIMEOUT_MS,
@@ -46,7 +46,7 @@ beforeAll(async () => {
 
 describe("chooseBasemap on the element", () => {
   it("saves the choice through the map it draws", async () => {
-    const { element, settings, adapters } = drawnElement("map-options");
+    const { element, settings, adapters } = drawnElement("layers");
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
     await vi.waitFor(() => expect(adapters).toHaveLength(1));
@@ -57,13 +57,13 @@ describe("chooseBasemap on the element", () => {
   });
 
   it("does nothing while it has no map", () => {
-    const { element, settings } = drawnElement("map-options");
+    const { element, settings } = drawnElement("layers");
     expect(() => element.chooseBasemap("liberty")).not.toThrow();
     expect(settings.get().basemapId).toBeNull();
   });
 
   it("sends mapcairn-error, and does not throw, for a basemap the map does not offer", async () => {
-    const { element, settings } = drawnElement("map-options");
+    const { element, settings } = drawnElement("layers");
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
     const errors = vi.fn();
@@ -100,12 +100,12 @@ describe("showMeasurement on the element", () => {
   });
 
   it("does nothing while it has no map", () => {
-    const { element } = drawnElement("measure");
+    const { element } = drawnElement("draw");
     expect(() => element.showMeasurement("distance", LINE)).not.toThrow();
   });
 
   it("sends mapcairn-error, and does not throw, for a mode that is not one", async () => {
-    const { element } = drawnElement("measure");
+    const { element } = drawnElement("draw");
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
     const errors = vi.fn();

@@ -38,7 +38,6 @@ export function runSettingsStoreContract(
         projection: "flat",
         basemapId: null,
         lastView: null,
-        tourSeen: null,
         language: null,
       });
       expect(typeof store.persistent).toBe("boolean");
@@ -75,7 +74,6 @@ export function runSettingsStoreContract(
         projection: "globe",
         basemapId: "osm",
         lastView,
-        tourSeen: 1,
         language: "af",
       });
       expect(store.get()).toEqual({
@@ -85,21 +83,18 @@ export function runSettingsStoreContract(
         projection: "globe",
         basemapId: "osm",
         lastView,
-        tourSeen: 1,
         language: "af",
       });
       store.set({
         zoomButtons: null,
         basemapId: null,
         lastView: null,
-        tourSeen: null,
         language: null,
       });
       expect(store.get().language).toBeNull();
       expect(store.get().basemapId).toBeNull();
       expect(store.get().zoomButtons).toBeNull();
       expect(store.get().lastView).toBeNull();
-      expect(store.get().tourSeen).toBeNull();
     });
 
     it("tells a basemap never chosen (null) from one chosen, even the default's id", () => {

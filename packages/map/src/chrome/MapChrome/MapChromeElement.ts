@@ -15,15 +15,6 @@ import { registerDrawToolbarTargets } from "../../tools/DrawToolbar/drawToolbarT
 import type { SearchPillElement } from "../../tools/SearchPill/SearchPillElement";
 import { defineSearchPill } from "../../tools/SearchPill/SearchPillElement";
 import { searchPillPart } from "../../tools/SearchPill/searchPillPart";
-import type { TourCardElement } from "../../tools/Tour/TourCardElement";
-import { defineTourCard } from "../../tools/Tour/TourCardElement";
-import {
-  createTourCardBehaviour,
-  leaveTourCard,
-  type TourCardBehaviour,
-} from "../../tools/Tour/tourCardBehaviour";
-import { createTourCardContent } from "../../tools/Tour/tourCardContent";
-import { tourCardPart } from "../../tools/Tour/tourCardPart";
 import { defineStatusMessage } from "../../ui/StatusMessage/StatusMessageElement";
 import { statusMessagePart } from "../../ui/StatusMessage/statusMessagePart";
 import { attributionPart } from "../Attribution/attributionPart";
@@ -50,7 +41,6 @@ import * as styles from "./MapChrome.css";
 const SLOTS: readonly SlotName[] = [
   "top-start",
   "bar",
-  "tour",
   "map-key",
   "end-stack",
   "bottom-start",
@@ -72,7 +62,6 @@ const LEAF_TAGS = {
   sheet: defineSheet,
   status: defineStatusMessage,
   toolBar: defineToolBar,
-  tour: defineTourCard,
 } as const;
 
 type LeafTagKey = keyof typeof LEAF_TAGS;
@@ -93,7 +82,7 @@ function usedAs<Kind extends BottomCentreUse["kind"]>(
  * of its own, and the box the map's region is lent.
  *
  * @remarks
- * - It draws one template. DOM order is reading order: top-start, tour, the
+ * - It draws one template. DOM order is reading order: top-start, the
  *   bar (panel layout only), end-stack, the sheet, the map's box (a `main` landmark or a plain `div`,
  *   chosen once, as the first render finds `mainLandmark`), the map key, the bar
  *   (sheet layout only), then bottom-start, bottom-centre and bottom-end. The host has no box of its own
@@ -101,15 +90,13 @@ function usedAs<Kind extends BottomCentreUse["kind"]>(
  * - Each part is a private element it takes from {@link ComposedElements} under
  *   a key and configures with the part's own `configure`. Right after it has
  *   drawn (in `updated`) it has each of them render at once (`flush`), and then does what a part's wrapper does
- *   besides drawing: registers the focus targets and runs the tour card's rules.
+ *   besides drawing: registers the focus targets.
  *   It does not await `updateComplete` for the parts: the session measures the
  *   slots in the same commit and the sheet publishes its edges in it, and
  *   `DESIGN.md` says why this one parent forces its children to render.
  * - It is the only writer of what the session is told it drew: the slots, then
- *   `attach`, then the layout, `drawn` with the state it drew, and `setModal`.
+ *   `attach`, then the layout, and `drawn` with the state it drew.
  *   A slot that comes or goes, and a new layout, are measured again.
- * - `beforePaint` of the tour card runs in `willUpdate`, before the DOM
- *   changes, so focus is given up before the slot is made `inert`.
  * - The map's box is the page's to fill: the template draws nothing in it, so
  *   what is put there (`backgroundBox`) is left alone as the element draws again.
  */
@@ -119,9 +106,7 @@ export class MapChromeElement extends PrivateElement {
     state: { attribute: false },
     modal: { attribute: false },
     mainLandmark: { attribute: false },
-    tourSide: { attribute: false },
     topStart: { attribute: false },
-    tour: { attribute: false },
     bar: { attribute: false },
     endStack: { attribute: false },
     sheet: { attribute: false },
@@ -142,9 +127,7 @@ export class MapChromeElement extends PrivateElement {
   declare state: ChromeState | null;
   declare modal: boolean;
   declare mainLandmark: boolean;
-  declare tourSide: "start" | "end";
   declare topStart: ChromePartProps["topStart"];
-  declare tour: ChromePartProps["tour"];
   declare bar: ChromePartProps["bar"];
   declare endStack: ChromePartProps["endStack"];
   declare sheet: ChromePartProps["sheet"];
@@ -156,19 +139,16 @@ export class MapChromeElement extends PrivateElement {
   readonly #composed = new ComposedElements();
   readonly #wordsOf = createSheetWords();
   readonly #readoutOf = createReadoutPartProps();
-  readonly #tourContentOf = createTourCardContent();
   /** What lets go of the focus targets each part registered, by the part's key. */
   readonly #releases = new Map<string, () => void>();
   readonly #slotNodes = new Map<SlotName, HTMLElement>();
   /** The elements taken by this render, which `updated` has render at once. */
   #drawn: PrivateElement[] = [];
-  #behaviour: TourCardBehaviour | null = null;
   #landmark: boolean | null = null;
   /** Whether the element has left the page since it was last in it. */
   #left = false;
   #detach: (() => void) | null = null;
   #measuredLayout: ChromeState["layout"] | null = null;
-  #toldModal: boolean | null = null;
   #presence: string | null = null;
 
   constructor() {
@@ -177,8 +157,6 @@ export class MapChromeElement extends PrivateElement {
     this.state = null;
     this.modal = false;
     this.mainLandmark = true;
-    this.tourSide = "start";
-    this.tour = null;
     this.bottomCentre = null;
   }
 
@@ -208,7 +186,6 @@ export class MapChromeElement extends PrivateElement {
     this.#left = true;
     this.#detach?.();
     this.#detach = null;
-    this.#behaviour?.release();
     // A target must not outlive its element.
     for (const release of this.#releases.values()) {
       release();
@@ -218,16 +195,6 @@ export class MapChromeElement extends PrivateElement {
 
   protected override willUpdate(): void {
     this.#releaseBarFocus();
-    const { tour } = this;
-    if (tour) {
-      this.#behaviour ??= createTourCardBehaviour();
-      // Before the DOM changes, so focus goes while the slot is not yet inert.
-      this.#behaviour.beforePaint({
-        hidden: tour.hidden,
-        card: this.#composed.get<TourCardElement>("tour") ?? null,
-        restoreFocus: tour.focus.restore,
-      });
-    }
   }
 
   protected override render(): unknown {
@@ -245,7 +212,7 @@ export class MapChromeElement extends PrivateElement {
       data-bar=${this.#barTakesRow(state) ? "true" : "false"}
       data-hide-bottom=${state.hideBottom ? "true" : "false"}
       class=${styles.root}
-    >${this.#topStart()}${this.#tour(state)}${panel ? this.#bar(state) : nothing}${this.#endStack()}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${panel ? nothing : this.#bar(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
+    >${this.#topStart()}${panel ? this.#bar(state) : nothing}${this.#endStack()}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${panel ? nothing : this.#bar(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
     this.#composed.end();
     return drawn;
   }
@@ -262,7 +229,6 @@ export class MapChromeElement extends PrivateElement {
       return;
     }
     this.#registerTargets();
-    this.#runTourRules();
     this.#tellSession();
   }
 
@@ -303,41 +269,6 @@ export class MapChromeElement extends PrivateElement {
       styles.topStart,
       topStart ? this.#leaf("search", searchPillPart, topStart) : nothing,
     );
-  }
-
-  #tour(state: ChromeState): unknown {
-    const { tour } = this;
-    if (!tour) {
-      return nothing;
-    }
-    const { tour: view, messages, welcome, ending, focus } = tour;
-    const content = this.#tourContentOf(messages, {
-      state: view.state,
-      step: view.step,
-      welcome,
-      ending,
-    });
-    const card =
-      content === null
-        ? nothing
-        : this.#leaf("tour", tourCardPart, {
-            content,
-            take: view.start,
-            next: view.next,
-            dismiss: () =>
-              leaveTourCard(
-                this.#composed.get<TourCardElement>("tour") ?? null,
-                focus.restore,
-                view.state.status === "ended" ? view.close : view.skip,
-              ),
-          });
-    return html`<div
-      data-chrome="tour"
-      data-side=${this.tourSide}
-      data-crowded=${state.tourCrowded ? "true" : "false"}
-      class=${styles.tour}
-      ?inert=${state.tourHidden}
-    >${card}</div>`;
   }
 
   /**
@@ -533,29 +464,6 @@ export class MapChromeElement extends PrivateElement {
     this.#releases.delete(key);
   }
 
-  /** The tour card's announcement, focus and ring, once the card has drawn; its ring comes off when the card goes. */
-  #runTourRules(): void {
-    const { tour } = this;
-    if (!tour) {
-      this.#behaviour?.release();
-      this.#behaviour = null;
-      return;
-    }
-    const { tour: view } = tour;
-    this.#behaviour?.afterPaint({
-      state: view.state,
-      step: view.step,
-      focusRequest: view.focusRequest,
-      hidden: tour.hidden,
-      heading: this.#composed.get<TourCardElement>("tour")?.heading ?? null,
-      messages: tour.messages,
-      announce: tour.announce,
-      welcomeAnnouncement: tour.welcome.announcement,
-      reducedMotion: tour.reducedMotion,
-      elementFor: tour.focus.element,
-    });
-  }
-
   /**
    * Tells the session what was drawn, in a fixed order: the
    * slots, `attach`, the layout, `drawn` with the state this render drew, the
@@ -579,10 +487,6 @@ export class MapChromeElement extends PrivateElement {
       session.update();
     }
     session.drawn(state);
-    if (this.#toldModal !== this.modal) {
-      this.#toldModal = this.modal;
-      session.setModal(this.modal);
-    }
     this.#measurePresence(session);
   }
 

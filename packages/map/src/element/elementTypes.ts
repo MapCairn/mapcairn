@@ -60,8 +60,8 @@ export interface MapCairnMapEventMap {
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
  * map that is showing. `label`, `language`, `tools`, `region-id` and
  * `main-landmark`, and each of `services`, `messageStore`, `basemaps`, `layers`, `languages`,
- * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink`,
- * `engineNotice` and `tour`, draw the map again when they change,
+ * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink`
+ * and `engineNotice`, draw the map again when they change,
  * which resets what the map alone holds, such as a measurement and the pin. A
  * view or a `basemap` written in the same tick applies to the new map. For the
  * rest it reads the link and the saved choices in `services` again, so a `url`
@@ -127,15 +127,6 @@ export interface MapCairnMapElement extends HTMLElement {
    * held, not copied.
    */
   engineNotice: MapCairnOptions["engineNotice"];
-  /**
-   * The first-visit tour: a welcome card, steps that each end when the person
-   * does what they ask, and an ending, in the page's words. None when unset,
-   * and then Help offers no tour. Setting it draws the map again; the object
-   * is held, not copied, so keep it the same.
-   *
-   * @deprecated The first-visit tour is removed in a later release. It still works, and warns once each time a map is drawn with one. Delete the property; there is no replacement.
-   */
-  tour: MapCairnOptions["tour"];
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map
@@ -298,7 +289,6 @@ export type MapCairnMapPropertyName =
   | "about"
   | "creditsLink"
   | "engineNotice"
-  | "tour"
   | "regionId"
   | "mainLandmark"
   | "view";

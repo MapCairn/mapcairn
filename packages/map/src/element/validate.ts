@@ -17,7 +17,6 @@ import { warnOfOptionsWithNowhereToShow } from "./optionWarnings";
 import { type MapTool, validateTools } from "./tools";
 import type { MapCairnOptions } from "./types";
 import { assertHostText } from "./validateHostText";
-import { assertTour } from "./validateTour";
 
 /** The view of the whole world a map starts on when it is given none. */
 export const WORLD_VIEW: ViewState = Object.freeze({
@@ -318,7 +317,6 @@ export function validateOptions(
     invalid("label must be text.");
   }
   assertHostText(options);
-  assertTour(options.tour);
   assertRegionId(options.regionId);
   assertMainLandmark(options.mainLandmark);
   assertMessageStore(options.messageStore);

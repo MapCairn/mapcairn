@@ -24,8 +24,6 @@ export interface HelpSubsection {
   readonly text?: string;
   /** The topic's shortcuts, drawn as a description list. */
   readonly shortcuts?: readonly HelpShortcutLine[];
-  /** The label of the button that starts the first-visit tour. Only the tour topic has one. */
-  readonly tourAction?: string;
 }
 
 /** What Help says, apart from the host's About block, in the active language. */
@@ -42,8 +40,6 @@ export interface HelpContent {
 export interface HelpContentOptions {
   /** Whether the primary pointer is fine, the sign of a keyboard. */
   readonly finePointer: boolean;
-  /** Whether the host can start the first-visit tour. */
-  readonly hasTour: boolean;
   /** Whether the map has a search box. */
   readonly hasSearch: boolean;
   /** Which of the pin, identify and drawing shortcut lines to list, and the palette's line when the map has that shortcut. */
@@ -60,7 +56,7 @@ export interface HelpContentOptions {
  */
 export function helpContent(
   messages: MessageCatalogue,
-  { finePointer, hasTour, hasSearch, shortcuts }: HelpContentOptions,
+  { finePointer, hasSearch, shortcuts }: HelpContentOptions,
 ): HelpContent {
   const { t } = messages;
   const lines = (
@@ -71,13 +67,6 @@ export function helpContent(
       description: resolveText(messages, entry.description),
     }));
   const subsections: HelpSubsection[] = [];
-  if (hasTour) {
-    subsections.push({
-      heading: t("panels.help.tourHeading", {}),
-      text: t("panels.help.tourDescription", {}),
-      tourAction: t("panels.help.tourStart", {}),
-    });
-  }
   if (hasSearch) {
     subsections.push({
       testId: "help-search",

@@ -5,15 +5,13 @@ import {
   createFakeServices,
   DEFAULT_FAKE_VIEW,
   FakeMessageCatalogue,
-  type TourState,
 } from "@mapcairn/core";
-import { vi } from "vitest";
 import { drawToolbarContent } from "../../tools/DrawToolbar/drawToolbarContent";
 import type { DrawView } from "../../tools/DrawToolbar/drawView";
 import { searchPillContent } from "../../tools/SearchPill/searchPillContent";
 import { creditsContent } from "../Attribution/creditsContent";
 import { endStackContent } from "../EndStack";
-import { createFocusTargets, type FocusTargets } from "../focusTargets";
+import { createFocusTargets } from "../focusTargets";
 import { toolBarContent } from "../ToolBar";
 import type { ChromePartProps } from "./chromePart";
 import type { ChromeSession, ChromeState } from "./chromeSession";
@@ -67,9 +65,6 @@ export function recordingSession(): Recording {
     drawn: (state) => {
       calls.push("drawn");
       drawnWith.push(state);
-    },
-    setModal: (modal) => {
-      calls.push(`modal ${modal}`);
     },
     publishSheetTop: () => {},
     publishSheetDetent: () => {},
@@ -215,35 +210,6 @@ export const identifyUse = (text = "Looking up") =>
     },
   }) as const;
 
-const welcome: TourState = { status: "welcome", step: 0 } as TourState;
-
-/** The welcome card, hidden or not, with a focus registry that gives up focus through `restore`. */
-export const tourProps = (
-  hidden: boolean,
-  restore: FocusTargets["restore"] = vi.fn(),
-): NonNullable<ChromePartProps["tour"]> => ({
-  messages,
-  announce: vi.fn(),
-  reducedMotion: false,
-  focus: { ...focus, restore },
-  tour: {
-    state: welcome,
-    step: null,
-    focusRequest: 0,
-    start: () => {},
-    next: () => {},
-    skip: () => {},
-    close: () => {},
-  },
-  welcome: {
-    heading: "New here?",
-    text: "A short tour shows how.",
-    announcement: "A short tour is available.",
-  },
-  ending: { heading: "Finished", text: "Help can start it again." },
-  hidden,
-});
-
 /** The props of a chrome that draws every part, over a session that records what it is told. */
 export function everyPart(
   overrides: Partial<ChromePartProps> = {},
@@ -253,7 +219,6 @@ export function everyPart(
     state: START,
     modal: false,
     mainLandmark: true,
-    tourSide: "start",
     topStart: search,
     bar,
     endStack,

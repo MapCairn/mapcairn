@@ -75,7 +75,6 @@ function inputs(more: Partial<SheetInputs> = {}): SheetInputs {
     units: "metric",
     text: {} as never,
     imageCredits: "Credits",
-    onStartTour: undefined,
     brand: undefined,
     restoreFocus: vi.fn(),
     shortcut: paletteShortcutOf("other"),
@@ -149,7 +148,7 @@ describe("mountedSheetProps", () => {
   it("holds the Shapes section alone when the Shapes sheet is open, with or without the Layers panel", () => {
     const session = createChromeSession();
 
-    for (const tools of [new Set(["draw"]), new Set(["map-options", "draw"])]) {
+    for (const tools of [new Set(["draw"]), new Set(["layers", "draw"])]) {
       const props = mountedSheetProps(
         inputs({
           tools: tools as never,

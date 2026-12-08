@@ -31,7 +31,6 @@ export function sheetContentParts(
     imageCredits,
     privacyHref,
     privacyNote,
-    onStartTour,
     about,
     hasSearch,
     shortcuts,
@@ -42,10 +41,7 @@ export function sheetContentParts(
     { privacyHref, privacyNote },
     services.settings,
   );
-  const help = helpPart(
-    { startTour: onStartTour, about, hasSearch, shortcuts },
-    services.help,
-  );
+  const help = helpPart({ about, hasSearch, shortcuts }, services.help);
   const options: SheetParts = {
     basemap: basemapPart(
       { value: basemapId, onChange: onBasemapChange },

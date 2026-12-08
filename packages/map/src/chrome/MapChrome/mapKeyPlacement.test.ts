@@ -19,7 +19,7 @@ function measurements(remPx: number, mapKeyMinimised: boolean) {
 
 /** The placement with exactly `room` px, found by lifting the bottom row. */
 function placementWith(room: number, remPx: number, minimised: boolean) {
-  return placeMapKey(measurements(remPx, minimised), room - 168, null);
+  return placeMapKey(measurements(remPx, minimised), room - 168);
 }
 
 describe("the room the map key needs", () => {
@@ -60,7 +60,7 @@ describe("the room the map key needs", () => {
 
   it("has no placement while the key has no size", () => {
     expect(
-      placeMapKey({ ...measurements(16, false), mapKeyBottom: null }, 0, null),
+      placeMapKey({ ...measurements(16, false), mapKeyBottom: null }, 0),
     ).toBeNull();
     expect(isMapKeyCrowded(null)).toBe(false);
   });

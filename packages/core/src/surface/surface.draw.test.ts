@@ -12,7 +12,6 @@ import {
   type SurfaceAction,
   type SurfaceState,
   startDraw,
-  startMeasure,
   stopDraw,
   surfaceReducer,
 } from "./surface";
@@ -39,15 +38,14 @@ describe("draw", () => {
       surface: "none",
       returnFocusTo: "draw",
     });
-    const measuring = run(startMeasure());
-    expect(surfaceReducer(measuring, stopDraw())).toBe(measuring);
+    const searching = run(openSearch());
+    expect(surfaceReducer(searching, stopDraw())).toBe(searching);
   });
 
-  it("is one tool at a time: measure replaces draw and draw replaces measure", () => {
-    expect(run(startDraw(), startMeasure()).surface).toBe("measure");
-    expect(run(startMeasure(), startDraw()).surface).toBe("draw");
+  it("is one tool at a time: search replaces draw and draw replaces search", () => {
     expect(run(startDraw(), openSearch()).surface).toBe("search");
-    expect(run(startMeasure(), startDraw())).toMatchObject({
+    expect(run(openSearch(), startDraw())).toMatchObject({
+      surface: "draw",
       returnFocusTo: "draw",
     });
   });
@@ -101,21 +99,14 @@ describe("the sheet over a drawing", () => {
   });
 
   it("forgets the drawing when another tool or surface takes over", () => {
-    const fromMeasure = run(startDraw(), openSheet("shapes"), startMeasure());
-    expect(fromMeasure).toMatchObject({
-      surface: "measure",
+    const fromSearch = run(startDraw(), openSheet("shapes"), openSearch());
+    expect(fromSearch).toMatchObject({
+      surface: "search",
       resumeDraw: false,
     });
-    expect(surfaceReducer(fromMeasure, closeSurface()).surface).toBe("none");
+    expect(surfaceReducer(fromSearch, closeSurface()).surface).toBe("none");
     const fromPin = run(startDraw(), openSheet("shapes"), dropPin());
     expect(fromPin).toMatchObject({ surface: "pin", resumeDraw: false });
-  });
-
-  it("never resumes both tools, and measure's flag stays off over a drawing", () => {
-    expect(run(startDraw(), openSheet("settings"))).toMatchObject({
-      resumeDraw: true,
-      resumeMeasure: false,
-    });
   });
 
   it("returns to the draw tool, not the sheet, when draw is started again", () => {

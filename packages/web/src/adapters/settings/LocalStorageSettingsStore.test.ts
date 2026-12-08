@@ -145,7 +145,6 @@ describe("LocalStorageSettingsStore", () => {
       "mapcairn:projection": '"globe"',
       "mapcairn:basemapId": '"osm"',
       "mapcairn:lastView": JSON.stringify(VIEW),
-      "mapcairn:tourSeen": "1",
       "mapcairn:language": '"af"',
     });
     expect(store.get()).toEqual({
@@ -155,7 +154,6 @@ describe("LocalStorageSettingsStore", () => {
       projection: "globe",
       basemapId: "osm",
       lastView: VIEW,
-      tourSeen: 1,
       language: "af",
     });
   });
@@ -198,7 +196,6 @@ describe("LocalStorageSettingsStore", () => {
       projection: "flat",
       basemapId: null,
       lastView: null,
-      tourSeen: null,
       language: null,
     });
   });
@@ -229,13 +226,35 @@ describe("LocalStorageSettingsStore", () => {
     }
   });
 
-  it("reads a stored tour version, and treats anything but a positive whole number as unanswered", () => {
-    expect(setup({ "mapcairn:tourSeen": "2" }).store.get().tourSeen).toBe(2);
-    for (const raw of ['"1"', "-1", "0", "1.5", "true", "{not json"]) {
-      expect(setup({ "mapcairn:tourSeen": raw }).store.get().tourSeen).toBe(
-        null,
-      );
-    }
+  it("deletes a tour answer stored before the tour was removed, and keeps no such setting", () => {
+    const { store, storage } = setup({
+      "mapcairn:tourSeen": "1",
+      "mapcairn:units": '"imperial"',
+    });
+    expect(storage.getItem("mapcairn:tourSeen")).toBeNull();
+    expect(storage.getItem("mapcairn:units")).toBe('"imperial"');
+    expect(store.get()).not.toHaveProperty("tourSeen");
+  });
+
+  it("leaves a tour answer alone where storage is not writable", () => {
+    const values = new Map([["mapcairn:tourSeen", "1"]]);
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: () => {
+        throw new Error("blocked");
+      },
+      removeItem: (key: string) => {
+        values.delete(key);
+      },
+    } as unknown as Storage;
+    expect(
+      () =>
+        new LocalStorageSettingsStore({
+          getStorage: () => storage,
+          events: undefined,
+        }),
+    ).not.toThrow();
+    expect(values.get("mapcairn:tourSeen")).toBe("1");
   });
 
   it("replaces unparseable and wrongly shaped JSON with the defaults", () => {

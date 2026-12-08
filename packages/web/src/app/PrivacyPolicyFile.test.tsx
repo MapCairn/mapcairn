@@ -112,13 +112,8 @@ describe("PRIVACY.md mirrors the privacy page", () => {
     );
   });
 
-  it("says the first-visit tour keeps one number and sends nothing", () => {
-    expect(policy).toContain(
-      "whether you have answered the first-visit tour (a version number under `mapcairn:tourSeen`)",
-    );
-    expectBothCopies(
-      "The tour itself sends nothing; a layer you turn on during it loads from its provider as described below.",
-    );
+  it("names no first-visit tour, which the site no longer has", () => {
+    expect(policy).not.toMatch(/tour/i);
   });
 
   it("has no section or link for VersaTiles, Maptoolkit or Mapterhorn", () => {
@@ -139,7 +134,6 @@ const POLICY_WORDS: Readonly<Record<keyof Settings, string>> = {
   projection: "whether the map is flat or a globe",
   basemapId: "your chosen basemap",
   lastView: "where the map was last left",
-  tourSeen: "whether you have answered the first-visit tour",
   language: "which language you chose",
 };
 
@@ -154,7 +148,6 @@ const EVERY_SETTING: Settings = {
   projection: "globe",
   basemapId: "positron",
   lastView: { center: { lat: 1, lng: 2 }, zoom: 3, bearing: 0 },
-  tourSeen: 1,
   language: "af",
 };
 

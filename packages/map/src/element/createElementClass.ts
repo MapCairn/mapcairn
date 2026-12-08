@@ -60,7 +60,6 @@ const DATA_PROPERTIES = [
   "about",
   "creditsLink",
   "engineNotice",
-  "tour",
 ];
 
 /** The attributes that name the map and its tools, and shape its page, which are read when the map is drawn. */
@@ -251,12 +250,6 @@ export function createElementClass(
     }
     set engineNotice(value) {
       this.#word("engineNotice", value);
-    }
-    get tour() {
-      return this.#words.tour;
-    }
-    set tour(value) {
-      this.#word("tour", value);
     }
 
     /** Keeps one of the words and links a page gave, and draws the map again when it differs. */

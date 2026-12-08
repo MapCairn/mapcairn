@@ -2,16 +2,11 @@
 // Copyright MapCairn contributors
 import type { SheetDetent } from "../sheet/sheet";
 
-/**
- * The one surface that is open over the map, or `"none"`. The member
- * `"measure"` is deprecated: the map measures in Draw, so the SDK never opens
- * it, and it is removed in a later release with no replacement.
- */
+/** The one surface that is open over the map, or `"none"`. */
 export type SurfaceKind =
   | "none"
   | "sheet"
   | "search"
-  | "measure"
   | "draw"
   | "pin"
   | "directions";
@@ -21,7 +16,6 @@ export const SURFACE_KINDS = [
   "none",
   "sheet",
   "search",
-  "measure",
   "draw",
   "pin",
   "directions",
@@ -39,10 +33,9 @@ export const SHEET_SECTIONS = [
 
 /** Every {@link FocusTarget}, for checking data that names one. */
 export const FOCUS_TARGETS = [
-  "map-options",
+  "layers",
   "settings",
   "search",
-  "measure",
   "draw",
   "draw-shapes",
   "pin",
@@ -71,15 +64,13 @@ export function isSettingsSection(section: SheetSection | null): boolean {
 }
 
 /**
- * The control that should receive focus when a surface closes. The member
- * `"measure"` is deprecated: no control has that name now, and it is removed in
- * a later release with no replacement. `"map-options"` names the Layers button.
+ * The control that should receive focus when a surface closes.
+ * `"layers"` names the Layers button.
  */
 export type FocusTarget =
-  | "map-options"
+  | "layers"
   | "settings"
   | "search"
-  | "measure"
   | "draw"
   | "draw-shapes"
   | "pin"
@@ -89,11 +80,11 @@ export type FocusTarget =
  * Everything the chrome needs to know about which surface is open.
  * @remarks Exactly one surface is active at a time. `hasPin` is separate
  *   because a dropped pin is data on the map, not a surface: it can exist
- *   while the pin card is closed, or while another surface (measure, for
+ *   while the pin card is closed, or while another surface (draw, for
  *   example) is active.
  */
 export interface SurfaceState {
-  /** Which surface is open: none, the sheet, search, or the measure, draw, pin or directions tool. */
+  /** Which surface is open: none, the sheet, search, or the draw, pin or directions tool. */
   readonly surface: SurfaceKind;
   /** The sheet's detent. Meaningful only while `surface` is `"sheet"`. */
   readonly sheetDetent: SheetDetent;
@@ -113,13 +104,6 @@ export interface SurfaceState {
    * button, rather than to nothing.
    */
   readonly resumeDraw: boolean;
-  /**
-   * True while the sheet is open over a measurement that was under way in the
-   * deprecated measure tool, which the map no longer has.
-   *
-   * @deprecated The map measures in Draw, so the SDK never sets this. It is removed in a later release; there is no replacement.
-   */
-  readonly resumeMeasure: boolean;
 }
 
 /** Nothing is open, no pin is dropped and focus belongs to the map. */
@@ -130,7 +114,6 @@ export const initialSurfaceState: SurfaceState = {
   returnFocusTo: null,
   hasPin: false,
   resumeDraw: false,
-  resumeMeasure: false,
 };
 
 /** An event that may change which surface is open. */
@@ -138,8 +121,6 @@ export type SurfaceAction =
   | { readonly type: "openSheet"; readonly section: SheetSection }
   | { readonly type: "closeSurface" }
   | { readonly type: "openSearch" }
-  | { readonly type: "startMeasure" }
-  | { readonly type: "stopMeasure" }
   | { readonly type: "startDraw" }
   | { readonly type: "stopDraw" }
   | { readonly type: "startDirections" }
@@ -171,24 +152,6 @@ export function openSearch(): SurfaceAction {
   return { type: "openSearch" };
 }
 
-/**
- * Starts measuring.
- *
- * @deprecated The map measures in Draw, so nothing in the SDK calls this. It is removed in a later release; there is no replacement.
- */
-export function startMeasure(): SurfaceAction {
-  return { type: "startMeasure" };
-}
-
-/**
- * Stops measuring. Does nothing when measure is not the active surface.
- *
- * @deprecated The map measures in Draw, so nothing in the SDK calls this. It is removed in a later release; there is no replacement.
- */
-export function stopMeasure(): SurfaceAction {
-  return { type: "stopMeasure" };
-}
-
 /** Starts drawing shapes. It replaces any other surface, so one tool is active at a time. */
 export function startDraw(): SurfaceAction {
   return { type: "startDraw" };
@@ -210,7 +173,7 @@ export function stopDirections(): SurfaceAction {
 }
 
 /**
- * Records a dropped pin. The pin card opens unless measure, draw or
+ * Records a dropped pin. The pin card opens unless draw or
  * directions is active, in which case that tool stays the active surface.
  */
 export function dropPin(): SurfaceAction {
@@ -241,7 +204,7 @@ export function blurSearch(): SurfaceAction {
 }
 
 function sheetFocusTarget(section: SheetSection): FocusTarget {
-  return isSettingsSection(section) ? "settings" : "map-options";
+  return isSettingsSection(section) ? "settings" : "layers";
 }
 
 function open(
@@ -252,8 +215,7 @@ function open(
   if (
     state.surface === surface &&
     state.returnFocusTo === focus &&
-    !state.resumeDraw &&
-    !state.resumeMeasure
+    !state.resumeDraw
   ) {
     return state;
   }
@@ -264,7 +226,6 @@ function open(
     sheetSection: null,
     returnFocusTo: focus,
     resumeDraw: false,
-    resumeMeasure: false,
   };
 }
 
@@ -285,16 +246,6 @@ function close(
       resumeDraw: false,
     };
   }
-  if (state.surface === "sheet" && state.resumeMeasure) {
-    return {
-      ...state,
-      surface: "measure",
-      sheetDetent: initialSurfaceState.sheetDetent,
-      sheetSection: null,
-      returnFocusTo: "measure",
-      resumeMeasure: false,
-    };
-  }
   return {
     ...state,
     surface: "none",
@@ -307,7 +258,7 @@ function close(
 }
 
 /** The surfaces that take the map's taps, so a dropped pin leaves them open. */
-const TAP_TOOLS: readonly SurfaceKind[] = ["measure", "draw", "directions"];
+const TAP_TOOLS: readonly SurfaceKind[] = ["draw", "directions"];
 
 function dropPinState(state: SurfaceState): SurfaceState {
   // The pin is data, so it is recorded even when a tool that takes the
@@ -344,16 +295,12 @@ export function surfaceReducer(
         sheetDetent: initialSurfaceState.sheetDetent,
         sheetSection: action.section,
         returnFocusTo: sheetFocusTarget(action.section),
-        // A drawing or measurement under way is picked up again when the
-        // sheet closes.
+        // A drawing under way is picked up again when the sheet closes.
         resumeDraw: state.surface === "draw",
-        resumeMeasure: state.surface === "measure",
       };
     }
     case "openSearch":
       return open(state, "search", "search");
-    case "startMeasure":
-      return open(state, "measure", "measure");
     case "startDraw":
       return open(state, "draw", "draw");
     case "startDirections":
@@ -369,8 +316,6 @@ export function surfaceReducer(
       const withoutPin = { ...state, hasPin: false };
       return state.surface === "pin" ? close(withoutPin) : withoutPin;
     }
-    case "stopMeasure":
-      return state.surface === "measure" ? close(state) : state;
     case "stopDraw":
       return state.surface === "draw" ? close(state) : state;
     case "setDetent":

@@ -4,4 +4,3 @@ export * from "./Directions";
 export * from "./DrawToolbar";
 export * from "./locate";
 export * from "./SearchPill";
-export * from "./Tour";

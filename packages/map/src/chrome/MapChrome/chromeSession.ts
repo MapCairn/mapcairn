@@ -37,10 +37,6 @@ export interface ChromeState {
   readonly hideBottom: boolean;
   /** The far edge of the open side panel, or null. */
   readonly panelEdge: number | null;
-  /** Whether the bottom row has come up to the tour card. */
-  readonly tourCrowded: boolean;
-  /** Whether the tour card's slot is hidden: the sheet is modal or the card is crowded. */
-  readonly tourHidden: boolean;
   /** Whether the map key has too little room and gives way. */
   readonly mapKeyCrowded: boolean;
   /** Whether the bar under the search pill gives way to the bottom row. */
@@ -104,8 +100,6 @@ export interface ChromeSession {
    * never written.
    */
   drawn(state: ChromeState): void;
-  /** Whether the sheet is modal, which hides the tour card. */
-  setModal(modal: boolean): void;
   /** The sheet's top edge in px from the container's top, or null when closed. */
   publishSheetTop(px: number | null): void;
   /** The sheet's detent while open in the sheet layout, else null. */
@@ -131,15 +125,12 @@ class Session implements ChromeSession {
   #sheetTop: number | null = null;
   #sheetDetent: SheetDetent | null = null;
   #panelEdge: number | null = null;
-  #modal = false;
   // The sideways shift the bottom-start slot is about to rest at, which the
   // measurement needs to tell whether a toolbar would cover the slot.
   #startShiftX = 0;
   // The lifts of the bottom slots the last settling chose, which the measuring
   // callback needs to write the popover's rise.
   #lifts: BottomLifts = { start: 0, end: 0 };
-  // The tour edge the map key was last placed against.
-  #keyTourEdge: number | null = null;
   /** Whether the bar has given way, so the key is placed under the search pill alone. */
   #barYields = false;
   #settled: ChromeSettled;
@@ -250,7 +241,6 @@ class Session implements ChromeSession {
       placeMapKey(
         this.#barYields ? { ...next, topStartBottom: next.searchBottom } : next,
         0,
-        this.#keyTourEdge,
       ),
     );
     if (!sameMeasurements(this.#measurements, next)) {
@@ -262,14 +252,6 @@ class Session implements ChromeSession {
   drawn = (state: ChromeState): void => {
     this.#drawn = state;
     this.#writeVarsOnceDrawn();
-  };
-
-  setModal = (modal: boolean): void => {
-    if (this.#modal === modal) {
-      return;
-    }
-    this.#modal = modal;
-    this.#settleAndPublish();
   };
 
   publishSheetTop = (px: number | null): void => {
@@ -320,7 +302,6 @@ class Session implements ChromeSession {
       sheetTop: this.#sheetTop,
       sheetDetent: this.#sheetDetent,
       panelEdge: this.#panelEdge,
-      modal: this.#modal,
     });
   }
 
@@ -348,8 +329,6 @@ class Session implements ChromeSession {
       height: settled.height,
       hideBottom: settled.hideBottom,
       panelEdge: this.#panelEdge,
-      tourCrowded: settled.tourCrowded,
-      tourHidden: settled.tourHidden,
       mapKeyCrowded: settled.mapKeyCrowded,
       barCrowded: settled.barCrowded,
       toolbarTop: settled.centreTop,
@@ -363,7 +342,7 @@ class Session implements ChromeSession {
   /**
    * Settles from the last measurement and what the surfaces published, writes
    * the properties that follow, tells listeners, and measures again when a
-   * lift, the key's tour edge or the readout's shift has moved something no
+   * lift, the bar's yielding or the readout's shift has moved something no
    * observer would report.
    */
   #settleAndPublish(): void {
@@ -380,16 +359,13 @@ class Session implements ChromeSession {
     const liftMoved =
       this.#lifts.start !== settled.lifts.start ||
       this.#lifts.end !== settled.lifts.end;
-    const edgeMoved =
-      this.#keyTourEdge !== settled.keyTourEdge ||
-      this.#barYields !== settled.barCrowded;
+    const barMoved = this.#barYields !== settled.barCrowded;
     const shiftMoved =
       this.#measurements !== null && this.#startShiftX !== settled.startShiftX;
-    if (!liftMoved && !edgeMoved && !shiftMoved) {
+    if (!liftMoved && !barMoved && !shiftMoved) {
       return;
     }
     this.#lifts = settled.lifts;
-    this.#keyTourEdge = settled.keyTourEdge;
     this.#barYields = settled.barCrowded;
     if (this.#measurements !== null) {
       this.#startShiftX = settled.startShiftX;
@@ -427,8 +403,7 @@ class Session implements ChromeSession {
 }
 
 /**
- * Makes a chrome session, which measures nothing until it is attached. The
- * sheet is not modal until its owner says so (`setModal`).
+ * Makes a chrome session, which measures nothing until it is attached.
  */
 export function createChromeSession(): ChromeSession {
   return new Session();

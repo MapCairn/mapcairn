@@ -40,7 +40,6 @@ export interface PrivateElementTags {
   readonly status: string;
   readonly switch: string;
   readonly toolBar: string;
-  readonly tour: string;
   readonly turnOffRow: string;
 }
 
