@@ -13,7 +13,20 @@
     ]
   },
   "permissions": {
-    "allow": ["Bash(gh run rerun *)"],
+    "allow": [
+      "Bash(gh pr *)",
+      "Bash(gh run *)",
+      "Bash(gh release *)",
+      "Bash(gh api *pending_deployments*)",
+      "Bash(gh api *approveDeployments*)",
+      "Bash(gh api */rerun*)",
+      "PowerShell(gh pr *)",
+      "PowerShell(gh run *)",
+      "PowerShell(gh release *)",
+      "PowerShell(gh api *pending_deployments*)",
+      "PowerShell(gh api *approveDeployments*)",
+      "PowerShell(gh api */rerun*)"
+    ],
     "ask": [
       "Bash(npm publish *)",
       "Bash(npm * publish *)",
@@ -39,8 +52,6 @@
       "Bash(yarn publish *)",
       "Bash(yarn npm publish *)",
       "Bash(bun publish *)",
-      "Bash(gh api *pending_deployments*)",
-      "Bash(gh api *approveDeployments*)",
       "PowerShell(npm publish *)",
       "PowerShell(npm * publish *)",
       "PowerShell(npm * publish)",
@@ -65,9 +76,7 @@
       "PowerShell(pnpm publish *)",
       "PowerShell(yarn publish *)",
       "PowerShell(yarn npm publish *)",
-      "PowerShell(bun publish *)",
-      "PowerShell(gh api *pending_deployments*)",
-      "PowerShell(gh api *approveDeployments*)"
+      "PowerShell(bun publish *)"
     ],
     "deny": [
       "Bash(npm stage *)",
@@ -301,7 +310,6 @@
       "Bash(gh workflow run *publish-existing*)",
       "Bash(gh api *publish-existing*)",
       "Bash(gh api *dispatches*)",
-      "Bash(gh api */rerun*)",
       "PowerShell(npm stage *)",
       "PowerShell(npm * stage *)",
       "PowerShell(npm * stage)",
@@ -551,7 +559,6 @@
       "PowerShell(gh workflow run *publish-existing*)",
       "PowerShell(gh api *publish-existing*)",
       "PowerShell(gh api *dispatches*)",
-      "PowerShell(gh api */rerun*)",
       "Bash(pnpm stage publish *)",
       "Bash(pnpm * stage publish)",
       "Bash(pnpm * stage publish *)",
@@ -575,7 +582,13 @@
       "PowerShell(bun * stage publish *)",
       "PowerShell(bunx stage publish *)",
       "PowerShell(bunx * stage publish)",
-      "PowerShell(bunx * stage publish *)"
+      "PowerShell(bunx * stage publish *)",
+      "Bash(gh release delete *)",
+      "Bash(gh release delete-asset *)",
+      "Bash(gh pr merge *--admin*)",
+      "PowerShell(gh release delete *)",
+      "PowerShell(gh release delete-asset *)",
+      "PowerShell(gh pr merge *--admin*)"
     ]
   }
 }
