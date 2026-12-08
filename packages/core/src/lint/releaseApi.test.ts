@@ -268,17 +268,17 @@ describe("diffReports", () => {
       },
     );
 
-    it("does not call a new drawn layer kind breaking", () => {
-      const drawn = (extra: string) =>
-        `// @public\nexport type DrawnLayer = {\n    readonly id: string;\n    readonly kind: "tiles";\n} | {\n    readonly id: string;\n    readonly kind: "vector";\n}${extra};`;
+    it("still calls a union member added to a member line breaking", () => {
+      const heatmap = (source: string) =>
+        `// @public\nexport interface HeatmapShape {\n    readonly source: ${source};\n}`;
       const [change] = changes(
-        [drawn("")],
-        [drawn(' | {\n    readonly id: string;\n    readonly kind: "wms";\n}')],
+        [heatmap('"points" | "vector"')],
+        [heatmap('"points" | "vector" | "tiles"')],
       );
       expect(change).toMatchObject({
-        kind: "union-member-added",
-        name: "DrawnLayer",
-        likelyBreaking: false,
+        kind: "changed",
+        name: "HeatmapShape",
+        likelyBreaking: true,
       });
     });
 
