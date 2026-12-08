@@ -3,6 +3,7 @@
 import {
   LANGUAGE_STORAGE_KEY,
   PROJECTION_STORAGE_KEY,
+  type Settings,
   THEME_STORAGE_KEY,
 } from "@mapcairn/core";
 import { runSettingsStoreContract } from "@mapcairn/core/contracts";
@@ -366,32 +367,29 @@ describe("LocalStorageSettingsStore", () => {
    */
   describe("stored values", () => {
     const WRITTEN_BY_AN_EARLIER_RELEASE: ReadonlyArray<
-      readonly [string, string, unknown]
+      readonly [keyof Settings, string, string, unknown]
     > = [
-      [THEME_STORAGE_KEY, "system", "system"],
-      [THEME_STORAGE_KEY, "light", "light"],
-      [THEME_STORAGE_KEY, "dark", "dark"],
-      ["mapcairn:units", '"metric"', "metric"],
-      ["mapcairn:units", '"imperial"', "imperial"],
-      ["mapcairn:zoomButtons", "true", true],
-      ["mapcairn:zoomButtons", "false", false],
-      ["mapcairn:zoomButtons", "null", null],
-      ["mapcairn:projection", '"flat"', "flat"],
-      ["mapcairn:projection", '"globe"', "globe"],
-      ["mapcairn:basemapId", '"positron"', "positron"],
-      ["mapcairn:basemapId", "null", null],
-      ["mapcairn:language", '"en-GB"', "en-GB"],
-      ["mapcairn:language", "null", null],
+      ["theme", THEME_STORAGE_KEY, "system", "system"],
+      ["theme", THEME_STORAGE_KEY, "light", "light"],
+      ["theme", THEME_STORAGE_KEY, "dark", "dark"],
+      ["units", "mapcairn:units", '"metric"', "metric"],
+      ["units", "mapcairn:units", '"imperial"', "imperial"],
+      ["zoomButtons", "mapcairn:zoomButtons", "true", true],
+      ["zoomButtons", "mapcairn:zoomButtons", "false", false],
+      ["zoomButtons", "mapcairn:zoomButtons", "null", null],
+      ["projection", "mapcairn:projection", '"flat"', "flat"],
+      ["projection", "mapcairn:projection", '"globe"', "globe"],
+      ["basemapId", "mapcairn:basemapId", '"positron"', "positron"],
+      ["basemapId", "mapcairn:basemapId", "null", null],
+      ["language", "mapcairn:language", '"en-GB"', "en-GB"],
+      ["language", "mapcairn:language", "null", null],
     ];
 
     it.each(WRITTEN_BY_AN_EARLIER_RELEASE)(
-      "reads %s = %s as %j",
-      (key, raw, expected) => {
-        const name = key === THEME_STORAGE_KEY ? "theme" : key.slice(9);
+      "reads %s from %s = %s as %j",
+      (name, key, raw, expected) => {
         const { store } = setup({ [key]: raw });
-        expect(store.get()[name as keyof ReturnType<typeof store.get>]).toEqual(
-          expected,
-        );
+        expect(store.get()[name]).toEqual(expected);
       },
     );
 
@@ -435,7 +433,7 @@ describe("LocalStorageSettingsStore", () => {
         ["mapcairn:zoomButtons", ['"true"', "1", "0", "[]", "{"]],
         ["mapcairn:projection", ['"cube"', '"Globe"', "true", "null", "{"]],
         ["mapcairn:basemapId", ["42", "true", '""', '"a/b"', "{", "[]"]],
-        ["mapcairn:language", ["42", "null", '"en_GB"', "[]", "{"]],
+        ["mapcairn:language", ["42", '"en_GB"', "[]", "{"]],
       ];
       for (const [key, values] of unknown) {
         for (const raw of values) {
