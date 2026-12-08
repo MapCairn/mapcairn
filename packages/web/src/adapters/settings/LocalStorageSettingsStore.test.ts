@@ -359,6 +359,103 @@ describe("LocalStorageSettingsStore", () => {
     localStorage.clear();
   });
 
+  /**
+   * The stored values are public API (`public-api.md`, "Stored settings"): these
+   * literals are the formats an earlier 1.x release wrote, and must keep
+   * reading as the same choice.
+   */
+  describe("stored values", () => {
+    const WRITTEN_BY_AN_EARLIER_RELEASE: ReadonlyArray<
+      readonly [string, string, unknown]
+    > = [
+      [THEME_STORAGE_KEY, "system", "system"],
+      [THEME_STORAGE_KEY, "light", "light"],
+      [THEME_STORAGE_KEY, "dark", "dark"],
+      ["mapcairn:units", '"metric"', "metric"],
+      ["mapcairn:units", '"imperial"', "imperial"],
+      ["mapcairn:zoomButtons", "true", true],
+      ["mapcairn:zoomButtons", "false", false],
+      ["mapcairn:zoomButtons", "null", null],
+      ["mapcairn:projection", '"flat"', "flat"],
+      ["mapcairn:projection", '"globe"', "globe"],
+      ["mapcairn:basemapId", '"positron"', "positron"],
+      ["mapcairn:basemapId", "null", null],
+      ["mapcairn:language", '"en-GB"', "en-GB"],
+      ["mapcairn:language", "null", null],
+    ];
+
+    it.each(WRITTEN_BY_AN_EARLIER_RELEASE)(
+      "reads %s = %s as %j",
+      (key, raw, expected) => {
+        const name = key === THEME_STORAGE_KEY ? "theme" : key.slice(9);
+        const { store } = setup({ [key]: raw });
+        expect(store.get()[name as keyof ReturnType<typeof store.get>]).toEqual(
+          expected,
+        );
+      },
+    );
+
+    it("reads a saved view with any bearing, the zoom and coordinate limits, and extra fields", () => {
+      const raw = JSON.stringify({
+        center: { lat: -90, lng: 180 },
+        zoom: 24,
+        bearing: -270.5,
+        pitch: 45,
+      });
+      expect(setup({ "mapcairn:lastView": raw }).store.get().lastView).toEqual({
+        center: { lat: -90, lng: 180 },
+        zoom: 24,
+        bearing: -270.5,
+      });
+    });
+
+    it("reads back what it wrote, through a new store over the same storage", () => {
+      const { store, storage } = setup();
+      const written = {
+        theme: "dark",
+        units: "imperial",
+        zoomButtons: false,
+        projection: "globe",
+        basemapId: "osm",
+        lastView: VIEW,
+        language: "af",
+      } as const;
+      store.set(written);
+      const later = new LocalStorageSettingsStore({
+        getStorage: () => storage,
+        events: undefined,
+      });
+      expect(later.get()).toEqual(written);
+    });
+
+    it("falls back to the default for each value that is no longer valid, and never throws", () => {
+      const unknown: ReadonlyArray<readonly [string, string[]]> = [
+        [THEME_STORAGE_KEY, ["purple", "Dark", "", "null", "{}"]],
+        ["mapcairn:units", ['"nautical"', '"Imperial"', "1", "null", "{"]],
+        ["mapcairn:zoomButtons", ['"true"', "1", "0", "[]", "{"]],
+        ["mapcairn:projection", ['"cube"', '"Globe"', "true", "null", "{"]],
+        ["mapcairn:basemapId", ["42", "true", '""', '"a/b"', "{", "[]"]],
+        ["mapcairn:language", ["42", "null", '"en_GB"', "[]", "{"]],
+      ];
+      for (const [key, values] of unknown) {
+        for (const raw of values) {
+          expect(() => setup({ [key]: raw })).not.toThrow();
+          const defaults = setup().store.get();
+          expect(setup({ [key]: raw }).store.get()).toEqual(defaults);
+        }
+      }
+    });
+
+    it("keeps the other settings when one stored value is invalid", () => {
+      const { store } = setup({
+        "mapcairn:units": '"nautical"',
+        "mapcairn:projection": '"globe"',
+      });
+      expect(store.get().units).toBe("metric");
+      expect(store.get().projection).toBe("globe");
+    });
+  });
+
   describe("other tabs", () => {
     it("listens only while someone is subscribed", () => {
       const { store, events } = setup();
