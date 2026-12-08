@@ -164,6 +164,10 @@ export interface MapCairnMapElement extends HTMLElement {
    * `mapcairn-error`, checked first, so even when the page did not name the
    * `draw` tool. See
    * `MapHandle.showMeasurement`.
+   *
+   * Beta, as `MapHandle.showMeasurement` is.
+   *
+   * @beta
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /**

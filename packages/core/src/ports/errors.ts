@@ -95,6 +95,10 @@ export class RoutingError extends Error {
  * the host cannot answer for the layers or the area asked about
  * (`unsupported`), or the caller cancelled it (`aborted`, which callers
  * ignore).
+ *
+ * Beta with {@link FeatureQuery}.
+ *
+ * @beta
  */
 export type FeatureQueryErrorKind =
   | "network"
@@ -102,7 +106,11 @@ export type FeatureQueryErrorKind =
   | "unsupported"
   | "aborted";
 
-/** The only error a feature query rejects with. */
+/**
+ * The only error a feature query rejects with. Beta with {@link FeatureQuery}.
+ *
+ * @beta
+ */
 export class FeatureQueryError extends Error {
   /** What went wrong: `network`, `invalid`, `unsupported` or `aborted`. */
   readonly kind: FeatureQueryErrorKind;

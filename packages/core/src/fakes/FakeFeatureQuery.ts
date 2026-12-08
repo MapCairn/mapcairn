@@ -86,6 +86,10 @@ function abortedError(): FeatureQueryError {
  *   `FeatureQueryError` of kind `aborted`, before the call or while it is
  *   held.
  * - `calls` records what the ui asked.
+ *
+ * Beta with {@link FeatureQuery}.
+ *
+ * @beta
  */
 export class FakeFeatureQuery implements FeatureQuery {
   /** Every request the ui made, in order, including ones that were refused or failed. */

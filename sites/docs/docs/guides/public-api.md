@@ -93,10 +93,22 @@ API Extractor reads the declarations with its own bundled TypeScript, while the 
 Without a tag, every export in a report is public. The tags mean:
 
 - `@public` (the default, so it is not written): covered by the rules on this page.
-- `@beta`: exported so a host can try it; named in the release notes. Under `0.x` a minor release may break anything, so `@beta` is advisory until `1.0.0`. A host should not depend on a `@beta` export in a library of its own.
+- `@beta`: exported so a host can try it, and outside the `1.x` promise. [What `@beta` means](#what-beta-means) says what may change and how it is announced. Under `0.x` a minor release may break anything, so the tag is advisory until `1.0.0`.
 - `@internal`: in the entry point only because a barrel (`export *`) or another SDK package reaches it, and not supported, such as a tuning constant, an engine layer id or a helper that turns the SDK's data into engine input. An export that gains `@internal` is a likely breaking change (a host may use it today); one that is `@internal` from the start never breaks anyone.
 
 The maintainer has adopted this tag policy. The exports are not audited one by one: a name that nothing outside its own file uses is hidden and a clearly internal one is tagged, anything plausibly part of the supported surface stays public and untagged, and the rest of the review happens as the API evolves under the report check. A name that a guide or a host's tests use stays public even when a sibling is tagged `@internal` (`MIN_SUGGEST_LENGTH` is public while `MIN_SEARCH_LENGTH` is `@internal`).
+
+### What `@beta` means
+
+A `@beta` export is a part of the API the project has shipped but does not yet call settled, for a stated reason in its TSDoc (for example, a port that has no interface yet). From `1.0.0` the rules in "How the API grows within 1.x" cover every export that is public, and not one that is `@beta`.
+
+- A `@beta` export may change in a `1.x` minor release: its signature, its behaviour, its name, and whether it exists at all. It needs no deprecation period. A patch release changes one only to fix a fault.
+- The release notes of the release that carries a change name the export and list the change under "What to change when you upgrade", with Before and After blocks. A release that tags a new export `@beta` names it too. The reports and the generated API pages show the tag (the pages say "Marked beta: it may change"), and a pull request that changes a `@beta` export shows the change in the report diff.
+- The tag is not an excuse for a defect: an export is tagged when a named, open piece of work may still change its shape. When that work settles, a later release removes the tag, and the release notes say so.
+- An export that is public in `1.0.0` is never tagged `@beta` in a later `1.x` release, because a host may already depend on it. An export that is new in a `1.x` release may be `@beta`.
+- A host should not depend on a `@beta` export in a library of its own, because the library's users cannot choose its version. In an app, it should pin the version of the `@mapcairn` packages as far as the minor (`~1.2.0`), or exactly, and read the release notes before it raises it.
+
+The tooling does not yet tell a `@beta` export from a public one when it classes a change: `pnpm run release:plan` and the title check for a breaking change flag a changed `@beta` export as a likely breaking change, so such a pull request still carries the `!` marker the check asks for, and the person who reads the go/no-go list knows from this section that the change is to a `@beta` export.
 
 ### TSDoc warnings
 

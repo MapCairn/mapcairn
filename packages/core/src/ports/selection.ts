@@ -21,7 +21,12 @@ export function featureRefKey(ref: FeatureRef): string {
   return JSON.stringify([ref.layerId, ref.featureId]);
 }
 
-/** The most references a selection holds unless its host sets another limit. */
+/**
+ * The most references a selection holds unless its host sets another limit.
+ * Beta with the selection port (see {@link FeatureSelection}).
+ *
+ * @beta
+ */
 export const DEFAULT_SELECTION_LIMIT = 200;
 
 /**
@@ -51,6 +56,12 @@ export const DEFAULT_SELECTION_LIMIT = 200;
  *   removing is always allowed.
  * - No method throws, provided its input is well typed (every reference an
  *   object with both ids) and every listener returns without throwing.
+ *
+ * Beta: the selection port, its in-memory store and the feature query that
+ * selects by shape have no interface yet and may change shape while the
+ * selection issues (#49 and #969) are open.
+ *
+ * @beta
  */
 export interface FeatureSelection {
   /** The most references the set holds. */

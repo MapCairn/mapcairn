@@ -175,7 +175,9 @@ function keys(hits: readonly SelectionHit[]): string[] {
 
 /**
  * Runs the shared behavioural suite for a `FeatureQuery`. Every test
- * calls `create` for a fresh subject.
+ * calls `create` for a fresh subject. Beta with `FeatureQuery`.
+ *
+ * @beta
  */
 export function runFeatureQueryContract(
   name: string,

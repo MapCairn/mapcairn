@@ -328,10 +328,10 @@ export function runClipboardContract(name: string, create: () => ClipboardSubjec
 // @public
 export function runDevicePreferencesContract(name: string, create: () => DevicePreferencesSubject): void;
 
-// @public
+// @beta
 export function runFeatureQueryContract(name: string, create: () => FeatureQuerySubject): void;
 
-// @public
+// @beta
 export function runFeatureSelectionContract(name: string, create: (options: FeatureSelectionSubjectOptions) => FeatureSelectionSubject): void;
 
 // @public

@@ -291,6 +291,11 @@ export interface MapHandle {
    * copied.
    * @throws MountMapError when `mode` is not `"distance"` or `"area"`, or a
    * point has a latitude outside -90 to 90 or a longitude outside -180 to 180.
+   *
+   * Beta: what happens when the person finishes or drops the shape, and how a
+   * page closes Draw again, is undecided (#1362).
+   *
+   * @beta
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /**

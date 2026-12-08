@@ -424,6 +424,7 @@ export interface MapCairnMapElement extends HTMLElement {
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: MountServices | undefined;
     setLayerEnabled(id: string, enabled: boolean): void;
+    // @beta
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
     view: ViewState | undefined;
@@ -482,6 +483,7 @@ export interface MapHandle {
     registerCommands(source: PaletteSource): () => void;
     setLayerEnabled(id: string, enabled: boolean): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
+    // @beta
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
     update(update: MapUpdate): void;
