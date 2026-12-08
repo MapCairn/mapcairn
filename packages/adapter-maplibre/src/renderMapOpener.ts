@@ -21,7 +21,6 @@ import {
   type RenderMapRequest,
 } from "./imageExport";
 import { addDataLayerImages, coversBounds, dataLayerImages } from "./renderMap";
-import { TILE_SETTLE_NUDGE_MS } from "./repaintUntilIdle";
 
 /** What {@link RenderMapOpener} needs from the adapter that owns the map on screen. */
 export interface RenderMapOpenerHost {
@@ -129,23 +128,9 @@ export class RenderMapOpener {
   }
 }
 
-/**
- * Resolves when the render map reports `idle`. A tile that answers 404 fires
- * no event and asks for no frame, so a map over a sparse tile layer would
- * never report it (see {@link TILE_SETTLE_NUDGE_MS}); it is painted every
- * {@link TILE_SETTLE_NUDGE_MS} until it does, or until it is removed. This is
- * the render map that exports an image; the live map's own nudge, started by a
- * tile layer's or the basemap's tiles, is `RepaintUntilIdle`.
- */
+/** Resolves when the render map reports `idle`, which the engine also fires when the last tiles answer 404. */
 function untilSettled(map: MapLibreMap): Promise<void> {
   return new Promise((resolve) => {
-    const nudge = setInterval(() => {
-      map.triggerRepaint();
-    }, TILE_SETTLE_NUDGE_MS);
-    map.on("remove", () => clearInterval(nudge));
-    map.on("idle", () => {
-      clearInterval(nudge);
-      resolve();
-    });
+    map.on("idle", () => resolve());
   });
 }

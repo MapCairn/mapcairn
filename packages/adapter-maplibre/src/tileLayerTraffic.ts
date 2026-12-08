@@ -13,11 +13,9 @@ import type { TileLayerReport, TileSourceRegistry } from "./dataLayerStore";
  * from the first tile asked for and is not pushed back by later ones, so it
  * measures how long the layer has had nothing to show. It is a judgement, not a
  * measured figure: long enough that a provider that is merely slow to render
- * a tile is not flagged, and well inside the time the map keeps painting for
- * a tile that never answers (the give-up wait in `repaintUntilIdle.ts`), which is counted from
- * the last tile asked for and so never ends before this does. The map keeps
- * repainting until then, so a tile answered late with a 404 can still turn the
- * report into `tileLayerUnavailable`.
+ * a tile is not flagged. A tile answered late with a 404 can still turn the
+ * report into `tileLayerUnavailable`, because the engine goes idle when the
+ * last tile is in.
  */
 export const TILE_LAYER_SLOW_MS = 10_000;
 
@@ -30,9 +28,10 @@ export interface TileLayerReports {
 
 /**
  * Tile traffic of one tile data layer since its source was last drawn. The
- * engine fires no `error` for a tile the provider answers with a 404, and
- * fires nothing for one that never answers, so the layer is judged by what was
- * asked for and what arrived, not by failures.
+ * engine fires no `error` for a tile the provider answers with a 404 (it fires
+ * `sourcedata` with an errored tile), and fires nothing for one that never
+ * answers, so the layer is judged by what was asked for and what loaded, not
+ * by failures.
  */
 interface TileLayerCount {
   readonly layerId: string;
@@ -104,24 +103,16 @@ export class TileLayerTraffic implements TileSourceRegistry {
     return typeof sourceId === "string" && this.layers.has(sourceId);
   }
 
-  /** Whether any tile layer has asked for a tile that has neither loaded nor been given up on. */
-  hasOutstandingTile(): boolean {
-    return [...this.layers.values()].some(hasOutstandingTile);
-  }
-
   /**
    * Counts one tile of a tile data layer's source that was asked for, and
-   * starts the slow wait if it has none running.
-   * @returns Whether the source is a tile data layer's; any other is not counted.
+   * starts the slow wait if it has none running. Any other source is not counted.
    */
-  recordRequested(sourceId: string | undefined): boolean {
+  recordRequested(sourceId: string | undefined): void {
     const layer = this.layerOf(sourceId);
-    if (!layer) {
-      return false;
+    if (layer) {
+      layer.requested += 1;
+      this.watchForSlowTiles(layer);
     }
-    layer.requested += 1;
-    this.watchForSlowTiles(layer);
-    return true;
   }
 
   /** Counts one tile of a tile data layer's source that was given up on. */

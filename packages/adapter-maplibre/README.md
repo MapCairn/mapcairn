@@ -19,7 +19,7 @@ pnpm add @mapcairn/adapter-maplibre @mapcairn/core @mapcairn/theme maplibre-gl
 yarn add @mapcairn/adapter-maplibre @mapcairn/core @mapcairn/theme maplibre-gl
 ```
 
-`@mapcairn/core` and `@mapcairn/theme` are peer dependencies at the adapter's own version, listed in the install line because Yarn does not install peers. `maplibre-gl` is a peer dependency too, so the app chooses the engine version (`^6.18.0`).
+`@mapcairn/core` and `@mapcairn/theme` are peer dependencies at the adapter's own version, listed in the install line because Yarn does not install peers. `maplibre-gl` is a peer dependency too, so the app chooses the engine version (`^6.21.0`).
 
 ## Usage
 

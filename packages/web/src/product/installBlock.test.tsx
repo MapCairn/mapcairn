@@ -64,9 +64,9 @@ describe("the install commands", () => {
       expect.arrayContaining(["maplibre-gl"]),
     );
     expect(Object.keys(SDK_MANIFEST.peerDependencies)).not.toContain("react");
-    expect(SDK_MANIFEST.peerDependencies["maplibre-gl"]).toBe("^6.18.0");
+    expect(SDK_MANIFEST.peerDependencies["maplibre-gl"]).toBe("^6.21.0");
     expect(lineToText(INSTALL_REQUIREMENTS)).toBe(
-      "It adds the SDK and its one peer. Needs maplibre-gl 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
+      "It adds the SDK and its one peer. Needs maplibre-gl 6.21 or later and a bundler that handles CSS imports (tried with Vite).",
     );
   });
 });
@@ -189,7 +189,7 @@ describe("the install commands in the text twins", () => {
 
   it("/index.md says what the SDK needs under the commands", async () => {
     expect(await productMarkdown()).toContain(
-      "It adds the SDK and its one peer. Needs `maplibre-gl` 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
+      "It adds the SDK and its one peer. Needs `maplibre-gl` 6.21 or later and a bundler that handles CSS imports (tried with Vite).",
     );
   });
 });

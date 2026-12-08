@@ -34,6 +34,17 @@ export function tileEventSource(event: object): string | undefined {
     : undefined;
 }
 
+/**
+ * The id of the source a tile event is about when the tile loaded, or undefined
+ * for any other event. maplibre-gl (6.21) reports a tile the provider answers
+ * with a 404 as a `sourcedata` event whose tile has `state` `"errored"`, not as
+ * an `error` event, so that event is not a tile that loaded.
+ */
+export function loadedTileSource(event: object): string | undefined {
+  const { tile } = event as { tile?: { state?: unknown } };
+  return tile?.state === "errored" ? undefined : tileEventSource(event);
+}
+
 /** Whether a camera event came from the person (a gesture), not from code. */
 export function isUserEvent(event: object): boolean {
   return (event as { originalEvent?: unknown }).originalEvent !== undefined;

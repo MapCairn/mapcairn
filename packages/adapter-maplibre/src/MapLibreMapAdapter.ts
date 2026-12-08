@@ -612,29 +612,22 @@ export class MapLibreMapAdapter implements MapAdapter {
       this.updateLoading();
       this.failure.settled();
     });
-    listen("render", () => {
-      // A tile answered with a 404 fires no source event, so a frame is when
-      // the last of the basemap's tiles can be seen to be in.
-      if (this.loadState.loading) {
-        this.updateLoading();
-      }
-    });
     listen("sourcedata", (event) => {
-      this.trackBasemapSource(event, map);
+      this.trackBasemapSource(event);
       this.failure.tileLoaded(event);
     });
     listen("sourcedataloading", (event) => {
-      this.trackBasemapSource(event, map);
-      this.failure.tileRequested(event, map);
+      this.trackBasemapSource(event);
+      this.failure.tileRequested(event);
     });
     listen("sourcedataabort", (event) => {
-      this.trackBasemapSource(event, map);
+      this.trackBasemapSource(event);
       this.failure.tileAborted(event);
     });
     listen("error", (event) => {
       // Listening to "error" silences MapLibre's own console logging.
       console.error("MapLibre basemap error", event.error);
-      this.trackBasemapSource(event, map);
+      this.trackBasemapSource(event);
       this.failure.handleError(event, map);
     });
   }
@@ -696,17 +689,11 @@ export class MapLibreMapAdapter implements MapAdapter {
 
   /**
    * Re-reads the busy state when a source event is about one of the basemap's
-   * own sources; a data layer's sources are ignored. A basemap tile being
-   * asked for also starts the repaint that lets a map whose last tiles were
-   * 404s see it is done (see `RepaintUntilIdle`).
+   * own sources; a data layer's sources are ignored.
    */
-  private trackBasemapSource(event: object, map: MapLibreMap): void {
-    if (!isBasemapSource((event as { sourceId?: unknown }).sourceId)) {
-      return;
-    }
-    this.updateLoading();
-    if (this.loadState.loading) {
-      this.failure.keepPainting(map);
+  private trackBasemapSource(event: object): void {
+    if (isBasemapSource((event as { sourceId?: unknown }).sourceId)) {
+      this.updateLoading();
     }
   }
 
@@ -721,7 +708,6 @@ export class MapLibreMapAdapter implements MapAdapter {
     if (!loading) {
       this.emitLoad();
       this.settlePending("load");
-      this.failure.basemapIsIn();
     }
     if (this.loadState.publish(loading)) {
       this.emitter.emit("loading", loading);

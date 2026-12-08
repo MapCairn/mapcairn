@@ -48,7 +48,6 @@ import {
   TILE_LAYER_SLOW_MS,
 } from "./MapLibreMapAdapter";
 import { FakeGPUInitializationError } from "./maplibreTestEngine";
-import { TILE_SETTLE_NUDGE_MS } from "./repaintUntilIdle";
 import { WORKER_FAILURE_GRACE_MS } from "./workerFailureCheck";
 
 /** The exact error maplibre-gl 6.17 fires from `createActors` for any worker `error` event. */
@@ -968,16 +967,14 @@ describe("MapLibreMapAdapter", () => {
         await mounting;
       });
 
-      it("ends when a basemap tile answers with a 404, which fires no source event, at the next frame", async () => {
+      it("ends when a basemap tile answers with a 404, which the engine reports as a data event with an errored tile", async () => {
         const { loading, map, mounting } =
           await mountedWithStyleSources("openmaptiles");
         map.fire("style.load");
         map.unloadedSources.add("mapcairn:rainfall:tiles");
         map.fire("sourcedataloading", { sourceId: "openmaptiles", tile: {} });
-        // The engine counts the 404 as a tile that is in, and says nothing.
-        map.unloadedSources.delete("openmaptiles");
         expect(loading.mock.calls).toEqual([[true]]);
-        map.fire("render");
+        map.notFound("openmaptiles");
         expect(loading.mock.calls).toEqual([[true], [false]]);
         await mounting;
       });
@@ -1237,6 +1234,28 @@ describe("MapLibreMapAdapter", () => {
         expect(unavailable).toHaveBeenCalledTimes(1);
       });
 
+      it("is reported when every tile the provider answered was a 404, which the engine reports as an errored tile and then idle", async () => {
+        const { map, unavailable, tileError } = await watched();
+        requested(map);
+        map.unloadedSources.add(SOURCE);
+        map.notFound(SOURCE);
+        expect(unavailable).toHaveBeenCalledTimes(1);
+        expect(unavailable).toHaveBeenCalledWith({
+          layerId: "imagery",
+          tiles: OVERLAY.tiles,
+        });
+        expect(tileError).not.toHaveBeenCalled();
+      });
+
+      it("is not reported when a 404 follows a tile that loaded", async () => {
+        const { map, unavailable } = await watched();
+        requested(map);
+        requested(map);
+        loaded(map);
+        map.notFound(SOURCE);
+        expect(unavailable).not.toHaveBeenCalled();
+      });
+
       it("is reported for tiles the provider answered with an error the engine raises, without the general tile error", async () => {
         const { map, unavailable, tileError } = await watched();
         requested(map);
@@ -1287,10 +1306,9 @@ describe("MapLibreMapAdapter", () => {
 
       it("does not count an engine event that is not about a tile, such as the source's metadata", async () => {
         const { map, unavailable } = await watched();
-        vi.useFakeTimers();
         map.fire("sourcedataloading", { sourceId: SOURCE });
-        vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS * 2);
-        expect(map.callsOf("triggerRepaint")).toHaveLength(0);
+        map.fire("idle");
+        expect(unavailable).not.toHaveBeenCalled();
         requested(map);
         map.fire("sourcedata", { sourceId: SOURCE, isSourceLoaded: true });
         map.fire("idle");
@@ -1429,127 +1447,6 @@ describe("MapLibreMapAdapter", () => {
         });
       });
 
-      describe("while its tiles load", () => {
-        const repaints = (map: FakeMapLibreMap) =>
-          map.callsOf("triggerRepaint").length;
-
-        it("repaints the map on an interval, so it settles even when the provider has none, and stops once it has", async () => {
-          const { map } = await watched();
-          vi.useFakeTimers();
-          requested(map);
-          requested(map);
-          expect(repaints(map)).toBe(0);
-          vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS);
-          expect(repaints(map)).toBe(1);
-          vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS);
-          expect(repaints(map)).toBe(2);
-          map.fire("idle");
-          vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS * 3);
-          expect(repaints(map)).toBe(2);
-          requested(map);
-          vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS);
-          expect(repaints(map)).toBe(3);
-        });
-
-        it("repaints for a basemap tile asked for while the map is busy, and stops once the basemap is in", async () => {
-          FakeMapLibreMap.styleSourceIds = ["basemap"];
-          const { map } = await watched();
-          vi.useFakeTimers();
-          map.unloadedSources.add("basemap");
-          requested(map, "basemap");
-          await vi.advanceTimersByTimeAsync(TILE_SETTLE_NUDGE_MS);
-          expect(repaints(map)).toBe(1);
-          // The engine counts the 404 as in, and says nothing: the frame sees it.
-          map.unloadedSources.delete("basemap");
-          await vi.advanceTimersByTimeAsync(TILE_SETTLE_NUDGE_MS);
-          expect(repaints(map)).toBe(2);
-          await vi.advanceTimersByTimeAsync(TILE_SETTLE_NUDGE_MS * 3);
-          expect(repaints(map)).toBe(2);
-        });
-
-        it("keeps repainting for a tile layer's outstanding tile after the basemap is in", async () => {
-          FakeMapLibreMap.styleSourceIds = ["basemap"];
-          const { map } = await watched();
-          vi.useFakeTimers();
-          requested(map);
-          map.unloadedSources.add("basemap");
-          requested(map, "basemap");
-          map.unloadedSources.delete("basemap");
-          map.fire("sourcedata", { sourceId: "basemap", tile: {} });
-          vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS * 3);
-          expect(repaints(map)).toBe(3);
-        });
-
-        it("does not start for a basemap tile asked for once the basemap is in", async () => {
-          const { map } = await watched();
-          vi.useFakeTimers();
-          map.fire("idle");
-          requested(map, "basemap");
-          vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS * 3);
-          expect(repaints(map)).toBe(0);
-        });
-
-        it("leaves the map alone for tiles of other sources", async () => {
-          const { map } = await watched();
-          vi.useFakeTimers();
-          requested(map, "mapcairn:other");
-          vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS * 3);
-          expect(repaints(map)).toBe(0);
-        });
-
-        describe("when a tile is never answered", () => {
-          const ONE_HOUR_MS = 60 * 60 * 1000;
-          const ONE_SECOND_MS = 1000;
-          const TEN_MINUTES_S = 600;
-
-          /** Advances the clock a while and returns how many frames it asked for. */
-          const repaintsAfter = (map: FakeMapLibreMap, ms: number): number => {
-            const before = repaints(map);
-            vi.advanceTimersByTime(ms);
-            return repaints(map) - before;
-          };
-
-          it("gives up painting, so a hung tile does not keep the map busy for ever", async () => {
-            const { map } = await watched();
-            vi.useFakeTimers();
-            requested(map);
-            vi.advanceTimersByTime(ONE_HOUR_MS);
-            expect(repaintsAfter(map, TILE_SETTLE_NUDGE_MS * 8)).toBe(0);
-          });
-
-          it("paints again for a tile asked for after it gave up", async () => {
-            const { map } = await watched();
-            vi.useFakeTimers();
-            requested(map);
-            vi.advanceTimersByTime(ONE_HOUR_MS);
-            requested(map);
-            expect(repaintsAfter(map, TILE_SETTLE_NUDGE_MS * 2)).toBe(2);
-            vi.advanceTimersByTime(ONE_HOUR_MS);
-            expect(repaintsAfter(map, TILE_SETTLE_NUDGE_MS * 8)).toBe(0);
-          });
-
-          it("keeps painting while more tiles are asked for, and gives up after the last", async () => {
-            const { map } = await watched();
-            vi.useFakeTimers();
-            for (let second = 0; second < TEN_MINUTES_S; second += 1) {
-              requested(map);
-              expect(repaintsAfter(map, ONE_SECOND_MS)).toBeGreaterThan(0);
-            }
-            vi.advanceTimersByTime(ONE_HOUR_MS);
-            expect(repaintsAfter(map, TILE_SETTLE_NUDGE_MS * 8)).toBe(0);
-          });
-        });
-
-        it("stops when the map is destroyed", async () => {
-          const { adapter, map } = await watched();
-          vi.useFakeTimers();
-          requested(map);
-          adapter.destroy();
-          vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS * 3);
-          expect(repaints(map)).toBe(0);
-        });
-      });
-
       describe("that is slow", () => {
         const JUST_BEFORE = TILE_LAYER_SLOW_MS - 1;
 
@@ -1580,16 +1477,6 @@ describe("MapLibreMapAdapter", () => {
           vi.advanceTimersByTime(TILE_LAYER_SLOW_MS * 3);
           expect(slow).toHaveBeenCalledTimes(1);
           expect(tileError).not.toHaveBeenCalled();
-        });
-
-        it("is reported while the map is still being painted, so a late 404 can still be seen", async () => {
-          const { map, slow } = await slowWatched();
-          requested(map);
-          vi.advanceTimersByTime(TILE_LAYER_SLOW_MS);
-          expect(slow).toHaveBeenCalledTimes(1);
-          const before = map.callsOf("triggerRepaint").length;
-          vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS);
-          expect(map.callsOf("triggerRepaint").length).toBe(before + 1);
         });
 
         it("is not pushed back by tiles asked for later", async () => {
@@ -4302,42 +4189,6 @@ describe("MapLibreMapAdapter data layers", () => {
         renderMap().fire("idle");
         await expect(first).resolves.toBeInstanceOf(Blob);
         await expect(second).resolves.toBeInstanceOf(Blob);
-      });
-
-      it("paints a render map until it reports idle, because a tile that 404s asks for no frame", async () => {
-        const { adapter } = await readyForRender();
-        vi.useFakeTimers();
-        FakeMapLibreMap.settleOnRepaint = true;
-        // The export waits on the nudge's timer, so the clock steps while it waits.
-        const image = adapter.toImage({ view: { bounds: BOX } });
-        await vi.advanceTimersByTimeAsync(TILE_SETTLE_NUDGE_MS * 4);
-        await image;
-        const render = renderMap();
-        // The nudge woke the map, and the exporter's own repaint copied it.
-        const repaints = render.callsOf("triggerRepaint").length;
-        expect(repaints).toBeGreaterThanOrEqual(2);
-        vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS * 2);
-        expect(render.callsOf("triggerRepaint")).toHaveLength(repaints);
-      });
-
-      it("stops painting a render map that is removed before it reports idle", async () => {
-        const patient = new MapLibreMapAdapter(TEST_ADAPTER_OPTIONS, {
-          imageTilesWaitMs: 20,
-        });
-        const { map, host } = await mounted({}, patient);
-        setLayoutSize(host, FAKE_VIEWPORT_WIDTH, FAKE_VIEWPORT_HEIGHT);
-        map.fire("style.load");
-        FakeMapLibreMap.autoLoad = true;
-        FakeMapLibreMap.holdIdle = true;
-        vi.useFakeTimers();
-        const refused = expect(
-          patient.toImage({ pixelRatio: 1 }),
-        ).rejects.toMatchObject({ kind: "timed-out" });
-        await vi.advanceTimersByTimeAsync(20);
-        await refused;
-        const render = latestMap();
-        vi.advanceTimersByTime(TILE_SETTLE_NUDGE_MS * 2);
-        expect(render.callsOf("triggerRepaint")).toHaveLength(0);
       });
 
       it("stops at once with the not-mounted error when the adapter is destroyed while the tiles load, and removes the render map", async () => {
