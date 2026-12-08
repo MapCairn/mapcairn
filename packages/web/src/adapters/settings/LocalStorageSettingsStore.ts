@@ -233,7 +233,7 @@ export class LocalStorageSettingsStore implements SettingsStore {
     }
     this.#persistent = this.#probe();
     if (this.#persistent) {
-      this.#storage()?.removeItem(RETIRED_TOUR_KEY);
+      this.#removeRetiredKeys();
     }
     this.#settings = this.#readAll(DEFAULTS);
   }
@@ -311,6 +311,15 @@ export class LocalStorageSettingsStore implements SettingsStore {
       return readBack === "1";
     } catch {
       return false;
+    }
+  }
+
+  /** Deletes the keys an earlier version used; a key that cannot be deleted stays, unread. */
+  #removeRetiredKeys(): void {
+    try {
+      this.#storage()?.removeItem(RETIRED_TOUR_KEY);
+    } catch {
+      // The stored settings are still read; the old key is harmless.
     }
   }
 

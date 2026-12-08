@@ -39,7 +39,7 @@ The one `data-*` attribute a host may rely on is `data-theme`, with the values `
 A stored setting is read by the rule below, so a release never loses or misreads a saved choice:
 
 - A value that is no longer valid, or is of an unknown shape, is ignored and replaced by the setting's default. Reading never throws, and the other settings are unaffected.
-- A stored format changes only together with a reader for the old format.
+- A stored format changes only together with a reader for the old format. Tightening a check on a stored value counts as a format change: a narrower zoom or coordinate bound, or a stricter `basemapId` pattern, needs a reader for the values already stored. A stored basemap id outside the accepted pattern is invalid, so it reads as no choice.
 - A stored key that a release stops using may be deleted by the settings store when it starts, as `mapcairn:tourSeen` is.
 
 The `stored values` tests in `packages/web/src/adapters/settings/LocalStorageSettingsStore.test.ts` pin each setting's accepted values and its fallbacks.

@@ -258,6 +258,27 @@ describe("LocalStorageSettingsStore", () => {
     expect(values.get("mapcairn:tourSeen")).toBe("1");
   });
 
+  it("starts, and keeps the stored settings, when a tour answer cannot be deleted", () => {
+    const storage = new FakeStorage();
+    storage.put("mapcairn:tourSeen", "1");
+    storage.put("mapcairn:units", '"imperial"');
+    const { removeItem } = storage;
+    storage.removeItem = (key: string) => {
+      if (key === "mapcairn:tourSeen") {
+        throw new DOMException("blocked", "SecurityError");
+      }
+      removeItem.call(storage, key);
+    };
+    let store: LocalStorageSettingsStore | undefined;
+    expect(() => {
+      store = new LocalStorageSettingsStore({
+        getStorage: () => storage,
+        events: undefined,
+      });
+    }).not.toThrow();
+    expect(store?.get().units).toBe("imperial");
+  });
+
   it("replaces unparseable and wrongly shaped JSON with the defaults", () => {
     for (const lastView of [
       "{not json",
@@ -366,9 +387,13 @@ describe("LocalStorageSettingsStore", () => {
    * reading as the same choice.
    */
   describe("stored values", () => {
+    // Do not edit an existing row: each is a format a released version wrote.
+    // A format change adds a reader for the old value and keeps its row.
     const WRITTEN_BY_AN_EARLIER_RELEASE: ReadonlyArray<
       readonly [keyof Settings, string, string, unknown]
     > = [
+      ["lastView", "mapcairn:lastView", JSON.stringify(VIEW), VIEW],
+      ["language", "mapcairn:language", '"af"', "af"],
       ["theme", THEME_STORAGE_KEY, "system", "system"],
       ["theme", THEME_STORAGE_KEY, "light", "light"],
       ["theme", THEME_STORAGE_KEY, "dark", "dark"],
@@ -428,7 +453,21 @@ describe("LocalStorageSettingsStore", () => {
 
     it("falls back to the default for each value that is no longer valid, and never throws", () => {
       const unknown: ReadonlyArray<readonly [string, string[]]> = [
-        [THEME_STORAGE_KEY, ["purple", "Dark", "", "null", "{}"]],
+        [THEME_STORAGE_KEY, ["purple", "Dark", '"dark"', "", "null", "{}"]],
+        [
+          "mapcairn:lastView",
+          [
+            "[]",
+            '{"center":"here","zoom":3,"bearing":0}',
+            '{"center":[1,2],"zoom":3,"bearing":0}',
+            '{"center":{"lat":"1","lng":0},"zoom":3,"bearing":0}',
+            '{"center":{"lat":0,"lng":"1"},"zoom":3,"bearing":0}',
+            '{"center":{"lat":0,"lng":181},"zoom":3,"bearing":0}',
+            '{"center":{"lat":0,"lng":0},"zoom":-1,"bearing":0}',
+            '{"center":{"lat":0,"lng":0},"bearing":0}',
+            '{"center":{"lat":0,"lng":0},"zoom":3}',
+          ],
+        ],
         ["mapcairn:units", ['"nautical"', '"Imperial"', "1", "null", "{"]],
         ["mapcairn:zoomButtons", ['"true"', "1", "0", "[]", "{"]],
         ["mapcairn:projection", ['"cube"', '"Globe"', "true", "null", "{"]],
@@ -444,13 +483,38 @@ describe("LocalStorageSettingsStore", () => {
       }
     });
 
-    it("keeps the other settings when one stored value is invalid", () => {
-      const { store } = setup({
-        "mapcairn:units": '"nautical"',
-        "mapcairn:projection": '"globe"',
-      });
-      expect(store.get().units).toBe("metric");
-      expect(store.get().projection).toBe("globe");
+    it("keeps the other six settings when any one stored value is invalid", () => {
+      const valid: Settings = {
+        theme: "dark",
+        units: "imperial",
+        zoomButtons: false,
+        projection: "globe",
+        basemapId: "osm",
+        lastView: VIEW,
+        language: "af",
+      };
+      const seed: Record<keyof Settings, [string, string]> = {
+        theme: [THEME_STORAGE_KEY, "dark"],
+        units: ["mapcairn:units", '"imperial"'],
+        zoomButtons: ["mapcairn:zoomButtons", "false"],
+        projection: ["mapcairn:projection", '"globe"'],
+        basemapId: ["mapcairn:basemapId", '"osm"'],
+        lastView: ["mapcairn:lastView", JSON.stringify(VIEW)],
+        language: ["mapcairn:language", '"af"'],
+      };
+      const names = Object.keys(seed) as Array<keyof Settings>;
+      expect(
+        setup(Object.fromEntries(Object.values(seed))).store.get(),
+      ).toEqual(valid);
+      for (const corrupted of names) {
+        const stored = Object.fromEntries(
+          names.map((name) => [
+            ...(name === corrupted ? [seed[name][0], "{not json"] : seed[name]),
+          ]),
+        );
+        const { [corrupted]: _ignored, ...others } = valid;
+        expect(setup(stored).store.get()).toMatchObject(others);
+      }
     });
   });
 
