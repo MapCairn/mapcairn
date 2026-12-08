@@ -22,7 +22,7 @@ This repository also holds the playground, a reference site built from the SDK's
 npm install @mapcairn/sdk maplibre-gl
 ```
 
-[`@mapcairn/sdk`](https://www.npmjs.com/package/@mapcairn/sdk) is the umbrella package on npm. It needs `maplibre-gl` 6.18 or later, and nothing else installed beside it. An app that builds its own bundle also needs an ESM bundler that handles CSS imports (tested with Vite) and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`; a page with no build step serves files copied from the package instead. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists what is tested, [Use the element in a plain HTML page](#use-the-element-in-a-plain-html-page) shows a whole page, and [Embed a map](#embed-a-map) a whole app with a bundler.
+[`@mapcairn/sdk`](https://www.npmjs.com/package/@mapcairn/sdk) is the umbrella package on npm. It needs `maplibre-gl` 6.21 or later, and nothing else installed beside it. An app that builds its own bundle also needs an ESM bundler that handles CSS imports (tested with Vite) and a TypeScript `moduleResolution` of `bundler`, `node16` or `nodenext`; a page with no build step serves files copied from the package instead. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists what is tested, [Use the element in a plain HTML page](#use-the-element-in-a-plain-html-page) shows a whole page, and [Embed a map](#embed-a-map) a whole app with a bundler.
 
 <p>
   <picture>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import type { Route } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { mockLayerProviders } from "./support/layers";
 import { collapseCredits } from "./support/states";
@@ -73,6 +74,28 @@ test.describe("rainfall layer", () => {
     await page.getByTestId("layer-control-rainfall-date").fill("2026-06-14");
     await expect(status).toHaveCount(0);
   });
+
+  for (const [how, answer] of [
+    [
+      "a server error",
+      (route: Route) => route.fulfill({ status: 500, body: "" }),
+    ],
+    ["a request that fails", (route: Route) => route.abort("failed")],
+  ] as const) {
+    test(`says no imagery was found when every tile is answered with ${how}, once the map settles`, async ({
+      page,
+      mapPage,
+    }) => {
+      await mockLayerProviders(page);
+      await page.route(TILE_URL, answer);
+      await mapPage.goto("#layers=rainfall&rainfall.date=2026-06-15");
+      await mapPage.openMapOptions();
+      await expect(page.getByTestId("layer-status-rainfall")).toHaveText(
+        "No imagery was found for 15 June 2026. Try another.",
+      );
+      await expect(page.getByTestId("tile-error")).toHaveCount(0);
+    });
+  }
 
   test("says it is still waiting for imagery when its tiles are held, announces it once, and says so when they arrive", async ({
     page,

@@ -16,7 +16,7 @@
     "@mapcairn/adapter-maplibre": "0.4.0",
     "@mapcairn/core": "0.4.0",
     "@mapcairn/theme": "0.4.0",
-    "maplibre-gl": "^6.20.0"
+    "maplibre-gl": "^6.21.0"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

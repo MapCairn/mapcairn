@@ -743,7 +743,7 @@ test.describe("the product page", () => {
       await product.goto();
       await expect(
         product.main.getByText(
-          "It adds the SDK and its one peer. Needs maplibre-gl 6.18 or later and a bundler that handles CSS imports (tried with Vite).",
+          "It adds the SDK and its one peer. Needs maplibre-gl 6.21 or later and a bundler that handles CSS imports (tried with Vite).",
         ),
       ).toBeVisible();
     });

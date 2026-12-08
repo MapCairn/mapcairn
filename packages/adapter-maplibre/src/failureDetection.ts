@@ -7,10 +7,10 @@ import type { TileSourceRegistry } from "./dataLayerStore";
 import {
   isTileOrSourceError,
   isWorkerFailure,
+  loadedTileSource,
   tileEventSource,
 } from "./engineErrors";
 import type { PendingLoad } from "./pendingLoad";
-import { RepaintUntilIdle } from "./repaintUntilIdle";
 import { type TileFormatReports, TileFormatWatch } from "./tileFormatWatch";
 import { type TileLayerReports, TileLayerTraffic } from "./tileLayerTraffic";
 import {
@@ -67,15 +67,13 @@ export interface FailureDetectionOptions {
  *   never started, so the message alone cannot tell them apart;
  * - anything else, such as a missing sprite or glyph, is a `tileError`.
  *
- * It owns the tile counters of the basemap and of each tile layer and the
- * repaint that lets a map whose last tiles were 404s settle. It reads the map
- * only to listen to it and to paint it.
+ * It owns the tile counters of the basemap and of each tile layer. It reads
+ * the map only to listen to it.
  */
 export class FailureDetection {
   private readonly basemapTiles = new BasemapTiles();
   private readonly traffic: TileLayerTraffic;
   private readonly formats: TileFormatWatch;
-  private readonly repaint = new RepaintUntilIdle();
   private readonly workerCheck: WorkerFailureCheck;
 
   constructor(
@@ -122,9 +120,9 @@ export class FailureDetection {
     this.basemapTiles.startFor(basemap);
   }
 
-  /** A `sourcedata` event: counts the tile if it is one. */
+  /** A `sourcedata` event: counts the tile if it is one that loaded (a 404 is an errored tile). */
   tileLoaded(event: object): void {
-    const sourceId = tileEventSource(event);
+    const sourceId = loadedTileSource(event);
     if (sourceId === undefined) {
       return;
     }
@@ -133,11 +131,9 @@ export class FailureDetection {
     this.formats.recordLoaded(sourceId);
   }
 
-  /** A `sourcedataloading` event: counts the tile if it is a tile layer's, and paints until the map settles. */
-  tileRequested(event: object, map: MapLibreMap): void {
-    if (this.traffic.recordRequested(tileEventSource(event))) {
-      this.repaint.start(map);
-    }
+  /** A `sourcedataloading` event: counts the tile if it is a tile layer's. */
+  tileRequested(event: object): void {
+    this.traffic.recordRequested(tileEventSource(event));
   }
 
   /** A `sourcedataabort` event: counts the tile if it is a tile layer's. */
@@ -145,21 +141,8 @@ export class FailureDetection {
     this.traffic.recordAborted(tileEventSource(event));
   }
 
-  /** Paints `map` until it next reports `idle`. */
-  keepPainting(map: MapLibreMap): void {
-    this.repaint.start(map);
-  }
-
-  /** The basemap is in: painting is no longer needed unless a tile layer still waits for a tile. */
-  basemapIsIn(): void {
-    if (!this.traffic.hasOutstandingTile()) {
-      this.repaint.stop();
-    }
-  }
-
-  /** The map settled (`idle`): stops painting and reports what failed to load. */
+  /** The map settled (`idle`): reports what failed to load. */
   settled(): void {
-    this.repaint.stop();
     const basemap = this.basemapTiles.takeUnavailable();
     if (basemap) {
       this.reports.basemapUnavailable(basemap);
@@ -202,7 +185,6 @@ export class FailureDetection {
   /** Stops every timer and check, for when the map is torn down. */
   reset(): void {
     this.workerCheck.cancel();
-    this.repaint.stop();
     this.traffic.clearTimers();
   }
 }

@@ -560,7 +560,7 @@ describe("the README of @mapcairn/sdk", () => {
     expect(codeBlocks(readme).join("\n")).toContain(
       'import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";',
     );
-    expect(readme).toContain("`maplibre-gl` (`^6.18.0`) is a required peer");
+    expect(readme).toContain("`maplibre-gl` (`^6.21.0`) is a required peer");
   });
 
   it("keeps Usage to one code block and a link to the whole app in Get started", () => {

@@ -13,7 +13,7 @@ One page for what the SDK is built and tested against, and for what stays true a
 
 | Part             | Supported                                                                                                                  |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| MapLibre GL JS   | `maplibre-gl` `^6.18.0`, a required peer of `@mapcairn/sdk` and `@mapcairn/adapter-maplibre`                               |
+| MapLibre GL JS   | `maplibre-gl` `^6.21.0`, a required peer of `@mapcairn/sdk` and `@mapcairn/adapter-maplibre`                               |
 | Module format    | ESM only, with no CommonJS build                                                                                           |
 | TypeScript       | A `moduleResolution` of `bundler`, `node16` or `nodenext`; `node10` is not supported                                       |
 | Bundler          | Vite, with plain Vite and no vanilla-extract plugin; any bundler that handles a CSS import should work, none else is tried |

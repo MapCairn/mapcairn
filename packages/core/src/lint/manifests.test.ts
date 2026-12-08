@@ -469,7 +469,7 @@ describe("SDK package manifests", () => {
     expect(manifest.peerDependencies).toEqual({
       "@mapcairn/core": expectedRange(version),
       "@mapcairn/theme": expectedRange(version),
-      "maplibre-gl": "^6.18.0",
+      "maplibre-gl": "^6.21.0",
     });
     expect(manifest.peerDependenciesMeta).toBeUndefined();
     // The tests run against the engine, so it is installed beside them, at

@@ -21,22 +21,13 @@ type ProjectedCameraHorizon =
     };
 
 /**
- * What the engine's camera (`map._camera`) offers for the horizon test, in
- * the two shapes the supported MapLibre versions have: a `transform` that
- * answers it (6.18), and a `projectedCamera` that holds the clipping plane of
- * the globe (6.19 and later, which dropped `transform`). The engine has no
- * public call for it. Both are internal, so nothing here may throw when one is
- * missing.
+ * What the engine's camera (`map._camera`) offers for the horizon test: a
+ * `projectedCamera` that holds the clipping plane of the globe. The engine has
+ * no public call for it, so nothing here may throw when it is missing.
  */
 export interface HorizonCamera {
-  readonly transform?: {
-    isLocationOccluded(lngLat: unknown): boolean;
-  };
   readonly projectedCamera?: ProjectedCameraHorizon;
 }
-
-/** The engine's `LngLat` constructor, which the 6.18 transform needs. */
-type LngLatConstructor = new (lng: number, lat: number) => unknown;
 
 const DEGREES_TO_RADIANS = Math.PI / 180;
 
@@ -72,21 +63,14 @@ function onUnitSphere(place: LatLng): [number, number, number] {
  * and `place`. It is false when the camera draws a flat map and when the
  * engine offers no way to ask, so a place is never hidden by a guess.
  */
-export function isBeyondHorizon(
-  camera: HorizonCamera,
-  place: LatLng,
-  LngLat: LngLatConstructor,
-): boolean {
-  if (camera.projectedCamera) {
-    const plane = clippingPlaneOf(camera.projectedCamera);
-    if (!plane) {
-      return false;
-    }
-    const [x, y, z] = onUnitSphere(place);
-    return plane[0] * x + plane[1] * y + plane[2] * z + plane[3] < 0;
+export function isBeyondHorizon(camera: HorizonCamera, place: LatLng): boolean {
+  if (!camera.projectedCamera) {
+    return false;
   }
-  return (
-    camera.transform?.isLocationOccluded(new LngLat(place.lng, place.lat)) ??
-    false
-  );
+  const plane = clippingPlaneOf(camera.projectedCamera);
+  if (!plane) {
+    return false;
+  }
+  const [x, y, z] = onUnitSphere(place);
+  return plane[0] * x + plane[1] * y + plane[2] * z + plane[3] < 0;
 }
