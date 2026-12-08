@@ -3,10 +3,20 @@
 import { describe, expect, it, vi } from "vitest";
 import type { FeatureRef, FeatureSelection } from "../ports/selection";
 
-/** The limit the contract asks `FeatureSelectionSubject` factories for. */
+/**
+ * The limit the contract asks `FeatureSelectionSubject` factories for. Beta
+ * with `FeatureSelection`.
+ *
+ * @beta
+ */
 export const CONTRACT_SELECTION_LIMIT = 3;
 
-/** What the feature selection contract needs besides the store itself. */
+/**
+ * What the feature selection contract needs besides the store itself. Beta
+ * with `FeatureSelection`.
+ *
+ * @beta
+ */
 export interface FeatureSelectionControls {
   /**
    * Changes the set from outside the ui, as a host does when it hydrates or
@@ -17,7 +27,12 @@ export interface FeatureSelectionControls {
   replaceExternally?(refs: readonly FeatureRef[]): void;
 }
 
-/** One feature selection under test, with its controls. */
+/**
+ * One feature selection under test, with its controls. Beta with
+ * `FeatureSelection`.
+ *
+ * @beta
+ */
 export interface FeatureSelectionSubject {
   /** The feature selection under test. */
   readonly selection: FeatureSelection;
@@ -25,7 +40,12 @@ export interface FeatureSelectionSubject {
   readonly controls: FeatureSelectionControls;
 }
 
-/** Options the contract passes to the factory it is given. */
+/**
+ * Options the contract passes to the factory it is given. Beta with
+ * `FeatureSelection`.
+ *
+ * @beta
+ */
 export interface FeatureSelectionSubjectOptions {
   /** The limit the store must have. */
   readonly limit: number;

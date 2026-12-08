@@ -59,6 +59,10 @@ const REPORTED_MESSAGES = {
   "ae-undocumented": { logLevel: "warning", addToApiReportFile: false },
   "ae-forgotten-export": { logLevel: "warning", addToApiReportFile: true },
   "ae-unresolved-link": { logLevel: "warning", addToApiReportFile: false },
+  "ae-incompatible-release-tags": {
+    logLevel: "warning",
+    addToApiReportFile: true,
+  },
   "ae-wrong-input-file-type": { logLevel: "error" },
 };
 

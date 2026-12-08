@@ -10,7 +10,12 @@ import type {
 import { featureRefKey } from "../ports/selection";
 import { abortable } from "./internal";
 
-/** The failures {@link FakeFeatureQuery.failWith} can script. */
+/**
+ * The failures {@link FakeFeatureQuery.failWith} can script. Beta with
+ * {@link FeatureQuery}.
+ *
+ * @beta
+ */
 export type FakeFeatureQueryFailure = Exclude<FeatureQueryErrorKind, "aborted">;
 
 /** Rejects a request the port rules call invalid. */

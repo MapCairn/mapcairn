@@ -1217,7 +1217,7 @@ export class FakeFeatureQuery implements FeatureQuery {
     within(request: FeatureQueryRequest): Promise<readonly SelectionHit[]>;
 }
 
-// @public
+// @beta
 export type FakeFeatureQueryFailure = Exclude<FeatureQueryErrorKind, "aborted">;
 
 // @public
@@ -1455,6 +1455,7 @@ export class FakeSearchProvider implements SearchProvider {
 // @public
 export interface FakeServiceHandles {
     readonly clipboard: FakeClipboard;
+    // @beta
     readonly featureQuery: FakeFeatureQuery;
     readonly fileOpener: FakeFileOpener;
     readonly fileSaver: FakeFileSaver;
@@ -1466,6 +1467,7 @@ export interface FakeServiceHandles {
     readonly preferences: FakeDevicePreferences;
     readonly routing: FakeRoutingProvider;
     readonly search: FakeSearchProvider;
+    // @beta
     readonly selection: MemoryFeatureSelection;
     readonly settings: MemorySettingsStore;
     readonly suggestions: FakeSuggestionProvider;

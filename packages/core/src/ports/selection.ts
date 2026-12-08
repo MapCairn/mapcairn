@@ -58,8 +58,8 @@ export const DEFAULT_SELECTION_LIMIT = 200;
  *   object with both ids) and every listener returns without throwing.
  *
  * Beta: the selection port, its in-memory store and the feature query that
- * selects by shape have no interface yet and may change shape while the
- * selection issues (#49 and #969) are open.
+ * selects by shape have no selection panel or select mode yet (plan 0007) and
+ * may change shape while the selection issues (#49 and #969) are open.
  *
  * @beta
  */

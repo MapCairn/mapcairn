@@ -41,6 +41,9 @@ import { runUrlStateContract } from "./urlState.contract";
  * name that is not a service, and `PortsAreExhaustive` rejects a service
  * missing from this list, so adding a service without updating the list is a
  * type error.
+ *
+ * The names `selection` and `featureQuery` are stable. The types of those two
+ * ports are `@beta` and may change in a minor release.
  */
 export const PORT_NAMES = [
   "createMapAdapter",
@@ -69,6 +72,9 @@ export type PortName = (typeof PORT_NAMES)[number];
  * The ports a host may leave out. Each is an optional key of `Services`, so
  * the ui must work without it. The reference host builds a real adapter for
  * each of these except the ones in {@link HOST_SUPPLIED_PORT_NAMES}.
+ *
+ * The names `selection` and `featureQuery` are stable. The types of those two
+ * ports are `@beta` and may change in a minor release.
  */
 export const OPTIONAL_PORT_NAMES = [
   "featureQuery",
@@ -82,6 +88,9 @@ export const OPTIONAL_PORT_NAMES = [
  * The optional ports that `createServices()` leaves out, because the data
  * they hold belongs to the host that supplies them and an inert one would be
  * dead code in production. They still have a fake and a contract suite.
+ *
+ * The names `selection` and `featureQuery` are stable. The types of those two
+ * ports are `@beta` and may change in a minor release.
  */
 export const HOST_SUPPLIED_PORT_NAMES = [
   "featureQuery",
@@ -143,9 +152,17 @@ export interface PortContractRunners {
   readonly layerSource: typeof runLayerSourceContract;
   /** The contract suite for the routing provider. */
   readonly routing: typeof runRoutingProviderContract;
-  /** The contract suite for the feature selection. */
+  /**
+   * The contract suite for the feature selection. Beta with `FeatureSelection`.
+   *
+   * @beta
+   */
   readonly selection: typeof runFeatureSelectionContract;
-  /** The contract suite for the feature query. */
+  /**
+   * The contract suite for the feature query. Beta with `FeatureQuery`.
+   *
+   * @beta
+   */
   readonly featureQuery: typeof runFeatureQueryContract;
 }
 
@@ -163,6 +180,9 @@ export type PortRegistry = { readonly [K in PortName]: PortEntry<K> };
 /**
  * Maps every port to its fake and its contract suite. The coverage test
  * compares this against the keys of `Services`.
+ *
+ * The names `selection` and `featureQuery` are stable. The types of those two
+ * ports are `@beta` and may change in a minor release.
  */
 export const PORT_REGISTRY: PortRegistry = {
   createMapAdapter: {

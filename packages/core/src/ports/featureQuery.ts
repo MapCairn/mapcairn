@@ -81,8 +81,8 @@ export interface FeatureQueryRequest {
  *   hole lies inside the outer ring, that no edge crosses another, or how many
  *   positions a ring has, so a host guards against a very large ring itself.
  *
- * Beta: it exists for selection by shape, which has no interface yet and may
- * still change the query (#49).
+ * Beta: it exists for selection by shape, which has no selection panel or
+ * select mode yet (plan 0007) and may still change the query (#49).
  *
  * @beta
  */

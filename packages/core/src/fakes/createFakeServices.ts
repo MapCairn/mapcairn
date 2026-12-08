@@ -52,9 +52,17 @@ export interface FakeServiceHandles {
   readonly layerSource: FakeLayerSource;
   /** The routing provider the services use. */
   readonly routing: FakeRoutingProvider;
-  /** The feature selection the services use. */
+  /**
+   * The feature selection the services use. Beta with `FeatureSelection`.
+   *
+   * @beta
+   */
   readonly selection: MemoryFeatureSelection;
-  /** The feature query the services use. */
+  /**
+   * The feature query the services use. Beta with `FeatureQuery`.
+   *
+   * @beta
+   */
   readonly featureQuery: FakeFeatureQuery;
   /** Every adapter `createMapAdapter` has built, oldest first. */
   readonly maps: FakeMapAdapter[];

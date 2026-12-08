@@ -67,7 +67,7 @@ export interface ClipboardSubject {
     readonly controls: ClipboardControls;
 }
 
-// @public
+// @beta
 export const CONTRACT_AREA: QueryArea;
 
 // @public
@@ -79,7 +79,7 @@ export const CONTRACT_LAYER: FeedLayerDefinition;
 // @public
 export const CONTRACT_OTHER_IDENTIFY_LAYER: IdentifiableLayerDefinition;
 
-// @public
+// @beta
 export const CONTRACT_SELECTION_LIMIT = 3;
 
 // @public
@@ -104,31 +104,31 @@ export interface DevicePreferencesSubject {
     readonly preferences: DevicePreferences;
 }
 
-// @public
+// @beta
 export interface FeatureQueryControls {
     failWith(kind: ScriptedFeatureQueryFailure): void;
     hold(): () => void;
     respondWith(hits: readonly SelectionHit[]): void;
 }
 
-// @public
+// @beta
 export interface FeatureQuerySubject {
     readonly controls: FeatureQueryControls;
     readonly query: FeatureQuery;
 }
 
-// @public
+// @beta
 export interface FeatureSelectionControls {
     replaceExternally?(refs: readonly FeatureRef[]): void;
 }
 
-// @public
+// @beta
 export interface FeatureSelectionSubject {
     readonly controls: FeatureSelectionControls;
     readonly selection: FeatureSelection;
 }
 
-// @public
+// @beta
 export interface FeatureSelectionSubjectOptions {
     readonly limit: number;
 }
@@ -276,6 +276,7 @@ export const PORT_REGISTRY: PortRegistry;
 export interface PortContractRunners {
     readonly clipboard: typeof runClipboardContract;
     readonly createMapAdapter: typeof runMapAdapterContract;
+    // @beta
     readonly featureQuery: typeof runFeatureQueryContract;
     readonly fileOpener: typeof runFileOpenerContract;
     readonly fileSaver: typeof runFileSaverContract;
@@ -286,6 +287,7 @@ export interface PortContractRunners {
     readonly preferences: typeof runDevicePreferencesContract;
     readonly routing: typeof runRoutingProviderContract;
     readonly search: typeof runSearchProviderContract;
+    // @beta
     readonly selection: typeof runFeatureSelectionContract;
     readonly settings: typeof runSettingsStoreContract;
     readonly suggestions: typeof runSuggestionProviderContract;
@@ -373,7 +375,7 @@ export function runThemeSourceContract(name: string, create: () => ThemeSourceSu
 // @public
 export function runUrlStateContract(name: string, create: () => UrlStateSubject): void;
 
-// @public
+// @beta
 export type ScriptedFeatureQueryFailure = Exclude<FeatureQueryErrorKind, "aborted">;
 
 // @public

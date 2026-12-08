@@ -53,6 +53,8 @@ export interface ChromeSkeletonOptions {
     readonly draw?: boolean;
 }
 
+// Warning: (ae-incompatible-release-tags) The symbol "defineMapCairnElement" is marked as @public, but its signature references "MapDefaults" which is marked as @internal
+//
 // @public
 export function defineMapCairnElement(name?: string, defaults?: MapDefaults): MapCairnMapElementClass | undefined;
 
@@ -96,7 +98,6 @@ export interface MapCairnMapElement extends HTMLElement {
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: Services | undefined;
     setLayerEnabled(id: string, enabled: boolean): void;
-    // @beta
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
     view: ViewState | undefined;
@@ -180,7 +181,6 @@ export interface MapHandle {
     registerCommands(source: PaletteSource): () => void;
     setLayerEnabled(id: string, enabled: boolean): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
-    // @beta
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
     update(update: MapUpdate): void;
