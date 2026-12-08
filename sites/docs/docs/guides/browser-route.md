@@ -133,7 +133,7 @@ The map contacts the origins that its basemap and layer definitions name, and th
 
 The map runs under a strict policy with no inline script or style. [The browser route](content-security-policy.md#the-browser-route) has the policy, directive by directive.
 
-The map's engine runs in a worker that starts from a `blob:` URL made by your own page. There is no worker file to serve and no option to set one, and the policy needs `blob:` in `worker-src`. That needs Safari 15.5 or later; a page that must support an older Safari adds `child-src blob:`. A page that enforces Trusted Types (`require-trusted-types-for 'script'`) cannot run the worker.
+The map's engine runs in a worker that starts from a `blob:` URL made by your own page. There is no worker file to serve and no option to set one, and the policy needs `blob:` in `worker-src`. An older Safari (before 15.5) does not read `worker-src`, so a page that wants a map there adds `child-src blob:`; that is outside the [support promise](supported-versions.md#the-promise-for-1x). A page that enforces Trusted Types (`require-trusted-types-for 'script'`) cannot run the worker.
 
 ## Fonts and colours
 

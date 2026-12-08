@@ -37,18 +37,21 @@ Firefox is not tested by a required check and not a supported target. The consum
 
 ## The promise for 1.x
 
-This is what an app can rely on across every 1.x release. Before 1.0.0 none of it is promised: a minor release may change any of it, as [the public API](public-api.md) says.
+This is what an app can rely on across every 1.x release. It promises only what a required check runs; the rest is best effort, which is expected to work and carries no promise, so nothing in it can be a breaking change. Before 1.0.0 none of it is promised: a minor release may change any of it, as [the public API](public-api.md) says.
 
 **Node.** An app needs Node only to build with a bundler or to render the element on a server; in the browser the SDK needs none.
 
-- Supported: Node 24 and each later even-numbered line, while Node maintains it (its active or maintenance LTS phase). Only the Node in `.node-version` is tested, and a later line is expected to work.
-- A Node line is dropped only after Node itself has ended its life, in a minor release, and the release notes of the minor before it say so. An app on a line Node no longer maintains already gets no security fixes from Node, so dropping it is not a breaking change. Dropping a line that Node still maintains is, and needs a major release.
+- Promised: Node 24, the line in `.node-version` and the root `engines` (`>=24`), which is the only one the checks run.
+- Best effort: later even-numbered LTS lines are expected to work. A line becomes promised once CI runs it.
+- A promised Node line is dropped only after Node itself has ended its life, in a minor release, and the release notes of the minor before it say so. An app on a line Node no longer maintains already gets no security fixes from Node, so this is not a breaking change.
+- The SDK packages declare no `engines`: the packages run in the browser, so a field would make a strict installer refuse an install for a Node the SDK never runs on. `engines` is a rule for working on the repository.
 
-**Browsers.** Support is a rolling window, not a list of version numbers.
+**Browsers.** The promise is the latest major version of what the browser tests run.
 
-- Supported: the two latest major versions of Chrome and Edge (Chromium), and of Safari on macOS and iOS. Every browser on iOS uses WebKit, so it follows Safari. The browser tests run Chromium and WebKit as Playwright ships them, which is the latest of each; the earlier major version is not run on its own.
-- Firefox is best effort and carries no promise. The engine's worker and the map are expected to work there, but no required check runs Firefox. It becomes a supported browser only when a Firefox project runs in the browser tests and passes.
-- Moving the window forward, so that an older major version stops being supported, is not a breaking change and needs no major release. The release notes say when it moves. A browser below the window may still draw a map; what the browser route's `blob:` worker needs from older Safari is in [Content Security Policy](content-security-policy.md).
+- Promised: Chromium-based browsers (Chrome, and Edge through Chromium) and Safari or WebKit (macOS, and every browser on iOS), at the latest major version, as Playwright ships them in the browser tests.
+- Best effort: an earlier major version of those browsers, and Firefox. Firefox is expected to work but no required check runs it; it becomes promised only when a Firefox project runs in the browser tests ([#1407](https://github.com/MapCairn/mapcairn/issues/1407)).
+- A browser needs WebGL, which the map engine requires; one without it is not supported.
+- What the browser route's `blob:` worker needs from an older Safari is in [Content Security Policy](content-security-policy.md), and is best effort.
 
 **Module format.** Every 1.x release is ESM only, with no CommonJS build and no `main` field. Adding a CommonJS build would not break an app, but removing the ES modules would, so the format does not change before 2.0.0.
 
