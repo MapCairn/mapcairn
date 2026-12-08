@@ -144,6 +144,12 @@ const ALLOWED_COMMANDS = [
   "gh run rerun 123 --failed",
   "gh run rerun 123",
   "gh pr merge 489 --squash",
+  "gh pr create --title x --body y",
+  "gh pr checks 489",
+  "gh run view 123",
+  "gh run list --workflow release.yml --limit 3",
+  "gh release view v0.1.0",
+  "gh release download v0.1.0",
   "gh api repos/MapCairn/mapcairn/pulls",
   "npx --no-install vitest run",
   "pnpm install",
@@ -182,16 +188,30 @@ const ASKED_PUBLISH = [
   ]),
 ];
 
-/** Approving a deployment: asked, each time. */
-const ASKED_APPROVALS = [
+/**
+ * Approving a deployment and re-running a run: allowed in Claude Code, on the
+ * maintainer's request that names the step. The other tools keep denying them.
+ */
+const ALLOWED_RELEASE_STEPS = [
   APPROVAL_COMMAND,
   `gh api graphql -f query='mutation { ${DEPLOYMENT_APPROVAL_TEXTS[1]}(input: {}) { clientMutationId } }'`,
+  "gh api -X POST repos/MapCairn/mapcairn/actions/runs/1/rerun",
+  "gh api repos/MapCairn/mapcairn/actions/runs/1/rerun-failed-jobs -X POST",
 ];
 
-/** Starting a publishing run another way, which stays denied. */
+/** Starting a publishing run another way, which stays denied everywhere. */
 const DENIED_GATE_COMMANDS = RELEASE_GATE_COMMANDS.filter(
-  (command) => !ASKED_APPROVALS.includes(command),
+  (command) => !ALLOWED_RELEASE_STEPS.includes(command),
 );
+
+/** Deleting a release or an asset, and bypassing a ruleset at merge: denied in Claude Code. */
+const DENIED_GH_COMMANDS = [
+  "gh release delete v0.1.0",
+  "gh release delete v0.1.0 --yes --cleanup-tag",
+  "gh release delete-asset v0.1.0 a.tgz",
+  "gh pr merge 489 --squash --admin",
+  "gh pr merge --admin 489",
+];
 
 /**
  * Whether a wildcard pattern matches a whole command. `*` matches any text.
@@ -288,12 +308,13 @@ describe("the commands an agent never runs", () => {
 
 describe("Claude Code, .claude/settings.json", () => {
   const rules = denyRules(".claude/settings.json");
-  const askRules =
-    (
-      readJson(".claude/settings.json") as {
-        permissions: { ask?: string[] };
-      }
-    ).permissions.ask ?? [];
+  const permissions = (
+    readJson(".claude/settings.json") as {
+      permissions: { ask?: string[]; allow?: string[] };
+    }
+  ).permissions;
+  const askRules = permissions.ask ?? [];
+  const allowRules = permissions.allow ?? [];
 
   /** The commands of a list that no rule matches. */
   function unmatched(from: string[], shell: string, commands: string[]) {
@@ -319,18 +340,58 @@ describe("Claude Code, .claude/settings.json", () => {
   const asked = [...throughEveryLauncher(ASKED_NAME), ...ASKED_PUBLISH];
 
   it.each(["Bash", "PowerShell"])(
-    "asks before a publish in %s however it is started, and before an approval",
+    "asks before a publish in %s however it is started",
     (shell) => {
-      expect(
-        unmatched(askRules, shell, [...asked, ...ASKED_APPROVALS]),
-      ).toEqual([]);
+      expect(unmatched(askRules, shell, asked)).toEqual([]);
     },
   );
 
   it.each(["Bash", "PowerShell"])(
     "has no deny rule in %s that would beat one of those prompts",
     (shell) => {
-      expect(matched(rules, shell, [...asked, ...ASKED_APPROVALS])).toEqual([]);
+      expect(
+        matched(rules, shell, [...asked, ...ALLOWED_RELEASE_STEPS]),
+      ).toEqual([]);
+    },
+  );
+
+  it.each(["Bash", "PowerShell"])(
+    "allows in %s the deployment approval, the re-run of a run and the pr, run and release commands of a release",
+    (shell) => {
+      expect(
+        unmatched(allowRules, shell, [
+          ...ALLOWED_RELEASE_STEPS,
+          "gh pr merge 489 --squash",
+          "gh pr create --title x",
+          "gh run rerun 123 --failed",
+          "gh run watch 123 --exit-status",
+          "gh release create v0.1.0 --notes-file n.md",
+          "gh release view v0.1.0",
+        ]),
+      ).toEqual([]);
+    },
+  );
+
+  it.each(["Bash", "PowerShell"])(
+    "denies in %s deleting a release or an asset and merging with --admin",
+    (shell) => {
+      expect(unmatched(rules, shell, DENIED_GH_COMMANDS)).toEqual([]);
+    },
+  );
+
+  it.each(["Bash", "PowerShell"])(
+    "allows nothing in %s that publishes, starts publish-existing or changes who may publish",
+    (shell) => {
+      expect(
+        matched(allowRules, shell, [
+          ...asked,
+          ...CLAUDE_DENIED_NAMES.flatMap(throughEveryLauncher),
+          ...DENIED_GATE_COMMANDS,
+          ...DENIED_GH_COMMANDS,
+        ]).filter(
+          (command) => !listDenies(innerPatterns(rules, shell), command, true),
+        ),
+      ).toEqual([]);
     },
   );
 
@@ -376,7 +437,7 @@ describe("Claude Code, .claude/settings.json", () => {
     },
   );
 
-  it("asks about nothing but a publish and a deployment approval", () => {
+  it("asks about nothing but a publish", () => {
     for (const shell of ["Bash", "PowerShell"]) {
       const others = [
         ...CLAUDE_DENIED_NAMES.map((name) => `npm ${name} @mapcairn/core`),
@@ -387,9 +448,7 @@ describe("Claude Code, .claude/settings.json", () => {
       expect(matched(askRules, shell, others)).toEqual([]);
     }
     for (const rule of askRules) {
-      expect(rule).toMatch(
-        /[ (]publish( \*)?\)$|pending_deployments|approveDeployments/,
-      );
+      expect(rule).toMatch(/[ (]publish( \*)?\)$/);
       expect(rule).not.toContain("publish-existing");
     }
   });
@@ -402,7 +461,7 @@ describe("Claude Code, .claude/settings.json", () => {
     }
   });
 
-  it("holds only the publish rules and the reviewers' write guard, never a person's own permissions, and its one allowance is a CI job re-run", () => {
+  it("holds only the publish rules and the reviewers' write guard, never a person's own permissions, and its allowances are the release steps a request names", () => {
     const settings = readJson(".claude/settings.json");
     expect(Object.keys(settings).sort()).toEqual(["hooks", "permissions"]);
     expect(settings.hooks).toEqual({
@@ -424,8 +483,13 @@ describe("Claude Code, .claude/settings.json", () => {
       "ask",
       "deny",
     ]);
-    expect((settings.permissions as { allow: string[] }).allow).toEqual([
-      "Bash(gh run rerun *)",
+    expect(innerPatterns(allowRules, "Bash").sort()).toEqual([
+      "gh api */rerun*",
+      "gh api *approveDeployments*",
+      "gh api *pending_deployments*",
+      "gh pr *",
+      "gh release *",
+      "gh run *",
     ]);
     expect(
       [...rules, ...askRules].filter((rule) => rule.includes("release.yml")),
@@ -671,10 +735,9 @@ describe("the guide", () => {
     expect(section).toContain("the maintainer's own signed-in `gh` login");
     expect(section).toContain("never reads or prints a token");
     expect(section).toContain("never uses `--admin`");
-    expect(section).toContain(
-      "only after it asks the maintainer in the conversation and gets a yes for that deployment at that moment",
-    );
-    expect(section).toContain("one yes covers one deployment");
+    expect(section).toContain("authorises that step and the chain after it");
+    expect(section).toContain("without asking again between steps");
+    expect(section).not.toContain("one yes covers one deployment");
   });
 
   it("bans the gh auth commands, a hand publish and edits to who may publish, in the rules", () => {
@@ -702,12 +765,11 @@ describe("the guide", () => {
   it("agrees with the release skill on the approval and the deny entries", () => {
     const agreed =
       "still refuse the call, so in those tools the maintainer runs it or changes their own settings";
-    const prompts = "Claude Code prompts for the call";
+    const allowed = "Claude Code allows the approval and the re-run";
     const skill = read(".claude/skills/release/SKILL.md");
     expect(guide).toContain(agreed);
     expect(skill).toContain(agreed);
-    expect(guide).toContain(prompts);
-    expect(skill).toContain(prompts);
+    expect(guide).toContain(allowed);
     expect(skill).toContain("never reword the call");
     const tools = "the committed deny entries (opencode, Qwen Code, Cursor)";
     expect(guide.toLowerCase()).toContain(tools.toLowerCase());
@@ -744,12 +806,14 @@ describe("the release documents agree on approvals and the reviewer", () => {
     }
   });
 
-  it("allows an approval only after a yes for that deployment", () => {
-    const yes =
-      "only after it asks the maintainer in the conversation and gets a yes for that deployment; one yes covers one deployment (the question names the run and the version)";
-    expect(releasing).toContain(yes);
-    expect(plan).toContain(yes);
-    expect(skill).toContain("without the maintainer's yes for that deployment");
+  it("lets a request that names a step authorise it and the chain after it", () => {
+    const rule = "authorises that step and the chain after it";
+    expect(releasing).toContain(rule);
+    expect(plan).toContain(rule);
+    expect(skill).toContain(rule);
+    for (const text of [skill, releasing, plan]) {
+      expect(text).not.toMatch(/gets? a yes for that deployment/);
+    }
   });
 
   it("lists the environment edit and --admin as rule-only in the plan, not as residual", () => {
@@ -762,17 +826,19 @@ describe("the release documents agree on approvals and the reviewer", () => {
 describe("the release skill's identity check", () => {
   const skill = read(".claude/skills/release/SKILL.md");
 
-  it("checks that gh is signed in with write access and that the agent asks before approving", () => {
+  it("checks that gh is signed in with write access and that the agent approves a deployment when the request names it", () => {
     expect(skill).not.toMatch(
       /GH_TOKEN|limited token|administrator login is active/,
     );
     expect(skill).toContain("`gh` is signed in");
-    expect(skill).toContain("you ask first (one yes covers one deployment)");
+    expect(skill).toContain(
+      "You approve a deployment when the request names it",
+    );
     expect(skill).toContain(
       "You never read or print a token, run `gh auth` commands, use `--admin` or publish by hand",
     );
     expect(skill).toContain(
-      "Approve a deployment (`pending_deployments`) only after you ask the maintainer in the conversation and get a yes for that deployment at that moment",
+      "Approving or rejecting a deployment (`gh api` on `pending_deployments`) and re-running failed jobs are allowed when the request names the release or the step",
     );
   });
 });
