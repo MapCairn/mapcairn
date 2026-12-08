@@ -55,11 +55,11 @@ This is what an app can rely on across every 1.x release. It promises only what 
 
 **Module format.** Every 1.x release is ESM only, with no CommonJS build and no `main` field. Adding a CommonJS build would not break an app, but removing the ES modules would, so the format does not change before 2.0.0.
 
-**The MapLibre peer range.** A change to the `maplibre-gl` peer range follows the rule in [the public API](public-api.md) that a change which stops accepting what it accepted before is breaking.
+**The MapLibre peer range.** The adapter works with the MapLibre versions its range names, so the rule is about what an app must run, not about the SDK's exports.
 
-- Raising the lower bound, even within the same MapLibre major version, stops accepting a MapLibre an app may already run, and makes its install stop with a peer conflict. It needs a major release.
-- Widening the range to accept a newer MapLibre major version is a minor release, once the adapter's tests pass against it.
 - Dropping support for a MapLibre major version is a major release.
+- Widening the range to accept a newer MapLibre major version is a minor release, once the adapter's tests pass against it.
+- Raising the lower bound within the same MapLibre major version is a minor release, when a later engine release fixes something the adapter works around or adds something the SDK needs. It changes no exported name. The release notes of the minor before announce it, and the new bound is never a version the MapLibre project no longer supports. Without this, a workaround for an old engine's behaviour could only be removed with a major release.
 
 ## What is tested at the edges
 
