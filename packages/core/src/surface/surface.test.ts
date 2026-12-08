@@ -16,9 +16,7 @@ import {
   setDetent,
   startDirections,
   startDraw,
-  startMeasure,
   stopDirections,
-  stopMeasure,
   surfaceReducer,
 } from "./surface";
 
@@ -35,7 +33,6 @@ describe("initial state", () => {
       returnFocusTo: null,
       hasPin: false,
       resumeDraw: false,
-      resumeMeasure: false,
     });
   });
 });
@@ -46,7 +43,7 @@ describe("opening the sheet", () => {
       surface: "sheet",
       sheetDetent: "half",
       sheetSection: "basemap",
-      returnFocusTo: "map-options",
+      returnFocusTo: "layers",
     });
   });
 
@@ -57,9 +54,9 @@ describe("opening the sheet", () => {
   it("returns focus to the Settings button for the settings and help sections", () => {
     expect(run(openSheet("settings")).returnFocusTo).toBe("settings");
     expect(run(openSheet("help")).returnFocusTo).toBe("settings");
-    expect(run(openSheet("layers")).returnFocusTo).toBe("map-options");
-    expect(run(openSheet("shapes")).returnFocusTo).toBe("map-options");
-    expect(run(openSheet("pin")).returnFocusTo).toBe("map-options");
+    expect(run(openSheet("layers")).returnFocusTo).toBe("layers");
+    expect(run(openSheet("shapes")).returnFocusTo).toBe("layers");
+    expect(run(openSheet("pin")).returnFocusTo).toBe("layers");
   });
 
   it("switches section without resetting the detent the user chose", () => {
@@ -70,7 +67,7 @@ describe("opening the sheet", () => {
     );
     expect(state.sheetSection).toBe("layers");
     expect(state.sheetDetent).toBe("full");
-    expect(state.returnFocusTo).toBe("map-options");
+    expect(state.returnFocusTo).toBe("layers");
   });
 
   it("moves the focus target when the sheet switches between the two groups", () => {
@@ -81,7 +78,7 @@ describe("opening the sheet", () => {
     });
     expect(surfaceReducer(toSettings, openSheet("basemap"))).toMatchObject({
       sheetSection: "basemap",
-      returnFocusTo: "map-options",
+      returnFocusTo: "layers",
     });
   });
 
@@ -114,33 +111,21 @@ describe("one surface at a time", () => {
   it("replaces search with the sheet and takes the map options focus target", () => {
     expect(run(openSearch(), openSheet())).toMatchObject({
       surface: "sheet",
-      returnFocusTo: "map-options",
+      returnFocusTo: "layers",
     });
   });
 
-  it("replaces anything with measure", () => {
-    expect(run(openSheet(), startMeasure())).toMatchObject({
-      surface: "measure",
+  it("replaces anything with draw", () => {
+    expect(run(openSheet(), startDraw())).toMatchObject({
+      surface: "draw",
       sheetSection: null,
-      returnFocusTo: "measure",
+      returnFocusTo: "draw",
     });
   });
 
   it("is idempotent for the surface that is already open", () => {
     const once = run(openSearch());
     expect(surfaceReducer(once, openSearch())).toBe(once);
-  });
-});
-
-describe("measure", () => {
-  it("stops only when measure is the active surface", () => {
-    expect(run(startMeasure(), stopMeasure()).surface).toBe("none");
-    const search = run(openSearch());
-    expect(surfaceReducer(search, stopMeasure())).toBe(search);
-  });
-
-  it("keeps the measure focus target after stopping so focus can be restored", () => {
-    expect(run(startMeasure(), stopMeasure()).returnFocusTo).toBe("measure");
   });
 });
 
@@ -154,11 +139,11 @@ describe("directions", () => {
     });
   });
 
-  it("replaces measure, the sheet and search, and is replaced by them", () => {
-    expect(run(startMeasure(), startDirections()).surface).toBe("directions");
+  it("replaces draw, the sheet and search, and is replaced by them", () => {
+    expect(run(startDraw(), startDirections()).surface).toBe("directions");
     expect(run(openSheet(), startDirections()).surface).toBe("directions");
     expect(run(openSearch(), startDirections()).surface).toBe("directions");
-    expect(run(startDirections(), startMeasure()).surface).toBe("measure");
+    expect(run(startDirections(), startDraw()).surface).toBe("draw");
     expect(run(startDirections(), openSheet()).surface).toBe("sheet");
   });
 
@@ -169,8 +154,8 @@ describe("directions", () => {
 
   it("stops only when directions is the active surface", () => {
     expect(run(startDirections(), stopDirections()).surface).toBe("none");
-    const measuring = run(startMeasure());
-    expect(surfaceReducer(measuring, stopDirections())).toBe(measuring);
+    const drawing = run(startDraw());
+    expect(surfaceReducer(drawing, stopDirections())).toBe(drawing);
   });
 
   it("keeps the directions focus target after stopping so focus can be restored", () => {
@@ -205,11 +190,11 @@ describe("pin", () => {
     expect(run(openSheet(), dropPin()).surface).toBe("pin");
   });
 
-  it("keeps measure active while still recording the pin", () => {
-    const state = run(startMeasure(), dropPin());
-    expect(state.surface).toBe("measure");
+  it("keeps draw active while still recording the pin", () => {
+    const state = run(startDraw(), dropPin());
+    expect(state.surface).toBe("draw");
     expect(state.hasPin).toBe(true);
-    expect(state.returnFocusTo).toBe("measure");
+    expect(state.returnFocusTo).toBe("draw");
   });
 
   it("does not change identity when a second pin is dropped on the open card", () => {
@@ -264,7 +249,7 @@ describe("closing", () => {
     expect(run(openSheet("layers"), closeSurface())).toMatchObject({
       surface: "none",
       sheetSection: null,
-      returnFocusTo: "map-options",
+      returnFocusTo: "layers",
     });
   });
 
@@ -280,7 +265,7 @@ describe("closing", () => {
   });
 
   it("closes whichever surface is active on Escape", () => {
-    for (const open of [openSearch(), startMeasure(), dropPin()]) {
+    for (const open of [openSearch(), startDraw(), dropPin()]) {
       expect(run(open, pressEscape()).surface).toBe("none");
     }
   });
@@ -333,75 +318,5 @@ describe("isSettingsSection", () => {
       expect(isSettingsSection(section)).toBe(false);
     }
     expect(isSettingsSection(null)).toBe(false);
-  });
-});
-
-describe("the sheet over a measurement", () => {
-  it("picks the measurement up again when the sheet closes, with focus on Measure", () => {
-    for (const section of ["settings", "basemap", "layers"] as const) {
-      const open = run(startMeasure(), openSheet(section));
-      expect(open).toMatchObject({
-        surface: "sheet",
-        sheetSection: section,
-        resumeMeasure: true,
-        resumeDraw: false,
-      });
-      for (const close of [closeSurface(), pressEscape()]) {
-        expect(surfaceReducer(open, close)).toMatchObject({
-          surface: "measure",
-          returnFocusTo: "measure",
-          sheetSection: null,
-          resumeMeasure: false,
-        });
-      }
-    }
-  });
-
-  it("keeps resuming while the sheet switches between Settings and Map options", () => {
-    const state = run(
-      startMeasure(),
-      openSheet("settings"),
-      openSheet("basemap"),
-      openSheet("settings"),
-    );
-    expect(state.resumeMeasure).toBe(true);
-    expect(surfaceReducer(state, closeSurface()).surface).toBe("measure");
-  });
-
-  it("does not resume when the sheet was opened from nothing or from another surface", () => {
-    expect(run(openSheet("settings")).resumeMeasure).toBe(false);
-    expect(run(openSearch(), openSheet("settings")).resumeMeasure).toBe(false);
-    expect(run(startDirections(), openSheet("settings")).resumeMeasure).toBe(
-      false,
-    );
-    expect(
-      surfaceReducer(run(openSheet("settings")), closeSurface()).surface,
-    ).toBe("none");
-  });
-
-  it("forgets the measurement when another tool or surface takes over", () => {
-    const base = run(startMeasure(), openSheet("settings"));
-    expect(surfaceReducer(base, startDraw())).toMatchObject({
-      surface: "draw",
-      resumeMeasure: false,
-    });
-    expect(surfaceReducer(base, openSearch())).toMatchObject({
-      surface: "search",
-      resumeMeasure: false,
-    });
-    expect(surfaceReducer(base, startDirections())).toMatchObject({
-      surface: "directions",
-      resumeMeasure: false,
-    });
-    expect(surfaceReducer(base, dropPin())).toMatchObject({
-      surface: "pin",
-      resumeMeasure: false,
-    });
-  });
-
-  it("returns to the measure tool, not the sheet, when measure is started again", () => {
-    expect(
-      run(startMeasure(), openSheet("settings"), startMeasure()),
-    ).toMatchObject({ surface: "measure", resumeMeasure: false });
   });
 });

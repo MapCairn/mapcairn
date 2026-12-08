@@ -170,7 +170,7 @@ describe("opening a card", () => {
       sheetSection: "layers",
     });
     controller.escape();
-    expect(controller.takeFocusReturn()).toEqual({ target: "map-options" });
+    expect(controller.takeFocusReturn()).toEqual({ target: "layers" });
   });
 
   it("opens the sheet from nothing", () => {

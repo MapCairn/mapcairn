@@ -37,7 +37,6 @@ import {
   announceLayerZoomOut,
   announceLocationError,
   announceLocationFound,
-  announceMeasureTotal,
   announceNoFeaturesHere,
   announceNoResults,
   announceNoSuggestions,
@@ -68,7 +67,6 @@ import {
   announceTilesUnavailable,
   announceTilesWrongFormat,
   announceTimeMoved,
-  announceTourSkipped,
   announceZoom,
   type CatalogueChange,
   describeLayersLoadFailed,
@@ -198,23 +196,6 @@ describe("address lookup announcements", () => {
     expect(english(announceAddressError())).toBe(
       "Could not look up the address. Check your connection and try again.",
     );
-  });
-});
-
-describe("measurement announcements", () => {
-  it("reads distance and area totals in words", () => {
-    expect(english(announceMeasureTotal("distance", 1250, "metric"))).toBe(
-      "Total distance 1.25 kilometres",
-    );
-    expect(
-      english(announceMeasureTotal("distance", 1609.344, "imperial")),
-    ).toBe("Total distance 1 mile");
-    expect(english(announceMeasureTotal("area", 12_500, "metric"))).toBe(
-      "Total area 1.25 hectares",
-    );
-    expect(
-      english(announceMeasureTotal("area", 4046.8564224, "imperial")),
-    ).toBe("Total area 1 acre");
   });
 });
 
@@ -557,16 +538,10 @@ describe("directions announcements", () => {
   });
 });
 
-describe("stop limit, tour and time announcements", () => {
+describe("stop limit and time announcements", () => {
   it("says how many stops the directions hold and what to do", () => {
     expect(english(announceStopLimit(10))).toBe(
       "You can add up to 10 stops. Remove one to add another.",
-    );
-  });
-
-  it("says how to start a skipped tour again", () => {
-    expect(english(announceTourSkipped())).toBe(
-      "Tour skipped. Help, in Settings, can start it again.",
     );
   });
 
@@ -649,8 +624,8 @@ describe("announcements are keys and parameters, formatted at the edge", () => {
       "Erdbeben: 12.345 shown on the map.",
     );
     expect(
-      formatMessage(german, announceMeasureTotal("distance", 1250, "metric")),
-    ).toBe("Total distance 1,25 kilometres");
+      formatMessage(german, announceRouteFound(1250, 600, "walk", "metric")),
+    ).toContain("1,25 kilometres");
   });
 
   it("names a pin's position the same way in every language", () => {

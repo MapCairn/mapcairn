@@ -79,7 +79,6 @@ describe("PrivacyPage in the active language", () => {
       "Webanalise",
       "onopgevange fout",
       "verworpe belofte",
-      "op die toer by jou eerste besoek gereageer het",
       "wanneer jy op die speld Soek adres op druk",
       "Wanneer jy 'n laag aanskakel",
       "as die verwyser",
@@ -110,7 +109,7 @@ describe("PrivacyPage in the active language", () => {
     );
     expect(link(page, "Terug na die kaart")?.getAttribute("href")).toBe("/map");
     expect(code(page, "mapcairn:theme")).not.toBeNull();
-    expect(code(page, "mapcairn:tourSeen")).not.toBeNull();
+    expect(code(page, "mapcairn:tourSeen")).toBeNull();
   });
 
   it("has the same headings, paragraphs, links and code spans in both languages", async () => {

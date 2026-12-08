@@ -60,7 +60,7 @@ const MEASURES = [
 const SETTINGS_BUTTON =
   '[data-testid="tool-bar"] button[data-focus-target="settings"]';
 const MAP_OPTIONS_BUTTON =
-  '[data-testid="tool-bar"] button[data-focus-target="map-options"]';
+  '[data-testid="tool-bar"] button[data-focus-target="layers"]';
 const SHEET = '[data-testid="map-options-sheet"]';
 
 /** Notes, from before the page's own script runs, when the chrome appeared. */

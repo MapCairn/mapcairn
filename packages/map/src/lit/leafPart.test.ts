@@ -11,7 +11,6 @@ import { OverlaysElement } from "../host/overlays/OverlaysElement";
 import { MapKeyElement } from "../layers/MapKeyElement";
 import { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement";
 import { SearchPillElement } from "../tools/SearchPill/SearchPillElement";
-import { TourCardElement } from "../tools/Tour/TourCardElement";
 import { SegmentedControlElement } from "../ui/SegmentedControl/SegmentedControlElement";
 import { SliderElement } from "../ui/Slider/SliderElement";
 import { StatusMessageElement } from "../ui/StatusMessage/StatusMessageElement";
@@ -39,7 +38,6 @@ const classes: { readonly [Key in LeafKey]: new () => LeafElements[Key] } = {
   status: StatusMessageElement,
   switch: SwitchElement,
   toolBar: ToolBarElement,
-  tour: TourCardElement,
 };
 
 let tags: PrivateElementTags;

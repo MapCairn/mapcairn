@@ -49,7 +49,6 @@ class StandIn extends HTMLElement {
   about: unknown;
   creditsLink: unknown;
   engineNotice: unknown;
-  tour: unknown;
   chooseBasemap = vi.fn();
   registerCommands = vi.fn(() => () => undefined);
   showResult = vi.fn();
@@ -251,7 +250,7 @@ describe("the playground's script", () => {
   it.each([
     ["en-GB", EN_GB_CATALOGUE],
     ["af", AF_CATALOGUE],
-  ] as const)("mounts the map with no tour in %s", (language, catalogue) => {
+  ] as const)("mounts the map in %s", (language, catalogue) => {
     const { element } = start(
       createFakeServices({
         messages: createMessageCatalogue(language, catalogue, EN_GB_CATALOGUE),
@@ -259,7 +258,6 @@ describe("the playground's script", () => {
     );
 
     expect(element.messageStore?.getState().messages.language).toBe(language);
-    expect(element.tour).toBeUndefined();
   });
 
   it("draws the brand into the element's container, and keeps the template for the server's copy", () => {

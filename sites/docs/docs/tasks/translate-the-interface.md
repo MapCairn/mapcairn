@@ -115,7 +115,7 @@ A page that makes a message store with [`createMessageStore`](../api/core/create
 
 ## Your own words in the map
 
-The words the map cannot know, such as your privacy note, an About block in Help, a link after the credits, the notice for a map that cannot start and the first-visit tour, are plain data on the element: the properties `notes`, `privacyHref`, `about`, `creditsLink`, `engineNotice` and `tour`. The `tour` is deprecated and removed in a later release. Each text is a message key, which reads in the map's language, or text as written. A text as written has no `lang` of its own, so give it in the language the map speaks.
+The words the map cannot know, such as your privacy note, an About block in Help, a link after the credits, and the notice for a map that cannot start, are plain data on the element: the properties `notes`, `privacyHref`, `about`, `creditsLink` and `engineNotice`. Each text is a message key, which reads in the map's language, or text as written. A text as written has no `lang` of its own, so give it in the language the map speaks.
 
 ## Direction, fonts and the page itself
 

@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated: 2026-11-25_
+_Last updated: 2026-12-08_
 
 _This mirrors the policy on the site at `/privacy`
 (`packages/web/src/app/PrivacyPage.tsx`). Keep both in sync when either
@@ -19,11 +19,8 @@ device instead, as described below.
 Your browser's `localStorage` keeps your settings: your light or dark theme
 (under the key `mapcairn:theme`), your units, which language you chose, whether the zoom buttons
 show, whether the map is flat or a globe, your chosen
-basemap, where the map was last left, and whether you have answered the
-first-visit tour (a version number under `mapcairn:tourSeen`). The other keys
-start with `mapcairn:`. The tour
-itself sends nothing; a layer you turn on during it loads from its provider as
-described below. These stay on your device and are
+basemap, and where the map was last left. The other keys
+start with `mapcairn:`. These stay on your device and are
 never sent to a server. The documentation site at `docs.mapcairn.com` keeps its own light or dark
 choice under `theme`, the key its framework uses, in its own storage. It does
 not read the choice you made here, and like the others it stays on your device.

@@ -44,7 +44,7 @@ function recordingTargets() {
 }
 
 describe("registerToolBarTargets", () => {
-  it("registers each button, with Layers under map-options, once the bar has drawn them", () => {
+  it("registers each button, with Layers under layers, once the bar has drawn them", () => {
     const { focus, registered } = recordingTargets();
     const leaf = mountLeaf(tags, toolBarPart, barProps());
 

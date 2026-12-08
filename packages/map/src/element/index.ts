@@ -30,9 +30,6 @@ export type {
   MountLanguage,
   MountLink,
   MountNotes,
-  MountTour,
-  MountTourCard,
-  MountTourStep,
   NoticeAction,
   SetViewOptions,
 } from "./types";

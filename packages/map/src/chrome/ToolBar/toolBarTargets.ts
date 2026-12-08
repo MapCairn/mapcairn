@@ -3,9 +3,9 @@
 import type { FocusName, FocusTargets } from "../focusTargets";
 import type { ToolBarElement } from "./ToolBarElement";
 
-/** The buttons of the bar, which register as focus targets. `map-options` is the Layers button. */
+/** The buttons of the bar, which register as focus targets. `layers` is the Layers button. */
 export const TOOL_BAR_TARGETS: readonly FocusName[] = [
-  "map-options",
+  "layers",
   "directions",
   "draw",
   "settings",

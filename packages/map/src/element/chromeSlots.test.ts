@@ -52,13 +52,6 @@ const CONTROLLER = {
   dismissConnectionNotice: vi.fn(),
 } as unknown as MapController;
 
-const NO_TOUR = {
-  card: null,
-  side: "start",
-  holdsCredits: false,
-  start: undefined,
-} as const;
-
 /** The inputs of a map with every tool, with the parts a test does not look at left blank. */
 function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
   const words = createChromeWords().words({
@@ -97,7 +90,6 @@ function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
     ids: { sheet: "sheet-1", credits: "credits-1", key: "key-1" },
     lookingUp: false,
     findingLocation: false,
-    tour: NO_TOUR,
     onNoticeAction: vi.fn(),
     shortcut: paletteShortcutOf("other"),
     onOpenCommands: vi.fn(),
@@ -107,7 +99,7 @@ function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
   };
 }
 
-/** The chrome's state in the panel layout, 1024 by 768, with the tour's slot hidden or not. */
+/** The chrome's state in the panel layout, 1024 by 768. */
 function chromeState(more: Partial<ReturnType<typeof stateOf>> = {}) {
   return { ...stateOf(), ...more };
 }
@@ -116,22 +108,6 @@ function stateOf() {
 }
 
 describe("chromeSlots, for what the chrome measured", () => {
-  it("hides the tour card's slot as the chrome's state says", () => {
-    const card = { tour: {} } as never;
-    const slots = chromeSlots(
-      inputs({ tour: { ...NO_TOUR, card, holdsCredits: true } }),
-    );
-
-    expect(slots.tour?.(chromeState({ tourHidden: true }))?.hidden).toBe(true);
-    expect(slots.tour?.(chromeState({ tourHidden: false }))?.hidden).toBe(
-      false,
-    );
-  });
-
-  it("has no tour card when there is none to show", () => {
-    expect(chromeSlots(inputs()).tour).toBeNull();
-  });
-
   it("gives the key the chrome's size, and no key without layers", () => {
     const slots = chromeSlots(inputs());
     expect(
@@ -240,8 +216,7 @@ describe("chromeSlots, for what the controller says", () => {
     expect(only?.layers).toBeUndefined();
 
     expect(
-      chromeSlots(inputs({ tools: new Set(["search", "locate", "measure"]) }))
-        .bar,
+      chromeSlots(inputs({ tools: new Set(["search", "locate"]) })).bar,
     ).toBeUndefined();
   });
 
@@ -298,18 +273,16 @@ describe("chromeSlots, for what the controller says", () => {
     expect(zoomBy.mock.calls).toEqual([["in"], ["out"]]);
   });
 
-  it("starts the credits once the map has an engine, held back while a tour card shows", () => {
+  it("starts the credits once the map has an engine", () => {
     const adapter = new FakeMapAdapter();
     const slots = chromeSlots(
       inputs({
         map: testMapContext({ adapter, view: DEFAULT_FAKE_VIEW }),
-        tour: { ...NO_TOUR, holdsCredits: true },
       }),
     );
 
     expect(slots.bottomEnd).toMatchObject({
       started: true,
-      introHeld: true,
       regionId: "credits-1",
     });
     expect(

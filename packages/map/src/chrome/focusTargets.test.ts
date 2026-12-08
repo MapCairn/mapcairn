@@ -18,8 +18,8 @@ describe("focus targets", () => {
     const focusMap = vi.fn();
     const targets = createFocusTargets(focusMap);
     const opener = button();
-    targets.register("map-options", opener);
-    targets.restore("map-options");
+    targets.register("layers", opener);
+    targets.restore("layers");
     expect(document.activeElement).toBe(opener);
     expect(focusMap).not.toHaveBeenCalled();
   });
@@ -51,10 +51,10 @@ describe("focus targets", () => {
   it("gives the control in the page, and nothing for one that has gone", () => {
     const targets = createFocusTargets(() => {});
     const opener = button();
-    targets.register("measure", opener);
-    expect(targets.element("measure")).toBe(opener);
+    targets.register("directions", opener);
+    expect(targets.element("directions")).toBe(opener);
     opener.remove();
-    expect(targets.element("measure")).toBeNull();
+    expect(targets.element("directions")).toBeNull();
   });
 
   it("keeps the last control registered under a name", () => {

@@ -529,24 +529,6 @@ export function announcePinCleared(): Message {
   return message("announce.pinCleared", {});
 }
 
-/**
- * Announces the running total of a measurement: metres for `distance`,
- * square metres for `area`. Unit names are spoken in full.
- *
- * @deprecated The map no longer measures in a tool of its own, so nothing in the SDK calls this. It is removed in a later release; there is no replacement.
- */
-export function announceMeasureTotal(
-  mode: "distance" | "area",
-  value: number,
-  units: UnitSystem,
-): Message {
-  return mode === "distance"
-    ? message("announce.measureDistance", {
-        distance: describeDistance(value, units),
-      })
-    : message("announce.measureArea", { area: describeArea(value, units) });
-}
-
 /** Announced when the basemap changes. */
 export function announceBasemap(name: string): Message {
   return message("announce.basemapChanged", { name });
@@ -677,11 +659,6 @@ export function announceRoutingCancelled(): Message {
 /** Announced when the stops and the route or area are cleared. */
 export function announceDirectionsCleared(): Message {
   return message("announce.directionsCleared", {});
-}
-
-/** Announced when the person skips the first-visit tour, saying how to start it again. */
-export function announceTourSkipped(): Message {
-  return message("announce.tourSkipped", {});
 }
 
 /**

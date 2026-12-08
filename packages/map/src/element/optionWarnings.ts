@@ -29,7 +29,7 @@ function nowhere(name: string, tool: MapTool, shown: string): string {
 
 /**
  * Warns, once for each, of an option the page gave that has nowhere to appear
- * on this map, and of the deprecated tour. The map still mounts: the option is
+ * on this map. The map still mounts: the option is
  * only ignored, so a page that sets it before it names the tool is not stuck.
  *
  * @param tools The tools as {@link validateTools} returns them, so a deprecated
@@ -39,11 +39,6 @@ export function warnOfOptionsWithNowhereToShow(
   options: MapCairnOptions,
   tools: ReadonlySet<MapTool>,
 ): void {
-  if (options.tour !== undefined) {
-    console.warn(
-      "tour: the first-visit tour is deprecated and will be removed in a later release. Remove tour.",
-    );
-  }
   if (!tools.has("layers") && layersGiven(options)) {
     console.warn(nowhere("layers", "layers", "they are not shown"));
   }

@@ -20,7 +20,6 @@ import type { PaletteSource } from '@mapcairn/core';
 import type { SearchResult } from '@mapcairn/core';
 import type { Services } from '@mapcairn/core';
 import type { ThemeChoice } from '@mapcairn/core';
-import type { TourStep } from '@mapcairn/core';
 import type { ViewState } from '@mapcairn/core';
 
 // @public
@@ -61,8 +60,6 @@ export function defineMapCairnElement(name?: string, defaults?: MapDefaults): Ma
 export interface EndStackSkeletonCopy {
     readonly controls: string;
     readonly locate: string;
-    // @deprecated
-    readonly measure?: string;
     readonly zoomControls: string;
     readonly zoomIn: string;
     readonly zoomOut: string;
@@ -101,8 +98,6 @@ export interface MapCairnMapElement extends HTMLElement {
     setLayerEnabled(id: string, enabled: boolean): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
-    // @deprecated
-    tour: MapCairnOptions["tour"];
     view: ViewState | undefined;
 }
 
@@ -119,7 +114,7 @@ export interface MapCairnMapEventMap {
 }
 
 // @public
-export type MapCairnMapPropertyName = "services" | "messageStore" | "basemaps" | "layers" | "languages" | "notes" | "privacyHref" | "about" | "creditsLink" | "engineNotice" | "tour" | "regionId" | "mainLandmark" | "view";
+export type MapCairnMapPropertyName = "services" | "messageStore" | "basemaps" | "layers" | "languages" | "notes" | "privacyHref" | "about" | "creditsLink" | "engineNotice" | "regionId" | "mainLandmark" | "view";
 
 // @public
 export type MapCairnMapProps<Tag extends HTMLElement = MapCairnMapElement> = {
@@ -155,8 +150,6 @@ export interface MapCairnOptions {
     readonly services?: Partial<Services>;
     readonly theme?: ThemeChoice;
     readonly tools?: readonly MapTool[];
-    // @deprecated
-    readonly tour?: MountTour;
     readonly view?: ViewState;
 }
 
@@ -234,7 +227,7 @@ export interface MapStore<State> {
 }
 
 // @public
-export type MapTool = "search" | "layers" | "directions" | "draw" | "locate" | "settings" | "commands" | "map-options" | "measure";
+export type MapTool = "search" | "layers" | "directions" | "draw" | "locate" | "settings" | "commands";
 
 // @public
 export interface MapUpdate {
@@ -291,28 +284,6 @@ export interface MountNotes {
     readonly pinLookup?: string;
     readonly privacy?: string;
     readonly routing?: string;
-}
-
-// @public @deprecated
-export interface MountTour {
-    readonly ending: MountTourCard;
-    readonly steps: readonly MountTourStep[];
-    readonly version: number;
-    readonly welcome: MountTourCard & {
-        readonly announcement: string;
-    };
-}
-
-// @public @deprecated
-export interface MountTourCard {
-    readonly heading: string;
-    readonly text: string;
-}
-
-// @public @deprecated
-export interface MountTourStep extends Omit<TourStep, "heading" | "text"> {
-    readonly heading: string;
-    readonly text: string;
 }
 
 // @public

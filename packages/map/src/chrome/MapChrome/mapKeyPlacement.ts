@@ -58,8 +58,8 @@ function leastRoomFor(m: MapKeyMeasurements): number {
 /**
  * Where the map key sits and how tall it may be. Its bottom edge rides a gap
  * above the bottom row once that row has been lifted by `lift` (zero or
- * negative); its top stays a gap below the search pill, or below the tour card
- * while `tourBottom` says one shows. Null while the key has no size.
+ * negative); its top stays a gap below the search pill. Null while the key has
+ * no size.
  *
  * @remarks The shift is measured from where the grid rests the key, not
  *   taken from the bottom row's lift, because a taller bottom row (a toolbar)
@@ -68,13 +68,12 @@ function leastRoomFor(m: MapKeyMeasurements): number {
 export function placeMapKey(
   m: MapKeyMeasurements,
   lift: number,
-  tourBottom: number | null,
 ): MapKeyPlacement | null {
   if (m.mapKeyBottom === null) {
     return null;
   }
   const bottomEdge = m.bottomRowTop + lift - CHROME_GAP_PX;
-  const topEdge = Math.max(m.topStartBottom, tourBottom ?? 0) + CHROME_GAP_PX;
+  const topEdge = m.topStartBottom + CHROME_GAP_PX;
   return {
     room: Math.max(0, bottomEdge - topEdge),
     leastRoom: leastRoomFor(m),

@@ -20,14 +20,6 @@ const routing = {
   reachableArea: () => new Promise(() => {}),
 };
 mountMap(document.getElementById("map"), {
-  tools: [
-    "search",
-    "map-options",
-    "measure",
-    "directions",
-    "draw",
-    "locate",
-    "settings",
-  ],
+  tools: ["search", "layers", "directions", "draw", "locate", "settings"],
   services: { search, location, routing },
 });

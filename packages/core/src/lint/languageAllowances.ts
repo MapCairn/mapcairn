@@ -81,7 +81,6 @@ export const SAME_AS_ENGLISH: Readonly<
     "duration.short.minute":
       "The unit abbreviation min is the same in Afrikaans.",
     "directions.stop": "Stop is the Afrikaans word too.",
-    "tools.tour.stepAnnouncement": "Only placeholders and punctuation.",
     "tools.directions.stopPrefix": "Stop is the Afrikaans word too.",
     "basemap.bright.name": "The name of a map style, kept as published.",
     "basemap.liberty.name": "The name of a map style, kept as published.",

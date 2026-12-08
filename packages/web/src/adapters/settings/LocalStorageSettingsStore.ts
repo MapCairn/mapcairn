@@ -19,12 +19,13 @@ const DEFAULTS: Settings = Object.freeze({
   projection: "flat",
   basemapId: null,
   lastView: null,
-  tourSeen: null,
   language: null,
 });
 
 const KEY_PREFIX = "mapcairn:";
 const PROBE_KEY = `${KEY_PREFIX}probe`;
+/** Where an earlier version kept the answer to the first-visit tour; deleted on start. */
+const RETIRED_TOUR_KEY = `${KEY_PREFIX}tourSeen`;
 const BASEMAP_ID_PATTERN = /^[a-z0-9-]{1,64}$/;
 const MAX_ZOOM = 24;
 const LANGUAGE_TAG_PATTERN = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
@@ -38,7 +39,6 @@ const SETTING_NAMES: readonly SettingName[] = [
   "projection",
   "basemapId",
   "lastView",
-  "tourSeen",
   "language",
 ];
 
@@ -101,13 +101,6 @@ function parseLastView(raw: unknown): ViewState | null {
   };
 }
 
-/** A tour version is a positive whole number; anything else means "not answered". */
-function parseTourSeen(raw: unknown): number | null {
-  return typeof raw === "number" && Number.isInteger(raw) && raw > 0
-    ? raw
-    : null;
-}
-
 /**
  * A stored language is a BCP 47 tag shape; anything else means "follow the
  * browser". Whether the host offers it is decided when the language resolves.
@@ -167,8 +160,6 @@ function parseSetting(
       return parseBasemapId(parseJson(raw));
     case "lastView":
       return parseLastView(parseJson(raw));
-    case "tourSeen":
-      return parseTourSeen(parseJson(raw));
     case "language":
       return parseLanguage(parseJson(raw));
   }
@@ -241,6 +232,9 @@ export class LocalStorageSettingsStore implements SettingsStore {
       this.#events = typeof window === "undefined" ? undefined : window;
     }
     this.#persistent = this.#probe();
+    if (this.#persistent) {
+      this.#storage()?.removeItem(RETIRED_TOUR_KEY);
+    }
     this.#settings = this.#readAll(DEFAULTS);
   }
 

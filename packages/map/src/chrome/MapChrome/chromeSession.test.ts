@@ -93,7 +93,6 @@ describe("a chrome session before it has measured", () => {
       width: 0,
       height: 0,
       endStackMaxHeight: null,
-      tourHidden: false,
     });
   });
 
@@ -228,7 +227,6 @@ describe("a chrome session that has measured", () => {
     root.style.setProperty(chromeVars.bottomEndRise, "99px");
     const listener = vi.fn();
     session.subscribe(listener);
-    session.setModal(true);
     session.publishPanelEdge(380);
     expect(listener).toHaveBeenCalled();
     expect(cssVar(chromeVars.bottomEndRise)).toBe("99px");
@@ -291,28 +289,6 @@ describe("a chrome session that has measured", () => {
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(60 + 12)}px`);
   });
 
-  it("hides the tour card while the sheet is modal, and shows it again", () => {
-    resize(390, 800);
-    expect(session.getState().tourHidden).toBe(false);
-    session.setModal(true);
-    expect(session.getState().tourHidden).toBe(true);
-    session.setModal(false);
-    expect(session.getState().tourHidden).toBe(false);
-  });
-
-  it("places the map key again when the tour card is hidden with no slot resized", () => {
-    addSlot("tour");
-    addSlot("map-key");
-    resize(390, 800);
-    place("tour", 72, 100);
-    place("map-key", 600, 40);
-    observers.trigger();
-    const withTour = cssVar(chromeVars.mapKeyRoom);
-
-    session.setModal(true);
-    expect(cssVar(chromeVars.mapKeyRoom)).not.toBe(withTour);
-  });
-
   it("measures again once a slot has left the page", () => {
     resize(390, 800);
     const slot = place("bottom-start", 800 - 12 - 68, 68, 112, 12);
@@ -326,9 +302,9 @@ describe("a chrome session that has measured", () => {
   });
 
   it("observes a slot that appears later, and gives one ref per slot", () => {
-    expect(session.slotRef("tour")).toBe(session.slotRef("tour"));
+    expect(session.slotRef("bar")).toBe(session.slotRef("bar"));
     const late = document.createElement("div");
-    session.slotRef("tour")(late);
+    session.slotRef("bar")(late);
     expect(observers.isObserved(late)).toBe(true);
   });
 
@@ -346,13 +322,6 @@ describe("a chrome session that has measured", () => {
     resize(390, 800);
     expect(session.getState().measured).toBe(true);
     expect(cssVar(chromeVars.width)).toBe("390px");
-  });
-
-  it("starts with the tour card shown, until the sheet is said to be modal", () => {
-    const fresh = createChromeSession();
-    expect(fresh.getState().tourHidden).toBe(false);
-    fresh.setModal(true);
-    expect(fresh.getState().tourHidden).toBe(true);
   });
 
   it("hides the bottom slots at the full detent with no top edge published, and shows them at the half", () => {

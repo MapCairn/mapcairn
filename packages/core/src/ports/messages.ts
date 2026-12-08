@@ -160,8 +160,6 @@ export type MessageKey =
   | "announce.copyFailed"
   | "announce.pinDropped"
   | "announce.pinCleared"
-  | "announce.measureDistance"
-  | "announce.measureArea"
   | "announce.basemapChanged"
   | "announce.projection.flat"
   | "announce.projection.globe"
@@ -184,7 +182,6 @@ export type MessageKey =
   | "announce.areaFound"
   | "announce.routingCancelled"
   | "announce.directionsCleared"
-  | "announce.tourSkipped"
   | "announce.timeMoved"
   // Drawing
   | "draw.hint.point"
@@ -265,12 +262,7 @@ export type MessageKey =
   | "chrome.endStack.label"
   | "chrome.endStack.resetBearing"
   | "chrome.endStack.controls"
-  | "chrome.endStack.mapOptions"
-  | "chrome.endStack.measure"
-  | "chrome.endStack.directions"
-  | "chrome.endStack.draw"
   | "chrome.endStack.locate"
-  | "chrome.endStack.settings"
   | "chrome.endStack.zoomControls"
   | "chrome.endStack.zoomIn"
   | "chrome.endStack.zoomOut"
@@ -313,9 +305,6 @@ export type MessageKey =
   | "panels.shapes.storageNote"
   | "panels.shapes.storageNoteWithoutLink"
   | "panels.help.title"
-  | "panels.help.tourHeading"
-  | "panels.help.tourDescription"
-  | "panels.help.tourStart"
   | "panels.help.searchHeading"
   | "panels.help.searchDescription"
   | "panels.help.keyboardHeading"
@@ -324,7 +313,6 @@ export type MessageKey =
   | "panels.help.accessibilityDescription"
   | "panels.pin.title"
   | "panels.pin.drop"
-  | "panels.pin.note"
   | "panels.pin.show"
   | "panels.export.title"
   | "panels.export.description"
@@ -334,7 +322,6 @@ export type MessageKey =
   | "app.loadingMap"
   | "app.sheetTitle.directions"
   | "app.sheetTitle.settings"
-  | "app.sheetTitle.mapOptions"
   | "app.error.notFound.title"
   | "app.error.notFound.message"
   | "app.error.notFound.link"
@@ -350,17 +337,6 @@ export type MessageKey =
   | "app.banner.usePreviousBasemap"
   | "app.webgl.title"
   | "app.webgl.advice"
-  | "app.tour.layers.heading"
-  | "app.tour.layers.text"
-  | "app.tour.mapShape.heading"
-  | "app.tour.mapShape.text"
-  | "app.tour.search.heading"
-  | "app.tour.search.text"
-  | "app.tour.welcome.heading"
-  | "app.tour.welcome.text"
-  | "app.tour.welcome.announcement"
-  | "app.tour.ending.heading"
-  | "app.tour.ending.text"
   // Short durations
   | "duration.short.day"
   | "duration.short.hour"
@@ -409,15 +385,6 @@ export type MessageKey =
   | "tools.done"
   | "tools.addPointAtCentre"
   | "tools.tryAgain"
-  // Tools: measure
-  | "tools.measure.region"
-  | "tools.measure.label"
-  | "tools.measure.distance"
-  | "tools.measure.area"
-  | "tools.measure.total"
-  | "tools.measure.undo"
-  | "tools.measure.clear"
-  | "tools.measure.hint"
   // Tools: draw
   | "tools.draw.region"
   | "tools.draw.toolbar"
@@ -493,16 +460,6 @@ export type MessageKey =
   | "tools.search.retry"
   // Tools: locate
   | "tools.locate.locating"
-  // Tools: tour
-  | "tools.tour.progress"
-  | "tools.tour.take"
-  | "tools.tour.skip"
-  | "tools.tour.next"
-  | "tools.tour.finish"
-  | "tools.tour.skipTour"
-  | "tools.tour.close"
-  | "tools.tour.stepAnnouncement"
-  | "tools.tour.finished"
   // Tools: directions
   | "tools.directions.note"
   | "tools.directions.stops"
@@ -944,8 +901,6 @@ interface MessageParamOverrides {
   readonly "announce.suggestions": { readonly count: number };
   readonly "announce.locationFound": { readonly accuracy: string };
   readonly "announce.pinDropped": { readonly position: string };
-  readonly "announce.measureDistance": { readonly distance: string };
-  readonly "announce.measureArea": { readonly area: string };
   readonly "announce.basemapChanged": { readonly name: string };
   readonly "announce.zoom": { readonly level: number };
   readonly "announce.surfaceOpened": { readonly name: string };
@@ -1147,17 +1102,6 @@ interface MessageParamOverrides {
   };
   readonly "tools.draw.nothingToCopy": { readonly count: number };
   readonly "tools.draw.linkCopiedLeftOut": { readonly count: number };
-  // Tools: tour
-  readonly "tools.tour.progress": {
-    readonly step: number;
-    readonly total: number;
-  };
-  readonly "tools.tour.stepAnnouncement": {
-    /** The `tools.tour.progress` message, so the announcement and the card say the step the same way. */
-    readonly progress: string;
-    readonly heading: string;
-    readonly text: string;
-  };
   // Tools: directions
   readonly "tools.directions.stopPrefix": { readonly letter: string };
   readonly "tools.directions.moveUp": { readonly letter: string };
@@ -1247,7 +1191,6 @@ interface MessageParamOverrides {
   readonly "privacy.storage.body": {
     readonly localStorage: string;
     readonly themeKey: string;
-    readonly tourKey: string;
     readonly keyPrefix: string;
     readonly docsPath: string;
     readonly docsThemeKey: string;

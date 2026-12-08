@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { TourState, TourStep } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import { mountLeaf } from "../../lit/mountLeaf";
 import type { DrawToolbarElement } from "../../tools/DrawToolbar/DrawToolbarElement";
 import type { SearchPillElement } from "../../tools/SearchPill/SearchPillElement";
-import { tourCardPart } from "../../tools/Tour/tourCardPart";
 import { endStackPart } from "../EndStack/endStackPart";
 import type { SheetElement } from "../Sheet/SheetElement";
 import {
@@ -20,11 +18,9 @@ import {
   recordingSession,
   START,
   sheet,
-  tourProps,
 } from "./chromeElementTestHarness";
 import { type ChromePartProps, chromePart } from "./chromePart";
 import { background } from "./MapChrome.css";
-import type { MapChromeElement } from "./MapChromeElement";
 
 const tags = definePrivateElements();
 function props(overrides: Partial<ChromePartProps> = {}): ChromePartProps {
@@ -33,7 +29,6 @@ function props(overrides: Partial<ChromePartProps> = {}): ChromePartProps {
     state: START,
     modal: false,
     mainLandmark: true,
-    tourSide: "start",
     ...overrides,
   };
 }
@@ -150,23 +145,13 @@ describe("the slots", () => {
 
   it("registers the bar's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
     const leaf = mount(props({ bar }));
-    for (const name of [
-      "map-options",
-      "directions",
-      "draw",
-      "settings",
-    ] as const) {
+    for (const name of ["layers", "directions", "draw", "settings"] as const) {
       expect(focus.element(name)).not.toBeNull();
     }
 
     leaf.update(props({ bar: undefined }));
 
-    for (const name of [
-      "map-options",
-      "directions",
-      "draw",
-      "settings",
-    ] as const) {
+    for (const name of ["layers", "directions", "draw", "settings"] as const) {
       expect(focus.element(name)).toBeNull();
     }
   });
@@ -371,9 +356,9 @@ describe("inert", () => {
 });
 
 describe("what the element tells the session", () => {
-  it("hands over each slot, then attaches, then measures, then says what it drew, then says whether it is modal", () => {
+  it("hands over each slot, then attaches, then measures, then says what it drew", () => {
     const session = recordingSession();
-    mount(props({ session, endStack, bottomStart: readout, modal: true }));
+    mount(props({ session, endStack, bottomStart: readout }));
 
     expect(session.calls).toEqual([
       "slot end-stack set",
@@ -381,7 +366,6 @@ describe("what the element tells the session", () => {
       "attach",
       "update",
       "drawn",
-      "modal true",
     ]);
   });
 
@@ -410,19 +394,6 @@ describe("what the element tells the session", () => {
 
     leaf.update(props({ session, state: { ...START, layout: "panel" } }));
     expect(session.calls).toContain("update");
-  });
-
-  it("says a change of modality once, and nothing for the same one", () => {
-    const session = recordingSession();
-    const leaf = mount(props({ session }));
-    session.calls.length = 0;
-
-    leaf.update(props({ session }));
-    leaf.update(props({ session, modal: true }));
-
-    expect(session.calls.filter((call) => call.startsWith("modal"))).toEqual([
-      "modal true",
-    ]);
   });
 
   it("hands a slot over once, measures when one comes or goes, and says it is gone once", () => {
@@ -459,180 +430,16 @@ describe("what the element tells the session", () => {
   });
 });
 
-describe("the tour card", () => {
-  it("draws the card in its own slot, on the side the tour names", () => {
-    const { element } = mount(
-      props({ tour: tourProps(false), tourSide: "end" }),
-    );
-
-    const card = slot(element, "tour");
-    expect(card?.getAttribute("data-side")).toBe("end");
-    expect(card?.textContent).toContain("New here?");
-  });
-
-  it("gives focus up before the card's slot is made inert, while focus is still inside it", () => {
-    const leaf = mount(props({ tour: tourProps(false) }));
-    const heading = leaf.element.querySelector<HTMLElement>("h2, h3");
-    heading?.setAttribute("tabindex", "-1");
-    heading?.focus();
-    let inertWhenAsked: boolean | null = null;
-    const restore = vi.fn(() => {
-      inertWhenAsked =
-        slot(leaf.element, "tour")?.hasAttribute("inert") ?? null;
-    });
-
-    leaf.update(
-      props({
-        tour: tourProps(true, restore),
-        state: { ...START, tourHidden: true },
-      }),
-    );
-
-    expect(restore).toHaveBeenCalledExactlyOnceWith(null);
-    expect(inertWhenAsked).toBe(false);
-    expect(slot(leaf.element, "tour")?.hasAttribute("inert")).toBe(true);
-  });
-
-  it("speaks the welcome once however often the chrome draws again", () => {
-    const announce = vi.fn();
-    const given = { ...tourProps(false), announce };
-    const leaf = mount(props({ tour: given }));
-
-    leaf.update(props({ tour: given }));
-    leaf.update(props({ tour: { ...given } }));
-
-    expect(announce).toHaveBeenCalledExactlyOnceWith(
-      "A short tour is available.",
-    );
-  });
-
-  /** A running step that rings the control `elementFor` finds under "measure". */
-  const runningTour = (
-    elementFor: (name: string) => HTMLElement | null,
-    reducedMotion = false,
-    focusRequest = 0,
-  ) => {
-    const given = tourProps(false);
-    return {
-      ...given,
-      reducedMotion,
-      focus: { ...given.focus, element: elementFor },
-      tour: {
-        ...given.tour,
-        focusRequest,
-        state: { status: "running", step: 0, steps: 2 } as TourState,
-        step: {
-          id: "measure",
-          heading: "Measure",
-          text: "Press the measure button.",
-          target: "measure",
-        } as unknown as TourStep,
-      },
-    };
-  };
-
-  const control = () => {
-    const button = document.createElement("button");
-    button.scrollIntoView = vi.fn();
-    document.body.append(button);
-    return button;
-  };
-
-  it("rings the step's control once the card has drawn, moving as the motion preference says", () => {
-    const button = control();
-    const elementFor = vi.fn((name: string) =>
-      name === "measure" ? button : null,
-    );
-    mount(props({ tour: runningTour(elementFor, true) }));
-
-    expect(elementFor).toHaveBeenCalledWith("measure");
-    expect(button.getAttribute("data-tour-highlight")).toBe("true");
-    expect(button.scrollIntoView).toHaveBeenCalledWith({
-      block: "nearest",
-      behavior: "auto",
-    });
-    button.remove();
-  });
-
-  it("makes the card's box the class its part names, so it is laid out as its slot says", () => {
-    const { element } = mount(props({ tour: tourProps(false) }));
-
-    expect(element.querySelector(tags.tour)?.className).toBe(
-      tourCardPart.className,
-    );
-    expect(tourCardPart.className).toBeTruthy();
-  });
-
-  it("has the heading ready for the step's focus request at the first draw", () => {
-    const chrome = document.createElement(tags.chrome) as MapChromeElement;
-    document.body.append(chrome);
-    const given = props({ tour: runningTour(() => null, false, 1) });
-    mounted.push({ destroy: () => chrome.remove() });
-
-    chromePart.configure(chrome, given);
-    chrome.flush();
-
-    const heading = chrome.querySelector(`${tags.tour} h2, ${tags.tour} h3`);
-    expect(heading).not.toBeNull();
-    expect(document.activeElement).toBe(heading);
-  });
-
-  it("moves focus to the card's heading when the step asks, once it has drawn", () => {
-    const leaf = mount(props({ tour: runningTour(() => null) }));
-    leaf.update(props({ tour: runningTour(() => null, false, 1) }));
-    const heading = leaf.element.querySelector(
-      `${tags.tour} h2, ${tags.tour} h3`,
-    );
-
-    expect(heading).not.toBeNull();
-    expect(document.activeElement).toBe(heading);
-  });
-
-  it("takes the ring off when the tour goes", () => {
-    const button = control();
-    const leaf = mount(
-      props({
-        tour: runningTour((name) => (name === "measure" ? button : null)),
-      }),
-    );
-    expect(button.hasAttribute("data-tour-highlight")).toBe(true);
-
-    leaf.update(props());
-
-    expect(button.hasAttribute("data-tour-highlight")).toBe(false);
-    expect(slot(leaf.element, "tour")).toBeNull();
-    button.remove();
-  });
-
-  it("takes the ring off when the chrome leaves the page", () => {
-    const button = control();
-    const leaf = mount(
-      props({
-        tour: runningTour((name) => (name === "measure" ? button : null)),
-      }),
-    );
-
-    leaf.element.remove();
-
-    expect(button.hasAttribute("data-tour-highlight")).toBe(false);
-    button.remove();
-  });
-});
-
 const everything = everyPart;
 
 describe("every part together", () => {
   it("draws the slots and the sheet in reading order, with the map's box after the sheet and before the key", () => {
     const { element } = mount(
-      everything({
-        tour: tourProps(false),
-        state: { ...START, layout: "sheet" },
-      }),
+      everything({ state: { ...START, layout: "sheet" } }),
     );
 
     expect(slotNames(element)).toEqual([
       "top-start",
-      "tour",
       "end-stack",
       tags.sheet,
       "main",
@@ -646,12 +453,11 @@ describe("every part together", () => {
 
   it("hands the session every slot, then attaches, once each", () => {
     const session = recordingSession();
-    mount(everything({ session, tour: tourProps(false) }));
+    mount(everything({ session }));
 
-    expect(session.calls.slice(0, 9)).toEqual([
+    expect(session.calls.slice(0, 8)).toEqual([
       "slot top-start set",
       "slot bar set",
-      "slot tour set",
       "slot map-key set",
       "slot end-stack set",
       "slot bottom-start set",
@@ -659,13 +465,11 @@ describe("every part together", () => {
       "slot bottom-end set",
       "attach",
     ]);
-    expect([...session.slots.keys()]).toHaveLength(8);
+    expect([...session.slots.keys()]).toHaveLength(7);
   });
 
   it("makes each slot but the sheet inert while the sheet is modal", () => {
-    const { element } = mount(
-      everything({ modal: true, tour: tourProps(false) }),
-    );
+    const { element } = mount(everything({ modal: true }));
 
     for (const name of [
       "top-start",
@@ -749,7 +553,7 @@ describe("leaving the page", () => {
     leaf.element.remove();
 
     expect(register).toHaveBeenCalledWith("search", null);
-    expect(register).toHaveBeenCalledWith("map-options", null);
+    expect(register).toHaveBeenCalledWith("layers", null);
     expect(register).toHaveBeenCalledWith("draw-shapes", null);
     register.mockClear();
 

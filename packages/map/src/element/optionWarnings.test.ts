@@ -20,14 +20,12 @@ function warnings(
 
 const LAYER = { id: "x" } as never;
 
-describe("the tour", () => {
-  it("is warned of once, naming the option to remove", () => {
-    expect(warnings({ tour: { steps: [] } as never })).toEqual([
-      "tour: the first-visit tour is deprecated and will be removed in a later release. Remove tour.",
-    ]);
+describe("an option the map no longer has", () => {
+  it("is left alone: a page that still passes the removed tour option is not warned", () => {
+    expect(warnings({ tour: { steps: [] } } as never)).toEqual([]);
   });
 
-  it("says nothing when no tour is given", () => {
+  it("says nothing when no option has nowhere to show", () => {
     expect(warnings({})).toEqual([]);
   });
 });

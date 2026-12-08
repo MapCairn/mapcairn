@@ -4,7 +4,6 @@ import type { MapKeyProps } from "../../layers/mapKeyProps";
 import type { LeafElements, LeafPart } from "../../lit/leafPart";
 import type { DrawToolbarProps } from "../../tools/DrawToolbar/drawToolbarProps";
 import type { SearchPillProps } from "../../tools/SearchPill/searchPillProps";
-import type { TourCardProps } from "../../tools/Tour/tourCardProps";
 import type { StatusMessageProps } from "../../ui/StatusMessage/statusMessageProps";
 import type { AttributionProps } from "../Attribution/attributionProps";
 import type { EndStackProps } from "../EndStack/endStackProps";
@@ -41,12 +40,8 @@ export interface ChromePartProps {
    * the element first draws: a change of the choice remounts the map.
    */
   readonly mainLandmark: boolean;
-  /** In the panel layout, whether the tour card sits against the search column or the end stack. */
-  readonly tourSide: "start" | "end";
   /** Search pill. */
   readonly topStart?: SearchPillProps;
-  /** The tour card, hidden or not (`hidden`), or null or absent when there is none. */
-  readonly tour?: TourCardProps | null;
   /** The bar of labelled tool buttons: Layers, Directions, Draw and Settings. */
   readonly bar?: ToolBarProps;
   /** Compass, main control group and zoom group. */
@@ -72,9 +67,7 @@ export const chromePart: LeafPart<"chrome", ChromePartProps> = {
     chrome.state = props.state;
     chrome.modal = props.modal;
     chrome.mainLandmark = props.mainLandmark;
-    chrome.tourSide = props.tourSide;
     chrome.topStart = props.topStart;
-    chrome.tour = props.tour ?? null;
     chrome.bar = props.bar;
     chrome.endStack = props.endStack;
     chrome.sheet = props.sheet;

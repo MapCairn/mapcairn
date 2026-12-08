@@ -27,7 +27,7 @@ const TOOLS = [
   {
     key: "layers",
     icon: STACK_ICON,
-    focusTarget: "map-options",
+    focusTarget: "layers",
     // A button that opens a panel says whether it is open; one that turns a tool on says whether it is on.
     says: "expanded",
   },
