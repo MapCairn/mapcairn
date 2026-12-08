@@ -42,7 +42,7 @@ export const GLOSSARY: readonly GlossaryConcept[] = [
   },
   {
     concept: "directions",
-    anchor: "chrome.endStack.directions",
+    anchor: "app.sheetTitle.directions",
     terms: { af: "Aanwysings" },
   },
   { concept: "shape", anchor: "panels.shapes.title", terms: { af: "Vorms" } },
@@ -64,7 +64,7 @@ export const GLOSSARY: readonly GlossaryConcept[] = [
     terms: { af: "kaartmiddel" },
   },
   { concept: "offline", anchor: "announce.offline", terms: { af: "aflyn" } },
-  { concept: "measure", anchor: "tools.measure.label", terms: { af: "Meet" } },
+  { concept: "draw", anchor: "chrome.bar.draw", terms: { af: "Teken" } },
   {
     concept: "search",
     anchor: "panels.help.searchHeading",

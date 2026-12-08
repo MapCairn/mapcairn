@@ -43,7 +43,7 @@ describe("opening the sheet", () => {
       surface: "sheet",
       sheetDetent: "half",
       sheetSection: "basemap",
-      returnFocusTo: "map-options",
+      returnFocusTo: "layers",
     });
   });
 
@@ -54,9 +54,9 @@ describe("opening the sheet", () => {
   it("returns focus to the Settings button for the settings and help sections", () => {
     expect(run(openSheet("settings")).returnFocusTo).toBe("settings");
     expect(run(openSheet("help")).returnFocusTo).toBe("settings");
-    expect(run(openSheet("layers")).returnFocusTo).toBe("map-options");
-    expect(run(openSheet("shapes")).returnFocusTo).toBe("map-options");
-    expect(run(openSheet("pin")).returnFocusTo).toBe("map-options");
+    expect(run(openSheet("layers")).returnFocusTo).toBe("layers");
+    expect(run(openSheet("shapes")).returnFocusTo).toBe("layers");
+    expect(run(openSheet("pin")).returnFocusTo).toBe("layers");
   });
 
   it("switches section without resetting the detent the user chose", () => {
@@ -67,7 +67,7 @@ describe("opening the sheet", () => {
     );
     expect(state.sheetSection).toBe("layers");
     expect(state.sheetDetent).toBe("full");
-    expect(state.returnFocusTo).toBe("map-options");
+    expect(state.returnFocusTo).toBe("layers");
   });
 
   it("moves the focus target when the sheet switches between the two groups", () => {
@@ -78,7 +78,7 @@ describe("opening the sheet", () => {
     });
     expect(surfaceReducer(toSettings, openSheet("basemap"))).toMatchObject({
       sheetSection: "basemap",
-      returnFocusTo: "map-options",
+      returnFocusTo: "layers",
     });
   });
 
@@ -111,7 +111,7 @@ describe("one surface at a time", () => {
   it("replaces search with the sheet and takes the map options focus target", () => {
     expect(run(openSearch(), openSheet())).toMatchObject({
       surface: "sheet",
-      returnFocusTo: "map-options",
+      returnFocusTo: "layers",
     });
   });
 
@@ -249,7 +249,7 @@ describe("closing", () => {
     expect(run(openSheet("layers"), closeSurface())).toMatchObject({
       surface: "none",
       sheetSection: null,
-      returnFocusTo: "map-options",
+      returnFocusTo: "layers",
     });
   });
 

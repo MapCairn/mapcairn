@@ -43,41 +43,14 @@ describe("validateTools", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it("reads map-options as layers, with one warning that names the fix", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const tools = validateTools(["map-options"], {});
-    expect([...tools]).toEqual(["layers"]);
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      'tools: "map-options" is now called "layers". Use "layers" in tools; the old name will be removed in a later release.',
-    );
-  });
-
-  it("reads measure as draw, with one warning that names the fix", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const tools = validateTools(["measure"], {});
-    expect([...tools]).toEqual(["draw"]);
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      'tools: "measure" now shows Draw, which also measures. Use "draw" in tools; the old name will be removed in a later release.',
-    );
-  });
-
-  it("gives one panel when both spellings are named, and warns for the old one only", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const tools = validateTools(
-      ["layers", "map-options", "draw", "measure"],
-      {},
-    );
-    expect([...tools].sort()).toEqual(["draw", "layers"]);
-    expect(warn).toHaveBeenCalledTimes(2);
-  });
-
-  it("names a deprecated tool once however often it is listed", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    validateTools(["measure", "measure"], {});
-    expect(warn).toHaveBeenCalledTimes(1);
-  });
+  it.each(["map-options", "measure"])(
+    "refuses %s, a name the tools had before they were renamed",
+    (name) => {
+      expect(problem(() => validateTools([name], {}))).toContain(
+        `"${name}" is not a tool`,
+      );
+    },
+  );
 
   it("does not warn for the current names", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

@@ -113,7 +113,7 @@ describe("focus return", () => {
     const { controller } = testController();
     controller.toggleMapOptions();
     controller[close]();
-    expect(controller.takeFocusReturn()).toEqual({ target: "map-options" });
+    expect(controller.takeFocusReturn()).toEqual({ target: "layers" });
   });
 
   it("returns to the button of the sheet last switched to", () => {
@@ -121,7 +121,7 @@ describe("focus return", () => {
     controller.toggleSettings();
     controller.toggleMapOptions();
     controller.escape();
-    expect(controller.takeFocusReturn()).toEqual({ target: "map-options" });
+    expect(controller.takeFocusReturn()).toEqual({ target: "layers" });
   });
 
   it("does not move focus when a surface closes because another opened", () => {

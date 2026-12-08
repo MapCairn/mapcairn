@@ -216,8 +216,7 @@ describe("chromeSlots, for what the controller says", () => {
     expect(only?.layers).toBeUndefined();
 
     expect(
-      chromeSlots(inputs({ tools: new Set(["search", "locate", "measure"]) }))
-        .bar,
+      chromeSlots(inputs({ tools: new Set(["search", "locate"]) })).bar,
     ).toBeUndefined();
   });
 

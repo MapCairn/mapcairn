@@ -179,10 +179,10 @@ describe("the private tool bar element", () => {
     }
   });
 
-  it("names the control focus returns to on each button, with Layers as map-options", async () => {
+  it("names the control focus returns to on each button, with Layers as layers", async () => {
     const element = await mountBar();
 
-    expect(element.focusTargetButton("map-options")).toBe(
+    expect(element.focusTargetButton("layers")).toBe(
       screen.getByRole("button", { name: "Layers" }),
     );
     expect(element.focusTargetButton("directions")).toBe(

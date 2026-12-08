@@ -227,7 +227,7 @@ export interface MapStore<State> {
 }
 
 // @public
-export type MapTool = "search" | "layers" | "directions" | "draw" | "locate" | "settings" | "commands" | "map-options" | "measure";
+export type MapTool = "search" | "layers" | "directions" | "draw" | "locate" | "settings" | "commands";
 
 // @public
 export interface MapUpdate {

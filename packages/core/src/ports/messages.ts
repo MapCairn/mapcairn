@@ -262,12 +262,7 @@ export type MessageKey =
   | "chrome.endStack.label"
   | "chrome.endStack.resetBearing"
   | "chrome.endStack.controls"
-  | "chrome.endStack.mapOptions"
-  | "chrome.endStack.measure"
-  | "chrome.endStack.directions"
-  | "chrome.endStack.draw"
   | "chrome.endStack.locate"
-  | "chrome.endStack.settings"
   | "chrome.endStack.zoomControls"
   | "chrome.endStack.zoomIn"
   | "chrome.endStack.zoomOut"
@@ -318,7 +313,6 @@ export type MessageKey =
   | "panels.help.accessibilityDescription"
   | "panels.pin.title"
   | "panels.pin.drop"
-  | "panels.pin.note"
   | "panels.pin.show"
   | "panels.export.title"
   | "panels.export.description"
@@ -328,7 +322,6 @@ export type MessageKey =
   | "app.loadingMap"
   | "app.sheetTitle.directions"
   | "app.sheetTitle.settings"
-  | "app.sheetTitle.mapOptions"
   | "app.error.notFound.title"
   | "app.error.notFound.message"
   | "app.error.notFound.link"
@@ -393,14 +386,6 @@ export type MessageKey =
   | "tools.addPointAtCentre"
   | "tools.tryAgain"
   // Tools: measure
-  | "tools.measure.region"
-  | "tools.measure.label"
-  | "tools.measure.distance"
-  | "tools.measure.area"
-  | "tools.measure.total"
-  | "tools.measure.undo"
-  | "tools.measure.clear"
-  | "tools.measure.hint"
   // Tools: draw
   | "tools.draw.region"
   | "tools.draw.toolbar"
@@ -1207,7 +1192,6 @@ interface MessageParamOverrides {
   readonly "privacy.storage.body": {
     readonly localStorage: string;
     readonly themeKey: string;
-    readonly tourKey: string;
     readonly keyPrefix: string;
     readonly docsPath: string;
     readonly docsThemeKey: string;

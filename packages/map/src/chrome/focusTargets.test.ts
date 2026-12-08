@@ -18,8 +18,8 @@ describe("focus targets", () => {
     const focusMap = vi.fn();
     const targets = createFocusTargets(focusMap);
     const opener = button();
-    targets.register("map-options", opener);
-    targets.restore("map-options");
+    targets.register("layers", opener);
+    targets.restore("layers");
     expect(document.activeElement).toBe(opener);
     expect(focusMap).not.toHaveBeenCalled();
   });

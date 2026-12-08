@@ -145,23 +145,13 @@ describe("the slots", () => {
 
   it("registers the bar's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
     const leaf = mount(props({ bar }));
-    for (const name of [
-      "map-options",
-      "directions",
-      "draw",
-      "settings",
-    ] as const) {
+    for (const name of ["layers", "directions", "draw", "settings"] as const) {
       expect(focus.element(name)).not.toBeNull();
     }
 
     leaf.update(props({ bar: undefined }));
 
-    for (const name of [
-      "map-options",
-      "directions",
-      "draw",
-      "settings",
-    ] as const) {
+    for (const name of ["layers", "directions", "draw", "settings"] as const) {
       expect(focus.element(name)).toBeNull();
     }
   });
@@ -563,7 +553,7 @@ describe("leaving the page", () => {
     leaf.element.remove();
 
     expect(register).toHaveBeenCalledWith("search", null);
-    expect(register).toHaveBeenCalledWith("map-options", null);
+    expect(register).toHaveBeenCalledWith("layers", null);
     expect(register).toHaveBeenCalledWith("draw-shapes", null);
     register.mockClear();
 

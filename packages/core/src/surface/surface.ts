@@ -33,7 +33,7 @@ export const SHEET_SECTIONS = [
 
 /** Every {@link FocusTarget}, for checking data that names one. */
 export const FOCUS_TARGETS = [
-  "map-options",
+  "layers",
   "settings",
   "search",
   "draw",
@@ -65,10 +65,10 @@ export function isSettingsSection(section: SheetSection | null): boolean {
 
 /**
  * The control that should receive focus when a surface closes.
- * `"map-options"` names the Layers button.
+ * `"layers"` names the Layers button.
  */
 export type FocusTarget =
-  | "map-options"
+  | "layers"
   | "settings"
   | "search"
   | "draw"
@@ -204,7 +204,7 @@ export function blurSearch(): SurfaceAction {
 }
 
 function sheetFocusTarget(section: SheetSection): FocusTarget {
-  return isSettingsSection(section) ? "settings" : "map-options";
+  return isSettingsSection(section) ? "settings" : "layers";
 }
 
 function open(

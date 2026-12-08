@@ -300,9 +300,7 @@ describe("a map with every tool", () => {
     await button(first, "Layers");
     expect(first.querySelector('button[aria-label="Draw"]')).toBeNull();
     await button(second, "Draw");
-    expect(
-      second.querySelector('[data-focus-target="map-options"]'),
-    ).toBeNull();
+    expect(second.querySelector('[data-focus-target="layers"]')).toBeNull();
     (await button(first, "Layers")).click();
     await vi.waitFor(() =>
       expect(

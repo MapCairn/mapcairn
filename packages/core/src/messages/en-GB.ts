@@ -309,12 +309,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "chrome.endStack.label": "Map tools",
   "chrome.endStack.resetBearing": "Reset bearing to north",
   "chrome.endStack.controls": "Map controls",
-  "chrome.endStack.mapOptions": "Map options",
-  "chrome.endStack.measure": "Measure distance and area",
-  "chrome.endStack.directions": "Directions",
-  "chrome.endStack.draw": "Draw shapes",
   "chrome.endStack.locate": "Locate me",
-  "chrome.endStack.settings": "Settings",
   "chrome.endStack.zoomControls": "Zoom controls",
   "chrome.endStack.zoomIn": "Zoom in",
   "chrome.endStack.zoomOut": "Zoom out",
@@ -369,7 +364,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "MapCairn aims for WCAG 2.2 AA. Every gesture also has a button or keyboard shortcut.",
   "panels.pin.title": "Pin",
   "panels.pin.drop": "Drop pin at map centre",
-  "panels.pin.note": "A pin is on the map.",
   "panels.pin.show": "Show pin",
   "panels.export.title": "Map image",
   "panels.export.description":
@@ -380,7 +374,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.loadingMap": "Loading the map",
   "app.sheetTitle.directions": "Directions",
   "app.sheetTitle.settings": "Settings and help",
-  "app.sheetTitle.mapOptions": "Map options",
   "app.error.notFound.title": "Page not found",
   "app.error.notFound.message":
     "Nothing at this address. Check the link, or go back to the map.",
@@ -450,15 +443,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.done": "Done",
   "tools.addPointAtCentre": "Add point at map centre",
   "tools.tryAgain": "Try again",
-  // Tools: measure
-  "tools.measure.region": "Measurement",
-  "tools.measure.label": "Measure",
-  "tools.measure.distance": "Distance",
-  "tools.measure.area": "Area",
-  "tools.measure.total": "Total",
-  "tools.measure.undo": "Undo last point",
-  "tools.measure.clear": "Clear points",
-  "tools.measure.hint": "Tap the map to add points.",
   // Tools: draw
   "tools.draw.region": "Drawing",
   "tools.draw.toolbar": "Draw",
@@ -835,7 +819,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "The site sets no cookies. Your settings are kept in local storage on your device instead, as described below.",
   "privacy.storage.heading": "Local storage",
   "privacy.storage.body":
-    "Your browser's {localStorage} keeps your settings: your light or dark theme (under the key {themeKey}), your units, which language you chose, whether the zoom buttons show, whether the map is flat or a globe, your chosen basemap, where the map was last left, and whether you have answered the first-visit tour (a version number under {tourKey}). The other keys start with {keyPrefix}. The tour itself sends nothing; a layer you turn on during it loads from its provider as described below. These stay on your device and are never sent to a server. The documentation site at {docsPath} keeps its own light or dark choice under {docsThemeKey}, the key its framework uses, in its own storage. It does not read the choice you made here, and like the others it stays on your device.",
+    "Your browser's {localStorage} keeps your settings: your light or dark theme (under the key {themeKey}), your units, which language you chose, whether the zoom buttons show, whether the map is flat or a globe, your chosen basemap, and where the map was last left. The other keys start with {keyPrefix}. These stay on your device and are never sent to a server. The documentation site at {docsPath} keeps its own light or dark choice under {docsThemeKey}, the key its framework uses, in its own storage. It does not read the choice you made here, and like the others it stays on your device.",
   "privacy.analytics.heading": "Analytics",
   "privacy.analytics.body":
     "This site uses Cloudflare Web Analytics for aggregate page-view counts. It is cookieless, does not fingerprint visitors, does not track you across sites and stores no personal data. Requests are made to {scriptHost} and {beaconHost}.",

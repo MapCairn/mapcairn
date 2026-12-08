@@ -367,7 +367,7 @@ describe("createMountedChrome", () => {
     const given = controller();
     given.takeFocusReturn
       .mockReturnValueOnce(null)
-      .mockReturnValue({ target: "map-options" });
+      .mockReturnValue({ target: "layers" });
     const first = vi.fn();
     const second = vi.fn();
     const third = vi.fn();
@@ -492,8 +492,8 @@ describe("createMountedChrome", () => {
     const focus = slotInputs.last?.focus as FocusTargets;
     const opener = document.body.appendChild(document.createElement("button"));
 
-    focus.register("map-options", opener);
-    focus.restore("map-options");
+    focus.register("layers", opener);
+    focus.restore("layers");
 
     expect(document.activeElement).toBe(opener);
     expect(focusMap).not.toHaveBeenCalled();

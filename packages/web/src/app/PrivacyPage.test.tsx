@@ -39,7 +39,7 @@ describe("PrivacyPage", () => {
     expect(code(page, "mapcairn:theme")).not.toBeNull();
     expect(code(page, "buffer-zones-theme")).toBeNull();
     expect(code(page, "mapcairn:")).not.toBeNull();
-    expect(code(page, "mapcairn:tourSeen")).not.toBeNull();
+    expect(code(page, "mapcairn:tourSeen")).toBeNull();
   });
 
   it("gives a contact address for privacy questions", async () => {

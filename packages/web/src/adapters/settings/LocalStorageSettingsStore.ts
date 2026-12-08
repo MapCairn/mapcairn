@@ -24,6 +24,8 @@ const DEFAULTS: Settings = Object.freeze({
 
 const KEY_PREFIX = "mapcairn:";
 const PROBE_KEY = `${KEY_PREFIX}probe`;
+/** Where an earlier version kept the answer to the first-visit tour; deleted on start. */
+const RETIRED_TOUR_KEY = `${KEY_PREFIX}tourSeen`;
 const BASEMAP_ID_PATTERN = /^[a-z0-9-]{1,64}$/;
 const MAX_ZOOM = 24;
 const LANGUAGE_TAG_PATTERN = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
@@ -230,6 +232,9 @@ export class LocalStorageSettingsStore implements SettingsStore {
       this.#events = typeof window === "undefined" ? undefined : window;
     }
     this.#persistent = this.#probe();
+    if (this.#persistent) {
+      this.#storage()?.removeItem(RETIRED_TOUR_KEY);
+    }
     this.#settings = this.#readAll(DEFAULTS);
   }
 

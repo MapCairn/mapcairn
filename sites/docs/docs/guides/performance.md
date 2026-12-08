@@ -122,7 +122,7 @@ The change below was not kept, and was measured on the host's earlier React buil
 
 - **Engine preload.** The engine's `import("maplibre-gl")` started in the map's mount effect, after the whole app had rendered, so the download and the first render ran one after the other. `MapAdapterFactory` gained an optional `preload`, called at the top of the app's first render, so `maplibre-gl` downloaded while the chrome rendered. A first comparison, taken an hour apart on a shared machine, suggested observed LCP fell from 5.1 s to 3.7 s. Interleaved on one machine (main, change, main, change; 3 mobile runs each), it was 3.6 s (2.9 to 4.1) against 3.3 s (2.9 to 3.9) in the clean round. The scores moved by a point or two either way, and TBT could not fall from starting a download earlier.
 
-What is left is the engine itself, the first view's tiles and glyphs, and byte savings the audit overstates. A real gain would need a lighter engine, which is out of scope. Showing the tour card before the map has loaded was measured too, and moves only the desktop score by a few points ("The map page").
+What is left is the engine itself, the first view's tiles and glyphs, and byte savings the audit overstates. A real gain would need a lighter engine, which is out of scope.
 
 ## The product page
 
@@ -161,20 +161,11 @@ Accessibility, best practices and SEO are asserted at 1 and fail the run. Perfor
 
 ### The map page
 
-The reference site gives its map no first-visit tour. The figures for `/map` on this page were measured on a map that had one, and the page has not been measured without it, so read the largest contentful paint and the scores as those of a map with a welcome card.
+The figures for `/map` on this page were measured on a map that drew a first-visit welcome card, which the SDK no longer has. The page has not been measured since, so read the largest contentful paint and the scores as those of a map with a welcome card.
 
 On `/map`: mobile 61 and desktop 84 ("How it was measured"). The same build has moved by ten points on one machine under load, so a difference of a few points between two builds is noise. Preloading the basemap style, a merged stylesheet, the font preload and removing the preloads did not separate from it.
 
 What the mobile score is made of: layout shift (25%) and total blocking time (30%) score full marks, while first contentful paint (10%) and largest contentful paint (25%) score near 0. First contentful paint is far later in the simulation than as observed, because the simulation counts every script and stylesheet requested before the first paint over the 1.6 Mbit/s link, the same effect as on the product page. The largest contentful paint element in these runs was the welcome card's paragraph.
-
-**Showing the welcome card before the map's first `idle`.** An upper bound: the card shown as soon as there is no engine error, without waiting for the map to stop loading (only `map.loading` dropped from the card's condition in the chrome), interleaved with `main`, three pairs each:
-
-| State                             | Mobile performance | Mobile LCP | Desktop performance | Desktop LCP  |
-| --------------------------------- | ------------------ | ---------- | ------------------- | ------------ |
-| `main`, card after the first idle | 57 (49 to 59)      | 17.7 s     | 77 to 81            | 3.0 to 3.2 s |
-| Card shown without waiting        | 57 (57 to 60)      | 14.1 s     | 81 to 84            | 2.3 to 2.5 s |
-
-On mobile the score does not move, because both metrics stay at 0: the card cannot paint before the scripts that render it have arrived over the throttled link, and that is most of 14 s. On desktop the score rises by about three points, and the two ranges touch at 81. That is too thin to decide on, and the change was not kept for a reason that holds whatever the numbers: the first moment the app knows that WebGL is missing is after the engine's code has loaded and its constructor has thrown. A card shown on "no error yet" would be announced and drawn on such a device, then withdrawn when the message for a map without WebGL takes its place, which breaks plan 0004's rule in practice and announces the card for nothing. A gate that is safe needs a signal that the engine has started and its style has loaded. The map context does not expose one (`adapter` and `loaded` arrive when the basemap's own sources are in), so keeping it means a new event on the `MapAdapter` port, its fake, the contract suite and the public API, for about three points on desktop. The rule stands.
 
 **Fewer glyph ranges or a smaller sprite.** The first view asked for 10 Noto Sans Regular ranges in these runs (Latin, Greek, Cyrillic, Georgian, Ethiopic, punctuation and presentation forms, about 450 KB) and the 2x sprite (119 KB, because the audit emulates a high pixel ratio). The ranges come from the basemap's own labels: the symbol layers' `text-field` is `name:latin` and `name:nonlatin`, so every script that has a label at the world view needs its range. Leaving ranges out changes which labels draw, a smaller sprite or a 1x pixel ratio blurs the icons, and `localIdeographFontFamily` serves CJK only, which is not among them. All of that changes what visitors see, which the ground rules rule out. It would also gain nothing: the whole of the tiles, glyphs and sprite is the 3.6 s that showing the card without waiting removed from the largest contentful paint, and that moved no score. The remaining mobile score is bounded by the script before the first paint.
 
@@ -203,7 +194,7 @@ Accessibility, best practices and SEO are 100 in every run. Two things explain t
 
 That is 137 KB that the first paint needs and 626 KB of script that only what follows the first paint needs. Everything the engine needs comes after the paint: `maplibre-gl.js` (1,076 KB), its stylesheet (70 KB), its worker, then the style, sprite, tiles and glyphs from the tile host. The simulation's first paint (5.0 s) is the 763 KB over the 1.6 Mbit/s link, which is why the observed 82 ms and the simulated 5.0 s differ.
 
-**What the score can gain.** Layout shift (25%) and total blocking time (30%) are at full marks, and largest contentful paint (25%) is 0 at 15 s. Its element in these runs was a paragraph of the tour card, which the map element draws after the engine's first `idle` (the card must not show for a device without WebGL, see above), so no byte saved before the first paint reaches it. Only first contentful paint (10%) and Speed Index (10%) can move, and they move together because the simulated Speed Index equals the first paint here. Together they are worth 7.4 points now and 20 at most, so the page's ceiling without a faster engine and basemap is the mid-70s.
+**What the score can gain.** Layout shift (25%) and total blocking time (30%) are at full marks, and largest contentful paint (25%) is 0 at 15 s. Its element in these runs was a paragraph of the welcome card, which the map element then drew after the engine's first `idle`, so no byte saved before the first paint reached it; the element is not known for a page without the card. Only first contentful paint (10%) and Speed Index (10%) can move, and they move together because the simulated Speed Index equals the first paint here. Together they are worth 7.4 points now and 20 at most, so the page's ceiling without a faster engine and basemap is the mid-70s.
 
 To find how much a byte buys, a throwaway copy of the build had a comment appended to `page-map.js` (the bytes are counted, the code is unchanged), five mobile runs each:
 
@@ -220,7 +211,7 @@ About 0.5 s of first paint for each 100 KB of script, and from 5.0 s a first pai
 | Candidate                                                                                                                                                 | KB  | Projected |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------- |
 | The tools' code in `page-map.js`: draw, import and export (WKT, KML, GPX, XML), image export, directions and its provider, the WebMCP tools, measure      | 83  | +1.2      |
-| The panels' elements in `elements.js`: directions, settings, draw, layers, shapes, pin (the tour and help card stay)                                      | 54  | +0.8      |
+| The panels' elements in `elements.js`: directions, settings, draw, layers, shapes, pin (the help card stays)                                              | 54  | +0.8      |
 | Layer definitions and their validation (`core/layers`, the host's definitions), which the services need to start                                          | 58  | no change |
 | The English message catalogue, which the first render needs                                                                                               | 57  | no change |
 | The icons: 41, each used somewhere in the map package, and the bundle holds only those (15 KB of `elements.js`)                                           | 0   | none      |

@@ -517,32 +517,6 @@
       "linter": {
         "rules": { "style": { "noDescendingSpecificity": "off" } }
       }
-    },
-    {
-      // The first-visit tour is deprecated but still works until a later
-      // release removes it, so the files that run it still import its own
-      // deprecated names. Delete this entry with the tour.
-      "includes": [
-        "packages/map/src/chrome/MapChrome/chromeElementTestHarness.ts",
-        "packages/map/src/controller/touring.ts",
-        "packages/map/src/controller/types.ts",
-        "packages/map/src/element/mountedTour.ts",
-        "packages/map/src/element/types.ts",
-        "packages/map/src/element/validateTour.ts",
-        "packages/map/src/tools/Tour/*.ts",
-        "packages/sdk/src/browser/types.ts"
-      ],
-      "linter": {
-        "rules": { "suspicious": { "noDeprecatedImports": "off" } }
-      }
-    },
-    {
-      // A test of a deprecated export has to import it. The deprecation
-      // stays visible to every other file, which the rule still checks.
-      "includes": ["**/*.test.ts", "**/*.test.tsx"],
-      "linter": {
-        "rules": { "suspicious": { "noDeprecatedImports": "off" } }
-      }
     }
   ],
   "files": {

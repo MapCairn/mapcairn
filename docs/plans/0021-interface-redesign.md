@@ -1,6 +1,6 @@
 # 0021: A labelled, simpler map interface
 
-Status: proposed. Tracking issue: [#1348](https://github.com/MapCairn/mapcairn/issues/1348).
+Status: all steps are built, step 8 included. Delete the plan and its entry when the tracking issue closes. Tracking issue: [#1348](https://github.com/MapCairn/mapcairn/issues/1348).
 
 ## Goal
 

@@ -65,7 +65,7 @@ describe("installFindings", () => {
       findings(
         page(
           "npm install @mapcairn/sdk",
-          'import type { TourStep } from "@mapcairn/core";',
+          'import type { MapStore } from "@mapcairn/core";',
         ),
       ),
     ).toEqual([
@@ -100,7 +100,7 @@ describe("installFindings", () => {
       findings(page(null, 'import type { MapElement } from "@mapcairn/sdk";')),
     ).toEqual([]);
     expect(
-      findings(page(null, 'import type { TourStep } from "@mapcairn/core";')),
+      findings(page(null, 'import type { MapStore } from "@mapcairn/core";')),
     ).toEqual([
       "guides/page.md:6 imports @mapcairn/core, which the page does not install.",
     ]);
@@ -113,7 +113,7 @@ describe("installFindings", () => {
       "```",
       "",
       "```ts no-check",
-      'import type { TourStep } from "@mapcairn/core";',
+      'import type { MapStore } from "@mapcairn/core";',
       "```",
       "",
     ].join("\n");
@@ -125,7 +125,7 @@ describe("installFindings", () => {
       findings(
         page(
           "npm install @mapcairn/sdk",
-          'import type { TourStep } from "@mapcairn/core";\nimport type { MapStore } from "@mapcairn/core";',
+          'import type { MapStore } from "@mapcairn/core";\nimport type { MapStore } from "@mapcairn/core";',
         ),
       ),
     ).toEqual([
@@ -138,7 +138,7 @@ describe("installFindings", () => {
       findings(
         page(
           "npm install @mapcairn/sdk",
-          'import {\n  type TourStep,\n} from "@mapcairn/core";\nconst core = await import("@mapcairn/core");',
+          'import {\n  type MapStore,\n} from "@mapcairn/core";\nconst core = await import("@mapcairn/core");',
         ),
       ),
     ).toEqual([

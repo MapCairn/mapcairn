@@ -226,12 +226,35 @@ describe("LocalStorageSettingsStore", () => {
     }
   });
 
-  it("ignores a tour answer stored before the tour was removed, and leaves it alone", () => {
-    const { store, storage } = setup({ "mapcairn:tourSeen": "1" });
+  it("deletes a tour answer stored before the tour was removed, and keeps no such setting", () => {
+    const { store, storage } = setup({
+      "mapcairn:tourSeen": "1",
+      "mapcairn:units": '"imperial"',
+    });
+    expect(storage.getItem("mapcairn:tourSeen")).toBeNull();
+    expect(storage.getItem("mapcairn:units")).toBe('"imperial"');
     expect(store.get()).not.toHaveProperty("tourSeen");
-    store.set({ units: "imperial" });
-    expect(store.get()).not.toHaveProperty("tourSeen");
-    expect(storage.getItem("mapcairn:tourSeen")).toBe("1");
+  });
+
+  it("leaves a tour answer alone where storage is not writable", () => {
+    const values = new Map([["mapcairn:tourSeen", "1"]]);
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: () => {
+        throw new Error("blocked");
+      },
+      removeItem: (key: string) => {
+        values.delete(key);
+      },
+    } as unknown as Storage;
+    expect(
+      () =>
+        new LocalStorageSettingsStore({
+          getStorage: () => storage,
+          events: undefined,
+        }),
+    ).not.toThrow();
+    expect(values.get("mapcairn:tourSeen")).toBe("1");
   });
 
   it("replaces unparseable and wrongly shaped JSON with the defaults", () => {
