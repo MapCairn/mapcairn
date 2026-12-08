@@ -65,7 +65,7 @@ Each map is its own `<mapcairn-map>`, with its own interface and its own live re
 - Leave `main-landmark` off, which is the default, and put your own `main` around the maps. A page has one `main` landmark, and the element wraps its map in one only when the attribute is present.
 - Give each element its own `region-id` if you set one, and each WebMCP tool its own name. An id is unique in a page, and the ids the SDK generates itself are unique across maps.
 - Give each map its own `services.url` and `services.settings`: two maps given the same ones write to the same link and settings.
-- `data-testid` values repeat across maps, so a test finds each map's controls inside that map's element.
+- Controls repeat across maps, so a test finds each map's controls by role and accessible name inside that map's element. `data-testid` is an internal test hook of the SDK's own tests and may change in any release, so do not select on it.
 
 ## Theme the SDK with your own colours
 
