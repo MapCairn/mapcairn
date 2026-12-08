@@ -248,7 +248,6 @@ export class MapLibreMapAdapter implements MapAdapter {
     if (this.destroyed) {
       return;
     }
-    this.placements.keepEngine(maplibre);
 
     let map: MapLibreMap;
     try {

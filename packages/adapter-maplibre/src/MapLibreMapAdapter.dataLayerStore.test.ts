@@ -4,7 +4,6 @@ import type { BasemapDefinition, MapFeature, MapHeatmap } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   canvasStub,
-  FakeLngLat,
   FakeMapLibreMap,
   simulateFeatureHits,
   TEST_ADAPTER_OPTIONS,
@@ -18,7 +17,6 @@ vi.mock("maplibre-gl", async () => ({
   Map: (await import("./maplibreTestEngine")).FakeMapLibreMap,
   GPUInitializationError: (await import("./maplibreTestEngine"))
     .FakeGPUInitializationError,
-  LngLat: FakeLngLat,
   setWorkerUrl: vi.fn(),
 }));
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));

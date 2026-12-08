@@ -258,7 +258,7 @@ A map renderer on its own leaves every interface decision to you, which is the b
 
 ## Run the playground from source
 
-This is for working on MapCairn itself, not for using it in an app. You need Node 24 or newer and Bun 1.4.5 or newer, which the repository's `engines` require.
+This is for working on MapCairn itself, not for using it in an app. You need Node 24 or newer and pnpm 12.25.1 or newer, which the repository's `engines` require.
 
 ```bash
 git clone https://github.com/MapCairn/mapcairn.git

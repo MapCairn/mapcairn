@@ -43,14 +43,6 @@ function rotate(point: PixelPoint, degrees: number): PixelPoint {
   };
 }
 
-/** A test-only stand-in for `maplibre-gl`'s `LngLat`. */
-export class FakeLngLat {
-  constructor(
-    readonly lng: number,
-    readonly lat: number,
-  ) {}
-}
-
 /**
  * A test-only stand-in for `maplibre-gl`'s `GPUInitializationError`, which
  * the `Map` constructor throws when it cannot create a WebGL2 context.
@@ -545,7 +537,7 @@ export class FakeMapLibreMap {
   /** What the style (or `setProjection`) last asked for. A test sets it to stand in for a style's own `projection`. */
   projection: { type: string } = { type: "mercator" };
   /**
-   * The camera as MapLibre 6.19 keeps it for the horizon test: on a globe, the
+   * The camera as MapLibre keeps it for the horizon test: on a globe, the
    * plane that clips the far side, which is every place over a quarter of the
    * way round from the centre. A flat map has no plane.
    */

@@ -9,7 +9,6 @@ import {
 } from "@mapcairn/core";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { pixelOf } from "./camera";
-import type { MapLibreModule } from "./engineLoader";
 import { type HorizonCamera, isBeyondHorizon } from "./globeHorizon";
 
 /** What {@link OverlayPlacement} needs from the adapter that owns the maps. */
@@ -28,8 +27,6 @@ export interface OverlayPlacementHost {
 export class OverlayPlacement {
   /** The shape the ui chose. It wins over any projection a style asks for. */
   private shape: MapProjection = "flat";
-  /** MapLibre's `LngLat`, kept from the engine load, for the occlusion test. */
-  private lngLat: MapLibreModule["LngLat"] | undefined;
 
   constructor(private readonly host: OverlayPlacementHost) {}
 
@@ -39,11 +36,6 @@ export class OverlayPlacement {
 
   choose(projection: MapProjection): void {
     this.shape = projection;
-  }
-
-  /** Keeps MapLibre's `LngLat` from the engine load. */
-  keepEngine(maplibre: MapLibreModule): void {
-    this.lngLat = maplibre.LngLat;
   }
 
   /** Sets the chosen shape on `map`; a style that has not loaded gets it from its `style.load`. */
@@ -57,15 +49,10 @@ export class OverlayPlacement {
    * nothing.
    */
   isVisible(map: MapLibreMap | undefined, latlng: LatLng): boolean {
-    const LngLat = this.lngLat;
-    if (!map || !LngLat || this.shape === "flat") {
+    if (!map || this.shape === "flat") {
       return true;
     }
-    return !isBeyondHorizon(
-      map._camera as unknown as HorizonCamera,
-      latlng,
-      LngLat,
-    );
+    return !isBeyondHorizon(map._camera as unknown as HorizonCamera, latlng);
   }
 
   /**
