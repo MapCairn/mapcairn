@@ -38,7 +38,7 @@ Go through every line. Write "n/a" with a reason rather than skip one.
 
 **Public surface.** List every surface the option adds, changes or removes. Each is a contract with hosts or with people's devices and links.
 
-- Exports of each entry point, and port interfaces: a new required method breaks every host's adapter, so add an optional member or a new port. A new member of an exported union, such as an error kind, breaks a host's exhaustive `switch`.
+- Exports of each entry point, and port interfaces: a new required method breaks every host's adapter, so add an optional member or a new port. A new member of an exported union, such as an error kind, breaks a host's exhaustive `switch`, except a new message key or layer definition kind, which is additive (`sites/docs/docs/guides/public-api.md`).
 - Formats that outlive a release: the URL hash and shared links, settings keys and values on devices, export and import files, any encoded text.
 - Data hosts write: definition schemas, runtime catalogue responses, language catalogues (a new message key needs a value in every host catalogue).
 - Styling and markup a host may target: CSS custom property names, class names, slots and props, `data-testid` values, announced text.
