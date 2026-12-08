@@ -39,7 +39,6 @@ import type {
   DrawView,
   LocateView,
   SearchPillProps,
-  TourCardProps,
 } from "../tools";
 import { drawToolbarContent } from "../tools/DrawToolbar/drawToolbarContent";
 import { locateStatusProps } from "../tools/locate/locateStatus";
@@ -48,7 +47,6 @@ import type { Announce } from "../ui";
 import { bannerOf } from "./bannerChoice";
 import { connectionRetry } from "./connectionRetry";
 import type { HostText } from "./hostText";
-import type { TourParts } from "./mountedTour";
 import { routeCredits } from "./routeCredits";
 import { showResult } from "./showResult";
 import type { MapTool } from "./tools";
@@ -182,7 +180,6 @@ export interface ChromeSlotInputs {
   readonly lookingUp: boolean;
   /** A locate request is taking time. */
   readonly findingLocation: boolean;
-  readonly tour: TourParts;
   /** Says the engine notice's button was pressed, for the page to act on. */
   readonly onNoticeAction: () => void;
   /** The palette's shortcut, which the Commands button names. */
@@ -202,8 +199,6 @@ export type { BottomCentreUse };
  * whoever draws the chrome gives it the state it is drawing.
  */
 export interface ChromeSlots {
-  /** The tour card, given whether its slot is hidden, or null when there is none. */
-  readonly tour: ((state: ChromeState) => TourCardProps) | null;
   /** The map key, or undefined when the page gave no layers. */
   readonly mapKey: ((state: ChromeState) => MapKeyProps) | undefined;
   readonly topStart: SearchPillProps | undefined;
@@ -357,7 +352,7 @@ export type ViewSlots = Pick<
  * chrome asks for these three again without building the rest.
  */
 export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
-  const { tools, map, messages, reducedMotion, finePointer, words, tour, ids } =
+  const { tools, map, messages, reducedMotion, finePointer, words, ids } =
     inputs;
   return {
     endStack: (chrome) => ({
@@ -397,7 +392,6 @@ export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
       view: map.view,
       reducedMotion,
       onUserZoom: map.onUserZoom,
-      introHeld: tour.holdsCredits,
     },
   };
 }
@@ -458,9 +452,7 @@ function barOf(inputs: ChromeSlotInputs): ToolBarProps | undefined {
  * read. It is a plain function: it reads only what it is given, and no DOM.
  */
 export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
-  const { controller, tools, map, messages, announce, words, tour, ids } =
-    inputs;
-  const { card } = tour;
+  const { controller, tools, map, messages, announce, words, ids } = inputs;
   const showPick = (result: SearchResult) => {
     if (tools.has("layers")) {
       controller.markPlace(result.centre);
@@ -470,7 +462,6 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
     }
   };
   return {
-    tour: card ? (chrome) => ({ ...card, hidden: chrome.tourHidden }) : null,
     mapKey: inputs.hasLayers
       ? (chrome) => ({
           content: words.key,

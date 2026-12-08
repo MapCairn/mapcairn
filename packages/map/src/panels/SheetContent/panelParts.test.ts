@@ -82,25 +82,20 @@ describe("the parts of the sheet", () => {
   });
 
   it("give Help the defaults of a full map and the device's pointer", () => {
-    const startTour = vi.fn();
     const about = {
       heading: "About",
       text: "About text",
       link: { href: "https://example.org", label: "Example" },
     };
 
-    expect(
-      helpPart({ startTour, about }, { finePointer: false }),
-    ).toStrictEqual({
+    expect(helpPart({ about }, { finePointer: false })).toStrictEqual({
       finePointer: false,
-      startTour,
       about,
       hasSearch: true,
       shortcuts: {},
     });
     expect(
-      helpPart({ startTour, about, hasSearch: false }, { finePointer: true })
-        .hasSearch,
+      helpPart({ about, hasSearch: false }, { finePointer: true }).hasSearch,
     ).toBe(false);
   });
 

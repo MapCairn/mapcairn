@@ -10,7 +10,6 @@ import type { OverlaysElement } from "../host/overlays/OverlaysElement";
 import type { MapKeyElement } from "../layers/MapKeyElement";
 import type { DrawToolbarElement } from "../tools/DrawToolbar/DrawToolbarElement";
 import type { SearchPillElement } from "../tools/SearchPill/SearchPillElement";
-import type { TourCardElement } from "../tools/Tour/TourCardElement";
 import type { SegmentedControlElement } from "../ui/SegmentedControl/SegmentedControlElement";
 import type { SliderElement } from "../ui/Slider/SliderElement";
 import type { StatusMessageElement } from "../ui/StatusMessage/StatusMessageElement";
@@ -38,7 +37,6 @@ export interface LeafElements {
   readonly status: StatusMessageElement;
   readonly switch: SwitchElement;
   readonly toolBar: ToolBarElement;
-  readonly tour: TourCardElement;
 }
 
 /**

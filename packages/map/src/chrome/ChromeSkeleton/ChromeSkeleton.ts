@@ -37,13 +37,6 @@ export interface EndStackSkeletonCopy {
   readonly controls: string;
   /** The Locate me button's name. */
   readonly locate: string;
-  /**
-   * The name the Measure button had. The skeleton draws no such button, so it
-   * is ignored.
-   *
-   * @deprecated The map measures in Draw. The field is ignored, and is removed in a later release; delete it from the copy.
-   */
-  readonly measure?: string;
   /** The name of the group of zoom buttons. */
   readonly zoomControls: string;
   /** The Zoom in button's name. */

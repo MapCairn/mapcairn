@@ -15,7 +15,6 @@ const words = (text: string) => resolveText(english, text);
 
 const ALL: HelpContentOptions = {
   finePointer: true,
-  hasTour: true,
   hasSearch: true,
   shortcuts: {},
 };
@@ -33,21 +32,13 @@ describe("helpContent", () => {
     expect(content.newTabNote).toBe(english.t("layers.card.opensInNewTab", {}));
   });
 
-  it("lists the tour, search, keyboard, drawing and accessibility topics in that order", () => {
+  it("lists the search, keyboard, drawing and accessibility topics in that order", () => {
     expect(ids()).toEqual([
-      "Tour",
       "help-search",
       "help-keyboard",
       "help-drawing",
       "Accessibility",
     ]);
-  });
-
-  it("offers the tour only when the host can start one", () => {
-    expect(ids({ hasTour: false })).not.toContain("Tour");
-    const tour = helpContent(english, ALL).subsections[0];
-    expect(tour?.tourAction).toBe(english.t("panels.help.tourStart", {}));
-    expect(tour?.text).toBe(english.t("panels.help.tourDescription", {}));
   });
 
   it("leaves Search out when the map has no search box", () => {
@@ -56,7 +47,6 @@ describe("helpContent", () => {
 
   it("leaves both shortcut groups out without a fine pointer", () => {
     expect(ids({ finePointer: false })).toEqual([
-      "Tour",
       "help-search",
       "Accessibility",
     ]);
@@ -127,9 +117,6 @@ describe("helpContent", () => {
 
   const HELP_KEYS: readonly MessageKey[] = [
     "panels.help.title",
-    "panels.help.tourHeading",
-    "panels.help.tourDescription",
-    "panels.help.tourStart",
     "panels.help.searchHeading",
     "panels.help.searchDescription",
     "panels.help.keyboardHeading",
@@ -170,7 +157,6 @@ describe("helpContent", () => {
       ...content.subsections.flatMap((subsection) => [
         subsection.heading,
         subsection.text,
-        subsection.tourAction,
         ...(subsection.shortcuts ?? []).flatMap((line) => [
           line.keys,
           line.description,

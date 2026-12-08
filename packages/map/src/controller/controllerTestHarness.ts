@@ -13,12 +13,7 @@ import {
 } from "@mapcairn/core";
 import { onTestFinished } from "vitest";
 import { createMapController } from "./createMapController";
-import type {
-  LookUpOutcome,
-  MapController,
-  MapReader,
-  TourOptions,
-} from "./types";
+import type { LookUpOutcome, MapController, MapReader } from "./types";
 
 /** The view the page wrote, or the default, in these tests. */
 export const PAGE_VIEW: ViewState = {
@@ -144,7 +139,6 @@ export interface ControllerSetup {
   readonly link?: UrlStateValue;
   readonly pageBasemapId?: string;
   readonly centre?: () => LatLng | null;
-  readonly tour?: TourOptions;
 }
 
 /** A controller over fake services, with a recording reader connected. */
@@ -153,7 +147,6 @@ export function testController({
   link,
   pageBasemapId,
   centre = () => CENTRE,
-  tour,
 }: ControllerSetup = {}): {
   controller: MapController;
   services: FakeServices;
@@ -169,7 +162,6 @@ export function testController({
     pageView: PAGE_VIEW,
     pageBasemapId: pageBasemapId ?? null,
     centre,
-    tour,
   });
   // So no test leaves a view waiting to be saved on a timer.
   onTestFinished(() => controller.dispose());

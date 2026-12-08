@@ -16,7 +16,6 @@ import {
   readout,
   search,
   sheet,
-  tourProps,
 } from "./chromeElementTestHarness";
 import { type ChromePartProps, chromePart } from "./chromePart";
 import { sheetFeedOf } from "./chromeSelectors";
@@ -48,7 +47,7 @@ afterEach(() => {
 let session: ChromeSession;
 const chromeState = () => session.getState();
 
-/** The parts a test chrome draws unless it says otherwise: every slot but the tour, the key and the sheet. */
+/** The parts a test chrome draws unless it says otherwise: every slot but the key and the sheet. */
 function defaults(): Partial<ChromePartProps> {
   return {
     topStart: search,
@@ -103,7 +102,6 @@ function mount(given: Partial<ChromePartProps> = {}): Stage {
         chromePart.configure(element, {
           modal: false,
           mainLandmark: true,
-          tourSide: "start",
           ...props,
           session,
           state,
@@ -192,15 +190,9 @@ function triggerObservers() {
 }
 
 /** Sizes the container, lays the slots out like a phone and reports a resize. */
-function resize(
-  width: number,
-  height: number,
-  tourHeight = 0,
-  readoutHeight = 30,
-) {
+function resize(width: number, height: number, readoutHeight = 30) {
   mockRect(root(), { left: 0, top: 0, width, height });
   place("top-start", 12, 48);
-  place("tour", 72, tourHeight);
   place("end-stack", 72, 300, 48);
   place("bottom-start", height - 12 - readoutHeight, readoutHeight);
   place("bottom-end", height - 12 - 44, 44);
@@ -282,7 +274,7 @@ describe("the chrome's layout", () => {
     // A readout 68 px tall starts at 800 - 12 - 68 = 720, 24 px above the
     // credits slot's top (744): the popover rises that far and has that much
     // less room.
-    resize(390, 800, 0, 68);
+    resize(390, 800, 68);
     expect(cssVar(chromeVars.bottomEndRise)).toBe("24px");
     expect(cssVar(chromeVars.bottomEndRoom)).toBe(`${720 - 12 - 372}px`);
     expect(cssVar(chromeVars.bottomEndBesideRoom)).toBe(`${720 - 12 - 60}px`);
@@ -308,7 +300,7 @@ describe("the chrome's layout", () => {
 
   it("measures the rise again when a lift changes with no slot resized, and keeps the lifts for the next observer callback", () => {
     mount();
-    resize(1440, 900, 0, 68);
+    resize(1440, 900, 68);
     span("bottom-start", 12, 112);
     span("bottom-end", 1384, 44);
     // The readout starts 24 px above the credits' slot.
@@ -331,7 +323,7 @@ describe("the chrome's layout", () => {
 
   it("keeps the rise and measures the rooms from the lifted row while the sheet lifts it", () => {
     mount();
-    resize(390, 800, 0, 68);
+    resize(390, 800, 68);
     const heights = computeDetentHeights({
       viewportHeight: 800,
       insetBottom: 0,
@@ -363,7 +355,7 @@ describe("the chrome's layout", () => {
 
   it("has no rise without a bottom-start slot", () => {
     mount({ bottomStart: undefined });
-    resize(390, 800, 0, 68);
+    resize(390, 800, 68);
     expect(cssVar(chromeVars.bottomEndRise)).toBe("0px");
     expect(cssVar(chromeVars.bottomEndRoom)).toBe(`${744 - 12 - 372}px`);
   });
@@ -418,64 +410,6 @@ describe("the chrome's layout", () => {
     session.publishSheetDetent(null);
     expect(cssVar(chromeVars.bottomLift)).toBe("0px");
     expect(root().dataset.hideBottom).toBe("false");
-  });
-
-  it("hides the tour card while it would run into the bottom row, and shows it again", () => {
-    mount({ tour: tourProps(false) });
-    // A small phone: the welcome card (72 to 349) is clear of the bottom row
-    // at rest (568 - 12 - 44 = 512).
-    resize(320, 568, 277);
-    expect(crowded("tour")).toBe("false");
-    expect(isInert("tour")).toBe(false);
-
-    // At half the bottom row rides above the sheet, whose top is above the
-    // card's bottom edge, so the card gives way.
-    const heights = computeDetentHeights({
-      viewportHeight: 568,
-      insetBottom: 0,
-    });
-    session.publishSheetTop(568 - heights.half);
-    session.publishSheetDetent("half");
-    expect(crowded("tour")).toBe("true");
-    expect(isInert("tour")).toBe(true);
-
-    session.publishSheetTop(null);
-    session.publishSheetDetent(null);
-    expect(crowded("tour")).toBe("false");
-  });
-
-  it("keeps the tour card when the bottom row clears it, even beside a sheet", () => {
-    mount({ tour: tourProps(false) });
-    resize(390, 844, 190);
-    const heights = computeDetentHeights({
-      viewportHeight: 844,
-      insetBottom: 0,
-    });
-    session.publishSheetTop(844 - heights.half);
-    session.publishSheetDetent("half");
-    expect(crowded("tour")).toBe("false");
-  });
-
-  it("hides the tour card while something tall in bottom-centre lifts the bottom row to it, and shows it again", () => {
-    mount({ tour: tourProps(false) });
-    resize(390, 800, 190);
-    place("bottom-centre", 300, 40);
-    triggerObservers();
-    expect(crowded("tour")).toBe("true");
-    expect(isInert("tour")).toBe(true);
-    place("bottom-centre", 788, 0);
-    triggerObservers();
-    expect(crowded("tour")).toBe("false");
-    expect(isInert("tour")).toBe(false);
-  });
-
-  it("tells the tour card its slot is hidden while the sheet is modal, and shown again after", () => {
-    const stage = mount({ tour: tourProps(false), modal: true });
-    resize(390, 800, 190);
-    expect(chromeState().tourHidden).toBe(true);
-    expect(isInert("tour")).toBe(true);
-    stage.set({ modal: false });
-    expect(chromeState().tourHidden).toBe(false);
   });
 
   it("raises the start and end slots above the bottom-centre slot by its own height, in the observer's callback, and not the slot itself", () => {
@@ -723,19 +657,6 @@ describe("the chrome's layout", () => {
           expect(cssVar(chromeVars.popoverCentreRise)).toBe("106px");
         });
       });
-    });
-
-    it("hides the tour card under a toolbar that shares its width, and keeps it beside one that does not", () => {
-      mount({ tour: tourProps(false) });
-      resize(844, 390, 247);
-      span("tour", 450, 320);
-      place("bottom-centre", 390 - 12 - 158, 158, 382);
-      span("bottom-centre", 231, 382);
-      triggerObservers();
-      expect(crowded("tour")).toBe("true");
-      span("bottom-centre", 12, 200);
-      triggerObservers();
-      expect(crowded("tour")).toBe("false");
     });
 
     it.each([
@@ -1098,29 +1019,11 @@ describe("the chrome's map key slot", () => {
     expect(isInert("map-key")).toBe(false);
   });
 
-  it("keeps clear of the tour card while it shows, and uses the room under the search pill once it goes", () => {
-    const stage = mount({ mapKey, tour: tourProps(false) });
-    resize(390, 800, 190);
+  it("lets the key use the room under the search pill", () => {
+    mount({ mapKey });
+    resize(390, 800);
     placeKey(60);
-    // The card ends at 262, so the key may use 744 - 12 - (262 + 12).
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (262 + 12)}px`);
-    stage.set({ tour: undefined });
-    triggerObservers();
     expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (60 + 12)}px`);
-  });
-
-  it("places the key again when the tour card is hidden without any slot changing size", () => {
-    const stage = mount({ mapKey, tour: tourProps(false) });
-    resize(390, 800, 190);
-    placeKey(60);
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (262 + 12)}px`);
-    // A modal hides the card by state alone; the slots keep their sizes, so
-    // no observer round follows.
-    stage.set({ modal: true });
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (60 + 12)}px`);
-    expect(cssVar(chromeVars.mapKeyLift)).toBe("0px");
-    stage.set({ modal: false });
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (262 + 12)}px`);
   });
 
   it("measures again once a slot has left the page, because the key's resting place moves with the row", () => {

@@ -12,8 +12,8 @@ const small = {
 } as const;
 
 /**
- * The panel: a floating surface that is as wide as its widest row, up to the
- * width of the tour card, and as tall as the chrome says there is room for:
+ * The panel: a floating surface that is as wide as its widest row, up to ten
+ * of the extra-large spaces, and as tall as the chrome says there is room for:
  * the base room it measures, plus the toolbar raise and the sheet lift (both
  * zero or negative), which move the key's bottom edge in the same frame.
  * The header stays put and the blocks scroll under it.

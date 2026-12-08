@@ -75,7 +75,6 @@ function inputs(more: Partial<SheetInputs> = {}): SheetInputs {
     units: "metric",
     text: {} as never,
     imageCredits: "Credits",
-    onStartTour: undefined,
     brand: undefined,
     restoreFocus: vi.fn(),
     shortcut: paletteShortcutOf("other"),

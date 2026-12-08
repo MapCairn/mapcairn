@@ -180,8 +180,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Could not copy. Select the coordinates and copy them manually.",
   "announce.pinDropped": "Pin dropped at {position}",
   "announce.pinCleared": "Pin removed",
-  "announce.measureDistance": "Total distance {distance}",
-  "announce.measureArea": "Total area {area}",
   "announce.basemapChanged": "Basemap changed to {name}",
   "announce.projection.flat": "Map shape: flat",
   "announce.projection.globe": "Map shape: globe",
@@ -210,8 +208,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Area reachable within {count} minute {mode} found, covering {area}|Area reachable within {count} minutes {mode} found, covering {area}",
   "announce.routingCancelled": "Cancelled",
   "announce.directionsCleared": "Directions cleared",
-  "announce.tourSkipped":
-    "Tour skipped. Help, in Settings, can start it again.",
   "announce.timeMoved": "Time moved to {time}, the nearest available.",
   // Drawing
   "draw.hint.point": "Tap the map to place a point, or use Add point.",
@@ -363,9 +359,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.shapes.storageNoteWithoutLink":
     "Shapes stay in this browser and are not saved. Nothing is uploaded.",
   "panels.help.title": "Help",
-  "panels.help.tourHeading": "Tour",
-  "panels.help.tourDescription": "A short walk through the main controls.",
-  "panels.help.tourStart": "Take the tour",
   "panels.help.searchHeading": "Search",
   "panels.help.searchDescription":
     "Type a place name or coordinates, such as 26.2041° S, 28.0473° E or a UTM reference like 31U 500000 5500000, then press Enter. Write decimals with a point; a decimal comma needs a semicolon between the values. Coordinates, UTM and MGRS references are read on your device, not sent.",
@@ -408,20 +401,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.webgl.title": "MapCairn needs WebGL to draw the map.",
   "app.webgl.advice":
     "WebGL is off or unsupported here. Try another browser, or turn on hardware acceleration.",
-  "app.tour.layers.heading": "Turn on a layer",
-  "app.tour.layers.text": "Press Layers and turn on any layer.",
-  "app.tour.mapShape.heading": "Try the globe",
-  "app.tour.mapShape.text":
-    "Open Layers, then switch Map shape to Globe under Map style.",
-  "app.tour.search.heading": "Find a place",
-  "app.tour.search.text": "Type a place name in Search and press Enter.",
-  "app.tour.welcome.heading": "New to MapCairn?",
-  "app.tour.welcome.text":
-    "Data such as earthquakes and fires shows only when you turn its layer on. This three-step tour shows how.",
-  "app.tour.welcome.announcement":
-    "New to MapCairn? A three-step tour is after the search box, with Take the tour and Skip.",
-  "app.tour.ending.heading": "Tour finished",
-  "app.tour.ending.text": "Help, in Settings, can start it again.",
   // Short durations
   "duration.short.day": "{count} d",
   "duration.short.hour": "{count} h",
@@ -569,16 +548,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.search.retry": "Try again",
   // Tools: locate
   "tools.locate.locating": "Finding your location...",
-  // Tools: tour
-  "tools.tour.progress": "Step {step} of {total}",
-  "tools.tour.take": "Take the tour",
-  "tools.tour.skip": "Skip",
-  "tools.tour.next": "Next",
-  "tools.tour.finish": "Finish",
-  "tools.tour.skipTour": "Skip tour",
-  "tools.tour.close": "Close",
-  "tools.tour.stepAnnouncement": "{progress}, {heading}. {text}",
-  "tools.tour.finished": "Tour finished.",
   // Tools: directions
   "tools.directions.note":
     "Nothing is sent to the routing service until you press Get route or choose a travel time.",

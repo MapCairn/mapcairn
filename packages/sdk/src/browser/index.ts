@@ -163,9 +163,6 @@ export type {
   MountMapOptions,
   MountNotes,
   MountServices,
-  MountTour,
-  MountTourCard,
-  MountTourStep,
   NoticeAction,
   SetViewOptions,
 } from "./types";

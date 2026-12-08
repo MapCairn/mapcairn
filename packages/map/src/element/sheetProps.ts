@@ -81,8 +81,6 @@ export interface SheetInputs {
   readonly text: HostText;
   /** The credits drawn into a saved map image. */
   readonly imageCredits: string;
-  /** Starts the first-visit tour from Help. */
-  readonly onStartTour?: () => void;
   /** The element's container for the sheet's brand, which the host fills. */
   readonly brand: HTMLElement | undefined;
   /** Puts focus back where it came from once the sheet has closed. */
@@ -127,7 +125,6 @@ export function mountedSheetProps(
     units,
     text,
     imageCredits,
-    onStartTour,
     brand,
     restoreFocus,
     shortcut,
@@ -189,7 +186,6 @@ export function mountedSheetProps(
       privacyHref: text.privacyHref,
       privacyNote: text.privacyNote,
       about: text.about,
-      onStartTour,
       hasSearch: tools.has("search"),
       shortcuts: mountedShortcuts(tools, hasLayers, shortcut),
     },

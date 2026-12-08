@@ -197,8 +197,6 @@ export const AFRIKAANS: LanguagePack = {
       "Kon nie kopieer nie. Kies die koördinate en kopieer hulle self.",
     "announce.pinDropped": "Speld geplaas by {position}",
     "announce.pinCleared": "Speld verwyder",
-    "announce.measureDistance": "Totale afstand {distance}",
-    "announce.measureArea": "Totale oppervlakte {area}",
     "announce.basemapChanged": "Basiskaart verander na {name}",
     "announce.projection.flat": "Kaartvorm: plat",
     "announce.projection.globe": "Kaartvorm: aardbol",
@@ -227,8 +225,6 @@ export const AFRIKAANS: LanguagePack = {
       "Gebied binne {count} minuut {mode} gevind, {area} groot|Gebied binne {count} minute {mode} gevind, {area} groot",
     "announce.routingCancelled": "Gekanselleer",
     "announce.directionsCleared": "Aanwysings skoongemaak",
-    "announce.tourSkipped":
-      "Toer oorgeslaan. Hulp, in Instellings, kan dit weer begin.",
     "announce.timeMoved": "Tyd geskuif na {time}, die naaste beskikbare.",
     // Drawing
     "draw.hint.point":
@@ -389,10 +385,6 @@ export const AFRIKAANS: LanguagePack = {
     "panels.shapes.storageNoteWithoutLink":
       "Vorms bly in hierdie blaaier en word nie gestoor nie. Niks word opgelaai nie.",
     "panels.help.title": "Hulp",
-    "panels.help.tourHeading": "Toer",
-    "panels.help.tourDescription":
-      "'n Kort deurloop van die vernaamste beheerknoppies.",
-    "panels.help.tourStart": "Begin die toer",
     "panels.help.searchHeading": "Soek",
     "panels.help.searchDescription":
       "Tik 'n pleknaam of koördinate, soos 26.2041° S, 28.0473° O of 'n UTM-verwysing soos 31N 500000 5500000, en druk Enter. Skryf desimale met 'n punt; 'n desimale komma werk net met 'n kommapunt tussen die waardes. Koördinate, UTM- en MGRS-verwysings word op jou toestel gelees, nie gestuur nie.",
@@ -436,20 +428,6 @@ export const AFRIKAANS: LanguagePack = {
     "app.webgl.title": "MapCairn het WebGL nodig om die kaart te teken.",
     "app.webgl.advice":
       "WebGL is af of word hier nie ondersteun nie. Probeer 'n ander blaaier, of skakel hardewareversnelling aan.",
-    "app.tour.layers.heading": "Skakel 'n laag aan",
-    "app.tour.layers.text": "Druk Lae en skakel enige laag aan.",
-    "app.tour.mapShape.heading": "Probeer die aardbol",
-    "app.tour.mapShape.text":
-      "Maak Lae oop en skakel Kaartvorm onder Kaartstyl na Aardbol.",
-    "app.tour.search.heading": "Vind 'n plek",
-    "app.tour.search.text": "Tik 'n pleknaam in Soek en druk Enter.",
-    "app.tour.welcome.heading": "Nuut by MapCairn?",
-    "app.tour.welcome.text":
-      "Data soos aardbewings en brande wys eers wanneer jy die laag aanskakel. Hierdie toer van drie stappe wys hoe.",
-    "app.tour.welcome.announcement":
-      "Nuut by MapCairn? 'n Toer van drie stappe volg ná die soekbalk, met Begin die toer en Slaan oor.",
-    "app.tour.ending.heading": "Toer klaar",
-    "app.tour.ending.text": "Hulp, in Instellings, kan dit weer begin.",
     // Short durations
     "duration.short.day": "{count} d",
     "duration.short.hour": "{count} uur",
@@ -599,16 +577,6 @@ export const AFRIKAANS: LanguagePack = {
     "tools.search.retry": "Probeer weer",
     // Tools: locate
     "tools.locate.locating": "Soek jou ligging...",
-    // Tools: tour
-    "tools.tour.progress": "Stap {step} van {total}",
-    "tools.tour.take": "Begin die toer",
-    "tools.tour.skip": "Slaan oor",
-    "tools.tour.next": "Verder",
-    "tools.tour.finish": "Klaar",
-    "tools.tour.skipTour": "Slaan oor",
-    "tools.tour.close": "Maak toe",
-    "tools.tour.stepAnnouncement": "{progress}, {heading}. {text}",
-    "tools.tour.finished": "Toer klaar.",
     // Tools: directions
     "tools.directions.note":
       "Niks word na die roetediens gestuur voordat jy Kry roete druk of 'n reistyd kies nie.",

@@ -38,7 +38,6 @@ import { defineDirectionsStops } from "../tools/Directions/DirectionsStopsElemen
 import { definePlaceSearch } from "../tools/Directions/PlaceSearchElement";
 import { defineDrawToolbar } from "../tools/DrawToolbar/DrawToolbarElement";
 import { defineSearchPill } from "../tools/SearchPill/SearchPillElement";
-import { defineTourCard } from "../tools/Tour/TourCardElement";
 import { defineSegmentedControl } from "../ui/SegmentedControl/SegmentedControlElement";
 import { defineSlider } from "../ui/Slider/SliderElement";
 import { defineStatusMessage } from "../ui/StatusMessage/StatusMessageElement";
@@ -84,7 +83,6 @@ export function definePrivateElements(): PrivateElementTags {
     status: defineStatusMessage(),
     switch: defineSwitch(),
     toolBar: defineToolBar(),
-    tour: defineTourCard(),
     turnOffRow: defineTurnOffRow(),
   };
 }

@@ -43,7 +43,6 @@ import {
 import type { HostContent, HostText } from "./hostText";
 import { createMapReader } from "./mapReader";
 import { asksLayers } from "./mountedShortcuts";
-import { mountedTour } from "./mountedTour";
 import { createPinReveal } from "./pinReveal";
 import { mountedSheetProps } from "./sheetProps";
 import type { SheetServices } from "./sheetServices";
@@ -275,14 +274,6 @@ export function createMountedChrome(
         map.adapter?.zoomOut();
       }
     };
-    const tourParts = mountedTour(
-      controller,
-      focus,
-      state.tour,
-      fixed.content.tour,
-      { messages, announce, reducedMotion },
-      map,
-    );
     const lookingUp = layers.identifying && feedback.getSnapshot();
     const credits = creditsOf({
       directions,
@@ -319,7 +310,6 @@ export function createMountedChrome(
       ids: live.ids,
       lookingUp,
       findingLocation: locate.state === "locating" && locateWait.getSnapshot(),
-      tour: tourParts,
       onNoticeAction: fixed.onNoticeAction,
       shortcut: fixed.shortcut,
       onOpenCommands: fixed.onOpenCommands,
@@ -358,7 +348,6 @@ export function createMountedChrome(
             units: settings.units,
             text,
             imageCredits: creditsLine(basemap, credits),
-            onStartTour: tourParts.start,
             brand: fixed.brand,
             restoreFocus: returnFocus,
             shortcut: fixed.shortcut,
@@ -373,9 +362,7 @@ export function createMountedChrome(
       state: chromeState,
       modal: state.sheetModal,
       mainLandmark: fixed.mainLandmark,
-      tourSide: tourParts.side,
       topStart: slots.topStart,
-      tour: slots.tour?.(chromeState),
       bar: slots.bar,
       endStack: slots.endStack(chromeState),
       sheet,

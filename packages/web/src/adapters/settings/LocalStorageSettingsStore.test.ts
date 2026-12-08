@@ -145,7 +145,6 @@ describe("LocalStorageSettingsStore", () => {
       "mapcairn:projection": '"globe"',
       "mapcairn:basemapId": '"osm"',
       "mapcairn:lastView": JSON.stringify(VIEW),
-      "mapcairn:tourSeen": "1",
       "mapcairn:language": '"af"',
     });
     expect(store.get()).toEqual({
@@ -155,7 +154,6 @@ describe("LocalStorageSettingsStore", () => {
       projection: "globe",
       basemapId: "osm",
       lastView: VIEW,
-      tourSeen: 1,
       language: "af",
     });
   });
@@ -198,7 +196,6 @@ describe("LocalStorageSettingsStore", () => {
       projection: "flat",
       basemapId: null,
       lastView: null,
-      tourSeen: null,
       language: null,
     });
   });
@@ -229,13 +226,12 @@ describe("LocalStorageSettingsStore", () => {
     }
   });
 
-  it("reads a stored tour version, and treats anything but a positive whole number as unanswered", () => {
-    expect(setup({ "mapcairn:tourSeen": "2" }).store.get().tourSeen).toBe(2);
-    for (const raw of ['"1"', "-1", "0", "1.5", "true", "{not json"]) {
-      expect(setup({ "mapcairn:tourSeen": raw }).store.get().tourSeen).toBe(
-        null,
-      );
-    }
+  it("ignores a tour answer stored before the tour was removed, and leaves it alone", () => {
+    const { store, storage } = setup({ "mapcairn:tourSeen": "1" });
+    expect(store.get()).not.toHaveProperty("tourSeen");
+    store.set({ units: "imperial" });
+    expect(store.get()).not.toHaveProperty("tourSeen");
+    expect(storage.getItem("mapcairn:tourSeen")).toBe("1");
   });
 
   it("replaces unparseable and wrongly shaped JSON with the defaults", () => {

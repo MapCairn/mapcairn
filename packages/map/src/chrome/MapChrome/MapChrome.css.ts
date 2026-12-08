@@ -25,7 +25,7 @@ const slideTransition = [
   `visibility 0s linear 0s`,
 ].join(", ");
 
-/** The grid of the panel layout: search in a first column as wide as the side panel. The bar shares the cell under it with the key and the tour card. */
+/** The grid of the panel layout: search in a first column as wide as the side panel. The bar shares the cell under it with the key. */
 const panelGrid = {
   gridTemplateColumns: `minmax(0, ${panelWidth}) minmax(0, 1fr) auto`,
   gridTemplateRows: "auto minmax(0, 1fr) auto",
@@ -248,40 +248,8 @@ export const bottomCentre = style({
 });
 
 /**
- * The first-visit tour card, in a grid cell that is otherwise empty, so it
- * never meets another slot. Sheet layout: under the search pill, beside the
- * end stack, clear of the sheet at peek and half. Panel layout: the column
- * between search (as wide as the panel) and the end stack, against either
- * side as `data-side` says. It hides with the bottom slots at full, and
- * whenever the bottom row, lifted above the sheet or a toolbar, would reach
- * it (`data-crowded`, set by the chrome from its measurements).
- */
-export const tour = style({
-  ...slotBase,
-  gridRow: 2,
-  gridColumn: 1,
-  alignSelf: "start",
-  justifySelf: "start",
-  width: "100%",
-  maxWidth: `calc(${tokens.space.xl} * 10)`,
-  opacity: 1,
-  transition: slideTransition,
-  selectors: {
-    [whenHidden]: hidden,
-    '&[data-crowded="true"]': hidden,
-    [`${root}[data-layout="panel"] &`]: {
-      gridColumn: 2,
-      gridRow: "1 / 3",
-    },
-    [`${root}[data-layout="panel"] &[data-side="end"]`]: {
-      justifySelf: "end",
-    },
-  },
-});
-
-/**
- * The map key, in the grid cell above the scale bar (the one the tour card
- * also uses, from the top), aligned to its bottom edge. The chrome moves it
+ * The map key, in the grid cell above the scale bar, aligned to its bottom
+ * edge. The chrome moves it
  * up to a gap above the lifted bottom row and caps its height, and moves it
  * clear of the side panel the way it moves bottom-start. It gives way when
  * there is no room (`data-crowded`), while the sheet or side panel is open and

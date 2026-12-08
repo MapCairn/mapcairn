@@ -170,26 +170,12 @@ describe("validateTools", () => {
     expect(warn.mock.calls[0]?.[0]).toContain("privacyHref");
   });
 
-  it("warns, when options are validated, of the deprecated tour", () => {
+  it("neither warns of nor checks a tour, which the map no longer has", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    validateOptions({
-      tour: {
-        version: 1,
-        welcome: { heading: "h", text: "t", announcement: "a" },
-        ending: { heading: "h", text: "t" },
-        steps: [
-          {
-            id: "search",
-            heading: "h",
-            text: "t",
-            advance: { kind: "surface", surface: "search" },
-            target: "search",
-          },
-        ],
-      },
-    });
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0]?.[0]).toContain("tour: the first-visit tour");
+    expect(() =>
+      validateOptions({ tour: { steps: "x" } } as never),
+    ).not.toThrow();
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("warns again each time options are validated again", () => {

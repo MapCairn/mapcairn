@@ -12,7 +12,6 @@ import { createReaderLink } from "./readerLink";
 import { createSearchRequests } from "./searchRequest";
 import { createStore } from "./store";
 import { createSurfaces } from "./surfaces";
-import { createTouring } from "./touring";
 import type {
   MapController,
   MapControllerOptions,
@@ -30,7 +29,6 @@ export function createMapController({
   pageView,
   pageBasemapId,
   centre,
-  tour,
 }: MapControllerOptions): MapController {
   const { url, settings, theme, preferences } = services;
   const link = url.read();
@@ -64,14 +62,6 @@ export function createMapController({
   });
   const searchRequests = createSearchRequests();
   const banners = createBanners({ preferences, changed: () => sync() });
-  const touring = createTouring({
-    tour,
-    surfaces,
-    settings,
-    link,
-    layersOn: link.layers?.enabled.length ?? 0,
-    announce: readerLink.reader.announce,
-  });
   const store = createStore(
     (): MapControllerState => ({
       ...surfaces.view(),
@@ -80,7 +70,6 @@ export function createMapController({
       chosenBasemapId: choice.shown(),
       basemapFailure: choice.failureView(),
       takesTaps: taps.takes(surfaces.current().surface),
-      tour: touring.view(),
       searchRequest: searchRequests.current(),
       banners: banners.view(),
       banner: banners.leading(),
@@ -100,7 +89,6 @@ export function createMapController({
     choice.followTheme();
     banners.basemapFailureChanged(choice.failureView() !== null);
     saved.basemapShown(choice.settled());
-    touring.evaluate();
     store.refresh();
   };
   const andSync =
@@ -125,11 +113,7 @@ export function createMapController({
     subscribe: store.subscribe,
     connect: readerLink.connect,
 
-    // A tour step can ask for the section where its action is, so no scroll
-    // is needed to reach it.
-    toggleMapOptions: andSync(() =>
-      surfaces.toggleMapOptions(touring.sectionToOpen() ?? "layers"),
-    ),
+    toggleMapOptions: andSync(() => surfaces.toggleMapOptions("layers")),
     toggleSettings: andSync(surfaces.toggleSettings),
     closeSheet: andSync(() => surfaces.closeExplicitly()),
     // Escape ends a lookup in flight first, and only then closes a surface.
@@ -221,15 +205,8 @@ export function createMapController({
     viewChanged: saved.viewChanged,
     layersChanged: (layers) => {
       saved.layersChanged(layers);
-      touring.layersChanged(layers.enabled.length);
       sync();
     },
-
-    takeTour: andSync(touring.take),
-    startTour: andSync(touring.restart),
-    nextTourStep: andSync(touring.next),
-    skipTour: andSync(touring.skip),
-    closeTour: andSync(touring.close),
 
     dismissConnectionNotice: andSync(banners.dismissConnection),
     tileErrorChanged: andSync(banners.tileErrorChanged),

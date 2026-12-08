@@ -28,8 +28,6 @@ export interface HelpInputs {
    * shortcuts stay in the map's own hidden keyboard instructions.
    */
   readonly finePointer: boolean;
-  /** Starts the first-visit tour. Without it Help offers no tour. */
-  readonly startTour?: () => void;
   /**
    * The host's About block, shown below the other subsections. Without it Help
    * has none. Its link address must be a trusted http or https one that the
@@ -42,7 +40,7 @@ export interface HelpInputs {
   readonly shortcuts: HelpShortcuts;
 }
 
-/** Hands the Help section what it says, its About block and the tour. */
+/** Hands the Help section what it says, and its About block. */
 export function createHelpBinding(): PartBinding<
   HelpSectionElement,
   HelpInputs
@@ -50,15 +48,13 @@ export function createHelpBinding(): PartBinding<
   const content = memoLast<HelpContent>();
   return {
     draw(help, inputs, { headingId, messages }) {
-      const { finePointer, startTour, about, hasSearch, shortcuts } = inputs;
-      const hasTour = startTour !== undefined;
+      const { finePointer, about, hasSearch, shortcuts } = inputs;
       const { pin, identify, drawing, palette } = shortcuts;
       help.headingId = headingId;
       help.content = content(
         [
           messages,
           finePointer,
-          hasTour,
           hasSearch,
           pin,
           identify,
@@ -68,13 +64,11 @@ export function createHelpBinding(): PartBinding<
         () =>
           helpContent(messages, {
             finePointer,
-            hasTour,
             hasSearch,
             shortcuts: { pin, identify, drawing, palette },
           }),
       );
       help.about = about;
-      help.startTour = startTour;
     },
   };
 }

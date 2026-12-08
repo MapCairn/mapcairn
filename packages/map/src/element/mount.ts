@@ -168,7 +168,6 @@ export function mountMapCairn(
     pageView: valid.view,
     pageBasemapId: valid.basemapId,
     centre: () => tap.mountedAdapter()?.getView().center ?? null,
-    tour: options.tour,
   });
   tap.rememberView(controller.initialView);
   const services = {

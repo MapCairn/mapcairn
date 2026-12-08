@@ -19,7 +19,6 @@ const DEFAULTS: Settings = Object.freeze({
   projection: "flat",
   basemapId: null,
   lastView: null,
-  tourSeen: null,
   language: null,
 });
 
@@ -38,7 +37,6 @@ const SETTING_NAMES: readonly SettingName[] = [
   "projection",
   "basemapId",
   "lastView",
-  "tourSeen",
   "language",
 ];
 
@@ -101,13 +99,6 @@ function parseLastView(raw: unknown): ViewState | null {
   };
 }
 
-/** A tour version is a positive whole number; anything else means "not answered". */
-function parseTourSeen(raw: unknown): number | null {
-  return typeof raw === "number" && Number.isInteger(raw) && raw > 0
-    ? raw
-    : null;
-}
-
 /**
  * A stored language is a BCP 47 tag shape; anything else means "follow the
  * browser". Whether the host offers it is decided when the language resolves.
@@ -167,8 +158,6 @@ function parseSetting(
       return parseBasemapId(parseJson(raw));
     case "lastView":
       return parseLastView(parseJson(raw));
-    case "tourSeen":
-      return parseTourSeen(parseJson(raw));
     case "language":
       return parseLanguage(parseJson(raw));
   }

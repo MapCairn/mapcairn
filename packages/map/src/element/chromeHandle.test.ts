@@ -28,14 +28,13 @@ const sheetInputs = vi.hoisted(() => ({
   last: undefined as { restoreFocus: () => void } | undefined,
 }));
 
-// The slots, the tour and the sheet have their own tests; here they only
+// The slots and the sheet have their own tests; here they only
 // have to exist, so what the handle itself decides is seen on its own.
 vi.mock("./chromeSlots", () => ({
   chromeSlots: (inputs: NonNullable<typeof slotInputs.last>) => {
     slotInputs.last = inputs;
     return {
       topStart: undefined,
-      tour: undefined,
       endStack: () => undefined,
       mapKey: undefined,
       bottomStart: () => undefined,
@@ -46,14 +45,6 @@ vi.mock("./chromeSlots", () => ({
   createChromeWords: () => ({ words: () => ({}) }),
   creditsOf: () => [],
   sheetTitleOf: () => "",
-}));
-vi.mock("./mountedTour", () => ({
-  mountedTour: () => ({
-    card: null,
-    side: "start",
-    holdsCredits: false,
-    start: undefined,
-  }),
 }));
 vi.mock("./sheetProps", () => ({
   mountedSheetProps: (inputs: NonNullable<typeof sheetInputs.last>) => {
@@ -181,7 +172,6 @@ function liveOf(options: LiveOptions = {}): MountedChromeLive {
       surface: { surface: options.surface ?? "none" },
       pinFocusRequest: options.pinFocusRequest ?? 0,
       basemapId: "x",
-      tour: {},
       sheetModal: false,
     },
     chromeState: {},

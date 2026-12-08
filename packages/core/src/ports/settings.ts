@@ -38,14 +38,6 @@ export interface Settings {
   /** The view the map had when it was last left, or `null` when there is none. */
   readonly lastView: ViewState | null;
   /**
-   * The version of the first-visit tour the person has answered (taken,
-   * skipped, or made unnecessary by turning a layer on), or `null` for a new
-   * visitor. A host that bumps its tour version offers the tour once more.
-   *
-   * @deprecated The first-visit tour is removed in a later release, and this setting with it. There is no replacement.
-   */
-  readonly tourSeen: number | null;
-  /**
    * The BCP 47 tag of the language the person chose (for example `"af"`), or
    * `null` to follow the browser's languages. A tag the host does not offer
    * is ignored when the language is resolved. It lives on the device and is
