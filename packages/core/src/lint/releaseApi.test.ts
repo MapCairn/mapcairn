@@ -553,7 +553,7 @@ describe("diffReports", () => {
       [mode],
       ['// @beta\nexport type Mode = "dark" | "light";'],
     );
-    expect(change).toMatchObject({ kind: "gained-beta" });
+    expect(change).toMatchObject({ kind: "gained-beta", likelyBreaking: true });
   });
 
   it("keeps a member whose text holds a bar or a bracket in a string literal whole", () => {
@@ -620,11 +620,262 @@ describe("diffReports", () => {
     expect(change).toMatchObject({ kind: "changed", likelyBreaking: false });
   });
 
-  it("notes a gained @beta tag without calling it breaking", () => {
+  it("calls a gained @beta tag likely breaking, because a host may use it today", () => {
     const [change] = changes([greet], [greet.replace("@public", "@beta")]);
     expect(change).toMatchObject({
       kind: "gained-beta",
-      likelyBreaking: false,
+      likelyBreaking: true,
+      detail: "greet is now tagged @beta, and a host may use it today.",
+    });
+  });
+
+  describe("@beta exports and members", () => {
+    const beta = greet.replace("@public", "@beta");
+    const services =
+      "// @public\nexport interface Services {\n    clock: Clock;\n    // @beta\n    selection: Selection;\n}";
+    const parsed = (text: string) =>
+      parseReport(report(text)).values().next().value;
+
+    it("does not call a changed @beta export likely breaking", () => {
+      const [change] = changes(
+        [beta],
+        [beta.replace("name: string", "name: number")],
+      );
+      expect(change).toMatchObject({ kind: "changed", likelyBreaking: false });
+    });
+
+    it("does not call the removal of a @beta export likely breaking", () => {
+      expect(changes([beta], [])).toEqual([
+        expect.objectContaining({ kind: "removed", likelyBreaking: false }),
+      ]);
+    });
+
+    it("does not call the loss of a member of a @beta union likely breaking", () => {
+      const [change] = changes(
+        ['// @beta\nexport type Mode = "light" | "dark" | "auto";'],
+        ['// @beta\nexport type Mode = "light" | "dark";'],
+      );
+      expect(change).toMatchObject({
+        kind: "union-member-removed",
+        likelyBreaking: false,
+      });
+    });
+
+    it("does not call a change to a @beta member of a stable interface likely breaking", () => {
+      expect(
+        changes(
+          [services],
+          [services.replace("selection: Selection", "selection: Other")],
+        ),
+      ).toEqual([]);
+      expect(
+        changes(
+          [services],
+          [
+            services
+              .replace("    selection: Selection;\n", "")
+              .replace("    // @beta\n", ""),
+          ],
+        ),
+      ).toEqual([]);
+    });
+
+    it("does not let a @beta member exempt the stable members around it", () => {
+      const [change] = changes(
+        [services],
+        [services.replace("clock: Clock", "clock: Other")],
+      );
+      expect(change).toMatchObject({ kind: "changed", likelyBreaking: true });
+    });
+
+    it("does not let one @beta overload exempt the stable one", () => {
+      const stable = "// @public\nexport function parse(text: string): string;";
+      const overload = "// @beta\nexport function parse(text: number): number;";
+      const [change] = changes(
+        [stable, overload],
+        [stable.replace("string): string", "string): number"), overload],
+      );
+      expect(change).toMatchObject({ likelyBreaking: true });
+    });
+
+    it("calls a stable export that gains @beta, and a stable member that gains it, likely breaking", () => {
+      const gained = services.replace(
+        "    clock: Clock;",
+        "    // @beta\n    clock: Clock;",
+      );
+      expect(changes([services], [gained])[0]).toMatchObject({
+        kind: "gained-beta",
+        name: "Services",
+        likelyBreaking: true,
+        detail:
+          "Services.clock is now tagged @beta, and a host may use it today.",
+      });
+    });
+
+    it("does not flag an optional @beta member that is new", () => {
+      const fresh = services.replace(
+        "    clock: Clock;",
+        "    clock: Clock;\n    // @beta\n    extra?: Extra;",
+      );
+      expect(changes([services], [fresh])).toEqual([]);
+    });
+
+    it("still calls a required @beta member that is new likely breaking, because a host implementing the interface stops compiling", () => {
+      const fresh = services.replace(
+        "    clock: Clock;",
+        "    clock: Clock;\n    // @beta\n    extra: Extra;",
+      );
+      expect(changes([services], [fresh])[0]).toMatchObject({
+        kind: "required-member-added",
+        likelyBreaking: true,
+      });
+    });
+
+    it("does not call an @internal export that becomes @beta likely breaking", () => {
+      const internal = greet.replace("@public", "@internal");
+      expect(
+        changes([internal], [beta]).filter((change) => change.likelyBreaking),
+      ).toEqual([]);
+    });
+
+    it("does not call a graduated export, with a change, likely breaking", () => {
+      const [change] = changes(
+        [beta],
+        [greet.replace("name: string", "name: number")],
+      );
+      expect(change).toMatchObject({ likelyBreaking: false });
+    });
+
+    it("keeps a multi-line @beta member out of the stable lines", () => {
+      const nested =
+        "// @public\nexport interface Box {\n    // @beta\n    inner: {\n        a: string;\n    };\n    size: number;\n}";
+      expect(parsed(nested).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+      expect(
+        changes([nested], [nested.replace("a: string", "a: number")]),
+      ).toEqual([]);
+    });
+
+    const stableBox = (...members: string[]) =>
+      `// @public\nexport interface Box {\n${members.join("\n")}\n    size: number;\n}`;
+
+    it("keeps a @beta member with a wrapped parameter list whole", () => {
+      const wrapped = stableBox(
+        "    // @beta",
+        "    foo(",
+        "        a: string,",
+        "        b: number",
+        "    ): void;",
+      );
+      expect(parsed(wrapped).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+      expect(parsed(wrapped).stableMembers).toEqual(["size"]);
+      expect(parsed(wrapped).betaMembers).toEqual(["foo"]);
+      expect(
+        changes([wrapped], [wrapped.replace("a: string", "a: number")]),
+      ).toEqual([]);
+    });
+
+    it("keeps a @beta member whose union type is wrapped onto several lines whole", () => {
+      const wrapped = stableBox(
+        "    // @beta",
+        "    mode:",
+        '        | "a"',
+        '        | "b";',
+      );
+      expect(parsed(wrapped).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+    });
+
+    it("ends a @beta enum member that has no trailing comma at the closing brace", () => {
+      const enumeration =
+        "// @public\nexport enum Level {\n    High = 1,\n    // @beta\n    Low = 0\n}";
+      expect(parsed(enumeration).stable).toEqual([
+        "export enum Level {",
+        "    High = 1,",
+        "}",
+      ]);
+    });
+
+    it("does not count a brace inside a string literal as a change of depth", () => {
+      const literal = stableBox("    // @beta", '    open: "{";');
+      expect(parsed(literal).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+    });
+
+    it("keeps a @beta member with a wrapped generic type whole, and reads an arrow function type as one", () => {
+      const wrapped = stableBox(
+        "    // @beta",
+        "    table: Record<",
+        "        string,",
+        "        number",
+        "    >;",
+        "    // @beta",
+        "    run: (a: string) => void;",
+      );
+      expect(parsed(wrapped).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+      expect(parsed(wrapped).betaMembers).toEqual(["table", "run"]);
+    });
+
+    it("sees a required member added after a member whose literal type holds a brace", () => {
+      const before = stableBox('    open: "{";');
+      const after = stableBox('    open: "{";', "    extra: Extra;");
+      expect(changes([before], [after])[0]).toMatchObject({
+        kind: "required-member-added",
+        likelyBreaking: true,
+      });
+    });
+
+    it("does not call a required member that graduates from @beta likely breaking", () => {
+      const betaMember = stableBox("    // @beta", "    extra: Extra;");
+      const graduated = stableBox("    extra: Extra;");
+      expect(
+        changes([betaMember], [graduated]).filter(
+          (change) => change.likelyBreaking,
+        ),
+      ).toEqual([]);
+    });
+
+    it("does not say a stable overload gained @beta when a @beta overload is added beside it", () => {
+      const stable = "// @public\nexport function foo(a: string): void;";
+      const overload = "// @beta\nexport function foo(a: number): void;";
+      expect(changes([stable], [stable, overload])).toEqual([]);
+    });
+
+    it("does not say a stable method gained @beta when a @beta overload of it is added in an interface", () => {
+      const before = stableBox("    foo(a: string): void;");
+      const after = stableBox(
+        "    foo(a: string): void;",
+        "    // @beta",
+        "    foo(a: number): void;",
+      );
+      expect(changes([before], [after])).toEqual([]);
+    });
+
+    it("calls an overload that gains @beta, while a sibling stays stable, likely breaking", () => {
+      const one = "// @public\nexport function parse(text: string): string;";
+      const two = "// @public\nexport function parse(text: number): number;";
+      const [change] = changes(
+        [one, two],
+        [one.replace("@public", "@beta"), two],
+      );
+      expect(change).toMatchObject({ name: "parse", likelyBreaking: true });
     });
   });
 
