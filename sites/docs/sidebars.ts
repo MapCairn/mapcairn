@@ -84,6 +84,7 @@ export const sidebar: SidebarEntry[] = [
       "guides/embed-a-map",
       "guides/without-react",
       "guides/browser-route",
+      "guides/blazor",
       "guides/extending",
       "guides/layer-definitions",
       "guides/translate-the-sdk",

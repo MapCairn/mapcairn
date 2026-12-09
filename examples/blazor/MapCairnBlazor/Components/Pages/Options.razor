@@ -1,0 +1,36 @@
+@* SPDX-License-Identifier: Apache-2.0 *@
+@* Copyright MapCairn contributors *@
+@page "/options"
+@using System.Text.Json
+
+<PageTitle>Options from Razor</PageTitle>
+
+<h1>Options from Razor</h1>
+<p>
+    Razor writes an attribute, and an attribute is text. The first map is given an object as an attribute, which
+    arrives as the object's type name. The second is given the same data as JSON in a <code>data-options</code>
+    attribute, and <code>static-options.js</code> sets it as a property.
+</p>
+
+<h2>An object as an attribute</h2>
+<mapcairn-map label="Object attribute" tools="settings" about="@_about"></mapcairn-map>
+
+<h2>JSON set as a property</h2>
+<mapcairn-map label="JSON property" tools="settings" data-options="@_json"></mapcairn-map>
+
+@code {
+    private readonly AboutOptions _about = new(
+        "About this map",
+        "A map drawn by the mapcairn-map element.",
+        new LinkOptions("https://docs.mapcairn.com/", "MapCairn documentation"));
+    private string _json = "";
+
+    protected override void OnInitialized()
+    {
+        _json = JsonSerializer.Serialize(new { about = _about }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    }
+
+    private sealed record LinkOptions(string Href, string Label);
+
+    private sealed record AboutOptions(string Heading, string Text, LinkOptions Link);
+}

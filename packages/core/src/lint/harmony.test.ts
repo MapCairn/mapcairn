@@ -1312,11 +1312,14 @@ describe("repository scanning", () => {
       "scripts",
       "project.inlang",
       "paraglide",
+      "bin",
+      "obj",
     ]) {
       put(root, `packages/map/${directory}/skipped.ts`);
     }
-    // The plain page's copied files are skipped by path, not by a folder name.
+    // The plain page's copied files, and the .NET app's, are skipped by path, not by a folder name.
     put(root, "examples/browser/mapcairn/skipped.css");
+    put(root, "examples/blazor/MapCairnBlazor/wwwroot/mapcairn/skipped.css");
     put(root, "packages/map/src/mapcairn/kept.css");
 
     expect(listSourceFiles(root)).toEqual(expected);

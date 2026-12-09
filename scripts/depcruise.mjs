@@ -13,9 +13,11 @@ import { BUILT_SDK_PACKAGES } from "./sdkPackages.mjs";
  * `examples/browser` is a plain page with no `src`: its script imports files
  * copied beside it, not packages, and nothing in it can break a layer rule.
  * `examples/typings` has no `src` either: it holds type declarations that name
- * `@mapcairn/sdk` and a framework, and no module that runs.
+ * `@mapcairn/sdk` and a framework, and no module that runs. `examples/blazor`
+ * is a .NET app: its only JavaScript is browser modules and a script that
+ * copies the SDK's files, and it imports no package.
  */
-const PLAIN_PAGES = ["browser", "typings"];
+const PLAIN_PAGES = ["browser", "typings", "blazor"];
 
 /** Every other example app, so a new one is cruised without editing this list. */
 const examples = readdirSync("examples", { withFileTypes: true })

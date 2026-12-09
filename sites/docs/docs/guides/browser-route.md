@@ -44,7 +44,7 @@ cp node_modules/@mapcairn/sdk/dist/browser.css node_modules/@mapcairn/sdk/dist/b
 
 The files are ES modules. There is no classic script, so load them with `<script type="module">`.
 
-[`examples/browser`](https://github.com/MapCairn/mapcairn/tree/main/examples/browser) is a whole page, and its `copyFiles.mjs` does the copy.
+[`examples/browser`](https://github.com/MapCairn/mapcairn/tree/main/examples/browser) is a whole page, and its `copyFiles.mjs` does the copy. From ASP.NET Core, [Use the map from Blazor](blazor.md) serves the same files from `wwwroot`.
 
 A page that has a bundler but no React can import `@mapcairn/sdk/browser` instead of copying, with the stylesheet `@mapcairn/sdk/browser/styles.css`, or `@mapcairn/sdk/browser/element` for the tag alone. Vite needs no setting for it. With webpack and no CSS loader, link the stylesheet from the page.
 

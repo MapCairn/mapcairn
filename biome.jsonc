@@ -466,7 +466,8 @@
         "packages/map/e2e/**",
         "scripts/**",
         "packages/web/scripts/**",
-        "sites/docs/scripts/**"
+        "sites/docs/scripts/**",
+        "examples/blazor/check.mjs"
       ],
       "linter": {
         "rules": {
