@@ -712,12 +712,28 @@ describe("diffReports", () => {
       });
     });
 
-    it("does not flag a @beta member that is new", () => {
+    it("does not flag an optional @beta member that is new", () => {
+      const fresh = services.replace(
+        "    clock: Clock;",
+        "    clock: Clock;\n    // @beta\n    extra?: Extra;",
+      );
+      expect(changes([services], [fresh])).toEqual([]);
+    });
+
+    it("still calls a required @beta member that is new likely breaking, because a host implementing the interface stops compiling", () => {
       const fresh = services.replace(
         "    clock: Clock;",
         "    clock: Clock;\n    // @beta\n    extra: Extra;",
       );
-      expect(changes([services], [fresh])).toEqual([]);
+      expect(changes([services], [fresh])[0]).toMatchObject({
+        kind: "required-member-added",
+        likelyBreaking: true,
+      });
+    });
+
+    it("does not call an @internal export that becomes @beta likely breaking", () => {
+      const internal = greet.replace("@public", "@internal");
+      expect(changes([internal], [beta])).toEqual([]);
     });
 
     it("does not call a graduated export, with a change, likely breaking", () => {

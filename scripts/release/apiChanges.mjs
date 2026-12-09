@@ -607,6 +607,9 @@ function compareStable(before, after) {
  */
 function gainedBeta(before, after) {
   const name = after.name;
+  if (before.tags.some((line) => line.includes("@internal"))) {
+    return null;
+  }
   if (after.beta) {
     return {
       kind: "gained-beta",
@@ -649,9 +652,44 @@ function compareEntries(before, after) {
     { ...before, lines: before.stable },
     { ...after, lines: after.stable },
   );
-  return change !== null && before.beta
-    ? { ...change, likelyBreaking: false }
-    : change;
+  if (before.beta) {
+    return change === null ? null : { ...change, likelyBreaking: false };
+  }
+  if (change?.likelyBreaking) {
+    return change;
+  }
+  return newRequiredBetaMember(before, after) ?? change;
+}
+
+/**
+ * A required member that is new and `@beta` still stops a host that implements
+ * the interface from compiling, so it is a required member added like any other.
+ * A `@beta` member that existed before, or an optional one, is not.
+ *
+ * @param {ReportEntry} before
+ * @param {ReportEntry} after
+ * @returns {ApiChange | null}
+ */
+function newRequiredBetaMember(before, after) {
+  const known = new Set([...before.stableMembers, ...before.betaMembers]);
+  const [member] = requiredMembersAdded(
+    before.lines.map(withoutTrailingComma),
+    after.lines.map(withoutTrailingComma),
+  ).filter((line) => {
+    const name = MEMBER_NAME.exec(line)?.[1];
+    return (
+      name !== undefined && after.betaMembers.includes(name) && !known.has(name)
+    );
+  });
+  if (member === undefined) {
+    return null;
+  }
+  return {
+    kind: "required-member-added",
+    name: after.name,
+    likelyBreaking: !before.tags.some((line) => line.includes("@internal")),
+    detail: `${after.name} gained a required member (${member}), so a host that implements it stops compiling.`,
+  };
 }
 
 /**
