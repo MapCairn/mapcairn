@@ -321,8 +321,9 @@ export interface MapHandle {
   /**
    * Shows the command palette, a dialog that lists the registered commands and
    * finds them as a person types. It does nothing before the interface has
-   * drawn and after `destroy()`. Nothing opens it for the person yet: a page
-   * calls this from its own control.
+   * drawn and after `destroy()`. The `commands` tool opens it for the person,
+   * from a Commands button and a keyboard shortcut; a page that leaves that
+   * tool out calls this from its own control.
    */
   openPalette(): void;
   /** Listens for an event and returns the function that stops listening. */
