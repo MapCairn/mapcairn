@@ -215,8 +215,9 @@ export interface MapCairnMapElement extends HTMLElement {
   registerCommands(source: PaletteSource): () => void;
   /**
    * Shows the command palette. Does nothing while the element has no map.
-   * Nothing opens it for the person yet: a page calls this from its own
-   * control. See {@link MapHandle.openPalette}.
+   * The `commands` tool opens it for the person, from a Commands button and a
+   * keyboard shortcut; a page that leaves that tool out calls this from its
+   * own control. See {@link MapHandle.openPalette}.
    */
   openPalette(): void;
 
