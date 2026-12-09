@@ -144,6 +144,67 @@ describe("SharedResponseCache", () => {
     expect(start).toHaveBeenCalledTimes(2);
   });
 
+  describe("discard", () => {
+    it("drops a kept response, so the next load asks again", async () => {
+      const { cache } = setup();
+      const start = vi.fn(async () => ({ value: "body", maxAgeSeconds: 600 }));
+      await cache.load("a", start);
+      cache.discard("a");
+      await cache.load("a", start);
+      expect(start).toHaveBeenCalledTimes(2);
+    });
+
+    it("leaves the other keys kept", async () => {
+      const { cache } = setup();
+      const start = vi.fn(async () => ({ value: "body", maxAgeSeconds: 600 }));
+      await cache.load("a", start);
+      await cache.load("b", start);
+      cache.discard("a");
+      await cache.load("b", start);
+      expect(start).toHaveBeenCalledTimes(2);
+    });
+
+    it("starts a new request instead of joining one already in flight, and keeps only the newer answer", async () => {
+      const { cache } = setup();
+      const older = deferred<CachedResponse<string>>();
+      const newer = deferred<CachedResponse<string>>();
+      const first = cache.load("a", () => older.promise);
+      cache.discard("a");
+      const second = cache.load("a", () => newer.promise);
+      newer.resolve({ value: "new", maxAgeSeconds: 600 });
+      await expect(second).resolves.toBe("new");
+      older.resolve({ value: "old", maxAgeSeconds: 600 });
+      await expect(first).resolves.toBe("old");
+      const start = vi.fn(async () => ({ value: "x", maxAgeSeconds: 0 }));
+      await expect(cache.load("a", start)).resolves.toBe("new");
+      expect(start).not.toHaveBeenCalled();
+    });
+
+    it("cancels the request discarded when every caller waiting on it gives up", async () => {
+      const { cache } = setup();
+      let seen: AbortSignal | undefined;
+      const stuck = deferred<CachedResponse<string>>();
+      const caller = new AbortController();
+      const first = cache.load(
+        "a",
+        (signal) => {
+          seen = signal;
+          return stuck.promise;
+        },
+        caller.signal,
+      );
+      cache.discard("a");
+      caller.abort();
+      await expect(first).rejects.toMatchObject({ kind: "aborted" });
+      expect(seen?.aborted).toBe(true);
+    });
+
+    it("does nothing for a key that is not held", () => {
+      const { cache } = setup();
+      expect(() => cache.discard("never")).not.toThrow();
+    });
+  });
+
   it("keeps at most a set number of responses, dropping the oldest", async () => {
     let now = 0;
     const cache = new SharedResponseCache<string>({

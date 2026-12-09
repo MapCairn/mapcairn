@@ -383,6 +383,62 @@ describe("FetchLayerSource", () => {
     expect(net.urls).toHaveLength(1);
   });
 
+  describe("a fresh load", () => {
+    it("asks the provider again inside the cache time, and keeps the newer answer", async () => {
+      const net = scriptedFetch();
+      net.reply(geojson([point("old")]), { "cache-control": "max-age=600" });
+      const source = new FetchLayerSource({ fetch: net.fetch });
+      const request = { definition: SAMPLE_FEED_LAYER, controls: {}, now };
+      await source.load(request);
+      net.reply(geojson([point("new")]), { "cache-control": "max-age=600" });
+      const fresh = await source.load({ ...request, fresh: true });
+      expect(fresh.map((feature) => feature.id)).toEqual(["new"]);
+      const later = await source.load(request);
+      expect(later.map((feature) => feature.id)).toEqual(["new"]);
+      expect(net.urls).toHaveLength(2);
+    });
+
+    it("also skips the definition's cache time", async () => {
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]));
+      const source = new FetchLayerSource({ fetch: net.fetch });
+      const definition = {
+        ...SAMPLE_FEED_LAYER,
+        source: { ...SAMPLE_FEED_LAYER.source, cacheSeconds: 300 },
+      };
+      await source.load({ definition, controls: {}, now });
+      await source.load({ definition, controls: {}, now, fresh: true });
+      expect(net.urls).toHaveLength(2);
+    });
+
+    it("tells the browser to revalidate, and a normal load does not", async () => {
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]));
+      const source = new FetchLayerSource({ fetch: net.fetch });
+      const request = { definition: SAMPLE_FEED_LAYER, controls: {}, now };
+      await source.load(request);
+      await source.load({ ...request, fresh: true });
+      expect(net.inits[0]).not.toHaveProperty("cache");
+      expect(net.inits[1]).toMatchObject({ cache: "no-cache" });
+    });
+
+    it("drops only the answers for its own URLs", async () => {
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]), { "cache-control": "max-age=600" });
+      const source = new FetchLayerSource({ fetch: net.fetch });
+      const request = { definition: SAMPLE_FEED_LAYER, now };
+      await source.load({ ...request, controls: { window: "hour" } });
+      await source.load({ ...request, controls: { window: "day" } });
+      await source.load({
+        ...request,
+        controls: { window: "day" },
+        fresh: true,
+      });
+      await source.load({ ...request, controls: { window: "hour" } });
+      expect(net.urls).toHaveLength(3);
+    });
+  });
+
   it("never requests a detail URL off the declared origins", async () => {
     const net = scriptedFetch();
     const source = new FetchLayerSource({ fetch: net.fetch });

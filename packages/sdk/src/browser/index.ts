@@ -155,6 +155,7 @@ export { mountMap } from "./mountMap";
 export type {
   MapEvents,
   MapHandle,
+  MapOverlay,
   MapUpdate,
   MountAbout,
   MountEngineNotice,

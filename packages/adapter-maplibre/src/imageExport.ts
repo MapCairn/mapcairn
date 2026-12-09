@@ -3,16 +3,20 @@
 import type {
   MapImageDrawing,
   MapImageOptions,
+  MapImageScaleBar,
   MapImageSize,
   MapImageView,
   PixelPoint,
   RequestedImage,
+  ScaleBar,
   VisibleMap,
 } from "@mapcairn/core";
 import {
+  computeScaleBar,
   MapEngineError,
   MapImageExportError,
   type MapPlacement,
+  mapMetresPerPixel,
   placePath,
   placePoint,
   planRequestedImage,
@@ -20,6 +24,12 @@ import {
 } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
 import type { Map as MapLibreMap } from "maplibre-gl";
+import {
+  drawDecorations,
+  IMAGE_PANEL_OPACITY,
+  IMAGE_SCALE_BAR_MAX_WIDTH_PX,
+  pageFontFamily,
+} from "./imageDecorations";
 import { rgbaColour } from "./markerImages";
 
 /**
@@ -48,9 +58,6 @@ const ATTRIBUTION_PADDING_PX = 4;
 
 /** The gap between lines of an exported image's credit text, as a multiple of the text size. */
 const ATTRIBUTION_LINE_SPACING = 1.2;
-
-/** The opacity of the strip behind an exported image's credit text. */
-const ATTRIBUTION_STRIP_OPACITY = 0.8;
 
 /** The sizes of drawn shapes in an exported image, in CSS pixels, as on screen. */
 const MARK_LINE_PX = 4;
@@ -165,16 +172,18 @@ export class MapImageExporter {
   }
 
   /**
-   * Saves the map, with the credit text and the ui's drawn shapes on it when
-   * the options carry them: as it is on screen when they name no size, pixel
-   * ratio or view, and otherwise as requested, on a map of its own.
+   * Saves the map, with the credit text, the ui's drawn shapes, a title, a
+   * scale bar and a key on it when the options carry them: as it is on screen
+   * when they name no size, pixel ratio or view, and otherwise as requested,
+   * on a map of its own.
    * @throws MapEngineError with reason `export-failed` for every failure:
    *   the adapter is not mounted (or is destroyed while the export waits), a
    *   swap is still loading, or the browser blocks reading or encoding the
    *   canvas.
    * @throws MapImageExportError (an `export-failed` error) of kind `invalid`
-   *   or `too-large` for a request the size limits refuse, which it does
-   *   before drawing anything, of kind `too-large` for an image the device
+   *   or `too-large` for a request the size limits refuse, or an `invalid`
+   *   one for a key colour that is not hex, which it does before drawing
+   *   anything, of kind `too-large` for an image the device
    *   cannot draw, and of kind `timed-out` when the tiles do not load in time.
    */
   async toImage(options: MapImageOptions = {}): Promise<Blob> {
@@ -263,12 +272,43 @@ export class MapImageExporter {
     // The pixels are already copied, so a swap no longer matters, but a
     // destroyed adapter can no longer place marks.
     this.mountedOrRefuse();
-    const { drawing } = options;
+    const { drawing, title, legend } = options;
     if (drawing && drawing.marks.length > 0) {
       drawMarks(frame, this.host.placement(map), drawing, scale);
     }
-    drawAttribution(frame, options.attribution, scale);
+    const creditsHeight = drawAttribution(frame, options.attribution, scale);
+    drawDecorations(
+      frame,
+      { title, legend, scaleBar: this.scaleBarOf(map, options.scaleBar) },
+      scale,
+      creditsHeight,
+    );
     return encodePng(frame.canvas);
+  }
+
+  /**
+   * The scale bar for the view `map` shows, at its centre (the one scale a
+   * globe has), or undefined when none was asked for.
+   */
+  private scaleBarOf(
+    map: MapLibreMap,
+    request: MapImageScaleBar | undefined,
+  ): ScaleBar | undefined {
+    if (!request) {
+      return undefined;
+    }
+    const { projection, view } = this.host.placement(map);
+    return computeScaleBar({
+      metresPerPixel: mapMetresPerPixel(
+        projection,
+        view.center.lat,
+        view.center.lat,
+        view.zoom,
+      ),
+      maxWidthPx: IMAGE_SCALE_BAR_MAX_WIDTH_PX,
+      units: request.units,
+      messages: request.messages,
+    });
   }
 
   /** The map, or an `export-failed` error when the adapter is not mounted. */
@@ -693,19 +733,20 @@ function wrapLines(
  * Draws the credit text on a semi-opaque strip along the bottom edge, in the
  * page's own font and the palette's ink, sized to the map's CSS size so it
  * reads the same on a high-density screen. Text too long for the image is
- * scaled down to fit.
+ * scaled down to fit. Returns the strip's height in image pixels, or 0 when
+ * there is no credit text, so what is drawn after it can keep clear.
  */
 function drawAttribution(
   { canvas, context }: Frame,
   attribution: string | undefined,
   scale: number,
-): void {
+): number {
   const text = attribution?.trim();
   if (!text) {
-    return;
+    return 0;
   }
   const padding = ATTRIBUTION_PADDING_PX * scale;
-  const family = getComputedStyle(document.body).fontFamily || "sans-serif";
+  const family = pageFontFamily();
   let size = ATTRIBUTION_SIZE_PX * scale;
   context.font = `${size}px ${family}`;
   const room = canvas.width - 2 * padding;
@@ -722,7 +763,7 @@ function drawAttribution(
   const height = size + (lines.length - 1) * lineHeight + 2 * padding;
   context.fillStyle = rgbaColour(
     tokenValues.dataMarker.halo,
-    ATTRIBUTION_STRIP_OPACITY,
+    IMAGE_PANEL_OPACITY,
   );
   context.fillRect(0, canvas.height - height, canvas.width, height);
   context.fillStyle = tokenValues.dataMarker.edge;
@@ -732,4 +773,5 @@ function drawAttribution(
   lines.forEach((line, index) => {
     context.fillText(line, canvas.width - padding, top + index * lineHeight);
   });
+  return height;
 }

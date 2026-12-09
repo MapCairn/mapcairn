@@ -88,6 +88,36 @@ describe("planDataLayer", () => {
   });
 });
 
+describe("a shape layer's dash", () => {
+  const lineOf = (dash?: "solid" | "dashed" | "dotted") =>
+    planDataLayer(
+      "a",
+      {
+        kind: "shapes",
+        shapes: {
+          colour: "#d55e00",
+          geometries: [],
+          ...(dash ? { dash } : {}),
+        },
+      },
+      () => undefined,
+    ).layers.find((layer) => layer.id.endsWith(":line"));
+
+  it("dashes the line and outline layer for a dashed look", () => {
+    expect(lineOf("dashed")?.paint).toMatchObject({
+      "line-dasharray": [3, 2],
+    });
+    expect(lineOf("dotted")?.paint).toMatchObject({
+      "line-dasharray": [1, 2],
+    });
+  });
+
+  it("draws a solid line when the look is solid or none is given", () => {
+    expect(lineOf("solid")?.paint).not.toHaveProperty("line-dasharray");
+    expect(lineOf()?.paint).not.toHaveProperty("line-dasharray");
+  });
+});
+
 describe("tileTemplateOf", () => {
   const VECTOR = {
     tiles: "https://v.test/{z}/{x}/{y}.pbf",

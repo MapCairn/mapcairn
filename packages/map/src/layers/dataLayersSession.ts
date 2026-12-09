@@ -109,6 +109,15 @@ export interface DataLayersActions {
   readonly setSort: (id: string, sortId: string) => void;
   /** Loads a layer again after its load failed. */
   readonly retry: (id: string) => void;
+  /**
+   * Loads a layer again, asking for fresh data, because the page said its data
+   * changed: a feed or query layer that is on asks its source again and keeps
+   * what it shows until the answer comes, and a tile or vector tile layer is
+   * counted in the state, for the map binding to have the adapter request its
+   * tiles again. A layer that is off loads fresh when it is next turned on. An
+   * id the catalogue does not hold is ignored.
+   */
+  readonly refresh: (id: string) => void;
   /** Records that a tile layer's tiles are slow. */
   readonly reportTilesSlow: (id: string, tiles: string) => void;
   /** Records that the map settled with none of a tile layer's tiles loaded. */
@@ -415,6 +424,7 @@ export function createDataLayersSession(
       definitions: byId,
       controls: state.controls,
       retries: state.retries,
+      refreshes: state.refreshes,
       view: state.view,
       windows: loads.windows,
       now: now(),
@@ -766,6 +776,18 @@ export function createDataLayersSession(
         },
       })),
     ),
+    refresh: action((id: string): void => {
+      if (!byId.has(id)) {
+        return;
+      }
+      update((previous) => ({
+        ...previous,
+        refreshes: {
+          ...previous.refreshes,
+          [id]: (previous.refreshes[id] ?? 0) + 1,
+        },
+      }));
+    }),
     reportTilesSlow,
     reportTilesUnavailable,
     reportTilesWrongFormat,

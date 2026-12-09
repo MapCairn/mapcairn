@@ -226,7 +226,15 @@ A layer named in the address waits for the first list and stays in the address m
 
 ### What a refresh does
 
-An enabled layer that a refresh no longer lists is turned off, its request is aborted and the interface announces it. A layer whose definition changed keeps the control values that are still valid, and is drawn again, so a changed style, heatmap setting, zoom limit or tile size shows. A feed layer is requested again only when its URL changes, so put a version in the URL when its data changes. A change to how features are decoded (the decoder, the field map or the filter) also needs a new URL or a retry, and a load already under way finishes with the old definition's decoder. A refresh that lists a definition unchanged draws nothing.
+An enabled layer that a refresh no longer lists is turned off, its request is aborted and the interface announces it. A layer whose definition changed keeps the control values that are still valid, and is drawn again, so a changed style, heatmap setting, zoom limit or tile size shows. A feed layer is requested again only when its URL changes, so put a version in the URL when its data changes, or call `refreshLayer` (below). A change to how features are decoded (the decoder, the field map or the filter) also needs a new URL or a retry, and a load already under way finishes with the old definition's decoder. A refresh that lists a definition unchanged draws nothing.
+
+### Showing a change to one layer
+
+In releases after `0.4.0`, a page that changed what a layer shows, such as one that draws a layer on its server and has just saved an edit, calls `refreshLayer(id)` on the handle or the element instead of changing the layer's URL. It is tagged `@beta`.
+
+- A feed or query layer that is on asks its source again, with `fresh` set on the request, and keeps what it shows until the answer comes. `FetchLayerSource` skips its shared cache for that request and asks the browser to revalidate its own copy (`cache: "no-cache"`). A source of your own should read `fresh` the same way if it keeps a copy: answer from the provider, not from what it holds. A source that keeps none needs nothing.
+- A tile layer, a vector tile layer or a heatmap of vector tiles that is on has its tiles requested again, with the browser asked to revalidate each one. The tile URL does not change, so your server needs no version in it.
+- Only that layer's requests are sent. A feed or query layer that is off loads fresh when it is turned on, and a tile layer that is off has its tiles revalidated when it is turned on. An id the map does not offer, a call before the map has drawn and a call after `destroy()` do nothing, and an `id` that is not text is a `MountMapError` (a `mapcairn-error` on the element).
 
 ### What a person sees
 

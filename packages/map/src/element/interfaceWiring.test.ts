@@ -114,6 +114,15 @@ describe("wiring the interface to the handle and the controller", () => {
     stop();
   });
 
+  it("lends the handle the refresh of a layer", () => {
+    const { bridge, sessions, stop } = made();
+    bridge.refreshLayer(FEED);
+    expect(sessions.layers.getSnapshot().state.refreshes).toEqual({
+      [FEED]: 1,
+    });
+    stop();
+  });
+
   it("lends the handle a measurement: it opens Draw and shows the points as an unfinished area", () => {
     const { bridge, controller, sessions, stop } = made();
     bridge.showMeasurement("area", POINTS);

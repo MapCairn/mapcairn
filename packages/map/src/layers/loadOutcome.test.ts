@@ -149,6 +149,7 @@ describe("loadOutcome", () => {
     definition: SAMPLE_FEED_LAYER,
     key: "key",
     controls: { window: "day" },
+    refreshes: 0,
   };
 
   it("asks the source for the layer, its controls and the clock, and shows what comes back", async () => {
@@ -173,6 +174,21 @@ describe("loadOutcome", () => {
       signal,
     });
     expect("area" in (fakes.layerSource.requests[0] ?? {})).toBe(false);
+  });
+
+  it("asks for fresh data only when the load says so", async () => {
+    const { fakes } = createFakeServices();
+    fakes.layerSource.setFeatures(SAMPLE_FEED_LAYER.id, points(1));
+    const signal = new AbortController().signal;
+    await loadOutcome(fakes.layerSource, wanted, () => NOW, signal);
+    await loadOutcome(
+      fakes.layerSource,
+      { ...wanted, fresh: true },
+      () => NOW,
+      signal,
+    );
+    expect("fresh" in (fakes.layerSource.requests[0] ?? {})).toBe(false);
+    expect(fakes.layerSource.requests[1]?.fresh).toBe(true);
   });
 
   it("passes on the window of a query layer", async () => {

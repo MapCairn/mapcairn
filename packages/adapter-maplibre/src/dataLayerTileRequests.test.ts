@@ -17,6 +17,21 @@ describe("DataLayerTileRequests", () => {
     });
   });
 
+  it("asks for the browser's copy to be revalidated only for a source registered with a cache mode", () => {
+    const requests = new DataLayerTileRequests();
+    requests.register("mapcairn:a", LAYER_TEMPLATE, "no-cache");
+    requests.register("mapcairn:b", "https://other.example/{z}/{x}/{y}.png");
+    expect(requests.transform(LAYER_TILE)).toEqual({
+      url: LAYER_TILE,
+      referrerPolicy: "no-referrer",
+      cache: "no-cache",
+    });
+    expect(requests.transform("https://other.example/3/2/5.png")).toEqual({
+      url: "https://other.example/3/2/5.png",
+      referrerPolicy: "no-referrer",
+    });
+  });
+
   it("leaves a request that is not a data layer's tile as it was", () => {
     const requests = new DataLayerTileRequests();
     requests.register("mapcairn:a", LAYER_TEMPLATE);

@@ -41,7 +41,13 @@ function ready(layers: readonly LayerDefinition[]): CatalogueState {
 }
 
 function wanted(definition: WantedLoad["definition"]): WantedLoad {
-  return { id: definition.id, definition, key: "k", controls: {} };
+  return {
+    id: definition.id,
+    definition,
+    key: "k",
+    controls: {},
+    refreshes: 0,
+  };
 }
 
 function started(): SessionState {
@@ -268,10 +274,23 @@ describe("withIdentified", () => {
 describe("withLoading", () => {
   it("clears a feed's features while it loads", () => {
     const state = withFeedOpen(started());
-    const next = withLoading(state, wanted(SAMPLE_FEED_LAYER));
+    const next = withLoading(state, wanted(SAMPLE_FEED_LAYER), false);
     expect(next.results[FEED]).toEqual({
       status: { kind: "loading" },
       features: [],
+    });
+  });
+
+  it("keeps a feed's features while a refresh of it loads", () => {
+    const feature = samplePoint("one");
+    const state: SessionState = {
+      ...started(),
+      results: { [FEED]: { status: READY, features: [feature] } },
+    };
+    const next = withLoading(state, wanted(SAMPLE_FEED_LAYER), true);
+    expect(next.results[FEED]).toEqual({
+      status: { kind: "loading" },
+      features: [feature],
     });
   });
 
@@ -286,7 +305,7 @@ describe("withLoading", () => {
         },
       },
     };
-    const next = withLoading(state, wanted(SAMPLE_QUERY_LAYER));
+    const next = withLoading(state, wanted(SAMPLE_QUERY_LAYER), false);
     expect(next.results[SAMPLE_QUERY_LAYER.id]).toEqual({
       status: { kind: "loading" },
       features: [feature],

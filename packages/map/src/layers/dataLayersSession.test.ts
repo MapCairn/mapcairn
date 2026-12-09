@@ -194,6 +194,132 @@ describe("createDataLayersSession", () => {
       });
     });
 
+    describe("refresh", () => {
+      it("loads a feed layer that is on again, asking for fresh data, and only that layer", async () => {
+        const { session, source } = setup([
+          SAMPLE_FEED_LAYER,
+          SAMPLE_ALERT_LAYER,
+        ]);
+        source.setFeatures(FEED, [samplePoint("a")]);
+        source.setFeatures(ALERTS, [samplePoint("b")]);
+        session.setEnabled(FEED, true);
+        session.setEnabled(ALERTS, true);
+        await settled();
+        expect(source.requests).toHaveLength(2);
+        source.setFeatures(FEED, [samplePoint("a"), samplePoint("c")]);
+        session.refresh(FEED);
+        await settled();
+        expect(source.requests).toHaveLength(3);
+        expect(source.requests[2]).toMatchObject({
+          definition: { id: FEED },
+          fresh: true,
+        });
+        expect(source.requests[0]).not.toHaveProperty("fresh");
+        expect(
+          session.getSnapshot().state.results[FEED]?.features,
+        ).toHaveLength(2);
+      });
+
+      it("keeps the features on show while the new answer is awaited", async () => {
+        const { session, source } = setup();
+        source.setFeatures(FEED, [samplePoint("a")]);
+        session.setEnabled(FEED, true);
+        await settled();
+        const release = source.hold();
+        session.refresh(FEED);
+        expect(session.getSnapshot().state.results[FEED]).toMatchObject({
+          status: { kind: "loading" },
+          features: [{ id: "a" }],
+        });
+        release();
+        await settled();
+      });
+
+      it("shows the failure as for any load, and a later load is not fresh", async () => {
+        const { session, source } = setup();
+        source.setFeatures(FEED, [samplePoint("a")]);
+        session.setEnabled(FEED, true);
+        await settled();
+        source.fail(FEED, "network");
+        session.refresh(FEED);
+        await settled();
+        expect(session.getSnapshot().state.results[FEED]?.status).toEqual({
+          kind: "error",
+          error: "network",
+        });
+        source.setFeatures(FEED, [samplePoint("a")]);
+        session.retry(FEED);
+        await settled();
+        expect(source.requests.at(-1)).not.toHaveProperty("fresh");
+      });
+
+      it("cancels a load still in flight and asks again", async () => {
+        const { session, source } = setup();
+        source.setFeatures(FEED, [samplePoint("a")]);
+        const release = source.hold();
+        session.setEnabled(FEED, true);
+        session.refresh(FEED);
+        release();
+        await settled();
+        expect(source.requests).toHaveLength(2);
+        expect(session.getSnapshot().state.results[FEED]?.status).toMatchObject(
+          {
+            kind: "ready",
+          },
+        );
+      });
+
+      it("makes the next load of a layer that is off fresh, once, and asks nothing now", async () => {
+        const { session, source } = setup();
+        source.setFeatures(FEED, [samplePoint("a")]);
+        session.refresh(FEED);
+        await settled();
+        expect(source.requests).toHaveLength(0);
+        session.setEnabled(FEED, true);
+        await settled();
+        expect(source.requests[0]).toMatchObject({ fresh: true });
+        session.setControl(FEED, "window", "hour");
+        await settled();
+        expect(source.requests).toHaveLength(2);
+        expect(source.requests[1]).not.toHaveProperty("fresh");
+      });
+
+      it("asks a query layer again for the window it showed", async () => {
+        const { session, source } = setup([SAMPLE_QUERY_LAYER]);
+        source.setFeatures(QUERY, [samplePoint("a")]);
+        session.setEnabled(QUERY, true);
+        session.setView(AREA, 12);
+        await settled();
+        session.refresh(QUERY);
+        await settled();
+        expect(source.requests).toHaveLength(2);
+        expect(source.requests[1]).toMatchObject({ fresh: true });
+        expect(source.requests[1]?.area).toEqual(source.requests[0]?.area);
+      });
+
+      it("ignores an id the catalogue does not hold, and changes nothing", async () => {
+        const { session, source } = setup();
+        const before = session.getSnapshot();
+        session.refresh("no-such-layer");
+        await settled();
+        expect(source.requests).toHaveLength(0);
+        expect(session.getSnapshot()).toBe(before);
+      });
+
+      it("counts a refresh of a tile layer, for the map binding to draw it again", async () => {
+        const { session } = setup([SAMPLE_TILE_LAYER, SAMPLE_VECTOR_LAYER]);
+        session.setEnabled(IMAGERY, true);
+        session.setEnabled(VECTOR, true);
+        session.refresh(IMAGERY);
+        session.refresh(IMAGERY);
+        session.refresh(VECTOR);
+        expect(session.getSnapshot().state.refreshes).toEqual({
+          [IMAGERY]: 2,
+          [VECTOR]: 1,
+        });
+      });
+    });
+
     it("asks a query layer for a window once a view is set, and not again for a view inside it", async () => {
       const { session, source } = setup([SAMPLE_QUERY_LAYER]);
       source.setFeatures(QUERY, [samplePoint("a")]);

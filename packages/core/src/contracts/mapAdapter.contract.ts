@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { afterEach, describe, expect, it } from "vitest";
 import type { DrawnLayer } from "../fakes/FakeMapAdapter";
+import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import { readPngSize } from "../fakes/pngHeader";
 import { wrapLongitude } from "../globe/longitude";
 import { MAX_IMAGE_SIDE_PX } from "../imageExport/plan";
@@ -994,6 +995,74 @@ export function runMapAdapterContract(
         ]);
       });
 
+      it("keeps shapes drawn with a dash through a basemap swap and a flat and globe switch", async () => {
+        const { adapter, controls } = await mounted();
+        adapter.setShapeLayer("area", { ...SHAPES, dash: "dashed" });
+        await adapter.setBasemap(controls.basemap);
+        adapter.setProjection("globe");
+        await controls.settle();
+        adapter.setProjection("flat");
+        await controls.settle();
+        expect(controls.drawnLayers()).toEqual([
+          { id: "area", kind: "shapes", count: 2 },
+        ]);
+      });
+
+      describe("refreshLayer", () => {
+        const refresh = (adapter: MapAdapter, id: string) => {
+          expect(adapter.refreshLayer).toBeTypeOf("function");
+          adapter.refreshLayer?.(id);
+        };
+
+        it("keeps a tile layer drawn as it was, and every other layer with it", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          adapter.setVectorLayer("districts", VECTOR);
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          await controls.settle();
+          const before = controls.drawnLayers();
+          refresh(adapter, "imagery");
+          refresh(adapter, "districts");
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual(before);
+        });
+
+        it("ignores an id that is not drawn and a layer with no tiles", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          await controls.settle();
+          const before = controls.drawnLayers();
+          expect(() => refresh(adapter, "never-drawn")).not.toThrow();
+          expect(() => refresh(adapter, "quakes")).not.toThrow();
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual(before);
+        });
+
+        it("does not mix up a refreshed tile layer with one set later, and survives a basemap swap", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          refresh(adapter, "imagery");
+          await adapter.setBasemap(controls.basemap);
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual([
+            { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 0.8 },
+          ]);
+        });
+
+        it("is allowed before the map is mounted, and the layer is then drawn when it mounts", async () => {
+          const subject = create();
+          live.push(subject.adapter);
+          const { adapter, controls } = subject;
+          adapter.setTileLayer("imagery", TILES);
+          expect(() => refresh(adapter, "imagery")).not.toThrow();
+          await adapter.mount(controls.host, mountOptions(controls, 5));
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual([
+            { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 0.8 },
+          ]);
+        });
+      });
+
       it("draws layers set before it was mounted", async () => {
         const subject = create();
         live.push(subject.adapter);
@@ -1413,6 +1482,24 @@ export function runMapAdapterContract(
               },
               { width: 320, height: 200 },
             ],
+            // A title, a scale bar and a key are drawn into the image and
+            // change neither its size nor the view on screen.
+            [
+              {
+                size: { width: 320, height: 200 },
+                view: { center: CENTRE, zoom },
+                title: "A title",
+                scaleBar: {
+                  units: "metric",
+                  messages: new FakeMessageCatalogue(),
+                },
+                legend: {
+                  title: "Key",
+                  entries: [{ label: "One", colour: "#1a73c8" }],
+                },
+              },
+              { width: 320, height: 200 },
+            ],
             // A fractional size is drawn as the whole CSS pixels the engine
             // sizes a canvas from, not refused because the product misses.
             [
@@ -1466,6 +1553,12 @@ export function runMapAdapterContract(
             // Nor is a view beyond what the flat map can show.
             { view: { center: { lat: 89, lng: 0 }, zoom: 3 } },
             { view: { center: { lat: 0, lng: 190 }, zoom: 3 } },
+            // A key colour that is not a hex colour, with and without a size.
+            { legend: { entries: [{ label: "One", colour: "red" }] } },
+            {
+              size: { width: 100, height: 100 },
+              legend: { entries: [{ label: "One", colour: "#12" }] },
+            },
           ];
           for (const request of invalid) {
             await expect(adapter.toImage(request)).rejects.toMatchObject({

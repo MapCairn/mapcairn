@@ -26,6 +26,12 @@ export interface AdapterTap {
   fail(error: unknown): void;
   /** The mounted adapter, or undefined before it is drawing and after it is gone. */
   mountedAdapter(): MapAdapter | undefined;
+  /**
+   * Calls `listener` with each adapter once its mount has succeeded, so what a
+   * page set before the engine was drawing, or what a retry's new adapter
+   * lacks, can be handed to it. Returns the function that stops listening.
+   */
+  onMounted(listener: (adapter: MapAdapter) => void): () => void;
   /** Rejects `ready` if it is still pending and forgets the adapter. */
   release(): void;
 }
@@ -41,6 +47,7 @@ export function createAdapterTap(initialView: ViewState): AdapterTap {
   let adapter: MapAdapter | undefined;
   let mounted = false;
   let view = initialView;
+  const listeners = new Set<(adapter: MapAdapter) => void>();
   let settle: { resolve: () => void; reject: (error: unknown) => void } = {
     resolve: () => {},
     reject: () => {},
@@ -80,6 +87,9 @@ export function createAdapterTap(initialView: ViewState): AdapterTap {
               }
               if (adapter === real) {
                 mounted = true;
+                for (const listener of [...listeners]) {
+                  listener(real);
+                }
               }
               settle.resolve();
             };
@@ -107,7 +117,14 @@ export function createAdapterTap(initialView: ViewState): AdapterTap {
       settle.reject(error);
     },
     mountedAdapter: () => (mounted ? adapter : undefined),
+    onMounted: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
     release: () => {
+      listeners.clear();
       settle.reject(
         new MountMapError(
           "destroyed",
