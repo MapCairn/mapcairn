@@ -12,15 +12,6 @@ import { heldWhile } from "../../lit/heldWhile";
 export const ATTRIBUTION_INTRO_MS = 5000;
 
 /**
- * The longest the host may hold the credits' first showing back (`introHeld`),
- * counted from the map starting. After it the credits show even if the other
- * card is still on screen, so a visitor who never answers it still sees them.
- *
- * @internal
- */
-export const ATTRIBUTION_HOLD_MAX_MS = 30_000;
-
-/**
  * How long the credits take to fade out after their first showing.
  *
  * @internal
@@ -45,8 +36,6 @@ export interface CreditsInputs {
   /** Whether the map has started: before that there is no map to credit. */
   readonly started: boolean;
   readonly view: ViewState;
-  /** Whether the host holds the first showing back. */
-  readonly introHeld: boolean;
   readonly reducedMotion: boolean;
   /** Calls a listener on each zoom the person makes, and returns how to stop. */
   readonly onUserZoom: (listener: () => void) => () => void;
@@ -62,8 +51,6 @@ export interface CreditsState {
   readonly fading: boolean;
   /** Whether the first showing has ever started. */
   readonly introStarted: boolean;
-  /** Whether a hold still keeps the first showing back. */
-  readonly held: boolean;
   /** How many times it has come on screen anew, to place it afresh. */
   readonly showings: number;
   /** How many openings the person has asked for, each of which moves focus in. */
@@ -110,7 +97,7 @@ function after(ms: number, end: () => void): () => () => void {
 
 /**
  * The credits' behaviour, with no DOM and no framework: the first showing when
- * the map has started, a host's hold on it, and how it ends. The guidelines for
+ * the map has started, and how it ends. The guidelines for
  * OpenStreetMap attribution allow credits to be collapsed only after they have
  * been seen.
  *
@@ -123,41 +110,17 @@ export function createCreditsSession(ports: CreditsPorts): CreditsSession {
   let fading = false;
   let introShown = false;
   let introStarted = false;
-  /** True once a hold has ended by itself: it never starts again. */
-  let holdEnded = false;
   let showings = 0;
   let requests = 0;
   let openedOnView: ViewState | undefined;
-  let heldOnView: ViewState | undefined;
 
-  const holdTimer = heldWhile();
-  const holdZoom = heldWhile();
   const introTimer = heldWhile();
   const introZoom = heldWhile();
   const fadeTimer = heldWhile();
 
-  const held = () => inputs?.introHeld === true && !holdEnded;
-
-  const endHold = () => {
-    holdEnded = true;
-    changed();
-  };
-
-  /** A hold ends by itself if the map has moved since the map started under it. */
-  const watchHeldView = ({ started, view }: CreditsInputs) => {
-    if (!(held() && started)) {
-      heldOnView = undefined;
-      return;
-    }
-    heldOnView ??= view;
-    if (!sameView(view, heldOnView)) {
-      holdEnded = true;
-    }
-  };
-
-  /** Shown once, when the map has started and no other card holds it back. */
+  /** Shown once, when the map has started. */
   const showIntro = ({ started, view }: CreditsInputs) => {
-    if (!started || held() || introShown) {
+    if (!started || introShown) {
       return;
     }
     introShown = true;
@@ -168,13 +131,7 @@ export function createCreditsSession(ports: CreditsPorts): CreditsSession {
     intro = true;
   };
 
-  const syncTimers = ({ started, onUserZoom }: CreditsInputs) => {
-    const holding = held() && started;
-    holdTimer.sync(
-      holding ? "hold" : null,
-      after(ATTRIBUTION_HOLD_MAX_MS, endHold),
-    );
-    holdZoom.sync(holding ? onUserZoom : null, () => onUserZoom(endHold));
+  const syncTimers = ({ onUserZoom }: CreditsInputs) => {
     introTimer.sync(
       intro ? "intro" : null,
       after(ATTRIBUTION_INTRO_MS, dismiss),
@@ -200,7 +157,6 @@ export function createCreditsSession(ports: CreditsPorts): CreditsSession {
     if (inputs === undefined) {
       return;
     }
-    watchHeldView(inputs);
     showIntro(inputs);
     syncTimers(inputs);
     closeOnMove(inputs);
@@ -236,7 +192,6 @@ export function createCreditsSession(ports: CreditsPorts): CreditsSession {
         intro,
         fading,
         introStarted,
-        held: held(),
         showings,
         requests,
       };
@@ -268,13 +223,7 @@ export function createCreditsSession(ports: CreditsPorts): CreditsSession {
       }
     },
     dispose() {
-      for (const running of [
-        holdTimer,
-        holdZoom,
-        introTimer,
-        introZoom,
-        fadeTimer,
-      ]) {
+      for (const running of [introTimer, introZoom, fadeTimer]) {
         running.stop();
       }
     },

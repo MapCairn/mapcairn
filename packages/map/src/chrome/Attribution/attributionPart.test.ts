@@ -186,15 +186,6 @@ describe("attributionPart", () => {
     expect(popover().hidden).toBe(true);
   });
 
-  it("hands over the host's hold on the first showing", () => {
-    const credits = draw({ introHeld: true });
-    expect(popover().hidden).toBe(true);
-
-    credits.update(props({ introHeld: false }));
-
-    expect(popover().hidden).toBe(false);
-  });
-
   it("hands over the map's user zooms", async () => {
     const listeners = new Set<() => void>();
     const credits = draw({

@@ -13,7 +13,6 @@ export const attributionPart: LeafPart<"credits", AttributionProps> = {
     credits.regionId = props.regionId;
     credits.started = props.started;
     credits.view = props.view;
-    credits.introHeld = props.introHeld ?? false;
     credits.reducedMotion = props.reducedMotion;
     credits.onUserZoom = props.onUserZoom;
   },

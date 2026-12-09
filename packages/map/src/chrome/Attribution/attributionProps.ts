@@ -19,9 +19,7 @@ export type { AttributionAboutLink } from "./creditsContent";
  *   makes, the map moving, a press outside it) or after
  *   `ATTRIBUTION_INTRO_MS`, whichever comes first, fading out unless reduced
  *   motion is on. Focus moving into it during that time keeps it open as if
- *   the person had opened it. A host with another card on the map (its
- *   first-visit tour) holds the first showing back with `introHeld`, and it
- *   starts, for the full time, when the hold ends.
+ *   the person had opened it.
  *
  *   After that it behaves as a popover the person opens. It opens above the
  *   bottom row, clear of the readout beside the button; where it starts a gap
@@ -60,14 +58,4 @@ export interface AttributionProps {
   readonly reducedMotion: boolean;
   /** Subscribes to the zooms the person makes, which close the credits. */
   readonly onUserZoom: CreditsInputs["onUserZoom"];
-  /**
-   * Holds the first showing back while the host has another card on the map
-   * (its first-visit tour), so the two are not on screen together. The host
-   * decides when that matters, for instance by layout. The hold ends by
-   * itself on the first zoom the person makes, the first time the map moves,
-   * or after `ATTRIBUTION_HOLD_MAX_MS`, and the credits then show for the
-   * full time. The button opens them at any moment, and opening them counts
-   * as the first showing.
-   */
-  readonly introHeld?: boolean;
 }

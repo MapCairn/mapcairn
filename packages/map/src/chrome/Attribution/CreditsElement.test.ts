@@ -61,10 +61,7 @@ function userZooms() {
 }
 
 type Settable = Partial<
-  Pick<
-    CreditsElement,
-    "content" | "view" | "started" | "introHeld" | "reducedMotion"
-  >
+  Pick<CreditsElement, "content" | "view" | "started" | "reducedMotion">
 > & { readonly onUserZoom?: CreditsElement["onUserZoom"] };
 
 function create(properties: Settable = {}): CreditsElement {
@@ -529,19 +526,6 @@ describe("the credits element's first showing", () => {
 
     expect(button().getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe(firstLink());
-  });
-
-  it("says it is held while it waits, then shows once the hold is let go", async () => {
-    const element = await started({ introHeld: true });
-    expect(popover(element).hidden).toBe(true);
-    expect(root(element).getAttribute("data-intro-held")).toBe("true");
-    expect(root(element).hasAttribute("data-intro-started")).toBe(false);
-
-    await set(element, { introHeld: false });
-
-    expect(popover(element).hidden).toBe(false);
-    expect(root(element).hasAttribute("data-intro-held")).toBe(false);
-    expect(root(element).getAttribute("data-intro-started")).toBe("true");
   });
 });
 
