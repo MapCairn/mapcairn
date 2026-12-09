@@ -346,8 +346,8 @@ export interface MapHandle {
    * with the browser asked to revalidate its own copies (how a page that draws
    * a layer on its server shows an edit it just saved). Failures and the layer's
    * status are as for any load, and only that layer's requests are sent. A
-   * layer that is off loads fresh when it is turned on. An id the map does not
-   * offer is ignored, as is a call before the interface has drawn and after
+   * feed or query layer that is off loads fresh when it is turned on, and a
+   * tile layer that is off is left alone. An id the map does not offer is ignored, as is a call before the interface has drawn and after
    * `destroy()`.
    *
    * @beta Added after the stable handle, with `setOverlay`: what a page does
