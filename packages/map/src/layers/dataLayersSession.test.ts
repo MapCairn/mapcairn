@@ -389,6 +389,14 @@ describe("createDataLayersSession", () => {
       expect(state().undo).not.toBeNull();
     });
 
+    it("still turns the layers back on after a long wait", () => {
+      const { session, state } = withTwoOn();
+      vi.advanceTimersByTime(24 * 60 * 60 * 1000);
+      session.undoTurnOff();
+      expect(state().enabled).toEqual([FEED, IMAGERY]);
+      expect(state().undo).toBeNull();
+    });
+
     it("lets the offer go when a person switches a layer by hand, the next action on the sheet", () => {
       const { session, state } = withTwoOn();
       session.setEnabled(FEED, true);
