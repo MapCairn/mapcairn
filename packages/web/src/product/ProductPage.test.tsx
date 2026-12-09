@@ -36,6 +36,7 @@ import {
 import { productMarkdown } from "./productMarkdown";
 
 const REPO = "https://github.com/MapCairn/mapcairn";
+const SPONSORS = "https://github.com/sponsors/MapCairn";
 const MASTODON = "https://en.osm.town/@mapcairn";
 const NPM_PACKAGE = "https://www.npmjs.com/package/@mapcairn/sdk";
 
@@ -520,6 +521,24 @@ describe("the product page stands on its own", () => {
     );
   });
 
+  it("asks teams that ship a product on it to sponsor its upkeep, in one line with one plain link, and says sponsoring buys nothing", () => {
+    renderPage();
+    const licence = section("Licence and cost");
+    const link = within(licence).getByRole("link", {
+      name: "sponsor its upkeep on GitHub",
+    });
+    expect(link).toHaveAttribute("href", SPONSORS);
+    for (const attribute of ["target", "ping", "referrerpolicy"]) {
+      expect(link).not.toHaveAttribute(attribute);
+    }
+    expect(link.closest("p")).toHaveTextContent(
+      "If your team ships a product on MapCairn, sponsor its upkeep on GitHub. Sponsoring buys no features, priority or access.",
+    );
+    expect(
+      within(licence).getAllByRole("link", { name: /sponsor/i }),
+    ).toHaveLength(1);
+  });
+
   it("opens how ready it is with a plain answer, then where it runs, what has been tried and what it lacks, without repeating the release", () => {
     renderPage();
     const ready = section("How ready it is");
@@ -696,6 +715,7 @@ describe("the product page stands on its own", () => {
         href === REPO ||
           named.has(href) ||
           href === MASTODON ||
+          href === SPONSORS ||
           creditHrefs.has(href) ||
           /^[/#]/.test(href),
         href,
