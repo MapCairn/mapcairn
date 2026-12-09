@@ -3,6 +3,7 @@
 import { focusRing, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { bottomRowMaxBlockSize } from "../bottomRowCap.css";
+import { CHROME_CONTAINER, PILL_COMMANDS_MIN_WIDTH } from "../commandsRoom";
 import { cueClearanceSelectors } from "../moreCue.css";
 import { scrollFade } from "../scrollFade.css";
 
@@ -74,6 +75,19 @@ export const barButton = style({
           backgroundColor: tokens.color.accentTint,
         },
       },
+    },
+  },
+});
+
+/**
+ * The Commands button of a bar whose search pill draws one too. It shows only
+ * where the chrome is too narrow for the pill's (see `commandsRoom`), so there
+ * is one Commands button on the screen at every width.
+ */
+export const commandsLeftOutWhenWide = style({
+  "@container": {
+    [`${CHROME_CONTAINER} (width >= ${PILL_COMMANDS_MIN_WIDTH})`]: {
+      display: "none",
     },
   },
 });

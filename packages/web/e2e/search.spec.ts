@@ -211,9 +211,11 @@ test.describe("search", () => {
     await scriptSearch(page);
     await mapPage.goto();
     await mapPage.searchInput.fill("cape");
-    // The Clear button comes first, then Search.
+    // The Clear button comes first, then Commands, then Search.
     await page.keyboard.press("Tab");
     await expect(mapPage.searchClear).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(mapPage.commandsButton).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(mapPage.searchSubmit).toBeFocused();
     await page.keyboard.press("Enter");

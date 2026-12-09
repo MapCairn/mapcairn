@@ -118,7 +118,11 @@ export interface ChromeSkeletonOptions {
   readonly directions?: boolean;
   /** Draws the Draw button, so the skeleton matches a host whose live chrome offers drawing. */
   readonly draw?: boolean;
-  /** Draws the Commands button in the search pill, so the skeleton matches a host whose live chrome names the `"commands"` tool. */
+  /**
+   * Draws the Commands button in the search pill and, for a chrome too narrow
+   * for the pill's, in the bar, so the skeleton matches a host whose live
+   * chrome names the `"commands"` tool.
+   */
   readonly commands?: boolean;
 }
 
@@ -253,6 +257,7 @@ function searchPillHtml(
             icon: COMMAND_ICON,
             compact: true,
             disabled: true,
+            className: searchPill.commandsLeftOutWhenNarrow,
           })) +
       buttonHtml({
         label: searchLabel,
@@ -286,10 +291,21 @@ function controlGroupHtml(
 }
 
 /** A labelled button of the bar as the live one renders it: the icon above its visible label, out of the tab order. */
-function barButtonHtml(label: string, icon: IconDrawing): string {
+function barButtonHtml(
+  label: string,
+  icon: IconDrawing,
+  extraClass?: string,
+): string {
   return element(
     "button",
-    { tabindex: "-1", type: "button", class: toolBar.barButton },
+    {
+      tabindex: "-1",
+      type: "button",
+      class:
+        extraClass === undefined
+          ? toolBar.barButton
+          : `${toolBar.barButton} ${extraClass}`,
+    },
     iconHtml(icon, iconClass) +
       element("span", { class: toolBar.barLabel }, escapeHtml(label)),
   );
@@ -298,14 +314,27 @@ function barButtonHtml(label: string, icon: IconDrawing): string {
 interface BarButtons {
   readonly directions: boolean;
   readonly draw: boolean;
+  readonly commands: boolean;
 }
 
-function barHtml(copy: BarSkeletonCopy, { directions, draw }: BarButtons) {
+function barHtml(
+  copy: BarSkeletonCopy,
+  { directions, draw, commands }: BarButtons,
+) {
   const buttons = [
     barButtonHtml(copy.layers, STACK_ICON),
     ...(directions ? [barButtonHtml(copy.directions, PATH_ICON)] : []),
     ...(draw ? [barButtonHtml(copy.draw, POLYGON_ICON)] : []),
     barButtonHtml(copy.settings, GEAR_ICON),
+    ...(commands && copy.commands !== undefined
+      ? [
+          barButtonHtml(
+            copy.commands,
+            COMMAND_ICON,
+            toolBar.commandsLeftOutWhenWide,
+          ),
+        ]
+      : []),
   ];
   return element(
     "div",
@@ -390,7 +419,7 @@ export function chromeSkeletonHtml({
       element(
         "div",
         { class: styles.skeletonBar, "data-skeleton-slot": "bar" },
-        barHtml(copy.bar, { directions, draw }),
+        barHtml(copy.bar, { directions, draw, commands }),
       ) +
       element(
         "div",

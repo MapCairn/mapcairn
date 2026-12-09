@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
 import { definePrivateElements } from "../../lit/elements";
 import { mirroredInRtl } from "../../ui/Icon/Icon.css";
+import { commandsLeftOutWhenNarrow } from "./SearchPill.css";
 import type { SearchPillElement } from "./SearchPillElement";
 import { searchPillContent } from "./searchPillContent";
 import type { SearchPillCommands } from "./searchPillProps";
@@ -1651,7 +1652,11 @@ describe("the private search pill element", () => {
     });
   });
   describe("the Commands button", () => {
-    const given = () => ({ keyShortcuts: "Control+K", onOpen: vi.fn() });
+    const given = (fallsBackToBar = false) => ({
+      fallsBackToBar,
+      keyShortcuts: "Control+K",
+      onOpen: vi.fn(),
+    });
     const commandsButton = () =>
       screen.queryByRole("button", { name: "Commands" });
     const buttonNames = () =>
@@ -1719,8 +1724,24 @@ describe("the private search pill element", () => {
       element.commands = { ...commands, keyShortcuts: "Meta+K" };
       expect(element.isUpdatePending).toBe(true);
       await element.updateComplete;
+      await element.updateComplete;
       element.commands = { ...commands, onOpen: vi.fn() };
       expect(element.isUpdatePending).toBe(true);
+      await element.updateComplete;
+      element.commands = { ...commands, fallsBackToBar: true };
+      expect(element.isUpdatePending).toBe(true);
+    });
+
+    it("is left out of a narrow chrome only when the bar draws one too", async () => {
+      await mountPill({ commands: given(true) });
+      const shared = screen.getByRole("button", { name: "Commands" });
+      expect(shared).toHaveClass(commandsLeftOutWhenNarrow);
+
+      unmountElements();
+      await mountPill({ commands: given(false) });
+      expect(screen.getByRole("button", { name: "Commands" })).not.toHaveClass(
+        commandsLeftOutWhenNarrow,
+      );
     });
 
     it("is drawn again, or removed, as the host changes it", async () => {

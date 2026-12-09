@@ -408,6 +408,9 @@ test.describe("the bar keeps every label", () => {
             m["chrome.bar.draw"],
             m["chrome.bar.settings"],
           ];
+          // Commands is in the pill or in the bar, whichever has the room.
+          await mapPage.commandsButton.scrollIntoViewIfNeeded();
+          await expect(mapPage.commandsButton).toBeInViewport({ ratio: 1 });
           for (const label of labels) {
             const button = mapPage.toolBar.getByRole("button", {
               name: label,
@@ -459,9 +462,8 @@ test.describe("the bar keeps every label", () => {
         await waitForStableLayout(page);
         await collapseCredits(mapPage);
 
-        const tops = await page
-          .getByTestId("tool-bar-scroll")
-          .locator("button")
+        const tops = await mapPage.toolBar
+          .getByRole("button")
           .evaluateAll((buttons) =>
             buttons.map((button) =>
               Math.round(button.getBoundingClientRect().top),
@@ -478,7 +480,7 @@ test.describe("the bar keeps every label", () => {
   }
 });
 
-test.describe("the search pill keeps room for its box beside the Commands button", () => {
+test.describe("the search pill keeps room for its box, and Commands is in the pill or the bar", () => {
   test.use({ fastCredits: true, reducedMotion: "reduce" });
 
   /** The least width, in pixels, that the box may keep: room for a few characters beside its buttons. */
@@ -504,9 +506,23 @@ test.describe("the search pill keeps room for its box beside the Commands button
           await collapseCredits(mapPage);
           await mapPage.searchInput.fill("Cape");
 
+          // Where the chrome is too narrow for the pill's Commands button, the
+          // bar carries it and the pill keeps its box.
+          const inPill = await page
+            .getByTestId("location-search-commands")
+            .isVisible();
+          await expect(mapPage.commandsButton).toBeVisible();
+          expect(
+            await mapPage.toolBar
+              .getByRole("button", {
+                name: mapPage.messages["chrome.bar.commands"],
+              })
+              .isVisible(),
+            "Commands is in the pill or in the bar, not both",
+          ).toBe(!inPill);
           const buttons = [
             page.getByTestId("location-search-clear"),
-            mapPage.commandsButton,
+            ...(inPill ? [page.getByTestId("location-search-commands")] : []),
             mapPage.searchSubmit,
           ];
           const pill = await mapPage.searchLandmark.boundingBox();

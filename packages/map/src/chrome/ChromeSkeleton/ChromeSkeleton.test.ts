@@ -6,7 +6,9 @@ import {
   PANEL_MIN_WIDTH,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
+import * as searchPill from "../../tools/SearchPill/SearchPill.css";
 import { panelLayoutQuery } from "../MapChrome/MapChrome.css";
+import * as toolBar from "../ToolBar/ToolBar.css";
 import { chromeSkeletonCopy, chromeSkeletonHtml } from "./ChromeSkeleton";
 
 const COPY = chromeSkeletonCopy(new FakeMessageCatalogue());
@@ -103,30 +105,43 @@ describe("chromeSkeletonHtml", () => {
     ]);
   });
 
-  it("draws the Commands button in the search pill, before Search, only when the host offers it and the copy has its label, and never in the bar", () => {
+  it("draws the Commands button in the search pill, before Search, and last in the bar, each left out where the other shows, only when the host offers it and the copy has its label", () => {
+    const skeleton = (options: object, copy = COPY) =>
+      skeletonOf(chromeSkeletonHtml({ copy, ...options }));
     const pillLabels = (options: object, copy = COPY) =>
       [
-        ...skeletonOf(
-          chromeSkeletonHtml({ copy, ...options }),
-        ).querySelectorAll('[data-skeleton="search"] button'),
+        ...skeleton(options, copy).querySelectorAll(
+          '[data-skeleton="search"] button',
+        ),
       ].map((button) => button.getAttribute("aria-label"));
     expect(pillLabels({})).toEqual(["Search"]);
     expect(pillLabels({ commands: true })).toEqual(["Commands", "Search"]);
+    expect(barLabels(skeleton({ commands: true }))).toEqual([
+      "Layers",
+      "Settings",
+      "Commands",
+    ]);
+    const drawn = skeleton({ commands: true });
+    expect(
+      drawn
+        .querySelector('[data-skeleton="search"] [aria-label="Commands"]')
+        ?.classList.contains(searchPill.commandsLeftOutWhenNarrow),
+    ).toBe(true);
+    expect(
+      [...drawn.querySelectorAll('[data-skeleton="bar"] button')]
+        .find((button) => button.textContent === "Commands")
+        ?.classList.contains(toolBar.commandsLeftOutWhenWide),
+    ).toBe(true);
     // An older host's copy has no label for it, and the skeleton draws no button without one.
     const older = { ...COPY, bar: { ...COPY.bar, commands: undefined } };
     expect(pillLabels({ commands: true }, older)).toEqual(["Search"]);
-    expect(
-      barLabels(
-        skeletonOf(
-          chromeSkeletonHtml({
-            copy: COPY,
-            directions: true,
-            draw: true,
-            commands: true,
-          }),
-        ),
-      ),
-    ).toEqual(["Layers", "Directions", "Draw", "Settings"]);
+    expect(barLabels(skeleton({ commands: true }, older))).toEqual([
+      "Layers",
+      "Settings",
+    ]);
+    expect(chromeSkeletonHtml({ copy: COPY, commands: false })).toBe(
+      chromeSkeletonHtml({ copy: COPY }),
+    );
   });
 
   it("gives each bar button a visible label, which is its name, with no aria-label to differ from it", () => {
@@ -332,7 +347,7 @@ describe("chromeSkeletonHtml escaping", () => {
     expect(labels).toHaveLength(8);
     expect(new Set(labels)).toEqual(new Set([PLANTED]));
     expect(new Set(barLabels(skeleton))).toEqual(new Set([PLANTED]));
-    expect(barLabels(skeleton)).toHaveLength(4);
+    expect(barLabels(skeleton)).toHaveLength(5);
   });
 });
 

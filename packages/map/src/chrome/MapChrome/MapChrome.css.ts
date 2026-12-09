@@ -3,6 +3,7 @@
 import { PANEL_MAX_HEIGHT_EXCLUSIVE, PANEL_MIN_WIDTH } from "@mapcairn/core";
 import { tokens, zLayer } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
+import { CHROME_CONTAINER } from "../commandsRoom";
 import { safeArea } from "../safeArea";
 import { chromeVar, chromeVars } from "./chromeVars";
 
@@ -66,6 +67,11 @@ export const root = style({
   boxSizing: "border-box",
   width: "100%",
   height: "100%",
+  // The chrome's width, in its own text size, places the Commands button in
+  // the pill or the bar (`commandsRoom`). Its width is the map's, not its
+  // contents', so inline-size containment changes nothing.
+  containerName: CHROME_CONTAINER,
+  containerType: "inline-size",
   // `clip`, not `hidden`: a hidden box can still be scrolled by script, and
   // `scrollIntoView` on a heading in the translated sheet scrolled the whole
   // chrome off screen. `hidden` is the fallback where `clip` is unsupported.

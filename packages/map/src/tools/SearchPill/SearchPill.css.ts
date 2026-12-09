@@ -2,6 +2,10 @@
 // Copyright MapCairn contributors
 import { focusRing, tokens, zLayer } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
+import {
+  CHROME_CONTAINER,
+  PILL_COMMANDS_MIN_WIDTH,
+} from "../../chrome/commandsRoom";
 import { fixedCompactTarget } from "../../ui/fixedTarget";
 
 /**
@@ -45,6 +49,19 @@ globalStyle(`${pill} > button`, { flexShrink: 0 });
 globalStyle(`${pill} > button`, {
   width: fixedCompactTarget,
   height: fixedCompactTarget,
+});
+
+/**
+ * The Commands button of a pill whose bar draws one too. It is left out where
+ * the chrome is too narrow for the pill to keep its whole placeholder beside it
+ * (see `commandsRoom`), and the bar draws it there.
+ */
+export const commandsLeftOutWhenNarrow = style({
+  "@container": {
+    [`${CHROME_CONTAINER} (width < ${PILL_COMMANDS_MIN_WIDTH})`]: {
+      display: "none",
+    },
+  },
 });
 
 /**

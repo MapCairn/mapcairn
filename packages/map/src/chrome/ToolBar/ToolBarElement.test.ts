@@ -198,7 +198,8 @@ describe("the private tool bar element", () => {
   });
 
   describe("the Commands button", () => {
-    const commands = () => ({
+    const commands = (inPill = false) => ({
+      inPill,
       keyShortcuts: "Control+K",
       onOpen: vi.fn(),
     });
@@ -241,6 +242,19 @@ describe("the private tool bar element", () => {
       fireEvent.click(button);
 
       expect(given.onOpen).toHaveBeenCalledOnce();
+    });
+
+    it("is left out of a wide chrome only when the search pill draws one too", async () => {
+      await mountBar({ commands: commands(true) });
+      expect(screen.getByRole("button", { name: "Commands" })).toHaveClass(
+        styles.commandsLeftOutWhenWide,
+      );
+
+      unmountElements();
+      await mountBar({ commands: commands(false) });
+      expect(screen.getByRole("button", { name: "Commands" })).not.toHaveClass(
+        styles.commandsLeftOutWhenWide,
+      );
     });
 
     it("is not a focus target, which the palette's own focus return replaces", async () => {

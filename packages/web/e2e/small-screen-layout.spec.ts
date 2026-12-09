@@ -184,20 +184,26 @@ for (const language of [null, "af"] as const) {
   test.describe(`${language ?? "English"} at 320x568`, () => {
     test.use({ language });
 
-    test("the bar shows all four buttons whole at 200% text, with no cue, and Commands in the search pill opens the palette", async ({
+    test("the bar says it scrolls at 200% text, and Commands is reached and opens the palette", async ({
       page,
       mapPage,
     }) => {
       await openSmall(page, mapPage, 200);
       const scroller = page.getByTestId("tool-bar-scroll");
+      const cue = page.getByTestId("tool-bar-more");
       const holds = await sizeOf(scroller);
-      expect(holds.scrollHeight, "all four buttons fit").toBeLessThanOrEqual(
+      expect(holds.scrollHeight, "all five buttons do not fit").toBeGreaterThan(
         holds.clientHeight,
       );
-      await expect(page.getByTestId("tool-bar-more")).toBeHidden();
-      await expect(mapPage.toolBar.getByRole("button")).toHaveCount(4);
+      await expect(mapPage.commandsButton).not.toBeInViewport({ ratio: 0.5 });
+      await expect(cue, "a cue says there is more below").toBeVisible();
+      await expectCueOn(cue, scroller, mapPage.toolBar);
 
+      await scroller.evaluate((element) => {
+        element.scrollTo({ top: element.scrollHeight });
+      });
       await expect(mapPage.commandsButton).toBeInViewport({ ratio: 1 });
+      await expect(cue, "no cue at the end").toBeHidden();
       await mapPage.commandsButton.click();
       await expect(page.getByTestId("palette")).toBeVisible();
     });
@@ -207,12 +213,8 @@ for (const language of [null, "af"] as const) {
       mapPage,
     }) => {
       await openSmall(page, mapPage, 200);
-      // The four buttons fit a small portrait phone, so the bar scrolls, and
-      // has its cue, on a short landscape one.
-      await page.setViewportSize(LANDSCAPE_PHONE);
       const cue = page.getByTestId("tool-bar-more");
-      await expect(cue, "the bar says it has more").toBeVisible();
-      for (const target of [mapPage.drawButton, mapPage.settingsButton]) {
+      for (const target of [mapPage.settingsButton, mapPage.commandsButton]) {
         await expectTabbedControlClearOfCue(
           page,
           mapPage.mapOptionsButton,

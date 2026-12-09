@@ -23,6 +23,7 @@ import type { Announce } from "../../ui/LiveRegion";
 import { surface } from "../../ui/Surface/Surface.css";
 import {
   chevron,
+  commandsLeftOutWhenNarrow,
   input as inputClass,
   listbox as listboxClass,
   message,
@@ -62,6 +63,7 @@ function commandsChanged(
 ): boolean {
   return (
     next?.keyShortcuts !== previous?.keyShortcuts ||
+    next?.fallsBackToBar !== previous?.fallsBackToBar ||
     next?.onOpen !== previous?.onOpen
   );
 }
@@ -392,6 +394,9 @@ export class SearchPillElement extends PrivateElement {
       hasPopup: "dialog",
       keyShortcuts: commands.keyShortcuts,
       testId: "location-search-commands",
+      className: commands.fallsBackToBar
+        ? commandsLeftOutWhenNarrow
+        : undefined,
       onClick: (event) => {
         (event.currentTarget as HTMLElement).focus();
         commands.onOpen();

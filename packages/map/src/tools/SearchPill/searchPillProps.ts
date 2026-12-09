@@ -18,6 +18,12 @@ import type { SearchPillContent } from "./searchPillContent";
  * palette puts focus back where it was opened from.
  */
 export interface SearchPillCommands {
+  /**
+   * Whether the bar also draws a Commands button. The pill then leaves its own
+   * out where the chrome is too narrow to keep the placeholder beside it (see
+   * `commandsRoom`), and otherwise always draws it.
+   */
+  readonly fallsBackToBar: boolean;
   /** The value of `aria-keyshortcuts`, naming the shortcut that does the same. */
   readonly keyShortcuts: string;
   /** Opens the command palette. */
@@ -82,8 +88,7 @@ export interface SearchPillProps {
   readonly onBlur?: () => void;
   /**
    * The Commands button, drawn between Clear and Search. Without it the pill
-   * draws none, and a host that names the `commands` tool without `search`
-   * has the button in the bar instead.
+   * draws none.
    */
   readonly commands?: SearchPillCommands;
 }
