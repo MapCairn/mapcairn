@@ -102,7 +102,7 @@ describe("showMeasurement on the element", () => {
   it("does nothing while it has no map", () => {
     const { element } = drawnElement("draw");
     expect(() => element.showMeasurement("distance", LINE)).not.toThrow();
-    expect(() => element.closeMeasurement()).not.toThrow();
+    expect(() => element.closeMeasurement?.()).not.toThrow();
   });
 
   it("closes Draw with closeMeasurement", async () => {
@@ -115,7 +115,7 @@ describe("showMeasurement on the element", () => {
       expect(element.querySelector(READOUT)?.textContent).toMatch(/km/),
     );
 
-    element.closeMeasurement();
+    element.closeMeasurement?.();
 
     await vi.waitFor(() => expect(element.querySelector(READOUT)).toBeNull());
   });

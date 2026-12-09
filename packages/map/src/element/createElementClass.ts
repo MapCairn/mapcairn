@@ -360,7 +360,7 @@ export function createElementClass(
     }
 
     closeMeasurement() {
-      this.#report(() => this.#handle?.closeMeasurement());
+      this.#report(() => this.#handle?.closeMeasurement?.());
     }
 
     showResult(result: Pick<SearchResult, "centre" | "bounds">) {

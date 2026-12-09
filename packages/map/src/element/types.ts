@@ -300,11 +300,12 @@ export interface MapHandle {
    * the `draw` tool, before the interface has drawn, and after `destroy()`.
    * What a page hears when the person closes Draw is not part of this call.
    *
-   * @beta Added after `showMeasurement`, which stays stable. It may change
-   * while a page cannot also learn that the person finished or dropped the
-   * shape.
+   * @beta Added after `showMeasurement`, which stays stable. It is optional
+   * in the type so a host that implements the interface keeps compiling, and
+   * the map always provides it. It may change while a page cannot also learn
+   * that the person finished or dropped the shape.
    */
-  closeMeasurement(): void;
+  closeMeasurement?(): void;
   /**
    * The layers the map offers and whether each is on, as a store: read it with
    * `getState()` and listen with `subscribe(listener)`. It is `loading`, with

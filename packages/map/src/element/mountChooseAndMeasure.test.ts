@@ -352,7 +352,7 @@ describe("closeMeasurement on the handle", () => {
     handle.showMeasurement("distance", LINE);
     await shows(element, /km/);
 
-    handle.closeMeasurement();
+    handle.closeMeasurement?.();
 
     await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
     expect(element.querySelector('[data-testid="draw-overlay"]')).toBeNull();
@@ -376,7 +376,7 @@ describe("closeMeasurement on the handle", () => {
       ).not.toBeNull(),
     );
 
-    handle.closeMeasurement();
+    handle.closeMeasurement?.();
 
     await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
     expect(
@@ -387,7 +387,7 @@ describe("closeMeasurement on the handle", () => {
   it("does nothing when Draw is not open", async () => {
     const { element, handle } = await mounted();
 
-    expect(() => handle.closeMeasurement()).not.toThrow();
+    expect(() => handle.closeMeasurement?.()).not.toThrow();
     await drawn(handle);
 
     expect(element.querySelector(TOOLBAR)).toBeNull();
@@ -396,13 +396,13 @@ describe("closeMeasurement on the handle", () => {
   it("does nothing when the page did not name the draw tool", async () => {
     const { handle } = await mounted({ tools: ["settings"] });
 
-    expect(() => handle.closeMeasurement()).not.toThrow();
+    expect(() => handle.closeMeasurement?.()).not.toThrow();
   });
 
   it("does nothing after destroy()", async () => {
     const { handle } = await mounted();
     handle.destroy();
 
-    expect(() => handle.closeMeasurement()).not.toThrow();
+    expect(() => handle.closeMeasurement?.()).not.toThrow();
   });
 });

@@ -202,7 +202,7 @@ export interface MapCairnMapElement extends HTMLElement {
    *
    * @beta
    */
-  closeMeasurement(): void;
+  closeMeasurement?(): void;
   /**
    * Shows a search result as the search box does: fits its `bounds` to at most
    * zoom 16, or moves to its `centre` at zoom 14 when it has none. Does nothing
