@@ -630,7 +630,7 @@ describe("the private basemap picker element", () => {
       overrides: {
         "panels.basemap.groupLabel": "Kaart",
         "panels.basemap.unavailable": "Nie nou beskikbaar nie",
-        "panels.basemap.tryAgain": "Probeer weer",
+        "app.tryAgain": "Probeer weer",
       },
     });
     const element = makePicker({ unavailable: ["osm"] });

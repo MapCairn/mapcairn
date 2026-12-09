@@ -143,7 +143,7 @@ describe("featureCardView", () => {
         "layers.card.showOnMap": "show-word",
         "layers.card.opensInNewTab": "new-tab-word",
         "layers.card.hideArea": "hide-word",
-        "layers.tryAgain": "retry-word",
+        "app.tryAgain": "retry-word",
         "layers.card.areaFailed": "failed-word",
         "layers.usesCost": "cost-word",
       },
@@ -219,7 +219,7 @@ describe("featureCardView", () => {
       const view = featureCardView(input({ detail: detailOf("error") }));
 
       expect(view?.detail).toEqual({
-        label: t("layers.tryAgain"),
+        label: t("app.tryAgain"),
         busy: false,
         shown: false,
       });

@@ -49,7 +49,7 @@ export function catalogueWords({
     ),
     empty: formatMessage(messages, describeNoLayers()),
     skipped: formatMessage(messages, describeLayersSkipped(skipped)),
-    tryAgain: messages.t("layers.tryAgain", {}),
+    tryAgain: messages.t("app.tryAgain", {}),
   };
 }
 

@@ -39,7 +39,7 @@ describe("catalogueWords", () => {
       "describe.layersRefreshFailed": "L-refresh-failed",
       "describe.noLayers": "L-none",
       "describe.layersSkipped": "L-skipped {count}|L-skipped-many {count}",
-      "layers.tryAgain": "L-try-again",
+      "app.tryAgain": "L-try-again",
     },
   });
 

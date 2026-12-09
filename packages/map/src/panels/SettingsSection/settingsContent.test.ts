@@ -80,7 +80,7 @@ describe("settingsContent words", () => {
         "settings.units.imperial",
         "settings.language.label",
         "settings.language.autoNamed",
-        "settings.language.tryAgain",
+        "app.tryAgain",
         "settings.zoomButtons.label",
         "settings.zoomButtons.description",
         "settings.notSaved",

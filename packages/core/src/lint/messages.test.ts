@@ -258,7 +258,6 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "settings.language.autoNamed": ["language"],
   "settings.language.changed": ["language"],
   "settings.language.loadFailed": ["language"],
-  "settings.language.tryAgain": [],
   // Components: chrome, host, ui, panels and the app shell
   "chrome.endStack.label": [],
   "chrome.endStack.resetBearing": [],
@@ -281,7 +280,6 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "ui.dismiss": [],
   "panels.basemap.title": [],
   "panels.basemap.groupLabel": [],
-  "panels.basemap.tryAgain": [],
   "panels.basemap.unavailable": [],
   "panels.shapes.title": [],
   "panels.shapes.empty": [],
@@ -318,6 +316,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "panels.export.save": [],
   "panels.export.error": [],
   "app.reload": [],
+  "app.tryAgain": [],
   "app.loadingMap": [],
   "app.sheetTitle.directions": [],
   "app.sheetTitle.settings": [],
@@ -330,8 +329,6 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "app.banner.engineStopped": [],
   "app.banner.basemapFailed": [],
   "app.banner.basemapUnavailable": ["name"],
-  "app.banner.retry": [],
-  "app.banner.tryAgain": [],
   "app.banner.online": [],
   "app.banner.usePreviousBasemap": [],
   "app.webgl.title": [],
@@ -383,7 +380,6 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   // Tools: shared
   "tools.done": [],
   "tools.addPointAtCentre": [],
-  "tools.tryAgain": [],
   // Tools: draw
   "tools.draw.region": [],
   "tools.draw.toolbar": [],
@@ -456,7 +452,6 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "tools.search.searching": [],
   "tools.search.nothingMatched": [],
   "tools.search.unavailable": [],
-  "tools.search.retry": [],
   // Tools: locate
   "tools.locate.locating": [],
   // Tools: directions
@@ -496,7 +491,6 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "layers.title": [],
   "layers.intro": [],
   "layers.theFeature": [],
-  "layers.tryAgain": [],
   "layers.usesCost": ["cost"],
   "layers.keyFor": ["name"],
   "layers.status.loading": [],
