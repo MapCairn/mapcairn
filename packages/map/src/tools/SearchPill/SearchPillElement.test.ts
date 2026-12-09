@@ -1709,6 +1709,20 @@ describe("the private search pill element", () => {
       expect(options()).toHaveLength(2);
     });
 
+    it("does not draw the pill again for an equal copy of what it has, which the chrome hands over on every commit", async () => {
+      const commands = given();
+      const { element } = await mountPill({ commands });
+
+      element.commands = { ...commands };
+      expect(element.isUpdatePending).toBe(false);
+
+      element.commands = { ...commands, keyShortcuts: "Meta+K" };
+      expect(element.isUpdatePending).toBe(true);
+      await element.updateComplete;
+      element.commands = { ...commands, onOpen: vi.fn() };
+      expect(element.isUpdatePending).toBe(true);
+    });
+
     it("is drawn again, or removed, as the host changes it", async () => {
       const { element } = await mountPill({ commands: given() });
 

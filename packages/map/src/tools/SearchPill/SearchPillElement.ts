@@ -51,6 +51,21 @@ import {
 
 let listboxes = 0;
 
+/**
+ * Whether the host gave the pill a different Commands button. The chrome hands
+ * over a new object on every commit, with the same shortcut and opener, and
+ * that must not draw the pill again.
+ */
+function commandsChanged(
+  next: SearchPillCommands | undefined,
+  previous: SearchPillCommands | undefined,
+): boolean {
+  return (
+    next?.keyShortcuts !== previous?.keyShortcuts ||
+    next?.onOpen !== previous?.onOpen
+  );
+}
+
 /** What the next draw shows, read from the sessions and the element's own state. */
 interface View {
   readonly query: string;
@@ -133,7 +148,7 @@ export class SearchPillElement extends PrivateElement {
     content: { attribute: false },
     suggestionProvider: { attribute: false },
     request: { attribute: false },
-    commands: { attribute: false },
+    commands: { attribute: false, hasChanged: commandsChanged },
   };
 
   /** Every word of the pill. */
