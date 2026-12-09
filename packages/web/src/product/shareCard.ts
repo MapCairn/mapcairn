@@ -56,7 +56,7 @@ export const PRODUCT_CARD: ShareCardWords = {
 /** The playground's card: what the map offers, in the site's own words. */
 export const PLAYGROUND_CARD: ShareCardWords = {
   headline: "The MapCairn playground",
-  lede: "Search places, compare basemaps and measure distances or areas.",
+  lede: "Search places, compare basemaps and draw shapes with their measurements.",
 };
 
 /** The files the markup refers to, as absolute URLs. */

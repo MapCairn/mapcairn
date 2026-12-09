@@ -66,6 +66,12 @@ describe("the link preview cards' words", () => {
     },
   );
 
+  it("names measuring as part of drawing, as the playground's tools do", () => {
+    expect(PLAYGROUND_CARD.lede).toMatch(/draw/i);
+    expect(PLAYGROUND_CARD.lede).not.toMatch(/measure distances or areas/i);
+    expect(PREVIEW_IMAGES.map.alt).not.toMatch(/measure distances or areas/i);
+  });
+
   it("gives the playground a line of its own", () => {
     expect(PLAYGROUND_CARD.headline).not.toBe(PRODUCT_CARD.headline);
     expect(PLAYGROUND_CARD.lede.length).toBeGreaterThan(0);

@@ -21,7 +21,7 @@ export const PREVIEW_IMAGES = {
   },
   map: {
     path: "/og-image.png",
-    alt: "The MapCairn playground: search places, compare basemaps and measure distances or areas, beside a survey sheet of contour lines with a pin, a measured line and a cairn.",
+    alt: "The MapCairn playground: search places, compare basemaps and draw shapes with their measurements, beside a survey sheet of contour lines with a pin, a measured line and a cairn.",
   },
 } as const;
 
