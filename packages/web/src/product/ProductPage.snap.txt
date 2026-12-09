@@ -241,6 +241,11 @@
               "The services a map uses, such as tiles, search and routing, are yours to choose, and each provider has its own terms."
             <p class="ProductPage_paragraph">
               "The SDK's production dependencies are all permissively licensed, and the project's checks fail if one is not."
+            <p class="ProductPage_paragraph">
+              "If your team ships a product on MapCairn, "
+              <a class="ProductPage_link" href="https://github.com/sponsors/MapCairn">
+                "sponsor its upkeep on GitHub"
+              ". Sponsoring buys no features, priority or access."
       <section aria-labelledby="readiness-heading" class="ProductPage_pageColumn ProductPage_section" id="readiness">
         <h2 class="ProductPage_sectionHeading" id="readiness-heading">
           "How ready it is"

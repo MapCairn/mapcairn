@@ -471,7 +471,7 @@ function ProductFooter() {
  *   every page). It links the repository's front page from three places (the
  *   header's GitHub, the hero's View on GitHub and the footer's Source code),
  *   a short named set of its pages, the footer's Mastodon profile
- *   (`rel="me"`), the map's credits under the picture, and otherwise only
+ *   (`rel="me"`), the GitHub Sponsors page from the cost answer, the map's credits under the picture, and otherwise only
  *   this site: never an issue, a pull request or a milestone. The playground
  *   is linked from the header, the hero's button and the footer.
  *   Its first element is the inline script that sends an old map link

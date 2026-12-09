@@ -506,6 +506,24 @@ test.describe("the product page", () => {
     });
   }
 
+  test("asks teams to sponsor the upkeep from the licence and cost section, with a plain link and no promise of anything in return", async ({
+    page,
+  }) => {
+    const product = new ProductPage(page);
+    await product.goto();
+    const licence = page.locator("#licence");
+    const sponsor = licence.getByRole("link", {
+      name: "sponsor its upkeep on GitHub",
+    });
+    await expect(sponsor).toHaveAttribute(
+      "href",
+      "https://github.com/sponsors/MapCairn",
+    );
+    await expect(licence).toContainText(
+      "Sponsoring buys no features, priority or access.",
+    );
+  });
+
   test("follows the licence badge and the release line to their sections", async ({
     page,
   }) => {
