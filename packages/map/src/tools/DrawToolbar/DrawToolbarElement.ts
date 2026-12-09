@@ -48,7 +48,6 @@ const RADIUS_STEP = 1.1;
 /** The test id of the scroller, which finds it after a draw. */
 const SCROLLER_TEST_ID = "draw-toolbar-scroll";
 
-/** Gives each toolbar its own id for the reason its point buttons do nothing. */
 /** Why one button of the actions row does nothing: its state, the id its description points to and the hidden line. */
 interface ActionReason {
   readonly disabled: boolean;
@@ -56,6 +55,7 @@ interface ActionReason {
   readonly text: unknown;
 }
 
+/** Gives each toolbar its own id for the reason its point buttons do nothing. */
 let reasonCount = 0;
 
 /** What the Shapes button is called in the focus registry. */
