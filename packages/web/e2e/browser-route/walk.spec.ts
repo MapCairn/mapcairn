@@ -38,14 +38,18 @@ function tabOrder(mapPage: MapPage, viewport: { width: number }): Locator[] {
     mapPage.mapOptionsButton,
     mapPage.drawButton,
     mapPage.settingsButton,
-    mapPage.commandsButton,
   ];
   const stack = [
     mapPage.locateButton,
     mapPage.zoomInButton,
     mapPage.zoomOutButton,
   ];
-  const search = [mapPage.searchInput, mapPage.searchSubmit];
+  // Commands sits in the pill, between the box and Search, at these sizes.
+  const search = [
+    mapPage.searchInput,
+    mapPage.commandsButton,
+    mapPage.searchSubmit,
+  ];
   if (viewport.width >= PANEL_MIN_WIDTH) {
     return [...search, ...bar, ...stack, mapPage.region, mapPage.creditsButton];
   }
