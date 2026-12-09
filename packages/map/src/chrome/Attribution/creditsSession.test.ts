@@ -4,7 +4,6 @@ import { DEFAULT_FAKE_VIEW } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ATTRIBUTION_FADE_MS,
-  ATTRIBUTION_HOLD_MAX_MS,
   ATTRIBUTION_INTRO_MS,
   type CreditsInputs,
   createCreditsSession,
@@ -39,7 +38,6 @@ function setUp(first: Partial<CreditsInputs> = {}) {
   let inputs: CreditsInputs = {
     started: true,
     view: DEFAULT_FAKE_VIEW,
-    introHeld: false,
     reducedMotion: false,
     onUserZoom: zooms.subscribe,
     ...first,
@@ -165,19 +163,6 @@ describe("the credits' first showing", () => {
     expect(zooms.listeners.size).toBe(0);
   });
 
-  it("is left open for the rest of its time by a hold set after it began", () => {
-    const { session, update } = setUp();
-    vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS / 5);
-
-    update({ introHeld: true });
-
-    expect(session.state).toMatchObject({ open: true, fading: false });
-    vi.advanceTimersByTime((ATTRIBUTION_INTRO_MS * 4) / 5 - 1);
-    expect(session.state).toMatchObject({ open: true, fading: false });
-    vi.advanceTimersByTime(1);
-    expect(session.state.fading).toBe(true);
-  });
-
   it("gives way to an untimed popover after two presses, with the map started", () => {
     const { session, zooms } = setUp();
 
@@ -202,90 +187,6 @@ describe("the credits' first showing", () => {
 
     update({ started: false });
     update({ started: true });
-
-    expect(session.state.open).toBe(false);
-  });
-});
-
-describe("a held first showing", () => {
-  it("shows for the full time once the host lets go", () => {
-    const { session, update } = setUp({ introHeld: true });
-    vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS * 3);
-    expect(session.state).toMatchObject({ open: false, held: true });
-
-    update({ introHeld: false });
-
-    expect(session.state).toMatchObject({
-      open: true,
-      held: false,
-      introStarted: true,
-    });
-    vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS - 1);
-    expect(session.state.fading).toBe(false);
-    vi.advanceTimersByTime(1);
-    expect(session.state.fading).toBe(true);
-  });
-
-  it("ends at the first zoom the person makes", () => {
-    const { session, zooms } = setUp({ introHeld: true });
-
-    zooms.zoom();
-
-    expect(session.state).toMatchObject({ open: true, held: false });
-  });
-
-  it("ends when the map moves, and shows on the view it moved to", () => {
-    const { session, update } = setUp({ introHeld: true });
-
-    update({ view: MOVED });
-
-    expect(session.state).toMatchObject({
-      open: true,
-      fading: false,
-      held: false,
-    });
-  });
-
-  it("does not end for the same view reported again", () => {
-    const { session, update } = setUp({ introHeld: true });
-
-    update({ view: { ...DEFAULT_FAKE_VIEW } });
-
-    expect(session.state.open).toBe(false);
-  });
-
-  it("ends after the longest it may wait, and never starts again", () => {
-    const { session, update } = setUp({ introHeld: true });
-    vi.advanceTimersByTime(ATTRIBUTION_HOLD_MAX_MS - 1);
-    expect(session.state.open).toBe(false);
-    vi.advanceTimersByTime(1);
-    expect(session.state).toMatchObject({ open: true, held: false });
-
-    vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS + ATTRIBUTION_FADE_MS);
-    update({ introHeld: false });
-    update({ introHeld: true });
-    vi.advanceTimersByTime(ATTRIBUTION_HOLD_MAX_MS * 2);
-
-    expect(session.state).toMatchObject({ open: false, held: false });
-  });
-
-  it("counts no time, and no view, before the map has started", () => {
-    const { session, update } = setUp({ introHeld: true, started: false });
-    vi.advanceTimersByTime(ATTRIBUTION_HOLD_MAX_MS * 2);
-
-    update({ started: true, view: MOVED });
-
-    expect(session.state.open).toBe(false);
-    vi.advanceTimersByTime(ATTRIBUTION_HOLD_MAX_MS);
-    expect(session.state.open).toBe(true);
-  });
-
-  it("counts as shown when the person opens it while it is held", () => {
-    const { session, update } = setUp({ introHeld: true });
-
-    session.toggle();
-    session.toggle();
-    update({ introHeld: false });
 
     expect(session.state.open).toBe(false);
   });
@@ -370,7 +271,7 @@ describe("the credits the person opens", () => {
     const { session, zooms } = collapsed();
     session.toggle();
 
-    vi.advanceTimersByTime(ATTRIBUTION_HOLD_MAX_MS * 2);
+    vi.advanceTimersByTime(ATTRIBUTION_INTRO_MS * 6);
 
     expect(session.state.open).toBe(true);
     expect(zooms.listeners.size).toBe(0);
@@ -378,11 +279,8 @@ describe("the credits the person opens", () => {
 });
 
 describe("disposing of the session", () => {
-  it.each([
-    ["a held showing", { introHeld: true }],
-    ["the first showing", {}],
-  ])("stops the timer and the zoom listener of %s", (_name, first) => {
-    const { session, zooms, changed } = setUp(first);
+  it("stops the timer and the zoom listener of the first showing", () => {
+    const { session, zooms, changed } = setUp();
     changed.mockClear();
 
     session.dispose();

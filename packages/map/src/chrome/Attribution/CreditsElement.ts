@@ -76,7 +76,6 @@ export class CreditsElement extends PrivateElement {
     regionId: { attribute: false },
     started: { attribute: false },
     view: { attribute: false },
-    introHeld: { attribute: false },
     reducedMotion: { attribute: false },
     onUserZoom: { attribute: false },
   };
@@ -89,8 +88,6 @@ export class CreditsElement extends PrivateElement {
   declare started: boolean;
   /** The map's view, or null before the parent has handed it over. */
   declare view: ViewState | null;
-  /** Whether the host holds the first showing back. */
-  declare introHeld: boolean;
   declare reducedMotion: boolean;
   /** Calls a listener on each zoom the person makes, and returns how to stop. */
   declare onUserZoom: CreditsInputs["onUserZoom"];
@@ -116,7 +113,6 @@ export class CreditsElement extends PrivateElement {
     this.regionId = "";
     this.started = false;
     this.view = null;
-    this.introHeld = false;
     this.reducedMotion = false;
     this.onUserZoom = NO_ZOOMS;
   }
@@ -151,7 +147,6 @@ export class CreditsElement extends PrivateElement {
     this.#session.update({
       view,
       started: this.started,
-      introHeld: this.introHeld,
       reducedMotion: this.reducedMotion,
       onUserZoom: this.onUserZoom,
     });
@@ -162,13 +157,12 @@ export class CreditsElement extends PrivateElement {
     if (content === null) {
       return nothing;
     }
-    const { open, fading, held, introStarted } = this.#session.state;
+    const { open, fading, introStarted } = this.#session.state;
     // No space between tags: it would be text of the page.
     return html`<div
       class=${styles.root}
       data-chrome="attribution"
       data-intro-started=${introStarted ? "true" : nothing}
-      data-intro-held=${held && !introStarted ? "true" : nothing}
       @keydown=${this.#onKeyDown}
       @focusin=${this.#onFocusIn}
     >${iconButtonTemplate({
