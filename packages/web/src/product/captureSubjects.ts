@@ -64,9 +64,11 @@ export interface CaptureSubject {
 
 /**
  * Cape Town's Southern Suburbs around Rondebosch, the view of both pictures. It
- * keeps the sea out of view, because Fiord draws marine protected areas over it.
+ * keeps the sea out of view, because Fiord draws marine protected areas over it,
+ * and sits far enough south and west that on a phone both ends of the line lie
+ * above the Draw panel and clear of the scale bar.
  */
-const CAPE_TOWN_VIEW = { latitude: -33.97, longitude: 18.48, zoom: 13 };
+const CAPE_TOWN_VIEW = { latitude: -33.979, longitude: 18.476, zoom: 13 };
 
 /** The basemap of each theme: Bright by day, and Fiord, OpenFreeMap's blue dark style, by night. */
 const BY_THEME: Readonly<Record<CaptureTheme, CaptureBasemapId>> = {
@@ -76,12 +78,11 @@ const BY_THEME: Readonly<Record<CaptureTheme, CaptureBasemapId>> = {
 
 /** The line both pictures measure, from Newlands to Sybrand Park, and what it reads. */
 const NEWLANDS_LINE: CaptureArrangement = {
-  // Tapped from Newlands first: the first tap puts a panel over the lower left, where Newlands lies.
   line: [
     { latitude: -33.9686, longitude: 18.4628 },
     { latitude: -33.9586, longitude: 18.4972 },
   ],
-  readout: "3.37 km",
+  readout: "3.35 km",
 };
 
 /**

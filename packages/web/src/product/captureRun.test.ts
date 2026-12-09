@@ -106,12 +106,12 @@ describe("checkReadout", () => {
   const hero = captureSubject("hero");
 
   it("passes when the picture reads the length its words state", () => {
-    expect(() => checkReadout(hero, "3.37 km")).not.toThrow();
+    expect(() => checkReadout(hero, "3.35 km")).not.toThrow();
   });
 
   it("fails, naming both lengths, when it reads another", () => {
     expect(() => checkReadout(hero, "3.1 km")).toThrow(
-      "The hero picture measures 3.1 km, but its text says 3.37 km",
+      "The hero picture measures 3.1 km, but its text says 3.35 km",
     );
     expect(() => checkReadout(hero, undefined)).toThrow(/measures undefined/);
   });

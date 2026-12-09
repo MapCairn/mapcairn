@@ -67,10 +67,10 @@ describe("the capture subjects", () => {
   it("open the playground over the subject's view with the basemap of the theme, in the address the playground writes", () => {
     const hero = captureSubject("hero");
     expect(captureAddress(hero, "light")).toBe(
-      "#map=13.00/-33.97000/18.48000&basemap=bright",
+      "#map=13.00/-33.97900/18.47600&basemap=bright",
     );
     expect(captureAddress(hero, "dark")).toBe(
-      "#map=13.00/-33.97000/18.48000&basemap=fiord",
+      "#map=13.00/-33.97900/18.47600&basemap=fiord",
     );
   });
 
@@ -98,6 +98,19 @@ describe("the capture subjects", () => {
     }
   });
 
+  it("keep both ends of the phone's line above its Draw panel and the scale bar, which cover the lower left of a phone", () => {
+    const hero = captureSubject("hero");
+    const scaleBarTop = 197;
+    for (const place of hero.arrangement.line) {
+      const { y } = projectToPixel(
+        { ...hero.view, width: hero.width, height: hero.height },
+        place.latitude,
+        place.longitude,
+      );
+      expect(y).toBeLessThan(scaleBarTop);
+    }
+  });
+
   it("show one view at two sizes, so the phone and the wide screen see the same place and line", () => {
     const [narrow, wide] = CAPTURE_SUBJECTS;
     expect(narrow?.id).toBe("hero");
@@ -118,7 +131,7 @@ describe("the capture subjects", () => {
 
   it("say in each picture's description the length it measures", () => {
     for (const { id } of CAPTURE_SUBJECTS) {
-      expect(measuredReadout(id)).toBe("3.37 km");
+      expect(measuredReadout(id)).toBe("3.35 km");
       expect(PLATES[id].description).toContain(measuredReadout(id));
     }
   });

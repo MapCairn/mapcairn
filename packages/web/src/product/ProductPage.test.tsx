@@ -857,7 +857,7 @@ describe("the picture of the playground", () => {
       const alt = plateAlt(id);
       expect(alt.startsWith("Screenshot: ")).toBe(true);
       expect(alt).toContain(PLATES[id].description);
-      expect(alt).toContain("3.37 km");
+      expect(alt).toContain("3.35 km");
       expect(alt).not.toMatch(/theme|basemap/i);
     }
   });
@@ -898,7 +898,7 @@ describe("the picture of the playground", () => {
   it("captions the picture as a screenshot, and points to the hero's button for the real thing without a second link", () => {
     renderPage();
     expect(screen.getByTestId("demo")).toHaveTextContent(
-      "Screenshot of the playground, measuring across Cape Town. The Try the playground button above opens the real thing.",
+      "Screenshot of the playground, drawing a line across Cape Town. The Try the playground button above opens the real thing.",
     );
   });
 

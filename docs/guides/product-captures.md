@@ -1,6 +1,6 @@
 # The product page's pictures
 
-The product page at `/` shows one real capture of the running playground, straight under the hero: the Draw tool, in Line mode, over Cape Town, taken at two sizes, a narrow one (`hero`, 400 by 520) drawn edge to edge on a phone and a wide one (`heroWide`, 1152 by 640) drawn from 48rem as wide as the screen allows up to its own width, wider than the text column on a large screen. Each is a WebP in `packages/web/src/product/captures`, one for the light theme and one for the dark. They are committed, so the page, the build and CI never fetch a map to show them.
+The product page at `/` shows one real capture of the running playground, straight under the hero: the Draw tool, in Line mode, over Cape Town, taken at two sizes, a narrow one (`hero`, 400 by 520) drawn edge to edge on a phone and a wide one (`heroWide`, 1152 by 640) drawn from 48rem as wide as the screen allows up to its own width, wider than the text column on a large screen. The wide one shows the toolbar with its five buttons, Commands last; on a phone the Draw panel takes the toolbar's place while a line is drawn, so the narrow one does not show them. Each is a WebP in `packages/web/src/product/captures`, one for the light theme and one for the dark. They are committed, so the page, the build and CI never fetch a map to show them.
 
 ## What is captured
 
@@ -16,11 +16,11 @@ Retake the pictures when the interface they show changes visibly, or when you ch
 
 1. Once on a machine: `pnpm --filter @mapcairn/web run playwright:install`, which installs the browsers the script drives.
 2. Build and serve the e2e bundle on a port of your own: `MAPCAIRN_E2E_PORT=4191 pnpm --filter @mapcairn/web run start`.
-3. In another terminal, with the same variable set, run `pnpm --filter @mapcairn/web run capture:product`. Add `-- --only hero` (or `heroWide`) to take one subject; `--only` on its own is an error.
+3. In another terminal, with the same variable set, run `pnpm --filter @mapcairn/web run capture:product`. Add `--only hero` (or `heroWide`) to take one subject; `--only` on its own is an error.
 4. Run `pnpm --filter @mapcairn/web run test` (the capture test checks each file's type, its size, its byte budget and the total), read the pictures, and commit them.
 5. Stop the server and check that its port is free.
 
-A normal run contacts nobody. Every request that does not go to the local server is refused, and the basemap's style, tiles, glyphs and sprites are answered from a recording in `packages/web/.captures`, which git ignores, so that megabytes of map data stay out of the repository. The first run on a machine, or one after a view changes, has no recording to replay: run it with `-- --record`, once. That run asks OpenFreeMap for the tiles of each picture, as any visitor's browser would, with Chromium's own user agent, and a person runs it: it refuses when `CI` is set. Commit only the finished images.
+A normal run contacts nobody. Every request that does not go to the local server is refused, and the basemap's style, tiles, glyphs and sprites are answered from a recording in `packages/web/.captures`, which git ignores, so that megabytes of map data stay out of the repository. The first run on a machine, or one after a view changes, has no recording to replay: run it with `--record`, once. That run asks OpenFreeMap for the tiles of each picture, as any visitor's browser would, with Chromium's own user agent, and a person runs it: it refuses when `CI` is set. Commit only the finished images.
 
 ## Weight
 
