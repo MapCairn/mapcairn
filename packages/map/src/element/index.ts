@@ -3,6 +3,7 @@
 
 export type { MapDefaults, MapServicesInput } from "./defaults";
 export { defineMapCairnElement } from "./defineMapCairnElement";
+export { defineMapCairnElementWith } from "./defineMapCairnElementWith";
 export type {
   MapCairnMapElement,
   MapCairnMapElementClass,

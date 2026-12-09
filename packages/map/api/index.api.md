@@ -53,10 +53,11 @@ export interface ChromeSkeletonOptions {
     readonly draw?: boolean;
 }
 
-// Warning: (ae-incompatible-release-tags) The symbol "defineMapCairnElement" is marked as @public, but its signature references "MapDefaults" which is marked as @internal
-//
 // @public
-export function defineMapCairnElement(name?: string, defaults?: MapDefaults): MapCairnMapElementClass | undefined;
+export function defineMapCairnElement(name?: string): MapCairnMapElementClass | undefined;
+
+// @internal
+export function defineMapCairnElementWith(name: string, defaults: MapDefaults): MapCairnMapElementClass | undefined;
 
 // @public
 export interface EndStackSkeletonCopy {
