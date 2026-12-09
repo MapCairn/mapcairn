@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 /** @type {import("@stryker-mutator/api/core").PartialStrykerOptions} */
 export default {
+  plugins: ["@stryker-mutator/vitest-runner"],
   testRunner: "vitest",
   vitest: { configFile: "packages/core/vitest.config.ts" },
   mutate: [
