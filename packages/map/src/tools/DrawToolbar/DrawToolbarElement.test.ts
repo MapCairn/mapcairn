@@ -401,6 +401,59 @@ describe("the private draw toolbar element", () => {
       expect(deleteSelected).toHaveBeenCalledTimes(1);
     });
 
+    it("says why Undo, Redo and Delete shape do nothing, in a description that goes when they can act", async () => {
+      const element = await mountToolbar();
+      const reasonOf = (testId: string) => {
+        const id = screen.getByTestId(testId).getAttribute("aria-describedby");
+        return id === null ? null : document.getElementById(id)?.textContent;
+      };
+      expect(reasonOf("draw-undo")).toBe("Nothing to undo");
+      expect(reasonOf("draw-redo")).toBe("Nothing to redo");
+      expect(reasonOf("draw-remove")).toBe("Select a shape first");
+
+      element.canUndo = true;
+      element.canRedo = true;
+      element.selected = true;
+      await settled(element);
+      for (const testId of ["draw-undo", "draw-redo", "draw-remove"]) {
+        expect(
+          screen.getByTestId(testId).hasAttribute("aria-describedby"),
+        ).toBe(false);
+      }
+
+      element.selected = false;
+      element.drawing = true;
+      await settled(element);
+      expect(
+        screen.getByTestId("draw-remove").hasAttribute("aria-describedby"),
+      ).toBe(false);
+    });
+
+    it("keeps a described button focusable and gives two toolbars on a page their own descriptions", async () => {
+      const first = await mountToolbar();
+      const second = await mountToolbar();
+      for (const testId of ["draw-undo", "draw-redo", "draw-remove"]) {
+        const controls = [first, second].map(
+          (element) =>
+            element.querySelector(`[data-testid=${testId}]`) as HTMLElement,
+        );
+        for (const control of controls) {
+          expect(control.getAttribute("aria-disabled")).toBe("true");
+          expect(control.hasAttribute("disabled")).toBe(false);
+          control.focus();
+          expect(document.activeElement).toBe(control);
+        }
+        const [one, other] = controls.map((control, index) => {
+          const id = control.getAttribute("aria-describedby") ?? "";
+          const owner = [first, second][index] as HTMLElement;
+          expect(owner.querySelector(`[id="${id}"]`)).not.toBeNull();
+          return id;
+        });
+        expect(one).not.toBe("");
+        expect(one).not.toBe(other);
+      }
+    });
+
     it("draws a cross while a shape is being drawn and a bin otherwise", async () => {
       const element = await mountToolbar();
       const icon = () =>
