@@ -7,7 +7,11 @@ import {
   featureRefKey,
 } from "../ports/selection";
 
-/** Options for {@link MemoryFeatureSelection}. */
+/**
+ * Options for {@link MemoryFeatureSelection}. Beta with the selection port.
+ *
+ * @beta
+ */
 export interface MemoryFeatureSelectionOptions {
   /**
    * The most references it holds: a whole number of at least zero. Defaults to
@@ -59,6 +63,11 @@ function sameSequence(
  * told once. That is deliberate, as in the layer catalogue's store, and
  * `useSyncExternalStore` tolerates it. A listener that throws stops the
  * listeners after it, and its error leaves the call that changed the set.
+ *
+ * Beta with the selection port: a supported store factory is still planned
+ * (#969).
+ *
+ * @beta
  */
 export class MemoryFeatureSelection implements FeatureSelection {
   /** The most references it holds. An `add` or `replace` that would pass it changes nothing. */

@@ -9,7 +9,12 @@ import type {
   SelectionHit,
 } from "../ports/featureQuery";
 
-/** The failures a query can be scripted to report. The others need no script. */
+/**
+ * The failures a query can be scripted to report. The others need no script.
+ * Beta with `FeatureQuery`.
+ *
+ * @beta
+ */
 export type ScriptedFeatureQueryFailure = Exclude<
   FeatureQueryErrorKind,
   "aborted"
@@ -17,7 +22,10 @@ export type ScriptedFeatureQueryFailure = Exclude<
 
 /**
  * How the feature query contract scripts a query. A real adapter implements
- * these by mocking its network layer, typically `fetch`.
+ * these by mocking its network layer, typically `fetch`. Beta with
+ * `FeatureQuery`.
+ *
+ * @beta
  */
 export interface FeatureQueryControls {
   /**
@@ -32,7 +40,12 @@ export interface FeatureQueryControls {
   hold(): () => void;
 }
 
-/** One feature query under test, with its controls. */
+/**
+ * One feature query under test, with its controls. Beta with
+ * `FeatureQuery`.
+ *
+ * @beta
+ */
 export interface FeatureQuerySubject {
   /** The feature query under test. */
   readonly query: FeatureQuery;
@@ -40,7 +53,12 @@ export interface FeatureQuerySubject {
   readonly controls: FeatureQueryControls;
 }
 
-/** The area every query in the contract asks about: a box around Cape Town. */
+/**
+ * The area every query in the contract asks about: a box around Cape Town.
+ * Beta with `FeatureQuery`.
+ *
+ * @beta
+ */
 export const CONTRACT_AREA: QueryArea = {
   type: "Polygon",
   coordinates: [
@@ -175,7 +193,9 @@ function keys(hits: readonly SelectionHit[]): string[] {
 
 /**
  * Runs the shared behavioural suite for a `FeatureQuery`. Every test
- * calls `create` for a fresh subject.
+ * calls `create` for a fresh subject. Beta with `FeatureQuery`.
+ *
+ * @beta
  */
 export function runFeatureQueryContract(
   name: string,

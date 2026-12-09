@@ -88,6 +88,10 @@ export interface Services {
    * likes. Optional: a host that supplies none offers no selection, and the
    * ui must not require it. The reference host's `createServices()` builds
    * none, so the host that wants selection supplies a store.
+   *
+   * Beta with {@link FeatureSelection}.
+   *
+   * @beta
    */
   readonly selection?: FeatureSelection;
   /**
@@ -95,6 +99,10 @@ export interface Services {
    * selection by shape. Optional: a host that supplies none offers no such
    * action, and the ui must not require it. The reference host's
    * `createServices()` builds none.
+   *
+   * Beta with {@link FeatureQuery}.
+   *
+   * @beta
    */
   readonly featureQuery?: FeatureQuery;
 }

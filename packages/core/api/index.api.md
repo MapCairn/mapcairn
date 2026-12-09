@@ -718,7 +718,7 @@ export const DEFAULT_LINE_WIDTH = 2.5;
 // @public
 export const DEFAULT_MARKER_RADIUS = 6;
 
-// @public
+// @beta
 export const DEFAULT_SELECTION_LIMIT = 200;
 
 // @public
@@ -1207,7 +1207,7 @@ export class FakeDevicePreferences implements DevicePreferences {
     subscribe(listener: (value: DevicePreferencesValue) => void): () => void;
 }
 
-// @public
+// @beta
 export class FakeFeatureQuery implements FeatureQuery {
     readonly calls: FeatureQueryRequest[];
     clearFailure(): void;
@@ -1217,7 +1217,7 @@ export class FakeFeatureQuery implements FeatureQuery {
     within(request: FeatureQueryRequest): Promise<readonly SelectionHit[]>;
 }
 
-// @public
+// @beta
 export type FakeFeatureQueryFailure = Exclude<FeatureQueryErrorKind, "aborted">;
 
 // @public
@@ -1455,6 +1455,7 @@ export class FakeSearchProvider implements SearchProvider {
 // @public
 export interface FakeServiceHandles {
     readonly clipboard: FakeClipboard;
+    // @beta
     readonly featureQuery: FakeFeatureQuery;
     readonly fileOpener: FakeFileOpener;
     readonly fileSaver: FakeFileSaver;
@@ -1466,6 +1467,7 @@ export interface FakeServiceHandles {
     readonly preferences: FakeDevicePreferences;
     readonly routing: FakeRoutingProvider;
     readonly search: FakeSearchProvider;
+    // @beta
     readonly selection: MemoryFeatureSelection;
     readonly settings: MemorySettingsStore;
     readonly suggestions: FakeSuggestionProvider;
@@ -1516,21 +1518,21 @@ export interface FeatureFilter {
     readonly in: readonly (string | number)[];
 }
 
-// @public
+// @beta
 export interface FeatureQuery {
     within(request: FeatureQueryRequest): Promise<readonly SelectionHit[]>;
 }
 
-// @public
+// @beta
 export class FeatureQueryError extends Error {
     constructor(kind: FeatureQueryErrorKind, message?: string);
     readonly kind: FeatureQueryErrorKind;
 }
 
-// @public
+// @beta
 export type FeatureQueryErrorKind = "network" | "invalid" | "unsupported" | "aborted";
 
-// @public
+// @beta
 export interface FeatureQueryRequest {
     readonly area: QueryArea;
     readonly layerIds: readonly string[];
@@ -1544,7 +1546,7 @@ export type FeatureRef = MapFeatureHit;
 // @public
 export function featureRefKey(ref: FeatureRef): string;
 
-// @public
+// @beta
 export interface FeatureSelection {
     add(refs: readonly FeatureRef[]): void;
     clear(): void;
@@ -2751,7 +2753,7 @@ export function measurePolygonArea(positions: readonly Position_2[]): number | n
 // @public
 export function measureShape(shape: DrawShape): ShapeMeasure;
 
-// @public
+// @beta
 export class MemoryFeatureSelection implements FeatureSelection {
     constructor(options?: MemoryFeatureSelectionOptions);
     add(refs: readonly FeatureRef[]): void;
@@ -2764,7 +2766,7 @@ export class MemoryFeatureSelection implements FeatureSelection {
     readonly subscribe: (listener: () => void) => (() => void);
 }
 
-// @public
+// @beta
 export interface MemoryFeatureSelectionOptions {
     readonly limit?: number;
 }
@@ -3154,7 +3156,7 @@ export const QUERY_BOX: readonly string[];
 // @public
 export const QUERY_PLACEHOLDERS: readonly string[];
 
-// @public
+// @beta
 export interface QueryArea {
     readonly coordinates: number[][][];
     readonly type: "Polygon";
@@ -3537,7 +3539,7 @@ export interface SegmentedOption {
 // @public
 export function selectedShape(state: DrawState): DrawShape | null;
 
-// @public
+// @beta
 export interface SelectionHit {
     readonly feature: LayerFeature;
     readonly layerId: string;
@@ -3551,6 +3553,7 @@ export interface Services {
     readonly basemaps?: BasemapCatalogue;
     readonly clipboard: ClipboardPort;
     readonly createMapAdapter: MapAdapterFactory;
+    // @beta
     readonly featureQuery?: FeatureQuery;
     readonly fileOpener?: FileOpener;
     readonly fileSaver: FileSaver;
@@ -3562,6 +3565,7 @@ export interface Services {
     readonly preferences: DevicePreferences;
     readonly routing?: RoutingProvider;
     readonly search: SearchProvider;
+    // @beta
     readonly selection?: FeatureSelection;
     readonly settings: SettingsStore;
     readonly suggestions?: SuggestionProvider;

@@ -7,6 +7,10 @@ import type { LayerFeature } from "./layers";
  * then any holes, each ring closed, as `[longitude, latitude]` positions. It
  * uses plain arrays, so the `Polygon` that `shapeGeometry` gives for a drawn
  * polygon or circle passes straight in.
+ *
+ * Beta with {@link FeatureQuery}.
+ *
+ * @beta
  */
 export interface QueryArea {
   /** Always `Polygon`. */
@@ -19,6 +23,10 @@ export interface QueryArea {
  * One feature a query found: its layer's id and the feature itself, so the
  * caller can show it without loading its layer. The hit's `layerId` and the
  * feature's `id` are the two ids a `FeatureRef` keeps.
+ *
+ * Beta with {@link FeatureQuery}.
+ *
+ * @beta
  */
 export interface SelectionHit {
   /** The id of the layer that holds the feature. */
@@ -27,7 +35,11 @@ export interface SelectionHit {
   readonly feature: LayerFeature;
 }
 
-/** What {@link FeatureQuery.within} needs. */
+/**
+ * What {@link FeatureQuery.within} needs. Beta with {@link FeatureQuery}.
+ *
+ * @beta
+ */
 export interface FeatureQueryRequest {
   /** Where to look. */
   readonly area: QueryArea;
@@ -68,6 +80,11 @@ export interface FeatureQueryRequest {
  * - The port asks no more of an `area` than that. It does not check that a
  *   hole lies inside the outer ring, that no edge crosses another, or how many
  *   positions a ring has, so a host guards against a very large ring itself.
+ *
+ * Beta: it exists for selection by shape, which has no selection panel or
+ * select mode yet (plan 0007) and may still change the query (#49).
+ *
+ * @beta
  */
 export interface FeatureQuery {
   /** Finds the features of the named layers that lie inside the area, at most `limit` of them. */
