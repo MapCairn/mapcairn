@@ -329,7 +329,6 @@ export const AFRIKAANS: LanguagePack = {
     "settings.language.autoNamed": "{language} (outo)",
     "settings.language.changed": "Taal: {language}",
     "settings.language.loadFailed": "{language} kon nie gelaai word nie.",
-    "settings.language.tryAgain": "Probeer weer",
     // Components: chrome, host, ui, panels and the app shell
     "chrome.endStack.label": "Kaartgereedskap",
     "chrome.endStack.resetBearing": "Draai kaart terug na noord",
@@ -354,7 +353,6 @@ export const AFRIKAANS: LanguagePack = {
     "ui.dismiss": "Maak toe",
     "panels.basemap.title": "Basiskaart",
     "panels.basemap.groupLabel": "Basiskaart",
-    "panels.basemap.tryAgain": "Probeer weer",
     "panels.basemap.unavailable": "Nou nie beskikbaar nie",
     "panels.shapes.title": "Vorms",
     "panels.shapes.empty":
@@ -398,6 +396,7 @@ export const AFRIKAANS: LanguagePack = {
     "panels.export.error":
       "Die kaartprent kon nie gestoor word nie. Probeer weer.",
     "app.reload": "Herlaai",
+    "app.tryAgain": "Probeer weer",
     "app.loadingMap": "Die kaart word gelaai",
     "app.sheetTitle.directions": "Aanwysings",
     "app.sheetTitle.settings": "Instellings en hulp",
@@ -414,8 +413,6 @@ export const AFRIKAANS: LanguagePack = {
       "Die kaart het opgehou werk. Herlaai die bladsy om weer te probeer.",
     "app.banner.basemapFailed": "Daardie basiskaart kon nie laai nie.",
     "app.banner.basemapUnavailable": "{name} is nou nie beskikbaar nie.",
-    "app.banner.retry": "Probeer weer",
-    "app.banner.tryAgain": "Probeer weer",
     "app.banner.online": "Jy is weer aanlyn.",
     "app.banner.usePreviousBasemap": "Gebruik vorige basiskaart",
     "app.webgl.title": "MapCairn het WebGL nodig om die kaart te teken.",
@@ -471,7 +468,6 @@ export const AFRIKAANS: LanguagePack = {
     // Tools: shared
     "tools.done": "Klaar",
     "tools.addPointAtCentre": "Plaas punt in die kaartmiddel",
-    "tools.tryAgain": "Probeer weer",
     // Tools: draw
     "tools.draw.region": "Tekening",
     "tools.draw.toolbar": "Teken",
@@ -558,7 +554,6 @@ export const AFRIKAANS: LanguagePack = {
     "tools.search.searching": "Soek tans...",
     "tools.search.nothingMatched": "Niks gevind vir daardie soektog nie.",
     "tools.search.unavailable": "Soek werk nou nie. Probeer asseblief weer.",
-    "tools.search.retry": "Probeer weer",
     // Tools: locate
     "tools.locate.locating": "Soek jou ligging...",
     // Tools: directions
@@ -606,7 +601,6 @@ export const AFRIKAANS: LanguagePack = {
     "layers.intro":
       "Lae laai net van openbare verskaffers wanneer hulle aan is.",
     "layers.theFeature": "die item",
-    "layers.tryAgain": "Probeer weer",
     "layers.usesCost": "Gebruik {cost}.",
     "layers.keyFor": "Legende vir {name}",
     "layers.status.loading": "Laai tans",

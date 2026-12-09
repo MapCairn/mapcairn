@@ -52,7 +52,7 @@ for (const theme of ["light", "dark"] as const) {
     });
     const notice = page.getByTestId("connection-notice");
     const tryAgain = page.getByRole("button", {
-      name: mapPage.messages["app.banner.tryAgain"],
+      name: mapPage.messages["app.tryAgain"],
       exact: true,
     });
     // The error for the press is the only banner until the notice is ready.
@@ -94,7 +94,7 @@ for (const theme of ["light", "dark"] as const) {
     await mapPage.locateButton.click();
     await expect(
       page.getByRole("button", {
-        name: mapPage.messages["app.banner.tryAgain"],
+        name: mapPage.messages["app.tryAgain"],
         exact: true,
       }),
     ).toBeVisible();

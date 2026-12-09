@@ -102,7 +102,7 @@ export function bannerOf({
         action:
           banners.connection === "online" && onRetryEverything
             ? {
-                label: t("app.banner.tryAgain", {}),
+                label: t("app.tryAgain", {}),
                 onClick: onRetryEverything,
               }
             : undefined,
@@ -122,7 +122,7 @@ export function bannerOf({
         dismissLabel,
         focusFallback,
         "data-testid": "tile-error",
-        action: { label: t("app.banner.retry", {}), onClick: onRetryTiles },
+        action: { label: t("app.tryAgain", {}), onClick: onRetryTiles },
         onDismiss: controller.dismissTileError,
         children: formatMessage(messages, announceTileError()),
       },
@@ -152,7 +152,7 @@ export function bannerOf({
         action:
           locate.error === "denied"
             ? undefined
-            : { label: t("app.banner.tryAgain", {}), onClick: locate.locate },
+            : { label: t("app.tryAgain", {}), onClick: locate.locate },
         onDismiss: locate.cancel,
         children: locate.message,
       },

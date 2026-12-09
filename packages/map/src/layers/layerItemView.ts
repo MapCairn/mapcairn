@@ -333,7 +333,7 @@ function statusView(
       return {
         kind: "error",
         text: errorText(status, online, messages),
-        tryAgain: messages.t("layers.tryAgain", {}),
+        tryAgain: messages.t("app.tryAgain", {}),
       };
     default:
       return null;

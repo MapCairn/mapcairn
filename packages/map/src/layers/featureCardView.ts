@@ -79,7 +79,7 @@ function detailButtonLabel(
   if (status === "shown") {
     return messages.t("layers.card.hideArea", {});
   }
-  return status === "error" ? messages.t("layers.tryAgain", {}) : idle;
+  return status === "error" ? messages.t("app.tryAgain", {}) : idle;
 }
 
 /**
