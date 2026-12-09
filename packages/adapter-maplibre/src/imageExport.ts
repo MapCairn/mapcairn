@@ -173,15 +173,17 @@ export class MapImageExporter {
 
   /**
    * Saves the map, with the credit text, the ui's drawn shapes, a title, a
-   * scale bar and a key on it when the options carry them: as it is on screen when they name no size, pixel
-   * ratio or view, and otherwise as requested, on a map of its own.
+   * scale bar and a key on it when the options carry them: as it is on screen
+   * when they name no size, pixel ratio or view, and otherwise as requested,
+   * on a map of its own.
    * @throws MapEngineError with reason `export-failed` for every failure:
    *   the adapter is not mounted (or is destroyed while the export waits), a
    *   swap is still loading, or the browser blocks reading or encoding the
    *   canvas.
    * @throws MapImageExportError (an `export-failed` error) of kind `invalid`
-   *   or `too-large` for a request the size limits refuse, which it does
-   *   before drawing anything, of kind `too-large` for an image the device
+   *   or `too-large` for a request the size limits refuse, or an `invalid`
+   *   one for a key colour that is not hex, which it does before drawing
+   *   anything, of kind `too-large` for an image the device
    *   cannot draw, and of kind `timed-out` when the tiles do not load in time.
    */
   async toImage(options: MapImageOptions = {}): Promise<Blob> {

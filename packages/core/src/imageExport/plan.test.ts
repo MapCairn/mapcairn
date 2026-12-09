@@ -45,6 +45,43 @@ describe("refuseBoxOnGlobe", () => {
   });
 });
 
+describe("planRequestedImage and a key's colours", () => {
+  const withColours = (...colours: string[]) => ({
+    legend: {
+      entries: colours.map((colour) => ({ label: "Entry", colour })),
+    },
+  });
+
+  it("accepts three and six digit hex colours, for the map as it is and for a requested image", () => {
+    const options = withColours("#abc", "#1A73c8");
+    expect(refusal(options, VISIBLE)).toBeUndefined();
+    expect(refusal({ ...options, pixelRatio: 2 }, VISIBLE)).toBeUndefined();
+  });
+
+  it.each([
+    ["a colour name", "red"],
+    ["a missing hash", "1a73c8"],
+    ["a function", "rgb(0, 0, 0)"],
+    ["the wrong length", "#12345"],
+    ["a stray digit", "#1a73c8f"],
+    ["a letter outside hex", "#1a73cg"],
+    ["an empty string", ""],
+    ["text after the colour", "#1a73c8; x"],
+  ])(
+    "refuses %s as an invalid colour, for the map as it is and for a requested image",
+    (_, colour) => {
+      for (const extra of [{}, { pixelRatio: 2 }]) {
+        const error = refusal(
+          { ...withColours("#000000", colour), ...extra },
+          VISIBLE,
+        );
+        expect(error).toBeInstanceOf(MapImageExportError);
+        expect(error?.kind).toBe("invalid");
+      }
+    },
+  );
+});
+
 describe("planRequestedImage", () => {
   it("plans nothing when the caller asks only for the map as it is, with or without credits and marks", () => {
     expect(planRequestedImage({}, VISIBLE)).toBeUndefined();

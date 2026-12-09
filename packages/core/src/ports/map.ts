@@ -427,8 +427,11 @@ export interface MapImageOptions {
    */
   readonly attribution?: string;
   /**
-   * A title drawn along the top edge of the image. Nothing is drawn when it is
-   * empty or omitted.
+   * A title drawn along the top edge of the image, on one line, shrunk to fit
+   * the image's width, so a long title in a narrow image can be too small to
+   * read. Nothing is drawn when it is empty or omitted. The title, the key and
+   * the scale bar are in the PNG only as pixels, so a host that shows or
+   * publishes the saved image should give it a text alternative or a caption.
    * @beta See {@link MapImageScaleBar}.
    */
   readonly title?: string;
@@ -440,9 +443,12 @@ export interface MapImageOptions {
    */
   readonly scaleBar?: MapImageScaleBar;
   /**
-   * A key drawn at the top left, below the title. It shrinks to fit the room
-   * between the title and the scale bar, and a very small image can run out of
-   * room for all three. Nothing is drawn when it has no entries.
+   * A key drawn at the top left, below the title. Its text and swatches shrink
+   * together to fit the room between the title and the scale bar, with no
+   * smallest size, so a long key in a small image can be too small to read,
+   * and a very small image can run out of room for all three. Nothing is
+   * drawn when it has no entries. A colour that is not a hex colour is refused
+   * as `invalid`.
    * @beta See {@link MapImageScaleBar}.
    */
   readonly legend?: MapImageLegend;

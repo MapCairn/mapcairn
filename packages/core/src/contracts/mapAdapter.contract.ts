@@ -1485,6 +1485,12 @@ export function runMapAdapterContract(
             // Nor is a view beyond what the flat map can show.
             { view: { center: { lat: 89, lng: 0 }, zoom: 3 } },
             { view: { center: { lat: 0, lng: 190 }, zoom: 3 } },
+            // A key colour that is not a hex colour, with and without a size.
+            { legend: { entries: [{ label: "One", colour: "red" }] } },
+            {
+              size: { width: 100, height: 100 },
+              legend: { entries: [{ label: "One", colour: "#12" }] },
+            },
           ];
           for (const request of invalid) {
             await expect(adapter.toImage(request)).rejects.toMatchObject({

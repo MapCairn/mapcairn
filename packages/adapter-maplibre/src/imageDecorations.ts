@@ -145,11 +145,13 @@ function drawScaleBar(
 }
 
 /** One line of a key as it is measured: its words and, for an entry, its swatch colour. */
-interface KeyLine {
-  readonly words: string;
-  readonly colour?: string;
-  readonly heading: boolean;
-}
+type KeyLine =
+  | { readonly heading: true; readonly words: string }
+  | {
+      readonly heading: false;
+      readonly words: string;
+      readonly colour: string;
+    };
 
 /** The lines of a key: its heading, when it has one, then its entries. */
 function keyLines(legend: MapImageLegend): KeyLine[] {
@@ -211,7 +213,7 @@ function drawLegend(
   lines.forEach((line, index) => {
     const centre = y + pad + (index + 0.5) * rowHeight * fit;
     const left = x + pad;
-    if (line.colour === undefined) {
+    if (line.heading) {
       setFont(context, unit, HEADING_WEIGHT);
       context.fillStyle = tokenValues.dataMarker.edge;
       context.fillText(line.words, left, centre);
