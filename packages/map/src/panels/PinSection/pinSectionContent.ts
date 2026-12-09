@@ -66,7 +66,7 @@ export function pinCardContent(
 ): PinCardContent {
   return {
     lookUp: t("tools.pin.lookUp", {}),
-    tryAgain: t("tools.tryAgain", {}),
+    tryAgain: t("app.tryAgain", {}),
     lookingUp: t("tools.pin.lookingUp", {}),
     lookupFailed: t("tools.pin.lookupFailed", {}),
     lookupNote: lookupNote ?? t("tools.pin.lookupNote", {}),

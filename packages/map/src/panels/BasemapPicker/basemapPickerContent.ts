@@ -74,7 +74,7 @@ export function basemapPickerContent(
     summary: resolveText(messages, shown.name),
     groupLabel: messages.t("panels.basemap.groupLabel", {}),
     unavailableNote: messages.t("panels.basemap.unavailable", {}),
-    tryAgain: messages.t("panels.basemap.tryAgain", {}),
+    tryAgain: messages.t("app.tryAgain", {}),
     offerRetry: unavailable.size > 0,
     shape: {
       label: messages.t("settings.mapShape.label", {}),

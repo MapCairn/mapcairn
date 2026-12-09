@@ -270,7 +270,7 @@ export class MapPage {
     });
     this.pinLookupNote = page.getByTestId("pin-lookup-note");
     this.pinLookupRetryButton = page.getByRole("button", {
-      name: m["tools.tryAgain"],
+      name: m["app.tryAgain"],
     });
     this.pinAddressLoading = page.getByTestId("pin-address-loading");
     this.pinAddressError = page.getByTestId("pin-address-error");

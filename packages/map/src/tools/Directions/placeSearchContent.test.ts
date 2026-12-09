@@ -30,7 +30,7 @@ describe("placeSearchContent", () => {
       language: "af",
       overrides: {
         "tools.directions.searchHeading": "Soek 'n plek",
-        "tools.search.retry": "Probeer weer",
+        "app.tryAgain": "Probeer weer",
         "error.search.offline": "Jy is aflyn.",
       },
     });
@@ -51,7 +51,7 @@ describe("placeSearchContent", () => {
         "error.search.offline",
         "error.search.rate-limited",
         "error.search.failed",
-        "tools.search.retry",
+        "app.tryAgain",
         "tools.directions.placesFound",
       ]),
     );

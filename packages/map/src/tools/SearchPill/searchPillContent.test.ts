@@ -32,7 +32,7 @@ describe("searchPillContent", () => {
       language: "af",
       overrides: {
         "tools.search.places": "Soek plekke",
-        "tools.search.retry": "Probeer weer",
+        "app.tryAgain": "Probeer weer",
         "error.search.offline": "Jy is aflyn.",
       },
     });
@@ -54,7 +54,7 @@ describe("searchPillContent", () => {
         "error.search.offline",
         "error.search.rate-limited",
         "error.search.failed",
-        "tools.search.retry",
+        "app.tryAgain",
         "chrome.bar.commands",
       ]),
     );

@@ -44,7 +44,7 @@ export function placeSearchContent(
     submit: t("tools.search.label", {}),
     nothingMatched: t("tools.search.nothingMatched", {}),
     errors: searchErrorWords(messages),
-    retry: t("tools.search.retry", {}),
+    retry: t("app.tryAgain", {}),
     placesFound: t("tools.directions.placesFound", {}),
   };
 }

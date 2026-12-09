@@ -1101,7 +1101,7 @@ describe("the private layer item element", () => {
   it("draws the words it is given, and none of its own", async () => {
     const translated = new FakeMessageCatalogue({
       overrides: {
-        "layers.tryAgain": "Probeer weer",
+        "app.tryAgain": "Probeer weer",
         "layers.list.summary": "Lys van {count} op die kaart",
       },
     });

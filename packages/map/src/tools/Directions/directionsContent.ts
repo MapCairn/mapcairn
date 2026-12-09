@@ -399,7 +399,7 @@ export function panelContent(
     areaHint: t("tools.directions.areaHint", {}),
     areas: areaOptions(messages),
     note: note ?? t("tools.directions.note", {}),
-    tryAgain: t("tools.tryAgain", {}),
+    tryAgain: t("app.tryAgain", {}),
     clear: t("tools.directions.clear", {}),
   };
 }
