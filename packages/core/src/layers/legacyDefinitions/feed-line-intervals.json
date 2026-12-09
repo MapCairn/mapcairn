@@ -1,0 +1,53 @@
+{
+  "id": "sample-graded-lines",
+  "name": "Sample graded lines",
+  "description": "Lines from a sample feed, graded by a number.",
+  "group": "Samples",
+  "dataCost": "about 10 KB",
+  "attribution": [
+    {
+      "text": "Sample lines provider"
+    }
+  ],
+  "controls": [],
+  "source": {
+    "kind": "feed",
+    "url": "https://lines.test/flows.json",
+    "decoder": "geojson",
+    "fields": {
+      "id": "id",
+      "title": "properties.name",
+      "flow": "properties.flow"
+    }
+  },
+  "style": {
+    "kind": "shapes",
+    "geometry": "line",
+    "colour": {
+      "kind": "intervals",
+      "field": "flow",
+      "min": 0,
+      "max": 300,
+      "ramp": ["ordinal-1", "ordinal-3", "ordinal-5"],
+      "unit": " per hour",
+      "dashes": ["dotted", "dashed", "solid"],
+      "widths": [2, 4, 6]
+    }
+  },
+  "card": {
+    "title": "{title}",
+    "lines": []
+  },
+  "list": {
+    "secondary": "{flow}",
+    "sorts": [
+      {
+        "id": "name",
+        "label": "Name",
+        "field": "title",
+        "direction": "asc"
+      }
+    ]
+  },
+  "emptyText": "No sample flows right now."
+}

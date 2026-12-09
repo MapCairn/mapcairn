@@ -1,0 +1,33 @@
+{
+  "id": "sample-mlt-districts",
+  "name": "Sample MLT districts",
+  "description": "Areas from sample tiles in the MapLibre Tile encoding.",
+  "group": "Samples",
+  "dataCost": "about 80 KB per screen",
+  "attribution": [
+    {
+      "text": "Sample tiles provider"
+    }
+  ],
+  "controls": [],
+  "source": {
+    "kind": "vector-tiles",
+    "encoding": "mlt",
+    "tiles": "https://vector.test/mlt/{z}/{x}/{y}.mlt",
+    "maxzoom": 14
+  },
+  "sourceLayers": [
+    {
+      "sourceLayer": "areas",
+      "style": {
+        "kind": "shapes",
+        "geometry": "area",
+        "colour": {
+          "kind": "fixed",
+          "colour": "bluish-green",
+          "label": "Area"
+        }
+      }
+    }
+  ]
+}
