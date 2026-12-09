@@ -189,6 +189,7 @@ export function withEnabled(
     enabled: enabled
       ? [...state.enabled, id]
       : state.enabled.filter((item) => item !== id),
+    undo: null,
   };
 }
 
@@ -220,14 +221,6 @@ export function withUndone(
     enabled: [...state.enabled, ...stillOff(offer, state.enabled, definitions)],
     undo: null,
   };
-}
-
-/** The state with this offer let go, when it is still the one on offer: a newer offer stays. */
-export function withoutOffer(
-  state: SessionState,
-  offer: UndoOffer,
-): SessionState {
-  return state.undo === offer ? { ...state, undo: null } : state;
 }
 
 /**

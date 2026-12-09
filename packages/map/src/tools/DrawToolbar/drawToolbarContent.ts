@@ -38,12 +38,18 @@ export interface DrawToolbarContent {
   readonly shapesLabel: string;
   /** The name of the undo button. */
   readonly undo: string;
+  /** Why Undo does nothing: there is no change to undo. */
+  readonly nothingToUndo: string;
   /** The name of the redo button. */
   readonly redo: string;
+  /** Why Redo does nothing: there is no undone change to reapply. */
+  readonly nothingToRedo: string;
   /** The name of the remove button while a shape is being drawn. */
   readonly cancelShape: string;
   /** The name of the remove button otherwise. */
   readonly deleteShape: string;
+  /** Why Delete shape does nothing: no shape is selected. */
+  readonly selectShapeFirst: string;
   /** The name of the button that opens the list of shapes. */
   readonly shapesAndExport: string;
   /** The text of the primary button while a shape is being drawn. */
@@ -111,9 +117,12 @@ export function drawToolbarContent(
     movePointLabel: t("tools.draw.movePointLabel", {}),
     shapesLabel: t("tools.draw.shapesLabel", {}),
     undo: t("tools.draw.undo", {}),
+    nothingToUndo: t("tools.draw.nothingToUndo", {}),
     redo: t("tools.draw.redo", {}),
+    nothingToRedo: t("tools.draw.nothingToRedo", {}),
     cancelShape: t("tools.draw.cancelShape", {}),
     deleteShape: t("tools.draw.deleteShape", {}),
+    selectShapeFirst: t("tools.draw.selectShapeFirst", {}),
     shapesAndExport: t("tools.draw.shapesAndExport", {}),
     finish: t("tools.draw.finish", {}),
     done: t("tools.done", {}),

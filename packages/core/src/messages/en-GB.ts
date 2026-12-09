@@ -471,7 +471,10 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.cancelShape": "Cancel shape",
   "tools.draw.deleteShape": "Delete shape",
   "tools.draw.undo": "Undo",
+  "tools.draw.nothingToUndo": "Nothing to undo",
   "tools.draw.redo": "Redo",
+  "tools.draw.nothingToRedo": "Nothing to redo",
+  "tools.draw.selectShapeFirst": "Select a shape first",
   "tools.draw.shapesAndExport": "Shapes and export",
   "tools.draw.finish": "Finish",
   "tools.draw.selectedHint":

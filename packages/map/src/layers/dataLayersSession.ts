@@ -37,7 +37,6 @@ import {
   withEnabled,
   withLayersOff,
   withOpened,
-  withoutOffer,
   withUndone,
 } from "./dataLayersState";
 import { featuresFor, stillOff } from "./dataLayersView";
@@ -47,19 +46,11 @@ import { createIdentifyTap, type IdentifyResult } from "./identifyTap";
 import { createLayerLoads } from "./layerLoads";
 import type { LimitedLayer } from "./loadReport";
 import { viewZoomLimit, wantedLoads } from "./loadRequests";
-import { startUndoCountdown, type UndoHolder } from "./undoCountdown";
 
-/** Who holds the countdown to an Undo offer's expiry now. */
-export type UndoHolds = Readonly<Record<UndoHolder, boolean>>;
-
-const NO_HOLDS: UndoHolds = { pointer: false, focus: false };
-
-/** What a data layers session holds: its state, who holds the Undo countdown and the catalogue it took in. */
+/** What a data layers session holds: its state and the catalogue it took in. */
 export interface DataLayersSnapshot {
   /** Everything the layers hold: the choices, what loaded and what a tap found. */
   readonly state: SessionState;
-  /** Who holds the countdown to the Undo offer's expiry. */
-  readonly holds: UndoHolds;
   /** The catalogue state the choices in `state` match. */
   readonly catalogue: CatalogueState;
   /** True when the catalogue was not ready as the session began, so its first list was waited for. */
@@ -99,10 +90,6 @@ export interface DataLayersActions {
   ) => void;
   /** Turns back on the layers of the last `turnOff`. */
   readonly undoTurnOff: () => void;
-  /** Pauses the Undo countdown while `by` is on its status. */
-  readonly holdUndo: (by: UndoHolder) => void;
-  /** Ends `by`'s hold. */
-  readonly releaseUndo: (by: UndoHolder) => void;
   /** Sets one of a layer's controls. */
   readonly setControl: (id: string, controlId: string, value: string) => void;
   /** Chooses how a layer's list is ordered. */
@@ -166,9 +153,8 @@ export interface DataLayersSession extends DataLayersActions {
   readonly now: () => number;
   /**
    * Starts the session's effects: it takes in the catalogue as it is now and
-   * follows it, makes the loads the layers that are on ask for, and counts
-   * down the Undo offer. Returns how to stop, which cancels every request and
-   * the countdown. It can be called again after it stopped, and starts afresh.
+   * follows it and makes the loads the layers that are on ask for.
+   * Returns how to stop, which cancels every request. It can be called again after it stopped, and starts afresh.
    * One reader connects it: connecting again before it stopped follows twice.
    */
   readonly connect: () => () => void;
@@ -179,8 +165,6 @@ interface Seen {
   identifiable: string | null;
   limited: string | null;
   wanted: string | null;
-  offer: SessionState["undo"];
-  held: boolean | null;
 }
 
 /** What the effects have not yet looked at: each is compared with what it is now, so the first run reacts to everything. */
@@ -189,8 +173,6 @@ function unseen(): Seen {
     identifiable: null,
     limited: null,
     wanted: null,
-    offer: null,
-    held: null,
   };
 }
 
@@ -273,8 +255,7 @@ const WRONG_FORMAT_REPORT: TilesReport = {
  *   the state has finished: a feed layer is loaded when it is turned on, when
  *   a control changes and on retry, and the request for the previous URL is
  *   cancelled; a layer outside its zoom window is told once which way to zoom;
- *   a tap's request for a layer that is off or has other tiles is aborted; the
- *   Undo offer lets go after `UNDO_TIMEOUT_MS` unless it is held; a change to
+ *   a tap's request for a layer that is off or has other tiles is aborted; a change to
  *   the catalogue is said once. A call that does several things (turning on a
  *   layer and saying so) finishes before the effects run. On the paths that
  *   answer later (a tap, a load, an affected area) the effects run as the
@@ -290,7 +271,6 @@ export function createDataLayersSession(
   let definitions = readyLayers(catalogueState);
   let byId = byIdOf(definitions);
   let state = initialState(inputs.initial, catalogueState, awaited, now());
-  let holds = NO_HOLDS;
   const store = createSessionStore<DataLayersSnapshot>(snapshot());
 
   let connected = false;
@@ -300,7 +280,6 @@ export function createDataLayersSession(
   let changed = false;
   let running = false;
   let seen = unseen();
-  let stopCountdown: (() => void) | null = null;
   let unsubscribe: (() => void) | null = null;
   let spokenNotice: CatalogueNotice | null = null;
 
@@ -310,7 +289,6 @@ export function createDataLayersSession(
   function snapshot(): DataLayersSnapshot {
     return {
       state,
-      holds,
       catalogue: catalogueState,
       awaited,
       definitions,
@@ -450,26 +428,7 @@ export function createDataLayersSession(
       loads.sync(wanted);
     }
 
-    countDown();
     sayNotice();
-  }
-
-  /** Lets the Undo offer go after `UNDO_TIMEOUT_MS`, counted from when it was made, and waits while it is held. */
-  function countDown(): void {
-    const offer = state.undo;
-    const held = holds.pointer || holds.focus;
-    if (offer === seen.offer && held === seen.held) {
-      return;
-    }
-    seen.offer = offer;
-    seen.held = held;
-    stopCountdown?.();
-    stopCountdown =
-      offer && !held
-        ? startUndoCountdown(offer, (expired) =>
-            update((previous) => withoutOffer(previous, expired)),
-          )
-        : null;
   }
 
   /** Says a change to the catalogue once, and lets go of what the layers that went had in flight. */
@@ -486,13 +445,6 @@ export function createDataLayersSession(
     }
     forget(new Set(notice.gone));
     say(notice.message, { priority: notice.priority, keep: notice.keep });
-  }
-
-  function setHolds(next: UndoHolds): void {
-    holds = next;
-    store.show(snapshot());
-    changed = true;
-    settle();
   }
 
   const setEnabled = action((id: string, enabled: boolean): void => {
@@ -726,8 +678,6 @@ export function createDataLayersSession(
     connected = false;
     unsubscribe?.();
     unsubscribe = null;
-    stopCountdown?.();
-    stopCountdown = null;
     loads.dispose();
     identifyTap.dispose();
     detailRequest.abort();
@@ -756,10 +706,6 @@ export function createDataLayersSession(
     setEnabled,
     turnOff,
     undoTurnOff,
-    holdUndo: action((by: UndoHolder) => setHolds({ ...holds, [by]: true })),
-    releaseUndo: action((by: UndoHolder) =>
-      setHolds({ ...holds, [by]: false }),
-    ),
     setControl,
     setSort: action((id: string, sortId: string): void =>
       update((previous) => ({

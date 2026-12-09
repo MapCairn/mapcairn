@@ -57,7 +57,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 
 - **N1** Links use `<a>` or `<Link>`, so a modified click and a middle click work.
 - **N2** State that should survive a share is in the address fragment (view, basemap, layers, controls, shapes), validated when read. The selection and anything personal never go in it.
-- **N3** A destructive action has Undo or a confirmation ("Turn off all layers" has Undo, 10 seconds).
+- **N3** A destructive action has Undo or a confirmation ("Turn off all layers" has Undo, with no timer).
 
 ## Touch
 

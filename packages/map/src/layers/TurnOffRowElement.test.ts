@@ -52,8 +52,6 @@ function callbacks() {
   return {
     press: vi.fn(),
     undo: vi.fn(),
-    hold: vi.fn(),
-    release: vi.fn(),
   };
 }
 
@@ -63,8 +61,6 @@ async function mountRow(view: TurnOffRowView | null = ALL) {
   element.view = view;
   element.press = calls.press;
   element.undo = calls.undo;
-  element.hold = calls.hold;
-  element.release = calls.release;
   await mountElement(element);
   return { element, calls };
 }
@@ -229,106 +225,6 @@ describe("the private turn-off row element", () => {
       await show(element, ALL);
       expect(screen.queryByRole("button", { name: /^Undo/ })).toBeNull();
       expect(screen.queryByText(/^Turned off/)).toBeNull();
-    });
-  });
-
-  describe("holding the countdown", () => {
-    it("holds for a mouse over the status and releases when it leaves", async () => {
-      const { calls } = await mountRow(WITH_UNDO);
-
-      status().dispatchEvent(
-        new PointerEvent("pointerenter", { pointerType: "mouse" }),
-      );
-      expect(calls.hold).toHaveBeenCalledExactlyOnceWith("pointer");
-
-      status().dispatchEvent(
-        new PointerEvent("pointerleave", { pointerType: "mouse" }),
-      );
-      expect(calls.release).toHaveBeenCalledExactlyOnceWith("pointer");
-    });
-
-    it("is not held, or released, by a tap", async () => {
-      const { calls } = await mountRow(WITH_UNDO);
-
-      status().dispatchEvent(
-        new PointerEvent("pointerenter", { pointerType: "touch" }),
-      );
-      status().dispatchEvent(
-        new PointerEvent("pointerleave", { pointerType: "touch" }),
-      );
-
-      expect(calls.hold).not.toHaveBeenCalled();
-      expect(calls.release).not.toHaveBeenCalled();
-    });
-
-    it("holds for keyboard focus inside the status and releases when it leaves", async () => {
-      const { calls } = await mountRow(WITH_UNDO);
-
-      undoButton().focus();
-      expect(calls.hold).toHaveBeenCalledExactlyOnceWith("focus");
-
-      undoButton().blur();
-      expect(calls.release).toHaveBeenCalledExactlyOnceWith("focus");
-    });
-
-    it("does not hold for focus without a focus ring, which a click handed to Undo", async () => {
-      const { calls } = await mountRow(WITH_UNDO);
-      const matches = Element.prototype.matches;
-      vi.spyOn(Element.prototype, "matches").mockImplementation(function (
-        this: Element,
-        selector: string,
-      ) {
-        return selector === ":focus-visible"
-          ? false
-          : matches.call(this, selector);
-      });
-
-      undoButton().focus();
-
-      expect(calls.hold).not.toHaveBeenCalled();
-    });
-
-    it("does not hold for focus on the button before it, which is not in the status", async () => {
-      const { calls } = await mountRow(WITH_UNDO);
-
-      mainButton().focus();
-
-      expect(calls.hold).not.toHaveBeenCalled();
-    });
-
-    it("lets go of both when the status goes because the offer ended", async () => {
-      const { element, calls } = await mountRow(WITH_UNDO);
-
-      await show(element, ALL);
-
-      expect(calls.release.mock.calls).toEqual([["pointer"], ["focus"]]);
-    });
-
-    it("lets go of both when the element leaves the page with the status showing, as when the section closes while the pointer is on it", async () => {
-      const { element, calls } = await mountRow(WITH_UNDO);
-
-      element.remove();
-
-      expect(calls.release.mock.calls).toEqual([["pointer"], ["focus"]]);
-    });
-
-    it("lets go of nothing when it leaves the page with no status showing", async () => {
-      const { element, calls } = await mountRow(ALL);
-
-      element.remove();
-
-      expect(calls.release).not.toHaveBeenCalled();
-    });
-
-    it("lets go of nothing when the view changes but the status stays", async () => {
-      const { element, calls } = await mountRow(WITH_UNDO);
-
-      await show(element, {
-        ...WITH_UNDO,
-        undo: { ...UNDO, text: "Turned off 2 layers." },
-      });
-
-      expect(calls.release).not.toHaveBeenCalled();
     });
   });
 
