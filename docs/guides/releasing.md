@@ -100,7 +100,7 @@ A package that has never been on npm cannot be published by the `npm` job. npm l
 
 ## Cache scope
 
-A job that runs third-party code on `main` can save an Actions cache entry that a later job on `main` restores. The jobs that do are the release `check` job and the CI `SDK packages` job, which install the packed tarballs and their registry dependencies in a throwaway app (`consumerCheck.mjs`). The `build`, browser, Lighthouse and repeatable-build jobs restore a cache of the npm download folder, and npm checks each file against the integrity hash in the lockfile, which limits what a poisoned entry can do. It does not remove the exposure, and the release digests protect the release bytes, not the cache.
+A job that runs third-party code on `main` can save an Actions cache entry that a later job on `main` restores. The jobs that do are the release `check` job and the CI `SDK packages` job, which install the packed tarballs and their registry dependencies in a throwaway app (`consumerCheck.mjs`), and the CI `MapLibre floor` job, which installs one `maplibre-gl` release outside the lockfile and then type-checks and tests the adapter. The `build`, browser, Lighthouse and repeatable-build jobs restore a cache of the npm download folder, and npm checks each file against the integrity hash in the lockfile, which limits what a poisoned entry can do. It does not remove the exposure, and the release digests protect the release bytes, not the cache.
 
 The choice (issue 515): the workflows set `cache-mode`, GitHub's setting for the cache access a job's token gets (`read`, `write`, `write-only` or `none`), instead of relying on keys or on not using a cache action.
 
