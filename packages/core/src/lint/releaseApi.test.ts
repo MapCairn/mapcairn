@@ -815,6 +815,33 @@ describe("diffReports", () => {
       ]);
     });
 
+    it("keeps a @beta member with a wrapped generic type whole, and reads an arrow function type as one", () => {
+      const wrapped = stableBox(
+        "    // @beta",
+        "    table: Record<",
+        "        string,",
+        "        number",
+        "    >;",
+        "    // @beta",
+        "    run: (a: string) => void;",
+      );
+      expect(parsed(wrapped).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+      expect(parsed(wrapped).betaMembers).toEqual(["table", "run"]);
+    });
+
+    it("sees a required member added after a member whose literal type holds a brace", () => {
+      const before = stableBox('    open: "{";');
+      const after = stableBox('    open: "{";', "    extra: Extra;");
+      expect(changes([before], [after])[0]).toMatchObject({
+        kind: "required-member-added",
+        likelyBreaking: true,
+      });
+    });
+
     it("does not call a required member that graduates from @beta likely breaking", () => {
       const betaMember = stableBox("    // @beta", "    extra: Extra;");
       const graduated = stableBox("    extra: Extra;");

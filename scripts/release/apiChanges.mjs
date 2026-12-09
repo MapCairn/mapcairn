@@ -92,12 +92,13 @@ const MEMBER_NAME =
   /^(?:(?:readonly|static|abstract|protected|get|set)\s+)*(\[[^\]]*\]|"[^"]*"|[\w$]+)\??\s*[:(<]/;
 
 /** The opening and closing brackets that nest a declaration. */
-const OPENERS = "({[";
-const CLOSERS = ")}]";
+const OPENERS = "({[<";
+const CLOSERS = ")}]>";
 
 /**
- * How many brackets (braces, parentheses and square brackets) a line opens,
- * less how many it closes, leaving out those inside string and template literals.
+ * How many brackets (braces, parentheses, square brackets and angle brackets
+ * of a generic) a line opens, less how many it closes, leaving out those
+ * inside string and template literals and the arrow of a function type.
  *
  * @param {string} line
  * @returns {number}
@@ -108,7 +109,7 @@ function nestingChange(line) {
     if (literal) {
       continue;
     }
-    for (const character of text) {
+    for (const character of text.replaceAll("=>", "")) {
       change += OPENERS.includes(character) ? 1 : 0;
       change -= CLOSERS.includes(character) ? 1 : 0;
     }
@@ -483,8 +484,7 @@ function requiredMembersAdded(beforeLines, afterLines) {
     ) {
       required.push(text);
     }
-    depth +=
-      (line.match(/\{/g) ?? []).length - (line.match(/\}/g) ?? []).length;
+    depth += nestingChange(line);
   }
   return required;
 }
