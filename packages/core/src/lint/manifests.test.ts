@@ -229,6 +229,7 @@ interface Manifest {
   };
   readonly homepage?: string;
   readonly bugs?: { readonly url?: string };
+  readonly funding?: { readonly type?: string; readonly url?: string };
   readonly keywords?: readonly string[];
   readonly dependencies?: Readonly<Record<string, string>>;
   readonly devDependencies?: Readonly<Record<string, string>>;
@@ -405,6 +406,10 @@ describe("SDK package manifests", () => {
       );
       expect(manifest.bugs).toEqual({
         url: "https://github.com/MapCairn/mapcairn/issues",
+      });
+      expect(manifest.funding).toEqual({
+        type: "github",
+        url: "https://github.com/sponsors/MapCairn",
       });
       expect(manifest.keywords).toContain("mapcairn");
       expect(manifest.keywords?.length).toBeGreaterThanOrEqual(4);

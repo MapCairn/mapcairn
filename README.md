@@ -12,6 +12,7 @@
 [![npm version](https://img.shields.io/npm/v/@mapcairn/sdk)](https://www.npmjs.com/package/@mapcairn/sdk)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16543/badge)](https://www.bestpractices.dev/projects/16543)
+[![Sponsor MapCairn](https://img.shields.io/badge/sponsor-MapCairn-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/MapCairn)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MapCairn/mapcairn/badge)](https://scorecard.dev/viewer/?uri=github.com/MapCairn/mapcairn)
 
 **MapCairn is an open-source SDK for maps: MapLibre, with the interface built in.** Five packages put a finished interface on MapLibre GL JS, for developers who want a good map in their product without building the controls around it. The interface is one standard custom element, `<mapcairn-map>`, so it works in any framework or none: anywhere HTML and JavaScript run. It has search, measuring and drawing tools, a layers panel and a design system that targets WCAG 2.2 AA in a light and a dark theme. Open data layers are written as data, and every service the map talks to sits behind a small interface, so it can be replaced or faked in a test. The reference site has no accounts, sets no cookies and counts only cookieless page views ([`PRIVACY.md`](PRIVACY.md)), and it offers English and Afrikaans.
@@ -332,9 +333,11 @@ See [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for checks and conventions, [`G
 
 Everyone is welcome to use the coding agent they prefer, and the same rules in [`AGENTS.md`](AGENTS.md) apply to all of them. [`docs/guides/working-with-agents.md`](docs/guides/working-with-agents.md) lists what Claude Code, Codex, OpenCode, GitHub Copilot, Antigravity, Cursor and Qwen Code read, as checked against their documentation, how to start, and what has not been tried.
 
-## Support MapCairn
+## Sponsor MapCairn
 
-MapCairn is free and stays free. If it is useful to you or your organisation, you can support its upkeep with a one-off coffee or a monthly membership on [Buy Me a Coffee](https://buymeacoffee.com/mapcairn). Support buys no features, priority or access: the code, the documentation and the reference site are the same for everyone.
+MapCairn is free and stays free, and it is built and kept up by one small team. If your company ships a product on it, please [sponsor MapCairn on GitHub](https://github.com/sponsors/MapCairn). Commercial use is what keeps the project maintained: your sponsorship pays for releases, security fixes, accessibility work and the documentation that your own team relies on. A monthly sponsorship is easy to put on a company card, and GitHub issues a receipt for it. Individuals are just as welcome, and a one-off coffee on [Buy Me a Coffee](https://buymeacoffee.com/mapcairn) helps too.
+
+Sponsoring buys no features, priority or access: the code, the documentation and the reference site are the same for everyone.
 
 ## Licence
 
