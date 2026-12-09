@@ -74,8 +74,6 @@ describe("createDataLayersReader", () => {
 
     expect(shared.map(([name]) => name)).toEqual(
       expect.arrayContaining([
-        "holdUndo",
-        "releaseUndo",
         "setEnabled",
         "turnOff",
         "undoTurnOff",

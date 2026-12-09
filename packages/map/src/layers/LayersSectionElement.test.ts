@@ -796,26 +796,17 @@ describe("LayersSectionElement", () => {
     it.each([
       ["every layer", null],
       ["a group", "sample-points"],
-    ])(
-      "hands Undo and the countdown's holds of %s to the layers",
-      async (_name, group) => {
-        const layers = both({
-          turnedOff: { count: 1, ids: ["sample-points"], group },
-        });
-        await mount({ layers });
-        const undo = button(/^Undo/) as HTMLButtonElement;
+    ])("hands Undo of %s to the layers", async (_name, group) => {
+      const layers = both({
+        turnedOff: { count: 1, ids: ["sample-points"], group },
+      });
+      await mount({ layers });
+      const undo = button(/^Undo/) as HTMLButtonElement;
 
-        undo.click();
-        undo.focus();
-        vi.spyOn(undo, "matches").mockReturnValue(true);
-        undo.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-        undo.blur();
+      undo.click();
 
-        expect(layers.undoTurnOff).toHaveBeenCalledOnce();
-        expect(layers.holdUndo).toHaveBeenCalledWith("focus");
-        expect(layers.releaseUndo).toHaveBeenCalledWith("focus");
-      },
-    );
+      expect(layers.undoTurnOff).toHaveBeenCalledOnce();
+    });
   });
 
   describe("the catalogue's status", () => {

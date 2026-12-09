@@ -15,10 +15,8 @@ import type {
   SelectedFeature,
   TurnedOff,
 } from "./layerTypes";
-import type { UndoHolder } from "./undoCountdown";
 
 export { IDENTIFY_TIMEOUT_MS, MAX_IDENTIFY_LAYERS } from "./identifyRun";
-export { UNDO_TIMEOUT_MS } from "./undoCountdown";
 export type {
   CatalogueView,
   DataLayerState,
@@ -27,7 +25,6 @@ export type {
   LayerStatus,
   SelectedFeature,
   TurnedOff,
-  UndoHolder,
 };
 
 /**
@@ -78,7 +75,7 @@ export interface DataLayers {
   readonly credits: readonly LayerAttribution[];
   /** The clock the session uses, for relative times in cards and lists. */
   readonly now: () => number;
-  /** Turns a layer on or off. An unknown id, or a layer already in that state, is ignored. Turning a layer off closes its open card and list of choices. */
+  /** Turns a layer on or off. An unknown id, or a layer already in that state, is ignored. Turning a layer off closes its open card and list of choices, and any change lets go of the Undo offer. */
   setEnabled(id: string, enabled: boolean): void;
   /**
    * Turns several layers off as one change: one state update, so one redraw
@@ -86,13 +83,14 @@ export interface DataLayers {
    * that are not on, or not known, are ignored, and nothing happens when none
    * is on. Each layer's open card, list of choices and affected area
    * close as they do for a single layer. It offers {@link DataLayers.turnedOff}
-   * for {@link UNDO_TIMEOUT_MS}, replacing any earlier offer. `group` says
+   * until Undo is used, a layer is switched by hand or another batch is
+   * turned off, replacing any earlier offer. `group` says
    * which group's action asked, so the ui can tell a group's action from the
    * one for every layer; it is not words, and the ui finds the group to show
    * the Undo beside by {@link TurnedOff.ids}.
    */
   turnOff(ids: readonly string[], options?: { readonly group?: string }): void;
-  /** The batch Undo would turn back on, or null when none is on offer (none yet, used, replaced, expired or every layer of it already on again). */
+  /** The batch Undo would turn back on, or null when none is on offer (none yet, used, replaced, a layer switched by hand, or every layer of it already on again or gone from the catalogue). */
   readonly turnedOff: TurnedOff | null;
   /**
    * Turns back on the layers of the last {@link DataLayers.turnOff}, in one
@@ -102,10 +100,6 @@ export interface DataLayers {
    * meanwhile is left as it is. Does nothing when no offer is open.
    */
   undoTurnOff(): void;
-  /** Pauses the offer's countdown while `by` is on its status. The countdown waits until every holder has released. */
-  holdUndo(by: UndoHolder): void;
-  /** Ends `by`'s hold; once none is left the countdown starts again, in full. */
-  releaseUndo(by: UndoHolder): void;
   /** Sets one of a layer's controls (a date, a range, a choice) to a value, resolved against the definition. The value is kept while the layer is off. */
   setControl(id: string, controlId: string, value: string): void;
   /** Chooses how a layer's list is ordered, by the id of one of the sort options in its definition. */

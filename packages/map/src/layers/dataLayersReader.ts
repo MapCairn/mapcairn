@@ -89,8 +89,6 @@ export function createDataLayersReader(
             turnedOffOf(state.undo, state.enabled, byId),
           ),
           undoTurnOff: session.undoTurnOff,
-          holdUndo: session.holdUndo,
-          releaseUndo: session.releaseUndo,
           setControl: session.setControl,
           setSort: session.setSort,
           retry: session.retry,

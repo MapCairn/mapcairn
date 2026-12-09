@@ -6,6 +6,9 @@ import { mockLayerProviders } from "./support/layers";
 /** A permalink with two layers on, in different groups. */
 const TWO_LAYERS = "#layers=earthquakes,imagery&earthquakes.window=week";
 
+/** Well past the 10 seconds an Undo offer once lasted. */
+const HALF_A_MINUTE_MS = 30_000;
+
 test.describe("turning layers off at once", () => {
   test.use({ reducedMotion: "reduce" });
 
@@ -84,6 +87,36 @@ test.describe("turning layers off at once", () => {
     await expect
       .poll(() => mapPage.announcements())
       .toContain("2 layers turned back on");
+  });
+
+  test.describe("with no countdown on Undo", () => {
+    test.use({ fastCredits: true });
+
+    test("stays after a tap, however long it is left, until a layer is switched by hand", async ({
+      page,
+      mapPage,
+    }, testInfo) => {
+      test.skip(
+        testInfo.project.name !== "mobile-chromium",
+        "A tap needs the touch project.",
+      );
+      await mockLayerProviders(page);
+      await mapPage.goto(TWO_LAYERS);
+      await mapPage.openMapOptions();
+
+      await mapPage.turnOffAllButton.tap();
+      await expect(mapPage.layersSection).toContainText("Turned off 2 layers.");
+      await page.clock.fastForward(HALF_A_MINUTE_MS);
+
+      await expect(mapPage.undoTurnOffButton).toBeVisible();
+
+      await page
+        .getByTestId("layer-earthquakes")
+        .getByRole("switch")
+        .first()
+        .tap();
+      await expect(mapPage.undoTurnOffButton).toHaveCount(0);
+    });
   });
 
   test("works from the keyboard: Enter turns them off, Tab reaches Undo, Enter undoes", async ({

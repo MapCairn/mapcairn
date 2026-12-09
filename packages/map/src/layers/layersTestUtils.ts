@@ -48,8 +48,6 @@ const CALLS = [
   "setEnabled",
   "turnOff",
   "undoTurnOff",
-  "holdUndo",
-  "releaseUndo",
   "setControl",
   "setSort",
   "retry",
