@@ -17,7 +17,7 @@ import {
   type Services,
   samplePoint,
 } from "@mapcairn/core";
-import { defineMapCairnElement } from "@mapcairn/map";
+import { defineMapCairnElementWith } from "@mapcairn/map";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bundleDefaults } from "./services";
 import {
@@ -168,7 +168,7 @@ describe("a map on the bundle's defaults", () => {
   });
 
   it("follows the device again when the element's theme attribute is removed", async () => {
-    defineMapCairnElement(
+    defineMapCairnElementWith(
       "test-bundle-theme",
       bundleDefaults(harness().dependencies.createMapAdapter),
     );

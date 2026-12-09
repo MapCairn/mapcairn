@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { defineMapCairnElement } from "@mapcairn/map";
+import { defineMapCairnElementWith } from "@mapcairn/map";
 import { BUNDLE_DEFAULTS } from "../mountMap";
 import type { MapCairnMapElementClass } from "./types";
 
@@ -25,7 +25,7 @@ export function defineMapElement(
   name = "mapcairn-map",
 ): MapCairnMapElementClass | undefined {
   // The same class, typed with what this element takes: providers as `services`.
-  return defineMapCairnElement(name, BUNDLE_DEFAULTS) as
+  return defineMapCairnElementWith(name, BUNDLE_DEFAULTS) as
     | MapCairnMapElementClass
     | undefined;
 }
