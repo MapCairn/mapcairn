@@ -7,6 +7,10 @@ import { SDK_PACKAGES } from "../sdkPackages.mjs";
  * @property {string} name The exported name, or the first line when no name is found.
  * @property {string[]} lines The declaration lines, without comments.
  * @property {string[]} tags The `// @tag` comment lines in the entry.
+ * @property {boolean} beta Whether the export itself is `@beta`: every block of it carries the tag in front of its declaration.
+ * @property {string[]} stable The declaration lines without those of a `@beta` member, in order.
+ * @property {string[]} stableMembers The names of the stable members at the top level of the declaration.
+ * @property {string[]} betaMembers The names of the `@beta` members at the top level of the declaration.
  */
 
 /**
@@ -61,6 +65,7 @@ export function parseReport(report) {
     const declared = DECLARATION.exec(lines[0]);
     const name = alias?.[1] ?? declared?.[1] ?? lines[0].trim();
     const earlier = entries.get(name);
+    const split = splitBetaMembers(all);
     entries.set(name, {
       name,
       lines: [
@@ -68,9 +73,78 @@ export function parseReport(report) {
         ...lines.map((line) => line.trimEnd()),
       ],
       tags: [...(earlier?.tags ?? []), ...tags],
+      beta: (earlier?.beta ?? true) && split.beta,
+      stable: [...(earlier?.stable ?? []), ...split.stable],
+      stableMembers: [
+        ...(earlier?.stableMembers ?? []),
+        ...split.stableMembers,
+      ],
+      betaMembers: [...(earlier?.betaMembers ?? []), ...split.betaMembers],
     });
   }
   return entries;
+}
+
+/** The tag that makes an export or a member `@beta`. */
+const BETA_TAG = /^\/\/\s*@beta\b/;
+/** The name of a member line, after any modifier. */
+const MEMBER_NAME =
+  /^(?:(?:readonly|static|abstract|protected|get|set)\s+)*(\[[^\]]*\]|"[^"]*"|[\w$]+)\??\s*[:(<]/;
+
+/**
+ * How many braces a line opens, less how many it closes.
+ *
+ * @param {string} line
+ * @returns {number}
+ */
+function braceDepthChange(line) {
+  return (line.match(/\{/g) ?? []).length - (line.match(/\}/g) ?? []).length;
+}
+
+/**
+ * Reads the lines of one report block for `@beta`: whether the export is
+ * tagged, and which of its members are, so a member tag can be told from the
+ * tag in front of the declaration (it is indented). A member runs from the line
+ * after its tag until its braces close again.
+ *
+ * @param {string[]} all The lines of the block, comments included, indented as printed.
+ * @returns {{ beta: boolean, stable: string[], stableMembers: string[], betaMembers: string[] }}
+ */
+function splitBetaMembers(all) {
+  let beta = false;
+  let nextIsBeta = false;
+  let depth = 0;
+  /** @type {number | null} The depth the `@beta` member being read started at. */
+  let memberDepth = null;
+  const stable = [];
+  const stableMembers = [];
+  const betaMembers = [];
+  for (const line of all) {
+    const text = line.trim();
+    if (text.startsWith("//")) {
+      if (BETA_TAG.test(text)) {
+        beta = beta || (depth === 0 && !/^\s/.test(line));
+        nextIsBeta = depth > 0 || /^\s/.test(line);
+      }
+      continue;
+    }
+    if (nextIsBeta) {
+      memberDepth = depth;
+      nextIsBeta = false;
+    }
+    const memberName = MEMBER_NAME.exec(text)?.[1];
+    if (memberDepth === null) {
+      stable.push(line.trimEnd());
+    }
+    if (depth === 1 && memberName !== undefined) {
+      (memberDepth === null ? stableMembers : betaMembers).push(memberName);
+    }
+    depth += braceDepthChange(line);
+    if (memberDepth !== null && depth <= memberDepth) {
+      memberDepth = null;
+    }
+  }
+  return { beta, stable, stableMembers, betaMembers };
 }
 
 /** A line that exports one name declared or imported elsewhere, with or without an alias. */
@@ -432,11 +506,13 @@ function unionLossDetail(name, gone, fresh) {
 }
 
 /**
+ * Classes the change to the stable part of an export: what a host may rely on.
+ *
  * @param {ReportEntry} before
  * @param {ReportEntry} after
  * @returns {ApiChange | null}
  */
-function compareEntries(before, after) {
+function compareStable(before, after) {
   const count = (/** @type {ReportEntry} */ entry, /** @type {string} */ tag) =>
     entry.tags.filter((line) => line.includes(tag)).length;
   const name = after.name;
@@ -451,7 +527,7 @@ function compareEntries(before, after) {
     };
   }
   if (withoutLayout(before.lines) === withoutLayout(after.lines)) {
-    return gainedBeta(before, after, name);
+    return null;
   }
   const beforeLines = before.lines.map(withoutTrailingComma);
   const afterLines = after.lines.map(withoutTrailingComma);
@@ -481,7 +557,7 @@ function compareEntries(before, after) {
       };
     }
     if (oldUnion.header === newUnion.header) {
-      return gainedBeta(before, after, name);
+      return null;
     }
   }
   if (removed.length === 0 && added.length > 0) {
@@ -517,27 +593,65 @@ function compareEntries(before, after) {
       detail: `${name} changed or lost a line: ${removed[0].trim()}`,
     };
   }
-  return gainedBeta(before, after, name);
+  return null;
 }
 
 /**
+ * Whether a stable export became `@beta`, or one of its stable members did.
+ * A host may already use it, so it counts as breaking, as the public API guide
+ * says. A member that is new, or already `@beta`, is not a change to the stable API.
+ *
  * @param {ReportEntry} before
  * @param {ReportEntry} after
- * @param {string} name
  * @returns {ApiChange | null}
  */
-function gainedBeta(before, after, name) {
-  const beta = (/** @type {ReportEntry} */ entry) =>
-    entry.tags.filter((line) => line.includes("@beta")).length;
-  if (beta(after) <= beta(before)) {
+function gainedBeta(before, after) {
+  const name = after.name;
+  if (after.beta) {
+    return {
+      kind: "gained-beta",
+      name,
+      likelyBreaking: true,
+      detail: `${name} is now tagged @beta, and a host may use it today.`,
+    };
+  }
+  const member = after.betaMembers.find((candidate) =>
+    before.stableMembers.includes(candidate),
+  );
+  if (member === undefined) {
     return null;
   }
   return {
     kind: "gained-beta",
     name,
-    likelyBreaking: false,
-    detail: `${name} is now tagged @beta; name it in the release notes.`,
+    likelyBreaking: true,
+    detail: `${name}.${member} is now tagged @beta, and a host may use it today.`,
   };
+}
+
+/**
+ * Classes the change to one export. A change to a `@beta` export, or to a
+ * `@beta` member, is allowed in a minor release, so only the stable part is
+ * judged; becoming `@beta` is the exception.
+ *
+ * @param {ReportEntry} before
+ * @param {ReportEntry} after
+ * @returns {ApiChange | null}
+ */
+function compareEntries(before, after) {
+  if (!before.beta) {
+    const gained = gainedBeta(before, after);
+    if (gained !== null) {
+      return gained;
+    }
+  }
+  const change = compareStable(
+    { ...before, lines: before.stable },
+    { ...after, lines: after.stable },
+  );
+  return change !== null && before.beta
+    ? { ...change, likelyBreaking: false }
+    : change;
 }
 
 /**
@@ -573,9 +687,9 @@ export function diffReports(before, after) {
       changes.push({
         kind: "removed",
         name,
-        likelyBreaking: !old
-          .get(name)
-          .tags.some((line) => line.includes("@internal")),
+        likelyBreaking:
+          !old.get(name).tags.some((line) => line.includes("@internal")) &&
+          !old.get(name).beta,
         detail: `${name} is no longer exported.`,
       });
     }

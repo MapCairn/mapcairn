@@ -553,7 +553,7 @@ describe("diffReports", () => {
       [mode],
       ['// @beta\nexport type Mode = "dark" | "light";'],
     );
-    expect(change).toMatchObject({ kind: "gained-beta" });
+    expect(change).toMatchObject({ kind: "gained-beta", likelyBreaking: true });
   });
 
   it("keeps a member whose text holds a bar or a bracket in a string literal whole", () => {
@@ -620,11 +620,125 @@ describe("diffReports", () => {
     expect(change).toMatchObject({ kind: "changed", likelyBreaking: false });
   });
 
-  it("notes a gained @beta tag without calling it breaking", () => {
+  it("calls a gained @beta tag likely breaking, because a host may use it today", () => {
     const [change] = changes([greet], [greet.replace("@public", "@beta")]);
     expect(change).toMatchObject({
       kind: "gained-beta",
-      likelyBreaking: false,
+      likelyBreaking: true,
+      detail: "greet is now tagged @beta, and a host may use it today.",
+    });
+  });
+
+  describe("@beta exports and members", () => {
+    const beta = greet.replace("@public", "@beta");
+    const services =
+      "// @public\nexport interface Services {\n    clock: Clock;\n    // @beta\n    selection: Selection;\n}";
+    const parsed = (text: string) =>
+      parseReport(report(text)).values().next().value;
+
+    it("does not call a changed @beta export likely breaking", () => {
+      const [change] = changes(
+        [beta],
+        [beta.replace("name: string", "name: number")],
+      );
+      expect(change).toMatchObject({ kind: "changed", likelyBreaking: false });
+    });
+
+    it("does not call the removal of a @beta export likely breaking", () => {
+      expect(changes([beta], [])).toEqual([
+        expect.objectContaining({ kind: "removed", likelyBreaking: false }),
+      ]);
+    });
+
+    it("does not call the loss of a member of a @beta union likely breaking", () => {
+      const [change] = changes(
+        ['// @beta\nexport type Mode = "light" | "dark" | "auto";'],
+        ['// @beta\nexport type Mode = "light" | "dark";'],
+      );
+      expect(change).toMatchObject({
+        kind: "union-member-removed",
+        likelyBreaking: false,
+      });
+    });
+
+    it("does not call a change to a @beta member of a stable interface likely breaking", () => {
+      expect(
+        changes(
+          [services],
+          [services.replace("selection: Selection", "selection: Other")],
+        ),
+      ).toEqual([]);
+      expect(
+        changes(
+          [services],
+          [
+            services
+              .replace("    selection: Selection;\n", "")
+              .replace("    // @beta\n", ""),
+          ],
+        ),
+      ).toEqual([]);
+    });
+
+    it("does not let a @beta member exempt the stable members around it", () => {
+      const [change] = changes(
+        [services],
+        [services.replace("clock: Clock", "clock: Other")],
+      );
+      expect(change).toMatchObject({ kind: "changed", likelyBreaking: true });
+    });
+
+    it("does not let one @beta overload exempt the stable one", () => {
+      const stable = "// @public\nexport function parse(text: string): string;";
+      const overload = "// @beta\nexport function parse(text: number): number;";
+      const [change] = changes(
+        [stable, overload],
+        [stable.replace("string): string", "string): number"), overload],
+      );
+      expect(change).toMatchObject({ likelyBreaking: true });
+    });
+
+    it("calls a stable export that gains @beta, and a stable member that gains it, likely breaking", () => {
+      const gained = services.replace(
+        "    clock: Clock;",
+        "    // @beta\n    clock: Clock;",
+      );
+      expect(changes([services], [gained])[0]).toMatchObject({
+        kind: "gained-beta",
+        name: "Services",
+        likelyBreaking: true,
+        detail:
+          "Services.clock is now tagged @beta, and a host may use it today.",
+      });
+    });
+
+    it("does not flag a @beta member that is new", () => {
+      const fresh = services.replace(
+        "    clock: Clock;",
+        "    clock: Clock;\n    // @beta\n    extra: Extra;",
+      );
+      expect(changes([services], [fresh])).toEqual([]);
+    });
+
+    it("does not call a graduated export, with a change, likely breaking", () => {
+      const [change] = changes(
+        [beta],
+        [greet.replace("name: string", "name: number")],
+      );
+      expect(change).toMatchObject({ likelyBreaking: false });
+    });
+
+    it("keeps a multi-line @beta member out of the stable lines", () => {
+      const nested =
+        "// @public\nexport interface Box {\n    // @beta\n    inner: {\n        a: string;\n    };\n    size: number;\n}";
+      expect(parsed(nested).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+      expect(
+        changes([nested], [nested.replace("a: string", "a: number")]),
+      ).toEqual([]);
     });
   });
 
