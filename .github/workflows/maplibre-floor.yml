@@ -47,7 +47,7 @@ jobs:
       # Replaces the adapter's engine with the exact floor. The edit to the
       # manifest and lockfile stays on the runner.
       - name: Install the lowest supported maplibre-gl for the adapter
-        run: pnpm --filter @mapcairn/adapter-maplibre add --save-dev --save-exact --ignore-scripts "maplibre-gl@$(node scripts/maplibreFloor.mjs)"
+        run: pnpm --filter @mapcairn/adapter-maplibre add --save-dev --save-exact --ignore-scripts "maplibre-gl@$(node scripts/maplibreFloor.mjs)" # zizmor: ignore[adhoc-packages] the job exists to install the exact floor of the committed peer range, off the lockfile, with scripts off, on the runner only
       - name: Check that the adapter resolves the floor
         run: node scripts/maplibreFloor.mjs --check
       # The adapter's tests mock the engine, so the type-check against the
