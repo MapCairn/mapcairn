@@ -1,0 +1,43 @@
+{
+  "id": "sample-hazard",
+  "name": "Sample hazard map",
+  "description": "A sample hazard overlay with a legend that answers a tap.",
+  "group": "Imagery",
+  "dataCost": "about 200 KB per screen",
+  "attribution": [
+    {
+      "text": "Sample hazard provider"
+    }
+  ],
+  "controls": [],
+  "source": {
+    "kind": "tiles",
+    "tiles": "https://tiles.test/hazard/{z}/{y}/{x}.png",
+    "tileSize": 256,
+    "maxzoom": 12
+  },
+  "legend": [
+    {
+      "label": "Low",
+      "colour": "sky-blue"
+    },
+    {
+      "label": "High",
+      "colour": "vermillion"
+    }
+  ],
+  "identify": {
+    "url": "https://api.test/identify?lng={lng}&lat={lat}",
+    "tolerance": 5,
+    "decoder": "geojson",
+    "records": "results",
+    "fields": {
+      "id": "properties.code",
+      "title": "properties.name"
+    },
+    "card": {
+      "title": "{title}",
+      "lines": []
+    }
+  }
+}

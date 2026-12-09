@@ -18,7 +18,8 @@ const FOLDER = path.join(
  * kind, frozen. This folder only grows: a validator change that rejects one
  * of them breaks every host that wrote a definition like it, so it is a
  * breaking change to the public API (`sites/docs/docs/guides/public-api.md`), even when
- * no type changes. Add a file when a kind or a new accepted field ships;
+ * no type changes. Add a file when a kind or a new accepted field ships (a test below fails when
+ * a kind or field named in `definition.ts` is in no file);
  * remove one only in a release that says so.
  */
 const FILES = readdirSync(FOLDER).filter((file) => file.endsWith(".json"));
@@ -45,6 +46,17 @@ function kindsIn(value: unknown): string[] {
   );
 }
 
+/** Every property name used on an object, at any depth. */
+function keysIn(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap(keysIn);
+  }
+  if (typeof value !== "object" || value === null) {
+    return [];
+  }
+  return Object.entries(value).flatMap(([key, item]) => [key, ...keysIn(item)]);
+}
+
 describe("layer definitions a host has already written", () => {
   it("holds a fixture that uses every kind the definition types name", () => {
     const declared = new Set(
@@ -54,6 +66,18 @@ describe("layer definitions a host has already written", () => {
     );
     const used = new Set(FILES.flatMap((file) => kindsIn(fixture(file))));
     expect([...declared].filter((kind) => !used.has(kind as string))).toEqual(
+      [],
+    );
+  });
+
+  it("holds a fixture that uses every field the definition types name", () => {
+    const declared = new Set(
+      [...DEFINITION_TYPES.matchAll(/^\s+readonly (\w+)\??:/gm)].map(
+        (match) => match[1],
+      ),
+    );
+    const used = new Set(FILES.flatMap((file) => keysIn(fixture(file))));
+    expect([...declared].filter((field) => !used.has(field as string))).toEqual(
       [],
     );
   });
