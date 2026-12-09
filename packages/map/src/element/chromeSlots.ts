@@ -499,7 +499,9 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
           suggestionProvider: inputs.suggestionProvider,
           focus: inputs.focus,
           onSelect: showPick,
-          onClear: tools.has("layers") ? controller.clearPin : undefined,
+          onClear: tools.has("layers")
+            ? (result) => controller.clearPlace(result.centre)
+            : undefined,
           request: inputs.state.searchRequest,
           onRequestTaken: controller.searchTaken,
           onFocus: controller.searchFocused,

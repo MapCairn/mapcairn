@@ -193,13 +193,21 @@ describe("chromeSlots, for what the controller says", () => {
   });
 
   it("clears the pin when the search box is cleared, but only on a map that has the pin", () => {
-    const clearPin = vi.fn();
-    const controller = { ...CONTROLLER, clearPin } as unknown as MapController;
+    const clearPlace = vi.fn();
+    const controller = {
+      ...CONTROLLER,
+      clearPlace,
+    } as unknown as MapController;
+    const result = {
+      id: "ct",
+      label: "Cape Town",
+      centre: { lat: -33.92, lng: 18.42 },
+    };
 
     chromeSlots(
       inputs({ controller, tools: new Set<MapTool>(["search", "layers"]) }),
-    ).topStart?.onClear?.();
-    expect(clearPin).toHaveBeenCalledOnce();
+    ).topStart?.onClear?.(result);
+    expect(clearPlace).toHaveBeenCalledExactlyOnceWith(result.centre);
 
     expect(
       chromeSlots(inputs({ controller, tools: new Set<MapTool>(["search"]) }))

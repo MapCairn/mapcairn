@@ -118,15 +118,9 @@ export function createMapController({
     closeSheet: andSync(() => surfaces.closeExplicitly()),
     // Escape ends a lookup in flight first, and only then closes a surface.
     escape: () => {
-      if (identifying.cancel()) {
-        return;
+      if (!identifying.cancel()) {
+        andSync(surfaces.escape)();
       }
-      // With nothing open, Escape takes the pin off the map.
-      if (surfaces.current().surface === "none" && pin.placed()) {
-        andSync(pin.clear)();
-        return;
-      }
-      andSync(surfaces.escape)();
     },
     setDetent: andSync(surfaces.setDetent),
     setSheetModal: andSync(surfaces.setModal),
@@ -153,6 +147,7 @@ export function createMapController({
     }),
     markPlace: andSync(pin.place),
     clearPin: andSync(pin.clear),
+    clearPlace: andSync(pin.clearPlace),
     showPin: andSync(pin.show),
     leavePin: andSync(surfaces.leavePin),
 

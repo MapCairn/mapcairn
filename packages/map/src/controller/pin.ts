@@ -28,6 +28,15 @@ export function createPin(
       focusRequest += 1;
     }
   };
+  const clear = (): void => {
+    position = null;
+    if (surfaces.current().surface === "pin") {
+      surfaces.closeExplicitly(clearPin());
+    } else {
+      surfaces.dispatch(clearPin());
+    }
+    announce(announcePinCleared());
+  };
   return {
     drop: (at: LatLng): void => {
       position = at;
@@ -42,17 +51,17 @@ export function createPin(
         openCard();
       }
     },
-    clear: (): void => {
-      position = null;
-      if (surfaces.current().surface === "pin") {
-        surfaces.closeExplicitly(clearPin());
-      } else {
-        surfaces.dispatch(clearPin());
+    clear,
+    /**
+     * Removes the pin only while it is still at `at`, the place a search put
+     * it on, and says nothing otherwise: a pin that is gone, or moved on by
+     * another way of placing it, is not the search's to remove.
+     */
+    clearPlace: (at: LatLng): void => {
+      if (position?.lat === at.lat && position.lng === at.lng) {
+        clear();
       }
-      announce(announcePinCleared());
     },
-    /** Whether a pin is on the map. */
-    placed: (): boolean => position !== null,
     view: () => ({ pin: position, pinFocusRequest: focusRequest }),
   };
 }

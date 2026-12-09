@@ -243,26 +243,6 @@ test.describe("search suggestions", () => {
     await expect(mapPage.pinMarker).toHaveCount(0);
   });
 
-  test("clears the chosen place's pin with Escape on the map", async ({
-    page,
-    mapPage,
-  }) => {
-    await scriptSuggestions(page);
-    await scriptSearch(page);
-    await page.clock.install();
-    await mapPage.goto();
-    await mapPage.searchInput.fill("cape");
-    await pauseTyping(page);
-    await page
-      .getByRole("listbox", { name: "Suggestions" })
-      .getByRole("option", { name: /Cape Point/ })
-      .click();
-    await expect(mapPage.pinMarker).toBeVisible();
-    await mapPage.region.focus();
-    await mapPage.region.press("Escape");
-    await expect(mapPage.pinMarker).toHaveCount(0);
-  });
-
   test("picks a suggestion with a tap", async ({ page, mapPage }) => {
     const queries = await scriptSuggestions(page);
     await scriptSearch(page);

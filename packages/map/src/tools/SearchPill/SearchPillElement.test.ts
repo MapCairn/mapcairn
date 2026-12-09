@@ -58,7 +58,7 @@ interface MountOptions {
   readonly onRequestTaken?: (id: number) => void;
   /** The Commands button's opener and shortcut, when the pill is to offer it. */
   readonly commands?: SearchPillCommands;
-  readonly onClear?: () => void;
+  readonly onClear?: (result: SearchResult) => void;
 }
 
 /** A pill made as `searchPillPart` makes it: every property handed over, then drawn. */
@@ -908,7 +908,7 @@ describe("the private search pill element", () => {
 
   describe("clearing a picked place", () => {
     async function picked() {
-      const onClear = vi.fn();
+      const onClear = vi.fn<(result: SearchResult) => void>();
       const { element, services } = await mountPill({ onClear });
       services.fakes.search.setDefaultResults([CAPE_TOWN, CAPRICORN]);
       const act = user(element);
@@ -922,7 +922,7 @@ describe("the private search pill element", () => {
       const { act, onClear } = await picked();
       await act.click(clearButton() as HTMLElement);
       expect(input().value).toBe("");
-      expect(onClear).toHaveBeenCalledTimes(1);
+      expect(onClear).toHaveBeenCalledExactlyOnceWith(CAPE_TOWN);
     });
 
     it("tells its parent when Escape empties it", async () => {
