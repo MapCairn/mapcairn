@@ -125,6 +125,10 @@ const config: Config = {
           items: [
             { label: "Source code", href: REPOSITORY_URL },
             {
+              label: "Sponsor MapCairn",
+              href: "https://github.com/sponsors/MapCairn",
+            },
+            {
               html: hostLink("/map", "Try the playground", "footer__link-item"),
             },
             {
