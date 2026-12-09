@@ -1,0 +1,54 @@
+name: MapLibre floor
+
+# Runs the adapter's tests against the lowest `maplibre-gl` its peer range
+# allows (`scripts/maplibreFloor.mjs` reads it), not the newer release the
+# lockfile pins, so the supported-versions promise for the floor has a check
+# behind it (issue 1474). The adapter is the only package that calls the engine.
+#
+# A workflow of its own, shaped as `requiredChecksWorkflows.test.ts` expects of a
+# required check: no `edited` trigger, no path filter and no `if:` on the job, so
+# a run that did not do the work never reports a pass. It is not in the ruleset
+# yet; adding it there is the maintainer's decision.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maplibre-floor-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  maplibre-floor:
+    name: MapLibre floor
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The job installs one package from the registry outside the lockfile, so
+    # on a push to main it must not be able to save a cache entry that other
+    # jobs restore (issue 515; docs/guides/releasing.md).
+    cache-mode: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      # The adapter's tests read the other SDK packages through `dist`.
+      - run: pnpm run build:sdk
+      # Replaces the adapter's engine with the exact floor. The edit to the
+      # manifest and lockfile stays on the runner.
+      - name: Install the lowest supported maplibre-gl for the adapter
+        run: pnpm --filter @mapcairn/adapter-maplibre add --save-dev --save-exact --ignore-scripts "maplibre-gl@$(node scripts/maplibreFloor.mjs)"
+      - name: Check that the adapter resolves the floor
+        run: node scripts/maplibreFloor.mjs --check
+      - name: Run the adapter's tests
+        run: pnpm --filter @mapcairn/adapter-maplibre run test
