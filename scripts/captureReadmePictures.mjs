@@ -69,21 +69,21 @@ async function openContext(browser, theme, size, record) {
   });
 }
 
-/** Turns the measure tool on and taps the two points, given in pixels of the page. */
-async function measure(page, points) {
-  await page.getByRole("button", { name: /^Measure/ }).click();
+/** Opens the Draw tool, which starts in Line, and taps the two points, given in pixels of the page. */
+async function drawLine(page, points) {
+  await page.getByRole("button", { name: "Draw", exact: true }).click();
   for (const point of points) {
     await page.mouse.click(point.x, point.y);
   }
 }
 
-/** One still: the measure tool over Africa with the earthquakes layer on and the credits open. */
+/** One still: the Draw tool in Line mode over Africa with the earthquakes layer on and the credits open. */
 async function takeStill(browser, theme, folder) {
   const context = await openContext(browser, theme, STILL_SIZE);
   const page = await context.newPage();
   await page.goto(liveMapUrl(START_VIEW), { waitUntil: "load" });
   await page.waitForTimeout(LAYER_SETTLE_MS);
-  await measure(page, STILL_LINE);
+  await drawLine(page, STILL_LINE);
   await page.getByRole("button", { name: "Map credits" }).click();
   await page.waitForTimeout(CREDITS_SETTLE_MS);
   await page.screenshot({ path: stillPath(folder, theme) });
@@ -96,7 +96,7 @@ async function openDemoPage(page) {
   await page.waitForTimeout(MAP_SETTLE_MS);
 }
 
-/** The steps of a recording: search, turn the layer on for the week, measure, open the credits. */
+/** The steps of a recording: search, turn the layer on for the week, draw a line, open the credits. */
 async function playDemo(page) {
   const search = page.getByRole("combobox", { name: /Search/ });
   await search.pressSequentially(SEARCH_TEXT, { delay: TYPING_DELAY_MS });
@@ -106,11 +106,15 @@ async function playDemo(page) {
   await page.waitForTimeout(STEP_PAUSE_MS);
   await page.getByRole("switch", { name: "Earthquakes", exact: true }).click();
   await page.waitForTimeout(STEP_PAUSE_MS);
+  await page
+    .getByTestId("layer-details-earthquakes")
+    .locator(":scope > summary")
+    .click();
   await page.getByRole("radio", { name: "Week" }).click();
   await page.waitForTimeout(END_PAUSE_MS);
   await page.getByRole("button", { name: "Close" }).first().click();
   await page.waitForTimeout(STEP_PAUSE_MS);
-  await measure(page, STILL_LINE);
+  await drawLine(page, STILL_LINE);
   await page.waitForTimeout(STEP_PAUSE_MS);
   await page.getByRole("button", { name: "Map credits" }).click();
   await page.waitForTimeout(END_PAUSE_MS);
