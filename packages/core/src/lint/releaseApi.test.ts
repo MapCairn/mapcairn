@@ -733,7 +733,9 @@ describe("diffReports", () => {
 
     it("does not call an @internal export that becomes @beta likely breaking", () => {
       const internal = greet.replace("@public", "@internal");
-      expect(changes([internal], [beta])).toEqual([]);
+      expect(
+        changes([internal], [beta]).filter((change) => change.likelyBreaking),
+      ).toEqual([]);
     });
 
     it("does not call a graduated export, with a change, likely breaking", () => {
@@ -755,6 +757,98 @@ describe("diffReports", () => {
       expect(
         changes([nested], [nested.replace("a: string", "a: number")]),
       ).toEqual([]);
+    });
+
+    const stableBox = (...members: string[]) =>
+      `// @public\nexport interface Box {\n${members.join("\n")}\n    size: number;\n}`;
+
+    it("keeps a @beta member with a wrapped parameter list whole", () => {
+      const wrapped = stableBox(
+        "    // @beta",
+        "    foo(",
+        "        a: string,",
+        "        b: number",
+        "    ): void;",
+      );
+      expect(parsed(wrapped).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+      expect(parsed(wrapped).stableMembers).toEqual(["size"]);
+      expect(parsed(wrapped).betaMembers).toEqual(["foo"]);
+      expect(
+        changes([wrapped], [wrapped.replace("a: string", "a: number")]),
+      ).toEqual([]);
+    });
+
+    it("keeps a @beta member whose union type is wrapped onto several lines whole", () => {
+      const wrapped = stableBox(
+        "    // @beta",
+        "    mode:",
+        '        | "a"',
+        '        | "b";',
+      );
+      expect(parsed(wrapped).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+    });
+
+    it("ends a @beta enum member that has no trailing comma at the closing brace", () => {
+      const enumeration =
+        "// @public\nexport enum Level {\n    High = 1,\n    // @beta\n    Low = 0\n}";
+      expect(parsed(enumeration).stable).toEqual([
+        "export enum Level {",
+        "    High = 1,",
+        "}",
+      ]);
+    });
+
+    it("does not count a brace inside a string literal as a change of depth", () => {
+      const literal = stableBox("    // @beta", '    open: "{";');
+      expect(parsed(literal).stable).toEqual([
+        "export interface Box {",
+        "    size: number;",
+        "}",
+      ]);
+    });
+
+    it("does not call a required member that graduates from @beta likely breaking", () => {
+      const betaMember = stableBox("    // @beta", "    extra: Extra;");
+      const graduated = stableBox("    extra: Extra;");
+      expect(
+        changes([betaMember], [graduated]).filter(
+          (change) => change.likelyBreaking,
+        ),
+      ).toEqual([]);
+    });
+
+    it("does not say a stable overload gained @beta when a @beta overload is added beside it", () => {
+      const stable = "// @public\nexport function foo(a: string): void;";
+      const overload = "// @beta\nexport function foo(a: number): void;";
+      expect(changes([stable], [stable, overload])).toEqual([]);
+    });
+
+    it("does not say a stable method gained @beta when a @beta overload of it is added in an interface", () => {
+      const before = stableBox("    foo(a: string): void;");
+      const after = stableBox(
+        "    foo(a: string): void;",
+        "    // @beta",
+        "    foo(a: number): void;",
+      );
+      expect(changes([before], [after])).toEqual([]);
+    });
+
+    it("calls an overload that gains @beta, while a sibling stays stable, likely breaking", () => {
+      const one = "// @public\nexport function parse(text: string): string;";
+      const two = "// @public\nexport function parse(text: number): number;";
+      const [change] = changes(
+        [one, two],
+        [one.replace("@public", "@beta"), two],
+      );
+      expect(change).toMatchObject({ name: "parse", likelyBreaking: true });
     });
   });
 

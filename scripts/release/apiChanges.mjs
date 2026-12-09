@@ -74,10 +74,10 @@ export function parseReport(report) {
       ],
       tags: [...(earlier?.tags ?? []), ...tags],
       beta: (earlier?.beta ?? true) && split.beta,
-      stable: [...(earlier?.stable ?? []), ...split.stable],
+      stable: [...(earlier?.stable ?? []), ...(split.beta ? [] : split.stable)],
       stableMembers: [
         ...(earlier?.stableMembers ?? []),
-        ...split.stableMembers,
+        ...(split.beta ? [] : split.stableMembers),
       ],
       betaMembers: [...(earlier?.betaMembers ?? []), ...split.betaMembers],
     });
@@ -91,21 +91,41 @@ const BETA_TAG = /^\/\/\s*@beta\b/;
 const MEMBER_NAME =
   /^(?:(?:readonly|static|abstract|protected|get|set)\s+)*(\[[^\]]*\]|"[^"]*"|[\w$]+)\??\s*[:(<]/;
 
+/** The opening and closing brackets that nest a declaration. */
+const OPENERS = "({[";
+const CLOSERS = ")}]";
+
 /**
- * How many braces a line opens, less how many it closes.
+ * How many brackets (braces, parentheses and square brackets) a line opens,
+ * less how many it closes, leaving out those inside string and template literals.
  *
  * @param {string} line
  * @returns {number}
  */
-function braceDepthChange(line) {
-  return (line.match(/\{/g) ?? []).length - (line.match(/\}/g) ?? []).length;
+function nestingChange(line) {
+  let change = 0;
+  for (const { text, literal } of splitLiterals(line)) {
+    if (literal) {
+      continue;
+    }
+    for (const character of text) {
+      change += OPENERS.includes(character) ? 1 : 0;
+      change -= CLOSERS.includes(character) ? 1 : 0;
+    }
+  }
+  return change;
 }
+
+/** A line that ends a member: a semicolon or a comma. */
+const ENDS_MEMBER = /[;,]$/;
 
 /**
  * Reads the lines of one report block for `@beta`: whether the export is
  * tagged, and which of its members are, so a member tag can be told from the
  * tag in front of the declaration (it is indented). A member runs from the line
- * after its tag until its braces close again.
+ * after its tag until its brackets are closed again and a line ends it with a
+ * semicolon or a comma, so a wrapped parameter list or union stays whole. The
+ * closing brace of the declaration ends a last member that has neither (an enum member).
  *
  * @param {string[]} all The lines of the block, comments included, indented as printed.
  * @returns {{ beta: boolean, stable: string[], stableMembers: string[], betaMembers: string[] }}
@@ -128,6 +148,9 @@ function splitBetaMembers(all) {
       }
       continue;
     }
+    if (memberDepth !== null && depth === memberDepth && text.startsWith("}")) {
+      memberDepth = null;
+    }
     if (nextIsBeta) {
       memberDepth = depth;
       nextIsBeta = false;
@@ -139,8 +162,12 @@ function splitBetaMembers(all) {
     if (depth === 1 && memberName !== undefined) {
       (memberDepth === null ? stableMembers : betaMembers).push(memberName);
     }
-    depth += braceDepthChange(line);
-    if (memberDepth !== null && depth <= memberDepth) {
+    depth += nestingChange(line);
+    if (
+      memberDepth !== null &&
+      depth <= memberDepth &&
+      ENDS_MEMBER.test(text)
+    ) {
       memberDepth = null;
     }
   }
@@ -569,7 +596,9 @@ function compareStable(before, after) {
         detail: `${name} gained a member, so a host's exhaustive switch stops compiling.`,
       };
     }
-    const required = requiredMembersAdded(beforeLines, afterLines);
+    const required = requiredMembersAdded(beforeLines, afterLines).filter(
+      (line) => !before.betaMembers.includes(MEMBER_NAME.exec(line)?.[1] ?? ""),
+    );
     if (required.length > 0) {
       return {
         kind: "required-member-added",
@@ -618,8 +647,10 @@ function gainedBeta(before, after) {
       detail: `${name} is now tagged @beta, and a host may use it today.`,
     };
   }
-  const member = after.betaMembers.find((candidate) =>
-    before.stableMembers.includes(candidate),
+  const member = after.betaMembers.find(
+    (candidate) =>
+      before.stableMembers.includes(candidate) &&
+      !after.stableMembers.includes(candidate),
   );
   if (member === undefined) {
     return null;
@@ -648,10 +679,9 @@ function compareEntries(before, after) {
       return gained;
     }
   }
-  const change = compareStable(
-    { ...before, lines: before.stable },
-    { ...after, lines: after.stable },
-  );
+  const view = (/** @type {ReportEntry} */ entry) =>
+    before.beta ? entry : { ...entry, lines: entry.stable };
+  const change = compareStable(view(before), view(after));
   if (before.beta) {
     return change === null ? null : { ...change, likelyBreaking: false };
   }
