@@ -229,6 +229,7 @@ export function mountMapCairn(
         bridge,
         sessions,
         canDraw: valid.tools.has("draw"),
+        focusInside: () => element.contains(document.activeElement),
       });
     const map = createMountedMap({
       element,
@@ -354,6 +355,7 @@ export function mountMapCairn(
       assertMeasurement(mode, points);
       bridge.showMeasurement(mode, points);
     },
+    closeMeasurement: () => bridge.closeMeasurement(),
     layersState: bridge.layers,
     setLayerEnabled: (id, enabled) => {
       if (destroyed) {

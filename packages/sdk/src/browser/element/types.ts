@@ -167,6 +167,14 @@ export interface MapCairnMapElement extends HTMLElement {
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /**
+   * Closes Draw as closing it from the toolbar does, dropping a shape that was not
+   * finished. Does nothing while the element has no map. See
+   * `MapHandle.closeMeasurement`.
+   *
+   * @beta
+   */
+  closeMeasurement?(): void;
+  /**
    * Shows a search result as the search box does: fits its `bounds` to at most
    * zoom 16, or moves to its `centre` at zoom 14 when it has none. Does nothing
    * while the element has no map. A centre or bounds that are not valid are sent

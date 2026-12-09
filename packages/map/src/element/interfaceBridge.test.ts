@@ -10,7 +10,11 @@ const ONE: MapLayersState = {
 };
 
 function actions() {
-  return { setLayerEnabled: vi.fn(), showMeasurement: vi.fn() };
+  return {
+    setLayerEnabled: vi.fn(),
+    showMeasurement: vi.fn(),
+    closeMeasurement: vi.fn(),
+  };
 }
 
 const POINTS = [{ lat: 1, lng: 2 }];
@@ -21,6 +25,7 @@ describe("the interface bridge", () => {
     bridge.publishLayers(ONE);
     bridge.setLayerEnabled("a", true);
     bridge.showMeasurement("distance", POINTS);
+    bridge.closeMeasurement();
     expect(bridge.layers.getState()).toBe(NO_LAYERS);
   });
 
@@ -31,6 +36,8 @@ describe("the interface bridge", () => {
     bridge.publishLayers(ONE);
     bridge.setLayerEnabled("a", true);
     bridge.showMeasurement("area", POINTS);
+    bridge.closeMeasurement();
+    expect(lent.closeMeasurement).toHaveBeenCalledOnce();
     expect(bridge.layers.getState()).toBe(ONE);
     expect(lent.setLayerEnabled).toHaveBeenCalledWith("a", true);
     expect(lent.showMeasurement).toHaveBeenCalledWith("area", POINTS);
@@ -45,6 +52,8 @@ describe("the interface bridge", () => {
     expect(bridge.layers.getState()).toBe(NO_LAYERS);
     bridge.setLayerEnabled("a", true);
     bridge.showMeasurement("distance", POINTS);
+    bridge.closeMeasurement();
+    expect(lent.closeMeasurement).not.toHaveBeenCalled();
     expect(lent.setLayerEnabled).not.toHaveBeenCalled();
     expect(lent.showMeasurement).not.toHaveBeenCalled();
   });

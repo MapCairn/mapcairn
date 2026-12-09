@@ -17,13 +17,18 @@ export const READ_LANGUAGE = "en";
 /** What {@link wireInterface} joins. */
 export interface InterfaceWiringInputs {
   /** The map's controller, told what the layers put in the link, and asked to open Draw. */
-  readonly controller: Pick<MapController, "layersChanged" | "openDraw">;
+  readonly controller: Pick<
+    MapController,
+    "layersChanged" | "openDraw" | "closeDraw" | "closeDrawQuietly"
+  >;
   /** Where the layers are published and the handle's actions are lent. */
   readonly bridge: Pick<InterfaceBridge, "connect" | "publishLayers">;
   /** The layers and the shapes the mount holds. */
   readonly sessions: Pick<MountSessions, "layers" | "draw">;
   /** Whether the page asked for Draw. A handle's measurement is dropped without it. */
   readonly canDraw: boolean;
+  /** Whether DOM focus is inside the map, so closing Draw may return focus to its button. */
+  readonly focusInside: () => boolean;
 }
 
 /** The layers' state as the handle's store holds it. */
@@ -56,6 +61,7 @@ export function wireInterface({
   bridge,
   sessions,
   canDraw,
+  focusInside,
 }: InterfaceWiringInputs): () => void {
   const { layers, draw } = sessions;
   const reader = createDataLayersReader(layers);
@@ -80,6 +86,16 @@ export function wireInterface({
         mode === "distance" ? "line" : "polygon",
         points.map(({ lat, lng }) => ({ lat, lng })),
       );
+    },
+    closeMeasurement: () => {
+      if (!canDraw) {
+        return;
+      }
+      if (focusInside()) {
+        controller.closeDraw();
+      } else {
+        controller.closeDrawQuietly();
+      }
     },
   });
   follow();

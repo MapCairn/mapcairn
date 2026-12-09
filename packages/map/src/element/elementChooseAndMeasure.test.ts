@@ -104,6 +104,33 @@ describe("showMeasurement on the element", () => {
     expect(() => element.showMeasurement("distance", LINE)).not.toThrow();
   });
 
+  it("has closeMeasurement before it has a map, and calling it then sends no error", () => {
+    const { element } = drawnElement("draw");
+    const errors = vi.fn();
+    element.addEventListener("mapcairn-error", errors);
+
+    expect(element.closeMeasurement).toBeTypeOf("function");
+    element.closeMeasurement?.();
+
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("closes Draw with closeMeasurement and drops the shape the page showed", async () => {
+    const { element } = drawnElement("draw");
+    expect(typeof element.closeMeasurement).toBe("function");
+    document.body.append(element);
+    await vi.waitFor(() => expect(element.map).toBeDefined());
+    await drawn(element.map as MapHandle);
+    element.showMeasurement("distance", LINE);
+    await vi.waitFor(() =>
+      expect(element.querySelector(READOUT)?.textContent).toMatch(/km/),
+    );
+
+    element.closeMeasurement?.();
+
+    await vi.waitFor(() => expect(element.querySelector(READOUT)).toBeNull());
+  });
+
   it("sends mapcairn-error, and does not throw, for a mode that is not one", async () => {
     const { element } = drawnElement("draw");
     document.body.append(element);

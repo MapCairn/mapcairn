@@ -82,6 +82,8 @@ export interface MapCairnMapElement extends HTMLElement {
     basemaps: readonly BasemapDefinition[] | undefined;
     readonly brand: HTMLElement;
     chooseBasemap(id: string): void;
+    // @beta
+    closeMeasurement?(): void;
     creditsLink: MapCairnOptions["creditsLink"];
     engineNotice: MapCairnOptions["engineNotice"];
     languages: readonly MountLanguage[] | undefined;
@@ -173,6 +175,8 @@ export interface MapDefaults {
 // @public
 export interface MapHandle {
     chooseBasemap(id: string): void;
+    // @beta
+    closeMeasurement?(): void;
     destroy(): void;
     getView(): ViewState;
     readonly layersState: MapStore<MapLayersState>;

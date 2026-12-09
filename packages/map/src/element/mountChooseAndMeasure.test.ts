@@ -340,3 +340,107 @@ describe("showMeasurement on the handle", () => {
     expect(element.querySelector(TOOLBAR)).toBeNull();
   });
 });
+
+describe("closeMeasurement on the handle", () => {
+  const LINE = [
+    { lat: 10, lng: 10 },
+    { lat: 10, lng: 11 },
+  ];
+
+  it("closes Draw and drops the unfinished shape the page showed", async () => {
+    const { element, handle } = await mounted();
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+
+    handle.closeMeasurement?.();
+
+    await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
+    expect(element.querySelector('[data-testid="draw-overlay"]')).toBeNull();
+  });
+
+  it("keeps a shape the person had finished", async () => {
+    const { element, handle } = await mounted();
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+    const done = await vi.waitFor(() => {
+      const found = element.querySelector<HTMLElement>(
+        '[data-testid="draw-done"]',
+      );
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    done.click();
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="draw-selected-group"]'),
+      ).not.toBeNull(),
+    );
+
+    handle.closeMeasurement?.();
+
+    await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
+    expect(
+      element.querySelector('[data-testid="draw-overlay"]'),
+    ).not.toBeNull();
+  });
+
+  it("is provided by every map", async () => {
+    const { handle } = await mounted();
+    expect(typeof handle.closeMeasurement).toBe("function");
+  });
+
+  const DRAW_BUTTON = '[data-focus-target="draw"]';
+  const LAYERS_BUTTON = '[data-focus-target="layers"]';
+
+  function buttonIn(element: HTMLElement, selector: string): HTMLElement {
+    const found = element.querySelector<HTMLElement>(selector);
+    expect(found).not.toBeNull();
+    return found as HTMLElement;
+  }
+
+  it("leaves another panel open when Draw is not the open tool", async () => {
+    const { element, handle } = await mounted({ tools: ["draw", "layers"] });
+    buttonIn(element, LAYERS_BUTTON).click();
+    await vi.waitFor(() =>
+      expect(
+        buttonIn(element, LAYERS_BUTTON).getAttribute("aria-expanded"),
+      ).toBe("true"),
+    );
+
+    handle.closeMeasurement?.();
+    await drawn(handle);
+
+    expect(buttonIn(element, LAYERS_BUTTON).getAttribute("aria-expanded")).toBe(
+      "true",
+    );
+  });
+
+  it("returns focus to the Draw button when focus was inside the map", async () => {
+    const { element, handle } = await mounted();
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+    await vi.waitFor(() =>
+      expect(element.contains(document.activeElement)).toBe(true),
+    );
+
+    handle.closeMeasurement?.();
+
+    await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
+    expect(document.activeElement).toBe(buttonIn(element, DRAW_BUTTON));
+  });
+
+  it("leaves focus on the page's own control when the page closes it from there", async () => {
+    const { element, handle } = await mounted();
+    const own = document.createElement("button");
+    document.body.append(own);
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+    own.focus();
+
+    handle.closeMeasurement?.();
+
+    await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
+    expect(document.activeElement).toBe(own);
+    own.remove();
+  });
+});
