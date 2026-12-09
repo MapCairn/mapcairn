@@ -55,7 +55,7 @@ Each command and its flags are explained in `docs/guides/repository-reference.md
 - In a git worktree, a plain install fails at the `prepare` script (lefthook cannot install there). Use `pnpm install --frozen-lockfile --ignore-scripts`. A worktree shares the main clone's git hooks, which run when they can find `lefthook` and otherwise pass with only a message, so run `pnpm run lint` yourself before you commit and `pnpm run typecheck` before you push.
 - When `PWD` differs from the physical path (`pwd -P`), run `export PWD=$(pwd -P)` before `pnpm run typecheck` or `git push`, in the main tree and in a worktree; `docs/guides/working-with-agents.md` has the cause.
 
-CI, and the checks a pull request needs before it merges (`build`, `e2e`, `SDK packages`, `Dependency review` and `TruffleHog (pull request)`), are listed in the guide ("Continuous integration").
+CI, and the checks a pull request needs before it merges (`build`, `e2e`, `SDK packages`, `Dependency review`, `TruffleHog (pull request)` and `MapLibre floor`), are listed in the guide ("Continuous integration").
 
 ### Browser tests
 
