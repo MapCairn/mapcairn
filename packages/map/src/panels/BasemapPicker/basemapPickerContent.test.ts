@@ -23,7 +23,7 @@ const PLAIN: BasemapDefinition = {
 };
 
 describe("basemapPickerContent", () => {
-  it("looks the group name, the unavailable note and the retry label up by their own keys", () => {
+  it("looks the group name and the unavailable note up by their own keys and the retry label up by the shared one", () => {
     const words = new FakeMessageCatalogue({
       overrides: {
         "panels.basemap.groupLabel": "group-word",
