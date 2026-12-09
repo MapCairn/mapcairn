@@ -103,27 +103,30 @@ describe("chromeSkeletonHtml", () => {
     ]);
   });
 
-  it("draws the Commands button last, only when the host offers it, and only when the copy has its label", () => {
-    const labelsOf = (options: object, copy = COPY) =>
-      barLabels(skeletonOf(chromeSkeletonHtml({ copy, ...options })));
-    expect(labelsOf({ commands: true })).toEqual([
-      "Layers",
-      "Settings",
-      "Commands",
-    ]);
-    expect(labelsOf({ directions: true, draw: true, commands: true })).toEqual([
-      "Layers",
-      "Directions",
-      "Draw",
-      "Settings",
-      "Commands",
-    ]);
+  it("draws the Commands button in the search pill, before Search, only when the host offers it and the copy has its label, and never in the bar", () => {
+    const pillLabels = (options: object, copy = COPY) =>
+      [
+        ...skeletonOf(
+          chromeSkeletonHtml({ copy, ...options }),
+        ).querySelectorAll('[data-skeleton="search"] button'),
+      ].map((button) => button.getAttribute("aria-label"));
+    expect(pillLabels({})).toEqual(["Search"]);
+    expect(pillLabels({ commands: true })).toEqual(["Commands", "Search"]);
     // An older host's copy has no label for it, and the skeleton draws no button without one.
     const older = { ...COPY, bar: { ...COPY.bar, commands: undefined } };
-    expect(labelsOf({ commands: true }, older)).toEqual(["Layers", "Settings"]);
-    expect(chromeSkeletonHtml({ copy: COPY, commands: false })).toBe(
-      chromeSkeletonHtml({ copy: COPY }),
-    );
+    expect(pillLabels({ commands: true }, older)).toEqual(["Search"]);
+    expect(
+      barLabels(
+        skeletonOf(
+          chromeSkeletonHtml({
+            copy: COPY,
+            directions: true,
+            draw: true,
+            commands: true,
+          }),
+        ),
+      ),
+    ).toEqual(["Layers", "Directions", "Draw", "Settings"]);
   });
 
   it("gives each bar button a visible label, which is its name, with no aria-label to differ from it", () => {
@@ -326,10 +329,10 @@ describe("chromeSkeletonHtml escaping", () => {
     const labels = [...skeleton.querySelectorAll("[aria-label]")].map(
       (element) => element.getAttribute("aria-label"),
     );
-    expect(labels).toHaveLength(7);
+    expect(labels).toHaveLength(8);
     expect(new Set(labels)).toEqual(new Set([PLANTED]));
     expect(new Set(barLabels(skeleton))).toEqual(new Set([PLANTED]));
-    expect(barLabels(skeleton)).toHaveLength(5);
+    expect(barLabels(skeleton)).toHaveLength(4);
   });
 });
 

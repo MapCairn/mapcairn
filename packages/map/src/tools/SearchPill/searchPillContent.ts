@@ -25,6 +25,8 @@ export interface SearchPillContent {
   readonly errors: SearchErrorWords;
   /** The text of the button that tries the search again. */
   readonly retry: string;
+  /** The name of the button that opens the command palette. */
+  readonly commands: string;
 }
 
 /**
@@ -48,5 +50,6 @@ export function searchPillContent(
     nothingMatched: t("tools.search.nothingMatched", {}),
     errors: searchErrorWords(messages),
     retry: t("tools.search.retry", {}),
+    commands: t("chrome.bar.commands", {}),
   };
 }

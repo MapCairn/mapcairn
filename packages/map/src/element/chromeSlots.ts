@@ -397,6 +397,17 @@ export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
 }
 
 /**
+ * The Commands button's shortcut and opener. The search pill draws the button
+ * when the map has search, and the bar draws it otherwise.
+ */
+function commandsOf(inputs: ChromeSlotInputs) {
+  return {
+    keyShortcuts: inputs.shortcut.keyShortcuts,
+    onOpen: inputs.onOpenCommands,
+  };
+}
+
+/**
  * The bar of tool buttons: the tools the map names that open a panel or turn a
  * tool on, in the bar's order. Undefined when it names none of them, so the
  * chrome draws no bar.
@@ -427,12 +438,10 @@ function barOf(inputs: ChromeSlotInputs): ToolBarProps | undefined {
         onToggle: controller.toggleSettings,
       }
     : undefined;
-  const commands = tools.has("commands")
-    ? {
-        keyShortcuts: inputs.shortcut.keyShortcuts,
-        onOpen: inputs.onOpenCommands,
-      }
-    : undefined;
+  const commands =
+    tools.has("commands") && !tools.has("search")
+      ? commandsOf(inputs)
+      : undefined;
   if (!layers && !directions && !draw && !settings && !commands) {
     return undefined;
   }
@@ -482,6 +491,7 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
           onRequestTaken: controller.searchTaken,
           onFocus: controller.searchFocused,
           onBlur: controller.searchBlurred,
+          commands: tools.has("commands") ? commandsOf(inputs) : undefined,
         }
       : undefined,
     bar: barOf(inputs),

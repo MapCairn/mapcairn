@@ -11,6 +11,7 @@ import { html, nothing, type PropertyDeclarations } from "lit";
 import type { SearchRequest } from "../../controller/searchRequest";
 import {
   CARET_RIGHT_ICON,
+  COMMAND_ICON,
   MAGNIFYING_GLASS_ICON,
   X_ICON,
 } from "../../lit/icons.generated";
@@ -36,6 +37,7 @@ import {
 import { listedOptions, nextActiveIndex } from "./searchCombobox";
 import { NO_SEARCH_ERROR_WORDS } from "./searchErrorWords";
 import type { SearchPillContent } from "./searchPillContent";
+import type { SearchPillCommands } from "./searchPillProps";
 import {
   createSearchSession,
   MIN_SEARCH_LENGTH,
@@ -131,6 +133,7 @@ export class SearchPillElement extends PrivateElement {
     content: { attribute: false },
     suggestionProvider: { attribute: false },
     request: { attribute: false },
+    commands: { attribute: false },
   };
 
   /** Every word of the pill. */
@@ -151,6 +154,8 @@ export class SearchPillElement extends PrivateElement {
    * on once: it takes focus, sets its text and submits, as Enter does.
    */
   declare request: SearchRequest | null;
+  /** The Commands button, or `undefined` for a pill that draws none. */
+  declare commands: SearchPillCommands | undefined;
   /** Called with the id of a request the box has taken. */
   onRequestTaken: ((id: number) => void) | undefined = undefined;
   /** Called with the place a person picked, or that a search found alone. */
@@ -202,9 +207,11 @@ export class SearchPillElement extends PrivateElement {
       nothingMatched: "",
       errors: NO_SEARCH_ERROR_WORDS,
       retry: "",
+      commands: "",
     };
     this.suggestionProvider = undefined;
     this.request = null;
+    this.commands = undefined;
   }
 
   /** The text box, once the pill has drawn it, else null. */
@@ -313,6 +320,7 @@ export class SearchPillElement extends PrivateElement {
                 onClick: () => this.#clear(),
               })
         }
+        ${this.#commandsButton()}
         ${iconButtonTemplate({
           label: content.submit,
           icon: MAGNIFYING_GLASS_ICON,
@@ -352,6 +360,28 @@ export class SearchPillElement extends PrivateElement {
         }
       </div>
     </div>`;
+  }
+
+  /**
+   * The Commands button. It takes focus before it opens the palette, which
+   * gives focus back to whatever was focused when it opened.
+   */
+  #commandsButton(): unknown {
+    const { commands, content } = this;
+    if (commands === undefined) {
+      return nothing;
+    }
+    return iconButtonTemplate({
+      label: content.commands,
+      icon: COMMAND_ICON,
+      hasPopup: "dialog",
+      keyShortcuts: commands.keyShortcuts,
+      testId: "location-search-commands",
+      onClick: (event) => {
+        (event.currentTarget as HTMLElement).focus();
+        commands.onOpen();
+      },
+    });
   }
 
   #optionTemplate(result: SearchResult, id: string, active: boolean): unknown {

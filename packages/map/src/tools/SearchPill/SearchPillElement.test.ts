@@ -14,6 +14,7 @@ import { definePrivateElements } from "../../lit/elements";
 import { mirroredInRtl } from "../../ui/Icon/Icon.css";
 import type { SearchPillElement } from "./SearchPillElement";
 import { searchPillContent } from "./searchPillContent";
+import type { SearchPillCommands } from "./searchPillProps";
 import { SUGGEST_DEBOUNCE_MS } from "./suggestionsSession";
 
 const tags = definePrivateElements();
@@ -54,6 +55,8 @@ interface MountOptions {
   /** A request already waiting when the pill is drawn for the first time. */
   readonly request?: { readonly id: number; readonly text: string };
   readonly onRequestTaken?: (id: number) => void;
+  /** The Commands button's opener and shortcut, when the pill is to offer it. */
+  readonly commands?: SearchPillCommands;
 }
 
 /** A pill made as `searchPillPart` makes it: every property handed over, then drawn. */
@@ -64,6 +67,7 @@ async function mountPill({
   onBlur,
   request,
   onRequestTaken,
+  commands,
 }: MountOptions = {}): Promise<Mounted> {
   const spoken: string[] = [];
   const onSelect = vi.fn<(result: SearchResult) => void>();
@@ -82,6 +86,7 @@ async function mountPill({
   element.onFocus = onFocus;
   element.onBlur = onBlur;
   element.onRequestTaken = onRequestTaken;
+  element.commands = commands;
   if (request !== undefined) {
     element.request = request;
   }
@@ -1643,6 +1648,74 @@ describe("the private search pill element", () => {
 
       expect(input().value).toBe("cap");
       expect(options()).toHaveLength(2);
+    });
+  });
+  describe("the Commands button", () => {
+    const given = () => ({ keyShortcuts: "Control+K", onOpen: vi.fn() });
+    const commandsButton = () =>
+      screen.queryByRole("button", { name: "Commands" });
+    const buttonNames = () =>
+      screen
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label"));
+
+    it("is not drawn when the host offers no palette", async () => {
+      await mountPill();
+
+      expect(commandsButton()).toBeNull();
+    });
+
+    it("sits between the Clear and Search buttons, and shows with the box empty", async () => {
+      const { element } = await mountPill({ commands: given() });
+      expect(buttonNames()).toEqual(["Commands", "Search"]);
+
+      await user(element).type("cap");
+
+      expect(buttonNames()).toEqual(["Clear search", "Commands", "Search"]);
+    });
+
+    it("says it opens a dialog and names its shortcut, and is neither expanded nor pressed", async () => {
+      await mountPill({ commands: given() });
+
+      const button = screen.getByRole("button", { name: "Commands" });
+      expect(button).toHaveAttribute("aria-haspopup", "dialog");
+      expect(button).toHaveAttribute("aria-keyshortcuts", "Control+K");
+      expect(button).not.toHaveAttribute("aria-expanded");
+      expect(button).not.toHaveAttribute("aria-pressed");
+    });
+
+    it("takes focus, then opens the palette, on a press, so the palette can give focus back", async () => {
+      const commands = given();
+      await mountPill({ commands });
+      const button = screen.getByRole("button", { name: "Commands" });
+      commands.onOpen.mockImplementation(() =>
+        expect(document.activeElement).toBe(button),
+      );
+
+      fireEvent.click(button);
+
+      expect(commands.onOpen).toHaveBeenCalledOnce();
+    });
+
+    it("leaves the typed text and the search alone", async () => {
+      const { element, services } = await mountPill({ commands: given() });
+      services.fakes.search.setDefaultResults([CAPE_TOWN, CAPRICORN]);
+      await user(element).search("cap");
+
+      fireEvent.click(screen.getByRole("button", { name: "Commands" }));
+      await settle(element);
+
+      expect(input().value).toBe("cap");
+      expect(options()).toHaveLength(2);
+    });
+
+    it("is drawn again, or removed, as the host changes it", async () => {
+      const { element } = await mountPill({ commands: given() });
+
+      element.commands = undefined;
+      await element.updateComplete;
+
+      expect(commandsButton()).toBeNull();
     });
   });
 });

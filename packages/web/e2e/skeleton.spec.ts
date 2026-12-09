@@ -109,8 +109,8 @@ const PAIRS: readonly Pair[] = [
   },
   {
     name: "Commands",
-    skeleton: (page) => barButton(page, "Commands"),
-    live: (page) => liveBarButton(page, "Commands"),
+    skeleton: (page) => button(page, "Commands"),
+    live: (page) => page.getByTestId("location-search-commands"),
   },
   {
     name: "zoom controls",

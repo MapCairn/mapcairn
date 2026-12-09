@@ -202,7 +202,7 @@ export class MapPage {
       name: m["chrome.bar.draw"],
       exact: true,
     });
-    this.commandsButton = this.toolBar.getByRole("button", {
+    this.commandsButton = this.searchLandmark.getByRole("button", {
       name: m["chrome.bar.commands"],
       exact: true,
     });

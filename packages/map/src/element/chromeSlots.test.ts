@@ -239,6 +239,37 @@ describe("chromeSlots, for what the controller says", () => {
     expect(chromeSlots(inputs()).bar?.commands).toBeUndefined();
   });
 
+  it("puts the Commands button in the search pill, not the bar, when the map has search", () => {
+    const onOpenCommands = vi.fn();
+    const slots = chromeSlots(
+      inputs({
+        tools: new Set(["search", "layers", "commands"]),
+        shortcut: paletteShortcutOf("apple"),
+        onOpenCommands,
+      }),
+    );
+
+    expect(slots.topStart?.commands).toEqual({
+      keyShortcuts: "Meta+K",
+      onOpen: onOpenCommands,
+    });
+    expect(slots.bar?.commands).toBeUndefined();
+    expect(slots.bar?.layers).toBeDefined();
+  });
+
+  it("draws no bar for a map whose only tools are search and commands", () => {
+    const slots = chromeSlots(
+      inputs({ tools: new Set(["search", "commands"]) }),
+    );
+
+    expect(slots.topStart?.commands).toBeDefined();
+    expect(slots.bar).toBeUndefined();
+  });
+
+  it("gives the search pill no Commands button unless the map names the tool", () => {
+    expect(chromeSlots(inputs()).topStart?.commands).toBeUndefined();
+  });
+
   it("says in the bar which panel or tool is open", () => {
     const slots = chromeSlots(
       inputs({

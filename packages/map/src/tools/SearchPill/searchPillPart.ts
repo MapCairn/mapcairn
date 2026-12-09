@@ -23,5 +23,6 @@ export const searchPillPart: LeafPart<"search", SearchPillPartProps> = {
     pill.request = props.request ?? null;
     pill.onFocus = props.onFocus;
     pill.onBlur = props.onBlur;
+    pill.commands = props.commands;
   },
 };
