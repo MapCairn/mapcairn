@@ -46,7 +46,7 @@ if (container) {
 
 ### What the build emits
 
-A production Vite 8.3.8 build of `examples/embed` wrote one HTML file, one stylesheet of its own themes that has no hash, and, under `assets`, four JavaScript files, one CSS file and six `.woff2` fonts, each with a hash in its name. The element fetches part of its interface as a separate file when it first draws, so serve every JavaScript file the build writes, not only the one the page names. A scratch build of an entry that imports MapLibre GL JS 6.18.0 and its worker with `?worker&url`, as the reference host's adapter does, added the worker as another `.js` file and no `.wasm`.
+A production Vite 8.3.8 build of `examples/embed` wrote one HTML file, one stylesheet of its own themes that has no hash, and, under `assets`, four JavaScript files, one CSS file and six `.woff2` fonts, each with a hash in its name. The element fetches part of its interface as a separate file when it first draws, so serve every JavaScript file the build writes, not only the one the page names. MapLibre GL JS ships its worker as a JavaScript module and has no `.wasm` file, so an entry that imports the worker with `?worker&url`, as the reference host's adapter does, adds the worker as one more `.js` file.
 
 Serve `.js`, `.css` and `.woff2`, and `.map` if you enable source maps. Glyphs, sprites and tiles come from the origins your basemaps and layers name, so they need no IIS settings of yours.
 
