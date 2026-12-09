@@ -42,6 +42,7 @@ const REQUIRED_JOBS = [
   "SDK packages",
   "Dependency review",
   "TruffleHog (pull request)",
+  "MapLibre floor",
 ];
 
 /**
