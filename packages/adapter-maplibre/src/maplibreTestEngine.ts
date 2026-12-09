@@ -883,6 +883,8 @@ export function simulateFeatureHits(
 export interface CanvasCall {
   readonly method: string;
   readonly args: readonly unknown[];
+  /** The context's `fillStyle` when the call was made, which is the colour `fillRect` or `fillText` drew with. */
+  readonly fillStyle: string;
 }
 
 /**
@@ -943,7 +945,7 @@ export const canvasStub = {
         "setLineDash",
       ]) {
         context[method] = (...args: unknown[]) => {
-          calls.push({ method, args });
+          calls.push({ method, args, fillStyle: String(context.fillStyle) });
         };
       }
       context.measureText = (text: string) => ({ width: text.length * 6 });

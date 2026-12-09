@@ -6,9 +6,18 @@ import type {
   MapPlacement,
   VisibleMap,
 } from "@mapcairn/core";
-import { MAX_IMAGE_SIDE_PX } from "@mapcairn/core";
+import {
+  computeScaleBar,
+  FakeMessageCatalogue,
+  MAX_IMAGE_SIDE_PX,
+  mapMetresPerPixel,
+} from "@mapcairn/core";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  IMAGE_SCALE_BAR_MAX_WIDTH_PX,
+  IMAGE_TITLE_SIZE_PX,
+} from "./imageDecorations";
 import {
   IMAGE_TILES_WAIT_MS,
   IMAGE_WAIT_MS,
@@ -250,6 +259,142 @@ describe("MapImageExporter", () => {
     expect(methods.lastIndexOf("stroke")).toBeLessThan(
       methods.indexOf("fillRect"),
     );
+  });
+
+  describe("title, scale bar and legend", () => {
+    const WORLD = { width: 1600, height: 1200 };
+    const messages = new FakeMessageCatalogue();
+    const SCALE_BAR = { units: "metric", messages } as const;
+    const calls = () => canvasStub.contexts[0]?.calls ?? [];
+    const texts = () => calls().filter((call) => call.method === "fillText");
+    const textAt = (text: string) =>
+      texts().find((call) => call.args[0] === text);
+    const yOf = (call: { args: readonly unknown[] } | undefined) =>
+      call?.args[2] as number;
+    const stripOf = () =>
+      calls().find(
+        (call) =>
+          call.method === "fillRect" &&
+          call.args[0] === 0 &&
+          call.args[3] !== 0,
+      );
+
+    /** What the bar says for the placement the tests use: the equator at zoom 2. */
+    const expectedBar = computeScaleBar({
+      metresPerPixel: mapMetresPerPixel("flat", 0, 0, 2),
+      maxWidthPx: IMAGE_SCALE_BAR_MAX_WIDTH_PX,
+      ...SCALE_BAR,
+    });
+
+    it("draws nothing extra when the options carry none of them", async () => {
+      const { exporter, host } = setup();
+      await exporter.toImage({
+        title: "  ",
+        legend: { title: "Key", entries: [] },
+      });
+      expect(methodsOf()).toEqual(["drawImage"]);
+      expect(host.placement).not.toHaveBeenCalled();
+    });
+
+    it("draws the title on a strip across the top edge, at the image's scale", async () => {
+      const { exporter } = setup();
+      await exporter.toImage({ title: "Table Mountain" });
+      const strip = calls().find((call) => call.method === "fillRect");
+      expect(strip?.args.slice(0, 3)).toEqual([0, 0, WORLD.width]);
+      expect(strip?.args[3]).toBeGreaterThan(0);
+      const title = textAt("Table Mountain");
+      expect(yOf(title)).toBeLessThan(strip?.args[3] as number);
+      expect(canvasStub.contexts[0]?.font).toContain(
+        `${IMAGE_TITLE_SIZE_PX * SCALE}px`,
+      );
+    });
+
+    it("shrinks a title that is wider than the image to fit it", async () => {
+      const { exporter } = setup();
+      await exporter.toImage({ title: "Long ".repeat(200) });
+      const size = Number.parseFloat(
+        /(\d+(?:\.\d+)?)px/.exec(canvasStub.contexts[0]?.font ?? "")?.[1] ?? "",
+      );
+      expect(size).toBeLessThan(IMAGE_TITLE_SIZE_PX * SCALE);
+    });
+
+    it("draws a scale bar of the view's own scale above the credit strip", async () => {
+      const { exporter, host } = setup();
+      await exporter.toImage({
+        scaleBar: SCALE_BAR,
+        attribution: "© Example contributors",
+      });
+      expect(host.placement).toHaveBeenCalledTimes(1);
+      const strip = stripOf();
+      const label = textAt(expectedBar.label);
+      expect(label).toBeDefined();
+      expect(yOf(label)).toBeLessThan(strip?.args[1] as number);
+      const bar = calls().find(
+        (call) =>
+          call.method === "fillRect" &&
+          call.args[2] === expectedBar.widthPx * SCALE,
+      );
+      expect(bar).toBeDefined();
+      expect(bar?.args[1] as number).toBeLessThan(strip?.args[1] as number);
+    });
+
+    it("draws no scale bar for a view that has no scale", async () => {
+      const { exporter, host } = setup();
+      host.placement = vi.fn(() => ({
+        ...PLACEMENT,
+        view: { center: { lat: 0, lng: 0 }, zoom: Number.NaN },
+      }));
+      await exporter.toImage({ scaleBar: SCALE_BAR });
+      expect(methodsOf()).toEqual(["drawImage"]);
+    });
+
+    it("draws a key of swatches and labels below the title, each swatch in its colour", async () => {
+      const { exporter } = setup();
+      await exporter.toImage({
+        title: "Quakes",
+        legend: {
+          title: "Magnitude",
+          entries: [
+            { label: "Under 4", colour: "#aabbcc" },
+            { label: "4 and over", colour: "#112233" },
+          ],
+        },
+      });
+      const titleBottom = calls().find((call) => call.method === "fillRect")
+        ?.args[3] as number;
+      const heading = textAt("Magnitude");
+      const first = textAt("Under 4");
+      const second = textAt("4 and over");
+      expect(yOf(heading)).toBeGreaterThan(titleBottom);
+      expect(yOf(first)).toBeGreaterThan(yOf(heading));
+      expect(yOf(second)).toBeGreaterThan(yOf(first));
+      const swatches = calls().filter(
+        (call) =>
+          call.method === "fillRect" &&
+          ["#aabbcc", "#112233"].includes(call.fillStyle),
+      );
+      expect(swatches.map((call) => call.fillStyle)).toEqual([
+        "#aabbcc",
+        "#112233",
+      ]);
+    });
+
+    it("shrinks a long key to fit between the title and the scale bar", async () => {
+      const { exporter } = setup();
+      const entries = Array.from({ length: 80 }, (_, index) => ({
+        label: `Entry ${index}`,
+        colour: "#445566",
+      }));
+      await exporter.toImage({
+        title: "Many",
+        scaleBar: SCALE_BAR,
+        legend: { entries },
+      });
+      const barLabel = textAt(expectedBar.label);
+      const last = textAt("Entry 79");
+      expect(last).toBeDefined();
+      expect(yOf(last)).toBeLessThan(yOf(barLabel));
+    });
   });
 
   it("turns a blocked or failed encode into export-failed", async () => {
@@ -530,6 +675,28 @@ describe("MapImageExporter", () => {
       });
       expect(methodsOf()).toContain("fillText");
       expect(canvasStub.contexts[0]?.font).toMatch(/^22px /);
+    });
+
+    it("draws the title, scale bar and key of a requested image, with the render map's placement", async () => {
+      const { exporter, host, render } = setupRender();
+      const messages = new FakeMessageCatalogue();
+      const bar = computeScaleBar({
+        metresPerPixel: mapMetresPerPixel("flat", 0, 0, 2),
+        maxWidthPx: IMAGE_SCALE_BAR_MAX_WIDTH_PX,
+        units: "imperial",
+        messages,
+      });
+      await exporter.toImage({
+        pixelRatio: 2,
+        title: "Title",
+        scaleBar: { units: "imperial", messages },
+        legend: { entries: [{ label: "One", colour: "#445566" }] },
+      });
+      expect(host.placement).toHaveBeenCalledWith(render.asMap());
+      const texts = (canvasStub.contexts[0]?.calls ?? [])
+        .filter((call) => call.method === "fillText")
+        .map((call) => call.args[0]);
+      expect(texts).toEqual(["Title", bar.label, "One"]);
     });
 
     it("draws a fractional size at the whole CSS pixels the engine sizes its canvas from", async () => {
