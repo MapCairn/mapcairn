@@ -50,5 +50,9 @@ jobs:
         run: pnpm --filter @mapcairn/adapter-maplibre add --save-dev --save-exact --ignore-scripts "maplibre-gl@$(node scripts/maplibreFloor.mjs)"
       - name: Check that the adapter resolves the floor
         run: node scripts/maplibreFloor.mjs --check
+      # The adapter's tests mock the engine, so the type-check against the
+      # floor's declarations is what shows an API the floor lacks.
+      - name: Type-check the adapter against the floor
+        run: pnpm --filter @mapcairn/adapter-maplibre run typecheck
       - name: Run the adapter's tests
         run: pnpm --filter @mapcairn/adapter-maplibre run test
