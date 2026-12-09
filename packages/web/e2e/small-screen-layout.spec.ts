@@ -20,6 +20,7 @@ test.use({ reducedMotion: "reduce", fastCredits: true });
 
 const SMALL_PHONE = { width: 320, height: 568 } as const;
 const TALL_PHONE = { width: 390, height: 844 } as const;
+const SHORT_PORTRAIT_PHONE = { width: 390, height: 520 } as const;
 const LANDSCAPE_PHONE = { width: 844, height: 390 } as const;
 const SOFT_KEYBOARD_PHONE = { width: 320, height: 290 } as const;
 const SHORT_DESKTOP = { width: 1280, height: 500 } as const;
@@ -523,6 +524,30 @@ test.describe("the Draw toolbar", () => {
       holds.clientHeight,
     );
     await expect(page.getByTestId("draw-toolbar-more")).toBeHidden();
+  });
+
+  test("shows every control and no cue on a short portrait phone at the default text size", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.setViewportSize(SHORT_PORTRAIT_PHONE);
+    await mapPage.goto();
+    await collapseCredits(mapPage);
+    await mapPage.startDrawing();
+    const holds = await sizeOf(page.getByTestId("draw-toolbar-scroll"));
+    expect(
+      holds.scrollHeight,
+      "the controls fit above the footer",
+    ).toBeLessThanOrEqual(holds.clientHeight);
+    await expect(page.getByTestId("draw-toolbar-more")).toBeHidden();
+    for (const control of [
+      mapPage.drawAddPoint,
+      mapPage.drawUndo,
+      mapPage.drawRedo,
+      mapPage.drawRemove,
+    ]) {
+      await expect(control).toBeInViewport({ ratio: 1 });
+    }
   });
 
   test("has no cue beside its footer on a landscape phone at 200% text", async ({
