@@ -500,7 +500,10 @@ export const AFRIKAANS: LanguagePack = {
     "tools.draw.cancelShape": "Kanselleer vorm",
     "tools.draw.deleteShape": "Vee vorm uit",
     "tools.draw.undo": "Ontdoen",
+    "tools.draw.nothingToUndo": "Niks om te ontdoen nie",
     "tools.draw.redo": "Herdoen",
+    "tools.draw.nothingToRedo": "Niks om te herdoen nie",
+    "tools.draw.selectShapeFirst": "Kies eers 'n vorm",
     "tools.draw.shapesAndExport": "Vorms en uitvoer",
     "tools.draw.finish": "Voltooi",
     "tools.draw.selectedHint":

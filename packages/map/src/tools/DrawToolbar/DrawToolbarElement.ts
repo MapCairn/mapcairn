@@ -49,6 +49,13 @@ const RADIUS_STEP = 1.1;
 const SCROLLER_TEST_ID = "draw-toolbar-scroll";
 
 /** Gives each toolbar its own id for the reason its point buttons do nothing. */
+/** Why one button of the actions row does nothing: its state, the id its description points to and the hidden line. */
+interface ActionReason {
+  readonly disabled: boolean;
+  readonly id: string | undefined;
+  readonly text: unknown;
+}
+
 let reasonCount = 0;
 
 /** What the Shapes button is called in the focus registry. */
@@ -181,9 +188,12 @@ export class DrawToolbarElement extends PrivateElement {
       movePointLabel: "",
       shapesLabel: "",
       undo: "",
+      nothingToUndo: "",
       redo: "",
+      nothingToRedo: "",
       cancelShape: "",
       deleteShape: "",
+      selectShapeFirst: "",
       shapesAndExport: "",
       finish: "",
       done: "",
@@ -307,6 +317,21 @@ export class DrawToolbarElement extends PrivateElement {
 
   #actions(): unknown {
     const { content, drawing } = this;
+    const undoReason = this.#actionReason(
+      "undo",
+      !this.canUndo,
+      content.nothingToUndo,
+    );
+    const redoReason = this.#actionReason(
+      "redo",
+      !this.canRedo,
+      content.nothingToRedo,
+    );
+    const removeReason = this.#actionReason(
+      "remove",
+      !drawing && !this.selected,
+      content.selectShapeFirst,
+    );
     return html`${buttonTemplate({
       variant: "secondary",
       label: this.vertexSelected
@@ -321,7 +346,8 @@ export class DrawToolbarElement extends PrivateElement {
       label: content.undo,
       icon: ARROW_U_UP_LEFT_ICON,
       mirrorInRtl: true,
-      disabled: !this.canUndo,
+      disabled: undoReason.disabled,
+      describedBy: undoReason.id,
       testId: "draw-undo",
       onClick: () => this.undo?.(),
     })}${iconButtonTemplate({
@@ -330,7 +356,8 @@ export class DrawToolbarElement extends PrivateElement {
       size: "control",
       className: styles.iconTarget,
       mirrorInRtl: true,
-      disabled: !this.canRedo,
+      disabled: redoReason.disabled,
+      describedBy: redoReason.id,
       testId: "draw-redo",
       onClick: () => this.redo?.(),
     })}${iconButtonTemplate({
@@ -338,10 +365,28 @@ export class DrawToolbarElement extends PrivateElement {
       icon: drawing ? X_ICON : TRASH_ICON,
       size: "control",
       className: styles.iconTarget,
-      disabled: !drawing && !this.selected,
+      disabled: removeReason.disabled,
+      describedBy: removeReason.id,
       testId: "draw-remove",
       onClick: () => (drawing ? this.cancel?.() : this.deleteSelected?.()),
-    })}`;
+    })}${undoReason.text}${redoReason.text}${removeReason.text}`;
+  }
+
+  /**
+   * Why a button of the row does nothing, as a hidden line its description
+   * points to. Drawn only while the button is disabled, so a button that can
+   * act has no description.
+   */
+  #actionReason(name: string, disabled: boolean, reason: string): ActionReason {
+    if (!disabled) {
+      return { disabled, id: undefined, text: nothing };
+    }
+    const id = `${this.#reasonId}-${name}`;
+    return {
+      disabled,
+      id,
+      text: html`<span class=${visuallyHidden} id=${id}>${reason}</span>`,
+    };
   }
 
   /** The button that opens the list of shapes, at the end of the readout's row. */

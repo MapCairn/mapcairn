@@ -401,6 +401,34 @@ describe("the private draw toolbar element", () => {
       expect(deleteSelected).toHaveBeenCalledTimes(1);
     });
 
+    it("says why Undo, Redo and Delete shape do nothing, in a description that goes when they can act", async () => {
+      const element = await mountToolbar();
+      const reasonOf = (testId: string) => {
+        const id = screen.getByTestId(testId).getAttribute("aria-describedby");
+        return id === null ? null : document.getElementById(id)?.textContent;
+      };
+      expect(reasonOf("draw-undo")).toBe("Nothing to undo");
+      expect(reasonOf("draw-redo")).toBe("Nothing to redo");
+      expect(reasonOf("draw-remove")).toBe("Select a shape first");
+
+      element.canUndo = true;
+      element.canRedo = true;
+      element.selected = true;
+      await settled(element);
+      for (const testId of ["draw-undo", "draw-redo", "draw-remove"]) {
+        expect(
+          screen.getByTestId(testId).hasAttribute("aria-describedby"),
+        ).toBe(false);
+      }
+
+      element.selected = false;
+      element.drawing = true;
+      await settled(element);
+      expect(
+        screen.getByTestId("draw-remove").hasAttribute("aria-describedby"),
+      ).toBe(false);
+    });
+
     it("draws a cross while a shape is being drawn and a bin otherwise", async () => {
       const element = await mountToolbar();
       const icon = () =>
