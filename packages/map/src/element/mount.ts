@@ -21,6 +21,7 @@ import { createAdapterTap } from "./adapterTap";
 import { closeOnEscape } from "./closeOnEscape";
 import { keepContainerLanguage } from "./containerLanguage";
 import type { MapDefaults } from "./defaults";
+import { createHostOverlays } from "./hostOverlays";
 import { createInterfaceBridge } from "./interfaceBridge";
 import { READ_LANGUAGE, wireInterface } from "./interfaceWiring";
 import { buildLayers } from "./layers";
@@ -39,6 +40,7 @@ import {
   assertTheme,
   validateOptions,
 } from "./validate";
+import { assertLayerId, validateOverlay } from "./validateOverlay";
 
 /** The attribute that marks an element that holds a map, and says whether the map has a label. */
 const MARKER = "data-mapcairn";
@@ -293,6 +295,7 @@ export function mountMapCairn(
     }
   };
   const { map, stopEscape, stopLanguage, stopTheme } = drawOrLetGo();
+  const overlays = createHostOverlays(tap);
   let destroyed = false;
   /** Runs `move` on the engine's adapter now, or once the map has drawn; never when it cannot. */
   const whenDrawn = (move: (adapter: MapAdapter) => void) => {
@@ -364,6 +367,27 @@ export function mountMapCairn(
       assertLayerEnabled(enabled);
       bridge.setLayerEnabled(id, enabled);
     },
+    refreshLayer: (id) => {
+      assertLayerId(id);
+      if (destroyed) {
+        return;
+      }
+      bridge.refreshLayer(id);
+    },
+    setOverlay: (id, overlay) => {
+      const geometries = validateOverlay(id, overlay);
+      if (destroyed) {
+        return;
+      }
+      overlays.set(id, geometries);
+    },
+    clearOverlay: (id) => {
+      assertLayerId(id);
+      if (destroyed) {
+        return;
+      }
+      overlays.clear(id);
+    },
     registerCommands: (source) => {
       if (destroyed) {
         return () => {};
@@ -390,6 +414,7 @@ export function mountMapCairn(
         return;
       }
       destroyed = true;
+      overlays.release();
       stopEscape();
       map.destroy();
       stopTheme();

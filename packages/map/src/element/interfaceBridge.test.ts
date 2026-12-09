@@ -14,6 +14,7 @@ function actions() {
     setLayerEnabled: vi.fn(),
     showMeasurement: vi.fn(),
     closeMeasurement: vi.fn(),
+    refreshLayer: vi.fn(),
   };
 }
 
@@ -26,6 +27,7 @@ describe("the interface bridge", () => {
     bridge.setLayerEnabled("a", true);
     bridge.showMeasurement("distance", POINTS);
     bridge.closeMeasurement();
+    bridge.refreshLayer("a");
     expect(bridge.layers.getState()).toBe(NO_LAYERS);
   });
 
@@ -37,7 +39,9 @@ describe("the interface bridge", () => {
     bridge.setLayerEnabled("a", true);
     bridge.showMeasurement("area", POINTS);
     bridge.closeMeasurement();
+    bridge.refreshLayer("a");
     expect(lent.closeMeasurement).toHaveBeenCalledOnce();
+    expect(lent.refreshLayer).toHaveBeenCalledWith("a");
     expect(bridge.layers.getState()).toBe(ONE);
     expect(lent.setLayerEnabled).toHaveBeenCalledWith("a", true);
     expect(lent.showMeasurement).toHaveBeenCalledWith("area", POINTS);
@@ -53,6 +57,8 @@ describe("the interface bridge", () => {
     bridge.setLayerEnabled("a", true);
     bridge.showMeasurement("distance", POINTS);
     bridge.closeMeasurement();
+    bridge.refreshLayer("a");
+    expect(lent.refreshLayer).not.toHaveBeenCalled();
     expect(lent.closeMeasurement).not.toHaveBeenCalled();
     expect(lent.setLayerEnabled).not.toHaveBeenCalled();
     expect(lent.showMeasurement).not.toHaveBeenCalled();

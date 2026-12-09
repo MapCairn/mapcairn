@@ -108,6 +108,35 @@ describe("FakeMapAdapter", () => {
       expect(adapter.refreshedLayers()).toEqual(["other", "imagery", "other"]);
     });
 
+    it("records a heatmap of vector tiles, and not a heatmap of given points", () => {
+      const adapter = new FakeMapAdapter();
+      const style = {
+        ramp: ["#fee8c8", "#e34a33"],
+        radius: 20,
+        intensity: 1,
+        opacity: 0.8,
+      };
+      adapter.setHeatmapLayer("points", {
+        source: { kind: "points", points: [] },
+        style,
+      });
+      adapter.setHeatmapLayer("tiles", {
+        source: {
+          kind: "vector",
+          source: {
+            tiles: "https://v.test/{z}/{x}/{y}.pbf",
+            minzoom: 0,
+            maxzoom: 9,
+          },
+          sourceLayer: "points",
+        },
+        style,
+      });
+      adapter.refreshLayer("points");
+      adapter.refreshLayer("tiles");
+      expect(adapter.refreshedLayers()).toEqual(["tiles"]);
+    });
+
     it("records nothing for an id that is not drawn, a layer with no tiles or a removed layer", () => {
       const adapter = new FakeMapAdapter();
       adapter.setFeatureLayer("quakes", []);

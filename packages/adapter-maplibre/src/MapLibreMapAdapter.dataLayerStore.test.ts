@@ -309,6 +309,35 @@ describe("MapLibreMapAdapter data layer store", () => {
       );
     });
 
+    it("refreshes a heatmap of vector tiles, and ignores a heatmap of given points", async () => {
+      const { adapter, map, log } = await mountedWithLog();
+      map.fire("style.load");
+      adapter.setHeatmapLayer("density", {
+        source: {
+          kind: "vector",
+          source: {
+            tiles: "https://h.test/{z}/{x}/{y}.pbf",
+            minzoom: 0,
+            maxzoom: 9,
+          },
+          sourceLayer: "points",
+        },
+        style: HEAT_STYLE,
+      });
+      adapter.setHeatmapLayer("dots", {
+        source: { kind: "points", points: [] },
+        style: HEAT_STYLE,
+      });
+      log.length = 0;
+      adapter.refreshLayer("dots");
+      expect(log).toEqual([]);
+      adapter.refreshLayer("density");
+      expect(log).toContain("addSource mapcairn:density");
+      expect(transformOf(map)("https://h.test/3/2/5.pbf", "Tile").cache).toBe(
+        "no-cache",
+      );
+    });
+
     it("changes nothing for an id that is not drawn or a layer that has no tiles", async () => {
       const { adapter, map, log } = await mountedWithLog();
       map.fire("style.load");

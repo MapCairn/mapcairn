@@ -526,10 +526,14 @@ export class FakeMapAdapter implements MapAdapter {
     this.#dataLayers.set(id, { kind: "heatmap", heatmap });
   }
 
-  /** Records the refresh of a drawn tile or vector layer. Anything else is ignored, as the engine ignores it. */
+  /** Records the refresh of a drawn tile layer, vector layer or heatmap of vector tiles. Anything else is ignored, as the engine ignores it. */
   refreshLayer(id: string): void {
-    const kind = this.#dataLayers.get(id)?.kind;
-    if (kind === "tiles" || kind === "vector") {
+    const layer = this.#dataLayers.get(id);
+    if (
+      layer?.kind === "tiles" ||
+      layer?.kind === "vector" ||
+      (layer?.kind === "heatmap" && layer.heatmap.source.kind === "vector")
+    ) {
       this.#refreshed.push(id);
     }
   }

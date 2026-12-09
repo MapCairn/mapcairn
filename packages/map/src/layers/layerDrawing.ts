@@ -42,6 +42,8 @@ export interface Drawn {
   readonly features?: readonly LayerFeature[];
   readonly tiles?: string;
   readonly opacity?: number;
+  /** The page's refresh count of a tile or vector tile layer when it was last handed over. */
+  readonly refreshes?: number;
   /** The control values a heatmap or vector layer was drawn with. */
   readonly controls?: DataLayerState["controls"];
   /**
@@ -63,6 +65,25 @@ export interface DrawContext {
   readonly formatters: FormatterRegistry;
   /** The message catalogue, for the figures in a polygon or line layer's labels. */
   readonly catalogue: MessageCatalogue;
+  /** How many times the page has refreshed each layer: a tile layer with a higher count than it was drawn for has its tiles requested again. */
+  readonly refreshes: Readonly<Record<string, number>>;
+}
+
+/**
+ * Asks the adapter to request again the tiles of the layer drawn under `id`
+ * when the page has refreshed it since it was last handed over. A layer
+ * drawn for the first time starts with fresh requests anyway, and an adapter
+ * without `refreshLayer` redraws nothing.
+ */
+function refreshTiles(
+  adapter: MapAdapter,
+  id: string,
+  before: Drawn | undefined,
+  refreshes: number,
+): void {
+  if (before !== undefined && before.refreshes !== refreshes) {
+    adapter.refreshLayer?.(id);
+  }
 }
 
 /**
@@ -88,10 +109,11 @@ function draw(
   adapter: MapAdapter,
   layer: DataLayerState,
   previous: DrawnLayers,
-  { now: clock, formatters, catalogue }: DrawContext,
+  { now: clock, formatters, catalogue, refreshes: refreshed }: DrawContext,
 ): [string, Drawn][] {
   const { definition } = layer;
   const now = clock();
+  const refreshes = refreshed[definition.id] ?? 0;
   const own = previous.get(definition.id);
   const replaced = own?.definition !== definition;
   if (isHeatmapLayer(definition)) {
@@ -122,6 +144,7 @@ function draw(
         toMapVector(definition, layer.controls, now),
       );
     }
+    refreshTiles(adapter, definition.id, own, refreshes);
     const heatmaps = toVectorHeatmaps(definition, layer.controls, now);
     let index = 0;
     const drawnHeatmaps = definition.sourceLayers.flatMap(
@@ -140,11 +163,12 @@ function draw(
         ) {
           adapter.setHeatmapLayer(id, heatmap);
         }
-        return [[id, { definition, controls: layer.controls }]];
+        refreshTiles(adapter, id, before, refreshes);
+        return [[id, { definition, controls: layer.controls, refreshes }]];
       },
     );
     return [
-      [definition.id, { definition, controls: layer.controls }],
+      [definition.id, { definition, controls: layer.controls, refreshes }],
       ...drawnHeatmaps,
     ];
   }
@@ -196,7 +220,8 @@ function draw(
       opacity,
     });
   }
-  return [[definition.id, { definition, tiles, opacity }]];
+  refreshTiles(adapter, definition.id, own, refreshes);
+  return [[definition.id, { definition, tiles, opacity, refreshes }]];
 }
 
 /**

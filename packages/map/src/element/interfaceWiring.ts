@@ -77,6 +77,7 @@ export function wireInterface({
   };
   const disconnect = bridge.connect({
     setLayerEnabled: layers.setEnabled,
+    refreshLayer: layers.refresh,
     showMeasurement: (mode, points) => {
       if (!canDraw) {
         return;

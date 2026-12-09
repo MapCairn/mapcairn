@@ -127,6 +127,15 @@ export function toPropertyBag(properties: unknown): Record<string, unknown> {
   return bag;
 }
 
+/** Whether a layer's source is tiles the engine requests: a tile layer, a vector tile layer or a heatmap of vector tiles. */
+function requestsTiles(layer: DataLayer): boolean {
+  return (
+    layer.kind === "tiles" ||
+    layer.kind === "vector" ||
+    (layer.kind === "heatmap" && layer.heatmap.source.kind === "vector")
+  );
+}
+
 function sameBounds(
   a: MapTileOverlay["bounds"],
   b: MapTileOverlay["bounds"],
@@ -164,7 +173,7 @@ export class DataLayerStore {
 
   /** Keeps a layer and draws it afresh when the style is ready. */
   set(id: string, layer: DataLayer): void {
-    if (layer.kind !== "vector") {
+    if (!requestsTiles(layer)) {
       this.revalidating.delete(id);
     }
     this.host.changed();
@@ -211,8 +220,8 @@ export class DataLayerStore {
    * only marked, and is drawn that way.
    */
   refresh(id: string): void {
-    const kind = this.layers.get(id)?.kind;
-    if (kind !== "tiles" && kind !== "vector") {
+    const layer = this.layers.get(id);
+    if (!layer || !requestsTiles(layer)) {
       return;
     }
     this.revalidating.add(id);

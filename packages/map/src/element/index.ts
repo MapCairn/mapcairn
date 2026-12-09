@@ -25,6 +25,7 @@ export type {
   MapCairnOptions,
   MapHandle,
   MapHandleEvents,
+  MapOverlay,
   MapUpdate,
   MountAbout,
   MountEngineNotice,

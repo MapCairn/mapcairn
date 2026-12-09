@@ -4,6 +4,7 @@ import type {
   BasemapDefinition,
   LatLng,
   LayerDefinition,
+  LayerGeometry,
   MapEngineError,
   MapFeatureTap,
   MessageKey,
@@ -206,6 +207,17 @@ export interface SetViewOptions {
   readonly animate?: boolean;
 }
 
+/**
+ * The shapes of a temporary overlay (see {@link MapHandle.setOverlay}): GeoJSON
+ * lines and polygons. The map draws them in its own look.
+ *
+ * @beta Added with `MapHandle.setOverlay`.
+ */
+export interface MapOverlay {
+  /** The shapes to draw: `LineString`, `MultiLineString`, `Polygon` and `MultiPolygon` geometries, longitude first. */
+  readonly geometries: readonly LayerGeometry[];
+}
+
 /** What {@link MapHandle.update} can change after the map is mounted. */
 export interface MapUpdate {
   /** The id of a basemap in the catalogue. */
@@ -326,6 +338,57 @@ export interface MapHandle {
    * @throws MountMapError when `enabled` is not `true` or `false`.
    */
   setLayerEnabled(id: string, enabled: boolean): void;
+  /**
+   * Loads one layer again, for a page that changed its data: a feed or query
+   * layer that is on asks its source again, for fresh data and not a kept
+   * answer, and keeps what it shows until the answer comes; a tile layer or a
+   * vector tile layer that is on has its tiles dropped and requested again,
+   * with the browser asked to revalidate its own copies (how a page that draws
+   * a layer on its server shows an edit it just saved). Failures and the layer's
+   * status are as for any load, and only that layer's requests are sent. A
+   * layer that is off loads fresh when it is turned on. An id the map does not
+   * offer is ignored, as is a call before the interface has drawn and after
+   * `destroy()`.
+   *
+   * @beta Added after the stable handle, with `setOverlay`: what a page does
+   * after saving a change on its server (#1507) is still open. It is optional
+   * in the type so a host that implements the interface keeps compiling, and
+   * the map always provides it.
+   * @throws MountMapError when `id` is not text.
+   */
+  refreshLayer?(id: string): void;
+  /**
+   * Draws shapes of the page's own on the map, in an overlay named `id`, in
+   * place of an overlay of that name. It is a temporary drawing for the page:
+   * it changes no data layer, is not in the layers' state, the shared link or
+   * the shapes the person draws, takes no tap and no space in the credits or
+   * the key, and goes when `clearOverlay` clears it or the map is destroyed or
+   * drawn again. The map gives it its look, one in the data palette with a
+   * dashed outline, so it keeps a mark beside its colour; the page chooses
+   * none. It stays through a basemap change and a switch between flat and
+   * globe, and is drawn above the data layers' imagery and below their points.
+   * An overlay set before the engine is drawing appears once it is. The shapes
+   * are copied. It does nothing after `destroy()`.
+   *
+   * @throws MountMapError when `id` is not text, or `overlay.geometries` is not
+   * a list of GeoJSON `LineString`, `MultiLineString`, `Polygon` and
+   * `MultiPolygon` shapes with positions in range, at most as many shapes and
+   * positions as a file the Draw tool imports may hold.
+   *
+   * @beta Added with `refreshLayer`; what an overlay can say (a colour, a
+   * label, a tap) is still open.
+   */
+  setOverlay?(id: string, overlay: MapOverlay): void;
+  /**
+   * Removes the overlay named `id`, and nothing else: no data layer and no
+   * other overlay. An id that was not set is ignored, and so is a call after
+   * `destroy()`.
+   *
+   * @throws MountMapError when `id` is not text.
+   *
+   * @beta Added with `setOverlay`.
+   */
+  clearOverlay?(id: string): void;
   /**
    * Adds commands to the command palette, which `openPalette()` shows. The
    * source is a function the palette calls each time it opens and again just

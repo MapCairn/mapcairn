@@ -21,6 +21,8 @@ export interface InterfaceActions {
   ) => void;
   /** Closes Draw as Done does, dropping a shape that was not finished. */
   readonly closeMeasurement: () => void;
+  /** Loads a layer again, or has its tiles requested again. An id the map does not offer is ignored. */
+  readonly refreshLayer: (id: string) => void;
 }
 
 /**
@@ -41,6 +43,7 @@ export interface InterfaceBridge {
   readonly setLayerEnabled: InterfaceActions["setLayerEnabled"];
   readonly showMeasurement: InterfaceActions["showMeasurement"];
   readonly closeMeasurement: InterfaceActions["closeMeasurement"];
+  readonly refreshLayer: InterfaceActions["refreshLayer"];
   /** Forgets the layers and the actions. Safe to call again. */
   readonly release: () => void;
 }
@@ -71,6 +74,7 @@ export function createInterfaceBridge(): InterfaceBridge {
     setLayerEnabled: (id, enabled) => actions?.setLayerEnabled(id, enabled),
     showMeasurement: (mode, points) => actions?.showMeasurement(mode, points),
     closeMeasurement: () => actions?.closeMeasurement(),
+    refreshLayer: (id) => actions?.refreshLayer(id),
     release,
   };
 }
