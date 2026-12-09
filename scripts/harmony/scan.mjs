@@ -18,6 +18,9 @@ export const REPO_ROOT = path.resolve(HERE, "..", "..");
 
 const SKIP_DIRS = new Set([
   "node_modules",
+  // What the .NET build writes in examples/blazor.
+  "bin",
+  "obj",
   "build",
   "dist",
   "coverage",
@@ -30,8 +33,11 @@ const SKIP_DIRS = new Set([
   "paraglide",
 ]);
 
-/** Paths left out whatever their folder's name: the SDK's own built files, copied beside the plain page. */
-const SKIP_PATHS = new Set(["examples/browser/mapcairn"]);
+/** Paths left out whatever their folder's name: the SDK's own built files, copied beside the plain page and into the .NET app. */
+const SKIP_PATHS = new Set([
+  "examples/browser/mapcairn",
+  "examples/blazor/MapCairnBlazor/wwwroot/mapcairn",
+]);
 
 /**
  * Every file the scanner reads: scripts, styles and html under `packages`,

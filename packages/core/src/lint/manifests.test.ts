@@ -209,6 +209,7 @@ const INTERNAL_CONSUMERS = [
   "examples/embed",
   "examples/headless",
   "examples/browser",
+  "examples/blazor",
 ] as const;
 
 interface Manifest {

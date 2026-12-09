@@ -1,0 +1,25 @@
+﻿@* SPDX-License-Identifier: Apache-2.0 *@
+@* Copyright MapCairn contributors *@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <ImportMap />
+    <title>MapCairn in Blazor</title>
+    <link rel="stylesheet" href="@Assets["mapcairn/browser.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <script type="module" src="@Assets["mapcairn/browser-element.js"]"></script>
+    <script type="module" src="@Assets["static-options.js"]"></script>
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>

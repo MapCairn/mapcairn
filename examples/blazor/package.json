@@ -1,0 +1,14 @@
+{
+  "name": "@mapcairn/example-blazor",
+  "version": "1.0.0",
+  "description": "A Blazor Web App (.NET 10) that draws a map with the mapcairn-map element, from the files of @mapcairn/sdk/browser",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "files": "pnpm --dir ../.. run build:sdk && node copyFiles.mjs"
+  },
+  "dependencies": {
+    "@mapcairn/sdk": "0.4.0"
+  }
+}

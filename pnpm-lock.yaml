@@ -248,6 +248,12 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
 
+  examples/blazor:
+    dependencies:
+      '@mapcairn/sdk':
+        specifier: 0.4.0
+        version: link:../../packages/sdk
+
   examples/browser:
     dependencies:
       '@mapcairn/sdk':

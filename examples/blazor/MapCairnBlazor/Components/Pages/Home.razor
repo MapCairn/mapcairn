@@ -1,0 +1,13 @@
+﻿@* SPDX-License-Identifier: Apache-2.0 *@
+@* Copyright MapCairn contributors *@
+@page "/"
+
+<PageTitle>Static server rendering</PageTitle>
+
+<h1>Static server rendering</h1>
+<p>
+    The server writes an empty <code>mapcairn-map</code> element with attributes, and the browser draws the map.
+    No Blazor circuit and no WebAssembly runtime is involved in this page.
+</p>
+
+<mapcairn-map label="Static map" latitude="-33.92" longitude="18.42" zoom="11" tools="draw settings"></mapcairn-map>

@@ -180,6 +180,7 @@ function adopterPages(): string[] {
   const readmes = [
     "README.md",
     "examples/browser/README.md",
+    "examples/blazor/README.md",
     ...(SDK_PACKAGES as readonly string[]).map(
       (name) => `packages/${name}/README.md`,
     ),

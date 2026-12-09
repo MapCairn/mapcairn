@@ -9,7 +9,7 @@ description: Serve a MapCairn build, or a page that hosts the SDK, from IIS with
 
 Put a MapCairn map in a page that IIS serves, with no Node on the server, including a page the server renders for each request, such as a Razor page. The policy a page needs is in [Content Security Policy](content-security-policy.md), and the app side of embedding is in [Extending MapCairn](extending.md#embed-the-sdk-in-an-app-of-your-own).
 
-**What was checked.** This guide was written on a machine with no Windows, IIS or ASP.NET. Every IIS and ASP.NET claim was checked against the Microsoft Learn page linked beside it, and none was run, so the `web.config` and Razor samples have not been loaded by a server. The build claims were checked by running the build. A claim without a link and without a file named beside it is a recommendation, not a finding. "What was not tested" at the end lists the open points.
+**What was checked.** This guide was written on a machine with no Windows, IIS or ASP.NET. Every IIS and ASP.NET claim was checked against the Microsoft Learn page linked beside it, and none was run, so the `web.config` and Razor samples have not been loaded by a server. The one run of ASP.NET Core, under Kestrel and not IIS, is in [Use the map from Blazor](blazor.md). The build claims were checked by running the build. A claim without a link and without a file named beside it is a recommendation, not a finding. "What was not tested" at the end lists the open points.
 
 ## What exists today
 
@@ -214,7 +214,7 @@ MapLibre needs WebGL. When it is missing, an adapter rejects with a `MapEngineEr
 
 ## What was not tested
 
-- Nothing ran on IIS, IIS Express, ASP.NET Core or classic ASP.NET. The `web.config` and Razor samples, the section lock behaviour, the effect of `cacheControlCustom` and the response headers were not observed.
+- Nothing ran on IIS, IIS Express or classic ASP.NET. ASP.NET Core ran under Kestrel only, in [Use the map from Blazor](blazor.md), which serves the browser route's files with `MapStaticAssets`. The `web.config` and Razor samples, the section lock behaviour, the effect of `cacheControlCustom` and the response headers were not observed.
 - No page on IIS loaded the real map, a layer endpoint or the policy, and the browser route's files were not served from IIS or placed in a Razor page.
 - Mounting in a server-rendered view is not covered: keeping the container outside any region a partial postback replaces, and destroying the map when the page unloads.
 - Range requests for a single-file tile archive ([#192](https://github.com/MapCairn/mapcairn/issues/192)), which the issue asks this guide to cover. [#221](https://github.com/MapCairn/mapcairn/issues/221) stays open for this and for the server trial.
