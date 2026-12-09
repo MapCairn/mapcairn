@@ -46,6 +46,14 @@ interface FetchedJson {
   readonly cacheControl: string | null;
 }
 
+/** How one feed or detail answer is asked for. */
+interface GetOptions {
+  /** A floor under the provider's `max-age`, in seconds. */
+  readonly minimumSeconds?: number;
+  /** Skips what is kept and what is in flight for the URL. */
+  readonly fresh?: boolean;
+}
+
 /** Options for {@link FetchLayerSource}. */
 export interface FetchLayerSourceOptions {
   /**
@@ -76,7 +84,9 @@ export interface FetchLayerSourceOptions {
  *   one is refused as `invalid`. Feed responses are kept
  *   in a {@link SharedResponseCache} for their `Cache-Control` `max-age`, and
  *   a request in flight is shared, so several layers split from one feed cost
- *   one request. A detail URL comes from the provider's data, so it is
+ *   one request. A load with `fresh` (a refresh of the layer) forgets what is
+ *   kept for its URLs and any request in flight for them, and asks the
+ *   browser to revalidate. A detail URL comes from the provider's data, so it is
  *   requested only when it is `https` on an origin the definition declares.
  *
  *   `identify` never uses that cache: a tap's URL is different every time, so
@@ -101,7 +111,7 @@ export class FetchLayerSource implements LayerSource {
   }
 
   async load(request: LayerLoadRequest): Promise<readonly LayerFeature[]> {
-    const { definition, controls, now, signal, area } = request;
+    const { definition, controls, now, signal, area, fresh } = request;
     const cacheSeconds =
       loadsFeatures(definition) && definition.source.kind === "feed"
         ? (definition.source.cacheSeconds ?? 0)
@@ -109,7 +119,7 @@ export class FetchLayerSource implements LayerSource {
     const raws = await this.#getAll(
       feedUrls(definition, controls, now, area),
       signal,
-      cacheSeconds,
+      { minimumSeconds: cacheSeconds, fresh: fresh === true },
     );
     return decodeFeeds(definition, raws, this.#decoders);
   }
@@ -122,7 +132,7 @@ export class FetchLayerSource implements LayerSource {
   async #getAll(
     urls: readonly string[],
     signal: AbortSignal | undefined,
-    minimumSeconds: number,
+    how: GetOptions,
   ): Promise<unknown[]> {
     const group = new AbortController();
     const stop = () => group.abort();
@@ -133,7 +143,7 @@ export class FetchLayerSource implements LayerSource {
     try {
       return await Promise.all(
         urls.map((url) =>
-          this.#get(url, group.signal, minimumSeconds).catch((error) => {
+          this.#get(url, group.signal, how).catch((error) => {
             stop();
             throw error;
           }),
@@ -167,12 +177,19 @@ export class FetchLayerSource implements LayerSource {
     return decodeIdentify(definition, value, this.#decoders, at);
   }
 
-  /** A feed or detail answer, kept and shared as the cache decides. `minimumSeconds` is a floor under the provider's `max-age`. */
+  /**
+   * A feed or detail answer, kept and shared as the cache decides. A `fresh`
+   * answer first forgets what is kept for the URL, and any request in flight
+   * for it, and asks the browser to revalidate its own copy.
+   */
   #get(
     url: string,
     signal: AbortSignal | undefined,
-    minimumSeconds = 0,
+    { minimumSeconds = 0, fresh = false }: GetOptions = {},
   ): Promise<unknown> {
+    if (fresh) {
+      this.#cache.discard(url);
+    }
     return this.#cache.load(
       url,
       async (requestSignal) => {
@@ -180,6 +197,7 @@ export class FetchLayerSource implements LayerSource {
           url,
           requestSignal,
           this.#maxResponseBytes,
+          fresh ? "no-cache" : undefined,
         );
         return {
           value,
@@ -206,6 +224,7 @@ export class FetchLayerSource implements LayerSource {
     url: string,
     signal: AbortSignal | undefined,
     maxBytes: number,
+    cache?: RequestCache,
   ): Promise<FetchedJson> {
     if (signal?.aborted) {
       throw new LayerError("aborted");
@@ -217,6 +236,7 @@ export class FetchLayerSource implements LayerSource {
         credentials: "omit",
         referrerPolicy: "no-referrer",
         mode: "cors",
+        ...(cache ? { cache } : {}),
       });
     } catch (error) {
       throw signal?.aborted

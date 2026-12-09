@@ -73,6 +73,16 @@ export interface LayerLoadRequest {
   readonly controls: ControlValues;
   /** Today, as epoch milliseconds, for relative dates. */
   readonly now: number;
+  /**
+   * True when the map was asked to refresh this layer (`MapHandle.refreshLayer`):
+   * the answer must reflect the provider as it is now, so a source that keeps
+   * answers or shares requests in flight skips them for this one. A source
+   * that keeps nothing may ignore it. Absent for every other load.
+   *
+   * @beta Added with the refresh of one layer, so a host's own source stays
+   *   valid without it.
+   */
+  readonly fresh?: boolean;
   /** Cancels the request. It then rejects with an `aborted` error. */
   readonly signal?: AbortSignal;
 }

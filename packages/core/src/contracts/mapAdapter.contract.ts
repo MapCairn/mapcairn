@@ -994,6 +994,74 @@ export function runMapAdapterContract(
         ]);
       });
 
+      it("keeps shapes drawn with a dash through a basemap swap and a flat and globe switch", async () => {
+        const { adapter, controls } = await mounted();
+        adapter.setShapeLayer("area", { ...SHAPES, dash: "dashed" });
+        await adapter.setBasemap(controls.basemap);
+        adapter.setProjection("globe");
+        await controls.settle();
+        adapter.setProjection("flat");
+        await controls.settle();
+        expect(controls.drawnLayers()).toEqual([
+          { id: "area", kind: "shapes", count: 2 },
+        ]);
+      });
+
+      describe("refreshLayer", () => {
+        const refresh = (adapter: MapAdapter, id: string) => {
+          expect(adapter.refreshLayer).toBeTypeOf("function");
+          adapter.refreshLayer?.(id);
+        };
+
+        it("keeps a tile layer drawn as it was, and every other layer with it", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          adapter.setVectorLayer("districts", VECTOR);
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          await controls.settle();
+          const before = controls.drawnLayers();
+          refresh(adapter, "imagery");
+          refresh(adapter, "districts");
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual(before);
+        });
+
+        it("ignores an id that is not drawn and a layer with no tiles", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          await controls.settle();
+          const before = controls.drawnLayers();
+          expect(() => refresh(adapter, "never-drawn")).not.toThrow();
+          expect(() => refresh(adapter, "quakes")).not.toThrow();
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual(before);
+        });
+
+        it("does not mix up a refreshed tile layer with one set later, and survives a basemap swap", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          refresh(adapter, "imagery");
+          await adapter.setBasemap(controls.basemap);
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual([
+            { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 0.8 },
+          ]);
+        });
+
+        it("is allowed before the map is mounted, and the layer is then drawn when it mounts", async () => {
+          const subject = create();
+          live.push(subject.adapter);
+          const { adapter, controls } = subject;
+          adapter.setTileLayer("imagery", TILES);
+          expect(() => refresh(adapter, "imagery")).not.toThrow();
+          await adapter.mount(controls.host, mountOptions(controls, 5));
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual([
+            { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 0.8 },
+          ]);
+        });
+      });
+
       it("draws layers set before it was mounted", async () => {
         const subject = create();
         live.push(subject.adapter);

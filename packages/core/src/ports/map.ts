@@ -158,6 +158,13 @@ export interface MapShapes {
   readonly colour: string;
   /** The width of lines and outlines, in CSS pixels. Defaults to 2. */
   readonly lineWidth?: number;
+  /**
+   * How lines and outlines are dashed, a mark beside the colour so the shapes
+   * read without it. Defaults to `solid`.
+   *
+   * @beta Added with the page's temporary overlay of shapes.
+   */
+  readonly dash?: LineDash;
 }
 
 /**
@@ -680,6 +687,19 @@ export interface MapAdapter {
   setHeatmapLayer(id: string, heatmap: MapHeatmap): void;
   /** Removes whatever is drawn under `id`. Does nothing for an unknown id. */
   removeLayer(id: string): void;
+  /**
+   * Asks the engine to request again what a tile or vector tile layer shows,
+   * for a layer that is drawn under `id`: its tiles are dropped and requested
+   * afresh, and the browser is asked to revalidate its own copies, so a change
+   * made on the server since shows. The layer keeps its place, source and
+   * look. The ui calls it when the page refreshes the layer. A layer of
+   * another kind, an id that is not drawn and a call before the map has
+   * loaded change nothing.
+   *
+   * @beta Added with the refresh of one layer. It is optional so an adapter
+   *   written before it stays valid; the ui calls it only where it is there.
+   */
+  refreshLayer?(id: string): void;
 
   /**
    * Every tappable feature of the data layers at a pixel of the map (a

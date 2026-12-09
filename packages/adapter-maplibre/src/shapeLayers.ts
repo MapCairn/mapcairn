@@ -59,6 +59,12 @@ const DASH_ARRAYS: Readonly<Record<LineDash, readonly number[] | undefined>> = {
 
 const DASHES: readonly LineDash[] = ["solid", "dashed", "dotted"];
 
+/** The paint a dash needs: a `line-dasharray`, or nothing for a solid line. */
+export function dashPaint(dash: LineDash): { "line-dasharray"?: number[] } {
+  const dasharray = DASH_ARRAYS[dash];
+  return dasharray ? { "line-dasharray": [...dasharray] } : {};
+}
+
 /** How much wider than the line a casing is, in CSS pixels. */
 const CASING_EXTRA = 2 * tokenValues.dataMarker.haloWidth;
 
@@ -139,7 +145,6 @@ function dashLayers(
 ): EngineLayer[] {
   const dashes = look.fixedDash ? [look.fixedDash] : DASHES;
   return dashes.map((dash) => {
-    const dasharray = DASH_ARRAYS[dash];
     return layerOf(shape, `${part}-${dash}`, "line", {
       filter: allOf(
         onlyFilter(shape),
@@ -149,7 +154,7 @@ function dashLayers(
       paint: {
         "line-color": paint.colour,
         "line-width": paint.width,
-        ...(dasharray ? { "line-dasharray": [...dasharray] } : {}),
+        ...dashPaint(dash),
       },
     });
   });

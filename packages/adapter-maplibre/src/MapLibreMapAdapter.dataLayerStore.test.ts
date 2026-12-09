@@ -212,6 +212,122 @@ describe("MapLibreMapAdapter data layer store", () => {
     });
   });
 
+  describe("refreshLayer", () => {
+    type Transform = (
+      url: string,
+      type: string,
+    ) => { url: string; referrerPolicy?: string; cache?: string };
+    const transformOf = (map: FakeMapLibreMap) =>
+      map.options.transformRequest as Transform;
+    const TILE = "https://t.test/3/2/5.png";
+
+    it("draws the tile layer again, so its tiles are requested afresh, and no other layer", async () => {
+      const { adapter, map, log } = await mountedWithLog();
+      map.fire("style.load");
+      adapter.setTileLayer("imagery", OVERLAY);
+      adapter.setFeatureLayer("quakes", [POINT]);
+      adapter.setShapeLayer("area", SHAPES);
+      log.length = 0;
+      adapter.refreshLayer("imagery");
+      expect(log.filter((call) => call.startsWith("removeSource"))).toEqual([
+        "removeSource mapcairn:imagery",
+      ]);
+      expect(log.filter((call) => call.startsWith("addSource"))).toEqual([
+        "addSource mapcairn:imagery",
+      ]);
+    });
+
+    it("asks the browser to revalidate that layer's tiles, and no others", async () => {
+      const { adapter, map } = await mountedWithLog();
+      map.fire("style.load");
+      adapter.setTileLayer("imagery", OVERLAY);
+      adapter.setTileLayer("other", {
+        ...OVERLAY,
+        tiles: "https://o.test/{z}/{x}/{y}.png",
+      });
+      expect(transformOf(map)(TILE, "Tile").cache).toBeUndefined();
+      adapter.refreshLayer("imagery");
+      expect(transformOf(map)(TILE, "Tile")).toEqual({
+        url: TILE,
+        referrerPolicy: "no-referrer",
+        cache: "no-cache",
+      });
+      expect(transformOf(map)("https://o.test/3/2/5.png", "Tile")).toEqual({
+        url: "https://o.test/3/2/5.png",
+        referrerPolicy: "no-referrer",
+      });
+      expect(
+        transformOf(map)("https://tiles.example/3/2/5.png", "Tile"),
+      ).toEqual({ url: "https://tiles.example/3/2/5.png" });
+    });
+
+    it("keeps revalidating through a basemap swap, until the layer is removed", async () => {
+      const { adapter, map } = await mountedWithLog();
+      map.fire("style.load");
+      adapter.setTileLayer("imagery", OVERLAY);
+      adapter.refreshLayer("imagery");
+      const swapping = adapter.setBasemap(OTHER);
+      map.fire("style.load");
+      await swapping;
+      expect(transformOf(map)(TILE, "Tile").cache).toBe("no-cache");
+      adapter.removeLayer("imagery");
+      adapter.setTileLayer("imagery", OVERLAY);
+      expect(transformOf(map)(TILE, "Tile").cache).toBeUndefined();
+    });
+
+    it("refreshes a vector tile layer the same way", async () => {
+      const { adapter, map, log } = await mountedWithLog();
+      map.fire("style.load");
+      adapter.setVectorLayer("regions", {
+        source: {
+          tiles: "https://v.test/{z}/{x}/{y}.pbf",
+          minzoom: 0,
+          maxzoom: 9,
+        },
+        layers: [
+          {
+            sourceLayer: "area",
+            geometry: "area",
+            rule: {
+              kind: "fixed",
+              look: {
+                colour: "#d55e00",
+                fillOpacity: 0.5,
+                pattern: "solid",
+                dash: "solid",
+                width: 1,
+              },
+            },
+          },
+        ],
+      });
+      log.length = 0;
+      adapter.refreshLayer("regions");
+      expect(log).toContain("addSource mapcairn:regions");
+      expect(transformOf(map)("https://v.test/3/2/5.pbf", "Tile").cache).toBe(
+        "no-cache",
+      );
+    });
+
+    it("changes nothing for an id that is not drawn or a layer that has no tiles", async () => {
+      const { adapter, map, log } = await mountedWithLog();
+      map.fire("style.load");
+      adapter.setFeatureLayer("quakes", [POINT]);
+      log.length = 0;
+      adapter.refreshLayer("quakes");
+      adapter.refreshLayer("never-drawn");
+      expect(log).toEqual([]);
+    });
+
+    it("remembers a refresh made before the style loaded, and draws the layer with it", async () => {
+      const { adapter, map } = await mountedWithLog();
+      adapter.setTileLayer("imagery", OVERLAY);
+      adapter.refreshLayer("imagery");
+      map.fire("style.load");
+      expect(transformOf(map)(TILE, "Tile").cache).toBe("no-cache");
+    });
+  });
+
   describe("drawing and erasing", () => {
     it("draws a layer as its source, then its layers bottom first, then orders", async () => {
       const { adapter, map, log } = await mountedWithLog();

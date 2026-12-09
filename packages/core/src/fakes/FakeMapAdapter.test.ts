@@ -90,6 +90,36 @@ describe("FakeMapAdapter", () => {
     expect(adapter.mountCount).toBe(0);
   });
 
+  describe("refreshLayer", () => {
+    const TILES = {
+      tiles: "https://tiles.test/{z}/{y}/{x}.jpg",
+      tileSize: 256 as const,
+      maxzoom: 9,
+      opacity: 0.8,
+    };
+
+    it("records each refresh of a drawn tile layer, in order", () => {
+      const adapter = new FakeMapAdapter();
+      adapter.setTileLayer("imagery", TILES);
+      adapter.setTileLayer("other", TILES);
+      adapter.refreshLayer("other");
+      adapter.refreshLayer("imagery");
+      adapter.refreshLayer("other");
+      expect(adapter.refreshedLayers()).toEqual(["other", "imagery", "other"]);
+    });
+
+    it("records nothing for an id that is not drawn, a layer with no tiles or a removed layer", () => {
+      const adapter = new FakeMapAdapter();
+      adapter.setFeatureLayer("quakes", []);
+      adapter.setTileLayer("imagery", TILES);
+      adapter.removeLayer("imagery");
+      adapter.refreshLayer("quakes");
+      adapter.refreshLayer("imagery");
+      adapter.refreshLayer("never-drawn");
+      expect(adapter.refreshedLayers()).toEqual([]);
+    });
+  });
+
   describe("a tile layer reported as slow", () => {
     const TILES = {
       tiles: "https://tiles.test/{z}/{y}/{x}.jpg",

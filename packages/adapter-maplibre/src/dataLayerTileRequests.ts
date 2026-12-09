@@ -46,6 +46,12 @@ function matches(literals: readonly string[], url: string): boolean {
   return !SEPARATORS.test(url.slice(position, end));
 }
 
+/** What one registered source's tile requests are matched against, and how they are sent. */
+interface TileRequestRule {
+  readonly literals: readonly string[];
+  readonly cache: RequestCache | undefined;
+}
+
 /**
  * Keeps the tile requests of the data layers apart from the basemap's, so the
  * engine can send the layers' requests with no referrer. A layer provider does
@@ -55,11 +61,15 @@ function matches(literals: readonly string[], url: string): boolean {
  * data layer source that is drawn, and knows nothing of any provider.
  */
 export class DataLayerTileRequests {
-  private readonly templates = new Map<string, readonly string[]>();
+  private readonly templates = new Map<string, TileRequestRule>();
 
-  /** A data layer source is drawn from `template`; its tiles are requested without a referrer. */
-  register(source: string, template: string): void {
-    this.templates.set(source, literalsOf(template));
+  /**
+   * A data layer source is drawn from `template`; its tiles are requested
+   * without a referrer, and with the browser's cache mode `cache` when one is
+   * given (a refreshed layer asks the browser to revalidate its copies).
+   */
+  register(source: string, template: string, cache?: RequestCache): void {
+    this.templates.set(source, { literals: literalsOf(template), cache });
   }
 
   /** A data layer source was erased, or is about to be drawn again. */
@@ -68,13 +78,18 @@ export class DataLayerTileRequests {
   }
 
   /**
-   * MapLibre's `transformRequest`: adds `referrerPolicy: "no-referrer"` to a
-   * request for a data layer's tile and returns every other request unchanged.
+   * MapLibre's `transformRequest`: adds `referrerPolicy: "no-referrer"` (and a
+   * cache mode, for a source registered with one) to a request for a data
+   * layer's tile and returns every other request unchanged.
    */
   transform = (url: string): RequestParameters => {
-    for (const literals of this.templates.values()) {
+    for (const { literals, cache } of this.templates.values()) {
       if (matches(literals, url)) {
-        return { url, referrerPolicy: "no-referrer" };
+        return {
+          url,
+          referrerPolicy: "no-referrer",
+          ...(cache ? { cache } : {}),
+        };
       }
     }
     return { url };

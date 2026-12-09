@@ -207,6 +207,15 @@ export function runLayerSourceContract(
       expect(features[1]?.fields.title).toBe("Beta");
     });
 
+    it("loads what the provider holds now when a fresh load is asked for after an earlier load", async () => {
+      const { source, controls } = create();
+      controls.respondWith(POINTS);
+      await source.load(request());
+      controls.respondWith([{ id: "c", title: "Gamma", lng: 20, lat: -30 }]);
+      const features = await source.load({ ...request(), fresh: true });
+      expect(features.map((f) => f.id)).toEqual(["c"]);
+    });
+
     it("rejects with empty when there are no features", async () => {
       const { source, controls } = create();
       controls.respondWith([]);
