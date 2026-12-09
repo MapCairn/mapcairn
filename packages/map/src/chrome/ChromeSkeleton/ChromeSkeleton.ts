@@ -275,10 +275,21 @@ function controlGroupHtml(
 }
 
 /** A labelled button of the bar as the live one renders it: the icon above its visible label, out of the tab order. */
-function barButtonHtml(label: string, icon: IconDrawing): string {
+function barButtonHtml(
+  label: string,
+  icon: IconDrawing,
+  extraClass?: string,
+): string {
   return element(
     "button",
-    { tabindex: "-1", type: "button", class: toolBar.barButton },
+    {
+      tabindex: "-1",
+      type: "button",
+      class:
+        extraClass === undefined
+          ? toolBar.barButton
+          : `${toolBar.barButton} ${extraClass}`,
+    },
     iconHtml(icon, iconClass) +
       element("span", { class: toolBar.barLabel }, escapeHtml(label)),
   );
@@ -300,7 +311,7 @@ function barHtml(
     ...(draw ? [barButtonHtml(copy.draw, POLYGON_ICON)] : []),
     barButtonHtml(copy.settings, GEAR_ICON),
     ...(commands && copy.commands !== undefined
-      ? [barButtonHtml(copy.commands, COMMAND_ICON)]
+      ? [barButtonHtml(copy.commands, COMMAND_ICON, toolBar.barCommandsButton)]
       : []),
   ];
   return element(

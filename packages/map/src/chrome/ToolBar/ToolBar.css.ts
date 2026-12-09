@@ -122,17 +122,34 @@ export const barScroller = style([
   },
 ]);
 
-// Five buttons go three to a row, then two, at every width. Whether five fit
-// on one row of a phone depends on the font and the text size, so the row they
-// landed on would change with the page's own styles. The buttons do not grow
-// past their third, and the rows are centred, so the second row's two sit under
-// the gaps of the first row's three.
+/** A device whose only pointer is a finger: no hover, a coarse pointer. */
+const touchDevice = "(hover: none) and (pointer: coarse)";
+
+/**
+ * The Commands button. A touch device has no shortcut to name and a phone has
+ * no room for a fifth label, so the button is not drawn there and the four
+ * tools share one row. The palette stays on the keyboard shortcut.
+ */
+export const barCommandsButton = style({
+  "@media": { [touchDevice]: { display: "none" } },
+});
+
+// With a pointer that can hover, five buttons go three to a row, then two, at
+// every width. Whether five fit on one row of a phone depends on the font and
+// the text size, so the row they landed on would change with the page's own
+// styles. The buttons do not grow past their third, and the rows are centred,
+// so the second row's two sit under the gaps of the first row's three. A touch
+// device draws four buttons, which share one row.
 globalStyle(`${barScroller}:has(> :nth-child(5))`, {
-  justifyContent: "center",
+  "@media": { [`not all and ${touchDevice}`]: { justifyContent: "center" } },
 });
 globalStyle(`${barScroller}:has(> :nth-child(5)) > *`, {
-  flexGrow: 0,
-  flexBasis: `calc((100% - 2 * ${tokens.space.xs}) / 3)`,
+  "@media": {
+    [`not all and ${touchDevice}`]: {
+      flexGrow: 0,
+      flexBasis: `calc((100% - 2 * ${tokens.space.xs}) / 3)`,
+    },
+  },
 });
 
 // The icon above a label. The shared icon is a fixed 24 px, which beside a
