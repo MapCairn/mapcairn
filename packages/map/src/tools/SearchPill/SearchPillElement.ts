@@ -177,6 +177,8 @@ export class SearchPillElement extends PrivateElement {
   onRequestTaken: ((id: number) => void) | undefined = undefined;
   /** Called with the place a person picked, or that a search found alone. */
   declare onSelect: (result: SearchResult) => void;
+  /** Called when the text a pick filled in is cleared, by Clear or Escape. */
+  onClear: (() => void) | undefined = undefined;
   /** Called when the input gains focus. */
   onFocus: (() => void) | undefined = undefined;
   /** Called when the input loses focus, even to a button of the pill. */
@@ -515,8 +517,18 @@ export class SearchPillElement extends PrivateElement {
     this.input?.focus();
   }
 
-  #clear(): void {
+  /** Empties the box, and tells the host when what it held was a picked place. */
+  #empty(): void {
+    const picked = this.#pickedLabel !== null;
     this.#search.clear();
+    this.#pickedLabel = null;
+    if (picked) {
+      this.onClear?.();
+    }
+  }
+
+  #clear(): void {
+    this.#empty();
     this.#listOpen = false;
     this.#active = null;
     this.requestUpdate();
@@ -624,7 +636,7 @@ export class SearchPillElement extends PrivateElement {
     if (query !== "") {
       event.preventDefault();
       event.stopPropagation();
-      this.#search.clear();
+      this.#empty();
     }
   }
 }

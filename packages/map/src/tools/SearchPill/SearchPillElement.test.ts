@@ -58,6 +58,7 @@ interface MountOptions {
   readonly onRequestTaken?: (id: number) => void;
   /** The Commands button's opener and shortcut, when the pill is to offer it. */
   readonly commands?: SearchPillCommands;
+  readonly onClear?: () => void;
 }
 
 /** A pill made as `searchPillPart` makes it: every property handed over, then drawn. */
@@ -68,6 +69,7 @@ async function mountPill({
   onBlur,
   request,
   onRequestTaken,
+  onClear,
   commands,
 }: MountOptions = {}): Promise<Mounted> {
   const spoken: string[] = [];
@@ -87,6 +89,7 @@ async function mountPill({
   element.onFocus = onFocus;
   element.onBlur = onBlur;
   element.onRequestTaken = onRequestTaken;
+  element.onClear = onClear;
   element.commands = commands;
   if (request !== undefined) {
     element.request = request;
@@ -900,6 +903,53 @@ describe("the private search pill element", () => {
       expect(options()).toHaveLength(0);
       expect(document.activeElement).toBe(input());
       expect(clearButton()).toBeNull();
+    });
+  });
+
+  describe("clearing a picked place", () => {
+    async function picked() {
+      const onClear = vi.fn();
+      const { element, services } = await mountPill({ onClear });
+      services.fakes.search.setDefaultResults([CAPE_TOWN, CAPRICORN]);
+      const act = user(element);
+      await act.search("cape");
+      await act.press("ArrowDown");
+      await act.press("Enter");
+      return { act, onClear, element };
+    }
+
+    it("tells its parent when the Clear button empties the place a pick filled in", async () => {
+      const { act, onClear } = await picked();
+      await act.click(clearButton() as HTMLElement);
+      expect(input().value).toBe("");
+      expect(onClear).toHaveBeenCalledTimes(1);
+    });
+
+    it("tells its parent when Escape empties it", async () => {
+      const { act, onClear } = await picked();
+      await act.press("Escape");
+      expect(input().value).toBe("");
+      expect(onClear).toHaveBeenCalledTimes(1);
+    });
+
+    it("says nothing when the text was typed, or edited after the pick", async () => {
+      const { act, onClear } = await picked();
+      await act.type("Cape Town 2");
+      await act.click(clearButton() as HTMLElement);
+      await act.type("abc");
+      await act.press("Escape");
+      expect(onClear).not.toHaveBeenCalled();
+    });
+
+    it("clears quietly when its parent asked for nothing", async () => {
+      const { element, services } = await mountPill();
+      services.fakes.search.setDefaultResults([CAPE_TOWN]);
+      const act = user(element);
+      await act.search("cape");
+      await act.press("ArrowDown");
+      await act.press("Enter");
+      await act.click(clearButton() as HTMLElement);
+      expect(input().value).toBe("");
     });
   });
 

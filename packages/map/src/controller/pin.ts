@@ -51,6 +51,8 @@ export function createPin(
       }
       announce(announcePinCleared());
     },
+    /** Whether a pin is on the map. */
+    placed: (): boolean => position !== null,
     view: () => ({ pin: position, pinFocusRequest: focusRequest }),
   };
 }

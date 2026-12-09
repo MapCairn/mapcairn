@@ -167,4 +167,30 @@ describe("the pin", () => {
     expect(second.said).toEqual([]);
     expect(reader.said).toEqual([]);
   });
+
+  it("is cleared by Escape when nothing else is open, and announced", () => {
+    const { controller, reader } = testController();
+    controller.markPlace(PLACE);
+    controller.escape();
+    expect(controller.getState().pin).toBeNull();
+    expect(reader.said).toEqual([announcePinCleared()]);
+  });
+
+  it("is kept by the Escape that closes its card, and cleared by the next", () => {
+    const { controller } = testController();
+    controller.dropPin(PLACE);
+    controller.escape();
+    expect(controller.getState()).toMatchObject({
+      pin: PLACE,
+      sheetOpen: false,
+    });
+    controller.escape();
+    expect(controller.getState().pin).toBeNull();
+  });
+
+  it("says nothing when Escape finds no pin", () => {
+    const { controller, reader } = testController();
+    controller.escape();
+    expect(reader.said).toEqual([]);
+  });
 });

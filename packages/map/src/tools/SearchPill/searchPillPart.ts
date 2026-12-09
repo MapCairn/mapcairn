@@ -19,6 +19,7 @@ export const searchPillPart: LeafPart<"search", SearchPillPartProps> = {
     pill.announce = props.announce;
     pill.getBias = props.getBias;
     pill.onSelect = props.onSelect;
+    pill.onClear = props.onClear;
     pill.onRequestTaken = props.onRequestTaken;
     pill.request = props.request ?? null;
     pill.onFocus = props.onFocus;

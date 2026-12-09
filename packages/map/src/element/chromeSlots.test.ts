@@ -192,6 +192,21 @@ describe("chromeSlots, for what the controller says", () => {
     expect(markPlace).not.toHaveBeenCalled();
   });
 
+  it("clears the pin when the search box is cleared, but only on a map that has the pin", () => {
+    const clearPin = vi.fn();
+    const controller = { ...CONTROLLER, clearPin } as unknown as MapController;
+
+    chromeSlots(
+      inputs({ controller, tools: new Set<MapTool>(["search", "layers"]) }),
+    ).topStart?.onClear?.();
+    expect(clearPin).toHaveBeenCalledOnce();
+
+    expect(
+      chromeSlots(inputs({ controller, tools: new Set<MapTool>(["search"]) }))
+        .topStart?.onClear,
+    ).toBeUndefined();
+  });
+
   it("draws a bar of the tools the map names that open a panel or turn a tool on, and none when it names none", () => {
     const named = chromeSlots(
       inputs({
