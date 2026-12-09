@@ -1,0 +1,49 @@
+{
+  "id": "sample-saved-lines",
+  "name": "Sample saved lines",
+  "description": "Lines from a sample feed that may be saved to a file.",
+  "group": "Samples",
+  "dataCost": "about 10 KB",
+  "attribution": [
+    {
+      "text": "Sample points provider"
+    }
+  ],
+  "controls": [],
+  "source": {
+    "kind": "feed",
+    "url": "https://points.test/places.json",
+    "decoder": "geojson",
+    "fields": {
+      "id": "id",
+      "title": "properties.name"
+    },
+    "cacheSeconds": 300
+  },
+  "style": {
+    "kind": "shapes",
+    "geometry": "line",
+    "colour": {
+      "kind": "fixed",
+      "colour": "blue",
+      "label": "Place"
+    }
+  },
+  "card": {
+    "title": "{title}",
+    "lines": []
+  },
+  "list": {
+    "secondary": "{title}",
+    "sorts": [
+      {
+        "id": "name",
+        "label": "Name",
+        "field": "title",
+        "direction": "asc"
+      }
+    ]
+  },
+  "emptyText": "No sample places right now.",
+  "saveFeatures": true
+}

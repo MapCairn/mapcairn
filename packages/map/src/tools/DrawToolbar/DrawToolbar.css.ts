@@ -59,6 +59,9 @@ const floorBlockSize = `calc(${buttonBlockSize} + ${tokens.space.xs} * 2 + ${foo
  */
 const maxBlockSize = `max(${floorBlockSize}, min(${aboveMapCentre}, calc(100dvh - (${roomForRestOfChrome}))))`;
 
+/** A screen so short that the instruction line gives way and the rows sit closer. */
+const shortScreen = "(max-height: 640px)";
+
 /** A landscape phone has width to spare and little height, so the footer sits beside the controls. */
 const landscape = "(max-height: 520px) and (min-width: 640px)";
 
@@ -103,6 +106,10 @@ export const scroller = style([
       ...cueClearanceSelectors,
     },
     "@media": {
+      // The rows sit closer on a short screen, where the cap leaves room for
+      // little more than the header, the shape switch and the buttons, so a
+      // phone about as tall as the product captures shows all of them.
+      [shortScreen]: { gap: tokens.space.xxs, padding: tokens.space.xxs },
       // Beside the footer there is no cue, so nothing needs clearing.
       [landscape]: {
         selectors: {
@@ -322,6 +329,6 @@ export const hint = style({
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
   "@media": {
-    "(max-height: 640px)": { display: "none" },
+    [shortScreen]: { display: "none" },
   },
 });
