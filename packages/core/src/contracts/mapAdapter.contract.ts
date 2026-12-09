@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { afterEach, describe, expect, it } from "vitest";
 import type { DrawnLayer } from "../fakes/FakeMapAdapter";
+import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import { readPngSize } from "../fakes/pngHeader";
 import { wrapLongitude } from "../globe/longitude";
 import { MAX_IMAGE_SIDE_PX } from "../imageExport/plan";
@@ -1409,6 +1410,24 @@ export function runMapAdapterContract(
                   colour: "#1a73c8",
                   halo: "#ffffff",
                   marks: [{ kind: "dot", position: CENTRE }],
+                },
+              },
+              { width: 320, height: 200 },
+            ],
+            // A title, a scale bar and a key are drawn into the image and
+            // change neither its size nor the view on screen.
+            [
+              {
+                size: { width: 320, height: 200 },
+                view: { center: CENTRE, zoom },
+                title: "A title",
+                scaleBar: {
+                  units: "metric",
+                  messages: new FakeMessageCatalogue(),
+                },
+                legend: {
+                  title: "Key",
+                  entries: [{ label: "One", colour: "#1a73c8" }],
                 },
               },
               { width: 320, height: 200 },
