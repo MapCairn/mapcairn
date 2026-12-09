@@ -15,6 +15,7 @@ import {
   PUBLIC_SERVICES_NOTE,
   RELEASE_NOTES_LINK,
   SECTIONS,
+  SPONSOR_LINK,
   STATUS_LINE,
 } from "../product/productContent";
 import { productMarkdown } from "../product/productMarkdown";
@@ -162,11 +163,14 @@ function expectResolves(target: string): void {
     );
     return;
   }
-  // Pages on GitHub that are not files: the repository's own release and discussion pages.
+  // Pages on GitHub that are not files: the repository's own release and discussion pages, and its sponsors page.
   if (
-    [NPM_ACTION.href, RELEASE_NOTES_LINK.href, DISCUSSIONS_LINK.href].includes(
-      target,
-    )
+    [
+      NPM_ACTION.href,
+      RELEASE_NOTES_LINK.href,
+      DISCUSSIONS_LINK.href,
+      SPONSOR_LINK.href,
+    ].includes(target)
   ) {
     return;
   }
