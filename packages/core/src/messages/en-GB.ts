@@ -304,7 +304,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "settings.language.autoNamed": "{language} (auto)",
   "settings.language.changed": "Language: {language}",
   "settings.language.loadFailed": "{language} could not be loaded.",
-  "settings.language.tryAgain": "Try again",
   // Components: chrome, host, ui, panels and the app shell
   "chrome.endStack.label": "Map tools",
   "chrome.endStack.resetBearing": "Reset bearing to north",
@@ -329,7 +328,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "ui.dismiss": "Dismiss",
   "panels.basemap.title": "Basemap",
   "panels.basemap.groupLabel": "Basemap",
-  "panels.basemap.tryAgain": "Try again",
   "panels.basemap.unavailable": "Not available right now",
   "panels.shapes.title": "Shapes",
   "panels.shapes.empty": "Nothing drawn yet. Choose Draw on the map to start.",
@@ -371,6 +369,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.export.save": "Save image",
   "panels.export.error": "The map image could not be saved. Try again.",
   "app.reload": "Reload",
+  "app.tryAgain": "Try again",
   "app.loadingMap": "Loading the map",
   "app.sheetTitle.directions": "Directions",
   "app.sheetTitle.settings": "Settings and help",
@@ -387,8 +386,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "The map stopped working. Reload the page to try again.",
   "app.banner.basemapFailed": "That basemap could not be loaded.",
   "app.banner.basemapUnavailable": "{name} is not available right now.",
-  "app.banner.retry": "Try again",
-  "app.banner.tryAgain": "Try again",
   "app.banner.online": "You are back online.",
   "app.banner.usePreviousBasemap": "Use previous basemap",
   "app.webgl.title": "MapCairn needs WebGL to draw the map.",
@@ -442,7 +439,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   // Tools: shared
   "tools.done": "Done",
   "tools.addPointAtCentre": "Add point at map centre",
-  "tools.tryAgain": "Try again",
   // Tools: draw
   "tools.draw.region": "Drawing",
   "tools.draw.toolbar": "Draw",
@@ -529,7 +525,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   // one is a breaking change for a catalogue a host wrote.
   "tools.search.unavailable":
     "Search is unavailable right now. Please try again.",
-  "tools.search.retry": "Try again",
   // Tools: locate
   "tools.locate.locating": "Finding your location...",
   // Tools: directions
@@ -574,7 +569,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layers.title": "Layers",
   "layers.intro": "Layers load from public providers only when turned on.",
   "layers.theFeature": "the feature",
-  "layers.tryAgain": "Try again",
   "layers.usesCost": "Uses {cost}.",
   "layers.keyFor": "Key for {name}",
   "layers.status.loading": "Loading",

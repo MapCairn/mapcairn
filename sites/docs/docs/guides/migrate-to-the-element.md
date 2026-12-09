@@ -328,7 +328,7 @@ export function connectMessages(
 ): () => string {
   const store = createMessageStore(services);
   map.messageStore = store;
-  return () => resolveText(store.getState().messages, "settings.language.tryAgain");
+  return () => resolveText(store.getState().messages, "app.tryAgain");
 }
 ```
 

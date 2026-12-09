@@ -257,7 +257,6 @@ export type MessageKey =
   | "settings.language.autoNamed"
   | "settings.language.changed"
   | "settings.language.loadFailed"
-  | "settings.language.tryAgain"
   // Components: chrome, host, ui, panels and the app shell
   | "chrome.endStack.label"
   | "chrome.endStack.resetBearing"
@@ -282,7 +281,6 @@ export type MessageKey =
   | "ui.dismiss"
   | "panels.basemap.title"
   | "panels.basemap.groupLabel"
-  | "panels.basemap.tryAgain"
   | "panels.basemap.unavailable"
   | "panels.shapes.title"
   | "panels.shapes.empty"
@@ -319,6 +317,7 @@ export type MessageKey =
   | "panels.export.save"
   | "panels.export.error"
   | "app.reload"
+  | "app.tryAgain"
   | "app.loadingMap"
   | "app.sheetTitle.directions"
   | "app.sheetTitle.settings"
@@ -331,8 +330,6 @@ export type MessageKey =
   | "app.banner.engineStopped"
   | "app.banner.basemapFailed"
   | "app.banner.basemapUnavailable"
-  | "app.banner.retry"
-  | "app.banner.tryAgain"
   | "app.banner.online"
   | "app.banner.usePreviousBasemap"
   | "app.webgl.title"
@@ -384,7 +381,6 @@ export type MessageKey =
   // Tools: shared
   | "tools.done"
   | "tools.addPointAtCentre"
-  | "tools.tryAgain"
   // Tools: draw
   | "tools.draw.region"
   | "tools.draw.toolbar"
@@ -457,7 +453,6 @@ export type MessageKey =
   | "tools.search.searching"
   | "tools.search.nothingMatched"
   | "tools.search.unavailable"
-  | "tools.search.retry"
   // Tools: locate
   | "tools.locate.locating"
   // Tools: directions
@@ -497,7 +492,6 @@ export type MessageKey =
   | "layers.title"
   | "layers.intro"
   | "layers.theFeature"
-  | "layers.tryAgain"
   | "layers.usesCost"
   | "layers.keyFor"
   | "layers.status.loading"

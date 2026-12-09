@@ -28,7 +28,7 @@ describe("basemapPickerContent", () => {
       overrides: {
         "panels.basemap.groupLabel": "group-word",
         "panels.basemap.unavailable": "unavailable-word",
-        "panels.basemap.tryAgain": "again-word",
+        "app.tryAgain": "again-word",
       },
     });
 
@@ -50,8 +50,8 @@ describe("basemapPickerContent", () => {
     );
 
     expect(asked.calls.map((call) => call.key).sort()).toEqual([
+      "app.tryAgain",
       "panels.basemap.groupLabel",
-      "panels.basemap.tryAgain",
       "panels.basemap.unavailable",
       "panels.mapStyle.title",
       "settings.mapShape.flat",

@@ -127,7 +127,7 @@ export function settingsContent(
         ? {
             label: t("settings.language.label", {}),
             options: languageItems(t, options.offered, options.automatic),
-            tryAgain: t("settings.language.tryAgain", {}),
+            tryAgain: t("app.tryAgain", {}),
           }
         : undefined,
     zoomButtons: {

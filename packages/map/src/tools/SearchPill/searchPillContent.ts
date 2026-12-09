@@ -49,7 +49,7 @@ export function searchPillContent(
     searching: t("tools.search.searching", {}),
     nothingMatched: t("tools.search.nothingMatched", {}),
     errors: searchErrorWords(messages),
-    retry: t("tools.search.retry", {}),
+    retry: t("app.tryAgain", {}),
     commands: t("chrome.bar.commands", {}),
   };
 }
