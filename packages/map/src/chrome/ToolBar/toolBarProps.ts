@@ -50,6 +50,6 @@ export interface ToolBarProps {
   readonly draw?: ToolBarTool;
   /** The Settings button. */
   readonly settings?: ToolBarTool;
-  /** The Commands button, last in the bar. */
+  /** The Commands button, last in the bar. The chrome offers it here only for a map with no search, where the search pill draws it otherwise. */
   readonly commands?: ToolBarCommands;
 }
