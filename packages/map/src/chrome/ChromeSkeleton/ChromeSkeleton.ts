@@ -56,7 +56,7 @@ export interface BarSkeletonCopy {
   /** The Settings button's label. */
   readonly settings: string;
   /**
-   * The Commands button's label, used only when the skeleton draws it. A copy
+   * The Commands button's label, used only when the skeleton draws it in the pill. A copy
    * written before the button existed has none, and then no button is drawn.
    */
   readonly commands?: string;
@@ -118,7 +118,11 @@ export interface ChromeSkeletonOptions {
   readonly directions?: boolean;
   /** Draws the Draw button, so the skeleton matches a host whose live chrome offers drawing. */
   readonly draw?: boolean;
-  /** Draws the Commands button, so the skeleton matches a host whose live chrome names the `"commands"` tool. */
+  /**
+   * Draws the Commands button in the search pill and, for a chrome too narrow
+   * for the pill's, in the bar, so the skeleton matches a host whose live
+   * chrome names the `"commands"` tool.
+   */
   readonly commands?: boolean;
 }
 
@@ -229,7 +233,10 @@ function buttonHtml({
   );
 }
 
-function searchPillHtml({ placeholder, searchLabel }: SearchPillSkeletonCopy) {
+function searchPillHtml(
+  { placeholder, searchLabel }: SearchPillSkeletonCopy,
+  commandsLabel: string | undefined,
+) {
   const input = `<input${attributesOf({
     class: searchPill.input,
     type: "text",
@@ -243,6 +250,15 @@ function searchPillHtml({ placeholder, searchLabel }: SearchPillSkeletonCopy) {
       class: `${surface({ variant: "floating", radius: "pill" })} ${searchPill.pill}`,
     },
     input +
+      (commandsLabel === undefined
+        ? ""
+        : buttonHtml({
+            label: commandsLabel,
+            icon: COMMAND_ICON,
+            compact: true,
+            disabled: true,
+            className: searchPill.commandsLeftOutWhenNarrow,
+          })) +
       buttonHtml({
         label: searchLabel,
         icon: MAGNIFYING_GLASS_ICON,
@@ -275,10 +291,21 @@ function controlGroupHtml(
 }
 
 /** A labelled button of the bar as the live one renders it: the icon above its visible label, out of the tab order. */
-function barButtonHtml(label: string, icon: IconDrawing): string {
+function barButtonHtml(
+  label: string,
+  icon: IconDrawing,
+  extraClass?: string,
+): string {
   return element(
     "button",
-    { tabindex: "-1", type: "button", class: toolBar.barButton },
+    {
+      tabindex: "-1",
+      type: "button",
+      class:
+        extraClass === undefined
+          ? toolBar.barButton
+          : `${toolBar.barButton} ${extraClass}`,
+    },
     iconHtml(icon, iconClass) +
       element("span", { class: toolBar.barLabel }, escapeHtml(label)),
   );
@@ -300,7 +327,13 @@ function barHtml(
     ...(draw ? [barButtonHtml(copy.draw, POLYGON_ICON)] : []),
     barButtonHtml(copy.settings, GEAR_ICON),
     ...(commands && copy.commands !== undefined
-      ? [barButtonHtml(copy.commands, COMMAND_ICON)]
+      ? [
+          barButtonHtml(
+            copy.commands,
+            COMMAND_ICON,
+            toolBar.commandsLeftOutWhenWide,
+          ),
+        ]
       : []),
   ];
   return element(
@@ -381,7 +414,7 @@ export function chromeSkeletonHtml({
     element(
       "div",
       { class: styles.topStart, "data-skeleton-slot": "top-start" },
-      searchPillHtml(copy.search),
+      searchPillHtml(copy.search, commands ? copy.bar.commands : undefined),
     ) +
       element(
         "div",

@@ -233,10 +233,55 @@ describe("chromeSlots, for what the controller says", () => {
     expect(only?.commands).toEqual({
       keyShortcuts: "Meta+K",
       onOpen: onOpenCommands,
+      inPill: false,
     });
     expect(only?.layers).toBeUndefined();
 
     expect(chromeSlots(inputs()).bar?.commands).toBeUndefined();
+  });
+
+  it("offers the Commands button to the search pill and, for a narrow chrome, to the bar, when the map has search and other tools", () => {
+    const onOpenCommands = vi.fn();
+    const slots = chromeSlots(
+      inputs({
+        tools: new Set(["search", "layers", "commands"]),
+        shortcut: paletteShortcutOf("apple"),
+        onOpenCommands,
+      }),
+    );
+
+    expect(slots.topStart?.commands).toEqual({
+      keyShortcuts: "Meta+K",
+      onOpen: onOpenCommands,
+      fallsBackToBar: true,
+    });
+    expect(slots.bar?.commands).toEqual({
+      keyShortcuts: "Meta+K",
+      onOpen: onOpenCommands,
+      inPill: true,
+    });
+  });
+
+  it("keeps the Commands button in the pill whatever the width when the bar has no other tool, and draws no bar", () => {
+    const slots = chromeSlots(
+      inputs({ tools: new Set(["search", "commands"]) }),
+    );
+
+    expect(slots.topStart?.commands).toMatchObject({ fallsBackToBar: false });
+    expect(slots.bar).toBeUndefined();
+  });
+
+  it("draws the Commands button in the bar alone when the map has no search", () => {
+    const slots = chromeSlots(
+      inputs({ tools: new Set(["layers", "commands"]) }),
+    );
+
+    expect(slots.topStart).toBeUndefined();
+    expect(slots.bar?.commands).toMatchObject({ inPill: false });
+  });
+
+  it("gives the search pill no Commands button unless the map names the tool", () => {
+    expect(chromeSlots(inputs()).topStart?.commands).toBeUndefined();
   });
 
   it("says in the bar which panel or tool is open", () => {

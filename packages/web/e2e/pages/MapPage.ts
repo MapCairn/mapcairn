@@ -202,10 +202,16 @@ export class MapPage {
       name: m["chrome.bar.draw"],
       exact: true,
     });
-    this.commandsButton = this.toolBar.getByRole("button", {
-      name: m["chrome.bar.commands"],
-      exact: true,
-    });
+    // One Commands button is drawn at a time: in the search pill, or in the
+    // bar where the chrome is too narrow for the pill's (`commandsRoom`).
+    this.commandsButton = this.searchLandmark
+      .getByRole("button", { name: m["chrome.bar.commands"], exact: true })
+      .or(
+        this.toolBar.getByRole("button", {
+          name: m["chrome.bar.commands"],
+          exact: true,
+        }),
+      );
     this.locateButton = page.getByRole("button", {
       name: m["chrome.endStack.locate"],
     });

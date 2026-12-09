@@ -396,6 +396,28 @@ export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
   };
 }
 
+/** The tools whose buttons the bar draws besides Commands. */
+const BAR_TOOLS = ["layers", "directions", "draw", "settings"] as const;
+
+/** Whether the map names a tool the bar draws a button for, apart from Commands. */
+function hasBarTools(tools: ReadonlySet<MapTool>): boolean {
+  return BAR_TOOLS.some((tool) => tools.has(tool));
+}
+
+/**
+ * The Commands button's shortcut and opener. The search pill draws the button
+ * when the map has search. The bar draws it too, for a chrome too narrow for
+ * the pill to keep its placeholder beside it, whenever the bar has other
+ * tools to draw (a bar of only Commands would be empty at the other widths),
+ * and draws it alone when the map has no search.
+ */
+function commandsOf(inputs: ChromeSlotInputs) {
+  return {
+    keyShortcuts: inputs.shortcut.keyShortcuts,
+    onOpen: inputs.onOpenCommands,
+  };
+}
+
 /**
  * The bar of tool buttons: the tools the map names that open a panel or turn a
  * tool on, in the bar's order. Undefined when it names none of them, so the
@@ -427,12 +449,11 @@ function barOf(inputs: ChromeSlotInputs): ToolBarProps | undefined {
         onToggle: controller.toggleSettings,
       }
     : undefined;
-  const commands = tools.has("commands")
-    ? {
-        keyShortcuts: inputs.shortcut.keyShortcuts,
-        onOpen: inputs.onOpenCommands,
-      }
-    : undefined;
+  const inPill = tools.has("search");
+  const commands =
+    tools.has("commands") && (!inPill || hasBarTools(tools))
+      ? { ...commandsOf(inputs), inPill }
+      : undefined;
   if (!layers && !directions && !draw && !settings && !commands) {
     return undefined;
   }
@@ -482,6 +503,9 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
           onRequestTaken: controller.searchTaken,
           onFocus: controller.searchFocused,
           onBlur: controller.searchBlurred,
+          commands: tools.has("commands")
+            ? { ...commandsOf(inputs), fallsBackToBar: hasBarTools(tools) }
+            : undefined,
         }
       : undefined,
     bar: barOf(inputs),

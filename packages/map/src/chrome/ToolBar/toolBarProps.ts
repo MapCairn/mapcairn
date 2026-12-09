@@ -19,6 +19,12 @@ export interface ToolBarTool {
  * focus back where it was opened from.
  */
 export interface ToolBarCommands {
+  /**
+   * Whether the search pill also draws a Commands button. The bar then draws
+   * its own only where the chrome is too narrow for the pill's (see
+   * `commandsRoom`), and otherwise always.
+   */
+  readonly inPill: boolean;
   /** The value of `aria-keyshortcuts`, naming the shortcut that does the same. */
   readonly keyShortcuts: string;
   /** Opens the command palette. */

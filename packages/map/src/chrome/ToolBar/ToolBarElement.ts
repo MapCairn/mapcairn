@@ -162,7 +162,7 @@ export class ToolBarElement extends PrivateElement {
   #commandsButton(commands: ToolBarCommands, content: ToolBarContent): unknown {
     return html`<button
       type="button"
-      class=${styles.barButton}
+      class=${commands.inPill ? `${styles.barButton} ${styles.commandsLeftOutWhenWide}` : styles.barButton}
       aria-haspopup="dialog"
       aria-keyshortcuts=${commands.keyShortcuts}
       @click=${(event: Event) => {

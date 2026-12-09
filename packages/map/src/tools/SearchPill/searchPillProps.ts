@@ -13,6 +13,24 @@ import type { Announce } from "../../ui/LiveRegion";
 import type { SearchPillContent } from "./searchPillContent";
 
 /**
+ * The Commands button of the pill, which opens a dialog and so says neither
+ * that it is expanded nor that it is pressed. It is not a focus target: the
+ * palette puts focus back where it was opened from.
+ */
+export interface SearchPillCommands {
+  /**
+   * Whether the bar also draws a Commands button. The pill then leaves its own
+   * out where the chrome is too narrow to keep the placeholder beside it (see
+   * `commandsRoom`), and otherwise always draws it.
+   */
+  readonly fallsBackToBar: boolean;
+  /** The value of `aria-keyshortcuts`, naming the shortcut that does the same. */
+  readonly keyShortcuts: string;
+  /** Opens the command palette. */
+  readonly onOpen: () => void;
+}
+
+/**
  * What the floating search pill is drawn from: a 48px pill holding an ARIA 1.2
  * combobox and a Search button, with the results in a listbox just below it.
  * The chrome tells the `focus` targets where the input is, so that closing the
@@ -68,4 +86,9 @@ export interface SearchPillProps {
   readonly onFocus?: () => void;
   /** Called when the input loses focus, for example to close the search surface. */
   readonly onBlur?: () => void;
+  /**
+   * The Commands button, drawn between Clear and Search. Without it the pill
+   * draws none.
+   */
+  readonly commands?: SearchPillCommands;
 }

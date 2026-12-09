@@ -3,6 +3,7 @@
 import { focusRing, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { bottomRowMaxBlockSize } from "../bottomRowCap.css";
+import { CHROME_CONTAINER, PILL_COMMANDS_MIN_WIDTH } from "../commandsRoom";
 import { cueClearanceSelectors } from "../moreCue.css";
 import { scrollFade } from "../scrollFade.css";
 
@@ -78,6 +79,19 @@ export const barButton = style({
   },
 });
 
+/**
+ * The Commands button of a bar whose search pill draws one too. It shows only
+ * where the chrome is too narrow for the pill's (see `commandsRoom`), so there
+ * is one Commands button on the screen at every width.
+ */
+export const commandsLeftOutWhenWide = style({
+  "@container": {
+    [`${CHROME_CONTAINER} (width >= ${PILL_COMMANDS_MIN_WIDTH})`]: {
+      display: "none",
+    },
+  },
+});
+
 /** The words of a button. They wrap on a space and, only if one word is longer than the button, inside it. */
 export const barLabel = style({
   maxWidth: "100%",
@@ -121,19 +135,6 @@ export const barScroller = style([
     },
   },
 ]);
-
-// Five buttons go three to a row, then two, at every width. Whether five fit
-// on one row of a phone depends on the font and the text size, so the row they
-// landed on would change with the page's own styles. The buttons do not grow
-// past their third, and the rows are centred, so the second row's two sit under
-// the gaps of the first row's three.
-globalStyle(`${barScroller}:has(> :nth-child(5))`, {
-  justifyContent: "center",
-});
-globalStyle(`${barScroller}:has(> :nth-child(5)) > *`, {
-  flexGrow: 0,
-  flexBasis: `calc((100% - 2 * ${tokens.space.xs}) / 3)`,
-});
 
 // The icon above a label. The shared icon is a fixed 24 px, which beside a
 // label that grows with the text size reads as a speck at 200%; here it is half

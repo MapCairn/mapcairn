@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * The `"commands"` tool of a mounted map: the bar's Commands button and the
- * shortcut that open the palette, and Help's line for the shortcut. The dialog
+ * The `"commands"` tool of a mounted map: the Commands button (in the search
+ * pill, or in the bar for a map with no search) and the shortcut that open the palette, and Help's line for the shortcut. The dialog
  * itself is tested in `PaletteElement.test.ts`.
  */
 import { FakeDevicePreferences, FakeSearchProvider } from "@mapcairn/core";

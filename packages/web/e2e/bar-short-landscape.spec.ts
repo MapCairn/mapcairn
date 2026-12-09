@@ -60,7 +60,6 @@ function tools(mapPage: MapPage): Locator[] {
     mapPage.directionsButton,
     mapPage.drawButton,
     mapPage.settingsButton,
-    mapPage.commandsButton,
   ];
 }
 

@@ -12,8 +12,8 @@ export interface IconButtonTemplateOptions {
   readonly label: string;
   /** The icon, from `icons.generated`. */
   readonly icon: IconDrawing;
-  /** Called on a click, unless the button is disabled. */
-  readonly onClick: () => void;
+  /** Called with the click's event, unless the button is disabled. */
+  readonly onClick: (event: Event) => void;
   /** `compact` is 44 px and `control` is 48 px, in px. Defaults to `compact`. */
   readonly size?: "control" | "compact";
   /**
@@ -46,6 +46,10 @@ export interface IconButtonTemplateOptions {
    * plus a bar under the icon). Leave undefined for a plain action button.
    */
   readonly pressed?: boolean;
+  /** Sets `aria-haspopup` for a button that opens a dialog, which is neither expanded nor pressed. */
+  readonly hasPopup?: "dialog";
+  /** Sets `aria-keyshortcuts` to the shortcut that does the same as the button. */
+  readonly keyShortcuts?: string;
   /** A class added after the recipe's, to override it (DESIGN.md, "Overriding a primitive"). */
   readonly className?: string;
 }
@@ -71,13 +75,15 @@ export function iconButtonTemplate({
   controls,
   describedBy,
   pressed,
+  hasPopup,
+  keyShortcuts,
   className,
 }: IconButtonTemplateOptions): TemplateResult {
-  const onPress = () => {
+  const onPress = (event: Event) => {
     if (disabled || busy) {
       return;
     }
-    onClick();
+    onClick(event);
   };
   const glyphClass = [
     iconClass,
@@ -100,6 +106,8 @@ export function iconButtonTemplate({
     aria-expanded=${expanded ?? nothing}
     aria-controls=${controls ?? nothing}
     aria-describedby=${describedBy ?? nothing}
+    aria-haspopup=${hasPopup ?? nothing}
+    aria-keyshortcuts=${keyShortcuts ?? nothing}
     aria-disabled=${disabled ? "true" : nothing}
     aria-busy=${busy ? "true" : nothing}
     data-testid=${testId ?? nothing}

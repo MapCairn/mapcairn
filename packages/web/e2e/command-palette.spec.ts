@@ -407,8 +407,10 @@ test.describe("the bar keeps every label", () => {
             m["chrome.bar.directions"],
             m["chrome.bar.draw"],
             m["chrome.bar.settings"],
-            m["chrome.bar.commands"],
           ];
+          // Commands is in the pill or in the bar, whichever has the room.
+          await mapPage.commandsButton.scrollIntoViewIfNeeded();
+          await expect(mapPage.commandsButton).toBeInViewport({ ratio: 1 });
           for (const label of labels) {
             const button = mapPage.toolBar.getByRole("button", {
               name: label,
@@ -432,7 +434,7 @@ test.describe("the bar keeps every label", () => {
     });
   }
 
-  test("takes under half the screen at 320x568 and 200 percent text, and shows that it scrolls", async ({
+  test("takes under half the screen at 320x568 and 200 percent text", async ({
     page,
     mapPage,
   }) => {
@@ -448,41 +450,102 @@ test.describe("the bar keeps every label", () => {
     expect(box).not.toBeNull();
     // A literal half, not the cap's own constant, which would agree with itself.
     expect((box?.height ?? 0) / 568).toBeLessThanOrEqual(0.5);
-    const scroller = page.getByTestId("tool-bar-scroll");
-    await expect(scroller).toHaveAttribute("data-scroll-more", "below");
-    await scroller.evaluate((element) => {
-      element.scrollTop = element.scrollHeight;
-    });
-    await expect(scroller).toHaveAttribute("data-scroll-more", "above");
   });
 
   for (const language of [null, "af"] as const) {
     test.describe(`at 390 wide and 100 percent text in ${language ?? "English"}`, () => {
       test.use({ language });
 
-      test("five buttons go three to a row, then two", async ({
-        page,
-        mapPage,
-      }) => {
+      test("four buttons share one row", async ({ page, mapPage }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await mapPage.goto();
         await waitForStableLayout(page);
         await collapseCredits(mapPage);
 
-        const tops = await page
-          .getByTestId("tool-bar-scroll")
-          .locator("button")
+        const tops = await mapPage.toolBar
+          .getByRole("button")
           .evaluateAll((buttons) =>
             buttons.map((button) =>
               Math.round(button.getBoundingClientRect().top),
             ),
           );
 
-        expect(tops).toHaveLength(5);
-        expect(new Set(tops.slice(0, 3)).size).toBe(1);
-        expect(new Set(tops.slice(3)).size).toBe(1);
-        expect(tops[3]).toBeGreaterThan(tops[0] ?? 0);
+        expect(
+          tops,
+          "Commands is in the search pill, not the bar",
+        ).toHaveLength(4);
+        expect(new Set(tops).size, "the buttons share one row").toBe(1);
       });
+    });
+  }
+});
+
+test.describe("the search pill keeps room for its box, and Commands is in the pill or the bar", () => {
+  test.use({ fastCredits: true, reducedMotion: "reduce" });
+
+  /** The least width, in pixels, that the box may keep: room for a few characters beside its buttons. */
+  const MIN_BOX_WIDTH = 80;
+  /** The size every button of the pill keeps at any text size, in pixels. */
+  const MIN_TARGET = 44;
+
+  for (const language of [null, "af"] as const) {
+    test.describe(language ?? "English", () => {
+      test.use({ language });
+
+      for (const viewport of NARROW_VIEWPORTS) {
+        test(`at ${viewport.textPercent} percent text and ${viewport.width}x${viewport.height}, with text in the box`, async ({
+          page,
+          mapPage,
+        }) => {
+          await page.setViewportSize(viewport);
+          await mapPage.goto();
+          await page.evaluate((percent) => {
+            document.documentElement.style.fontSize = `${percent}%`;
+          }, viewport.textPercent);
+          await waitForStableLayout(page);
+          await collapseCredits(mapPage);
+          await mapPage.searchInput.fill("Cape");
+
+          // Where the chrome is too narrow for the pill's Commands button, the
+          // bar carries it and the pill keeps its box.
+          const inPill = await page
+            .getByTestId("location-search-commands")
+            .isVisible();
+          await expect(mapPage.commandsButton).toBeVisible();
+          expect(
+            await mapPage.toolBar
+              .getByRole("button", {
+                name: mapPage.messages["chrome.bar.commands"],
+              })
+              .isVisible(),
+            "Commands is in the pill or in the bar, not both",
+          ).toBe(!inPill);
+          const buttons = [
+            page.getByTestId("location-search-clear"),
+            ...(inPill ? [page.getByTestId("location-search-commands")] : []),
+            mapPage.searchSubmit,
+          ];
+          const pill = await mapPage.searchLandmark.boundingBox();
+          const box = await mapPage.searchInput.boundingBox();
+          expect(pill).not.toBeNull();
+          expect(
+            box?.width ?? 0,
+            "the box keeps a few characters",
+          ).toBeGreaterThan(MIN_BOX_WIDTH);
+          let previousRight = (box?.x ?? 0) + (box?.width ?? 0);
+          for (const button of buttons) {
+            await expect(button).toBeInViewport({ ratio: 1 });
+            const found = await button.boundingBox();
+            expect(found?.width ?? 0).toBeGreaterThanOrEqual(MIN_TARGET - 1);
+            expect(found?.height ?? 0).toBeGreaterThanOrEqual(MIN_TARGET - 1);
+            expect(
+              found?.x ?? 0,
+              "the buttons follow the box without overlapping it or each other",
+            ).toBeGreaterThanOrEqual(previousRight - 1);
+            previousRight = (found?.x ?? 0) + (found?.width ?? 0);
+          }
+        });
+      }
     });
   }
 });

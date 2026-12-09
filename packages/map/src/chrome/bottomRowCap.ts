@@ -4,8 +4,7 @@
 /**
  * The most of the screen's height the bar or the draw toolbar may take, as a
  * fraction. Half: the idle draw toolbar is at most 41 percent of a 320 by 568
- * screen at the default text size, and the bar of five buttons is about as
- * tall, so the default layouts never reach the cap, while at large text the
+ * screen at the default text size, and the bar is no taller, so the default layouts never reach the cap, while at large text the
  * other half stays for the search pill, the end stack and the map. It lives in
  * a file with no styles so the browser tests can read it too.
  */

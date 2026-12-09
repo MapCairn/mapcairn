@@ -11,6 +11,7 @@ import { html, nothing, type PropertyDeclarations } from "lit";
 import type { SearchRequest } from "../../controller/searchRequest";
 import {
   CARET_RIGHT_ICON,
+  COMMAND_ICON,
   MAGNIFYING_GLASS_ICON,
   X_ICON,
 } from "../../lit/icons.generated";
@@ -22,6 +23,7 @@ import type { Announce } from "../../ui/LiveRegion";
 import { surface } from "../../ui/Surface/Surface.css";
 import {
   chevron,
+  commandsLeftOutWhenNarrow,
   input as inputClass,
   listbox as listboxClass,
   message,
@@ -36,6 +38,7 @@ import {
 import { listedOptions, nextActiveIndex } from "./searchCombobox";
 import { NO_SEARCH_ERROR_WORDS } from "./searchErrorWords";
 import type { SearchPillContent } from "./searchPillContent";
+import type { SearchPillCommands } from "./searchPillProps";
 import {
   createSearchSession,
   MIN_SEARCH_LENGTH,
@@ -48,6 +51,22 @@ import {
 } from "./suggestionsSession";
 
 let listboxes = 0;
+
+/**
+ * Whether the host gave the pill a different Commands button. The chrome hands
+ * over a new object on every commit, with the same shortcut and opener, and
+ * that must not draw the pill again.
+ */
+function commandsChanged(
+  next: SearchPillCommands | undefined,
+  previous: SearchPillCommands | undefined,
+): boolean {
+  return (
+    next?.keyShortcuts !== previous?.keyShortcuts ||
+    next?.fallsBackToBar !== previous?.fallsBackToBar ||
+    next?.onOpen !== previous?.onOpen
+  );
+}
 
 /** What the next draw shows, read from the sessions and the element's own state. */
 interface View {
@@ -131,6 +150,7 @@ export class SearchPillElement extends PrivateElement {
     content: { attribute: false },
     suggestionProvider: { attribute: false },
     request: { attribute: false },
+    commands: { attribute: false, hasChanged: commandsChanged },
   };
 
   /** Every word of the pill. */
@@ -151,6 +171,8 @@ export class SearchPillElement extends PrivateElement {
    * on once: it takes focus, sets its text and submits, as Enter does.
    */
   declare request: SearchRequest | null;
+  /** The Commands button, or `undefined` for a pill that draws none. */
+  declare commands: SearchPillCommands | undefined;
   /** Called with the id of a request the box has taken. */
   onRequestTaken: ((id: number) => void) | undefined = undefined;
   /** Called with the place a person picked, or that a search found alone. */
@@ -202,9 +224,11 @@ export class SearchPillElement extends PrivateElement {
       nothingMatched: "",
       errors: NO_SEARCH_ERROR_WORDS,
       retry: "",
+      commands: "",
     };
     this.suggestionProvider = undefined;
     this.request = null;
+    this.commands = undefined;
   }
 
   /** The text box, once the pill has drawn it, else null. */
@@ -313,6 +337,7 @@ export class SearchPillElement extends PrivateElement {
                 onClick: () => this.#clear(),
               })
         }
+        ${this.#commandsButton()}
         ${iconButtonTemplate({
           label: content.submit,
           icon: MAGNIFYING_GLASS_ICON,
@@ -352,6 +377,31 @@ export class SearchPillElement extends PrivateElement {
         }
       </div>
     </div>`;
+  }
+
+  /**
+   * The Commands button. It takes focus before it opens the palette, which
+   * gives focus back to whatever was focused when it opened.
+   */
+  #commandsButton(): unknown {
+    const { commands, content } = this;
+    if (commands === undefined) {
+      return nothing;
+    }
+    return iconButtonTemplate({
+      label: content.commands,
+      icon: COMMAND_ICON,
+      hasPopup: "dialog",
+      keyShortcuts: commands.keyShortcuts,
+      testId: "location-search-commands",
+      className: commands.fallsBackToBar
+        ? commandsLeftOutWhenNarrow
+        : undefined,
+      onClick: (event) => {
+        (event.currentTarget as HTMLElement).focus();
+        commands.onOpen();
+      },
+    });
   }
 
   #optionTemplate(result: SearchResult, id: string, active: boolean): unknown {

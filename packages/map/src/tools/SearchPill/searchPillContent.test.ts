@@ -23,6 +23,7 @@ describe("searchPillContent", () => {
         failed: "Search failed. Try again.",
       },
       retry: "Try again",
+      commands: "Commands",
     });
   });
 
@@ -54,6 +55,7 @@ describe("searchPillContent", () => {
         "error.search.rate-limited",
         "error.search.failed",
         "tools.search.retry",
+        "chrome.bar.commands",
       ]),
     );
   });
