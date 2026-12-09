@@ -690,12 +690,11 @@ export interface MapAdapter {
   /**
    * Asks the engine to request again what a tile layer, a vector tile layer or
    * a heatmap of vector tiles shows, for a layer that is drawn under `id`: its
-   * tiles are dropped and requested
-   * afresh, and the browser is asked to revalidate its own copies, so a change
-   * made on the server since shows. The layer keeps its place, source and
-   * look. The ui calls it when the page refreshes the layer. A layer of
-   * another kind, an id that is not drawn and a call before the map has
-   * loaded change nothing.
+   * tiles are dropped and requested afresh, and the browser is asked to
+   * revalidate its own copies, so a change made on the server since shows. The
+   * layer keeps its place, source and look. The ui calls it when the page
+   * refreshes the layer, and once for a layer first drawn after a refresh. A
+   * layer of another kind and an id that is not drawn change nothing.
    *
    * @beta Added with the refresh of one layer. It is optional so an adapter
    *   written before it stays valid; the ui calls it only where it is there.

@@ -62,7 +62,7 @@ export function createLayerLoads(inputs: LayerLoadsInputs): LayerLoads {
   const windows = new Map<string, Bounds>();
   const announced: AnnouncedStates = new Map();
 
-  /** The refresh count each layer last loaded for, so a load for a newer count is the refresh's and asks for fresh data, once. */
+  /** The refresh count each layer last settled for, so every load for a newer count, a replacement of a cancelled one included, asks for fresh data until one is answered. */
   const servedRefreshes = new Map<string, number>();
 
   /** Starts one load, shows the layer as loading, and settles it when the source answers. */
@@ -71,7 +71,6 @@ export function createLayerLoads(inputs: LayerLoadsInputs): LayerLoads {
     const controller = new AbortController();
     requests.set(id, { key, controller });
     const refreshing = load.refreshes > (servedRefreshes.get(id) ?? 0);
-    servedRefreshes.set(id, load.refreshes);
     inputs.update((current) => withLoading(current, load, refreshing));
     void loadOutcome(
       inputs.layerSource,
@@ -86,6 +85,7 @@ export function createLayerLoads(inputs: LayerLoadsInputs): LayerLoads {
       }
       requests.delete(id);
       loadedKeys.set(id, key);
+      servedRefreshes.set(id, load.refreshes);
       inputs.update((current) => ({
         ...current,
         results: { ...current.results, [id]: outcome.result },

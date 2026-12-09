@@ -187,10 +187,11 @@ export interface MapCairnMapElement extends HTMLElement {
   refreshLayer?(id: string): void;
   /**
    * Draws shapes of the page's own in an overlay named `id`, as
-   * `MapHandle.setOverlay` does. Does nothing while the element has no map,
-   * and an overlay goes when the element draws its map again (the handle in
-   * `map` is then a new one). An `id` or shapes that are not usable are sent
-   * as `mapcairn-error`.
+   * `MapHandle.setOverlay` does. Does nothing while the element has no map
+   * (`map` is `undefined`), and from then on the handle holds it, drawing it
+   * when the engine does. An overlay goes when the element draws its map
+   * again (the handle in `map` is then a new one). An `id` or shapes that are
+   * not usable are sent as `mapcairn-error`.
    *
    * @beta Added with the same method on the handle.
    */

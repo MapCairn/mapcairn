@@ -256,14 +256,35 @@ describe("drawLayers: a refresh", () => {
     expect(spies.tile).toHaveBeenCalledTimes(1);
   });
 
-  it("does not ask for a refresh that was made before the layer was first drawn", () => {
+  it("asks for a refresh that was made while the layer was off, once the layer is first drawn", () => {
+    const spies = adapterWithSpies();
+    const state = layer(SAMPLE_TILE_LAYER);
+    const first = drawLayers(
+      spies.adapter,
+      [state],
+      null,
+      NOTHING,
+      context({ refreshes: { [SAMPLE_TILE_LAYER.id]: 3 } }),
+    );
+    expect(refreshed(spies.adapter)).toEqual([SAMPLE_TILE_LAYER.id]);
+    drawLayers(
+      spies.adapter,
+      [state],
+      null,
+      first,
+      context({ refreshes: { [SAMPLE_TILE_LAYER.id]: 3 } }),
+    );
+    expect(refreshed(spies.adapter)).toEqual([SAMPLE_TILE_LAYER.id]);
+  });
+
+  it("asks for no refresh for a layer that was never refreshed", () => {
     const spies = adapterWithSpies();
     drawLayers(
       spies.adapter,
       [layer(SAMPLE_TILE_LAYER)],
       null,
       NOTHING,
-      context({ refreshes: { [SAMPLE_TILE_LAYER.id]: 3 } }),
+      context(),
     );
     expect(refreshed(spies.adapter)).toEqual([]);
   });

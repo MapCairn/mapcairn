@@ -74,7 +74,7 @@ export class SharedResponseCache<T> {
    * Forgets what is kept for `key` and stops sharing a request in flight for
    * it, so the next {@link SharedResponseCache.load} asks again. A request
    * already in flight still answers the callers waiting on it, but its answer
-   * is not kept. Does nothing for a key that is not held.
+   * is not kept, and it is cancelled when they have all given up. Does nothing for a key that is not held.
    *
    * @beta Added with the refresh of one layer, whose answer must not come
    *   from before the change that asked for it.
@@ -109,8 +109,8 @@ export class SharedResponseCache<T> {
     return new Promise<T>((resolve, reject) => {
       const onAbort = () => {
         flight.waiters -= 1;
-        if (flight.waiters === 0 && this.#inFlight.get(key) === flight) {
-          this.#inFlight.delete(key);
+        if (flight.waiters === 0) {
+          this.#finish(key, flight);
           flight.controller.abort();
         }
         reject(aborted());

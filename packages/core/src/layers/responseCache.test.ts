@@ -180,6 +180,25 @@ describe("SharedResponseCache", () => {
       expect(start).not.toHaveBeenCalled();
     });
 
+    it("cancels the request discarded when every caller waiting on it gives up", async () => {
+      const { cache } = setup();
+      let seen: AbortSignal | undefined;
+      const stuck = deferred<CachedResponse<string>>();
+      const caller = new AbortController();
+      const first = cache.load(
+        "a",
+        (signal) => {
+          seen = signal;
+          return stuck.promise;
+        },
+        caller.signal,
+      );
+      cache.discard("a");
+      caller.abort();
+      await expect(first).rejects.toMatchObject({ kind: "aborted" });
+      expect(seen?.aborted).toBe(true);
+    });
+
     it("does nothing for a key that is not held", () => {
       const { cache } = setup();
       expect(() => cache.discard("never")).not.toThrow();

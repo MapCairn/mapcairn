@@ -71,9 +71,10 @@ export interface DrawContext {
 
 /**
  * Asks the adapter to request again the tiles of the layer drawn under `id`
- * when the page has refreshed it since it was last handed over. A layer
- * drawn for the first time starts with fresh requests anyway, and an adapter
- * without `refreshLayer` redraws nothing.
+ * when the page has refreshed it since it was last handed over, or, for a
+ * layer drawn for the first time, at all (a refresh made while it was off
+ * has to reach the browser's copies when it is turned on). An adapter without
+ * `refreshLayer` redraws nothing.
  */
 function refreshTiles(
   adapter: MapAdapter,
@@ -81,7 +82,7 @@ function refreshTiles(
   before: Drawn | undefined,
   refreshes: number,
 ): void {
-  if (before !== undefined && before.refreshes !== refreshes) {
+  if ((before?.refreshes ?? 0) !== refreshes) {
     adapter.refreshLayer?.(id);
   }
 }

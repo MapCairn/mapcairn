@@ -162,6 +162,26 @@ describe("createLayerLoads", () => {
     ]);
   });
 
+  it("keeps asking for fresh data when a refreshing load is replaced before it answers", async () => {
+    const { harness, loads, source, wanted } = setup();
+    source.setFeatures(FEED, [samplePoint("a")]);
+    harness.enable(FEED);
+    loads.sync(wanted());
+    await settled();
+    harness.update((state) => ({ ...state, refreshes: { [FEED]: 1 } }));
+    const release = source.hold();
+    loads.sync(wanted());
+    harness.update((state) => ({ ...state, retries: { [FEED]: 1 } }));
+    loads.sync(wanted());
+    release();
+    await settled();
+    expect(source.requests.map((request) => request.fresh)).toEqual([
+      undefined,
+      true,
+      true,
+    ]);
+  });
+
   it("cancels the request of a layer that is no longer wanted at all", async () => {
     const { harness, loads, source, wanted } = setup();
     source.setFeatures(FEED, [samplePoint("a")]);
