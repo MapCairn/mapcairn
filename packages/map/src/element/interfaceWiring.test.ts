@@ -41,7 +41,11 @@ function made(
     },
     layers: { initial: undefined },
   });
-  const controller = { layersChanged: vi.fn(), openDraw: vi.fn() };
+  const controller = {
+    layersChanged: vi.fn(),
+    openDraw: vi.fn(),
+    finishDraw: vi.fn(),
+  };
   const bridge = createInterfaceBridge();
   const stopLayers = sessions.layers.connect();
   const stop = wireInterface({
@@ -146,6 +150,20 @@ describe("wiring the interface to the handle and the controller", () => {
     bridge.showMeasurement("area", POINTS);
     expect(controller.openDraw).not.toHaveBeenCalled();
     expect(sessions.draw.getSnapshot().state.shapes).toEqual([]);
+    stop();
+  });
+
+  it("lends the handle a way to close Draw", () => {
+    const { bridge, controller, stop } = made();
+    bridge.closeMeasurement();
+    expect(controller.finishDraw).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("lends no way to close Draw to a map without it", () => {
+    const { bridge, controller, stop } = made(false);
+    bridge.closeMeasurement();
+    expect(controller.finishDraw).not.toHaveBeenCalled();
     stop();
   });
 

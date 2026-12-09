@@ -340,3 +340,69 @@ describe("showMeasurement on the handle", () => {
     expect(element.querySelector(TOOLBAR)).toBeNull();
   });
 });
+
+describe("closeMeasurement on the handle", () => {
+  const LINE = [
+    { lat: 10, lng: 10 },
+    { lat: 10, lng: 11 },
+  ];
+
+  it("closes Draw and drops the unfinished shape the page showed", async () => {
+    const { element, handle } = await mounted();
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+
+    handle.closeMeasurement();
+
+    await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
+    expect(element.querySelector('[data-testid="draw-overlay"]')).toBeNull();
+  });
+
+  it("keeps a shape the person had finished", async () => {
+    const { element, handle } = await mounted();
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+    const done = await vi.waitFor(() => {
+      const found = element.querySelector<HTMLElement>(
+        '[data-testid="draw-done"]',
+      );
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    done.click();
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-testid="draw-selected-group"]'),
+      ).not.toBeNull(),
+    );
+
+    handle.closeMeasurement();
+
+    await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
+    expect(
+      element.querySelector('[data-testid="draw-overlay"]'),
+    ).not.toBeNull();
+  });
+
+  it("does nothing when Draw is not open", async () => {
+    const { element, handle } = await mounted();
+
+    expect(() => handle.closeMeasurement()).not.toThrow();
+    await drawn(handle);
+
+    expect(element.querySelector(TOOLBAR)).toBeNull();
+  });
+
+  it("does nothing when the page did not name the draw tool", async () => {
+    const { handle } = await mounted({ tools: ["settings"] });
+
+    expect(() => handle.closeMeasurement()).not.toThrow();
+  });
+
+  it("does nothing after destroy()", async () => {
+    const { handle } = await mounted();
+    handle.destroy();
+
+    expect(() => handle.closeMeasurement()).not.toThrow();
+  });
+});

@@ -19,6 +19,8 @@ export interface InterfaceActions {
     mode: MeasureMode,
     points: readonly LatLng[],
   ) => void;
+  /** Closes Draw as Done does, dropping a shape that was not finished. */
+  readonly closeMeasurement: () => void;
 }
 
 /**
@@ -38,6 +40,7 @@ export interface InterfaceBridge {
   readonly connect: (actions: InterfaceActions) => () => void;
   readonly setLayerEnabled: InterfaceActions["setLayerEnabled"];
   readonly showMeasurement: InterfaceActions["showMeasurement"];
+  readonly closeMeasurement: InterfaceActions["closeMeasurement"];
   /** Forgets the layers and the actions. Safe to call again. */
   readonly release: () => void;
 }
@@ -67,6 +70,7 @@ export function createInterfaceBridge(): InterfaceBridge {
     },
     setLayerEnabled: (id, enabled) => actions?.setLayerEnabled(id, enabled),
     showMeasurement: (mode, points) => actions?.showMeasurement(mode, points),
+    closeMeasurement: () => actions?.closeMeasurement(),
     release,
   };
 }

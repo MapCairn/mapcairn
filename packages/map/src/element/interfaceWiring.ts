@@ -17,7 +17,10 @@ export const READ_LANGUAGE = "en";
 /** What {@link wireInterface} joins. */
 export interface InterfaceWiringInputs {
   /** The map's controller, told what the layers put in the link, and asked to open Draw. */
-  readonly controller: Pick<MapController, "layersChanged" | "openDraw">;
+  readonly controller: Pick<
+    MapController,
+    "layersChanged" | "openDraw" | "finishDraw"
+  >;
   /** Where the layers are published and the handle's actions are lent. */
   readonly bridge: Pick<InterfaceBridge, "connect" | "publishLayers">;
   /** The layers and the shapes the mount holds. */
@@ -80,6 +83,11 @@ export function wireInterface({
         mode === "distance" ? "line" : "polygon",
         points.map(({ lat, lng }) => ({ lat, lng })),
       );
+    },
+    closeMeasurement: () => {
+      if (canDraw) {
+        controller.finishDraw();
+      }
     },
   });
   follow();

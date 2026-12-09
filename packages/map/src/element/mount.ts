@@ -354,6 +354,11 @@ export function mountMapCairn(
       assertMeasurement(mode, points);
       bridge.showMeasurement(mode, points);
     },
+    closeMeasurement: () => {
+      if (!destroyed) {
+        bridge.closeMeasurement();
+      }
+    },
     layersState: bridge.layers,
     setLayerEnabled: (id, enabled) => {
       if (destroyed) {

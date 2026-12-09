@@ -359,6 +359,10 @@ export function createElementClass(
       this.#report(() => this.#handle?.showMeasurement(mode, points));
     }
 
+    closeMeasurement() {
+      this.#report(() => this.#handle?.closeMeasurement());
+    }
+
     showResult(result: Pick<SearchResult, "centre" | "bounds">) {
       this.#report(() => this.#handle?.showResult(result));
     }

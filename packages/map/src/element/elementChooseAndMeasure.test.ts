@@ -102,6 +102,22 @@ describe("showMeasurement on the element", () => {
   it("does nothing while it has no map", () => {
     const { element } = drawnElement("draw");
     expect(() => element.showMeasurement("distance", LINE)).not.toThrow();
+    expect(() => element.closeMeasurement()).not.toThrow();
+  });
+
+  it("closes Draw with closeMeasurement", async () => {
+    const { element } = drawnElement("draw");
+    document.body.append(element);
+    await vi.waitFor(() => expect(element.map).toBeDefined());
+    await drawn(element.map as MapHandle);
+    element.showMeasurement("distance", LINE);
+    await vi.waitFor(() =>
+      expect(element.querySelector(READOUT)?.textContent).toMatch(/km/),
+    );
+
+    element.closeMeasurement();
+
+    await vi.waitFor(() => expect(element.querySelector(READOUT)).toBeNull());
   });
 
   it("sends mapcairn-error, and does not throw, for a mode that is not one", async () => {

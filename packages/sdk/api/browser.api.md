@@ -408,6 +408,8 @@ export interface MapCairnMapElement extends HTMLElement {
     basemaps: readonly BasemapDefinition[] | undefined;
     readonly brand: HTMLElement;
     chooseBasemap(id: string): void;
+    // @beta
+    closeMeasurement(): void;
     creditsLink: MountMapOptions["creditsLink"];
     engineNotice: MountMapOptions["engineNotice"];
     languages: readonly MountLanguage[] | undefined;
@@ -473,6 +475,8 @@ export interface MapFeatureTap extends MapFeatureHit {
 // @public
 export interface MapHandle {
     chooseBasemap(id: string): void;
+    // @beta
+    closeMeasurement(): void;
     destroy(): void;
     getView(): ViewState;
     readonly layersState: MapStore<MapLayersState>;
