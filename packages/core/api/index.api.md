@@ -2433,6 +2433,18 @@ export class MapImageExportError extends MapEngineError {
 // @public
 export type MapImageExportErrorKind = "invalid" | "too-large" | "timed-out";
 
+// @beta
+export interface MapImageLegend {
+    readonly entries: readonly MapImageLegendEntry[];
+    readonly title?: string;
+}
+
+// @beta
+export interface MapImageLegendEntry {
+    readonly colour: string;
+    readonly label: string;
+}
+
 // @public
 export type MapImageMark = {
     readonly kind: "path";
@@ -2449,9 +2461,21 @@ export type MapImageMark = {
 export interface MapImageOptions {
     readonly attribution?: string;
     readonly drawing?: MapImageDrawing;
+    // @beta
+    readonly legend?: MapImageLegend;
     readonly pixelRatio?: number;
+    // @beta
+    readonly scaleBar?: MapImageScaleBar;
     readonly size?: MapImageSize;
+    // @beta
+    readonly title?: string;
     readonly view?: MapImageView;
+}
+
+// @beta
+export interface MapImageScaleBar {
+    readonly messages: MessageCatalogue;
+    readonly units: UnitSystem;
 }
 
 // @public

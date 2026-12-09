@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { afterEach, describe, expect, it } from "vitest";
 import type { DrawnLayer } from "../fakes/FakeMapAdapter";
+import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import { readPngSize } from "../fakes/pngHeader";
 import { wrapLongitude } from "../globe/longitude";
 import { MAX_IMAGE_SIDE_PX } from "../imageExport/plan";
@@ -1413,6 +1414,24 @@ export function runMapAdapterContract(
               },
               { width: 320, height: 200 },
             ],
+            // A title, a scale bar and a key are drawn into the image and
+            // change neither its size nor the view on screen.
+            [
+              {
+                size: { width: 320, height: 200 },
+                view: { center: CENTRE, zoom },
+                title: "A title",
+                scaleBar: {
+                  units: "metric",
+                  messages: new FakeMessageCatalogue(),
+                },
+                legend: {
+                  title: "Key",
+                  entries: [{ label: "One", colour: "#1a73c8" }],
+                },
+              },
+              { width: 320, height: 200 },
+            ],
             // A fractional size is drawn as the whole CSS pixels the engine
             // sizes a canvas from, not refused because the product misses.
             [
@@ -1466,6 +1485,12 @@ export function runMapAdapterContract(
             // Nor is a view beyond what the flat map can show.
             { view: { center: { lat: 89, lng: 0 }, zoom: 3 } },
             { view: { center: { lat: 0, lng: 190 }, zoom: 3 } },
+            // A key colour that is not a hex colour, with and without a size.
+            { legend: { entries: [{ label: "One", colour: "red" }] } },
+            {
+              size: { width: 100, height: 100 },
+              legend: { entries: [{ label: "One", colour: "#12" }] },
+            },
           ];
           for (const request of invalid) {
             await expect(adapter.toImage(request)).rejects.toMatchObject({

@@ -10,6 +10,8 @@ import type { BasemapDefinition } from "./basemap";
 import type { MapEngineError, MapImageExportError } from "./errors";
 import type { Bounds, LatLng, PixelPoint, ViewState } from "./geometry";
 import type { LayerGeometry } from "./layers";
+import type { MessageCatalogue } from "./messages";
+import type { UnitSystem } from "./settings";
 
 /**
  * The part of an HTML element the map adapters need. A structural subset of
@@ -359,6 +361,43 @@ export interface MapImageDrawing {
   readonly marks: readonly MapImageMark[];
 }
 
+/**
+ * A scale bar to draw into an image. The adapter works out the distance the
+ * bar stands for from the view the image shows, and the words and numbers of
+ * its label come from `messages`, so the image reads as the interface does.
+ * @beta The way an image is laid out and labelled may change in a minor
+ *   release while the project learns what hosts need.
+ */
+export interface MapImageScaleBar {
+  /** Whether the bar is labelled in metric or imperial units. */
+  readonly units: UnitSystem;
+  /** The catalogue the label is written with: its digits, symbols and order. */
+  readonly messages: MessageCatalogue;
+}
+
+/**
+ * One line of an image's key.
+ * @beta See {@link MapImageScaleBar}.
+ */
+export interface MapImageLegendEntry {
+  /** The words beside the swatch. */
+  readonly label: string;
+  /** The swatch's colour, as a hex colour such as `#1a73c8`. */
+  readonly colour: string;
+}
+
+/**
+ * A key to draw into an image: what the colours on the map stand for, flat and
+ * with no engine in it, so a host builds it from whatever it knows.
+ * @beta See {@link MapImageScaleBar}.
+ */
+export interface MapImageLegend {
+  /** A heading above the entries. Nothing is drawn for it when it is omitted or empty. */
+  readonly title?: string;
+  /** The entries, in the order they are drawn, one to a line. Nothing is drawn when there are none. */
+  readonly entries: readonly MapImageLegendEntry[];
+}
+
 /** The size of a map, in CSS pixels. */
 export interface MapImageSize {
   /** Width in CSS pixels. */
@@ -387,6 +426,32 @@ export interface MapImageOptions {
    * keeps its sources. Nothing is drawn when it is empty or omitted.
    */
   readonly attribution?: string;
+  /**
+   * A title drawn along the top edge of the image, on one line, shrunk to fit
+   * the image's width, so a long title in a narrow image can be too small to
+   * read. Nothing is drawn when it is empty or omitted. The title, the key and
+   * the scale bar are in the PNG only as pixels, so a host that shows or
+   * publishes the saved image should give it a text alternative or a caption.
+   * @beta See {@link MapImageScaleBar}.
+   */
+  readonly title?: string;
+  /**
+   * A scale bar drawn at the bottom left, above the credit text, for the view
+   * the image shows. Nothing is drawn when it is omitted, or when the view has
+   * no scale to show.
+   * @beta See {@link MapImageScaleBar}.
+   */
+  readonly scaleBar?: MapImageScaleBar;
+  /**
+   * A key drawn at the top left, below the title. Its text and swatches shrink
+   * together to fit the room between the title and the scale bar, with no
+   * smallest size, so a long key in a small image can be too small to read,
+   * and a very small image can run out of room for all three. Nothing is
+   * drawn when it has no entries. A colour that is not a hex colour is refused
+   * as `invalid`.
+   * @beta See {@link MapImageScaleBar}.
+   */
+  readonly legend?: MapImageLegend;
   /**
    * The size of the map the image shows, in CSS pixels, so labels and symbols
    * are as large against it as on a screen of that size. The image is this

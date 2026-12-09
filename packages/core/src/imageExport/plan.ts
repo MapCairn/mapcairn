@@ -69,7 +69,8 @@ export interface RequestedImage {
  *   is not a finite, positive or on-planet number (latitudes within the Web
  *   Mercator limit, longitudes within -180 to 180, except the east of a box
  *   across the antimeridian, which may be up to 360 degrees past its west),
- *   or leaves under one pixel, and of kind `too-large` for an image over
+ *   or leaves under one pixel, or for a key entry whose colour is not a hex
+ *   colour (checked for the map as it is too), and of kind `too-large` for an image over
  *   {@link MAX_IMAGE_SIDE_PX} on a side or {@link MAX_IMAGE_PIXELS} in all. It
  *   throws before any engine work.
  */
@@ -78,6 +79,7 @@ export function planRequestedImage(
   visible: VisibleMap,
 ): RequestedImage | undefined {
   const { size, pixelRatio, view } = options;
+  checkLegendColours(options.legend);
   if (size === undefined && pixelRatio === undefined && view === undefined) {
     return undefined;
   }
@@ -101,6 +103,25 @@ export function planRequestedImage(
   }
   checkLimits(pixelWidth, pixelHeight);
   return { ...request, size: cssSize, pixelWidth, pixelHeight };
+}
+
+/** Three or six hex digits after a hash, the forms a canvas and the exporter's colour maths accept. */
+const HEX_COLOUR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/**
+ * Refuses a key with a swatch colour that is not a hex colour, which a canvas
+ * would otherwise ignore and draw in whatever colour it had before.
+ * @throws MapImageExportError of kind `invalid`.
+ */
+function checkLegendColours(legend: MapImageOptions["legend"]): void {
+  for (const { colour } of legend?.entries ?? []) {
+    if (!HEX_COLOUR.test(colour)) {
+      throw new MapImageExportError(
+        "invalid",
+        "A key's colour must be a hex colour such as #1a73c8.",
+      );
+    }
+  }
 }
 
 /**
