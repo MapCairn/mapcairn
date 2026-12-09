@@ -301,11 +301,9 @@ export class LayersSectionElement extends SectionElement {
     return this.#holding(row, layers);
   }
 
-  /** Hands a turn-off row what Undo and its countdown do. */
+  /** Hands a turn-off row what Undo does. */
   #holding(row: TurnOffRowElement, layers: DataLayers): TurnOffRowElement {
     row.undo = () => layers.undoTurnOff();
-    row.hold = (by) => layers.holdUndo(by);
-    row.release = (by) => layers.releaseUndo(by);
     return row;
   }
 

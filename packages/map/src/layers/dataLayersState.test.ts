@@ -21,7 +21,6 @@ import {
   withLayersOff,
   withLoading,
   withOpened,
-  withoutOffer,
   withUndone,
 } from "./dataLayersState";
 import type { WantedLoad } from "./loadRequests";
@@ -72,6 +71,11 @@ describe("withEnabled", () => {
   it("turns a layer on without touching the others", () => {
     const next = withEnabled({ ...started(), enabled: [TILES] }, FEED, true);
     expect(next.enabled).toEqual([TILES, FEED]);
+  });
+
+  it("lets go of the Undo offer, as a switch by hand is the next action", () => {
+    const off = withLayersOff(started(), new Set([FEED]), null);
+    expect(withEnabled(off, FEED, true).undo).toBeNull();
   });
 
   it("turns it off and clears its result, open card, choices and affected area", () => {
@@ -134,21 +138,6 @@ describe("withUndone", () => {
       BY_ID,
     );
     expect(next.enabled).toEqual([FEED]);
-  });
-});
-
-describe("withoutOffer", () => {
-  it("lets the offer go when it is still the one on offer", () => {
-    const off = withLayersOff(started(), new Set([FEED]), null);
-    expect(
-      withoutOffer(off, off.undo ?? { ids: [], group: null }).undo,
-    ).toBeNull();
-  });
-
-  it("keeps a newer offer, whose own countdown is running", () => {
-    const off = withLayersOff(started(), new Set([FEED]), null);
-    const older = { ids: [FEED], group: null };
-    expect(withoutOffer(off, older)).toBe(off);
   });
 });
 

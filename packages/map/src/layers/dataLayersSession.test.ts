@@ -20,7 +20,6 @@ import type { AnnounceOptions } from "../ui/LiveRegion";
 import { englishAnnounce } from "../ui/LiveRegion/englishAnnounce";
 import { NOW, settled } from "./dataLayersHarness";
 import { createDataLayersSession } from "./dataLayersSession";
-import { UNDO_TIMEOUT_MS } from "./undoCountdown";
 
 const FEED = SAMPLE_FEED_LAYER.id;
 const ALERTS = SAMPLE_ALERT_LAYER.id;
@@ -384,34 +383,22 @@ describe("createDataLayersSession", () => {
       expect(session.getSnapshot().state.undo).not.toBeNull();
     });
 
-    it("lets the offer go after UNDO_TIMEOUT_MS", () => {
+    it("keeps the offer however long it is left, as no touch, pointer or key holds a countdown", () => {
       const { state } = withTwoOn();
-      vi.advanceTimersByTime(UNDO_TIMEOUT_MS - 1);
+      vi.advanceTimersByTime(24 * 60 * 60 * 1000);
       expect(state().undo).not.toBeNull();
-      vi.advanceTimersByTime(1);
-      expect(state().undo).toBeNull();
     });
 
-    it("waits while the pointer or focus holds it, and counts the full time again once both let go", () => {
+    it("lets the offer go when a person switches a layer by hand, the next action on the sheet", () => {
       const { session, state } = withTwoOn();
-      session.holdUndo("pointer");
-      session.holdUndo("focus");
-      vi.advanceTimersByTime(UNDO_TIMEOUT_MS * 2);
-      expect(state().undo).not.toBeNull();
-      session.releaseUndo("pointer");
-      vi.advanceTimersByTime(UNDO_TIMEOUT_MS * 2);
-      expect(state().undo).not.toBeNull();
-      session.releaseUndo("focus");
-      vi.advanceTimersByTime(UNDO_TIMEOUT_MS - 1);
-      expect(state().undo).not.toBeNull();
-      vi.advanceTimersByTime(1);
+      session.setEnabled(FEED, true);
       expect(state().undo).toBeNull();
     });
 
-    it("holds nothing back once it stops", () => {
-      const { stop, state } = withTwoOn();
-      stop();
-      vi.advanceTimersByTime(UNDO_TIMEOUT_MS * 2);
+    it("keeps the offer when a switch changes nothing", () => {
+      const { session, state } = withTwoOn();
+      session.setEnabled(FEED, false);
+      session.setEnabled("not-a-layer", true);
       expect(state().undo).not.toBeNull();
     });
 
