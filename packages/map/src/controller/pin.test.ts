@@ -167,4 +167,31 @@ describe("the pin", () => {
     expect(second.said).toEqual([]);
     expect(reader.said).toEqual([]);
   });
+
+  it("clears a pin from the place that put it there, and says so", () => {
+    const { controller, reader } = testController();
+    controller.markPlace(PLACE);
+    controller.clearPlace(PLACE);
+    expect(controller.getState().pin).toBeNull();
+    expect(reader.said).toEqual([announcePinCleared()]);
+  });
+
+  it("leaves a pin that was removed, and says nothing", () => {
+    const { controller, reader } = testController();
+    controller.markPlace(PLACE);
+    controller.clearPin();
+    reader.said.length = 0;
+    controller.clearPlace(PLACE);
+    expect(reader.said).toEqual([]);
+  });
+
+  it("leaves a different pin dropped since, and says nothing", () => {
+    const { controller, reader } = testController();
+    controller.markPlace(PLACE);
+    controller.dropPin(CENTRE);
+    reader.said.length = 0;
+    controller.clearPlace(PLACE);
+    expect(controller.getState().pin).toEqual(CENTRE);
+    expect(reader.said).toEqual([]);
+  });
 });

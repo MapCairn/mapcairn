@@ -177,6 +177,8 @@ export class SearchPillElement extends PrivateElement {
   onRequestTaken: ((id: number) => void) | undefined = undefined;
   /** Called with the place a person picked, or that a search found alone. */
   declare onSelect: (result: SearchResult) => void;
+  /** Called with the picked result when the text it filled in is cleared, by Clear or Escape. */
+  onClear: ((result: SearchResult) => void) | undefined = undefined;
   /** Called when the input gains focus. */
   onFocus: (() => void) | undefined = undefined;
   /** Called when the input loses focus, even to a button of the pill. */
@@ -199,8 +201,8 @@ export class SearchPillElement extends PrivateElement {
   #stopListening: readonly (() => void)[] = [];
   #listOpen = false;
   #focused = false;
-  /** The label a pick filled in, until the text changes. */
-  #pickedLabel: string | null = null;
+  /** The result a pick filled in, until the text changes. */
+  #picked: SearchResult | null = null;
   /** The id of the last request acted on, so each is acted on once. */
   #lastRequestId = 0;
   /** Whether the box has drawn before, so a request found at the first draw is known to be old. */
@@ -270,7 +272,9 @@ export class SearchPillElement extends PrivateElement {
     this.#suggestions.update({
       query,
       enabled:
-        this.#focused && state.status === "idle" && query !== this.#pickedLabel,
+        this.#focused &&
+        state.status === "idle" &&
+        query !== this.#picked?.label,
       provider: this.suggestionProvider,
     });
   }
@@ -445,7 +449,7 @@ export class SearchPillElement extends PrivateElement {
 
   /** The box shows the result's label, the list is shut, and the host goes to the place. */
   #take(result: SearchResult): void {
-    this.#pickedLabel = result.label;
+    this.#picked = result;
     this.#listOpen = false;
     this.#active = null;
     this.onSelect(result);
@@ -499,7 +503,7 @@ export class SearchPillElement extends PrivateElement {
     }
     this.input?.focus();
     this.#search.setQuery(text);
-    this.#pickedLabel = null;
+    this.#picked = null;
     this.#active = null;
     this.#submit();
     this.onRequestTaken?.(id);
@@ -515,8 +519,18 @@ export class SearchPillElement extends PrivateElement {
     this.input?.focus();
   }
 
-  #clear(): void {
+  /** Empties the box, and tells the host when what it held was a picked place. */
+  #empty(): void {
+    const picked = this.#picked;
     this.#search.clear();
+    this.#picked = null;
+    if (picked !== null) {
+      this.onClear?.(picked);
+    }
+  }
+
+  #clear(): void {
+    this.#empty();
     this.#listOpen = false;
     this.#active = null;
     this.requestUpdate();
@@ -525,7 +539,7 @@ export class SearchPillElement extends PrivateElement {
 
   readonly #onInput = (event: Event): void => {
     this.#search.setQuery((event.target as HTMLInputElement).value);
-    this.#pickedLabel = null;
+    this.#picked = null;
     this.#focused = true;
     this.#listOpen = true;
     this.#active = null;
@@ -624,7 +638,7 @@ export class SearchPillElement extends PrivateElement {
     if (query !== "") {
       event.preventDefault();
       event.stopPropagation();
-      this.#search.clear();
+      this.#empty();
     }
   }
 }

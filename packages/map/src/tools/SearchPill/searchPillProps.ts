@@ -67,6 +67,8 @@ export interface SearchPillProps {
   readonly focus: FocusTargets;
   /** Called when the user picks a result, by click, tap or Enter. */
   readonly onSelect: (result: SearchResult) => void;
+  /** Called with the picked result when the user clears the box while it still holds that pick's label. */
+  readonly onClear?: (result: SearchResult) => void;
   /**
    * Returns the box to favour results inside, usually the visible map. Read
    * once when each search is submitted. Optional: a host that passes it sends

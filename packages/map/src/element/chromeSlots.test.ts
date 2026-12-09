@@ -192,6 +192,29 @@ describe("chromeSlots, for what the controller says", () => {
     expect(markPlace).not.toHaveBeenCalled();
   });
 
+  it("clears the pin when the search box is cleared, but only on a map that has the pin", () => {
+    const clearPlace = vi.fn();
+    const controller = {
+      ...CONTROLLER,
+      clearPlace,
+    } as unknown as MapController;
+    const result = {
+      id: "ct",
+      label: "Cape Town",
+      centre: { lat: -33.92, lng: 18.42 },
+    };
+
+    chromeSlots(
+      inputs({ controller, tools: new Set<MapTool>(["search", "layers"]) }),
+    ).topStart?.onClear?.(result);
+    expect(clearPlace).toHaveBeenCalledExactlyOnceWith(result.centre);
+
+    expect(
+      chromeSlots(inputs({ controller, tools: new Set<MapTool>(["search"]) }))
+        .topStart?.onClear,
+    ).toBeUndefined();
+  });
+
   it("draws a bar of the tools the map names that open a panel or turn a tool on, and none when it names none", () => {
     const named = chromeSlots(
       inputs({

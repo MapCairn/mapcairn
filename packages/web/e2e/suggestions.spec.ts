@@ -214,6 +214,35 @@ test.describe("search suggestions", () => {
     expect(await searchedQueries(page)).toEqual([]);
   });
 
+  test("clears the chosen place's pin with the search box's Clear button or Escape", async ({
+    page,
+    mapPage,
+  }) => {
+    await scriptSuggestions(page);
+    await scriptSearch(page);
+    await page.clock.install();
+    await mapPage.goto();
+    const choose = async (): Promise<void> => {
+      await mapPage.searchInput.fill("cape");
+      await pauseTyping(page);
+      await page
+        .getByRole("listbox", { name: "Suggestions" })
+        .getByRole("option", { name: /Cape Point/ })
+        .click();
+      await expect(mapPage.pinMarker).toBeVisible();
+    };
+
+    await choose();
+    await mapPage.searchClear.click();
+    await expect(mapPage.pinMarker).toHaveCount(0);
+    await expect(mapPage.searchInput).toHaveValue("");
+    await expect.poll(() => mapPage.announcements()).toContain("Pin removed");
+
+    await choose();
+    await mapPage.searchInput.press("Escape");
+    await expect(mapPage.pinMarker).toHaveCount(0);
+  });
+
   test("picks a suggestion with a tap", async ({ page, mapPage }) => {
     const queries = await scriptSuggestions(page);
     await scriptSearch(page);

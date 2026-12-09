@@ -230,6 +230,8 @@ export interface MapController {
    */
   readonly markPlace: (position: LatLng) => void;
   readonly clearPin: () => void;
+  /** Clears the pin only while it is still at this place; otherwise does nothing. */
+  readonly clearPlace: (at: LatLng) => void;
   /** Shows the card of the pin on the map in place of the panel's content. Does nothing without a pin. */
   readonly showPin: () => void;
   /** Goes back from the pin card to the panel, at its Pin section. */
