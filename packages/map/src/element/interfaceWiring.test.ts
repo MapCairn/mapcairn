@@ -45,7 +45,9 @@ function made(
     layersChanged: vi.fn(),
     openDraw: vi.fn(),
     closeDraw: vi.fn(),
+    closeDrawQuietly: vi.fn(),
   };
+  const focus = { inside: true };
   const bridge = createInterfaceBridge();
   const stopLayers = sessions.layers.connect();
   const stop = wireInterface({
@@ -53,8 +55,10 @@ function made(
     bridge,
     sessions,
     canDraw,
+    focusInside: () => focus.inside,
   });
   return {
+    focus,
     controller,
     bridge,
     sessions,
@@ -153,10 +157,20 @@ describe("wiring the interface to the handle and the controller", () => {
     stop();
   });
 
-  it("lends the handle a way to close Draw", () => {
+  it("closes Draw and returns focus to it when focus is inside the map", () => {
     const { bridge, controller, stop } = made();
     bridge.closeMeasurement();
     expect(controller.closeDraw).toHaveBeenCalledTimes(1);
+    expect(controller.closeDrawQuietly).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it("closes Draw without moving focus when focus is outside the map", () => {
+    const { bridge, controller, focus, stop } = made();
+    focus.inside = false;
+    bridge.closeMeasurement();
+    expect(controller.closeDrawQuietly).toHaveBeenCalledTimes(1);
+    expect(controller.closeDraw).not.toHaveBeenCalled();
     stop();
   });
 
@@ -164,6 +178,7 @@ describe("wiring the interface to the handle and the controller", () => {
     const { bridge, controller, stop } = made(false);
     bridge.closeMeasurement();
     expect(controller.closeDraw).not.toHaveBeenCalled();
+    expect(controller.closeDrawQuietly).not.toHaveBeenCalled();
     stop();
   });
 

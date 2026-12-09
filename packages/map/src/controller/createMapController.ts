@@ -154,6 +154,7 @@ export function createMapController({
     openDraw: andSync(drawing.open),
     finishDraw: andSync(drawing.finish),
     closeDraw: andSync(drawing.close),
+    closeDrawQuietly: andSync(drawing.closeQuietly),
     openShapes: andSync(drawing.openShapes),
     toggleDirections: andSync(surfaces.toggleDirections),
 

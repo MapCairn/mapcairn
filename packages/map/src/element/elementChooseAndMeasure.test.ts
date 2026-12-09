@@ -102,10 +102,20 @@ describe("showMeasurement on the element", () => {
   it("does nothing while it has no map", () => {
     const { element } = drawnElement("draw");
     expect(() => element.showMeasurement("distance", LINE)).not.toThrow();
-    expect(() => element.closeMeasurement?.()).not.toThrow();
   });
 
-  it("closes Draw with closeMeasurement, which the element always has", async () => {
+  it("has closeMeasurement before it has a map, and calling it then sends no error", () => {
+    const { element } = drawnElement("draw");
+    const errors = vi.fn();
+    element.addEventListener("mapcairn-error", errors);
+
+    expect(element.closeMeasurement).toBeTypeOf("function");
+    element.closeMeasurement?.();
+
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("closes Draw with closeMeasurement and drops the shape the page showed", async () => {
     const { element } = drawnElement("draw");
     expect(typeof element.closeMeasurement).toBe("function");
     document.body.append(element);

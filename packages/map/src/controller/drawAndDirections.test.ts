@@ -245,6 +245,43 @@ describe("drawing", () => {
       controller.closeDraw();
       expect(controller.getState().sheetOpen).toBe(true);
     });
+
+    it.each([
+      ["twice", ["closeDraw", "closeDraw"]],
+      ["after Done", ["finishDraw", "closeDraw"]],
+      ["quietly after Done", ["finishDraw", "closeDrawQuietly"]],
+    ] as const)(
+      "drops once and leaves one focus return when called %s",
+      (_name, calls) => {
+        const { controller, reader } = drawing();
+        for (const call of calls) {
+          controller[call]();
+        }
+        expect(reader.discarded).toBe(1);
+        expect(controller.takeFocusReturn()).toEqual({ target: "draw" });
+        expect(controller.takeFocusReturn()).toBeUndefined();
+      },
+    );
+  });
+
+  describe("closeDrawQuietly, for a page that closes a measurement from its own control", () => {
+    it("ends Draw and drops what was not finished but moves no focus", () => {
+      const { controller, reader } = drawing();
+      controller.closeDrawQuietly();
+      expect(controller.getState().surface.surface).toBe("none");
+      expect(reader.discarded).toBe(1);
+      expect(controller.takeFocusReturn()).toBeUndefined();
+    });
+
+    it("does nothing when Draw is not the open tool, and leaves no focus return pending", () => {
+      const { controller, reader } = testController();
+      controller.toggleSettings();
+      controller.closeDrawQuietly();
+      expect(controller.getState().sheetOpen).toBe(true);
+      expect(reader.discarded).toBe(0);
+      controller.closeSheet();
+      expect(controller.takeFocusReturn()).toBeDefined();
+    });
   });
 
   it("drops nothing when it was never open", () => {

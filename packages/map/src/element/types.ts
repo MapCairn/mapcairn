@@ -296,11 +296,15 @@ export interface MapHandle {
   /**
    * Closes Draw as closing it from the toolbar does: a shape that was not
    * finished is dropped, so a measurement the page showed goes, and a finished
-   * shape stays. Focus returns to the Draw button. It does nothing, and
-   * moves no focus, when Draw is not the open tool (another panel is open, or
-   * a sheet is open over Draw), when the page did not name the `draw` tool,
-   * before the interface has drawn, and after `destroy()`.
-   * What a page hears when the person closes Draw is not part of this call.
+   * shape stays. A shape the person was still drawing is dropped too, where
+   * `showMeasurement` finishes a valid one instead. Nothing is announced when
+   * a shape is dropped, as when the person closes Draw. Focus moves to the
+   * Draw button only when it was inside the map; when the page called this
+   * from its own control, focus stays there. It does nothing, and moves no
+   * focus, when Draw is not the open tool (another panel is open, or a sheet
+   * is open over Draw), when the page did not name the `draw` tool, before the
+   * interface has drawn, and after `destroy()`. What a page hears when the
+   * person closes Draw is not part of this call.
    *
    * @beta Added after `showMeasurement`, which stays stable. It is optional
    * in the type so a host that implements the interface keeps compiling, and

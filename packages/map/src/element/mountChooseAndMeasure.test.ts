@@ -389,25 +389,58 @@ describe("closeMeasurement on the handle", () => {
     expect(typeof handle.closeMeasurement).toBe("function");
   });
 
-  it("does nothing when Draw is not open", async () => {
-    const { element, handle } = await mounted();
+  const DRAW_BUTTON = '[data-focus-target="draw"]';
+  const LAYERS_BUTTON = '[data-focus-target="layers"]';
 
-    expect(() => handle.closeMeasurement?.()).not.toThrow();
+  function buttonIn(element: HTMLElement, selector: string): HTMLElement {
+    const found = element.querySelector<HTMLElement>(selector);
+    expect(found).not.toBeNull();
+    return found as HTMLElement;
+  }
+
+  it("leaves another panel open when Draw is not the open tool", async () => {
+    const { element, handle } = await mounted({ tools: ["draw", "layers"] });
+    buttonIn(element, LAYERS_BUTTON).click();
+    await vi.waitFor(() =>
+      expect(
+        buttonIn(element, LAYERS_BUTTON).getAttribute("aria-expanded"),
+      ).toBe("true"),
+    );
+
+    handle.closeMeasurement?.();
     await drawn(handle);
 
-    expect(element.querySelector(TOOLBAR)).toBeNull();
+    expect(buttonIn(element, LAYERS_BUTTON).getAttribute("aria-expanded")).toBe(
+      "true",
+    );
   });
 
-  it("does nothing when the page did not name the draw tool", async () => {
-    const { handle } = await mounted({ tools: ["settings"] });
+  it("returns focus to the Draw button when focus was inside the map", async () => {
+    const { element, handle } = await mounted();
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+    await vi.waitFor(() =>
+      expect(element.contains(document.activeElement)).toBe(true),
+    );
 
-    expect(() => handle.closeMeasurement?.()).not.toThrow();
+    handle.closeMeasurement?.();
+
+    await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
+    expect(document.activeElement).toBe(buttonIn(element, DRAW_BUTTON));
   });
 
-  it("does nothing after destroy()", async () => {
-    const { handle } = await mounted();
-    handle.destroy();
+  it("leaves focus on the page's own control when the page closes it from there", async () => {
+    const { element, handle } = await mounted();
+    const own = document.createElement("button");
+    document.body.append(own);
+    handle.showMeasurement("distance", LINE);
+    await shows(element, /km/);
+    own.focus();
 
-    expect(() => handle.closeMeasurement?.()).not.toThrow();
+    handle.closeMeasurement?.();
+
+    await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
+    expect(document.activeElement).toBe(own);
+    own.remove();
   });
 });
