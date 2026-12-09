@@ -105,8 +105,9 @@ describe("showMeasurement on the element", () => {
     expect(() => element.closeMeasurement?.()).not.toThrow();
   });
 
-  it("closes Draw with closeMeasurement", async () => {
+  it("closes Draw with closeMeasurement, which the element always has", async () => {
     const { element } = drawnElement("draw");
+    expect(typeof element.closeMeasurement).toBe("function");
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
     await drawn(element.map as MapHandle);

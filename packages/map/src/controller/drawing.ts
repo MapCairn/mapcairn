@@ -25,6 +25,12 @@ export function createDrawing(surfaces: Surfaces, drawing: Drawing) {
         surfaces.dispatch(startDraw());
       }
     },
+    /** Ends the tool only when it is the open one, so nothing else closes and no focus is expected. */
+    close: (): void => {
+      if (tool.isOpen()) {
+        tool.finish();
+      }
+    },
     /** Opens the sheet on the Shapes section, over the drawing. */
     openShapes: (): void => {
       surfaces.dispatch(openSheet("shapes"));

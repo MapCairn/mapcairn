@@ -196,7 +196,7 @@ export interface MapCairnMapElement extends HTMLElement {
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /**
-   * Closes Draw as its Done button does, dropping a shape that was not
+   * Closes Draw as closing it from the toolbar does, dropping a shape that was not
    * finished. Does nothing while the element has no map. See
    * {@link MapHandle.closeMeasurement}.
    *

@@ -240,6 +240,8 @@ export interface MapController {
   readonly openDraw: () => void;
   /** Closes the draw tool, dropping a shape that was not finished. */
   readonly finishDraw: () => void;
+  /** Closes the draw tool as `finishDraw` does, but only when it is the open surface; otherwise nothing changes. */
+  readonly closeDraw: () => void;
   /** Opens the sheet on the Shapes section, over the drawing. */
   readonly openShapes: () => void;
   /** Opens the directions panel, or closes it when it is open. */

@@ -384,6 +384,11 @@ describe("closeMeasurement on the handle", () => {
     ).not.toBeNull();
   });
 
+  it("is provided by every map", async () => {
+    const { handle } = await mounted();
+    expect(typeof handle.closeMeasurement).toBe("function");
+  });
+
   it("does nothing when Draw is not open", async () => {
     const { element, handle } = await mounted();
 

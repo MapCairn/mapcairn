@@ -19,7 +19,7 @@ export interface InterfaceWiringInputs {
   /** The map's controller, told what the layers put in the link, and asked to open Draw. */
   readonly controller: Pick<
     MapController,
-    "layersChanged" | "openDraw" | "finishDraw"
+    "layersChanged" | "openDraw" | "closeDraw"
   >;
   /** Where the layers are published and the handle's actions are lent. */
   readonly bridge: Pick<InterfaceBridge, "connect" | "publishLayers">;
@@ -86,7 +86,7 @@ export function wireInterface({
     },
     closeMeasurement: () => {
       if (canDraw) {
-        controller.finishDraw();
+        controller.closeDraw();
       }
     },
   });

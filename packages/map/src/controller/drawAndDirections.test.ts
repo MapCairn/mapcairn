@@ -214,6 +214,39 @@ describe("drawing", () => {
     },
   );
 
+  describe("closeDraw, for a page that asked to close a measurement", () => {
+    it("ends Draw as Done does, dropping what was not finished, and returns focus to Draw", () => {
+      const { controller, reader } = drawing();
+      controller.closeDraw();
+      expect(controller.getState().surface.surface).toBe("none");
+      expect(reader.discarded).toBe(1);
+      expect(controller.takeFocusReturn()).toEqual({ target: "draw" });
+    });
+
+    it.each([
+      ["Layers", "toggleMapOptions" as const],
+      ["Settings", "toggleSettings" as const],
+      ["directions", "toggleDirections" as const],
+    ])(
+      "leaves %s open and moves no focus when Draw is not the open tool",
+      (_name, open) => {
+        const { controller } = testController();
+        controller[open]();
+        const before = controller.getState().surface;
+        controller.closeDraw();
+        expect(controller.getState().surface).toEqual(before);
+        expect(controller.takeFocusReturn()).toBeUndefined();
+      },
+    );
+
+    it("leaves a sheet opened over Draw open", () => {
+      const { controller } = drawing();
+      controller.openShapes();
+      controller.closeDraw();
+      expect(controller.getState().sheetOpen).toBe(true);
+    });
+  });
+
   it("drops nothing when it was never open", () => {
     const { controller, reader } = testController();
     controller.toggleSettings();

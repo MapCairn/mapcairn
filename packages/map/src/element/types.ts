@@ -294,10 +294,12 @@ export interface MapHandle {
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
   /**
-   * Closes Draw as its Done button does: a shape that was not finished is
-   * dropped, so a measurement the page showed goes, and a finished shape
-   * stays. It does nothing when Draw is not open, when the page did not name
-   * the `draw` tool, before the interface has drawn, and after `destroy()`.
+   * Closes Draw as closing it from the toolbar does: a shape that was not
+   * finished is dropped, so a measurement the page showed goes, and a finished
+   * shape stays. Focus returns to the Draw button. It does nothing, and
+   * moves no focus, when Draw is not the open tool (another panel is open, or
+   * a sheet is open over Draw), when the page did not name the `draw` tool,
+   * before the interface has drawn, and after `destroy()`.
    * What a page hears when the person closes Draw is not part of this call.
    *
    * @beta Added after `showMeasurement`, which stays stable. It is optional

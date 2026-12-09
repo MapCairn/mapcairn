@@ -44,7 +44,7 @@ function made(
   const controller = {
     layersChanged: vi.fn(),
     openDraw: vi.fn(),
-    finishDraw: vi.fn(),
+    closeDraw: vi.fn(),
   };
   const bridge = createInterfaceBridge();
   const stopLayers = sessions.layers.connect();
@@ -156,14 +156,14 @@ describe("wiring the interface to the handle and the controller", () => {
   it("lends the handle a way to close Draw", () => {
     const { bridge, controller, stop } = made();
     bridge.closeMeasurement();
-    expect(controller.finishDraw).toHaveBeenCalledTimes(1);
+    expect(controller.closeDraw).toHaveBeenCalledTimes(1);
     stop();
   });
 
   it("lends no way to close Draw to a map without it", () => {
     const { bridge, controller, stop } = made(false);
     bridge.closeMeasurement();
-    expect(controller.finishDraw).not.toHaveBeenCalled();
+    expect(controller.closeDraw).not.toHaveBeenCalled();
     stop();
   });
 
