@@ -27,11 +27,11 @@ npm install @mapcairn/sdk maplibre-gl
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/playground-dark.png">
-    <img src="docs/images/playground-light.png" alt="The playground showing Africa with the earthquakes layer turned on for the past week and a straight line measured from the south of the continent to Kenya, about 4,000 kilometres, with the map credits open at the bottom right" width="100%">
+    <img src="docs/images/playground-light.png" alt="The playground showing Africa with the earthquakes layer turned on for the past week and a straight line drawn from Angola to Kenya with the Draw tool, 3,448 kilometres long, with the search box and toolbar at the top left, the Draw panel at the bottom and the map credits open at the bottom right" width="100%">
   </picture>
 </p>
 
-The playground in its light and dark themes, with the earthquakes layer on and a distance measured. Map data and tile credits are in [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md).
+The playground in its light and dark themes, with the earthquakes layer on and a line drawn. Map data and tile credits are in [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md).
 
 **Status:** pre-1.0. While the version starts with `0.`, a minor release (the middle number) can contain a breaking change to the public API and a patch release (the last number) is not meant to, so a caret range takes patch releases but not the next minor release. The [changelog](CHANGELOG.md) names each breaking change the release finds, and [what counts as the public API](https://docs.mapcairn.com/guides/public-api/) says what is covered.
 
@@ -181,12 +181,12 @@ The SDK does not depend on the playground's framework. `<mapcairn-map>` is a sta
 
 ## Try the playground
 
-The playground at [mapcairn.com/map](https://mapcairn.com/map) is a complete map built from the SDK's packages, and it is where the SDK is shown working and where its browser tests run. Search for a place, draw a shape or a line and read its length or area, turn on an open data layer such as earthquakes or rainfall, switch the interface between English and Afrikaans in Settings, and open Help to find the About block that links back here. The recording below searches for a place, turns on the earthquakes layer for the past week, measures a line and opens the map credits.
+The playground at [mapcairn.com/map](https://mapcairn.com/map) is a complete map built from the SDK's packages, and it is where the SDK is shown working and where its browser tests run. Search for a place, draw a shape or a line and read its length or area, turn on an open data layer such as earthquakes or rainfall, switch the interface between English and Afrikaans in Settings, and open Help to find the About block that links back here. The recording below searches for a place, turns on the earthquakes layer for the past week, draws a line and opens the map credits.
 
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/playground-demo-dark.gif">
-    <img src="docs/images/playground-demo.gif" alt="A recording of the playground: a search box suggests places, the earthquakes layer is turned on for the past week in Layers, a distance is measured across Africa and the map credits are opened" width="100%">
+    <img src="docs/images/playground-demo.gif" alt="A recording of the playground: a search box suggests places, the earthquakes layer is turned on for the past week in Layers, a line is drawn across Africa with the Draw tool and the map credits are opened" width="100%">
   </picture>
 </p>
 

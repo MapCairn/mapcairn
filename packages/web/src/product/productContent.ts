@@ -386,7 +386,7 @@ export const PLATES: Readonly<Record<CaptureSubjectId, PlateText>> = {
       "Screenshot of the playground, drawing a line across Cape Town. The Try the playground button above opens the real thing.",
   },
   heroWide: {
-    description: `The MapCairn playground over Cape Town on a wide screen with a line of ${measuredReadout("heroWide")} drawn from Newlands to Sybrand Park with the Draw tool, its length in the Draw panel, and the toolbar's Layers, Directions, Draw, Settings and Commands buttons.`,
+    description: `The MapCairn playground over Cape Town on a wide screen with a line of ${measuredReadout("heroWide")} drawn from Newlands to Sybrand Park with the Draw tool, its length in the Draw panel, the toolbar's Layers, Directions, Draw and Settings buttons, and the search box with its Commands button.`,
     caption:
       "Screenshot of the playground, drawing a line across Cape Town. The Try the playground button above opens the real thing.",
   },

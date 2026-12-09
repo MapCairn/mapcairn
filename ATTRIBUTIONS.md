@@ -62,7 +62,7 @@ The social preview images are the project's own: `packages/web/public/og-image.p
 
 ### README images
 
-The screenshots and the recording in `docs/images/` are captures of the live reference site, not renders of the SDK's own fixtures, and they show the credits the app shows. They show the Bright basemap (light) and the Dark basemap (dark) from OpenFreeMap, with the earthquakes layer on for the past week:
+The screenshots and the recording in `docs/images/` are captures of the live reference site, not renders of the SDK's own fixtures, and they show the credits the app shows. They show the Bright basemap (light) and the Fiord basemap (dark) from OpenFreeMap, with the earthquakes layer on for the past week:
 
 | Image                                                                                            | Shows                                                      | Credit                                                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

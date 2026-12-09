@@ -32,11 +32,11 @@ export const START_VIEW = Object.freeze({
 
 /**
  * The two points the measured line joins in the stills, in pixels of
- * {@link STILL_SIZE}: the south of Africa to the north of Lake Victoria.
+ * {@link STILL_SIZE}: Namibia to the north of Lake Victoria, kept above the Draw panel.
  */
 export const STILL_LINE = Object.freeze([
-  Object.freeze({ x: 630, y: 672 }),
-  Object.freeze({ x: 800, y: 392 }),
+  Object.freeze({ x: 690, y: 585 }),
+  Object.freeze({ x: 880, y: 392 }),
 ]);
 
 /** The themes the pictures are taken in, with the colour scheme the page is asked for. */
