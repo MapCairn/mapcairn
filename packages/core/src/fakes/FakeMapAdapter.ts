@@ -221,6 +221,7 @@ export class FakeMapAdapter implements MapAdapter {
   readonly #reportedTiles = new Map<string, string>();
   /** The vector layers that reported their tiles in the wrong format, until they are drawn again or removed. */
   readonly #reportedFormats = new Set<string>();
+  readonly #refreshed: string[] = [];
   #hitsAtPointer: readonly MapFeatureHit[] = [];
   #failNextImage = false;
   #stallImageTiles = false;
@@ -523,6 +524,23 @@ export class FakeMapAdapter implements MapAdapter {
   setHeatmapLayer(id: string, heatmap: MapHeatmap): void {
     this.#dataLayers.delete(id);
     this.#dataLayers.set(id, { kind: "heatmap", heatmap });
+  }
+
+  /** Records the refresh of a drawn tile layer, vector layer or heatmap of vector tiles. Anything else is ignored, as the engine ignores it. */
+  refreshLayer(id: string): void {
+    const layer = this.#dataLayers.get(id);
+    if (
+      layer?.kind === "tiles" ||
+      layer?.kind === "vector" ||
+      (layer?.kind === "heatmap" && layer.heatmap.source.kind === "vector")
+    ) {
+      this.#refreshed.push(id);
+    }
+  }
+
+  /** The layers `refreshLayer` was asked to refresh while they were drawn, in order. */
+  refreshedLayers(): readonly string[] {
+    return [...this.#refreshed];
   }
 
   /** Forgets the layer under the id. Does nothing for an unknown id. */

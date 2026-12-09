@@ -23,6 +23,7 @@ import type {
 export type {
   MapHandle,
   MapHandleEvents as MapEvents,
+  MapOverlay,
   MapUpdate,
   MountAbout,
   MountEngineNotice,

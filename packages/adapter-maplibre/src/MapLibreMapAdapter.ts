@@ -502,6 +502,10 @@ export class MapLibreMapAdapter implements MapAdapter {
     this.dataLayers.remove(id);
   }
 
+  refreshLayer(id: string): void {
+    this.dataLayers.refresh(id);
+  }
+
   setEditHandles(handles: readonly MapEditHandle[]): void {
     this.editHandles.setHandles(handles);
   }

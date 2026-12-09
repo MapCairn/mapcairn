@@ -137,18 +137,19 @@ export function outcomeOfFailure(
 
 /**
  * Loads what a layer wants through the source and works out what the layer
- * then shows and says. Resolves to null when the load was cancelled, by its
+ * then shows and says. A `fresh` load asks the source to skip what it keeps
+ * (see `LayerLoadRequest.fresh`). Resolves to null when the load was cancelled, by its
  * own signal or because the source said it was aborted. `isOffline` is asked
  * when a load fails, not before it, so a failure is worded by what was true then.
  */
 export function loadOutcome(
   source: LayerSource,
-  load: WantedLoad,
+  load: WantedLoad & { readonly fresh?: true },
   now: () => number,
   signal: AbortSignal,
   isOffline: () => boolean = () => false,
 ): Promise<LoadOutcome | null> {
-  const { definition, controls, area } = load;
+  const { definition, controls, area, fresh } = load;
   return source
     .load({
       definition,
@@ -156,6 +157,7 @@ export function loadOutcome(
       now: now(),
       signal,
       ...(area ? { area } : {}),
+      ...(fresh ? { fresh } : {}),
     })
     .then(
       (loaded) => outcomeOfFeatures(definition, loaded, now()),

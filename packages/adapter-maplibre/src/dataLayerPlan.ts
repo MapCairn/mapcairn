@@ -17,6 +17,7 @@ import { propertyLook, ruleLook } from "./lookExpressions";
 import { markerImageName } from "./markerImages";
 import {
   areaLayers,
+  dashPaint,
   type EngineLayer,
   engineWindow,
   labelLayer,
@@ -274,7 +275,11 @@ export function planDataLayer(
       };
     }
     case "shapes": {
-      const { colour, lineWidth = SHAPE_LINE_WIDTH } = layer.shapes;
+      const {
+        colour,
+        lineWidth = SHAPE_LINE_WIDTH,
+        dash = "solid",
+      } = layer.shapes;
       return {
         source: {
           type: "geojson",
@@ -303,7 +308,11 @@ export function planDataLayer(
             type: "line",
             source: ids.source,
             layout: { "line-cap": "round", "line-join": "round" },
-            paint: { "line-color": colour, "line-width": lineWidth },
+            paint: {
+              "line-color": colour,
+              "line-width": lineWidth,
+              ...dashPaint(dash),
+            },
           },
         ],
       };

@@ -1328,6 +1328,8 @@ export class FakeMapAdapter implements MapAdapter {
     panBy(dx: number, dy: number): void;
     project(latlng: LatLng): PixelPoint;
     projection: MapProjection;
+    refreshedLayers(): readonly string[];
+    refreshLayer(id: string): void;
     removeLayer(id: string): void;
     resetBearing(): void;
     rotateBy(degrees: number): void;
@@ -2137,6 +2139,8 @@ export interface LayerLoadRequest {
     readonly area?: Bounds;
     readonly controls: ControlValues;
     readonly definition: LayerDefinition;
+    // @beta
+    readonly fresh?: boolean;
     readonly now: number;
     readonly signal?: AbortSignal;
 }
@@ -2263,6 +2267,8 @@ export interface MapAdapter {
     on<K extends keyof MapEvents>(event: K, handler: (payload: MapEvents[K]) => void): () => void;
     panBy(dx: number, dy: number, options?: MapMoveOptions): void;
     project(latlng: LatLng): PixelPoint;
+    // @beta
+    refreshLayer?(id: string): void;
     removeLayer(id: string): void;
     resetBearing(options?: MapMoveOptions): void;
     rotateBy(degrees: number, options?: MapMoveOptions): void;
@@ -2604,6 +2610,8 @@ export interface MapShapeLook {
 // @public
 export interface MapShapes {
     readonly colour: string;
+    // @beta
+    readonly dash?: LineDash;
     readonly geometries: readonly LayerGeometry[];
     readonly lineWidth?: number;
 }
@@ -3789,6 +3797,8 @@ export const SHARE_PATTERN: RegExp;
 // @public
 export class SharedResponseCache<T> {
     constructor(options: SharedResponseCacheOptions);
+    // @beta
+    discard(key: string): void;
     load(key: string, start: (signal: AbortSignal) => Promise<CachedResponse<T>>, signal?: AbortSignal): Promise<T>;
 }
 

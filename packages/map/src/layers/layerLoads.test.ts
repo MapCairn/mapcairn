@@ -55,12 +55,14 @@ function setup(
     source,
     knobs,
     wanted() {
-      const { enabled, controls, retries, view } = harness.getState();
+      const { enabled, controls, retries, refreshes, view } =
+        harness.getState();
       return wantedLoads({
         enabled,
         definitions: byId,
         controls,
         retries,
+        refreshes,
         view,
         windows: loads.windows,
         now: NOW,
@@ -132,6 +134,52 @@ describe("createLayerLoads", () => {
       false,
     ]);
     expect(harness.said()).toHaveLength(1);
+  });
+
+  it("asks for fresh data when a refresh made the load, keeps the features on show meanwhile, and not for a retry or a settled layer", async () => {
+    const { harness, loads, source, wanted } = setup();
+    source.setFeatures(FEED, [samplePoint("a")]);
+    harness.enable(FEED);
+    loads.sync(wanted());
+    await settled();
+    harness.update((state) => ({ ...state, refreshes: { [FEED]: 1 } }));
+    const release = source.hold();
+    loads.sync(wanted());
+    expect(harness.getState().results[FEED]).toMatchObject({
+      status: { kind: "loading" },
+      features: [{ id: "a" }],
+    });
+    release();
+    await settled();
+    loads.sync(wanted());
+    harness.update((state) => ({ ...state, retries: { [FEED]: 1 } }));
+    loads.sync(wanted());
+    await settled();
+    expect(source.requests.map((request) => request.fresh)).toEqual([
+      undefined,
+      true,
+      undefined,
+    ]);
+  });
+
+  it("keeps asking for fresh data when a refreshing load is replaced before it answers", async () => {
+    const { harness, loads, source, wanted } = setup();
+    source.setFeatures(FEED, [samplePoint("a")]);
+    harness.enable(FEED);
+    loads.sync(wanted());
+    await settled();
+    harness.update((state) => ({ ...state, refreshes: { [FEED]: 1 } }));
+    const release = source.hold();
+    loads.sync(wanted());
+    harness.update((state) => ({ ...state, retries: { [FEED]: 1 } }));
+    loads.sync(wanted());
+    release();
+    await settled();
+    expect(source.requests.map((request) => request.fresh)).toEqual([
+      undefined,
+      true,
+      true,
+    ]);
   });
 
   it("cancels the request of a layer that is no longer wanted at all", async () => {

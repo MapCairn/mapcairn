@@ -34,6 +34,7 @@ function context(overrides: Partial<DrawContext> = {}): DrawContext {
     now: () => NOW,
     formatters: createFormatterRegistry(),
     catalogue: new FakeMessageCatalogue(),
+    refreshes: {},
     ...overrides,
   };
 }
@@ -225,6 +226,115 @@ describe("drawLayers: vector tile layers", () => {
     );
     expect(spies.vector).toHaveBeenCalledTimes(2);
     expect(spies.heatmap).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("drawLayers: a refresh", () => {
+  const refreshed = (adapter: FakeMapAdapter) => adapter.refreshedLayers();
+
+  it("asks the adapter to request a tile layer's tiles again once for each refresh, and does not redraw its source", () => {
+    const spies = adapterWithSpies();
+    const state = layer(SAMPLE_TILE_LAYER);
+    const first = drawLayers(spies.adapter, [state], null, NOTHING, context());
+    const again = drawLayers(spies.adapter, [state], null, first, context());
+    expect(refreshed(spies.adapter)).toEqual([]);
+    const once = drawLayers(
+      spies.adapter,
+      [state],
+      null,
+      again,
+      context({ refreshes: { [SAMPLE_TILE_LAYER.id]: 1 } }),
+    );
+    drawLayers(
+      spies.adapter,
+      [state],
+      null,
+      once,
+      context({ refreshes: { [SAMPLE_TILE_LAYER.id]: 1 } }),
+    );
+    expect(refreshed(spies.adapter)).toEqual([SAMPLE_TILE_LAYER.id]);
+    expect(spies.tile).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for a refresh that was made while the layer was off, once the layer is first drawn", () => {
+    const spies = adapterWithSpies();
+    const state = layer(SAMPLE_TILE_LAYER);
+    const first = drawLayers(
+      spies.adapter,
+      [state],
+      null,
+      NOTHING,
+      context({ refreshes: { [SAMPLE_TILE_LAYER.id]: 3 } }),
+    );
+    expect(refreshed(spies.adapter)).toEqual([SAMPLE_TILE_LAYER.id]);
+    drawLayers(
+      spies.adapter,
+      [state],
+      null,
+      first,
+      context({ refreshes: { [SAMPLE_TILE_LAYER.id]: 3 } }),
+    );
+    expect(refreshed(spies.adapter)).toEqual([SAMPLE_TILE_LAYER.id]);
+  });
+
+  it("asks for no refresh for a layer that was never refreshed", () => {
+    const spies = adapterWithSpies();
+    drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_TILE_LAYER)],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(refreshed(spies.adapter)).toEqual([]);
+  });
+
+  it("refreshes a vector tile layer and the heatmaps it draws from the same tiles", () => {
+    const spies = adapterWithSpies();
+    const state = layer(SAMPLE_VECTOR_LAYER, { controls: {} });
+    const first = drawLayers(spies.adapter, [state], null, NOTHING, context());
+    drawLayers(
+      spies.adapter,
+      [state],
+      null,
+      first,
+      context({ refreshes: { [SAMPLE_VECTOR_LAYER.id]: 1 } }),
+    );
+    expect(refreshed(spies.adapter)).toEqual([
+      SAMPLE_VECTOR_LAYER.id,
+      `${SAMPLE_VECTOR_LAYER.id}:heatmap:2`,
+    ]);
+    expect(spies.vector).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing for an adapter that has no refreshLayer", () => {
+    const spies = adapterWithSpies();
+    const bare = Object.assign(spies.adapter, { refreshLayer: undefined });
+    const state = layer(SAMPLE_TILE_LAYER);
+    const first = drawLayers(bare, [state], null, NOTHING, context());
+    expect(() =>
+      drawLayers(
+        bare,
+        [state],
+        null,
+        first,
+        context({ refreshes: { [SAMPLE_TILE_LAYER.id]: 1 } }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("does not ask for the refresh of a feed layer: its features are loaded again instead", () => {
+    const spies = adapterWithSpies();
+    const state = layer(SAMPLE_FEED_LAYER, { features: POINTS });
+    const first = drawLayers(spies.adapter, [state], null, NOTHING, context());
+    drawLayers(
+      spies.adapter,
+      [state],
+      null,
+      first,
+      context({ refreshes: { [SAMPLE_FEED_LAYER.id]: 1 } }),
+    );
+    expect(refreshed(spies.adapter)).toEqual([]);
   });
 });
 

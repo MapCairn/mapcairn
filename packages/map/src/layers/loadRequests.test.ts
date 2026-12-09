@@ -34,6 +34,7 @@ function inputs(overrides: Partial<LoadInputs>): LoadInputs {
     definitions,
     controls: {},
     retries: {},
+    refreshes: {},
     view: null,
     windows: new Map(),
     now: NOW,
@@ -47,6 +48,7 @@ function load(id: string, key: string): WantedLoad {
     key,
     definition: SAMPLE_FEED_LAYER,
     controls: {},
+    refreshes: 0,
   };
 }
 
@@ -75,6 +77,29 @@ describe("wantedLoads", () => {
     expect(wanted?.key).toBe("https://sample.test/feed/all_hour.json#2");
     expect(wanted?.controls).toEqual({ window: "hour", small: "false" });
     expect(wanted).not.toHaveProperty("area");
+  });
+
+  it("adds the count of refreshes to a request's key, and carries it, so a refresh is a new load", () => {
+    const enabled = ["sample-points"];
+    const plain = wantedLoads(inputs({ enabled }))[0];
+    const [refreshed] = wantedLoads(
+      inputs({ enabled, refreshes: { "sample-points": 2 } }),
+    );
+    expect(plain?.key).toMatch(/^https:\/\/sample\.test\/feed\/.+#0$/);
+    expect(plain?.refreshes).toBe(0);
+    expect(refreshed?.key).toBe(`${plain?.key}.2`);
+    expect(refreshed?.refreshes).toBe(2);
+  });
+
+  it("also keys a query layer's window by its refreshes", () => {
+    const [wanted] = wantedLoads(
+      inputs({
+        enabled: [SAMPLE_QUERY_LAYER.id],
+        view: NEAR,
+        refreshes: { [SAMPLE_QUERY_LAYER.id]: 1 },
+      }),
+    );
+    expect(wanted?.key).toMatch(/#0\.1$/);
   });
 
   it("wants nothing for a layer that is off, unknown or loads no features", () => {

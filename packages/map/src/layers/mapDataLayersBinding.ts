@@ -93,6 +93,7 @@ export function createMapDataLayersBinding(
       now: session.now,
       formatters: options.formatters,
       catalogue: options.messages,
+      refreshes: snapshot.state.refreshes,
     });
     // Query layers ask for what is in view, and layers with a zoom window say
     // which level to zoom to, so they are told once the map has settled (and

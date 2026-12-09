@@ -42,6 +42,8 @@ export interface SessionState extends LayersViewState {
   /** What the last change to the catalogue asks to be said and forgotten once it is committed. */
   readonly notice: CatalogueNotice | null;
   readonly retries: Readonly<Record<string, number>>;
+  /** How many times the page has refreshed each layer (`DataLayersActions.refresh`). */
+  readonly refreshes: Readonly<Record<string, number>>;
   /**
    * What each tile layer found at the last tap that answered for it. It sits
    * apart from `results`, which feeds the list and the drawing, because these
@@ -109,6 +111,7 @@ export function initialState(
       sorts: {},
       results: {},
       retries: {},
+      refreshes: {},
       tilesUnavailable: {},
       tilesSlow: {},
       tilesWrongFormat: {},
@@ -357,16 +360,20 @@ export function applyCatalogue(
 
 /**
  * The state with a layer loading. A query layer keeps what it draws while the
- * next window loads; a feed clears its features.
+ * next window loads, and so does any layer the page refreshed (`refreshing`),
+ * so the map does not empty while it waits; a feed otherwise clears its
+ * features.
  */
 export function withLoading(
   state: SessionState,
   load: WantedLoad,
+  refreshing: boolean,
 ): SessionState {
   const { id, definition } = load;
-  const kept = isQueryLayer(definition)
-    ? (state.results[id]?.features ?? [])
-    : [];
+  const kept =
+    isQueryLayer(definition) || refreshing
+      ? (state.results[id]?.features ?? [])
+      : [];
   return {
     ...state,
     results: {

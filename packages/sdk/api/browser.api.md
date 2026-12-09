@@ -332,6 +332,8 @@ export interface LayerLoadRequest {
     readonly area?: Bounds;
     readonly controls: ControlValues;
     readonly definition: LayerDefinition;
+    // @beta
+    readonly fresh?: boolean;
     readonly now: number;
     readonly signal?: AbortSignal;
 }
@@ -409,6 +411,8 @@ export interface MapCairnMapElement extends HTMLElement {
     readonly brand: HTMLElement;
     chooseBasemap(id: string): void;
     // @beta
+    clearOverlay?(id: string): void;
+    // @beta
     closeMeasurement?(): void;
     creditsLink: MountMapOptions["creditsLink"];
     engineNotice: MountMapOptions["engineNotice"];
@@ -420,12 +424,16 @@ export interface MapCairnMapElement extends HTMLElement {
     notes: MountMapOptions["notes"];
     openPalette(): void;
     privacyHref: string | undefined;
+    // @beta
+    refreshLayer?(id: string): void;
     regionId: string | undefined;
     registerCommands(source: PaletteSource): () => void;
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: MountServices | undefined;
     setLayerEnabled(id: string, enabled: boolean): void;
+    // @beta
+    setOverlay?(id: string, overlay: MapOverlay): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
     view: ViewState | undefined;
@@ -476,6 +484,8 @@ export interface MapFeatureTap extends MapFeatureHit {
 export interface MapHandle {
     chooseBasemap(id: string): void;
     // @beta
+    clearOverlay?(id: string): void;
+    // @beta
     closeMeasurement?(): void;
     destroy(): void;
     getView(): ViewState;
@@ -483,8 +493,12 @@ export interface MapHandle {
     on<K extends keyof MapEvents>(type: K, listener: (event: MapEvents[K]) => void): () => void;
     openPalette(): void;
     readonly ready: Promise<void>;
+    // @beta
+    refreshLayer?(id: string): void;
     registerCommands(source: PaletteSource): () => void;
     setLayerEnabled(id: string, enabled: boolean): void;
+    // @beta
+    setOverlay?(id: string, overlay: MapOverlay): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
@@ -506,6 +520,11 @@ export interface MapLayerState {
 
 // @public
 export type MapLayerStatus = "off" | "on" | "tiles-slow" | "tiles-unavailable" | "tiles-format" | "loading" | "ready" | "empty" | "error" | "zoom-in" | "zoom-out";
+
+// @beta
+export interface MapOverlay {
+    readonly geometries: readonly LayerGeometry[];
+}
 
 // @public
 export interface MapStore<State> {

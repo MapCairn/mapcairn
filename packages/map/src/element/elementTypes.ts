@@ -19,6 +19,7 @@ import type { MapLayersState, MapStore } from "./stores";
 import type {
   MapCairnOptions,
   MapHandle,
+  MapOverlay,
   MountLanguage,
   NoticeAction,
 } from "./types";
@@ -203,6 +204,34 @@ export interface MapCairnMapElement extends HTMLElement {
    * @beta
    */
   closeMeasurement?(): void;
+  /**
+   * Loads one layer again, as {@link MapHandle.refreshLayer} does: a feed or
+   * query layer asks its source for fresh data, and a tile or vector tile layer
+   * has its tiles requested again. Does nothing while the element has no map. An
+   * `id` that is not text is sent as `mapcairn-error`, as any mistake in what
+   * the page gave.
+   *
+   * @beta Added with the same method on the handle.
+   */
+  refreshLayer?(id: string): void;
+  /**
+   * Draws shapes of the page's own in an overlay named `id`, as
+   * {@link MapHandle.setOverlay} does. Does nothing while the element has no
+   * map (`map` is `undefined`), and from then on the handle holds it, drawing
+   * it when the engine does. An overlay goes when the element draws its map
+   * again (the handle in `map` is then a new one). An `id` or shapes that are
+   * not usable are sent as `mapcairn-error`.
+   *
+   * @beta Added with the same method on the handle.
+   */
+  setOverlay?(id: string, overlay: MapOverlay): void;
+  /**
+   * Removes the overlay named `id`, as {@link MapHandle.clearOverlay} does.
+   * Does nothing while the element has no map.
+   *
+   * @beta Added with the same method on the handle.
+   */
+  clearOverlay?(id: string): void;
   /**
    * Shows a search result as the search box does: fits its `bounds` to at most
    * zoom 16, or moves to its `centre` at zoom 14 when it has none. Does nothing

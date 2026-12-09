@@ -28,8 +28,10 @@ export type LoadableLayer = FeedLayerDefinition | HeatmapLayerDefinition;
 export interface WantedLoad {
   readonly id: string;
   readonly definition: LoadableLayer;
-  /** The request's URL and the layer's retry count: a new key is a new load. */
+  /** The request's URL, the layer's retry count and, once refreshed, its refresh count: a new key is a new load. */
   readonly key: string;
+  /** How many times the page has refreshed the layer. A load for a count not yet served asks for fresh data. */
+  readonly refreshes: number;
   /** Every control's value, resolved against the definition. */
   readonly controls: ControlValues;
   /** The window a query layer asks for. Absent for a feed. */
@@ -43,6 +45,8 @@ export interface LoadInputs {
   readonly definitions: ReadonlyMap<string, LayerDefinition>;
   readonly controls: Readonly<Record<string, ControlValues>>;
   readonly retries: Readonly<Record<string, number>>;
+  /** How many times the page has refreshed each layer. */
+  readonly refreshes: Readonly<Record<string, number>>;
   readonly view: QueryView | null;
   /** The window each query layer last asked for, kept while the view stays inside it. */
   readonly windows: ReadonlyMap<string, Bounds>;
@@ -94,17 +98,18 @@ export function wantedLoads(inputs: LoadInputs): WantedLoad[] {
       return [];
     }
     const controls = inputs.controls[id] ?? {};
-    const retries = inputs.retries[id] ?? 0;
+    const refreshes = inputs.refreshes[id] ?? 0;
+    const suffix = `#${inputs.retries[id] ?? 0}${refreshes > 0 ? `.${refreshes}` : ""}`;
     if (!isQueryLayer(definition)) {
-      const key = `${feedUrls(definition, controls, now).join(" ")}#${retries}`;
-      return [{ id, definition, key, controls }];
+      const key = `${feedUrls(definition, controls, now).join(" ")}${suffix}`;
+      return [{ id, definition, key, controls, refreshes }];
     }
     if (!view || isTooFarOut(definition, view)) {
       return [];
     }
     const area = nextQueryWindow(windows.get(id) ?? null, view.area);
-    const key = `${feedUrls(definition, controls, now, area).join(" ")}#${retries}`;
-    return [{ id, definition, key, controls, area }];
+    const key = `${feedUrls(definition, controls, now, area).join(" ")}${suffix}`;
+    return [{ id, definition, key, controls, refreshes, area }];
   });
 }
 

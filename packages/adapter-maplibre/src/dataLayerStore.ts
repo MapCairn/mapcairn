@@ -127,6 +127,15 @@ export function toPropertyBag(properties: unknown): Record<string, unknown> {
   return bag;
 }
 
+/** Whether a layer's source is tiles the engine requests: a tile layer, a vector tile layer or a heatmap of vector tiles. */
+function requestsTiles(layer: DataLayer): boolean {
+  return (
+    layer.kind === "tiles" ||
+    layer.kind === "vector" ||
+    (layer.kind === "heatmap" && layer.heatmap.source.kind === "vector")
+  );
+}
+
 function sameBounds(
   a: MapTileOverlay["bounds"],
   b: MapTileOverlay["bounds"],
@@ -156,12 +165,17 @@ function sameTiles(a: MapTileOverlay, b: MapTileOverlay): boolean {
 export class DataLayerStore {
   private readonly layers = new Map<string, DataLayer>();
   private readonly drawn = new Map<string, DrawnEngineLayers>();
+  /** The tile and vector tile layers whose tiles the browser is asked to revalidate, because the page refreshed them. */
+  private readonly revalidating = new Set<string>();
   private labelFontCache: readonly string[] | null | undefined;
 
   constructor(private readonly host: DataLayerStoreHost) {}
 
   /** Keeps a layer and draws it afresh when the style is ready. */
   set(id: string, layer: DataLayer): void {
+    if (!requestsTiles(layer)) {
+      this.revalidating.delete(id);
+    }
     this.host.changed();
     this.layers.set(id, layer);
     const map = this.host.readyMap();
@@ -196,8 +210,31 @@ export class DataLayerStore {
     }
   }
 
+  /**
+   * Draws a tile or vector tile layer again, so the engine drops its tiles
+   * and requests them afresh, and from then on asks the browser to revalidate
+   * the layer's tiles (the layer is only the host's to say changed on the
+   * server, so a cached copy cannot be trusted). The mark outlives a style
+   * swap and lasts until the layer is removed. A layer of another kind, or one
+   * that is not held, is ignored; before the style is ready the layer is
+   * only marked, and is drawn that way.
+   */
+  refresh(id: string): void {
+    const layer = this.layers.get(id);
+    if (!layer || !requestsTiles(layer)) {
+      return;
+    }
+    this.revalidating.add(id);
+    const map = this.host.readyMap();
+    if (map) {
+      this.host.changed();
+      this.draw(map, id);
+    }
+  }
+
   /** Forgets a layer and erases what the engine holds for it; an id that is not held is ignored. */
   remove(id: string): void {
+    this.revalidating.delete(id);
     if (!this.layers.delete(id)) {
       return;
     }
@@ -396,7 +433,11 @@ export class DataLayerStore {
     }
     const template = tileTemplateOf(plan.source);
     if (template) {
-      this.host.tileRequests.register(source, template);
+      this.host.tileRequests.register(
+        source,
+        template,
+        this.revalidating.has(id) ? "no-cache" : undefined,
+      );
       if (plan.source.type === "vector") {
         this.host.vectorSources.register(source, id, template);
       }

@@ -25,6 +25,7 @@ import type {
   MapCairnOptions,
   MapHandle,
   MapHandleEvents,
+  MapOverlay,
   MountLanguage,
 } from "./types";
 import { WORLD_VIEW } from "./validate";
@@ -361,6 +362,18 @@ export function createElementClass(
 
     closeMeasurement() {
       this.#report(() => this.#handle?.closeMeasurement?.());
+    }
+
+    refreshLayer(id: string) {
+      this.#report(() => this.#handle?.refreshLayer?.(id));
+    }
+
+    setOverlay(id: string, overlay: MapOverlay) {
+      this.#report(() => this.#handle?.setOverlay?.(id, overlay));
+    }
+
+    clearOverlay(id: string) {
+      this.#report(() => this.#handle?.clearOverlay?.(id));
     }
 
     showResult(result: Pick<SearchResult, "centre" | "bounds">) {
