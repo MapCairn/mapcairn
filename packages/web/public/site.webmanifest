@@ -1,7 +1,7 @@
 {
   "name": "MapCairn",
   "short_name": "MapCairn",
-  "description": "Search places, compare basemaps and measure distances or areas on an interactive map.",
+  "description": "Search places, compare basemaps and draw shapes with their measurements on an interactive map.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
