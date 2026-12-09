@@ -12,13 +12,13 @@ dotnet run --project MapCairnBlazor
 
 `files` builds the SDK, then `copyFiles.mjs` copies `browser.css`, `browser.js`, every `browser-*.js` and every language pack out of the installed `@mapcairn/sdk` into `MapCairnBlazor/wwwroot/mapcairn`, which is git-ignored. Run it before `dotnet build` or `dotnet publish`: ASP.NET lists the static files it finds at build time.
 
-| Page                     | Route      | Shows                                                                                            |
-| ------------------------ | ---------- | ------------------------------------------------------------------------------------------------ |
-| `Pages/Home.razor`       | `/`        | Static server rendering: an empty element with attributes, drawn by the browser                  |
-| `Pages/Options.razor`    | `/options` | An object as a Razor attribute (text) and JSON set as a property by `static-options.js`          |
-| `Pages/ServerPage.razor` | `/server`  | Interactive Server: events, an `ElementReference` and a module reach C#                          |
-| `Pages/WasmPage.razor`   | `/wasm`    | The same component on Interactive WebAssembly                                                    |
-| `Pages/AutoPage.razor`   | `/auto`    | The same component on Auto, which starts on the server and moves to WebAssembly on a later visit |
+| Page                                            | Route      | Shows                                                                                            |
+| ----------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| `MapCairnBlazor/Components/Pages/Home.razor`    | `/`        | Static server rendering: an empty element with attributes, drawn by the browser                  |
+| `MapCairnBlazor/Components/Pages/Options.razor` | `/options` | An object as a Razor attribute (text) and JSON set as a property by `static-options.js`          |
+| `MapCairnBlazor.Client/Pages/ServerPage.razor`  | `/server`  | Interactive Server: events, an `ElementReference` and a module reach C#                          |
+| `MapCairnBlazor.Client/Pages/WasmPage.razor`    | `/wasm`    | The same component on Interactive WebAssembly                                                    |
+| `MapCairnBlazor.Client/Pages/AutoPage.razor`    | `/auto`    | The same component on Auto, which starts on the server and moves to WebAssembly on a later visit |
 
 `MapCairnBlazor.Client/MapView.razor` is the one component all three interactive pages use. `MapCairnBlazor/wwwroot/MapCairnBlazor.lib.module.js` is the JavaScript initializer that registers the element's events with Blazor, and `mapcairn-interop.js` is the module a component calls through an `ElementReference`.
 

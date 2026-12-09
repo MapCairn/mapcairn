@@ -13,10 +13,15 @@ The project is [`examples/blazor`](https://github.com/MapCairn/mapcairn/tree/mai
 
 ## What was tried
 
-- **.NET.** SDK 10.0.405 with the 10.0.16 runtime, target `net10.0`, from a `global.json` that pins the SDK. .NET 10 is the long-term-support release and the supported target of this page. A newer release is tried as an extra and reported as one; the next long-term-support release is added when it ships.
-- **An extra.** SDK 11.0.101 with the 11.0.0 runtime, target `net11.0`, a scaffold made by that SDK with the example's pages and component copied over it. Every case passed except one: Auto did not move from the server to WebAssembly by enhanced navigation within the check's thirty tries. A full page load after the runtime had downloaded did start in WebAssembly. The cause was not looked into, and it concerns Blazor, not the element.
-- **Browser.** Chromium 159 from Playwright, on macOS, with the app served by Kestrel from a published build (`dotnet publish`). The same cases also passed from source with `dotnet run` in the Development environment. Firefox, Safari and a real device were not tried.
-- **Not tried.** IIS and the ASP.NET Core Module, Windows, a Blazor WebAssembly standalone app (the template with no server), Blazor Hybrid (a WebView in MAUI), a Content Security Policy on the app, and a version of the SDK other than the one the example installs.
+**.NET.** SDK 10.0.405 with the 10.0.16 runtime, target `net10.0`, from a `global.json` that pins the SDK. .NET 10 is the long-term-support release and the supported target of this page. A newer release is tried as an extra and reported as one; the next long-term-support release is added when it ships.
+
+**An extra.** SDK 11.0.101 with the 11.0.0 runtime, target `net11.0`, a scaffold made by that SDK with the example's pages and component copied over it. Every case passed except one: Auto did not move from the server to WebAssembly by enhanced navigation within the check's thirty tries. A full page load after the runtime had downloaded did start in WebAssembly. The cause was not looked into, and it concerns Blazor, not the element.
+
+**Browser.** Chromium 159 from Playwright, on macOS, with the app served by Kestrel from a published build (`dotnet publish`). The same cases also passed from source with `dotnet run` in the Development environment. Firefox, Safari and a real device were not tried.
+
+**Not tried.** IIS and the ASP.NET Core Module, Windows, a Blazor WebAssembly standalone app (the template with no server), Blazor Hybrid (a WebView in MAUI), a Content Security Policy on the app, and a version of the SDK other than the one the example installs.
+
+No workflow builds or drives the example. A job would need a .NET 10 SDK, a NuGet restore from the network, a published app, a started server and a browser, and the Auto case waits for the WebAssembly runtime to download. That is a lot of moving parts to keep green for a check of the element, which CI already covers on a plain page and in a React app. `check.mjs` repeats this page's results by hand.
 
 ## Outcomes
 
