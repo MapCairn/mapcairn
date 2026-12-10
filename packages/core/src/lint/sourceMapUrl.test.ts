@@ -48,6 +48,19 @@ describe("sourcePrefixOf", () => {
       }),
     ).toThrow(/not a GitHub address/);
   });
+
+  it.each([
+    ["missing", undefined],
+    ["empty", ""],
+    ["not a string", 7],
+  ])("refuses a repository.directory that is %s", (_case, directory) => {
+    expect(() =>
+      sourcePrefixOf({
+        ...MANIFEST,
+        repository: { url: MANIFEST.repository.url, directory },
+      }),
+    ).toThrow(/repository\.directory/);
+  });
 });
 
 describe("sourcePathOf", () => {
