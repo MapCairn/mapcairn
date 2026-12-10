@@ -20,12 +20,15 @@ const ERROR_EXCERPT = 600;
 
 /**
  * Whether an export key names an entry an app imports at run time: not a
- * style sheet, the manifest or a contract suite. The contract suites are test
- * code that needs the optional `vitest` peer, so an app never ships them.
+ * style sheet, a data file (`./tokens.json`, which needs an import attribute
+ * that the headless leg of the consumer check supplies), the manifest or a
+ * contract suite. The contract suites are test code that needs the optional
+ * `vitest` peer, so an app never ships them.
  */
 function isScriptKey(key) {
   return (
     !key.endsWith(".css") &&
+    !key.endsWith(".json") &&
     key !== "./package.json" &&
     key !== "./contracts" &&
     !key.endsWith("/contracts")

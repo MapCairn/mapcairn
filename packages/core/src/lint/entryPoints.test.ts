@@ -37,6 +37,16 @@ describe("entryPointSpecifiers", () => {
     ]);
   });
 
+  it("leaves out a data file, which plain Node cannot import without an import attribute, and does not list it as a style", () => {
+    const exports = { ".": "./a.js", "./tokens.json": "./tokens.json" };
+    expect(entryPointSpecifiers("@mapcairn/theme", exports)).toEqual([
+      "@mapcairn/theme",
+    ]);
+    expect(
+      entryPointSpecifiers("@mapcairn/theme", exports, { styles: true }),
+    ).toEqual([]);
+  });
+
   it("can list the style entries instead", () => {
     const exports = { ".": "./a.js", "./styles.css": "./styles.css" };
     expect(

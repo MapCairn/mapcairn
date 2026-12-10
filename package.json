@@ -48,6 +48,8 @@
     "prepare": "lefthook install --force",
     "api:check": "pnpm run build:sdk && node scripts/apiReports.mjs check",
     "api:update": "pnpm run build:sdk && node scripts/apiReports.mjs update",
+    "tokens:check": "pnpm run build:sdk && node scripts/designTokens.mjs check",
+    "tokens:update": "pnpm run build:sdk && node scripts/designTokens.mjs update",
     "pack:check": "pnpm run build:sdk && node scripts/release/packCheck.mjs && node scripts/release/packTypes.mjs",
     "consumer:check": "pnpm run build:sdk && node scripts/release/consumerCheck.mjs",
     "typecheck": "pnpm run build:sdk && pnpm --recursive --workspace-concurrency=1 --if-present run typecheck && pnpm run typecheck:scripts",

@@ -2053,6 +2053,20 @@ function checkUmbrella({ root, packed, published, versions }) {
 }
 
 /**
+ * The program that imports the design tokens file by its package name and
+ * fails unless it holds the three token sets, each with colour or layer tokens.
+ */
+const TOKENS_PROBE = `import tokens from "@mapcairn/theme/tokens.json" with { type: "json" };
+const sets = ["light", "dark", "global"];
+const missing = sets.filter((name) => typeof tokens[name] !== "object");
+if (missing.length > 0) {
+  throw new Error("tokens.json has no " + missing.join(", ") + " set");
+}
+if (tokens.light.color.text.$type !== "color" || tokens.global.z.toast.$type !== "number") {
+  throw new Error("tokens.json does not have the expected tokens");
+}`;
+
+/**
  * The headless route: an app that lists only `@mapcairn/core`,
  * `@mapcairn/theme` and `@mapcairn/adapter-maplibre` (and the engine), built from
  * `examples/headless`. The install must hold no React and none of the
@@ -2090,10 +2104,21 @@ function checkHeadless({ root, packed, published, versions }) {
   runNode("tsc (headless example)", [tsc, "-p", "tsconfig.json"], app);
   const vite = path.join(app, "node_modules", "vite", "bin", "vite.js");
   runNode("vite build (headless example)", [vite, "build"], app);
-  return [
+  const lines = [
     `${prefix}npm install: ok, with no React and no interface package`,
     `${prefix}tsc and vite build of examples/headless: ok`,
   ];
+  if (published === null) {
+    // Through the package's exports map, as a build script reads it. An
+    // earlier release has no such file, so the published check leaves it out.
+    runNode(
+      "read @mapcairn/theme/tokens.json (headless example)",
+      ["--input-type=module", "-e", TOKENS_PROBE],
+      app,
+    );
+    lines.push(`${prefix}@mapcairn/theme/tokens.json imports as JSON: ok`);
+  }
+  return lines;
 }
 
 /**

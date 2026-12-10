@@ -116,6 +116,8 @@ const BUILT_ENTRY_POINTS: Readonly<
       types: "./dist/tokens.css.d.ts",
       default: "./dist/tokens.css",
     },
+    // The design tokens file, committed and checked against the package's values.
+    "./tokens.json": "./tokens.json",
   },
   "adapter-maplibre": {
     ".": {
@@ -354,6 +356,11 @@ describe("SDK package manifests", () => {
       const { exports } = manifestOf(name);
       expect(exports).toEqual(BUILT_ENTRY_POINTS[name]);
       for (const entry of Object.values(exports ?? {})) {
+        if (typeof entry === "string") {
+          // A data file, shipped as it is committed.
+          expect(entry).toMatch(/^\.\/[\w-]+\.json$/);
+          continue;
+        }
         if (
           Object.hasOwn(entry as object, "default") &&
           !Object.hasOwn(entry as object, SOURCE_CONDITION)
@@ -372,14 +379,17 @@ describe("SDK package manifests", () => {
   );
 
   it.each(BUILT_PACKAGES)(
-    "@mapcairn/%s ships dist only, without its build stamp, and declares its side effects",
+    "@mapcairn/%s ships dist and its own data files only, without its build stamp, and declares its side effects",
     (name) => {
       const manifest = manifestOf(name);
       expect(manifest.files).toEqual(
-        // The umbrella's bundle and the icons map copies carry notices.
-        name === "sdk" || name === "map"
-          ? ["dist", "!dist/.built", "NOTICE", "THIRD-PARTY-NOTICES.md"]
-          : ["dist", "!dist/.built", "NOTICE"],
+        // The umbrella's bundle and the icons map copies carry notices, and
+        // the theme package ships its design tokens file.
+        {
+          sdk: ["dist", "!dist/.built", "NOTICE", "THIRD-PARTY-NOTICES.md"],
+          map: ["dist", "!dist/.built", "NOTICE", "THIRD-PARTY-NOTICES.md"],
+          theme: ["dist", "!dist/.built", "NOTICE", "tokens.json"],
+        }[name] ?? ["dist", "!dist/.built", "NOTICE"],
       );
       expect(manifest.sideEffects).toEqual(SIDE_EFFECTS[name]);
       expect(manifest.publishConfig).toEqual({ access: "public" });
