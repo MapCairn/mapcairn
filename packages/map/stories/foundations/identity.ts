@@ -120,7 +120,8 @@ function selectedArea(): SVGElement {
 /** A route: its casing, its line and lettered stops at each end. */
 function route(): SVGElement {
   const line = points(ROUTE);
-  const ends = [ROUTE[0], ROUTE[ROUTE.length - 1]] as const;
+  const [start, , , end] = ROUTE;
+  const ends = [start, end] as const;
   const stops = ends.map(([cx, cy], index) =>
     svgElement(
       "g",

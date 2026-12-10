@@ -33,11 +33,13 @@ export const neutral = {
 } as const;
 
 /**
- * The one accent: a clear blue at hue 255. Chroma follows the sRGB gamut edge
- * at each lightness, which is why it peaks in the middle of the ramp.
- * Step 600 is the light theme's map overlay blue and focus ring; 400 is the
- * dark theme's, light enough to show over Fiord; 700 is the light accent used
- * for text and fills; 300 is the dark accent.
+ * The chrome's one accent: a clear blue at hue 255. Chroma follows the sRGB
+ * gamut edge at each lightness, which is why it peaks in the middle of the
+ * ramp. Step 600 is the light theme's map overlay blue and focus ring; 400 is
+ * the dark theme's, light enough to show over Fiord, and its selection and
+ * route; 700 is the light accent used for text and fills, and its selection
+ * and route; 300 is the dark accent, 500 the dark filled control and 900 the
+ * dark selected row.
  */
 export const accent = {
   50: "oklch(0.97 0.013 255)",
@@ -126,7 +128,7 @@ export interface SyntaxRoles {
 
 /**
  * Syntax colours for code samples, by theme. They are for code only, a
- * documented exception to the one-accent rule: six muted hues (purple, green,
+ * documented set of their own beside the chrome's one accent: six muted hues (purple, green,
  * rust, gold and teal, with the accent blue for functions) and the neutral
  * ramp for comments, punctuation and operators. The background is not a role:
  * a code block sits on `surfaceRaised` over the page background. Every role

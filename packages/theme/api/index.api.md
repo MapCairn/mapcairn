@@ -211,6 +211,8 @@ export const tokens: {
         accent: `var(--${string})`;
         accentTint: `var(--${string})`;
         accentContrast: `var(--${string})`;
+        accentFill: `var(--${string})`;
+        selectedRow: `var(--${string})`;
         hairline: `var(--${string})`;
         controlBoundary: `var(--${string})`;
         chromeBorder: `var(--${string})`;
@@ -228,6 +230,12 @@ export const tokens: {
         mapAccuracy: `var(--${string})`;
         mapAccuracyFill: `var(--${string})`;
         mapHalo: `var(--${string})`;
+        mapDrawLine: `var(--${string})`;
+        mapDrawFill: `var(--${string})`;
+        mapSelection: `var(--${string})`;
+        mapSelectionFill: `var(--${string})`;
+        mapRoute: `var(--${string})`;
+        mapRouteCasing: `var(--${string})`;
     };
     shadow: {
         floating: `var(--${string})`;
@@ -336,6 +344,8 @@ export namespace tokenValues {
         SyntaxRoles,
         syntaxPalette,
         representativeBackdrops,
+        mapInk,
+        basemapAreas,
         ColourRoles,
         colourRoleNames,
         ThemeName,
