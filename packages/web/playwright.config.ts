@@ -214,7 +214,16 @@ export default defineConfig<MapCairnOptions>({
     {
       name: "firefox",
       testMatch: FIREFOX_SPECS,
-      use: { ...devices["Desktop Firefox"] },
+      use: {
+        ...devices["Desktop Firefox"],
+        launchOptions: {
+          firefoxUserPrefs: {
+            "webgl.force-enabled": true,
+            "webgl.disable-fail-if-major-performance-caveat": true,
+            "gfx.webrender.software": true,
+          },
+        },
+      },
     },
     {
       name: "browser-route-chromium",
