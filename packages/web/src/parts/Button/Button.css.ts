@@ -20,7 +20,7 @@ export const button = style({
   paddingInline: tokens.space.md,
   border: "1px solid transparent",
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.accent,
+  backgroundColor: tokens.color.accentFill,
   color: tokens.color.accentContrast,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.semibold,
