@@ -204,6 +204,9 @@ export const endStack = style({
   gridArea: "end",
   alignSelf: "start",
   justifySelf: "end",
+  selectors: {
+    '&[data-crowded="true"]': hidden,
+  },
 });
 
 /** Shared by the bottom slots: they fade out while the sheet is at full. */

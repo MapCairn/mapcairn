@@ -3,7 +3,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
-import { scriptSearch } from "./support/services";
+import { scriptMemorySettings, scriptSearch } from "./support/services";
 import { collapseCredits, setTextSize } from "./support/states";
 
 /*
@@ -372,10 +372,12 @@ test("the palette keeps its shortcut footer on a desktop screen and drops it on 
   await expect(page.getByTestId("palette-footer")).toBeHidden();
 });
 
-test("the end stack says it scrolls, and draws its controls solid, with a sheet open at 200% text", async ({
+test("the end stack says it scrolls, and draws its controls solid, with the Draw toolbar open at 200% text", async ({
   page,
   mapPage,
 }) => {
+  // The zoom group shown, so the stack holds more than its window.
+  await scriptMemorySettings(page, { zoomButtons: true });
   await openSmall(page, mapPage, 200);
   const stack = page.getByTestId("end-stack");
   const surfaceOf = () =>
@@ -408,19 +410,21 @@ test("the end stack says it scrolls, and draws its controls solid, with a sheet 
       return rows;
     });
   const atRest = await surfaceOf();
-  await mapPage.openLayers();
+  // A sheet at this size leaves the stack less than one control, so it gives
+  // way (text-size.spec.ts); the Draw toolbar leaves it a window to scroll in.
+  await mapPage.startDrawing();
   await expect(stack, "the stack is cut short").not.toHaveAttribute(
     "data-scroll-more",
     "none",
   );
-  const withSheet = await surfaceOf();
-  expect(withSheet, "Locate me is drawn as it is at rest").toEqual(atRest);
+  const withToolbar = await surfaceOf();
+  expect(withToolbar, "Locate me is drawn as it is at rest").toEqual(atRest);
   expect(
-    withSheet.every((row) => row.opacity === "1" && row.mask === "none"),
+    withToolbar.every((row) => row.opacity === "1" && row.mask === "none"),
     "no ancestor fades it",
   ).toBe(true);
   expect(
-    Math.max(...withSheet.map((row) => row.alpha)),
+    Math.max(...withToolbar.map((row) => row.alpha)),
     "its surface is the opaque token",
   ).toBeGreaterThanOrEqual(SURFACE_ALPHA_AT_LEAST);
 

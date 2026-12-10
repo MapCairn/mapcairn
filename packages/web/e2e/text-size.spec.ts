@@ -773,6 +773,24 @@ for (const language of [null, "af"] as const) {
       expect(after?.y).toBeCloseTo(before?.y ?? -1, 0);
     });
 
+    test("the end stack gives way under the half-height Layers sheet, so Locate me is never shown in part, at 200 percent on 320 by 568", async ({
+      page,
+      mapPage,
+    }) => {
+      await openAtLargeText(page, mapPage, { width: 320, height: 568 });
+      await mapPage.openLayers();
+      await waitForStableLayout(page);
+      await expect(mapPage.sheet).toHaveAttribute("data-detent", "half");
+      const stack = page.locator('[data-chrome="end-stack"]');
+      await expect(stack).toHaveAttribute("data-crowded", "true");
+      await expect(mapPage.locateButton).toBeHidden();
+      await mapPage.sheetClose.click();
+      await waitForStableLayout(page);
+      await expect(stack).toHaveAttribute("data-crowded", "false");
+      await expect(mapPage.locateButton).toBeVisible();
+      await expect(mapPage.locateButton).toBeInViewport({ ratio: 1 });
+    });
+
     for (const viewport of VIEWPORTS) {
       test(
         `every control is reachable at ${viewport.width}x${viewport.height}`,
