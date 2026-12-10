@@ -390,7 +390,6 @@ export type MessageKey =
   | "tools.draw.mode.polygon"
   | "tools.draw.mode.circle"
   | "tools.draw.selectedPoints"
-  | "tools.draw.selectedPoint"
   | "tools.draw.previousPoint"
   | "tools.draw.nextPoint"
   | "tools.draw.insertPoint"
@@ -1075,13 +1074,7 @@ interface MessageParamOverrides {
   };
   // Tools: draw
   readonly "tools.draw.selectedPoints": {
-    readonly label: string;
     readonly count: number;
-  };
-  readonly "tools.draw.selectedPoint": {
-    readonly label: string;
-    readonly index: number;
-    readonly total: number;
   };
   readonly "tools.draw.pointOf": {
     readonly index: number;

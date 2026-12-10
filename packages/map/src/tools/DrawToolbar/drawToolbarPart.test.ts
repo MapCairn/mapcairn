@@ -231,14 +231,12 @@ describe("the draw toolbar as a part", () => {
       session.addPoint(point);
     }
     fireEvent.click(button("Finish"));
-    expect(
-      screen.getByRole("group", { name: /Area 1, 3 points/ }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "3 points" })).toBeInTheDocument();
 
     fireEvent.click(button("Next point"));
 
     expect(screen.getByTestId("draw-selected-label")).toHaveTextContent(
-      "Area 1, point 1 of 3",
+      "Point 1 of 3",
     );
     expect(session.getSnapshot().selection?.vertex).toBe(0);
   });
@@ -309,11 +307,11 @@ function configured(state: Partial<DrawView>): DrawToolbarElement {
 }
 
 describe("drawToolbarPart.configure", () => {
-  it("names the group of a selected polygon by the shape and its point count", () => {
+  it("names the group of a selected polygon by its point count, without the shape's name", () => {
     const element = configured({ selected: polygon });
 
     expect(element.groupKind).toBe("path");
-    expect(element.groupLabel).toBe("Shape 1, 3 points");
+    expect(element.groupLabel).toBe("3 points");
     expect(element.selected).toBe(true);
     expect(element.vertexSelected).toBe(false);
   });
@@ -324,7 +322,7 @@ describe("drawToolbarPart.configure", () => {
       selection: { vertex: 1 } as DrawView["selection"],
     });
 
-    expect(element.groupLabel).toBe("Shape 1, point 2 of 3");
+    expect(element.groupLabel).toBe("Point 2 of 3");
     expect(element.vertexSelected).toBe(true);
   });
 
