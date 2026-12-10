@@ -19,6 +19,8 @@ const GITHUB_REPOSITORY =
  * @param {Record<string, any>} manifest The package manifest, which names `version` and
  *   `repository` (`url` and `directory`).
  * @returns {string} The address, ending in a slash.
+ * @throws {Error} When `repository.url` is not a GitHub address or
+ *   `repository.directory` is not a non-empty string.
  */
 export function sourcePrefixOf(manifest) {
   const match = GITHUB_REPOSITORY.exec(manifest.repository?.url ?? "");
@@ -27,7 +29,13 @@ export function sourcePrefixOf(manifest) {
       `repository.url "${manifest.repository?.url}" is not a GitHub address, so the source maps have no place to point at.`,
     );
   }
-  return `${RAW_HOST}/${match[1]}/v${manifest.version}/${manifest.repository.directory}/`;
+  const directory = manifest.repository.directory;
+  if (typeof directory !== "string" || directory === "") {
+    throw new Error(
+      `repository.directory "${directory}" is not a non-empty string, so the source maps have no folder to point at.`,
+    );
+  }
+  return `${RAW_HOST}/${match[1]}/v${manifest.version}/${directory}/`;
 }
 
 /**
