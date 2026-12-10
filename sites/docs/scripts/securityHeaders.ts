@@ -61,9 +61,10 @@ const IMMUTABLE_SECONDS = 31536000;
 
 /**
  * The body of `/health`, the liveness answer for an uptime monitor. The file
- * is `static/health` and holds only this: no version, no build detail.
+ * is `static/health` and holds only this: no version, no build detail. The
+ * text is shared with the Storybook site (`scripts/healthBody.mjs`).
  */
-export const HEALTH_BODY = '{"status":"ok"}\n';
+export { HEALTH_BODY } from "../../../scripts/healthBody.mjs";
 
 /**
  * The text of the `_headers` file for the built site: the reference site's

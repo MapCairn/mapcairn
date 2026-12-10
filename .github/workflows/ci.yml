@@ -100,8 +100,10 @@ jobs:
       # The local Storybook workbench has a build step of its own for the same
       # reason: it only has to keep building, so a stale story or a change to
       # the fixture it reuses fails here and not for the next person who runs it.
+      # It also assembles the folder the hosted workbench serves and checks its
+      # health file, headers and robots.txt (`scripts/storybookSite.mjs`).
       - name: Build the Storybook workbench
-        run: pnpm run storybook:build
+        run: pnpm run storybook:site
       # The build is up to date here, so this only reads its declarations. It
       # fails when a package's public API changed and its report under
       # `packages/*/api` was not updated, and prints the TSDoc warnings
