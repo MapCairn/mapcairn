@@ -5,12 +5,6 @@
 ```ts
 
 // @public
-export type AccentColours = Partial<ThemeColours> & {
-    accentFill?: string;
-    selectedRow?: string;
-};
-
-// @public
 export interface AccentFailure {
     message: string;
     nearest: string | undefined;
@@ -31,7 +25,8 @@ export interface AccentPair {
 // @public
 export type AccentResolution = {
     ok: true;
-    colour: Record<ThemeName, AccentColours>;
+    colour: Record<ThemeName, Partial<ThemeColours>>;
+    fill: Partial<Record<ThemeName, FillColours>>;
     derived: DerivedRole[];
 } | {
     ok: false;
@@ -89,6 +84,12 @@ export interface DerivedRole {
 
 // @public
 export type DerivedSource = "given" | "moved" | "derived";
+
+// @beta
+export interface FillColours {
+    accentFill: string;
+    selectedRow: string;
+}
 
 // @public
 export const focusRing: {

@@ -29,7 +29,9 @@ export interface ThemeOverride {
    * {@link resolveAccent}). A role set in `colour` is used as written and
    * never moved, and wins over this. {@link checkThemeContrast} resolves it
    * the same way and measures the roles that result, and
-   * {@link createThemeStylesheet} writes them.
+   * {@link createThemeStylesheet} writes them, with the filled control and
+   * selected row backgrounds that follow from them (`accentFill`,
+   * `selectedRow`), which a host never sets and this check does not measure.
    */
   accent?: string;
   /** Colour roles to change, per theme. */
