@@ -278,13 +278,13 @@ importers:
   examples/blazor:
     dependencies:
       '@mapcairn/sdk':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/sdk
 
   examples/browser:
     dependencies:
       '@mapcairn/sdk':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/sdk
     devDependencies:
       vite:
@@ -297,13 +297,13 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@mapcairn/core':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/core
       '@mapcairn/map':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/map
       '@mapcairn/theme':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/theme
       react:
         specifier: ^19.3.1
@@ -340,13 +340,13 @@ importers:
   examples/headless:
     dependencies:
       '@mapcairn/adapter-maplibre':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/adapter-maplibre
       '@mapcairn/core':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/core
       '@mapcairn/theme':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/theme
       maplibre-gl:
         specifier: ^6.21.0
@@ -365,7 +365,7 @@ importers:
   examples/typings:
     dependencies:
       '@mapcairn/sdk':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/sdk
     devDependencies:
       '@builder.io/qwik':
@@ -405,10 +405,10 @@ importers:
   packages/adapter-maplibre:
     devDependencies:
       '@mapcairn/core':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../core
       '@mapcairn/theme':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../theme
       '@maplibre/maplibre-gl-style-spec':
         specifier: ^27.1.0
@@ -494,10 +494,10 @@ importers:
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.65.2)
       '@mapcairn/core':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../core
       '@mapcairn/theme':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../theme
       '@phosphor-icons/core':
         specifier: ^2.1.1
@@ -539,16 +539,16 @@ importers:
   packages/sdk:
     dependencies:
       '@mapcairn/adapter-maplibre':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../adapter-maplibre
       '@mapcairn/core':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../core
       '@mapcairn/map':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../map
       '@mapcairn/theme':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../theme
     devDependencies:
       '@vanilla-extract/vite-plugin':
@@ -597,16 +597,16 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@mapcairn/adapter-maplibre':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../adapter-maplibre
       '@mapcairn/core':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../core
       '@mapcairn/map':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../map
       '@mapcairn/theme':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../theme
       '@vanilla-extract/css':
         specifier: ^1.21.3
@@ -628,7 +628,7 @@ importers:
         specifier: 2.0.0-rc.10
         version: 2.0.0-rc.10(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@1.21.7)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(workerd@1.20261203.1)
       '@mapcairn/sdk':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../sdk
       '@phosphor-icons/core':
         specifier: ^2.1.1
@@ -685,10 +685,10 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@mapcairn/core':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/core
       '@mapcairn/theme':
-        specifier: 0.4.0
+        specifier: 0.5.0
         version: link:../../packages/theme
       '@mdx-js/react':
         specifier: ^3.1.1

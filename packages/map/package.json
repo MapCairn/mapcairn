@@ -1,6 +1,6 @@
 {
   "name": "@mapcairn/map",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "The accessible map interface of MapCairn, as one standard custom element: map controls, panels, search, measure and draw tools",
   "license": "Apache-2.0",
   "repository": {
@@ -113,13 +113,13 @@
     "lit": "^3.3.3"
   },
   "peerDependencies": {
-    "@mapcairn/core": "0.4.0",
-    "@mapcairn/theme": "0.4.0"
+    "@mapcairn/core": "0.5.0",
+    "@mapcairn/theme": "0.5.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@mapcairn/core": "0.4.0",
-    "@mapcairn/theme": "0.4.0",
+    "@mapcairn/core": "0.5.0",
+    "@mapcairn/theme": "0.5.0",
     "@phosphor-icons/core": "^2.1.1",
     "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.2",
