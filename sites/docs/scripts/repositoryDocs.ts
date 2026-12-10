@@ -57,7 +57,7 @@ export const REPOSITORY_DOCS: readonly RepositoryDoc[] = [
       "The tokens, the layout slots and the accessibility contracts the interface keeps, and what the lint checks.",
     slug: "/design",
     intro:
-      "The tokens, the layout slots, the accessibility contracts every component keeps and what the lint checks. To see the colours, type scale and spacing drawn in both themes, with their contrast ratios, open [Design tokens, visually](../design-visual.md).",
+      "The tokens, the layout slots, the accessibility contracts every component keeps and what the lint checks. To see the colours, type scale and spacing drawn in both themes, with their contrast ratios, open [Design tokens, visually](../design-visual.md). How a part of the system gets a status, how a change is proposed and the accessibility bar are on [Design system governance](../design-governance.md).",
   },
 ];
 

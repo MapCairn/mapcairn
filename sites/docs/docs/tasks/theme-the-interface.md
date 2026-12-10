@@ -93,4 +93,5 @@ The theme follows the system's light or dark setting, or a choice the person mak
 
 ## Related
 
+- [Theming guide](../guides/theming.md) covers the stability of each option, a contrast check for your tests and a build script for a page with no bundler.
 - [Troubleshooting](../troubleshooting.md) covers a blank or unstyled map.

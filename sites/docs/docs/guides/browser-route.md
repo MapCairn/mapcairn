@@ -150,7 +150,7 @@ The files hold no IBM Plex Sans. The stylesheet asks for `"IBM Plex Sans Variabl
 
 That file covers Latin; add the package's other subsets if your text needs them. A font from another origin needs that origin in `font-src`, and a stylesheet from one needs it in `style-src`.
 
-For your own colours or another typeface, see [Theme a mounted map](extending.md#theme-a-mounted-map).
+For your own colours or another typeface, see the [theming guide](theming.md#with-no-build-step), which has a Node script for a page with no build step, and [Theme a mounted map](extending.md#theme-a-mounted-map).
 
 ## Your page's own styles
 
