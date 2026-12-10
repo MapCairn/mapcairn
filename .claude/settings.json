@@ -25,7 +25,16 @@
       "PowerShell(gh release *)",
       "PowerShell(gh api *pending_deployments*)",
       "PowerShell(gh api *approveDeployments*)",
-      "PowerShell(gh api */rerun*)"
+      "PowerShell(gh api */rerun*)",
+      "Bash(pnpm run lint)",
+      "Bash(pnpm run lint:check)",
+      "Bash(pnpm run typecheck)",
+      "Bash(pnpm run test)",
+      "Bash(pnpm run test:coverage)",
+      "mcp__claude_ai_Context7__query-docs",
+      "mcp__claude_ai_Context7__resolve-library-id",
+      "mcp__plugin_playwright_playwright__browser_take_screenshot",
+      "mcp__peon-ping__play_sound"
     ],
     "ask": [
       "Bash(npm publish *)",
