@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>MapCairn</title>
-  <!-- Single-colour glyph for Safari's mask-icon. Safari recolours it using the colour in the link tag.
-       The stones are drawn a little smaller than in the favicon so thin gaps stay open without a halo. -->
-  <g transform="translate(256 256) scale(1.25) translate(-258 -323)" fill="#000" stroke="#000" stroke-width="6" stroke-linejoin="round">
-    <polygon points="80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456"/>
-    <polygon points="206,350 192,306 230,274 322,258 378,274 396,316 380,352" transform="translate(0 -4)"/>
-    <polygon points="166,238 152,208 184,182 290,176 318,200 310,238" transform="translate(20 8)"/>
-  </g>
+  <!-- Single-colour glyph for Safari's mask-icon, which Safari recolours with the colour in the link tag. It is the small cut with the joints cut out, so the lines between stones stay open without a halo. -->
+  <path fill="#000" d="M235.2 211L236.3 211L293.3 209L296.1 208.4L298.5 206.8L325.5 180.8L327.5 177.8L328 174.3L324 128.3L323.2 125.4L321.4 123.1L291.4 96.1L288.3 94.3L284.8 94.1L238.8 101.1L236.5 101.8L234.6 103.1L196.6 138.1L194.9 140.3L194.1 142.8L186.1 197.8L186.3 201.1L187.7 203.9L190.2 206L193.2 207ZM352.3 308L355.3 307.3L357.8 305.5L359.4 303L373.4 268L374 264.7L373.2 261.4L354.2 223.4L352.1 220.8L349.1 219.3L344.5 218L326.3 235.6L311.7 245.2L294.7 249L237.7 251L231.4 250.8L189.4 246.8L171 241.1L160 231.9L146 240.1L143.4 242.4L142.1 245.6L132.1 300.6L132.3 304L133.8 307.1L136.5 309.2L139.9 310L250.9 312L251.3 312ZM113.6 411L256.6 418L257.5 418L412.5 409L415.8 408L418.4 405.8L444.4 370.8L445.7 368.1L446 365.1L445.1 362.3L422.1 318.3L420.4 316.1L418 314.6L415.3 314L398.4 313.3L396.6 317.8L386.7 333.2L371.7 343.8L353.9 348L252.9 352L250.1 352L139.1 350L119.1 345.2L102.9 332.4L93.6 314.2L91.8 314.7L89.4 316.3L87.7 318.7L66.7 364.7L66 368L66.7 371.3L68.7 374L108.7 409L111 410.4Z"/>
 </svg>

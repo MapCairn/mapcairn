@@ -34,8 +34,8 @@ import {
 function Cairn() {
   return (
     <g transform={CAIRN_TRANSFORM} strokeLinejoin="round" data-anchor="cairn">
-      {STONES.map(({ points, offset }) => (
-        <g key={points} transform={offset}>
+      {STONES.map(({ points }) => (
+        <g key={points}>
           <polygon class={styles.halo} strokeWidth="40" points={points} />
           <polygon class={styles.stone} strokeWidth="16" points={points} />
         </g>

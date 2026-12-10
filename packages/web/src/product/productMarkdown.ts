@@ -21,6 +21,7 @@ import {
   RELEASE_TEXT,
   SECTIONS,
   type Section,
+  TAGLINE,
 } from "./productContent";
 import { formatReleaseDate } from "./releaseDate";
 import { RELEASE } from "./releaseFacts.server";
@@ -122,6 +123,7 @@ function section({ heading, blocks }: Section): string {
 export function productMarkdown(): string {
   return `${[
     `# ${HEADLINE}`,
+    TAGLINE,
     lineToMarkdown(LEDE),
     lineToMarkdown(CAIRN_LINE),
     linkList([PLAYGROUND_ACTION]),

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>MapCairn</title>
+  <!-- The small cut of the mark, for 16 and 32 pixels: three heavier stones and a wider halo, so
+       the joints stay open. Stones #0d70d4 on light, #94c1fa on dark; the halo matches the surface. -->
+  <style>
+    .stone { fill: #0d70d4; stroke: #0d70d4; }
+    .halo { fill: #fff; stroke: #fff; }
+    @media (prefers-color-scheme: dark) {
+      .stone { fill: #94c1fa; stroke: #94c1fa; }
+      .halo { fill: #1b1d22; stroke: #1b1d22; }
+    }
+  </style>
+  <g stroke-linejoin="round">
+    <polygon class="halo" stroke-width="96" points="74,368 95,322 245,315 415,322 438,366 412,401 257,410 114,403"/>
+    <polygon class="stone" stroke-width="16" points="74,368 95,322 245,315 415,322 438,366 412,401 257,410 114,403"/>
+    <polygon class="halo" stroke-width="96" points="140,302 150,247 203,216 286,210 347,227 366,265 352,300 251,304"/>
+    <polygon class="stone" stroke-width="16" points="140,302 150,247 203,216 286,210 347,227 366,265 352,300 251,304"/>
+    <polygon class="halo" stroke-width="96" points="194,199 202,144 240,109 286,102 316,129 320,175 293,201 236,203"/>
+    <polygon class="stone" stroke-width="16" points="194,199 202,144 240,109 286,102 316,129 320,175 293,201 236,203"/>
+  </g>
+</svg>

@@ -1,9 +1,12 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { describe, expect, it } from "vitest";
+import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
+import { afterEach, describe, expect, it } from "vitest";
 import type { ErrorPageKind } from "../../app/errorPageCopy";
+import { applyPageLanguage } from "../../host/pageLanguage";
 import { ENGLISH } from "../../i18n/hostLanguages";
+import { AF_CATALOGUE } from "../../testing/afCatalogue";
 import { renderFragment } from "../render";
 import { ErrorPage } from "./ErrorPage";
 
@@ -16,7 +19,13 @@ async function errorPage(kind: ErrorPageKind): Promise<HTMLElement> {
   return container;
 }
 
+const AFRIKAANS = createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE);
+
 describe("the error page's cairn", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
   it("stands large above the not-found card, decorative and hidden from assistive technology", async () => {
     const page = await errorPage("not-found");
     const cairn = page.querySelector('[data-testid="error-cairn"]');
@@ -30,5 +39,24 @@ describe("the error page's cairn", () => {
   it("is left off the unexpected-failure page, which asks for an action", async () => {
     const page = await errorPage("unexpected");
     expect(page.querySelector('[data-testid="error-cairn"]')).toBeNull();
+  });
+
+  it("stays above the card when the page switches to another language", async () => {
+    document.body.innerHTML = await renderFragment(
+      <ErrorPage
+        kind="not-found"
+        messages={ENGLISH}
+        alternatives={[AFRIKAANS]}
+      />,
+    );
+    applyPageLanguage(document, "af");
+    const cairn = document.querySelector('[data-testid="error-cairn"]');
+    expect(cairn).not.toBeNull();
+    expect(cairn?.nextElementSibling?.querySelector("h1")).toHaveTextContent(
+      AFRIKAANS.t("app.error.notFound.title", {}),
+    );
+    expect(
+      document.querySelectorAll('[data-testid="error-cairn"]'),
+    ).toHaveLength(1);
   });
 });

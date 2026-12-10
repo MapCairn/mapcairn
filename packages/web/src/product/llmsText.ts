@@ -18,6 +18,7 @@ import {
   RELEASE_NOTES_LINK,
   SECURITY_LINK,
   STATUS_LINE,
+  TAGLINE,
 } from "./productContent";
 import { productMarkdown } from "./productMarkdown";
 
@@ -176,6 +177,8 @@ export function llmsText(): string {
 > ${SUMMARY}
 
 ${lineToText(CAIRN_LINE)}
+
+${TAGLINE}
 
 ${DETAILS}
 

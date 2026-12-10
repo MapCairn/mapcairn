@@ -400,7 +400,6 @@ export const AFRIKAANS: LanguagePack = {
     "app.loadingMap": "Die kaart word gelaai",
     "app.sheetTitle.directions": "Aanwysings",
     "app.sheetTitle.settings": "Instellings en hulp",
-    "app.tagline": "Wys die weg.",
     "app.error.notFound.title": "Bladsy nie gevind nie",
     "app.error.notFound.message":
       "Niks by hierdie adres nie. Kyk na die skakel, of gaan terug na die kaart.",

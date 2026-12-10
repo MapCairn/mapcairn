@@ -320,7 +320,6 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "app.loadingMap": [],
   "app.sheetTitle.directions": [],
   "app.sheetTitle.settings": [],
-  "app.tagline": [],
   "app.error.notFound.title": [],
   "app.error.notFound.message": [],
   "app.error.notFound.link": [],

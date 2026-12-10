@@ -38,6 +38,33 @@ function ErrorCard({
   );
 }
 
+/**
+ * The page's content in one language: the cairn on the not-found page, then
+ * the card. Each language's template holds all of it, because switching
+ * language replaces the whole content of the main element.
+ */
+function ErrorContent({
+  kind,
+  messages,
+}: {
+  readonly kind: ErrorPageKind;
+  readonly messages: MessageCatalogue;
+}) {
+  return (
+    <div class={styles.stack}>
+      {kind === "not-found" ? (
+        <BrandMark
+          class={styles.cairn}
+          testId="error-cairn"
+          stoneClass={styles.cairnStone}
+          haloClass={styles.cairnHalo}
+        />
+      ) : null}
+      <ErrorCard kind={kind} messages={messages} />
+    </div>
+  );
+}
+
 /** Props for {@link ErrorPage}. */
 export interface ErrorPageProps {
   readonly kind: ErrorPageKind;
@@ -64,23 +91,13 @@ export function ErrorPage({
 }: ErrorPageProps) {
   return (
     <main class={styles.page} data-testid="error-page">
-      <div class={styles.stack}>
-        {kind === "not-found" ? (
-          <BrandMark
-            class={styles.cairn}
-            testId="error-cairn"
-            stoneClass={styles.cairnStone}
-            haloClass={styles.cairnHalo}
-          />
-        ) : null}
-        <ErrorCard kind={kind} messages={messages} />
-      </div>
+      <ErrorContent kind={kind} messages={messages} />
       {alternatives.map((alternative) => (
         <template
           key={alternative.language}
           {...{ [LANGUAGE_ATTRIBUTE]: alternative.language }}
         >
-          <ErrorCard kind={kind} messages={alternative} />
+          <ErrorContent kind={kind} messages={alternative} />
         </template>
       ))}
     </main>

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
+import { MARK_VIEW_BOX } from "../app/cairnStones";
 import { Brand } from "./Brand";
 import { renderFragment } from "./render";
 
@@ -32,7 +33,7 @@ describe("Brand mark", () => {
     }
     expect((await brand()).querySelector("g[stroke-linejoin]")).not.toBeNull();
     expect((await brand()).querySelector("svg")?.getAttribute("viewBox")).toBe(
-      "65 76 386 360",
+      MARK_VIEW_BOX,
     );
   });
 

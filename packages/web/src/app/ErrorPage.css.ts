@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { tokens } from "@mapcairn/theme";
-import { style } from "@vanilla-extract/css";
+import { createContainer, style } from "@vanilla-extract/css";
+
+/** The error page as a container, so the cairn can answer to the room the page has. */
+const PAGE_CONTAINER = createContainer();
 
 /** Fills the fixed page and centres the message. */
 export const page = style({
@@ -11,6 +14,8 @@ export const page = style({
   padding: tokens.space.inset,
   overflowY: "auto",
   backgroundColor: tokens.color.pageBackground,
+  containerName: PAGE_CONTAINER,
+  containerType: "size",
 });
 
 /** The cairn and the card, one above the other, centred together. */
@@ -21,18 +26,38 @@ export const stack = style({
   gap: tokens.space.lg,
 });
 
-/** How many control heights tall the not-found page's cairn stands. */
+/** How many control heights tall the not-found page's cairn stands at most. */
 const CAIRN_HEIGHT_IN_CONTROLS = 3;
 
 /**
+ * The most of the screen's height the cairn may take, so on a short screen or
+ * at a large text size it shrinks and the card, with its way back to the map,
+ * stays in view.
+ */
+const CAIRN_MAX_SCREEN_SHARE = "12dvh";
+
+/**
+ * Below this page height the cairn is left out altogether: a phone on its
+ * side at the usual text size, or a phone held upright at a large one. In a
+ * container query `rem` follows the page's text size, so the threshold grows
+ * with the text.
+ */
+const CAIRN_HIDDEN_BELOW_HEIGHT = "30rem";
+
+/**
  * The not-found page's cairn: a brand moment, so it is large, in the accent,
- * as tall as three controls.
+ * as tall as three controls, but never more than a small share of the screen.
  */
 export const cairn = style({
   display: "block",
-  height: `calc(${tokens.size.control} * ${CAIRN_HEIGHT_IN_CONTROLS})`,
+  height: `min(calc(${tokens.size.control} * ${CAIRN_HEIGHT_IN_CONTROLS}), ${CAIRN_MAX_SCREEN_SHARE})`,
   width: "auto",
   color: tokens.color.accent,
+  "@container": {
+    [`${PAGE_CONTAINER} (height < ${CAIRN_HIDDEN_BELOW_HEIGHT})`]: {
+      display: "none",
+    },
+  },
 });
 
 /**
