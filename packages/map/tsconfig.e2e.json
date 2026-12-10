@@ -3,10 +3,13 @@
   "compilerOptions": {
     "types": ["node"],
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "customConditions": []
+    "customConditions": [],
+    "allowImportingTsExtensions": true
   },
   "include": [
     "e2e",
+    "stories",
+    ".storybook",
     "../web/e2e/support/a11y.ts",
     "../web/e2e/support/layout.ts"
   ]

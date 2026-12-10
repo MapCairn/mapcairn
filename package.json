@@ -18,6 +18,8 @@
     "build:sdk": "node scripts/buildSdk.mjs",
     "build": "pnpm run build:sdk && pnpm --filter @mapcairn/web run build && pnpm --filter @mapcairn/example-embed run build && pnpm --filter @mapcairn/example-headless run build",
     "lint": "biome check --error-on-warnings . && pnpm run depcruise && pnpm run lint:harmony && pnpm run licence && pnpm run licence:sdk && pnpm run agents:check && pnpm run roadmap:check && pnpm run plans:check && pnpm run names:check && pnpm run portability:check && pnpm run noreact:check && pnpm run guides:check && pnpm run prose:check && pnpm run release:notes-check && pnpm run publish:guard",
+    "storybook": "pnpm run build:sdk && storybook dev --config-dir packages/map/.storybook --port 4200 --exact-port --ci --no-version-updates --disable-telemetry",
+    "storybook:build": "pnpm run build:sdk && storybook build --config-dir packages/map/.storybook --output-dir packages/map/storybook-static --disable-telemetry",
     "depcruise": "node scripts/depcruise.mjs",
     "lint:harmony": "node scripts/harmony/cli.mjs",
     "licence": "node scripts/licenceHeaders.mjs",

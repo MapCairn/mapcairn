@@ -24,7 +24,7 @@ import { statusMessagePart } from "../../src/ui/StatusMessage/statusMessagePart"
 import type { StatusMessageProps } from "../../src/ui/StatusMessage/statusMessageProps";
 import * as switchStyles from "../../src/ui/Switch/Switch.css";
 import { visuallyHidden } from "../../src/ui/VisuallyHidden/VisuallyHidden.css";
-import type { ComponentName } from "./componentNames";
+import { COMPONENT_NAMES, type ComponentName } from "./componentNames";
 import * as styles from "./fixture.css";
 
 /** Does nothing: the demo messages stay on the page so every state stays visible. */
@@ -613,13 +613,22 @@ function visuallyHiddenDemo(): HTMLElement {
   );
 }
 
-/**
- * Every primitive, in every state it has, as plain DOM. A state change redraws
- * every demo, and so does a change of the page's reading direction.
- *
- * @param tags The names the private elements were defined under, once loaded.
- */
-export function componentStates(tags: PrivateElementTags): HTMLElement[] {
+/** The demo of each primitive. */
+const DEMOS: Readonly<Record<ComponentName, (page: Page) => HTMLElement>> = {
+  IconButton: iconButtonDemo,
+  Button: buttonDemo,
+  StatusMessage: statusMessageDemo,
+  Switch: switchDemo,
+  Slider: sliderDemo,
+  SegmentedControl: segmentedControlDemo,
+  VisuallyHidden: visuallyHiddenDemo,
+};
+
+/** A page that redraws its demos when the reading direction changes, and a way to stop that. */
+function createPage(tags: PrivateElementTags): {
+  readonly page: Page;
+  readonly dispose: () => void;
+} {
   const refreshers: Refresh[] = [];
   const page: Page = {
     tags,
@@ -630,14 +639,38 @@ export function componentStates(tags: PrivateElementTags): HTMLElement[] {
       }
     },
   };
-  pageReadingDirection.subscribe(page.redraw);
-  return [
-    iconButtonDemo(page),
-    buttonDemo(page),
-    statusMessageDemo(page),
-    switchDemo(page),
-    sliderDemo(page),
-    segmentedControlDemo(page),
-    visuallyHiddenDemo(),
-  ];
+  return { page, dispose: pageReadingDirection.subscribe(page.redraw) };
+}
+
+/**
+ * Every primitive, in every state it has, as plain DOM. A state change redraws
+ * every demo, and so does a change of the page's reading direction.
+ *
+ * @param tags The names the private elements were defined under, once loaded.
+ */
+export function componentStates(tags: PrivateElementTags): HTMLElement[] {
+  const { page } = createPage(tags);
+  return COMPONENT_NAMES.map((name) => DEMOS[name](page));
+}
+
+/** One primitive's demo and the way to release what it listens to. */
+export interface ComponentDemo {
+  readonly element: HTMLElement;
+  /** Stops the demo redrawing when the reading direction changes. */
+  readonly dispose: () => void;
+}
+
+/**
+ * One primitive's demo, for a page that shows them one at a time (the
+ * Storybook workbench). It draws the same states as {@link componentStates}.
+ *
+ * @param name The primitive to draw.
+ * @param tags The names the private elements were defined under, once loaded.
+ */
+export function componentDemo(
+  name: ComponentName,
+  tags: PrivateElementTags,
+): ComponentDemo {
+  const { page, dispose } = createPage(tags);
+  return { element: DEMOS[name](page), dispose };
 }
