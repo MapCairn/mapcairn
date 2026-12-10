@@ -19,9 +19,13 @@ const BLOB = "https://github.com/MapCairn/mapcairn/blob/main/";
 
 /**
  * Pages outside the generated folder that a generated page may link: the
- * visual design page, which `generateDesignTokens.ts` writes and the sidebar lists.
+ * visual design page, which `generateDesignTokens.ts` writes, and the
+ * governance page, which is written by hand. The sidebar lists both.
  */
-const OTHER_GENERATED_PAGES = ["../design-visual.md"];
+const OTHER_GENERATED_PAGES = [
+  "../design-visual.md",
+  "../design-governance.md",
+];
 
 /** Each link between generated pages (`page -> target`) whose target is not a page made. */
 function linksToMissingPages(files: ReadonlyMap<string, string>): string[] {
@@ -550,8 +554,16 @@ describe("the documents rendered on the site", () => {
     ]);
   });
 
-  it("allow a link out of the generated folder only to the visual design page, which the sidebar lists", () => {
-    expect(OTHER_GENERATED_PAGES).toEqual(["../design-visual.md"]);
+  it("link the governance page from the Design system overview", () => {
+    expect(real.files.get("design.md")).toContain("](../design-governance.md)");
+  });
+
+  it("allow a link out of the generated folder only to the visual design and governance pages, which the sidebar lists", () => {
+    expect(OTHER_GENERATED_PAGES).toEqual([
+      "../design-visual.md",
+      "../design-governance.md",
+    ]);
     expect(sidebarDocIds(sidebar)).toContain("design-visual");
+    expect(sidebarDocIds(sidebar)).toContain("design-governance");
   });
 });
