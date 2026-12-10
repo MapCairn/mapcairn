@@ -14,12 +14,14 @@ import {
   FakeLayerSource,
   type FakeMapAdapter,
   FakeRoutingProvider,
+  FakeThemeSource,
   MemorySettingsStore,
   MemoryUrlState,
   SAMPLE_FEED_LAYER,
   type Services,
   samplePoint,
 } from "@mapcairn/core";
+import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineMapCairnElement } from "./defineMapCairnElement";
 import {
@@ -583,12 +585,16 @@ async function startDirections(mounted: Mounted): Promise<HTMLElement> {
 async function routed(
   routing: FakeRoutingProvider,
   options: MapCairnOptions = {},
+  services: Partial<Services> = {},
 ): Promise<Mounted> {
-  const mounted = await drawnMap({
-    tools: ["directions"],
-    ...options,
-    services: { routing },
-  });
+  const mounted = await drawnMap(
+    {
+      tools: ["directions"],
+      ...options,
+      services: { routing },
+    },
+    services,
+  );
   await startDirections(mounted);
   mounted.adapter().simulateClick({ lat: 1, lng: 1 });
   mounted.adapter().simulateClick({ lat: 1, lng: 2 });
@@ -665,6 +671,26 @@ describe("the directions tool on a mounted map", () => {
           .drawnLayers()
           .map((l) => l.id),
       ).toContain(":route"),
+    );
+  });
+
+  it("draws the route again in the dark route blue when the system turns dark", async () => {
+    const theme = new FakeThemeSource("light");
+    const mounted = await routed(
+      new FakeRoutingProvider(),
+      { basemap: "liberty" },
+      { theme },
+    );
+    await askForRoute(mounted);
+    await testId(mounted.element, "directions-result");
+    const set = vi.spyOn(mounted.adapter(), "setShapeLayer");
+
+    theme.setSystemTheme("dark");
+
+    await vi.waitFor(() =>
+      expect(set.mock.calls.find(([id]) => id === ":route")?.[1]?.colour).toBe(
+        toHex(parseColour(tokenValues.themeValues.dark.colour.mapRoute)),
+      ),
     );
   });
 

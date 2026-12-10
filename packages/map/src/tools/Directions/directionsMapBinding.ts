@@ -4,9 +4,10 @@ import {
   type LayerGeometry,
   type MapAdapter,
   type MapFitOptions,
+  type ResolvedTheme,
   routeBounds,
 } from "@mapcairn/core";
-import { tokenValues } from "@mapcairn/theme";
+import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
 import type { DirectionsOutcome } from "./directionsView";
 
@@ -38,7 +39,7 @@ export const STOP_DISC_RADIUS_PX = 12;
  */
 const STOP_FIT_ROOM_PX = STOP_DISC_RADIUS_PX * 2;
 
-/** Width of the route line, in pixels, and of the white casing under it. */
+/** Width of the route line, in pixels, and of the casing under it. */
 const ROUTE_WIDTH_PX = 5;
 const ROUTE_CASING_WIDTH_PX = 9;
 
@@ -51,19 +52,25 @@ export type DirectionsBindingAdapter = Pick<
 /** A live connection between the directions result and one map adapter. */
 export interface DirectionsBinding {
   /**
-   * Draws the result and fits the map to it, replacing what was drawn before.
-   * Does nothing for the result it already shows, or once stopped.
+   * Draws the result in the theme's route colours and fits the map to it,
+   * replacing what was drawn before. For the result it already shows, it
+   * draws again only when the theme changed, and does not fit again. Does
+   * nothing once stopped.
    */
-  readonly show: (result: DirectionsOutcome | null) => void;
+  readonly show: (
+    result: DirectionsOutcome | null,
+    theme: ResolvedTheme,
+  ) => void;
   /** Takes everything it drew off the map. Safe to call twice. */
   readonly stop: () => void;
 }
 
 /**
  * Connects directions to a live map without drawing anything of its own: it
- * draws a route as a line with a white casing, or a travel-time area as an
- * outlined, tinted shape, through the adapter's shape layers, and fits the map
- * to it. The engine draws the shapes, so they stay sharp while the map moves
+ * draws a route as a line on a casing, or a travel-time area as an outlined,
+ * tinted shape, through the adapter's shape layers, and fits the map to it.
+ * The colours are the theme's `mapRoute` and `mapRouteCasing`, as hex because
+ * the engine draws them: the SDK's blue, which a host's accent does not change. The engine draws the shapes, so they stay sharp while the map moves
  * and come back after a basemap swap. It has no DOM, so the map
  * region's content and a Lit part can share it.
  *
@@ -75,6 +82,7 @@ export function createDirectionsBinding(
   padding: () => NonNullable<MapFitOptions["padding"]>,
 ): DirectionsBinding {
   let shown: DirectionsOutcome | null = null;
+  let shownTheme: ResolvedTheme | null = null;
   let stopped = false;
 
   function clear(): void {
@@ -83,8 +91,9 @@ export function createDirectionsBinding(
     adapter.removeLayer(AREA_LAYER_ID);
   }
 
-  function draw(result: DirectionsOutcome): void {
-    const colour = tokenValues.dataPalette.blue;
+  function draw(result: DirectionsOutcome, theme: ResolvedTheme): void {
+    const roles = tokenValues.themeValues[theme].colour;
+    const colour = toHex(parseColour(roles.mapRoute));
     if (result.kind === "route") {
       // The port's positions are readonly pairs; the features hold plain arrays.
       const geometries = result.legs.map(
@@ -92,7 +101,7 @@ export function createDirectionsBinding(
       );
       adapter.setShapeLayer(ROUTE_CASING_LAYER_ID, {
         geometries,
-        colour: tokenValues.dataMarker.halo,
+        colour: toHex(parseColour(roles.mapRouteCasing)),
         lineWidth: ROUTE_CASING_WIDTH_PX,
       });
       adapter.setShapeLayer(ROUTE_LAYER_ID, {
@@ -130,17 +139,21 @@ export function createDirectionsBinding(
   }
 
   return {
-    show(result) {
-      if (stopped || result === shown) {
+    show(result, theme) {
+      if (stopped || (result === shown && theme === shownTheme)) {
         return;
       }
+      const isNew = result !== shown;
       shown = result;
+      shownTheme = theme;
       clear();
       if (!result) {
         return;
       }
-      draw(result);
-      fitTo(result);
+      draw(result, theme);
+      if (isNew) {
+        fitTo(result);
+      }
     },
     stop() {
       if (stopped) {

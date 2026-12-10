@@ -16,6 +16,7 @@ import {
   type MessageStore,
   type PaletteCommand,
   type ReadingDirection,
+  resolveTheme,
   type Services,
   type Settings,
   type ViewState,
@@ -488,6 +489,10 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       geometry: chromeGeometryOf(read.chromeState),
       direction: read.direction,
       result: directions.result,
+      theme: resolveTheme(
+        services.settings.get().theme,
+        services.theme.getSystemTheme(),
+      ),
       highlights: read.selection?.entries ?? null,
       selected: layers.selected?.feature ?? null,
       drawn:

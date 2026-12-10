@@ -13,6 +13,7 @@ import {
   SAMPLE_TILE_LAYER,
   type ViewState,
 } from "@mapcairn/core";
+import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ChromeGeometry } from "../chrome/MapChrome";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
@@ -205,6 +206,7 @@ function inputsFor(
     geometry: PHONE,
     direction: "ltr",
     result: null,
+    theme: "light",
     selected: null,
     drawn: null,
     accuracy: null,
@@ -317,6 +319,23 @@ describe("createRegionContent: directions", () => {
     content.update(inputsFor({ result: null }));
 
     expect(adapter.drawnLayers()).toEqual([]);
+  });
+
+  it("draws the route again in the new theme's colours when the theme changes", () => {
+    const adapter = new FakeMapAdapter();
+    const { region } = stubRegion(adapter);
+    const content = createRegionContent(
+      region,
+      tags,
+      inputsFor({ result: ROUTE }),
+    );
+    const set = vi.spyOn(adapter, "setShapeLayer");
+
+    content.update(inputsFor({ result: ROUTE, theme: "dark" }));
+
+    expect(set.mock.calls.at(-1)?.[1]?.colour).toBe(
+      toHex(parseColour(tokenValues.themeValues.dark.colour.mapRoute)),
+    );
   });
 
   it("draws the result again on a new engine and takes it off the old one", () => {

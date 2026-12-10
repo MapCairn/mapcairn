@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { FakeMapAdapter, type RouteLeg } from "@mapcairn/core";
-import { tokenValues } from "@mapcairn/theme";
+import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it, vi } from "vitest";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
 import {
@@ -74,30 +74,58 @@ function bound() {
   };
 }
 
+/** A role's value in a theme, as the hex the engine is given. */
+const hex = (theme: "light" | "dark", role: "mapRoute" | "mapRouteCasing") =>
+  toHex(parseColour(tokenValues.themeValues[theme].colour[role]));
+
 const ids = (adapter: FakeMapAdapter) =>
   adapter.drawnLayers().map((layer) => layer.id);
 
 describe("createDirectionsBinding", () => {
   it("draws a route as a casing under the line, and nothing else", () => {
     const { adapter, binding } = bound();
-    binding.show(ROUTE);
+    binding.show(ROUTE, "light");
     expect(ids(adapter)).toEqual([ROUTE_CASING_LAYER_ID, ROUTE_LAYER_ID]);
   });
 
-  it("draws the route in the palette's blue over a halo-coloured casing, the casing wider", () => {
+  it.each(["light", "dark"] as const)(
+    "draws the route in the %s theme's route blue over its casing, the casing wider, as hex",
+    (theme) => {
+      const { adapter, binding } = bound();
+      const set = vi.spyOn(adapter, "setShapeLayer");
+      binding.show(ROUTE, theme);
+      const [casing, line] = set.mock.calls.map(([, layer]) => layer);
+      expect(casing?.colour).toBe(hex(theme, "mapRouteCasing"));
+      expect(line?.colour).toBe(hex(theme, "mapRoute"));
+      expect(casing?.lineWidth).toBeGreaterThan(line?.lineWidth ?? 0);
+      expect(line?.geometries).toEqual([LEG.geometry]);
+    },
+  );
+
+  it("draws a travel-time area in the route blue", () => {
     const { adapter, binding } = bound();
     const set = vi.spyOn(adapter, "setShapeLayer");
-    binding.show(ROUTE);
-    const [casing, line] = set.mock.calls.map(([, layer]) => layer);
-    expect(casing?.colour).toBe(tokenValues.dataMarker.halo);
-    expect(line?.colour).toBe(tokenValues.dataPalette.blue);
-    expect(casing?.lineWidth).toBeGreaterThan(line?.lineWidth ?? 0);
-    expect(line?.geometries).toEqual([LEG.geometry]);
+    binding.show(AREA, "dark");
+    expect(set.mock.calls[0]?.[1]?.colour).toBe(hex("dark", "mapRoute"));
+  });
+
+  it("draws the result it shows again in the new theme's colours, without fitting the map again", () => {
+    const { adapter, binding } = bound();
+    binding.show(ROUTE, "light");
+    const set = vi.spyOn(adapter, "setShapeLayer");
+    const fit = vi.spyOn(adapter, "fitBounds");
+    binding.show(ROUTE, "dark");
+    expect(set.mock.calls.map(([, layer]) => layer.colour)).toEqual([
+      hex("dark", "mapRouteCasing"),
+      hex("dark", "mapRoute"),
+    ]);
+    expect(fit).not.toHaveBeenCalled();
+    expect(ids(adapter)).toEqual([ROUTE_CASING_LAYER_ID, ROUTE_LAYER_ID]);
   });
 
   it("draws an area as one shape layer", () => {
     const { adapter, binding } = bound();
-    binding.show(AREA);
+    binding.show(AREA, "light");
     expect(adapter.drawnLayers()).toEqual([
       { id: AREA_LAYER_ID, kind: "shapes", count: 1 },
     ]);
@@ -105,22 +133,22 @@ describe("createDirectionsBinding", () => {
 
   it("draws nothing for no result, and removes what it drew when the result goes", () => {
     const { adapter, binding } = bound();
-    binding.show(ROUTE);
+    binding.show(ROUTE, "light");
     expect(adapter.drawnLayers()).toHaveLength(2);
-    binding.show(null);
+    binding.show(null, "light");
     expect(adapter.drawnLayers()).toEqual([]);
   });
 
   it("swaps a route for an area without leaving the route behind", () => {
     const { adapter, binding } = bound();
-    binding.show(ROUTE);
-    binding.show(AREA);
+    binding.show(ROUTE, "light");
+    binding.show(AREA, "light");
     expect(ids(adapter)).toEqual([AREA_LAYER_ID]);
   });
 
   it("fits the map to the result, no closer than the route fit limit", () => {
     const { adapter, binding } = bound();
-    binding.show(ROUTE);
+    binding.show(ROUTE, "light");
     const view = adapter.getView();
     expect(view.zoom).toBeLessThanOrEqual(FIT_MAX_ZOOM);
     expect(view.center.lat).toBeCloseTo((48.8566 + 48.9) / 2, 3);
@@ -131,7 +159,7 @@ describe("createDirectionsBinding", () => {
     const { adapter, binding, padding } = bound();
     const fit = vi.spyOn(adapter, "fitBounds");
     expect(padding).not.toHaveBeenCalled();
-    binding.show(ROUTE);
+    binding.show(ROUTE, "light");
     expect(fit).toHaveBeenCalledWith(expect.anything(), {
       maxZoom: FIT_MAX_ZOOM,
       padding: expect.anything(),
@@ -142,7 +170,7 @@ describe("createDirectionsBinding", () => {
   it("keeps a stop's whole disc inside the room it is given, on every side", () => {
     const { adapter, binding } = bound();
     const fit = vi.spyOn(adapter, "fitBounds");
-    binding.show(ROUTE);
+    binding.show(ROUTE, "light");
     const room = STOP_DISC_RADIUS_PX * 2;
     expect(fit.mock.calls[0]?.[1]?.padding).toEqual({
       top: PADDING.top + room,
@@ -154,20 +182,20 @@ describe("createDirectionsBinding", () => {
 
   it("neither draws nor fits again for the result it already shows", () => {
     const { adapter, binding } = bound();
-    binding.show(ROUTE);
+    binding.show(ROUTE, "light");
     const set = vi.spyOn(adapter, "setShapeLayer");
     const fit = vi.spyOn(adapter, "fitBounds");
-    binding.show(ROUTE);
+    binding.show(ROUTE, "light");
     expect(set).not.toHaveBeenCalled();
     expect(fit).not.toHaveBeenCalled();
   });
 
   it("draws and fits again for a new result object, even one equal to the last", () => {
     const { adapter, binding } = bound();
-    binding.show(ROUTE);
+    binding.show(ROUTE, "light");
     const set = vi.spyOn(adapter, "setShapeLayer");
     const fit = vi.spyOn(adapter, "fitBounds");
-    binding.show({ ...ROUTE });
+    binding.show({ ...ROUTE }, "light");
     expect(set).toHaveBeenCalledTimes(2);
     expect(fit).toHaveBeenCalledTimes(1);
   });
@@ -175,16 +203,16 @@ describe("createDirectionsBinding", () => {
   it("does not fit a result that has no places to fit to", () => {
     const { adapter, binding } = bound();
     const fit = vi.spyOn(adapter, "fitBounds");
-    binding.show({ ...AREA, features: [] });
+    binding.show({ ...AREA, features: [] }, "light");
     expect(fit).not.toHaveBeenCalled();
   });
 
   it("takes everything off the map when it stops, and draws nothing after", () => {
     const { adapter, binding } = bound();
-    binding.show(ROUTE);
+    binding.show(ROUTE, "light");
     binding.stop();
     expect(adapter.drawnLayers()).toEqual([]);
-    binding.show(AREA);
+    binding.show(AREA, "light");
     expect(adapter.drawnLayers()).toEqual([]);
     expect(() => binding.stop()).not.toThrow();
   });
