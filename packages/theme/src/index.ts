@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 export {
-  type AccentColours,
   type AccentFailure,
   type AccentPair,
   type AccentResolution,
   type AccentRole,
   type DerivedRole,
   type DerivedSource,
+  type FillColours,
   resolveAccent,
 } from "./accent";
 export {

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   type AccentResolution,
+  fillRolesFor,
   hexAt,
   nearestHolding,
   resolveAccent,
@@ -152,17 +153,11 @@ describe.each(golden)("$name $colour", (record) => {
 });
 
 /** The role colours of one theme in a resolution, as entries. */
-/**
- * The roles a resolution writes that a host may also set, as a `colour`
- * override takes them: the fill pair is derived, never set.
- */
 function colourOf(
   resolution: Extract<AccentResolution, { ok: true }>,
   theme: ThemeName,
 ): Array<[string, string]> {
-  return (
-    Object.entries(resolution.colour[theme]) as Array<[string, string]>
-  ).filter(([role]) => role !== "accentFill" && role !== "selectedRow");
+  return Object.entries(resolution.colour[theme]) as Array<[string, string]>;
 }
 
 describe("resolveAccent derived list", () => {
@@ -190,9 +185,11 @@ describe("resolveAccent derived list", () => {
   it("writes the same colours as the list reports", () => {
     const resolution = accepted("#2e8b57");
     for (const entry of resolution.derived) {
-      expect(
-        (resolution.colour[entry.theme] as Record<string, string>)[entry.role],
-      ).toBe(entry.value);
+      const written = {
+        ...resolution.colour[entry.theme],
+        ...resolution.fill[entry.theme],
+      } as Record<string, string>;
+      expect(written[entry.role]).toBe(entry.value);
     }
   });
 
@@ -492,6 +489,7 @@ describe("resolveAccent themes and explicit", () => {
     expect(resolution).toEqual({
       ok: true,
       colour: { light: {}, dark: {} },
+      fill: {},
       derived: [],
     });
     expect(({} as Record<string, unknown>).accent).toBeUndefined();
@@ -501,38 +499,80 @@ describe("resolveAccent themes and explicit", () => {
 
 describe("resolveAccent: filled controls and the selected row", () => {
   it("aliases them to the accent and its tint in light, and derives them in dark", () => {
-    const result = resolveAccent("#6b2f8a");
-    if (!result.ok) {
-      throw new Error("expected the accent to resolve");
-    }
-    const { light, dark } = result.colour;
-    expect(light.accentFill).toBe(light.accent);
-    expect(light.selectedRow).toBe(light.accentTint);
-    expect(dark.accentFill).toMatch(/^#[0-9a-f]{6}$/);
-    expect(dark.selectedRow).toMatch(/^#[0-9a-f]{6}$/);
-    expect(dark.accentFill).not.toBe(dark.accent);
-    const derivedRoles = result.derived
-      .filter((role) => role.theme === "dark")
-      .map((role) => role.role);
-    expect(derivedRoles).toEqual(
-      expect.arrayContaining(["accentFill", "selectedRow"]),
-    );
+    const result = accepted("#6b2f8a");
+    const { light, dark } = result.fill;
+    expect(light?.accentFill).toBe(result.colour.light.accent);
+    expect(light?.selectedRow).toBe(result.colour.light.accentTint);
+    expect(dark?.accentFill).toMatch(/^#[0-9a-f]{6}$/);
+    expect(dark?.selectedRow).toMatch(/^#[0-9a-f]{6}$/);
+    expect(dark?.accentFill).not.toBe(result.colour.dark.accent);
   });
 
-  it("keeps the SDK's own pair for the SDK's own accent", () => {
-    const result = resolveAccent(
-      toHex(parseColour(themeValues.dark.colour.accent)),
-      {},
-      ["dark"],
-    );
+  it("keeps the pair out of colour, so colour stays an override a host may set", () => {
+    const result = accepted("#6b2f8a");
+    for (const theme of ["light", "dark"] as const) {
+      expect(Object.keys(result.colour[theme])).not.toContain("accentFill");
+      expect(Object.keys(result.colour[theme])).not.toContain("selectedRow");
+    }
+  });
+
+  it("gives the pair only for the themes asked for", () => {
+    const result = resolveAccent("#6b2f8a", {}, ["dark"]);
     if (!result.ok) {
       throw new Error("expected the accent to resolve");
     }
-    // The accent is read as hex, so the pair may differ by one step a channel.
-    const got = parseColour(result.colour.dark.accentFill as string);
-    const sdk = parseColour(themeValues.dark.colour.accentFill);
-    for (const channel of ["r", "g", "b"] as const) {
-      expect(Math.abs(got[channel] - sdk[channel])).toBeLessThanOrEqual(2);
-    }
+    expect(result.fill.light).toBeUndefined();
+    expect(result.fill.dark).toBeDefined();
+  });
+
+  it.each(["accentFill", "selectedRow"] as const)(
+    "keeps the SDK's own %s for the SDK's own accent",
+    (role) => {
+      const result = resolveAccent(
+        toHex(parseColour(themeValues.dark.colour.accent)),
+        {},
+        ["dark"],
+      );
+      if (!result.ok) {
+        throw new Error("expected the accent to resolve");
+      }
+      // The accent is read as hex, so the pair may differ by one step a channel.
+      const got = parseColour(result.fill.dark?.[role] as string);
+      const sdk = parseColour(themeValues.dark.colour[role]);
+      for (const channel of ["r", "g", "b"] as const) {
+        expect(Math.abs(got[channel] - sdk[channel])).toBeLessThanOrEqual(2);
+      }
+    },
+  );
+});
+
+describe("fillRolesFor", () => {
+  const dark = themeValues.dark.colour;
+
+  it("writes the light pair as hex, even from the SDK's own oklch values", () => {
+    const pair = fillRolesFor("light", themeValues.light.colour);
+    expect(pair).toEqual({
+      accentFill: toHex(parseColour(themeValues.light.colour.accent)),
+      selectedRow: toHex(parseColour(themeValues.light.colour.accentTint)),
+    });
+  });
+
+  it("names the filled control when no lightness carries both its text and the surfaces", () => {
+    // Mid-grey text leaves only a near-black or a near-white fill, and a black
+    // surface beside a white raised one rules out both.
+    expect(
+      fillRolesFor("dark", {
+        ...dark,
+        accentContrast: "#777777",
+        surface: "#000000",
+        surfaceRaised: "#ffffff",
+      }),
+    ).toBe("accentFill");
+  });
+
+  it("names the selected row when no lightness carries text and muted text", () => {
+    expect(
+      fillRolesFor("dark", { ...dark, text: "#ffffff", textMuted: "#000000" }),
+    ).toBe("selectedRow");
   });
 });

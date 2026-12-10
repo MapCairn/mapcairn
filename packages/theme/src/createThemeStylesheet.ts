@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type AccentColours,
   type AccentFailure,
   type DerivedRole,
+  FILL_INPUTS,
+  type FillColours,
+  fillFailure,
   fillRolesFor,
   resolveAccent,
 } from "./accent";
@@ -70,7 +72,10 @@ export interface ThemeStylesheetCreated {
   /**
    * Each role the `accent` shorthand chose, in each theme, with the value
    * written and whether it is the accent as given, the accent moved to reach
-   * AA, or derived from it. Empty when `accent` is not set.
+   * AA, or derived from it; and the filled control and selected row
+   * (`accentFill`, `selectedRow`) in each theme where they were written,
+   * from the shorthand or from roles set under `colour`. Empty when neither
+   * is set.
    */
   derived: DerivedRole[];
 }
@@ -101,7 +106,9 @@ export interface ThemeStylesheetRefused {
    * The accent roles that cannot reach WCAG 2.2 AA, each with the nearest
    * colour that does, or none when no lightness passes (see
    * {@link resolveAccent}). Empty unless `accent` is set and it, or a role the
-   * host set beside it, fails; `findings` then measure the accent unmoved.
+   * host set beside it, fails, in which case `findings` measure the accent
+   * unmoved; or unless no filled control or selected row holds against the
+   * roles the host set, named by `accentFill` or `selectedRow`.
    */
   failures: AccentFailure[];
 }
@@ -239,9 +246,12 @@ function flatten(theme: ThemeName, colour: string): string {
   return toHex(compositeOver(colour, themeValues[theme].colour.pageBackground));
 }
 
+/** The roles one theme writes: the host's and the accent's, and the fill pair. */
+type WrittenSet = ColourSet & Partial<FillColours>;
+
 /** What one theme writes: the colours, and the opaque surfaces for where blur is off. */
 interface ThemeColourSets {
-  colours: AccentColours;
+  colours: WrittenSet;
   opaque: ColourSet;
 }
 
@@ -269,7 +279,7 @@ function checkSets(sets: Record<ThemeName, ColourSet>): ThemeContrastCheck {
   return checkThemeContrast({ colour: sets });
 }
 
-function declarationsOf(set: AccentColours): string[] {
+function declarationsOf(set: WrittenSet): string[] {
   return colourRoleNames.flatMap((role) => {
     const value = (set as Partial<Record<string, string>>)[role];
     return value === undefined
@@ -482,7 +492,10 @@ function refused(
  * `accent` is one brand colour for both themes. The tint, the text on the
  * accent and the focus ring are derived from it, and in a theme where it falls
  * below AA its lightness moves to the nearest value that passes, with the hue
- * kept. `derived` on the result lists each role and the value written. A role
+ * kept. The filled control and selected row are written whenever a theme sets
+ * a role they are measured against: in light the accent and its tint, in dark
+ * a stronger fill and a deeper row in the accent's hue that hold AA.
+ * `derived` on the result lists each role and the value written. A role
  * set in `colour` is never moved: a failing one refuses the override, and
  * `failures` names the nearest colour that passes (see {@link resolveAccent}).
  *
@@ -534,26 +547,45 @@ export function createThemeStylesheet(
 }
 
 /**
- * The roles the accent's search settled, without the fill pair: the pair is
- * worked out again from the roles as they will be written, the host's own
- * included, so the two paths agree.
+ * Adds the filled control and selected row to each theme whose colours write
+ * one of the roles the pair is measured against (`FILL_INPUTS`), worked out
+ * from those colours over the SDK's own, so the accent shorthand and a
+ * role-by-role override give the same pair. Returns the sets with the pair,
+ * the `derived` entries for what it wrote, and a failure for each theme where
+ * no lightness holds.
  */
-function searched(colours: AccentColours | undefined): ColourSet {
-  const { accentFill: _fill, selectedRow: _row, ...rest } = colours ?? {};
-  return rest;
+function withFills(sets: Record<ThemeName, ThemeColourSets>): {
+  sets: Record<ThemeName, ThemeColourSets>;
+  derived: DerivedRole[];
+  failures: AccentFailure[];
+} {
+  const result = { ...sets };
+  const derived: DerivedRole[] = [];
+  const failures: AccentFailure[] = [];
+  for (const theme of themeNames) {
+    const { colours } = sets[theme];
+    if (!FILL_INPUTS[theme].some((role) => colours[role] !== undefined)) {
+      continue;
+    }
+    const roles = { ...themeValues[theme].colour, ...colours };
+    const fills = fillRolesFor(theme, roles);
+    if (typeof fills === "string") {
+      failures.push(fillFailure(theme, fills, roles.accent));
+      continue;
+    }
+    result[theme] = { ...sets[theme], colours: { ...colours, ...fills } };
+    for (const role of ["accentFill", "selectedRow"] as const) {
+      derived.push({ theme, role, value: fills[role], source: "derived" });
+    }
+  }
+  return { sets: result, derived, failures };
 }
 
-/** Why no filled control or selected row could be derived in a theme. */
-function noFill(theme: ThemeName, accent: string | undefined): AccentFailure {
-  const value = accent ?? themeValues[theme].colour.accent;
-  return {
-    theme,
-    role: "accentFill",
-    value,
-    nearest: undefined,
-    pair: undefined,
-    message: `No lightness of a filled control or a selected row in the hue of ${value} reaches WCAG 2.2 AA in the ${theme} theme.`,
-  };
+/** The entries of the accent's `derived` list for the roles it searched, not the fill pair. */
+function searchedOnly(derived: readonly DerivedRole[]): DerivedRole[] {
+  return derived.filter(
+    (entry) => entry.role !== "accentFill" && entry.role !== "selectedRow",
+  );
 }
 
 function create(
@@ -580,7 +612,7 @@ function create(
     );
   }
   for (const theme of themeNames) {
-    sets[theme] = { ...searched(resolution?.colour[theme]), ...sets[theme] };
+    sets[theme] = { ...resolution?.colour[theme], ...sets[theme] };
   }
   const themeSets = {
     light: derive("light", sets.light),
@@ -601,31 +633,13 @@ function create(
   if (!check.passes || !opaqueCheck.passes) {
     return refused(findings, [...check.invalid, ...opaqueCheck.invalid], false);
   }
-  const fillFailures: AccentFailure[] = [];
-  for (const theme of themeNames) {
-    const { colours } = themeSets[theme];
-    if (colours.accent === undefined && colours.accentTint === undefined) {
-      continue;
-    }
-    const fills = fillRolesFor(theme, {
-      ...themeValues[theme].colour,
-      ...colours,
-    });
-    if (fills === undefined) {
-      fillFailures.push(noFill(theme, colours.accent));
-    } else {
-      themeSets[theme] = {
-        ...themeSets[theme],
-        colours: { ...colours, ...fills },
-      };
-    }
-  }
-  if (fillFailures.length > 0) {
-    return refused(findings, [], false, fillFailures);
+  const filled = withFills(themeSets);
+  if (filled.failures.length > 0) {
+    return refused(findings, [], false, filled.failures);
   }
   const css = [
     ...themeNames.flatMap((theme) =>
-      renderTheme(theme, scope, themeSets[theme]),
+      renderTheme(theme, scope, filled.sets[theme]),
     ),
     ...renderStatic(scope, fields),
   ].join("\n");
@@ -633,6 +647,6 @@ function create(
     ok: true,
     css: css === "" ? css : `${css}\n`,
     findings,
-    derived: resolution?.derived ?? [],
+    derived: [...searchedOnly(resolution?.derived ?? []), ...filled.derived],
   };
 }

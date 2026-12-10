@@ -1110,8 +1110,19 @@ describe("createThemeStylesheet accent shorthand", () => {
     ).toBe("moved");
   });
 
-  it("has an empty derived list when no accent is set", () => {
+  it("lists only the fill pair in derived when no accent shorthand is set", () => {
     const result = createThemeStylesheet(brand, { scope: ":root" });
+
+    expect(
+      (result.ok ? result.derived : []).map((entry) => entry.role).sort(),
+    ).toEqual(["accentFill", "accentFill", "selectedRow", "selectedRow"]);
+  });
+
+  it("has an empty derived list when nothing the accent drives is set", () => {
+    const result = createThemeStylesheet(
+      { colour: { light: { text: "#111111" } } },
+      { scope: ":root" },
+    );
 
     expect(result.ok && result.derived).toEqual([]);
   });
@@ -1319,10 +1330,33 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
   }
 
   const { colour } = themeValues.dark;
-  const onWhite = (role: "surface" | "surfaceRaised") =>
-    [tokenValues.representativeBackdrops.white, "#000000"].map((backdrop) =>
-      compositeOver(colour[role], backdrop),
+  /** A surface flattened over every backdrop the theme check uses. */
+  const flattened = (surface: string) =>
+    Object.values(tokenValues.representativeBackdrops).map((backdrop) =>
+      compositeOver(surface, backdrop),
     );
+
+  /** Whether a dark pair holds against the roles it is measured with. */
+  function expectDarkPairHolds(
+    css: string,
+    roles: typeof colour = colour,
+  ): void {
+    const fill = writtenFor(css, "dark", fillName);
+    const row = writtenFor(css, "dark", rowName);
+    expect(contrastRatio(roles.accentContrast, fill)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    for (const under of [
+      ...flattened(roles.surface),
+      ...flattened(roles.surfaceRaised),
+    ]) {
+      expect(contrastRatio(fill, under)).toBeGreaterThanOrEqual(3);
+    }
+    for (const text of [roles.accent, roles.text, roles.textMuted]) {
+      expect(contrastRatio(text, row)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrastRatio(roles.controlBoundary, row)).toBeGreaterThanOrEqual(3);
+  }
 
   it("follows a role-by-role light accent and tint, as aliases", () => {
     const { css } = passed(createThemeStylesheet(brand, { scope: ".brand" }));
@@ -1340,28 +1374,61 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
     expect(row).toMatch(/^#[0-9a-f]{6}$/);
     expect(toOklch(parseColour(fill)).hue).toBeCloseTo(accentHue, -1);
     expect(toOklch(parseColour(row)).hue).toBeCloseTo(accentHue, -1);
-    expect(contrastRatio(colour.accentContrast, fill)).toBeGreaterThanOrEqual(
-      4.5,
+    expectDarkPairHolds(css, {
+      ...colour,
+      ...brand.colour?.dark,
+    } as typeof colour);
+  });
+
+  it("works the dark pair out again when a role it is measured against changes", () => {
+    const override = {
+      colour: { dark: { text: "#f2f2f2", textMuted: "#d0d0d0" } },
+    };
+    const { css, derived } = passed(
+      createThemeStylesheet(override, { scope: ".brand" }),
     );
-    for (const under of [...onWhite("surface"), ...onWhite("surfaceRaised")]) {
-      expect(contrastRatio(fill, under)).toBeGreaterThanOrEqual(3);
-    }
-    for (const text of ["#7fd9aa", colour.text, colour.textMuted]) {
-      expect(contrastRatio(text, row)).toBeGreaterThanOrEqual(4.5);
-    }
-    expect(contrastRatio(colour.controlBoundary, row)).toBeGreaterThanOrEqual(
-      3,
+    expectDarkPairHolds(css, {
+      ...colour,
+      ...override.colour.dark,
+    } as typeof colour);
+    expect(derived.map((entry) => `${entry.theme} ${entry.role}`)).toEqual([
+      "dark accentFill",
+      "dark selectedRow",
+    ]);
+  });
+
+  it("lists every pair value it writes in derived, and only those", () => {
+    const { css, derived } = passed(
+      createThemeStylesheet(brand, { scope: ".brand" }),
     );
+    const pairs = derived.filter(
+      (entry) => entry.role === "accentFill" || entry.role === "selectedRow",
+    );
+    expect(pairs).toHaveLength(4);
+    for (const entry of pairs) {
+      expect(entry.source).toBe("derived");
+      expect(
+        writtenFor(css, entry.theme, nameOf(tokens.color[entry.role])),
+      ).toBe(entry.value);
+    }
   });
 
   it("takes the fill from an explicit accent over the shorthand's", () => {
     const { css } = passed(
       createThemeStylesheet(
-        { accent: "#6b2f8a", colour: { light: { accent: "#0b5c3a" } } },
+        {
+          accent: "#6b2f8a",
+          colour: { light: { accent: "#0b5c3a" }, dark: { accent: "#7fd9aa" } },
+        },
         { scope: ".brand" },
       ),
     );
     expect(writtenFor(css, "light", fillName)).toBe("#0b5c3a");
+    // Pine's green, not the shorthand's purple.
+    const pineHue = toOklch(parseColour("#7fd9aa")).hue;
+    expect(
+      toOklch(parseColour(writtenFor(css, "dark", fillName))).hue,
+    ).toBeCloseTo(pineHue, -1);
   });
 
   it("writes the pair from the accent shorthand too", () => {
