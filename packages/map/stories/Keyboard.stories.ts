@@ -6,6 +6,9 @@ import { KEYBOARD_SCENARIOS as scenarios } from "./scenarios/keyboard";
 
 const meta = {
   title: "Keyboard paths",
+  // Each story presses keys and moves focus, so a docs tab drawing them all at
+  // once would fight over focus.
+  tags: ["!autodocs"],
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 

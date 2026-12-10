@@ -9,7 +9,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 Components use tokens and never raw values. A colour, a size, a radius, a shadow, a font, a duration or a layer is a token from `@mapcairn/theme`, so a host's theme and the dark theme reach every component, and the contrast checks keep holding.
 
 - Write styles in vanilla-extract beside the component, and read every value from the token contract. Do not write a hex colour, a pixel size or a number of milliseconds.
-- Sizes are in `rem`, so text size and the 200 percent promise carry through.
+- Text sizes are in `rem`, so the browser's text size and the 200 percent promise carry through.
 - There is one accent. Do not add a second palette.
 - Use a named layer (`zLayer`) and never a bare `z-index`.
 - Icons come from the `Icon` component, never a copied picture.
@@ -26,4 +26,4 @@ The Foundations pages draw the real token objects, so they cannot drift from the
 - [Icons](?path=/story/foundations--icons)
 - [Motion](?path=/story/foundations--motion)
 
-`pnpm run lint` fails on a raw value. [DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md) is the source of truth for the tokens and for what the lint checks.
+`pnpm run lint` fails on a colour literal, an off-scale radius, spacing or font size, a raw `z-index` and a literal motion duration. [DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md) is the source of truth for the tokens and for what the lint checks.

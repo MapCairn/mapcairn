@@ -47,9 +47,9 @@ const preview: Preview = {
       toolbar: { title: "Motion", icon: "play", items: [...MOTIONS] },
     },
   },
-  // Every file of stories gets a docs tab. The three that have no component to
-  // document (the introduction, the primitives and the foundations) opt out
-  // with `tags: ["!autodocs"]`.
+  // Every file of stories gets a docs tab. The four that have no component to
+  // document or that press keys (the introduction, the primitives, the
+  // foundations and the keyboard paths) opt out with `tags: ["!autodocs"]`.
   tags: ["autodocs"],
   parameters: {
     viewport: { options: VIEWPORT_OPTIONS },

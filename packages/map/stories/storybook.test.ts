@@ -387,7 +387,7 @@ describe("the docs tab and the guide pages", () => {
     }
   });
 
-  it("turns docs on for every file of stories except the three with nothing to document", () => {
+  it("turns docs on for every file of stories except the four with nothing to document or that press keys", () => {
     const previewSource = source("../.storybook/preview.ts");
     expect(previewSource).toContain('tags: ["autodocs"]');
     expect(previewSource).toContain("inline: false");
@@ -396,6 +396,7 @@ describe("the docs tab and the guide pages", () => {
     );
     for (const file of [
       "Introduction",
+      "Keyboard",
       "Primitives",
       "foundations/Foundations",
     ]) {
