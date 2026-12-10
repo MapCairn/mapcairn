@@ -86,6 +86,7 @@ export const sidebar: SidebarEntry[] = [
       "guides/browser-route",
       "guides/blazor",
       "guides/extending",
+      "guides/theming",
       "guides/layer-definitions",
       "guides/translate-the-sdk",
       "guides/content-security-policy",
@@ -110,7 +111,7 @@ export const sidebar: SidebarEntry[] = [
   {
     type: "category",
     label: "Architecture and design",
-    items: [...generatedSidebar(), "design-visual"],
+    items: [...generatedSidebar(), "design-visual", "design-governance"],
   },
   {
     type: "category",
