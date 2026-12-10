@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { inlinedPackagesOf } from "./bundleSettings.mjs";
 import {
   ALLOWLIST_FILE,
   allowedIdentifiers,
@@ -384,8 +385,9 @@ export function withDependencies(packages) {
 
 /**
  * The packages whose files a bundled package copied into itself, such as the
- * icon paths of `@mapcairn/map` (`mapcairn.icons` in its manifest). No module
- * of the bundle comes from them, so the module graph cannot name them.
+ * icon paths of `@mapcairn/map` (`mapcairn.icons` in its manifest), and the
+ * packages whose code its build wrote into its own `dist` (`mapcairn.inline`),
+ * where the module graph sees a file of the package and not theirs.
  *
  * @param {Iterable<string>} moduleIds
  * @returns {{ directory: string }[]}
@@ -400,17 +402,19 @@ function copiedSourcesOf(moduleIds) {
     const manifest = JSON.parse(
       readFileSync(path.join(owner, "package.json"), "utf8"),
     );
-    const from = manifest.mapcairn?.icons?.from;
-    if (from === undefined) {
-      return [];
-    }
-    const directory = installedFolder(owner, from);
-    if (directory === undefined) {
-      throw new Error(
-        `${manifest.name} copies from ${from}, which is not installed.`,
-      );
-    }
-    return [{ directory }];
+    const sources = [
+      manifest.mapcairn?.icons?.from,
+      ...inlinedPackagesOf(manifest),
+    ].filter((name) => name !== undefined);
+    return sources.map((name) => {
+      const directory = installedFolder(owner, name);
+      if (directory === undefined) {
+        throw new Error(
+          `${manifest.name} copies from ${name}, which is not installed.`,
+        );
+      }
+      return { directory };
+    });
   });
 }
 

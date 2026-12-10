@@ -108,6 +108,22 @@ describe("the map package's icons", () => {
     );
   });
 
+  it("come with the licence of the runtime function the build inlines, in the same notices", () => {
+    const { notices } = iconStep(MAP, allowlist);
+
+    expect(notices).toContain("## @vanilla-extract/recipes 0.5.");
+    expect(notices).toContain("Copyright (c) 2021 SEEK");
+  });
+
+  it("say so when the package inlines code too, and keep the icons-only wording for one that does not", () => {
+    expect(iconStep(MAP, allowlist).notices).toContain(
+      "writes code it runs into its own files",
+    );
+    expect(iconStep(WEB, allowlist).notices).toContain(
+      "The icons that `@mapcairn/web` draws are copied from the package below",
+    );
+  });
+
   it("are copied from a development dependency only", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(MAP, "package.json"), "utf8"),

@@ -649,6 +649,17 @@ describe("files the build did not make", () => {
     ).toEqual([]);
   });
 
+  it("lets the module of an inlined package, written under dist/vendor, have no map, because it is another project's built file", () => {
+    expect(
+      problems(
+        [...GOOD_FILES, "dist/vendor/@scope/pkg/dist/run-abc.esm.js"],
+        {},
+        1000,
+        { "dist/index.js.map": sourceMap() },
+      ),
+    ).toEqual([]);
+  });
+
   it("lets a module compiled from a stylesheet-only .css.ts file have no map when it holds nothing but the empty-css comment, because there is nothing to map", () => {
     const files = [...GOOD_FILES, "dist/styles.styles.js"];
     expect(

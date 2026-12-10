@@ -38,7 +38,7 @@ You pass the SDK on when you give people a copy: a package, a bundle, or an app 
 - keep the copyright, patent, trademark and attribution notices in the source form of the files you pass on;
 - carry over the readable content of the `NOTICE` file, if there is one, in a `NOTICE` file, in the documentation or on a screen of your app, wherever your own notices appear. It is for information and does not change the licence.
 
-You may add your own copyright to your changes and offer them under other terms, as long as your use of the work meets these conditions. The bundles that ship with the SDK list the third-party licences they contain in `THIRD-PARTY-NOTICES.md`; keep that file with them.
+You may add your own copyright to your changes and offer them under other terms, as long as your use of the work meets these conditions. The bundles that ship with the SDK, and the `@mapcairn/map` package, list the third-party licences they contain in `THIRD-PARTY-NOTICES.md`; keep that file with them.
 
 ## Mixing it with other licences
 

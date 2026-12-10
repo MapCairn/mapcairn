@@ -15,7 +15,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { bundleOf, NOTICES_FILE } from "../bundleSettings.mjs";
+import { bundleOf, NOTICES_FILE, VENDOR_FOLDER } from "../bundleSettings.mjs";
 import { isEntryPoint } from "../entryPoint.mjs";
 import { iconSettingsOf } from "../icons.mjs";
 import {
@@ -302,10 +302,11 @@ const EMPTY_STYLES_MODULE = /^\s*\/\* empty css\s*\*\/\s*$/;
 
 /**
  * Scripts the build writes with no source map: the entry points (which only
- * re-export) are found through `exports`, and rolldown's helper module sits
- * under `dist/_virtual`.
+ * re-export) are found through `exports`, rolldown's helper module sits
+ * under `dist/_virtual`, and an inlined package's modules, which are another
+ * project's built files, sit under `dist/vendor` (the build removes their maps).
  */
-const UNMAPPED_SCRIPT_FOLDER = "dist/_virtual/";
+const UNMAPPED_SCRIPT_FOLDERS = ["dist/_virtual/", `dist/${VENDOR_FOLDER}/`];
 
 /**
  * What is wrong with a source map, and the files it names. A map holds the
@@ -494,7 +495,7 @@ function buildProblems({
     if (file.endsWith(".js") && !present.has(`${file}.map`)) {
       if (
         named.has(file) ||
-        file.startsWith(UNMAPPED_SCRIPT_FOLDER) ||
+        UNMAPPED_SCRIPT_FOLDERS.some((folder) => file.startsWith(folder)) ||
         isBundleFile(file, bundle)
       ) {
         continue;
