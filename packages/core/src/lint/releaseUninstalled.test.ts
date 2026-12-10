@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -29,6 +35,10 @@ beforeAll(() => {
   cpSync(path.join(REPO, "scripts"), path.join(checkout, "scripts"), {
     recursive: true,
   });
+  copyFileSync(
+    path.join(REPO, "pnpm-lock.yaml"),
+    path.join(checkout, "pnpm-lock.yaml"),
+  );
 });
 
 afterAll(() => {
@@ -53,6 +63,30 @@ describe("a release script in a checkout with nothing installed", () => {
     },
     IMPORT_TIMEOUT_MS,
   );
+});
+
+describe("the consumer check in a checkout with nothing installed", () => {
+  it("reads the locked tool versions without the yaml package", () => {
+    const url = pathToFileURL(
+      path.join(checkout, "scripts/release/consumerCheck.mjs"),
+    ).href;
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `const check = await import(${JSON.stringify(url)});
+console.log(JSON.stringify(check.lockedToolVersions(${JSON.stringify(checkout)})));`,
+      ],
+      { cwd: checkout, encoding: "utf8", timeout: IMPORT_TIMEOUT_MS },
+    );
+
+    expect(result.stderr).not.toContain("Cannot find module");
+    expect(result.status).toBe(0);
+    expect(Object.keys(JSON.parse(result.stdout))).toEqual(
+      expect.arrayContaining(["react", "vite", "webpack", "maplibre-gl"]),
+    );
+  });
 });
 
 describe("the pack check in the release workflow's check job", () => {
