@@ -198,8 +198,8 @@ export function shareCardLabels(): readonly ShareCardLabel[] {
 /** The cairn's stones, in the marks' blue, with the paper's halo between them. */
 function cairn(inks: ShareCardInks): string {
   const stones = STONES.map(
-    ({ points, offset }) =>
-      `<g transform="${offset ?? ""}"><polygon points="${points}" fill="${inks.paper}" stroke="${inks.paper}" stroke-width="40" stroke-linejoin="round"/><polygon points="${points}" fill="${inks.mark}" stroke="${inks.mark}" stroke-width="16" stroke-linejoin="round"/></g>`,
+    ({ points }) =>
+      `<g><polygon points="${points}" fill="${inks.paper}" stroke="${inks.paper}" stroke-width="40" stroke-linejoin="round"/><polygon points="${points}" fill="${inks.mark}" stroke="${inks.mark}" stroke-width="16" stroke-linejoin="round"/></g>`,
   ).join("");
   return `<g transform="${CAIRN_TRANSFORM}">${stones}</g>`;
 }

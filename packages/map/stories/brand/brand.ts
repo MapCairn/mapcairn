@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * The brand exploration pages: logo directions and mascot concepts drawn
- * from the SVG files in `docs/brand/exploration`, on light, dark and busy
- * surfaces and in one colour. Plain DOM, as the other stories are.
+ * The brand pages: the decided logo from the files in `docs/brand`, and the
+ * logo directions and mascot concepts that led to it, kept as history, from
+ * `docs/brand/exploration`. Each is shown on light, dark and busy surfaces and
+ * in one colour. Plain DOM, as the other stories are.
  */
 import { type ThemeName, tokenValues } from "@mapcairn/theme";
 import { make, page, section } from "../foundations/page";
-import { CURRENT_MARK, DIRECTION_ART, MASCOT_ART } from "./assets";
+import { DIRECTION_ART, LOGO_ART, MASCOT_ART, PREVIOUS_MARK } from "./assets";
 import * as styles from "./Brand.css";
 import {
   type ConceptNote,
+  DECISION,
   DIRECTION_NOTES,
   MASCOT_NOTES,
-  NOT_CHOSEN,
 } from "./concepts";
 
 /** The sizes in pixels a mark is shown at. */
@@ -179,9 +180,10 @@ function markSizesCaption(): string {
 }
 
 /** The artwork of a logo direction at each size, using its small cut where it is small. */
-function markSizes(
-  art: (typeof DIRECTION_ART)[keyof typeof DIRECTION_ART],
-): SVGSVGElement[] {
+function markSizes(art: {
+  readonly mark: string;
+  readonly small: string;
+}): SVGSVGElement[] {
   return MARK_SIZES.map((size) =>
     inlineSvg(size <= SMALL_CUT_LIMIT ? art.small : art.mark, size),
   );
@@ -222,25 +224,103 @@ function directionSection(
   );
 }
 
-/** The name of the reference section that shows the current mark. */
-export const REFERENCE_HEADING = "Current mark (reference)";
+/** The name of the reference section that shows the previous mark. */
+export const REFERENCE_HEADING = "Previous mark (history)";
 
-/** The current mark on every surface at every size, for comparison. */
+/** The previous mark on every surface at every size, for comparison. */
 function referenceSection(): HTMLElement {
   return section(
     REFERENCE_HEADING,
     make(
       "p",
       undefined,
-      "The mark the project uses now, drawn from the same file at each size, so the directions below can be judged against it. The favicons use a three-stone version of it.",
+      "The mark the project used before the exploration, drawn from the same file at each size, so the directions below can be judged against it.",
     ),
     cellList(
       ...SURFACES.map((spec) =>
         cellFor(
           spec,
-          "Current mark",
+          "Previous mark",
           sizesCaption(MARK_SIZES),
-          ...MARK_SIZES.map((size) => inlineSvg(CURRENT_MARK, size)),
+          ...MARK_SIZES.map((size) => inlineSvg(PREVIOUS_MARK, size)),
+        ),
+      ),
+    ),
+  );
+}
+
+/** The section headings of the decided logo page, in order. */
+export const DECIDED_HEADINGS = [
+  "Mark",
+  "Lockups",
+  "One colour and reversed",
+] as const;
+
+/** The widths in pixels the stacked lockup is shown at. */
+const STACKED_WIDTHS: readonly number[] = [200, 100];
+
+/** The width in pixels of a one-colour or reversed form. */
+const MONO_WIDTH = 280;
+
+/** The decided logo page: the production files at every size and on every surface. */
+export function decidedPage(): HTMLElement {
+  const [mark, lockups, mono] = DECIDED_HEADINGS;
+  return page(
+    "Brand: the cairn",
+    `The mark is a cairn of four stones in a calm taper, with a thin stone that overhangs the one under it. At 16 and 32 pixels it uses a small cut of three heavier stones. ${DECISION} The files are in docs/brand.`,
+    section(
+      mark,
+      cellList(
+        ...SURFACES.map((spec) =>
+          cellFor(spec, "The mark", markSizesCaption(), ...markSizes(LOGO_ART)),
+        ),
+      ),
+    ),
+    section(
+      lockups,
+      cellList(
+        ...PLAIN_SURFACES.flatMap((spec) => [
+          cellFor(
+            spec,
+            "Primary lockup, the mark beside the name",
+            sizesCaption(LOCKUP_WIDTHS),
+            ...LOCKUP_WIDTHS.map((width) =>
+              inlineSvg(LOGO_ART.lockup[spec.theme], width),
+            ),
+          ),
+          cellFor(
+            spec,
+            "Stacked lockup, the mark above the name",
+            sizesCaption(STACKED_WIDTHS),
+            ...STACKED_WIDTHS.map((width) =>
+              inlineSvg(LOGO_ART.stacked[spec.theme], width),
+            ),
+          ),
+        ]),
+      ),
+    ),
+    section(
+      mono,
+      make(
+        "p",
+        undefined,
+        "The joints are cut out of these files, so they work on any background, including a photograph or the brand blue.",
+      ),
+      cellList(
+        ...PLAIN_SURFACES.map((spec, index) =>
+          cellFor(
+            { ...spec, mono: true },
+            index ? "Reversed, in white" : "One colour",
+            `${MONO_WIDTH} px`,
+            inlineSvg(
+              index ? LOGO_ART.markReversed : LOGO_ART.markOneColour,
+              64,
+            ),
+            inlineSvg(
+              index ? LOGO_ART.lockupReversed : LOGO_ART.lockupOneColour,
+              MONO_WIDTH,
+            ),
+          ),
         ),
       ),
     ),
@@ -250,8 +330,8 @@ function referenceSection(): HTMLElement {
 /** The logo directions page. */
 export function logoPage(): HTMLElement {
   return page(
-    "Brand exploration: logo directions",
-    `Three refinements of the cairn, each shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one colour and beside the name. Exploration only: the live logo, favicons and README are unchanged. ${NOT_CHOSEN}`,
+    "Brand history: logo directions",
+    `Three refinements of the cairn that were explored, each shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one colour and beside the name. ${DECISION}`,
     referenceSection(),
     directionSection("a", DIRECTION_NOTES.a.name),
     directionSection("b", DIRECTION_NOTES.b.name),
@@ -275,8 +355,8 @@ function mascotCells(name: string, raw: string): HTMLElement[] {
 export function mascotPage(): HTMLElement {
   const { stoneling } = MASCOT_ART;
   return page(
-    "Brand exploration: mascot concepts",
-    `Three mascot concepts built from the cairn, each with no text in the artwork and drawn from a few flat shapes. The stoneling is the most promising character and has three poses, because only a face can change its expression; the waymarker is the better illustration. Exploration only: nothing here is used by the product. ${NOT_CHOSEN}`,
+    "Brand history: mascot concepts",
+    `Three mascot concepts built from the cairn that were explored, each with no text in the artwork and drawn from a few flat shapes. Nothing here is used by the product. ${DECISION}`,
     section(
       MASCOT_NOTES.stoneling.name,
       noteFor(MASCOT_NOTES.stoneling),

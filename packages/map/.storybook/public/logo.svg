@@ -1,17 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 237 40" width="237" height="40">
   <title>MapCairn Storybook</title>
-  <!-- The workbench brand image: the cairn mark (docs/brand/logo-mark.svg) beside the words
-       "MapCairn Storybook" in IBM Plex Sans SemiBold, drawn as outlines because an SVG used as an
-       image cannot load a web font. It follows the system colour scheme, as the manager does.
-       Stones: #0d70d4 on light, #94c1fa on dark. The halo colour must match the sidebar (#f6f9fc
-       light, #1b1c1d dark, Storybook's own app backgrounds); change them together. -->
+  <!-- The workbench brand image: the cairn mark (docs/brand/logo-mark.svg) with its joints cut
+       out, beside the words "MapCairn Storybook" in IBM Plex Sans SemiBold, drawn as outlines
+       because an SVG used as an image cannot load a web font. It follows the system colour
+       scheme, as the manager does. Stones: #0d70d4 on light, #94c1fa on dark. -->
   <style>
-    .stone { fill: #0d70d4; stroke: #0d70d4; }
-    .halo { fill: #f6f9fc; stroke: #f6f9fc; }
+    .stone { fill: #0d70d4; }
     .word { fill: #2e3438; }
     @media (prefers-color-scheme: dark) {
-      .stone { fill: #94c1fa; stroke: #94c1fa; }
-      .halo { fill: #1b1c1d; stroke: #1b1c1d; }
+      .stone { fill: #94c1fa; }
       .word { fill: #c9cdcf; }
     }
   </style>

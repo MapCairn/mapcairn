@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>MapCairn</title>
+  <!-- The four-stone mark (docs/brand/logo-mark.svg) on the rounded #0d70d4 tile, for the 192 and 512 px icons, which are large enough for it. -->
+  <rect width="512" height="512" rx="112" fill="#0d70d4"/>
+  <g transform="translate(256 256) scale(1.09) translate(-256 -256)" stroke-linejoin="round">
+    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="30" points="85,371 101,337 157,321 253,314 333,316 401,327 427,357 407,387 287,397 125,393"/>
+    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="85,371 101,337 157,321 253,314 333,316 401,327 427,357 407,387 287,397 125,393"/>
+    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="30" points="181,307 175,271 195,237 237,219 291,213 339,223 365,253 361,291 323,307 253,312"/>
+    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="181,307 175,271 195,237 237,219 291,213 339,223 365,253 361,291 323,307 253,312"/>
+    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="30" points="141,205 151,185 203,171 293,165 357,171 383,189 369,209 289,219 193,219"/>
+    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="141,205 151,185 203,171 293,165 357,171 383,189 369,209 289,219 193,219"/>
+    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="30" points="233,169 237,141 263,119 303,115 329,133 329,157 303,169 259,173"/>
+    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="233,169 237,141 263,119 303,115 329,133 329,157 303,169 259,173"/>
+  </g>
+</svg>

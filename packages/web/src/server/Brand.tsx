@@ -2,13 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import * as styles from "../app/Brand.css";
-import { STONES } from "../app/cairnStones";
+import {
+  MARK_HALO_WIDTH,
+  MARK_STONE_WIDTH,
+  MARK_VIEW_BOX,
+  STONES,
+} from "../app/cairnStones";
 
 /** The brand's name, set beside the mark on wide screens. */
 const BRAND_NAME = "MapCairn";
 
 /**
- * The MapCairn cairn: four uneven stones, each resting on the one below,
+ * The MapCairn cairn: four uneven stones in a calm taper, each resting on the one below,
  * decorative and hidden from assistive technology. The product page and the
  * playground's brand template both draw it.
  */
@@ -16,16 +21,24 @@ function BrandMark() {
   return (
     <svg
       class={styles.mark}
-      viewBox="65 76 386 360"
+      viewBox={MARK_VIEW_BOX}
       aria-hidden="true"
       focusable="false"
       data-testid="brand-mark"
     >
-      <g transform="translate(0 -35)" stroke-linejoin="round">
-        {STONES.map(({ points, offset }) => (
-          <g key={points} transform={offset}>
-            <polygon class={styles.halo} stroke-width="30" points={points} />
-            <polygon class={styles.stone} stroke-width="16" points={points} />
+      <g stroke-linejoin="round">
+        {STONES.map(({ points }) => (
+          <g key={points}>
+            <polygon
+              class={styles.halo}
+              stroke-width={MARK_HALO_WIDTH}
+              points={points}
+            />
+            <polygon
+              class={styles.stone}
+              stroke-width={MARK_STONE_WIDTH}
+              points={points}
+            />
           </g>
         ))}
       </g>
