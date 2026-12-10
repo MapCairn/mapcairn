@@ -63,9 +63,10 @@ function storyLink(
   label: string,
   id: string,
   globals?: Record<string, string>,
+  view?: "docs",
 ): HTMLAnchorElement {
   const anchor = make("a", styles.link, label);
-  anchor.href = storyHref(id, globals);
+  anchor.href = storyHref(id, globals, view);
   anchor.target = "_top";
   return anchor;
 }
@@ -119,11 +120,16 @@ function hero(): HTMLElement {
 }
 
 /** One card of the start-here set: a link to a part of the workbench and what is in it. */
-function card({ label, id, note }: (typeof START_LINKS)[number]): HTMLElement {
+function card({
+  label,
+  id,
+  note,
+  view,
+}: (typeof START_LINKS)[number]): HTMLElement {
   return make(
     "li",
     styles.card,
-    storyLink(label, id),
+    storyLink(label, id, undefined, view),
     make("p", styles.note, note),
   );
 }
@@ -147,19 +153,7 @@ function reviewSection(): HTMLElement {
         SHARED_EXAMPLE.id,
         SHARED_EXAMPLE.globals,
       ),
-      ". The Accessibility panel runs axe on the story on screen.",
-    ),
-  );
-}
-
-/** What to open first, for someone judging the design rather than building it. */
-function designerSection(): HTMLElement {
-  return section(
-    "For designers and UX engineers",
-    list(
-      "Open Foundations first: each page draws the design tokens the SDK ships, in both themes.",
-      "Then walk a tool or a panel at 200 percent text, right to left and with reduced motion.",
-      "Primitives shows each control in every state, so two states can be compared side by side.",
+      ". The Accessibility panel runs axe on the story on screen. The For designers guide has the full list of keys.",
     ),
   );
 }
@@ -174,7 +168,6 @@ export const Workbench: Story = {
       hero(),
       section("Start here", make("ul", styles.cards, ...START_LINKS.map(card))),
       reviewSection(),
-      designerSection(),
       section(
         "Rules and guides",
         list(...GUIDE_LINKS.map(({ label, href }) => outsideLink(label, href))),

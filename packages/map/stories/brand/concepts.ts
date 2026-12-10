@@ -26,9 +26,9 @@ export const DIRECTION_NOTES = {
   a: {
     name: "Direction A: hand-stacked (exploration)",
     rationale:
-      "The current mark, redrawn: pebble-shaped stones with more sides, a thin slab that overhangs the thick stone under it and a smaller stone on top, each set a little off the axis of the one below. It is the quietest of the three and changes the least. At 16 and 32 pixels it falls back to three heavy stones.",
+      "The previous mark, redrawn: pebble-shaped stones with more sides, a thin slab that overhangs the thick stone under it and a smaller stone on top, each set a little off the axis of the one below. It is the quietest of the three and changes the least. At 16 and 32 pixels it falls back to three heavy stones.",
     assessment:
-      "Assessment: the leading candidate. It is closest to the current mark, and it varies the stone sizes more than the original does. Its weakness is that it is the least distinctive of the three.",
+      "Assessment: chosen as the mark. It is closest to the previous mark and varies the stone sizes more than the original did. Its weakness was that it is the least distinctive of the three.",
   },
   b: {
     name: "Direction B: on the trail (exploration)",
@@ -40,9 +40,9 @@ export const DIRECTION_NOTES = {
   c: {
     name: "Direction C: pointer (exploration)",
     rationale:
-      'The tagline "Mark the way." read literally: the capstone is a flat wedge balanced across the stone below and aimed up and to the right, carried by two stones that step left and then right beneath it. It has the most character of the three. At small sizes the wedge can be read as a flag.',
+      "The idea of marking the way, read literally: the capstone is a flat wedge balanced across the stone below and aimed up and to the right, carried by two stones that step left and then right beneath it. It has the most character of the three. At small sizes the wedge can be read as a flag.",
     assessment:
-      "Assessment: possible, with more work. It is the most distinctive and the closest to the tagline, but the stack is more awkward than A and needs another round on its proportions before it is considered for the favicon.",
+      "Assessment: possible, with more work. It is the most distinctive and the closest to the idea of marking the way, but the stack is more awkward than A and needs another round on its proportions before it is considered for the favicon.",
   },
 } as const satisfies Record<string, ConceptNote>;
 
