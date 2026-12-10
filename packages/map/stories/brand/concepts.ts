@@ -34,7 +34,7 @@ export const DIRECTION_NOTES = {
   c: {
     name: "Direction C: pointer",
     rationale:
-      "The tagline read literally: the capstone is a flat wedge balanced across the stone below and aimed up and to the right, and the stones under it lean the same way. It has the most character of the three and the clearest link to Mark the way. At small sizes the wedge can be read as a flag or an anvil.",
+      "The tagline read literally: the capstone is a flat wedge balanced across the stone below and aimed up and to the right, carried by two stones that step left and then right beneath it. It has the most character of the three and the clearest link to Mark the way. At small sizes the wedge can be read as a flag or an anvil.",
     verdict:
       "Would I ship this? Maybe. It is the most ownable and the best match for the tagline, but the stack is more awkward than A and needs another round on its proportions before it goes near the favicon.",
   },

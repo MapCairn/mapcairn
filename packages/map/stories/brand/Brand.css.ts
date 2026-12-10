@@ -112,5 +112,13 @@ export const note = style({
 
 globalStyle(`${note} p`, { margin: 0 });
 
-/** The honest line at the end of a concept: labelled by its bold lead-in. */
+/** The honest line at the end of a concept, in semibold so it stands out from the rationale. */
 export const verdict = style({ fontWeight: tokens.type.weight.semibold });
+
+/** A heading inside a concept, one step below its section heading. */
+export const subheading = style({
+  margin: 0,
+  fontSize: tokens.type.body.size,
+  lineHeight: tokens.type.body.lineHeight,
+  fontWeight: tokens.type.weight.semibold,
+});

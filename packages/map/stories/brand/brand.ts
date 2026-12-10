@@ -6,7 +6,6 @@
  * surfaces and in one colour. Plain DOM, as the other stories are.
  */
 import { type ThemeName, tokenValues } from "@mapcairn/theme";
-import * as fixture from "../../e2e/fixture/fixture.css";
 import { make, page, section } from "../foundations/page";
 import { DIRECTION_ART, MASCOT_ART } from "./assets";
 import * as styles from "./Brand.css";
@@ -151,7 +150,7 @@ function noteFor({ rationale, verdict }: ConceptNote): HTMLElement {
 
 /** A third-level heading inside a concept. */
 function subheading(text: string): HTMLElement {
-  return make("h3", fixture.subTitle, text);
+  return make("h3", styles.subheading, text);
 }
 
 /** The pixel sizes as the caption lists them: "16, 32, 64 and 256 px". */
@@ -232,7 +231,7 @@ export function mascotPage(): HTMLElement {
   const { stoneling } = MASCOT_ART;
   return page(
     "Brand exploration: mascot concepts",
-    "Three mascot concepts built from the cairn, each with no text in the artwork and drawn from a few flat shapes. The stoneling has three poses because only a face can change its expression. Exploration only: nothing here is used by the product.",
+    "Three mascot concepts built from the cairn, each with no text in the artwork and drawn from a few flat shapes. The stoneling is the favourite character and has three poses, because only a face can change its expression; the waymarker is the better illustration. Exploration only: nothing here is used by the product.",
     section(
       MASCOT_NOTES.stoneling.name,
       noteFor(MASCOT_NOTES.stoneling),
