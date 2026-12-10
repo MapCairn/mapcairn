@@ -13,6 +13,20 @@
     "moduleResolution": "NodeNext",
     "customConditions": [],
     "types": ["node"],
+    // The consumer fixtures import the SDK packages by name, as an app does.
+    // The root installs none of them, so their built declarations stand in.
+    "paths": {
+      "@mapcairn/core": ["../packages/core/dist/index.d.ts"],
+      "@mapcairn/map": ["../packages/map/dist/index.d.ts"],
+      "@mapcairn/theme": ["../packages/theme/dist/index.d.ts"],
+      "@mapcairn/adapter-maplibre": [
+        "../packages/adapter-maplibre/dist/index.d.ts"
+      ],
+      "@mapcairn/sdk": ["../packages/sdk/dist/index.d.ts"],
+      "@mapcairn/sdk/adapter-maplibre": [
+        "../packages/sdk/dist/adapterMaplibre.d.ts"
+      ]
+    },
     "strict": false
   },
   "include": ["./**/*.mjs", "./**/*.cjs"],

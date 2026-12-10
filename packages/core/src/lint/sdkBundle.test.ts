@@ -23,6 +23,12 @@ const REPO = path.resolve(
 );
 const SDK = path.join(REPO, "packages", "sdk");
 const DIST = path.join(SDK, "dist");
+/** The engine's folder as the SDK, which declares the peer, resolves it. */
+const ENGINE = path.dirname(
+  createRequire(path.join(SDK, "package.json")).resolve(
+    "maplibre-gl/package.json",
+  ),
+);
 const LOAD_TIMEOUT_MS = 30_000;
 /** The most indented lines, all inside strings, a minified chunk of code may have (the engine has 9, the shared chunk none; written out they have thousands). */
 const MAX_INDENTED_TEXT_LINES = 12;
@@ -201,13 +207,7 @@ describe("the files of @mapcairn/sdk/browser", () => {
 
   it("hold the engine's rules once, ahead of the adapter's overrides", () => {
     const sheet = read("browser.css");
-    const installed = path.join(
-      path.dirname(
-        createRequire(import.meta.url).resolve("maplibre-gl/package.json"),
-      ),
-      "dist",
-      "maplibre-gl.css",
-    );
+    const installed = path.join(ENGINE, "dist", "maplibre-gl.css");
     const engine = readFileSync(installed, "utf8");
     const adapter = readFileSync(
       path.join(REPO, "packages", "adapter-maplibre", "dist", "styles.css"),
@@ -239,13 +239,7 @@ describe("the files of @mapcairn/sdk/browser", () => {
   it(
     "hold the engine's worker as the installed file's text, as the one thing the worker chunk exports",
     async () => {
-      const installed = path.join(
-        path.dirname(
-          createRequire(import.meta.url).resolve("maplibre-gl/package.json"),
-        ),
-        "dist",
-        "maplibre-gl-worker.mjs",
-      );
+      const installed = path.join(ENGINE, "dist", "maplibre-gl-worker.mjs");
       const original = readFileSync(installed, "utf8");
       const [chunk] = workerChunk();
       const exported = await import(

@@ -29,10 +29,11 @@ const TSC = path.join(REPO, "node_modules", "typescript", "lib", "tsc.js");
 const CORE_README = path.join(REPO, "packages", "core", "README.md");
 
 /**
- * The scratch folder sits under `node_modules` so the declarations resolve
- * `@types/geojson` the way an installed package does.
+ * The scratch folder sits under the package's own `node_modules`, which links
+ * `@types/geojson`, so the declarations resolve it the way an installed
+ * package does.
  */
-const CACHE = path.join(REPO, "node_modules", ".cache");
+const CACHE = path.join(REPO, "packages", "core", "node_modules", ".cache");
 
 /** The platform types the declarations use and do not declare. */
 const GLOBALS = ["AbortSignal", "Blob"];

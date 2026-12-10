@@ -7,7 +7,6 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,6 +17,7 @@ import {
   browserPolicy,
   STYLE_ORIGIN,
 } from "../../../../scripts/release/browserLeg.mjs";
+import { linkWorkspaceModules } from "../../../../scripts/workspaceModules.mjs";
 import { BASEMAPS, DEFAULT_BASEMAP_ID } from "../basemaps/basemaps";
 import {
   fencedBlocks,
@@ -62,7 +62,7 @@ const TSC = "node_modules/typescript/bin/tsc";
 /**
  * Compiles a code block as an app outside the repository would, and returns
  * the compiler's error lines (none when it type-checks). The block sits in a
- * scratch folder whose `node_modules` is the repository's, so each `@mapcairn`
+ * scratch folder whose `node_modules` links what the workspaces install, so each `@mapcairn`
  * import resolves through the package's own `exports`, to the source behind
  * the `@mapcairn/source` condition. The scratch project declares nothing a
  * Vite app gets from `vite/client` (a `?worker&url` import, a plain CSS
@@ -77,11 +77,7 @@ const TSC = "node_modules/typescript/bin/tsc";
 function typeCheckSnippet(repo: string, source: string): string[] {
   const scratch = mkdtempSync(path.join(tmpdir(), "mapcairn-snippet-"));
   try {
-    symlinkSync(
-      path.join(repo, "node_modules"),
-      path.join(scratch, "node_modules"),
-      "junction",
-    );
+    linkWorkspaceModules(repo, scratch);
     mkdirSync(path.join(scratch, "src"));
     writeFileSync(path.join(scratch, "src", "snippet.ts"), source);
     writeFileSync(
