@@ -13,6 +13,7 @@ import {
   THEMES,
   VIEWPORT_OPTIONS,
 } from "../stories/support";
+import { systemPrefersDark } from "./scheme";
 
 const preview: Preview = {
   globalTypes: {
@@ -46,7 +47,10 @@ const preview: Preview = {
   parameters: {
     viewport: { options: VIEWPORT_OPTIONS },
   },
-  initialGlobals: { ...DEFAULT_GLOBALS },
+  initialGlobals: {
+    ...DEFAULT_GLOBALS,
+    theme: systemPrefersDark() ? "dark" : "light",
+  },
   decorators: [
     (story, { globals }) => {
       applyPageGlobals(globals);
