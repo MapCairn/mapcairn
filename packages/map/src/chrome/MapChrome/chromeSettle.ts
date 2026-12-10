@@ -44,6 +44,28 @@ function isBarCrowded(m: Measurements | null, lifts: BottomLifts): boolean {
   return m.barBottom + CHROME_GAP_PX > liftedRowTop(m, lifts);
 }
 
+/** The height of one control, in rem: the 48 px `size.control` token at the default text size. */
+const CONTROL_REM = 3;
+
+/**
+ * Whether the end stack gives way: a sheet lifts the bottom row until the room
+ * the stack has is less than one control, so none could be shown whole and the
+ * stack's own cue would cover part of it. It comes back with the sheet.
+ * Without a sheet the stack scrolls instead, so every control stays reachable.
+ * The stack keeps its box while it is out of the way, so the measurement that
+ * decides this does not change with the decision.
+ */
+function isEndStackCrowded(
+  m: Measurements | null,
+  sheetDetent: SheetDetent | null,
+  endStackMaxHeight: number | null,
+): boolean {
+  if (m === null || sheetDetent === null || endStackMaxHeight === null) {
+    return false;
+  }
+  return endStackMaxHeight < CONTROL_REM * m.remPx;
+}
+
 /**
  * How far the map key is lifted for the key's placement: with the bottom-start
  * slot, and further where the key, which can be wider than the readout,
@@ -168,6 +190,8 @@ export interface ChromeSettled {
   /** The room the end stack judges its zoom group by, or null before the first measurement. */
   readonly endStackZoomHeight: number | null;
   readonly mapKeyCrowded: boolean;
+  /** Whether the end stack gives way to the sheet, which leaves it less room than one control. */
+  readonly endStackCrowded: boolean;
   /** Whether the bar under the search pill gives way to the bottom row. */
   readonly barCrowded: boolean;
 }
@@ -249,6 +273,11 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
   const barCrowded = isBarCrowded(measurements, lifts);
   const placement = barCrowded ? withoutBar : withBar;
   const mapKeyCrowded = isMapKeyCrowded(placement);
+  const endStackCrowded = isEndStackCrowded(
+    measurements,
+    layout === "sheet" ? sheetDetent : null,
+    room?.endStackMaxHeight ?? null,
+  );
   return {
     layout,
     width,
@@ -261,6 +290,7 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
     room,
     endStackZoomHeight,
     mapKeyCrowded,
+    endStackCrowded,
     barCrowded,
   };
 }

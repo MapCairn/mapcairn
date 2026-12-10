@@ -372,6 +372,68 @@ describe("the chrome's layout", () => {
     expect(cssVar(chromeVars.endStackWidth)).toBe("48px");
   });
 
+  describe("the end stack under a half-height sheet", () => {
+    const CONTROL_REM = 3;
+
+    /** Opens a sheet at the detent on a 320 by 568 screen, at the root's text size. */
+    function openSheet(detent: SheetDetent, rootFontSize: string) {
+      document.documentElement.style.fontSize = rootFontSize;
+      resize(320, 568);
+      // At large text the search pill is taller, so the stack starts lower.
+      place("end-stack", 156, 300, 96);
+      triggerObservers();
+      const heights = computeDetentHeights({
+        viewportHeight: 568,
+        insetBottom: 0,
+      });
+      session.publishSheetTop(568 - heights[detent]);
+      session.publishSheetDetent(detent);
+    }
+
+    afterEach(() => {
+      document.documentElement.style.removeProperty("font-size");
+    });
+
+    it("gives way when the room it has is less than one control, and keeps its box", () => {
+      mount();
+      openSheet("half", "32px");
+      expect(chromeState().endStackMaxHeight).toBeLessThan(CONTROL_REM * 32);
+      expect(crowded("end-stack")).toBe("true");
+      expect(isInert("end-stack")).toBe(true);
+      expect(chromeState().endStackMaxHeight).toBe(
+        Number.parseFloat(cssVar(chromeVars.endStackMaxHeight)),
+      );
+    });
+
+    it("returns when the sheet closes", () => {
+      mount();
+      openSheet("half", "32px");
+      session.publishSheetTop(null);
+      session.publishSheetDetent(null);
+      expect(crowded("end-stack")).toBe("false");
+      expect(isInert("end-stack")).toBe(false);
+    });
+
+    it("stays when the room holds one control, as at the default text size", () => {
+      mount();
+      openSheet("half", "16px");
+      expect(chromeState().endStackMaxHeight).toBeGreaterThanOrEqual(
+        CONTROL_REM * 16,
+      );
+      expect(crowded("end-stack")).toBe("false");
+    });
+
+    it("stays, scrolling, where no sheet is the cause", () => {
+      mount();
+      document.documentElement.style.fontSize = "32px";
+      resize(320, 300);
+      place("end-stack", 156, 300, 96);
+      triggerObservers();
+      expect(chromeState().endStackMaxHeight).toBeLessThan(CONTROL_REM * 32);
+      expect(crowded("end-stack")).toBe("false");
+    });
+  });
+
   it("lifts the bottom slots above the sheet and hides them at full", () => {
     mount();
     resize(390, 800);
