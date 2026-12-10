@@ -7,7 +7,7 @@ description: What status a part of the design system has, how a change to it is 
 
 # Design system governance
 
-How the design system is kept: what status a part of it has, how a change is proposed and reviewed, how a removal is announced, and the accessibility bar every component meets. [`DESIGN.md`](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md) is the source of truth for the tokens, the layout slots and the component contracts, and this page links to it rather than repeating it. Its pages are also on this site, under [Design system](generated/design.md).
+How the design system is kept: what status a part of it has, how a change is proposed and reviewed, how a removal is announced, and the accessibility bar every component meets. [`DESIGN.md`](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md) is the source of truth for the tokens, the layout slots and the component contracts, and this page links to it rather than repeating it. Its pages are also on this site, under [Design system](generated/design.md). How the logo and the tagline are used is on [Brand](brand.md).
 
 ## Status
 

@@ -42,6 +42,8 @@ The rules every part of the interface follows.
 3. Nothing is conveyed by colour alone.
 4. Nothing needs a gesture, a hover or a mouse. Every gesture has a keyboard or single-tap equivalent.
 
+The cairn is the brand: bold at brand moments, quiet in the map chrome. Its forms, sizes, clear space, colours and the tagline's place are on the documentation site's Brand page (`sites/docs/docs/brand.md`), and the files are in `docs/brand`.
+
 ## Tokens
 
 The colours, type, spacing and other values the interface is built from.
