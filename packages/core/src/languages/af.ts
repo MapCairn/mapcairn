@@ -477,6 +477,7 @@ export const AFRIKAANS: LanguagePack = {
     "tools.draw.mode.polygon": "Oppervlakte",
     "tools.draw.mode.circle": "Sirkel",
     "tools.draw.selectedPoints": "{count} punt|{count} punte",
+    "tools.draw.circleGroup": "Radius",
     "tools.draw.previousPoint": "Vorige punt",
     "tools.draw.nextPoint": "Volgende punt",
     "tools.draw.insertPoint": "Plaas ná hierdie punt, in die kaartmiddel",
@@ -487,7 +488,7 @@ export const AFRIKAANS: LanguagePack = {
     "tools.draw.smallerRadiusLabel": "Kleiner",
     "tools.draw.largerRadius": "Groter radius",
     "tools.draw.largerRadiusLabel": "Groter",
-    "tools.draw.radiusToCentre": "Stel radius tot by die kaartmiddel",
+    "tools.draw.radiusToCentre": "Stel radius tot by die middel van die kaart",
     "tools.draw.radiusToCentreLabel": "Middel",
     "tools.draw.movePoint": "Skuif punt na die kaartmiddel",
     "tools.draw.addPointLabel": "Plaas punt",
@@ -588,7 +589,7 @@ export const AFRIKAANS: LanguagePack = {
     "tools.directions.areaHint":
       "Hoe ver jy van stop A af kan kom in die tyd wat jy kies.",
     "tools.directions.showArea":
-      "Wys die gebied wat binne {count} minuut bereikbaar is|Wys die gebied wat binne {count} minute bereikbaar is",
+      "Wys die gebied wat binne {time} bereikbaar is",
     "tools.directions.findingRoute": "Soek 'n roete...",
     "tools.directions.findingArea": "Soek die gebied...",
     "tools.directions.clear": "Vee aanwysings uit",

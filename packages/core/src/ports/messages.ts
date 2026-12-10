@@ -390,6 +390,7 @@ export type MessageKey =
   | "tools.draw.mode.polygon"
   | "tools.draw.mode.circle"
   | "tools.draw.selectedPoints"
+  | "tools.draw.circleGroup"
   | "tools.draw.previousPoint"
   | "tools.draw.nextPoint"
   | "tools.draw.insertPoint"
@@ -1105,7 +1106,7 @@ interface MessageParamOverrides {
   readonly "tools.directions.remove": { readonly letter: string };
   readonly "tools.directions.full": { readonly max: number };
   readonly "tools.directions.addPlace": { readonly place: string };
-  readonly "tools.directions.showArea": { readonly count: number };
+  readonly "tools.directions.showArea": { readonly time: string };
   readonly "tools.directions.reachesArea": { readonly area: string };
   readonly "tools.directions.routeSummary": {
     readonly mode: string;

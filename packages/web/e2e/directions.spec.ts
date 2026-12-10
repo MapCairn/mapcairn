@@ -476,7 +476,7 @@ for (const viewport of VIEWPORTS) {
         await mapPage.goto(START);
         await openDirections(mapPage);
         await addAtCentre(page).click();
-        await button(page, "Show the area reachable within 15 minutes").click();
+        await button(page, "Show the area reachable in 15 min").click();
         await expect(page.getByTestId("directions-figures")).toHaveText(
           "15 min driving",
         );
@@ -598,7 +598,7 @@ test.describe("directions failures", () => {
 
   test("an area that cannot be reached says so", async ({ page }) => {
     routing.mode = "no-route";
-    await button(page, "Show the area reachable within 5 minutes").click();
+    await button(page, "Show the area reachable in 5 min").click();
     await expect(page.getByTestId("directions-error")).toContainText(
       "Nothing reachable",
     );
