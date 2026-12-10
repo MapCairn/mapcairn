@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { DIRECTION_ART, MASCOT_ART } from "./assets";
+import { CURRENT_MARK, DIRECTION_ART, MASCOT_ART } from "./assets";
 import {
   inlineSvg,
   LOCKUP_WIDTHS,
@@ -12,11 +12,17 @@ import {
   MARK_SIZES,
   mascotPage,
   PLAIN_SURFACES,
+  REFERENCE_HEADING,
   SMALL_CUT_LIMIT,
   SURFACES,
   surfaceColours,
 } from "./brand";
-import { DIRECTION_NOTES, MASCOT_NOTES } from "./concepts";
+import {
+  DECISION_ISSUE,
+  DIRECTION_NOTES,
+  MASCOT_NOTES,
+  NOT_CHOSEN,
+} from "./concepts";
 
 /** The folder that holds the exploration artwork. */
 const ART_FOLDER = resolve(
@@ -130,6 +136,11 @@ describe("a piece of artwork on the page", () => {
   });
 });
 
+/** The sections of the logo page that hold a direction, after the reference. */
+function directionSections(page: HTMLElement): HTMLElement[] {
+  return [...page.querySelectorAll<HTMLElement>("section")].slice(1);
+}
+
 /** The page for a story, as a list of its images. */
 function images(page: HTMLElement): HTMLElement[] {
   return [...page.querySelectorAll<HTMLElement>('[role="img"]')];
@@ -144,13 +155,45 @@ describe("the logo directions page", () => {
     expect(page.querySelector("h1 + p")?.textContent?.length).toBeGreaterThan(
       0,
     );
-    expect([...page.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(
-      Object.values(DIRECTION_NOTES).map((note) => note.name),
+    expect([...page.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
+      REFERENCE_HEADING,
+      ...Object.values(DIRECTION_NOTES).map((note) => note.name),
+    ]);
+  });
+
+  it("says where the choice is made and that nothing is chosen yet", () => {
+    expect(page.querySelector("h1 + p")?.textContent).toContain(NOT_CHOSEN);
+    expect(NOT_CHOSEN).toContain(DECISION_ISSUE);
+    expect(mascotPage().querySelector("h1 + p")?.textContent).toContain(
+      NOT_CHOSEN,
+    );
+  });
+
+  it("shows the current mark first, from the project's own file, on every surface", () => {
+    const [reference] = page.querySelectorAll("section");
+    const surfaces = reference?.querySelectorAll('[role="img"]') ?? [];
+    expect(surfaces).toHaveLength(SURFACES.length);
+    expect(surfaces[0]?.getAttribute("aria-label")).toContain("Current mark");
+    expect(inlineSvg(CURRENT_MARK, 64).querySelectorAll(".stone")).toHaveLength(
+      4,
+    );
+  });
+
+  it("names the small cut in the caption and the sizes in the image's name", () => {
+    const [, first] = page.querySelectorAll("section");
+    const cell = first?.querySelector("figure");
+    expect(cell?.querySelector("figcaption")?.textContent).toBe(
+      "On light, 16 and 32 px (small cut), 64 and 256 px",
+    );
+    expect(
+      cell?.querySelector('[role="img"]')?.getAttribute("aria-label"),
+    ).toBe(
+      `${DIRECTION_NOTES.a.name} mark, on light, 16 and 32 px (small cut), 64 and 256 px`,
     );
   });
 
   it("shows each direction's mark at 16, 32, 64 and 256 pixels on every surface, with the small cut at the small sizes", () => {
-    for (const section of page.querySelectorAll("section")) {
+    for (const section of directionSections(page)) {
       const marks = [...section.querySelectorAll("ul")][0];
       const surfaces = marks?.querySelectorAll('[role="img"]') ?? [];
       expect(surfaces).toHaveLength(SURFACES.length);
@@ -166,7 +209,7 @@ describe("the logo directions page", () => {
   });
 
   it("shows each lockup on the plain surfaces and in one colour", () => {
-    for (const section of page.querySelectorAll("section")) {
+    for (const section of directionSections(page)) {
       const lockups = [...section.querySelectorAll("ul")][1];
       const surfaces = lockups?.querySelectorAll('[role="img"]') ?? [];
       expect(surfaces).toHaveLength(SURFACES.filter((s) => !s.busy).length);
@@ -185,13 +228,14 @@ describe("the logo directions page", () => {
     }
   });
 
-  it("gives each direction a rationale of two or three sentences and an honest verdict", () => {
+  it("gives each direction a rationale of two or three sentences and a neutral assessment", () => {
     for (const note of Object.values(DIRECTION_NOTES)) {
       expect(note.rationale.split(/(?<=\.)\s/).length).toBeGreaterThanOrEqual(
         2,
       );
       expect(note.rationale.split(/(?<=\.)\s/).length).toBeLessThanOrEqual(3);
-      expect(note.verdict).toMatch(/^Would I ship this\?/);
+      expect(note.assessment).toMatch(/^Assessment: /);
+      expect(note.name).toMatch(/\(exploration\)$/);
     }
   });
 });
@@ -233,13 +277,14 @@ describe("the mascot concepts page", () => {
     expect(new Set(art).size).toBe(art.length);
   });
 
-  it("gives each concept a rationale of two or three sentences and an honest verdict", () => {
+  it("gives each concept a rationale of two or three sentences and a neutral assessment", () => {
     for (const note of Object.values(MASCOT_NOTES)) {
       expect(note.rationale.split(/(?<=\.)\s/).length).toBeGreaterThanOrEqual(
         2,
       );
       expect(note.rationale.split(/(?<=\.)\s/).length).toBeLessThanOrEqual(3);
-      expect(note.verdict).toMatch(/^Would I ship this\?/);
+      expect(note.assessment).toMatch(/^Assessment: /);
+      expect(note.name).toMatch(/\(exploration\)$/);
     }
   });
 });

@@ -112,8 +112,8 @@ export const note = style({
 
 globalStyle(`${note} p`, { margin: 0 });
 
-/** The honest line at the end of a concept, in semibold so it stands out from the rationale. */
-export const verdict = style({ fontWeight: tokens.type.weight.semibold });
+/** The assessment at the end of a concept, in semibold so it stands out from the rationale. */
+export const assessment = style({ fontWeight: tokens.type.weight.semibold });
 
 /** A heading inside a concept, one step below its section heading. */
 export const subheading = style({

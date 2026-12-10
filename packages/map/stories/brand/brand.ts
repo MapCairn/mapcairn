@@ -7,9 +7,14 @@
  */
 import { type ThemeName, tokenValues } from "@mapcairn/theme";
 import { make, page, section } from "../foundations/page";
-import { DIRECTION_ART, MASCOT_ART } from "./assets";
+import { CURRENT_MARK, DIRECTION_ART, MASCOT_ART } from "./assets";
 import * as styles from "./Brand.css";
-import { type ConceptNote, DIRECTION_NOTES, MASCOT_NOTES } from "./concepts";
+import {
+  type ConceptNote,
+  DIRECTION_NOTES,
+  MASCOT_NOTES,
+  NOT_CHOSEN,
+} from "./concepts";
 
 /** The sizes in pixels a mark is shown at. */
 export const MARK_SIZES: readonly number[] = [16, 32, 64, 256];
@@ -95,10 +100,10 @@ export function inlineSvg(raw: string, width: number): SVGSVGElement {
   return svg;
 }
 
-/** A backdrop holding artwork, named as one image so it is read once. */
+/** A backdrop holding artwork, named by `label` as one image so it is read once. */
 export function surfaceFor(
   spec: SurfaceSpec,
-  name: string,
+  label: string,
   ...art: readonly SVGSVGElement[]
 ): HTMLElement {
   const element = make(
@@ -110,11 +115,11 @@ export function surfaceFor(
     element.style.setProperty(property, value);
   }
   element.setAttribute("role", "img");
-  element.setAttribute("aria-label", `${name}, ${spec.label.toLowerCase()}`);
+  element.setAttribute("aria-label", label);
   return element;
 }
 
-/** One cell: a surface and the caption that says what it shows. */
+/** One cell: a surface, named with its surface and sizes, and the caption that says the same. */
 function cellFor(
   spec: SurfaceSpec,
   name: string,
@@ -124,7 +129,7 @@ function cellFor(
   return make(
     "figure",
     styles.cell,
-    surfaceFor(spec, name, ...art),
+    surfaceFor(spec, `${name}, ${spec.label.toLowerCase()}, ${sizes}`, ...art),
     make("figcaption", undefined, `${spec.label}, ${sizes}`),
   );
 }
@@ -138,13 +143,13 @@ function cellList(...cells: readonly HTMLElement[]): HTMLElement {
   );
 }
 
-/** A concept's description and its honest line. */
-function noteFor({ rationale, verdict }: ConceptNote): HTMLElement {
+/** A concept's description and its assessment. */
+function noteFor({ rationale, assessment }: ConceptNote): HTMLElement {
   return make(
     "div",
     styles.note,
     make("p", undefined, rationale),
-    make("p", styles.verdict, verdict),
+    make("p", styles.assessment, assessment),
   );
 }
 
@@ -153,10 +158,24 @@ function subheading(text: string): HTMLElement {
   return make("h3", styles.subheading, text);
 }
 
+/** Sizes as a list in words: "256", "64 and 256" or "16, 32 and 64". */
+function joinSizes(sizes: readonly number[]): string {
+  const last = sizes.at(-1);
+  return sizes.length < 2
+    ? String(last)
+    : `${sizes.slice(0, -1).join(", ")} and ${last}`;
+}
+
 /** The pixel sizes as the caption lists them: "16, 32, 64 and 256 px". */
 function sizesCaption(sizes: readonly number[]): string {
-  const last = sizes.at(-1);
-  return `${sizes.slice(0, -1).join(", ")} and ${last} px`;
+  return `${joinSizes(sizes)} px`;
+}
+
+/** The sizes of a mark's caption, naming the ones drawn with the small cut. */
+function markSizesCaption(): string {
+  const small = MARK_SIZES.filter((size) => size <= SMALL_CUT_LIMIT);
+  const full = MARK_SIZES.filter((size) => size > SMALL_CUT_LIMIT);
+  return `${sizesCaption(small)} (small cut), ${sizesCaption(full)}`;
 }
 
 /** The artwork of a logo direction at each size, using its small cut where it is small. */
@@ -184,7 +203,7 @@ function directionSection(
         cellFor(
           spec,
           `${note.name} mark`,
-          sizesCaption(MARK_SIZES),
+          markSizesCaption(),
           ...markSizes(art),
         ),
       ),
@@ -203,11 +222,37 @@ function directionSection(
   );
 }
 
+/** The name of the reference section that shows the current mark. */
+export const REFERENCE_HEADING = "Current mark (reference)";
+
+/** The current mark on every surface at every size, for comparison. */
+function referenceSection(): HTMLElement {
+  return section(
+    REFERENCE_HEADING,
+    make(
+      "p",
+      undefined,
+      "The mark the project uses now, drawn from the same file at each size, so the directions below can be judged against it. The favicons use a three-stone version of it.",
+    ),
+    cellList(
+      ...SURFACES.map((spec) =>
+        cellFor(
+          spec,
+          "Current mark",
+          sizesCaption(MARK_SIZES),
+          ...MARK_SIZES.map((size) => inlineSvg(CURRENT_MARK, size)),
+        ),
+      ),
+    ),
+  );
+}
+
 /** The logo directions page. */
 export function logoPage(): HTMLElement {
   return page(
     "Brand exploration: logo directions",
-    "Three refinements of the cairn, each shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one colour and beside the name. Exploration only: the live logo, favicons and README are unchanged.",
+    `Three refinements of the cairn, each shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one colour and beside the name. Exploration only: the live logo, favicons and README are unchanged. ${NOT_CHOSEN}`,
+    referenceSection(),
     directionSection("a", DIRECTION_NOTES.a.name),
     directionSection("b", DIRECTION_NOTES.b.name),
     directionSection("c", DIRECTION_NOTES.c.name),
@@ -231,7 +276,7 @@ export function mascotPage(): HTMLElement {
   const { stoneling } = MASCOT_ART;
   return page(
     "Brand exploration: mascot concepts",
-    "Three mascot concepts built from the cairn, each with no text in the artwork and drawn from a few flat shapes. The stoneling is the favourite character and has three poses, because only a face can change its expression; the waymarker is the better illustration. Exploration only: nothing here is used by the product.",
+    `Three mascot concepts built from the cairn, each with no text in the artwork and drawn from a few flat shapes. The stoneling is the most promising character and has three poses, because only a face can change its expression; the waymarker is the better illustration. Exploration only: nothing here is used by the product. ${NOT_CHOSEN}`,
     section(
       MASCOT_NOTES.stoneling.name,
       noteFor(MASCOT_NOTES.stoneling),

@@ -20,6 +20,10 @@ import stonelingNeutral from "../../../../docs/brand/exploration/mascot-1-stonel
 import stonelingPointing from "../../../../docs/brand/exploration/mascot-1-stoneling-pointing.svg?raw";
 import waymarker from "../../../../docs/brand/exploration/mascot-2-waymarker.svg?raw";
 import family from "../../../../docs/brand/exploration/mascot-3-family.svg?raw";
+import currentMark from "../../../../docs/brand/logo-mark.svg?raw";
+
+/** The mark the project uses now, `docs/brand/logo-mark.svg`, shown for comparison and never changed here. */
+export const CURRENT_MARK: string = currentMark;
 
 /** The files of one logo direction. */
 export interface DirectionArt {
