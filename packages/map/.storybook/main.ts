@@ -12,22 +12,25 @@ import {
  * source over the core fakes, with no network and no map engine, and reuses the
  * component-states fixture's Vite setup (the vanilla-extract plugin and the
  * `@mapcairn/source` condition). Storybook's telemetry and update notices are
- * off, and the accessibility panel (axe) is the only addon. Run it with
+ * off. It has two addons: the accessibility panel (axe) and the docs addon,
+ * which gives the element, tool, panel and notice stories a docs tab and
+ * renders the guide pages in `stories/guides`. Run it with
  * `pnpm run storybook`.
  */
 const config: StorybookConfig = {
   framework: "@storybook/web-components-vite",
-  stories: ["../stories/**/*.stories.ts"],
-  addons: ["@storybook/addon-a11y"],
+  stories: ["../stories/**/*.stories.ts", "../stories/guides/*.mdx"],
+  addons: ["@storybook/addon-a11y", "@storybook/addon-docs"],
   staticDirs: ["./public"],
   // The server sorts the index with this, not the preview's `storySort`. The
   // landing page comes first, so the bare address, which opens the first story
   // of the index, shows it; the parts follow in reading order and `*` is the
-  // rest.
+  // rest. The guides come right after the introduction.
   storySorts: [
     {
       order: [
         "Introduction",
+        "Guides",
         "Foundations",
         "Map element",
         "Tools",

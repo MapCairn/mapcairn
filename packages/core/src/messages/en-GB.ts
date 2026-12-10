@@ -557,8 +557,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.areaHeading": "Travel time area",
   "tools.directions.areaHint":
     "How far you can get from stop A in the time you choose.",
-  "tools.directions.showArea":
-    "Show the area reachable within {count} minute|Show the area reachable within {count} minutes",
+  "tools.directions.showArea": "Show the area reachable in {time}",
   "tools.directions.findingRoute": "Finding a route...",
   "tools.directions.findingArea": "Finding the area...",
   "tools.directions.clear": "Clear directions",
