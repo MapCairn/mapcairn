@@ -40,7 +40,7 @@ export const button = primitiveRecipe({
   variants: {
     variant: {
       primary: {
-        backgroundColor: tokens.color.accent,
+        backgroundColor: tokens.color.accentFill,
         color: tokens.color.accentContrast,
         "@media": {
           "(hover: hover)": {

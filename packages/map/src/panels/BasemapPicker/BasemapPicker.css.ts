@@ -138,7 +138,7 @@ export const badge = style({
   margin: tokens.space.xxs,
   border: `2px solid ${tokens.color.surfaceRaised}`,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.color.accent,
+  backgroundColor: tokens.color.accentFill,
   color: tokens.color.accentContrast,
   forcedColorAdjust: "none",
 });

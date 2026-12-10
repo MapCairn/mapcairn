@@ -240,7 +240,7 @@ export const option = style({
   letterSpacing: tokens.type.body.tracking,
   selectors: {
     '&[aria-selected="true"]': {
-      backgroundColor: tokens.color.accentTint,
+      backgroundColor: tokens.color.selectedRow,
       borderInlineStartColor: tokens.color.accent,
     },
     '&[aria-disabled="true"]': { color: tokens.color.textMuted },

@@ -15,8 +15,10 @@ export const listRow = style({
 });
 
 /**
- * The row body: a full-width button. Selection adds a tint here, and a check
- * icon in the markup, so it never relies on colour.
+ * The row body: a full-width button. Selection adds the selected-row tint and
+ * an accent edge at its start here, and a check icon in the markup, so it never
+ * relies on colour. Under forced colours the tint is `Canvas` and the edge
+ * `Highlight`, which carries the selection.
  */
 export const row = primitiveRecipe({
   base: {
@@ -30,6 +32,7 @@ export const row = primitiveRecipe({
     paddingBlock: tokens.space.xs,
     paddingInline: tokens.space.md,
     border: "none",
+    borderInlineStart: `${tokens.space.xxs} solid transparent`,
     backgroundColor: "transparent",
     color: tokens.color.text,
     fontFamily: tokens.type.family,
@@ -49,21 +52,25 @@ export const row = primitiveRecipe({
           "&:hover": { backgroundColor: tokens.color.hairline },
         },
       },
+      // Forced colours would draw every row's clear edge in the text colour.
+      "(forced-colors: active)": { borderInlineStartColor: "Canvas" },
     },
   },
   variants: {
     selected: {
       true: {
-        backgroundColor: tokens.color.accentTint,
+        backgroundColor: tokens.color.selectedRow,
+        borderInlineStartColor: tokens.color.accent,
         selectors: {
-          "&:active": { backgroundColor: tokens.color.accentTint },
+          "&:active": { backgroundColor: tokens.color.selectedRow },
         },
         "@media": {
           "(hover: hover)": {
             selectors: {
-              "&:hover": { backgroundColor: tokens.color.accentTint },
+              "&:hover": { backgroundColor: tokens.color.selectedRow },
             },
           },
+          "(forced-colors: active)": { borderInlineStartColor: "Highlight" },
         },
       },
       false: {},
