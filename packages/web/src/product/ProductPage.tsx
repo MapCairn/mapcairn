@@ -46,6 +46,7 @@ import {
   REPOSITORY_PAGES,
   SECTIONS,
   type Section,
+  TAGLINE,
 } from "./productContent";
 import { formatReleaseDate, type ReleaseFacts } from "./releaseDate";
 import { SurveyArt } from "./SurveyArt";
@@ -328,7 +329,7 @@ function ProductHeader() {
 }
 
 /**
- * The hero: what MapCairn is in a heading and one sentence, the playground as
+ * The hero: the tagline, then what MapCairn is in a heading and one sentence, the playground as
  * the page's one filled button, the install command as the second action, the
  * repository as a quiet link, then three badges and the latest release, the
  * page's one statement of it, which links the readiness section. The
@@ -339,6 +340,7 @@ function Hero({ release }: { readonly release: ReleaseFacts }) {
     <div class={styles.hero}>
       <ContourMotif />
       <div class={styles.heroText}>
+        <p class={styles.tagline}>{TAGLINE}</p>
         <h1 class={styles.headline}>{HEADLINE}</h1>
         <p class={styles.lede}>
           <Text line={LEDE} />

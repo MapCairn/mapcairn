@@ -54,6 +54,8 @@
           <path class="ProductPage_motifLine" d="M414.0 162.0L402.0 164.4L392.2 168.0L384.0 172.3L348.0 195.2L318.0 211.9L306.0 220.3L298.0 228.0L293.5 234.0L290.5 240.0L288.8 246.0L288.6 252.0L290.7 258.0L294.0 261.9L300.0 265.5L306.0 267.0L318.0 266.8L330.0 264.0L360.0 251.0L372.0 246.8L390.0 243.0L432.0 238.9L444.0 235.7L450.0 233.1L456.0 229.1L462.5 222.0L465.5 216.0L467.2 210.0L467.7 204.0L467.1 198.0L462.6 186.0L456.0 177.4L450.0 172.1L443.6 168.0L432.0 163.6L426.0 162.3L414.0 162.0Z">
           <path class="ProductPage_motifIndex ProductPage_motifLine" d="M408.0 190.0L404.7 192.0L399.4 198.0L397.9 204.0L402.0 210.2L408.0 212.6L414.0 213.8L420.0 213.9L426.0 212.9L432.8 210.0L437.4 204.0L437.7 198.0L434.0 192.0L426.0 187.4L420.0 186.5L414.0 187.5L408.0 190.0Z">
         <div class="ProductPage_heroText">
+          <p class="ProductPage_tagline">
+            "Mark the way."
           <h1 class="ProductPage_headline">
             "An accessible map element for MapLibre"
           <p class="ProductPage_lede">
