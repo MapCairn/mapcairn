@@ -225,6 +225,12 @@ export const NPM_ACTION: InlineLink = {
 export const PRODUCT_TITLE =
   "MapCairn | Open-source SDK for accessible map applications";
 
+/**
+ * The brand's tagline, just above the h1 and right after it in the Markdown
+ * copies. A brand moment, so it is here and never in the map's chrome.
+ */
+export const TAGLINE = "Mark the way.";
+
 /** The page's one h1: what MapCairn makes, and what it is built on, so an evaluator knows at once whether it fits. */
 export const HEADLINE = "An accessible map element for MapLibre";
 
