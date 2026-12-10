@@ -139,6 +139,22 @@ describe("the Storybook workbench", () => {
     expect(element.getAttribute("tools")).toBe("search settings");
     expect(element.languages?.map((language) => language.tag)).toEqual(["af"]);
   });
+
+  it("has a foundations story for each part of the design system", async () => {
+    const foundations = await import("./foundations/Foundations.stories");
+    expect(Object.keys(foundations).filter((key) => key !== "default")).toEqual(
+      [
+        "Colour",
+        "FocusRing",
+        "ElevationAndShape",
+        "Spacing",
+        "Typography",
+        "Layers",
+        "Icons",
+        "Motion",
+      ],
+    );
+  });
 });
 
 describe("the accessibility toolbars", () => {
