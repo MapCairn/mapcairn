@@ -388,7 +388,7 @@ test.describe("draw", () => {
       mapPage.drawHandles.and(page.locator('[data-handle-kind="vertex"]')),
     ).toHaveCount(3);
     await expect(page.getByTestId("draw-selected-label")).toContainText(
-      "point 2 of 3",
+      "Point 2 of 3",
     );
   });
 
@@ -410,7 +410,7 @@ test.describe("draw", () => {
     await mapPage.drawPrimary.click();
     await page.getByRole("button", { name: "Next point" }).click();
     await expect(page.getByTestId("draw-selected-label")).toContainText(
-      "point 1 of 4",
+      "Point 1 of 4",
     );
     const vertex = mapPage.drawHandles.and(
       page.locator('[data-handle-id$=":v:0"]'),
@@ -452,7 +452,7 @@ test.describe("draw", () => {
       mapPage.drawHandles.and(page.locator('[data-handle-kind="vertex"]')),
     ).toHaveCount(4);
     await expect(page.getByTestId("draw-selected-label")).toContainText(
-      "point 2 of 4",
+      "Point 2 of 4",
     );
     await expect(mapPage.drawShapes).toHaveCount(1);
   });
@@ -468,7 +468,7 @@ test.describe("draw", () => {
       .getByRole("button", { name: "Add after this point, at the map centre" })
       .click();
     await expect(page.getByTestId("draw-selected-label")).toContainText(
-      "point 2 of 4",
+      "Point 2 of 4",
     );
   });
 
@@ -536,7 +536,7 @@ test.describe("draw", () => {
     await drawTriangle(mapPage);
     await page.getByRole("button", { name: "Next point" }).click();
     await expect(page.getByTestId("draw-selected-label")).toContainText(
-      "point 1 of 3",
+      "Point 1 of 3",
     );
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("draw-selected-label")).toContainText(
@@ -706,8 +706,9 @@ test.describe("draw", () => {
       await page.getByTestId("shapes-row").first().click();
       await page.keyboard.press("Escape");
       await expect(mapPage.drawToolbar).toBeVisible();
-      await expect(page.getByTestId("draw-selected-label")).toContainText(
-        "Area 1",
+      await expect(mapPage.drawStatus).toContainText("Area 1");
+      await expect(page.getByTestId("draw-selected-label")).toHaveText(
+        "3 points",
       );
     });
 
