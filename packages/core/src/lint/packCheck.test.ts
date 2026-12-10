@@ -738,6 +738,25 @@ describe("SIZE_CEILINGS", () => {
       expect(ceiling).toBeGreaterThan(0);
     }
   });
+
+  it("keeps each package's ceiling within 1% of its packed size, rounded up to the next 1,000", () => {
+    // The packed sizes measured when the ceilings were set (bytes of the
+    // `.tgz`); a ceiling above the rounded 1% mark has crept up.
+    const measured = {
+      core: 473_789,
+      theme: 55_049,
+      map: 440_632,
+      "adapter-maplibre": 65_083,
+    };
+    for (const [name, size] of Object.entries(measured)) {
+      const ceiling = SIZE_CEILINGS[name];
+      expect(ceiling % 1000).toBe(0);
+      expect(ceiling).toBeGreaterThanOrEqual(size);
+      expect(ceiling).toBeLessThanOrEqual(
+        Math.ceil((size * 1.01) / 1000) * 1000,
+      );
+    }
+  });
 });
 
 /** A manifest as the umbrella has it: a bundle, a notices file, and the files they need. */

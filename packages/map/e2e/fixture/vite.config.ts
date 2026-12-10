@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { vanillaExtractPlugin } from "@vanilla-extract/vite-plugin";
 import { defaultClientConditions, defineConfig, type PluginOption } from "vite";
 
-/** The port the fixture is served on. Set `MAPCAIRN_FIXTURE_PORT` to run beside another server. */
+/** The port the fixture is served on. Set `MAPCAIRN_FIXTURE_PORT` to run beside another server; `playwright.config.ts` in `packages/web` sets it from `MAPCAIRN_E2E_PORT` when that is set. */
 export const FIXTURE_PORT = Number(process.env.MAPCAIRN_FIXTURE_PORT || 4894);
 
 /**

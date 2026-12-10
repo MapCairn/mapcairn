@@ -9,6 +9,7 @@ import {
   LOCALES,
   THEMES,
 } from "../stories/support";
+import { systemPrefersDark } from "./scheme";
 
 const preview: Preview = {
   globalTypes: {
@@ -21,7 +22,10 @@ const preview: Preview = {
       toolbar: { title: "Language", icon: "globe", items: [...LOCALES] },
     },
   },
-  initialGlobals: { ...DEFAULT_GLOBALS },
+  initialGlobals: {
+    ...DEFAULT_GLOBALS,
+    theme: systemPrefersDark() ? "dark" : "light",
+  },
   decorators: [
     (story, { globals }) => {
       applyPageGlobals(globals);

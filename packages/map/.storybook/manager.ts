@@ -1,16 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { addons } from "storybook/manager-api";
-import { create } from "storybook/theming/create";
+import { themeForScheme } from "./managerThemes";
+import { onSystemSchemeChange, systemPrefersDark } from "./scheme";
 
-/** The brand blue the site already uses; the one colour the manager takes from MapCairn. */
-const BRAND_BLUE = "#0d70d4";
+addons.setConfig({ theme: themeForScheme(systemPrefersDark()) });
 
-addons.setConfig({
-  theme: create({
-    base: "light",
-    brandTitle: "MapCairn Storybook",
-    colorPrimary: BRAND_BLUE,
-    colorSecondary: BRAND_BLUE,
-  }),
+onSystemSchemeChange((prefersDark) => {
+  addons.setConfig({ theme: themeForScheme(prefersDark) });
 });
