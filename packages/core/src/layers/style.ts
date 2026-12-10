@@ -43,8 +43,8 @@ export interface MarkerStyle {
 export interface LegendEntry {
   /** The row's words. */
   readonly label: string;
-  /** The palette slot of the glyph. */
-  readonly colour: PaletteSlot;
+  /** The palette slot of the glyph. Absent for a words-only row. */
+  readonly colour?: PaletteSlot;
   /** The marker shape of the glyph. */
   readonly shape: MarkerShape;
   /** The glyph's radius in CSS pixels. */
@@ -52,9 +52,10 @@ export interface LegendEntry {
   /**
    * What the swatch draws. A marker (the default) uses `shape` and `radius`;
    * an area or a line also uses `pattern`, `dash` and `width`, so the key
-   * shows every signal the map does.
+   * shows every signal the map does. `none` is a words-only row, for imagery
+   * whose provider draws the colours.
    */
-  readonly swatch?: "marker" | "area" | "line" | "density";
+  readonly swatch?: "marker" | "area" | "line" | "density" | "none";
   /** The hatching of an area glyph. */
   readonly pattern?: FillPattern;
   /** The dashing of a line glyph. */
@@ -222,7 +223,9 @@ export function legendFor(
   return {
     entries: (definition.legend ?? []).map((entry) => ({
       label: resolveText(catalogue, entry.label),
-      colour: entry.colour,
+      ...(entry.colour === undefined
+        ? { swatch: "none" as const }
+        : { colour: entry.colour }),
       shape: "square" as const,
       radius: DEFAULT_MARKER_RADIUS,
     })),

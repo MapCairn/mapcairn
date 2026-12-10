@@ -249,6 +249,25 @@ describe("legendFor", () => {
       { label: "Hazard", colour: "blue", shape: "square", radius: 6 },
     ]);
   });
+
+  it("gives a tile legend row with no colour as words only, for a provider that draws its own", () => {
+    expect(
+      legendFor(
+        {
+          ...SAMPLE_TILE_LAYER,
+          legend: [{ label: "Light rain, green" }],
+        },
+        catalogue,
+      ).entries,
+    ).toEqual([
+      {
+        label: "Light rain, green",
+        shape: "square",
+        radius: 6,
+        swatch: "none",
+      },
+    ]);
+  });
 });
 
 describe("legendFor with keyed definition text", () => {

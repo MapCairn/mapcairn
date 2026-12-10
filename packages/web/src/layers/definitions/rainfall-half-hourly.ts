@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { TileLayerDefinition } from "@mapcairn/core";
+import { RAINFALL_KEY } from "./imerg/rainfallKey";
 
 /**
  * Rainfall estimated from satellites every half hour: the NASA GPM IMERG
  * 30-minute precipitation rate, served by NASA GIBS as WMTS tiles named by
  * the slot's start (`2026-11-11T14:30:00Z`), in millimetres of rain an hour,
- * on the same colour scale as the daily layer. Level 6 is the deepest tile
+ * on the same colour scale as the daily layer, so both share one map key
+ * (`imerg/rainfallKey.ts`). Level 6 is the deepest tile
  * level. Probed on 2026-11-11: a slot first answered between about five and
  * three quarter hours and six hours ten minutes after it started (14:30 was
  * there at 20:14 UTC; 15:00 was a 404 until about 21:08), and the
@@ -36,6 +38,7 @@ const rainfallHalfHourly: TileLayerDefinition = {
       url: "https://gpm.nasa.gov/data/imerg",
     },
   ],
+  legend: RAINFALL_KEY,
   disclaimer: "layer.rainfall-half-hourly.disclaimer",
   controls: [
     {

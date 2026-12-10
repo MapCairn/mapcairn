@@ -69,7 +69,7 @@ export const AF_HOST_MESSAGES: Record<HostMessageKey, string> = {
   "layer.group.people": "Mense",
   "layer.rainfall-half-hourly.name": "Reënval, elke halfuur",
   "layer.rainfall-half-hourly.description":
-    "Reëntempo, uit satelliete geskat, vir die gekose halfuur; 6 tot 7 uur laat, tot sowat 10 km. In mm per uur: groen (lig) tot sowat 1, geel en oranje sowat 1 tot 4, rooi sowat 5 tot 20 en donkerrooi (swaar) oor 20, tot by 53; sneeu en ander bevrore neerslag is ligte siaan, blou en pers oor dieselfde stappe, en niks onder 0,1 word geteken nie.",
+    "Reëntempo, uit satelliete geskat, vir die gekose halfuur; 6 tot 7 uur laat, tot sowat 10 km.",
   "layer.rainfall-half-hourly.disclaimer":
     "Nie 'n voorspelling of vir waarskuwings nie. 'n Satellietskatting, growwer as radar, wat reën kan mis of oorskat. Onlangse halfure word later hersien. Gebruik jou nasionale weerdiens vir waarskuwings.",
   "layer.rainfall-half-hourly.control.time.label": "Halfuur gewys",
@@ -77,11 +77,18 @@ export const AF_HOST_MESSAGES: Record<HostMessageKey, string> = {
     "'n Paar halfure het geen data nie. As teëls nie laai nie, probeer 'n ander tyd.",
   "layer.rainfall.name": "Reënval",
   "layer.rainfall.description":
-    "Reëntempo, uit satelliete geskat, vir die gekose dag; 2 tot 3 dae laat, tot sowat 10 km. In mm per uur: groen (lig) tot sowat 1, geel en oranje sowat 1 tot 4, rooi sowat 5 tot 20 en donkerrooi (swaar) oor 20, tot by 53; sneeu en ander bevrore neerslag is ligte siaan, blou en pers oor dieselfde stappe, en niks onder 0,1 word geteken nie.",
+    "Reëntempo, uit satelliete geskat, vir die gekose dag; 2 tot 3 dae laat, tot sowat 10 km.",
   "layer.rainfall.disclaimer":
     "Nie 'n voorspelling of vir waarskuwings nie. 'n Satellietskatting, growwer as radar, wat reën kan mis of oorskat. Gebruik jou nasionale weerdiens vir waarskuwings.",
   "layer.rainfall.control.date.description":
     "'n Paar dae het geen data nie. As teëls nie laai nie, probeer die dag voor of ná.",
+  "layer.rainfall.key.1": "Lig, tot sowat 1 mm per uur: groen",
+  "layer.rainfall.key.2": "Sowat 1 tot 4: geel en oranje",
+  "layer.rainfall.key.3": "Sowat 5 tot 20: rooi",
+  "layer.rainfall.key.4": "Swaar, oor 20, tot by 53: donkerrooi",
+  "layer.rainfall.key.5":
+    "Sneeu en ander bevrore neerslag: ligte siaan, blou en pers, oor dieselfde stappe",
+  "layer.rainfall.key.6": "Onder 0,1: nie geteken nie",
   "layer.sea-temperature-anomaly.name": "Seetemperatuur teenoor normaal",
   "layer.sea-temperature-anomaly.description":
     "Seetemperatuur teen die seisoenale norm: geel tot donkerrooi warmer, grys normaal, siaan tot blou koeler. Sowat 5 km detail.",

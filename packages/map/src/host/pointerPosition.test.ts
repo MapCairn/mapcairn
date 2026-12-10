@@ -6,7 +6,10 @@ import {
   createPointerPosition,
   type PointerPositionSource,
 } from "./pointerPosition";
-import { CURSOR_READOUT_CHROME } from "./pointerTargets";
+import {
+  CREDITS_POPOVER_CHROME,
+  CURSOR_READOUT_CHROME,
+} from "./pointerTargets";
 
 const host = {
   getBoundingClientRect: () => ({ left: 10, top: 20 }),
@@ -107,6 +110,20 @@ describe("createPointerPosition", () => {
 
     expect(onPointerMove).not.toHaveBeenCalled();
     readout.remove();
+  });
+
+  it("keeps the last position when the pointer leaves onto the open credits popover", () => {
+    const { position, onPointerMove } = setUp();
+    const popover = document.createElement("section");
+    popover.setAttribute("data-chrome", CREDITS_POPOVER_CHROME);
+    const link = document.createElement("a");
+    popover.append(link);
+    document.body.append(popover);
+
+    position.onPointerLeave({ pointerType: "mouse", relatedTarget: link });
+
+    expect(onPointerMove).not.toHaveBeenCalled();
+    popover.remove();
   });
 
   it("drops a pending frame when it is disposed", () => {

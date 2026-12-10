@@ -326,7 +326,9 @@ function tileLayer(layer: ServerLayer, service: TileService): LayerCandidate {
     },
     legend: service.legend.map((entry, index) => ({
       label: entry.label,
-      colour: ORDINAL_SLOTS[index],
+      // A sixth entry has no palette colour. `null`, unlike a missing colour
+      // (a words-only row), is reported against the entry that has none.
+      colour: ORDINAL_SLOTS[index] ?? null,
     })),
   };
 }

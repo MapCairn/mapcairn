@@ -88,6 +88,14 @@ The example above is a complete tile layer. If the provider fills the part of th
 - The box must have west less than east, so it cannot cross the antimeridian.
 - It matters most near the poles. On a globe the map stretches the edge row of tiles over the pole, so filler there shows as wedges meeting at the pole. The population layer stops at 60 degrees south for this reason.
 
+### Add a key
+
+A tile layer's `legend` is a list of rows, each a `label` and a `colour` from the data palette. The map key and the layer's entry in the sheet draw one swatch and the words for each row.
+
+- When the provider draws the colours, a palette swatch would show a colour the map does not. Leave the `colour` out: the row is words only, with no swatch, so put the colour in the words ("Light, up to about 1 mm per hour: green").
+- Keep the description to one short line and put the scale in the key. The two rainfall layers share one list of such rows.
+- A layer whose first row has no swatch adds no glyph to the minimised key.
+
 ### Offer a date and a time
 
 A product the provider names by timestamp, such as one image per half hour, takes a `datetime` control.

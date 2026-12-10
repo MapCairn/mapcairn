@@ -704,10 +704,15 @@ export interface IdentifySource {
 export interface TileLayerDefinition extends LayerDefinitionBase {
   /** Where the raster tiles come from. */
   readonly source: TileSource;
-  /** What the colours on the overlay mean, if anything. */
+  /**
+   * What the colours on the overlay mean, if anything. A row names a palette
+   * colour for its swatch. A row with no `colour` is words only, for imagery
+   * whose provider draws the colours: the key shows the words and no swatch,
+   * so it never shows a colour the map does not.
+   */
   readonly legend?: readonly {
     readonly label: DefinitionText;
-    readonly colour: PaletteSlot;
+    readonly colour?: PaletteSlot;
   }[];
   /**
    * How a tap on the layer finds features. Its card is nested here, not on

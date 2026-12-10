@@ -61,6 +61,28 @@ test.describe("the map key", () => {
     await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
   });
 
+  test("names the rainfall colour scale in words, with no swatch", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await page.setViewportSize(DESKTOP);
+    await openApp(mapPage, "#layers=rainfall");
+
+    const list = mapPage.mapKey.getByRole("list", { name: "Rainfall key" });
+    await expect(list.getByRole("listitem")).toHaveCount(6);
+    await expect(list).toContainText("up to about 1 mm per hour: green");
+    await expect(list).toContainText("up to 53: dark red");
+    await expect(list.locator("svg")).toHaveCount(0);
+    const firstRow = await list.getByRole("listitem").first().boundingBox();
+    const firstWords = await list
+      .getByRole("listitem")
+      .first()
+      .locator("span")
+      .boundingBox();
+    expect(firstWords?.width).toBeGreaterThan((firstRow?.width ?? 0) * 0.9);
+  });
+
   test("is drawn by an element that adds no box, so its panel is laid out as a child of the map-key slot", async ({
     page,
     mapPage,

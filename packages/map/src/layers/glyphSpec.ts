@@ -72,8 +72,14 @@ export function featureGlyphSpec(
   };
 }
 
-/** How one line of a legend is drawn. */
-export function legendGlyphSpec(entry: LegendEntry): GlyphSpec {
+/**
+ * How one line of a legend is drawn, or null for a words-only line (imagery
+ * whose provider draws the colours), which has no glyph.
+ */
+export function legendGlyphSpec(entry: LegendEntry): GlyphSpec | null {
+  if (entry.colour === undefined) {
+    return null;
+  }
   if (entry.swatch === "area" || entry.swatch === "line") {
     return {
       kind: "shape",

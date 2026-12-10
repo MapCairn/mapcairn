@@ -146,7 +146,7 @@ The mapper builds definitions from what the SDK already offers, and meets these 
 - **An id** is lowercase letters, digits and hyphens, so `Huts_2024` becomes `huts-2024`. Take braces out of a label so a server cannot open a template placeholder.
 - **Colours** come from the palette in order and never from the server: the palette has five ordinal colours and seven categorical ones. A rule has at most five classes, or six values and the class for every other value, and equal intervals need at least two classes. The SDK's point styles take `steps` and no `intervals`, so equal intervals map for polygons and lines only.
 - **A polygon or line coloured by a field** also needs a label that names that field, because the SDK needs a second signal beyond colour.
-- **A tile service** becomes a raster layer whose legend is on the ordinal colours, so the legend has at most five entries.
+- **A tile service** becomes a raster layer whose legend is on the ordinal colours, so the legend has at most five entries. Where the provider draws its own colours, the legend rows are words only, with no `colour`.
 
 The mapper does not check what it makes. A layer it cannot use becomes a candidate the catalogue skips, as `partitionDefinitions` does for any definition, and `onSkipped` gets the layer's id and each problem as a `path: message` line, for example `source.fields.title: is required`. The checks stay in core, and the layers around a skipped one are unaffected. The mapper's input should be typed, and a host that receives raw JSON checks that it is an object with a `layers` array before it maps it. Test the mapper with a payload it can map and one it cannot, as the sample's `mapServerLayers.test.ts` does.
 
