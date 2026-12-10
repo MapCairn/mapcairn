@@ -799,6 +799,9 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     controller.subscribe(refresh),
     messageStore.subscribe(refresh),
     services.settings.subscribe(refresh),
+    // The route is drawn in the resolved theme's colours, which the system
+    // theme decides while the setting is "system".
+    services.theme.subscribe(refresh),
     services.preferences.subscribe(refresh),
     basemapAvailability.subscribe(refresh),
     pageReadingDirection.subscribe(refresh),

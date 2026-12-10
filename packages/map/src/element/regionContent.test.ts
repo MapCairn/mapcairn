@@ -25,6 +25,7 @@ import { FIT_MAX_ZOOM } from "../layers/reveal";
 import type { PrivateElementTags } from "../lit/privateElements";
 import { privateElements } from "../lit/privateElements";
 import {
+  AREA_CASING_LAYER_ID,
   AREA_LAYER_ID,
   ROUTE_CASING_LAYER_ID,
   ROUTE_LAYER_ID,
@@ -315,7 +316,7 @@ describe("createRegionContent: directions", () => {
     expect(layerIds(adapter)).toEqual([ROUTE_CASING_LAYER_ID, ROUTE_LAYER_ID]);
 
     content.update(inputsFor({ result: AREA }));
-    expect(layerIds(adapter)).toEqual([AREA_LAYER_ID]);
+    expect(layerIds(adapter)).toEqual([AREA_CASING_LAYER_ID, AREA_LAYER_ID]);
     content.update(inputsFor({ result: null }));
 
     expect(adapter.drawnLayers()).toEqual([]);

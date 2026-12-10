@@ -694,6 +694,55 @@ describe("the directions tool on a mounted map", () => {
     );
   });
 
+  it("draws the route again in the dark route blue when only the system theme changes, with a saved basemap", async () => {
+    const theme = new FakeThemeSource("light");
+    const settings = new MemorySettingsStore({
+      initial: { basemapId: "liberty", theme: "system" },
+    });
+    const mounted = await routed(
+      new FakeRoutingProvider(),
+      {},
+      {
+        theme,
+        settings,
+      },
+    );
+    await askForRoute(mounted);
+    await testId(mounted.element, "directions-result");
+    const lightRoute = toHex(
+      parseColour(tokenValues.themeValues.light.colour.mapRoute),
+    );
+    await vi.waitFor(() =>
+      expect(
+        mounted
+          .adapter()
+          .drawnLayers()
+          .map((layer) => layer.id),
+      ).toContain(":route"),
+    );
+    // The map has settled once it has saved the view the route fitted to,
+    // which would otherwise redraw the route on its own.
+    await vi.waitFor(() =>
+      expect(settings.get().lastView?.center.lng).toBeCloseTo(1.5),
+    );
+    const set = vi.spyOn(mounted.adapter(), "setShapeLayer");
+    const settingsChanged = vi.fn();
+    settings.subscribe(settingsChanged);
+
+    theme.setSystemTheme("dark");
+
+    await vi.waitFor(() =>
+      expect(set.mock.calls.find(([id]) => id === ":route")?.[1]?.colour).toBe(
+        toHex(parseColour(tokenValues.themeValues.dark.colour.mapRoute)),
+      ),
+    );
+    expect(lightRoute).not.toBe(
+      set.mock.calls.find(([id]) => id === ":route")?.[1]?.colour,
+    );
+    // Only the system theme changed: no setting moved to cause the redraw.
+    expect(settingsChanged.mock.calls).toEqual([]);
+  });
+
   it("closes with Escape from the panel, keeping the stops, with focus back on Directions", async () => {
     const mounted = await routed(new FakeRoutingProvider());
     const opener = await button(mounted.element, "Directions");

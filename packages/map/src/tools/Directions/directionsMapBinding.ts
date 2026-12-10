@@ -29,6 +29,12 @@ export const ROUTE_LAYER_ID = ":route";
  * @internal
  */
 export const AREA_LAYER_ID = ":area";
+/**
+ * Map id of the casing round the travel-time area's edge.
+ *
+ * @internal
+ */
+export const AREA_CASING_LAYER_ID = ":area-casing";
 
 /** Radius of a stop's disc on the map, in pixels. */
 export const STOP_DISC_RADIUS_PX = 12;
@@ -42,6 +48,31 @@ const STOP_FIT_ROOM_PX = STOP_DISC_RADIUS_PX * 2;
 /** Width of the route line, in pixels, and of the casing under it. */
 const ROUTE_WIDTH_PX = 5;
 const ROUTE_CASING_WIDTH_PX = 9;
+
+/**
+ * Width of the travel-time area's outline, in pixels, and of the casing round
+ * it, which carries the outline over a basemap where the blue alone is too
+ * close to the land.
+ */
+const AREA_OUTLINE_WIDTH_PX = 2;
+const AREA_CASING_WIDTH_PX = 6;
+
+/**
+ * The rings of an area as lines, so a casing can be drawn round its edge
+ * without a fill of its own.
+ */
+function edgeOf(geometry: LayerGeometry): LayerGeometry {
+  if (geometry.type === "Polygon") {
+    return { type: "MultiLineString", coordinates: geometry.coordinates };
+  }
+  if (geometry.type === "MultiPolygon") {
+    return {
+      type: "MultiLineString",
+      coordinates: geometry.coordinates.flat(),
+    };
+  }
+  return geometry;
+}
 
 /** The part of the map adapter the directions binding talks to. */
 export type DirectionsBindingAdapter = Pick<
@@ -68,7 +99,8 @@ export interface DirectionsBinding {
 /**
  * Connects directions to a live map without drawing anything of its own: it
  * draws a route as a line on a casing, or a travel-time area as an outlined,
- * tinted shape, through the adapter's shape layers, and fits the map to it.
+ * tinted shape with a casing round its edge, through the adapter's shape
+ * layers, and fits the map to it.
  * The colours are the theme's `mapRoute` and `mapRouteCasing`, as hex because
  * the engine draws them: the SDK's blue, which a host's accent does not change. The engine draws the shapes, so they stay sharp while the map moves
  * and come back after a basemap swap. It has no DOM, so the map
@@ -88,6 +120,7 @@ export function createDirectionsBinding(
   function clear(): void {
     adapter.removeLayer(ROUTE_CASING_LAYER_ID);
     adapter.removeLayer(ROUTE_LAYER_ID);
+    adapter.removeLayer(AREA_CASING_LAYER_ID);
     adapter.removeLayer(AREA_LAYER_ID);
   }
 
@@ -111,11 +144,18 @@ export function createDirectionsBinding(
       });
       return;
     }
+    const geometries = result.features.map(
+      (feature) => feature.geometry as unknown as LayerGeometry,
+    );
+    adapter.setShapeLayer(AREA_CASING_LAYER_ID, {
+      geometries: geometries.map(edgeOf),
+      colour: toHex(parseColour(roles.mapRouteCasing)),
+      lineWidth: AREA_CASING_WIDTH_PX,
+    });
     adapter.setShapeLayer(AREA_LAYER_ID, {
-      geometries: result.features.map(
-        (feature) => feature.geometry as unknown as LayerGeometry,
-      ),
+      geometries,
       colour,
+      lineWidth: AREA_OUTLINE_WIDTH_PX,
     });
   }
 

@@ -118,3 +118,19 @@ describe.each(themeNames)("%s measure ink", (theme) => {
     expect(contrastRatio(halo, ink)).toBeGreaterThanOrEqual(AA_TEXT);
   });
 });
+
+/**
+ * The travel-time area's edge is the route's pair, `mapRoute` on a
+ * `mapRouteCasing` round it, so its outline separates the area from the map
+ * outside it as the route does. The tint inside is not a boundary and is not
+ * judged.
+ */
+describe.each(themeNames)("%s travel-time area", (theme) => {
+  const { mapRoute, mapRouteCasing } = tokenValues.themeValues[theme].colour;
+
+  it.each(areas)("shows its cased edge over %s", (_, area) => {
+    expect(onMap(mapRoute, mapRouteCasing, area)).toBeGreaterThanOrEqual(
+      AA_NON_TEXT,
+    );
+  });
+});
