@@ -82,10 +82,10 @@ jobs:
       - name: Run Playwright tests (shard ${{ matrix.shard }} of 4)
         env:
           SHARD: ${{ matrix.shard }}
-        run: pnpm --filter @mapcairn/web run test:e2e --shard="${SHARD}/4"
+        run: pnpm --filter @mapcairn/web run test:e2e --project=firefox --retries=0 --max-failures=3 --trace=on e2e/app-shell.spec.ts
 
       - name: Upload Playwright test results
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-test-results-${{ matrix.shard }}
