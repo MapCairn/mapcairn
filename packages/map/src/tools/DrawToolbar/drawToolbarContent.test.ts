@@ -160,7 +160,7 @@ describe("drawToolbarContent", () => {
 describe("selectedGroupLabel", () => {
   const messages = new FakeMessageCatalogue();
 
-  it("names a line or polygon by its label and how many points it has", () => {
+  it("names a line or polygon by how many points it has, not by its label", () => {
     expect(selectedGroupLabel(messages, shape("polygon", TRIANGLE), null)).toBe(
       "3 points",
     );
@@ -212,7 +212,7 @@ describe("selectedGroupOf", () => {
     ).toEqual({ kind: "none", label: "", caption: "" });
   });
 
-  it("is a path group for a line and a polygon, named by the shape, with a caption only once a point is selected", () => {
+  it("is a path group for a line and a polygon, named by its point count, with a caption only once a point is selected", () => {
     expect(
       selectedGroupOf(messages, shape("line", TRIANGLE), false, null),
     ).toEqual({ kind: "path", label: "3 points", caption: "" });

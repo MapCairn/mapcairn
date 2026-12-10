@@ -307,7 +307,7 @@ function configured(state: Partial<DrawView>): DrawToolbarElement {
 }
 
 describe("drawToolbarPart.configure", () => {
-  it("names the group of a selected polygon by the shape and its point count", () => {
+  it("names the group of a selected polygon by its point count, without the shape's name", () => {
     const element = configured({ selected: polygon });
 
     expect(element.groupKind).toBe("path");
