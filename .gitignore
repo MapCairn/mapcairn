@@ -4,6 +4,8 @@ node_modules
 dist
 # The Storybook workbench's static build (pnpm run storybook:build).
 storybook-static
+# The folder the Storybook Worker serves (pnpm run storybook:site).
+sites/storybook/build/
 packages/web/build/
 # The recorded basemap answers the capture script replays (packages/web/scripts/captureProduct.ts).
 packages/web/.captures/

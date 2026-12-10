@@ -1,0 +1,14 @@
+{
+  "name": "@mapcairn/storybook-site",
+  "version": "1.0.0",
+  "description": "The hosted Storybook workbench: the static build of the map element's stories, served at storybook.mapcairn.com by a third Worker",
+  "license": "Apache-2.0",
+  "private": true,
+  "scripts": {
+    "deploy": "cf deploy ./build",
+    "deploy:preview": "cf previews deploy ./build"
+  },
+  "devDependencies": {
+    "cf": "1.0.0-rc.7"
+  }
+}
