@@ -58,6 +58,7 @@ export const SAME_AS_ENGLISH: Readonly<
     "format.hemisphereNorth": "The letter N is the same in Afrikaans.",
     "format.hemisphereSouth": "The letter S is the same in Afrikaans.",
     "format.hemisphereWest": "The letter W is the same in Afrikaans.",
+    "tools.draw.circleGroup": "The word radius is the same in Afrikaans.",
     "units.symbol.metre": "The symbol m is the same in Afrikaans.",
     "units.symbol.kilometre": "The symbol km is the same in Afrikaans.",
     "units.symbol.foot": "The symbol ft is the same in Afrikaans.",
