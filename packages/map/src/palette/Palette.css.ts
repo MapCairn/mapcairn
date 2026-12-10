@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { focusRing, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
+import { moreCue } from "../chrome/moreCue.css";
 import { safeArea } from "../chrome/safeArea";
 import { fixedCompactTarget } from "../ui/fixedTarget";
 
@@ -181,6 +182,21 @@ export const listbox = style({
     "&:empty": { display: "none" },
   },
 });
+
+/**
+ * The cue that the list has more rows below: in the list's own grid cell, over
+ * its foot, centred. It lets every pointer event through, so a tap on it
+ * reaches the row under it.
+ */
+export const listMoreCue = style([
+  moreCue,
+  {
+    gridArea: "list",
+    alignSelf: "end",
+    margin: 0,
+    marginBlockEnd: tokens.space.xxs,
+  },
+]);
 
 /** A group of rows. */
 export const group = style({

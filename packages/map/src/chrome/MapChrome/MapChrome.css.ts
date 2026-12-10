@@ -130,11 +130,20 @@ const slotBase = {
   minHeight: 0,
 } as const;
 
-/** The search pill: full width on narrow screens, the panel's width otherwise. */
+/**
+ * The search pill: full width on narrow screens, the panel's width otherwise.
+ * Its results hang below it without taking room, so while they show the slot
+ * rides on the raised layer, over the end stack and the bar they cover.
+ */
 export const topStart = style({
   ...slotBase,
   gridArea: "top",
   alignSelf: "start",
+  selectors: {
+    '&:has([data-chrome="search-results"]:not([hidden]))': {
+      zIndex: zLayer("chromeRaised"),
+    },
+  },
 });
 
 const hidden = {

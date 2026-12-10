@@ -117,6 +117,32 @@ const ALPHABET = ["Alpha", "Beta", "Gamma"].map((title) =>
   command(title.toLowerCase(), title),
 );
 
+describe("the cue that there are more rows", () => {
+  it("is drawn right after the list, hidden from assistive technology", async () => {
+    const { element } = await made([command("one", "One")]);
+    const cue = element.querySelector('[data-testid="palette-more"]');
+    expect(cue?.getAttribute("aria-hidden")).toBe("true");
+    expect(cue?.previousElementSibling).toBe(
+      screen.getByTestId("palette-list"),
+    );
+  });
+
+  it("follows what the list has left to scroll to", async () => {
+    const { element } = await made([command("one", "One")]);
+    const list = screen.getByTestId("palette-list");
+    for (const [name, value] of Object.entries({
+      scrollTop: 0,
+      clientHeight: 100,
+      scrollHeight: 400,
+    })) {
+      Object.defineProperty(list, name, { value, configurable: true });
+    }
+    element.requestUpdate();
+    await settle(element);
+    expect(list.dataset.scrollMore).toBe("below");
+  });
+});
+
 describe("the footer", () => {
   it("names the shortcut for the platform when the page has one", async () => {
     const palette = await made(ALPHABET);

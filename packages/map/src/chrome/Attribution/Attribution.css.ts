@@ -111,6 +111,9 @@ export const popover = style({
   maxWidth: `calc(${chromeVar(chromeVars.width, "100vw")} - 2 * ${tokens.space.inset})`,
   maxHeight: roomAboveStep(chromeVars.bottomEndRoom),
   overflowY: "auto",
+  // A credit is one long word at large text on a narrow screen, so it breaks
+  // inside the word before it would be cut at the popover's edge.
+  overflowWrap: "anywhere",
   overscrollBehavior: "contain",
   margin: 0,
   padding: `${tokens.space.sm} ${tokens.space.md}`,

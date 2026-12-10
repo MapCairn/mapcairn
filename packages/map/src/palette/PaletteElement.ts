@@ -6,6 +6,8 @@ import {
   resolveText,
 } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
+import { refreshScrollEdges, watchScrollEdges } from "../chrome/scrollEdges";
+import { heldWhile } from "../lit/heldWhile";
 import { X_ICON } from "../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
 import { iconButtonTemplate } from "../ui/IconButton/iconButtonTemplate";
@@ -25,6 +27,7 @@ import {
   group as groupClass,
   groupTitle,
   listbox as listboxClass,
+  listMoreCue,
   message,
   option as optionClass,
   optionText,
@@ -166,6 +169,7 @@ export class PaletteElement extends PrivateElement {
   /** The id of the command whose row the last draw made active. */
   #drawnActiveId: string | undefined = undefined;
   #announceTimer: ReturnType<typeof setTimeout> | undefined = undefined;
+  readonly #listWatch = heldWhile();
 
   /** Whether the dialog is showing, which is false from the moment it hides. */
   get isOpen(): boolean {
@@ -185,6 +189,7 @@ export class PaletteElement extends PrivateElement {
       this.#onFullscreen,
     );
     this.#stopAnnouncing();
+    this.#listWatch.stop();
     this.#regions?.destroy();
     this.#regions = undefined;
     this.#shown = false;
@@ -301,6 +306,7 @@ export class PaletteElement extends PrivateElement {
           class=${listboxClass}
           data-testid="palette-list"
         >${groups.map((view, index) => this.#groupTemplate(view, index, activeId, optionId))}</div>
+        <span class=${listMoreCue} data-testid="palette-more" aria-hidden="true"></span>
         ${iconButtonTemplate({
           label: content.close,
           icon: X_ICON,
@@ -321,12 +327,26 @@ export class PaletteElement extends PrivateElement {
 
   protected override updated(): void {
     this.#drawRegions();
+    this.#watchList();
     const active = this.querySelector('[role="option"][aria-selected="true"]');
     if (active === null || this.#drawnActiveId === this.#scrolledId) {
       return;
     }
     this.#scrolledId = this.#drawnActiveId;
     active.scrollIntoView({ block: "nearest" });
+  }
+
+  /** Keeps `data-scroll-more` on the list current, so its cue shows while there are more rows below. */
+  #watchList(): void {
+    const list = this.querySelector<HTMLElement>(
+      '[data-testid="palette-list"]',
+    );
+    if (list === null) {
+      this.#listWatch.stop();
+      return;
+    }
+    this.#listWatch.sync(list, () => watchScrollEdges(list));
+    refreshScrollEdges(list);
   }
 
   #groupTemplate(

@@ -17,13 +17,57 @@ import {
 import { chromeVars } from "./chromeVars";
 import { applyMapKeyPlacement, placeMapKey } from "./mapKeyPlacement";
 
+/**
+ * A scroller inside a slot says it has more to scroll to by an attribute, and
+ * its cue takes a row of its own as that changes. That resizes the slot from
+ * inside a ResizeObserver callback of something deeper, which the observer
+ * leaves to the next frame, so the slots that follow the resized one would lag
+ * a frame behind it.
+ */
+const SCROLL_STATE = "data-scroll-more";
+
+/** What changes in any slot that no change of size reports in the frame: a scroller's cue showing or going. */
+const SCROLL_CHANGES: MutationObserverInit = {
+  subtree: true,
+  attributes: true,
+  attributeFilter: [SCROLL_STATE],
+};
+
 /** What changes in the bottom-end slot that no change of size reports: the credits popover opening, moving or mounting. */
 const POPOVER_CHANGES: MutationObserverInit = {
   subtree: true,
   childList: true,
   attributes: true,
-  attributeFilter: ["hidden", "data-placement", "data-readout-clear"],
+  attributeFilter: [
+    "hidden",
+    "data-placement",
+    "data-readout-clear",
+    SCROLL_STATE,
+  ],
 };
+
+/**
+ * What changes in the search slot that no change of size reports: the results
+ * hang from the pill and take no room in the sheet layout, so the slot keeps
+ * its size as they open, close and fill.
+ */
+const SEARCH_CHANGES: MutationObserverInit = {
+  subtree: true,
+  childList: true,
+  attributes: true,
+  attributeFilter: ["hidden", SCROLL_STATE],
+};
+
+/** The slots that are watched for more than a scroller's cue, and what is watched in each. */
+const WATCHED_CHANGES: ReadonlyMap<SlotName, MutationObserverInit> = new Map([
+  ["bottom-end", POPOVER_CHANGES],
+  ["top-start", SEARCH_CHANGES],
+]);
+
+/** What the session watches in a slot, for the changes that no change of size reports. */
+function changesIn(name: SlotName): MutationObserverInit {
+  return WATCHED_CHANGES.get(name) ?? SCROLL_CHANGES;
+}
 
 /** What the chrome tells whoever draws it, and the surfaces inside it. */
 export interface ChromeState {
@@ -120,7 +164,7 @@ class Session implements ChromeSession {
   readonly #refs = new Map<SlotName, (element: HTMLElement | null) => void>();
   #root: HTMLElement | null = null;
   #observer: ResizeObserver | null = null;
-  #popoverChanges: MutationObserver | null = null;
+  #contentChanges: MutationObserver | null = null;
   #measurements: Measurements | null = null;
   #sheetTop: number | null = null;
   #sheetDetent: SheetDetent | null = null;
@@ -167,19 +211,19 @@ class Session implements ChromeSession {
       observer.observe(element);
     }
     // The credits popover opens, closes and moves beside the end stack by
-    // attribute, with no change of size that the observer above would report.
-    // Only the slot that holds it is watched.
-    const popoverChanges = new MutationObserver(this.update);
-    this.#popoverChanges = popoverChanges;
-    const endSlot = this.#slots.get("bottom-end");
-    if (endSlot) {
-      popoverChanges.observe(endSlot, POPOVER_CHANGES);
+    // attribute, the search results open and fill without taking room, and a
+    // scroller's cue takes a row as it shows: none of them is a change of size
+    // that the observer above would report in the frame.
+    const contentChanges = new MutationObserver(this.update);
+    this.#contentChanges = contentChanges;
+    for (const [name, slot] of this.#slots) {
+      contentChanges.observe(slot, changesIn(name));
     }
     this.update();
     return () => {
       observer.disconnect();
-      popoverChanges.disconnect();
-      this.#popoverChanges = null;
+      contentChanges.disconnect();
+      this.#contentChanges = null;
       this.#observer = null;
       this.#root = null;
     };
@@ -284,9 +328,7 @@ class Session implements ChromeSession {
     if (element) {
       this.#slots.set(name, element);
       this.#observer?.observe(element);
-      if (name === "bottom-end") {
-        this.#popoverChanges?.observe(element, POPOVER_CHANGES);
-      }
+      this.#contentChanges?.observe(element, changesIn(name));
       return;
     }
     if (previous) {

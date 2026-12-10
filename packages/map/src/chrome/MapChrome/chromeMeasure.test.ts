@@ -43,3 +43,33 @@ describe("whether the map key is minimised", () => {
     expect(measured(new Map([["map-key", slot]])).mapKeyMinimised).toBe(true);
   });
 });
+
+describe("how far down the search slot reaches", () => {
+  /** A slot with a pill 48 px high at 12 px, and results that hang from it down to `resultsBottom`. */
+  function slotWithResults(resultsBottom: number, hidden = false) {
+    const slot = document.createElement("div");
+    slot.innerHTML = `<div data-chrome="search-results"${hidden ? " hidden" : ""}></div>`;
+    root.append(slot);
+    Object.defineProperty(slot, "offsetTop", { value: 12 });
+    Object.defineProperty(slot, "offsetHeight", { value: 48 });
+    const results = slot.firstElementChild as HTMLElement;
+    // The chrome starts 100 px down the page.
+    results.getBoundingClientRect = () =>
+      ({ bottom: resultsBottom + 100 }) as DOMRect;
+    root.getBoundingClientRect = () =>
+      ({ top: 100, width: 320, height: 568 }) as DOMRect;
+    return new Map<SlotName, HTMLElement>([["top-start", slot]]);
+  }
+
+  it("is the bottom of the pill with no results", () => {
+    const slots = slotWithResults(240, true);
+    expect(measured(slots).searchBottom).toBe(60);
+    expect(measured(slots).topStartBottom).toBe(60);
+  });
+
+  it("counts the results that hang from the pill and take no room", () => {
+    const slots = slotWithResults(240);
+    expect(measured(slots).searchBottom).toBe(240);
+    expect(measured(slots).topStartBottom).toBe(240);
+  });
+});

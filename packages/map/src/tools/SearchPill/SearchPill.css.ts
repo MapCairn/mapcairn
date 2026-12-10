@@ -6,13 +6,16 @@ import {
   CHROME_CONTAINER,
   PILL_COMMANDS_MIN_WIDTH,
 } from "../../chrome/commandsRoom";
+import { chromeVar, chromeVars } from "../../chrome/MapChrome/chromeVars";
 import { fixedCompactTarget } from "../../ui/fixedTarget";
 
 /**
- * The wrapper: the pill and, below it, the results panel in normal flow. The
- * slot that holds it owns its position, so nothing here is absolute.
+ * The wrapper: the pill and, below it, the results panel. The slot that holds
+ * the wrapper owns its position. It is the panel's containing block where the
+ * panel hangs from it (see `panel`).
  */
 export const root = style({
+  position: "relative",
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.xs,
@@ -93,7 +96,14 @@ export const input = style({
   },
 });
 
-/** The results panel, on the raised chrome layer so it sits over the other chrome. */
+/**
+ * The results panel, on the raised chrome layer so it sits over the other
+ * chrome. In the sheet layout it hangs from the pill and takes no room, and
+ * leaves the end stack's column free, so the controls under the pill keep their
+ * places while results open (the end stack would otherwise be pushed down
+ * below the list). In the panel layout the pill and the list are in the first
+ * column, away from the end stack, and the list is laid out in flow.
+ */
 export const panel = style({
   position: "relative",
   zIndex: zLayer("chromeRaised"),
@@ -104,6 +114,12 @@ export const panel = style({
   overscrollBehavior: "contain",
   selectors: {
     "&[hidden]": { display: "none" },
+    '[data-layout="sheet"] &': {
+      position: "absolute",
+      insetInlineStart: 0,
+      insetBlockStart: `calc(100% + ${tokens.space.xs})`,
+      width: `calc(100% - ${chromeVar(chromeVars.endStackWidth, "0px")} - ${tokens.space.sm})`,
+    },
   },
 });
 

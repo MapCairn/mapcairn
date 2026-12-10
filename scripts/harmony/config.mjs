@@ -79,6 +79,10 @@ export const POSITIONED_COMPONENTS = [
     prefix: "packages/map/src/palette/",
     kind: "command palette dialog (top layer, fixed over the map element)",
   },
+  {
+    prefix: "packages/map/src/tools/SearchPill/",
+    kind: "search results panel (hangs from the pill over the map)",
+  },
   { prefix: "packages/map/src/ui/VisuallyHidden/", kind: "VisuallyHidden" },
   {
     prefix: "packages/web/src/parts/VisuallyHidden/",

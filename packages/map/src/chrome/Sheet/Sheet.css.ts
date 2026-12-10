@@ -3,6 +3,7 @@
 import { focusRing, surfaceBlurStyle, tokens, zLayer } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
+import { moreCue as moreCueBase } from "../moreCue.css";
 import { safeArea } from "../safeArea";
 
 /** Width of the side panel: 360 px, written on the spacing scale (32 × 11.25). */
@@ -213,6 +214,31 @@ export const content = style({
     },
   },
 });
+
+/**
+ * The cue that the content has more below. The content's own foot is off screen
+ * at peek and half, so the cue sits at the foot of what shows: up from the
+ * surface's bottom edge by the offset, the home indicator and a gap. It comes
+ * right after the content, and is positioned over it rather than laid out with it, and it
+ * shows while the content says `data-scroll-more` is `below` or `both`. It is for the sheet layout at half
+ * and full, not at peek, where no content shows, and not for the panel, whose
+ * content ends at its own edge.
+ */
+export const moreCue = style([
+  moreCueBase,
+  {
+    position: "absolute",
+    insetInline: 0,
+    insetBlockEnd: `calc(var(--sheet-offset, 0px) + ${safeArea.bottom} + ${tokens.space.xxs})`,
+    margin: 0,
+    marginInline: "auto",
+    selectors: {
+      [`${surface}[data-detent="peek"] &, ${surface}[data-layout="panel"] &`]: {
+        display: "none",
+      },
+    },
+  },
+]);
 
 /**
  * A focus sentinel at either end of the modal sheet: an empty, zero-size box

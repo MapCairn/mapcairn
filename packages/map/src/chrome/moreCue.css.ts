@@ -41,6 +41,9 @@ const CLEARANCE_SHARE_MAX = "20%";
  */
 const CUE_CLEARANCE = `min(calc(${CUE_SIZE} + 2 * ${CUE_INSET} + ${RING_ALLOWANCE}), ${CLEARANCE_SHARE_MAX})`;
 
+/** The pull that lays a cue over the foot of the scroller before it instead of under it: the cue and the gap it keeps from the edge. */
+export const MORE_CUE_OVERLAP = `calc(-1 * (${CUE_SIZE} + ${CUE_INSET}))`;
+
 /** A scroller's own state in which its cue shows: there is more below. */
 const MORE_BELOW = '&[data-scroll-more="below"], &[data-scroll-more="both"]';
 
@@ -75,7 +78,7 @@ export const moreCue = style({
   boxSizing: "border-box",
   inlineSize: CUE_SIZE,
   blockSize: CUE_SIZE,
-  marginBlockStart: `calc(-1 * (${CUE_SIZE} + ${CUE_INSET}))`,
+  marginBlockStart: MORE_CUE_OVERLAP,
   marginBlockEnd: CUE_INSET,
   borderRadius: tokens.radius.pill,
   backgroundColor: tokens.color.surfaceRaised,
@@ -99,6 +102,31 @@ export const moreCue = style({
     },
   },
 });
+
+/** The height of the row an in-flow cue takes while it shows: the cue and the gap on each side of it. */
+export const MORE_CUE_ROOM = `calc(${CUE_SIZE} + 2 * ${CUE_INSET})`;
+
+/**
+ * The cue for a scroller that has the room: it takes its own row after the
+ * scroller instead of lying over its last edge, so it covers no control. The
+ * scroller gives up the cue's height, and the cue's row is there only while the
+ * scroller says there is more below.
+ */
+export const moreCueInFlow = style([
+  moreCue,
+  {
+    marginBlockStart: CUE_INSET,
+    selectors: {
+      // At the end its row stays, with the chevron gone, so the scroller keeps
+      // its height: one that gave the row back would grow under the finger and
+      // lose the end it had reached.
+      '[data-scroll-more="above"] + &': {
+        display: "grid",
+        visibility: "hidden",
+      },
+    },
+  },
+]);
 
 /**
  * The cue for a scroller that holds it as its last child, for a column whose

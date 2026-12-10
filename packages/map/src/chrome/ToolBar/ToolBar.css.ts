@@ -4,7 +4,11 @@ import { focusRing, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { bottomRowMaxBlockSize } from "../bottomRowCap.css";
 import { CHROME_CONTAINER, PILL_COMMANDS_MIN_WIDTH } from "../commandsRoom";
-import { cueClearanceSelectors } from "../moreCue.css";
+import {
+  cueClearanceSelectors,
+  MORE_CUE_OVERLAP,
+  moreCueInFlow,
+} from "../moreCue.css";
 import { scrollFade } from "../scrollFade.css";
 
 const notDisabled = ':not([aria-disabled="true"])';
@@ -31,10 +35,10 @@ export const bar = style({
 /**
  * One button of the bar: the icon above its label, at least the 48 px control
  * height and never narrower than its longest word, so a word is not split; the
- * label wraps on its spaces when it must. The side padding is small so that the
- * longest Afrikaans label (Aanwysings) fits a third of a 320 px bar with room to
- * spare, whatever the font's metrics. The open tool
- * is tinted and its label underlined (see `barLabel`) so that it reads without colour.
+ * label wraps on its spaces when it must. The buttons share a row by their own
+ * width and the bar wraps to another row, so a long label takes the room it
+ * needs and no per-language width is assumed. The open tool is tinted and its
+ * label underlined (see `barLabel`) so that it reads without colour.
  */
 export const barButton = style({
   display: "flex",
@@ -132,6 +136,25 @@ export const barScroller = style([
     selectors: {
       "&::-webkit-scrollbar": { display: "none" },
       ...cueClearanceSelectors,
+    },
+  },
+]);
+
+/**
+ * The cue under the bar's scroller. Along the bottom edge it takes its own row,
+ * so it covers no button. In the panel layout the bar has only the room of its
+ * grid cell, on a short screen at large text, where one whole row of buttons
+ * must fit: there the cue lies over the foot of the scroller, and is gone once
+ * the end is in view.
+ */
+export const barMoreCue = style([
+  moreCueInFlow,
+  {
+    selectors: {
+      '[data-layout="panel"] &': { marginBlockStart: MORE_CUE_OVERLAP },
+      '[data-layout="panel"] [data-scroll-more="above"] + &': {
+        display: "none",
+      },
     },
   },
 ]);
