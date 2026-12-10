@@ -97,6 +97,11 @@ jobs:
       # policy break or a script over budget (`sites/docs/scripts/verifyBuild.ts`).
       - name: Build the documentation site
         run: pnpm --filter @mapcairn/docs run build
+      # The local Storybook workbench has a build step of its own for the same
+      # reason: it only has to keep building, so a stale story or a change to
+      # the fixture it reuses fails here and not for the next person who runs it.
+      - name: Build the Storybook workbench
+        run: pnpm run storybook:build
       # The build is up to date here, so this only reads its declarations. It
       # fails when a package's public API changed and its report under
       # `packages/*/api` was not updated, and prints the TSDoc warnings
