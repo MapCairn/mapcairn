@@ -220,8 +220,8 @@ body {
 .brand-mark {
   display: block;
   flex-shrink: 0;
-  height: var(--mc-space-lg);
-  width: auto;
+  width: var(--mc-space-lg);
+  height: auto;
   color: var(--mc-color-accent);
 }
 
