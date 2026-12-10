@@ -3,6 +3,7 @@
 import {
   createMessageCatalogue,
   EN_GB_CATALOGUE,
+  legendFor,
   type MessageCatalogue,
   resolveText,
 } from "@mapcairn/core";
@@ -12,10 +13,10 @@ import { AF_CATALOGUE } from "../testing/afCatalogue";
 import { AF_DEFINITION_TEXTS } from "./afDefinitionTexts";
 
 /**
- * A ceiling just above the longest description, a rainfall one that carries a
- * colour key, so that two sentences cannot grow back into a paragraph.
+ * A ceiling just above the longest description, so that two sentences cannot
+ * grow back into a paragraph. A colour scale belongs in the layer's key.
  */
-const MAX_DESCRIPTION_LENGTH = 380;
+const MAX_DESCRIPTION_LENGTH = 200;
 const MAX_SENTENCES = 2;
 const SENTENCE_END = /[.!?](?:\s|$)/g;
 
@@ -23,7 +24,7 @@ const CATALOGUES: ReadonlyArray<{
   readonly language: string;
   readonly strings: Readonly<Record<string, string>>;
   readonly catalogue: MessageCatalogue;
-  /** What each rainfall description must keep, as its only colour key. */
+  /** What each rainfall key must say, as the layers' only colour scale. */
   readonly rainfallKey: readonly RegExp[];
 }> = [
   {
@@ -35,13 +36,12 @@ const CATALOGUES: ReadonlyArray<{
       EN_GB_CATALOGUE,
     ),
     rainfallKey: [
-      /green \(light\)/,
-      /yellow and orange about 1 to 4/,
-      /red about 5 to 20/,
-      /dark red \(heavy\) over 20/,
-      /up to 53/,
+      /up to about 1 mm per hour: green/,
+      /1 to 4: yellow and orange/,
+      /5 to 20: red/,
+      /over 20, up to 53: dark red/,
       /pale cyan, blue and purple/,
-      /below 0\.1/,
+      /Below 0\.1: not drawn/,
     ],
   },
   {
@@ -51,13 +51,12 @@ const CATALOGUES: ReadonlyArray<{
       definitionTexts: AF_DEFINITION_TEXTS,
     }),
     rainfallKey: [
-      /groen \(lig\)/,
-      /geel en oranje sowat 1 tot 4/,
-      /rooi sowat 5 tot 20/,
-      /donkerrooi \(swaar\) oor 20/,
-      /tot by 53/,
+      /tot sowat 1 mm per uur: groen/,
+      /1 tot 4: geel en oranje/,
+      /5 tot 20: rooi/,
+      /oor 20, tot by 53: donkerrooi/,
       /ligte siaan, blou en pers/,
-      /onder 0,1/,
+      /Onder 0,1: nie geteken nie/,
     ],
   },
 ];
@@ -83,11 +82,24 @@ describe.each(CATALOGUES)(
     );
 
     it.each(
-      descriptionsIn(catalogue).filter(({ id }) => id.startsWith("rainfall")),
-    )("keep the whole colour key of $id", ({ text }) => {
+      LAYER_DEFINITIONS.filter(({ id }) => id.startsWith("rainfall")).map(
+        (definition) => ({
+          id: definition.id,
+          rows: legendFor(definition, catalogue).entries,
+        }),
+      ),
+    )("keep the whole colour scale of $id in its key, as words", ({ rows }) => {
+      const scale = rows.map((row) => row.label).join(" ");
       for (const part of rainfallKey) {
-        expect(text).toMatch(part);
+        expect(scale).toMatch(part);
       }
+      expect(rows.every((row) => row.swatch === "none")).toBe(true);
+    });
+
+    it.each(
+      descriptionsIn(catalogue).filter(({ id }) => id.startsWith("rainfall")),
+    )("leave the colour scale out of the description of $id", ({ text }) => {
+      expect(text).not.toMatch(/\bgreen|\bgroen/);
     });
   },
 );

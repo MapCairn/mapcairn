@@ -825,6 +825,14 @@ describe("validateLayerDefinition", () => {
       "legend[0].colour:",
     ],
     [
+      "a tile legend entry with a colour that is not a name",
+      SAMPLE_TILE_LAYER,
+      (d) => {
+        d.legend = [{ label: "A", colour: 5 }];
+      },
+      "legend[0].colour:",
+    ],
+    [
       "a tile legend entry with no label",
       SAMPLE_TILE_LAYER,
       (d) => {

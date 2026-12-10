@@ -4,7 +4,7 @@ import { DEFAULT_BASEMAP_BACKGROUND, type LegendEntry } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
 import { render as renderLit, type TemplateResult } from "lit";
 import { afterEach, describe, expect, it } from "vitest";
-import { legendGlyphSpec } from "./glyphSpec";
+import { type GlyphSpec, legendGlyphSpec } from "./glyphSpec";
 import { glyphTemplate } from "./glyphTemplate";
 import { markerGlyphTemplate } from "./markerGlyphTemplate";
 import { shapeGlyphTemplate } from "./shapeGlyphTemplate";
@@ -286,8 +286,12 @@ describe("glyphTemplate", () => {
     },
   ];
 
+  function coloured(entry: LegendEntry): GlyphSpec {
+    return legendGlyphSpec(entry) as GlyphSpec;
+  }
+
   it.each(entries)("draws $label as one decorative svg", (entry) => {
-    const host = drawLit(glyphTemplate(legendGlyphSpec(entry), patternId));
+    const host = drawLit(glyphTemplate(coloured(entry), patternId));
 
     expect(host.querySelectorAll("svg")).toHaveLength(1);
     expect(host.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
@@ -301,7 +305,7 @@ describe("glyphTemplate", () => {
     const hatched = entry("Hatched area");
     const line = entry("Line");
     const draw = (shown: LegendEntry) =>
-      drawLit(glyphTemplate(legendGlyphSpec(shown), patternId));
+      drawLit(glyphTemplate(coloured(shown), patternId));
 
     expect(draw(marker).querySelector("svg g")).not.toBeNull();
     expect(draw(area).querySelector("[data-part='fill']")).not.toBeNull();

@@ -692,7 +692,9 @@ function checkTiles(
     definition.legend.forEach((entry, index) => {
       const item = isObject(entry) ? entry : {};
       problems.definitionText(item.label, `legend[${index}].label`);
-      checkColourSlot(problems, item.colour, `legend[${index}].colour`);
+      if (item.colour !== undefined) {
+        checkColourSlot(problems, item.colour, `legend[${index}].colour`);
+      }
     });
   }
 }

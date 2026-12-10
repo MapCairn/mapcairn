@@ -75,6 +75,26 @@ describe("layerKeyTemplate", () => {
     }
   });
 
+  it("draws a words-only row with no glyph, keeping the other rows' glyphs", () => {
+    const host = draw({
+      ...SAMPLE_TILE_LAYER,
+      legend: [
+        { label: "Drawn by the provider" },
+        { label: "Drawn by us", colour: "blue" },
+      ],
+    });
+
+    const rows = [...host.querySelectorAll("li")];
+    expect(rows.map((row) => row.textContent?.trim())).toEqual([
+      "Drawn by the provider",
+      "Drawn by us",
+    ]);
+    expect(rows.map((row) => row.querySelector("svg") !== null)).toEqual([
+      false,
+      true,
+    ]);
+  });
+
   it("names a heatmap's steps in words", () => {
     const host = draw(SAMPLE_HEATMAP_LAYER);
 

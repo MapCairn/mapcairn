@@ -5,6 +5,7 @@ import {
   defaultControlValues,
   FakeMessageCatalogue,
   type LayerDefinition,
+  type LegendEntry,
   SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
   SAMPLE_HEATMAP_LAYER,
@@ -13,6 +14,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import type { DataLayerState } from "./dataLayers";
+import { legendGlyphSpec } from "./glyphSpec";
 import { MAP_KEY_STRIP_LIMIT, mapKeyContent } from "./mapKeyContent";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
@@ -139,10 +141,30 @@ describe("mapKeyContent", () => {
     );
 
     expect(MAP_KEY_STRIP_LIMIT).toBe(3);
-    expect(content?.strip.map((entry) => entry.label)).toEqual(
-      content?.blocks.slice(0, 3).map((block) => block.entries[0].label),
+    expect(content?.strip).toEqual(
+      content?.blocks.slice(0, 3).map((block) => {
+        const { entries } = block;
+        return legendGlyphSpec(entries[0]);
+      }),
     );
     expect(content?.toggleLabel).toBe("Key, 4 layers");
+  });
+
+  it("leaves a layer whose key has no glyph out of the strip, and the count still says it", () => {
+    const wordsOnly: LayerDefinition = {
+      ...SAMPLE_TILE_LAYER,
+      legend: [{ label: "Light rain" }],
+    };
+
+    const content = mapKeyContent(
+      [state(wordsOnly), state(SAMPLE_ALERT_LAYER)],
+      new FakeMessageCatalogue(),
+    );
+
+    expect(content?.strip).toEqual([
+      legendGlyphSpec(content?.blocks[1]?.entries[0] as LegendEntry),
+    ]);
+    expect(content?.toggleLabel).toBe("Key, 2 layers");
   });
 
   it("draws a large marker in the strip no larger than the default", () => {
@@ -166,6 +188,9 @@ describe("mapKeyContent", () => {
     const content = mapKeyContent([state(sized)], new FakeMessageCatalogue());
 
     expect(content?.blocks[0]?.entries[0].radius).toBe(large);
-    expect(content?.strip[0]?.radius).toBe(DEFAULT_MARKER_RADIUS);
+    expect(content?.strip[0]).toMatchObject({
+      kind: "marker",
+      radius: DEFAULT_MARKER_RADIUS,
+    });
   });
 });

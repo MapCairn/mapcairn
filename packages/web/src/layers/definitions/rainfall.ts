@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { TileLayerDefinition } from "@mapcairn/core";
+import { RAINFALL_KEY } from "./imerg/rainfallKey";
 
 /**
  * Rainfall estimated from satellites: the NASA GPM IMERG daily precipitation
  * rate, served by NASA GIBS as WMTS tiles, one image a day, in millimetres of
  * rain an hour. GIBS makes each daily image from the 30-minute IMERG data (no
  * single published daily product matches it), so the credit points at those
- * collections. GIBS draws the colours, so the key is in the description (the
+ * collections. GIBS draws the colours, so the map key names them in words (the
  * legend field only takes the interface's own data palette). Level 6 is the
  * deepest tile level. A day arrives two to three days late, so the newest
  * date offered is three days ago. The series starts on 2000-06-01 but some
@@ -30,6 +31,7 @@ const rainfall: TileLayerDefinition = {
       url: "https://doi.org/10.5067/GPM/IMERG/3B-HH/07",
     },
   ],
+  legend: RAINFALL_KEY,
   disclaimer: "layer.rainfall.disclaimer",
   controls: [
     {

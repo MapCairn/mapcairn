@@ -687,7 +687,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layer.group.people": "People",
   "layer.rainfall-half-hourly.name": "Rainfall, half-hourly",
   "layer.rainfall-half-hourly.description":
-    "Satellite rain-rate estimate for the chosen half hour, delayed by 6 to 7 hours, to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
+    "Satellite rain-rate estimate for the chosen half hour, delayed by 6 to 7 hours, to about 10 km.",
   "layer.rainfall-half-hourly.disclaimer":
     "Not a forecast or for warnings. A satellite estimate, coarser than radar, that can miss or overstate rain. Recent half hours are revised later. For warnings, use your national weather service.",
   "layer.rainfall-half-hourly.control.time.label": "Half hour shown",
@@ -695,11 +695,18 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "A few half hours have no data. If tiles fail to load, try another time.",
   "layer.rainfall.name": "Rainfall",
   "layer.rainfall.description":
-    "Satellite rain-rate estimate for the chosen day, delayed by 2 to 3 days, to about 10 km. In mm per hour: green (light) to about 1, yellow and orange about 1 to 4, red about 5 to 20 and dark red (heavy) over 20, up to 53; snow and other frozen precipitation are pale cyan, blue and purple over the same steps, and nothing below 0.1 is drawn.",
+    "Satellite rain-rate estimate for the chosen day, delayed by 2 to 3 days, to about 10 km.",
   "layer.rainfall.disclaimer":
     "Not a forecast or for warnings. A satellite estimate, coarser than radar, that can miss or overstate rain. For warnings, use your national weather service.",
   "layer.rainfall.control.date.description":
     "A few days have no data. If tiles fail to load, try the day before or after.",
+  "layer.rainfall.key.1": "Light, up to about 1 mm per hour: green",
+  "layer.rainfall.key.2": "About 1 to 4: yellow and orange",
+  "layer.rainfall.key.3": "About 5 to 20: red",
+  "layer.rainfall.key.4": "Heavy, over 20, up to 53: dark red",
+  "layer.rainfall.key.5":
+    "Snow and other frozen precipitation: pale cyan, blue and purple, over the same steps",
+  "layer.rainfall.key.6": "Below 0.1: not drawn",
   "layer.sea-temperature-anomaly.name": "Sea temperature compared with normal",
   "layer.sea-temperature-anomaly.description":
     "Sea temperature against the seasonal norm: yellow to dark red warmer, grey normal, cyan to blue cooler. About 5 km detail.",
