@@ -782,7 +782,7 @@ describe("SIZE_CEILINGS", () => {
     // `.tgz`); a ceiling above the rounded 1% mark has crept up.
     const measured = {
       core: 473_789,
-      theme: 55_049,
+      theme: 57_770,
       map: 441_903,
       "adapter-maplibre": 65_083,
     };

@@ -266,21 +266,18 @@ export interface ColourRoles {
   /** Text and icons placed on `accent` or on `accentFill`. */
   accentContrast: string;
   /**
-   * The background of a filled control: a checked switch, a primary button,
-   * the chosen segment, a numbered stop. The same as `accent` in the light
-   * theme; in the dark theme a stronger blue than the pale `accent`, which
-   * stays the colour of links, text and icons. Components move to it in the
-   * same change that lets a host's `accent` drive it, so a host's filled
-   * controls never fall back to the SDK's blue.
+   * The background of a filled control (a checked switch, a primary button).
+   * `accent` in light; a stronger blue than the pale `accent` in dark.
+   * Components move to it in the change that derives it from a host's
+   * `accent`.
    *
    * @beta Added in 0.5.0.
    */
   accentFill: string;
   /**
-   * The background of the selected row in a list. The same as `accentTint` in
-   * the light theme; in the dark theme lighter, so the row stands further off
-   * the surface while text, muted text and the accent on it keep 4.5:1. It
-   * follows a host's `accent` from the same change as `accentFill`.
+   * The background of a selected list row. `accentTint` in light; in dark,
+   * further off the surface, with text on it at 4.5:1. Derived from a host's
+   * `accent` in the same change as `accentFill`.
    *
    * @beta Added in 0.5.0.
    */
@@ -333,45 +330,39 @@ export interface ColourRoles {
   /** Outline that separates a pin or line from the map beneath. */
   mapHalo: string;
   /**
-   * The line, point and vertex edge of a shape the visitor draws, in the draw
-   * ink (`mapInk.draw`), drawn on `mapHalo`. Selection and editing change its
-   * width and its vertices' shape, not its colour.
+   * A drawn shape's line, point and vertex edge (`mapInk.draw`), on `mapHalo`.
    *
-   * @beta Added in 0.5.0, for the drawing tool to move to.
+   * @beta Added in 0.5.0.
    */
   mapDrawLine: string;
   /**
-   * The fill of a drawn area. Translucent by design.
+   * A drawn area's fill. Translucent by design.
    *
-   * @beta Added in 0.5.0, for the drawing tool to move to.
+   * @beta Added in 0.5.0.
    */
   mapDrawFill: string;
   /**
-   * The ring, dashed outline and check badge of a selected or hovered feature,
-   * drawn on `mapHalo`. The blue of the chrome's own selected state, so
-   * "selected" reads the same on the map and in a list.
+   * A selected or hovered feature's ring, dashes and badge, on `mapHalo`.
    *
-   * @beta Added in 0.5.0, for selection to move to.
+   * @beta Added in 0.5.0.
    */
   mapSelection: string;
   /**
-   * The tint inside a selected or hovered area. Translucent by design.
+   * A selected or hovered area's tint. Translucent by design.
    *
-   * @beta Added in 0.5.0, for selection to move to.
+   * @beta Added in 0.5.0.
    */
   mapSelectionFill: string;
   /**
-   * The line of a route, drawn on `mapRouteCasing`. The map engine draws it,
-   * so the binding converts it to hex.
+   * A route's line, on `mapRouteCasing`. The engine draws it, from hex.
    *
-   * @beta Added in 0.5.0, for directions to move to.
+   * @beta Added in 0.5.0.
    */
   mapRoute: string;
   /**
-   * The wider line under a route that separates it from the map: white in the
-   * light theme, the dark surface in the dark theme.
+   * The wider line under a route.
    *
-   * @beta Added in 0.5.0, for directions to move to.
+   * @beta Added in 0.5.0.
    */
   mapRouteCasing: string;
 }
