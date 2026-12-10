@@ -477,6 +477,7 @@ export const AFRIKAANS: LanguagePack = {
     "tools.draw.mode.polygon": "Oppervlakte",
     "tools.draw.mode.circle": "Sirkel",
     "tools.draw.selectedPoints": "{count} punt|{count} punte",
+    "tools.draw.circleGroup": "Radius",
     "tools.draw.previousPoint": "Vorige punt",
     "tools.draw.nextPoint": "Volgende punt",
     "tools.draw.insertPoint": "Plaas ná hierdie punt, in die kaartmiddel",
