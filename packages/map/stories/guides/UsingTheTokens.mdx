@@ -1,0 +1,29 @@
+{/* SPDX-License-Identifier: Apache-2.0 */}
+{/* Copyright MapCairn contributors */}
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/Using the tokens" />
+
+# Using the tokens
+
+Components use tokens and never raw values. A colour, a size, a radius, a shadow, a font, a duration or a layer is a token from `@mapcairn/theme`, so a host's theme and the dark theme reach every component, and the contrast checks keep holding.
+
+- Write styles in vanilla-extract beside the component, and read every value from the token contract. Do not write a hex colour, a pixel size or a number of milliseconds.
+- Sizes are in `rem`, so text size and the 200 percent promise carry through.
+- There is one accent. Do not add a second palette.
+- Use a named layer (`zLayer`) and never a bare `z-index`.
+- Icons come from the `Icon` component, never a copied picture.
+- Use `tabular-nums` for figures.
+
+The Foundations pages draw the real token objects, so they cannot drift from the code:
+
+- [Colour](?path=/story/foundations--colour), with each role's contrast
+- [Focus ring](?path=/story/foundations--focus-ring)
+- [Elevation and shape](?path=/story/foundations--elevation-and-shape)
+- [Spacing](?path=/story/foundations--spacing)
+- [Typography](?path=/story/foundations--typography)
+- [Layers](?path=/story/foundations--layers)
+- [Icons](?path=/story/foundations--icons)
+- [Motion](?path=/story/foundations--motion)
+
+`pnpm run lint` fails on a raw value. [DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md) is the source of truth for the tokens and for what the lint checks.

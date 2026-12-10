@@ -1,0 +1,33 @@
+{/* SPDX-License-Identifier: Apache-2.0 */}
+{/* Copyright MapCairn contributors */}
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/Reviewing a component" />
+
+# Reviewing a component
+
+Open the story, then change one thing at a time and look again. A component passes when it holds up under each of these.
+
+## What to check
+
+1. **States.** Every state the component has has a story: loading, slow, empty, partial, failed, offline and disabled where they apply. Read the message in each, in both languages.
+2. **Themes.** Switch the Theme toolbar between light and dark. Text, icons, borders and the focus ring stay readable in both.
+3. **Text size.** Set the Text size toolbar to 200%. Nothing is cut off, overlaps or hides a control, and a long list scrolls instead of squeezing.
+4. **Reading direction.** Set Direction to right to left. The layout mirrors, and icons that point somewhere point the right way.
+5. **Reduced motion.** Set Motion to reduced. Nothing moves that does not need to. The system setting covers the CSS part, which a page cannot switch.
+6. **Keyboard.** Use Tab, Shift+Tab, the arrow keys, Enter, Space and Escape alone. Every control is reached in a sensible order, the focus ring is always visible, and Escape closes what opened.
+7. **Screen reader.** Open the Accessibility panel and read its findings. Then listen to the story with a screen reader: each control has a name, a state is announced when it changes, and nothing is announced twice.
+
+The [accessibility checklist](?path=/docs/guides-the-accessibility-checklist--docs) lists what the project holds every component to.
+
+## Share the exact state
+
+Every toolbar choice is part of the address. Add `globals=` to any story's address and a colleague sees the same theme, text size, direction, motion and screen size. Separate the choices with a semicolon and write each as `key:value`:
+
+```
+?path=/story/map-element--tools&globals=theme:dark;textSize:200;direction:rtl;reducedMotion:on;viewport.value:phone
+```
+
+The keys are `theme` (`light` or `dark`), `locale` (`en-GB` or `af`), `textSize` (`100`, `150` or `200`), `direction` (`ltr` or `rtl`), `reducedMotion` (`off` or `on`) and `viewport.value` (`smallPhone`, `phone`, `tablet` or `desktop`). Copy the address from the browser after you set the toolbars, or write it by hand.
+
+Rules and contracts live in [DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md); this page only says how to look.
