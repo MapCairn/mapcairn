@@ -121,13 +121,19 @@ export interface WorkbenchGlobals {
   readonly reducedMotion: (typeof MOTIONS)[number]["value"];
 }
 
-/** The offered value that `value` names, or the default when it names none. */
+/**
+ * The offered value that `value` names, or the default when it names none. A
+ * value in a story address (`globals=textSize:200`) reaches the page as a
+ * number when it looks like one, so it is compared as text.
+ */
 function offered<Option extends { readonly value: string }>(
   options: readonly Option[],
   value: unknown,
   fallback: Option["value"],
 ): Option["value"] {
-  return options.find((option) => option.value === value)?.value ?? fallback;
+  return (
+    options.find((option) => option.value === String(value))?.value ?? fallback
+  );
 }
 
 /** Reads the toolbar's choices from a story's globals, with a default for a value that is not offered. */

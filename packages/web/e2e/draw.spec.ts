@@ -565,6 +565,8 @@ test.describe("draw", () => {
     await mapPage.tapMap([cx, cy], [cx + 110, cy]);
     await expect(mapPage.drawStatus).toHaveText("Circle 1");
     await expect(mapPage.drawMeasure).toContainText(/radius/);
+    // The group is named for what its buttons change, not by the shape's name the status line already says.
+    await expect(page.getByTestId("draw-selected-label")).toHaveText("Radius");
     const radiusHandle = mapPage.drawHandles.and(
       page.locator('[data-handle-kind="radius"]'),
     );

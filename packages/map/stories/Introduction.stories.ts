@@ -5,6 +5,7 @@ import * as styles from "../e2e/fixture/fixture.css";
 
 const meta = {
   title: "Introduction",
+  tags: ["!autodocs"],
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 

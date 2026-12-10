@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /// <reference types="vite/client" />
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import type { StoryObj } from "@storybook/web-components-vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import main from "../.storybook/main";
 import * as managerThemes from "../.storybook/managerThemes";
@@ -11,8 +12,10 @@ import { COMPONENT_NAMES } from "../e2e/fixture/componentNames";
 import { MAP_TOOLS } from "../src/element/tools";
 import { named } from "./drive";
 import * as elements from "./Map.stories";
+import { globalsWithArgs, MAP_ARG_TYPES, mapFromArgs } from "./mapControls";
 import * as components from "./Primitives.stories";
 import { scenarioStory } from "./scenario";
+import { KEYBOARD_SCENARIOS } from "./scenarios/keyboard";
 import {
   applyPageGlobals,
   DEFAULT_GLOBALS,
@@ -25,6 +28,9 @@ import {
   VIEWPORT_OPTIONS,
 } from "./support";
 import { PANEL_SURFACES, SURFACES, TOOL_SURFACES } from "./workbench";
+
+/** The most a guide page may hold, in characters: the pages stay short and link to DESIGN.md for the rules. */
+const MAX_GUIDE_PAGE_CHARACTERS = 3500;
 
 describe("the Storybook workbench", () => {
   afterEach(() => {
@@ -53,12 +59,18 @@ describe("the Storybook workbench", () => {
     });
   });
 
-  it("loads the accessibility addon and no other", () => {
-    expect(main.addons).toEqual(["@storybook/addon-a11y"]);
+  it("loads the accessibility and the docs addons and no other", () => {
+    expect(main.addons).toEqual([
+      "@storybook/addon-a11y",
+      "@storybook/addon-docs",
+    ]);
   });
 
-  it("finds stories in the stories folder only", () => {
-    expect(main.stories).toEqual(["../stories/**/*.stories.ts"]);
+  it("finds stories and guide pages in the stories folder only", () => {
+    expect(main.stories).toEqual([
+      "../stories/**/*.stories.ts",
+      "../stories/guides/*.mdx",
+    ]);
   });
 
   it("brands the manager in a light and a dark theme with the same local image", () => {
@@ -192,6 +204,11 @@ describe("the accessibility toolbars", () => {
     expect(document.documentElement.style.fontSize).toBe("100%");
   });
 
+  it("reads a text size from a story address, where a number-like value arrives as a number", () => {
+    applyPageGlobals({ textSize: 200 });
+    expect(document.documentElement.style.fontSize).toBe("200%");
+  });
+
   it("sets the reading direction on the page, and leaves it left to right for a value not offered", () => {
     applyPageGlobals({ direction: "rtl" });
     expect(document.documentElement.dir).toBe("rtl");
@@ -263,5 +280,161 @@ describe("the workbench's coverage of every tool and panel", () => {
     expect(named("chrome.bar.draw").test("Draw")).toBe(true);
     expect(named("chrome.bar.draw").test("Teken")).toBe(true);
     expect(named("chrome.bar.draw").test("Drawing")).toBe(false);
+  });
+});
+
+describe("the controls", () => {
+  it("offers a control for the element's tools, language, direction and theme", () => {
+    expect(Object.keys(MAP_ARG_TYPES)).toEqual([
+      "tools",
+      "language",
+      "direction",
+      "theme",
+    ]);
+    expect(MAP_ARG_TYPES.language.options).toEqual(["en-GB", "af"]);
+    expect(MAP_ARG_TYPES.direction.options).toEqual(["ltr", "rtl"]);
+    expect(MAP_ARG_TYPES.theme.options).toEqual(["light", "dark"]);
+  });
+
+  it("lets a choice in the panel win over the toolbar, and leaves the toolbar's where nothing is set", () => {
+    const globals = { theme: "dark", locale: "af", direction: "rtl", other: 1 };
+    expect(globalsWithArgs({}, globals)).toEqual(globals);
+    expect(
+      globalsWithArgs(
+        { theme: "light", language: "en-GB", direction: "ltr" },
+        globals,
+      ),
+    ).toEqual({ theme: "light", locale: "en-GB", direction: "ltr", other: 1 });
+  });
+
+  it("draws a map from the panel's tools, language, direction and theme", () => {
+    const element = mapFromArgs(
+      { tools: "search draw", language: "af", direction: "rtl", theme: "dark" },
+      { theme: "light", locale: "en-GB" },
+    );
+    expect(element.getAttribute("tools")).toBe("search draw");
+    expect(element.getAttribute("language")).toBe("af");
+    expect(element.getAttribute("dir")).toBe("rtl");
+    expect(element.getAttribute("theme")).toBe("dark");
+  });
+
+  it("starts the Chrome, Sheet and Tools stories with their own tools", () => {
+    expect(elements.Chrome.args).toEqual({ tools: "" });
+    expect(elements.Sheet.args).toEqual({ tools: "layers settings" });
+    expect(elements.Tools.args?.tools).toBe(
+      "search layers directions draw locate settings commands",
+    );
+  });
+});
+
+describe("the docs tab and the guide pages", () => {
+  const guides = resolve(import.meta.dirname, "guides");
+  const guide = (name: string) => readFileSync(resolve(guides, name), "utf8");
+  const source = (name: string) =>
+    readFileSync(resolve(import.meta.dirname, name), "utf8");
+
+  it("has the three guide pages, each titled under Guides", () => {
+    for (const [file, title] of [
+      ["ReviewingAComponent.mdx", "Guides/Reviewing a component"],
+      ["TheAccessibilityChecklist.mdx", "Guides/The accessibility checklist"],
+      ["UsingTheTokens.mdx", "Guides/Using the tokens"],
+    ] as const) {
+      expect(guide(file)).toContain(`<Meta title="${title}" />`);
+    }
+    expect(readdirSync(guides)).toHaveLength(3);
+  });
+
+  it("keeps each page short, links to DESIGN.md and loads nothing from outside", () => {
+    for (const file of readdirSync(guides)) {
+      const text = guide(file);
+      expect(text, file).toContain("DESIGN.md");
+      expect(text.length, `${file} is short`).toBeLessThan(
+        MAX_GUIDE_PAGE_CHARACTERS,
+      );
+      expect(text, file).not.toMatch(
+        /<(img|script|iframe|link)\b|@import|url\(/i,
+      );
+    }
+  });
+
+  it("shows the shareable address with every toolbar key and value", () => {
+    const text = guide("ReviewingAComponent.mdx");
+    expect(text).toContain("globals=");
+    expect(text).toContain("`viewport.value`");
+    for (const key of Object.keys(DEFAULT_GLOBALS)) {
+      expect(text, key).toContain(`\`${key}\``);
+    }
+    for (const option of [
+      ...THEMES,
+      ...LOCALES,
+      ...TEXT_SIZES,
+      ...DIRECTIONS,
+      ...MOTIONS,
+    ]) {
+      expect(text, option.value).toContain(`\`${option.value}\``);
+    }
+    for (const key of Object.keys(VIEWPORT_OPTIONS)) {
+      expect(text, key).toContain(`\`${key}\``);
+    }
+  });
+
+  it("links the tokens page to each foundations story", async () => {
+    const foundations = await import("./foundations/Foundations.stories");
+    const tokens = guide("UsingTheTokens.mdx");
+    const { default: _meta, ...stories } = foundations;
+    for (const story of Object.values(stories)) {
+      const id = (story.name ?? "").toLowerCase().replaceAll(" ", "-");
+      expect(tokens, id).toContain(`?path=/story/foundations--${id}`);
+    }
+  });
+
+  it("turns docs on for every file of stories except the four with nothing to document or that press keys", () => {
+    const previewSource = source("../.storybook/preview.ts");
+    expect(previewSource).toContain('tags: ["autodocs"]');
+    expect(previewSource).toContain("inline: false");
+    expect(previewSource).toContain(
+      'storySort: { order: ["Introduction", "Guides"] }',
+    );
+    for (const file of [
+      "Introduction",
+      "Keyboard",
+      "Primitives",
+      "foundations/Foundations",
+    ]) {
+      expect(source(`${file}.stories.ts`), file).toContain(
+        'tags: ["!autodocs"]',
+      );
+    }
+  });
+});
+
+describe("the keyboard stories", () => {
+  it("has a story with steps for each of the bar, sheet, draw toolbar, palette and search", async () => {
+    const stories: Record<string, StoryObj> = await import(
+      "./Keyboard.stories"
+    );
+    const names = Object.keys(stories).filter((key) => key !== "default");
+    expect(names).toEqual([
+      "BarTabOrder",
+      "SheetDetents",
+      "DrawToolbar",
+      "PaletteShortcut",
+      "SearchCombobox",
+    ]);
+    expect(names).toEqual(Object.keys(KEYBOARD_SCENARIOS));
+    for (const name of names) {
+      expect(typeof stories[name]?.play, name).toBe("function");
+    }
+  });
+});
+
+describe("the accessibility gate", () => {
+  it("fails a story on a violation, which a story with a known finding overrides as a to-do", () => {
+    expect(
+      readFileSync(
+        resolve(import.meta.dirname, "../.storybook/preview.ts"),
+        "utf8",
+      ),
+    ).toContain('a11y: { test: "error" }');
   });
 });

@@ -15,6 +15,9 @@ import {
 } from "../stories/support";
 import { systemPrefersDark } from "./scheme";
 
+/** How tall each story's frame is on a docs tab: a map needs room for its sheet and tools. */
+const DOCS_STORY_HEIGHT = "560px";
+
 const preview: Preview = {
   globalTypes: {
     theme: {
@@ -44,8 +47,20 @@ const preview: Preview = {
       toolbar: { title: "Motion", icon: "play", items: [...MOTIONS] },
     },
   },
+  // Every file of stories gets a docs tab. The four that have no component to
+  // document or that press keys (the introduction, the primitives, the
+  // foundations and the keyboard paths) opt out with `tags: ["!autodocs"]`.
+  tags: ["autodocs"],
   parameters: {
     viewport: { options: VIEWPORT_OPTIONS },
+    // The guides come right after the introduction, not last in the list.
+    options: { storySort: { order: ["Introduction", "Guides"] } },
+    // Each story draws in its own frame on the docs tab: a whole map takes the
+    // page's size and sets the page's theme, language and direction.
+    docs: { story: { inline: false, iframeHeight: DOCS_STORY_HEIGHT } },
+    // A violation fails the story where a runner reads the panel's result;
+    // a story with a known finding says so with its own `test: "todo"`.
+    a11y: { test: "error" },
   },
   initialGlobals: {
     ...DEFAULT_GLOBALS,

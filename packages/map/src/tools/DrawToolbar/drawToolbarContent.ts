@@ -164,9 +164,9 @@ export interface DrawGroupView {
 }
 
 /**
- * The group's name: which point is selected, else how many points the shape
- * has. The shape's own name is left out because the status line above already
- * says it.
+ * The group's name: which point is selected, else how many points a path has,
+ * or what a circle's buttons change. The shape's own name is left out because
+ * the status line above already says it.
  */
 export function selectedGroupLabel(
   messages: MessageCatalogue,
@@ -174,7 +174,7 @@ export function selectedGroupLabel(
   vertex: number | null,
 ): string {
   if (shape.kind !== "line" && shape.kind !== "polygon") {
-    return shape.label;
+    return messages.t("tools.draw.circleGroup", {});
   }
   const total = shape.vertices.length;
   return vertex === null

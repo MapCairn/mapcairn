@@ -450,7 +450,7 @@ export class DrawToolbarElement extends PrivateElement {
     return html`${this.#pathCaption()}<div class=${styles.actions}>${this.#pathButtons()}</div>`;
   }
 
-  /** The line above the path's buttons: the reason they do nothing, which they point to, else the selected point. */
+  /** The line above the path's buttons: the reason they do nothing, which they point to, else the selected point, drawn for the eye only because the group's name already says it to a screen reader. */
   #pathCaption(): unknown {
     const reason = this.#pointReason();
     if (reason !== "") {
@@ -458,7 +458,7 @@ export class DrawToolbarElement extends PrivateElement {
     }
     return this.groupCaption === ""
       ? nothing
-      : html`<p class=${styles.caption} data-testid="draw-point-caption">${this.groupCaption}</p>`;
+      : html`<p class=${styles.caption} aria-hidden="true" data-testid="draw-point-caption">${this.groupCaption}</p>`;
   }
 
   #pathButtons(): unknown {

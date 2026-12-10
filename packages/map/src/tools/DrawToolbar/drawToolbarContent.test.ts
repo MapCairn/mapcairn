@@ -178,14 +178,14 @@ describe("selectedGroupLabel", () => {
     );
   });
 
-  it("uses a circle's label alone", () => {
+  it("names a circle by what its buttons change, not by its label, which the status line says", () => {
     expect(
       selectedGroupLabel(
         messages,
         { ...shape("circle", [at(0, 0)]), radiusMetres: 5 } as DrawShape,
         0,
       ),
-    ).toBe("Shape 1");
+    ).toBe("Radius");
   });
 });
 
@@ -233,6 +233,6 @@ describe("selectedGroupOf", () => {
         false,
         0,
       ),
-    ).toEqual({ kind: "circle", label: "Shape 1", caption: "" });
+    ).toEqual({ kind: "circle", label: "Radius", caption: "" });
   });
 });

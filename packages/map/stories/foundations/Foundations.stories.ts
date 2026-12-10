@@ -13,6 +13,7 @@ import { typographyPage } from "./typography";
 
 const meta = {
   title: "Foundations",
+  tags: ["!autodocs"],
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 
