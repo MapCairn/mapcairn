@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  lockedVersions,
   packagesFromPnpmLock,
   parsePnpmLock,
   readLockfile,
@@ -430,5 +431,116 @@ describe("the lockfile of this repository", () => {
     });
     expect(report.failures).toEqual([]);
     expect(report.checked).toBeGreaterThan(0);
+  });
+});
+
+describe("lockedVersions", () => {
+  const text = [
+    "---",
+    "lockfileVersion: '9.0'",
+    "",
+    "importers:",
+    "",
+    "  .:",
+    "    packageManagerDependencies:",
+    "      pnpm:",
+    "        specifier: 12.25.1",
+    "        version: 12.25.1",
+    "",
+    "---",
+    "lockfileVersion: '9.0'",
+    "",
+    "importers:",
+    "",
+    "  .:",
+    "    devDependencies:",
+    "      '@types/react':",
+    "        specifier: ^19.3.0",
+    "        version: 19.3.3",
+    "      react-dom:",
+    "        specifier: ^19.3.1",
+    "        version: 19.3.1(react@19.3.1)",
+    "      x:",
+    "        specifier: ^1.0.0",
+    "        version: 1.0.0",
+    "",
+    "  packages/map:",
+    "    dependencies:",
+    "      lit:",
+    "        specifier: ^3.0.0",
+    "        version: 3.0.0",
+    "      only-in-map:",
+    "        specifier: ^4.0.0",
+    "        version: 4.0.0",
+    "",
+    "packages:",
+    "",
+    "  other@1.0.0:",
+    "    resolution: {}",
+    "",
+    "snapshots:",
+    "",
+    "  lit@3.0.0:",
+    "    dependencies:",
+    "      deep@9.9.9: {}",
+    "",
+    "  x@2.0.0: {}",
+    "",
+    "  webpack@5.9.0(esbuild@0.28.2):",
+    "    dependencies: {}",
+    "",
+    "  webpack@5.10.0(esbuild@0.28.2):",
+    "    dependencies: {}",
+    "",
+    "  webpack@5.2.0: {}",
+    "",
+  ].join("\n");
+
+  it("reads a dependency of the root workspace, without its peer suffix, quoted or not", () => {
+    expect(lockedVersions(text, ["react-dom", "@types/react"])).toEqual({
+      "react-dom": "19.3.1",
+      "@types/react": "19.3.3",
+    });
+  });
+
+  it("takes the newest installed version of a package that only a dependency brings", () => {
+    expect(lockedVersions(text, ["webpack"])).toEqual({ webpack: "5.10.0" });
+  });
+
+  it("prefers the root's own dependency to a newer installed version", () => {
+    expect(lockedVersions(text, ["x"])).toEqual({ x: "1.0.0" });
+  });
+
+  it("ignores the environment document", () => {
+    expect(() => lockedVersions(text, ["pnpm"])).toThrow(/pnpm/);
+  });
+
+  it("ignores a dependency of another workspace that no snapshot holds", () => {
+    expect(() => lockedVersions(text, ["only-in-map"])).toThrow(/only-in-map/);
+  });
+
+  it("ignores an indented line that holds an @, and a package listed only under packages", () => {
+    expect(() => lockedVersions(text, ["deep"])).toThrow(/deep/);
+    expect(() => lockedVersions(text, ["other"])).toThrow(/other/);
+  });
+
+  it("fails for a package the lockfile does not hold, rather than guessing a range", () => {
+    expect(() => lockedVersions(text, ["left-pad"])).toThrow(
+      /left-pad is not in the root lockfile/,
+    );
+  });
+
+  it("gives the version the full reader gives for every tool the consumer check pins", () => {
+    const real = readFileSync(path.join(REPO, "pnpm-lock.yaml"), "utf8");
+    const { packages } = readLockfile(REPO);
+
+    expect(lockedVersions(real, LOCKED_TOOLS)).toEqual(
+      Object.fromEntries(
+        LOCKED_TOOLS.map((name: string) => [
+          name,
+          packages[`node_modules/${name}`].version,
+        ]),
+      ),
+    );
   });
 });

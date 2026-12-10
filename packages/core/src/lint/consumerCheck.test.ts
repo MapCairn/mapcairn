@@ -22,7 +22,6 @@ import {
   LANDMARKS,
   LOCKED_TOOLS,
   layerProblems,
-  lockedVersion,
   missingLandmarks,
   pnpmSettings,
   pnpmSkipped,
@@ -44,18 +43,6 @@ const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../../..",
 );
-
-describe("lockedVersion", () => {
-  const lock = { packages: { "node_modules/react": { version: "19.3.1" } } };
-
-  it("reads a version from the root lockfile", () => {
-    expect(lockedVersion(lock, "react")).toBe("19.3.1");
-  });
-
-  it("fails for a package the lockfile does not hold, rather than guessing a range", () => {
-    expect(() => lockedVersion(lock, "left-pad")).toThrow(/left-pad/);
-  });
-});
 
 describe("consumerManifest", () => {
   const manifest = consumerManifest({

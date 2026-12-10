@@ -64,7 +64,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "../entryPoint.mjs";
-import { readLockfile } from "../lockfile.mjs";
+import { LOCKFILE, lockedVersions } from "../lockfile.mjs";
 import {
   SDK_PACKAGES,
   SUBPATH_ONLY_PACKAGES,
@@ -207,18 +207,18 @@ const MILLISECONDS = 1000;
 const EXCERPT = 1500;
 
 /**
- * The locked version of a package in the root lockfile.
+ * The locked version of each tool the apps pin, from the root lockfile. It
+ * needs no installed dependency, because the release workflow's `check` job
+ * runs this in a checkout with nothing installed.
  *
- * @param {Record<string, any>} lock The table `readLockfile` returns.
- * @param {string} name The package name.
- * @returns {string}
+ * @param {string} root The repository root.
+ * @returns {Record<string, string>}
  */
-export function lockedVersion(lock, name) {
-  const version = lock.packages?.[`node_modules/${name}`]?.version;
-  if (typeof version !== "string") {
-    throw new Error(`${name} is not in the root lockfile.`);
-  }
-  return version;
+export function lockedToolVersions(root) {
+  return lockedVersions(
+    readFileSync(path.join(root, LOCKFILE), "utf8"),
+    LOCKED_TOOLS,
+  );
 }
 
 /**
@@ -2319,10 +2319,7 @@ export function runConsumerCheck({
     throw new Error("The temporary folder is inside the repository.");
   }
   try {
-    const lock = readLockfile(REPO);
-    const versions = Object.fromEntries(
-      LOCKED_TOOLS.map((name) => [name, lockedVersion(lock, name)]),
-    );
+    const versions = lockedToolVersions(REPO);
     /** @type {Record<string, unknown>} */
     let manifest;
     /** @type {Record<string, string>} */
