@@ -39,8 +39,13 @@ export const STORYBOOK_BUILD = path.join(
 /** The folder the Worker serves; `sites/storybook/package.json` deploys it. */
 export const SITE_BUILD = path.join(ROOT, "sites", "storybook", "build");
 
-/** The `robots.txt` body: the workbench is not documentation, so no crawler is invited. */
-export const ROBOTS_BODY = "User-agent: *\nDisallow: /\n";
+/**
+ * The `robots.txt` body. It allows crawling on purpose: a crawler that is
+ * disallowed never fetches a page, so it never reads the `X-Robots-Tag:
+ * noindex, nofollow` header `_headers` sends, and a search engine can still
+ * list the bare URL. The header is what keeps the workbench out of the index.
+ */
+export const ROBOTS_BODY = "User-agent: *\nAllow: /\n";
 
 /**
  * The two origins the zone's cookieless Cloudflare Web Analytics script and
@@ -81,6 +86,26 @@ function filesUnder(folder) {
     .sort();
 }
 
+/** The attributes of a start tag: anything but `>`, except inside a quoted value. */
+const TAG_ATTRIBUTES = `(?:[^>"']|"[^"]*"|'[^']*')*`;
+
+/**
+ * The value of one attribute in the text of a start tag's attributes, quoted
+ * either way or not at all, or `undefined` when it has none. The name must
+ * start the text or follow a space, so `data-src` is not `src`.
+ *
+ * @param {string} attributes The attribute text of a start tag.
+ * @param {string} name The attribute name.
+ * @returns {string | undefined}
+ */
+function attributeValue(attributes, name) {
+  const match = new RegExp(
+    `(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`,
+    "i",
+  ).exec(attributes);
+  return match?.[1] ?? match?.[2] ?? match?.[3];
+}
+
 /**
  * The `sha256-` hash of each inline script in a page, in the form a
  * Content-Security-Policy `script-src` takes. A script with a `src` is a file
@@ -92,9 +117,15 @@ function filesUnder(folder) {
 export function inlineScriptHashes(html) {
   const hashes = [];
   for (const [, attributes, body] of html.matchAll(
-    /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi,
+    new RegExp(
+      `<script\\b(${TAG_ATTRIBUTES})>([\\s\\S]*?)<\\/script[^>]*>`,
+      "gi",
+    ),
   )) {
-    if (/\bsrc\s*=/i.test(attributes ?? "") || (body ?? "").trim() === "") {
+    if (
+      attributeValue(attributes ?? "", "src") !== undefined ||
+      (body ?? "").trim() === ""
+    ) {
       continue;
     }
     hashes.push(
@@ -201,28 +232,80 @@ function isExternal(url) {
 }
 
 /**
+ * The attributes each element loads or submits to, by element name. A `link`
+ * is a load only for the relations in `LOADING_LINK`.
+ *
+ * @type {Readonly<Record<string, readonly string[]>>}
+ */
+const LOADING_ATTRIBUTES = {
+  script: ["src"],
+  link: ["href"],
+  img: ["src", "srcset"],
+  source: ["src", "srcset"],
+  video: ["src"],
+  audio: ["src"],
+  iframe: ["src"],
+  object: ["data"],
+  embed: ["src"],
+  base: ["href"],
+  form: ["action"],
+};
+
+/** The `link` relations that fetch a resource. */
+const LOADING_LINK = /stylesheet|preload|modulepreload|icon/i;
+
+/**
+ * The URLs in an attribute value: the value itself, or for `srcset` the URL
+ * of each comma-separated candidate.
+ *
+ * @param {string} name The attribute name.
+ * @param {string} value The attribute value.
+ * @returns {string[]}
+ */
+function urlsIn(name, value) {
+  if (name !== "srcset") {
+    return [value];
+  }
+  return value
+    .split(",")
+    .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "");
+}
+
+/**
  * The URLs a page or stylesheet loads from another origin: script sources,
- * stylesheet, preload and icon links, media and frame sources, `@import` and
- * CSS `url()`. A link (`<a href>`) is not a load, and neither is an XML
- * namespace, which is text and not a request.
+ * stylesheet, preload and icon links, image, media, frame, `object` and
+ * `embed` sources (`srcset` included), `<base href>`, `<form action>`,
+ * `@import` and CSS `url()`. A link (`<a href>`) is not a load, and neither is
+ * an XML namespace, which is text and not a request.
+ *
+ * This is a heuristic over text, not an HTML parser: it reads quoted and
+ * unquoted attribute values but not a URL built by a script or taken from
+ * markup it cannot see. The Content-Security-Policy in `_headers` is the
+ * backstop that stops a browser loading from another origin.
  *
  * @param {string} text The text of an HTML page or a stylesheet.
  * @returns {string[]}
  */
 export function externalLoads(text) {
   const found = [];
-  const attribute = (/** @type {string} */ tag, /** @type {string} */ name) =>
-    new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
-  for (const [tag] of text.matchAll(/<script\b[^>]*>/gi)) {
-    found.push(attribute(tag, "src"));
-  }
-  for (const [tag, name] of text.matchAll(
-    /<(link|img|source|video|audio|iframe)\b[^>]*>/gi,
+  for (const [, element, attributes] of text.matchAll(
+    new RegExp(
+      `<(${Object.keys(LOADING_ATTRIBUTES).join("|")})\\b(${TAG_ATTRIBUTES})>`,
+      "gi",
+    ),
   )) {
-    const isLink = name?.toLowerCase() === "link";
-    const rel = attribute(tag, "rel") ?? "";
-    if (!isLink || /stylesheet|preload|modulepreload|icon/i.test(rel)) {
-      found.push(attribute(tag, isLink ? "href" : "src"));
+    const name = (element ?? "").toLowerCase();
+    if (
+      name === "link" &&
+      !LOADING_LINK.test(attributeValue(attributes ?? "", "rel") ?? "")
+    ) {
+      continue;
+    }
+    for (const attribute of LOADING_ATTRIBUTES[name] ?? []) {
+      const value = attributeValue(attributes ?? "", attribute);
+      if (value !== undefined) {
+        found.push(...urlsIn(attribute, value));
+      }
     }
   }
   for (const [, url] of text.matchAll(
@@ -294,7 +377,9 @@ export function verifySite(folder) {
     findings.push("health is missing or is not the liveness answer.");
   }
   if (readIfPresent(folder, ROBOTS_FILE) !== ROBOTS_BODY) {
-    findings.push("robots.txt is missing or does not disallow every crawler.");
+    findings.push(
+      "robots.txt is missing or is not the one this build writes (it must allow crawling, so the noindex header is read).",
+    );
   }
   if (
     readIfPresent(folder, HEADERS_FILE) !==
