@@ -15,5 +15,6 @@ export const attributionPart: LeafPart<"credits", AttributionProps> = {
     credits.view = props.view;
     credits.reducedMotion = props.reducedMotion;
     credits.onUserZoom = props.onUserZoom;
+    credits.onCursorLeave = props.onCursorLeave;
   },
 };

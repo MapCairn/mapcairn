@@ -58,4 +58,9 @@ export interface AttributionProps {
   readonly reducedMotion: boolean;
   /** Subscribes to the zooms the person makes, which close the credits. */
   readonly onUserZoom: CreditsInputs["onUserZoom"];
+  /**
+   * Called when the pointer leaves the open popover for anything but the map,
+   * so the cursor coordinates the map kept while it was over the popover clear.
+   */
+  readonly onCursorLeave?: () => void;
 }
