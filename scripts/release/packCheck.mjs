@@ -37,19 +37,21 @@ const REPO = path.resolve(
 export const PACKAGES = SDK_PACKAGES;
 
 /**
- * The most a tarball may weigh, in bytes of the packed `.tgz`. Set at about
- * one and a half times the size each package has, so a bundled dependency or a stray data
- * file fails and ordinary growth does not. The exception is `map`, which is
- * set at the size it has (854,621 bytes) plus 1%, rounded up to the next
- * 1,000. Raising one is a deliberate edit in a pull request.
+ * The most a tarball may weigh, in bytes of the packed `.tgz`. `core`, `theme`,
+ * `map` and `adapter-maplibre` are set at the size each has (473,789, 55,049,
+ * 440,632 and 65,083 bytes) plus 1%, rounded up to the next 1,000, so a bundled
+ * dependency, a stray data file or a source text in a source map fails. `sdk`
+ * keeps the earlier rule, about one and a half times the size of what it holds
+ * outside the bundle (see `BUNDLE_CEILINGS`). Raising one is a deliberate edit
+ * in a pull request.
  *
  * @type {Record<string, number>}
  */
 export const SIZE_CEILINGS = {
-  core: 1_000_000,
-  theme: 96_000,
-  map: 864_000,
-  "adapter-maplibre": 170_000,
+  core: 479_000,
+  theme: 56_000,
+  map: 446_000,
+  "adapter-maplibre": 66_000,
   sdk: 25_000,
 };
 
