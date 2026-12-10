@@ -176,6 +176,20 @@ export const stackCard = style({
   fontSize: tokens.type.small.size,
 });
 
+/** The button that plays a motion sample: a control with the token edge, size and focus ring. */
+export const play = style({
+  minBlockSize: tokens.size.minTarget,
+  padding: `0 ${tokens.space.md}`,
+  marginInlineEnd: tokens.space.xs,
+  font: "inherit",
+  color: tokens.color.text,
+  backgroundColor: tokens.color.surfaceRaised,
+  border: sampleEdge,
+  borderRadius: tokens.radius.control,
+  cursor: "pointer",
+  selectors: { "&:focus-visible": { ...focusRing } },
+});
+
 /** The box a motion sample plays in. */
 export const track = style({
   display: "inline-flex",

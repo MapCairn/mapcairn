@@ -1,96 +1,64 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  compositeOver,
-  contrastRatio,
-  parseColour,
+  type ContrastFinding,
+  checkThemeContrast,
   type ThemeName,
   tokens,
   tokenValues,
 } from "@mapcairn/theme";
 import * as styles from "./Foundations.css";
-import { dataTable, make, page, section } from "./page";
+import { dataTable, make, page, sample, section } from "./page";
 
 /** A colour role's name, as `tokenValues` and `tokens.color` spell it. */
 type Role = keyof tokenValues.ColourRoles;
 
-/** WCAG 2.2 AA contrast for text. */
-const TEXT_RATIO = 4.5;
-/** WCAG 2.2 AA contrast for icons, control edges and the focus ring. */
-const NON_TEXT_RATIO = 3;
-
-/** Whether a pair is read as text or as a mark. */
-type PairKind = "text" | "non-text";
-
-/** One colour drawn on another, as the interface draws it. */
-interface ContrastPair {
-  readonly foreground: Role;
-  readonly background: Role;
-  readonly kind: PairKind;
-}
-
-/**
- * The pairs the interface draws, each held to WCAG 2.2 AA in both themes: the
- * same pairs the theme package's contrast check keeps, named here by role.
- */
-export const CONTRAST_PAIRS: readonly ContrastPair[] = [
-  { foreground: "text", background: "surface", kind: "text" },
-  { foreground: "textMuted", background: "surface", kind: "text" },
-  { foreground: "accent", background: "surface", kind: "text" },
-  { foreground: "danger", background: "surface", kind: "text" },
-  { foreground: "controlBoundary", background: "surface", kind: "non-text" },
-  { foreground: "focusRing", background: "surface", kind: "non-text" },
-  { foreground: "accentContrast", background: "accent", kind: "text" },
-  { foreground: "text", background: "accentTint", kind: "text" },
-  { foreground: "textMuted", background: "accentTint", kind: "text" },
-  { foreground: "accent", background: "accentTint", kind: "text" },
-  { foreground: "controlBoundary", background: "accentTint", kind: "non-text" },
-  { foreground: "text", background: "dangerTint", kind: "text" },
-  { foreground: "danger", background: "dangerTint", kind: "text" },
-  { foreground: "focusRingInner", background: "focusRing", kind: "non-text" },
-  { foreground: "text", background: "pageBackground", kind: "text" },
-  { foreground: "textMuted", background: "pageBackground", kind: "text" },
-  { foreground: "accent", background: "pageBackground", kind: "text" },
-  { foreground: "text", background: "mapHalo", kind: "text" },
-];
-
 /** The themes in the order the page lists them. */
 const THEMES: readonly ThemeName[] = ["light", "dark"];
 
-/**
- * The contrast ratio of a role over another in a theme. A translucent colour
- * is flattened first: the background over the theme's default basemap, then the
- * foreground over the background.
- */
-export function ratio(
-  theme: ThemeName,
-  foreground: Role,
-  background: Role,
-): number {
-  const colours = tokenValues.themeValues[theme].colour;
-  const under = compositeOver(
-    colours[background],
-    parseColour(colours.mapBackground),
-  );
-  return contrastRatio(compositeOver(colours[foreground], under), under);
-}
-
-/** A pair with the ratio it measures in each theme and the ratio it needs. */
-export interface ContrastRow extends ContrastPair {
+/** One pair the theme package checks, with its worst measured ratio in each theme. */
+export interface ContrastRow {
+  readonly foreground: ContrastFinding["foreground"];
+  readonly background: ContrastFinding["background"];
+  readonly kind: ContrastFinding["kind"];
   readonly required: number;
+  /** The lowest ratio over every backdrop the theme package measures the pair over. */
   readonly ratios: Record<ThemeName, number>;
 }
 
-/** Every pair, measured in both themes. */
+/** The identity of a pair across themes and backdrops. */
+function pairKey({ foreground, background }: ContrastFinding): string {
+  return `${foreground}\u0000${background}`;
+}
+
+/**
+ * Every pair of the theme package's own contrast check, read from
+ * `checkThemeContrast` with no override, so the page cannot list a pair the
+ * theme does not keep or show a friendlier ratio than the one it enforces. A
+ * translucent surface is measured over every backdrop and its lowest ratio
+ * shown.
+ */
 export function contrastRows(): readonly ContrastRow[] {
-  return CONTRAST_PAIRS.map((pair) => ({
-    ...pair,
-    required: pair.kind === "text" ? TEXT_RATIO : NON_TEXT_RATIO,
-    ratios: {
-      light: ratio("light", pair.foreground, pair.background),
-      dark: ratio("dark", pair.foreground, pair.background),
-    },
-  }));
+  const rows = new Map<string, ContrastRow>();
+  for (const finding of checkThemeContrast({}).findings) {
+    const key = pairKey(finding);
+    const row = rows.get(key) ?? {
+      foreground: finding.foreground,
+      background: finding.background,
+      kind: finding.kind,
+      required: finding.required,
+      ratios: {
+        light: Number.POSITIVE_INFINITY,
+        dark: Number.POSITIVE_INFINITY,
+      },
+    };
+    row.ratios[finding.theme] = Math.min(
+      row.ratios[finding.theme],
+      finding.ratio,
+    );
+    rows.set(key, row);
+  }
+  return [...rows.values()];
 }
 
 /** A ratio as it is written: two decimals and `:1`. */
@@ -98,12 +66,15 @@ function formatRatio(value: number): string {
   return `${value.toFixed(2)}:1`;
 }
 
+/** The token that draws a background: the bare map is drawn as the map's own background. */
+function backgroundRole(background: ContrastRow["background"]): Role {
+  return background === "map" ? "mapBackground" : background;
+}
+
 /** A role's colour as a swatch beside its value. */
 function swatchCell(theme: ThemeName, role: Role): HTMLElement {
-  const swatch = make("span", styles.swatch);
+  const swatch = sample(styles.swatch);
   swatch.style.backgroundColor = tokens.color[role];
-  swatch.setAttribute("aria-hidden", "true");
-  swatch.dataset.sample = "";
   return make(
     "span",
     undefined,
@@ -113,12 +84,10 @@ function swatchCell(theme: ThemeName, role: Role): HTMLElement {
 }
 
 /** A sample of one colour on another: "Aa" for text, a bar for a mark. */
-function pairCell({ foreground, background, kind }: ContrastPair): HTMLElement {
-  const box = make("span", styles.pairSample);
-  box.style.backgroundColor = tokens.color[background];
+function pairCell({ foreground, background, kind }: ContrastRow): HTMLElement {
+  const box = sample(styles.pairSample);
+  box.style.backgroundColor = tokens.color[backgroundRole(background)];
   box.style.color = tokens.color[foreground];
-  box.setAttribute("aria-hidden", "true");
-  box.dataset.sample = "";
   if (kind === "text") {
     box.append("Aa");
     return box;
@@ -148,7 +117,7 @@ function themeSection(theme: ThemeName): HTMLElement {
         "Foreground",
         "Background",
         "Sample",
-        "Ratio",
+        "Lowest ratio",
         "Needs",
         "Result",
       ],
@@ -177,7 +146,7 @@ function themeSection(theme: ThemeName): HTMLElement {
 export function colourPage(): HTMLElement {
   return page(
     "Colour",
-    "Use these roles, never a raw value: each has a light and a dark value, and the pairs below show the contrast the interface relies on. Translucent surfaces are measured over the theme's default basemap.",
+    "Use these roles, never a raw value: each has a light and a dark value, and the pairs below are the ones the theme package checks, shown at their lowest ratio over the backdrops it measures.",
     ...THEMES.map(themeSection),
   );
 }

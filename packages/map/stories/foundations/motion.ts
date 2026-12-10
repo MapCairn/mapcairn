@@ -10,12 +10,15 @@ function player(label: string, dotClasses: string): HTMLElement {
   const track = make("span", styles.track, dot);
   track.dataset.moved = "false";
   track.dataset.sample = "";
-  const button = make("button", undefined, `Play ${label}`);
+  const button = make("button", styles.play, `Play ${label}`);
   button.type = "button";
+  button.setAttribute("aria-pressed", "false");
   button.addEventListener("click", () => {
-    track.dataset.moved = track.dataset.moved === "true" ? "false" : "true";
+    const moved = track.dataset.moved !== "true";
+    track.dataset.moved = String(moved);
+    button.setAttribute("aria-pressed", String(moved));
   });
-  return make("span", undefined, button, " ", track);
+  return make("span", undefined, button, track);
 }
 
 /** The motion page: the three durations, the easing, the spring and the reduced value. */

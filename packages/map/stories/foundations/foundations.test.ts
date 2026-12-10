@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { contrastRatio, tokenValues } from "@mapcairn/theme";
+import {
+  checkThemeContrast,
+  contrastRatio,
+  tokenValues,
+} from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { CONTRAST_PAIRS, contrastRows, ratio } from "./colour";
+import { contrastRows } from "./colour";
 import * as foundations from "./Foundations.stories";
 import { ICON_NAMES, iconName } from "./icons";
 
@@ -40,27 +44,40 @@ describe("the foundations pages", () => {
 });
 
 describe("the colour contrast table", () => {
-  it("measures a pair with the theme package's own contrast maths", () => {
+  it("shows an opaque pair at the ratio the theme package's contrast maths gives", () => {
     const { colour } = tokenValues.themeValues.light;
-    expect(ratio("light", "text", "pageBackground")).toBeCloseTo(
+    const row = contrastRows().find(
+      (pair) =>
+        pair.foreground === "text" && pair.background === "pageBackground",
+    );
+    expect(row?.ratios.light).toBeCloseTo(
       contrastRatio(colour.text, colour.pageBackground),
       10,
     );
   });
 
-  it("flattens a translucent surface over the theme's default basemap before measuring", () => {
-    const { colour } = tokenValues.themeValues.dark;
-    const flat = ratio("dark", "text", "surface");
-    expect(flat).not.toBeCloseTo(
-      contrastRatio(colour.text, colour.pageBackground),
-      3,
+  it("shows a translucent surface at its lowest ratio over every backdrop the theme measures", () => {
+    const findings = checkThemeContrast({}).findings.filter(
+      (finding) =>
+        finding.theme === "dark" &&
+        finding.foreground === "text" &&
+        finding.background === "surface",
     );
-    expect(flat).toBeGreaterThan(4.5);
+    const row = contrastRows().find(
+      (pair) => pair.foreground === "text" && pair.background === "surface",
+    );
+    expect(findings.length).toBeGreaterThan(1);
+    expect(row?.ratios.dark).toBe(Math.min(...findings.map((f) => f.ratio)));
   });
 
-  it("lists a row for every pair, each meeting the ratio it names in both themes", () => {
+  it("lists a row for every pair the theme checks, each meeting the ratio it names in both themes", () => {
     const rows = contrastRows();
-    expect(rows).toHaveLength(CONTRAST_PAIRS.length);
+    const pairs = new Set(
+      checkThemeContrast({}).findings.map(
+        (finding) => `${finding.foreground}/${finding.background}`,
+      ),
+    );
+    expect(rows).toHaveLength(pairs.size);
     for (const row of rows) {
       expect(row.required).toBe(row.kind === "text" ? 4.5 : 3);
       for (const theme of ["light", "dark"] as const) {
