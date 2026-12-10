@@ -36,11 +36,12 @@ The interface is redesigned: a labelled bar of tools, one Draw tool that also me
 - The Undo offer after turning layers off has no countdown, so it cannot lapse while someone looks away. It stays until Undo is used or a layer is switched by hand, so a test of yours that waits for it to go should switch a layer instead. ([#1517](https://github.com/MapCairn/mapcairn/pull/1517))
 - Colours you may notice. In light, the pin and the accuracy ring are darker, drawn shapes are magenta and the measure crosshair is amber. The stop discs on a route no longer take the host accent, the route and the travel-time area follow the theme, the area has a casing round its edge, and the map redraws when the system theme changes. In dark, filled controls are a stronger blue and a selected row is deeper, with an accent edge at its start. A host accent does not change map selection or the route, and under forced colours the map's marks keep their fixed colours. ([#1571](https://github.com/MapCairn/mapcairn/pull/1571), [#1572](https://github.com/MapCairn/mapcairn/pull/1572), [#1574](https://github.com/MapCairn/mapcairn/pull/1574))
 - A failed search says why, a waiting Locate shows it, and a new pin stays in view. Clearing the search box clears the pin that a search put there. ([#1351](https://github.com/MapCairn/mapcairn/pull/1351), [#1518](https://github.com/MapCairn/mapcairn/pull/1518))
-- A rainfall layer's colour scale is in the map key as words instead of a 60-word description. ([#1524](https://github.com/MapCairn/mapcairn/pull/1524))
+- A rainfall layer's colour scale is in the map key as words instead of a long description. ([#1524](https://github.com/MapCairn/mapcairn/pull/1524))
 - A layer whose tiles all answer 404 is now reported as unavailable, and the adapter's repaint workarounds are gone. ([#1483](https://github.com/MapCairn/mapcairn/pull/1483))
 - The packed source maps no longer carry source text, and the browser bundle is minified further. ([#1454](https://github.com/MapCairn/mapcairn/pull/1454), [#1432](https://github.com/MapCairn/mapcairn/pull/1432))
 - Smaller fixes: the cursor coordinates stay while the pointer is over the credits, a fitted shape stays clear of the chrome, and every Draw control shows on a short phone. ([#1529](https://github.com/MapCairn/mapcairn/pull/1529), [#1420](https://github.com/MapCairn/mapcairn/pull/1420), [#1503](https://github.com/MapCairn/mapcairn/pull/1503))
-- A new layer definition kind counts as additive, not breaking, from now on. If you build `LayerDefinition` values and switch over `kind` with a `never` check, handle an unknown kind in the default branch. ([#1475](https://github.com/MapCairn/mapcairn/pull/1475))
+- The feature query and selection ports (`FeatureQuery`, `FeatureSelection`, `MemoryFeatureSelection` and their types, fakes and contract runners) are now `@beta` instead of `@public`, so they may change in a minor release before 1.0.0. ([#1478](https://github.com/MapCairn/mapcairn/pull/1478))
+- A new layer definition kind counts as additive, not breaking. If you build `LayerDefinition` values and switch over `kind` with a `never` check, handle an unknown kind in the default branch. ([#1475](https://github.com/MapCairn/mapcairn/pull/1475))
 
 ### What to change when you upgrade
 
@@ -58,22 +59,24 @@ After:
 <mapcairn-map tools="search layers draw settings commands"></mapcairn-map>
 ```
 
-**The Measure surface is removed.** Measure is part of Draw. `startMeasure`, `stopMeasure`, `announceMeasureTotal` and `SurfaceState.resumeMeasure` are gone, and `"measure"` is no longer a member of `SurfaceKind`, `SURFACE_KINDS`, `FocusTarget` or `FOCUS_TARGETS`. The focus target `"map-options"` is now `"layers"`. `announceMeasureTotal` has no replacement, and `showMeasurement` is unchanged. An SSR page that named `measure` passes `draw: true` to `chromeSkeletonHtml`. Opening Draw now starts on Line, where it started on Polygon. ([#1472](https://github.com/MapCairn/mapcairn/pull/1472), [#1361](https://github.com/MapCairn/mapcairn/pull/1361))
+**The Measure surface is removed.** Measure is part of Draw. `startMeasure`, `stopMeasure`, `announceMeasureTotal` and `SurfaceState.resumeMeasure` are gone, and `"measure"` is no longer a member of `SurfaceKind`, `SURFACE_KINDS`, `FocusTarget` or `FOCUS_TARGETS`. The focus target `"map-options"` is now `"layers"`. `announceMeasureTotal` has no replacement, and `showMeasurement` is unchanged. The server skeleton no longer draws a Measure button: `chromeSkeletonHtml` draws Draw only with `draw: true`, and its new `commands: true` option draws the Commands button. Opening Draw now starts on Line, where it started on Polygon. ([#1472](https://github.com/MapCairn/mapcairn/pull/1472), [#1361](https://github.com/MapCairn/mapcairn/pull/1361))
 
 Before:
 
 ```ts
 import { startMeasure, stopMeasure } from "@mapcairn/sdk";
+import type { FocusTarget } from "@mapcairn/sdk";
 dispatch(startMeasure());
-focusTargets.register("map-options", button);
+const target: FocusTarget = "map-options";
 ```
 
 After:
 
 ```ts
 import { startDraw } from "@mapcairn/sdk";
+import type { FocusTarget } from "@mapcairn/sdk";
 dispatch(startDraw());
-focusTargets.register("layers", button);
+const target: FocusTarget = "layers";
 ```
 
 **The first-visit tour is removed.** The element has no tour of its own, so a page that wants one draws it itself. Delete the `tour` option and property (a JavaScript caller that still sets it is ignored) and any use of `MountTour`, `MountTourCard`, `MountTourStep`, `TourStep`, `TourState`, `TourAction`, `TourAdvance`, `TourSnapshot`, `TOUR_ADVANCE_KINDS`, `TOUR_SIDES`, `tourReducer`, `initialTourState`, `stepDone`, `shouldOfferTour` and `announceTourSkipped`. `Settings.tourSeen` is gone from the `Settings` type, so a `SettingsStore` of your own can drop the key. No stored format changed: the reference site deletes a `mapcairn:tourSeen` entry left by an earlier visit. ([#1472](https://github.com/MapCairn/mapcairn/pull/1472))
@@ -92,7 +95,7 @@ After:
 // Nothing to set: the element has no tour.
 ```
 
-**The server skeleton's copy changed.** `EndStackSkeletonCopy` loses `mapOptions`, `directions`, `draw`, `settings` and `measure`, and `ChromeSkeletonCopy` gains `bar` (`BarSkeletonCopy`, with an optional `commands`). The old `ChromeSkeletonCopy.measure` field is gone too. `chromeSkeletonCopy(catalogue)` fills all of it, so a host that uses it changes nothing. ([#1366](https://github.com/MapCairn/mapcairn/pull/1366), [#1406](https://github.com/MapCairn/mapcairn/pull/1406), [#1472](https://github.com/MapCairn/mapcairn/pull/1472))
+**The server skeleton's copy changed.** `EndStackSkeletonCopy` loses `mapOptions`, `directions`, `draw`, `settings` and `measure`, and `ChromeSkeletonCopy` gains `bar` (`BarSkeletonCopy`, with an optional `commands`). `chromeSkeletonCopy(catalogue)` fills all of it, so a host that uses it changes nothing. ([#1366](https://github.com/MapCairn/mapcairn/pull/1366), [#1406](https://github.com/MapCairn/mapcairn/pull/1406), [#1472](https://github.com/MapCairn/mapcairn/pull/1472))
 
 Before:
 
@@ -130,7 +133,7 @@ const handle: MapHandle = {
 };
 ```
 
-**`defineMapCairnElement` takes only a name.** Its second `defaults` argument was documented as internal and is removed. Code that passed it calls the internal `defineMapCairnElementWith(name, defaults)`. ([#1500](https://github.com/MapCairn/mapcairn/pull/1500))
+**`defineMapCairnElement` takes only a name.** Its second `defaults` argument was documented as internal and is removed. There is no public replacement: the defaults can no longer be passed. ([#1500](https://github.com/MapCairn/mapcairn/pull/1500))
 
 Before:
 
@@ -144,7 +147,7 @@ After:
 defineMapCairnElement("my-map");
 ```
 
-**Message keys.** A key the SDK no longer reads is ignored with a console warning, and a missing key falls back to the English text. Translators need the following.
+**Message keys.** A key in a language pack that the SDK no longer reads is ignored with a console warning, and a missing key falls back to the English text. Translators need the following.
 
 The seven "Try again" keys are one key, `app.tryAgain`. ([#1496](https://github.com/MapCairn/mapcairn/pull/1496))
 
@@ -166,7 +169,7 @@ After:
 "app.tryAgain": "Probeer weer",
 ```
 
-The draw group legend: `tools.draw.selectedPoint` is removed, and `tools.draw.selectedPoints` takes `{count}` only. The selected point reuses `tools.draw.pointOf`. `tools.draw.circleGroup` ("Radius") is new. ([#1523](https://github.com/MapCairn/mapcairn/pull/1523), [#1553](https://github.com/MapCairn/mapcairn/pull/1553))
+The draw group legend: `tools.draw.selectedPoint` is removed, and `tools.draw.selectedPoints` takes `{count}` only. `tools.draw.pointOf` ("Point {index} of {total}") and `tools.draw.circleGroup` ("Radius") are new. ([#1523](https://github.com/MapCairn/mapcairn/pull/1523), [#1553](https://github.com/MapCairn/mapcairn/pull/1553))
 
 Before:
 
@@ -183,7 +186,7 @@ After:
 "tools.draw.circleGroup": "Radius",
 ```
 
-The travel-time button name: `tools.directions.showArea` takes `{time}`, the visible label such as "5 min", where it took `{count}`, and it is no longer plural. A translation that keeps `{count}` is reported by the language-pack check. The Afrikaans `tools.draw.radiusToCentre` text is now "Stel radius tot by die middel van die kaart". ([#1555](https://github.com/MapCairn/mapcairn/pull/1555))
+The travel-time button name: `tools.directions.showArea` takes `{time}`, the visible label such as "5 min", where it took `{count}`, and it is no longer plural. A translation that keeps `{count}` is reported by the language-pack check. `tools.directions.routeSummary` lost its `{how}` placeholder, and `privacy.storage.body` lost `{tourKey}`, so a translation that keeps either should drop it. ([#1555](https://github.com/MapCairn/mapcairn/pull/1555))
 
 Before:
 
@@ -216,7 +219,7 @@ const slot: string | undefined = legendFor(definition, catalogue).entries[0].col
 // A row with no colour has swatch "none": draw its words and no glyph.
 ```
 
-**`@mapcairn/theme` gains two colour roles.** `AccentRole` adds `"accentFill"` and `"selectedRow"`, so a `switch` that names every case of `DerivedRole.role` or `AccentFailure.role` stops compiling. `AccentResolution` gains `fill` (`FillColours`, `@beta`), and `resolveAccent` lists six derived roles for each theme where it listed four. `createThemeStylesheet` writes the pair whenever it writes a role the pair is measured against, so generate your `createThemeStylesheet` file again after upgrading. The new colour roles (`accentFill`, `selectedRow`, `mapDrawLine`, `mapDrawFill`, `mapSelection`, `mapSelectionFill`, `mapRoute`, `mapRouteCasing`) are added at the end of `colourRoleNames`, and `mapOverlayTokens` gains `drawLine`, `drawFill`, `selection` and `selectionFill`, all `@beta`. The generated custom property names are hashed and change when you rebuild, so do not hard-code them. ([#1573](https://github.com/MapCairn/mapcairn/pull/1573), [#1561](https://github.com/MapCairn/mapcairn/pull/1561), [#1571](https://github.com/MapCairn/mapcairn/pull/1571))
+**`@mapcairn/theme` gains two colour roles.** `AccentRole` adds `"accentFill"` and `"selectedRow"`, so a `switch` that names every case of `DerivedRole.role` or `AccentFailure.role` stops compiling. `AccentResolution` gains `fill` (`FillColours`, `@beta`), and `resolveAccent` lists six derived roles for each theme where it listed four. `createThemeStylesheet` writes the pair whenever it writes a role the pair is measured against, so regenerate the stylesheet you made with `createThemeStylesheet` after upgrading. The new colour roles (`accentFill`, `selectedRow`, `mapDrawLine`, `mapDrawFill`, `mapSelection`, `mapSelectionFill`, `mapRoute`, `mapRouteCasing`) are added at the end of `colourRoleNames`, and `mapOverlayTokens` gains `drawLine`, `drawFill`, `selection` and `selectionFill`, all `@beta`. The generated custom property names are hashed and change when you rebuild, so do not hard-code them. ([#1573](https://github.com/MapCairn/mapcairn/pull/1573), [#1561](https://github.com/MapCairn/mapcairn/pull/1561), [#1571](https://github.com/MapCairn/mapcairn/pull/1571))
 
 Before:
 
