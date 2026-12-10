@@ -54,8 +54,8 @@ function pair(
 }
 
 /**
- * The pairs `packages/theme/src/contrast.test.ts` enforces for the default
- * colour set, so the guide shows exactly what the tokens promise. Hairlines,
+ * The pairs `packages/theme/src/contrast.test.ts` and `mapRoles.test.ts`
+ * enforce for the default colour set, so the guide shows exactly what the tokens promise. Hairlines,
  * the scrim, the chrome border and the translucent map fills are exempt
  * there and are left out here.
  */

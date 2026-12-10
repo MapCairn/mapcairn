@@ -209,7 +209,7 @@ export const mapInk = {
 
 /**
  * The area colours of the basemaps the reference host offers: land, water and
- * the darkest common land cover of each, flattened over the land where the
+ * common land cover of each, flattened over the land where the
  * style draws it translucent. The map roles are measured over every one
  * (`mapRoles.test.ts`). The vector basemaps' values are the fill colours of
  * their OpenFreeMap style documents; `osm` is the OpenStreetMap standard
@@ -354,7 +354,7 @@ export interface ColourRoles {
    */
   mapSelectionFill: string;
   /**
-   * A route's line, on `mapRouteCasing`. The engine draws it, from hex.
+   * A route's line, on `mapRouteCasing`. The map engine needs it as hex.
    *
    * @beta Added in 0.5.0.
    */
