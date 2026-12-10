@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { tokenValues } from "@mapcairn/theme";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
@@ -806,3 +807,30 @@ for (const viewport of [
     },
   );
 }
+
+test.describe("directions stops under forced colours", () => {
+  test.use({ colorScheme: "light" });
+
+  test("keep the route's fixed blue and casing, so the stops match the line @a11y", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockRoutingService(page);
+    await page.emulateMedia({ forcedColors: "active" });
+    await mapPage.goto(START);
+    await openDirections(mapPage);
+    await tapTwoStops(mapPage);
+    const stop = page.getByTestId("directions-stop").first();
+    const paint = await stop.evaluate((element) => {
+      const disc = getComputedStyle(element.querySelector("circle") as Element);
+      const letter = getComputedStyle(element.querySelector("text") as Element);
+      return { disc: disc.fill, edge: disc.stroke, letter: letter.fill };
+    });
+    const { mapRoute, mapRouteCasing } = tokenValues.themeValues.light.colour;
+    expect(paint).toEqual({
+      disc: mapRoute,
+      edge: mapRouteCasing,
+      letter: mapRouteCasing,
+    });
+  });
+});

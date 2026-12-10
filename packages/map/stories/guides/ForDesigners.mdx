@@ -1,0 +1,41 @@
+{/* SPDX-License-Identifier: Apache-2.0 */}
+{/* Copyright MapCairn contributors */}
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/For designers" />
+
+# For designers
+
+This page says where to start in the MapCairn workbench, how to review a component, how to share a state with a colleague and where the design tokens file is.
+
+## Open first
+
+1. [Foundations](?path=/story/foundations--colour): the design tokens the SDK ships, drawn from the real token objects in both themes. Start with Colour and Typography.
+2. [Primitives](?path=/story/primitives--icon-button): each small control in every state it has.
+3. [Map element](?path=/story/map-element--tools): the whole interface over fake data, with every tool.
+4. [Tools](?path=/story/tools-commands--palette), [Panels](?path=/story/panels-settings--settings) and [Notices](?path=/story/notices-banners-and-failures--offline): each tool, panel and failure, state by state.
+5. [Brand](?path=/story/brand--logo): the logo files at every size and on every surface.
+
+## Review a component
+
+Follow [Reviewing a component](?path=/docs/guides-reviewing-a-component--docs): states, theme, text size, reading direction, reduced motion, keyboard and screen reader. The [accessibility checklist](?path=/docs/guides-the-accessibility-checklist--docs) says what the project holds every component to.
+
+## Share a state
+
+Every toolbar choice is part of the address, so a colleague who opens a link sees the story in the same state. Add `globals=` to a story's address and write each choice as `key:value`, separated by semicolons:
+
+```
+?path=/story/map-element--tools&globals=theme:dark;textSize:200;direction:rtl;reducedMotion:on;viewport.value:phone
+```
+
+The keys are `theme` (`light` or `dark`), `locale` (`en-GB` or `af`), `textSize` (`100`, `150` or `200`), `direction` (`ltr` or `rtl`), `reducedMotion` (`off` or `on`) and `viewport.value` (`smallPhone`, `phone`, `tablet` or `desktop`). A value that is not offered is ignored and the default is used. You can also set the toolbars and copy the address from the browser.
+
+## Take the tokens into a design tool
+
+`@mapcairn/theme/tokens.json` is the design tokens file, in the [Design Tokens Community Group](https://www.designtokens.org/) format. It has a `light`, a `dark` and a `global` set, and each colour role carries the contrast it measures. Install `@mapcairn/theme` and read the file at `node_modules/@mapcairn/theme/tokens.json`. A design tool or plugin that reads the format can import it. What the file holds and leaves out is in [Design tokens file](https://docs.mapcairn.com/guides/extending/#design-tokens-file).
+
+## Rules and governance
+
+- [Brand](https://docs.mapcairn.com/brand/): how to use the logo and the tagline, with clear space and minimum sizes.
+- [Design system governance](https://docs.mapcairn.com/design-governance/): the status of each part, how a change is proposed and reviewed, and the accessibility bar.
+- [DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md): the source of truth for the tokens, the layout slots and the component contracts.

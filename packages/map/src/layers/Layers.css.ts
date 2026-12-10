@@ -16,10 +16,10 @@ export const selectionHalo = style({
   strokeWidth: `calc(${tokens.space.xxs} + 2 * ${tokens.focus.innerWidth})`,
 });
 
-/** The ring around the point whose card is open. */
+/** The solid ring round the point, or outline round the line or area, whose card is open. */
 export const selectionRing = style({
   fill: "none",
-  stroke: mapOverlayTokens.pin,
+  stroke: mapOverlayTokens.selection,
   strokeWidth: tokens.space.xxs,
 });
 
@@ -29,7 +29,7 @@ export const highlightHalo = style([selectionHalo]);
 /** The ring or dashed outline round a feature in the selected set. The dashes are the second signal beside colour. */
 export const highlightRing = style({
   fill: "none",
-  stroke: mapOverlayTokens.pin,
+  stroke: mapOverlayTokens.selection,
   strokeWidth: tokens.space.xxs,
 });
 
@@ -39,9 +39,15 @@ export const highlightDashes = style([
   { strokeDasharray: `${tokens.space.xs} ${tokens.space.xs}` },
 ]);
 
+/** The dashed outline of a selected area seen whole, with the selection tint inside. */
+export const highlightArea = style([
+  highlightDashes,
+  { fill: mapOverlayTokens.selectionFill },
+]);
+
 /** The disc of a check badge. */
 export const highlightBadge = style({
-  fill: mapOverlayTokens.pin,
+  fill: mapOverlayTokens.selection,
   stroke: mapOverlayTokens.halo,
   strokeWidth: tokens.focus.innerWidth,
 });

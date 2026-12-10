@@ -1,18 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, mapOverlayTokens, tokens } from "@mapcairn/theme";
+import { focusRing, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
-/** A stop's disc on the map. */
+/**
+ * A stop's disc on the map, in the route blue on its casing, so the stops
+ * match the line the engine draws. A host's accent does not reach it.
+ */
 export const stopDisc = style({
-  fill: tokens.color.accent,
-  stroke: mapOverlayTokens.halo,
+  fill: tokens.color.mapRoute,
+  stroke: tokens.color.mapRouteCasing,
   strokeWidth: tokens.focus.outerWidth,
 });
 
-/** The letter inside a stop's disc, so the stops are told apart without colour. */
+/** The letter inside a stop's disc, in the casing colour, so the stops are told apart without colour. */
 export const stopLetter = style({
-  fill: tokens.color.accentContrast,
+  fill: tokens.color.mapRouteCasing,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.small.size,
   fontWeight: tokens.type.weight.semibold,

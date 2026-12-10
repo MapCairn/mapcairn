@@ -3,7 +3,7 @@
 import { mapOverlayTokens, tokens, zLayer } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
-/** Width of a measure line or crosshair stroke. */
+/** Width of a drawn line. */
 const lineWidth = tokens.space.xxs;
 /** Width of the halo drawn under a line, so it reads on any basemap. */
 const haloWidth = `calc(${tokens.space.xxs} + 2 * ${tokens.focus.innerWidth})`;
@@ -49,106 +49,75 @@ export const pinDot = style({
   fill: mapOverlayTokens.halo,
 });
 
-/** The halo under a measure line. */
-export const measureHalo = style({
+/** The halo under a drawn line or the preview edge. */
+export const lineHalo = style({
   fill: "none",
   stroke: mapOverlayTokens.halo,
   strokeWidth: haloWidth,
   ...roundStroke,
 });
 
-/** A committed measure line. */
-export const measureLine = style({
+/** A finished shape drawn with the draw tool, in the draw ink. */
+export const drawLine = style({
   fill: "none",
-  stroke: mapOverlayTokens.measureLine,
+  stroke: mapOverlayTokens.drawLine,
   strokeWidth: lineWidth,
   ...roundStroke,
 });
 
+/** The dashed edge to the hover point, and the shape still being drawn. */
+const dashed = { strokeDasharray: `${tokens.space.xs} ${tokens.space.xs}` };
+
 /** The dashed line to the hover point, not yet committed. */
-export const measurePreview = style([
-  measureLine,
-  { strokeDasharray: `${tokens.space.xs} ${tokens.space.xs}` },
-]);
-
-/** The fill of a measured area. Translucent; the outline carries the contrast. */
-export const measureFill = style({
-  fill: mapOverlayTokens.measureFill,
-  stroke: "none",
-});
-
-/** A measure vertex. */
-export const measureVertex = style({
-  fill: mapOverlayTokens.halo,
-  stroke: mapOverlayTokens.measureLine,
-  strokeWidth: outlineWidth,
-});
-
-/** A finished shape drawn with the draw tool. Translucent fill, outline in the measure colour. */
-export const drawLine = style([measureLine]);
+export const drawPreview = style([drawLine, dashed]);
 
 /** The selected shape, heavier than the others so selection never rests on colour alone. */
-export const drawLineSelected = style({
-  fill: "none",
-  stroke: mapOverlayTokens.measureLine,
-  strokeWidth: `calc(${lineWidth} + ${outlineWidth})`,
-  ...roundStroke,
-});
-
-/** The shape still being drawn: dashed, like the preview edge. */
-export const drawDraft = style([
-  measureLine,
-  { strokeDasharray: `${tokens.space.xs} ${tokens.space.xs}` },
+export const drawLineSelected = style([
+  drawLine,
+  { strokeWidth: `calc(${lineWidth} + ${outlineWidth})` },
 ]);
 
-/** The fill of a finished or unfinished area. */
+/** The shape still being drawn: dashed, like the preview edge. */
+export const drawDraft = style([drawLine, dashed]);
+
+/** The fill of a finished or unfinished area. Translucent; the outline carries the contrast. */
 export const drawFill = style({
-  fill: mapOverlayTokens.measureFill,
+  fill: mapOverlayTokens.drawFill,
   stroke: "none",
 });
 
 /** A point shape. */
 export const drawPoint = style({
-  fill: mapOverlayTokens.measureLine,
+  fill: mapOverlayTokens.drawLine,
   stroke: mapOverlayTokens.halo,
   strokeWidth: outlineWidth,
 });
 
 /** The selected point shape, with a heavier edge. */
-export const drawPointSelected = style({
-  fill: mapOverlayTokens.measureLine,
-  stroke: mapOverlayTokens.halo,
-  strokeWidth: `calc(${outlineWidth} * 2)`,
-});
+export const drawPointSelected = style([
+  drawPoint,
+  { strokeWidth: `calc(${outlineWidth} * 2)` },
+]);
 
 /** A vertex handle. */
 export const drawVertex = style({
   fill: mapOverlayTokens.halo,
-  stroke: mapOverlayTokens.measureLine,
+  stroke: mapOverlayTokens.drawLine,
   strokeWidth: outlineWidth,
 });
 
 /** The selected vertex: larger and filled, so it differs by more than colour. */
 export const drawVertexSelected = style({
-  fill: mapOverlayTokens.measureLine,
+  fill: mapOverlayTokens.drawLine,
   stroke: mapOverlayTokens.halo,
   strokeWidth: `calc(${outlineWidth} * 2)`,
 });
 
 /** A midpoint handle: small and hollow, because pressing it adds a vertex. */
-export const drawMidpoint = style({
-  fill: mapOverlayTokens.halo,
-  stroke: mapOverlayTokens.measureLine,
-  strokeWidth: outlineWidth,
-  opacity: 0.85,
-});
+export const drawMidpoint = style([drawVertex, { opacity: 0.85 }]);
 
 /** A circle's radius handle: a square, so it is not mistaken for a vertex. */
-export const drawRadiusHandle = style({
-  fill: mapOverlayTokens.halo,
-  stroke: mapOverlayTokens.measureLine,
-  strokeWidth: outlineWidth,
-});
+export const drawRadiusHandle = style([drawVertex]);
 
 /** The halo under the location accuracy outline. */
 export const accuracyHalo = style({
@@ -171,7 +140,7 @@ export const crosshairHalo = style({
   ...roundStroke,
 });
 
-/** The centre crosshair. */
+/** The centre crosshair, in the measure ink: it marks where the next point or stop goes. */
 export const crosshairLine = style({
   stroke: mapOverlayTokens.measureLine,
   strokeWidth: outlineWidth,

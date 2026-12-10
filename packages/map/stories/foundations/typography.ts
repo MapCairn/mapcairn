@@ -2,30 +2,14 @@
 // Copyright MapCairn contributors
 /// <reference types="vite/client" />
 import { tokens, tokenValues } from "@mapcairn/theme";
-// The face the reference host ships, read from the host's own installed font
-// package, so the workbench draws the real typeface with no network request.
-import plexUrl from "../../../web/node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url";
 import * as styles from "./Foundations.css";
 import { dataTable, make, page, section } from "./page";
 
 /** The sample sentence, set at each step. */
 const SAMPLE = "Cape Town to Stellenbosch, 54.3 km";
 
-/** The first family of the stack, quoted as the stack writes it: the face the style sheet below declares. */
-const PLEX_FAMILY = tokenValues.fontFamily.split(",")[0] ?? "";
-
-/** The weight range the variable face covers. */
-const WEIGHT_RANGE = "100 700";
-
 /** The steps, smallest first, as `tokens.type` names them. */
 const STEPS = ["small", "body", "large", "title", "display"] as const;
-
-/** Declares the Plex face from the local file. */
-function fontFace(): HTMLStyleElement {
-  const face = document.createElement("style");
-  face.textContent = `@font-face { font-family: ${PLEX_FAMILY}; font-weight: ${WEIGHT_RANGE}; font-display: swap; src: url("${plexUrl}") format("woff2"); }`;
-  return face;
-}
 
 /** One line set at a step, in a weight. */
 function line(
@@ -80,6 +64,5 @@ export function typographyPage(): HTMLElement {
       }),
     ),
   );
-  main.prepend(fontFace());
   return main;
 }

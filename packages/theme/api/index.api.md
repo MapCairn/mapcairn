@@ -115,8 +115,12 @@ export const mapOverlayTokens: {
     readonly globeSpace: `var(--${string})`;
     readonly pin: `var(--${string})`;
     readonly halo: `var(--${string})`;
+    readonly drawLine: `var(--${string})`;
+    readonly drawFill: `var(--${string})`;
     readonly measureLine: `var(--${string})`;
     readonly measureFill: `var(--${string})`;
+    readonly selection: `var(--${string})`;
+    readonly selectionFill: `var(--${string})`;
     readonly accuracyStroke: `var(--${string})`;
     readonly accuracyFill: `var(--${string})`;
     readonly loadingIndicator: `var(--${string})`;

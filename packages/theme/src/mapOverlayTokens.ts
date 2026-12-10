@@ -3,9 +3,10 @@
 import { tokens } from "./tokens.css";
 
 /**
- * The CSS variable references for everything drawn over the map: pin,
- * measure line and fill, accuracy circle, halo, loading indicator and
- * tile-error banner. Overlay components style from these alone, so they
+ * The CSS variable references for everything the SDK draws over the map as
+ * SVG: pin, drawn shapes, measure ink, selection, accuracy circle, halo,
+ * loading indicator and tile-error banner. The route is not here: the map
+ * engine draws it from the hex value of `mapRoute` and `mapRouteCasing`. Overlay components style from these alone, so they
  * look the same on every map engine and never import an engine's styles.
  *
  * Each colour shows over light and dark basemaps by clearing 3:1 itself, or
@@ -23,10 +24,34 @@ export const mapOverlayTokens = {
   pin: tokens.color.mapPin,
   /** Outline that separates a pin or line from the map beneath. */
   halo: tokens.color.mapHalo,
-  /** Measurement line. */
+  /**
+   * A drawn shape's line, point and vertex edge: the magenta draw ink.
+   *
+   * @beta Added in 0.5.0.
+   */
+  drawLine: tokens.color.mapDrawLine,
+  /**
+   * A drawn area's fill.
+   *
+   * @beta Added in 0.5.0.
+   */
+  drawFill: tokens.color.mapDrawFill,
+  /** The amber measure ink: the crosshair for the next point or stop. */
   measureLine: tokens.color.mapMeasureLine,
-  /** Measured area fill. */
+  /** A measured area's fill, in the measure ink. */
   measureFill: tokens.color.mapMeasureFill,
+  /**
+   * The ring, outline and check badge of a selected feature, in the SDK's blue.
+   *
+   * @beta Added in 0.5.0.
+   */
+  selection: tokens.color.mapSelection,
+  /**
+   * The tint inside a selected area.
+   *
+   * @beta Added in 0.5.0.
+   */
+  selectionFill: tokens.color.mapSelectionFill,
   /** Location accuracy circle outline. */
   accuracyStroke: tokens.color.mapAccuracy,
   /** Location accuracy circle fill. */

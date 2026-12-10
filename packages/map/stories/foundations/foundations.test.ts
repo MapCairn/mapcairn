@@ -10,7 +10,7 @@ import { contrastRows } from "./colour";
 import * as foundations from "./Foundations.stories";
 import { ICON_NAMES, iconName } from "./icons";
 import { identityPage } from "./identity";
-import { basemapAreas, measureInk } from "./identityProposal";
+import { basemapAreas } from "./identityProposal";
 
 /** The stories' names, in the order the sidebar lists them. */
 const STORY_NAMES = Object.keys(foundations).filter((key) => key !== "default");
@@ -162,7 +162,9 @@ describe("the identity proposal", () => {
         `[data-theme="${theme}"] svg rect[rx]`,
       ) as SVGElement | null;
       expect(label?.style.fill).not.toBe("");
-      expect(label?.style.fill).toBe(identityInkStyle(measureInk[theme]));
+      expect(label?.style.fill).toBe(
+        identityInkStyle(tokenValues.themeValues[theme].colour.mapMeasureLine),
+      );
     }
   });
 });

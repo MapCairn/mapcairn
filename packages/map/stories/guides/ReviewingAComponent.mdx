@@ -6,7 +6,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Reviewing a component
 
-Open the story, then change one thing at a time and look again. A component passes when it holds up under each of these.
+This page lists what to check when you review a component in the workbench. Open the story, change one thing at a time and look again. A component passes when it holds up under each check.
 
 ## What to check
 
@@ -20,14 +20,6 @@ Open the story, then change one thing at a time and look again. A component pass
 
 The [accessibility checklist](?path=/docs/guides-the-accessibility-checklist--docs) lists what the project holds every component to.
 
-## Share the exact state
-
-Every toolbar choice is part of the address. Add `globals=` to any story's address and a colleague sees the same theme, text size, direction, motion and screen size. Separate the choices with a semicolon and write each as `key:value`:
-
-```
-?path=/story/map-element--tools&globals=theme:dark;textSize:200;direction:rtl;reducedMotion:on;viewport.value:phone
-```
-
-The keys are `theme` (`light` or `dark`), `locale` (`en-GB` or `af`), `textSize` (`100`, `150` or `200`), `direction` (`ltr` or `rtl`), `reducedMotion` (`off` or `on`) and `viewport.value` (`smallPhone`, `phone`, `tablet` or `desktop`). Copy the address from the browser after you set the toolbars, or write it by hand.
+To send a colleague the same state, see [For designers](?path=/docs/guides-for-designers--docs).
 
 Rules and contracts live in [DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md); this page only says how to look.

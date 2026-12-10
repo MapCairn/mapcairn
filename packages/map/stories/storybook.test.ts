@@ -19,6 +19,7 @@ import { LANDING_ID, SHARED_EXAMPLE, START_LINKS, storyHref } from "./landing";
 import * as elements from "./Map.stories";
 import { globalsWithArgs, MAP_ARG_TYPES, mapFromArgs } from "./mapControls";
 import * as components from "./Primitives.stories";
+import { declarePlexFace, PLEX_FACE_ID } from "./plexFace";
 import { scenarioStory } from "./scenario";
 import { KEYBOARD_SCENARIOS } from "./scenarios/keyboard";
 import {
@@ -290,7 +291,7 @@ describe("the workbench's coverage of every tool and panel", () => {
 
 describe("the workbench's landing page and story order", () => {
   const files = import.meta.glob<Record<string, unknown>>(
-    ["./*.stories.ts", "./foundations/*.stories.ts"],
+    ["./*.stories.ts", "./foundations/*.stories.ts", "./brand/*.stories.ts"],
     { eager: true },
   );
 
@@ -314,20 +315,29 @@ describe("the workbench's landing page and story order", () => {
 
   it("links only to stories that exist, one for each part of the workbench", () => {
     const ids = indexEntries().map((entry) => entry.id);
-    for (const id of [
-      ...START_LINKS.map((item) => item.id),
-      SHARED_EXAMPLE.id,
-    ]) {
+    const stories = START_LINKS.filter((item) => item.view === undefined);
+    for (const id of [...stories.map((item) => item.id), SHARED_EXAMPLE.id]) {
       expect(ids, id).toContain(id);
     }
+    expect(
+      START_LINKS.filter((item) => item.view === "docs").map((item) => item.id),
+    ).toEqual(["guides-for-designers--docs"]);
     expect(START_LINKS.map((item) => item.label)).toEqual([
+      "For designers",
       "Foundations",
       "Map element",
       "Tools",
       "Panels",
       "Notices",
       "Primitives",
+      "Brand",
     ]);
+  });
+
+  it("opens a guide page in the docs view", () => {
+    expect(storyHref("guides-for-designers--docs", {}, "docs")).toBe(
+      "./?path=/docs/guides-for-designers--docs",
+    );
   });
 
   it("builds addresses relative to the workbench root, so they work hosted and local", () => {
@@ -360,6 +370,12 @@ describe("the workbench's landing page and story order", () => {
         order: [
           "Introduction",
           "Guides",
+          [
+            "For designers",
+            "Reviewing a component",
+            "Using the tokens",
+            "The accessibility checklist",
+          ],
           "Foundations",
           "Map element",
           "Tools",
@@ -443,15 +459,16 @@ describe("the docs tab and the guide pages", () => {
   const source = (name: string) =>
     readFileSync(resolve(import.meta.dirname, name), "utf8");
 
-  it("has the three guide pages, each titled under Guides", () => {
+  it("has the four guide pages, each titled under Guides", () => {
     for (const [file, title] of [
+      ["ForDesigners.mdx", "Guides/For designers"],
       ["ReviewingAComponent.mdx", "Guides/Reviewing a component"],
       ["TheAccessibilityChecklist.mdx", "Guides/The accessibility checklist"],
       ["UsingTheTokens.mdx", "Guides/Using the tokens"],
     ] as const) {
       expect(guide(file)).toContain(`<Meta title="${title}" />`);
     }
-    expect(readdirSync(guides)).toHaveLength(3);
+    expect(readdirSync(guides)).toHaveLength(4);
   });
 
   it("keeps each page short, links to DESIGN.md and loads nothing from outside", () => {
@@ -468,7 +485,7 @@ describe("the docs tab and the guide pages", () => {
   });
 
   it("shows the shareable address with every toolbar key and value", () => {
-    const text = guide("ReviewingAComponent.mdx");
+    const text = guide("ForDesigners.mdx");
     expect(text).toContain("globals=");
     expect(text).toContain("`viewport.value`");
     for (const key of Object.keys(DEFAULT_GLOBALS)) {
@@ -485,6 +502,35 @@ describe("the docs tab and the guide pages", () => {
     }
     for (const key of Object.keys(VIEWPORT_OPTIONS)) {
       expect(text, key).toContain(`\`${key}\``);
+    }
+  });
+
+  it("sends a designer to the tokens file, the brand page and the governance page", () => {
+    const text = guide("ForDesigners.mdx");
+    for (const address of [
+      "@mapcairn/theme/tokens.json",
+      "https://docs.mapcairn.com/brand/",
+      "https://docs.mapcairn.com/design-governance/",
+    ]) {
+      expect(text, address).toContain(address);
+    }
+  });
+
+  it("links the designer page to stories that exist", () => {
+    const files = import.meta.glob<Record<string, unknown>>(
+      ["./*.stories.ts", "./foundations/*.stories.ts", "./brand/*.stories.ts"],
+      { eager: true },
+    );
+    const ids = Object.values(files).flatMap((module) => {
+      const { title } = module.default as { title: string };
+      return Object.keys(module)
+        .filter((key) => key !== "default")
+        .map((key) => toId(title, storyNameFromExport(key)));
+    });
+    for (const [, id] of guide("ForDesigners.mdx").matchAll(
+      /\?path=\/story\/([a-z0-9-]+)\)/g,
+    )) {
+      expect(ids, id).toContain(id);
     }
   });
 
@@ -547,5 +593,28 @@ describe("the accessibility gate", () => {
         "utf8",
       ),
     ).toContain('a11y: { test: "error" }');
+  });
+});
+
+describe("the typeface", () => {
+  it("declares IBM Plex Sans once, from a file on the workbench's own origin", () => {
+    declarePlexFace();
+    declarePlexFace();
+    const faces = document.querySelectorAll(`#${PLEX_FACE_ID}`);
+    expect(faces).toHaveLength(1);
+    expect(faces[0]?.textContent).toContain("IBM Plex Sans Variable");
+    expect(faces[0]?.textContent).not.toMatch(/https?:/);
+  });
+
+  it("sets the docs pages in the design system's typeface and the system colour scheme", () => {
+    for (const prefersDark of [false, true]) {
+      const theme = managerThemes.docsThemeForScheme(prefersDark);
+      expect(theme.base).toBe(prefersDark ? "dark" : "light");
+      expect(theme.fontBase).toContain("IBM Plex Sans Variable");
+    }
+  });
+
+  it("declares the face in the preview, so every story and docs page uses it", () => {
+    expect(document.getElementById(PLEX_FACE_ID)).not.toBeNull();
   });
 });
