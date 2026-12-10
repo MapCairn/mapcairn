@@ -448,6 +448,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.mode.polygon": "Area",
   "tools.draw.mode.circle": "Circle",
   "tools.draw.selectedPoints": "{count} point|{count} points",
+  "tools.draw.circleGroup": "Radius",
   "tools.draw.previousPoint": "Previous point",
   "tools.draw.nextPoint": "Next point",
   "tools.draw.insertPoint": "Add after this point, at the map centre",
