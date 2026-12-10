@@ -15,7 +15,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { bundleOf, NOTICES_FILE } from "../bundleSettings.mjs";
+import {
+  bundleOf,
+  inlinedPackagesOf,
+  NOTICES_FILE,
+  VENDOR_FOLDER,
+} from "../bundleSettings.mjs";
 import { isEntryPoint } from "../entryPoint.mjs";
 import { iconSettingsOf } from "../icons.mjs";
 import {
@@ -39,7 +44,7 @@ export const PACKAGES = SDK_PACKAGES;
 /**
  * The most a tarball may weigh, in bytes of the packed `.tgz`. `core`, `theme`,
  * `map` and `adapter-maplibre` are set at the size each has (473,789, 55,049,
- * 440,632 and 65,083 bytes) plus 1%, rounded up to the next 1,000, so a bundled
+ * 441,903 and 65,083 bytes) plus 1%, rounded up to the next 1,000, so a bundled
  * dependency, a stray data file or a source text in a source map fails. `sdk`
  * keeps the earlier rule, about one and a half times the size of what it holds
  * outside the bundle (see `BUNDLE_CEILINGS`). Raising one is a deliberate edit
@@ -50,7 +55,7 @@ export const PACKAGES = SDK_PACKAGES;
 export const SIZE_CEILINGS = {
   core: 479_000,
   theme: 56_000,
-  map: 446_000,
+  map: 447_000,
   "adapter-maplibre": 66_000,
   sdk: 25_000,
 };
@@ -304,10 +309,11 @@ const EMPTY_STYLES_MODULE = /^\s*\/\* empty css\s*\*\/\s*$/;
 
 /**
  * Scripts the build writes with no source map: the entry points (which only
- * re-export) are found through `exports`, and rolldown's helper module sits
- * under `dist/_virtual`.
+ * re-export) are found through `exports`, rolldown's helper module sits
+ * under `dist/_virtual`, and an inlined package's modules, which are another
+ * project's built files, sit under `dist/vendor` (the build removes their maps).
  */
-const UNMAPPED_SCRIPT_FOLDER = "dist/_virtual/";
+const UNMAPPED_SCRIPT_FOLDERS = ["dist/_virtual/", `dist/${VENDOR_FOLDER}/`];
 
 /**
  * What is wrong with a source map, and the files it names. A map holds the
@@ -464,9 +470,32 @@ function sourceMapProblems({
 }
 
 /**
+ * What is wrong with the files under `dist/vendor`: each one must be a module
+ * of a package the manifest lists in `mapcairn.inline`, since these files have
+ * no source map to say what they were built from.
+ *
+ * @param {string[]} paths Paths in the tarball.
+ * @param {readonly string[]} inlined The packages the manifest lists to inline.
+ * @returns {string[]}
+ */
+function vendorProblems(paths, inlined) {
+  const folder = `dist/${VENDOR_FOLDER}/`;
+  return paths
+    .filter((file) => file.startsWith(folder))
+    .filter(
+      (file) => !inlined.some((name) => file.startsWith(`${folder}${name}/`)),
+    )
+    .map(
+      (file) =>
+        `${file}: not the module of a package listed in mapcairn.inline`,
+    );
+}
+
+/**
  * What is wrong with the files under `dist`, beyond their names: a script
- * needs a readable source map that names files in `src` (an entry point and
- * rolldown's helper module are the two exceptions), a map needs its script,
+ * needs a readable source map that names files in `src` (an entry point,
+ * rolldown's helper module and an inlined package's module are the
+ * exceptions), a map needs its script,
  * and a declaration or stylesheet must be one an export names. A file
  * a build did not make, such as a stray `dist/secret.js`, has none of these.
  *
@@ -496,7 +525,7 @@ function buildProblems({
     if (file.endsWith(".js") && !present.has(`${file}.map`)) {
       if (
         named.has(file) ||
-        file.startsWith(UNMAPPED_SCRIPT_FOLDER) ||
+        UNMAPPED_SCRIPT_FOLDERS.some((folder) => file.startsWith(folder)) ||
         isBundleFile(file, bundle)
       ) {
         continue;
@@ -835,6 +864,7 @@ export function checkPackage({
       prefix,
     }),
   );
+  problems.push(...vendorProblems(paths, inlinedPackagesOf(manifest)));
   problems.push(
     ...sizeProblems({
       paths,

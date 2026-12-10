@@ -15,7 +15,12 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { buildBundle } from "./buildBundle.mjs";
 import { hashBuildScripts } from "./buildInputs.mjs";
-import { bundleOf, NOTICES_FILE } from "./bundleSettings.mjs";
+import {
+  bundleOf,
+  inlinedPackagesOf,
+  NOTICES_FILE,
+  VENDOR_FOLDER,
+} from "./bundleSettings.mjs";
 import {
   declarationBlock,
   withDeclarationBlock,
@@ -129,16 +134,41 @@ export function hasHandWrittenStylesheet(folder, stylesheet) {
   );
 }
 
+export { inlinedPackagesOf };
+
 /**
  * Whether an import names another package or a built-in rather than a file in
  * this one. Every such import stays external, so the output never bundles a
- * dependency.
+ * dependency, except a package the manifest lists to inline (itself or one of
+ * its subpaths).
  *
  * @param {string} id The import specifier or resolved id.
+ * @param {readonly string[]} [inlined] The packages to write into the output.
  * @returns {boolean}
  */
-export function isExternal(id) {
+export function isExternal(id, inlined = []) {
+  if (inlined.some((name) => id === name || id.startsWith(`${name}/`))) {
+    return false;
+  }
   return !(id.startsWith(".") || path.isAbsolute(id) || id.startsWith("\0"));
+}
+
+/**
+ * The file a module is written to, from its chunk name (its path without the
+ * extension, below `src` or, for an inlined package, below a `node_modules`
+ * folder). vanilla-extract's plugin compiles every `*.css.js` file it meets, so
+ * a built `tokens.css.js` would be compiled a second time in a host: such a
+ * file is named `*.styles.js`.
+ *
+ * @param {string} name The chunk name.
+ * @returns {string} The path from `dist`.
+ */
+export function builtFileName(name) {
+  const folder = "node_modules/";
+  const at = name.lastIndexOf(folder);
+  const relative =
+    at === -1 ? name : `${VENDOR_FOLDER}/${name.slice(at + folder.length)}`;
+  return `${relative.replace(/\.css$/, ".styles")}.js`;
 }
 
 /**
@@ -149,8 +179,9 @@ export function isExternal(id) {
  * @param {Record<string, string>} entries Output name to source path.
  * @param {string | undefined} stylesheet The name of the one stylesheet the
  *   package ships, without its extension, or `undefined` when it has none.
+ * @param {readonly string[]} inlined The packages to write into the output.
  */
-async function buildJavaScript(folder, entries, stylesheet) {
+async function buildJavaScript(folder, entries, stylesheet, inlined) {
   const { build } = await import("vite");
   const plugins = [];
   if (stylesheet !== undefined) {
@@ -181,7 +212,7 @@ async function buildJavaScript(folder, entries, stylesheet) {
         ),
       },
       rolldownOptions: {
-        external: isExternal,
+        external: (/** @type {string} */ id) => isExternal(id, inlined),
         output: {
           // The tarball holds no source text: a map names each source by its
           // path in the package, and the `sourceRoot` set below points at the
@@ -191,15 +222,53 @@ async function buildJavaScript(folder, entries, stylesheet) {
             sourcePathOf(folder, mapPath, source),
           preserveModules: true,
           preserveModulesRoot: "src",
-          // vanilla-extract's plugin compiles every `*.css.js` file it meets, so
-          // a built `tokens.css.js` would be compiled a second time in a host.
-          entryFileNames: (chunk) =>
-            `${chunk.name.replace(/\.css$/, ".styles")}.js`,
+          entryFileNames: (chunk) => builtFileName(chunk.name),
           assetFileNames: "[name][extname]",
         },
       },
     },
   });
+}
+
+/**
+ * The text of an inlined package's module as `dist` keeps it: the bundler's
+ * comment that names the file in this machine's install tree and the link to
+ * its source map are removed, since the map is not shipped and the module is
+ * another project's built file (its licence is in the notices file).
+ *
+ * @param {string} text The module as the build wrote it.
+ * @returns {string}
+ */
+export function vendoredText(text) {
+  return `${text
+    .replace(/^\/\/ [^\n]*node_modules[^\n]*\n/gm, "")
+    .replace(/\n*\/\/# sourceMappingURL=[^\n]*\s*$/, "")
+    .trimEnd()}\n`;
+}
+
+/**
+ * Makes the modules of inlined packages under `dist/vendor` what the tarball
+ * holds: their source maps are deleted and their text goes through
+ * `vendoredText`.
+ *
+ * @param {string} dist The package's `dist` folder.
+ */
+function settleVendored(dist) {
+  const folder = path.join(dist, VENDOR_FOLDER);
+  if (!existsSync(folder)) {
+    return;
+  }
+  for (const entry of readdirSync(folder, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    const file = path.join(entry.parentPath, entry.name);
+    if (entry.name.endsWith(".map")) {
+      rmSync(file);
+    } else if (entry.isFile()) {
+      writeFileSync(file, vendoredText(readFileSync(file, "utf8")));
+    }
+  }
 }
 
 /**
@@ -414,7 +483,13 @@ export async function buildPackage(folder) {
   mkdirSync(dist, { recursive: true });
   buildIcons(folder, NOTICES_FILE);
 
-  await buildJavaScript(folder, entries, handWritten ? undefined : stylesheet);
+  await buildJavaScript(
+    folder,
+    entries,
+    handWritten ? undefined : stylesheet,
+    inlinedPackagesOf(manifest),
+  );
+  settleVendored(dist);
   setSourceRoots(dist, sourcePrefixOf(manifest));
   if (stylesheet !== undefined) {
     // A stylesheet has no types, and a project that checks side-effect imports
