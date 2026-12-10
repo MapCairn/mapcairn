@@ -13,7 +13,7 @@
     "typecheck": "pnpm --dir ../.. run build:sdk && tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/ibm-plex-sans": "^5.3.0",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
     "@mapcairn/core": "0.4.0",
     "@mapcairn/map": "0.4.0",
     "@mapcairn/theme": "0.4.0",
