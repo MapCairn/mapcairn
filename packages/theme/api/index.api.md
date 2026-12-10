@@ -26,6 +26,7 @@ export interface AccentPair {
 export type AccentResolution = {
     ok: true;
     colour: Record<ThemeName, Partial<ThemeColours>>;
+    fill: Partial<Record<ThemeName, FillColours>>;
     derived: DerivedRole[];
 } | {
     ok: false;
@@ -34,7 +35,7 @@ export type AccentResolution = {
 };
 
 // @public
-export type AccentRole = "accent" | "accentTint" | "accentContrast" | "focusRing";
+export type AccentRole = "accent" | "accentTint" | "accentContrast" | "focusRing" | "accentFill" | "selectedRow";
 
 // @public
 export type BackdropName = "white" | "black" | "lightMap" | "defaultBasemap" | "defaultDarkBasemap";
@@ -83,6 +84,12 @@ export interface DerivedRole {
 
 // @public
 export type DerivedSource = "given" | "moved" | "derived";
+
+// @beta
+export interface FillColours {
+    accentFill: string;
+    selectedRow: string;
+}
 
 // @public
 export const focusRing: {

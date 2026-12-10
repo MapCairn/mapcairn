@@ -7,6 +7,7 @@ export {
   type AccentRole,
   type DerivedRole,
   type DerivedSource,
+  type FillColours,
   resolveAccent,
 } from "./accent";
 export {

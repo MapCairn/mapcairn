@@ -7,6 +7,7 @@ import {
   type ThemeColours,
 } from "./colourReason";
 import {
+  compositeOver,
   contrastRatio,
   maxSrgbChroma,
   parseColour,
@@ -14,20 +15,51 @@ import {
   toOklch,
 } from "./contrast";
 import {
+  AA_NON_TEXT,
+  AA_TEXT,
   type ContrastBackground,
   type ContrastPair,
   contrastPairs,
   measurePair,
   type ThemeColourRole,
 } from "./contrastPairs";
-import { type ColourRoles, type ThemeName, themeValues } from "./tokenValues";
+import {
+  type ColourRoles,
+  representativeBackdrops,
+  type ThemeName,
+  themeValues,
+} from "./tokenValues";
 
-/** The roles one accent colour drives. */
+/**
+ * The roles one accent colour drives. `accentFill` and `selectedRow` are
+ * derived from the accent and its tint and are not roles a host sets.
+ */
 export type AccentRole =
   | "accent"
   | "accentTint"
   | "accentContrast"
-  | "focusRing";
+  | "focusRing"
+  | "accentFill"
+  | "selectedRow";
+
+/** The roles derived for a filled control and a selected list row. */
+type FillRole = "accentFill" | "selectedRow";
+
+/** The roles the accent's search settles; the fill pair follows from them. */
+type SearchedRole = Exclude<AccentRole, FillRole>;
+
+/**
+ * The background of a filled control and of a selected list row in one theme,
+ * which a host's accent and colours decide and a host never sets.
+ *
+ * @beta Added in 0.5.0.
+ */
+export interface FillColours {
+  /** The background of a filled control, as `#rrggbb`. */
+  accentFill: string;
+  /** The background of a selected list row, as `#rrggbb`. */
+  selectedRow: string;
+}
 
 /**
  * How a role got its value: `given` is the accent as the host wrote it,
@@ -83,7 +115,15 @@ export type AccentResolution =
       ok: true;
       /** The roles to write for each theme asked for. A role the host set is not in it. */
       colour: Record<ThemeName, Partial<ThemeColours>>;
-      /** Each role in `colour`, with how it was reached. */
+      /**
+       * The filled control and selected row for each theme asked for, worked
+       * out from `colour` over the host's own roles. Kept apart from `colour`
+       * because a host never sets them, so `colour` stays a valid override.
+       *
+       * @beta Added in 0.5.0.
+       */
+      fill: Partial<Record<ThemeName, FillColours>>;
+      /** Each role in `colour` and `fill`, with how it was reached. */
       derived: DerivedRole[];
     }
   | {
@@ -96,7 +136,7 @@ export type AccentResolution =
     };
 
 const themeNames: readonly ThemeName[] = ["light", "dark"];
-const ROLES: readonly AccentRole[] = [
+const ROLES: readonly SearchedRole[] = [
   "accent",
   "accentTint",
   "accentContrast",
@@ -165,7 +205,7 @@ function onAccent(accent: string): string {
 function deriveRoles(
   theme: ThemeName,
   accent: string,
-): Record<AccentRole, string> {
+): Record<SearchedRole, string> {
   const { chroma, hue } = toOklch(parseColour(accent));
   const tint = toOklch(parseColour(DEFAULT_ROLES[theme].accentTint));
   return {
@@ -174,6 +214,130 @@ function deriveRoles(
     accentContrast: onAccent(accent),
     focusRing: accent,
   };
+}
+
+/**
+ * Whether a filled control's background holds WCAG 2.2 AA: the text on it at
+ * 4.5:1, and the control at 3:1 against the surface and the raised surface
+ * flattened over every representative backdrop.
+ */
+function fillHolds(roles: ColourRoles, fill: string): boolean {
+  if (contrastRatio(roles.accentContrast, fill) < AA_TEXT) {
+    return false;
+  }
+  return (["surface", "surfaceRaised"] as const).every((surface) =>
+    Object.values(representativeBackdrops).every(
+      (backdrop) =>
+        contrastRatio(fill, compositeOver(roles[surface], backdrop)) >=
+        AA_NON_TEXT,
+    ),
+  );
+}
+
+/**
+ * Whether a selected row's background holds WCAG 2.2 AA: text, muted text and
+ * the accent on it at 4.5:1, and the control edge at 3:1.
+ */
+function rowHolds(roles: ColourRoles, row: string): boolean {
+  return (
+    (["text", "textMuted", "accent"] as const).every(
+      (role) => contrastRatio(roles[role], row) >= AA_TEXT,
+    ) && contrastRatio(roles.controlBoundary, row) >= AA_NON_TEXT
+  );
+}
+
+/**
+ * The selected row's starting colour in the dark theme: the SDK's own row at
+ * its lightness and chroma in the accent's hue, with the chroma capped at the
+ * accent's, as the tint is derived.
+ */
+function rowStart(accent: string): string {
+  const step = toOklch(parseColour(DEFAULT_ROLES.dark.selectedRow));
+  const { chroma, hue } = toOklch(parseColour(accent));
+  return hexAt(step.lightness, Math.min(step.chroma, chroma), hue);
+}
+
+/**
+ * The filled control's starting colour in the dark theme: the SDK's own fill
+ * step in the accent's hue. Its chroma is the step's, scaled down by how far
+ * the accent's falls short of the SDK's dark accent, so the SDK's own accent
+ * gives the SDK's own fill and a greyer accent a greyer one. A plain cap at the
+ * accent's chroma, as the row has, would grey the fill for the SDK's own pale
+ * accent too.
+ */
+function fillStart(accent: string): string {
+  const step = toOklch(parseColour(DEFAULT_ROLES.dark.accentFill));
+  const sdkAccent = toOklch(parseColour(DEFAULT_ROLES.dark.accent));
+  const { chroma, hue } = toOklch(parseColour(accent));
+  const share = Math.min(1, chroma / sdkAccent.chroma);
+  return hexAt(step.lightness, step.chroma * share, hue);
+}
+
+/**
+ * The roles the filled control and selected row are measured against in each
+ * theme: when a host writes one of them, the pair is worked out again. In
+ * light the pair is the accent and its tint; in dark the tint plays no part.
+ * Internal to the package.
+ */
+export const FILL_INPUTS: Readonly<
+  Record<ThemeName, readonly (keyof ThemeColours)[]>
+> = {
+  light: ["accent", "accentTint"],
+  dark: [
+    "accent",
+    "accentContrast",
+    "surface",
+    "surfaceRaised",
+    "text",
+    "textMuted",
+    "controlBoundary",
+  ],
+};
+
+/**
+ * The refusal when no lightness of the filled control or the selected row
+ * holds in a theme, worded the same on every path. Internal to the package.
+ */
+export function fillFailure(
+  theme: ThemeName,
+  role: FillRole,
+  accent: string,
+): AccentFailure {
+  return failure(theme, role, accent, undefined, undefined);
+}
+
+/**
+ * The background of a filled control and of a selected list row in one theme,
+ * from that theme's roles as they will be written. In light they are the
+ * accent and its tint, so a host's override of either flows through. In dark
+ * one pale accent cannot serve them, so each is the SDK's own step in the
+ * accent's hue, moved in lightness to the nearest value that holds WCAG 2.2 AA
+ * against the roles around it. When no lightness holds, the role that fails.
+ * Internal to the package: `createThemeStylesheet` and {@link resolveAccent}
+ * share it.
+ */
+export function fillRolesFor(
+  theme: ThemeName,
+  roles: ColourRoles,
+): FillColours | FillRole {
+  if (theme === "light") {
+    return {
+      accentFill: toHex(parseColour(roles.accent)),
+      selectedRow: toHex(parseColour(roles.accentTint)),
+    };
+  }
+  const accentFill = nearestHolding(fillStart(roles.accent), theme, (colour) =>
+    fillHolds(roles, colour),
+  );
+  const selectedRow = nearestHolding(rowStart(roles.accent), theme, (colour) =>
+    rowHolds(roles, colour),
+  );
+  if (accentFill === undefined) {
+    return "accentFill";
+  }
+  return selectedRow === undefined
+    ? "selectedRow"
+    : { accentFill, selectedRow };
 }
 
 /**
@@ -312,7 +476,7 @@ function resolveAccentTheme(
  * them is put right on the role that depends on the accent, so the brand
  * colour is only blamed when the rest cannot fix it.
  */
-const BLAME_ORDER: readonly AccentRole[] = [
+const BLAME_ORDER: readonly SearchedRole[] = [
   "accentContrast",
   "accentTint",
   "focusRing",
@@ -418,6 +582,49 @@ export function resolveAccent(
   explicit: Partial<Record<ThemeName, Partial<ThemeColours>>> = {},
   themes: readonly ThemeName[] = themeNames,
 ): AccentResolution {
+  const searched = resolveSearched(accent, explicit, themes);
+  if (!searched.ok) {
+    return searched;
+  }
+  const { colour, derived } = searched;
+  const fill: Partial<Record<ThemeName, FillColours>> = {};
+  const failures: AccentFailure[] = [];
+  for (const theme of themeNames.filter((name) => themes.includes(name))) {
+    const fixed = usable(explicit[theme]);
+    const roles = { ...themeValues[theme].colour, ...fixed, ...colour[theme] };
+    const result = fillRolesFor(theme, roles);
+    if (typeof result === "string") {
+      failures.push(fillFailure(theme, result, roles.accent));
+      continue;
+    }
+    fill[theme] = result;
+    for (const role of ["accentFill", "selectedRow"] as const) {
+      derived.push({ theme, role, value: result[role], source: "derived" });
+    }
+  }
+  return failures.length > 0
+    ? { ok: false, invalid: [], failures }
+    : { ok: true, colour, fill, derived };
+}
+
+/** What {@link resolveSearched} settles: the accent's roles without the fill pair. */
+type SearchedResolution =
+  | {
+      ok: true;
+      colour: Record<ThemeName, Partial<ThemeColours>>;
+      derived: DerivedRole[];
+    }
+  | Extract<AccentResolution, { ok: false }>;
+
+/**
+ * The four roles the accent drives in each theme asked for, searched and
+ * checked as {@link resolveAccent} describes, without the fill pair.
+ */
+function resolveSearched(
+  accent: unknown,
+  explicit: Partial<Record<ThemeName, Partial<ThemeColours>>>,
+  themes: readonly ThemeName[],
+): SearchedResolution {
   const read = readAccent(accent);
   if ("invalid" in read) {
     return { ok: false, invalid: read.invalid, failures: [] };
@@ -464,7 +671,8 @@ export function accentRolesFor(
   accent: string,
   explicit: Partial<ThemeColours> | undefined,
 ): Partial<ThemeColours> {
-  const resolution = resolveAccent(accent, { [theme]: explicit }, [theme]);
+  // The fill pair is not a role the check measures, so it cannot refuse here.
+  const resolution = resolveSearched(accent, { [theme]: explicit }, [theme]);
   if (resolution.ok) {
     return resolution.colour[theme];
   }
