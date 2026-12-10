@@ -38,12 +38,14 @@
     "./tokens.css": {
       "types": "./dist/tokens.css.d.ts",
       "default": "./dist/tokens.css"
-    }
+    },
+    "./tokens.json": "./tokens.json"
   },
   "files": [
     "dist",
     "!dist/.built",
-    "NOTICE"
+    "NOTICE",
+    "tokens.json"
   ],
   "sideEffects": [
     "**/*.css"
