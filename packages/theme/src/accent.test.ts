@@ -10,7 +10,7 @@ import {
 import { checkThemeContrast } from "./checkThemeContrast";
 import type { ThemeColours } from "./colourReason";
 import { maxSrgbChroma, parseColour, toHex, toOklch } from "./contrast";
-import type { ThemeName } from "./tokenValues";
+import { type ThemeName, themeValues } from "./tokenValues";
 
 const noExplicit = { light: {}, dark: {} };
 
@@ -152,22 +152,33 @@ describe.each(golden)("$name $colour", (record) => {
 });
 
 /** The role colours of one theme in a resolution, as entries. */
+/**
+ * The roles a resolution writes that a host may also set, as a `colour`
+ * override takes them: the fill pair is derived, never set.
+ */
 function colourOf(
   resolution: Extract<AccentResolution, { ok: true }>,
   theme: ThemeName,
 ): Array<[string, string]> {
-  return Object.entries(resolution.colour[theme]) as Array<[string, string]>;
+  return (
+    Object.entries(resolution.colour[theme]) as Array<[string, string]>
+  ).filter(([role]) => role !== "accentFill" && role !== "selectedRow");
 }
 
 describe("resolveAccent derived list", () => {
-  it("reports the four roles for each theme, with how each was reached", () => {
+  it("reports the four roles and the fill pair for each theme, with how each was reached", () => {
     const { derived } = accepted("#2e8b57");
     expect(derived.map(({ theme, role }) => `${theme} ${role}`).sort()).toEqual(
       ["light", "dark"]
         .flatMap((theme) =>
-          ["accent", "accentContrast", "accentTint", "focusRing"].map(
-            (role) => `${theme} ${role}`,
-          ),
+          [
+            "accent",
+            "accentContrast",
+            "accentFill",
+            "accentTint",
+            "focusRing",
+            "selectedRow",
+          ].map((role) => `${theme} ${role}`),
         )
         .sort(),
     );
@@ -485,5 +496,43 @@ describe("resolveAccent themes and explicit", () => {
     });
     expect(({} as Record<string, unknown>).accent).toBeUndefined();
     expect(Object.keys(Object.prototype)).toEqual([]);
+  });
+});
+
+describe("resolveAccent: filled controls and the selected row", () => {
+  it("aliases them to the accent and its tint in light, and derives them in dark", () => {
+    const result = resolveAccent("#6b2f8a");
+    if (!result.ok) {
+      throw new Error("expected the accent to resolve");
+    }
+    const { light, dark } = result.colour;
+    expect(light.accentFill).toBe(light.accent);
+    expect(light.selectedRow).toBe(light.accentTint);
+    expect(dark.accentFill).toMatch(/^#[0-9a-f]{6}$/);
+    expect(dark.selectedRow).toMatch(/^#[0-9a-f]{6}$/);
+    expect(dark.accentFill).not.toBe(dark.accent);
+    const derivedRoles = result.derived
+      .filter((role) => role.theme === "dark")
+      .map((role) => role.role);
+    expect(derivedRoles).toEqual(
+      expect.arrayContaining(["accentFill", "selectedRow"]),
+    );
+  });
+
+  it("keeps the SDK's own pair for the SDK's own accent", () => {
+    const result = resolveAccent(
+      toHex(parseColour(themeValues.dark.colour.accent)),
+      {},
+      ["dark"],
+    );
+    if (!result.ok) {
+      throw new Error("expected the accent to resolve");
+    }
+    // The accent is read as hex, so the pair may differ by one step a channel.
+    const got = parseColour(result.colour.dark.accentFill as string);
+    const sdk = parseColour(themeValues.dark.colour.accentFill);
+    for (const channel of ["r", "g", "b"] as const) {
+      expect(Math.abs(got[channel] - sdk[channel])).toBeLessThanOrEqual(2);
+    }
   });
 });

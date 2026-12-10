@@ -254,16 +254,19 @@ export interface ColourRoles {
   /**
    * The background of a filled control (a checked switch, a primary button).
    * The same as `accent` in light; a stronger blue than the pale `accent` in
-   * dark. A host's accent or colour override does not reach it yet; the change
-   * that moves components to it makes it follow both.
+   * dark. It is not a role a host sets: `createThemeStylesheet` and
+   * `resolveAccent` write it from a host's colours, as the host's `accent` in
+   * light and, in dark, the SDK's step in the accent's hue, moved in lightness
+   * until it holds WCAG 2.2 AA.
    *
    * @beta Added in 0.5.0.
    */
   accentFill: string;
   /**
    * The background of a selected list row. The same as `accentTint` in light;
-   * in dark, further off the surface, with text on it at 4.5:1. Follows a
-   * host's override from the same change as `accentFill`.
+   * in dark, further off the surface, with text on it at 4.5:1. Written from a
+   * host's colours as `accentFill` is: the host's `accentTint` in light, and
+   * in dark the SDK's step in the accent's hue.
    *
    * @beta Added in 0.5.0.
    */

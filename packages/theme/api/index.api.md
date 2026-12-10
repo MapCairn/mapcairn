@@ -5,6 +5,12 @@
 ```ts
 
 // @public
+export type AccentColours = Partial<ThemeColours> & {
+    accentFill?: string;
+    selectedRow?: string;
+};
+
+// @public
 export interface AccentFailure {
     message: string;
     nearest: string | undefined;
@@ -25,7 +31,7 @@ export interface AccentPair {
 // @public
 export type AccentResolution = {
     ok: true;
-    colour: Record<ThemeName, Partial<ThemeColours>>;
+    colour: Record<ThemeName, AccentColours>;
     derived: DerivedRole[];
 } | {
     ok: false;
@@ -34,7 +40,7 @@ export type AccentResolution = {
 };
 
 // @public
-export type AccentRole = "accent" | "accentTint" | "accentContrast" | "focusRing";
+export type AccentRole = "accent" | "accentTint" | "accentContrast" | "focusRing" | "accentFill" | "selectedRow";
 
 // @public
 export type BackdropName = "white" | "black" | "lightMap" | "defaultBasemap" | "defaultDarkBasemap";

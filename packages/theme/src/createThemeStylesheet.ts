@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { type AccentFailure, type DerivedRole, resolveAccent } from "./accent";
+import {
+  type AccentColours,
+  type AccentFailure,
+  type DerivedRole,
+  fillRolesFor,
+  resolveAccent,
+} from "./accent";
 import {
   type ContrastFinding,
   checkThemeContrast,
@@ -235,7 +241,7 @@ function flatten(theme: ThemeName, colour: string): string {
 
 /** What one theme writes: the colours, and the opaque surfaces for where blur is off. */
 interface ThemeColourSets {
-  colours: ColourSet;
+  colours: AccentColours;
   opaque: ColourSet;
 }
 
@@ -263,7 +269,7 @@ function checkSets(sets: Record<ThemeName, ColourSet>): ThemeContrastCheck {
   return checkThemeContrast({ colour: sets });
 }
 
-function declarationsOf(set: ColourSet): string[] {
+function declarationsOf(set: AccentColours): string[] {
   return colourRoleNames.flatMap((role) => {
     const value = (set as Partial<Record<string, string>>)[role];
     return value === undefined
@@ -527,6 +533,29 @@ export function createThemeStylesheet(
   }
 }
 
+/**
+ * The roles the accent's search settled, without the fill pair: the pair is
+ * worked out again from the roles as they will be written, the host's own
+ * included, so the two paths agree.
+ */
+function searched(colours: AccentColours | undefined): ColourSet {
+  const { accentFill: _fill, selectedRow: _row, ...rest } = colours ?? {};
+  return rest;
+}
+
+/** Why no filled control or selected row could be derived in a theme. */
+function noFill(theme: ThemeName, accent: string | undefined): AccentFailure {
+  const value = accent ?? themeValues[theme].colour.accent;
+  return {
+    theme,
+    role: "accentFill",
+    value,
+    nearest: undefined,
+    pair: undefined,
+    message: `No lightness of a filled control or a selected row in the hue of ${value} reaches WCAG 2.2 AA in the ${theme} theme.`,
+  };
+}
+
 function create(
   override: ThemeOverride,
   scope: string,
@@ -551,7 +580,7 @@ function create(
     );
   }
   for (const theme of themeNames) {
-    sets[theme] = { ...resolution?.colour[theme], ...sets[theme] };
+    sets[theme] = { ...searched(resolution?.colour[theme]), ...sets[theme] };
   }
   const themeSets = {
     light: derive("light", sets.light),
@@ -571,6 +600,28 @@ function create(
   ];
   if (!check.passes || !opaqueCheck.passes) {
     return refused(findings, [...check.invalid, ...opaqueCheck.invalid], false);
+  }
+  const fillFailures: AccentFailure[] = [];
+  for (const theme of themeNames) {
+    const { colours } = themeSets[theme];
+    if (colours.accent === undefined && colours.accentTint === undefined) {
+      continue;
+    }
+    const fills = fillRolesFor(theme, {
+      ...themeValues[theme].colour,
+      ...colours,
+    });
+    if (fills === undefined) {
+      fillFailures.push(noFill(theme, colours.accent));
+    } else {
+      themeSets[theme] = {
+        ...themeSets[theme],
+        colours: { ...colours, ...fills },
+      };
+    }
+  }
+  if (fillFailures.length > 0) {
+    return refused(findings, [], false, fillFailures);
   }
   const css = [
     ...themeNames.flatMap((theme) =>
