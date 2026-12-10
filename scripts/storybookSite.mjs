@@ -83,7 +83,7 @@ function filesUnder(folder) {
 export function inlineScriptHashes(html) {
   const hashes = [];
   for (const [, attributes, body] of html.matchAll(
-    /<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
+    /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi,
   )) {
     if (/\bsrc\s*=/i.test(attributes ?? "") || (body ?? "").trim() === "") {
       continue;

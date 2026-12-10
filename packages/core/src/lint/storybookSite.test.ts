@@ -91,6 +91,15 @@ describe("inlineScriptHashes", () => {
     ]);
   });
 
+  it("finds a script whose end tag has a space or an attribute, as a browser reads it", () => {
+    expect(inlineScriptHashes("<script>alert('hi')</script >")).toEqual([
+      "sha256-XTqNqFSUlZHAW7f/OGNYSOEzxKhjdAAGMXoid2VEbJk=",
+    ]);
+    expect(inlineScriptHashes("<script>alert('hi')</script foo>")).toHaveLength(
+      1,
+    );
+  });
+
   it("ignores empty scripts and a page with none", () => {
     expect(inlineScriptHashes("<script></script><p>hi</p>")).toEqual([]);
   });
