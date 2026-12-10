@@ -4,7 +4,12 @@ import { tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { BOTTOM_ROW_MAX_SCREEN_SHARE_CSS } from "../../chrome/bottomRowCap";
 import { roomForRestOfChrome } from "../../chrome/bottomRowCap.css";
-import { cueClearanceSelectors, moreCue } from "../../chrome/moreCue.css";
+import { CHROME_CONTAINER } from "../../chrome/commandsRoom";
+import {
+  cueClearanceSelectors,
+  MORE_CUE_ROOM,
+  moreCueInFlow,
+} from "../../chrome/moreCue.css";
 import { scrollFade } from "../../chrome/scrollFade.css";
 import { fixedCompactTarget, fixedTarget } from "../../ui/fixedTarget";
 
@@ -46,8 +51,8 @@ const footerRoom = `calc(${buttonBlockSize} + ${tokens.space.xs} * 2)`;
 /** The surface's border, a pixel above and below, which the height cap includes. */
 const surfaceBorders = "2px";
 
-/** The least the toolbar needs: one row of controls above the footer, whatever the screen. */
-const floorBlockSize = `calc(${buttonBlockSize} + ${tokens.space.xs} * 2 + ${footerRoom} + ${surfaceBorders})`;
+/** The least the toolbar needs: one row of controls and the cue under it above the footer, whatever the screen. */
+const floorBlockSize = `calc(${buttonBlockSize} + ${tokens.space.xs} * 2 + ${MORE_CUE_ROOM} + ${footerRoom} + ${surfaceBorders})`;
 
 /**
  * The toolbar's height cap: the room below the map centre, or less on a screen
@@ -128,7 +133,7 @@ export const scroller = style([
  * sit on, so the fade alone says it.
  */
 export const moreCueBelow = style([
-  moreCue,
+  moreCueInFlow,
   {
     "@media": {
       [landscape]: {
@@ -157,20 +162,57 @@ export const modesRow = style({
   gap: tokens.space.xs,
 });
 
-/** The mode switch takes the free width of its row. */
+/**
+ * The chrome width, in `em` of its text size, from which the four options sit
+ * in one row: wide enough for the longest shipped words (Afrikaans: Lyn,
+ * Oppervlakte, Sirkel and Punt, with the check mark) and the toolbar's padding
+ * and the screen inset. `text-size.spec.ts` holds every row to the same number
+ * of words in both languages, so a longer label that no longer fits shows there.
+ */
+const SWITCH_ROW_MIN_WIDTH = "20.5em";
+
+/**
+ * The chrome width, in `em`, from which the options sit two beside two: the
+ * longest columns (Lyn and Sirkel, then Oppervlakte and Punt) fit. Below it the
+ * options sit one under another.
+ */
+const SWITCH_PAIRS_MIN_WIDTH = "10.5em";
+
+/**
+ * The mode switch takes the free width of its row. Its options are one row of
+ * four where that fits, two rows of two where it does not, and a column of
+ * four below that, so no word is ever left alone on a row. The columns are as
+ * wide as their longest word and share what is left, so the widths above are
+ * what the longest words need, whatever the language.
+ */
 export const modes = style({
   flex: "1 1 auto",
-  flexWrap: "wrap",
   minWidth: 0,
+  selectors: {
+    // The element sets the role, which makes this outrank the group's own flex layout.
+    '&[role="radiogroup"]': {
+      display: "grid",
+      gridTemplateColumns: "1fr",
+    },
+  },
+  "@container": {
+    [`${CHROME_CONTAINER} (width >= ${SWITCH_PAIRS_MIN_WIDTH})`]: {
+      selectors: {
+        '&[role="radiogroup"]': { gridTemplateColumns: "repeat(2, auto)" },
+      },
+    },
+    [`${CHROME_CONTAINER} (width >= ${SWITCH_ROW_MIN_WIDTH})`]: {
+      selectors: {
+        '&[role="radiogroup"]': { gridTemplateColumns: "repeat(4, auto)" },
+      },
+    },
+  },
 });
 
-// Four options and their check mark have to fit a 320 px screen. An option
-// never shrinks below its own word, so at a large text size, or in a longer
-// language, the row wraps onto a second line instead of the words overlapping.
+// An option never shrinks below its own word.
 globalStyle(`${modes} [role="radio"]`, {
-  flex: "1 1 auto",
   minInlineSize: "min-content",
-  paddingInline: tokens.space.xs,
+  paddingInline: tokens.space.xxs,
   gap: tokens.space.xxs,
 });
 

@@ -511,11 +511,51 @@ describe("the private sheet element", () => {
       expect(half).not.toBe("0px");
     });
 
+    describe("the cue that there is more below", () => {
+      /** The content, laid out as a half-height sheet lays it out: 420 px of end padding, 388 px of it the part below the screen. */
+      async function withContent(scrollTop: number) {
+        const mounted = await mountSheet({ detent: "half" });
+        const content = screen.getByTestId("sheet-scroll");
+        content.style.paddingBottom = "420px";
+        for (const [name, value] of Object.entries({
+          scrollTop,
+          clientHeight: 788,
+          scrollHeight: 1000,
+        })) {
+          Object.defineProperty(content, name, {
+            value,
+            configurable: true,
+          });
+        }
+        content.dispatchEvent(new Event("scroll"));
+        return { ...mounted, content };
+      }
+
+      it("is drawn right after the content, hidden from assistive technology", async () => {
+        await mountSheet();
+        const cue = screen.getByTestId("sheet-more");
+        expect(cue.getAttribute("aria-hidden")).toBe("true");
+        expect(cue.previousElementSibling).toBe(
+          screen.getByTestId("sheet-scroll"),
+        );
+      });
+
+      it("says more below while the end of the content is under the screen's edge", async () => {
+        const { content } = await withContent(0);
+        expect(content.dataset.scrollMore).toBe("below");
+      });
+
+      it("says the end is in sight once the screen shows it, though the padding goes on", async () => {
+        const { content } = await withContent(300);
+        expect(content.dataset.scrollMore).toBe("above");
+      });
+    });
+
     describe("a control that takes focus below the fold", () => {
       /** A control laid out at `top`, in a scroller 600 px tall from the top, as the sheet lays it out. */
       async function withControlAt(top: number, detent: "half" | "full") {
         const mounted = await mountSheet({ detent });
-        const scroller = surface().lastElementChild as HTMLElement;
+        const scroller = screen.getByTestId("sheet-scroll");
         const control = document.createElement("button");
         scroller.append(control);
         mockRect(scroller, { left: 0, top: 0, width: 300, height: 600 });
@@ -553,7 +593,7 @@ describe("the private sheet element", () => {
 
       it("is left where it is in the side panel layout", async () => {
         const mounted = await mountSheet({ layout: "panel" });
-        const scroller = surface().lastElementChild as HTMLElement;
+        const scroller = screen.getByTestId("sheet-scroll");
         const control = document.createElement("button");
         scroller.append(control);
         mockRect(scroller, { left: 0, top: 0, width: 300, height: 600 });
@@ -638,7 +678,9 @@ describe("the private sheet element", () => {
       await set(element, { heading: "Updated" });
       expect(observers.active).toBe(1);
       await set(element, { layout: "sheet" });
-      expect(observers.active).toBe(0);
+      // The sheet layout watches its content for the cue, not the surface's edge.
+      expect(observers.isObserved(surface())).toBe(false);
+      expect(observers.active).toBe(1);
     });
 
     it("watches the new node when the surface is replaced, and lets the old one go", async () => {
@@ -684,8 +726,48 @@ describe("the private sheet element", () => {
       });
     }
 
+    it("reads the content's scroll state when the drag ends, not on every frame of it", async () => {
+      await mountSheet({ detent: "half" });
+      // The frames that placing the sheet asked for.
+      for (let round = 0; round < 3; round += 1) {
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
+      const content = screen.getByTestId("sheet-scroll");
+      let reads = 0;
+      Object.defineProperty(content, "scrollHeight", {
+        configurable: true,
+        get: () => {
+          reads += 1;
+          return 1000;
+        },
+      });
+      press(handle(), 400);
+      for (const clientY of [390, 380, 370]) {
+        fireEvent.pointerMove(handle(), { pointerId: 1, clientY });
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
+      expect(reads).toBe(0);
+      fireEvent.pointerUp(handle(), { pointerId: 1, clientY: 370 });
+      for (let round = 0; round < 3; round += 1) {
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
+      expect(reads).toBeGreaterThan(0);
+    });
+
     it("publishes its top once a frame, and a frame the sheet's leaving cancelled publishes nothing", async () => {
       const { element, calls } = await mountSheet({ detent: "half" });
+      // The frames that placing the sheet asked for.
+      for (let round = 0; round < 3; round += 1) {
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
       press(handle(), 400);
       fireEvent.pointerMove(handle(), { pointerId: 1, clientY: 360 });
       expect(frames).toHaveLength(1);

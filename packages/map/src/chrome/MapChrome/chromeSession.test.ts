@@ -543,6 +543,49 @@ describe("a chrome session and the credits popover", () => {
     expect(cssVar(chromeVars.width)).toBe("410px");
   });
 
+  it("measures again when a scroller in any slot gains or loses its cue, in the same frame", async () => {
+    resize(390, 800);
+    const slot = root.querySelector<HTMLElement>(
+      '[data-chrome="bottom-start"]',
+    );
+    if (!slot) {
+      throw new Error("No bottom-start slot");
+    }
+    const scroller = document.createElement("div");
+    slot.append(scroller);
+    await reported();
+
+    // The cue takes a row of its own, so the slot changes size under the observer's depth rule: a frame late.
+    mockRect(root, { left: 0, top: 0, width: 400, height: 800 });
+    scroller.dataset.scrollMore = "below";
+    await reported();
+    expect(cssVar(chromeVars.width)).toBe("400px");
+  });
+
+  it("measures again when the search results open or go, with no change of size", async () => {
+    resize(390, 800);
+    const slot = root.querySelector<HTMLElement>('[data-chrome="top-start"]');
+    if (!slot) {
+      throw new Error("No top-start slot");
+    }
+    const results = document.createElement("div");
+    results.setAttribute("data-chrome", "search-results");
+    results.hidden = true;
+    slot.append(results);
+    await reported();
+
+    // The results hang from the pill and take no room, so the slot keeps its size.
+    mockRect(root, { left: 0, top: 0, width: 400, height: 800 });
+    results.hidden = false;
+    await reported();
+    expect(cssVar(chromeVars.width)).toBe("400px");
+
+    mockRect(root, { left: 0, top: 0, width: 410, height: 800 });
+    results.append(document.createElement("div"));
+    await reported();
+    expect(cssVar(chromeVars.width)).toBe("410px");
+  });
+
   it("watches a bottom-end slot that comes after it is attached", async () => {
     const lateRoot = document.createElement("div");
     document.body.append(lateRoot);

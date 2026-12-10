@@ -397,9 +397,381 @@ async function stopDrawing(mapPage: MapPage): Promise<void> {
   await expect(mapPage.drawToolbar).toHaveCount(0);
 }
 
+/**
+ * Scrolls a container to its start, its middle and its end, and returns the
+ * controls the "more below" cue covers at any of them. A cue that is not
+ * showing covers nothing.
+ */
+function controlsUnderCue(
+  scroller: Locator,
+  cueTestId: string,
+): Promise<string[]> {
+  return scroller.evaluate(async (element, testId) => {
+    const cue = document.querySelector<HTMLElement>(
+      `[data-testid="${testId}"]`,
+    );
+    const failures: string[] = [];
+    if (!cue) {
+      return [`no cue ${testId}`];
+    }
+    const frames = () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+    const distance = element.scrollHeight - element.clientHeight;
+    for (const top of [0, distance / 2, distance]) {
+      element.scrollTo({ top });
+      await frames();
+      if (getComputedStyle(cue).display === "none") {
+        continue;
+      }
+      const cueBox = cue.getBoundingClientRect();
+      const scrollerBox = element.getBoundingClientRect();
+      for (const control of element.querySelectorAll<HTMLElement>(
+        "button, [role='radio']",
+      )) {
+        if (!control.checkVisibility({ visibilityProperty: true })) {
+          continue;
+        }
+        // Only the part of the control the scroller shows can be covered.
+        const box = control.getBoundingClientRect();
+        const shownTop = Math.max(box.top, scrollerBox.top);
+        const shownBottom = Math.min(box.bottom, scrollerBox.bottom);
+        const width =
+          Math.min(box.right, cueBox.right) - Math.max(box.left, cueBox.left);
+        const height =
+          Math.min(shownBottom, cueBox.bottom) - Math.max(shownTop, cueBox.top);
+        if (width > 1 && height > 1) {
+          failures.push(
+            `the cue covers ${control.getAttribute("aria-label") ?? control.textContent?.trim()} at scroll ${Math.round(top)}`,
+          );
+        }
+      }
+    }
+    element.scrollTo({ top: 0 });
+    return failures;
+  }, cueTestId);
+}
+
+/** Opens a page at a phone size, with text at 200 percent, the credits collapsed and the layout still. */
+async function openAtLargeText(
+  page: Page,
+  mapPage: MapPage,
+  viewport: { readonly width: number; readonly height: number },
+): Promise<void> {
+  await page.setViewportSize(viewport);
+  await scriptSearch(page);
+  await mapPage.goto();
+  await setTextSize(page, 200);
+  await collapseCredits(mapPage);
+}
+
+/** The words of the shape switch's options, grouped by the row they sit on. */
+async function shapeSwitchRows(mapPage: MapPage): Promise<string[][]> {
+  const options = await mapPage.page
+    .getByTestId("draw-mode")
+    .locator('[role="radio"]')
+    .evaluateAll((radios) =>
+      radios.map((radio) => ({
+        name: radio.textContent?.trim() ?? "",
+        top: Math.round(radio.getBoundingClientRect().top),
+      })),
+    );
+  const rows = new Map<number, string[]>();
+  for (const { name, top } of options) {
+    rows.set(top, [...(rows.get(top) ?? []), name]);
+  }
+  return [...rows.values()];
+}
+
 for (const language of [null, "af"] as const) {
   test.describe(`text size, ${language ?? "English"}`, () => {
     test.use({ language });
+
+    test("the bar's buttons are all reachable and its cue covers none at 200 percent on 320 by 568", async ({
+      page,
+      mapPage,
+    }) => {
+      await openAtLargeText(page, mapPage, { width: 320, height: 568 });
+      await waitForStableLayout(page);
+      const scroller = page.getByTestId("tool-bar-scroll");
+      expect(await unreachableButtons(scroller, "tool-bar-scroll")).toEqual([]);
+      expect(await controlsUnderCue(scroller, "tool-bar-more")).toEqual([]);
+    });
+
+    for (const percent of [100, 200]) {
+      test(`no bar label is wider than its button at ${percent} percent on 320 by 568`, async ({
+        page,
+        mapPage,
+      }) => {
+        await page.setViewportSize({ width: 320, height: 568 });
+        await scriptSearch(page);
+        await mapPage.goto();
+        await setTextSize(page, percent);
+        await collapseCredits(mapPage);
+        await waitForStableLayout(page);
+        const tooWide = await page
+          .getByTestId("tool-bar-scroll")
+          .locator("button")
+          .evaluateAll((buttons) =>
+            buttons.flatMap((button) => {
+              const label = button.querySelector("span:last-child");
+              const room = button.getBoundingClientRect().width;
+              const need = label?.scrollWidth ?? 0;
+              return need > room
+                ? [`${label?.textContent}: needs ${need}, has ${room}`]
+                : [];
+            }),
+          );
+        expect(tooWide).toEqual([]);
+      });
+    }
+
+    test("every control of the Layers sheet can be scrolled into the screen, and none is cut at its sides, at 200 percent on 320 by 568", async ({
+      page,
+      mapPage,
+    }) => {
+      await openAtLargeText(page, mapPage, { width: 320, height: 568 });
+      await mapPage.openLayers();
+      // At the half detent only a strip of the content shows, so the controls are reached at the full one.
+      await mapPage.sheetHandle.click();
+      await expect(mapPage.sheet).toHaveAttribute("data-detent", "full");
+      await waitForStableLayout(page);
+      const failures = await page
+        .getByTestId("sheet-scroll")
+        .evaluate((content) => {
+          const surface = content.closest<HTMLElement>("[data-chrome='sheet']");
+          const side = surface?.getBoundingClientRect();
+          const found: string[] = [];
+          for (const button of content.querySelectorAll<HTMLElement>(
+            "button",
+          )) {
+            if (!button.checkVisibility({ visibilityProperty: true })) {
+              continue;
+            }
+            // Scroll the control to the top of the content, as far as the content goes.
+            const top = content.getBoundingClientRect().top;
+            content.scrollTop += button.getBoundingClientRect().top - top;
+            const box = button.getBoundingClientRect();
+            const label =
+              button.getAttribute("aria-label") ?? button.textContent?.trim();
+            if (box.top < top - 1 || box.bottom > innerHeight + 1) {
+              found.push(
+                `${label} cannot be scrolled into the screen (${Math.round(box.top)}-${Math.round(box.bottom)})`,
+              );
+            }
+            if (
+              side &&
+              (box.left < side.left - 1 || box.right > side.right + 1)
+            ) {
+              found.push(`${label} is cut at the side of the sheet`);
+            }
+          }
+          return found;
+        });
+      expect(failures).toEqual([]);
+    });
+
+    test("the credits popup shows its full text inside the screen at 200 percent on 320 by 568", async ({
+      page,
+      mapPage,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await scriptSearch(page);
+      await mapPage.goto();
+      await setTextSize(page, 200);
+      const popover = page.locator('[data-chrome="attribution-popover"]');
+      await expect(popover).toBeVisible();
+      const overflow = await popover.evaluate((element) => {
+        const clip = element.getBoundingClientRect();
+        const clipped = [...element.querySelectorAll<HTMLElement>("*")]
+          .filter(
+            (child) => child.getBoundingClientRect().right > clip.right + 1,
+          )
+          .map((child) => child.textContent?.trim());
+        return {
+          clipped,
+          scrolls: element.scrollWidth > element.clientWidth + 1,
+          right: Math.round(clip.right),
+          screen: innerWidth,
+        };
+      });
+      expect(overflow.clipped).toEqual([]);
+      expect(overflow.scrolls).toBe(false);
+      expect(overflow.right).toBeLessThanOrEqual(overflow.screen);
+    });
+
+    for (const detent of ["half", "full"] as const) {
+      test(`the last control of the Settings sheet takes focus clear of the sheet's cue at the ${detent} detent, at 200 percent on 390 by 844`, async ({
+        page,
+        mapPage,
+      }) => {
+        await openAtLargeText(page, mapPage, { width: 390, height: 844 });
+        await mapPage.openSettings();
+        if (detent === "full") {
+          await mapPage.sheetHandle.click();
+          await expect(mapPage.sheet).toHaveAttribute("data-detent", "full");
+        }
+        const controlCount = await page
+          .getByTestId("sheet-scroll")
+          .evaluate((scroller) => {
+            const controls = [
+              ...scroller.querySelectorAll<HTMLElement>(
+                "button, select, input, a[href]",
+              ),
+            ].filter((shown) => shown.getClientRects().length > 0);
+            controls[controls.length - 1]?.setAttribute(
+              "data-last-control",
+              "",
+            );
+            return controls.length;
+          });
+        expect(controlCount).toBeGreaterThan(0);
+        // By keyboard: the sheet brings a control into sight only for focus a keyboard moved.
+        await page.getByTestId("sheet-title").focus();
+        for (let tab = 0; tab < controlCount; tab += 1) {
+          await page.keyboard.press("Tab");
+          if (await page.locator("[data-last-control]:focus").count()) {
+            break;
+          }
+        }
+        await expect(page.locator("[data-last-control]")).toBeFocused();
+        await waitForStableLayout(page);
+        const gap = await page.evaluate(() => {
+          const control = document.querySelector("[data-last-control]");
+          const cue = document.querySelector('[data-testid="sheet-more"]');
+          if (!control || !cue) {
+            return null;
+          }
+          const shown = getComputedStyle(cue).display !== "none";
+          return shown
+            ? cue.getBoundingClientRect().top -
+                control.getBoundingClientRect().bottom
+            : Number.POSITIVE_INFINITY;
+        });
+        expect(gap).not.toBeNull();
+        expect(gap).toBeGreaterThanOrEqual(0);
+      });
+    }
+
+    test("the bar's cue in the panel layout is gone at the end without the scroller changing height, at 200 percent on 844 by 390", async ({
+      page,
+      mapPage,
+    }) => {
+      await openAtLargeText(page, mapPage, { width: 844, height: 390 });
+      await waitForStableLayout(page);
+      const scroller = page.getByTestId("tool-bar-scroll");
+      await expect(scroller).toHaveAttribute("data-scroll-more", "below");
+      const before = await scroller.evaluate((element) => element.clientHeight);
+      await scroller.evaluate((element) => {
+        element.scrollTo({ top: element.scrollHeight });
+      });
+      await expect(scroller).toHaveAttribute("data-scroll-more", "above");
+      await expect(page.getByTestId("tool-bar-more")).toBeHidden();
+      expect(await scroller.evaluate((element) => element.clientHeight)).toBe(
+        before,
+      );
+    });
+
+    test("the draw toolbar stays inside the screen and scrolls nothing sideways at 200 percent on 768 by 1024", async ({
+      page,
+      mapPage,
+    }) => {
+      await openAtLargeText(page, mapPage, { width: 768, height: 1024 });
+      await mapPage.startDrawing();
+      await waitForStableLayout(page);
+      const fit = await mapPage.drawToolbar.evaluate((toolbar) => {
+        const box = toolbar.getBoundingClientRect();
+        return {
+          insideChrome: box.left >= 0 && box.right <= innerWidth,
+          sideways: toolbar.scrollWidth > toolbar.clientWidth + 1,
+        };
+      });
+      expect(fit).toEqual({ insideChrome: true, sideways: false });
+    });
+
+    for (const { width, height, dark } of [
+      { width: 320, height: 568, dark: true },
+      { width: 390, height: 844, dark: false },
+    ]) {
+      test(`the shape switch leaves no word alone on a row, and its cue covers no control, at 200 percent on ${width} by ${height}`, async ({
+        page,
+        mapPage,
+      }) => {
+        await page.emulateMedia({ colorScheme: dark ? "dark" : "light" });
+        await openAtLargeText(page, mapPage, { width, height });
+        await mapPage.startDrawing();
+        await waitForStableLayout(page);
+        const rows = await shapeSwitchRows(mapPage);
+        // One row of four, two of two or a column: every row holds as many words as the first.
+        expect(
+          rows.every((row) => row.length === rows[0]?.length),
+          JSON.stringify(rows),
+        ).toBe(true);
+        expect(
+          await controlsUnderCue(
+            page.getByTestId("draw-toolbar-scroll"),
+            "draw-toolbar-more",
+          ),
+        ).toEqual([]);
+      });
+    }
+
+    for (const open of ["openSettings", "openLayers"] as const) {
+      test(`a half-height sheet says there is more below, until the end is reached (${open}) at 200 percent on 390 by 844`, async ({
+        page,
+        mapPage,
+      }) => {
+        await openAtLargeText(page, mapPage, { width: 390, height: 844 });
+        await mapPage[open]();
+        await waitForStableLayout(page);
+        await expect(mapPage.sheet).toHaveAttribute("data-detent", "half");
+        const content = page.getByTestId("sheet-scroll");
+        const cue = page.getByTestId("sheet-more");
+        await expect(content).toHaveAttribute("data-scroll-more", "below");
+        await expect(cue).toBeVisible();
+        const box = await cue.boundingBox();
+        expect(box && box.y + box.height).toBeLessThanOrEqual(844);
+        await content.evaluate((element) => {
+          element.scrollTo({ top: element.scrollHeight });
+        });
+        await expect(content).toHaveAttribute("data-scroll-more", "above");
+        await expect(cue).toBeHidden();
+      });
+    }
+
+    test("the command palette says there are more rows below, until the end is reached, at 200 percent on 390 by 844", async ({
+      page,
+      mapPage,
+    }) => {
+      await openAtLargeText(page, mapPage, { width: 390, height: 844 });
+      await mapPage.commandsButton.click();
+      const list = page.getByTestId("palette-list");
+      const cue = page.getByTestId("palette-more");
+      await expect(list).toHaveAttribute("data-scroll-more", "below");
+      await expect(cue).toBeVisible();
+      await list.evaluate((element) => {
+        element.scrollTo({ top: element.scrollHeight });
+      });
+      await expect(list).toHaveAttribute("data-scroll-more", "above");
+      await expect(cue).toBeHidden();
+    });
+
+    test("Locate me keeps its place when the search results open at 390 by 844", async ({
+      page,
+      mapPage,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await scriptSearch(page);
+      await mapPage.goto();
+      await collapseCredits(mapPage);
+      const before = await mapPage.locateButton.boundingBox();
+      await mapPage.search("cape");
+      await expect(mapPage.searchOptions.first()).toBeVisible();
+      await waitForStableLayout(page);
+      const after = await mapPage.locateButton.boundingBox();
+      expect(after?.y).toBeCloseTo(before?.y ?? -1, 0);
+    });
 
     for (const viewport of VIEWPORTS) {
       test(

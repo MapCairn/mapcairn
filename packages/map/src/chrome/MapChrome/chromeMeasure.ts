@@ -155,6 +155,33 @@ function box(slots: ReadonlyMap<SlotName, HTMLElement>, name: SlotName) {
 }
 
 /**
+ * How far down the search slot reaches, from the top of the chrome: the bottom
+ * of its box, or of the search results where they hang from the pill and take no
+ * room (the sheet layout), whichever is lower.
+ */
+function searchReach(
+  root: HTMLElement,
+  slots: ReadonlyMap<SlotName, HTMLElement>,
+  topStart: SlotBox | null,
+): number {
+  const slotBottom = topStart
+    ? topStart.top + topStart.height
+    : CHROME_INSET_PX;
+  const results = slots
+    .get("top-start")
+    ?.querySelector<HTMLElement>(
+      '[data-chrome="search-results"]:not([hidden])',
+    );
+  if (!results) {
+    return slotBottom;
+  }
+  return Math.max(
+    slotBottom,
+    results.getBoundingClientRect().bottom - root.getBoundingClientRect().top,
+  );
+}
+
+/**
  * Layout box of a slot that rests on the bottom edge, with its height as laid
  * out rather than rounded to a pixel (`offsetHeight` rounds it, and a slot's
  * top and bottom round on their own). The slot's bottom edge is the rounded
@@ -309,6 +336,7 @@ export function measure(
 ): Measurements {
   const { width, height } = root.getBoundingClientRect();
   const topStart = box(slots, "top-start");
+  const reach = searchReach(root, slots, topStart);
   const barTaken = barTakes(root, box(slots, "bar"));
   const endStack = box(slots, "end-stack");
   const bottomStart = bottomBox(slots, "bottom-start");
@@ -347,11 +375,8 @@ export function measure(
   return {
     width,
     height,
-    searchBottom: topStart ? topStart.top + topStart.height : CHROME_INSET_PX,
-    topStartBottom: Math.max(
-      topStart ? topStart.top + topStart.height : CHROME_INSET_PX,
-      barTaken.clearedTo,
-    ),
+    searchBottom: reach,
+    topStartBottom: Math.max(reach, barTaken.clearedTo),
     endStackTop: endStack?.top ?? CHROME_INSET_PX,
     endStackBottom: endStack ? endStack.top + endStack.height : CHROME_INSET_PX,
     endStackWidth: endStack?.width ?? 0,
