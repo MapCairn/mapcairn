@@ -41,7 +41,8 @@ export type LayerKeyLayout = "wrap" | "stacked";
  * A layer's key as a Lit template: one row for
  * each colour, shape or class its style draws, with the same glyph the map
  * uses and the words for it, side by side where they fit or one to a line
- * (`layout`). The list holds only its rows, so no text sits between them.
+ * (`layout`). A row with no colour (imagery whose provider draws the colours)
+ * has its words and no glyph. The list holds only its rows, so no text sits between them.
  * Nothing is drawn for a layer whose definition has no key.
  */
 export function layerKeyTemplate({
@@ -57,6 +58,14 @@ export function layerKeyTemplate({
   const stacked = layout === "stacked";
   return html`<ul class=${stacked ? legendStacked : legend} aria-label=${label} data-testid=${testId}>${entries.map(
     (entry, index) =>
-      html`<li class=${stacked ? legendEntryStacked : legendEntry}>${glyphTemplate(legendGlyphSpec(entry), `${patternPrefix}-${index}`)}<span class=${legendLabel}>${entry.label}</span></li>`,
+      html`<li class=${stacked ? legendEntryStacked : legendEntry}>${entryGlyph(entry, `${patternPrefix}-${index}`)}<span class=${legendLabel}>${entry.label}</span></li>`,
   )}</ul>`;
+}
+
+function entryGlyph(
+  entry: LegendEntry,
+  patternId: string,
+): TemplateResult | typeof nothing {
+  const spec = legendGlyphSpec(entry);
+  return spec === null ? nothing : glyphTemplate(spec, patternId);
 }

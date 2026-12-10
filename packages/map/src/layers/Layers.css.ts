@@ -293,6 +293,11 @@ export const legendEntryStacked = style({
 
 globalStyle(`${legendEntryStacked} > svg`, { justifySelf: "center" });
 
+/** A words-only row has no glyph, so its words use the whole row. */
+globalStyle(`${legendEntryStacked} > ${legendLabel}:only-child`, {
+  gridColumn: "1 / -1",
+});
+
 /** The hazard note, with its icon. */
 export const disclaimer = style({
   display: "flex",

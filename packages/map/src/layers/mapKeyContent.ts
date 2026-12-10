@@ -3,10 +3,10 @@
 import {
   DEFAULT_MARKER_RADIUS,
   formatMessage,
-  type LegendEntry,
   type MessageCatalogue,
 } from "@mapcairn/core";
 import type { DataLayerState } from "./dataLayers";
+import { type GlyphSpec, legendGlyphSpec } from "./glyphSpec";
 import { type MapKeyBlock, mapKeyBlocks } from "./mapKeyBlocks";
 
 /** How many layers' glyphs the minimised chip shows; the count says the rest. */
@@ -38,8 +38,11 @@ export interface MapKeyContent {
   readonly scrollingLabel: string;
   /** One block for each layer that is on and has a key. Never empty. */
   readonly blocks: readonly MapKeyBlockContent[];
-  /** The first row of each of the first blocks, for the minimised chip. */
-  readonly strip: readonly LegendEntry[];
+  /**
+   * The first row of each of the first blocks, for the minimised chip. A block
+   * whose first row is words only has no glyph, so it adds none.
+   */
+  readonly strip: readonly GlyphSpec[];
 }
 
 function blockContent(
@@ -80,9 +83,12 @@ export function mapKeyContent(
     chipText: catalogue.plural("layers.key.chip", { count }),
     scrollingLabel: catalogue.t("layers.key.scrolling", {}),
     blocks: blocks.map((block) => blockContent(block, catalogue)),
-    strip: blocks.slice(0, MAP_KEY_STRIP_LIMIT).map(({ entries: [first] }) => ({
-      ...first,
-      radius: Math.min(first.radius, DEFAULT_MARKER_RADIUS),
-    })),
+    strip: blocks
+      .slice(0, MAP_KEY_STRIP_LIMIT)
+      .flatMap(({ entries: [first] }) => {
+        const radius = Math.min(first.radius, DEFAULT_MARKER_RADIUS);
+        const glyph = legendGlyphSpec({ ...first, radius });
+        return glyph === null ? [] : [glyph];
+      }),
   };
 }

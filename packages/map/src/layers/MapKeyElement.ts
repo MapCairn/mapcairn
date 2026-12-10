@@ -13,7 +13,6 @@ import { iconTemplate } from "../ui/Icon/iconTemplate";
 import { surface } from "../ui/Surface/Surface.css";
 import { visuallyHidden } from "../ui/VisuallyHidden/VisuallyHidden.css";
 import { hatchPrefix } from "./glyphGeometry";
-import { legendGlyphSpec } from "./glyphSpec";
 import { glyphTemplate } from "./glyphTemplate";
 import { layerKeyTemplate } from "./layerKeyTemplate";
 import * as styles from "./MapKey.css";
@@ -166,8 +165,7 @@ export class MapKeyElement extends PrivateElement {
   // The button's text is its visible label, so no space may come between its parts.
   #chip(content: MapKeyContent, prefix: string): unknown {
     return html`<span class=${styles.strip} aria-hidden="true">${content.strip.map(
-      (entry, index) =>
-        glyphTemplate(legendGlyphSpec(entry), `${prefix}-strip-${index}`),
+      (spec, index) => glyphTemplate(spec, `${prefix}-strip-${index}`),
     )}</span><span class=${styles.chipText}>${content.chipText}</span>`;
   }
 

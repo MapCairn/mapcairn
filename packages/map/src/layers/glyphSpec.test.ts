@@ -146,6 +146,12 @@ describe("legendGlyphSpec", () => {
     });
   });
 
+  it("draws nothing for a words-only entry", () => {
+    const { colour: _colour, ...wordsOnly } = base;
+
+    expect(legendGlyphSpec({ ...wordsOnly, swatch: "none" })).toBeNull();
+  });
+
   it("draws a density or marker swatch as a marker, whatever else the entry carries", () => {
     for (const swatch of ["density", "marker"] as const) {
       expect(
