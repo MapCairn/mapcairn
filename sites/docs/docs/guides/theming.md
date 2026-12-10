@@ -41,13 +41,13 @@ export function failingBrandPairs(): string[] {
 }
 ```
 
-`check.passes` is the overall result and `check.invalid` lists values the checker could not read. The check measures what `createThemeStylesheet` would write: an `accent` that fails in one theme is moved to the nearest lightness that passes before it is measured, and the stylesheet's `derived` list says which values were `given`, `moved` or `derived`. A colour you set under `colour` is never moved.
+`check.passes` is the overall result and `check.invalid` lists values the checker could not read. The check measures what `createThemeStylesheet` would write: an `accent` that fails in one theme is moved to the nearest lightness that passes before it is measured, and the stylesheet's `derived` list says which values were `given`, `moved` or `derived`. A colour you set under `colour` is never moved. The backgrounds of a filled control and a selected row (`accentFill`, `selectedRow`) are not roles you set: the stylesheet writes them from your colours, as your accent and tint in light and as a stronger fill and a deeper row in your accent's hue in dark, lists them in `derived`, and refuses a theme where no such pair reaches AA. The colours the map tools draw (selection, the route, drawn shapes, the measure ink) are fixed and do not follow your accent.
 
 ## Generate the stylesheet
 
 `createThemeStylesheet(override, { scope })` returns the CSS, or a refusal that holds no CSS and lists the findings, so the SDK keeps its own colours. The scope is `:root`, an `#id` or a `.class`. Use `:root` to theme the whole page, or a class of your own to theme one map. The stylesheet is plain CSS, so it passes `style-src 'self'` when you serve it as a file ([Content Security Policy](content-security-policy.md)).
 
-Run the function when you build the site, not in the visitor's browser, and generate the file again when you upgrade the SDK, because the custom property names it writes belong to the installed version.
+Run the function when you build the site, not in the visitor's browser, and generate the file again when you upgrade the SDK, because the custom property names it writes belong to the installed version and a newer version may write more roles (0.5.0 adds `accentFill` and `selectedRow`).
 
 ### With a bundler
 

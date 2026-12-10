@@ -268,7 +268,7 @@ const drawnWithHalo: Readonly<Record<string, keyof ColourRoles>> = {
  * any stack of its translucent parks). The values are the fill colours of the
  * basemaps' style documents; the full list, over every area of every basemap
  * the SDK defines, is beside the workbench
- * (`packages/map/stories/foundations/identityProposal.ts`), which this package
+ * (`packages/map/stories/foundations/basemapAreas.ts`), which this package
  * cannot import.
  */
 const hardMapAreas = {

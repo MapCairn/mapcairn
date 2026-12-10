@@ -6,11 +6,16 @@ import {
   tokenValues,
 } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
+import * as overlays from "../../src/host/overlays/overlays.css";
+import * as layers from "../../src/layers/Layers.css";
+import * as directions from "../../src/tools/Directions/Directions.css";
+import { button } from "../../src/ui/Button/Button.css";
+import { row as listRow } from "../../src/ui/ListRow/ListRow.css";
+import { basemapAreas } from "./basemapAreas";
 import { contrastRows } from "./colour";
 import * as foundations from "./Foundations.stories";
 import { ICON_NAMES, iconName } from "./icons";
 import { identityPage } from "./identity";
-import { basemapAreas } from "./identityProposal";
 
 /** The stories' names, in the order the sidebar lists them. */
 const STORY_NAMES = Object.keys(foundations).filter((key) => key !== "default");
@@ -92,9 +97,10 @@ describe("the colour contrast table", () => {
   });
 });
 
-describe("the identity proposal", () => {
-  it("keeps to the tiles and samples, with no table of roles and no reading list", () => {
+describe("the identity page", () => {
+  it("is titled Identity and keeps to the tiles and samples, with no table of roles", () => {
     const page = identityPage();
+    expect(page.querySelector("h1")?.textContent).toBe("Identity");
     expect(page.querySelector("table")).toBeNull();
     const headings = [...page.querySelectorAll("h2")].map(
       (heading) => heading.textContent,
@@ -120,7 +126,35 @@ describe("the identity proposal", () => {
     }
   });
 
-  it("draws a selected feature crossing a route, a selected route and a hovered area in each theme", () => {
+  it("draws each tile with the tools' own classes: the drawn shape, the crosshair, the selection and the stops", () => {
+    const tile = identityPage().querySelector(
+      '[data-theme="light"] ul:not([data-scene]) svg',
+    );
+    const classes = new Set(
+      [...(tile?.querySelectorAll("[class]") ?? [])].map((element) =>
+        element.getAttribute("class"),
+      ),
+    );
+    for (const name of [
+      overlays.drawFill,
+      overlays.drawLine,
+      overlays.drawVertex,
+      overlays.drawVertexSelected,
+      overlays.crosshairLine,
+      layers.highlightArea,
+      layers.highlightBadge,
+      directions.stopDisc,
+      directions.stopLetter,
+    ]) {
+      expect(classes).toContain(name);
+    }
+  });
+
+  it("draws no distance label, because the map draws none", () => {
+    expect(identityPage().textContent).not.toMatch(/\d\s?km/);
+  });
+
+  it("draws a selected area across a route, a selected route and the open card's outline in each theme", () => {
     const page = identityPage();
     for (const theme of ["light", "dark"]) {
       const captions = [
@@ -132,19 +166,24 @@ describe("the identity proposal", () => {
       for (const caption of captions) {
         expect(caption).toMatch(/selected area across a route/);
         expect(caption).toMatch(/selected route/);
-        expect(caption).toMatch(/hovered area/);
+        expect(caption).toMatch(/open card/);
+        expect(caption).not.toMatch(/hover/);
       }
     }
   });
 
-  it("marks the proposed selected row with a check as well as its tint", () => {
+  it("shows the chrome's accent roles with the components' own classes, the selected row with its check", () => {
     const page = identityPage();
     for (const theme of ["light", "dark"]) {
-      const row = page.querySelector(
-        `[data-theme="${theme}"] [data-sample-row="proposed"]`,
-      );
-      expect(row).not.toBeNull();
-      expect(row?.querySelector("[data-check]")).not.toBeNull();
+      const band = page.querySelector(`[data-theme="${theme}"]`);
+      expect(
+        band?.querySelector(
+          `.${button({ variant: "primary" }).split(" ").join(".")}`,
+        ),
+      ).not.toBeNull();
+      const row = band?.querySelector('[data-sample-row="selected"]');
+      expect(row?.getAttribute("class")).toBe(listRow({ selected: true }));
+      expect(row?.querySelector("svg")).not.toBeNull();
     }
   });
 
@@ -154,27 +193,7 @@ describe("the identity proposal", () => {
     );
     expect(link?.textContent?.length).toBeGreaterThan(0);
   });
-
-  it("draws the measure ink of the theme each band carries", () => {
-    const page = identityPage();
-    for (const theme of ["light", "dark"] as const) {
-      const label = page.querySelector(
-        `[data-theme="${theme}"] svg rect[rx]`,
-      ) as SVGElement | null;
-      expect(label?.style.fill).not.toBe("");
-      expect(label?.style.fill).toBe(
-        identityInkStyle(tokenValues.themeValues[theme].colour.mapMeasureLine),
-      );
-    }
-  });
 });
-
-/** A colour as the DOM reads it back after it is set on a style. */
-function identityInkStyle(colour: string): string {
-  const probe = document.createElement("span");
-  probe.style.fill = colour;
-  return probe.style.fill;
-}
 
 describe("the icon names", () => {
   it("turns an export name into the Phosphor name", () => {

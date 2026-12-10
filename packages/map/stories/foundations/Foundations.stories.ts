@@ -37,4 +37,4 @@ export const Typography = foundation("Typography", typographyPage);
 export const Layers = foundation("Layers", layersPage);
 export const Icons = foundation("Icons", iconsPage);
 export const Motion = foundation("Motion", motionPage);
-export const IdentityProposal = foundation("Identity (proposal)", identityPage);
+export const Identity = foundation("Identity", identityPage);

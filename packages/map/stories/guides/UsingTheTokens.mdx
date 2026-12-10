@@ -10,7 +10,7 @@ This page says how styles use the design tokens. Components use tokens and never
 
 - Write styles in vanilla-extract beside the component, and read every value from the token contract. Do not write a hex colour, a pixel size or a number of milliseconds.
 - Text sizes are in `rem`, so the browser's text size and the 200 percent promise carry through.
-- The chrome has one accent. Colours beyond it come only from the documented sets: the map identity roles, the data palette and the syntax palette. Do not add another palette.
+- The chrome has one brand accent; its fill and selected-row roles come from it. Colours beyond it come only from the documented sets: the map identity roles, the data palette and the syntax palette. Do not add another palette.
 - Use a named layer (`zLayer`) and never a bare `z-index`.
 - Icons come from the `Icon` component, never a copied picture.
 - Use `tabular-nums` for figures.
@@ -25,6 +25,6 @@ The Foundations pages draw the real token objects, so they cannot drift from the
 - [Layers](?path=/story/foundations--layers)
 - [Icons](?path=/story/foundations--icons)
 - [Motion](?path=/story/foundations--motion)
-- [Identity (proposal)](?path=/story/foundations--identity-proposal), the map identity roles over every basemap
+- [Identity](?path=/story/foundations--identity), what each map tool draws over every basemap, and the chrome's accent roles
 
 `pnpm run lint` fails on a colour literal, an off-scale radius, spacing or font size, a raw `z-index` and a literal motion duration. [DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md) is the source of truth for the tokens and for what the lint checks.

@@ -70,15 +70,21 @@ export const PAIRS: readonly PairSpec[] = [
     use: "Text",
   },
   {
+    label: "Text on selected row",
+    foreground: "text",
+    background: "selectedRow",
+    use: "Text",
+  },
+  {
     label: "Error text on error tint",
     foreground: "danger",
     background: "dangerTint",
     use: "Text",
   },
   {
-    label: "Text on accent",
+    label: "Text on a filled control",
     foreground: "accentContrast",
-    background: "accent",
+    background: "accentFill",
     use: "Text",
   },
   {
@@ -249,9 +255,9 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-button dt-button--primary",
     text: "Directions",
     uses: [
-      use("background", "color.accent"),
+      use("background", "color.accentFill"),
       use("color", "color.accentContrast"),
-      use("border-color", "color.accent"),
+      use("border-color", "color.accentFill"),
       use("border-radius", "radius.control"),
       use("min-height", "size.control"),
       use("padding-inline", "space.md"),

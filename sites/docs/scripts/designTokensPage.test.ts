@@ -102,8 +102,9 @@ describe("contrastRows, against ratios known independently of the maths", () => 
       "Accent on surface",
       "Error text on surface",
       "Text on selected tint",
+      "Text on selected row",
       "Error text on error tint",
-      "Text on accent",
+      "Text on a filled control",
       "Text on page",
       "Muted text on page",
       "Control edge on surface",
@@ -331,7 +332,7 @@ describe("buildDesignTokensCss", () => {
   it("writes each specimen's declarations from the same data the page lists", () => {
     expect(css).toMatch(
       new RegExp(
-        `\\.dt-button--primary \\{[^}]*background: ${tokens.color.accent.replace(/[\\()]/g, "\\$&")};`,
+        `\\.dt-button--primary \\{[^}]*background: ${tokens.color.accentFill.replace(/[\\()]/g, "\\$&")};`,
       ),
     );
     expect(css).toContain(`outline: ${focusRing.outline};`);
