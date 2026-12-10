@@ -78,10 +78,10 @@ function sizeOf(scroller: Locator) {
 }
 
 /**
- * The cue of a scroller sits on its bottom edge, centred across it, takes no
- * room, and lets a tap through to what is under it.
+ * The cue of a scroller sits in a row of its own under it, centred across its
+ * surface, so it covers no control, and lets a tap through.
  */
-async function expectCueOn(
+async function expectCueUnder(
   cue: Locator,
   scroller: Locator,
   centredIn: Locator,
@@ -96,38 +96,24 @@ async function expectCueOn(
     "the cue is centred across its surface",
   ).toBeCloseTo(centreBox.x + centreBox.width / 2, 0);
   expect(
-    scrollerBox.y + scrollerBox.height - (cueBox.y + cueBox.height),
-    "the cue sits just above the scroller's bottom edge",
+    cueBox.y - (scrollerBox.y + scrollerBox.height),
+    "the cue sits just under the scroller's bottom edge, in a row of its own",
   ).toBeCloseTo(CUE_INSET_PX, 0);
 
-  const shown = await sizeOf(scroller);
-  await cue.evaluate((element) => {
-    element.style.display = "none";
+  const through = await cue.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(
+      rect.x + rect.width / 2,
+      rect.y + rect.height / 2,
+    );
+    return {
+      isCue: hit === element,
+      onControl: hit?.closest("button") != null,
+    };
   });
-  const hidden = await sizeOf(scroller);
-  await cue.evaluate((element) => {
-    element.style.display = "";
-  });
-  expect(shown, "the cue takes no room from the scroller").toEqual(hidden);
-
-  const through = await cue.evaluate(
-    (element, scrollerId) => {
-      const rect = element.getBoundingClientRect();
-      const hit = document.elementFromPoint(
-        rect.x + rect.width / 2,
-        rect.y + rect.height / 2,
-      );
-      const scrolling = document.querySelector(`[data-testid="${scrollerId}"]`);
-      return {
-        isCue: hit === element,
-        inScroller: hit !== null && scrolling?.contains(hit) === true,
-      };
-    },
-    await scroller.getAttribute("data-testid"),
-  );
-  expect(through, "a tap on the cue reaches what is under it").toEqual({
+  expect(through, "a tap on the cue reaches no control").toEqual({
     isCue: false,
-    inScroller: true,
+    onControl: false,
   });
 }
 
@@ -198,7 +184,7 @@ for (const language of [null, "af"] as const) {
       );
       await expect(mapPage.commandsButton).not.toBeInViewport({ ratio: 0.5 });
       await expect(cue, "a cue says there is more below").toBeVisible();
-      await expectCueOn(cue, scroller, mapPage.toolBar);
+      await expectCueUnder(cue, scroller, mapPage.toolBar);
 
       await scroller.evaluate((element) => {
         element.scrollTo({ top: element.scrollHeight });
@@ -495,7 +481,7 @@ test.describe("the Draw toolbar", () => {
         holds.clientHeight,
       );
       await expect(cue, "a cue says there is more below").toBeVisible();
-      await expectCueOn(cue, scroller, mapPage.drawToolbar);
+      await expectCueUnder(cue, scroller, mapPage.drawToolbar);
 
       await expectTabbedControlClearOfCue(
         page,
