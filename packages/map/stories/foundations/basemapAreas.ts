@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 /**
  * The area colours of the basemaps the SDK defines: land, water and common
- * land cover of each. `identityProposal.test.ts` holds the map identity roles,
+ * land cover of each. `basemapAreas.test.ts` holds the map identity roles,
  * the measure ink and the pin to 3:1 over every one, and the workbench draws them.
  * The vector basemaps' values are the fill colours of their style documents
  * (OpenFreeMap, and VersaTiles for Colorful); `osm` is the OpenStreetMap

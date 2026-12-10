@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { type ThemeName, tokenValues } from "@mapcairn/theme";
+import type { ThemeName } from "@mapcairn/theme";
 import * as fixture from "../../e2e/fixture/fixture.css";
+import * as overlays from "../../src/host/overlays/overlays.css";
+import * as layers from "../../src/layers/Layers.css";
+import * as directions from "../../src/tools/Directions/Directions.css";
+import { button } from "../../src/ui/Button/Button.css";
+import { row as listRow } from "../../src/ui/ListRow/ListRow.css";
+import { basemapAreas } from "./basemapAreas";
 import * as styles from "./Foundations.css";
 import * as identity from "./Identity.css";
-import { basemapAreas } from "./identityProposal";
 import { make, page, section } from "./page";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -13,16 +18,13 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const TILE_WIDTH = 240;
 const TILE_HEIGHT = 156;
 
-/** Radii of a vertex handle, a selected vertex, a route stop and a badge. */
+/** Radii of a vertex handle, a selected vertex, a route stop and a badge, as the tools draw them. */
 const VERTEX_RADIUS = 5;
 const SELECTED_VERTEX_RADIUS = 7;
-const STOP_RADIUS = 10;
+const STOP_RADIUS = 12;
 const BADGE_RADIUS = 8;
-/** Side of a measure vertex's square. */
-const MEASURE_VERTEX_SIDE = 9;
-/** Size of the distance label's pill. */
-const LABEL_WIDTH = 64;
-const LABEL_HEIGHT = 22;
+/** Half the length of a crosshair arm. */
+const CROSSHAIR_ARM = 9;
 
 /** A rectangle in tile units. */
 interface Box {
@@ -49,13 +51,8 @@ const ROUTE = [
   [96, 124],
   [118, 100],
 ] as const;
-const MEASURE = [
-  [136, 132],
-  [176, 92],
-  [222, 116],
-] as const;
-const LABEL_CENTRE = [196, 140] as const;
-/** The selection scene: a route with a selected area across it, a selected route and a hovered area. */
+const CROSSHAIR_CENTRE = [186, 116] as const;
+/** The selection scene: a route with a selected area across it, a selected route and the open card's area. */
 const CROSSED_ROUTE: Path = [
   [16, 60],
   [70, 44],
@@ -69,19 +66,13 @@ const SELECTED_ROUTE: Path = [
 ];
 /** How far the selected route's dashed outline sits above the route. */
 const SELECTED_ROUTE_OFFSET = 12;
-const HOVERED_AREA: Box = { x: 166, y: 40, width: 56, height: 64 };
+const OPEN_CARD_AREA: Box = { x: 166, y: 40, width: 56, height: 64 };
 /** The issue that holds the decision record and the colour-vision check. */
 const DECISION_ISSUE = "https://github.com/MapCairn/mapcairn/issues/1552";
 /** The tick inside a check badge, relative to the badge's centre. */
 const TICK = "M-4 0 L-1 3 L4 -3";
 /** The box the tick is drawn in when it stands alone, centred on the origin. */
 const CHECK_VIEW_BOX = "-6 -6 12 12";
-/**
- * The distance the proposal's label shows: a sample figure, in English only.
- * A tool that draws the label formats it through the message catalogue, so
- * Afrikaans shows a decimal comma.
- */
-const SAMPLE_DISTANCE = "1.24 km";
 
 /** The themes in the order the page shows them. */
 const THEMES: readonly ThemeName[] = ["light", "dark"];
@@ -109,26 +100,42 @@ function points(path: readonly (readonly [number, number])[]): string {
   return path.map(([x, y]) => `${x},${y}`).join(" ");
 }
 
-/** A drawn area: its fill and line on a halo, round vertices, one selected. */
+/** A drawn area, as the draw tool draws it: its fill and line on a halo, round vertices, one selected. */
 function drawnShape(): SVGElement {
   const outline = points(DRAWN_SHAPE);
   const vertices = DRAWN_SHAPE.map(([cx, cy], index) =>
     index === 0
-      ? svgElement("circle", identity.drawVertexSelected, {
+      ? svgElement("circle", overlays.drawVertexSelected, {
           cx,
           cy,
           r: SELECTED_VERTEX_RADIUS,
         })
-      : svgElement("circle", identity.drawVertex, { cx, cy, r: VERTEX_RADIUS }),
+      : svgElement("circle", overlays.drawVertex, { cx, cy, r: VERTEX_RADIUS }),
   );
   return svgElement(
     "g",
     undefined,
     {},
-    svgElement("polygon", identity.drawFill, { points: outline }),
-    svgElement("polygon", identity.halo, { points: outline }),
-    svgElement("polygon", identity.drawLine, { points: outline }),
+    svgElement("polygon", overlays.drawFill, { points: outline }),
+    svgElement("polygon", overlays.lineHalo, { points: outline }),
+    svgElement("polygon", overlays.drawLine, { points: outline }),
     ...vertices,
+  );
+}
+
+/** The crosshair for the next point or stop, in the measure ink on its halo. */
+function crosshair(): SVGElement {
+  const [x, y] = CROSSHAIR_CENTRE;
+  const arms = [
+    { x1: x - CROSSHAIR_ARM, y1: y, x2: x + CROSSHAIR_ARM, y2: y },
+    { x1: x, y1: y - CROSSHAIR_ARM, x2: x, y2: y + CROSSHAIR_ARM },
+  ];
+  return svgElement(
+    "g",
+    undefined,
+    {},
+    ...arms.map((arm) => svgElement("line", overlays.crosshairHalo, arm)),
+    ...arms.map((arm) => svgElement("line", overlays.crosshairLine, arm)),
   );
 }
 
@@ -138,12 +145,12 @@ function badge(x: number, y: number): SVGElement {
     "g",
     undefined,
     { transform: `translate(${x} ${y})` },
-    svgElement("circle", identity.selectionBadge, { r: BADGE_RADIUS }),
-    svgElement("path", identity.selectionCheck, { d: TICK }),
+    svgElement("circle", layers.highlightBadge, { r: BADGE_RADIUS }),
+    svgElement("path", layers.highlightCheck, { d: TICK }),
   );
 }
 
-/** A selected area: its tint, a dashed outline on a halo and a check badge. */
+/** An area in the selected set: its tint inside a dashed outline on a halo, and a check badge. */
 function selectedArea(area: Box = SELECTED_AREA): SVGElement {
   const { x, y, width, height } = area;
   const box = { x, y, width, height };
@@ -151,28 +158,26 @@ function selectedArea(area: Box = SELECTED_AREA): SVGElement {
     "g",
     undefined,
     {},
-    svgElement("rect", identity.selectionFill, box),
-    svgElement("rect", identity.halo, box),
-    svgElement("rect", identity.selectionLine, box),
+    svgElement("rect", layers.highlightHalo, box),
+    svgElement("rect", layers.highlightArea, box),
     badge(x + width, y),
   );
 }
 
-/** A hovered area: the tint and a thin solid outline, with no dashes and no badge. */
-function hoveredArea(area: Box): SVGElement {
+/** The area whose card is open: a solid outline on a halo, with no tint, dashes or badge. */
+function openCardArea(area: Box): SVGElement {
   const { x, y, width, height } = area;
   const box = { x, y, width, height };
   return svgElement(
     "g",
     undefined,
     {},
-    svgElement("rect", identity.selectionFill, box),
-    svgElement("rect", identity.hoverHalo, box),
-    svgElement("rect", identity.hoverLine, box),
+    svgElement("rect", layers.selectionHalo, box),
+    svgElement("rect", layers.selectionRing, box),
   );
 }
 
-/** A route: its casing, its line and lettered stops at each end. */
+/** A route: its casing, its line (the engine draws both) and the lettered stops at each end. */
 function route(path: Path = ROUTE): SVGElement {
   const line = points(path);
   const start = path[0];
@@ -183,8 +188,8 @@ function route(path: Path = ROUTE): SVGElement {
       "g",
       undefined,
       { transform: `translate(${cx} ${cy})` },
-      svgElement("circle", identity.stopDisc, { r: STOP_RADIUS }),
-      svgElement("text", identity.stopLetter, {}, index === 0 ? "A" : "B"),
+      svgElement("circle", directions.stopDisc, { r: STOP_RADIUS }),
+      svgElement("text", directions.stopLetter, {}, index === 0 ? "A" : "B"),
     ),
   );
   return svgElement(
@@ -197,50 +202,8 @@ function route(path: Path = ROUTE): SVGElement {
   );
 }
 
-/** A measurement in the measure ink: a dashed line, square vertices and its label. */
-function measurement(theme: ThemeName): SVGElement {
-  const ink = tokenValues.themeValues[theme].colour.mapMeasureLine;
-  const line = points(MEASURE);
-  const dashed = svgElement("polyline", identity.measureLine, { points: line });
-  dashed.style.stroke = ink;
-  const vertices = MEASURE.map(([cx, cy]) => {
-    const square = svgElement("rect", identity.measureVertex, {
-      x: cx - MEASURE_VERTEX_SIDE / 2,
-      y: cy - MEASURE_VERTEX_SIDE / 2,
-      width: MEASURE_VERTEX_SIDE,
-      height: MEASURE_VERTEX_SIDE,
-    });
-    square.style.stroke = ink;
-    return square;
-  });
-  const [labelX, labelY] = LABEL_CENTRE;
-  const pill = svgElement("rect", identity.measureLabel, {
-    x: labelX - LABEL_WIDTH / 2,
-    y: labelY - LABEL_HEIGHT / 2,
-    width: LABEL_WIDTH,
-    height: LABEL_HEIGHT,
-    rx: LABEL_HEIGHT / 2,
-  });
-  pill.style.fill = ink;
-  return svgElement(
-    "g",
-    undefined,
-    {},
-    svgElement("polyline", identity.halo, { points: line }),
-    dashed,
-    ...vertices,
-    pill,
-    svgElement(
-      "text",
-      identity.measureLabelText,
-      { x: labelX, y: labelY },
-      SAMPLE_DISTANCE,
-    ),
-  );
-}
-
-/** One tile: a basemap area with every proposed role drawn on it, and its name. */
-function tile(theme: ThemeName, name: string, colour: string): HTMLElement {
+/** One tile: a basemap area with every tool's marks drawn on it, and its name. */
+function tile(name: string, colour: string): HTMLElement {
   const art = svgElement(
     "svg",
     identity.tileArt,
@@ -252,7 +215,7 @@ function tile(theme: ThemeName, name: string, colour: string): HTMLElement {
     drawnShape(),
     selectedArea(),
     route(),
-    measurement(theme),
+    crosshair(),
   );
   art.style.backgroundColor = colour;
   return make(
@@ -281,8 +244,8 @@ function selectedRoute(): SVGElement {
     undefined,
     {},
     route(SELECTED_ROUTE),
-    svgElement("polyline", identity.halo, { points: line }),
-    svgElement("polyline", identity.selectionLine, { points: line }),
+    svgElement("polyline", layers.highlightHalo, { points: line }),
+    svgElement("polyline", layers.highlightDashes, { points: line }),
     badge(badgeX, badgeY),
   );
 }
@@ -308,7 +271,7 @@ function selectionTile(name: string, colour: string): HTMLElement {
     route(CROSSED_ROUTE),
     selectedArea(AREA_ACROSS_ROUTE),
     selectedRoute(),
-    hoveredArea(HOVERED_AREA),
+    openCardArea(OPEN_CARD_AREA),
   );
   art.style.backgroundColor = colour;
   return make(
@@ -321,7 +284,7 @@ function selectionTile(name: string, colour: string): HTMLElement {
       make(
         "figcaption",
         undefined,
-        `${name} (${colour}): a selected area across a route, a selected route and a hovered area`,
+        `${name} (${colour}): a selected area across a route, a selected route and the open card's area`,
       ),
     ),
   );
@@ -336,51 +299,40 @@ function areas(): readonly (readonly [string, string])[] {
   );
 }
 
-/**
- * The proposed selected row: its tint, an accent edge and a check, so the
- * selection does not rest on a tint that stands only 1.18:1 off the dark
- * surface.
- */
-function proposedRow(): HTMLElement {
+/** A selected list row, with the list row's own classes: its tint, the accent edge and the check. */
+function selectedRow(): HTMLElement {
   const check = svgElement(
     "svg",
     identity.rowCheck,
     { viewBox: CHECK_VIEW_BOX, "aria-hidden": "true", focusable: "false" },
     svgElement("path", undefined, { d: TICK }),
   );
-  check.dataset.check = "";
   const row = make(
     "span",
-    identity.rowProposed,
+    listRow({ selected: true }),
     make(
       "span",
       identity.rowText,
-      "Selected row, proposed",
+      "Selected row",
       make("span", identity.rowMuted, "Secondary text"),
     ),
     check,
   );
-  row.dataset.sampleRow = "proposed";
+  row.dataset.sampleRow = "selected";
   return row;
 }
 
-/** The chrome samples of the accent split: the current role beside the proposed one. */
-function accentSplit(): HTMLElement {
+/** The chrome's accent roles on a surface: a filled control, a chip, a selected row and a link. */
+function accentRoles(): HTMLElement {
   return make(
     "div",
     identity.chromeSurface,
     make(
       "div",
       identity.chromeRow,
-      make("span", identity.fillNow, "Filled now"),
-      make("span", identity.fillProposed, "Filled, proposed"),
-      make(
-        "span",
-        identity.rowNow,
-        "Selected row now",
-        make("span", identity.rowMuted, "Secondary text"),
-      ),
-      proposedRow(),
+      make("span", button({ variant: "primary" }), "Filled control"),
+      make("span", identity.chip, "Chip"),
+      selectedRow(),
       make("span", identity.link, "Link text"),
     ),
   );
@@ -397,16 +349,16 @@ function selectionScene(): HTMLElement {
   return list;
 }
 
-/** A band for one theme: the accent split, every basemap area as a tile, then the selection scene. */
+/** A band for one theme: the chrome's accent roles, every basemap area as a tile, then the selection scene. */
 function themeSection(theme: ThemeName): HTMLElement {
   const band = make(
     "div",
     styles.band,
-    accentSplit(),
+    accentRoles(),
     make(
       "ul",
       identity.tiles,
-      ...areas().map(([name, colour]) => tile(theme, name, colour)),
+      ...areas().map(([name, colour]) => tile(name, colour)),
     ),
     selectionScene(),
   );
@@ -415,14 +367,14 @@ function themeSection(theme: ThemeName): HTMLElement {
 }
 
 /**
- * The identity proposal: the new roles and the measure ink in both themes over
- * every basemap area. The Colour page lists the roles' values; this page shows
- * them on the map.
+ * The map identity: what each tool draws, with the tools' own classes, in both
+ * themes over every basemap area, and the chrome's accent roles. The Colour
+ * page lists the roles' values; this page shows them on the map.
  */
 export function identityPage(): HTMLElement {
   const main = page(
-    "Identity (proposal)",
-    "The proposed map roles and the split accent, in both themes, over the area colours of each basemap.",
+    "Identity",
+    "What the map tools draw, with their own styles, in both themes over the area colours of each basemap, and the chrome's accent roles.",
     ...THEMES.map(themeSection),
   );
   main

@@ -36,7 +36,7 @@ const identityRoles = [
 /**
  * The backdrops every map mark is checked over here. The sweep over every
  * area of every basemap is in the identity workbench's tests
- * (`packages/map/stories/foundations/identityProposal.test.ts`).
+ * (`packages/map/stories/foundations/basemapAreas.test.ts`).
  */
 const backdrops = Object.entries(representativeBackdrops);
 

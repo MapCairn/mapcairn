@@ -13,7 +13,7 @@ import {
   tokenValues,
 } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { basemapAreas } from "./identityProposal";
+import { basemapAreas } from "./basemapAreas";
 
 /** WCAG 2.2 AA for a graphic object and for text. */
 const AA_NON_TEXT = 3;
