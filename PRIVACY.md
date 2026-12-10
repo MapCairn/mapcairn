@@ -30,7 +30,9 @@ not read the choice you made here, and like the others it stays on your device.
 This site uses Cloudflare Web Analytics for aggregate page-view counts. It is
 cookieless, does not fingerprint visitors, does not track you across sites and stores
 no personal data. Requests are made to
-`static.cloudflareinsights.com` and `cloudflareinsights.com`.
+`static.cloudflareinsights.com` and `cloudflareinsights.com`. The documentation site
+and the Storybook workbench at `storybook.mapcairn.com` use the same cookieless
+analytics.
 
 ## Error reporting
 

@@ -108,6 +108,27 @@ describe("inlineScriptHashes", () => {
   it("ignores empty scripts and a page with none", () => {
     expect(inlineScriptHashes("<script></script><p>hi</p>")).toEqual([]);
   });
+
+  it("skips a script whose src sits after an attribute value that holds a `>`", () => {
+    expect(
+      inlineScriptHashes(`<script data-x="a>b" src="/a.js">alert(1)</script>`),
+    ).toEqual([]);
+    expect(
+      inlineScriptHashes(`<script data-x='a>b' src=/a.js>alert(1)</script>`),
+    ).toEqual([]);
+  });
+
+  it("hashes an inline script whose only src-like attribute is data-src", () => {
+    expect(
+      inlineScriptHashes(`<script data-src="/a.js">alert('hi')</script>`),
+    ).toEqual(["sha256-XTqNqFSUlZHAW7f/OGNYSOEzxKhjdAAGMXoid2VEbJk="]);
+  });
+
+  it("reads the body after an attribute value that holds a `>`", () => {
+    expect(
+      inlineScriptHashes(`<script data-x="a>b">alert('hi')</script >`),
+    ).toEqual(["sha256-XTqNqFSUlZHAW7f/OGNYSOEzxKhjdAAGMXoid2VEbJk="]);
+  });
 });
 
 describe("buildContentSecurityPolicy", () => {
@@ -172,6 +193,14 @@ describe("buildContentSecurityPolicy", () => {
   });
 });
 
+describe("robots.txt", () => {
+  it("lets crawlers in, so they read the noindex header instead of listing the bare URL", () => {
+    expect(ROBOTS_BODY).not.toMatch(/^Disallow:\s*\S/m);
+    expect(ROBOTS_BODY).toContain("Allow: /");
+    expect(buildHeadersFile([])).toContain("X-Robots-Tag: noindex, nofollow");
+  });
+});
+
 describe("buildHeadersFile", () => {
   const headers = buildHeadersFile(["sha256-abc="]);
 
@@ -218,6 +247,46 @@ describe("externalLoads", () => {
 <svg xmlns="http://www.w3.org/2000/svg"></svg>
 <style>a { background: url(data:image/png;base64,AAAA) url(./f.woff2) }</style>`;
     expect(externalLoads(html)).toEqual([]);
+  });
+
+  it("reads unquoted attribute values and srcset candidates", () => {
+    const html = `<script src=https://cdn.example/a.js></script>
+<img src=/a.png srcset="/a.png 1x, https://img.example/b.png 2x">
+<img srcset=https://img.example/c.png>
+<source srcset='//img.example/d.webp 480w'>`;
+    expect(externalLoads(html)).toEqual([
+      "https://cdn.example/a.js",
+      "https://img.example/b.png",
+      "https://img.example/c.png",
+      "//img.example/d.webp",
+    ]);
+  });
+
+  it("scans object, embed, base and form action", () => {
+    const html = `<object data="https://x.example/o.swf"></object>
+<embed src="//x.example/e.swf">
+<base href="https://x.example/">
+<form action="https://x.example/post"></form>`;
+    expect(externalLoads(html)).toEqual([
+      "https://x.example/o.swf",
+      "//x.example/e.swf",
+      "https://x.example/",
+      "https://x.example/post",
+    ]);
+  });
+
+  it("reads a tag whose attribute value holds a `>`", () => {
+    expect(
+      externalLoads(`<img alt="a>b" src="https://img.example/a.png">`),
+    ).toEqual(["https://img.example/a.png"]);
+  });
+
+  it("does not take data-src or a relative form action for a load", () => {
+    expect(
+      externalLoads(
+        `<img data-src="https://x.example/a.png"><form action="/search"></form>`,
+      ),
+    ).toEqual([]);
   });
 
   it("counts a stylesheet file the same way as inline css", () => {
@@ -284,7 +353,7 @@ describe("verifySite", () => {
 
   it.each([
     ["health", "ok", /health/],
-    ["robots.txt", "User-agent: *\nAllow: /\n", /robots\.txt/],
+    ["robots.txt", "User-agent: *\nDisallow: /\n", /robots\.txt/],
     ["_headers", "/*\n  X-Frame-Options: DENY\n", /_headers/],
   ])("fails when %s is wrong", (name, text, finding) => {
     change(name, text);
