@@ -20,7 +20,7 @@
     "a11y": "pnpm --dir ../.. run build:sdk && playwright test --grep @a11y",
     "perf:pan-zoom": "pnpm --dir ../.. run build:sdk && playwright test --project=chromium --grep @perf --trace off",
     "test:e2e:ui": "playwright test --ui",
-    "playwright:install": "playwright install --with-deps chromium webkit",
+    "playwright:install": "playwright install --with-deps chromium firefox webkit",
     "catalogue:check": "pnpm --dir ../.. run build:sdk && node --import tsx scripts/catalogueCheck.mjs",
     "capture:product": "tsx scripts/captureProduct.ts",
     "measure:speed": "tsx scripts/speed/measureSpeed.ts",

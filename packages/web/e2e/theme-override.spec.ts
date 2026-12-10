@@ -264,7 +264,12 @@ test.describe("a generated host theme", () => {
   ] as const) {
     test(`keeps the default values under ${emulation.name}`, async ({
       page,
+      browserName,
     }) => {
+      test.skip(
+        browserName === "firefox" && emulation.name === "high contrast",
+        "Firefox keeps the more-contrast values after the emulation is reset.",
+      );
       await page.emulateMedia({ colorScheme: "light", ...emulation.media });
       await openGuide(page);
       const sdkButton = await background(primaryButton(page));

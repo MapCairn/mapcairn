@@ -45,6 +45,11 @@ const FIXTURE_TEST_DIR = "../map/e2e";
 const WEBKIT_SPECS =
   /(basemap|keyboard|sheet|app-shell|theme-override|segmented-control|language-select|interface-load|command-palette)\.spec\.ts$/;
 
+// Specs that desktop Firefox runs: the same set as WebKit, because the
+// command palette shortcut, native dialog focus handling and keyboard model
+// differ between engines. Firefox is not covered in a phone profile.
+const FIREFOX_SPECS = WEBKIT_SPECS;
+
 // The right-to-left projects run the same subset, with `dir="rtl"` on <html>
 // (see `direction` in e2e/fixtures.ts). The app ships no right-to-left
 // language yet, so they prove the layout mirrors, not any translation.
@@ -205,6 +210,11 @@ export default defineConfig<MapCairnOptions>({
       name: "webkit",
       testMatch: WEBKIT_SPECS,
       use: { ...devices["iPhone 15"] },
+    },
+    {
+      name: "firefox",
+      testMatch: FIREFOX_SPECS,
+      use: { ...devices["Desktop Firefox"] },
     },
     {
       name: "browser-route-chromium",

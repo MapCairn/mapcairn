@@ -422,7 +422,12 @@ test.describe("basemaps", () => {
       test(`has no axe violation over ${name} in a ${colorScheme} theme, with the sheet and the credits open @a11y`, async ({
         page,
         mapPage,
+        browserName,
       }) => {
+        test.skip(
+          browserName === "firefox",
+          "Headless Firefox crashes the page when the credits open over a loaded vector basemap.",
+        );
         await page.emulateMedia({ colorScheme });
         await seedStoredSettings(page, { basemapId });
         await mapPage.goto();

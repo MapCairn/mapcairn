@@ -31,9 +31,10 @@ The browser tests of the reference site run in these projects:
 
 - Chromium on desktop, and on a Pixel 7 profile for a phone.
 - WebKit on an iPhone 15 profile, for the specs that cover the map's start-up, the basemap, the keyboard, the sheet and the app shell.
+- Firefox on desktop, for the same specs as WebKit, except the ones its project skips with a reason in the spec.
 - A right-to-left layout and an Afrikaans one, in Chromium.
 
-Firefox is not tested by a required check and not a supported target. The consumer check draws the README's quickstart in Chromium only, and draws the browser route's example page in Firefox only where Firefox is installed.
+Firefox is not a supported target; its project is there to catch differences between engines. The consumer check draws the README's quickstart in Chromium only, and draws the browser route's example page in Firefox only where Firefox is installed.
 
 ## The promise for 1.x
 
@@ -49,7 +50,7 @@ This is what an app can rely on across every 1.x release. It promises only what 
 **Browsers.** The promise is the latest major version of what the browser tests run.
 
 - Promised: Chromium-based browsers (Chrome, and Edge through Chromium) and Safari or WebKit (macOS, and every browser on iOS), at the latest major version, as Playwright ships them in the browser tests.
-- Best effort: an earlier major version of those browsers, and Firefox. Firefox is expected to work but no required check runs it; it becomes promised only when a Firefox project runs in the browser tests ([#1407](https://github.com/MapCairn/mapcairn/issues/1407)).
+- Best effort: an earlier major version of those browsers, and Firefox. Firefox is expected to work. Its project runs a subset of the specs, and the promise does not include it.
 - A browser needs WebGL, which the map engine requires; one without it is not supported.
 - What the browser route's `blob:` worker needs from an older Safari is in [Content Security Policy](content-security-policy.md), and is best effort.
 
