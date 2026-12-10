@@ -160,21 +160,21 @@ describe("drawToolbarContent", () => {
 describe("selectedGroupLabel", () => {
   const messages = new FakeMessageCatalogue();
 
-  it("names a line or polygon by its label and how many points it has", () => {
+  it("names a line or polygon by how many points it has, not by its label", () => {
     expect(selectedGroupLabel(messages, shape("polygon", TRIANGLE), null)).toBe(
-      "Shape 1, 3 points",
+      "3 points",
     );
   });
 
   it("uses the singular for one point", () => {
     expect(selectedGroupLabel(messages, shape("line", [at(0, 0)]), null)).toBe(
-      "Shape 1, 1 point",
+      "1 point",
     );
   });
 
   it("names the selected point, counting from one", () => {
     expect(selectedGroupLabel(messages, shape("polygon", TRIANGLE), 1)).toBe(
-      "Shape 1, point 2 of 3",
+      "Point 2 of 3",
     );
   });
 
@@ -212,15 +212,15 @@ describe("selectedGroupOf", () => {
     ).toEqual({ kind: "none", label: "", caption: "" });
   });
 
-  it("is a path group for a line and a polygon, named by the shape, with a caption only once a point is selected", () => {
+  it("is a path group for a line and a polygon, named by its point count, with a caption only once a point is selected", () => {
     expect(
       selectedGroupOf(messages, shape("line", TRIANGLE), false, null),
-    ).toEqual({ kind: "path", label: "Shape 1, 3 points", caption: "" });
+    ).toEqual({ kind: "path", label: "3 points", caption: "" });
     expect(
       selectedGroupOf(messages, shape("polygon", TRIANGLE), false, 2),
     ).toEqual({
       kind: "path",
-      label: "Shape 1, point 3 of 3",
+      label: "Point 3 of 3",
       caption: "Point 3 of 3",
     });
   });

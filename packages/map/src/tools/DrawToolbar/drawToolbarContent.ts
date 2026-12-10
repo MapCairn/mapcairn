@@ -157,13 +157,17 @@ export type DrawGroupKind = "none" | "path" | "circle";
 export interface DrawGroupView {
   /** `path` steps between points, `circle` sets the radius, `none` draws no group. */
   readonly kind: DrawGroupKind;
-  /** The group's name, such as "Polygon 1, point 2 of 3". Empty for `none`. */
+  /** The group's name, such as "3 points" or "Point 2 of 3". Empty for `none`. */
   readonly label: string;
   /** Which point is selected, such as "Point 2 of 3", for the line above the buttons. Empty when none is, and for a circle. */
   readonly caption: string;
 }
 
-/** The group's name: the shape, and how many points or which one is selected. */
+/**
+ * The group's name: which point is selected, else how many points the shape
+ * has. The shape's own name is left out because the status line above already
+ * says it.
+ */
 export function selectedGroupLabel(
   messages: MessageCatalogue,
   shape: DrawShape,
@@ -174,15 +178,8 @@ export function selectedGroupLabel(
   }
   const total = shape.vertices.length;
   return vertex === null
-    ? messages.plural("tools.draw.selectedPoints", {
-        label: shape.label,
-        count: total,
-      })
-    : messages.t("tools.draw.selectedPoint", {
-        label: shape.label,
-        index: vertex + 1,
-        total,
-      });
+    ? messages.plural("tools.draw.selectedPoints", { count: total })
+    : messages.t("tools.draw.pointOf", { index: vertex + 1, total });
 }
 
 const NO_GROUP: DrawGroupView = { kind: "none", label: "", caption: "" };
