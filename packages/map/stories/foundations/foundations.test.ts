@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { contrastRows } from "./colour";
 import * as foundations from "./Foundations.stories";
 import { ICON_NAMES, iconName } from "./icons";
+import { identityPage } from "./identity";
 
 /** The stories' names, in the order the sidebar lists them. */
 const STORY_NAMES = Object.keys(foundations).filter((key) => key !== "default");
@@ -89,6 +90,48 @@ describe("the colour contrast table", () => {
     }
   });
 });
+
+describe("the identity proposal", () => {
+  it("draws every basemap area as a named tile in each theme, with the area's colour behind it", () => {
+    const page = identityPage();
+    const areaCount = Object.values(tokenValues.basemapAreas).flatMap(
+      Object.values,
+    ).length;
+    for (const theme of ["light", "dark"]) {
+      const band = page.querySelector(`[data-theme="${theme}"]`);
+      const tiles = band?.querySelectorAll("figure") ?? [];
+      expect(tiles).toHaveLength(areaCount);
+      for (const tile of tiles) {
+        expect(tile.querySelector("figcaption")?.textContent).toMatch(
+          /\(#[0-9a-f]{6}\)$/,
+        );
+        expect(tile.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+          "true",
+        );
+      }
+    }
+  });
+
+  it("draws the measure ink of the theme each band carries", () => {
+    const page = identityPage();
+    for (const theme of ["light", "dark"] as const) {
+      const label = page.querySelector(
+        `[data-theme="${theme}"] svg rect[rx]`,
+      ) as SVGElement | null;
+      expect(label?.style.fill).not.toBe("");
+      expect(label?.style.fill).toBe(
+        identityInkStyle(tokenValues.mapInk.measure[theme]),
+      );
+    }
+  });
+});
+
+/** A colour as the DOM reads it back after it is set on a style. */
+function identityInkStyle(colour: string): string {
+  const probe = document.createElement("span");
+  probe.style.fill = colour;
+  return probe.style.fill;
+}
 
 describe("the icon names", () => {
   it("turns an export name into the Phosphor name", () => {

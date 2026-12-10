@@ -92,7 +92,21 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     "accent",
     "text",
   ),
+  pair(
+    "on-accent-fill",
+    "Text on a filled control",
+    "accentContrast",
+    "accentFill",
+    "text",
+  ),
   pair("text-accent-tint", "Text on accent tint", "text", "accentTint", "text"),
+  pair(
+    "text-selected-row",
+    "Text on a selected row",
+    "text",
+    "selectedRow",
+    "text",
+  ),
   pair(
     "accent-accent-tint",
     "Accent text on accent tint",
@@ -149,6 +163,33 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     ),
     drawnWithHalo: true,
   },
+  {
+    ...pair(
+      "draw-basemap",
+      "Drawn line on any basemap",
+      "mapDrawLine",
+      "basemaps",
+      "non-text",
+    ),
+    drawnWithHalo: true,
+  },
+  {
+    ...pair(
+      "selection-basemap",
+      "Selection on any basemap",
+      "mapSelection",
+      "basemaps",
+      "non-text",
+    ),
+    drawnWithHalo: true,
+  },
+  pair(
+    "route-casing",
+    "Route against its casing",
+    "mapRoute",
+    "mapRouteCasing",
+    "non-text",
+  ),
   pair("pin-halo", "Pin against its halo", "mapPin", "mapHalo", "non-text"),
   pair(
     "line-halo",
@@ -176,6 +217,8 @@ export const ROLE_PAIRS: Readonly<Record<ColourRole, string | ExemptRole>> = {
   accent: "accent-surface",
   accentTint: "text-accent-tint",
   accentContrast: "on-accent",
+  accentFill: "on-accent-fill",
+  selectedRow: "text-selected-row",
   hairline: { exempt: "Decorative divider (WCAG 1.4.11 exempt)" },
   controlBoundary: "boundary-surface",
   chromeBorder: { exempt: "Transparent until forced colours paint it" },
@@ -193,6 +236,12 @@ export const ROLE_PAIRS: Readonly<Record<ColourRole, string | ExemptRole>> = {
   mapAccuracy: "accuracy-basemap",
   mapAccuracyFill: { exempt: "Translucent fill, its outline carries 3:1" },
   mapHalo: "pin-halo",
+  mapDrawLine: "draw-basemap",
+  mapDrawFill: { exempt: "Translucent fill, its outline carries 3:1" },
+  mapSelection: "selection-basemap",
+  mapSelectionFill: { exempt: "Translucent fill, its outline carries 3:1" },
+  mapRoute: "route-casing",
+  mapRouteCasing: "route-casing",
 };
 
 /**

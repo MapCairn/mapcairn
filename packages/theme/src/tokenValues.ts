@@ -186,6 +186,67 @@ export const representativeBackdrops = {
   defaultDarkBasemap: "#45516e",
 } as const;
 
+/**
+ * The inks of the map tools, beside the accent: one hue for what a visitor
+ * draws (magenta, hue 345) and one for what they measure (amber). Each is dark
+ * in the light theme, where its white halo shows nothing over a pale water or
+ * park, so the ink itself must clear 3:1 against them, and light in the dark
+ * theme, where its dark halo carries it. The hues avoid the basemaps' own
+ * (water blue, park green, road yellow) and the danger red.
+ *
+ * `draw` is the value of `mapDrawLine`. `measure` is the measure tool's ink, to
+ * become `mapMeasureLine` when the drawing tool moves to its own roles; until
+ * then the measure tool keeps the accent's overlay blue.
+ *
+ * @beta The map identity is new in 0.5.0 and may still change.
+ */
+export const mapInk = {
+  draw: { light: "oklch(0.5 0.2 345)", dark: "oklch(0.78 0.14 345)" },
+  measure: { light: "oklch(0.5 0.13 55)", dark: "oklch(0.82 0.13 75)" },
+} as const satisfies Record<string, Record<ThemeName, string>>;
+
+/**
+ * The area colours of the basemaps the reference host offers: land, water and
+ * the darkest common land cover of each, flattened over the land where the
+ * style draws it translucent. The map roles are measured over every one
+ * (`mapRoles.test.ts`). The vector basemaps' values are the fill colours of
+ * their OpenFreeMap style documents; `osm` is the OpenStreetMap standard
+ * raster layer. Plain hex, as the styles write them.
+ *
+ * Only the map roles are judged over these. Thin road lines a mark crosses
+ * are not areas and are not judged.
+ *
+ * @beta The map identity is new in 0.5.0 and may still change.
+ */
+export const basemapAreas = {
+  bright: {
+    land: "#f8f4f0",
+    water: "#aecfe2",
+    park: "#d8e8c8",
+    sand: "#f5eebc",
+  },
+  liberty: {
+    land: "#f8f4f0",
+    water: "#9ebdff",
+    grass: "#b0d59a",
+    wood: "#c3e8aa",
+    building: "#dcd9d6",
+  },
+  positron: { land: "#f2f3f0", water: "#c2c8ca", park: "#e6e9e5" },
+  osm: {
+    land: "#f2efe9",
+    water: "#aad3df",
+    forest: "#add19e",
+    residential: "#e0dfdf",
+    industrial: "#ebdbe8",
+  },
+  fiord: { land: "#45516e", water: "#38435c", park: "#4a5c68" },
+  dark: { land: "#0c0c0c", water: "#1b1b1d", wood: "#202020" },
+} as const satisfies Record<
+  string,
+  { land: string; water: string } & Record<string, string>
+>;
+
 /** The semantic colour roles. Components use these and never a ramp step. */
 export interface ColourRoles {
   /** Floating chrome (search pill, control groups, sheet). Translucent by default. */
@@ -200,8 +261,28 @@ export interface ColourRoles {
   accent: string;
   /** Opaque tint behind selected rows and chips. */
   accentTint: string;
-  /** Text and icons placed on `accent`. */
+  /** Text and icons placed on `accent` or on `accentFill`. */
   accentContrast: string;
+  /**
+   * The background of a filled control: a checked switch, a primary button,
+   * the chosen segment, a numbered stop. The same as `accent` in the light
+   * theme; in the dark theme a stronger blue than the pale `accent`, which
+   * stays the colour of links, text and icons. Components move to it in the
+   * same change that lets a host's `accent` drive it, so a host's filled
+   * controls never fall back to the SDK's blue.
+   *
+   * @beta Added in 0.5.0.
+   */
+  accentFill: string;
+  /**
+   * The background of the selected row in a list. The same as `accentTint` in
+   * the light theme; in the dark theme lighter, so the row stands further off
+   * the surface while text, muted text and the accent on it keep 4.5:1. It
+   * follows a host's `accent` from the same change as `accentFill`.
+   *
+   * @beta Added in 0.5.0.
+   */
+  selectedRow: string;
   /** Dividers inside lists and between grouped controls. Decorative. */
   hairline: string;
   /** The edge of an input, switch track or slider track, where the edge identifies the control. */
@@ -249,6 +330,48 @@ export interface ColourRoles {
   mapAccuracyFill: string;
   /** Outline that separates a pin or line from the map beneath. */
   mapHalo: string;
+  /**
+   * The line, point and vertex edge of a shape the visitor draws, in the draw
+   * ink (`mapInk.draw`), drawn on `mapHalo`. Selection and editing change its
+   * width and its vertices' shape, not its colour.
+   *
+   * @beta Added in 0.5.0, for the drawing tool to move to.
+   */
+  mapDrawLine: string;
+  /**
+   * The fill of a drawn area. Translucent by design.
+   *
+   * @beta Added in 0.5.0, for the drawing tool to move to.
+   */
+  mapDrawFill: string;
+  /**
+   * The ring, dashed outline and check badge of a selected or hovered feature,
+   * drawn on `mapHalo`. The blue of the chrome's own selected state, so
+   * "selected" reads the same on the map and in a list.
+   *
+   * @beta Added in 0.5.0, for selection to move to.
+   */
+  mapSelection: string;
+  /**
+   * The tint inside a selected or hovered area. Translucent by design.
+   *
+   * @beta Added in 0.5.0, for selection to move to.
+   */
+  mapSelectionFill: string;
+  /**
+   * The line of a route, drawn on `mapRouteCasing`. The map engine draws it,
+   * so the binding converts it to hex.
+   *
+   * @beta Added in 0.5.0, for directions to move to.
+   */
+  mapRoute: string;
+  /**
+   * The wider line under a route that separates it from the map: white in the
+   * light theme, the dark surface in the dark theme.
+   *
+   * @beta Added in 0.5.0, for directions to move to.
+   */
+  mapRouteCasing: string;
 }
 
 /** Names of the colour roles, in declaration order. */
@@ -260,6 +383,8 @@ export const colourRoleNames = [
   "accent",
   "accentTint",
   "accentContrast",
+  "accentFill",
+  "selectedRow",
   "hairline",
   "controlBoundary",
   "chromeBorder",
@@ -277,6 +402,12 @@ export const colourRoleNames = [
   "mapAccuracy",
   "mapAccuracyFill",
   "mapHalo",
+  "mapDrawLine",
+  "mapDrawFill",
+  "mapSelection",
+  "mapSelectionFill",
+  "mapRoute",
+  "mapRouteCasing",
 ] as const satisfies readonly (keyof ColourRoles)[];
 
 /** The two themes. */
@@ -308,6 +439,8 @@ const lightColour: ColourRoles = {
   accent: accent[700],
   accentTint: accent[100],
   accentContrast: "oklch(1 0 0)",
+  accentFill: accent[700],
+  selectedRow: accent[100],
   hairline: "oklch(0.22 0.01 250 / 0.12)",
   controlBoundary: neutral[600],
   chromeBorder: "transparent",
@@ -325,6 +458,12 @@ const lightColour: ColourRoles = {
   mapAccuracy: accent[600],
   mapAccuracyFill: "oklch(0.55 0.175 255 / 0.12)",
   mapHalo: "oklch(1 0 0)",
+  mapDrawLine: mapInk.draw.light,
+  mapDrawFill: "oklch(0.5 0.2 345 / 0.16)",
+  mapSelection: accent[700],
+  mapSelectionFill: "oklch(0.46 0.15 255 / 0.16)",
+  mapRoute: accent[700],
+  mapRouteCasing: "oklch(1 0 0)",
 };
 
 const darkColour: ColourRoles = {
@@ -335,6 +474,8 @@ const darkColour: ColourRoles = {
   accent: accent[300],
   accentTint: "oklch(0.3 0.06 255)",
   accentContrast: neutral[950],
+  accentFill: accent[500],
+  selectedRow: accent[900],
   hairline: "oklch(1 0 0 / 0.14)",
   controlBoundary: "oklch(0.7 0.01 250)",
   chromeBorder: "transparent",
@@ -352,6 +493,12 @@ const darkColour: ColourRoles = {
   mapAccuracy: accent[400],
   mapAccuracyFill: "oklch(0.55 0.175 255 / 0.2)",
   mapHalo: "oklch(0.19 0.008 250)",
+  mapDrawLine: mapInk.draw.dark,
+  mapDrawFill: "oklch(0.78 0.14 345 / 0.24)",
+  mapSelection: accent[400],
+  mapSelectionFill: "oklch(0.74 0.125 255 / 0.24)",
+  mapRoute: accent[400],
+  mapRouteCasing: "oklch(0.19 0.008 250)",
 };
 
 /** Light and dark values for every themed token. */
@@ -420,6 +567,8 @@ export const forcedColors: Partial<ColourRoles> = {
   accent: "Highlight",
   accentTint: "Canvas",
   accentContrast: "HighlightText",
+  accentFill: "Highlight",
+  selectedRow: "Canvas",
   hairline: "CanvasText",
   controlBoundary: "ButtonBorder",
   chromeBorder: "CanvasText",
