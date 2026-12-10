@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Direction A, hand-stacked: four pebble-shaped stones, a wide slab third</title>
+  <!-- Direction A keeps the current mark's idea and smooths it: pebble-shaped stones with more
+       sides, a thick stone under a thin slab that overhangs it, and a small stone on top, each
+       set a little off the axis of the one below. Colours come from the custom properties
+       named stone and halo, with the brand blue and white as the fallbacks. -->
+  <style>
+    .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }
+    .halo { fill: var(--halo, #fff); stroke: var(--halo, #fff); }
+  </style>
+  <g transform="translate(0 -44)" stroke-linejoin="round">
+    <g>
+      <polygon class="halo" stroke-width="30" points="80,430 96,394 156,378 250,372 336,374 410,382 436,420 410,452 266,458 118,456"/>
+      <polygon class="stone" stroke-width="16" points="80,430 96,394 156,378 250,372 336,374 410,382 436,420 410,452 266,458 118,456"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="206,368 198,322 232,288 300,278 360,290 386,326 366,366 290,374"/>
+      <polygon class="stone" stroke-width="16" points="206,368 198,322 232,288 300,278 360,290 386,326 366,366 290,374"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="118,268 124,244 186,230 310,222 386,230 400,252 376,274 290,284 178,286"/>
+      <polygon class="stone" stroke-width="16" points="118,268 124,244 186,230 310,222 386,230 400,252 376,274 290,284 178,286"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="214,226 218,186 250,156 296,152 326,176 322,214 280,230 236,232"/>
+      <polygon class="stone" stroke-width="16" points="214,226 218,186 250,156 296,152 326,176 322,214 280,230 236,232"/>
+    </g>
+  </g>
+</svg>
