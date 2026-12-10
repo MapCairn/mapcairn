@@ -26,7 +26,7 @@ There is one primary lockup, one mark on its own and one monochrome form. The ot
 
 - **Clear space:** keep a margin of a quarter of the mark's height free on every side of the mark or a lockup. That is about the height of the top stone. Nothing else, text or edge, goes inside it.
 - **Mark:** at least 16 px tall. Under 24 px use the small cut; from 24 px use the four stones.
-- **Primary lockup:** at least 32 px tall, which is about 116 px wide.
+- **Primary lockup:** at least 32 px tall, which is about 111 px wide.
 - **Stacked lockup:** at least 64 px wide.
 
 ## Colours
