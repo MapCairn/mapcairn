@@ -6,13 +6,13 @@
     .halo { fill: #0d1117; stroke: #0d1117; }
   </style>
   <g stroke-linejoin="round">
-    <polygon class="halo" stroke-width="30" points="85,371 101,337 157,321 253,314 333,316 401,327 427,357 407,387 287,397 125,393"/>
-    <polygon class="stone" stroke-width="16" points="85,371 101,337 157,321 253,314 333,316 401,327 427,357 407,387 287,397 125,393"/>
-    <polygon class="halo" stroke-width="30" points="181,307 175,271 195,237 237,219 291,213 339,223 365,253 361,291 323,307 253,312"/>
-    <polygon class="stone" stroke-width="16" points="181,307 175,271 195,237 237,219 291,213 339,223 365,253 361,291 323,307 253,312"/>
-    <polygon class="halo" stroke-width="30" points="141,205 151,185 203,171 293,165 357,171 383,189 369,209 289,219 193,219"/>
-    <polygon class="stone" stroke-width="16" points="141,205 151,185 203,171 293,165 357,171 383,189 369,209 289,219 193,219"/>
-    <polygon class="halo" stroke-width="30" points="233,169 237,141 263,119 303,115 329,133 329,157 303,169 259,173"/>
-    <polygon class="stone" stroke-width="16" points="233,169 237,141 263,119 303,115 329,133 329,157 303,169 259,173"/>
+    <polygon class="halo" stroke-width="30" points="41,428 62,381 135,358 253,349 353,352 437,366 471,408 445,452 295,466 91,460"/>
+    <polygon class="stone" stroke-width="16" points="41,428 62,381 135,358 253,349 353,352 437,366 471,408 445,452 295,466 91,460"/>
+    <polygon class="halo" stroke-width="30" points="172,343 161,281 185,231 238,205 298,196 353,210 382,255 377,310 332,337 256,346"/>
+    <polygon class="stone" stroke-width="16" points="172,343 161,281 185,231 238,205 298,196 353,210 382,255 377,310 332,337 256,346"/>
+    <polygon class="halo" stroke-width="30" points="122,190 135,160 196,140 295,131 366,140 395,163 379,193 288,207 177,207"/>
+    <polygon class="stone" stroke-width="16" points="122,190 135,160 196,140 295,131 366,140 395,163 379,193 288,207 177,207"/>
+    <polygon class="halo" stroke-width="30" points="219,137 224,90 253,54 298,46 330,72 332,113 301,134 251,143"/>
+    <polygon class="stone" stroke-width="16" points="219,137 224,90 253,54 298,46 330,72 332,113 301,134 251,143"/>
   </g>
 </svg>

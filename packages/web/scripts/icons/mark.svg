@@ -2,12 +2,12 @@
   <title>MapCairn</title>
   <!-- Light-theme small cut on the rounded #0d70d4 tile, for the 16, 32 and 48 px icons. Same geometry as favicon.svg. -->
   <rect width="512" height="512" rx="112" fill="#0d70d4"/>
-  <g transform="translate(256 256) scale(1.02) translate(-256 -256)" stroke-linejoin="round">
-    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="44" points="74,357 90,323 158,305 254,299 350,303 418,319 438,353 416,385 258,393 110,387"/>
-    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="74,357 90,323 158,305 254,299 350,303 418,319 438,353 416,385 258,393 110,387"/>
-    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="44" points="126,287 136,247 194,221 294,215 366,229 390,263 370,291 254,301 158,301"/>
-    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="126,287 136,247 194,221 294,215 366,229 390,263 370,291 254,301 158,301"/>
-    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="44" points="190,211 196,161 238,125 292,119 328,143 332,187 298,213 230,217"/>
-    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="190,211 196,161 238,125 292,119 328,143 332,187 298,213 230,217"/>
+  <g transform="translate(256 256) scale(0.91) translate(-256 -256)" stroke-linejoin="round">
+    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="96" points="74,368 95,322 245,315 415,322 438,366 412,401 257,410 114,403"/>
+    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="74,368 95,322 245,315 415,322 438,366 412,401 257,410 114,403"/>
+    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="96" points="140,302 150,247 203,216 286,210 347,227 366,265 352,300 251,304"/>
+    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="140,302 150,247 203,216 286,210 347,227 366,265 352,300 251,304"/>
+    <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="96" points="194,199 202,144 240,109 286,102 316,129 320,175 293,201 236,203"/>
+    <polygon fill="#fff" stroke="#fff" stroke-width="16" points="194,199 202,144 240,109 286,102 316,129 320,175 293,201 236,203"/>
   </g>
 </svg>

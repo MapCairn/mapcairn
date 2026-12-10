@@ -6,20 +6,20 @@
     <header class="ProductPage_header">
       <div class="ProductPage_headerBar ProductPage_pageColumn">
         <a class="ProductPage_brand" href="/">
-          <svg aria-hidden="true" class="Brand_mark" data-testid="brand-mark" focusable="false" viewBox="70 100 372 312">
+          <svg aria-hidden="true" class="Brand_mark" data-testid="brand-mark" focusable="false" viewBox="26 31 460 450">
             <g stroke-linejoin="round">
               <g>
-                <polygon class="Brand_halo" points="85,371 101,337 157,321 253,314 333,316 401,327 427,357 407,387 287,397 125,393" stroke-width="30">
-                <polygon class="Brand_stone" points="85,371 101,337 157,321 253,314 333,316 401,327 427,357 407,387 287,397 125,393" stroke-width="16">
+                <polygon class="Brand_halo" points="41,428 62,381 135,358 253,349 353,352 437,366 471,408 445,452 295,466 91,460" stroke-width="30">
+                <polygon class="Brand_stone" points="41,428 62,381 135,358 253,349 353,352 437,366 471,408 445,452 295,466 91,460" stroke-width="16">
               <g>
-                <polygon class="Brand_halo" points="181,307 175,271 195,237 237,219 291,213 339,223 365,253 361,291 323,307 253,312" stroke-width="30">
-                <polygon class="Brand_stone" points="181,307 175,271 195,237 237,219 291,213 339,223 365,253 361,291 323,307 253,312" stroke-width="16">
+                <polygon class="Brand_halo" points="172,343 161,281 185,231 238,205 298,196 353,210 382,255 377,310 332,337 256,346" stroke-width="30">
+                <polygon class="Brand_stone" points="172,343 161,281 185,231 238,205 298,196 353,210 382,255 377,310 332,337 256,346" stroke-width="16">
               <g>
-                <polygon class="Brand_halo" points="141,205 151,185 203,171 293,165 357,171 383,189 369,209 289,219 193,219" stroke-width="30">
-                <polygon class="Brand_stone" points="141,205 151,185 203,171 293,165 357,171 383,189 369,209 289,219 193,219" stroke-width="16">
+                <polygon class="Brand_halo" points="122,190 135,160 196,140 295,131 366,140 395,163 379,193 288,207 177,207" stroke-width="30">
+                <polygon class="Brand_stone" points="122,190 135,160 196,140 295,131 366,140 395,163 379,193 288,207 177,207" stroke-width="16">
               <g>
-                <polygon class="Brand_halo" points="233,169 237,141 263,119 303,115 329,133 329,157 303,169 259,173" stroke-width="30">
-                <polygon class="Brand_stone" points="233,169 237,141 263,119 303,115 329,133 329,157 303,169 259,173" stroke-width="16">
+                <polygon class="Brand_halo" points="219,137 224,90 253,54 298,46 330,72 332,113 301,134 251,143" stroke-width="30">
+                <polygon class="Brand_stone" points="219,137 224,90 253,54 298,46 330,72 332,113 301,134 251,143" stroke-width="16">
           <span class="Brand_name" data-testid="brand-name">
             "MapCairn"
         <nav aria-label="Main" class="ProductPage_navBox">
@@ -444,19 +444,19 @@
               <path class="SurveyArt_contour" d="M414.0 162.0L402.0 164.4L392.2 168.0L384.0 172.3L348.0 195.2L318.0 211.9L306.0 220.3L298.0 228.0L293.5 234.0L290.5 240.0L288.8 246.0L288.6 252.0L290.7 258.0L294.0 261.9L300.0 265.5L306.0 267.0L318.0 266.8L330.0 264.0L360.0 251.0L372.0 246.8L390.0 243.0L432.0 238.9L444.0 235.7L450.0 233.1L456.0 229.1L462.5 222.0L465.5 216.0L467.2 210.0L467.7 204.0L467.1 198.0L462.6 186.0L456.0 177.4L450.0 172.1L443.6 168.0L432.0 163.6L426.0 162.3L414.0 162.0Z">
               <path class="SurveyArt_indexContour" d="M408.0 190.0L404.7 192.0L399.4 198.0L397.9 204.0L402.0 210.2L408.0 212.6L414.0 213.8L420.0 213.9L426.0 212.9L432.8 210.0L437.4 204.0L437.7 198.0L434.0 192.0L426.0 187.4L420.0 186.5L414.0 187.5L408.0 190.0Z">
               <line class="SurveyArt_measureLine" data-anchor="measure-line" x1="240" x2="420" y1="310" y2="198">
-              <g data-anchor="cairn" stroke-linejoin="round" transform="translate(420 198) scale(0.1) translate(-256 -397)">
+              <g data-anchor="cairn" stroke-linejoin="round" transform="translate(420 198) scale(0.1) translate(-256 -466)">
                 <g>
-                  <polygon class="SurveyArt_halo" points="85,371 101,337 157,321 253,314 333,316 401,327 427,357 407,387 287,397 125,393" stroke-width="40">
-                  <polygon class="SurveyArt_stone" points="85,371 101,337 157,321 253,314 333,316 401,327 427,357 407,387 287,397 125,393" stroke-width="16">
+                  <polygon class="SurveyArt_halo" points="41,428 62,381 135,358 253,349 353,352 437,366 471,408 445,452 295,466 91,460" stroke-width="40">
+                  <polygon class="SurveyArt_stone" points="41,428 62,381 135,358 253,349 353,352 437,366 471,408 445,452 295,466 91,460" stroke-width="16">
                 <g>
-                  <polygon class="SurveyArt_halo" points="181,307 175,271 195,237 237,219 291,213 339,223 365,253 361,291 323,307 253,312" stroke-width="40">
-                  <polygon class="SurveyArt_stone" points="181,307 175,271 195,237 237,219 291,213 339,223 365,253 361,291 323,307 253,312" stroke-width="16">
+                  <polygon class="SurveyArt_halo" points="172,343 161,281 185,231 238,205 298,196 353,210 382,255 377,310 332,337 256,346" stroke-width="40">
+                  <polygon class="SurveyArt_stone" points="172,343 161,281 185,231 238,205 298,196 353,210 382,255 377,310 332,337 256,346" stroke-width="16">
                 <g>
-                  <polygon class="SurveyArt_halo" points="141,205 151,185 203,171 293,165 357,171 383,189 369,209 289,219 193,219" stroke-width="40">
-                  <polygon class="SurveyArt_stone" points="141,205 151,185 203,171 293,165 357,171 383,189 369,209 289,219 193,219" stroke-width="16">
+                  <polygon class="SurveyArt_halo" points="122,190 135,160 196,140 295,131 366,140 395,163 379,193 288,207 177,207" stroke-width="40">
+                  <polygon class="SurveyArt_stone" points="122,190 135,160 196,140 295,131 366,140 395,163 379,193 288,207 177,207" stroke-width="16">
                 <g>
-                  <polygon class="SurveyArt_halo" points="233,169 237,141 263,119 303,115 329,133 329,157 303,169 259,173" stroke-width="40">
-                  <polygon class="SurveyArt_stone" points="233,169 237,141 263,119 303,115 329,133 329,157 303,169 259,173" stroke-width="16">
+                  <polygon class="SurveyArt_halo" points="219,137 224,90 253,54 298,46 330,72 332,113 301,134 251,143" stroke-width="40">
+                  <polygon class="SurveyArt_stone" points="219,137 224,90 253,54 298,46 330,72 332,113 301,134 251,143" stroke-width="16">
               <g data-anchor="pin" transform="translate(240 310)">
                 <path class="SurveyArt_pinBody" d="M0 0C-3 -8 -12 -14 -12 -24A12 12 0 0 1 12 -24C12 -14 3 -8 0 0Z">
                 <circle class="SurveyArt_pinDot" cx="0" cy="-24" r="4.5">
