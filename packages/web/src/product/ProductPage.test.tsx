@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
 import { DOCS_URL } from "../constants/siteConfig";
+import { ENGLISH } from "../i18n/hostLanguages";
 import { screen, within } from "../testing/domQueries";
 import { productPageHtml, renderProductPage } from "../testing/productPageDom";
 import { CAPTURE_SUBJECTS, CAPTURE_THEMES } from "./captureSubjects";
@@ -155,6 +156,15 @@ describe("the product page stands on its own", () => {
     const hero = `# ${HEADLINE}\n\n${lineToText(LEDE)}\n`;
     expect((await productMarkdown()).startsWith(hero)).toBe(true);
     expect(await llmsFullText()).toContain(hero);
+  });
+
+  it("leads the hero with the tagline, from the message catalogue, just above the h1", () => {
+    renderPage();
+    const tagline = screen.getByText(ENGLISH.t("app.tagline", {}));
+    expect(tagline.tagName).toBe("P");
+    expect(tagline.nextElementSibling).toBe(
+      screen.getByRole("heading", { level: 1 }),
+    );
   });
 
   it("says what a cairn is under the lede, and carries it into /index.md, /llms.txt and /llms-full.txt", async () => {

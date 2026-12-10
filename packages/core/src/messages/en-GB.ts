@@ -373,6 +373,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.loadingMap": "Loading the map",
   "app.sheetTitle.directions": "Directions",
   "app.sheetTitle.settings": "Settings and help",
+  "app.tagline": "Mark the way.",
   "app.error.notFound.title": "Page not found",
   "app.error.notFound.message":
     "Nothing at this address. Check the link, or go back to the map.",

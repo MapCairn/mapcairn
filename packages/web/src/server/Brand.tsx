@@ -7,19 +7,30 @@ import { STONES } from "../app/cairnStones";
 /** The brand's name, set beside the mark on wide screens. */
 const BRAND_NAME = "MapCairn";
 
+/** Props for {@link BrandMark}. */
+export interface BrandMarkProps {
+  /** The class that sizes the mark; the header's 24 px by default. */
+  readonly class?: string;
+  /** The test id of the mark. */
+  readonly testId?: string;
+}
+
 /**
  * The MapCairn cairn: four uneven stones, each resting on the one below,
- * decorative and hidden from assistive technology. The product page and the
- * playground's brand template both draw it.
+ * decorative and hidden from assistive technology. The product page, the
+ * playground's brand template and the not-found page draw it.
  */
-function BrandMark() {
+export function BrandMark({
+  class: sizeClass = styles.mark,
+  testId = "brand-mark",
+}: BrandMarkProps) {
   return (
     <svg
-      class={styles.mark}
+      class={sizeClass}
       viewBox="65 76 386 360"
       aria-hidden="true"
       focusable="false"
-      data-testid="brand-mark"
+      data-testid={testId}
     >
       <g transform="translate(0 -35)" stroke-linejoin="round">
         {STONES.map(({ points, offset }) => (

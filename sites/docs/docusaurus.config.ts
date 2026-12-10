@@ -39,7 +39,7 @@ function hostLink(path: string, label: string, className: string): string {
 
 const config: Config = {
   title: "MapCairn documentation",
-  tagline: "Documentation for the MapCairn SDK",
+  tagline: "Mark the way. Documentation for the MapCairn SDK",
   url: SITE_ORIGIN,
   baseUrl: BASE_URL,
   trailingSlash: true,

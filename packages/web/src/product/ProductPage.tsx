@@ -11,6 +11,7 @@ import {
   PRODUCT_PATH,
   SOURCE_REPOSITORY_URL,
 } from "../constants/siteConfig";
+import { ENGLISH } from "../i18n/hostLanguages";
 import { LiveRegions } from "../parts/LiveRegions/LiveRegions";
 import { skipLink } from "../parts/SkipLink/SkipLink.css";
 import { visuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden.css";
@@ -328,7 +329,7 @@ function ProductHeader() {
 }
 
 /**
- * The hero: what MapCairn is in a heading and one sentence, the playground as
+ * The hero: the tagline, from the message catalogue, then what MapCairn is in a heading and one sentence, the playground as
  * the page's one filled button, the install command as the second action, the
  * repository as a quiet link, then three badges and the latest release, the
  * page's one statement of it, which links the readiness section. The
@@ -339,6 +340,7 @@ function Hero({ release }: { readonly release: ReleaseFacts }) {
     <div class={styles.hero}>
       <ContourMotif />
       <div class={styles.heroText}>
+        <p class={styles.tagline}>{ENGLISH.t("app.tagline", {})}</p>
         <h1 class={styles.headline}>{HEADLINE}</h1>
         <p class={styles.lede}>
           <Text line={LEDE} />

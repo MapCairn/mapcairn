@@ -363,6 +363,15 @@ globalStyle(`${heroText} > *`, {
   "@media": { [WIDE]: { gridColumn: "1" } },
 });
 
+/** The tagline above the h1: the brand's line, in the accent, a step above body text. */
+export const tagline = style({
+  margin: 0,
+  color: tokens.color.accent,
+  fontSize: tokens.type.large.size,
+  lineHeight: tokens.type.large.lineHeight,
+  fontWeight: tokens.type.weight.semibold,
+});
+
 /** The page's one h1: the display step from a large phone up, never smaller than the title step. */
 export const headline = style({
   margin: 0,
@@ -471,7 +480,7 @@ export const installArea = style({
       "@media": {
         [WIDE]: {
           gridColumn: "2",
-          gridRow: "1 / span 6",
+          gridRow: "1 / span 7",
           alignSelf: "center",
           justifySelf: "stretch",
         },

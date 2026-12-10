@@ -7,6 +7,7 @@ import { ERROR_PAGE_COPY, type ErrorPageKind } from "../../app/errorPageCopy";
 import { PLAYGROUND_PATH } from "../../constants/siteConfig";
 import { LANGUAGE_ATTRIBUTE, RELOAD_ATTRIBUTE } from "../../host/pageMarkup";
 import { button } from "../../parts/Button/Button.css";
+import { BrandMark } from "../Brand";
 import { Icon } from "../Icon";
 
 /** The card in one language: what happened and what to do. */
@@ -49,8 +50,9 @@ export interface ErrorPageProps {
 /**
  * The page the Worker sends for a path it does not serve (404) and for a
  * failure it did not expect (500): plain words about what happened and what to
- * do, never the raw error. "Page not found" links back to the map; anything
- * else offers a Reload button.
+ * do, never the raw error. "Page not found" links back to the map under a
+ * large decorative cairn; anything else offers a Reload button and no cairn,
+ * because it asks for an action.
  * @remarks It needs no services. The server writes the default language into
  *   the main element and each other language into a template beside it, and
  *   the page's script shows the one the visitor's device wants.
@@ -62,7 +64,12 @@ export function ErrorPage({
 }: ErrorPageProps) {
   return (
     <main class={styles.page} data-testid="error-page">
-      <ErrorCard kind={kind} messages={messages} />
+      <div class={styles.stack}>
+        {kind === "not-found" ? (
+          <BrandMark class={styles.cairn} testId="error-cairn" />
+        ) : null}
+        <ErrorCard kind={kind} messages={messages} />
+      </div>
       {alternatives.map((alternative) => (
         <template
           key={alternative.language}

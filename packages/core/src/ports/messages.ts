@@ -321,6 +321,7 @@ export type MessageKey =
   | "app.loadingMap"
   | "app.sheetTitle.directions"
   | "app.sheetTitle.settings"
+  | "app.tagline"
   | "app.error.notFound.title"
   | "app.error.notFound.message"
   | "app.error.notFound.link"

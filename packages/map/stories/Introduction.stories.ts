@@ -13,6 +13,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** The brand's tagline, as the reference site's catalogue has it (`app.tagline`). */
+const TAGLINE = "Mark the way.";
+
 /** What the workbench is for, and where the rules and the guides are. */
 const PARAGRAPHS = [
   "A local workbench for the states of the map interface. Primitives draws each primitive in every state it has, from the same code as the component-states fixture the browser tests use. Map element draws a whole map, with its sheet, tools and command palette, over fake services: no network and no map engine.",
@@ -62,6 +65,7 @@ export const Workbench: Story = {
       "main",
       styles.main,
       make("h1", styles.title, "Map element workbench"),
+      make("p", styles.prose, TAGLINE),
       ...PARAGRAPHS.map((text) => make("p", styles.prose, text)),
       list,
     );
