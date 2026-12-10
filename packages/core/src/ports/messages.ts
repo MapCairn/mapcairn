@@ -390,6 +390,7 @@ export type MessageKey =
   | "tools.draw.mode.polygon"
   | "tools.draw.mode.circle"
   | "tools.draw.selectedPoints"
+  | "tools.draw.circleGroup"
   | "tools.draw.previousPoint"
   | "tools.draw.nextPoint"
   | "tools.draw.insertPoint"

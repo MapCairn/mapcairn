@@ -139,7 +139,7 @@ describe("the private draw toolbar element", () => {
     const element = await mountToolbar({
       issue: "Edges cross",
       groupKind: "path",
-      groupLabel: "Polygon 1, 3 points",
+      groupLabel: "3 points",
       drawing: false,
     });
 
@@ -544,7 +544,7 @@ describe("the private draw toolbar element", () => {
         groupKind: "path",
         vertexSelected: true,
         canRemovePoint: true,
-        groupLabel: "Polygon 1, 3 points",
+        groupLabel: "3 points",
       });
 
       for (const name of [
@@ -564,7 +564,7 @@ describe("the private draw toolbar element", () => {
         groupKind: "path",
         vertexSelected: true,
         canRemovePoint: true,
-        groupLabel: "Polygon 1, point 2 of 3",
+        groupLabel: "Point 2 of 3",
       });
 
       const visible = (name: string) => button(name).textContent?.trim();
@@ -592,7 +592,7 @@ describe("the private draw toolbar element", () => {
       await mountToolbar({
         groupKind: "path",
         vertexSelected: true,
-        groupLabel: "Polygon 1, 3 points",
+        groupLabel: "3 points",
       });
 
       const flipped = (name: string) =>
@@ -629,7 +629,7 @@ describe("the private draw toolbar element", () => {
         canRedo: true,
         vertexSelected: true,
         groupKind: "path",
-        groupLabel: "Polygon 1, 3 points",
+        groupLabel: "3 points",
       });
 
       for (const name of [
@@ -672,7 +672,7 @@ describe("the private draw toolbar element", () => {
       await mountToolbar(
         {
           groupKind: "path",
-          groupLabel: "Polygon 1, point 1 of 3",
+          groupLabel: "Point 1 of 3",
           vertexSelected: true,
           canRemovePoint: true,
         },
@@ -682,11 +682,9 @@ describe("the private draw toolbar element", () => {
       const group = screen.getByTestId("draw-selected-group");
       expect(group.tagName).toBe("FIELDSET");
       expect(group.hasAttribute("data-draw-group")).toBe(true);
-      expect(
-        screen.getByRole("group", { name: "Polygon 1, point 1 of 3" }),
-      ).toBe(group);
+      expect(screen.getByRole("group", { name: "Point 1 of 3" })).toBe(group);
       expect(screen.getByTestId("draw-selected-label").textContent).toBe(
-        "Polygon 1, point 1 of 3",
+        "Point 1 of 3",
       );
 
       fireEvent.click(button("Previous point"));
@@ -712,7 +710,7 @@ describe("the private draw toolbar element", () => {
       const insertPoint = vi.fn();
       const removePoint = vi.fn();
       const element = await mountToolbar(
-        { groupKind: "path", groupLabel: "Polygon 1, 3 points" },
+        { groupKind: "path", groupLabel: "3 points" },
         { stepVertex, insertPoint, removePoint },
       );
 
@@ -749,7 +747,7 @@ describe("the private draw toolbar element", () => {
       await mountToolbar(
         {
           groupKind: "path",
-          groupLabel: "Area 1, point 1 of 3",
+          groupLabel: "Point 1 of 3",
           vertexSelected: true,
           canRemovePoint: false,
         },
@@ -770,7 +768,7 @@ describe("the private draw toolbar element", () => {
     it("names the group for assistive technology only, and shows one line above the buttons: the selected point, or the reason they wait", async () => {
       const element = await mountToolbar({
         groupKind: "path",
-        groupLabel: "Polygon 1, 3 points",
+        groupLabel: "3 points",
       });
       const label = screen.getByTestId("draw-selected-label");
       expect(label.className).toBe(visuallyHidden);
@@ -781,20 +779,19 @@ describe("the private draw toolbar element", () => {
 
       element.vertexSelected = true;
       element.canRemovePoint = true;
-      element.groupLabel = "Polygon 1, point 2 of 3";
+      element.groupLabel = "Point 2 of 3";
       element.groupCaption = "Point 2 of 3";
       await settled(element);
       expect(screen.queryByTestId("draw-point-reason")).toBeNull();
-      expect(screen.getByTestId("draw-point-caption").textContent).toBe(
-        "Point 2 of 3",
-      );
-      expect(
-        screen.getByRole("group", { name: "Polygon 1, point 2 of 3" }),
-      ).toBeTruthy();
+      const caption = screen.getByTestId("draw-point-caption");
+      expect(caption.textContent).toBe("Point 2 of 3");
+      // The group's name says it for assistive technology, so the caption is for the eye alone.
+      expect(caption.getAttribute("aria-hidden")).toBe("true");
+      expect(screen.getByRole("group", { name: "Point 2 of 3" })).toBeTruthy();
     });
 
     it("shows no line above a circle's buttons", async () => {
-      await mountToolbar({ groupKind: "circle", groupLabel: "Circle 1" });
+      await mountToolbar({ groupKind: "circle", groupLabel: "Radius" });
 
       expect(screen.queryByTestId("draw-point-caption")).toBeNull();
       expect(screen.queryByTestId("draw-point-reason")).toBeNull();
@@ -804,12 +801,12 @@ describe("the private draw toolbar element", () => {
       const scaleRadius = vi.fn();
       const radiusToCentre = vi.fn();
       await mountToolbar(
-        { groupKind: "circle", groupLabel: "Circle 1" },
+        { groupKind: "circle", groupLabel: "Radius" },
         { scaleRadius, radiusToCentre },
       );
 
       expect(screen.getByTestId("draw-selected-label").textContent).toBe(
-        "Circle 1",
+        "Radius",
       );
       fireEvent.click(button("Smaller radius"));
       expect(scaleRadius).toHaveBeenLastCalledWith(1 / 1.1);
@@ -831,11 +828,11 @@ describe("the private draw toolbar element", () => {
     it("swaps from the path buttons to the radius buttons when the kind of group changes", async () => {
       const element = await mountToolbar({
         groupKind: "path",
-        groupLabel: "Polygon 1, 3 points",
+        groupLabel: "3 points",
       });
 
       element.groupKind = "circle";
-      element.groupLabel = "Circle 1";
+      element.groupLabel = "Radius";
       await settled(element);
 
       expect(screen.queryByRole("button", { name: "Next point" })).toBeNull();
@@ -937,7 +934,7 @@ describe("the private draw toolbar element", () => {
     it("hands no other key from outside the group to the command", async () => {
       const keyCommand = vi.fn((_event: DrawKeyEvent) => true);
       await mountToolbar(
-        { groupKind: "path", groupLabel: "Polygon 1, 3 points" },
+        { groupKind: "path", groupLabel: "3 points" },
         { keyCommand },
       );
 
@@ -953,7 +950,7 @@ describe("the private draw toolbar element", () => {
     it("hands the arrow, delete and bracket keys to the command from inside the selected shape's group, and nothing else", async () => {
       const keyCommand = vi.fn((_event: DrawKeyEvent) => true);
       await mountToolbar(
-        { groupKind: "path", groupLabel: "Polygon 1, 3 points" },
+        { groupKind: "path", groupLabel: "3 points" },
         { keyCommand },
       );
 
@@ -1194,7 +1191,7 @@ describe("the private draw toolbar element", () => {
   it("draws every word of new content", async () => {
     const element = await mountToolbar({
       groupKind: "path",
-      groupLabel: "Veelhoek 1",
+      groupLabel: "3 punte",
     });
     const afrikaans = drawToolbarContent(
       new FakeMessageCatalogue({

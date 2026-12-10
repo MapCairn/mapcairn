@@ -389,6 +389,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "tools.draw.mode.polygon": [],
   "tools.draw.mode.circle": [],
   "tools.draw.selectedPoints": ["count"],
+  "tools.draw.circleGroup": [],
   "tools.draw.previousPoint": [],
   "tools.draw.nextPoint": [],
   "tools.draw.insertPoint": [],
