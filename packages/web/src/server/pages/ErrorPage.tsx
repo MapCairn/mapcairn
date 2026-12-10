@@ -66,7 +66,12 @@ export function ErrorPage({
     <main class={styles.page} data-testid="error-page">
       <div class={styles.stack}>
         {kind === "not-found" ? (
-          <BrandMark class={styles.cairn} testId="error-cairn" />
+          <BrandMark
+            class={styles.cairn}
+            testId="error-cairn"
+            stoneClass={styles.cairnStone}
+            haloClass={styles.cairnHalo}
+          />
         ) : null}
         <ErrorCard kind={kind} messages={messages} />
       </div>

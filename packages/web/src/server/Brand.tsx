@@ -13,6 +13,10 @@ export interface BrandMarkProps {
   readonly class?: string;
   /** The test id of the mark. */
   readonly testId?: string;
+  /** The class that paints each stone; the header's brand stylesheet by default. */
+  readonly stoneClass?: string;
+  /** The class that paints the halo under each stone; the header's by default. */
+  readonly haloClass?: string;
 }
 
 /**
@@ -23,6 +27,8 @@ export interface BrandMarkProps {
 export function BrandMark({
   class: sizeClass = styles.mark,
   testId = "brand-mark",
+  stoneClass = styles.stone,
+  haloClass = styles.halo,
 }: BrandMarkProps) {
   return (
     <svg
@@ -35,8 +41,8 @@ export function BrandMark({
       <g transform="translate(0 -35)" stroke-linejoin="round">
         {STONES.map(({ points, offset }) => (
           <g key={points} transform={offset}>
-            <polygon class={styles.halo} stroke-width="30" points={points} />
-            <polygon class={styles.stone} stroke-width="16" points={points} />
+            <polygon class={haloClass} stroke-width="30" points={points} />
+            <polygon class={stoneClass} stroke-width="16" points={points} />
           </g>
         ))}
       </g>

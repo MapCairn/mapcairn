@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { tokens } from "@mapcairn/theme";
-import { globalStyle, style } from "@vanilla-extract/css";
+import { style } from "@vanilla-extract/css";
 
 /** Fills the fixed page and centres the message. */
 export const page = style({
@@ -26,9 +26,7 @@ const CAIRN_HEIGHT_IN_CONTROLS = 3;
 
 /**
  * The not-found page's cairn: a brand moment, so it is large, in the accent,
- * as tall as three controls. The page does not load the header's brand
- * stylesheet, so the stones and their halo are painted here: each stone is a
- * halo polygon in the page's ground, then the stone in the accent.
+ * as tall as three controls.
  */
 export const cairn = style({
   display: "block",
@@ -37,14 +35,19 @@ export const cairn = style({
   color: tokens.color.accent,
 });
 
-globalStyle(`${cairn} polygon:nth-of-type(odd)`, {
-  fill: tokens.color.pageBackground,
-  stroke: tokens.color.pageBackground,
-});
-
-globalStyle(`${cairn} polygon:nth-of-type(even)`, {
+/**
+ * A stone of the not-found page's cairn. The page links only its own
+ * stylesheet, not the header's brand one, so it paints the stones itself.
+ */
+export const cairnStone = style({
   fill: "currentColor",
   stroke: "currentColor",
+});
+
+/** The halo under each stone, in the page's ground, so a line shows between stones. */
+export const cairnHalo = style({
+  fill: tokens.color.pageBackground,
+  stroke: tokens.color.pageBackground,
 });
 
 /** The message card: opaque, so it reads the same over any background. */
