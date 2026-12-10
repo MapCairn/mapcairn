@@ -188,25 +188,6 @@ export const representativeBackdrops = {
   defaultDarkBasemap: "#45516e",
 } as const;
 
-/**
- * The inks of the map tools, beside the accent: one hue for what a visitor
- * draws (magenta, hue 345) and one for what they measure (amber). Each is dark
- * in the light theme, where its white halo shows nothing over a pale water or
- * park, so the ink itself must clear 3:1 against them, and light in the dark
- * theme, where its dark halo carries it. The hues avoid the basemaps' own
- * (water blue, park green, road yellow) and the danger red.
- *
- * `draw` is the value of `mapDrawLine`. `measure` is the measure tool's ink, to
- * become `mapMeasureLine` when the drawing tool moves to its own roles; until
- * then the measure tool keeps the accent's overlay blue.
- *
- * @beta The map identity is new in 0.5.0 and may still change.
- */
-export const mapInk = {
-  draw: { light: "oklch(0.5 0.2 345)", dark: "oklch(0.78 0.14 345)" },
-  measure: { light: "oklch(0.5 0.12 55)", dark: "oklch(0.82 0.13 75)" },
-} as const satisfies Record<string, Record<ThemeName, string>>;
-
 /** The semantic colour roles. Components use these and never a ramp step. */
 export interface ColourRoles {
   /** Floating chrome (search pill, control groups, sheet). Translucent by default. */
@@ -288,7 +269,9 @@ export interface ColourRoles {
    */
   selectedRow: string;
   /**
-   * A drawn shape's line, point and vertex edge (`mapInk.draw`), on `mapHalo`.
+   * A drawn shape's line, point and vertex edge, on `mapHalo`: magenta (hue
+   * 345), dark in light and light in dark, so it clears 3:1 over pale water
+   * and parks where a white halo shows nothing.
    *
    * @beta Added in 0.5.0.
    */
@@ -319,7 +302,11 @@ export interface ColourRoles {
    */
   mapRoute: string;
   /**
-   * The wider line under a route.
+   * The wider line under a route, and the letter on a route stop. The same
+   * colour as `mapHalo` today, but its own role: the engine draws the route
+   * from hex, while the tools draw `mapHalo` as SVG, and the stop letter is
+   * held to 4.5:1 against `mapRoute` in this role, so the halo can change for
+   * the SVG marks without breaking the route or its stops.
    *
    * @beta Added in 0.5.0.
    */
@@ -383,16 +370,24 @@ export interface ThemeValues {
   shadow: { floating: string; sheet: string };
 }
 
+/**
+ * The light theme's accent and tint. In light one blue serves text, filled
+ * controls and the selected row, so `accentFill` and `selectedRow` are these
+ * same values.
+ */
+const lightAccent = accent[700];
+const lightAccentTint = accent[100];
+
 const lightColour: ColourRoles = {
   surface: "oklch(1 0 0 / 0.92)",
   surfaceRaised: "oklch(1 0 0 / 0.94)",
   text: neutral[900],
   textMuted: neutral[700],
-  accent: accent[700],
-  accentTint: accent[100],
+  accent: lightAccent,
+  accentTint: lightAccentTint,
   accentContrast: "oklch(1 0 0)",
-  accentFill: accent[700],
-  selectedRow: accent[100],
+  accentFill: lightAccent,
+  selectedRow: lightAccentTint,
   hairline: "oklch(0.22 0.01 250 / 0.12)",
   controlBoundary: neutral[600],
   chromeBorder: "transparent",
@@ -410,7 +405,7 @@ const lightColour: ColourRoles = {
   mapAccuracy: accent[600],
   mapAccuracyFill: "oklch(0.55 0.175 255 / 0.12)",
   mapHalo: "oklch(1 0 0)",
-  mapDrawLine: mapInk.draw.light,
+  mapDrawLine: "oklch(0.5 0.2 345)",
   mapDrawFill: "oklch(0.5 0.2 345 / 0.16)",
   mapSelection: accent[700],
   mapSelectionFill: "oklch(0.46 0.15 255 / 0.16)",
@@ -445,7 +440,7 @@ const darkColour: ColourRoles = {
   mapAccuracy: accent[400],
   mapAccuracyFill: "oklch(0.55 0.175 255 / 0.2)",
   mapHalo: "oklch(0.19 0.008 250)",
-  mapDrawLine: mapInk.draw.dark,
+  mapDrawLine: "oklch(0.78 0.14 345)",
   mapDrawFill: "oklch(0.78 0.14 345 / 0.24)",
   mapSelection: accent[400],
   mapSelectionFill: "oklch(0.74 0.125 255 / 0.24)",

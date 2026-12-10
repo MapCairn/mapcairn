@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { type ThemeName, tokenValues } from "@mapcairn/theme";
-// Internal to the theme package and not exported, so it is imported by path.
-import { basemapAreas } from "../../../theme/src/basemapAreas";
+import type { ThemeName } from "@mapcairn/theme";
+import * as fixture from "../../e2e/fixture/fixture.css";
 import * as styles from "./Foundations.css";
 import * as identity from "./Identity.css";
-import { dataTable, make, page, sample, section } from "./page";
+import { basemapAreas, measureInk } from "./identityProposal";
+import { make, page, section } from "./page";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -199,7 +199,7 @@ function route(path: Path = ROUTE): SVGElement {
 
 /** A measurement in the proposed ink: a dashed line, square vertices and its label. */
 function measurement(theme: ThemeName): SVGElement {
-  const ink = tokenValues.mapInk.measure[theme];
+  const ink = measureInk[theme];
   const line = points(MEASURE);
   const dashed = svgElement("polyline", identity.measureLine, { points: line });
   dashed.style.stroke = ink;
@@ -414,89 +414,29 @@ function themeSection(theme: ThemeName): HTMLElement {
   return section(theme === "light" ? "Light theme" : "Dark theme", band);
 }
 
-/** A colour as a swatch beside its value. */
-function swatch(colour: string): HTMLElement {
-  const block = sample(styles.swatch);
-  block.style.backgroundColor = colour;
-  return make("span", undefined, block, ` ${colour}`);
-}
-
-/** The proposed roles: name, light and dark values, and what each is for. */
-const ROLE_ROWS: readonly (readonly [
-  string,
-  keyof tokenValues.ColourRoles,
-  string,
-])[] = [
-  ["mapDrawLine", "mapDrawLine", "A drawn shape's line, point and vertex edge"],
-  ["mapDrawFill", "mapDrawFill", "A drawn area's fill"],
-  [
-    "mapSelection",
-    "mapSelection",
-    "Selected or hovered feature: ring, dashes, badge",
-  ],
-  ["mapSelectionFill", "mapSelectionFill", "Selected or hovered area's tint"],
-  ["mapRoute", "mapRoute", "A route's line"],
-  ["mapRouteCasing", "mapRouteCasing", "The casing under a route"],
-  ["accentFill", "accentFill", "A filled control's background"],
-  ["selectedRow", "selectedRow", "A selected list row's background"],
-];
-
-/** The table of proposed roles, with the measure ink, which is not a role yet. */
-function rolesTable(): HTMLElement {
-  const values = tokenValues.themeValues;
-  return dataTable({
-    caption: "Proposed roles",
-    headers: ["Role", "Light", "Dark", "Used for"],
-    rows: [
-      ...ROLE_ROWS.map(([name, role, use]) => [
-        name,
-        swatch(values.light.colour[role]),
-        swatch(values.dark.colour[role]),
-        use,
-      ]),
-      [
-        "mapInk.measure",
-        swatch(tokenValues.mapInk.measure.light),
-        swatch(tokenValues.mapInk.measure.dark),
-        "The measure line and its label, from phase 2",
-      ],
-    ],
-  });
-}
-
-/** The identity proposal: the new roles in both themes over every basemap area. */
+/**
+ * The identity proposal: the new roles and the measure ink in both themes over
+ * every basemap area. The Colour page lists the roles' values; this page shows
+ * them on the map.
+ */
 export function identityPage(): HTMLElement {
-  return page(
+  const main = page(
     "Identity (proposal)",
     "The proposed map roles and the split accent, in both themes, over the area colours of each basemap.",
-    section(
-      "How to read it",
-      make(
-        "ul",
-        undefined,
-        make("li", undefined, "Magenta is what you draw: round vertices."),
-        make(
-          "li",
-          undefined,
-          "Amber is what you measure: dashes, square vertices and a label.",
-        ),
-        make(
-          "li",
-          undefined,
-          "Blue is what is selected and the route. Shape tells them apart: a selection has dashes and a check badge, a route has a casing and lettered stops, and a hovered area has a tint and a thin solid outline.",
-        ),
-        make(
-          "li",
-          undefined,
-          "The colour-vision check, including magenta against the danger red, is in ",
-          issueLink(),
-          ".",
-        ),
-      ),
-    ),
-    section("Roles", rolesTable()),
     ...THEMES.map(themeSection),
   );
+  main
+    .querySelector("p")
+    ?.after(
+      make(
+        "p",
+        fixture.prose,
+        "The roles, the values and the colour-vision check, including magenta against the danger red, are in ",
+        issueLink(),
+        ".",
+      ),
+    );
+  return main;
 }
 
 /** The link to the decision record. */

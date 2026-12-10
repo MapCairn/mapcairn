@@ -1,23 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  BASEMAPS,
-  DEFAULT_BASEMAP_BACKGROUND,
-  DEFAULT_DARK_BASEMAP_BACKGROUND,
-  getBasemap,
-} from "@mapcairn/core";
-import {
   checkThemeContrast,
   contrastRatio,
   tokenValues,
 } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-// Internal to the theme package and not exported, so it is imported by path.
-import { basemapAreas } from "../../../theme/src/basemapAreas";
 import { contrastRows } from "./colour";
 import * as foundations from "./Foundations.stories";
 import { ICON_NAMES, iconName } from "./icons";
 import { identityPage } from "./identity";
+import { basemapAreas, measureInk } from "./identityProposal";
 
 /** The stories' names, in the order the sidebar lists them. */
 const STORY_NAMES = Object.keys(foundations).filter((key) => key !== "default");
@@ -99,23 +92,16 @@ describe("the colour contrast table", () => {
   });
 });
 
-describe("the basemap areas the identity roles are measured over", () => {
-  it("cover every basemap the SDK defines, and no other", () => {
-    expect(Object.keys(basemapAreas).sort()).toEqual(
-      BASEMAPS.map((basemap) => basemap.id).sort(),
-    );
-  });
-
-  it("start from the land colour core records for each basemap", () => {
-    expect(basemapAreas.bright.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
-    expect(basemapAreas.liberty.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
-    expect(basemapAreas.colorful.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
-    expect(basemapAreas.fiord.land).toBe(DEFAULT_DARK_BASEMAP_BACKGROUND);
-    expect(basemapAreas.dark.land).toBe(getBasemap("dark")?.swatch);
-  });
-});
-
 describe("the identity proposal", () => {
+  it("keeps to the tiles and samples, with no table of roles and no reading list", () => {
+    const page = identityPage();
+    expect(page.querySelector("table")).toBeNull();
+    const headings = [...page.querySelectorAll("h2")].map(
+      (heading) => heading.textContent,
+    );
+    expect(headings).toEqual(["Light theme", "Dark theme"]);
+  });
+
   it("draws every basemap area as a named tile in each theme, with the area's colour behind it", () => {
     const page = identityPage();
     const areaCount = Object.values(basemapAreas).flatMap(Object.values).length;
@@ -176,9 +162,7 @@ describe("the identity proposal", () => {
         `[data-theme="${theme}"] svg rect[rx]`,
       ) as SVGElement | null;
       expect(label?.style.fill).not.toBe("");
-      expect(label?.style.fill).toBe(
-        identityInkStyle(tokenValues.mapInk.measure[theme]),
-      );
+      expect(label?.style.fill).toBe(identityInkStyle(measureInk[theme]));
     }
   });
 });

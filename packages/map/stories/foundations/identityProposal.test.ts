@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import {
+  BASEMAPS,
+  DEFAULT_BASEMAP_BACKGROUND,
+  DEFAULT_DARK_BASEMAP_BACKGROUND,
+  getBasemap,
+} from "@mapcairn/core";
+import { contrastRatio, type ThemeName, tokenValues } from "@mapcairn/theme";
+import { describe, expect, it } from "vitest";
+import { basemapAreas, measureInk } from "./identityProposal";
+
+/** WCAG 2.2 AA for a graphic object and for text. */
+const AA_NON_TEXT = 3;
+const AA_TEXT = 4.5;
+
+const themeNames: readonly ThemeName[] = ["light", "dark"];
+const colourSets = ["colour", "opaque", "contrastMore"] as const;
+
+/**
+ * Every area of every basemap, as `basemap.area` and its colour, and pure
+ * white and black, which stand in for any map a host adds.
+ */
+const areas: readonly (readonly [string, string])[] = [
+  ...Object.entries(basemapAreas).flatMap(([basemap, fills]) =>
+    Object.entries(fills).map(
+      ([area, colour]) => [`${basemap}.${area}`, colour] as const,
+    ),
+  ),
+  ["white", tokenValues.representativeBackdrops.white],
+  ["black", tokenValues.representativeBackdrops.black],
+];
+
+/**
+ * The contrast a line or mark drawn on a halo has over a map area: by itself,
+ * or by its halo clearing 3:1 against the area while the mark clears 3:1
+ * against the halo.
+ */
+function onMap(mark: string, halo: string, area: string): number {
+  const direct = contrastRatio(mark, area);
+  const byHalo = Math.min(contrastRatio(halo, area), contrastRatio(mark, halo));
+  return Math.max(direct, byHalo);
+}
+
+/** The roles the map draws as lines or marks, with the halo each is drawn on. */
+const drawnOnHalo = [
+  ["mapDrawLine", "mapHalo"],
+  ["mapSelection", "mapHalo"],
+  ["mapRoute", "mapRouteCasing"],
+] as const;
+
+describe("the basemap areas", () => {
+  it("cover every basemap the SDK defines, and no other", () => {
+    expect(Object.keys(basemapAreas).sort()).toEqual(
+      BASEMAPS.map((basemap) => basemap.id).sort(),
+    );
+  });
+
+  it("start from the land colour core records for each basemap", () => {
+    expect(basemapAreas.bright.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
+    expect(basemapAreas.liberty.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
+    expect(basemapAreas.colorful.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
+    expect(basemapAreas.fiord.land).toBe(DEFAULT_DARK_BASEMAP_BACKGROUND);
+    expect(basemapAreas.dark.land).toBe(getBasemap("dark")?.swatch);
+  });
+
+  it("list land and water for each basemap, as opaque hex", () => {
+    for (const [basemap, fills] of Object.entries(basemapAreas)) {
+      expect(Object.keys(fills), basemap).toEqual(
+        expect.arrayContaining(["land", "water"]),
+      );
+    }
+    for (const [name, colour] of areas) {
+      expect(colour, name).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+
+  it("measure Fiord's translucent park once, twice, over water, and as its opaque colour", () => {
+    expect(Object.keys(basemapAreas.fiord)).toEqual(
+      expect.arrayContaining([
+        "park",
+        "parkOnce",
+        "parkTwice",
+        "parkOnWater",
+        "wood",
+      ]),
+    );
+  });
+});
+
+describe.each(themeNames)("%s theme map roles over every area", (theme) => {
+  describe.each(colourSets)("%s set", (set) => {
+    const roles = tokenValues.themeValues[theme][set];
+
+    describe.each(drawnOnHalo)("%s on %s", (mark, halo) => {
+      it.each(areas)("shows over %s, by the mark or by its halo", (_, area) => {
+        expect(onMap(roles[mark], roles[halo], area)).toBeGreaterThanOrEqual(
+          AA_NON_TEXT,
+        );
+      });
+    });
+  });
+});
+
+describe.each(themeNames)("%s measure ink", (theme) => {
+  const ink = measureInk[theme];
+  const halo = tokenValues.themeValues[theme].colour.mapHalo;
+
+  it("separates the line from its halo by 3:1", () => {
+    expect(contrastRatio(ink, halo)).toBeGreaterThanOrEqual(AA_NON_TEXT);
+  });
+
+  it.each(areas)("shows over %s, by the line or by its halo", (_, area) => {
+    expect(onMap(ink, halo, area)).toBeGreaterThanOrEqual(AA_NON_TEXT);
+  });
+
+  it("holds the distance label, in the halo colour on the ink, to 4.5:1", () => {
+    expect(contrastRatio(halo, ink)).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+});

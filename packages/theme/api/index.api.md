@@ -344,7 +344,6 @@ export namespace tokenValues {
         SyntaxRoles,
         syntaxPalette,
         representativeBackdrops,
-        mapInk,
         ColourRoles,
         colourRoleNames,
         ThemeName,
