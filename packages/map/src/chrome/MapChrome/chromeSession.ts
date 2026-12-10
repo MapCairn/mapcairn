@@ -83,6 +83,8 @@ export interface ChromeState {
   readonly panelEdge: number | null;
   /** Whether the map key has too little room and gives way. */
   readonly mapKeyCrowded: boolean;
+  /** Whether the end stack gives way to the sheet, which leaves it less room than one control. */
+  readonly endStackCrowded: boolean;
   /** Whether the bar under the search pill gives way to the bottom row. */
   readonly barCrowded: boolean;
   /** Where the bottom-centre slot (the Draw toolbar and any status lines above it) starts, in px from the container's top, once it is lifted clear of the sheet, or null while it is empty. */
@@ -372,6 +374,7 @@ class Session implements ChromeSession {
       hideBottom: settled.hideBottom,
       panelEdge: this.#panelEdge,
       mapKeyCrowded: settled.mapKeyCrowded,
+      endStackCrowded: settled.endStackCrowded,
       barCrowded: settled.barCrowded,
       toolbarTop: settled.centreTop,
       topStartBottom: this.#topStartBottom(),

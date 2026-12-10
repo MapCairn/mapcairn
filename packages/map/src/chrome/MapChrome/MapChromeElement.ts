@@ -212,7 +212,7 @@ export class MapChromeElement extends PrivateElement {
       data-bar=${this.#barTakesRow(state) ? "true" : "false"}
       data-hide-bottom=${state.hideBottom ? "true" : "false"}
       class=${styles.root}
-    >${this.#topStart()}${panel ? this.#bar(state) : nothing}${this.#endStack()}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${panel ? nothing : this.#bar(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
+    >${this.#topStart()}${panel ? this.#bar(state) : nothing}${this.#endStack(state)}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${panel ? nothing : this.#bar(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
     this.#composed.end();
     return drawn;
   }
@@ -331,13 +331,17 @@ export class MapChromeElement extends PrivateElement {
     );
   }
 
-  #endStack(): unknown {
+  #endStack(state: ChromeState): unknown {
     const { endStack } = this;
-    return this.#slot(
-      "end-stack",
-      styles.endStack,
-      endStack ? this.#leaf("end-stack", endStackPart, endStack) : nothing,
-    );
+    if (!endStack) {
+      return nothing;
+    }
+    return html`<div
+      data-chrome="end-stack"
+      data-crowded=${state.endStackCrowded ? "true" : "false"}
+      class=${styles.endStack}
+      ?inert=${this.modal || state.endStackCrowded}
+    >${this.#leaf("end-stack", endStackPart, endStack)}</div>`;
   }
 
   /** The sheet, outside every inert group so it stays operable while the rest is inert. */
