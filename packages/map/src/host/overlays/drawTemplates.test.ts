@@ -260,7 +260,7 @@ describe("drawTemplate", () => {
   });
 
   describe("preview", () => {
-    const PREVIEW = '[class*="measurePreview"]';
+    const PREVIEW = '[class*="drawPreview"]';
     const previewsIn = (svg: SVGSVGElement, tag: string) => [
       ...svg.querySelectorAll(`${tag}${PREVIEW}`),
     ];

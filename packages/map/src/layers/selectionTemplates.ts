@@ -100,7 +100,10 @@ function outlinePath(
 
 /**
  * A ring round the point whose card is open, or an outline of a line or
- * polygon, so the card and the map agree on which feature it is. Like every
+ * polygon, so the card and the map agree on which feature it is. It is solid
+ * and untinted: a feature in the selected set is dashed, badged and, as an
+ * area, tinted, and a hover (not drawn today) is tinted with a thin solid
+ * outline, so the three differ by shape. Like every
  * overlay it is a picture of state the card already gives in words. Nothing is
  * drawn for a feature with no place or a point on the far side of a globe.
  */
@@ -130,7 +133,7 @@ function badge(at: PixelPoint): TemplateResult<2> {
 function piece(points: readonly PixelPoint[], closed: boolean) {
   const svgPoints = toSvgPoints(points);
   return closed
-    ? svg`<polygon data-part="halo" class=${styles.highlightHalo} points=${svgPoints}></polygon><polygon data-part="outline" class=${styles.highlightDashes} points=${svgPoints}></polygon>`
+    ? svg`<polygon data-part="halo" class=${styles.highlightHalo} points=${svgPoints}></polygon><polygon data-part="outline" class=${styles.highlightArea} points=${svgPoints}></polygon>`
     : svg`<polyline data-part="halo" class=${styles.highlightHalo} points=${svgPoints}></polyline><polyline data-part="outline" class=${styles.highlightDashes} points=${svgPoints}></polyline>`;
 }
 
@@ -170,7 +173,8 @@ function outlineHighlight(
  * agree on what is chosen. A point gets a ring and a check badge. A line or
  * polygon gets a dashed outline on a halo (the open card's ring is solid) and a
  * badge on the vertex in sight nearest the centre of the view; with no vertex
- * in sight the outline alone shows. Colour is never the only signal.
+ * in sight the outline alone shows. An area seen whole is tinted inside.
+ * Colour is never the only signal.
  *
  * Marks are placed like the draw tool's, so the nearest copy of the world,
  * great-circle curves and the horizon of a globe apply. At most 200 features

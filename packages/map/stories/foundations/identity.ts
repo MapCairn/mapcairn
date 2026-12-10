@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { ThemeName } from "@mapcairn/theme";
+import { type ThemeName, tokenValues } from "@mapcairn/theme";
 import * as fixture from "../../e2e/fixture/fixture.css";
 import * as styles from "./Foundations.css";
 import * as identity from "./Identity.css";
-import { basemapAreas, measureInk } from "./identityProposal";
+import { basemapAreas } from "./identityProposal";
 import { make, page, section } from "./page";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -197,9 +197,9 @@ function route(path: Path = ROUTE): SVGElement {
   );
 }
 
-/** A measurement in the proposed ink: a dashed line, square vertices and its label. */
+/** A measurement in the measure ink: a dashed line, square vertices and its label. */
 function measurement(theme: ThemeName): SVGElement {
-  const ink = measureInk[theme];
+  const ink = tokenValues.themeValues[theme].colour.mapMeasureLine;
   const line = points(MEASURE);
   const dashed = svgElement("polyline", identity.measureLine, { points: line });
   dashed.style.stroke = ink;

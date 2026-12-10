@@ -145,6 +145,14 @@ describe("selectionHighlightsTemplate", () => {
     },
   );
 
+  it("tints the inside of a selected area seen whole, and never a line", async () => {
+    const tinted = (mark: Element | undefined) =>
+      mark?.querySelectorAll('[data-part="outline"][class*="highlightArea"]') ??
+      [];
+    expect(tinted(marks(await highlights([POLYGON]))[0])).toHaveLength(1);
+    expect(tinted(marks(await highlights([LINE]))[0])).toHaveLength(0);
+  });
+
   it("puts the badge of an outline on the vertex nearest the view centre", async () => {
     const { adapter, placement } = await mapOf();
     const svg = draw(
@@ -351,6 +359,15 @@ describe("selectionMarkerTemplate", () => {
     expect(line?.querySelector("path")?.getAttribute("d")).not.toContain("Z");
   });
 
+  it("leaves the open card's area untinted, so it differs from a selected area by more than its dashes", async () => {
+    const { adapter } = await mapOf();
+    const outline = marker(
+      draw(selectionMarkerTemplate(adapter, featureOf("f", RING))),
+    )?.querySelectorAll("path")[1];
+    expect(outline?.getAttribute("class")).toMatch(/selectionRing/);
+    expect(outline?.getAttribute("class")).not.toMatch(/Area|Fill/i);
+  });
+
   it("draws nothing for a point or an outline with a vertex on the far side of a globe", async () => {
     const { adapter } = await mapOf("globe");
     const far: LayerGeometry = { type: "Point", coordinates: [-160, -10] };
@@ -373,17 +390,18 @@ describe("selectionMarkerTemplate", () => {
 });
 
 describe("the highlight colours", () => {
-  // The ring and the dashes are the pin colour drawn on the halo; the badge
-  // disc is the pin colour with a halo edge; its tick is the halo colour on
-  // the disc. Each pair clears 3:1 (the non-text minimum) in both themes.
+  // The ring and the dashes are the selection colour drawn on the halo; the
+  // badge disc is the selection colour with a halo edge; its tick is the halo
+  // colour on the disc. Each pair clears 3:1 (the non-text minimum) in both
+  // themes.
   it.each<ThemeName>(["light", "dark"])(
     "keep the ring, the badge disc and its tick clear of what they sit on in the %s theme",
     (theme) => {
-      const { mapPin, mapHalo } = tokenValues.themeValues[theme].colour;
+      const { mapSelection, mapHalo } = tokenValues.themeValues[theme].colour;
       const pairs = {
-        ringOnHalo: contrastRatio(mapPin, mapHalo),
-        discEdgeAgainstDisc: contrastRatio(mapHalo, mapPin),
-        tickOnDisc: contrastRatio(mapHalo, mapPin),
+        ringOnHalo: contrastRatio(mapSelection, mapHalo),
+        discEdgeAgainstDisc: contrastRatio(mapHalo, mapSelection),
+        tickOnDisc: contrastRatio(mapHalo, mapSelection),
       };
       for (const [name, ratio] of Object.entries(pairs)) {
         expect(ratio, name).toBeGreaterThanOrEqual(3);

@@ -208,7 +208,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   pair("pin-halo", "Pin against its halo", "mapPin", "mapHalo", "non-text"),
   pair(
     "line-halo",
-    "Measure line against its halo",
+    "Crosshair (measure ink) against its halo",
     "mapMeasureLine",
     "mapHalo",
     "non-text",

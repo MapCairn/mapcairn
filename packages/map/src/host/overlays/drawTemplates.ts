@@ -67,8 +67,8 @@ function haloPath(
 ): TemplateResult<2> {
   const svgPoints = toSvgPoints(points);
   return closed
-    ? svg`<polygon class=${styles.measureHalo} points=${svgPoints}></polygon><polygon class=${className} points=${svgPoints}></polygon>`
-    : svg`<polyline class=${styles.measureHalo} points=${svgPoints}></polyline><polyline class=${className} points=${svgPoints}></polyline>`;
+    ? svg`<polygon class=${styles.lineHalo} points=${svgPoints}></polygon><polygon class=${className} points=${svgPoints}></polygon>`
+    : svg`<polyline class=${styles.lineHalo} points=${svgPoints}></polyline><polyline class=${className} points=${svgPoints}></polyline>`;
 }
 
 /**
@@ -157,7 +157,7 @@ function previewTemplate(
             true,
             placement,
           ),
-          styles.measurePreview,
+          styles.drawPreview,
         )
       : nothing;
   }
@@ -165,7 +165,7 @@ function previewTemplate(
     draft.kind === "polygon" && draft.vertices.length >= 2
       ? [last, hover, first]
       : [last, hover];
-  return outline(placePath(path, false, placement), styles.measurePreview);
+  return outline(placePath(path, false, placement), styles.drawPreview);
 }
 
 /** One handle: a circle for a vertex, a small one for a midpoint and a square for a radius. */

@@ -239,13 +239,21 @@ export interface ColourRoles {
    * against Fiord's land. A flat map never uses it.
    */
   mapGlobeSpace: string;
-  /** Dropped pin. */
+  /**
+   * Dropped pin, and the arc of the tile-loading indicator. Dark in the light
+   * theme, because its white halo shows almost nothing over pale water.
+   */
   mapPin: string;
-  /** Measurement line. */
+  /**
+   * The measure ink, on `mapHalo`: amber (hue 55 to 75), dark in the light
+   * theme and light in the dark theme, written as hex so it is inside the sRGB
+   * gamut. It draws the crosshair that marks where the next point or stop
+   * goes. A measure label puts `mapHalo` text on it.
+   */
   mapMeasureLine: string;
-  /** Measured area fill. Translucent by design. */
+  /** A measured area's fill, in the measure ink. Translucent by design. */
   mapMeasureFill: string;
-  /** Location accuracy circle outline. */
+  /** Location accuracy circle outline, in the pin's colour. */
   mapAccuracy: string;
   /** Location accuracy circle fill. Translucent by design. */
   mapAccuracyFill: string;
@@ -399,10 +407,10 @@ const lightColour: ColourRoles = {
   pageBackground: "oklch(0.95 0.008 85)",
   mapBackground: representativeBackdrops.defaultBasemap,
   mapGlobeSpace: "oklch(0.82 0.02 250)",
-  mapPin: accent[600],
-  mapMeasureLine: accent[600],
-  mapMeasureFill: "oklch(0.55 0.175 255 / 0.18)",
-  mapAccuracy: accent[600],
+  mapPin: accent[700],
+  mapMeasureLine: "#964d09",
+  mapMeasureFill: "oklch(0.5 0.12 55 / 0.16)",
+  mapAccuracy: accent[700],
   mapAccuracyFill: "oklch(0.55 0.175 255 / 0.12)",
   mapHalo: "oklch(1 0 0)",
   mapDrawLine: "oklch(0.5 0.2 345)",
@@ -435,8 +443,8 @@ const darkColour: ColourRoles = {
   mapBackground: representativeBackdrops.defaultDarkBasemap,
   mapGlobeSpace: "oklch(0.31 0.025 255)",
   mapPin: accent[400],
-  mapMeasureLine: accent[400],
-  mapMeasureFill: "oklch(0.55 0.175 255 / 0.28)",
+  mapMeasureLine: "#f5b75b",
+  mapMeasureFill: "oklch(0.82 0.13 75 / 0.24)",
   mapAccuracy: accent[400],
   mapAccuracyFill: "oklch(0.55 0.175 255 / 0.2)",
   mapHalo: "oklch(0.19 0.008 250)",

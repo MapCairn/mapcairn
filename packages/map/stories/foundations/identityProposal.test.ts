@@ -6,9 +6,14 @@ import {
   DEFAULT_DARK_BASEMAP_BACKGROUND,
   getBasemap,
 } from "@mapcairn/core";
-import { contrastRatio, type ThemeName, tokenValues } from "@mapcairn/theme";
+import {
+  contrastRatio,
+  parseColour,
+  type ThemeName,
+  tokenValues,
+} from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { basemapAreas, measureInk } from "./identityProposal";
+import { basemapAreas } from "./identityProposal";
 
 /** WCAG 2.2 AA for a graphic object and for text. */
 const AA_NON_TEXT = 3;
@@ -44,9 +49,22 @@ function onMap(mark: string, halo: string, area: string): number {
 
 /** The roles the map draws as lines or marks, with the halo each is drawn on. */
 const drawnOnHalo = [
+  ["mapPin", "mapHalo"],
+  ["mapAccuracy", "mapHalo"],
+  ["mapMeasureLine", "mapHalo"],
   ["mapDrawLine", "mapHalo"],
   ["mapSelection", "mapHalo"],
   ["mapRoute", "mapRouteCasing"],
+] as const;
+
+/**
+ * The translucent fills, each with the line that outlines it. A fill is never
+ * judged against the map: the outline beside it carries 3:1.
+ */
+const filledBy = [
+  ["mapMeasureFill", "mapMeasureLine"],
+  ["mapDrawFill", "mapDrawLine"],
+  ["mapSelectionFill", "mapSelection"],
 ] as const;
 
 describe("the basemap areas", () => {
@@ -102,19 +120,31 @@ describe.each(themeNames)("%s theme map roles over every area", (theme) => {
   });
 });
 
-describe.each(themeNames)("%s measure ink", (theme) => {
-  const ink = measureInk[theme];
-  const halo = tokenValues.themeValues[theme].colour.mapHalo;
+describe.each(themeNames)("%s theme fills", (theme) => {
+  describe.each(colourSets)("%s set", (set) => {
+    const roles = tokenValues.themeValues[theme][set];
 
-  it("separates the line from its halo by 3:1", () => {
-    expect(contrastRatio(ink, halo)).toBeGreaterThanOrEqual(AA_NON_TEXT);
-  });
+    describe.each(filledBy)("%s outlined by %s", (fill, line) => {
+      it("stays translucent, so the map shows through", () => {
+        const { a } = parseColour(roles[fill]);
+        expect(a).toBeGreaterThan(0);
+        expect(a).toBeLessThan(1);
+      });
 
-  it.each(areas)("shows over %s, by the line or by its halo", (_, area) => {
-    expect(onMap(ink, halo, area)).toBeGreaterThanOrEqual(AA_NON_TEXT);
-  });
+      it("is outlined by a line that shows over every area", () => {
+        for (const [name, area] of areas) {
+          expect(
+            onMap(roles[line], roles.mapHalo, area),
+            name,
+          ).toBeGreaterThanOrEqual(AA_NON_TEXT);
+        }
+      });
+    });
 
-  it("holds the distance label, in the halo colour on the ink, to 4.5:1", () => {
-    expect(contrastRatio(halo, ink)).toBeGreaterThanOrEqual(AA_TEXT);
+    it("holds a measure label, in the halo colour on the ink, to 4.5:1", () => {
+      expect(
+        contrastRatio(roles.mapHalo, roles.mapMeasureLine),
+      ).toBeGreaterThanOrEqual(AA_TEXT);
+    });
   });
 });
