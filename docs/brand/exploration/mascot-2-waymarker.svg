@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Mascot 2, the waymarker: a three-stone cairn with a pennant on a pole and a compass set into the middle stone</title>
+  <!-- Mascot 2 has no face. It is a cairn doing its job: a small pennant on top, and a compass
+       disc set into the middle stone with the needle turned off the vertical. Colours come from
+       the custom properties named stone, halo and ink, with the brand blue, white and a dark
+       grey as the fallbacks. -->
+  <style>
+    .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }
+    .halo { fill: var(--halo, #fff); stroke: var(--halo, #fff); }
+    .pole { fill: none; stroke: var(--ink, #2e3438); }
+    .dial { fill: var(--halo, #fff); }
+  </style>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path class="pole" stroke-width="10" d="M286 164L286 40"/>
+    <polygon class="stone" stroke-width="10" points="292,46 380,72 292,104"/>
+    <g>
+      <polygon class="halo" stroke-width="30" points="70,430 90,396 160,382 270,378 380,384 440,410 436,444 360,458 150,460"/>
+      <polygon class="stone" stroke-width="16" points="70,430 90,396 160,382 270,378 380,384 440,410 436,444 360,458 150,460"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="130,372 118,320 140,272 210,248 300,246 372,268 396,316 382,364 330,384 200,386"/>
+      <polygon class="stone" stroke-width="16" points="130,372 118,320 140,272 210,248 300,246 372,268 396,316 382,364 330,384 200,386"/>
+      <circle class="dial" cx="258" cy="316" r="50"/>
+      <g transform="rotate(32 258 316)">
+        <polygon class="stone" stroke-width="6" points="258,278 272,316 258,326 244,316"/>
+        <polygon class="pole" stroke-width="6" points="258,354 244,316 258,326 272,316"/>
+      </g>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="226,246 220,206 244,174 286,164 320,184 326,222 306,248"/>
+      <polygon class="stone" stroke-width="16" points="226,246 220,206 244,174 286,164 320,184 326,222 306,248"/>
+    </g>
+  </g>
+</svg>

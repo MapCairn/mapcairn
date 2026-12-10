@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Direction B, on the trail: a three-stone cairn with a dotted route leading away to a waypoint</title>
+  <!-- Direction B puts the cairn beside the route it marks: three stones at the left, and a dotted
+       line that leaves the base, bends once and ends in a waypoint ring. Colours come from the
+       custom properties named stone and halo, with the brand blue and white as the fallbacks. -->
+  <style>
+    .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }
+    .halo { fill: var(--halo, #fff); stroke: var(--halo, #fff); }
+    .trail { fill: none; stroke: var(--stone, #0d70d4); }
+  </style>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path class="trail" stroke-width="34" stroke-dasharray="0 58" d="M296 436C380 436 440 404 440 330C440 270 424 232 424 188"/>
+    <circle class="trail" cx="424" cy="110" r="32" stroke-width="24"/>
+    <g>
+      <polygon class="halo" stroke-width="30" points="56,422 70,388 124,372 198,368 252,380 270,416 248,448 150,456 82,450"/>
+      <polygon class="stone" stroke-width="16" points="56,422 70,388 124,372 198,368 252,380 270,416 248,448 150,456 82,450"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="92,358 90,324 126,292 186,286 226,300 238,334 214,362 150,370"/>
+      <polygon class="stone" stroke-width="16" points="92,358 90,324 126,292 186,286 226,300 238,334 214,362 150,370"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="118,268 122,234 152,206 200,200 228,222 224,256 190,276 146,278"/>
+      <polygon class="stone" stroke-width="16" points="118,268 122,234 152,206 200,200 228,222 224,256 190,276 146,278"/>
+    </g>
+  </g>
+</svg>

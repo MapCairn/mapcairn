@@ -43,7 +43,7 @@ export const PACKAGES = SDK_PACKAGES;
 
 /**
  * The most a tarball may weigh, in bytes of the packed `.tgz`. `core`, `theme`,
- * `map` and `adapter-maplibre` are set at the size each has (473,789, 56,857,
+ * `map` and `adapter-maplibre` are set at the size each has (473,789, 58,180,
  * 441,903 and 65,083 bytes) plus 1%, rounded up to the next 1,000, so a bundled
  * dependency, a stray data file or a source text in a source map fails. `sdk`
  * keeps the earlier rule, about one and a half times the size of what it holds
@@ -54,7 +54,7 @@ export const PACKAGES = SDK_PACKAGES;
  */
 export const SIZE_CEILINGS = {
   core: 479_000,
-  theme: 58_000,
+  theme: 59_000,
   map: 447_000,
   "adapter-maplibre": 66_000,
   sdk: 25_000,
@@ -108,6 +108,17 @@ export function bundleHeadroomWarning(bundleBytes, ceiling) {
 export const EXPECTED_FILES_FIELD = ["dist", "!dist/.built", "NOTICE"];
 
 /**
+ * The committed data files a package ships at its root, beside `dist`, by
+ * package name. The theme package ships its design tokens
+ * (`scripts/designTokens.mjs` writes and checks the file).
+ *
+ * @type {Record<string, string[]>}
+ */
+export const DATA_FILES = {
+  "@mapcairn/theme": ["tokens.json"],
+};
+
+/**
  * The files at the top of every tarball: the three npm always adds, whatever
  * `files` says, and `NOTICE`, which the licence asks to travel with the code.
  */
@@ -125,7 +136,8 @@ const TEST_NAME = /(?:\.(?:test|spec)\.|\.snap\.|(?:^|\/)__\w+__\/)/;
 
 /**
  * Why a path in a tarball is not allowed, or `undefined` when it is. A
- * tarball may hold the root files above and files under `dist` with a
+ * tarball may hold the root files above, the package's own data files
+ * (`DATA_FILES`, passed as `extraRootFiles`) and files under `dist` with a
  * built ending, and no dotfile (a `.built` stamp or `.env` file) anywhere.
  *
  * @param {string} file The path in the tarball, with forward slashes.
@@ -141,7 +153,7 @@ export function classifyFile(file, extraRootFiles = []) {
     return undefined;
   }
   if (!file.startsWith("dist/")) {
-    return `${file}: outside the allowed set (dist, package.json, README.md, LICENSE, NOTICE)`;
+    return `${file}: outside the allowed set (dist, package.json, README.md, LICENSE, NOTICE, and the package's own data files)`;
   }
   if (/(?:^|\/)__\w+__\//.test(file)) {
     return `${file}: a snapshot`;
@@ -821,9 +833,10 @@ export function checkPackage({
   const copiesIcons = iconSettingsOf(manifest) !== undefined;
   const extraRootFiles =
     bundle === undefined && !copiesIcons ? [] : [NOTICES_FILE];
+  const dataFiles = DATA_FILES[manifest.name] ?? [];
   const paths = listing.files.map((file) => file.path.replaceAll("\\", "/"));
   for (const file of paths) {
-    const reason = classifyFile(file, extraRootFiles);
+    const reason = classifyFile(file, [...extraRootFiles, ...dataFiles]);
     if (reason !== undefined) {
       problems.push(reason);
     }
@@ -837,6 +850,13 @@ export function checkPackage({
           extraRootFiles,
           bundle === undefined ? "build" : "bundle build",
         ),
+      );
+    }
+  }
+  for (const file of dataFiles) {
+    if (!present.has(file)) {
+      problems.push(
+        `${file}: missing from the tarball (it is committed, generated from the package: run pnpm run tokens:update)`,
       );
     }
   }
@@ -880,7 +900,11 @@ export function checkPackage({
   problems.push(...declarationBlockProblems(manifest, readFile));
   problems.push(...reactProblems({ manifest, paths, readFile }));
   problems.push(...languagePackProblems({ paths, readFile, copyOf }));
-  const expectedFiles = [...EXPECTED_FILES_FIELD, ...extraRootFiles];
+  const expectedFiles = [
+    ...EXPECTED_FILES_FIELD,
+    ...extraRootFiles,
+    ...dataFiles,
+  ];
   if (JSON.stringify(manifest.files) !== JSON.stringify(expectedFiles)) {
     problems.push(
       `files: must be ${JSON.stringify(expectedFiles)}, found ${JSON.stringify(manifest.files)}`,

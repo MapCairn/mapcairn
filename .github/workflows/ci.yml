@@ -110,6 +110,11 @@ jobs:
       # without failing on them.
       - name: Check the API reports
         run: pnpm run api:check --verbose
+      # The design tokens file is generated from the built theme package and
+      # committed. This fails when it differs from the package's values; the
+      # same comparison runs in the theme package's tests, without a build.
+      - name: Check the design tokens file
+        run: pnpm run tokens:check
       # The coverage run above comes before the build, so the tests that read
       # the build output skip there. Run them here, against it. The variable
       # makes inlineScriptsBuild.test.ts fail, not skip, if the output is missing.

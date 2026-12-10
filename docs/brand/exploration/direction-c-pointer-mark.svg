@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Direction C, pointer: a cairn capped by a flat wedge stone that points the way</title>
+  <!-- Direction C reads the tagline literally: the capstone is a long flat wedge, tilted up and
+       pointing right, balanced across the stone below. Colours come from the custom properties
+       named stone and halo, with the brand blue and white as the fallbacks. -->
+  <style>
+    .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }
+    .halo { fill: var(--halo, #fff); stroke: var(--halo, #fff); }
+  </style>
+  <g transform="translate(0 6)" stroke-linejoin="round">
+    <g>
+      <polygon class="halo" stroke-width="30" points="76,428 94,394 160,380 270,376 380,382 430,410 424,442 330,456 150,458"/>
+      <polygon class="stone" stroke-width="16" points="76,428 94,394 160,380 270,376 380,382 430,410 424,442 330,456 150,458"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="126,372 130,336 178,310 250,304 296,320 304,352 270,374 190,380"/>
+      <polygon class="stone" stroke-width="16" points="126,372 130,336 178,310 250,304 296,320 304,352 270,374 190,380"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="196,298 204,264 250,244 322,242 356,262 350,292 300,306 240,306"/>
+      <polygon class="stone" stroke-width="16" points="196,298 204,264 250,244 322,242 356,262 350,292 300,306 240,306"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="132,230 140,200 210,180 330,150 440,106 392,172 344,226 250,246 180,244"/>
+      <polygon class="stone" stroke-width="16" points="132,230 140,200 210,180 330,150 440,106 392,172 344,226 250,246 180,244"/>
+    </g>
+  </g>
+</svg>

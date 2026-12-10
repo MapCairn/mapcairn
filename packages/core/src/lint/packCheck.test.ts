@@ -410,6 +410,59 @@ describe("exportTargetsOf", () => {
   });
 });
 
+describe("the token file of the theme package", () => {
+  const themeManifest = () =>
+    manifest({
+      name: "@mapcairn/theme",
+      repository: {
+        type: "git",
+        url: "git+https://github.com/MapCairn/mapcairn.git",
+        directory: "packages/theme",
+      },
+      exports: {
+        ...manifest().exports,
+        "./tokens.json": "./tokens.json",
+      },
+      files: ["dist", "!dist/.built", "NOTICE", "tokens.json"],
+    });
+  const check = (files: readonly string[], overrides = {}) =>
+    checkPackage({
+      manifest: { ...themeManifest(), ...overrides },
+      listing: listing(files, 1000),
+      ceiling: 5000,
+      readFile: (file: string) =>
+        ({
+          "dist/index.js.map": sourceMap({
+            sourceRoot: SOURCE_PREFIX.replace("example", "theme"),
+          }),
+        })[file],
+      sourceExists: () => true,
+    }) as string[];
+
+  it("passes a tarball that holds tokens.json, listed in files and exported", () => {
+    expect(check([...GOOD_FILES, "tokens.json"])).toEqual([]);
+  });
+
+  it("fails a tarball that lacks it, and says how to make it", () => {
+    const found = check(GOOD_FILES);
+    expect(found.join("\n")).toContain("tokens.json: missing from the tarball");
+    expect(found.join("\n")).toContain("pnpm run tokens:update");
+  });
+
+  it("fails a manifest whose files list leaves it out", () => {
+    const found = check([...GOOD_FILES, "tokens.json"], {
+      files: ["dist", "!dist/.built", "NOTICE"],
+    });
+    expect(found.join("\n")).toContain("files: must be");
+  });
+
+  it("allows the file in no other package", () => {
+    expect(problems([...GOOD_FILES, "tokens.json"]).join("\n")).toContain(
+      "tokens.json: outside the allowed set",
+    );
+  });
+});
+
 describe("checkPackage", () => {
   it("passes a package that ships its dist, its manifest, a README and a LICENSE", () => {
     expect(problems(GOOD_FILES)).toEqual([]);
@@ -782,7 +835,7 @@ describe("SIZE_CEILINGS", () => {
     // `.tgz`); a ceiling above the rounded 1% mark has crept up.
     const measured = {
       core: 473_789,
-      theme: 56_857,
+      theme: 58_180,
       map: 441_903,
       "adapter-maplibre": 65_083,
     };

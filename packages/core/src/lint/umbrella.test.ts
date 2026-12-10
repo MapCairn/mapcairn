@@ -89,7 +89,9 @@ function mirroredEntryPoints(): Map<string, string> {
     for (const [key, target] of Object.entries(
       manifestAt(`packages/${name}`).exports,
     )) {
-      if (SOURCE_CONDITION in target) {
+      // A string target is a data file, such as the theme's tokens.json: the
+      // umbrella mirrors code entry points only.
+      if (typeof target !== "string" && SOURCE_CONDITION in target) {
         wanted.set(
           subpathOf(name, key),
           key === "."

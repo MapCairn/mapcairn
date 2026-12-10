@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Mascot 1, the stoneling, pointing the way: a long flat stone reaches out from the neck and the eyes look along it</title>
+  <!-- The pointing pose: a long flat stone with a pointed end comes out from behind the neck like
+       an arm, and the eyes and smile move toward it. Colours come from the custom properties
+       named stone and halo, with the brand blue and white as the fallbacks. -->
+  <style>
+    .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }
+    .halo { fill: var(--halo, #fff); stroke: var(--halo, #fff); }
+    .face { fill: var(--halo, #fff); }
+    .mouth { fill: none; stroke: var(--halo, #fff); }
+  </style>
+  <g transform="translate(-16 -4)" stroke-linejoin="round" stroke-linecap="round">
+    <g>
+      <polygon class="halo" stroke-width="30" points="70,436 86,408 160,396 270,392 380,396 440,414 446,442 370,458 150,462"/>
+      <polygon class="stone" stroke-width="16" points="70,436 86,408 160,396 270,392 380,396 440,414 446,442 370,458 150,462"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="300,382 310,356 370,338 450,306 520,262 486,336 430,372 360,392"/>
+      <polygon class="stone" stroke-width="16" points="300,382 310,356 370,338 450,306 520,262 486,336 430,372 360,392"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="30" points="176,398 178,352 224,322 296,322 340,352 342,398 258,406"/>
+      <polygon class="stone" stroke-width="16" points="176,398 178,352 224,322 296,322 340,352 342,398 258,406"/>
+    </g>
+    <g transform="translate(258 350) scale(0.84) translate(-258 -350) rotate(-3 258 350)">
+      <polygon class="halo" stroke-width="30" points="150,346 144,276 168,210 230,174 300,174 360,210 372,276 364,346 310,362 200,362"/>
+      <polygon class="stone" stroke-width="16" points="150,346 144,276 168,210 230,174 300,174 360,210 372,276 364,346 310,362 200,362"/>
+      <circle class="face" cx="236" cy="262" r="13"/>
+      <circle class="face" cx="320" cy="262" r="13"/>
+      <path class="mouth" stroke-width="9" d="M262 302Q284 318 306 300"/>
+    </g>
+  </g>
+</svg>
