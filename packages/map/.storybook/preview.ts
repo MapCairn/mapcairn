@@ -53,8 +53,6 @@ const preview: Preview = {
   tags: ["autodocs"],
   parameters: {
     viewport: { options: VIEWPORT_OPTIONS },
-    // The guides come right after the introduction, not last in the list.
-    options: { storySort: { order: ["Introduction", "Guides"] } },
     // Each story draws in its own frame on the docs tab: a whole map takes the
     // page's size and sets the page's theme, language and direction.
     docs: { story: { inline: false, iframeHeight: DOCS_STORY_HEIGHT } },
