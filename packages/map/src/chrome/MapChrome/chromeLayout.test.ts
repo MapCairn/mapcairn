@@ -423,6 +423,18 @@ describe("the chrome's layout", () => {
       expect(crowded("end-stack")).toBe("false");
     });
 
+    it("stays in the panel layout, where the sheet is a side panel and lifts nothing", () => {
+      mount();
+      document.documentElement.style.fontSize = "32px";
+      resize(844, 300);
+      place("end-stack", 156, 300, 96);
+      triggerObservers();
+      session.publishSheetDetent("half");
+      expect(chromeState().layout).toBe("panel");
+      expect(chromeState().endStackMaxHeight).toBeLessThan(CONTROL_REM * 32);
+      expect(crowded("end-stack")).toBe("false");
+    });
+
     it("stays, scrolling, where no sheet is the cause", () => {
       mount();
       document.documentElement.style.fontSize = "32px";
