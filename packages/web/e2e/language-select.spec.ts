@@ -22,12 +22,14 @@ test("arrowing through the closed Language select leaves the page in the languag
   const english = new MapPage(page, EN_GB_CATALOGUE);
   await english.goto();
   await english.openSettings();
-  const select = page.getByRole("combobox", { name: "Language" });
-  await select.focus();
+  await page.getByRole("combobox", { name: "Language" }).focus();
 
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
-  const shown = await select.inputValue();
+  // The select's accessible name is in the page's language, which the key
+  // presses may change before this line runs, so find it by test id from here.
+  const language = page.getByTestId("language-select");
+  const shown = await language.inputValue();
   testInfo.annotations.push({
     type: "closed select, two ArrowDown presses",
     description: `${testInfo.project.name}: value is "${shown}"`,
@@ -35,7 +37,6 @@ test("arrowing through the closed Language select leaves the page in the languag
 
   // The same assertions run whatever the browser did: the page follows the
   // select, and a message is spoken only when the language changed.
-  const language = page.getByTestId("language-select");
   await settleFrames(page);
   await expect(page.locator("html")).toHaveAttribute(
     "lang",
