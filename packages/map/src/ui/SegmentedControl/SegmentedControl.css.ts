@@ -44,7 +44,7 @@ export const item = style({
   forcedColorAdjust: "none",
   selectors: {
     '&[data-state="on"]': {
-      backgroundColor: tokens.color.accent,
+      backgroundColor: tokens.color.accentFill,
       color: tokens.color.accentContrast,
       fontWeight: tokens.type.weight.semibold,
     },

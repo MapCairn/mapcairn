@@ -714,6 +714,29 @@ test.describe("draw", () => {
       );
     });
 
+    test("marks the selected shape's row with an edge forced colours keep @a11y", async ({
+      page,
+      mapPage,
+    }) => {
+      await page.emulateMedia({ forcedColors: "active" });
+      await mapPage.goto(START);
+      await drawTriangle(mapPage);
+      await mapPage.drawShapesButton.click();
+      const row = page.locator(
+        '[data-testid="shapes-row"] [aria-current="true"]',
+      );
+      const edge = await row.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          width: Number.parseFloat(style.borderInlineStartWidth),
+          colour: style.borderInlineStartColor,
+          fill: style.backgroundColor,
+        };
+      });
+      expect(edge.width).toBeGreaterThan(0);
+      expect(edge.colour).not.toBe(edge.fill);
+    });
+
     test("shapes never reach the address, only a link the person copies", async ({
       page,
       mapPage,

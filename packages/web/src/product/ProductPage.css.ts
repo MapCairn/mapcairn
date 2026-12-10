@@ -445,8 +445,8 @@ const actionHoverForced = {
 export const primaryAction = style({
   ...action,
   alignSelf: "stretch",
-  border: `1px solid ${tokens.color.accent}`,
-  backgroundColor: tokens.color.accent,
+  border: `1px solid ${tokens.color.accentFill}`,
+  backgroundColor: tokens.color.accentFill,
   color: tokens.color.accentContrast,
   selectors: {
     "&:focus-visible": focusRing,

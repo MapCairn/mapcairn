@@ -117,8 +117,8 @@ export const track = style({
   pointerEvents: "none",
   selectors: {
     [`${input}[data-state="checked"] + &`]: {
-      backgroundColor: tokens.color.accent,
-      borderColor: tokens.color.accent,
+      backgroundColor: tokens.color.accentFill,
+      borderColor: tokens.color.accentFill,
     },
   },
   "@media": {

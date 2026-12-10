@@ -151,7 +151,7 @@ export const option = style({
   selectors: {
     "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
     '&[aria-selected="true"]': {
-      backgroundColor: tokens.color.accentTint,
+      backgroundColor: tokens.color.selectedRow,
       borderInlineStartColor: tokens.color.accent,
     },
   },
