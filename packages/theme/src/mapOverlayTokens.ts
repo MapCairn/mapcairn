@@ -24,17 +24,33 @@ export const mapOverlayTokens = {
   pin: tokens.color.mapPin,
   /** Outline that separates a pin or line from the map beneath. */
   halo: tokens.color.mapHalo,
-  /** A drawn shape's line, point and vertex edge: the magenta draw ink. */
+  /**
+   * A drawn shape's line, point and vertex edge: the magenta draw ink.
+   *
+   * @beta Added in 0.5.0.
+   */
   drawLine: tokens.color.mapDrawLine,
-  /** A drawn area's fill. */
+  /**
+   * A drawn area's fill.
+   *
+   * @beta Added in 0.5.0.
+   */
   drawFill: tokens.color.mapDrawFill,
   /** The amber measure ink: the crosshair for the next point or stop. */
   measureLine: tokens.color.mapMeasureLine,
   /** A measured area's fill, in the measure ink. */
   measureFill: tokens.color.mapMeasureFill,
-  /** The ring, outline and check badge of a selected feature, in the SDK's blue. */
+  /**
+   * The ring, outline and check badge of a selected feature, in the SDK's blue.
+   *
+   * @beta Added in 0.5.0.
+   */
   selection: tokens.color.mapSelection,
-  /** The tint inside a selected area. */
+  /**
+   * The tint inside a selected area.
+   *
+   * @beta Added in 0.5.0.
+   */
   selectionFill: tokens.color.mapSelectionFill,
   /** Location accuracy circle outline. */
   accuracyStroke: tokens.color.mapAccuracy,

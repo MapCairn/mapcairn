@@ -98,15 +98,12 @@ function outlinePath(
   return parts.length > 0 ? parts.join(" ") : null;
 }
 
-/** Whether a feature is an area, whose outline gets the selection tint inside. */
-function isArea(feature: LayerFeature): boolean {
-  const { type } = feature.geometry;
-  return type === "Polygon" || type === "MultiPolygon";
-}
-
 /**
  * A ring round the point whose card is open, or an outline of a line or
- * polygon, so the card and the map agree on which feature it is. Like every
+ * polygon, so the card and the map agree on which feature it is. It is solid
+ * and untinted: a feature in the selected set is dashed, badged and, as an
+ * area, tinted, and a hover (not drawn today) is tinted with a thin solid
+ * outline, so the three differ by shape. Like every
  * overlay it is a picture of state the card already gives in words. Nothing is
  * drawn for a feature with no place or a point on the far side of a globe.
  */
@@ -116,9 +113,8 @@ export function selectionMarkerTemplate(
 ): OverlayDrawing {
   if (feature.geometry.type !== "Point") {
     const path = outlinePath(map, feature);
-    const ring = isArea(feature) ? styles.selectionArea : styles.selectionRing;
     return path
-      ? svg`<g data-testid="selection-marker"><path class=${styles.selectionHalo} d=${path}></path><path class=${ring} d=${path}></path></g>`
+      ? svg`<g data-testid="selection-marker"><path class=${styles.selectionHalo} d=${path}></path><path class=${styles.selectionRing} d=${path}></path></g>`
       : nothing;
   }
   const position = featurePosition(feature);

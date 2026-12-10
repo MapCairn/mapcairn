@@ -359,22 +359,13 @@ describe("selectionMarkerTemplate", () => {
     expect(line?.querySelector("path")?.getAttribute("d")).not.toContain("Z");
   });
 
-  it("tints the inside of the open card's area, and never a line", async () => {
+  it("leaves the open card's area untinted, so it differs from a selected area by more than its dashes", async () => {
     const { adapter } = await mapOf();
-    const tinted = (geometry: LayerGeometry) =>
-      marker(
-        draw(selectionMarkerTemplate(adapter, featureOf("f", geometry))),
-      )?.querySelectorAll('[class*="selectionArea"]') ?? [];
-    expect(tinted(RING)).toHaveLength(1);
-    expect(
-      tinted({
-        type: "LineString",
-        coordinates: [
-          [19, 9],
-          [20, 9.5],
-        ],
-      }),
-    ).toHaveLength(0);
+    const outline = marker(
+      draw(selectionMarkerTemplate(adapter, featureOf("f", RING))),
+    )?.querySelectorAll("path")[1];
+    expect(outline?.getAttribute("class")).toMatch(/selectionRing/);
+    expect(outline?.getAttribute("class")).not.toMatch(/Area|Fill/i);
   });
 
   it("draws nothing for a point or an outline with a vertex on the far side of a globe", async () => {

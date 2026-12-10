@@ -23,12 +23,6 @@ export const selectionRing = style({
   strokeWidth: tokens.space.xxs,
 });
 
-/** The open card's outline round an area, with the selection tint inside. */
-export const selectionArea = style([
-  selectionRing,
-  { fill: mapOverlayTokens.selectionFill },
-]);
-
 /** The solid halo under a selected feature's dashed outline or ring. */
 export const highlightHalo = style([selectionHalo]);
 
