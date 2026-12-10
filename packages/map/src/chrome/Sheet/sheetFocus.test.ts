@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { mockRect } from "../MapChrome/chromeTestHarness";
 import {
+  CUE_FOCUS_MARGIN_PX,
   FOCUS_MARGIN_PX,
   focusEnd,
   loopFocus,
@@ -117,6 +118,14 @@ describe("scrollIntoSight", () => {
     scrollIntoSight(scroller, control, 150);
     // The visible part ends at 250; the control's foot at 370 comes up to it, less the margin.
     expect(scroller.scrollTop).toBe(370 - (250 - FOCUS_MARGIN_PX));
+  });
+
+  it("stops a control above the cue's room while the sheet's cue shows", () => {
+    const { scroller, control } = scrollerWith(330);
+    scroller.dataset.scrollMore = "below";
+    scrollIntoSight(scroller, control, 150);
+    expect(scroller.scrollTop).toBe(370 - (250 - CUE_FOCUS_MARGIN_PX));
+    expect(CUE_FOCUS_MARGIN_PX).toBeGreaterThan(FOCUS_MARGIN_PX);
   });
 
   it("leaves a control that is in the visible part where it is", () => {

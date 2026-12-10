@@ -490,7 +490,6 @@ export class SheetElement extends PrivateElement {
       "--sheet-offset",
       `${this.#heights.full - height}px`,
     );
-    this.#scheduleFrame();
   }
 
   /**
@@ -520,7 +519,7 @@ export class SheetElement extends PrivateElement {
     this.#moreWatch.sync(content.firstElementChild ?? content, () =>
       watchScrollEdges(content, this.#readMore),
     );
-    this.#scheduleFrame();
+    this.#scheduleMoreRefresh();
   }
 
   /**
@@ -800,13 +799,7 @@ export class SheetElement extends PrivateElement {
     this.#modalReported([], () => true);
   }
 
-  /**
-   * Does at the next frame what is not for the middle of placing the sheet:
-   * publishes where a drag has it. The content's scroll state is read a frame
-   * after that: reading it forces a layout, which in the frame that starts the
-   * slide holds the slide back by a frame.
-   */
-  #scheduleFrame(): void {
+  #schedulePublish(): void {
     if (this.#frame !== null) {
       return;
     }
@@ -815,9 +808,20 @@ export class SheetElement extends PrivateElement {
       if (this.#drag) {
         this.publishSheetTop?.(this.viewportHeight - this.#drag.height);
       }
-      if (this.#moreFrame !== null) {
-        cancelAnimationFrame(this.#moreFrame);
-      }
+    });
+  }
+
+  /**
+   * Reads the content's scroll state two frames on, when the sheet has been
+   * placed or a drag has ended, never on each frame of a drag. Reading it
+   * forces a layout, which in the frame that starts the slide holds the slide
+   * back by a frame.
+   */
+  #scheduleMoreRefresh(): void {
+    if (this.#moreFrame !== null) {
+      cancelAnimationFrame(this.#moreFrame);
+    }
+    this.#moreFrame = requestAnimationFrame(() => {
       this.#moreFrame = requestAnimationFrame(() => {
         this.#moreFrame = null;
         const content = this.#scroller;
@@ -884,7 +888,7 @@ export class SheetElement extends PrivateElement {
       { time, y: event.clientY },
     ];
     this.#applyHeight(drag.height);
-    this.#scheduleFrame();
+    this.#schedulePublish();
   };
 
   readonly #onPointerUp = (event: PointerEvent): void => {
@@ -893,6 +897,7 @@ export class SheetElement extends PrivateElement {
       return;
     }
     this.#endDrag(drag);
+    this.#scheduleMoreRefresh();
     const heights = this.#heights;
     if (!drag.moved) {
       // The wobble under the slop already moved the sheet; put it back.
@@ -929,6 +934,7 @@ export class SheetElement extends PrivateElement {
       return;
     }
     this.#endDrag(drag);
+    this.#scheduleMoreRefresh();
     const heights = this.#heights;
     this.#applyHeight(heights[this.detent]);
     this.publishSheetTop?.(this.viewportHeight - heights[this.detent]);

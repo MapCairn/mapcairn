@@ -3,7 +3,7 @@
 import { focusRing, surfaceBlurStyle, tokens, zLayer } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
-import { moreCue as moreCueBase } from "../moreCue.css";
+import { cueClearanceSelectors, moreCue as moreCueBase } from "../moreCue.css";
 import { safeArea } from "../safeArea";
 
 /** Width of the side panel: 360 px, written on the spacing scale (32 × 11.25). */
@@ -209,6 +209,9 @@ export const content = style({
   paddingInline: tokens.space.md,
   paddingBlockEnd: `calc(${tokens.space.md} + ${safeArea.bottom})`,
   selectors: {
+    // At the full detent the browser scrolls a focused control into view, and
+    // it stops above the cue.
+    ...cueClearanceSelectors,
     [`${surface}[data-layout="sheet"] &`]: {
       paddingBlockEnd: `calc(${tokens.space.md} + ${safeArea.bottom} + var(--sheet-offset, 0px))`,
     },

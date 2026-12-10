@@ -726,8 +726,48 @@ describe("the private sheet element", () => {
       });
     }
 
+    it("reads the content's scroll state when the drag ends, not on every frame of it", async () => {
+      await mountSheet({ detent: "half" });
+      // The frames that placing the sheet asked for.
+      for (let round = 0; round < 3; round += 1) {
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
+      const content = screen.getByTestId("sheet-scroll");
+      let reads = 0;
+      Object.defineProperty(content, "scrollHeight", {
+        configurable: true,
+        get: () => {
+          reads += 1;
+          return 1000;
+        },
+      });
+      press(handle(), 400);
+      for (const clientY of [390, 380, 370]) {
+        fireEvent.pointerMove(handle(), { pointerId: 1, clientY });
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
+      expect(reads).toBe(0);
+      fireEvent.pointerUp(handle(), { pointerId: 1, clientY: 370 });
+      for (let round = 0; round < 3; round += 1) {
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
+      expect(reads).toBeGreaterThan(0);
+    });
+
     it("publishes its top once a frame, and a frame the sheet's leaving cancelled publishes nothing", async () => {
       const { element, calls } = await mountSheet({ detent: "half" });
+      // The frames that placing the sheet asked for.
+      for (let round = 0; round < 3; round += 1) {
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
       press(handle(), 400);
       fireEvent.pointerMove(handle(), { pointerId: 1, clientY: 360 });
       expect(frames).toHaveLength(1);

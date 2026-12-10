@@ -601,6 +601,95 @@ for (const language of [null, "af"] as const) {
       expect(overflow.right).toBeLessThanOrEqual(overflow.screen);
     });
 
+    for (const detent of ["half", "full"] as const) {
+      test(`the last control of the Settings sheet takes focus clear of the sheet's cue at the ${detent} detent, at 200 percent on 390 by 844`, async ({
+        page,
+        mapPage,
+      }) => {
+        await openAtLargeText(page, mapPage, { width: 390, height: 844 });
+        await mapPage.openSettings();
+        if (detent === "full") {
+          await mapPage.sheetHandle.click();
+          await expect(mapPage.sheet).toHaveAttribute("data-detent", "full");
+        }
+        const controlCount = await page
+          .getByTestId("sheet-scroll")
+          .evaluate((scroller) => {
+            const controls = [
+              ...scroller.querySelectorAll<HTMLElement>(
+                "button, select, input, a[href]",
+              ),
+            ].filter((shown) => shown.getClientRects().length > 0);
+            controls[controls.length - 1]?.setAttribute(
+              "data-last-control",
+              "",
+            );
+            return controls.length;
+          });
+        expect(controlCount).toBeGreaterThan(0);
+        // By keyboard: the sheet brings a control into sight only for focus a keyboard moved.
+        await page.getByTestId("sheet-title").focus();
+        for (let tab = 0; tab < controlCount; tab += 1) {
+          await page.keyboard.press("Tab");
+          if (await page.locator("[data-last-control]:focus").count()) {
+            break;
+          }
+        }
+        await expect(page.locator("[data-last-control]")).toBeFocused();
+        await waitForStableLayout(page);
+        const gap = await page.evaluate(() => {
+          const control = document.querySelector("[data-last-control]");
+          const cue = document.querySelector('[data-testid="sheet-more"]');
+          if (!control || !cue) {
+            return null;
+          }
+          const shown = getComputedStyle(cue).display !== "none";
+          return shown
+            ? cue.getBoundingClientRect().top -
+                control.getBoundingClientRect().bottom
+            : Number.POSITIVE_INFINITY;
+        });
+        expect(gap).not.toBeNull();
+        expect(gap).toBeGreaterThanOrEqual(0);
+      });
+    }
+
+    test("the bar's cue in the panel layout is gone at the end without the scroller changing height, at 200 percent on 844 by 390", async ({
+      page,
+      mapPage,
+    }) => {
+      await openAtLargeText(page, mapPage, { width: 844, height: 390 });
+      await waitForStableLayout(page);
+      const scroller = page.getByTestId("tool-bar-scroll");
+      await expect(scroller).toHaveAttribute("data-scroll-more", "below");
+      const before = await scroller.evaluate((element) => element.clientHeight);
+      await scroller.evaluate((element) => {
+        element.scrollTo({ top: element.scrollHeight });
+      });
+      await expect(scroller).toHaveAttribute("data-scroll-more", "above");
+      await expect(page.getByTestId("tool-bar-more")).toBeHidden();
+      expect(await scroller.evaluate((element) => element.clientHeight)).toBe(
+        before,
+      );
+    });
+
+    test("the draw toolbar stays inside the screen and scrolls nothing sideways at 200 percent on 768 by 1024", async ({
+      page,
+      mapPage,
+    }) => {
+      await openAtLargeText(page, mapPage, { width: 768, height: 1024 });
+      await mapPage.startDrawing();
+      await waitForStableLayout(page);
+      const fit = await mapPage.drawToolbar.evaluate((toolbar) => {
+        const box = toolbar.getBoundingClientRect();
+        return {
+          insideChrome: box.left >= 0 && box.right <= innerWidth,
+          sideways: toolbar.scrollWidth > toolbar.clientWidth + 1,
+        };
+      });
+      expect(fit).toEqual({ insideChrome: true, sideways: false });
+    });
+
     for (const { width, height, dark } of [
       { width: 320, height: 568, dark: true },
       { width: 390, height: 844, dark: false },

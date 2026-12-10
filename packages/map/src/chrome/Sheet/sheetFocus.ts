@@ -65,6 +65,18 @@ export function focusEnd(
 export const FOCUS_MARGIN_PX = 16;
 
 /**
+ * The room kept while the sheet's "more below" cue shows: the cue (24 px), the
+ * gap under it and one above it, and a focus ring, so a control stops clear of it.
+ */
+export const CUE_FOCUS_MARGIN_PX = 44;
+
+/** Whether the scroller says it has more below, which is when its cue shows. */
+function cueShows(scroller: HTMLElement): boolean {
+  const more = scroller.dataset.scrollMore;
+  return more === "below" || more === "both";
+}
+
+/**
  * Scrolls a control that took focus up into the part of the sheet that shows.
  * Below its detent a sheet is full height moved down, so a browser, which
  * scrolls a focused control into view only within the page, sees one under
@@ -90,7 +102,8 @@ export function scrollIntoSight(
     return;
   }
   const box = control.getBoundingClientRect();
-  const overshoot = box.bottom - (visibleBottom - FOCUS_MARGIN_PX);
+  const margin = cueShows(scroller) ? CUE_FOCUS_MARGIN_PX : FOCUS_MARGIN_PX;
+  const overshoot = box.bottom - (visibleBottom - margin);
   const room = Math.max(box.top - area.top, 0);
   if (overshoot > 0) {
     scroller.scrollTop += Math.min(overshoot, room);
