@@ -35,6 +35,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@docusaurus/faster": "^3.10.2",
     "@docusaurus/module-type-aliases": "^3.10.2",
+    "@docusaurus/theme-classic": "^3.10.2",
     "@docusaurus/tsconfig": "^3.10.2",
     "@microsoft/api-extractor-model": "^7.33.16",
     "@playwright/test": "^1.65.2",
