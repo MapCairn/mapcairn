@@ -43,6 +43,6 @@ The Worker writes the English text as the page. Another offered language travels
 - Unit tests render pages to a string and query the markup with a small helper (`src/testing/domQueries.ts`), which has no dependency. The helpers the tests share, such as the rendered privacy and product pages, are in `src/testing`, which the production TypeScript project leaves out and which only a test file may import (a dependency-cruiser rule).
 - `src/inlineScriptsBuild.test.ts` renders every page from the built Worker and checks each script against the policy it was sent with and against `public/_headers`.
 - `src/workerBundle.test.ts` holds the Worker's bundle under a size ceiling and checks that no map engine is in it.
-- Playwright specs run the real build in Chromium, WebKit and Firefox (the last two for a subset of the specs), including the accessibility tests.
+- Playwright specs run the real build in Chromium and WebKit (the latter for a subset of the specs), including the accessibility tests.
 
 To add a page, add a `hono/jsx` document under `src/server/pages`, a plain entry under `src/client` and its name in `src/server/pageAssets.ts`, and register the route in `src/server/app.tsx` and `src/server/servedPaths.ts`. [Add to the reference site](add-to-the-reference-site.md) covers basemaps, layers, providers and languages.

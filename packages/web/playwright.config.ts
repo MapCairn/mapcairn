@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { existsSync } from "node:fs";
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, type Project } from "@playwright/test";
 import type { MapCairnOptions } from "./e2e/fixtures";
 
 // Claude Code's remote/web sessions preinstall a fixed Chromium revision under
@@ -49,6 +49,19 @@ const WEBKIT_SPECS =
 // command palette shortcut, native dialog focus handling and keyboard model
 // differ between engines. Firefox is not covered in a phone profile.
 const FIREFOX_SPECS = WEBKIT_SPECS;
+
+// The `firefox` project runs locally (`--project=firefox`) and not in CI: in
+// Playwright's Linux image Firefox reports no WebGL, so the map never starts
+// and every spec times out. Software-rendering preferences did not change it.
+const firefoxProjects: Project<MapCairnOptions>[] = process.env.CI
+  ? []
+  : [
+      {
+        name: "firefox",
+        testMatch: FIREFOX_SPECS,
+        use: { ...devices["Desktop Firefox"] },
+      },
+    ];
 
 // The right-to-left projects run the same subset, with `dir="rtl"` on <html>
 // (see `direction` in e2e/fixtures.ts). The app ships no right-to-left
@@ -211,20 +224,7 @@ export default defineConfig<MapCairnOptions>({
       testMatch: WEBKIT_SPECS,
       use: { ...devices["iPhone 15"] },
     },
-    {
-      name: "firefox",
-      testMatch: FIREFOX_SPECS,
-      use: {
-        ...devices["Desktop Firefox"],
-        launchOptions: {
-          firefoxUserPrefs: {
-            "webgl.force-enabled": true,
-            "webgl.disable-fail-if-major-performance-caveat": true,
-            "gfx.webrender.software": true,
-          },
-        },
-      },
-    },
+    ...firefoxProjects,
     {
       name: "browser-route-chromium",
       testMatch: BROWSER_ROUTE_SPECS,
