@@ -27,7 +27,7 @@ Automated checks cannot prove conformance.
 
 ## Supported environments
 
-The specs run in Chromium on desktop and in Pixel 7 emulation. Some also run in iPhone 15 emulation in WebKit. Firefox is not tested, and no browser and screen reader pairing has been tested.
+The specs run in Chromium on desktop and in Pixel 7 emulation. Some also run in iPhone 15 emulation in WebKit. Firefox is not tested in CI, and no browser and screen reader pairing has been tested.
 
 ## Report a barrier
 

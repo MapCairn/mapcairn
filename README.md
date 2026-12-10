@@ -272,14 +272,14 @@ pnpm run dev
 
 ## How it is checked
 
-| What                  | How it is checked                                                                                                                                                                                                       |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The playground        | It is built from the SDK packages and is what the browser tests run against, on desktop and mobile Chromium, with the basemap, keyboard, sheet and app-shell tests also on iPhone WebKit and in a right-to-left layout. |
-| The example app       | It imports the SDK by package name only, and is type-checked, built and tested on every pull request, so a missing export or build step fails CI.                                                                       |
-| Coverage              | `pnpm run test:coverage` fails below 95% of statements, branches, functions and lines across the SDK packages, and below 80% across the scripts.                                                                        |
-| Ports                 | Each port has one contract suite, run against its fake and, where the playground has one, its real adapter.                                                                                                             |
-| Accessibility         | Automated axe checks for WCAG 2.0 A and AA and WCAG 2.1 and 2.2 AA run in the required `e2e` check on every pull request.                                                                                               |
-| Security and licences | CodeQL, a secret scan, OpenSSF Scorecard, and a lint check that every production dependency of an SDK package has a permissive licence.                                                                                 |
+| What                  | How it is checked                                                                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The playground        | It is built from the SDK packages and is what the browser tests run against, on desktop and mobile Chromium, with a subset of the tests (basemap, keyboard, sheet and app shell among them) also on iPhone WebKit, and in a right-to-left layout. |
+| The example app       | It imports the SDK by package name only, and is type-checked, built and tested on every pull request, so a missing export or build step fails CI.                                                                                                 |
+| Coverage              | `pnpm run test:coverage` fails below 95% of statements, branches, functions and lines across the SDK packages, and below 80% across the scripts.                                                                                                  |
+| Ports                 | Each port has one contract suite, run against its fake and, where the playground has one, its real adapter.                                                                                                                                       |
+| Accessibility         | Automated axe checks for WCAG 2.0 A and AA and WCAG 2.1 and 2.2 AA run in the required `e2e` check on every pull request.                                                                                                                         |
+| Security and licences | CodeQL, a secret scan, OpenSSF Scorecard, and a lint check that every production dependency of an SDK package has a permissive licence.                                                                                                           |
 
 ## Packages
 
