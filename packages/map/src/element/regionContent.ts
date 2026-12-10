@@ -7,6 +7,7 @@ import {
   type MessageCatalogue,
   message,
   type ReadingDirection,
+  type ResolvedTheme,
 } from "@mapcairn/core";
 import type { ChromeGeometry } from "../chrome/MapChrome";
 import type { MapRegion } from "../host/mapRegion";
@@ -39,6 +40,8 @@ export interface RegionContentInputs {
   readonly direction: ReadingDirection;
   /** The route or area to draw, or null for none. */
   readonly result: DirectionsOutcome | null;
+  /** The theme showing, whose route colours the engine draws the result in. */
+  readonly theme: ResolvedTheme;
   /** The feature whose card is open, ringed on the map, or null for none. */
   readonly selected: OverlayScene["selected"];
   /** The draw tool's shapes, handles and preview, or null when there are no shapes. */
@@ -182,7 +185,7 @@ export function createRegionContent(
         ),
       };
     }
-    directions?.binding.show(inputs.result);
+    directions?.binding.show(inputs.result, inputs.theme);
   };
 
   const syncOverlays = (
