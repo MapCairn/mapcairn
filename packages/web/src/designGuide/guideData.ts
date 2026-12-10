@@ -40,7 +40,7 @@ export interface ContrastPair {
    * by its halo. A mark drawn without one is measured against the map alone.
    */
   readonly drawnWithHalo?: boolean;
-  /** The halo such a mark is drawn on, when it is not `mapHalo` (the route's casing). */
+  /** The halo such a mark is drawn on, when it is not `mapHalo`: the route is drawn on `mapRouteCasing`. */
   readonly halo?: ColourRole;
 }
 
