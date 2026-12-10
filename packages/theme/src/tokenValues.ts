@@ -204,50 +204,8 @@ export const representativeBackdrops = {
  */
 export const mapInk = {
   draw: { light: "oklch(0.5 0.2 345)", dark: "oklch(0.78 0.14 345)" },
-  measure: { light: "oklch(0.5 0.13 55)", dark: "oklch(0.82 0.13 75)" },
+  measure: { light: "oklch(0.5 0.12 55)", dark: "oklch(0.82 0.13 75)" },
 } as const satisfies Record<string, Record<ThemeName, string>>;
-
-/**
- * The area colours of the basemaps the reference host offers: land, water and
- * common land cover of each, flattened over the land where the
- * style draws it translucent. The map roles are measured over every one
- * (`mapRoles.test.ts`). The vector basemaps' values are the fill colours of
- * their OpenFreeMap style documents; `osm` is the OpenStreetMap standard
- * raster layer. Plain hex, as the styles write them.
- *
- * Only the map roles are judged over these. Thin road lines a mark crosses
- * are not areas and are not judged.
- *
- * @beta The map identity is new in 0.5.0 and may still change.
- */
-export const basemapAreas = {
-  bright: {
-    land: "#f8f4f0",
-    water: "#aecfe2",
-    park: "#d8e8c8",
-    sand: "#f5eebc",
-  },
-  liberty: {
-    land: "#f8f4f0",
-    water: "#9ebdff",
-    grass: "#b0d59a",
-    wood: "#c3e8aa",
-    building: "#dcd9d6",
-  },
-  positron: { land: "#f2f3f0", water: "#c2c8ca", park: "#e6e9e5" },
-  osm: {
-    land: "#f2efe9",
-    water: "#aad3df",
-    forest: "#add19e",
-    residential: "#e0dfdf",
-    industrial: "#ebdbe8",
-  },
-  fiord: { land: "#45516e", water: "#38435c", park: "#4a5c68" },
-  dark: { land: "#0c0c0c", water: "#1b1b1d", wood: "#202020" },
-} as const satisfies Record<
-  string,
-  { land: string; water: string } & Record<string, string>
->;
 
 /** The semantic colour roles. Components use these and never a ramp step. */
 export interface ColourRoles {
@@ -265,23 +223,6 @@ export interface ColourRoles {
   accentTint: string;
   /** Text and icons placed on `accent` or on `accentFill`. */
   accentContrast: string;
-  /**
-   * The background of a filled control (a checked switch, a primary button).
-   * `accent` in light; a stronger blue than the pale `accent` in dark.
-   * Components move to it in the change that derives it from a host's
-   * `accent`.
-   *
-   * @beta Added in 0.5.0.
-   */
-  accentFill: string;
-  /**
-   * The background of a selected list row. `accentTint` in light; in dark,
-   * further off the surface, with text on it at 4.5:1. Derived from a host's
-   * `accent` in the same change as `accentFill`.
-   *
-   * @beta Added in 0.5.0.
-   */
-  selectedRow: string;
   /** Dividers inside lists and between grouped controls. Decorative. */
   hairline: string;
   /** The edge of an input, switch track or slider track, where the edge identifies the control. */
@@ -330,6 +271,23 @@ export interface ColourRoles {
   /** Outline that separates a pin or line from the map beneath. */
   mapHalo: string;
   /**
+   * The background of a filled control (a checked switch, a primary button).
+   * The same as `accent` in light; a stronger blue than the pale `accent` in
+   * dark. A host's accent or colour override does not reach it yet; the change
+   * that moves components to it makes it follow both.
+   *
+   * @beta Added in 0.5.0.
+   */
+  accentFill: string;
+  /**
+   * The background of a selected list row. The same as `accentTint` in light;
+   * in dark, further off the surface, with text on it at 4.5:1. Follows a
+   * host's override from the same change as `accentFill`.
+   *
+   * @beta Added in 0.5.0.
+   */
+  selectedRow: string;
+  /**
    * A drawn shape's line, point and vertex edge (`mapInk.draw`), on `mapHalo`.
    *
    * @beta Added in 0.5.0.
@@ -354,7 +312,8 @@ export interface ColourRoles {
    */
   mapSelectionFill: string;
   /**
-   * A route's line, on `mapRouteCasing`. The map engine needs it as hex.
+   * A route's line, on `mapRouteCasing`. The map engine draws the route, so it
+   * takes this value converted with `toHex`.
    *
    * @beta Added in 0.5.0.
    */
@@ -376,8 +335,6 @@ export const colourRoleNames = [
   "accent",
   "accentTint",
   "accentContrast",
-  "accentFill",
-  "selectedRow",
   "hairline",
   "controlBoundary",
   "chromeBorder",
@@ -395,6 +352,8 @@ export const colourRoleNames = [
   "mapAccuracy",
   "mapAccuracyFill",
   "mapHalo",
+  "accentFill",
+  "selectedRow",
   "mapDrawLine",
   "mapDrawFill",
   "mapSelection",

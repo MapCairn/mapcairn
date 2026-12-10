@@ -181,16 +181,20 @@ export const routeLine = style({
   ...roundStroke,
 });
 
-/** A route stop's disc, in the filled-control colour. */
+/** A route stop's disc: a map mark in the route's colour, on its casing. */
 export const stopDisc = style({
-  fill: tokens.color.accentFill,
+  fill: tokens.color.mapRoute,
   stroke: tokens.color.mapRouteCasing,
   strokeWidth: outlineWidth,
 });
 
-/** A route stop's letter, so stops never depend on colour. */
+/**
+ * A route stop's letter, so stops never depend on colour. The stop is a map
+ * mark, so the letter is in the casing colour on the route, which a host's
+ * accent never changes (4.5:1 in `mapRoles.test.ts`).
+ */
 export const stopLetter = style({
-  fill: tokens.color.accentContrast,
+  fill: tokens.color.mapRouteCasing,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.small.size,
   fontWeight: tokens.type.weight.semibold,

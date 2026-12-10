@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  BASEMAPS,
+  DEFAULT_BASEMAP_BACKGROUND,
+  DEFAULT_DARK_BASEMAP_BACKGROUND,
+  getBasemap,
+} from "@mapcairn/core";
+import {
   checkThemeContrast,
   contrastRatio,
   tokenValues,
 } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
+// Internal to the theme package and not exported, so it is imported by path.
+import { basemapAreas } from "../../../theme/src/basemapAreas";
 import { contrastRows } from "./colour";
 import * as foundations from "./Foundations.stories";
 import { ICON_NAMES, iconName } from "./icons";
@@ -91,12 +99,26 @@ describe("the colour contrast table", () => {
   });
 });
 
+describe("the basemap areas the identity roles are measured over", () => {
+  it("cover every basemap the SDK defines, and no other", () => {
+    expect(Object.keys(basemapAreas).sort()).toEqual(
+      BASEMAPS.map((basemap) => basemap.id).sort(),
+    );
+  });
+
+  it("start from the land colour core records for each basemap", () => {
+    expect(basemapAreas.bright.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
+    expect(basemapAreas.liberty.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
+    expect(basemapAreas.colorful.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
+    expect(basemapAreas.fiord.land).toBe(DEFAULT_DARK_BASEMAP_BACKGROUND);
+    expect(basemapAreas.dark.land).toBe(getBasemap("dark")?.swatch);
+  });
+});
+
 describe("the identity proposal", () => {
   it("draws every basemap area as a named tile in each theme, with the area's colour behind it", () => {
     const page = identityPage();
-    const areaCount = Object.values(tokenValues.basemapAreas).flatMap(
-      Object.values,
-    ).length;
+    const areaCount = Object.values(basemapAreas).flatMap(Object.values).length;
     for (const theme of ["light", "dark"]) {
       const band = page.querySelector(`[data-theme="${theme}"]`);
       const tiles = band?.querySelectorAll("ul:not([data-scene]) figure") ?? [];

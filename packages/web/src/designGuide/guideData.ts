@@ -40,6 +40,8 @@ export interface ContrastPair {
    * by its halo. A mark drawn without one is measured against the map alone.
    */
   readonly drawnWithHalo?: boolean;
+  /** The halo such a mark is drawn on, when it is not `mapHalo` (the route's casing). */
+  readonly halo?: ColourRole;
 }
 
 /** Builds a pair with the minimum that matches its kind. */
@@ -57,7 +59,9 @@ function pair(
  * The pairs `packages/theme/src/contrast.test.ts` and `mapRoles.test.ts`
  * enforce for the default colour set, so the guide shows exactly what the tokens promise. Hairlines,
  * the scrim, the chrome border and the translucent map fills are exempt
- * there and are left out here.
+ * there and are left out here. A map overlay is shown over the representative
+ * backdrops only; `mapRoles.test.ts` also holds the map identity roles to 3:1
+ * over every area colour of every basemap.
  */
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   pair("text-surface", "Text on surface", "text", "surface", "text"),
@@ -183,6 +187,17 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     ),
     drawnWithHalo: true,
   },
+  {
+    ...pair(
+      "route-basemap",
+      "Route on any basemap",
+      "mapRoute",
+      "basemaps",
+      "non-text",
+    ),
+    drawnWithHalo: true,
+    halo: "mapRouteCasing",
+  },
   pair(
     "route-casing",
     "Route against its casing",
@@ -240,7 +255,7 @@ export const ROLE_PAIRS: Readonly<Record<ColourRole, string | ExemptRole>> = {
   mapDrawFill: { exempt: "Translucent fill, its outline carries 3:1" },
   mapSelection: "selection-basemap",
   mapSelectionFill: { exempt: "Translucent fill, its outline carries 3:1" },
-  mapRoute: "route-casing",
+  mapRoute: "route-basemap",
   mapRouteCasing: "route-casing",
 };
 
@@ -280,7 +295,7 @@ function ratioOver(
   if (pairing.background !== "basemaps" || pairing.drawnWithHalo !== true) {
     return direct;
   }
-  const halo = parseColour(roles.mapHalo);
+  const halo = parseColour(roles[pairing.halo ?? "mapHalo"]);
   const byHalo = Math.min(
     contrastRatio(halo, under),
     contrastRatio(mark, halo),

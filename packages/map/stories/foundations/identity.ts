@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { type ThemeName, tokenValues } from "@mapcairn/theme";
+// Internal to the theme package and not exported, so it is imported by path.
+import { basemapAreas } from "../../../theme/src/basemapAreas";
 import * as styles from "./Foundations.css";
 import * as identity from "./Identity.css";
 import { dataTable, make, page, sample, section } from "./page";
@@ -287,10 +289,10 @@ function selectedRoute(): SVGElement {
 
 /** The basemap areas the selection scene is drawn over: the light and dark defaults' land, and the water that is hardest for a light ink. */
 const SELECTION_AREAS: readonly (readonly [string, string])[] = [
-  ["bright land", tokenValues.basemapAreas.bright.land],
-  ["liberty water", tokenValues.basemapAreas.liberty.water],
-  ["fiord land", tokenValues.basemapAreas.fiord.land],
-  ["dark land", tokenValues.basemapAreas.dark.land],
+  ["bright land", basemapAreas.bright.land],
+  ["liberty water", basemapAreas.liberty.water],
+  ["fiord land", basemapAreas.fiord.land],
+  ["dark land", basemapAreas.dark.land],
 ];
 
 /** One tile of the selection scene: shape, not hue, tells selection from the route. */
@@ -327,7 +329,7 @@ function selectionTile(name: string, colour: string): HTMLElement {
 
 /** Every basemap area as `basemap area` and its colour. */
 function areas(): readonly (readonly [string, string])[] {
-  return Object.entries(tokenValues.basemapAreas).flatMap(([basemap, fills]) =>
+  return Object.entries(basemapAreas).flatMap(([basemap, fills]) =>
     Object.entries(fills).map(
       ([area, colour]) => [`${basemap} ${area}`, colour] as const,
     ),

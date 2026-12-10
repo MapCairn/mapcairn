@@ -80,6 +80,30 @@ describe("contrastRows", () => {
     expect(measurePair(pair, roles)).toBeGreaterThanOrEqual(pair.minimum);
   });
 
+  it("measures the route over every representative basemap on its own casing, not on the overlay halo", () => {
+    const pair = CONTRAST_PAIRS.find((entry) => entry.id === "route-basemap");
+    if (!pair) {
+      throw new Error("missing pair");
+    }
+    expect(pair.halo).toBe("mapRouteCasing");
+    const roles = {
+      ...themeValues.dark.colour,
+      mapHalo: representativeBackdrops.defaultDarkBasemap,
+    };
+    const worst = Math.min(
+      ...Object.values(representativeBackdrops).map((backdrop) =>
+        Math.max(
+          contrastRatio(roles.mapRoute, backdrop),
+          Math.min(
+            contrastRatio(roles.mapRouteCasing, backdrop),
+            contrastRatio(roles.mapRoute, roles.mapRouteCasing),
+          ),
+        ),
+      ),
+    );
+    expect(measurePair(pair, roles)).toBeCloseTo(worst, 6);
+  });
+
   it("gives halo credit only to a mark that is drawn on a halo", () => {
     const pair = CONTRAST_PAIRS.find((entry) => entry.id === "pin-basemap");
     if (!pair) {

@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { compositeOver, contrastRatio, parseColour } from "./contrast";
+import { basemapAreas } from "./basemapAreas";
+import {
+  compositeOver,
+  contrastRatio,
+  isInSrgbGamut,
+  parseColour,
+} from "./contrast";
 import { AA_NON_TEXT, AA_TEXT } from "./contrastPairs";
+import * as publicApi from "./index";
 import {
   accent,
-  basemapAreas,
   type ColourRoles,
+  colourRoleNames,
   mapInk,
   representativeBackdrops,
   type ThemeName,
@@ -16,14 +23,31 @@ import {
 const themeNames: readonly ThemeName[] = ["light", "dark"];
 const colourSets = ["colour", "opaque", "contrastMore"] as const;
 
-/** Every area of every basemap, as `basemap.area` and its colour. */
-const areas: readonly (readonly [string, string])[] = Object.entries(
-  basemapAreas,
-).flatMap(([basemap, fills]) =>
-  Object.entries(fills).map(
-    ([area, colour]) => [`${basemap}.${area}`, colour] as const,
+/** The roles added for the map identity and the accent split, in the order they were appended. */
+const identityRoles = [
+  "accentFill",
+  "selectedRow",
+  "mapDrawLine",
+  "mapDrawFill",
+  "mapSelection",
+  "mapSelectionFill",
+  "mapRoute",
+  "mapRouteCasing",
+] as const satisfies readonly (keyof ColourRoles)[];
+
+/**
+ * Every area of every basemap, as `basemap.area` and its colour, and pure
+ * white and black, which stand in for any map a host adds.
+ */
+const areas: readonly (readonly [string, string])[] = [
+  ...Object.entries(basemapAreas).flatMap(([basemap, fills]) =>
+    Object.entries(fills).map(
+      ([area, colour]) => [`${basemap}.${area}`, colour] as const,
+    ),
   ),
-);
+  ["white", representativeBackdrops.white],
+  ["black", representativeBackdrops.black],
+];
 
 /**
  * The contrast a line or mark drawn on a halo has over a map area: by itself,
@@ -53,9 +77,17 @@ const translucentFills: readonly (keyof ColourRoles)[] = [
 ];
 
 describe("basemap areas", () => {
-  it("lists the land and water of every basemap the reference host offers, as opaque hex", () => {
+  it("lists the land and water of every basemap the SDK defines, as opaque hex", () => {
     expect(Object.keys(basemapAreas).sort()).toEqual(
-      ["bright", "dark", "fiord", "liberty", "osm", "positron"].sort(),
+      [
+        "bright",
+        "colorful",
+        "dark",
+        "fiord",
+        "liberty",
+        "osm",
+        "positron",
+      ].sort(),
     );
     for (const [basemap, fills] of Object.entries(basemapAreas)) {
       expect(Object.keys(fills), basemap).toEqual(
@@ -75,6 +107,43 @@ describe("basemap areas", () => {
       representativeBackdrops.defaultDarkBasemap,
     );
   });
+
+  it("measures Fiord's translucent park once, twice, over water, and as its opaque colour", () => {
+    expect(Object.keys(basemapAreas.fiord)).toEqual(
+      expect.arrayContaining([
+        "park",
+        "parkOnce",
+        "parkTwice",
+        "parkOnWater",
+        "wood",
+      ]),
+    );
+  });
+
+  it("stays out of the public API, so the list can change without a release note", () => {
+    expect(publicApi).not.toHaveProperty("basemapAreas");
+    expect(publicApi.tokenValues).not.toHaveProperty("basemapAreas");
+  });
+});
+
+describe("the identity roles", () => {
+  it("come after every older role, so the older roles keep their generated names", () => {
+    expect(colourRoleNames.slice(-identityRoles.length)).toEqual(identityRoles);
+  });
+
+  it.each(themeNames)("stay inside the sRGB gamut in the %s theme", (theme) => {
+    for (const set of colourSets) {
+      for (const role of identityRoles) {
+        expect(
+          isInSrgbGamut(themeValues[theme][set][role]),
+          `${set} ${role}`,
+        ).toBe(true);
+      }
+    }
+    for (const [name, ink] of Object.entries(mapInk)) {
+      expect(isInSrgbGamut(ink[theme]), name).toBe(true);
+    }
+  });
 });
 
 describe.each(themeNames)("%s theme map roles", (theme) => {
@@ -93,6 +162,12 @@ describe.each(themeNames)("%s theme map roles", (theme) => {
           AA_NON_TEXT,
         );
       });
+    });
+
+    it("holds a route stop's letter, in the casing colour on the route, to 4.5:1", () => {
+      expect(
+        contrastRatio(roles.mapRouteCasing, roles.mapRoute),
+      ).toBeGreaterThanOrEqual(AA_TEXT);
     });
 
     it("keeps the fills translucent, so the outline beside them carries the contrast", () => {
