@@ -417,6 +417,16 @@
       }
     },
     {
+      // The Storybook workbench follows the system colour scheme in its
+      // manager and its preview; this one file holds both media queries.
+      "includes": ["packages/map/.storybook/scheme.ts"],
+      "linter": {
+        "rules": {
+          "nursery": { "noJsRestrictedProperties": "off" }
+        }
+      }
+    },
+    {
       // The two browser adapters the bundled map builds for itself (the
       // theme source and the device preferences) are where media queries
       // belong. Nothing else in the bundle's source may read one.
