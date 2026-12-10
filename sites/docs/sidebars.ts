@@ -111,7 +111,12 @@ export const sidebar: SidebarEntry[] = [
   {
     type: "category",
     label: "Architecture and design",
-    items: [...generatedSidebar(), "design-visual", "design-governance"],
+    items: [
+      ...generatedSidebar(),
+      "design-visual",
+      "design-governance",
+      "brand",
+    ],
   },
   {
     type: "category",
