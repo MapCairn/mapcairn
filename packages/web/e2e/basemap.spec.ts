@@ -426,7 +426,7 @@ test.describe("basemaps", () => {
       }) => {
         test.skip(
           browserName === "firefox",
-          "Firefox crashes the page, headed or headless, when the credits open over a loaded vector basemap.",
+          "Firefox's content process crashes (signal 11) when an axe scan runs with the options sheet open and the credits are opened after it (#1526).",
         );
         await page.emulateMedia({ colorScheme });
         await seedStoredSettings(page, { basemapId });
