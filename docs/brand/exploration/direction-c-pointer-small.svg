@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Direction C, pointer, small-size cut: two stones and a wedge for 16 and 32 pixels</title>
+  <!-- The cut of direction C for favicon sizes: a base, one stone and the pointing wedge, with a
+       wider halo. Colours come from the custom properties named stone and halo, with the brand
+       blue and white as the fallbacks. -->
+  <style>
+    .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }
+    .halo { fill: var(--halo, #fff); stroke: var(--halo, #fff); }
+  </style>
+  <g transform="translate(0 -10)" stroke-linejoin="round">
+    <g>
+      <polygon class="halo" stroke-width="44" points="40,436 58,400 150,386 270,382 390,388 458,414 452,452 330,468 130,468"/>
+      <polygon class="stone" stroke-width="16" points="40,436 58,400 150,386 270,382 390,388 458,414 452,452 330,468 130,468"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="44" points="112,372 118,326 180,296 270,292 330,314 340,354 290,380 190,384"/>
+      <polygon class="stone" stroke-width="16" points="112,372 118,326 180,296 270,292 330,314 340,354 290,380 190,384"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="44" points="76,278 88,236 190,208 340,168 470,106 410,200 350,268 240,296 140,292"/>
+      <polygon class="stone" stroke-width="16" points="76,278 88,236 190,208 340,168 470,106 410,200 350,268 240,296 140,292"/>
+    </g>
+  </g>
+</svg>

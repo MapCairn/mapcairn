@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Direction A, hand-stacked, small-size cut: three heavy stones for 16 and 32 pixels</title>
+  <!-- The cut of direction A for favicon sizes: three stones that fill the box, with a wider
+       halo so the joints survive at 16 pixels. Colours come from the custom properties named stone
+       and halo, with the brand blue and white as the fallbacks. -->
+  <style>
+    .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }
+    .halo { fill: var(--halo, #fff); stroke: var(--halo, #fff); }
+  </style>
+  <g transform="translate(0 -48)" stroke-linejoin="round">
+    <g>
+      <polygon class="halo" stroke-width="44" points="40,430 56,394 140,376 256,372 380,378 456,396 472,432 440,462 256,468 90,462"/>
+      <polygon class="stone" stroke-width="16" points="40,430 56,394 140,376 256,372 380,378 456,396 472,432 440,462 256,468 90,462"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="44" points="120,360 132,316 190,282 300,276 380,300 396,344 360,372 256,376 160,374"/>
+      <polygon class="stone" stroke-width="16" points="120,360 132,316 190,282 300,276 380,300 396,344 360,372 256,376 160,374"/>
+    </g>
+    <g>
+      <polygon class="halo" stroke-width="44" points="172,268 184,206 240,160 310,158 350,198 346,248 300,282 230,284"/>
+      <polygon class="stone" stroke-width="16" points="172,268 184,206 240,160 310,158 350,198 346,248 300,282 230,284"/>
+    </g>
+  </g>
+</svg>
