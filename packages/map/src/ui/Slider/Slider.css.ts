@@ -74,7 +74,7 @@ const thumb = {
   height: tokens.size.icon,
   border: `2px solid ${tokens.color.accentContrast}`,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.color.accent,
+  backgroundColor: tokens.color.accentFill,
   boxShadow: tokens.shadow.floating,
   cursor: "grab",
   transitionProperty: "transform",

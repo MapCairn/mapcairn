@@ -94,7 +94,7 @@ export const badge = style({
   width: tokens.space.lg,
   height: tokens.space.lg,
   borderRadius: tokens.radius.round,
-  background: tokens.color.accent,
+  background: tokens.color.accentFill,
   color: tokens.color.accentContrast,
   fontWeight: tokens.type.weight.semibold,
   fontVariantNumeric: "tabular-nums",
