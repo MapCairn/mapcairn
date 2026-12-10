@@ -228,6 +228,14 @@ export const tokens: {
         mapAccuracy: `var(--${string})`;
         mapAccuracyFill: `var(--${string})`;
         mapHalo: `var(--${string})`;
+        accentFill: `var(--${string})`;
+        selectedRow: `var(--${string})`;
+        mapDrawLine: `var(--${string})`;
+        mapDrawFill: `var(--${string})`;
+        mapSelection: `var(--${string})`;
+        mapSelectionFill: `var(--${string})`;
+        mapRoute: `var(--${string})`;
+        mapRouteCasing: `var(--${string})`;
     };
     shadow: {
         floating: `var(--${string})`;

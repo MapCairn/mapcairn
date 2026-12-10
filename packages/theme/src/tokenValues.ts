@@ -33,11 +33,13 @@ export const neutral = {
 } as const;
 
 /**
- * The one accent: a clear blue at hue 255. Chroma follows the sRGB gamut edge
- * at each lightness, which is why it peaks in the middle of the ramp.
- * Step 600 is the light theme's map overlay blue and focus ring; 400 is the
- * dark theme's, light enough to show over Fiord; 700 is the light accent used
- * for text and fills; 300 is the dark accent.
+ * The chrome's one accent: a clear blue at hue 255. Chroma follows the sRGB
+ * gamut edge at each lightness, which is why it peaks in the middle of the
+ * ramp. Step 600 is the light theme's map overlay blue and focus ring; 400 is
+ * the dark theme's, light enough to show over Fiord, and its selection and
+ * route; 700 is the light accent used for text and fills, and its selection
+ * and route; 300 is the dark accent, 500 the dark filled control and 900 the
+ * dark selected row.
  */
 export const accent = {
   50: "oklch(0.97 0.013 255)",
@@ -126,7 +128,7 @@ export interface SyntaxRoles {
 
 /**
  * Syntax colours for code samples, by theme. They are for code only, a
- * documented exception to the one-accent rule: six muted hues (purple, green,
+ * documented set of their own beside the chrome's one accent: six muted hues (purple, green,
  * rust, gold and teal, with the accent blue for functions) and the neutral
  * ramp for comments, punctuation and operators. The background is not a role:
  * a code block sits on `surfaceRaised` over the page background. Every role
@@ -200,7 +202,7 @@ export interface ColourRoles {
   accent: string;
   /** Opaque tint behind selected rows and chips. */
   accentTint: string;
-  /** Text and icons placed on `accent`. */
+  /** Text and icons placed on `accent` or on `accentFill`. */
   accentContrast: string;
   /** Dividers inside lists and between grouped controls. Decorative. */
   hairline: string;
@@ -249,6 +251,66 @@ export interface ColourRoles {
   mapAccuracyFill: string;
   /** Outline that separates a pin or line from the map beneath. */
   mapHalo: string;
+  /**
+   * The background of a filled control (a checked switch, a primary button).
+   * The same as `accent` in light; a stronger blue than the pale `accent` in
+   * dark. A host's accent or colour override does not reach it yet; the change
+   * that moves components to it makes it follow both.
+   *
+   * @beta Added in 0.5.0.
+   */
+  accentFill: string;
+  /**
+   * The background of a selected list row. The same as `accentTint` in light;
+   * in dark, further off the surface, with text on it at 4.5:1. Follows a
+   * host's override from the same change as `accentFill`.
+   *
+   * @beta Added in 0.5.0.
+   */
+  selectedRow: string;
+  /**
+   * A drawn shape's line, point and vertex edge, on `mapHalo`: magenta (hue
+   * 345), dark in light and light in dark, so it clears 3:1 over pale water
+   * and parks where a white halo shows nothing.
+   *
+   * @beta Added in 0.5.0.
+   */
+  mapDrawLine: string;
+  /**
+   * A drawn area's fill. Translucent by design.
+   *
+   * @beta Added in 0.5.0.
+   */
+  mapDrawFill: string;
+  /**
+   * A selected or hovered feature's ring, dashes and badge, on `mapHalo`.
+   *
+   * @beta Added in 0.5.0.
+   */
+  mapSelection: string;
+  /**
+   * A selected or hovered area's tint. Translucent by design.
+   *
+   * @beta Added in 0.5.0.
+   */
+  mapSelectionFill: string;
+  /**
+   * A route's line, on `mapRouteCasing`. The map engine draws the route, so it
+   * takes this value converted with `toHex`.
+   *
+   * @beta Added in 0.5.0.
+   */
+  mapRoute: string;
+  /**
+   * The wider line under a route, and the letter on a route stop. The same
+   * colour as `mapHalo` today, but its own role: the engine draws the route
+   * from hex, while the tools draw `mapHalo` as SVG, and the stop letter is
+   * held to 4.5:1 against `mapRoute` in this role, so the halo can change for
+   * the SVG marks without breaking the route or its stops.
+   *
+   * @beta Added in 0.5.0.
+   */
+  mapRouteCasing: string;
 }
 
 /** Names of the colour roles, in declaration order. */
@@ -277,6 +339,14 @@ export const colourRoleNames = [
   "mapAccuracy",
   "mapAccuracyFill",
   "mapHalo",
+  "accentFill",
+  "selectedRow",
+  "mapDrawLine",
+  "mapDrawFill",
+  "mapSelection",
+  "mapSelectionFill",
+  "mapRoute",
+  "mapRouteCasing",
 ] as const satisfies readonly (keyof ColourRoles)[];
 
 /** The two themes. */
@@ -300,14 +370,24 @@ export interface ThemeValues {
   shadow: { floating: string; sheet: string };
 }
 
+/**
+ * The light theme's accent and tint. In light one blue serves text, filled
+ * controls and the selected row, so `accentFill` and `selectedRow` are these
+ * same values.
+ */
+const lightAccent = accent[700];
+const lightAccentTint = accent[100];
+
 const lightColour: ColourRoles = {
   surface: "oklch(1 0 0 / 0.92)",
   surfaceRaised: "oklch(1 0 0 / 0.94)",
   text: neutral[900],
   textMuted: neutral[700],
-  accent: accent[700],
-  accentTint: accent[100],
+  accent: lightAccent,
+  accentTint: lightAccentTint,
   accentContrast: "oklch(1 0 0)",
+  accentFill: lightAccent,
+  selectedRow: lightAccentTint,
   hairline: "oklch(0.22 0.01 250 / 0.12)",
   controlBoundary: neutral[600],
   chromeBorder: "transparent",
@@ -325,6 +405,12 @@ const lightColour: ColourRoles = {
   mapAccuracy: accent[600],
   mapAccuracyFill: "oklch(0.55 0.175 255 / 0.12)",
   mapHalo: "oklch(1 0 0)",
+  mapDrawLine: "oklch(0.5 0.2 345)",
+  mapDrawFill: "oklch(0.5 0.2 345 / 0.16)",
+  mapSelection: accent[700],
+  mapSelectionFill: "oklch(0.46 0.15 255 / 0.16)",
+  mapRoute: accent[700],
+  mapRouteCasing: "oklch(1 0 0)",
 };
 
 const darkColour: ColourRoles = {
@@ -335,6 +421,8 @@ const darkColour: ColourRoles = {
   accent: accent[300],
   accentTint: "oklch(0.3 0.06 255)",
   accentContrast: neutral[950],
+  accentFill: accent[500],
+  selectedRow: accent[900],
   hairline: "oklch(1 0 0 / 0.14)",
   controlBoundary: "oklch(0.7 0.01 250)",
   chromeBorder: "transparent",
@@ -352,6 +440,12 @@ const darkColour: ColourRoles = {
   mapAccuracy: accent[400],
   mapAccuracyFill: "oklch(0.55 0.175 255 / 0.2)",
   mapHalo: "oklch(0.19 0.008 250)",
+  mapDrawLine: "oklch(0.78 0.14 345)",
+  mapDrawFill: "oklch(0.78 0.14 345 / 0.24)",
+  mapSelection: accent[400],
+  mapSelectionFill: "oklch(0.74 0.125 255 / 0.24)",
+  mapRoute: accent[400],
+  mapRouteCasing: "oklch(0.19 0.008 250)",
 };
 
 /** Light and dark values for every themed token. */
@@ -420,6 +514,8 @@ export const forcedColors: Partial<ColourRoles> = {
   accent: "Highlight",
   accentTint: "Canvas",
   accentContrast: "HighlightText",
+  accentFill: "Highlight",
+  selectedRow: "Canvas",
   hairline: "CanvasText",
   controlBoundary: "ButtonBorder",
   chromeBorder: "CanvasText",

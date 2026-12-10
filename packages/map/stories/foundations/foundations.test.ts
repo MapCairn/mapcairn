@@ -9,6 +9,8 @@ import { describe, expect, it } from "vitest";
 import { contrastRows } from "./colour";
 import * as foundations from "./Foundations.stories";
 import { ICON_NAMES, iconName } from "./icons";
+import { identityPage } from "./identity";
+import { basemapAreas, measureInk } from "./identityProposal";
 
 /** The stories' names, in the order the sidebar lists them. */
 const STORY_NAMES = Object.keys(foundations).filter((key) => key !== "default");
@@ -89,6 +91,88 @@ describe("the colour contrast table", () => {
     }
   });
 });
+
+describe("the identity proposal", () => {
+  it("keeps to the tiles and samples, with no table of roles and no reading list", () => {
+    const page = identityPage();
+    expect(page.querySelector("table")).toBeNull();
+    const headings = [...page.querySelectorAll("h2")].map(
+      (heading) => heading.textContent,
+    );
+    expect(headings).toEqual(["Light theme", "Dark theme"]);
+  });
+
+  it("draws every basemap area as a named tile in each theme, with the area's colour behind it", () => {
+    const page = identityPage();
+    const areaCount = Object.values(basemapAreas).flatMap(Object.values).length;
+    for (const theme of ["light", "dark"]) {
+      const band = page.querySelector(`[data-theme="${theme}"]`);
+      const tiles = band?.querySelectorAll("ul:not([data-scene]) figure") ?? [];
+      expect(tiles).toHaveLength(areaCount);
+      for (const tile of tiles) {
+        expect(tile.querySelector("figcaption")?.textContent).toMatch(
+          /\(#[0-9a-f]{6}\)$/,
+        );
+        expect(tile.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+          "true",
+        );
+      }
+    }
+  });
+
+  it("draws a selected feature crossing a route, a selected route and a hovered area in each theme", () => {
+    const page = identityPage();
+    for (const theme of ["light", "dark"]) {
+      const captions = [
+        ...page.querySelectorAll(
+          `[data-theme="${theme}"] [data-scene="selection"] figcaption`,
+        ),
+      ].map((caption) => caption.textContent);
+      expect(captions.length).toBeGreaterThan(0);
+      for (const caption of captions) {
+        expect(caption).toMatch(/selected area across a route/);
+        expect(caption).toMatch(/selected route/);
+        expect(caption).toMatch(/hovered area/);
+      }
+    }
+  });
+
+  it("marks the proposed selected row with a check as well as its tint", () => {
+    const page = identityPage();
+    for (const theme of ["light", "dark"]) {
+      const row = page.querySelector(
+        `[data-theme="${theme}"] [data-sample-row="proposed"]`,
+      );
+      expect(row).not.toBeNull();
+      expect(row?.querySelector("[data-check]")).not.toBeNull();
+    }
+  });
+
+  it("points to the issue that holds the colour-vision check", () => {
+    const link = identityPage().querySelector(
+      'a[href="https://github.com/MapCairn/mapcairn/issues/1552"]',
+    );
+    expect(link?.textContent?.length).toBeGreaterThan(0);
+  });
+
+  it("draws the measure ink of the theme each band carries", () => {
+    const page = identityPage();
+    for (const theme of ["light", "dark"] as const) {
+      const label = page.querySelector(
+        `[data-theme="${theme}"] svg rect[rx]`,
+      ) as SVGElement | null;
+      expect(label?.style.fill).not.toBe("");
+      expect(label?.style.fill).toBe(identityInkStyle(measureInk[theme]));
+    }
+  });
+});
+
+/** A colour as the DOM reads it back after it is set on a style. */
+function identityInkStyle(colour: string): string {
+  const probe = document.createElement("span");
+  probe.style.fill = colour;
+  return probe.style.fill;
+}
 
 describe("the icon names", () => {
   it("turns an export name into the Phosphor name", () => {

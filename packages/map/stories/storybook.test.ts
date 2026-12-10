@@ -169,6 +169,7 @@ describe("the Storybook workbench", () => {
         "Layers",
         "Icons",
         "Motion",
+        "IdentityProposal",
       ],
     );
   });
@@ -492,7 +493,11 @@ describe("the docs tab and the guide pages", () => {
     const tokens = guide("UsingTheTokens.mdx");
     const { default: _meta, ...stories } = foundations;
     for (const story of Object.values(stories)) {
-      const id = (story.name ?? "").toLowerCase().replaceAll(" ", "-");
+      // Storybook's own id: lower case, each run of other characters one dash.
+      const id = (story.name ?? "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
       expect(tokens, id).toContain(`?path=/story/foundations--${id}`);
     }
   });

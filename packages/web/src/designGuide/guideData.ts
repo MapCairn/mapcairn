@@ -40,6 +40,8 @@ export interface ContrastPair {
    * by its halo. A mark drawn without one is measured against the map alone.
    */
   readonly drawnWithHalo?: boolean;
+  /** The halo such a mark is drawn on, when it is not `mapHalo`: the route is drawn on `mapRouteCasing`. */
+  readonly halo?: ColourRole;
 }
 
 /** Builds a pair with the minimum that matches its kind. */
@@ -54,10 +56,12 @@ function pair(
 }
 
 /**
- * The pairs `packages/theme/src/contrast.test.ts` enforces for the default
- * colour set, so the guide shows exactly what the tokens promise. Hairlines,
+ * The pairs `packages/theme/src/contrast.test.ts` and `mapRoles.test.ts`
+ * enforce for the default colour set, so the guide shows exactly what the tokens promise. Hairlines,
  * the scrim, the chrome border and the translucent map fills are exempt
- * there and are left out here.
+ * there and are left out here. A map overlay is shown over the representative
+ * backdrops only; `mapRoles.test.ts` also holds the map identity roles to 3:1
+ * over every area colour of every basemap.
  */
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   pair("text-surface", "Text on surface", "text", "surface", "text"),
@@ -92,7 +96,21 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     "accent",
     "text",
   ),
+  pair(
+    "on-accent-fill",
+    "Text on a filled control",
+    "accentContrast",
+    "accentFill",
+    "text",
+  ),
   pair("text-accent-tint", "Text on accent tint", "text", "accentTint", "text"),
+  pair(
+    "text-selected-row",
+    "Text on a selected row",
+    "text",
+    "selectedRow",
+    "text",
+  ),
   pair(
     "accent-accent-tint",
     "Accent text on accent tint",
@@ -149,6 +167,44 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     ),
     drawnWithHalo: true,
   },
+  {
+    ...pair(
+      "draw-basemap",
+      "Drawn line on any basemap",
+      "mapDrawLine",
+      "basemaps",
+      "non-text",
+    ),
+    drawnWithHalo: true,
+  },
+  {
+    ...pair(
+      "selection-basemap",
+      "Selection on any basemap",
+      "mapSelection",
+      "basemaps",
+      "non-text",
+    ),
+    drawnWithHalo: true,
+  },
+  {
+    ...pair(
+      "route-basemap",
+      "Route on any basemap",
+      "mapRoute",
+      "basemaps",
+      "non-text",
+    ),
+    drawnWithHalo: true,
+    halo: "mapRouteCasing",
+  },
+  pair(
+    "route-casing",
+    "Route against its casing",
+    "mapRoute",
+    "mapRouteCasing",
+    "non-text",
+  ),
   pair("pin-halo", "Pin against its halo", "mapPin", "mapHalo", "non-text"),
   pair(
     "line-halo",
@@ -176,6 +232,8 @@ export const ROLE_PAIRS: Readonly<Record<ColourRole, string | ExemptRole>> = {
   accent: "accent-surface",
   accentTint: "text-accent-tint",
   accentContrast: "on-accent",
+  accentFill: "on-accent-fill",
+  selectedRow: "text-selected-row",
   hairline: { exempt: "Decorative divider (WCAG 1.4.11 exempt)" },
   controlBoundary: "boundary-surface",
   chromeBorder: { exempt: "Transparent until forced colours paint it" },
@@ -193,6 +251,12 @@ export const ROLE_PAIRS: Readonly<Record<ColourRole, string | ExemptRole>> = {
   mapAccuracy: "accuracy-basemap",
   mapAccuracyFill: { exempt: "Translucent fill, its outline carries 3:1" },
   mapHalo: "pin-halo",
+  mapDrawLine: "draw-basemap",
+  mapDrawFill: { exempt: "Translucent fill, its outline carries 3:1" },
+  mapSelection: "selection-basemap",
+  mapSelectionFill: { exempt: "Translucent fill, its outline carries 3:1" },
+  mapRoute: "route-basemap",
+  mapRouteCasing: "route-casing",
 };
 
 /**
@@ -231,7 +295,7 @@ function ratioOver(
   if (pairing.background !== "basemaps" || pairing.drawnWithHalo !== true) {
     return direct;
   }
-  const halo = parseColour(roles.mapHalo);
+  const halo = parseColour(roles[pairing.halo ?? "mapHalo"]);
   const byHalo = Math.min(
     contrastRatio(halo, under),
     contrastRatio(mark, halo),
