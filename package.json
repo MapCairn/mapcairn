@@ -51,7 +51,7 @@
     "pack:check": "pnpm run build:sdk && node scripts/release/packCheck.mjs && node scripts/release/packTypes.mjs",
     "consumer:check": "pnpm run build:sdk && node scripts/release/consumerCheck.mjs",
     "typecheck": "pnpm run build:sdk && pnpm --recursive --workspace-concurrency=1 --if-present run typecheck && pnpm run typecheck:scripts",
-    "typecheck:scripts": "tsc -p scripts && tsc -p scripts/harmony",
+    "typecheck:scripts": "tsc -p scripts && tsc -p scripts/harmony && tsc -p sites/storybook",
     "test": "pnpm run build:sdk && vitest run",
     "test:coverage": "pnpm run build:sdk && vitest run --coverage",
     "test:mutation": "pnpm run build:sdk && stryker run",
