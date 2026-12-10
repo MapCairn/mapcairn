@@ -236,12 +236,15 @@ export function modeOptions(format: Format): ModeOption[] {
 }
 
 /** The travel times the area can be asked for. */
-export function areaOptions({ plural }: MessageCatalogue): AreaOption[] {
-  return AREA_MINUTES.map((minutes) => ({
-    minutes,
-    label: plural("duration.short.minute", { count: minutes }),
-    description: plural("tools.directions.showArea", { count: minutes }),
-  }));
+export function areaOptions({ plural, t }: MessageCatalogue): AreaOption[] {
+  return AREA_MINUTES.map((minutes) => {
+    const label = plural("duration.short.minute", { count: minutes });
+    return {
+      minutes,
+      label,
+      description: t("tools.directions.showArea", { time: label }),
+    };
+  });
 }
 
 /** Whether Get route shows it is working: only while a route is being found. */

@@ -481,7 +481,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "tools.directions.addPlace": ["place"],
   "tools.directions.areaHeading": [],
   "tools.directions.areaHint": [],
-  "tools.directions.showArea": ["count"],
+  "tools.directions.showArea": ["time"],
   "tools.directions.findingRoute": [],
   "tools.directions.findingArea": [],
   "tools.directions.clear": [],
